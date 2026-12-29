@@ -17,13 +17,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Research Process 2 of 2</div>
   <h1 class="tl-title">Feature Engineering, Leakage &amp; Reproducibility</h1>
-  <p class="tl-dek">A feature built for a model has to be computable using only what was known at the moment it's dated — three specific ways that quietly fails, and the practical discipline that makes a result reproducible months later instead of a one-time accident.</p>
+  <p class="tl-dek">
+    A model's inputs must use only what was known on the day they are dated. Three ways that quietly goes wrong, and how to keep a result you can rebuild months later.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT — a research methodology, not a signal</span>
-    <span>~28 min read</span>
+    <span>~20 min read</span>
     <span>Prereqs: Stationarity, ACF &amp; PACF; Walk-Forward &amp; Purged Cross-Validation</span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -38,13 +39,25 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>A feature must be <strong>point-in-time computable</strong>: everything it uses must have genuinely existed and been knowable at the moment it's dated — the classic lookahead-bias failure is a feature that secretly reaches forward.</li>
-      <li>Many features need <strong>stationarity</strong> to mean what they claim to mean — a feature built from a non-stationary raw series can look "predictive" purely because it's tracking a trend, not a repeating pattern (see <a href="stationarity-acf-pacf.html">Stationarity, ACF &amp; PACF</a>).</li>
-      <li><strong>Target leakage</strong>: a feature that indirectly encodes the label itself, e.g. using same-day closing data to predict same-day direction.</li>
-      <li><strong>Feature-computation-stage contamination</strong>: z-scoring or normalizing using full-sample statistics instead of only-past statistics — a narrower, easier-to-miss cousin of the split-boundary leaks covered in <a href="walk-forward-purged-cv.html">Walk-Forward &amp; Purged Cross-Validation</a>.</li>
-      <li><strong>Survivorship bias</strong> in the instrument universe: testing only on assets that still exist today silently removes exactly the failure cases a strategy most needs to be tested against.</li>
-      <li>Reproducibility is a practical, non-mathematical discipline: version data, code, and parameters together, and keep point-in-time data snapshots — a feature computed "as of December" must be reproducible from exactly what was known then, not a since-revised data vintage.</li>
-      <li><strong>Real-world episode:</strong> Reinhart and Rogoff's 2010 finding of −0.1% average growth above 90% debt became about 2.2% when a graduate student rebuilt it from their spreadsheet in 2013 (five countries left out of an average, plus exclusion and weighting choices).<!-- DESK:START --> On this desk, a volatility tool's "wins" were 95% scored before entry (<code>backtest-artifacts</code>, context).<!-- DESK:END --></li>
+      <li>
+    A <strong>feature</strong> is an input to a model. It must be <strong>point-in-time computable</strong>: built only from data that existed and was known at the moment it is dated.
+  </li>
+      <li>
+    Many features need <strong>stationarity</strong> (steady statistics over time). Built from a trending series, a feature can look predictive just because it tracks the trend (see <a href="stationarity-acf-pacf.html">Stationarity, ACF &amp; PACF</a>).
+  </li>
+      <li>
+    <strong>Three leaks:</strong> target leakage (the feature contains the answer, such as same-day closing data used to predict same-day direction), full-sample statistics in a z-score, and survivorship bias (testing only on assets that still exist).
+  </li>
+      <li>
+    In the worked example, one future spike moves day 3's z-score from −1.07 to −0.66. <a href="walk-forward-purged-cv.html">Walk-Forward &amp; Purged Cross-Validation</a> covers the related leaks at the train/test boundary.
+  </li>
+      
+      <li>
+    To make a result reproducible, save the data, code and parameters together, and keep the data as it stood at the time, before later revisions.
+  </li>
+      <li>
+    <strong>Real-world episode:</strong> Reinhart and Rogoff's 2010 figure of −0.1% average growth above 90% debt became about 2.2% when a graduate student rebuilt it from their spreadsheet in 2013.<!-- DESK:START --> On this desk, a volatility tool's "wins" were 95% scored before entry (<code>backtest-artifacts</code>, context).<!-- DESK:END -->
+  </li>
     </ul>
   </div>
 
@@ -115,25 +128,10 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-  A backtest is only as honest as the features feeding it. Even a perfectly executed out-of-sample
-  split, run with realistic costs and a genuine train/test boundary, tells you nothing useful if the
-  <em>features</em> going into the model were built with information that wasn't really available at
-  the time, or if the model universe quietly excludes the assets that would have made it look worse.
-  This lesson is about the discipline that has to happen <em>before</em> a single backtest number gets
-  produced: making sure every input a model touches is something a live, running system could have
-  actually computed on the day in question, and making sure the whole pipeline can be rebuilt later and
-  get the same answer.
+    A backtest is only as honest as the features feeding it. You can have a clean out-of-sample split and realistic costs, and still learn nothing if the features used information nobody had at the time, or if the worst assets were left out of the test.
   </p>
   <p>
-  This connects directly to two lessons already in this Theory Lab. <a href="walk-forward-purged-cv.html">Walk-Forward
-  &amp; Purged Cross-Validation</a> covers what happens when a rolling feature or label window straddles
-  a train/test split boundary — a leak at the <em>validation</em> stage. This lesson covers a related
-  but distinct set of leaks that happen earlier, at the <em>feature-construction</em> stage itself, some
-  of which would still be a problem even with a perfect validation split downstream. <a href="stationarity-acf-pacf.html">Stationarity,
-  ACF &amp; PACF</a> covers why a series' statistical properties drifting over time breaks most modeling
-  assumptions; this lesson applies that directly to what it means for a feature specifically, and why a
-  feature built on a non-stationary raw series can look predictive for reasons that have nothing to do
-  with the pattern it claims to capture.
+    <a href="walk-forward-purged-cv.html">Walk-Forward &amp; Purged Cross-Validation</a> covers leaks across a train/test split. This lesson covers leaks that happen earlier, while the feature is being built. A perfect split does not fix those.
   </p>
 
   <div class="tl-box intuition">
@@ -141,20 +139,8 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>A weather forecaster who accidentally reads tomorrow's paper</h3>
     <p>
-    Imagine building a rule that predicts whether tomorrow will be a "good beach day" using today's
-    measurements — but one of the inputs to that rule is "how many people posted beach photos
-    today." That number isn't available until the end of the day, well after a live forecaster would
-    need to have made the call each morning. Worse, it's suspiciously close to the thing being
-    predicted — a sunny beach day is exactly when people post beach photos, so the "feature" is
-    partly just a disguised description of the outcome itself. A backtest built on historical data,
-    where every day's photo count is already sitting in a spreadsheet next to that day's actual
-    weather, will not catch either problem: the numbers line up perfectly in hindsight, because
-    hindsight is exactly the thing this failure mode smuggles in. A live system, forecasting each
-    morning with only that morning's information, would immediately expose both issues — the feature
-    wouldn't exist yet, and even if some proxy for it did, it would obviously just be echoing the
-    answer. Point-in-time discipline is the practice of building every feature as if it had to run
-    live, every single day, using only what a forecaster standing in that morning could actually see.
-    </p>
+    You want a rule that says each morning whether today will be a good beach day. One of your inputs is "how many people posted beach photos today". That fails twice. The number does not exist until the evening, and it is partly the answer in disguise, because people post beach photos on good beach days. In a spreadsheet of past days, the photo count sits right next to the weather, so the backtest looks superb and warns you of nothing. Run it live and the first morning exposes it. The discipline is simple: build every feature as if it had to run live that morning.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 02</span></div>
@@ -181,80 +167,24 @@
   </div>
 
   <p>
-  A feature \(F(i)\) computed for time index \(i\) is <strong>point-in-time computable</strong> if
-  every input it depends on was genuinely available — published and observable — at or before
-  time \(i\), using only the vintage of data that actually existed then. Write this as a simple
-  constraint:
+    A feature \(F(i)\), dated at time \(i\), is <strong>point-in-time computable</strong> if every input was published and observable at or before \(i\), in the version of the data that existed then. That version is called the <strong>vintage</strong>.
   </p>
-  <div class="tl-math">\[ F(i) = f\big(\text{data known as of } i\big), \qquad \text{never } f\big(\text{data known as of } i + \Delta,\; \Delta > 0\big) \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>F(i)</code><span>the feature value dated at time \(i\)</span></div>
-    <div class="tl-eq-chip c2"><code>data known as of i</code><span>everything actually observable at time \(i\), no later</span></div>
-    <div class="tl-eq-chip c4"><code>Δ &gt; 0</code><span>any amount of "peeking" forward — the forbidden case</span></div>
-  </div>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>It's the difference between a weather forecaster making a call each morning using only that morning's information, versus someone "predicting" yesterday's weather while already holding today's newspaper. A feature is only fair to use if it could have genuinely existed, in real time, on the day it's dated to — not stitched together later using information that hadn't happened yet.</p>
-  </div>
 
   <p>
-  This sounds obvious stated abstractly, but it fails constantly in practice, for a specific, boring
-  reason: modern data pipelines join tables by <em>calendar date</em>, not by <em>information
-  availability date</em>, and those two dates are routinely different. A macro release "for March" is
-  typically published in April; a company's Q1 earnings are dated to the quarter they describe, not
-  the day they were actually announced; even a daily closing price carries an implicit assumption about
-  exactly when in the trading session it becomes knowable. A feature-construction step that joins "the
-  March CPI print" to "March 31st" instead of to the actual publication date has silently given a model
-  built on daily bars several weeks of information it would never have had live — the same lookahead
-  failure the walk-forward lesson describes for a rolling window's edges, but introduced earlier,
-  inside a single feature's own construction, before any train/test split even exists.
+    It sounds obvious, but it often fails for a dull reason. Data tables are usually joined by <em>calendar date</em>, not by the date the number became <em>available</em>. March inflation is published in April. First-quarter earnings carry the quarter's date, not the announcement date. Join March CPI to 31 March and a daily model gets weeks of information it could never have had live.
   </p>
-
-  <div class="tl-solid red">
-    <strong>The trap:</strong> joining by calendar date instead of by publication/availability date is
-    the single most common source of point-in-time violations in practice — it produces a feature that
-    looks perfectly reasonable in a spreadsheet and is quietly using information from weeks in the
-    future.
-  </div>
 
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>Why stationarity matters for a feature specifically</h2>
   <p>
-  <a href="stationarity-acf-pacf.html">Stationarity, ACF &amp; PACF</a> defines stationarity as a
-  series' mean, variance, and autocovariance staying constant through time rather than drifting with
-  the calendar date. That lesson's focus is diagnosing whether a raw series is stationary; the
-  consequence worth spelling out here is what happens when a <em>feature</em> is built directly from a
-  non-stationary raw input without accounting for the drift.
+    A series is stationary if its average, its variance and its links to its own past stay steady over time. <a href="stationarity-acf-pacf.html">Stationarity, ACF &amp; PACF</a> shows how to test for it. Here is what goes wrong when a feature is built from a series that is not.
   </p>
   <p>
-  Consider a feature built as the raw level of a persistently trending series — say, a currency pair's
-  raw price level used directly as a model input, rather than a return or a level relative to some
-  local reference. If that price has trended in one direction across most of the historical sample
-  (which most FX pairs do, over long enough windows), then "price level" and "which half of the
-  sample this row falls in" are almost the same information. A model trained on this feature can
-  achieve a genuinely impressive-looking in-sample fit — not because it has found a repeating,
-  generalizable pattern, but because the feature is functioning as a disguised time index. That
-  "predictive power" evaporates exactly when it matters most: on new data, once the trend that
-  generated it changes direction or simply continues past the range the model was fit on, because the
-  model never actually learned a stationary relationship — it learned a snapshot of one non-repeating
-  historical trend.
+    Suppose you feed a model the raw price of a currency pair that trended one way for most of the sample. The price level then tells you little more than <em>how late in the sample you are</em>. The model can fit the past very well by learning that. But it has not found a pattern that repeats. It is reading the page number. When the trend turns, or runs past the range the model was fitted on, the "predictive power" is gone.
   </p>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>If a feature is really just a fancy way of saying "this row happened later in the dataset" (because the underlying price has been drifting one direction the whole time), a model can look impressively smart by learning that trick — but it's not actually predicting anything, it's just reading the page number. The moment the trend changes direction, that trick stops working completely.</p>
-  </div>
-
   <p>
-  This is precisely why so many standard features are built as <em>changes</em>, <em>ratios</em>, or
-  <em>z-scores</em> relative to a rolling reference rather than as raw levels: a return, a rolling
-  z-score, or a de-trended spread is a deliberate attempt to convert a non-stationary raw series into
-  something closer to stationary, so that a value observed in one part of the sample means roughly the
-  same thing as the same value observed in another part. The transformation doesn't automatically
-  guarantee stationarity — that has to be checked, using exactly the ACF/PACF and unit-root diagnostics
-  the stationarity lesson develops — but skipping the check and assuming a familiar-looking
-  transformation "fixed" the problem is itself a common failure.
+    That is why features are usually built as <em>changes</em>, <em>ratios</em> or <em>z-scores</em> against a rolling reference. A z-score says how many standard deviations a reading is from the average. The aim is for a value in one part of the sample to mean roughly the same in another. The change of form does not guarantee stationarity, so still run the checks from the stationarity lesson.
   </p>
 
   <div class="tl-symbols">
@@ -299,13 +229,8 @@
       <text x="342" y="238" text-anchor="middle" style="fill:var(--text3);font-family:'DM Mono',monospace;font-size:10px">gap ≈ several weeks of pretend-available data in the naive version</text>
     </svg>
     <div class="tl-chart-caption">
-    The top timeline is what a naive date-join produces: the March inflation figure is dated to March
-    31st and looks "available" for every day of March, including days before the figure was ever
-    published. The bottom timeline dates the same figure to its true publication date (here, April
-    10th) — the honest version, where any model row before April 10th simply doesn't have this
-    number yet. The gap between the two is exactly how much forward-looking information a naive
-    calendar-date join silently hands to every affected row.
-    </div>
+    Top: joined by calendar date, the March inflation figure looks available all through March, before it was published. Bottom: joined by its publication date (here 10 April), it does not exist for any row before then. The gap between the two is the future information the naive join hands over.
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 04</span></div>
@@ -317,24 +242,9 @@
       <div class="tl-step-body">
         <h4>Target leakage — the feature indirectly encodes the label</h4>
         <p>
-        Target leakage happens when a feature, even though it's technically computed at or before the
-        prediction time, carries information that is only knowable <em>because</em> the outcome being
-        predicted has already effectively occurred. The classic version: using same-day closing-price
-        data as a feature to predict same-day direction. If the label is "did the close finish above the
-        open today," and a feature is built from the day's closing price (or anything derived from it —
-        the day's realized volatility, the day's high-low range measured through the close), the feature
-        is not really predicting the label, it's restating it. This is subtler than it sounds, because
-        the feature and the label can be built from technically different columns, computed at
-        technically the same timestamp, and still be functions of the same underlying event. The
-        practical test: could this feature's value have been known meaningfully <em>before</em> the
-        outcome it's predicting was substantially determined? If the honest answer is "not really, they
-        happen together," it's target leakage, regardless of how the code is organized.
-        </p>
+    Target leakage means the feature is only knowable <em>because</em> the outcome has already happened. The classic case is using same-day closing data to predict same-day direction. If the label is "did the close finish above the open today?", then the close, or the day's range or volatility measured through the close, restates the answer. The feature and label can sit in different columns and still describe the same event. Ask: could I have known this value <em>before</em> the outcome was largely settled? If not, it is target leakage.
+  </p>
 
-        <div class="tl-eli5">
-          <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-          <p>Target leakage is like a quiz question that secretly already tells you the answer inside the question itself — asking "did the team that scored more points win the game" while using the final score as one of your inputs. Technically the numbers sit in different columns, but they're really just two ways of describing the exact same already-happened event.</p>
-        </div>
       </div>
     </div>
     <div class="tl-step">
@@ -342,22 +252,8 @@
       <div class="tl-step-body">
         <h4>Feature-computation-stage contamination — full-sample statistics instead of only-past statistics</h4>
         <p>
-        This is a narrower, more specific cousin of what the walk-forward lesson calls out at the
-        train/test split boundary — but it can happen even with a perfect split, because it lives inside
-        a single feature's own construction rather than at the model-training boundary. A z-score is the
-        classic example: computing \(z_i = (x_i - \mu_{full})/\sigma_{full}\), where \(\mu_{full}\) and
-        \(\sigma_{full}\) are the mean and standard deviation of the <em>entire</em> sample (including
-        rows chronologically after \(i\)), rather than \(z_i = (x_i - \mu_{< i})/\sigma_{< i}\), using only
-        data strictly before \(i\). The contaminated version bakes in knowledge of the full historical
-        range — including future extremes, future regime shifts, future volatility levels — into every
-        single row's feature value, even rows dated years before those future events happened. A model
-        trained on features built this way can look artificially clean, because every row's "how extreme
-        is this" reading was calibrated with the benefit of already knowing how extreme things eventually
-        got. The fix is mechanical: any statistic used to normalize, standardize, or rank a feature must
-        be computed using an expanding or rolling window of <em>only prior</em> data, recomputed fresh at
-        every point in time, exactly the same "use data \(&lt; i\) only" discipline the walk-forward lesson
-        applies to an entire train/test split, applied here one feature-column at a time.
-        </p>
+    A z-score needs an average and a standard deviation. The leaky version, \(z_i = (x_i - \mu_{full})/\sigma_{full}\), takes them from the <em>whole</em> sample, including rows after \(i\). Every row then carries knowledge of extremes that had not happened yet, so the backtest can look cleaner than it should. This happens even with a perfect train/test split, because the leak is inside the feature. The fix: compute any average, standard deviation or rank from past data only, and recompute it at every point in time. The strict form, \(z_i = (x_i - \mu_{&lt; i})/\sigma_{&lt; i}\), uses only data before \(i\). The build-up above and the example below use data up to and including \(i\), which is also honest because nothing later gets in.
+  </p>
 
         <div class="tl-eli5">
           <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
@@ -370,25 +266,9 @@
       <div class="tl-step-body">
         <h4>Survivorship bias — the instrument universe itself is contaminated</h4>
         <p>
-        The first two patterns are about a single instrument's features leaking across time. Survivorship
-        bias is a different axis entirely: it's about which instruments are even included in the test
-        universe in the first place. A dataset assembled today, of "all currency pairs" or "all
-        emerging-market bonds currently tradeable," silently excludes anything that was delisted,
-        devalued into a currency peg collapse, defaulted, or otherwise discontinued along the way — which
-        is exactly the set of instruments a real strategy most needs to be tested against, because those
-        are the cases where things went wrong. A cross-sectional strategy backtested only on today's
-        survivors will look better than it would have looked live, in exact proportion to how many
-        historical failures got quietly excluded from the universe used to build the test. This is a
-        leak in the input universe rather than in any one feature's time-series construction, but it
-        produces the same effect: a backtest that looks cleaner than what a live system, operating in
-        real time with no foreknowledge of which instruments would survive, would actually have
-        experienced.
-        </p>
+    The first two leaks are about time. This one is about which instruments are in the test at all. A list of "all currency pairs" made today leaves out anything that was delisted, defaulted or lost to a collapsed currency peg. Those are the cases where things went wrong, so a strategy tested only on today's survivors looks better than it would have looked live. It is like judging how risky small businesses are by interviewing only the owners still in business.
+  </p>
 
-        <div class="tl-eli5">
-          <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-          <p>Judging how risky a type of small business is by only interviewing owners who are still in business today completely misses everyone whose business already failed — and the ones who failed are exactly the stories that would tell you the most about the real risk. Building a test universe from "what still exists today" quietly throws out a strategy's own worst-case examples before the test even starts.</p>
-        </div>
       </div>
     </div>
   </div>
@@ -407,35 +287,22 @@
       <div class="tl-predict-reveal"><p><strong>Larger.</strong> The full-sample score is about \(-0.66\); the point-in-time score is about \(-1.07\). Day 5's spike, which had not happened yet on day 3, inflates the full-sample standard deviation from about 0.125 to about 1.011, so day 3 looks more ordinary than it was. Check both calculations in the two halves of the example below.</p></div>
     </div>
     <p>
-    Take a short series of a hypothetical spread reading over six days:
-    \(x = [1.0,\ 1.2,\ 0.9,\ 1.4,\ 3.8,\ 1.1]\) — day 5's reading of 3.8 is a one-off spike (say, a
-    news event), with the rest of the series sitting in a much narrower band. Suppose the goal is a
-    z-score feature for day 3 (\(x_3 = 0.9\)), meant to answer "how unusual is today's reading, given
-    only what's been observed so far."
-    </p>
+    Here is a spread reading over six days: \(x = [1.0,\ 1.2,\ 0.9,\ 1.4,\ 3.8,\ 1.1]\). Day 5's 3.8 is a one-off spike, say a news event. We want a z-score for day 3 (\(x_3 = 0.9\)): how unusual is today's reading, given what has been seen so far?
+  </p>
     <p>
-    <strong>Contaminated version (full-sample statistics).</strong> Using all six values,
-    \(\mu_{full} \approx 1.567\) and \(\sigma_{full} \approx 1.011\) (population std. dev.), giving:
-    </p>
+    <strong>Leaky version (all six days).</strong> The mean is \(\mu_{full} \approx 1.567\) and the population standard deviation is \(\sigma_{full} \approx 1.011\), so:
+  </p>
     <div class="tl-math">\[ z_3^{contaminated} = \frac{0.9 - 1.567}{1.011} \approx -0.659 \]</div>
     <p>
-    This number is quietly using day 5's future spike to widen the denominator — day 3's z-score is
-    smaller in magnitude than it should be, specifically <em>because</em> a value that hadn't happened
-    yet made the whole series look more spread out than it actually was, as of day 3.
-    </p>
+    Day 5's spike, still in the future, has stretched the standard deviation. That makes day 3 look more ordinary than it was.
+  </p>
     <p>
-    <strong>Point-in-time version (only-past statistics).</strong> Using only days 1&ndash;3,
-    \(\mu_{\le 3} \approx 1.033\) and \(\sigma_{\le 3} \approx 0.125\) (population std. dev. over days 1-3 — a window
-    ending at day 3 itself, so nothing after day 3 is used; the stricter \(\mu_{<i}\) variant would also drop day 3):
-    </p>
+    <strong>Point-in-time version (days 1 to 3 only).</strong> The mean is \(\mu_{\le 3} \approx 1.033\) and the population standard deviation is \(\sigma_{\le 3} \approx 0.125\), so:
+  </p>
     <div class="tl-math">\[ z_3^{point\text{-}in\text{-}time} = \frac{0.9 - 1.033}{0.125} \approx -1.07 \]</div>
     <p>
-    The honest, point-in-time version says day 3's reading is meaningfully unusual relative to what had
-    actually been observed by day 3 — a materially different, and materially more correct, signal than
-    the contaminated version's muted -0.66. A model trained on the contaminated feature across the whole
-    history is being fed a systematically different, future-informed notion of "how unusual" every single
-    day was, one that a live system computing the same feature in real time could never have produced.
-    </p>
+    The honest score says day 3 was clearly unusual at the time. The leaky \(-0.66\) hides that. A model trained on the leaky feature learns from a number no live system could have produced.
+  </p>
   </div>
 
   <div class="tl-fade">
@@ -460,26 +327,11 @@
     <div class="tl-box-label">A real-world trading scenario</div>
     <h3>The carry-basket backtest that looked great because the crisis currencies were already gone</h3>
     <p>
-    A researcher builds a cross-sectional emerging-market carry strategy: rank a basket of EM
-    currencies by interest-rate differential, go long the top three, short the bottom three, rebalance
-    monthly. The instrument universe is pulled from a currently-available data vendor's list of "EM FX
-    pairs" — a completely reasonable-sounding starting point. The backtest, run over the past 20 years,
-    shows a strong, consistent Sharpe ratio with only modest drawdowns even through periods that history
-    remembers as rough for EM carry trades.
-    </p>
+    A researcher builds an emerging-market carry strategy: rank currencies by interest-rate differential, buy the top three, sell the bottom three, rebalance monthly. The currencies come from a data vendor's current list of "EM FX pairs". Over the past 20 years the backtest shows a strong, steady Sharpe ratio and small drawdowns, even through periods remembered as rough for EM carry.
+  </p>
     <p>
-    The reason the backtest looks calmer than the real history was is survivorship bias in the universe
-    itself. Several currencies that were part of a genuine EM carry trade universe during that 20-year
-    window are not in today's vendor list at all — because they were pegged and then violently devalued,
-    or effectively ceased to trade as a liquid free-floating currency, or were replaced by a new
-    currency entirely after a crisis. Those are not random omissions; they are disproportionately the
-    exact cases where a carry strategy would have taken its worst losses, because a currency peg
-    collapsing after a period of attractive carry is close to the textbook carry-trade failure mode. By
-    testing only on the currencies that happened to still be tradeable and vendor-listed today, the
-    backtest has quietly excluded its own worst-case scenarios — not through any error in the feature
-    math or the validation split, both of which can be entirely correct, but through a contaminated
-    input universe that never gave the strategy a chance to fail the way it plausibly would have.
-    </p>
+    The cause is survivorship bias. Several currencies that were tradeable during those 20 years are not on today's list. Some were pegged and then violently devalued, some stopped trading freely, some were replaced after a crisis. Those are the cases where a carry strategy would probably have taken its worst losses. The feature maths and the split can both be correct. The list of currencies still never gave the strategy the chance to fail.
+  </p>
   </div>
 
   <!-- WB:feature_engineering_leakage_reproducibility:START -->
@@ -491,80 +343,42 @@
   <div class="tl-section-mark"><span>Section 05</span></div>
   <h2>Reproducibility, kept practical</h2>
   <p>
-  Reproducibility is less about proving a result wasn't leaked (that's what the sections above are
-  for) and more about a separate, equally practical problem: can this exact result be regenerated
-  months later, by someone else, or by the same researcher after they've forgotten the details? Two
-  habits carry almost all of the value here, and neither requires new mathematics.
+    Avoiding leaks makes a result honest. Reproducibility is a separate question: can you, or someone else, get the same number again months later? Two habits do most of the work.
   </p>
 
   <div class="tl-compare">
     <div class="tl-compare-card blue">
       <h4>Version data, code, and parameters together</h4>
       <p>
-      A result is only reproducible if all three of "which data," "which code," and "which parameter
-      values" are pinned down as a single unit, not tracked separately. A code repository with version
-      control tells you which script produced a number, but if the underlying dataset gets silently
-      updated (a data vendor revises history, a bug fix changes a computed column) without a
-      corresponding version bump, the same script run again produces a different answer with no record
-      of why. The practical discipline: tag or snapshot the exact data version, code commit, and
-      parameter file together whenever a result is reported, so "rerun this" means something concrete
-      rather than "rerun approximately this."
-      </p>
+    Your code repository tells you which script made a number. But if a vendor revises the data, or a fix changes a column, the same script gives a different answer and nothing records why. So save the exact data version, the code commit and the parameter file together whenever you report a result.
+  </p>
     </div>
     <div class="tl-compare-card green">
       <h4>Point-in-time data snapshots</h4>
       <p>
-      Many data series get revised after the fact — a macro release gets a preliminary print and then
-      one or more later revisions; a company's historical financials get restated; even a price series
-      can be adjusted retroactively for corporate actions. A feature computed "as of December" using
-      today's fully-revised data vintage is not the same feature a live system in December could have
-      computed, because December's live system only had December's preliminary, unrevised numbers. True
-      reproducibility of a point-in-time backtest requires keeping (or being able to reconstruct) the
-      data exactly as it stood at each historical point in time — a full point-in-time snapshot
-      archive, not just "the current version of the historical series."
-      </p>
+    Many series are changed after they are first published. Economic releases have a first print and later revisions, company accounts are restated, and prices are adjusted. A feature "as of December" built from today's revised data is not what a live system had in December. So keep a snapshot of the data as it stood at each date, not just the latest version.
+  </p>
     </div>
-  </div>
-
-  <div class="tl-solid amber">
-    <strong>The trap:</strong> "the data hasn't changed since I ran this" is rarely actually true for
-    macro or fundamental series — silent revisions are the norm, not the exception, and a backtest that
-    only stores the current vintage of a historical series has already lost the ability to prove it
-    wasn't accidentally using revised numbers.
   </div>
 
   <div class="tl-section-mark"><span>Section 06</span></div>
   <h2>It actually happened: the spreadsheet behind the 90% debt threshold</h2>
   <p>
-    The section above says a result is only reproducible if data, code and parameters are pinned down together. The
-    best-known case of what happens when they are not came from economics rather than trading, and it is useful
-    precisely because nobody involved was careless in any obvious way.
+    The best-known case of a result that outsiders could not re-run came from economics, not trading.
   </p>
 
   <div class="tl-story" id="story-1">
     <div class="tl-story-label">It actually happened</div>
     <h3>2010–2013: Reinhart, Rogoff and a five-row omission</h3>
     <p>
-      In 2010 Carmen Reinhart and Kenneth Rogoff, two of the most respected economists in the field, published
-      "Growth in a Time of Debt" in the <em>American Economic Review: Papers &amp; Proceedings</em>. Its headline
-      finding: advanced economies with public debt above <strong>90% of GDP</strong> grew markedly more slowly, and in
-      their data their <em>average</em> growth was slightly negative, about <strong>−0.1%</strong> a year. As
-      governments argued over austerity after 2008, the 90% figure was cited widely as a threshold.
-    </p>
+    In 2010 Carmen Reinhart and Kenneth Rogoff, two highly respected economists, published "Growth in a Time of Debt" in the <em>American Economic Review: Papers &amp; Proceedings</em>. The headline: advanced economies with public debt above <strong>90% of GDP</strong> grew markedly more slowly, and their <em>average</em> growth was about <strong>−0.1%</strong> a year. As governments argued over austerity, the 90% figure was widely cited as a threshold.
+  </p>
     <p>
-      In 2013 Thomas Herndon, a graduate student at the University of Massachusetts Amherst, tried to reproduce the
-      result for a class assignment and could not. Reinhart and Rogoff sent him their working spreadsheet. With his
-      professors Michael Ash and Robert Pollin, he found three things. An averaging formula left out the first five
-      countries in the list (Australia, Austria, Belgium, Canada and Denmark). Some available years for some countries
-      had been excluded. And each country's high-debt episode counted equally regardless of length, so New Zealand's
-      single year at −7.6% weighed as much as the United Kingdom's nineteen years. Corrected, average growth above 90%
-      came out at about <strong>2.2%</strong>, slower than at lower debt but no cliff.
-    </p>
+    In 2013 Thomas Herndon, a graduate student at the University of Massachusetts Amherst, tried to reproduce it for a class assignment and could not. The authors sent him their spreadsheet. With his professors Michael Ash and Robert Pollin, he found three things. An averaging formula left out the first five countries in the list (Australia, Austria, Belgium, Canada and Denmark). Some available years were excluded for some countries. And each country's high-debt episode counted equally, so New Zealand's single year at −7.6% weighed as much as the United Kingdom's nineteen years. Corrected, average growth above 90% was about <strong>2.2%</strong>: slower than at lower debt, but no cliff.
+  </p>
     <p style="margin-bottom:0">
-      Reinhart and Rogoff acknowledged the spreadsheet error, defended their other choices, and maintained that high
-      debt is associated with slower growth. The cost was not a trading loss but three years in which a headline number
-      that could not be independently re-run carried weight in a policy debate.
-    </p>
+    Reinhart and Rogoff acknowledged the spreadsheet error, defended their other choices, and maintained that high debt goes with slower growth. For three years, a number nobody outside could re-run had carried weight in a policy debate.
+  </p>
   </div>
 
   <div class="tl-chain">
@@ -579,18 +393,12 @@
     <div class="tl-chain-link end"><b>Outcome</b>A student's replication with the file gets 2.2%; the threshold reading collapses</div>
   </div>
   <p>
-    The link marked ★ is this lesson's concept. Two of the three problems were not errors at all but choices: which
-    rows to include and how to weight them. Those are the same kind of decision as "which instruments are in the
-    universe" in the carry-basket scenario above, and they can only be argued about once someone else can see them.
+    The ★ marks this lesson's concept. Two of the three problems were choices, not errors: which rows to include and how to weight them. Choosing which currencies go in the carry basket above is the same kind of decision. Others can only argue with it if they can see it.
   </p>
 
   <h3>Where the textbook version breaks</h3>
   <p>
-    The practical advice above, version data, code and parameters together, assumes that the person rerunning a result
-    will notice when it is wrong. Reinhart and Rogoff could rerun their spreadsheet and get the same −0.1% every
-    time; it was perfectly reproducible and still wrong. Reproducing your own result catches drift; only an
-    independent rebuild from the raw data catches a mistake that is baked into the procedure. The unit that matters is
-    not the result but the full pipeline, published or handed over, so a second person can disagree with it.
+    Reinhart and Rogoff could re-run their spreadsheet and get −0.1% every time. It was perfectly reproducible and still wrong. Re-running your own work catches drift. Only an independent rebuild from the raw data catches a mistake built into the procedure. So hand over the whole pipeline, not just the result, to someone who can disagree with it.
   </p>
 
   <!-- DESK:START -->
@@ -608,37 +416,37 @@
   <div class="tl-section-mark"><span>Section 07</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-  Serious quantitative research groups build point-in-time data infrastructure specifically because
-  these failure modes are so easy to introduce by accident and so hard to spot after the fact — a
-  feature-store architecture that tags every value with both its calendar date and its true availability
-  timestamp, an explicit "as-of" query interface that refuses to return data that wouldn't have been
-  known yet, and a standard universe-construction step that deliberately includes delisted/discontinued
-  instruments rather than pulling from a "currently active" list. None of this is exotic engineering; the
-  common thread is treating "what did we actually know, and when" as a first-class question the data
-  infrastructure itself is built to answer, rather than something checked manually, backtest by
-  backtest, after the fact.
+    These mistakes are easy to make and hard to spot later, so serious research groups build the checks into their data systems. Every value carries both its calendar date and the date it became available. An "as-of" query refuses to return anything not yet known. And delisted instruments stay in the universe by default.
   </p>
 
   <div class="tl-icard-grid">
     <div class="tl-icard">
       <div class="tl-icon-badge blue">🕒</div>
       <h4>Two dates, not one</h4>
-      <p>Track a data point's calendar date and its true availability/publication date separately — join on the latter.</p>
+      <p>
+    Store each number's calendar date and its publication date. Join on the publication date.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">📏</div>
       <h4>Only-past statistics</h4>
-      <p>Any normalization, z-score, or rank must be computed from an expanding/rolling window of data up to that point, never later.</p>
+      <p>
+    Compute averages, z-scores and ranks from data up to that point, never later.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">🗂️</div>
       <h4>Include the delisted</h4>
-      <p>A universe built without failed/discontinued instruments is a universe that's already excluded the worst cases.</p>
+      <p>
+    A universe without the failed instruments has already left out the worst cases.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge amber">📦</div>
       <h4>Snapshot, don't just save</h4>
-      <p>Keep the data vintage as it stood historically, not just the current, possibly-revised version of the same series.</p>
+      <p>
+    Keep the data as it stood at the time, not only today's revised version.
+  </p>
     </div>
   </div>
 
@@ -648,38 +456,23 @@
     <h3>Where feature engineering quietly leaks</h3>
     <ul>
       <li>
-      <strong>Joining macro/fundamental data by calendar period instead of publication date.</strong> The
-      single most common source of point-in-time violations — a release "for" a given month is almost
-      never available on that month's last day.
-      </li>
+    <strong>Joining economic data by period instead of publication date.</strong> This is the most common point-in-time mistake. A figure "for" March is almost never available on 31 March.
+  </li>
       <li>
-      <strong>Building a feature and a label from the same underlying event.</strong> Even when the code
-      paths look separate, if a feature and its label both depend on "how today actually turned out,"
-      it's target leakage regardless of how the columns are named.
-      </li>
+    <strong>Building the feature and the label from the same event.</strong> If both depend on how today turned out, it is target leakage, whatever the columns are called.
+  </li>
       <li>
-      <strong>Normalizing with global statistics "for convenience."</strong> Computing a single mean and
-      standard deviation once over the whole dataset, rather than recomputing them fresh at every point
-      in time from only prior data, is an easy shortcut that silently leaks every future extreme value
-      into every historical row's normalized reading.
-      </li>
+    <strong>Normalizing with one average for the whole dataset.</strong> It is a handy shortcut, and it leaks every future extreme into every past row.
+  </li>
       <li>
-      <strong>Building a universe from "what's tradeable today."</strong> This one is easy to miss because
-      it doesn't look like a time-series leak at all — it's a leak in which rows exist in the dataset,
-      not in any one row's values, and it systematically removes exactly the historical failure cases a
-      strategy most needs to be tested against.
-      </li>
+    <strong>Building the universe from what is tradeable today.</strong> It is easy to miss because no single row looks wrong. The problem is the rows that are absent.
+  </li>
       <li>
-      <strong>Treating a familiar transformation (returns, z-scores) as automatically stationary.</strong>
-      Converting a raw level into a return or a rolling z-score is a reasonable first step, but it doesn't
-      guarantee stationarity on its own — that has to be checked with the diagnostics in the Stationarity
-      lesson, not assumed from the shape of the formula.
-      </li>
+    <strong>Assuming returns or z-scores are automatically stationary.</strong> They are a sensible first step, but check them with the tests from the Stationarity lesson.
+  </li>
       <li>
-      <strong>Storing only the current data vintage.</strong> Without a point-in-time snapshot archive, a
-      backtest computed "as of" a historical date can never be proven free of later revisions, and can
-      never be honestly reproduced months later once the underlying series has been revised again.
-      </li>
+    <strong>Keeping only the latest version of the data.</strong> Without snapshots you can never show that a backtest was free of later revisions.
+  </li>
     </ul>
   </div>
 
@@ -699,14 +492,30 @@
   <div class="tl-section-mark"><span>Section 08</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Point-in-time computability is the foundational requirement.</strong> Every input a feature uses must have genuinely existed and been knowable at or before the moment it's dated — no exceptions for "it's just the closing price."</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Non-stationary raw series can make a feature look predictive for the wrong reason.</strong> A feature that's really tracking a trend, not a repeating pattern, is a stationarity failure wearing a feature-importance costume.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Target leakage hides in same-timestamp features.</strong> If a feature and its label both depend on how the same event turned out, the feature is restating the label, not predicting it.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Normalize with only-past statistics, recomputed at every point in time.</strong> A z-score built from full-sample mean/std leaks every future extreme into every historical row.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Survivorship bias leaks through the universe, not the time series.</strong> Testing only on instruments that still exist today silently excludes the worst historical cases — a leak in which rows are present, not in what any one row contains.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>"The data hasn't changed" is usually false for macro/fundamental series.</strong> Silent revisions are the norm — reproducibility requires point-in-time snapshots, not just the current data vintage.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Version data, code, and parameters as one unit.</strong> A result is only truly reproducible if all three are pinned together, not tracked separately and assumed to still match.</span></div>
-    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>Reproducible is not the same as right.</strong> Reinhart and Rogoff's −0.1% re-ran perfectly and became about 2.2% only when an outsider rebuilt it.<!-- DESK:START --> On this desk a volatility tool scored 95% of its "wins" before entry, and a survivorship fix sat on a deeper look-ahead (backtest-artifacts).<!-- DESK:END --> Hand the whole pipeline to someone who can disagree with it.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Use only what was known at the time.</strong> Every input must have existed, and been published, by the moment the feature is dated.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>A trending input can look predictive for the wrong reason.</strong> The feature may only be telling the model how late in the sample it is.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Target leakage hides in same-day features.</strong> If the feature and the label come from the same event, the feature restates the answer.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Normalize with past data only, recomputed each time.</strong> Full-sample statistics leak future extremes into every past row.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Survivorship bias comes in through the universe.</strong> Testing only on what still exists leaves out the worst cases.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>"The data hasn't changed" is usually false for economic series.</strong> They are often revised without notice, so keep snapshots.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Save data, code and parameters as one unit.</strong> If any one of them drifts, the result cannot be rebuilt.</span>
+  </div>
+    <div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>Reproducible is not the same as right.</strong> Reinhart and Rogoff's −0.1% re-ran perfectly and became about 2.2% only when an outsider rebuilt it.<!-- DESK:START --> On this desk a volatility tool scored 95% of its "wins" before entry, and a survivorship fix sat on a deeper look-ahead (backtest-artifacts).<!-- DESK:END --></span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 09</span></div>
@@ -714,88 +523,55 @@
   <details class="tl-quiz">
     <summary>Q1. What makes a feature "point-in-time computable," and what's the most common real-world way this gets violated by accident?</summary>
     <div class="tl-answer">
-    A feature is point-in-time computable if every input it depends on was genuinely observable (in the
-    vintage that existed then) at or before the moment the feature is dated — no later revision, no later publication. The
-    most common accidental violation is joining data by calendar period rather than by true
-    availability/publication date: a macro release "for March" is dated to March in most datasets but
-    is typically not actually published until weeks into April, so joining it to "March 31st" silently
-    hands a model several weeks of information it would never have had live.
-    </div>
+    Every input must have been observable, in the version that existed then, at or before the moment the feature is dated. The usual accident is joining by calendar period instead of publication date. A release "for March" is typically published well into April, so joining it to 31 March hands the model weeks of information it would not have had live.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. Why can a feature built from a non-stationary raw price level look "predictive" in a backtest without capturing any real, repeating pattern?</summary>
     <div class="tl-answer">
-    If the raw series has trended persistently across most of the historical sample, then the raw level
-    is almost a disguised time index — knowing the level tells you roughly which part of the sample
-    you're in. A model can fit this relationship very well in-sample without learning anything that
-    generalizes, because it's really learning "later rows had higher/lower values," a fact specific to
-    that one non-repeating historical trend rather than a stationary, repeatable relationship. The
-    apparent predictive power evaporates once the trend changes direction or extends past the range the
-    model was trained on.
-    </div>
+    If the series trended through most of the sample, its level mostly tells you how late in the sample you are. A model can fit that very well without learning anything that repeats. The apparent power goes when the trend turns or runs past the range the model was trained on.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. Explain, in your own words, why using same-day closing data to predict same-day direction is target leakage rather than a legitimate feature.</summary>
     <div class="tl-answer">
-    Target leakage occurs when a feature indirectly encodes the label rather than genuinely preceding
-    and explaining it. If the label is "did the close finish above the open today" and the feature is
-    built from data that only exists because the day's close already happened (the day's realized
-    range, the day's own volatility measured through the close), the feature and the label are both
-    functions of the same underlying event rather than the feature causally or informationally
-    preceding the label. The practical test is whether the feature could have been meaningfully known
-    before the outcome was substantially determined — here, the honest answer is no, so it's leakage
-    regardless of how the code separates the columns.
-    </div>
+    The label is "did the close finish above the open today?" The feature is built from data that exists only because the close has already happened, such as the day's range or volatility measured through the close. Both describe the same event, so the feature restates the label. You could not have known it before the outcome was largely settled, which is the practical test.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. How does z-scoring with full-sample statistics differ from the split-boundary leak covered in the Walk-Forward &amp; Purged Cross-Validation lesson, and why is it a separate problem worth naming on its own?</summary>
     <div class="tl-answer">
-    The walk-forward lesson's leak happens at the train/test split boundary — a rolling feature or label
-    window on one side of the boundary reaches into data on the other side. Full-sample z-scoring is a
-    narrower, feature-construction-stage version of the same underlying mistake ("using data from the
-    wrong time") that can happen even with a perfectly clean split: if every row's z-score is computed
-    using the mean and standard deviation of the <em>entire</em> series (train and test both, and every
-    time index regardless of position), then every single historical row's feature value has already
-    baked in knowledge of the full historical range, including extremes that hadn't happened yet as of
-    that row's own date. It's worth naming separately because it can contaminate a feature well before
-    any train/test split is even applied, so fixing the split alone would not fix it.
-    </div>
+    The walk-forward leak happens at the train/test boundary, when a rolling window on one side reaches into data on the other. Full-sample z-scoring happens earlier, while the feature is built. Every row's score uses the mean and standard deviation of the <em>entire</em> series, so it already knows about extremes that had not happened yet. It needs its own name because fixing the split does not fix it.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. Why does survivorship bias in the instrument universe count as a leakage problem, even though it doesn't involve any single time series leaking future information into the past?</summary>
     <div class="tl-answer">
-    Survivorship bias leaks through which rows (instruments) are included in the test at all, rather
-    than through what any one row's feature values contain. Building a universe from "instruments that
-    are tradeable today" silently excludes anything that was delisted, defaulted, or discontinued along
-    the way — and those excluded cases are disproportionately the historical scenarios where a strategy
-    would have performed worst. The backtest still produces a technically well-computed result on the
-    instruments it does include, but the universe itself has quietly removed the strategy's own
-    worst-case history, producing a result systematically better than what a live system operating in
-    real time, with no foreknowledge of which instruments would survive, would actually have
-    experienced.
-    </div>
+    The leak is in which instruments are included, not in what any row says. A universe of "what is tradeable today" uses knowledge of who survived, which nobody had at the time. It drops the delisted, defaulted and discontinued, which are disproportionately the cases where the strategy would have done worst. So the backtest looks better than live trading would have.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q6. Why isn't storing "the current version of a historical data series" sufficient for reproducibility, and what's the practical fix?</summary>
     <div class="tl-answer">
-    Many macro and fundamental series are revised after their initial publication — preliminary prints
-    get restated, financials get corrected, and even price series can be adjusted retroactively. If only
-    the current, fully-revised vintage of a series is stored, a feature computed "as of" some historical
-    date using that current vintage is not the same feature a live system on that historical date could
-    have actually computed, because the live system only ever had access to the preliminary numbers
-    available at that time. The practical fix is keeping (or being able to reconstruct) point-in-time
-    snapshots of the data — the exact vintage as it stood at each historical date — rather than relying
-    on a single, continuously-updated copy of "the historical series."
-    </div>
+    Many series are revised after publication. A feature "as of" a past date, built from today's version, is not what a live system could have computed then, because it only had the preliminary numbers. The fix is to keep, or be able to rebuild, snapshots of the data exactly as it stood at each date.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Marcos López de Prado, <em>Advances in Financial Machine Learning</em> (Wiley, 2018) — Chapter 5, "Fractionally Differentiated Features," discusses converting non-stationary raw series into stationary features without discarding all memory of the level; Chapter 11 covers backtesting pitfalls including leakage more broadly.</li>
-    <li>Elroy Dimson, Paul Marsh &amp; Mike Staunton, <em>Triumph of the Optimists: 101 Years of Global Investment Returns</em> (Princeton University Press, 2002) — the standard reference for how survivorship bias distorts long-run return studies when failed markets/instruments are excluded from the dataset.</li>
-    <li>Federal Reserve Bank of St. Louis, ALFRED (ArchivaL Federal Reserve Economic Data) — the standard practitioner tool for retrieving a macro series exactly as it was published on a given historical date, rather than its current, revised value.</li>
-    <li>Sam Savage, <em>The Flaw of Averages</em> (Wiley, 2009) — an accessible, non-mathematical treatment of how plans built on single average values go systematically wrong; a looser cousin of this lesson's summary-statistic traps, not a treatment of lookahead itself.</li>
+    <li>
+    Marcos López de Prado, <em>Advances in Financial Machine Learning</em> (Wiley, 2018): Chapter 5, "Fractionally Differentiated Features", on making a series stationary without losing all memory of its level; Chapter 11 on backtesting pitfalls, including leakage.
+  </li>
+    <li>
+    Elroy Dimson, Paul Marsh &amp; Mike Staunton, <em>Triumph of the Optimists: 101 Years of Global Investment Returns</em> (Princeton University Press, 2002): the standard reference on how survivorship bias distorts long-run return studies.
+  </li>
+    <li>
+    Federal Reserve Bank of St. Louis, ALFRED (ArchivaL Federal Reserve Economic Data): retrieves an economic series exactly as it was published on a given past date.
+  </li>
+    <li>
+    Sam Savage, <em>The Flaw of Averages</em> (Wiley, 2009): a non-mathematical book on how plans built on single averages go wrong. Related, but not about lookahead.
+  </li>
   </ul>
   </details>
 

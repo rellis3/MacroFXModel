@@ -30,10 +30,12 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Options in Practice · Lesson 4 of 8</div>
   <h1 class="tl-title">From View to Trade: Choosing the Expiry and Strike</h1>
-  <p class="tl-dek">Being right about direction is the easy half. An option only pays if you are right about how far, by when, and by more than the market has already charged you for.</p>
+  <p class="tl-dek">
+    Being right about direction is not enough. An option pays only if you are right about how far, by when, and by more than the market has already charged you for.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT — a way to choose between contracts, not a signal and not advice</span>
-    <span>~35 min read</span>
+    <span>~27 min read</span>
     <span>Prereqs: <a href="options-four-positions.html">The Four Option Positions</a>, <a href="black-scholes.html">Black-Scholes-Merton</a></span>
   </div>
 
@@ -54,12 +56,24 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>A view has four parts: <strong>direction</strong>, <strong>size</strong> of the move, <strong>time window</strong>, and how <strong>confident</strong> you are. An option price already contains the market's own guess at the size and the timing, so direction alone is not an edge.</li>
-      <li>The market's guess is readable. One standard deviation over the life of the option is \(M_1 = S\sigma\sqrt{\tau}\), and the at-the-money straddle costs about \(0.8\,M_1\). On a $100 stock at 22% implied volatility, 28 days gives \(M_1\) = $6.09 and a straddle of $4.86.</li>
-      <li>The test for any strike: the breakeven distance divided by \(M_1\), call it \(R\). An at-the-money option sits near \(R \approx 0.4\) at every expiry. Out-of-the-money strikes need a larger \(R\), so "cheap" options ask for bigger moves: a 5% out-of-the-money 56-day call needs \(R\) = 0.77.</li>
-      <li>Choose the expiry to outlast your window with room to spare, not to match it. A 28-day call loses 1.84% of its value a day to theta; the 56-day call loses 0.93%. If your move arrives late, the shorter option may already be dead.</li>
-      <li>Check the volatility you are paying against what you expect to be realised, and check costs. A 56-day at-the-money call bought at 22% costs 21% more than the same call at your 18% forecast, and a $0.05 spread is 22.6% of a 22-cent option.</li>
-      <li><strong>Real-world episode:</strong> Netflix, 20 April 2022. Its first fall in subscribers in over a decade sent the shares down about 35% in a day, more than three times the move that an options-analytics firm said the options were pricing (about 10%). Implied moves are averages, not ceilings.<!-- DESK:START --> Nothing in this lesson has been tested as a trading rule on this desk.<!-- DESK:END --></li>
+      <li>
+    A view has four parts: <strong>direction</strong>, <strong>size</strong>, <strong>time window</strong> and <strong>confidence</strong>. The option price already contains the market's guess at size and timing.
+  </li>
+      <li>
+    You can read that guess. One standard deviation is \(M_1 = S\sigma\sqrt{\tau}\), and the at-the-money straddle costs about \(0.8\,M_1\).
+  </li>
+      <li>
+    Score any strike by \(R\): the breakeven distance divided by \(M_1\). At the money it is about 0.4. "Cheap" far-out strikes need a bigger move.
+  </li>
+      <li>
+    Choose an expiry that outlasts your window. If the move comes late, the shorter option may already be dead.
+  </li>
+      <li>
+    Check the volatility you pay for and the costs. A $0.05 spread is 22.6% of a 22-cent option.
+  </li>
+      <li>
+    <strong>Real-world episode:</strong> Netflix fell about 35% on 20 April 2022. One options-analytics firm said the options were pricing about 10%. Implied moves are averages, not ceilings.<!-- DESK:START --> Nothing in this lesson has been tested as a trading rule on this desk.<!-- DESK:END -->
+  </li>
     </ul>
   </div>
 
@@ -118,23 +132,10 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    Most beginners meet options as a cheaper way to be bullish or bearish. They pick a direction, glance at a few
-    prices, and buy whichever contract looks affordable. Then the stock goes the right way and the position loses
-    money. Nothing was broken: the trade was never a direction bet. It was a bet on direction, size and timing, all
-    at once, bought at a price that already assumed an answer to the last two.
+    Many beginners use options as a cheaper way to be bullish or bearish. They pick a direction and buy whatever looks affordable. Then the stock goes the right way and they still lose money. The trade was a bet on direction, size and timing all at once, and the price already assumed an answer to the last two.
   </p>
   <p>
-    The earlier lessons in this group gave you the parts: <a href="options-four-positions.html">the four positions</a>,
-    <a href="black-scholes.html">how a price is built</a>, <a href="theta-decay.html">why time decay accelerates</a>
-    and <a href="vega-volatility-surface.html">why volatility matters</a>. This lesson is the step in between: given a
-    view, how do you choose <em>which</em> contract, and how do you know whether you are being paid for taking it? Later
-    in this series the same machinery is used for spreads, for selling premium and for hedging.
-  </p>
-  <p>
-    A warning that experienced traders repeat for good reason: options punish loose thinking. A stock trade with a
-    sloppy view is wrong by the size of the miss. An option trade with a sloppy view can be wrong when the stock
-    does exactly what you said, because the contract had the wrong expiry, the wrong strike, or was bought when volatility
-    was at its highest. The aim here is to name each of those traps and put a number on it before you trade.
+    Earlier lessons gave you the parts: <a href="options-four-positions.html">the four positions</a>, <a href="black-scholes.html">how a price is built</a>, <a href="theta-decay.html">why time decay accelerates</a> and <a href="vega-volatility-surface.html">why volatility matters</a>. This one uses them to answer a practical question: given a view, <em>which</em> contract fits it, and are you overpaying?
   </p>
 
   <div class="tl-box intuition">
@@ -142,16 +143,11 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>The premium is a bookmaker's quote, so ask what it assumes</h3>
     <p>
-      Imagine a bookmaker offers odds on "the stock ends the month above 104". The odds were not chosen at random. They
-      encode how far the bookmaker thinks the price will move and how likely each outcome is. You do not win by agreeing
-      with the bookmaker. You win only if your own estimate is better than theirs by more than their margin.
-    </p>
+    A bookmaker offers odds on "the stock ends the month above 104". Those odds contain the bookmaker's own estimate of how far the price will move. You do not win by agreeing with it. You win only if your estimate is better by more than the bookmaker's margin.
+  </p>
     <p style="margin-bottom:0">
-      An option works the same way. Its premium is the market's quote for a range of outcomes, scaled by implied volatility
-      and time. Choosing a trade is therefore two steps. First, read what the quote assumes: the typical move, the
-      breakeven, the daily cost of waiting. Second, compare that with your own numbers for direction, size and timing.
-      If your numbers are not different enough to cover the margin, the right trade is no trade.
-    </p>
+    An option premium is the same kind of quote. First read what it assumes: the typical move, the breakeven, the daily cost of waiting. Then compare that with your own numbers. If they are not different enough to cover the margin, the right trade is no trade.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 02</span></div>
@@ -182,120 +178,47 @@
   </div>
 
   <p>
-    <strong>1. The market's expected move.</strong> Options are priced from a volatility number and a time. For a stock
-    with spot \(S\), the standard deviation of the price at expiry, if volatility is \(\sigma_{imp}\) per year and \(\tau\)
-    years remain, is approximately:
+    <strong>1. The market's expected move.</strong> \(M_1\) in the build-up is one standard deviation of the price at expiry. For a $100 stock with 22% implied volatility and 28 days left (\(\tau = 28/365\)), \(M_1 = 100 \times 0.22 \times 0.277 =\) <strong>$6.09</strong>, or 6.1% of the price. About two thirds of outcomes are expected within that distance either way. That is the funnel in the picture above.
   </p>
-  <div class="tl-math">\[ M_1 = S\,\sigma_{imp}\sqrt{\tau} \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>M₁</code><span>one standard deviation of the price move at expiry, in price units</span></div>
-    <div class="tl-eq-chip c2"><code>σ_imp</code><span>implied volatility, per year, as a decimal (0.22 = 22%)</span></div>
-    <div class="tl-eq-chip c3"><code>√τ</code><span>square root of the time left in years; four times the time doubles the move</span></div>
-  </div>
+
   <p>
-    With \(S = 100\), \(\sigma_{imp} = 22\%\) and 28 days (\(\tau = 28/365\)), \(M_1 = 100 \times 0.22 \times 0.277 =\)
-    <strong>$6.09</strong>, which is 6.1% of spot. Roughly two thirds of outcomes are expected inside that band,
-    and one third outside it. That is the funnel in the picture above.
-  </p>
-  <p>
-    <strong>2. The straddle is the quote for "how far".</strong> A call plus a put at the same strike pays the absolute
-    size of the move. For a normally distributed move the average absolute value is \(\sqrt{2/\pi} \approx 0.80\) standard
-    deviations, so:
-  </p>
-  <div class="tl-math">\[ \text{ATM straddle} \approx \sqrt{\tfrac{2}{\pi}}\,S\,\sigma_{imp}\sqrt{\tau} \approx 0.8\,M_1 \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>√(2/π)</code><span>0.798, the average of |z| for a standard normal z</span></div>
-    <div class="tl-eq-chip c2"><code>straddle</code><span>at-the-money call plus put, same strike and expiry</span></div>
-    <div class="tl-eq-chip c4"><code>≈</code><span>very close when interest is zero and the move is small</span></div>
-  </div>
-  <p>
-    Check it with the same inputs: \(0.798 \times 6.09 =\) $4.86, and Black-Scholes with a 2% rate gives
-    $4.86. The match is the reason traders quote "the implied move" straight off the straddle. It is also why
-    half the straddle, about \(0.4\,M_1\), is the price of an at-the-money call or put.
+    <strong>2. The straddle quotes "how far".</strong> A straddle is a call plus a put at the same strike, so it pays the size of the move in either direction. The average move is about 0.8 of a standard deviation: \(0.798 \times 6.09 =\) $4.86. Black-Scholes with a 2% interest rate also gives $4.86, which is why traders read "the implied move" straight off the straddle. An at-the-money call or put alone costs about half of it, roughly \(0.4\,M_1\).
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>The straddle price is what the market charges for "the stock will move, I do not know which way". If it costs $4.86, the market is saying "we expect it to end up around $4.86 away from where it is now, on average". If your idea is that it only goes up $4, the market has already priced a bigger jump than your idea.</p>
-  </div>
-
-  <p>
-    <strong>3. Breakeven and the selection ratio \(R\).</strong> For a call, premium \(C\) paid, the position is profitable
-    at expiry once \(S_\tau > K + C\). The move needed from today's spot, relative to the market's typical move, is:
+    <p>
+    The straddle price is what the market charges for "the stock will move, I do not know which way". At $4.86, it expects the stock to end up about $4.86 away from here, on average. If your idea is only a $4 rise, the market has already priced a bigger move than yours.
   </p>
-  <div class="tl-math">\[ R = \frac{(K + C) - S}{S\,\sigma_{imp}\sqrt{\tau}} \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>R</code><span>breakeven distance measured in implied moves (0.4 = ordinary, 1 = needs a surprise)</span></div>
-    <div class="tl-eq-chip c2"><code>K + C</code><span>strike plus premium: where spot must be at expiry for zero profit</span></div>
-    <div class="tl-eq-chip c3"><code>S</code><span>today's spot price</span></div>
-  </div>
-
-  <div class="tl-formula-parts">
-    <div class="tl-fp blue">
-      <div class="tl-fp-term">m = B − S</div>
-      <div class="tl-fp-name">What you need</div>
-      <div class="tl-fp-desc">The move required to break even at expiry, in price units</div>
-    </div>
-    <div class="tl-fp amber">
-      <div class="tl-fp-term">M₁</div>
-      <div class="tl-fp-name">What the market expects</div>
-      <div class="tl-fp-desc">One standard deviation of the move, from implied volatility and time</div>
-    </div>
-    <div class="tl-fp purple">
-      <div class="tl-fp-term">R = m / M₁</div>
-      <div class="tl-fp-name">The ratio you compare</div>
-      <div class="tl-fp-desc">Lower is easier to reach. Your own expected move should clear it with room to spare</div>
-    </div>
   </div>
 
   <p>
-    At the money, \(C \approx 0.4\,M_1\) and the strike equals spot, so \(R \approx 0.4\) <em>whatever the expiry</em>. The
-    56-day call has \(R =\) 0.42 and the 28-day call \(R =\) 0.41. Moving the strike out of the money adds
-    the strike distance to the numerator while the premium shrinks only slowly, so \(R\) rises with distance. That is the whole
-    reason cheap options are not good value by default: you pay less because the market thinks you are less likely to get there.
+    <strong>3. The breakeven and the ratio \(R\).</strong> A call bought for \(C\) makes money at expiry once the stock is above \(B = K + C\), the strike plus the premium. \(R\) measures how far away that is in typical moves: \(R = (B - S)/M_1\).
   </p>
 
   <p>
-    <strong>4. The daily cost of waiting.</strong> Theta, the daily decay, is the rent from the
-    <a href="theta-decay.html">Theta Decay</a> lesson. What matters for choosing an expiry is not theta in dollars but theta as a
-    share of what you paid, and what you would lose if you held the position flat while waiting:
+    At the money, \(R\) is about 0.4 <em>whatever the expiry</em>: 0.41 for the 28-day call and 0.42 for the 56-day call. Move the strike further out and the premium falls by less than the strike rises, so \(R\) goes up. Cheap options cost less because the market thinks you are less likely to get there.
+  </p>
+
+  <p>
+    <strong>4. The daily cost of waiting.</strong> Theta is the value an option loses each day (see <a href="theta-decay.html">Theta Decay</a>). To compare expiries, look at theta as a share of the premium, \(d\), and at what you would lose by waiting \(h\) days while the stock stands still:
   </p>
   <div class="tl-math">\[ d = \frac{|\Theta|}{C} \qquad\qquad \text{cost of waiting } h \text{ days} = C(S,\tau) - C(S,\tau - h/365) \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>d</code><span>fraction of the premium lost per day to time decay, spot unchanged</span></div>
-    <div class="tl-eq-chip c2"><code>Θ</code><span>theta per day from Black-Scholes, in dollars</span></div>
-    <div class="tl-eq-chip c3"><code>h</code><span>days you expect to wait before your view plays out</span></div>
-  </div>
+  
   <p>
-    For the at-the-money 28-day call, \(d =\) 1.84% per day. For the 56-day call, \(d =\) 0.93%. If the stock goes nowhere
-    for your 28-day window, the 56-day call still has $2.51 of its original $3.59 premium to sell; you lose $1.08.
-    The 28-day call is worth zero if spot ends at the strike.
+    The at-the-money 28-day call loses 1.84% of its premium a day; the 56-day call loses 0.93%. If the stock goes nowhere for 28 days, the 56-day call still has $2.51 of its $3.59, so you lose $1.08. The 28-day call is worth zero if the stock ends at the strike.
   </p>
 
   <p>
-    <strong>5. Your own expected value.</strong> The only reason to buy an option is that your numbers differ from the
-    market's. Suppose you think the stock drifts at an annual rate \(\mu\) and will actually move with volatility
-    \(\sigma_r\). Then for an option held to expiry the expected payoff of a call under your view, with
-    \(\ln S_\tau\) normally distributed, is:
+    <strong>5. Your own expected value.</strong> The reason to buy is that your numbers differ from the market's. Say you expect the stock to drift at \(\mu\) a year and to move with volatility \(\sigma_r\). For a call held to expiry, your average payoff is:
   </p>
   <div class="tl-math">\[ \mathbb{E}\big[(S_\tau - K)^+\big] = S\,e^{\mu\tau}\,N(d_1^{*}) - K\,N(d_2^{*}),\qquad d_{1}^{*} = \frac{\ln(S/K) + (\mu + \tfrac12\sigma_r^2)\tau}{\sigma_r\sqrt{\tau}},\; d_2^{*} = d_1^{*} - \sigma_r\sqrt{\tau} \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>μ</code><span>your forecast of the stock's annual drift (set by your target price)</span></div>
-    <div class="tl-eq-chip c2"><code>σ_r</code><span>your forecast of realised volatility over the window</span></div>
-    <div class="tl-eq-chip c3"><code>N(·)</code><span>the standard normal cumulative distribution</span></div>
-    <div class="tl-eq-chip c4"><code>d₁*, d₂*</code><span>the Black-Scholes d-terms, but built from your \(\mu\) and \(\sigma_r\) rather than the market's \(r\) and \(\sigma_{imp}\)</span></div>
-  </div>
+  
   <p>
-    This is Black-Scholes with the market's inputs swapped for yours and no discounting. Your <strong>edge</strong> is that
-    expected payoff minus the premium and the spread. Set your inputs equal to the market's (drift equal to the interest rate,
-    volatility equal to \(\sigma_{imp}\)) and the edge falls to roughly minus the spread: the 56-day at-the-money call has an expected P&amp;L of about
-    minus $0.04 per share. Every dollar of expected profit has to come from a difference between your numbers and the market's,
-    and the calculator below lets you see how large that difference has to be.
+    This is Black-Scholes with your drift and volatility in place of the market's, and no discounting. \(N(\cdot)\) is the normal cumulative distribution. Your <strong>edge</strong> is that payoff minus the premium and the spread. Put the market's own inputs back in and the edge is roughly minus the spread: about minus $0.04 a share for the 56-day at-the-money call. All the expected profit comes from the gap between your numbers and the market's.
   </p>
   <p>
-    The calculator uses a slightly fuller version that you can exit early: it values the option on your exit day with
-    Black-Scholes at the same implied volatility, averaging over the same lognormal view. It is a model of a
-    <em>belief</em>, not a forecast.
+    The calculators below also let you exit early. They value the option on your exit day at the same implied volatility. They model a <em>belief</em>; they do not forecast.
   </p>
 
   <div class="tl-symbols">
@@ -318,22 +241,15 @@
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>Choosing the expiry, the strike and the price you pay</h2>
   <p>
-    The five numbers below, taken in order, turn a view into a contract. None is a trading signal. Each is a way to
-    check that the contract fits the view and that you are not overpaying for the privilege.
+    None of these checks is a trading signal. They tell you whether the contract fits the view and whether you are overpaying.
   </p>
 
   <h3>The expiry: outlast your window, do not match it</h3>
   <p>
-    Your view has a window: "within about four weeks". Dates slip. The catalyst arrives late, or the move
-    starts and then stalls. If the option expires on the day the window ends, any delay turns a correct view into a total
-    loss. An expiry beyond the window, say twice as far out, gives timing error somewhere to go. That
-    is a rule of thumb rather than a law. The right cushion depends on how sure you are of the timing and what the extra time costs.
+    Your window might be "within about four weeks". Dates slip. If the option expires the day the window ends, any delay turns a correct view into a total loss. A rule of thumb is to go about twice as far out. The right cushion depends on how sure you are of the timing and what the extra time costs.
   </p>
   <p>
-    Extra time costs money, but less than it first looks. A longer option costs more in total, yet it loses a smaller
-    <em>share</em> of itself each day, and you only pay for the days you actually hold it. In our example (spot 100,
-    22% implied volatility, at the money) the 28-day call is $2.51 and loses 1.84% a day. The 56-day call is
-    $3.59 and loses 0.93% a day. If you sell on day 28 the longer option has kept most of its time value.
+    A longer option costs more in total but loses a smaller <em>share</em> each day, and you can sell what is left. At the money, the 28-day call is $2.51 and the 56-day call is $3.59. Sell on day 28 and the longer one has kept most of its time value.
   </p>
 
   <div class="tl-chart interactive">
@@ -352,18 +268,17 @@
       </div>
     </div>
     <div class="tl-readout">P&amp;L per share, % of premium: 7d <b id="ots-b-7">−1.23 (−100%)</b> · 14d <b id="ots-b-14">−1.76 (−100%)</b> · 28d <b id="ots-b-28">2.63 (105%)</b> · 56d <b id="ots-b-56">2.56 (71%)</b> · 90d <b id="ots-b-90">2.60 (57%)</b></div>
-    <div class="tl-hint">At-the-money calls, strike = spot = 100, implied volatility 22% and a 2% rate, held until the move arrives and sold at the Black-Scholes value (volatility unchanged). An option that has already expired is worth only its intrinsic value at expiry, with the stock still at 100. Drag "day the move arrives" past 28 and watch the 28-day bar fall to minus its premium.</div>
+    <div class="tl-hint">
+    At-the-money calls with strike and spot at 100, implied volatility 22% and a 2% rate, sold at the Black-Scholes value when the move arrives. An option that expires first ends with the stock still at 100, so it is worth nothing. Drag the day past 28 and watch the 28-day bar fall to minus its premium.
+  </div>
     <div class="tl-chart-caption">
-      On time, the 28-, 56- and 90-day options earn similar dollars, but the longer ones cost more cash and
-      earn less on each dollar. Late, only the longer ones survive. You are choosing how much to pay for protection against your own timing error.
-    </div>
+    On time, the 28-, 56- and 90-day options earn similar dollars, but the longer ones earn less on each dollar spent. Late, only the longer ones survive. The extra cost is protection against your own timing error.
+  </div>
   </div>
 
   <h3>The strike: how far the stock has to go</h3>
   <p>
-    A strike is a trade between price and distance. A lower strike (for a call) costs more and breaks even sooner. A higher
-    strike costs less and needs more. The table lists six strikes on the same 56-day call, scored with \(R\), the breakeven in
-    implied moves, and with the model's own chance of finishing beyond breakeven.
+    A lower call strike costs more and breaks even sooner. A higher one costs less and needs a bigger move. Here are six strikes on the same 56-day call.
   </p>
 
   <div class="tp-wrap"><table class="tp-tab tp-ladder">
@@ -376,13 +291,12 @@
       <tr><td class="tp-rl" style="font-family:'DM Mono',monospace">110</td><td>0.15</td><td>0.66</td><td>110.66</td><td>10.7%</td><td>1.24</td><td>11.9%</td><td>7.6%</td></tr>
       <tr><td class="tp-rl" style="font-family:'DM Mono',monospace">115</td><td>0.06</td><td>0.22</td><td>115.22</td><td>15.2%</td><td>1.77</td><td>4.9%</td><td>22.6%</td></tr>
     </tbody></table></div>
-  <div class="tp-note">Spot 100, 56 days, implied volatility 22%, interest 2%, no dividends. "Model chance" is the risk-neutral probability from the pricing model (the same \(N(d_2)\) idea as in the <a href="options-four-positions.html">four positions</a> lesson), not a forecast. Delta is only a rough stand-in for it.</div>
+  <div class="tp-note">
+    Spot 100, 56 days, implied volatility 22%, interest 2%, no dividends. "Model chance" comes from the pricing model (the \(N(d_2)\) idea in the <a href="options-four-positions.html">four positions</a> lesson). It is not a forecast, and delta is only a rough stand-in for it.
+  </div>
 
   <p>
-    Read down the \(R\) column. The at-the-money call needs 0.42 of a typical move. The 5% out-of-the-money call needs
-    0.77, and the 15% out-of-the-money call needs 1.77, almost two typical moves, for a model chance of about 4.9%. A far strike has
-    a high percentage return if it works and a very low chance of working. It also has the widest spread relative
-    to its price, the last column: a $0.05 spread costs 22.6% of the 115 call's premium before the stock has moved at all.
+    Read down the \(R\) column. The at-the-money call needs 0.42 of a typical move. The 5% out-of-the-money call needs 0.77. The 15% one needs 1.77, almost two typical moves, with a model chance of about 4.9%. A far strike pays a high percentage if it works, but it rarely works. Its spread also hurts most: $0.05 is 22.6% of the 115 call's premium.
   </p>
 
   <div class="tl-chart interactive">
@@ -407,34 +321,24 @@
     <div class="tl-readout">Premium $<b id="ots-a-prem">3.59</b> · delta <b id="ots-a-delta">0.53</b> · theta <b id="ots-a-theta">−0.033</b> per day (<b id="ots-a-thp">0.93</b>% of premium)</div>
     <div class="tl-readout">Breakeven at expiry <b id="ots-a-be">103.59</b> (<b id="ots-a-mv">3.6</b>% above spot, R = <b id="ots-a-R">0.42</b>) · breakeven on your exit day <b id="ots-a-beh">101.86</b></div>
     <div class="tl-readout">Your view: chance in profit <b id="ots-a-pp">65.5</b>% · expected P&amp;L net of a $0.05 spread $<b id="ots-a-ev">2.06</b> · the same call at 18% volatility would cost $<b id="ots-a-bv">2.96</b></div>
-    <div class="tl-hint">Fixed in this chart: spot 100, interest 2%, your view is that the stock reaches 104 on day 28 with 18% realised volatility. The curve is the position's profit and loss on your exit day (day 28, or expiry if sooner), valued by Black-Scholes at the implied volatility you choose. Blue shading is the market's ±1 standard deviation range over that period.</div>
+    <div class="tl-hint">
+    Fixed here: spot 100, interest 2%, and a view that the stock reaches 104 on day 28 with 18% realised volatility. The curve is your profit or loss on exit day (day 28, or expiry if sooner). Blue shading is the market's ±1 standard deviation range over that period.
+  </div>
     <div class="tl-chart-caption">
-      Slide the strike up and the breakeven moves out of reach of your target while the premium falls: cheap, and right
-      only if the stock overshoots. Slide implied volatility up and every option gets dearer, while your own forecast has not changed, so the expected P&amp;L shrinks.
-    </div>
+    Slide the strike up: the premium falls, but the breakeven moves beyond your target. Slide implied volatility up: every option gets dearer while your forecast stays the same, so the expected P&amp;L shrinks.
+  </div>
   </div>
 
   <!-- DESK:START --><div class="tl-desktool">🛠 On the desk: <a href="../../expected-moves.html">Expected moves</a> shows the desk's own model-based expected-move cone for each pair; comparing it with the options market's \(\sigma\sqrt{\tau}\) funnel from this lesson is the "your move against the market's move" check.</div><!-- DESK:END -->
 
   <h3>The volatility you are paying for</h3>
   <p>
-    Implied volatility is the one input you do not control, and it is not constant. Compare it with what has
-    recently been <em>realised</em> and with what you expect over the window. An option is a bet that realised movement will
-    be large enough to cover the implied level. If you buy at 22% and the stock then moves at 15%, you have paid for
-    movement that did not arrive. For a rough size of the overpayment, use vega:
+    Compare implied volatility with what the stock has recently <em>realised</em> and with what you expect. Buy at 22%, see the stock move at 15%, and you have paid for movement that never came. Vega, \(\nu\), is the price change per point of volatility. It gives a rough size for the overpayment:
   </p>
   <div class="tl-math">\[ C(\sigma_{imp}) - C(\sigma_{r}) \;\approx\; \nu\,(\sigma_{imp} - \sigma_{r}) \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>ν</code><span>vega: change in the option price per one unit of volatility (per point, divide by 100)</span></div>
-    <div class="tl-eq-chip c2"><code>σ_imp − σ_r</code><span>the gap between what you pay and what you expect to be delivered</span></div>
-  </div>
+  
   <p>
-    The 56-day at-the-money call has a vega of $0.156 per volatility point. A four-point gap, 22% against your 18%, is about
-    $0.62 by that rule, and the full repricing gives $3.59 against $2.96: the call costs 21% more than at your volatility.
-    Against the 15% the stock has recently realised, the gap is 44%. On average, implied volatility in
-    index options has tended to sit above the volatility realised afterwards, which is a headwind for buyers. The
-    <em>variance risk premium</em> lesson later in this series covers the evidence and its limits. It is an average, not a
-    prediction for any one trade.
+    The 56-day at-the-money call has a vega of $0.156 a point. Paying 22% when you expect 18% is four points, about $0.62. Full repricing gives $3.59 against $2.96: you pay 21% more than at your own volatility, and 44% more than at the 15% recently realised. On average, implied volatility in index options has tended to sit above what was realised afterwards, which works against buyers. That is an average, not a prediction for one trade. The <em>variance risk premium</em> lesson covers the evidence.
   </p>
 
   <div class="tl-box example">
@@ -442,29 +346,19 @@
     <div class="tl-box-label">Worked example (illustrative numbers)</div>
     <h3>Right direction, volatility crushed: an event call</h3>
     <p>
-      A stock is at $100 the day before it reports earnings. The 30-day at-the-money call costs $5.79 with implied volatility at 50%,
-      because the date of the report is inside the option's life. The company reports, the stock rises 5%, and the uncertainty
-      is resolved, so implied volatility drops to 30%. One day has passed (29 days left).
-    </p>
+    A stock is at $100 the day before earnings. The 30-day at-the-money call costs $5.79 at 50% implied volatility, because the report falls inside its life. The stock then rises 5%. The uncertainty is over, so implied volatility drops to 30%. There are 29 days left.
+  </p>
     <p>
-      The call is now worth $6.63, a gain of only $0.84 or 14%. Had implied volatility stayed at 50% the same 5% rise would have left it
-      worth $8.70, a gain of $2.90. The $2.07 difference is the <strong>volatility crush</strong>. And if the
-      stock had simply stayed at $100, the same fall in volatility would have taken the call to $3.45, a loss of −40% even though
-      nothing bad happened to the stock. The earnings move was priced in advance, so you only profit from the amount by which it exceeds what the market already charged.
-    </p>
+    The call is now worth $6.63, a gain of only $0.84, or 14%. At 50% volatility it would have been worth $8.70, a gain of $2.90. The $2.07 difference is the <strong>volatility crush</strong>. Had the stock stayed at $100, the call would have fallen to $3.45, a 40% loss with no bad news at all.
+  </p>
     <p style="margin-bottom:0">
-      Two lessons. When an event sits inside the option's life, you are buying the event's volatility and will lose it the moment the event passes. And
-      the right comparison for an event is the straddle price against your own estimate of the move.
-    </p>
+    If an event sits inside the option's life, you pay for its volatility and lose that once it passes. So compare the straddle price with your own estimate of the move.
+  </p>
   </div>
 
   <h3>Liquidity and costs</h3>
   <p>
-    You pay half the bid-ask spread to get in and half to get out. In dollars that is the same on a cheap and a dear
-    option, so as a share of the premium it is brutal on cheap contracts: $0.05 is 1.4% of a $3.59 option and 22.6% of a 22-cent one.
-    Check the quoted spread, the open interest and the day's volume before you look at anything else. As a working rule for
-    this lesson, not a market standard, treat a spread above about 5% of the premium as a cost that needs a reason. Wide spreads also mean the
-    mid-price is a guess, so work a limit order and know your price before you click.
+    You pay half the bid-ask spread going in and half coming out. On cheap contracts that is a large share: $0.05 is 1.4% of a $3.59 option and 22.6% of a 22-cent one. Check the spread, the open interest and the day's volume first. This lesson's working rule, not a market standard, is that a spread above about 5% of the premium needs a reason. With a wide spread the mid-price is a guess, so use a limit order.
   </p>
 
   <div class="tl-section-mark"><span>Section 04</span></div>
@@ -474,34 +368,41 @@
     <div class="tl-box-label">Worked example (illustrative numbers)</div>
     <h3>From "I think it goes up about 4%" to one contract</h3>
     <p>
-      An ETF, call it XYZ, trades at $100. You expect a re-rating on a known event and think it will be near $104 in about four weeks
-      (28 days), with a realised volatility around 18% (the last 20 days realised about 15%, you add a little for the event). The market's
-      options show 22% implied for every expiry. Interest 2%, no dividends, an option is quoted per share, the spread is $0.05, and your risk budget is $500.
-    </p>
+    An ETF, XYZ, trades at $100. You expect about $104 in four weeks (28 days) on a known event. You forecast 18% realised volatility: the last 20 days ran at about 15%, and you add a little for the event. The options show 22% implied at every expiry. Interest is 2%, there are no dividends, the spread is $0.05 a share and your risk budget is $500.
+  </p>
     <div class="tl-steps">
       <div class="tl-step"><div class="tl-step-num">1</div><div class="tl-step-body"><h4>Write the view in four parts</h4>
-        <p>Direction up. Size: +4% to $104. Window: 28 days. Confidence: moderate, so assume the timing can slip. No view on anything else.</p></div></div>
+        <p>
+    Direction: up. Size: +4%, to $104. Window: 28 days. Confidence: moderate, so the timing may slip.
+  </p></div></div>
       <div class="tl-step"><div class="tl-step-num">2</div><div class="tl-step-body"><h4>Read the market's quote</h4>
-        <p>\(M_1 = 100 \times 0.22 \times \sqrt{28/365} =\) $6.09, and the straddle is $4.86. Your +4% is smaller than the market's
-        typical move of 6.1% and about the size of its average move (4.9%). So your edge is that the centre sits
-        higher, not that the stock will move a lot.</p></div></div>
+        <p>
+    \(M_1 = 100 \times 0.22 \times \sqrt{28/365} =\) $6.09, and the straddle is $4.86. Your +4% is smaller than the typical move (6.1%) and a little below the average one (4.9%). So your edge is that the centre sits higher, not that the stock will move a lot.
+  </p></div></div>
       <div class="tl-step"><div class="tl-step-num">3</div><div class="tl-step-body"><h4>Choose the expiry</h4>
-        <p>A 28-day option ends on the day your window ends, so a late move kills it. Choose 56 days. The at-the-money call is $3.59, with delta 0.53,
-        theta $−0.033 a day (0.93% of premium) and vega $0.156 per point.</p></div></div>
+        <p>
+    A 28-day option dies the day your window ends. Choose 56 days. The at-the-money call is $3.59, with delta 0.53, theta $−0.033 a day (0.93% of premium) and vega $0.156 a point.
+  </p></div></div>
       <div class="tl-step"><div class="tl-step-num">4</div><div class="tl-step-body"><h4>Choose the strike</h4>
-        <p>The breakeven at expiry is $103.59, 3.6% above spot, \(R =\) 0.42. The 105 strike is cheaper ($1.66) but
-        breaks even at $106.66, above your target. The 95 strike is $6.64 and protects more, but ties up much more money. The at-the-money 100 strike balances them. On your exit day (28) its breakeven spot is only 101.86.</p></div></div>
+        <p>
+    The 100 strike breaks even at $103.59, 3.6% above spot, \(R =\) 0.42. The 105 strike is cheaper ($1.66) but breaks even at $106.66, above your target. The 95 strike costs $6.64 and ties up much more money. Choose 100. On day 28 its breakeven is only 101.86.
+  </p></div></div>
       <div class="tl-step"><div class="tl-step-num">5</div><div class="tl-step-body"><h4>Check what happens if you are right, and if you are flat</h4>
-        <p>If the stock is at 104 on day 28, the call is worth $5.09 and the trade makes $1.50 a share. If nothing happens, you lose $1.08 of the premium by day 28.</p></div></div>
+        <p>
+    With the stock at 104 on day 28, the call is worth $5.09 and you make $1.50 a share. If nothing happens, you lose $1.08 by day 28.
+  </p></div></div>
       <div class="tl-step"><div class="tl-step-num">6</div><div class="tl-step-body"><h4>Check volatility and costs</h4>
-        <p>At your 18% volatility the same call is worth $2.96, so you pay 21% for the gap. The $0.05 spread is 1.4% of the premium, acceptable. Under your view the chance of being in profit on day 28 is 65.5% and the expected P&amp;L is $2.06 a share.</p></div></div>
+        <p>
+    At your 18% volatility the call is worth $2.96, so you pay 21% extra. The spread is 1.4% of the premium, which is acceptable. Under your view the chance of profit on day 28 is 65.5% and the expected P&amp;L is $2.06 a share.
+  </p></div></div>
       <div class="tl-step"><div class="tl-step-num">7</div><div class="tl-step-body"><h4>Size it by the worst case</h4>
-        <p>Maximum loss is the whole premium: $3.59 a share, $358.68 for one contract of 100 shares. Against a $500 budget that is one contract, with $141.32 of budget left over.</p></div></div>
+        <p>
+    The most you can lose is the premium: $3.59 a share, or $358.68 for one contract of 100 shares. The $500 budget allows one contract, with $141.32 left over.
+  </p></div></div>
     </div>
     <p style="margin-bottom:0">
-      Notice what the numbers also say. If you had thought the stock would reach only $101, the same trade has an expected P&amp;L of $0.13
-      a share and a 42.6% chance of profit. A one-point edge barely covers the costs, and you would not do it.
-    </p>
+    Now suppose you expected only $101. The same trade has an expected P&amp;L of $0.13 a share and a 42.6% chance of profit. A one-point edge barely covers the costs, so you would not do it.
+  </p>
   </div>
 
   <div class="tl-box example">
@@ -509,9 +410,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>Compare five contracts on your own view</h3>
     <p>
-      The table prices five contracts from the numbers below. Strikes are set as a percentage of spot. Each contract is held to your exit day or to expiry,
-      whichever comes first. Start with the worked example's numbers, then change one thing at a time and watch which contract's expected P&amp;L falls first.
-    </p>
+    Strikes are set as a percentage of spot. Each contract is held to your exit day, or to expiry if that comes first. Start with the worked example, change one thing at a time, and watch which contract's expected P&amp;L falls first.
+  </p>
     <div class="tl-predict" data-answer="1.84" data-tol="0.5" data-unit="%">
       <div class="tl-predict-q"><strong>Predict first.</strong> The 28-day at-the-money call costs $2.51. Roughly what percentage of that premium does it lose per day to time decay, with the stock unchanged? Lock in a guess, then read the "Theta, % of premium per day" row for the first column.</div>
       <div class="tl-predict-reveal"><p><strong>About 1.8% a day.</strong> Theta is $−0.046 a day on a $2.51 premium, \(0.046/2.51 \approx 1.84\%\). The 56-day call loses 0.93%, half as much. The short option is not cheaper to hold, it is more expensive to hold per dollar. Now set the exit day to 42. The 28-day contracts expire first, so the 28-day at-the-money call's expected P&amp;L falls from $2.07 to $1.05, while the 56-day one only slips from $2.06 to $1.87.</p></div>
@@ -557,47 +457,31 @@
     <div class="tl-box-label">Real-world trading scenario (illustrative numbers)</div>
     <h3>A currency view: EUR/USD down 100 pips in three weeks</h3>
     <p>
-      EUR/USD is at 1.0800. You expect it to fall about 100 pips, to 1.0700, over roughly three weeks, on a central bank repricing. One-month
-      at-the-money implied volatility is 7.5%. To keep the arithmetic clean this example uses zero interest on both currencies. FX options
-      conventions (the New York 10:00 cut, premium in pips or per cent) come in the first lesson of this series.
-    </p>
+    EUR/USD is at 1.0800. You expect a fall of about 100 pips, to 1.0700, in roughly three weeks, as the market reprices a central bank. One-month at-the-money implied volatility is 7.5%. Interest is set to zero to keep the sums simple.
+  </p>
     <p>
-      The market's typical one-month move is \(M_1 = 1.0800 \times 0.075 \times \sqrt{30/365} = \) 232 pips, and the at-the-money straddle is
-      about 185 pips. Your 100-pip view is well inside that, the same shape as the share example. An at-the-money 30-day put costs about 93 pips and
-      breaks even at 1.0707, so it needs the 93-pip fall you expect, with \(R \approx\) 0.40.
-    </p>
+    The typical one-month move is \(M_1 = 1.0800 \times 0.075 \times \sqrt{30/365} = \) 232 pips, and the straddle is about 185 pips. Your 100 pips is well inside that. An at-the-money 30-day put costs about 93 pips and breaks even at 1.0707, just inside your target, with \(R \approx\) 0.40.
+  </p>
     <p style="margin-bottom:0">
-      The tempting cheaper trade is a put struck at your target, 1.0700. It costs about 51 pips, breaks even at 1.0649, and needs a 151-pip fall, \(R \approx\) 0.65. If the pair goes
-      exactly to your target at expiry, it pays <strong>nothing</strong> and you lose the whole 51 pips. A strike at the target is the classic error: you can be exactly right and still lose. Put the breakeven inside the move you expect, not the strike.
-    </p>
+    A put struck at your target, 1.0700, looks cheaper at about 51 pips. But it breaks even at 1.0649, a 151-pip fall, \(R \approx\) 0.65. If the pair ends exactly at your target at expiry, the put pays <strong>nothing</strong> and you lose all 51 pips. Put the breakeven inside the move you expect, not the strike at the end of it.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 05</span></div>
   <h2>It actually happened: Netflix, 20 April 2022</h2>
-  <p>
-    The implied move is the market's average guess for how far a stock will travel. This episode is a reminder that it is a
-    guide to the typical move, not a ceiling on the possible one.
-  </p>
 
   <div class="tl-story" id="story-1">
     <div class="tl-story-label">It actually happened</div>
     <h3>A report that moved the stock several implied moves in one day</h3>
     <p>
-      Netflix reported its first-quarter 2022 results after the US close on 19 April 2022. It had guided to adding about
-      2.5 million paying subscribers. It reported a loss of about 200,000, its first fall in subscribers in more than a decade.
-    </p>
+    Netflix reported first-quarter 2022 results after the US close on 19 April 2022. It had guided to about 2.5 million new paying subscribers. It lost about 200,000, its first fall in more than a decade.
+  </p>
     <p>
-      The options analytics firm ORATS put the move the options market was pricing at 10.3% either way. That is a single
-      vendor figure, not an exchange record, so treat it as approximate. On 20 April the shares closed down about 35%, at $226.19, taking
-      roughly $54 billion off the company's market value, according to Bloomberg's report that day, which called it the biggest one-day fall
-      since October 2004. That was a little over three times the quoted implied move.
-    </p>
+    The analytics firm ORATS put the options market's implied move at 10.3% either way. That is one vendor's figure, so treat it as approximate. On 20 April the shares closed down about 35%, at $226.19. Bloomberg reported about $54 billion of market value lost and the biggest one-day fall since October 2004. The move was a little over three times the implied one.
+  </p>
     <p style="margin-bottom:0">
-      Think about what that does to the strike choices from this lesson. A buyer of puts near the pre-report price was paid for a move that was much
-      larger than the average the premium assumed. A trader who sold a put 15% below the pre-report price, outside the roughly 10%
-      "expected move", found it deep in the money: the pre-report price was about $349, so that strike was near $296, against a close of $226. Being outside the expected move
-      did not make the strike safe. Gaps like this are why the later lessons on short premium and sizing exist.
-    </p>
+    A buyer of puts near the old price was paid for a far bigger move than the premium assumed. Now take someone who sold a put 15% below the old price of about $349. That strike, near $296, was outside the "expected move" of roughly 10%. The stock closed at $226, so the put was deep in the money. Being outside the expected move did not make it safe.
+  </p>
   </div>
 
   <div class="tl-chain">
@@ -612,38 +496,25 @@
     <div class="tl-chain-link end"><b>Outcome</b>A little over 3 times the quoted implied move; "outside the expected move" was not safe</div>
   </div>
   <p>
-    The starred link is this lesson's tool. The expected move is useful for choosing which contract fits a view and for noticing
-    when the market is charging a lot. It says nothing about how bad the tail can be.
+    The expected move helps you choose a contract and see when the market is charging a lot. It says nothing about how bad the extremes can be.
   </p>
-  <p class="tp-note">Sources for the episode: Netflix, first-quarter 2022 shareholder letter, 19 April 2022 (the subscriber figure); Bloomberg, 20 April 2022, report on the share fall (the 35% fall, the $226.19 close, about $54 billion of market value and the largest fall since October 2004). The guidance of about 2.5 million added subscribers comes from news reports at the time. The 10.3% options-implied move is from ORATS, "NFLX earnings crash had signs", 20 April 2022, a single source, so treat it as approximate; the ratio of about 3.4 is therefore also approximate. The strike arithmetic in the last paragraph is illustrative, not a record of anyone's trade.</p>
+  <p class="tp-note">
+    Sources: Netflix first-quarter 2022 shareholder letter, 19 April 2022 (subscribers); Bloomberg, 20 April 2022 (the 35% fall, the $226.19 close, about $54 billion, the largest fall since October 2004); news reports at the time (the 2.5 million guidance); ORATS, "NFLX earnings crash had signs", 20 April 2022 (the 10.3% implied move, a single source, so the ratio of about 3.4 is approximate). The put strike is illustrative, not a real trade.
+  </p>
 
   <div class="tl-box pitfall">
     <div class="tl-icon-badge red">⚠️</div>
     <div class="tl-box-label">Where the textbook version breaks</div>
     <h3>One volatility, a normal curve and no gaps</h3>
     <p style="margin-bottom:0">
-      Everything above prices every strike at one implied volatility and assumes a smooth, roughly normal move. Real markets quote a
-      different implied volatility for each strike (see <a href="implied-vol-smile-skew.html">The IV Smile &amp; Skew</a>), so out-of-the-money
-      options are priced differently from the flat-volatility numbers here. Real moves have fatter tails and gaps, as Netflix showed. Volatility itself moves
-      after you buy, which is why the charts hold it constant only for clarity. And equity options can be exercised early and pay dividends, which this lesson ignores.
-      Treat the numbers as the shape of the trade-offs, not as prices to trade at.
-    </p>
-  </div>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>The "expected move" is like a weather forecast that says "about 10 degrees warmer or colder than today". Most days it is right. But some days the weather does something far bigger, and if your plan only worked inside the forecast range, that day ruins it.</p>
+    This page uses one implied volatility for every strike and assumes smooth, roughly normal moves. Real markets quote a different volatility for each strike (see <a href="implied-vol-smile-skew.html">The IV Smile &amp; Skew</a>), prices gap, and volatility changes after you buy. Early exercise and dividends are ignored too. Use the numbers to understand the trade-offs, not as prices to trade at.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 06</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-    Professional option traders rarely say "I'm bullish, I'll buy a call". They say what they think the stock
-    does, how far and by when, and then ask what the market is charging for each piece. They think about
-    exposures in the Greeks, how many dollars per point of volatility or per day of decay, rather than in contracts. They look at implied volatility against
-    its own history and against realised volatility, they check the calendar for events inside the option's life, and they
-    write down the maximum loss before they enter. Where the premium looks too dear for the view, they often change the structure
-    (a spread, covered in the next lesson group) rather than pay full price. None of that makes the trade right, only deliberate.
+    Professionals rarely say "I'm bullish, I'll buy a call". They say how far and by when, then ask what the market charges for it. They compare implied volatility with its own history and with realised volatility, check the calendar for events, and write down the maximum loss first. If the premium looks too dear, they often change the structure, for example to a spread. None of this makes the trade right, only deliberate.
   </p>
 
   <div class="tl-box example">
@@ -651,14 +522,30 @@
     <div class="tl-box-label">Pre-trade options checklist</div>
     <h3>Eight questions to answer in writing before you click</h3>
     <div class="tl-steps">
-      <div class="tl-step"><div class="tl-step-num">1</div><div class="tl-step-body"><h4>What is the view, in four parts?</h4><p>Direction, size of the move, window, confidence. Also what would prove you wrong and by when.</p></div></div>
-      <div class="tl-step"><div class="tl-step-num">2</div><div class="tl-step-body"><h4>What is the market's quote?</h4><p>Compute \(M_1\) and the straddle for the expiry you are considering. Is your move bigger, or do you think the centre sits higher? Which?</p></div></div>
-      <div class="tl-step"><div class="tl-step-num">3</div><div class="tl-step-body"><h4>Does the expiry outlast the window?</h4><p>Leave room for a late move. Note theta as a share of premium per day, and what holding flat for your window would cost.</p></div></div>
-      <div class="tl-step"><div class="tl-step-num">4</div><div class="tl-step-body"><h4>Is the breakeven inside the move you expect?</h4><p>Check \(R\) and the breakeven against your target. Never set the strike at the target. Remember delta is an exposure, not a probability.</p></div></div>
-      <div class="tl-step"><div class="tl-step-num">5</div><div class="tl-step-body"><h4>What volatility are you paying?</h4><p>Implied against recent realised and against your forecast. Is there an event inside the option's life that will take volatility away when it passes?</p></div></div>
-      <div class="tl-step"><div class="tl-step-num">6</div><div class="tl-step-body"><h4>What does it cost to get in and out?</h4><p>Spread as a share of premium, open interest, volume. Use a limit order, and ask whether you could leave if you needed to.</p></div></div>
-      <div class="tl-step"><div class="tl-step-num">7</div><div class="tl-step-body"><h4>How big, by worst case?</h4><p>Size so that losing the whole premium (or the full defined risk) is an amount you chose in advance. Never size by margin or by contract count.</p></div></div>
-      <div class="tl-step"><div class="tl-step-num">8</div><div class="tl-step-body"><h4>What is the exit plan?</h4><p>A profit target, an exit if the thesis breaks, and a time stop: "if nothing has happened by day X, I close it". Write them before you trade.</p></div></div>
+      <div class="tl-step"><div class="tl-step-num">1</div><div class="tl-step-body"><h4>What is the view, in four parts?</h4><p>
+    Direction, size, window, confidence. Also what would prove you wrong, and by when.
+  </p></div></div>
+      <div class="tl-step"><div class="tl-step-num">2</div><div class="tl-step-body"><h4>What is the market's quote?</h4><p>
+    Work out \(M_1\) and the straddle for that expiry. Do you expect a bigger move, or a higher centre?
+  </p></div></div>
+      <div class="tl-step"><div class="tl-step-num">3</div><div class="tl-step-body"><h4>Does the expiry outlast the window?</h4><p>
+    Leave room for a late move. Note theta as a share of premium, and the cost of holding flat for your window.
+  </p></div></div>
+      <div class="tl-step"><div class="tl-step-num">4</div><div class="tl-step-body"><h4>Is the breakeven inside the move you expect?</h4><p>
+    Check \(R\) and the breakeven against your target. Never set the strike at the target.
+  </p></div></div>
+      <div class="tl-step"><div class="tl-step-num">5</div><div class="tl-step-body"><h4>What volatility are you paying?</h4><p>
+    Compare implied with recent realised and with your forecast. Will an event take volatility away when it passes?
+  </p></div></div>
+      <div class="tl-step"><div class="tl-step-num">6</div><div class="tl-step-body"><h4>What does it cost to get in and out?</h4><p>
+    Look at the spread as a share of premium, open interest and volume. Use a limit order. Could you get out if you needed to?
+  </p></div></div>
+      <div class="tl-step"><div class="tl-step-num">7</div><div class="tl-step-body"><h4>How big, by worst case?</h4><p>
+    Choose in advance an amount you can lose in full. Never size by margin or by number of contracts.
+  </p></div></div>
+      <div class="tl-step"><div class="tl-step-num">8</div><div class="tl-step-body"><h4>What is the exit plan?</h4><p>
+    A profit target, an exit if the idea breaks, and a time stop: "if nothing has happened by day X, I close it".
+  </p></div></div>
     </div>
   </div>
 
@@ -667,23 +554,23 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where choosing a contract quietly goes wrong</h3>
     <p>
-      <strong>Strike at the target.</strong> If the stock goes exactly where you said, the option pays nothing at expiry, and you lose the premium. Your breakeven must sit inside your expected move.
-    </p>
+    <strong>Strike at the target.</strong> If the stock goes exactly where you said, the option pays nothing at expiry and you lose the premium.
+  </p>
     <p>
-      <strong>Buying the cheap far-out strike because it is cheap.</strong> The price is low because the chance is low. Check \(R\) and the spread: a 15% out-of-the-money call needs almost two typical moves and gives nearly a quarter of its premium to a $0.05 spread in the example.
-    </p>
+    <strong>Buying a far-out strike because it is cheap.</strong> The price is low because the chance is low. The 15% out-of-the-money call needs almost two typical moves and gives nearly a quarter of its premium to a $0.05 spread.
+  </p>
     <p>
-      <strong>Matching the expiry to the window.</strong> A late move turns a correct view into a total loss. Time decay accelerates near expiry, so the short option is the most expensive per dollar to hold.
-    </p>
+    <strong>Matching the expiry to the window.</strong> A late move becomes a total loss. Time decay also speeds up near expiry, so the short option costs the most per dollar to hold.
+  </p>
     <p>
-      <strong>Paying peak volatility into an event.</strong> The option includes the event, and the event's volatility vanishes when it passes. A right call on an earnings move can still lose money.
-    </p>
+    <strong>Paying peak volatility into an event.</strong> The event's volatility vanishes once it passes, so a right call on earnings can still lose money.
+  </p>
     <p>
-      <strong>Treating delta as a probability.</strong> A 0.30 delta call is not a 30% chance of profit. Breakeven, not the strike, sets that, and the model's own chance is a different number again.
-    </p>
+    <strong>Treating delta as a probability.</strong> A 0.30 delta call does not have a 30% chance of profit. Profit depends on the breakeven, not the strike, and the model's own chance is a different number again.
+  </p>
     <p style="margin-bottom:0">
-      <strong>Sizing by contracts.</strong> One contract of a cheap option and one of an expensive one carry very different risk. Size by the maximum loss you have chosen to accept.
-    </p>
+    <strong>Sizing by contracts.</strong> One cheap contract and one expensive contract carry very different risk. Size by the maximum loss you accept.
+  </p>
   </div>
 
   <div class="tl-drill">
@@ -702,13 +589,27 @@
   <div class="tl-section-mark"><span>Section 07</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Write the view in four parts: direction, size, window, confidence.</strong> An option price contains the market's own answer to size and timing, so only the gap between your answers and its answers can be an edge.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Read the quote.</strong> The expected move is \(M_1 = S\sigma\sqrt{\tau}\) and the at-the-money straddle costs about \(0.8\,M_1\). Compare your target with both before looking at a single contract.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Score strikes by \(R\).</strong> The breakeven distance divided by \(M_1\) is about 0.4 at the money and climbs as you move out. A cheap strike is cheap because it needs a bigger move.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Let the expiry outlast the window.</strong> Longer options cost more cash but lose a smaller share a day and survive a late move. You pay for the days you hold, not the days you buy.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Check the volatility and the costs.</strong> Buying 22% when you expect 18% costs about 21% more. Events carry volatility that crushes afterwards. A spread that is 20% of the premium is the first thing to fix.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Your numbers are estimates.</strong> The expected value calculator turns beliefs into dollars, but a 4% target, an 18% forecast and a timing guess are all uncertain. A one-point edge barely covers the costs.</span></div>
-    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>Never put the strike at your target, and never treat the expected move as a ceiling.</strong> At the target the option pays nothing, and Netflix moved a little over three times the quoted implied move in a day. Size by the worst case.<!-- DESK:START --> Nothing in this lesson has been tested as a trading rule on this desk.<!-- DESK:END --></span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Write the view in four parts: direction, size, window, confidence.</strong> Only the gap between your numbers and the market's can be an edge.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Read the quote first.</strong> The expected move is \(M_1 = S\sigma\sqrt{\tau}\), and the at-the-money straddle costs about \(0.8\,M_1\).</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Score strikes by \(R\).</strong> It is about 0.4 at the money and climbs as you move out. A cheap strike needs a bigger move.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Let the expiry outlast the window.</strong> Longer options cost more cash, lose a smaller share a day and survive a late move.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Check the volatility and the costs.</strong> Buying at 22% when you expect 18% costs about 21% more. Event volatility vanishes afterwards.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Your numbers are estimates.</strong> The target, the volatility and the timing are all uncertain, and a one-point edge barely covers the costs.</span>
+  </div>
+    <div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>Never put the strike at your target, and never treat the expected move as a ceiling.</strong> Netflix moved a little over three times the quoted implied move in a day.<!-- DESK:START --> Nothing in this lesson has been tested as a trading rule on this desk.<!-- DESK:END --></span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 08</span></div>
@@ -716,57 +617,61 @@
   <details class="tl-quiz">
     <summary>Q1. You are right about direction and the option still loses money. Give three ways that can happen.</summary>
     <div class="tl-answer">
-      The move was smaller than the breakeven: the strike or premium was too far from the stock, for example a strike at the target.
-      The move arrived after the option expired or after time decay had eaten the premium. Or volatility fell after you bought (a
-      crush after an event), which can cancel the gain from a move that was priced in. Direction is only one of the three things the premium charges you for.
-    </div>
+    The move was too small to reach the breakeven, for example with a strike at the target. The move came too late, after the option expired or time decay had eaten the premium. Or volatility fell after you bought, as it does after an event, and cancelled the gain.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. A $50 stock has 30% implied volatility and 36 days to expiry. Estimate the one-standard-deviation move and the at-the-money straddle.</summary>
     <div class="tl-answer">
-      \(\tau = 36/365 = 0.0986\), \(\sqrt{\tau} = 0.314\). So \(M_1 = 50 \times 0.30 \times 0.314 \approx\) $4.71, and the straddle is about
-      \(0.8 \times 4.71 \approx\) $3.77. The at-the-money call or put is about half of that, roughly $1.93.
-    </div>
+    \(\tau = 36/365 = 0.0986\) and \(\sqrt{\tau} = 0.314\). So \(M_1 = 50 \times 0.30 \times 0.314 \approx\) $4.71, and the straddle is about \(0.8 \times 4.71 \approx\) $3.77. The at-the-money call or put is about half of that, roughly $1.90.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. Why is buying a call struck exactly at your price target usually a mistake?</summary>
     <div class="tl-answer">
-      At expiry the call is worth the amount spot is above the strike. If the stock ends exactly at your target the payoff is zero,
-      and you have paid the premium, so you lose all of it while being exactly right. The breakeven is the strike plus the premium, so the strike must be low enough that the breakeven sits inside the move you expect.
-    </div>
+    At expiry a call is worth the amount the stock is above the strike. If the stock ends exactly at your target, that is zero, and you lose the whole premium while being exactly right. The breakeven is strike plus premium, so choose a strike low enough to keep the breakeven inside the move you expect.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. Your view has a 28-day window. Why might a 56-day option be a better choice than a 28-day one, and what does it cost?</summary>
     <div class="tl-answer">
-      A 28-day option expires on the day your window ends, so any delay can leave it worthless. The 56-day option survives a late move.
-      It costs more cash ($3.59 against $2.51) and has more vega, but it loses a smaller share of itself per day (0.93% against 1.84%). If you sell on day 28 it keeps time
-      value you can recover. If your timing is exactly right the two do about the same, so the extra cost is insurance against timing error.
-    </div>
+    A 28-day option expires the day your window ends, so any delay can leave it worthless. The 56-day option survives a late move. It costs more cash ($3.59 against $2.51) but loses a smaller share a day (0.93% against 1.84%), and on day 28 you can sell the time value left. If your timing is exactly right the two do about the same in dollars, so the extra cost is insurance.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. A stock rises 5% after earnings and your call gains only 14%. What happened?</summary>
     <div class="tl-answer">
-      Implied volatility fell once the event was over. In the worked example the call bought at 50% implied volatility is repriced at 30% the next day, so most of the gain from the 5% rise is cancelled.
-      Before the event you paid for its volatility. Afterwards that volatility disappears, and what is left is the effect of the move alone.
-    </div>
+    Implied volatility fell once the event was over. In the worked example the call was bought at 50% and repriced at 30% the next day, which cancelled most of the gain from the 5% rise. You had paid for the event's volatility, and it disappeared.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q6. Why is a far out-of-the-money call usually not "cheap" even though its price is small?</summary>
     <div class="tl-answer">
-      Its low price reflects a low chance of finishing beyond the breakeven. In the example the 15% out-of-the-money 56-day call has \(R\) = 1.77, nearly two typical moves, and a model chance of about
-      4.9%. The bid-ask spread is also a large share of a tiny premium (22.6% for a $0.05 spread). Per dollar spent, the odds are poor, and costs take a bigger bite.
-    </div>
+    The price is low because the chance is low. The 15% out-of-the-money 56-day call has \(R\) = 1.77, nearly two typical moves, and a model chance of about 4.9%. A $0.05 spread also takes 22.6% of its small premium.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Fischer Black and Myron Scholes, <em>"The Pricing of Options and Corporate Liabilities"</em>, Journal of Political Economy 81(3), 1973, and Robert C. Merton, <em>"Theory of Rational Option Pricing"</em>, Bell Journal of Economics and Management Science 4(1), 1973 — the pricing model behind every number on this page.</li>
-    <li>John C. Hull, <em>Options, Futures, and Other Derivatives</em>, Pearson (many editions) — the standard textbook for the mechanics, the Greeks and the conventions.</li>
-    <li>Sheldon Natenberg, <em>Option Volatility and Pricing</em>, McGraw-Hill (2nd edition 2014) — the practitioner's guide to reading implied volatility and choosing positions.</li>
-    <li>Euan Sinclair, <em>Volatility Trading</em> (Wiley, 2nd edition 2013) and <em>Positional Option Trading</em> (Wiley, 2020) — a sceptical practitioner's view of edge, costs and sizing in options.</li>
-    <li>Lawrence G. McMillan, <em>Options as a Strategic Investment</em>, Prentice Hall Press (5th edition 2012) — a long catalogue of strategies and when each is used.</li>
-    <li>Joshua D. Coval and Tyler Shumway, <em>"Expected Option Returns"</em>, Journal of Finance 56(3), 2001, and Gurdip Bakshi and Nikunj Kapadia, <em>"Delta-Hedged Gains and the Negative Market Volatility Risk Premium"</em>, Review of Financial Studies 16(2), 2003 — empirical work on what index option buyers have earned on average. Read these before assuming an option bought at random is a fair bet.</li>
+    <li>
+    Fischer Black and Myron Scholes, <em>"The Pricing of Options and Corporate Liabilities"</em>, Journal of Political Economy 81(3), 1973, and Robert C. Merton, <em>"Theory of Rational Option Pricing"</em>, Bell Journal of Economics and Management Science 4(1), 1973: the pricing model used on this page.
+  </li>
+    <li>
+    John C. Hull, <em>Options, Futures, and Other Derivatives</em>, Pearson (many editions): the standard textbook.
+  </li>
+    <li>
+    Sheldon Natenberg, <em>Option Volatility and Pricing</em>, McGraw-Hill (2nd edition 2014): a practitioner's guide to implied volatility and choosing positions.
+  </li>
+    <li>
+    Euan Sinclair, <em>Volatility Trading</em> (Wiley, 2nd edition 2013) and <em>Positional Option Trading</em> (Wiley, 2020): a sceptical view of edge, costs and sizing.
+  </li>
+    <li>
+    Lawrence G. McMillan, <em>Options as a Strategic Investment</em>, Prentice Hall Press (5th edition 2012): a long catalogue of strategies.
+  </li>
+    <li>
+    Joshua D. Coval and Tyler Shumway, <em>"Expected Option Returns"</em>, Journal of Finance 56(3), 2001, and Gurdip Bakshi and Nikunj Kapadia, <em>"Delta-Hedged Gains and the Negative Market Volatility Risk Premium"</em>, Review of Financial Studies 16(2), 2003: what index option buyers have earned on average.
+  </li>
   </ul>
   </details>
 

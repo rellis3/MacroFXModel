@@ -17,13 +17,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Factor Models 4 of 5</div>
   <h1 class="tl-title">Arbitrage Pricing Theory</h1>
-  <p class="tl-dek">CAPM derives its one factor from an equation about how <em>every</em> investor behaves. Fama-French hand-picks specific factors because they empirically work. APT does neither: one much weaker assumption — no arbitrage — is enough to force expected returns into an approximately linear function of exposures to some small number of pervasive risk factors, without ever saying which factors, or how many.</p>
+  <p class="tl-dek">
+    CAPM gets its one factor from an assumption about how <em>every</em> investor behaves. Fama-French picks its factors because they have worked. Arbitrage Pricing Theory (APT) needs only one weaker assumption: no free lunches. That is enough to tie expected returns to a few shared risks, though it never says which ones.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT<!-- DESK:START --> — this repo builds real macro-surprise indices and a real multi-factor regression engine, but never joins them the way Chen-Roll-Ross does<!-- DESK:END --></span>
-    <span>~29 min read</span>
+    <span>~19 min read</span>
     <span>Prereqs: <a href="institutional-fama-macbeth.html">Fama-MacBeth</a> · <a href="taylor-rule.html">The Taylor Rule</a> · <a href="central-bank-policy.html">Central Bank Policy</a> (for the macro-surprise framing)</span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -38,13 +39,25 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>Arbitrage Pricing Theory (Ross, 1976) is derived from a <strong>no-arbitrage</strong> argument alone — far weaker than CAPM's full-market-equilibrium assumption — and concludes that expected returns must be approximately linear in exposures to some small number of pervasive risk factors: \(E[R_i] \approx R_f + \sum_k \beta_{ik}\lambda_k\).</li>
-      <li>APT is a <strong>framework, not a fitted model</strong>: unlike CAPM (one factor, derived) or Fama-French (specific named factors, chosen empirically), APT makes no claim about which factors or how many — you plug in a concrete choice of factors before it becomes a testable, specific model.</li>
-      <li>The argument: if a diversified portfolio's idiosyncratic risk has been averaged away, two diversified portfolios with <em>identical</em> factor exposures but <em>different</em> expected returns let you build a zero-investment, zero-risk portfolio with a nonzero expected return — a free lunch competitive trading competes away.</li>
-      <li>Chen, Roll & Ross (1986) gave APT its most useful concrete form: observable macroeconomic <strong>surprises</strong> — unexpected industrial production growth, unexpected inflation, unexpected changes in the term spread and the default spread, and a market-return residual — as the priced factors. Only the surprise carries a risk premium; the anticipated component is already in the price, exactly the logic this curriculum's Central Bank Policy lesson uses for rate decisions.</li>
-      <li>Worked example below: a 2-factor toy model (an industrial-production-surprise factor and an inflation-surprise factor) prices three toy assets at 6.75%, 5.85%, and 7.50% — arithmetic you can rerun by hand or in the live calculator.</li>
-      <li>APT's generality is also its weakness: because it doesn't specify the factors, there is no single, universally agreed "the APT model" the way there is a specific, standard Fama-French three-factor model.</li>
-      <li><strong>How it reached trading:</strong> Ross's 1976 no-arbitrage theory reached money management through Chen-Roll-Ross's 1986 macro factors and Roll &amp; Ross's own macro-factor risk models, and it is the logic behind every multi-factor risk model a desk runs today.</li>
+      <li>
+    APT (Ross, 1976) rests on <strong>no arbitrage</strong> alone, a far weaker assumption than CAPM's. It says expected returns are roughly the risk-free rate plus exposures times prices of risk: \(E[R_i] \approx R_f + \sum_k \beta_{ik}\lambda_k\).
+  </li>
+      <li>
+    It is a <strong>framework, not a fitted model</strong>. It doesn't say which factors to use, or how many. You have to choose them before you can test anything.
+  </li>
+      <li>
+    The argument: two diversified portfolios with <em>identical</em> factor exposures but <em>different</em> expected returns would give you a free lunch, and competitive trading would close the gap.
+  </li>
+      <li>
+    Chen, Roll &amp; Ross (1986) gave it a useful form: the factors are macro <strong>surprises</strong>, such as unexpected growth and unexpected inflation. Only the surprise carries a risk premium. The expected part is already in the price.
+  </li>
+      <li>
+    Worked example: a made-up two-factor model prices three toy assets at 6.75%, 5.85%, and 7.50%. You can rerun it by hand or in the live calculator.
+  </li>
+      
+      <li>
+    <strong>How it reached trading:</strong> through Chen-Roll-Ross's 1986 macro factors and Roll &amp; Ross's own risk models. The same logic sits behind the multi-factor risk models desks run today.
+  </li>
     </ul>
   </div>
 
@@ -130,72 +143,33 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters — three completely different ways to get a factor model</h2>
   <p>
-    This is the fourth lesson in a five-lesson sequence on factor models, and it sits in a
-    deliberately specific spot. <a href="institutional-capm.html">CAPM</a> derived a single
-    factor — the market portfolio — from an equilibrium argument about how every investor in
-    the economy behaves: if everyone is mean-variance optimizing and markets clear, the market
-    portfolio is the only priced factor, full stop, no choices left to make.
-    <a href="institutional-fama-french-carhart.html">Fama-French / Carhart</a> throws that
-    derivation out entirely and goes empirical instead: sort stocks by size, by
-    book-to-market, by momentum; keep whichever sorts earn a persistent excess average return;
-    call the winners factors. Three (or four) specific, named, fixed-in-advance factors, chosen
-    because they work, not because a theorem says they must exist.
+    This is the fourth of five lessons on factor models. A factor model explains an asset's return by its exposure to a few shared risks. The question is where those factors come from. <a href="institutional-capm.html">CAPM</a> derives one from theory. <a href="institutional-fama-french-carhart.html">Fama-French / Carhart</a> finds three or four in the data.
   </p>
   <p>
-    Arbitrage Pricing Theory does neither of those things, and that is the entire point of this
-    lesson. Ross (1976) starts from an assumption dramatically weaker than "every investor
-    behaves like a mean-variance optimizer holding the market portfolio" — he assumes only that
-    a well-diversified, zero-cost, zero-risk portfolio cannot have a nonzero expected return,
-    because if it did, competitive arbitrage trading would immediately exploit it and compete
-    the mispricing away. From that single assumption alone — no utility functions, no
-    market-clearing condition, no claim about what any individual investor holds — he derives
-    that expected returns must be <em>approximately linear</em> in exposures to some small
-    number of pervasive, systematic risk factors:
+    APT does neither. Ross (1976) assumes only this: a well-diversified portfolio that costs nothing and carries no risk cannot have a nonzero expected return, because traders would pile in until the gap closed. He says nothing about investors' preferences or what they hold. From that alone, expected returns must be <em>approximately linear</em> in exposures to a small number of shared risks.
   </p>
-  <div class="tl-math">\[ E[R_i] \approx R_f + \sum_{k=1}^{K} \beta_{ik}\,\lambda_k \]</div>
+  
   <p>
-    Read that equation carefully and notice what it does <em>not</em> say. It does not say what
-    \(K\) is. It does not say what the factors \(F_k\) actually are — macro variables, style
-    portfolios, statistical principal components, anything satisfying the underlying
-    assumptions would do. CAPM is a specific, one-factor theorem. Fama-French is a specific,
-    three-factor empirical model. APT is neither specific nor a single model — it is a
-    <strong>framework</strong> that becomes a specific, testable model only once someone plugs
-    in a concrete choice of factors. Plug in the market portfolio alone and APT nearly
-    degenerates back to something CAPM-like; plug in the Fama-French factors and APT
-    rationalizes them from a different, weaker set of assumptions; plug in macroeconomic
-    surprises, as Chen, Roll & Ross did in the lesson's most useful concrete example below, and
-    you get a genuinely different, macro-flavored factor model. All three are "an APT model" —
-    which is exactly the generality this lesson has to be honest about from the first
-    paragraph.
+    The theory doesn't say how many factors there are (\(K\)) or what they are. Plug in the market portfolio alone and you get something CAPM-like. Plug in the Fama-French factors and APT gives them a different justification. Plug in macro surprises, as Chen, Roll &amp; Ross did, and you get a macro factor model. All three are "an APT model".
   </p>
   <div class="tl-compare">
     <div class="tl-compare-card blue">
       <h4>CAPM — one factor, derived from equilibrium</h4>
       <p>
-        Assumes every investor is mean-variance optimizing and, in equilibrium, holds some
-        combination of the risk-free asset and the single market portfolio. That strong,
-        economy-wide assumption is exactly what pins down one factor (market excess return)
-        and one price of risk for it — no choice left for the researcher to make.
-      </p>
+    Assumes every investor trades off average return against variance and, in equilibrium, holds some mix of the risk-free asset and the market portfolio. That strong assumption leaves exactly one factor, the market, with one price of risk.
+  </p>
     </div>
     <div class="tl-compare-card green">
       <h4>Fama-French/Carhart — specific factors, chosen empirically</h4>
       <p>
-        No equilibrium derivation at all. Sort stocks by size, value, momentum; keep whichever
-        sorted long-short portfolios earn a persistent excess average return; adopt them as
-        factors. Specific and fixed in advance — three or four named factors, the same ones
-        every time a paper says "Fama-French."
-      </p>
+    No equilibrium theory. Sort stocks by size, value and momentum, keep the sorts that earn a persistent excess average return, and call them factors. The same three or four named factors every time.
+  </p>
     </div>
     <div class="tl-compare-card purple">
       <h4>APT — no factors specified, derived from no-arbitrage alone</h4>
       <p>
-        A far weaker assumption than full equilibrium: only that riskless, zero-cost arbitrage
-        opportunities get competed away. Proves returns must be approximately linear in
-        exposures to <em>some</em> small number of pervasive factors — but is silent on which
-        ones or how many. A theorem about the shape of the pricing relationship, not a fitted
-        model, until factors are chosen.
-      </p>
+    Assumes only that riskless, zero-cost profits get competed away. Shows that returns are approximately linear in exposures to <em>some</em> small number of shared factors, but not which ones or how many.
+  </p>
     </div>
   </div>
 
@@ -204,37 +178,26 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>If two boxes hold the same risk but different price tags, buy the cheap one and sell the other</h3>
     <p>
-      Imagine two vending machines, far apart, both selling the exact same candy bar. If one
-      charges $1 and the other charges $1.50, you don't need a theory of vending-machine
-      consumer behavior to know something is wrong — you just buy from the cheap machine and,
-      if you could, resell at the expensive one, pocketing 50 cents with zero risk. That trade
-      is so obviously profitable that if it were actually available at scale, people would do
-      it until the prices converged. The "law of one price" is just this observation, stated
-      generally: two things that are identical in every risk-relevant way cannot persistently
-      trade at different (expected) prices, because the trade that exploits the gap has no
-      downside.
-    </p>
+    Two vending machines sell the same candy bar, one for $1 and one for $1.50. You don't need a theory of consumers to know something is wrong. Buy from the cheap machine, resell at the dear one, and pocket 50 cents with no risk. If you could do that at scale, people would, until the prices met. That is the "law of one price".
+  </p>
     <p>
-      APT applies exactly this logic to whole diversified portfolios instead of candy bars.
-      Suppose two big, well-diversified portfolios happen to have <em>identical</em> exposure
-      to every systematic risk factor that matters — same sensitivity to growth surprises, same
-      sensitivity to inflation surprises, same everything — but one is priced to return 8% and
-      the other only 6%. Buy the 8% portfolio, short the 6% one, in equal dollar amounts. The
-      systematic risk exposures are identical, so they cancel exactly; the position is
-      diversified, so the leftover asset-specific noise has already been averaged away. What's
-      left is a zero-cost, (in the limit) zero-risk portfolio with a certain 2% profit — free
-      money. That is not a state of the world competitive markets tolerate for long, and the
-      trading that closes the gap is the entire mechanism behind the APT pricing equation.
-    </p>
+    APT applies the same logic to diversified portfolios. Suppose two have <em>identical</em> sensitivity to every shared risk, but one is priced to return 8% and the other 6%. Buy the 8% one and short the 6% one in equal dollar amounts. The shared risks cancel, and diversification has already averaged away the asset-specific noise. You are left with a 2% profit that, in the limit, costs nothing and carries no risk. Competitive markets don't tolerate that for long.
+  </p>
   </div>
 
   <div class="tl-origin">
     <div class="tl-origin-label">How it reached trading</div>
     <h3>Which macro shocks is this book really exposed to?</h3>
     <div class="tl-origin-who">Arbitrage Pricing Theory · Ross, 1976 → Roll &amp; Ross's macro-factor models in the 1980s</div>
-    <p>Before it, the only theory of expected return a portfolio manager had was CAPM: one market beta, and nothing to say about why two stocks with the same beta reacted so differently to an inflation print or a jump in credit spreads. Stephen Ross's 1976 paper replaced that equilibrium story with a no-arbitrage argument that allowed several priced risk factors, without naming them.</p>
-    <p>Chen, Roll &amp; Ross (1986) gave the theory its practical form: surprises in industrial production, inflation, the term spread and the default spread. Roll and Ross took it into money management through their own firm, Roll &amp; Ross Asset Management, and macroeconomic factor risk models of this kind were offered to institutional investors; a 1994 practitioner's guide by Burmeister, Roll &amp; Ross set out the approach for investment professionals.</p>
-    <p>Today APT is mainly a way of thinking rather than one product: it is the justification for every multi-factor risk model, and the reason a desk asks how a book would move on a growth, inflation or credit-spread surprise rather than on the level of those variables.</p>
+    <p>
+    Before APT, a portfolio manager's theory of expected return was CAPM: one market beta. It couldn't say why two stocks with the same beta reacted so differently to an inflation print or a jump in credit spreads. Stephen Ross's 1976 paper allowed several priced risks, without naming them.
+  </p>
+    <p>
+    Chen, Roll &amp; Ross (1986) named some: surprises in industrial production, inflation, the term spread and the default spread. Roll and Ross took the idea into money management through their own firm, Roll &amp; Ross Asset Management. A 1994 guide by Burmeister, Roll &amp; Ross set it out for investment professionals.
+  </p>
+    <p>
+    Today APT is mainly a way of thinking. It is why a desk asks how its book would move on a growth, inflation or credit-spread <em>surprise</em>.
+  </p>
     <div class="tl-role">
       <div class="tl-role-stages"><span class="tl-role-stage">Data</span><span class="tl-role-stage on">Model</span><span class="tl-role-stage">Signal</span><span class="tl-role-stage">Test</span><span class="tl-role-stage on">Size &amp; risk</span><span class="tl-role-stage">Execute</span></div>
       <dl>
@@ -272,108 +235,78 @@
     </div>
   </div>
   <p>
-    Start from an assumption about how returns are <em>generated</em>, not priced — this part
-    is purely descriptive. Suppose the return on any asset \(i\) can be written as a linear
-    function of \(K\) common, pervasive factors plus an asset-specific residual:
+    The build-up above shows the answer. Here is why it must hold. Start with how returns are <em>generated</em>. Suppose the return on any asset \(i\) is its expected return, plus its exposure to each of \(K\) shared factors, plus noise of its own:
   </p>
   <div class="tl-math">\[ R_i = E[R_i] + \sum_{k=1}^{K} \beta_{ik} F_k + \varepsilon_i \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>E[R_i]</code><span>asset i's expected return — what the pricing equation below solves for</span></div>
-    <div class="tl-eq-chip c2"><code>β_ik F_k</code><span>asset i's exposure to common factor k, times that factor's realized surprise</span></div>
-    <div class="tl-eq-chip c3"><code>ε_i</code><span>asset-specific noise — mean zero, and (crucially) uncorrelated across different assets</span></div>
-  </div>
+  
   <p>
-    Each \(F_k\) is itself mean-zero — it represents the factor's <em>surprise</em>, the
-    deviation of the realized factor from what was already expected, not the factor's raw
-    level (this distinction becomes the entire point of Section 03). \(\varepsilon_i\) is the
-    part of asset \(i\)'s return that has nothing to do with any common factor — a firm-specific
-    earnings miss, a local supply disruption, pure noise. The one assumption doing the real
-    work is that these \(\varepsilon_i\) terms are uncorrelated (or only weakly correlated)
-    across different assets — which is exactly what makes the next step possible.
+    Each \(F_k\) is the factor's <em>surprise</em>: what happened minus what was expected, so it averages zero. \(\beta_{ik}\) is how strongly the asset reacts to it. \(\varepsilon_i\) is what has nothing to do with any shared factor, such as one firm's earnings miss. The key assumption is that these \(\varepsilon_i\) terms are uncorrelated, or only weakly correlated, across assets.
   </p>
   <h3>Step 1 — diversification erases the idiosyncratic term</h3>
   <p>
-    Form a portfolio of \(N\) assets with weights \(w_i \approx 1/N\) each. Its return is:
+    Hold \(N\) assets with about \(1/N\) in each. The noise terms are unrelated, so they average out: their combined variance shrinks like \(1/N\). (The same averaging helps in <a href="decision-trees-random-forests.html">Decision Trees &amp; Random Forests</a>.) In a large, diversified portfolio only the shared part is left:
   </p>
-  <div class="tl-math">\[ R_P = \sum_i w_i R_i = \sum_i w_i E[R_i] + \sum_{k=1}^{K}\left(\sum_i w_i \beta_{ik}\right) F_k + \sum_i w_i \varepsilon_i \]</div>
-  <p>
-    The last term, \(\sum_i w_i \varepsilon_i\), is a weighted average of \(N\) uncorrelated,
-    mean-zero residuals with weights shrinking like \(1/N\) each. Its variance shrinks like
-    \(1/N\) as well, and as \(N\) grows large, this idiosyncratic term vanishes — exactly the
-    same diversification mechanic covered in
-    <a href="decision-trees-random-forests.html">Decision Trees &amp; Random Forests</a>' random
-    forest averaging, applied here to portfolio construction instead of tree predictions. What
-    survives in a large, well-diversified portfolio is only the systematic part:
-  </p>
+
   <div class="tl-math">\[ R_P \approx E[R_P] + \sum_{k=1}^{K} \beta_{Pk} F_k \]</div>
-  <p>where \(\beta_{Pk} = \sum_i w_i \beta_{ik}\) is the portfolio's net exposure to factor \(k\).</p>
+  <p>
+    Here \(\beta_{Pk}\) is the portfolio's exposure to factor \(k\), the weighted average of its assets' exposures.
+  </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>If you flip one coin, the result is genuinely unpredictable. If you flip a thousand coins and look at the <em>average</em> number of heads, that average is extremely close to 50% almost every time — the individual randomness of each coin washes out in the crowd. A single asset's return has real asset-specific randomness baked in; a big, spread-out portfolio's return mostly doesn't, because each asset's own private noise is a different, unrelated coin flip, and averaging a thousand unrelated coin flips leaves you with something much more predictable than any one of them.</p>
+    <p>
+    Flip one coin and you can't predict the result. Flip a thousand and the <em>average</em> number of heads is very close to 50% almost every time. Each asset's private noise is its own coin flip. A big, spread-out portfolio averages those flips away.
+  </p>
   </div>
 
   <h3>Step 2 — two identically-exposed diversified portfolios can't have different expected returns</h3>
   <p>
-    Now suppose two large, well-diversified portfolios \(P\) and \(Q\) happen to share
-    <em>exactly</em> the same factor exposures — \(\beta_{Pk} = \beta_{Qk}\) for every factor
-    \(k\) — but different expected returns, \(E[R_P] \neq E[R_Q]\). Build a third portfolio:
-    long $1 of \(P\), short $1 of \(Q\). Its properties are stark:
+    Now take two large, diversified portfolios \(P\) and \(Q\) with <em>exactly</em> the same factor exposures but different expected returns. Say \(E[R_P]\) is the higher one. Go long $1 of \(P\) and short $1 of \(Q\):
   </p>
   <div class="tl-steps">
     <div class="tl-step">
       <div class="tl-step-num">1</div>
       <div class="tl-step-body">
         <h4>Zero net investment</h4>
-        <p>The long and short legs are equal dollar amounts — this costs nothing to put on.</p>
+        <p>
+    The long and short legs are equal dollar amounts, so it costs nothing to put on.
+  </p>
       </div>
     </div>
     <div class="tl-step">
       <div class="tl-step-num">2</div>
       <div class="tl-step-body">
         <h4>Zero net factor exposure</h4>
-        <p>Because \(\beta_{Pk} = \beta_{Qk}\) for every \(k\), the long leg's exposure to each factor exactly cancels the short leg's exposure to that same factor.</p>
+        <p>
+    \(\beta_{Pk} = \beta_{Qk}\) for every factor \(k\), so the two legs cancel.
+  </p>
       </div>
     </div>
     <div class="tl-step">
       <div class="tl-step-num">3</div>
       <div class="tl-step-body">
         <h4>Zero idiosyncratic risk</h4>
-        <p>Both \(P\) and \(Q\) are already diversified — their own leftover asset-specific noise has already been averaged away by Step 1.</p>
+        <p>
+    Both portfolios are diversified, so their asset-specific noise has already averaged away.
+  </p>
       </div>
     </div>
     <div class="tl-step">
       <div class="tl-step-num">4</div>
       <div class="tl-step-body">
         <h4>Nonzero expected return</h4>
-        <p>The combined position earns \(E[R_P] - E[R_Q] \neq 0\) — with essentially none of the three ingredients (capital, factor risk, idiosyncratic risk) that would normally justify a nonzero expected return.</p>
+        <p>
+    The position still earns \(E[R_P] - E[R_Q]\), with no capital, factor risk or asset-specific risk to justify it.
+  </p>
       </div>
     </div>
   </div>
   <p>
-    That is a free lunch: a costless, riskless position with a positive expected payoff.
-    Competitive arbitrageurs would buy \(P\) and sell \(Q\) at essentially unlimited scale
-    until the trade's own buying and selling pressure pushed \(E[R_P]\) down and \(E[R_Q]\) up,
-    closing the gap. Ross's actual theorem is more careful than this three-line sketch — it is
-    a limiting argument over economies with more and more assets, and the resulting pricing
-    relation holds only <em>approximately</em>, with an error bound that shrinks as the number
-    of assets grows, rather than holding as an exact equality the way CAPM's does for a single
-    market portfolio. That asymptotic, "approximately" character is a real, load-bearing
-    caveat, not fine print — it is precisely why the pricing equation below carries an
-    \(\approx\) rather than an \(=\).
+    That is a free lunch. Traders would buy \(P\) and sell \(Q\) until their own buying and selling closed the gap. So expected return can depend only on factor exposures, which gives the pricing equation at the end of the build-up. Ross's actual proof is more careful. It considers economies with more and more assets, and the result holds only <em>approximately</em>, with an error that shrinks as the number of assets grows. That is why the equation has an \(\approx\), not an \(=\).
   </p>
-  <div class="tl-math">\[ E[R_i] \approx R_f + \sum_{k=1}^{K} \beta_{ik}\,\lambda_k \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>R_f</code><span>the risk-free rate — an asset with zero exposure to every factor should earn exactly this</span></div>
-    <div class="tl-eq-chip c2"><code>β_ik</code><span>asset i's estimated sensitivity to factor k — the same loading from the return-generating process above</span></div>
-    <div class="tl-eq-chip c4"><code>λ_k</code><span>factor k's risk premium — the expected excess return earned per unit of exposure to that factor alone</span></div>
-  </div>
+
   <p>
-    Each \(\lambda_k\) is exactly analogous to CAPM's single market risk premium, generalized:
-    it is the expected excess return of a portfolio built to have unit exposure to factor
-    \(k\) and precisely zero exposure to every other factor — a "factor-mimicking portfolio."
-    CAPM is the special case \(K=1\) with the market portfolio as the only factor; APT simply
-    never commits to \(K=1\) or to what the factor is.
+    Each \(\lambda_k\) is a factor's risk premium: the expected excess return of a portfolio with an exposure of one to factor \(k\) and zero to every other factor. CAPM is the special case with one factor, the market.
   </p>
 
   <div class="tl-chart">
@@ -417,12 +350,8 @@
       </defs>
     </svg>
     <div class="tl-chart-caption">
-      Both portfolios carry the same factor exposure (β = 1.0), so a long-P / short-Q position
-      is zero-cost and zero-net-exposure — yet it earns the full 2-percentage-point expected
-      return gap with no offsetting risk. That mismatch is exactly what competitive arbitrage
-      trading closes, pushing the two expected returns back toward each other. Illustrative
-      numbers, not fitted to any real pair of portfolios.
-    </div>
+    Both portfolios have the same factor exposure (β = 1.0), so long P and short Q costs nothing and has no net exposure. Yet it earns the full 2-percentage-point gap. Arbitrage trading pushes the two expected returns back together. Illustrative numbers, not fitted to real portfolios.
+  </div>
   </div>
 
   <!-- WB:institutional_apt:START -->
@@ -434,74 +363,58 @@
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>Chen, Roll &amp; Ross (1986): putting a macro face on the factors</h2>
   <p>
-    APT as derived above is silent on what \(F_k\) actually is — which is exactly why Chen,
-    Roll &amp; Ross's 1986 paper, <em>"Economic Forces and the Stock Market,"</em> is the most
-    useful concrete example for this curriculum. Rather than statistically extracting
-    unlabeled factors or borrowing style-sorted portfolios from Fama-French, they proposed a
-    specific, economically interpretable set of <strong>observable macroeconomic surprise
-    variables</strong> as the priced factors:
+    Chen, Roll &amp; Ross's 1986 paper, <em>"Economic Forces and the Stock Market,"</em> filled in the blank. Instead of pulling unnamed factors out of the data, they proposed a set of <strong>macro surprises you can observe</strong>:
   </p>
   <div class="tl-icard-grid">
     <div class="tl-icard">
       <div class="tl-icon-badge blue">🏭</div>
       <h4>Unexpected industrial production growth</h4>
-      <p>The surprise component of real output growth — a direct read on unanticipated shifts in the business cycle, the same "how hot is the economy running" question the Taylor Rule's output gap asks, but expressed as a surprise rather than a level.</p>
+      <p>
+    Output growth beyond what was expected: news about the business cycle.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge red">💵</div>
       <h4>Unexpected inflation</h4>
-      <p>Actual inflation minus what was already priced in — not the inflation rate itself. An inflation print that lands exactly at consensus carries no new information and should move nothing.</p>
+      <p>
+    Actual inflation minus what was already priced in. A print that lands exactly at consensus carries no new information.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge amber">📐</div>
       <h4>Unexpected change in the term spread</h4>
-      <p>The surprise in long-minus-short government yields — a shift in what the market expects the future path of short rates to look like, beyond what was already anticipated.</p>
+      <p>
+    The surprise in long-minus-short government yields: a shift in where the market expects short rates to go.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">⚠️</div>
       <h4>Unexpected change in the default spread</h4>
-      <p>The surprise in the credit-risk premium — low-grade minus high-grade (or corporate minus government) yields — a read on unanticipated shifts in aggregate default risk and risk appetite.</p>
+      <p>
+    The surprise in low-grade minus high-grade (or corporate minus government) yields: news about default risk and risk appetite.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">📊</div>
       <h4>A market-return residual</h4>
-      <p>Whatever exposure to broad equity-market risk isn't already captured by the four macro surprises above — included so the macro story isn't quietly smuggling in the entire market factor unlabeled.</p>
+      <p>
+    Broad equity-market risk that the four macro surprises don't already capture.
+  </p>
     </div>
   </div>
   <h3>Why "surprise," and not the raw level, is the right way to define a factor here</h3>
   <p>
-    This is the single most important conceptual point in this section, and it is not a minor
-    technicality. Markets are forward-looking: by the time a piece of macro data is released,
-    the component of it that was already anticipated has, in an efficient market, already been
-    priced in through whatever mechanism investors use to form expectations — futures curves,
-    consensus surveys, a central bank's own guidance. If a factor entered the pricing equation
-    as a raw level rather than a surprise, an asset's expected return would appear to depend on
-    information the market already knew and had already acted on, which makes no sense in an
-    equation whose whole purpose is to explain <em>compensation for risk investors are still
-    exposed to going forward</em>. Only the <strong>unexpected</strong> component — the part
-    nobody saw coming, and therefore the part that still represents genuine, un-hedged,
-    un-priced risk at the moment it is realized — is capable of carrying a risk premium.
+    Markets look ahead. By the time a number is released, the part people expected is already in the price, through futures, consensus surveys and central-bank guidance. A risk premium pays you for risk you still face. Only the <strong>unexpected</strong> part is still a risk, so only it can carry a premium.
   </p>
   <p>
-    This is precisely the same logic this curriculum's own
-    <a href="central-bank-policy.html">Central Bank Policy</a> lesson spends an entire section
-    establishing for interest-rate decisions: <em>"it is the hawkish or dovish surprise
-    relative to what was already priced — not the absolute hawkish/dovish stance itself — that
-    moves a currency."</em> A central bank hiking exactly as much as the market expected moves
-    almost nothing, because the hike was already in the price; a smaller-than-expected hike can
-    weaken a currency even though the bank still tightened. Chen-Roll-Ross applies the
-    identical reasoning to a whole factor model at once: an inflation print, a term-spread
-    move, an industrial-production release — none of it should carry a risk premium to the
-    extent it was already anticipated, and all of it should to the extent it wasn't. The
-    <a href="taylor-rule.html">Taylor Rule</a> lesson's own framing of "the gap between implied
-    and actual, not the level" is the same idea again, one layer removed: what actually moves
-    markets and carries a price is always the deviation from what was already known, not the
-    raw number itself.
+    The <a href="central-bank-policy.html">Central Bank Policy</a> lesson makes the same point about rates: the surprise moves a currency, not the stance. A hike the market fully expected moves almost nothing, and a smaller-than-expected hike can weaken a currency even though the bank tightened. The <a href="taylor-rule.html">Taylor Rule</a> lesson likewise looks at "the gap between implied and actual, not the level".
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>If everyone already expects it to rain tomorrow and it rains, nobody's surprised and nobody changes their plans because of it — they'd already packed an umbrella. If everyone expects sunshine and it rains instead, that's the part that actually catches people off guard and makes them scramble. A weather forecast that already says "80% chance of rain" has already done the work of pricing rain in; only the gap between the forecast and what actually happens is news. Macro surprises work the same way for markets — a CPI print exactly matching consensus is a non-event, however high or low the number itself is, because the market already "packed the umbrella" for it.</p>
+    <p>
+    If everyone expects rain and it rains, nobody is surprised: they packed an umbrella. If everyone expects sunshine and it rains, people scramble. Markets are the same. An inflation print that matches the forecast is a non-event, however high the number is.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 04</span></div>
@@ -511,36 +424,29 @@
     <div class="tl-box-label">Worked example</div>
     <h3>Pricing three toy assets off two macro-surprise factors</h3>
     <p>
-      Take a stripped-down, made-up 2-factor version of Chen-Roll-Ross: factor 1 is
-      <strong>unexpected industrial production growth</strong> (an "IP surprise"), factor 2 is
-      <strong>unexpected inflation</strong> (an "inflation surprise"). Suppose the risk-free
-      rate is \(R_f = 3\%\), and the market has priced these two factor risk premia:
-    </p>
+    Take a made-up two-factor version of Chen-Roll-Ross. Factor 1 is <strong>unexpected industrial production growth</strong> (IP). Factor 2 is <strong>unexpected inflation</strong> (INF). The risk-free rate is \(R_f = 3\%\), and the market has set these two risk premia:
+  </p>
     <div class="tl-symbols"><table>
       <tr><td>\(\lambda_{\text{IP}}\)</td><td>+3% — a positive premium: assets more exposed to positive IP surprises are riskier in the sense of being more procyclical, so investors demand extra expected return for that exposure.</td></tr>
       <tr><td>\(\lambda_{\text{INF}}\)</td><td>&minus;1.5% — a negative premium: assets that do better when inflation surprises to the upside are providing a partial inflation hedge, so investors accept a lower expected return for that exposure.</td></tr>
     </table></div>
-    <p>Three toy assets, with made-up factor loadings estimated (in a real application) from a time-series regression of each asset's own historical returns on the two factor-surprise series:</p>
+    <p>
+    Here are three toy assets. In real use the loadings (the \(\beta\)s) come from a regression of each asset's past returns on the two surprise series; these are made up:
+  </p>
     <div class="tl-symbols"><table>
       <tr><td>Asset X</td><td>\(\beta_{\text{IP}}=1.5\), \(\beta_{\text{INF}}=0.5\) — high growth sensitivity, mild positive inflation-hedge exposure.</td></tr>
       <tr><td>Asset Y</td><td>\(\beta_{\text{IP}}=0.8\), \(\beta_{\text{INF}}=-0.3\) — modest growth sensitivity, and actually hurt by inflation surprises rather than hedged against them.</td></tr>
       <tr><td>Asset Z</td><td>\(\beta_{\text{IP}}=2.0\), \(\beta_{\text{INF}}=1.0\) — the most growth-sensitive and the strongest inflation-hedge exposure of the three.</td></tr>
     </table></div>
-    <p>Plug each asset's loadings into \(E[R_i] \approx R_f + \beta_{i,\text{IP}}\lambda_{\text{IP}} + \beta_{i,\text{INF}}\lambda_{\text{INF}}\):</p>
+    <p>
+    Plug each asset's loadings into the pricing equation:
+  </p>
     <div class="tl-math">\[ E[R_X] = 3 + 1.5(3) + 0.5(-1.5) = 3 + 4.5 - 0.75 = 6.75\% \]</div>
     <div class="tl-math">\[ E[R_Y] = 3 + 0.8(3) + (-0.3)(-1.5) = 3 + 2.4 + 0.45 = 5.85\% \]</div>
     <div class="tl-math">\[ E[R_Z] = 3 + 2.0(3) + 1.0(-1.5) = 3 + 6 - 1.5 = 7.5\% \]</div>
     <p>
-      Notice what each term is doing. Asset Z has the highest IP-surprise exposure, so its
-      growth term contributes the most (+6pp) — but its large positive inflation-hedge exposure
-      also costs it the most in the second term (\(-1.5\)pp), since that hedge exposure is
-      priced with a negative premium. Asset Y has the smallest IP exposure and therefore the
-      smallest growth term (+2.4pp), but its <em>negative</em> inflation exposure (it does
-      worse, not better, on inflation surprises) actually turns the second term positive
-      (+0.45pp) rather than costing it — the exact opposite effect from Asset Z's. None of
-      these three numbers is a fudge; each is the linear combination of exposures times prices
-      of risk that the pricing equation says it must be.
-    </p>
+    Asset Z has the largest growth exposure, so its growth term adds the most (+6pp). But it is also the strongest inflation hedge, and the negative premium makes that cost \(1.5\)pp. Asset Y has the smallest growth term (+2.4pp). It does badly when inflation surprises on the upside, so its <em>negative</em> loading times the negative premium adds return (+0.45pp).
+  </p>
   </div>
 
   <div class="tl-box example">
@@ -548,11 +454,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>The same 2-factor pricing equation, live</h3>
     <p>
-      Starts on Asset X's exact numbers above: \(R_f=3\%\), \(\beta_{\text{IP}}=1.5\),
-      \(\lambda_{\text{IP}}=3\%\), \(\beta_{\text{INF}}=0.5\), \(\lambda_{\text{INF}}=-1.5\%\).
-      Change any field and \(E[R_i]\) recalculates instantly from
-      \(E[R_i] = R_f + \beta_1\lambda_1 + \beta_2\lambda_2\).
-    </p>
+    Starts on Asset X. Here \(\beta_1, \lambda_1\) are the IP surprise and \(\beta_2, \lambda_2\) the inflation surprise. Change any field and \(E[R_i]\) updates.
+  </p>
     <div class="tl-predict" data-answer="8.25" data-tol="0.15" data-unit="%">
       <div class="tl-predict-q"><strong>Predict first.</strong> Asset X is priced at 6.75%. Suppose the market stopped treating inflation exposure as a hedge and paid +1.5% for it instead of −1.5%, with everything else unchanged. What is Asset X's expected return now? Lock in a guess, then set the \(\lambda_2\) field below to 1.5 to check it.</div>
       <div class="tl-predict-reveal"><p><strong>8.25%.</strong> \(3 + 1.5(3) + 0.5(1.5) = 3 + 4.5 + 0.75 = 8.25\%\). The inflation term flips from costing 0.75 points to adding 0.75, a swing of 1.5 points from one sign change. Now try Asset Y's loadings (0.8 and −0.3) with the same flip and see its inflation term turn negative.</p></div>
@@ -619,74 +522,25 @@
   <div class="tl-section-mark"><span>Section 05</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-    In practice, applying APT means making three choices the theory itself refuses to make:
-    which factors, how many, and how to estimate the \(\beta_{ik}\) loadings. A common
-    two-step procedure — the same shape as Fama-MacBeth's second pass, covered in the prior
-    lesson in this series — is to first run a time-series regression of each candidate asset's
-    returns on the chosen factor-surprise series to estimate its \(\beta_{ik}\)s, then use
-    those estimated loadings, cross-sectionally, to back out each \(\lambda_k\) as the price
-    the market is actually paying for a unit of exposure to that factor. Desks that build a
-    macro-factor APT model in the Chen-Roll-Ross spirit are, underneath the label, doing
-    exactly this: constructing standardized surprise series for each candidate macro variable
-    (actual minus consensus, scaled by that series' own historical surprise dispersion — a
-    construction covered from a different angle in this curriculum's macro-surprise-index
-    material), then regressing asset or portfolio returns on all of the surprise series
-    <em>jointly</em>, in one multi-factor regression, to recover each asset's vector of factor
-    loadings at once.
+    To use APT you make the choices the theory won't: which factors, how many, and how to estimate the exposures. A common method has two steps, like Fama-MacBeth in the prior lesson. First, regress each asset's returns on the factor surprises to get its \(\beta_{ik}\)s. Then compare assets with each other to find each \(\lambda_k\), the price the market pays per unit of exposure. A macro surprise is usually actual minus consensus, divided by the usual size of that series' surprises. Put all the surprise series into <em>one</em> regression, so every exposure is estimated at the same time, not one factor at a time.
   </p>
-  <div class="tl-solid blue">
-    <strong>The word "jointly" is doing real work in that sentence.</strong> A genuine
-    multi-factor APT regression estimates every \(\beta_{ik}\) at the same time, in a single
-    regression with several factor columns side by side — not one factor's loading estimated
-    in isolation, and not a sequence of separate univariate checks run one factor at a time.<!-- DESK:START -->
-    Isolating that distinction is exactly what the honest read of this repo's own code below
-    turns on.<!-- DESK:END -->
-  </div>
+  
   <!-- DESK:START --><div class="tl-box scenario">
     <div class="tl-icon-badge amber">🎯</div>
     <div class="tl-box-label">Verified against this repo's actual code</div>
     <h3>Real macro-surprise machinery and a real multi-factor regression engine — never joined the way this lesson describes</h3>
     <p>
-      A repo-wide search for macro-surprise-based regression of FX returns turns up two
-      genuinely real, but genuinely separate, pieces of machinery — and confirming that they
-      are separate is the entire finding.
-    </p>
+    This repo has two real pieces of the machinery, but they are separate.
+  </p>
     <p>
-      <strong>The surprise construction is real.</strong> <code>js/econSurprise.js</code>
-      builds an honest, standard economic-surprise index: for each release series, it computes
-      \(\text{actual}-\text{consensus}\), standardizes by that series' own historical surprise
-      dispersion (so a payrolls miss and a CPI miss become comparable), and decay-weights by
-      age into a per-currency surprise score — precisely the "surprise, not level" construction
-      this lesson's Section 03 describes. <code>js/macroRegimeFx.js</code>'s
-      <code>buildEventStudy</code> then measures how much FX pairs actually move around
-      individual scheduled releases, and its <code>buildRegimeStudy</code> buckets forward FX
-      returns by macro regime (real yields rising/falling, credit spreads
-      widening/tightening, curve inverted/normal) and reports the mean return in each bucket,
-      complete with in-sample/out-of-sample splits and an "unstable" flag when a regime's sign
-      flips between halves.
-    </p>
+    <strong>The surprise index is real.</strong> <code>js/econSurprise.js</code> takes \(\text{actual}-\text{consensus}\) for each release, scales it by that series' own past surprises, and fades it with age into a score per currency. In <code>js/macroRegimeFx.js</code>, <code>buildEventStudy</code> measures how FX pairs move around releases. <code>buildRegimeStudy</code> reports mean forward FX returns by macro regime (real yields, credit spreads, curve), with in-sample/out-of-sample splits and an "unstable" flag when the sign flips between halves.
+  </p>
     <p>
-      <strong>A genuine multi-factor OLS engine is also real</strong> —
-      <code>js/mve/ols.js</code>'s <code>olsFit</code> jointly estimates a vector of \(\beta\)s
-      on a matrix of several factor columns at once (its own header calls it "multi-factor
-      Ordinary Least Squares," generalizing a single-driver rolling regression to an arbitrary
-      factor matrix), and <code>server.js</code> uses it for a BEER-lite FX fair-value model
-      built on factors like the real-rate differential, DXY, and the yield curve.
-    </p>
+    <strong>The multi-factor regression engine is real too.</strong> <code>olsFit</code> in <code>js/mve/ols.js</code> estimates several \(\beta\)s at once. <code>server.js</code> uses it for a BEER-lite FX fair-value model with factors like the real-rate differential, DXY and the yield curve.
+  </p>
     <p>
-      <strong>What does not exist anywhere in this codebase is the two joined</strong> — a
-      single regression that takes the standardized macro-<em>surprise</em> series
-      <code>js/econSurprise.js</code> already builds and feeds several of them, jointly, as the
-      factor matrix into a multi-factor OLS engine to estimate a vector of FX-return factor
-      loadings, Chen-Roll-Ross style. The regime study buckets returns by macro state and
-      reports means per bucket, one bucket at a time — it does not estimate joint linear
-      loadings on several surprise variables at once. The multi-factor OLS engine runs on macro
-      <em>levels</em> (a real-rate differential, DXY, curve) for fair-value estimation, not on
-      surprise variables for expected-return decomposition. Both halves of this lesson's
-      concrete example are individually real and well-built in this repo; the specific thing
-      the lesson describes — a joint multi-factor regression of returns on macro surprises — is
-      a real but genuinely different thing this codebase has not built.
-    </p>
+    <strong>Nothing joins the two.</strong> No code feeds several macro <em>surprise</em> series into one regression to estimate FX exposures, Chen-Roll-Ross style. The regime study averages returns one bucket at a time. The regression engine runs on macro <em>levels</em>, to estimate fair value.
+  </p>
   </div><!-- DESK:END -->
   <!-- DESK:START --><div class="tl-desktool">🛠 On the desk: <a href="../../event-response.html">Event Response</a> shows what each scheduled release did to the market, sized by surprise magnitude; it is the one-release-at-a-time version of the surprise exposure this lesson estimates jointly.</div><!-- DESK:END -->
 
@@ -695,34 +549,14 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>APT's generality is also its weakness</h3>
     <p>
-      <strong>There is no single, universally agreed "the APT model."</strong> Fama-French has
-      exactly one standard three-factor specification that every paper citing it means the same
-      way. APT has no such anchor: because the theory itself never specifies which factors or
-      how many, different researchers, applying the identical no-arbitrage theorem, routinely
-      choose different macro variables, different numbers of statistical factors, or different
-      estimation windows — and get materially different implied risk premia and different
-      "priced" factors as a result. A paper that says "we test APT" and finds five significant
-      factors, and another that says the same thing and finds three different ones, are not
-      necessarily contradicting each other technically; they may simply have made different
-      modeling choices the theory itself left entirely open.
-    </p>
+    <strong>There is no single, agreed "APT model."</strong> Fama-French has one standard three-factor version. With APT, different researchers choose different variables, numbers of factors or time windows, and get materially different risk premia. One paper finding five priced factors and another finding three may not contradict each other; they may just have chosen differently.
+  </p>
     <p>
-      <strong>"Approximately" is not a rounding error.</strong> Ross's own proof is an
-      asymptotic, limiting-economy argument — the pricing relation holds increasingly well as
-      the number of assets grows, not exactly for any finite set of real, tradable assets the
-      way CAPM's relation holds exactly (within its own assumptions) for any single market
-      portfolio. Reading a fitted APT model's pricing errors as pure noise, rather than partly
-      an artifact of this approximation, overstates how tightly the theory actually pins
-      things down.
-    </p>
+    <strong>"Approximately" is not a rounding error.</strong> The relation holds better as the number of assets grows, not exactly for any finite set of real assets. Some of a fitted model's pricing error may come from this, not from noise.
+  </p>
     <p>
-      <strong>Statistically extracted factors (from PCA, say) are often uninterpretable.</strong>
-      One popular way to sidestep "which factors" is to extract statistical factors directly
-      from the return covariance matrix rather than name them — technically valid under APT's
-      own assumptions, but it trades one problem (which economic story explains the factor?)
-      for another (does this factor still mean the same thing next year, once the covariance
-      structure shifts and the extracted components rotate?).
-    </p>
+    <strong>Factors pulled from the data by statistics (PCA, say) are often hard to interpret.</strong> APT allows them, and they avoid the "which factors" question. But what story explains the factor, and will it mean the same thing next year?
+  </p>
   </div>
 
   <div class="tl-drill">
@@ -741,13 +575,27 @@
   <div class="tl-section-mark"><span>Section 06</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>APT is derived from no-arbitrage alone</strong> — a far weaker assumption than CAPM's full-market-equilibrium requirement, which is exactly what makes APT more general and less specific at the same time.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>A framework, not a fitted model.</strong> Unlike CAPM (one derived factor) or Fama-French (specific chosen factors), APT says nothing about which factors or how many — you have to plug in a concrete choice before it becomes testable.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The mechanism is a free-lunch argument.</strong> Two diversified portfolios with identical factor exposures but different expected returns let you build a zero-cost, zero-risk position with a nonzero expected return — competitive trading closes that gap.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Chen-Roll-Ross (1986) gave APT a genuinely useful macro face:</strong> unexpected industrial production, unexpected inflation, term-spread and default-spread surprises, and a market residual.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Only the surprise carries a risk premium — never the level.</strong> An anticipated change is already priced in; the same logic this curriculum's Central Bank Policy and Taylor Rule lessons use for rate decisions.</span></div>
-    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>There is no single, standard "the APT model."</strong> Because the theory never specifies the factors, different researchers routinely get different answers — treat any specific APT specification as one modeling choice among many, not a settled consensus.</span></div>
-    <div class="tl-takeaway blue"><span class="tl-takeaway-icon">ℹ</span><span><strong>On a desk it is the case for multi-factor risk.</strong> APT is why a book is judged by its exposure to growth, inflation and credit-spread <em>surprises</em> rather than to one market beta; Roll &amp; Ross took the macro-factor version into institutional money management in the 1980s.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>APT needs only no-arbitrage,</strong> a far weaker assumption than CAPM's. That makes it more general and less specific.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>It is a framework, not a fitted model.</strong> You choose the factors before it becomes testable.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>The mechanism is a free-lunch argument.</strong> Same factor exposures, different expected returns: trading closes the gap.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Chen-Roll-Ross (1986) used macro surprises:</strong> industrial production, inflation, the term spread, the default spread, and a market residual.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Only the surprise carries a risk premium, never the level.</strong> An expected change is already priced in.</span>
+  </div>
+    <div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>There is no single, standard "APT model."</strong> Treat any version as one modelling choice among many.</span>
+  </div>
+    <div class="tl-takeaway blue">
+    <span class="tl-takeaway-icon">ℹ</span><span><strong>On a desk it is the case for multi-factor risk.</strong> Judge a book by its exposure to growth, inflation and credit-spread <em>surprises</em>, not one market beta.</span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 07</span></div>
@@ -755,78 +603,55 @@
   <details class="tl-quiz">
     <summary>Q1. What is the single key assumption APT is derived from, and how does it compare in strength to CAPM's assumption?</summary>
     <div class="tl-answer">
-      APT is derived from a no-arbitrage argument: a well-diversified, zero-cost, zero-risk
-      portfolio cannot have a nonzero expected return, because competitive trading would
-      immediately exploit it. This is a much weaker assumption than CAPM's, which requires
-      every investor in the economy to be mean-variance optimizing and, in equilibrium, to hold
-      some combination of the risk-free asset and the single market portfolio. APT needs
-      nothing about how any individual investor behaves — only that riskless arbitrage
-      opportunities get competed away.
-    </div>
+    No arbitrage: a well-diversified portfolio that costs nothing and carries no risk cannot have a nonzero expected return. This is much weaker than CAPM's assumption, which needs every investor to trade off mean against variance and, in equilibrium, to hold a mix of the risk-free asset and the market portfolio. APT needs nothing about how individual investors behave.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. Why is APT described as "a framework, not a fitted model" in this lesson?</summary>
     <div class="tl-answer">
-      Because the theory itself makes no claim about which factors belong in \(\sum_k \beta_{ik}\lambda_k\) or how many there should be (\(K\)) — it only proves that expected returns must be approximately linear in exposures to <em>some</em> small number of pervasive factors. It becomes a specific, testable model only once a researcher plugs in a concrete choice of factors (macro surprises, style-sorted portfolios, statistical principal components, or anything else satisfying the underlying assumptions).
-    </div>
+    The theory doesn't say which factors belong in \(\sum_k \beta_{ik}\lambda_k\) or how many (\(K\)). It only shows that expected returns must be approximately linear in exposures to <em>some</em> small number of shared factors. It becomes a testable model once you choose them: macro surprises, style portfolios or statistical factors.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. Two large, well-diversified portfolios P and Q have identical exposure to every priced factor, but E[R_P] = 9% and E[R_Q] = 7%. Walk through why this cannot persist under APT's no-arbitrage assumption.</summary>
     <div class="tl-answer">
-      Build a position that is long $1 of P and short $1 of Q. It costs nothing (zero net
-      investment), and because the two portfolios' factor exposures are identical, the long
-      and short legs' exposures to every factor cancel exactly (zero net factor exposure).
-      Both portfolios are already diversified, so their leftover asset-specific noise has
-      already been averaged away (zero idiosyncratic risk). Yet the position earns
-      \(E[R_P]-E[R_Q]=2\%\) — a costless, riskless position with a positive expected payoff.
-      Competitive arbitrage trading (buying P, selling Q) would exploit this until the buying
-      and selling pressure pushed the two expected returns back together.
-    </div>
+    Go long $1 of P and short $1 of Q. It costs nothing, and the identical factor exposures cancel. Both portfolios are diversified, so their asset-specific noise has averaged away. Yet the position earns \(E[R_P]-E[R_Q]=2\%\), a free lunch. Traders would buy P and sell Q until the two expected returns came back together.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. Using this lesson's worked-example numbers (R_f = 3%, λ_IP = 3%, λ_INF = −1.5%), what is the APT-implied expected return of an asset with β_IP = 1.0 and β_INF = 0? Show the arithmetic.</summary>
     <div class="tl-answer">
-      \(E[R_i] = R_f + \beta_{\text{IP}}\lambda_{\text{IP}} + \beta_{\text{INF}}\lambda_{\text{INF}} = 3 + 1.0(3) + 0(-1.5) = 3+3+0 = 6\%\).
-      With zero exposure to the inflation-surprise factor, only the IP-surprise term
-      contributes anything beyond the risk-free rate — exactly what the equation says should
-      happen when a loading is zero.
-    </div>
+    \(E[R_i] = R_f + \beta_{\text{IP}}\lambda_{\text{IP}} + \beta_{\text{INF}}\lambda_{\text{INF}} = 3 + 1.0(3) + 0(-1.5) = 3+3+0 = 6\%\). With no exposure to inflation surprises, only the IP term adds to the risk-free rate.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. Why does Chen, Roll & Ross's framework use the SURPRISE component of inflation and industrial production, rather than their raw levels, as the priced factors?</summary>
     <div class="tl-answer">
-      Markets are forward-looking, and the anticipated component of any macro release has
-      already been priced in by the time it's published. Only the unexpected component —
-      the deviation from what was already forecast — represents genuine, still-unresolved risk
-      at the moment it's realized, and only that component is capable of carrying a risk
-      premium. This is the identical logic this curriculum's Central Bank Policy lesson uses
-      for rate decisions: it's the hawkish or dovish surprise relative to what was already
-      priced, not the absolute stance, that actually moves markets.
-    </div>
+    Markets look ahead, so the expected part of a release is already in the price when it is published. Only the unexpected part is still a risk at that moment, so only it can carry a risk premium. The Central Bank Policy lesson says the same about rate decisions: the surprise moves markets, not the stance.
+  </div>
   </details>
   <!-- DESK:START --><details class="tl-quiz">
     <summary>Q6. Why is it misleading to say "this repo runs a Chen-Roll-Ross-style APT regression" just because it has both a macro-surprise index and a multi-factor OLS engine?</summary>
     <div class="tl-answer">
-      Because the two pieces are real but never joined the way a genuine macro-factor APT test
-      requires. The repo's surprise construction (<code>js/econSurprise.js</code>) and its
-      regime/event studies (<code>js/macroRegimeFx.js</code>) analyze FX returns conditional on
-      macro surprises one event or regime bucket at a time, reporting mean returns per bucket —
-      not a joint linear regression estimating several factor loadings simultaneously. The
-      repo's genuine multi-factor OLS engine (<code>js/mve/ols.js</code>) does estimate several
-      loadings jointly, but on macro <em>levels</em> (real-rate differential, DXY, curve) for FX
-      fair-value estimation, not on standardized macro <em>surprises</em> for expected-return
-      decomposition. Having both ingredients separately is not the same claim as having built
-      the specific joint regression this lesson describes.
-    </div>
+    The two pieces are real but never joined. The surprise index and event studies (<code>js/econSurprise.js</code>, <code>js/macroRegimeFx.js</code>) look at one event or regime at a time and report means. The regression engine (<code>js/mve/ols.js</code>) estimates several loadings at once, but on macro <em>levels</em>, for fair value. A Chen-Roll-Ross test would be one regression of returns on several <em>surprises</em>.
+  </div>
   </details><!-- DESK:END -->
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Stephen A. Ross, "The Arbitrage Theory of Capital Asset Pricing," <em>Journal of Economic Theory</em>, 13(3), 1976 — the original paper deriving the APT pricing relation from a no-arbitrage argument alone.</li>
-    <li>Nai-Fu Chen, Richard Roll, and Stephen A. Ross, "Economic Forces and the Stock Market," <em>Journal of Business</em>, 59(3), 1986 — the paper proposing observable macroeconomic surprise variables (industrial production, inflation, the term spread, the default spread) as APT's priced factors, this lesson's concrete worked example.</li>
-    <li>The Taylor Rule lesson elsewhere in this curriculum — the "gap between implied and actual, not the level" reasoning this lesson's Section 03 draws on directly.</li>
-    <li>Central Bank Policy lesson elsewhere in this curriculum — the "surprise, not stance, moves markets" logic this lesson generalizes from a single rate decision to a whole macro-factor model.</li>
+    <li>
+    Stephen A. Ross, "The Arbitrage Theory of Capital Asset Pricing," <em>Journal of Economic Theory</em>, 13(3), 1976. The original paper.
+  </li>
+    <li>
+    Nai-Fu Chen, Richard Roll, and Stephen A. Ross, "Economic Forces and the Stock Market," <em>Journal of Business</em>, 59(3), 1986. Macro surprises as APT's priced factors.
+  </li>
+    <li>
+    The Taylor Rule lesson elsewhere in this curriculum: the gap, not the level.
+  </li>
+    <li>
+    Central Bank Policy lesson elsewhere in this curriculum: the surprise, not the stance.
+  </li>
   </ul>
   </details>
 

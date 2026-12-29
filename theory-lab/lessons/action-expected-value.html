@@ -26,10 +26,12 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">From Analysis to Action · Lesson 2 of 8</div>
   <h1 class="tl-title">Thinking in Expected Value</h1>
-  <p class="tl-dek">A hit rate on its own tells you almost nothing. This lesson turns a finished analysis into the one number that decides whether a trade is worth taking: what it pays on average, after costs. It also shows how to get a probability out of an analysis that never gives you one.</p>
+  <p class="tl-dek">
+    How to turn a finished analysis into the one number that decides whether a trade is worth taking: what it pays on average, after costs. It also shows how to get a probability from an analysis that never gives you one.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT — explained here; desk verdicts quoted where tested</span>
-    <span>~28 min read</span>
+    <span>~23 min read</span>
     <span>Prereqs: <a href="primer-probability.html">Probability</a> (helpful); <a href="action-trade-plan.html">From a View to a Trade Plan</a> (helpful)</span>
   </div>
 
@@ -46,12 +48,24 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li><strong>Expected value per trade, in R</strong> (multiples of what you risk), is \(E = p\,b - (1-p) - c\): win rate times payoff, minus loss rate, minus cost. A 40% hit rate paying 2R makes +0.20R a trade; a 70% hit rate paying 0.4R loses 0.02R.</li>
-      <li><strong>Every payoff has a break-even win rate</strong>, \(p^{*} = (1+c)/(1+b)\). Your edge is how far your real win rate sits above that line, not how high the win rate is.</li>
-      <li><strong>Moving the target doesn't create an edge.</strong> In a market with no edge, the chance of hitting a target \(T\) before a stop \(S\) is \(S/(S+T)\), which is exactly the break-even rate. A wider target only lowers your hit rate to match.</li>
-      <li><strong>Analyses rarely state a probability, so you have to build one.</strong> Start from the base rate (the no-edge odds). Then count how often the setup worked, shrink that count toward the base rate when the sample is small, and turn range forecasts into odds.</li>
-      <li><strong>EV is an average, so it takes trades to show up.</strong> A real +0.2R edge at a 40% win rate needs a couple of hundred trades before it clears the noise.</li>
-      <li><strong>Desk verdicts:</strong> the desk's one audited sleeve (63% win, profit factor 2.2) works out to about +0.44 average-losses per trade, clearing its break-even win rate by about 19 points. The desk's own records also show how far a backtest win rate can fall live (85.7% → 39.6% on one system).</li>
+      <li>
+    <strong>Expected value (EV) per trade</strong> is \(E = p\,b - (1-p) - c\): win rate times payoff, minus loss rate, minus cost. It is measured in R, multiples of what you risk. Before costs, a 40% hit rate paying 2R makes +0.20R a trade; a 70% hit rate paying 0.4R loses 0.02R.
+  </li>
+      <li>
+    <strong>Every payoff has a break-even win rate</strong>, \(p^{*} = (1+c)/(1+b)\). Your edge is how far your win rate sits above that line.
+  </li>
+      <li>
+    <strong>Moving the target doesn't create an edge.</strong> With no edge, a wider target is hit less often, by just enough to cancel the bigger payoff.
+  </li>
+      <li>
+    <strong>You usually have to build the probability yourself.</strong> Start from the no-edge odds, count how often the setup worked, and pull a small count back toward those odds.
+  </li>
+      <li>
+    <strong>EV is an average, so it takes trades to show up.</strong> A real +0.2R edge at a 40% win rate needs a couple of hundred trades to clear the noise.
+  </li>
+      <li>
+    <strong>Desk verdicts:</strong> the desk's yield-spread sleeve was first reported at 63% wins and about +0.44 average losses per trade. Re-run on point-in-time data, it did not hold: 46% wins and an edge indistinguishable from zero. Another system fell from 85.7% wins in backtest to 39.6% live.
+  </li>
     </ul>
   </div>
 
@@ -110,18 +124,10 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    The previous lesson, <a href="action-trade-plan.html">From a View to a Trade Plan</a>, turned a view into
-    an entry, a stop and a target. That plan doesn't yet tell you whether the trade is worth taking.
-    For that you need two more numbers: how likely the target is to be hit before the stop, and what the
-    trade costs. Multiply them through and you get expected value, the average you earn per trade if you
-    take this kind of trade many times.
+    <a href="action-trade-plan.html">From a View to a Trade Plan</a> gave you an entry, a stop and a target. It didn't say whether the trade is worth taking. For that you need two more numbers: how likely the target is to be hit before the stop, and what the trade costs. Together they give expected value, the average you would earn if you took this kind of trade many times.
   </p>
   <p>
-    Expected value sits under nearly every other lesson in this category. <a href="action-combining-signals.html">Combining
-    signals</a> is really about getting a better probability. <a href="action-edge-after-costs.html">Edge after
-    costs</a> is the cost term \(c\) taken seriously. <a href="kelly-criterion.html">Kelly</a> sizing uses the
-    same \(p\) and \(b\). <a href="action-calibration-scoring.html">Calibration</a> checks whether the probabilities
-    you feed in are honest. The arithmetic itself is simple. The hard part is getting a probability that means something.
+    Other lessons build on it: <a href="action-combining-signals.html">Combining signals</a> improves the probability, <a href="action-edge-after-costs.html">Edge after costs</a> covers the cost, <a href="kelly-criterion.html">Kelly</a> sets the size, and <a href="action-calibration-scoring.html">Calibration</a> checks your probabilities are honest.
   </p>
 
   <div class="tl-box intuition">
@@ -129,16 +135,11 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>Being right often is not the same as making money</h3>
     <p>
-      Picture two traders. One is right seven times out of ten, but takes profits quickly and lets losers run
-      to the stop. The other is right only four times in ten, but cuts losers at the stop and lets winners run to
-      twice the risk. Ask people which one is better and most pick the first, because being right feels like
-      skill.
-    </p>
+    Trader A is right seven times out of ten, but takes profits quickly and lets losers run to the stop. Trader B is right only four times in ten, but lets winners run to twice the risk. Most people pick A, because being right feels like skill.
+  </p>
     <p style="margin-bottom:0">
-      Count the money instead. Over ten trades the first wins seven small amounts and loses three full ones. The
-      second loses six full ones but wins four big ones. Once you weigh each outcome by its size, the second
-      trader is clearly ahead. Expected value is that weighing, done before the trade rather than after.
-    </p>
+    Now count the money. Over ten trades, A wins seven small amounts and loses three full ones. B loses six full ones but wins four big ones, and ends up clearly ahead. Expected value weighs each outcome by its size, before the trade rather than after.
+  </p>
   </div>
 
   <div class="tl-origin">
@@ -146,25 +147,12 @@
     <h3>From the card table to the trading desk</h3>
     <div class="tl-origin-who">Expected value · into markets via Edward Thorp (1960s) and the "R-multiple" expectancy of trading education (1990s)</div>
     <p>
-      The idea of weighing outcomes by their probabilities goes back to Pascal and Fermat's letters on gambling
-      in 1654. It reached trading through one person in particular. In <em>Beat the Dealer</em> (1962), the
-      mathematician Edward Thorp showed that a blackjack player who tracks the cards can identify moments when
-      the next hand has positive expected value, and should bet more at exactly those moments. He then took the
-      same thinking to markets. <em>Beat the Market</em> (1967, with Sheen Kassouf) priced warrants against
-      their stock and hedged the difference. He later ran Princeton Newport Partners on the same principle:
-      find a positive average, size it, and repeat it many times.
-    </p>
+    The idea goes back to Pascal and Fermat's letters on gambling in 1654. The mathematician Edward Thorp brought it to trading. <em>Beat the Dealer</em> (1962) showed that a blackjack player who tracks the cards can bet more when expected value is positive. <em>Beat the Market</em> (1967, with Sheen Kassouf) used the same thinking on warrants, hedged with their stock. He later ran Princeton Newport Partners on it.
+  </p>
     <p>
-      For discretionary traders, the same arithmetic arrived as "expectancy", often written in R-multiples
-      (profit or loss divided by the initial risk). Trading educators such as Van K. Tharp popularised it in
-      the 1990s. Measuring every trade in R makes trades with different stops comparable and puts the payoff
-      ratio on the same footing as the win rate.
-    </p>
-    <p>
-      On a desk, expected value is the gate between a signal and a position. An analysis can produce a view.
-      EV decides whether that view, at this entry, stop, target and cost, is worth a trade at all. The answer
-      then goes on to sizing.
-    </p>
+    Traders often call it "expectancy", measured in R-multiples (profit or loss divided by the initial risk). Van K. Tharp and other trading educators popularised that in the 1990s.
+  </p>
+    
     <div class="tl-role">
       <div class="tl-role-stages">
         <span class="tl-role-stage">Data</span><span class="tl-role-stage">Model</span><span class="tl-role-stage on">Signal</span><span class="tl-role-stage on">Test</span><span class="tl-role-stage on">Size &amp; risk</span><span class="tl-role-stage">Execute</span>
@@ -202,113 +190,69 @@
 
   <h3>1. Measure every trade in R</h3>
   <p>
-    Call the amount you lose if the stop is hit <strong>1R</strong>. A trade that risks 40 pips and makes
-    100 pips is a +2.5R win, and a stop-out is −1R. Working in R lets a 10-pip scalp and a 300-pip swing
-    trade be judged on the same scale. The payoff ratio \(b\) is the average win divided by the average loss.
+    Call the amount you lose if the stop is hit <strong>1R</strong>. Risk 40 pips to make 100 and a win is +2.5R; a stop-out is −1R. Now a 10-pip scalp and a 300-pip swing trade can be compared. The payoff ratio \(b\) is the average win divided by the average loss.
   </p>
 
   <h3>2. Expected value per trade</h3>
   <p>
-    If a trade wins with probability \(p\), pays \(b\) R when it wins, loses 1R when it loses, and costs
-    \(c\) R to do (spread, slippage, commission), then the average result per trade is
+    As built above, \(E = p\,b - (1-p) - c\). The cost \(c\) (spread, slippage, commission) is paid on every trade.
   </p>
-  <div class="tl-math">
-    \[ E = p\,b \;-\; (1-p) \;-\; c \]
-  </div>
-  <div class="tl-formula-parts">
-    <div class="tl-fp green"><div class="tl-fp-term">p · b</div><div class="tl-fp-name">What the winners bring</div><div class="tl-fp-desc">How often you win, times how much a win pays</div></div>
-    <div class="tl-fp amber"><div class="tl-fp-term">(1 − p)</div><div class="tl-fp-name">What the losers take</div><div class="tl-fp-desc">How often you lose, times 1R</div></div>
-    <div class="tl-fp blue"><div class="tl-fp-term">c</div><div class="tl-fp-name">The toll</div><div class="tl-fp-desc">Paid on every trade, win or lose</div></div>
-    <div class="tl-fp purple"><div class="tl-fp-term">E</div><div class="tl-fp-name">Expected value</div><div class="tl-fp-desc">The average R per trade, the number that decides</div></div>
-  </div>
-  <p>Here are the two traders from the intuition box, with a small cost of 0.05R per trade:</p>
+
+  <p>
+    Here are the two traders, with a cost of 0.05R per trade:
+  </p>
   <div class="ev-wrap"><table class="ev-table">
     <tr><th></th><th>Win rate p</th><th>Payoff b</th><th>p·b</th><th>1 − p</th><th>E before cost</th><th>E after 0.05R</th><th>Break-even p</th></tr>
     <tr><td>Trader A: "right a lot"</td><td>70%</td><td>0.40</td><td>0.28</td><td>0.30</td><td>−0.02R</td><td>−0.07R</td><td>71.4%</td></tr>
     <tr><td>Trader B: "wrong a lot"</td><td>40%</td><td>2.00</td><td>0.80</td><td>0.60</td><td>+0.20R</td><td>+0.15R</td><td>33.3%</td></tr>
   </table></div>
   <p>
-    Over 100 trades, A expects to lose about 7R and B to make about 15R. A's 70% is below its own
-    break-even rate of 71.4%. B's 40% is well above its break-even rate of 33.3%. The win rate on its own
-    tells you nothing until you know what each win pays.
+    Over 100 trades, A expects to lose about 7R and B to make about 15R. Even before costs, A's 70% is below its break-even 71.4%, while B's 40% is well above its 33.3%.
   </p>
 
   <h3>3. The break-even win rate</h3>
-  <p>Set \(E = 0\) and solve for \(p\):</p>
-  <div class="tl-math">
-    \[ p^{*} = \frac{1 + c}{1 + b} \qquad\text{and, with no cost,}\qquad p^{*} = \frac{1}{1+b} \]
-  </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>p*</code><span>the win rate at which the trade exactly breaks even</span></div>
-    <div class="tl-eq-chip c2"><code>1 + c</code><span>a loss plus the toll: what each losing trade really costs</span></div>
-    <div class="tl-eq-chip c3"><code>1 + b</code><span>the swing between a win and a loss</span></div>
-  </div>
   <p>
-    Your <strong>edge</strong> is the gap \(p - p^{*}\). A 2R target needs 33.3% to break even before costs.
-    A 0.5R target needs 66.7%. A strategy with a high hit rate and small wins is not safer for that. It just
-    has a higher bar to clear, and every point of cost raises that bar further.
+    Set \(E = 0\) and you get \(p^{*} = (1+c)/(1+b)\), or \(1/(1+b)\) with no cost.
+  </p>
+
+  <p>
+    Your <strong>edge</strong> is the gap \(p - p^{*}\). Before costs, a 2R target needs 33.3% to break even and a 0.5R target needs 66.7%. So a high hit rate with small wins is not safer: it has a higher bar to clear, and costs raise it further.
   </p>
 
   <h3>4. Moving the target doesn't create an edge</h3>
   <p>
-    Here is the result that matters most when you write a trade plan. Suppose the market is a random walk with
-    no drift, which is what "no edge" means. You place a stop \(S\) below and a target \(T\) above. The chance
-    of reaching the target first is the classic gambler's-ruin result:
+    Suppose the market is a random walk with no drift, which is what "no edge" means here. Put a stop at distance \(S\) and a target at distance \(T\). The chance of reaching the target first is:
   </p>
   <div class="tl-math">
     \[ P(\text{target before stop}) = \frac{S}{S+T} = \frac{1}{1+b} \qquad (b = T/S) \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>S</code><span>distance to the stop</span></div>
-    <div class="tl-eq-chip c2"><code>T</code><span>distance to the target</span></div>
-    <div class="tl-eq-chip c4"><code>1/(1+b)</code><span>the no-edge hit rate, identical to the break-even rate</span></div>
-  </div>
+  
   <p>
-    The no-edge hit rate equals the break-even rate. So in a market with no edge, every combination of stop
-    and target has an expected value of exactly zero before costs and exactly \(-c\) after them. Moving a
-    target from 1R to 3R takes the hit rate from 50% to 25% and leaves EV unchanged. An edge exists only when
-    your analysis lets you beat \(S/(S+T)\) for the stop and target you chose. That makes \(S/(S+T)\) the
-    natural <em>base rate</em> for any stop-and-target trade, and it is where your probability estimate should start.
+    That equals the break-even rate before costs. So with no edge, every stop and target has an EV of zero before costs and \(-c\) after. Move the target from 1R to 3R and the hit rate drops from 50% to 25%, leaving EV unchanged. You have an edge only if you beat \(S/(S+T)\). Use it as your <em>base rate</em>, the starting point for your probability.
   </p>
 
   <h3>5. Profit factor, and turning someone else's stats into EV</h3>
   <p>
-    Track records are often quoted as a win rate and a <strong>profit factor</strong>, gross profit divided by
-    gross loss: \(\text{PF} = p\,b/(1-p)\). Rearranging gives the payoff and the expectancy, in units of the
-    average loss:
+    Track records often quote a win rate and a <strong>profit factor</strong>, gross profit divided by gross loss: \(\text{PF} = p\,b/(1-p)\). That gives you the payoff and the EV, in units of the average loss:
   </p>
   <div class="tl-math">
     \[ b = \text{PF}\cdot\frac{1-p}{p}, \qquad E = (1-p)\,(\text{PF} - 1) \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>PF</code><span>profit factor: gross wins ÷ gross losses</span></div>
-    <div class="tl-eq-chip c2"><code>b</code><span>the payoff ratio implied by PF and the win rate</span></div>
-    <div class="tl-eq-chip c3"><code>E</code><span>expectancy per trade in average losses (gross of any costs not already in the record)</span></div>
-  </div>
+  
   <p>
-    So "60% winners, profit factor 1.5" means \(b = 1.5 \times 0.4/0.6 = 1.0\) and \(E = 0.4 \times 0.5 = 0.20\)
-    average losses per trade. A profit factor near 1 is close to no edge, whatever the win rate.
+    So "60% winners, profit factor 1.5" means \(b = 1.5 \times 0.4/0.6 = 1.0\) and \(E = 0.4 \times 0.5 = 0.20\) average losses per trade, before any costs not already in the record.
   </p>
 
   <h3>6. EV is an average, so it takes trades to show up</h3>
   <p>
-    A two-outcome trade has a standard deviation of \(\sigma = (1+b)\sqrt{p(1-p)}\) R per trade. After \(n\)
-    trades, the average R has a standard error of \(\sigma/\sqrt{n}\). To be roughly two standard errors sure the
-    edge is above zero you need
+    One trade's result typically swings by \(\sigma = (1+b)\sqrt{p(1-p)}\) R, its standard deviation. Averaged over \(n\) trades, the uncertainty (the standard error) shrinks to \(\sigma/\sqrt{n}\). For an edge \(E\) to stand about two standard errors above zero, you need:
   </p>
   <div class="tl-math">
     \[ n \approx \left(\frac{2\sigma}{E}\right)^{2} \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>σ</code><span>how much one trade's result swings, in R</span></div>
-    <div class="tl-eq-chip c2"><code>E</code><span>the edge you are trying to detect</span></div>
-    <div class="tl-eq-chip c3"><code>n</code><span>trades needed before the record can tell the edge from luck</span></div>
-  </div>
+  
   <p>
-    For Trader B, \(\sigma = 3\sqrt{0.24} = 1.47\)R and \(E = 0.20\)R, so \(n \approx (2 \times 1.47/0.20)^2 \approx 216\)
-    trades. A good edge can stay invisible in your results for months. That is why the decision has to rest on
-    the expected value you estimated beforehand, not on how the last ten trades went (see
-    <a href="process-vs-outcome-decision-journals.html">Judge the Decision, Not the Result</a>).
+    For Trader B, \(\sigma = 3\sqrt{0.24} = 1.47\)R and \(E = 0.20\)R, so \(n \approx (2 \times 1.47/0.20)^2 \approx 216\) trades. A good edge can stay hidden for months, so judge a decision by the EV you estimated beforehand, not the last ten trades (see <a href="process-vs-outcome-decision-journals.html">Judge the Decision, Not the Result</a>).
   </p>
 
   <div class="tl-symbols"><table>
@@ -367,86 +311,80 @@
     <div class="tl-btnrow" style="margin-top:10px">
       <button type="button" class="tl-btn" data-ev-p="70" data-ev-b="0.4">Trader A · 70% / 0.4</button>
       <button type="button" class="tl-btn" data-ev-p="40" data-ev-b="2">Trader B · 40% / 2.0</button>
-      <button type="button" class="tl-btn" data-ev-p="63" data-ev-b="1.3">Desk sleeve · 63% / 1.3</button>
+      <button type="button" class="tl-btn" data-ev-p="63" data-ev-b="1.3">Example C · 63% / 1.3</button>
       <button type="button" class="tl-btn" data-ev-p="29" data-ev-b="2.5">No edge at 2.5R</button>
     </div>
     <div class="tl-readout" id="ev-readout"></div>
-    <div class="tl-chart-caption">Each point on the map is a strategy: a win rate and a payoff. The solid curve is \(p^{*} = (1+c)/(1+b)\). Strategies above it make money after costs, and below it they lose. The dashed curve is \(1/(1+b)\), the hit rate a random market gives you for nothing. A point on the dashed line has no edge. Raise the cost and watch the solid curve move up away from it. "Trades to tell" is \((2\sigma/E)^2\), how many trades before the record can separate this edge from luck.</div>
+    <div class="tl-chart-caption">
+    Each point is a strategy. Above the solid break-even curve, \((1+c)/(1+b)\), it makes money after costs; below it loses. The dashed curve, \(1/(1+b)\), is the hit rate with no edge. Raise the cost and the solid curve moves up away from it. "Trades to tell" is \((2\sigma/E)^2\), the trades needed to tell the edge from luck.
+  </div>
   </div>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>A game: you pay 1 sweet to play. Half the time you win 3 sweets, half the time you win nothing. Play ten times: you pay 10 and win about 15. You lost half your games and still came out ahead, because the wins were big. What matters is what you get back on average, not how often you win.</p>
+    <p>
+    You pay 1 sweet to play a game. Half the time you win 3 sweets, half the time nothing. Play ten times: you pay 10 and win about 15. You lost half your games and still came out ahead, because the wins were big.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>Where the probability comes from</h2>
   <p>
-    A GARCH forecast gives you a volatility. A cointegration test gives you a spread and a half-life. A factor
-    model gives you an exposure. None of them gives you "the target is hit first 38% of the time". To use EV
-    you have to build that number yourself. There are four honest ways to do it, and they work best in this order.
+    A GARCH forecast gives you a volatility. A cointegration test gives you a spread and a half-life. Neither says "the target is hit first 38% of the time". You build that number yourself, in four steps.
   </p>
   <div class="tl-icard-grid">
     <div class="tl-icard">
       <div class="tl-icon-badge blue">⚖️</div>
       <h4>1. Start from the base rate</h4>
-      <p>What would the probability be with no analysis at all? For a stop-and-target trade that is \(S/(S+T)\). For "up over the next week" it is the long-run share of up-weeks. Everything you add has to move you away from this. <a href="action-base-rates.html">Base Rates First</a> goes into this step in depth.</p>
+      <p>
+    What would the probability be with no analysis? For a stop and a target it is \(S/(S+T)\). For "up over the next week" it is the long-run share of up-weeks. See <a href="action-base-rates.html">Base Rates First</a>.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">🧮</div>
       <h4>2. Count conditional frequencies</h4>
-      <p>Find past cases where the analysis said the same thing, apply the same stop and target, and count how often the target came first: \(k\) of \(n\). Only use information that was available at the time.</p>
+      <p>
+    Find past cases where the analysis said the same thing. Apply the same stop and target, and count how often the target came first: \(k\) of \(n\). Use only what was known at the time.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge amber">🧲</div>
       <h4>3. Shrink small samples toward the base rate</h4>
-      <p>Twelve wins in twenty cases is not a 60% edge. It could easily be a 45% one. Pull the count toward the base rate by an amount that shrinks as the sample grows (formula below).</p>
+      <p>
+    Twelve wins in twenty is not proof of a 60% hit rate. The true rate could easily be 45%. Pull the count toward the base rate, less so as the sample grows (formula below).
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">📏</div>
       <h4>4. Turn ranges into odds</h4>
-      <p>A volatility forecast describes a distribution. Combine it with a target distance and you get the probability of reaching the target, under a stated assumption about drift.</p>
+      <p>
+    A volatility forecast says how far price might move. With a target distance, that gives the chance of reaching the target, under an assumption about drift.
+  </p>
     </div>
   </div>
 
   <h3>Shrinking a small count</h3>
   <p>
-    The simplest honest estimator treats the base rate as worth \(m\) imaginary past cases, and blends it with
-    the \(n\) real ones:
+    Treat the base rate \(p_0\) as \(m\) extra past cases, and blend them with the \(n\) real ones. The result, \(\hat p\), goes into EV:
   </p>
   <div class="tl-math">
     \[ \hat p = \frac{k + m\,p_0}{n + m} \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>k / n</code><span>what your count says: k wins in n cases</span></div>
-    <div class="tl-eq-chip c2"><code>p₀</code><span>the base rate you start from</span></div>
-    <div class="tl-eq-chip c3"><code>m</code><span>how many cases the base rate is "worth"; larger m means more scepticism</span></div>
-    <div class="tl-eq-chip c4"><code>p̂</code><span>the probability you actually feed into EV</span></div>
-  </div>
+  
   <p>
-    This is the posterior mean of a Beta prior (see <a href="bayesian-conjugate-priors.html">Conjugate Priors</a>).
-    With \(n\) small, \(\hat p\) stays close to \(p_0\). With \(n\) large, it moves toward \(k/n\). A sensible
-    default for a new, untested idea is \(m\) equal to about 20–30 cases. The standard error of a raw count,
-    \(\sqrt{\hat p(1-\hat p)/n}\), tells you how little 20 or 30 cases pin down: about ±9–11 percentage points.
+    With few real cases, \(\hat p\) stays close to \(p_0\); with many, it moves toward \(k/n\). A larger \(m\) means more scepticism; 20–30 is a sensible default for a new, untested idea. The standard error of a raw count is \(\sqrt{\hat p(1-\hat p)/n}\): about ±9–11 percentage points with 20 or 30 cases. (This is the mean of a Beta posterior: see <a href="bayesian-conjugate-priors.html">Conjugate Priors</a>.)
   </p>
 
   <h3>From a range forecast to odds</h3>
   <p>
-    If the analysis says the next week's move has a standard deviation of \(\sigma\) (from
-    <a href="garch-volatility.html">GARCH</a>, <a href="institutional-har-rv.html">HAR</a> or implied vol), and
-    you assume no drift, then for a target a distance \(d\) away:
+    Say your forecast gives next week's move a standard deviation of \(\sigma\) (from <a href="garch-volatility.html">GARCH</a>, <a href="institutional-har-rv.html">HAR</a> or implied vol). Assume a bell curve and no drift. For a target a distance \(d\) away, with \(\Phi\) the bell curve's cumulative probability:
   </p>
   <div class="tl-math">
     \[ P(\text{close beyond } d) = 1 - \Phi\!\left(\tfrac{d}{\sigma}\right), \qquad P(\text{touch } d \text{ during the week}) \approx 2\left[1 - \Phi\!\left(\tfrac{d}{\sigma}\right)\right] \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>d/σ</code><span>the target distance in standard deviations</span></div>
-    <div class="tl-eq-chip c2"><code>Φ</code><span>the normal cumulative probability</span></div>
-    <div class="tl-eq-chip c3"><code>2[1 − Φ]</code><span>touching is about twice as likely as closing beyond (the reflection principle)</span></div>
-  </div>
+  
   <p>
-    The factor of two comes from the reflection principle for a driftless random walk. Fat tails and drift both
-    bend these numbers, so treat them as a base rate to adjust, not as the answer.
+    Touching is about twice as likely as closing beyond (the reflection principle). Extreme moves and drift both bend these numbers, so treat them as a base rate to adjust.
   </p>
 
   <div class="tl-chart interactive">
@@ -467,12 +405,16 @@
       </div>
     </div>
     <div class="tl-readout" id="ro-readout"></div>
-    <div class="tl-chart-caption">Assumes a normal, driftless week. For scale: EUR/USD has typically moved roughly 1% a week (one standard deviation), and gold and equity indices more. Use the result as a starting point, the no-edge odds, and then ask what your analysis adds to it.</div>
+    <div class="tl-chart-caption">
+    Assumes a normal week with no drift. For scale: EUR/USD has typically moved roughly 1% a week (one standard deviation), and gold and equity indices more.
+  </div>
   </div>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Your friend says "I'm good at guessing coin flips, I got 4 out of 5!" Before you believe them, remember that anyone gets 4 out of 5 sometimes. So you start from "half the time, like everyone" and only move a little toward 4 out of 5. If they get 400 out of 500, then you move a lot.</p>
+    <p>
+    Your friend says "I'm good at guessing coin flips, I got 4 out of 5!" Anyone gets 4 out of 5 sometimes. So you start from "half the time, like everyone" and move only a little. If they got 400 out of 500, you would move a lot.
+  </p>
   </div>
 
   <!-- WB:action_expected_value:START -->
@@ -488,7 +430,9 @@
     <div class="tl-icon-badge purple">🧮</div>
     <div class="tl-box-label">Worked example</div>
     <h3>Long EUR/USD at 1.0850: is it worth taking?</h3>
-    <p>Your analysis says the pair is oversold against its usual relationship with rate differentials. The <a href="action-trade-plan.html">trade plan</a> says: buy 1.0850, stop 1.0810 where the thesis is wrong, target 1.0950. Round-trip cost is 1.0 pip of spread plus 0.5 pip of expected slippage.</p>
+    <p>
+    Your analysis says the pair is oversold against rate differentials. The <a href="action-trade-plan.html">trade plan</a>: buy 1.0850, stop 1.0810, target 1.0950. The round trip costs 1.0 pip of spread plus 0.5 pip of expected slippage.
+  </p>
     <div class="tl-steps">
       <div class="tl-step"><div class="tl-step-num">1</div><div class="tl-step-body">
         <h4>Put the plan in R</h4>
@@ -496,27 +440,39 @@
       </div></div>
       <div class="tl-step"><div class="tl-step-num">2</div><div class="tl-step-body">
         <h4>Base rate: what a random market gives you</h4>
-        <p>\(p_0 = S/(S+T) = 40/140 = 28.6\%\). A coin-flip market hits this target first about 29% of the time.</p>
+        <p>
+    \(p_0 = S/(S+T) = 40/140 = 28.6\%\). That is the hit rate with no edge.
+  </p>
       </div></div>
       <div class="tl-step"><div class="tl-step-num">3</div><div class="tl-step-body">
         <h4>Conditional frequency from your analysis</h4>
-        <p>You go back through history and find 30 past cases where the same reading occurred. With the same stop and target in R, the target came first 12 times: \(k/n = 40\%\). On its own that looks like an 11-point edge.</p>
+        <p>
+    In 30 past cases with the same reading, stop and target (in R), the target came first 12 times: \(k/n = 40\%\). On its own that looks like an 11-point edge.
+  </p>
       </div></div>
       <div class="tl-step"><div class="tl-step-num">4</div><div class="tl-step-body">
         <h4>Shrink it</h4>
-        <p>With \(m = 30\): \(\hat p = (12 + 30 \times 0.286)/(30 + 30) = 20.57/60 = 34.3\%\). The standard error of the raw 40% is \(\sqrt{0.4 \times 0.6/30} = 8.9\) points, so you can't claim more than that.</p>
+        <p>
+    With \(m = 30\): \(\hat p = (12 + 30 \times 0.286)/(30 + 30) = 20.57/60 = 34.3\%\). The standard error of the raw 40% is \(\sqrt{0.4 \times 0.6/30} = 8.9\) points.
+  </p>
       </div></div>
       <div class="tl-step"><div class="tl-step-num">5</div><div class="tl-step-body">
         <h4>Expected value after costs</h4>
-        <p>\(E = 0.343 \times 2.5 - 0.657 - 0.0375 = 0.857 - 0.657 - 0.0375 = +0.16\)R per trade, about 6.5 pips. Using the unshrunk 40% would have given +0.36R, more than double.</p>
+        <p>
+    \(E = 0.343 \times 2.5 - 0.657 - 0.0375 = 0.857 - 0.657 - 0.0375 = +0.16\)R per trade, about 6.5 pips. The raw 40% would have given +0.36R, more than double.
+  </p>
       </div></div>
       <div class="tl-step"><div class="tl-step-num">6</div><div class="tl-step-body">
         <h4>Break-even and margin</h4>
-        <p>\(p^{*} = (1 + 0.0375)/3.5 = 29.6\%\). Your estimate sits 4.6 points above it, which is about half of one standard error. The estimate is positive but thin.</p>
+        <p>
+    \(p^{*} = (1 + 0.0375)/3.5 = 29.6\%\). Your estimate sits 4.6 points above it, about half of one standard error. Positive, but thin.
+  </p>
       </div></div>
       <div class="tl-step"><div class="tl-step-num">7</div><div class="tl-step-body">
         <h4>How long before you'd know</h4>
-        <p>\(\sigma = 3.5\sqrt{0.343 \times 0.657} = 1.66\)R, so \(n \approx (2 \times 1.66/0.16)^2 \approx 418\) trades. No single trade, and no month of trades, will confirm or refute this.</p>
+        <p>
+    \(\sigma = 3.5\sqrt{0.343 \times 0.657} = 1.66\)R. With \(E\) before rounding, 0.1625R, \(n \approx (2 \times 1.66/0.1625)^2 \approx 418\) trades. No single month will confirm or refute this.
+  </p>
       </div></div>
     </div>
     <p style="margin-top:12px"><strong>The usable output, one row of an EV table:</strong></p>
@@ -524,7 +480,9 @@
       <tr><th>Trade</th><th>b</th><th>c</th><th>p₀</th><th>Count</th><th>p̂</th><th>p*</th><th>E</th><th>Decision</th></tr>
       <tr><td>EUR/USD long 1.0850</td><td>2.5</td><td>0.04R</td><td>28.6%</td><td>12/30</td><td>34.3%</td><td>29.6%</td><td>+0.16R</td><td>Take, reduced size</td></tr>
     </table></div>
-    <p style="margin-bottom:0">The decision follows from the numbers. EV is positive on an honest estimate, so the trade is worth taking. The margin is inside the noise, so it gets a smaller size than a well-established setup (the <a href="action-vol-to-size.html">sizing lesson</a> turns that into lots), and it goes in the journal so the 30 cases become 31.</p>
+    <p style="margin-bottom:0">
+    EV is positive on an honest estimate, so in this example the trade is worth taking. The margin is inside the noise, so it gets a smaller size than a well-established setup (see the <a href="action-vol-to-size.html">sizing lesson</a>). Log it, and the 30 cases become 31.
+  </p>
   </div>
 
   <div class="tl-fade">
@@ -549,11 +507,21 @@
     <div class="tl-box-label">Template · copy this</div>
     <h3>The EV card: fill it in before the order goes in</h3>
     <div class="tl-steps">
-      <div class="tl-step"><div class="tl-step-num">1</div><div class="tl-step-body"><h4>R and payoff</h4><p>Stop distance = 1R. Target distance ÷ stop distance = \(b\). Round-trip cost ÷ stop distance = \(c\).</p></div></div>
-      <div class="tl-step"><div class="tl-step-num">2</div><div class="tl-step-body"><h4>Base rate</h4><p>\(p_0 = S/(S+T)\) for a stop-and-target trade, or the unconditional frequency for a time-based exit. Write it down before you look at your analysis.</p></div></div>
-      <div class="tl-step"><div class="tl-step-num">3</div><div class="tl-step-body"><h4>Evidence</h4><p>\(k\) of \(n\) past cases (same rule, same exits, no hindsight), or a range-to-odds figure. Write the source next to it.</p></div></div>
-      <div class="tl-step"><div class="tl-step-num">4</div><div class="tl-step-body"><h4>Shrunk probability</h4><p>\(\hat p = (k + m\,p_0)/(n+m)\), with \(m\) of 20–30 unless the setup has a long audited record.</p></div></div>
-      <div class="tl-step"><div class="tl-step-num">5</div><div class="tl-step-body"><h4>EV and margin</h4><p>\(E = \hat p\,b - (1-\hat p) - c\). Margin \(= \hat p - p^{*}\). Compare the margin with the standard error.</p></div></div>
+      <div class="tl-step"><div class="tl-step-num">1</div><div class="tl-step-body"><h4>R and payoff</h4><p>
+    Stop distance = 1R. Target ÷ stop = \(b\). Round-trip cost ÷ stop = \(c\).
+  </p></div></div>
+      <div class="tl-step"><div class="tl-step-num">2</div><div class="tl-step-body"><h4>Base rate</h4><p>
+    \(p_0 = S/(S+T)\), or the unconditional frequency for a time-based exit. Write it down before you look at your analysis.
+  </p></div></div>
+      <div class="tl-step"><div class="tl-step-num">3</div><div class="tl-step-body"><h4>Evidence</h4><p>
+    \(k\) of \(n\) past cases (same rule, same exits, no hindsight), or a range-to-odds figure. Note the source.
+  </p></div></div>
+      <div class="tl-step"><div class="tl-step-num">4</div><div class="tl-step-body"><h4>Shrunk probability</h4><p>
+    \(\hat p = (k + m\,p_0)/(n+m)\), with \(m\) of 20–30 unless the setup has a long audited record.
+  </p></div></div>
+      <div class="tl-step"><div class="tl-step-num">5</div><div class="tl-step-body"><h4>EV and margin</h4><p>
+    \(E = \hat p\,b - (1-\hat p) - c\). Compare the margin, \(\hat p - p^{*}\), with the standard error.
+  </p></div></div>
       <div class="tl-step"><div class="tl-step-num">6</div><div class="tl-step-body"><h4>Decision</h4><p>E ≤ 0: no trade. E &gt; 0 with a margin under one standard error: small size, and log it. E &gt; 0 with a margin of two or more standard errors: normal size.</p></div></div>
     </div>
     <div class="ev-card">EV CARD   instrument ____  date ____
@@ -574,36 +542,22 @@ decision: no trade / small / normal     review after __ more cases</div>
     <div class="tl-story-label">It actually happened</div>
     <h3>February 2018: the short-volatility trade</h3>
     <p>
-      Through the very calm markets of 2017, one of the most popular trades was to be short volatility, often
-      through exchange-traded notes that rose when the VIX fell. Most days, and most months, the trade made a
-      little money. Its hit rate was high and its equity curve looked smooth, which is exactly what a strategy
-      with many small wins looks like before its rare large loss arrives.
-    </p>
+    In the very calm markets of 2017, a popular trade was to bet against volatility, often through exchange-traded notes that rose when the VIX fell. Most months it made a little money. The hit rate was high and the equity curve smooth.
+  </p>
     <p>
-      On 5 February 2018 U.S. stocks fell sharply and the VIX more than doubled in a single session. The
-      best-known of these products, Credit Suisse's XIV note, lost more than 90% of its value in a day, and
-      Credit Suisse announced it would terminate it. Several other short-volatility funds took heavy losses
-      in the same days.
-    </p>
+    On 5 February 2018 U.S. stocks fell sharply and the VIX more than doubled in a single session. The best-known of these products, Credit Suisse's XIV note, lost more than 90% of its value in a day, and Credit Suisse announced it would terminate it.
+  </p>
     <p style="margin-bottom:0">
-      Expected value is the right way to read this. A long run of small wins tells you the win rate, but the
-      payoff ratio on the losing side was a large multiple of a typical win, and very few people had a
-      reliable estimate of how often that loss would come. With a high win rate and a huge, rare loss, the
-      sign of EV depends almost entirely on the one number nobody had measured well.
-    </p>
+    The small wins showed the win rate. But the rare loss was many times a typical win, and very few people had a reliable estimate of how often it would come. The sign of EV depended almost entirely on that number.
+  </p>
   </div>
 
   <div class="tl-story" id="story-2">
     <div class="tl-story-label">It actually happened</div>
     <h3>1962: a mathematician beats the dealer</h3>
     <p style="margin-bottom:0">
-      Blackjack has a house edge, so the average hand loses. Edward Thorp's <em>Beat the Dealer</em>
-      showed that the edge isn't fixed. As cards leave the shoe, the remaining deck sometimes favours the
-      player, and a player who tracks it can tell when. The method was to bet the minimum when EV is negative
-      and bet more when it turns positive. Thorp tested it in Nevada casinos, and casinos changed their rules
-      and shuffling practices in response. The same two ideas, measure EV for each opportunity and size by it,
-      became the basis of his later trading career.
-    </p>
+    The average blackjack hand loses. Thorp showed that the edge moves: as cards are dealt, the remaining deck sometimes favours the player, and someone tracking it can tell when. So bet the minimum when EV is negative and more when it is positive. He tested it in Nevada casinos, and casinos changed their rules and shuffling in response.
+  </p>
   </div>
 
   <div class="tl-chain">
@@ -638,32 +592,36 @@ decision: no trade / small / normal     review after __ more cases</div>
 
 <!-- DESK:START --><div class="tl-desktool">🛠 On the desk: <a href="../../sltp-distribution.html">SL/TP distribution mapper</a> runs mechanical entries through a grid of stops and R-multiple targets on M1 data; the average R sits near zero at every combination, which is section 4 of this lesson measured.</div><!-- DESK:END -->
 
-  <div class="tl-solid red">
-    <strong>The trap:</strong> quoting a win rate without a payoff, or a payoff without a win rate. "Right 70% of the time" and "3-to-1 reward-to-risk" both sound like an edge, and each on its own can be exactly zero. The only statement that means something is the win rate <em>relative to the break-even rate for that payoff, after costs</em>.
-  </div>
-
   <div class="tl-section-mark"><span>Section 07</span></div>
   <h2>How practitioners actually use this</h2>
   <div class="tl-icard-grid">
     <div class="tl-icard">
       <div class="tl-icon-badge blue">📒</div>
       <h4>Journal in R, not in money</h4>
-      <p>Logging every trade as an R-multiple makes expectancy a running average you can read off directly, and lets you compare across instruments and position sizes.</p>
+      <p>
+    Log every trade as an R-multiple. The running average is your expectancy, comparable across instruments and position sizes.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">🧾</div>
       <h4>An EV row per setup type</h4>
-      <p>Desks keep a table of setups with their \(b\), \(c\), base rate, count and shrunk \(p\). A new trade is checked against its row, not judged fresh each time.</p>
+      <p>
+    Desks keep a table of setups with their \(b\), \(c\), base rate, count and shrunk \(p\). A new trade is checked against its row.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge amber">🌪️</div>
       <h4>Look at the shape, not only the mean</h4>
-      <p>Two strategies with the same EV can have very different worst cases. For high-win-rate, small-win strategies, stress the loss side: what if the rare loss is twice as large, or twice as frequent?</p>
+      <p>
+    Two strategies with the same EV can have very different worst cases. If yours has many small wins, ask: what if the rare loss is twice as large, or twice as frequent?
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">🔁</div>
       <h4>Re-estimate as trades come in</h4>
-      <p>Every closed trade updates \(k\) and \(n\). The shrunk \(p\) moves slowly and honestly, which is the defence against both over-reacting to a streak and ignoring a decay (<a href="action-edge-decay.html">When an Edge Has Stopped Working</a>).</p>
+      <p>
+    Every closed trade updates \(k\) and \(n\). The shrunk \(p\) moves slowly, so you neither over-react to a streak nor ignore a fading edge (<a href="action-edge-decay.html">When an Edge Has Stopped Working</a>).
+  </p>
     </div>
   </div>
 
@@ -671,11 +629,21 @@ decision: no trade / small / normal     review after __ more cases</div>
     <div class="tl-icon-badge red">⚠️</div>
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where expected-value thinking goes wrong</h3>
-    <p><strong>Judging by hit rate.</strong> A high hit rate with small wins can be below break-even. The question is always "above or below \(p^{*}\)?"</p>
-    <p><strong>Leaving out costs.</strong> Cost is subtracted from every trade. On a 0.4R-target strategy, a 0.05R cost raises the break-even win rate by more than three points.</p>
-    <p><strong>Using a raw count from a small sample.</strong> 12 of 20 is not 60%. Shrink toward the base rate, and quote the standard error.</p>
-    <p><strong>Forgetting trades that hit neither.</strong> If some trades time out between stop and target, they are part of the distribution. Count them at their actual R, not as wins or losses.</p>
-    <p style="margin-bottom:0"><strong>Treating EV as what will happen.</strong> It is the average over many repetitions. A +0.16R edge will produce losing months, and it needs hundreds of trades to show.</p>
+    <p>
+    <strong>Judging by hit rate.</strong> A high hit rate with small wins can still be below break-even. Ask "above or below \(p^{*}\)?"
+  </p>
+    <p>
+    <strong>Leaving out costs.</strong> With a 0.4R target, a 0.05R cost raises the break-even win rate by more than three points.
+  </p>
+    <p>
+    <strong>Using a raw count from a small sample.</strong> 12 of 20 does not prove 60%. Shrink it toward the base rate, and quote the standard error.
+  </p>
+    <p>
+    <strong>Forgetting trades that hit neither.</strong> If a trade times out between stop and target, count it at its actual R, not as a win or a loss.
+  </p>
+    <p style="margin-bottom:0">
+    <strong>Treating EV as what will happen.</strong> It is an average. A +0.16R edge will have losing months and needs hundreds of trades to show.
+  </p>
   </div>
 
   <div class="tl-drill" data-date="2018-01-31">
@@ -695,11 +663,21 @@ decision: no trade / small / normal     review after __ more cases</div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
     <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>\(E = p\,b - (1-p) - c\), in R.</strong> 40% at 2R makes +0.20R before costs; 70% at 0.4R loses 0.02R.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Edge is the gap to break-even,</strong> \(p - (1+c)/(1+b)\), not the win rate.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Stop and target placement can't create edge.</strong> With no edge, the hit rate is \(S/(S+T)\), which is exactly break-even. Use it as the base rate.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Build the probability:</strong> base rate, then conditional count, then shrink with \((k + m\,p_0)/(n+m)\), and turn range forecasts into odds.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>EV takes a long time to show.</strong> \(n \approx (2\sigma/E)^2\): a few hundred trades for a typical edge. Don't judge it on a month.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>The desk's own records show win rates shrinking live</strong> (85.7% backtest → 39.6% live on one system). The validated sleeve's ≈ +0.44 average losses per trade is backtest evidence, not yet forward-proven.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Edge is the gap to break-even,</strong> \(p - (1+c)/(1+b)\), not the win rate.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Stop and target placement can't create edge.</strong> With no edge, the hit rate is \(S/(S+T)\), which only breaks even before costs. Use it as the base rate.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Build the probability:</strong> base rate, then a count of past cases, then shrink with \((k + m\,p_0)/(n+m)\). Range forecasts can be turned into odds too.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>EV takes a long time to show.</strong> \(n \approx (2\sigma/E)^2\): a few hundred trades for a typical edge. Don't judge it on a month.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>The desk's own win rates shrank under scrutiny:</strong> 85.7% in backtest against 39.6% live on one system, and 63% against 46% when the yield-spread sleeve was re-run on point-in-time data.</span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 09</span></div>
@@ -710,11 +688,15 @@ decision: no trade / small / normal     review after __ more cases</div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. A colleague's system is "right 70% of the time" and is losing money. How is that possible?</summary>
-    <div class="tl-answer">If the average win is small relative to the average loss, the break-even rate is above 70%. With \(b = 0.4\), \(p^{*} = 1/1.4 = 71.4\%\), and costs push it higher still. At 70% the EV is \(0.28 - 0.30 = -0.02\)R before costs.</div>
+    <div class="tl-answer">
+    If the average win is small relative to the average loss, the break-even rate can be above 70%. With \(b = 0.4\), \(p^{*} = 1/1.4 = 71.4\%\), and costs push it higher. At 70% the EV is \(0.28 - 0.30 = -0.02\)R before costs.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. In a market with no edge, you move your target from 1R to 3R with the same stop. What happens to the hit rate and to EV?</summary>
-    <div class="tl-answer">The hit rate falls from \(1/2 = 50\%\) to \(1/4 = 25\%\), because \(S/(S+T)\) goes from 1/2 to 1/4. EV is \(0.5 \times 1 - 0.5 = 0\) before and \(0.25 \times 3 - 0.75 = 0\) after, so it is \(-c\) after costs in both cases. Moving the target changes the shape of the outcomes, not the average.</div>
+    <div class="tl-answer">
+    The hit rate falls from \(1/2 = 50\%\) to \(1/4 = 25\%\), because it equals \(S/(S+T)\). EV is \(0.5 \times 1 - 0.5 = 0\) before the move and \(0.25 \times 3 - 0.75 = 0\) after it, so it is \(-c\) after costs in both cases. The shape of the outcomes changes, not the average.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. Your back-check says a setup "worked 9 of 12 times". The no-edge base rate for its stop and target is 50%. Using a prior weight of m = 12, what probability should go into EV?</summary>
@@ -722,7 +704,9 @@ decision: no trade / small / normal     review after __ more cases</div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. A volatility model forecasts a 1-week σ of 1.5% for gold. Your target is 3% away. Roughly how likely is gold to close the week beyond it, and to touch it at some point during the week?</summary>
-    <div class="tl-answer">\(d/\sigma = 2\). \(P(\text{close beyond}) = 1 - \Phi(2) \approx 2.3\%\). \(P(\text{touch}) \approx 2 \times 2.3\% \approx 4.6\%\). That is the driftless base rate. The analysis has to justify anything higher.</div>
+    <div class="tl-answer">
+    \(d/\sigma = 2\). \(P(\text{close beyond}) = 1 - \Phi(2) \approx 2.3\%\). \(P(\text{touch}) \approx 2 \times 2.3\% \approx 4.6\%\). Those are the odds with no drift. The analysis has to justify anything higher.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q6. A track record shows a 40% win rate and a profit factor of 1.5. What payoff ratio does that imply, and what expectancy?</summary>
@@ -732,13 +716,25 @@ decision: no trade / small / normal     review after __ more cases</div>
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Edward O. Thorp, <em>Beat the Dealer</em>, 1962. Expected value that changes from hand to hand, and betting more when it is positive.</li>
+    <li>
+    Edward O. Thorp, <em>Beat the Dealer</em>, 1962. Betting more when expected value is positive.
+  </li>
     <li>Edward O. Thorp and Sheen T. Kassouf, <em>Beat the Market</em>, 1967. The same thinking applied to warrants and hedging.</li>
-    <li>J. L. Kelly Jr., "A New Interpretation of Information Rate", <em>Bell System Technical Journal</em>, 1956. Where the link between \(p\), \(b\) and bet size comes from.</li>
-    <li>Van K. Tharp, <em>Trade Your Way to Financial Freedom</em>, 1998. R-multiples and expectancy as a trader's working vocabulary.</li>
-    <li>Nassim Nicholas Taleb, <em>Fooled by Randomness</em>, 2001. Why a high win rate with rare large losses is easy to mistake for skill.</li>
-    <li>Annie Duke, <em>Thinking in Bets</em>, 2018. Making decisions on expected value when outcomes are noisy.</li>
-    <li><a href="kelly-criterion.html">Kelly Criterion</a>, <a href="bayesian-conjugate-priors.html">Conjugate Priors</a> and <a href="drawdowns-risk-of-ruin.html">Drawdowns and Risk of Ruin</a>: the sizing, shrinkage and streak lessons this one connects to.</li>
+    <li>
+    J. L. Kelly Jr., "A New Interpretation of Information Rate", <em>Bell System Technical Journal</em>, 1956. The link between \(p\), \(b\) and bet size.
+  </li>
+    <li>
+    Van K. Tharp, <em>Trade Your Way to Financial Freedom</em>, 1998. R-multiples and expectancy for traders.
+  </li>
+    <li>
+    Nassim Nicholas Taleb, <em>Fooled by Randomness</em>, 2001. Why a high win rate with rare large losses looks like skill.
+  </li>
+    <li>
+    Annie Duke, <em>Thinking in Bets</em>, 2018. Good decisions when outcomes are noisy.
+  </li>
+    <li>
+    <a href="kelly-criterion.html">Kelly Criterion</a>, <a href="bayesian-conjugate-priors.html">Conjugate Priors</a> and <a href="drawdowns-risk-of-ruin.html">Drawdowns and Risk of Ruin</a>: sizing, shrinkage and losing streaks.
+  </li>
   </ul>
   </details>
 

@@ -17,13 +17,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Risk Deep Dive 1 of 3</div>
   <h1 class="tl-title">Coherent Risk Measures: VaR, CVaR &amp; the Artzner Axioms</h1>
-  <p class="tl-dek">Value-at-Risk answers "where's the cutoff?" Expected Shortfall answers "and how bad does it get past there?" — a difference that sounds academic until you combine two portfolios and VaR tells you diversification made things worse.</p>
+  <p class="tl-dek">
+    Value-at-Risk says where bad days begin. Expected Shortfall says how bad they are on average. The difference matters most when you combine two positions and VaR says that spreading your risk made things worse.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT — explains the theory behind risk-measure choice<!-- DESK:START -->; historical and GPD-fitted VaR/CVaR are computed in this repo, but no limit or sizing runs on them<!-- DESK:END --></span>
-    <span>~26 min read</span>
+    <span>~21 min read</span>
     <span>Prereqs: none required, though familiarity with a normal/loss distribution helps</span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -38,13 +39,25 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>\(\text{VaR}_p\) is the \(p\)-confidence loss threshold — the loss level you expect to exceed only \((1-p)\) of the time. It marks a point, nothing more.</li>
-      <li>\(\text{CVaR}_p\) (Conditional VaR, a.k.a. Expected Shortfall) is the <em>average</em> loss given you're already past that threshold — it describes the whole tail, not just its edge.</li>
-      <li>Artzner, Delbaen, Eber &amp; Heath (1999) defined four axioms a risk measure must satisfy to be called <strong>coherent</strong>: monotonicity, sub-additivity, positive homogeneity, and translation invariance.</li>
-      <li>VaR fails exactly one of the four — sub-additivity — and a simple two-position example makes the failure concrete: combining two individually "safe" positions can produce a portfolio VaR that exceeds the sum of the parts.</li>
-      <li>CVaR satisfies all four axioms. That single fact is why post-2008 banking regulation shifted its standard tail-risk measure from VaR toward Expected Shortfall.</li>
-      <li>Both are quantile-based statistics that get shakier the further into the tail you push them — see <a href="extreme-value-theory.html">Extreme Value Theory &amp; Tail Risk</a> for the machinery built to extend them past what a raw sample can support.</li>
-      <li><strong>Real-world episode:</strong> in January 2012 a new VaR model roughly halved the reported risk of JPMorgan's "London Whale" credit book, and no positions were cut. Losses passed $6 billion. A risk measure is only as good as the model under it, coherent or not.</li>
+      <li>
+    \(\text{VaR}_p\) (Value-at-Risk) is the loss you expect to exceed only \((1-p)\) of the time. It is one point.
+  </li>
+      <li>
+    \(\text{CVaR}_p\) (Conditional VaR, also called Expected Shortfall) is the <em>average</em> loss across the worst \((1-p)\) of outcomes. It describes the whole tail.
+  </li>
+      <li>
+    Artzner, Delbaen, Eber &amp; Heath (1999) set four rules for a sensible risk measure. One that obeys all four is called <strong>coherent</strong>.
+  </li>
+      <li>
+    VaR breaks one rule, sub-additivity: two positions that each look safe can have a combined VaR above the sum of the two.
+  </li>
+      <li>
+    CVaR obeys all four. After 2008, bank rules moved from VaR towards Expected Shortfall.
+  </li>
+      
+      <li>
+    <strong>Real-world episode:</strong> in January 2012 a new VaR model roughly halved the reported risk of JPMorgan's "London Whale" book with no positions cut. Losses passed $6 billion. A risk measure is only as good as the model under it.
+  </li>
     </ul>
   </div>
 
@@ -114,16 +127,7 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-  Every risk limit, capital charge, and "how much could we lose" conversation eventually reduces to a
-  single number computed from a loss distribution. Which number you pick is not a cosmetic choice.
-  A risk measure that behaves sensibly when you look at one position in isolation can behave
-  <em>nonsensically</em> the moment you combine positions — and combining positions is the entire point
-  of running a portfolio instead of a single trade. The specific failure this lesson is built around —
-  Value-at-Risk's inability to guarantee that diversification never looks worse than concentration — is
-  not a hypothetical curiosity. It is the reason risk committees, regulators, and portfolio managers
-  learned to distrust VaR as a single, all-purpose summary statistic, and it is the reason Expected
-  Shortfall exists as the alternative with a mathematically provable good property VaR simply does not
-  have.
+    Risk limits, bank capital and "how much could we lose?" all come down to one number worked out from possible losses. Which number you choose matters. A measure can look sensible for one position and give <em>nonsense</em> when you combine two, and combining positions is what a portfolio is. VaR has that flaw: it can say that diversifying made you riskier. Expected Shortfall does not, and that can be proved.
   </p>
 
   <div class="tl-box intuition">
@@ -131,20 +135,8 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>A risk measure that ignores everything past the cutoff can be fooled by what's just beyond it</h3>
     <p>
-    Imagine you're told a bridge is rated to survive "a 1-in-100-year flood." That single fact tells you
-    nothing about what happens if a 1-in-200-year flood arrives instead — maybe the bridge survives with
-    minor damage, maybe it collapses entirely. Two bridges can share the exact same "1-in-100-year"
-    rating while one shrugs off anything worse and the other fails catastrophically the moment the water
-    rises one inch further. VaR is that rating: it tells you the height of the water at which you cross
-    into "bad outcome" territory, and says absolutely nothing about how bad things get once you're past
-    it. CVaR is the more useful engineering question: "given that the flood exceeds the rated level, how
-    high does the water typically actually get?" It's an average over the whole disaster region, not a
-    single line drawn on a wall. That difference — a point versus an average over everything worse than
-    the point — is also exactly why VaR can misbehave when you combine two positions: it only cares about
-    one quantile, so it can't "see" that two individually rare bad events can occasionally happen at the
-    same time, pushing the combined loss profile's own quantile to a worse place than either position's
-    quantile alone. CVaR, being an average over the whole tail, never has this blind spot.
-    </p>
+    Two bridges are both rated to survive "a 1-in-100-year flood". One shrugs off anything worse. The other collapses if the water rises an inch higher. The rating is the same, and it says nothing about what happens above the line. VaR is that rating. CVaR asks the more useful question: when the flood does pass the line, how high does the water get on average? VaR's one-point view also causes trouble when you combine positions. Two rare bad events give you two chances of a bad day, and that can push the cutoff to a much worse place.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 02</span></div>
@@ -170,60 +162,35 @@
     </div>
   </div>
   <p>
-  We'll define both risk measures precisely, state the four axioms a "coherent" risk measure must
-  satisfy, then work through exactly why VaR fails one of them while CVaR passes all four.
+    First the two measures, then the four rules, then why VaR breaks one of them.
   </p>
 
   <h3>VaR and CVaR, defined precisely</h3>
   <p>
-  Let \(L\) be a random variable representing a <em>loss</em> (positive \(L\) means you lost money — this
-  lesson works in loss units throughout, so "bigger is worse" reads naturally). Fix a confidence level
-  \(p\), typically 0.95 or 0.99.
+    Let \(L\) be the <em>loss</em> on a position, so a bigger \(L\) is worse. Choose a confidence level \(p\), usually 0.95 or 0.99. VaR is:
   </p>
   <div class="tl-math">\[ \text{VaR}_p(L) = \inf\{\, \ell : P(L > \ell) \le 1-p \,\} \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>p</code><span>the confidence level, e.g. 0.95</span></div>
-    <div class="tl-eq-chip c2"><code>ℓ</code><span>the smallest loss threshold satisfying the condition</span></div>
-    <div class="tl-eq-chip c4"><code>1−p</code><span>the tail probability you're willing to tolerate exceeding</span></div>
-  </div>
+  
   <p>
-  Read this as: the smallest loss threshold \(\ell\) such that the probability of losing <em>more</em>
-  than \(\ell\) is at most \(1-p\). Equivalently, \(\text{VaR}_{0.95}\) is the 95th percentile of the loss
-  distribution — the loss level you expect to exceed only 5% of the time. VaR answers exactly one
-  question: <em>where</em> is the bad-outcome cutoff. It says nothing about how bad things get once
-  you're past that cutoff.
+    In words: the smallest loss \(\ell\) that you exceed with probability at most \(1-p\). (The "inf" just means the smallest value that fits.) So \(\text{VaR}_{0.95}\) is the loss you expect to exceed at most 5% of the time. It says <em>where</em> bad outcomes begin, and nothing about how bad they get. CVaR fills that gap:
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>VaR is like a weather forecast that only tells you "there's a 5% chance it rains harder than this." It draws one line and says "most days you'll be fine relative to this line." It never tells you whether, on that unlucky 5% day, you get a light drizzle past the line or a full-blown flood — it's completely silent about everything past the cutoff it names.</p>
-  </div>
 
   <div class="tl-math">\[ \text{CVaR}_p(L) = \frac{1}{1-p}\int_p^1 \text{VaR}_u(L)\,du \;=\; E[\, L \mid L > \text{VaR}_p(L) \,] \text{ for continuous } L \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c2"><code>E[·]</code><span>the average, not just a single cutoff</span></div>
-    <div class="tl-eq-chip c3"><code>L &gt; VaR_p(L)</code><span>conditioning on already being in the bad tail</span></div>
-  </div>
+  
   <p>
-  Read this as: the <em>average</em> loss over the worst \((1-p)\) share of outcomes — for a continuous
-  loss distribution, simply the average loss given that you're already in the tail beyond VaR. This is
-  also called <strong>Expected Shortfall (ES)</strong>. The integral form is the one that stays coherent
-  when losses are discrete (like the defaultable bonds below): there, the plain conditional average
-  \(E[L \mid L > \text{VaR}_p]\) can fail sub-additivity too (Acerbi &amp; Tasche, 2002).
+    In words: the <em>average</em> loss over the worst \((1-p)\) share of outcomes. \(E[\cdot]\) means average. For a smooth (continuous) loss, this is just the average loss once you are past VaR. When losses come in jumps, as with the bonds below, use the integral form. There the simple "average beyond VaR" can break the sub-additivity rule too (Acerbi &amp; Tasche, 2002).
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>CVaR answers the question the weather forecast skipped: "okay, on the days it does rain harder than that line — on average, how bad does it actually get?" Instead of one dry sentence about a cutoff, it gives you the average severity of every bad day, which is a much more honest picture of what "bad" actually means here.</p>
+    <p>
+    VaR is a forecast that says "there's a 5% chance it rains harder than this". It does not say whether that means drizzle or a flood. CVaR answers the next question: on the days it does rain harder, how hard does it rain on average?
+  </p>
   </div>
 
   <h3>The four Artzner-Delbaen-Eber-Heath coherence axioms</h3>
   <p>
-  In their 1999 paper "Coherent Measures of Risk" (<em>Mathematical Finance</em>), Philippe Artzner,
-  Freddy Delbaen, Jean-Marc Eber, and David Heath asked a foundational question: what properties should
-  <em>any</em> sensible risk measure \(\rho\) have, regardless of which specific formula computes it?
-  They proposed four, and called a measure satisfying all four <strong>coherent</strong>. Stated here for
-  a risk measure \(\rho\) applied to loss random variables \(L\), \(L_1\), \(L_2\):
+    In "Coherent Measures of Risk" (<em>Mathematical Finance</em>, 1999), Philippe Artzner, Freddy Delbaen, Jean-Marc Eber and David Heath asked what <em>any</em> sensible risk measure should do, whatever its formula. They gave four rules, or axioms. Call the measure \(\rho\) and the losses \(L\), \(L_1\), \(L_2\). A measure that follows all four rules is <strong>coherent</strong>:
   </p>
   <div class="tl-steps">
     <div class="tl-step">
@@ -231,10 +198,8 @@
       <div class="tl-step-body">
         <h4>Monotonicity</h4>
         <p>
-        If \(L_1 \le L_2\) in every possible outcome (position 1 never loses more than position 2, ever),
-        then \(\rho(L_1) \le \rho(L_2)\). A position that can never be worse than another can't be rated
-        riskier than it.
-        </p>
+    If position 1 never loses more than position 2, whatever happens, it cannot be rated riskier.
+  </p>
         <div class="tl-math">\[ L_1 \le L_2 \ \text{(pathwise)} \implies \rho(L_1) \le \rho(L_2) \]</div>
       </div>
     </div>
@@ -243,9 +208,8 @@
       <div class="tl-step-body">
         <h4>Sub-additivity</h4>
         <p>
-        Combining two positions can never make the measured risk worse than the sum of their individual
-        risks. Diversification should never look like it makes things worse.
-        </p>
+    The risk of two positions together cannot be more than their two risks added up. Diversifying should never look like it makes things worse.
+  </p>
         <div class="tl-math">\[ \rho(L_1 + L_2) \le \rho(L_1) + \rho(L_2) \]</div>
       </div>
     </div>
@@ -254,9 +218,8 @@
       <div class="tl-step-body">
         <h4>Positive homogeneity</h4>
         <p>
-        Scaling a position by a positive factor \(\lambda\) scales its risk by exactly the same factor.
-        Doubling a position doubles its risk — no bonus or penalty just from pure scale.
-        </p>
+    Make a position \(\lambda\) times bigger and its risk becomes \(\lambda\) times bigger. Double the position, double the risk.
+  </p>
         <div class="tl-math">\[ \rho(\lambda L) = \lambda \, \rho(L), \qquad \lambda \ge 0 \]</div>
       </div>
     </div>
@@ -265,17 +228,11 @@
       <div class="tl-step-body">
         <h4>Translation invariance</h4>
         <p>
-        Adding a certain (non-random) amount \(c\) to the loss — no uncertainty about it at all — should
-        change the measured risk by exactly \(c\), no more and no less.
-        </p>
+    Add a certain loss \(c\), with no uncertainty about it, and the risk goes up by exactly \(c\).
+  </p>
         <div class="tl-math">\[ \rho(L + c) = \rho(L) + c \]</div>
       </div>
     </div>
-  </div>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>The four axioms are really just four common-sense rules for a fair risk scoreboard. A position that literally can never lose more than another shouldn't be scored as riskier (monotonicity). Two positions put together shouldn't score as riskier than adding up their separate scores (sub-additivity). Doubling a bet should double its score, nothing fancier (positive homogeneity). And bolting on a guaranteed extra loss with zero uncertainty should just add that exact amount to the score, no surprises (translation invariance). A "coherent" measure is simply one that never breaks any of these obviously reasonable rules.</p>
   </div>
 
   <div class="tl-symbols">
@@ -294,32 +251,8 @@
 
   <h3>Why VaR fails sub-additivity — and why CVaR doesn't</h3>
   <p>
-  VaR actually satisfies three of the four axioms without much trouble — monotonicity, positive
-  homogeneity, and translation invariance all hold for VaR under normal conditions. The one it fails,
-  sub-additivity, is exactly the axiom that matters most for portfolio risk management, because it's the
-  formal statement of "diversification should never look worse than concentration." The reason VaR can
-  fail it is structural, not a numerical fluke: VaR only reports where a single quantile of the loss
-  distribution sits, and throws away all information about the distribution's shape beyond that point.
-  When you combine two positions, the combined distribution's shape near its own quantile can look
-  qualitatively different from either position's shape alone — in particular, two individually-rare bad
-  outcomes can now occur <em>together</em>, shifting probability mass in a way VaR, looking at only one
-  point, has no way to anticipate from the individual VaRs alone. The worked example below makes this
-  completely concrete with two independent defaultable positions. CVaR doesn't have this failure mode
-  because it's built from an average over the <em>entire</em> tail region, not a single point on it — and
-  averages of loss variables are always sub-additive (the expectation of a sum is the sum of the
-  expectations, and conditioning on the combined tail event rather than each position's own separate tail
-  event only ever pulls the combined average down toward, never above, the two separate tail averages).
-  This is also the reason Expected Shortfall is provably <strong>convex</strong> as a function of
-  portfolio weights, which matters practically too: a convex risk measure can be minimized with standard
-  optimization tools, while VaR's lack of convexity makes it a genuinely harder, sometimes ill-behaved
-  object to optimize directly (a point developed further by Rockafellar &amp; Uryasev's linear-programming
-  formulation of CVaR minimization — see Further Reading).
+    VaR follows three of the rules: monotonicity, positive homogeneity and translation invariance. It breaks sub-additivity, the one that matters most for a portfolio. The reason is that VaR looks at one point and ignores everything beyond it. Combine two positions and a bad day for either one now counts. That can push the combined cutoff from "nothing happened" to "something went wrong", and the separate VaRs give no warning of it. CVaR avoids this because it averages the whole tail: the average of the pair's worst 5% of outcomes can never be more than the two positions' own worst-5% averages added together.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Two friends each individually have only a small chance of catching a cold this week, so on their own, neither one looks "risky" by a simple cutoff rule. But the chance that at least one of the two catches a cold is bigger than either friend's own chance alone — and VaR, which only ever looks at one cutoff point, gets caught off guard by that combined possibility. CVaR doesn't have this blind spot because it's already averaging over every bad outcome, including the ones where both friends get sick together.</p>
-  </div>
 
   <div class="tl-solid red">
     <strong>The single most important fact in this lesson:</strong> VaR is not sub-additive.
@@ -334,36 +267,22 @@
     <div class="tl-box-label">Worked example</div>
     <h3>Two independent defaultable bonds where VaR breaks and CVaR doesn't</h3>
     <p>
-    Two independent corporate bonds, A and B, each with a 4% probability of default over the horizon.
-    On default, each bond loses its full $100 face value; otherwise it loses $0. Fix the confidence
-    level at \(p = 0.95\) (tail probability \(1-p = 5\%\)).
-    </p>
+    Two independent bonds, A and B, each have a 4% chance of default. A default loses the full $100; otherwise the loss is $0. Set \(p = 0.95\), so the tail is \(1-p = 5\%\).
+  </p>
     <p>
-    <strong>Individual VaR.</strong> For bond A alone: \(P(L_A > 0) = 4\% \le 5\%\), so
-    \(\text{VaR}_{0.95}(L_A) = \$0\) — the 95th-percentile outcome for a single bond is "no default," which
-    costs nothing. The identical logic gives \(\text{VaR}_{0.95}(L_B) = \$0\). Summed:
-    \(\text{VaR}_{0.95}(L_A) + \text{VaR}_{0.95}(L_B) = \$0\).
-    </p>
+    <strong>VaR of each bond.</strong> For bond A, \(P(L_A > 0) = 4\%\), which is inside the 5% tail, so \(\text{VaR}_{0.95}(L_A) = \$0\). Bond B is the same. The sum of the two is $0.
+  </p>
     <p>
-    <strong>Combined VaR (independence assumed).</strong> The portfolio \(L_A + L_B\) has three possible
-    outcomes: $0 with probability \(0.96^2 = 92.16\%\); $100 with probability \(2 \times 0.04 \times 0.96 =
-    7.68\%\) (exactly one default); $200 with probability \(0.04^2 = 0.16\%\) (both default). Checking the
-    VaR definition at \(\ell = \$0\): \(P(L>0) = 7.68\% + 0.16\% = 7.84\% > 5\%\), so \(\ell=0\) fails the
-    condition. At \(\ell = \$100\): \(P(L>100) = 0.16\% \le 5\%\), which satisfies it. So
-    \(\text{VaR}_{0.95}(L_A+L_B) = \$100\).
-    </p>
+    <strong>VaR of the pair.</strong> There are three outcomes. No default: $0, with probability \(0.96^2 = 92.16\%\). One default: $100, with probability \(2 \times 0.04 \times 0.96 = 7.68\%\). Both default: $200, with probability \(0.04^2 = 0.16\%\). Try a cutoff of $0: \(P(L>0) = 7.68\% + 0.16\% = 7.84\%\), more than 5%, so it fails. Try $100: \(P(L>100) = 0.16\%\), under 5%, so it works. \(\text{VaR}_{0.95}(L_A+L_B) = \$100\).
+  </p>
     <div class="tl-solid amber">
     <strong>\(\text{VaR}_{0.95}(L_A+L_B) = \$100 > \text{VaR}_{0.95}(L_A) + \text{VaR}_{0.95}(L_B) = \$0\).</strong>
     Sub-additivity is violated — combining the two "individually safe" positions produced measured risk
     where none existed before.
     </div>
     <p>
-    <strong>Now CVaR, same setup.</strong> CVaR averages the worst 5% of outcomes. For bond A, that 5%
-    is the 4% default ($100) plus 1% of "no default" ($0): \(\text{CVaR}_{0.95}(L_A) = (0.04 \times 100 +
-    0.01 \times 0)/0.05 = \$80\). Same for B: \(\text{CVaR}_{0.95}(L_B) = \$80\). Summed: \(\$160\). For the
-    combined portfolio, the worst 5% is the 0.16% "both default" ($200) plus 4.84% of "one default"
-    ($100): \(\text{CVaR}_{0.95}(L_A+L_B) = (0.0016 \times 200 + 0.0484 \times 100)/0.05 = \$103.20\).
-    </p>
+    <strong>Now CVaR.</strong> Average the worst 5% of outcomes. For bond A that is the 4% default ($100) plus 1% of "no default" ($0): \(\text{CVaR}_{0.95}(L_A) = (0.04 \times 100 + 0.01 \times 0)/0.05 = \$80\). Bond B is the same, so the sum is $160. For the pair, the worst 5% is the 0.16% where both default ($200) plus 4.84% of "one default" ($100): \(\text{CVaR}_{0.95}(L_A+L_B) = (0.0016 \times 200 + 0.0484 \times 100)/0.05 = \$103.20\).
+  </p>
     <div class="tl-solid green">
     <strong>\(\text{CVaR}_{0.95}(L_A+L_B) = \$103.20 \le \text{CVaR}_{0.95}(L_A) + \text{CVaR}_{0.95}(L_B) =
     \$160\).</strong> Sub-additivity holds, and combining actually lowers measured risk — CVaR never
@@ -376,10 +295,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>The same two-bond setup, live — change the default probability, face value, or confidence level</h3>
     <p>
-      Starts on the worked example's exact numbers. Edit any field and both VaR and CVaR — for each bond
-      alone, summed, and for the combined portfolio (still assuming independence) — recalculate instantly,
-      so you can find inputs where sub-additivity holds as well as the one above where it breaks.
-    </p>
+    Starts on the worked example. Change any field and every VaR and CVaR updates, still assuming the bonds are independent. Look for inputs where VaR behaves as well as ones where it breaks.
+  </p>
     <div class="tl-predict">
       <div class="tl-predict-q"><strong>Predict first.</strong> The worked example uses a 4% default chance per bond. Cut it to 2%, keeping the $100 face value and 95% confidence. What does VaR(A+B) become? Pick one, then type 2 into the first field below to check.</div>
       <ul class="tl-predict-options">
@@ -462,11 +379,8 @@
       <text x="425" y="99" text-anchor="middle" style="font:600 10px 'DM Sans',sans-serif;fill:var(--green)">drops ✓</text>
     </svg>
     <div class="tl-chart-caption">
-    Left pair: VaR of the combined portfolio ($100) exceeds the sum of the individual VaRs ($0) — a
-    concrete sub-additivity violation. Right pair: CVaR of the combined portfolio ($103.20) sits below
-    the sum of the individual CVaRs ($160) — the axiom holds, illustrating why CVaR is coherent and VaR
-    is not.
-    </div>
+    Left pair: the combined VaR ($100) is above the sum of the separate VaRs ($0), so the rule is broken. Right pair: the combined CVaR ($103.20) is below the sum of the separate CVaRs ($160), so the rule holds.
+  </div>
   </div>
 
   <div class="tl-box scenario">
@@ -474,22 +388,8 @@
     <div class="tl-box-label">Real-world trading scenario</div>
     <h3>Two market-making desks, each individually inside their VaR limit, breach the combined limit the day they're merged</h3>
     <p>
-    A multi-strategy shop runs two small, independent market-making books — one in commodity futures, one
-    in single-name credit default swaps — each with its own 95% one-day VaR limit, and each comfortably
-    inside that limit on its own books because each desk's probability of a genuinely bad day (a large
-    inventory loss or a name defaulting) sits just under 5%. Ahead of a cost-cutting reorganization, risk
-    management is asked to combine the two books into a single unified P&amp;L for headcount and capital
-    purposes, and to certify that the combined book still sits inside a single, unified VaR limit set
-    at the sum of the two desks' prior individual limits. Using the exact mechanism in the worked example
-    above — each desk individually has a sub-5% chance of a bad day, but the chance that <em>at least one
-    of the two</em> has a bad day on the same day is higher than either alone — the combined book's VaR
-    comes back <em>above</em> the sum of the two prior limits, even though nothing about either desk's
-    actual risk-taking changed. A risk manager relying only on VaR reads this as "merging the desks made
-    the firm riskier," which is backwards: nothing changed except that VaR's blind spot to tail
-    co-occurrence got exposed by the act of combining. A parallel CVaR calculation on the same combined
-    book does not produce this artifact — it correctly reflects that the two desks' tail risks, while now
-    visible together, didn't actually become more severe than the sum of the parts.
-    </p>
+    A firm runs two small, independent trading desks, one in commodity futures and one in credit default swaps. Each is inside its own 95% one-day VaR limit, because its chance of a really bad day is just under 5%. The firm merges the two books and sets one VaR limit at the sum of the old ones. Now the chance that <em>at least one</em> desk has a bad day is above 5%, so the combined VaR comes back <em>above</em> that limit. Someone looking only at VaR would say "merging the desks made the firm riskier". But neither desk changed what it does. CVaR on the same merged book does not give this false signal.
+  </p>
   </div>
 
   <!-- WB:coherent_risk_measures:START -->
@@ -505,31 +405,17 @@
     <div class="tl-story-label">It actually happened</div>
     <h3>January 2012: a new VaR model, and half the risk disappeared</h3>
     <p>
-      JPMorgan's Chief Investment Office in London ran a <strong>Synthetic Credit Portfolio</strong>: large
-      positions in credit-derivative indices, which the bank described as a hedge. Through early 2012 the book
-      grew big enough to move the indices it traded, and other traders nicknamed the person running it
-      "the London Whale."
-    </p>
+    JPMorgan's Chief Investment Office in London ran a <strong>Synthetic Credit Portfolio</strong>: large positions in credit-derivative indices, which the bank described as a hedge. Through early 2012 the book grew big enough to move the indices it traded. Other traders nicknamed the person running it "the London Whale".
+  </p>
     <p>
-      In January 2012 the portfolio was over its VaR limit. Late that month the office switched to a new VaR
-      model it had been developing, and the portfolio's reported VaR <strong>roughly halved</strong>. The book
-      was back inside its limit, and not one position had been cut to get there. The bank's own task force
-      later found that the new model ran on spreadsheets filled in by copying and pasting data from one to the
-      next, and that one formula divided by a <em>sum</em> where it should have divided by an <em>average</em>,
-      which muted the volatility the model measured.
-    </p>
+    In January 2012 the portfolio was over its VaR limit. Late that month the office switched to a new VaR model it had been developing, and the reported VaR <strong>roughly halved</strong>. The book was back inside its limit without one position being cut. The bank's own task force later found that the model ran on spreadsheets filled in by copying and pasting. One formula divided by a <em>sum</em> where it should have divided by an <em>average</em>, which made volatility look lower than it was.
+  </p>
     <p>
-      Losses built from the spring. In May 2012 the bank disclosed them and went back to its old model, under
-      which the first quarter's VaR came out at <strong>roughly double</strong> the figure it had reported.
-      Losses on the portfolio for the year passed <strong>$6 billion</strong>, a US Senate subcommittee
-      investigated, and regulators in the US and the UK fined the bank.
-    </p>
+    Losses built from the spring. In May 2012 the bank disclosed them and went back to its old model, which put the first quarter's VaR at <strong>roughly double</strong> the reported figure. Losses for the year passed <strong>$6 billion</strong>, a US Senate subcommittee investigated, and regulators in the US and the UK fined the bank.
+  </p>
     <p style="margin-bottom:0">
-      Read it against Section 02. \(\text{VaR}_p\) is one quantile, so the whole gap between "over the limit"
-      and "inside the limit" was one number from one model. Switching that limit to \(\text{CVaR}_p\) would not
-      have saved the bank on its own: the same spreadsheet feeding an Expected Shortfall would have understated
-      that too. Coherence is a property of the formula. It says nothing about the loss distribution you feed it.
-    </p>
+    The whole difference between "over the limit" and "inside the limit" was one number from one model. Using \(\text{CVaR}_p\) would not have fixed that by itself: the same spreadsheet would have understated it too. Coherence describes the formula. It says nothing about the losses you feed into it.
+  </p>
   </div>
 
   <div class="tl-chain">
@@ -544,22 +430,19 @@
     <div class="tl-chain-link end"><b>Outcome</b>Losses pass $6 billion; old model restored, first-quarter VaR restated at roughly double</div>
   </div>
   <p>
-    The link marked ★ is this lesson's concept: a limit written on a single quantile, \(\text{VaR}_p(L)\), with
-    nothing in it describing the tail beyond that point and nothing checking the \(L\) it was computed from.
+    The link marked ★ is this lesson's concept: a limit set on one point, \(\text{VaR}_p(L)\). It does not describe the tail beyond that point, and nothing checked the \(L\) it was worked out from.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Your bathroom scale says you're over your weight limit. So you buy a new scale, and it says you weigh half as much. You didn't get any lighter. Later someone finds the new scale was put together wrong. A better kind of scale wouldn't have helped either, if it was put together the same wrong way.</p>
+    <p>
+    Your bathroom scale says you are over your weight limit. So you buy a new scale, and it says you weigh half as much. You are no lighter. Later someone finds the new scale was put together wrong. A better kind of scale, put together just as badly, would not have helped.
+  </p>
   </div>
 
   <h3>Where the textbook version breaks</h3>
   <p>
-    The four Artzner axioms take the loss distribution \(L\) as given, on a fixed and known probability space,
-    as the last pitfall in Section 04 below warns. In 2012 the distribution was itself a model output. It was
-    chosen by the office the limit was meant to constrain, and it was estimated with an error. Sub-additivity,
-    monotonicity and the rest say nothing about a risk measure computed from the wrong \(L\). The model risk
-    sits upstream of any choice between VaR and CVaR.
+    The four rules take the loss distribution \(L\) as given. In 2012 it was the output of a model, chosen by the office the limit was meant to control, and it contained an error. No rule about combining risks can catch a wrong \(L\). That problem comes before any choice between VaR and CVaR.
   </p>
 
   <!-- DESK:START -->
@@ -576,31 +459,17 @@
   <h2>How practitioners actually use this</h2>
   <ul>
     <li>
-    <strong>Regulatory capital moved from VaR to Expected Shortfall.</strong> The Basel Committee's
-    Fundamental Review of the Trading Book (FRTB) replaced the previous VaR-based market-risk capital
-    framework with one based on Expected Shortfall at a 97.5% confidence level, citing VaR's inability to
-    capture tail severity as a primary motivation.
-    </li>
+    <strong>Bank rules moved to Expected Shortfall.</strong> The Basel Committee's Fundamental Review of the Trading Book (FRTB) replaced VaR with Expected Shortfall at 97.5% confidence. A main reason was that VaR does not show how severe the tail is.
+  </li>
     <li>
-    <strong>Portfolio optimization prefers a convex risk measure.</strong> Because CVaR is convex (a
-    direct consequence of coherence), it can be plugged into standard convex-optimization machinery to
-    find, say, the minimum-CVaR portfolio subject to a return target — a well-posed problem. Minimizing
-    VaR directly is a harder, non-convex problem that can have multiple local optima and behave
-    unstably as the portfolio weights change.
-    </li>
+    <strong>CVaR is easier to minimise.</strong> It is <strong>convex</strong> in the portfolio weights: bowl-shaped, with no false low points. So standard tools can find, say, the lowest-CVaR portfolio for a target return. VaR can have several false low points and jump around as weights change.
+  </li>
     <li>
-    <strong>Risk aggregation across desks or business lines.</strong> Firms that report a single
-    firm-wide risk number built by combining many desks' individual risk numbers need the aggregation
-    itself to behave sensibly — this is precisely the sub-additivity property, and precisely where a
-    naive VaR-only aggregation can silently mislead a risk committee about whether the firm, in
-    aggregate, is more or less diversified than its parts suggest.
-    </li>
+    <strong>Adding up risk across desks.</strong> A firm-wide number built from many desks needs sub-additivity. With VaR alone, a risk committee can be misled about how diversified the firm is.
+  </li>
     <li>
-    <strong>VaR is still reported everywhere, just not alone.</strong> VaR remains simple, cheap to
-    compute, and intuitive to communicate ("a 1-in-20-day loss level"), so it hasn't disappeared from
-    risk reporting — it's typically reported <em>alongside</em> CVaR/Expected Shortfall rather than in
-    place of it, letting a reader see both the threshold and what lies beyond it.
-    </li>
+    <strong>VaR is still everywhere.</strong> It is simple, cheap and easy to explain ("a 1-in-20-day loss"). It is usually reported <em>alongside</em> Expected Shortfall, so you see both the cutoff and what lies beyond it.
+  </li>
   </ul>
 
   <div class="tl-box pitfall">
@@ -609,38 +478,17 @@
     <h3>Ways coherence gets misunderstood or misapplied</h3>
     <ul>
       <li>
-      <strong>Assuming VaR is "wrong" rather than "incomplete."</strong> VaR isn't computed incorrectly
-      in the example above — the arithmetic is right. The problem is that VaR, by construction, only
-      ever reports one quantile and therefore cannot see co-occurring tail events across positions. It's
-      a genuinely different question from "is the number computed correctly," and conflating the two
-      leads to unproductive arguments about whose VaR calculation has a bug when the real issue is what
-      the statistic is even capable of representing.
-      </li>
+    <strong>Calling VaR "wrong" instead of "incomplete".</strong> The arithmetic in the example is right. VaR reports one point, so it cannot show what lies beyond it. Checking the calculation for bugs will not fix that.
+  </li>
       <li>
-      <strong>Forgetting the sub-additivity violation needs tail dependence or asymmetry to bite.</strong>
-      If two positions' losses are perfectly correlated, or the loss distribution is smooth and
-      unimodal (like a normal distribution) rather than having a discrete jump like a default, VaR often
-      does behave sub-additively in practice. The violation in the worked example specifically requires
-      the discrete, "mostly fine, occasionally catastrophic" shape typical of default risk, options with
-      jump risk, or other binary/tail-heavy exposures — it is a real and important failure mode, but not
-      one that appears in every possible loss distribution.
-      </li>
+    <strong>Thinking VaR always breaks the rule.</strong> For smooth, single-peaked losses such as a normal distribution, VaR often behaves well. It also does when two positions move perfectly together. The violation shows up with losses that are "mostly fine, occasionally terrible": defaults, options exposed to jumps, and other all-or-nothing bets.
+  </li>
       <li>
-      <strong>Treating CVaR as automatically "the truth" because it's coherent.</strong> Coherence is a
-      property of how the risk measure behaves under combination and scaling — it says nothing about
-      whether the underlying loss distribution feeding into CVaR was itself estimated well. A CVaR
-      computed from too few tail observations is still an unstable estimate (see
-      <a href="extreme-value-theory.html">Extreme Value Theory &amp; Tail Risk</a> for exactly this
-      problem and the peaks-over-threshold machinery built to address it) — coherence is a mathematical
-      property of the formula, not a guarantee about the quality of the data feeding it.
-      </li>
+    <strong>Treating CVaR as the truth because it is coherent.</strong> Coherence says nothing about how well the losses were estimated. A CVaR worked out from a handful of extreme days is still shaky. <a href="extreme-value-theory.html">Extreme Value Theory &amp; Tail Risk</a> deals with that problem.
+  </li>
       <li>
-      <strong>Applying the axioms outside their stated assumptions.</strong> The Artzner et al. framework
-      is stated for a fixed, known probability space and (in the original formulation) a coherent
-      measure defined over a set of "acceptable" future net worths; extending the exact same intuitions
-      to, say, a strategy whose return distribution itself is uncertain (model risk on top of the risk
-      measure) requires additional care the basic four axioms don't by themselves provide.
-      </li>
+    <strong>Using the rules outside their assumptions.</strong> They assume you know the probabilities. If the loss distribution is itself uncertain, you have model risk as well, and the four rules do not cover it.
+  </li>
     </ul>
   </div>
 
@@ -660,23 +508,45 @@
   <div class="tl-section-mark"><span>Section 05</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>VaR marks a threshold; CVaR averages the tail beyond it.</strong> That structural difference is the source of everything else in this lesson.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Coherence is four precise axioms.</strong> Monotonicity, sub-additivity, positive homogeneity, and translation invariance — Artzner, Delbaen, Eber &amp; Heath (1999).</span></div>
-    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>VaR fails sub-additivity.</strong> Two individually "safe" defaultable positions can combine into a portfolio whose VaR exceeds the sum of the individual VaRs — the worked example shows $0+$0 → $100. This is not a hypothetical edge case; it's the textbook counterexample for exactly this reason.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>CVaR is coherent — it satisfies all four axioms.</strong> The same worked example shows CVaR holding sub-additivity ($103.20 ≤ $160), which is why bank regulation moved toward Expected Shortfall after 2008.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Coherence is about aggregation behavior, not estimation quality.</strong> A coherent measure can still be a badly estimated one if the underlying tail data is thin — coherence and estimation accuracy are separate concerns.</span></div>
-    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>A limit is only as honest as the model under it.</strong> In 2012 a VaR model change roughly halved the London Whale book's reported risk with no position cut, and losses passed $6 billion. Coherence would not have caught it<!-- DESK:START -->, and "ES beats VaR" is untested on this desk<!-- DESK:END -->.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>This lesson is conceptual.</strong> It explains the theory behind why risk-measure choice matters<!-- DESK:START -->. This project does compute VaR/CVaR: historical (<code>histVaR</code>/<code>histCVaR</code> in <code>js/metricsCore.js</code>, reported as var95, var99 and cvar95 on strategy P&amp;L) and GPD-fitted (<code>js/evtTail.js</code>, <code>js/extremesCore.js</code>). No risk limit or sizing is set on either, and the pipeline has not been audited for coherence<!-- DESK:END -->.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>VaR marks a cutoff; CVaR averages the tail beyond it.</strong> Everything else in this lesson follows from that.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Coherence means four rules.</strong> Monotonicity, sub-additivity, positive homogeneity and translation invariance (Artzner, Delbaen, Eber &amp; Heath, 1999).</span>
+  </div>
+    <div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>VaR breaks sub-additivity.</strong> In the worked example two bonds with a VaR of $0 each have a combined VaR of $100.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>CVaR obeys all four rules.</strong> In the same example the pair scores $103.20, below the $160 sum.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Coherent does not mean accurate.</strong> With few extreme days to learn from, even CVaR can be badly estimated.</span>
+  </div>
+    <div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>A limit is only as honest as the model under it.</strong> In 2012 a model change roughly halved the London Whale book's reported risk with no position cut, and losses passed $6 billion. Coherence would not have caught it<!-- DESK:START -->, and "ES beats VaR" is untested on this desk<!-- DESK:END -->.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>This lesson is about the theory.</strong> It explains why the choice of risk measure matters<!-- DESK:START -->. This project does compute VaR/CVaR: historical (<code>histVaR</code>/<code>histCVaR</code> in <code>js/metricsCore.js</code>, reported as var95, var99 and cvar95 on strategy P&amp;L) and GPD-fitted (<code>js/evtTail.js</code>, <code>js/extremesCore.js</code>). No risk limit or sizing is set on either, and the pipeline has not been audited for coherence<!-- DESK:END -->.</span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 06</span></div>
   <h2 id="where-it-breaks">Where it breaks</h2>
   <div class="tl-breaks">
-    <p>VaR answers a narrow question. These are the ways that narrow answer has misled. Knowing a result is the first step. Knowing where it fails is what mastery looks like.</p>
+    <p>
+    VaR answers a narrow question. These are the ways that narrow answer has misled people.
+  </p>
     <ul class="tl-breaks-list">
-      <li><span class="tl-breaks-assume">Assumes: Losses beyond the threshold do not matter.</span><span class="tl-breaks-real">In practice: VaR says how often you lose more than a given amount, not how much you lose when you do. Two books with the same 99% VaR can have very different worst days.</span><span class="tl-breaks-so">So: Report Expected Shortfall next to VaR. The Basel market-risk rules (FRTB, 2016) replaced 99% VaR with 97.5% Expected Shortfall for this reason.</span></li>
-      <li><span class="tl-breaks-assume">Assumes: The past window covers the risks.</span><span class="tl-breaks-real">In practice: In August 2007 Goldman Sachs' CFO said the firm had seen "25-standard deviation moves, several days in a row". The models were calibrated on a calm window.</span><span class="tl-breaks-so">So: Run stressed VaR on a crisis window, and reverse stress tests that start from the loss you cannot survive.</span></li>
-      <li><span class="tl-breaks-assume">Assumes: The model is a neutral measurement.</span><span class="tl-breaks-real">In practice: In January 2012 a new VaR model roughly halved the reported risk of JPMorgan's CIO credit book (the London Whale episode, covered above).</span><span class="tl-breaks-so">So: Treat a sudden change in measured risk with no change in positions as a red flag.</span></li>
+      <li>
+    <span class="tl-breaks-assume">Assumes: Losses beyond the threshold do not matter.</span><span class="tl-breaks-real">In practice: VaR says how often you lose more than an amount, not how much more. Two books with the same 99% VaR can have very different worst days.</span><span class="tl-breaks-so">So: Report Expected Shortfall next to VaR. The Basel market-risk rules (FRTB, 2016) replaced 99% VaR with 97.5% Expected Shortfall for this reason.</span>
+  </li>
+      <li>
+    <span class="tl-breaks-assume">Assumes: The past window covers the risks.</span><span class="tl-breaks-real">In practice: In August 2007 Goldman Sachs' CFO said the firm had seen "25-standard deviation moves, several days in a row". The models had been set up on a calm period.</span><span class="tl-breaks-so">So: Also work out VaR on a crisis period, and run stress tests that start from the loss you cannot survive.</span>
+  </li>
+      <li>
+    <span class="tl-breaks-assume">Assumes: The model is a neutral measurement.</span><span class="tl-breaks-real">In practice: In January 2012 a new VaR model roughly halved the reported risk of JPMorgan's CIO credit book, as covered above.</span><span class="tl-breaks-so">So: Treat a sudden change in measured risk with no change in positions as a red flag.</span>
+  </li>
     </ul>
     <p class="tl-breaks-src">Sources: Basel Committee on Banking Supervision (2016), <em>Minimum capital requirements for market risk</em>; Financial Times, 13 August 2007.</p>
   </div>
@@ -685,71 +555,55 @@
   <details class="tl-quiz">
     <summary>Q1. What, precisely, does \(\text{VaR}_{0.99}(L)\) tell you, and what does it explicitly NOT tell you?</summary>
     <div class="tl-answer">
-    It tells you the smallest loss threshold \(\ell\) such that the probability of losing more than
-    \(\ell\) is at most 1%, i.e. the 99th percentile of the loss distribution. It explicitly does not
-    tell you anything about how bad losses get once you're past that threshold — two distributions with
-    identical \(\text{VaR}_{0.99}\) can have completely different behavior in the tail beyond it, one
-    barely exceeding it and another running many multiples past it.
-    </div>
+    It tells you the smallest loss that you exceed at most 1% of the time. It does not tell you how bad losses get beyond that point. Two portfolios with the same \(\text{VaR}_{0.99}\) can have very different worst days.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. State the sub-additivity axiom in your own words, and explain why it corresponds to "diversification should never look like it makes things worse."</summary>
     <div class="tl-answer">
-    Sub-additivity requires \(\rho(L_1+L_2) \le \rho(L_1) + \rho(L_2)\) — the risk of the combined
-    position can never exceed the sum of the risks of the two positions taken separately. Combining
-    positions is the mathematical operation underlying portfolio diversification, so a risk measure that
-    violates this can report a diversified portfolio as riskier than holding the pieces apart, which
-    contradicts the entire economic rationale for diversifying in the first place.
-    </div>
+    \(\rho(L_1+L_2) \le \rho(L_1) + \rho(L_2)\): the risk of two positions together is never more than their separate risks added up. Combining positions is how you diversify. A measure that breaks the rule can call a diversified portfolio riskier than its parts, which defeats the reason for diversifying.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. In the two-bond worked example, why is \(\text{VaR}_{0.95}\) of each individual bond exactly $0, and why does that change once the two bonds are combined?</summary>
     <div class="tl-answer">
-    Each bond individually defaults with only 4% probability, which is below the 5% tail probability
-    implied by \(p=0.95\) — so the 95th-percentile outcome for a single bond is "no default," costing $0.
-    Once the two independent bonds are combined, the probability that <em>at least one</em> defaults rises
-    to \(1-0.96^2 = 7.84\%\), which is now above 5% — so the 95th-percentile outcome of the combined
-    portfolio is no longer "no default," it's "at least one default," which costs $100, not $0.
-    </div>
+    Each bond defaults with a 4% chance, which is inside the 5% tail, so the 95% cutoff for one bond is "no default", or $0. With two bonds, the chance that <em>at least one</em> defaults is \(1-0.96^2 = 7.84\%\), which is above 5%. So the cutoff moves to "one default", or $100.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. Why does CVaR not suffer the same sub-additivity failure in that example?</summary>
     <div class="tl-answer">
-    CVaR is an average over the entire tail region, not a single quantile point, so it doesn't depend on
-    exactly where the quantile boundary happens to fall. In the example, \(\text{CVaR}_{0.95}\) of the
-    combined portfolio averages its worst 5% of outcomes (0.16% at $200, 4.84% at $100) to get $103.20 —
-    below the sum of the two individual CVaRs ($80 + $80 = $160). Averaging over the tail, rather than reading off one boundary point, is what
-    prevents the artifact that hit VaR.
-    </div>
+    CVaR averages the whole tail, so it does not hang on one cutoff point. For the pair, the worst 5% (0.16% at $200 and 4.84% at $100) averages $103.20. That is below the $160 you get by adding the two bonds' own CVaRs.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. Which three of the four coherence axioms does plain VaR usually satisfy, and which one does it fail?</summary>
     <div class="tl-answer">
-    VaR generally satisfies monotonicity, positive homogeneity, and translation invariance without
-    issue. The axiom it fails is sub-additivity — and that's the one with the most direct economic
-    consequence for portfolio risk management, since it's the formal statement that diversification
-    should never look worse than concentration.
-    </div>
+    It satisfies monotonicity, positive homogeneity and translation invariance. It fails sub-additivity, the rule that diversifying should never look worse than holding the pieces apart.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q6. A colleague says "CVaR is coherent, so it's always the more accurate risk number." What's wrong with that statement?</summary>
     <div class="tl-answer">
-    Coherence is a property of how a risk measure behaves under combination, scaling, and translation —
-    it says nothing about whether the loss distribution feeding into the calculation was itself estimated
-    well. A CVaR computed from a thin tail sample (few extreme observations) can still be an unstable,
-    poorly estimated number even though the CVaR formula itself is coherent. Coherence and estimation
-    quality are separate questions — conflating them overstates what the coherence property actually
-    guarantees.
-    </div>
+    Coherence is about how the measure behaves when you combine or scale positions. It says nothing about whether the losses fed into it were estimated well. A CVaR based on a few extreme days can still be far off.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Philippe Artzner, Freddy Delbaen, Jean-Marc Eber, and David Heath, "Coherent Measures of Risk," <em>Mathematical Finance</em>, Vol. 9, No. 3, July 1999, pp. 203–228 — the original paper defining the four coherence axioms and proving VaR fails sub-additivity while a class of measures including CVaR satisfies all four.</li>
-    <li>R. Tyrrell Rockafellar and Stanislav Uryasev, "Optimization of Conditional Value-at-Risk," <em>Journal of Risk</em>, Vol. 2, No. 3, 2000, pp. 21–41 — shows CVaR's convexity and gives a linear-programming formulation for minimizing it directly in portfolio optimization.</li>
-    <li>Carlo Acerbi and Dirk Tasche, "On the Coherence of Expected Shortfall," <em>Journal of Banking &amp; Finance</em>, Vol. 26, No. 7, 2002, pp. 1487–1503 — a rigorous proof of Expected Shortfall's coherence properties across general (not just continuous) loss distributions.</li>
-    <li>Basel Committee on Banking Supervision, "Minimum Capital Requirements for Market Risk" (the Fundamental Review of the Trading Book, FRTB), Bank for International Settlements, 2019 — the regulatory framework that replaced VaR with Expected Shortfall as the standard market-risk capital measure.</li>
+    <li>
+    Philippe Artzner, Freddy Delbaen, Jean-Marc Eber, and David Heath, "Coherent Measures of Risk," <em>Mathematical Finance</em>, Vol. 9, No. 3, July 1999, pp. 203–228: the original paper with the four rules.
+  </li>
+    <li>
+    R. Tyrrell Rockafellar and Stanislav Uryasev, "Optimization of Conditional Value-at-Risk," <em>Journal of Risk</em>, Vol. 2, No. 3, 2000, pp. 21–41: how to minimise CVaR directly.
+  </li>
+    <li>
+    Carlo Acerbi and Dirk Tasche, "On the Coherence of Expected Shortfall," <em>Journal of Banking &amp; Finance</em>, Vol. 26, No. 7, 2002, pp. 1487–1503: the proof that Expected Shortfall is coherent for any loss distribution, not just smooth ones.
+  </li>
+    <li>
+    Basel Committee on Banking Supervision, "Minimum Capital Requirements for Market Risk" (the Fundamental Review of the Trading Book, FRTB), Bank for International Settlements, 2019: the rules that replaced VaR with Expected Shortfall.
+  </li>
   </ul>
   </details>
 

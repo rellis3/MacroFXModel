@@ -17,13 +17,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Market Microstructure Extensions 1 of 5</div>
   <h1 class="tl-title">Trade Classification: Lee-Ready &amp; Bulk Volume Classification</h1>
-  <p class="tl-dek">A raw trade print is just a price, a size, and a timestamp — nothing on the tape says whether the buyer or the seller was the one who showed up demanding immediacy. Every order-flow signal in this curriculum that needs a <em>signed</em> direction, including this curriculum's own VPIN lesson, is quietly resting on an algorithm that guesses that sign from what little data is actually available.</p>
+  <p class="tl-dek">
+    A trade record shows a price, a size and a time. It does not say whether the buyer or the seller was the one in a hurry. Every signal built on "buying pressure" has to guess that first. This lesson covers the rules used to make the guess.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT<!-- DESK:START --> — not built or tested anywhere in this repo<!-- DESK:END --></span>
-    <span>~27 min read</span>
+    <span>~19 min read</span>
     <span>Prereqs: <a href="market-microstructure.html">Market Microstructure: Price Impact &amp; the Bid-Ask Spread</a>, <a href="vpin-order-flow-toxicity.html">Order Flow Toxicity &amp; VPIN</a></span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -38,13 +39,25 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>Trade classification infers whether a trade was <strong>buyer-initiated</strong> or <strong>seller-initiated</strong> from data that doesn't say so directly — every downstream order-flow signal that needs signed direction (VPIN, PIN, order-flow imbalance) depends on some version of this inference, not on a genuine label in the data.</li>
-      <li>The <strong>tick rule</strong> classifies a trade by comparing its price only to the immediately preceding trade's price: higher is a buy, lower is a sell, unchanged inherits the last classified sign. It needs nothing but a price series — and it's noisy precisely because it ignores where the quote actually sat.</li>
-      <li>The <strong>quote rule</strong> instead compares the trade's price to the prevailing bid-ask midpoint at the time of the trade: above the midpoint is a buy, below is a sell — but a trade printing exactly at the midpoint leaves the quote rule with nothing to decide.</li>
-      <li>The <strong>Lee-Ready algorithm</strong> (1991) uses the quote rule as its primary classifier, applied against the quote in effect some short lag before the trade print, and falls back to the tick rule specifically to break exact-midpoint ties. It is the long-standing academic standard on historical exchange data — and its accuracy has been shown, in published work, to degrade on modern electronic and high-frequency markets.</li>
-      <li><strong>Bulk Volume Classification (BVC)</strong> (Easley, López de Prado &amp; O'Hara, 2012) classifies volume in bulk over a bar rather than trade by trade: buy-fraction \(=\Phi(\Delta P/\sigma_{\Delta P})\), the bar's standardized price change passed through the standard normal CDF. This is exactly the classification step this curriculum's own <a href="vpin-order-flow-toxicity.html">Order Flow Toxicity &amp; VPIN</a> lesson already covers as VPIN's basis — this lesson names it explicitly and extends it, rather than re-deriving it from scratch.</li>
-      <!-- DESK:START --><li>A repo-wide search turns up zero implementations of Lee-Ready, the tick rule, or the quote rule anywhere in this codebase — unsurprising, since Lee-Ready needs historical quote-timestamp data of a kind FX/OTC trading typically doesn't produce in the same form exchange-listed TAQ data does.</li><!-- DESK:END -->
-      <li><strong>How it reached trading:</strong> Lee &amp; Ready (1991) became the default way to sign trades on TAQ data, the data-preparation step underneath order-flow signals, toxicity metrics and transaction-cost analysis.</li>
+      <li>
+    Trade classification guesses whether a trade was <strong>buyer-initiated</strong> or <strong>seller-initiated</strong>. VPIN, PIN and order-flow imbalance all depend on some version of this guess.
+  </li>
+      <li>
+    The <strong>tick rule</strong> uses prices only. Higher than the last trade is a buy, lower is a sell, and unchanged copies the last sign.
+  </li>
+      <li>
+    The <strong>quote rule</strong> compares the price with the midpoint of the bid and ask. Above is a buy, below is a sell, and exactly on it is undecided.
+  </li>
+      <li>
+    <strong>Lee-Ready</strong> (1991) uses the quote rule first and the tick rule only for those exact ties. It is the long-standing academic standard, but published work shows it is less accurate on modern electronic markets.
+  </li>
+      <li>
+    <strong>Bulk Volume Classification (BVC)</strong> (Easley, López de Prado &amp; O'Hara, 2012) splits a whole bar of volume at once: buy fraction \(=\Phi(\Delta P/\sigma_{\Delta P})\). It is the step underneath <a href="vpin-order-flow-toxicity.html">Order Flow Toxicity &amp; VPIN</a>.
+  </li>
+      <!-- DESK:START --><!-- DESK:END -->
+      <li>
+    <strong>How it reached trading:</strong> Lee-Ready became the default way to sign trades on TAQ, the historical record of US stock trades and quotes. It sits underneath order-flow signals and trading-cost analysis.
+  </li>
     </ul>
   </div>
 
@@ -120,52 +133,40 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    <a href="market-microstructure.html">Market Microstructure: Price Impact
-    &amp; the Bid-Ask Spread</a> derives the bid-ask spread from a market
-    maker's uncertainty about whether an incoming order is informed or noise.
-    <a href="vpin-order-flow-toxicity.html">Order Flow Toxicity &amp;
-    VPIN</a> builds a live, volume-bucketed proxy for exactly that same
-    informed-share parameter. Both lessons quietly assume something this
-    lesson exists to make explicit: that somewhere upstream, a trade or a
-    bucket of volume got tagged as buy-initiated or sell-initiated in the
-    first place. A raw trade record — price, size, timestamp — carries no
-    such tag. Exchanges and OTC venues don't publish "this trade was the
-    buyer's idea"; they publish a print. Whether that print was the buyer
-    lifting an offer or the seller hitting a bid has to be <em>inferred</em>,
-    and how it gets inferred is the entire subject of this lesson.
+    <a href="market-microstructure.html">Market Microstructure: Price Impact &amp; the Bid-Ask Spread</a> explains the spread by a market maker's worry that an order is informed. <a href="vpin-order-flow-toxicity.html">Order Flow Toxicity &amp; VPIN</a> keeps a live estimate of how much of the trading is informed. Both assume that somebody has already marked each trade, or each bucket of volume, as a buy or a sell. The raw record carries no such mark, so it has to be <em>inferred</em>.
   </p>
   <p>
-    This isn't a narrow technical footnote. Every one of the four lessons in
-    this new "Market Microstructure Extensions" category — this one, Roll's
-    spread estimator, Glosten-Milgrom's fuller treatment, and the PIN and
-    order-flow-imbalance measures that follow — either performs this
-    inference directly or consumes signed trade direction as an input that
-    had to come from somewhere. Get the classification step wrong, and every
-    metric built on top of it — a toxicity score, an informed-trading
-    probability, an imbalance signal — is measuring an artifact of the
-    classifier, not the market.
+    The guess matters because so much is built on it. If the signs are wrong, a toxicity score, an informed-trading probability or an imbalance signal is measuring the classifier's mistakes, not the market.
   </p>
 
   <div class="tl-icard-grid">
     <div class="tl-icard">
       <div class="tl-icon-badge blue">🏷️</div>
       <h4>An inference, not a label</h4>
-      <p>No trade tape says "buyer-initiated." Every classification scheme covered here is a rule for guessing that sign from price and quote data that <em>is</em> available.</p>
+      <p>
+    Trade records do not say "buyer-initiated". Each scheme here is a rule for guessing it from the price and quote data that <em>is</em> available.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">🔗</div>
       <h4>Already inside this curriculum</h4>
-      <p><a href="vpin-order-flow-toxicity.html">Order Flow Toxicity &amp; VPIN</a> already uses Bulk Volume Classification as its buy/sell split — this lesson names that method explicitly and gives it its own treatment.</p>
+      <p>
+    <a href="vpin-order-flow-toxicity.html">Order Flow Toxicity &amp; VPIN</a> already uses Bulk Volume Classification for its buy/sell split. Here the method gets its own lesson.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">📉</div>
       <h4>An academic standard with known limits</h4>
-      <p>Lee-Ready has been the default on historical exchange data for three decades — and published research has since shown where it breaks down on modern markets.</p>
+      <p>
+    Lee-Ready has been the default on historical exchange data for three decades. Later research shows where it breaks down.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge amber">➡️</div>
       <h4>Feeds directly into what's next</h4>
-      <p>The PIN model and order-flow-imbalance measures — later lessons in this category — both take a stream of signed buy/sell volume as a given input. This is where that input actually comes from.</p>
+      <p>
+    The PIN and order-flow imbalance lessons take signed buy and sell volume as given. This is where it comes from.
+  </p>
     </div>
   </div>
 
@@ -174,41 +175,26 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>You didn't see who pulled the trigger — but you saw where the price landed</h3>
     <p>
-      Imagine watching a vending machine's coin slot from across the room —
-      too far to see whose hand is feeding it coins, but close enough to
-      watch the display update. If the machine's displayed price just
-      ticked up, and a moment later a purchase registers above that new,
-      higher price, a reasonable guess is that someone was in a hurry and
-      paid up rather than wait. If a purchase registers exactly at the old
-      price, unchanged, the guess is murkier. Trade classification is this
-      exact guessing game, formalized: it never observes the buyer or the
-      seller directly, it observes the trade print and the standing quote,
-      and it infers direction from the relationship between the two.
-    </p>
+    Every trade has a buyer and a seller. The question is who was in a hurry. A hurried buyer pays the <strong>ask</strong>, the higher of the two quoted prices. A hurried seller accepts the <strong>bid</strong>, the lower one. You never see the people, only the price that printed and the quote that stood at the time. So you guess from where the price landed.
+  </p>
     <p>
-      The tick rule is the crudest version of this guess — it doesn't even
-      look at the "display" (the quote), only at whether the last purchase
-      price was higher or lower than the one before it. The quote rule looks
-      at the display directly: did this purchase happen above or below the
-      midpoint of what's currently being asked and bid? Lee-Ready combines
-      both, leaning on the quote rule as the main tool and reaching for the
-      tick rule only when the quote rule genuinely can't decide — a trade
-      that printed exactly on the midpoint, dead center between bid and ask.
-      Bulk Volume Classification abandons the trade-by-trade guess
-      altogether and instead asks a coarser, bar-level question: over this
-      whole time window, did the price move up a lot, a little, or not at
-      all — and lets that single aggregate movement decide what fraction of
-      the window's entire volume gets called "buy."
-    </p>
+    The tick rule does not look at the quote at all, only at whether the price rose or fell since the last trade. The quote rule asks whether the trade was above or below the midpoint. Lee-Ready combines them. Bulk Volume Classification stops judging single trades: it looks at how far the price moved over a whole bar and uses that to decide how much of the bar's volume to call "buy".
+  </p>
   </div>
 
   <div class="tl-origin">
     <div class="tl-origin-label">How it reached trading</div>
     <h3>Who was the aggressor on this print?</h3>
     <div class="tl-origin-who">Lee–Ready algorithm · Lee &amp; Ready, 1991 → the default trade-signing rule on TAQ data</div>
-    <p>The consolidated tape reports price, size and time, not who initiated the trade. Every measure built on signed order flow (Kyle's lambda, effective spreads, buy-sell imbalance, later PIN) needs that sign, and there was no agreed way to infer it or to handle trades reported late relative to quotes.</p>
-    <p>Charles Lee and Mark Ready's 1991 Journal of Finance paper, <em>Inferring Trade Direction from Intraday Data</em>, combined the quote rule with the tick rule for midpoint trades, and compared each trade with the quote from five seconds earlier to allow for reporting delays. Once NYSE TAQ data became available from 1993 it became the default way to sign trades in microstructure research and transaction-cost analysis. Ellis, Michaely &amp; O'Hara (2000) and Chakrabarty and co-authors (2007) tuned it for Nasdaq, and Easley, López de Prado &amp; O'Hara (2012) proposed bulk volume classification for high-frequency data.</p>
-    <p>Today it is a data-preparation step inside order-flow signals, toxicity metrics and TCA. Where a venue's feed carries an aggressor-side flag, as CME futures data does, no guess is needed.</p>
+    <p>
+    The consolidated tape, the combined record of US stock trades, reports price, size and time, not who started the trade. Measures built on signed order flow, such as Kyle's lambda, effective spreads, buy-sell imbalance and later PIN, all need that sign. There was no agreed way to infer it, or to handle trades reported late relative to quotes.
+  </p>
+    <p>
+    Charles Lee and Mark Ready's 1991 Journal of Finance paper, <em>Inferring Trade Direction from Intraday Data</em>, combined the quote rule with the tick rule for midpoint trades. It compared each trade with the quote from five seconds earlier to allow for reporting delays. Once NYSE TAQ data became available from 1993, it became the default in research and in transaction-cost analysis (TCA). Ellis, Michaely &amp; O'Hara (2000) and Chakrabarty and co-authors (2007) tuned it for Nasdaq. Easley, López de Prado &amp; O'Hara (2012) proposed bulk volume classification for high-frequency data.
+  </p>
+    <p>
+    Today it prepares the data for order-flow signals, toxicity metrics and TCA. Some feeds, such as CME futures data, carry a flag saying which side was the aggressor (the one in a hurry). There, no guess is needed.
+  </p>
     <div class="tl-role">
       <div class="tl-role-stages"><span class="tl-role-stage on">Data</span><span class="tl-role-stage">Model</span><span class="tl-role-stage">Signal</span><span class="tl-role-stage">Test</span><span class="tl-role-stage">Size &amp; risk</span><span class="tl-role-stage">Execute</span></div>
       <dl>
@@ -242,16 +228,12 @@
     </div>
   </div>
   <p>
-    Three classification schemes are covered here, in increasing order of
-    sophistication, followed in Section 03 by a fourth that abandons
-    trade-by-trade classification entirely.
+    We start with three rules that sign one trade at a time, from the simplest up. Section 03 covers a fourth method that works on whole bars.
   </p>
 
   <h3>1. The tick rule — price history only</h3>
   <p>
-    The tick rule looks at nothing but the sequence of trade prices already
-    on the tape. Let \(P_t\) be the price of trade \(t\) and \(P_{t-1}\) the
-    price of the trade immediately before it:
+    The tick rule looks only at the sequence of trade prices. \(P_t\) is the price of trade \(t\), and \(P_{t-1}\) is the price of the trade just before it:
   </p>
   <div class="tl-math">
     \[
@@ -263,123 +245,59 @@
     \end{cases}
     \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>P_t</code><span>the price of the current trade being classified</span></div>
-    <div class="tl-eq-chip c2"><code>P_(t-1)</code><span>the price of the immediately preceding trade on the tape</span></div>
-    <div class="tl-eq-chip c4"><code>zero tick</code><span>price unchanged from the last trade — the tick rule reaches backward and copies whatever sign the last classified trade got</span></div>
-  </div>
+  
   <p>
-    That zero-tick case matters more than it looks: on a quiet tape with many
-    prints at the same price in a row, every one of them after the first
-    simply repeats the sign of the trade that set the current price level —
-    the tick rule has no fresh information about any of them individually.
-    The entire method's honest selling point is minimal data: a tick-rule
-    classifier needs only a price series, no quote data at all, which is
-    exactly why it's the fallback embedded inside Lee-Ready rather than a
-    method used on its own when better data exists.
+    The third line is the "zero tick". If ten trades in a row print at one price, the last nine just copy the first one's sign, with no fresh information about any of them. The rule's strength is that it needs only prices. That makes it a useful fallback, not the method to choose when you have better data.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>The tick rule is like guessing whether someone raised or lowered the volume on a speaker by only listening to whether it got louder or quieter than a second ago — no dial to look at, just "louder than last time" or "quieter than last time." If it's exactly the same volume as last time, you just repeat your last guess, because nothing new happened to change your mind.</p>
-  </div>
 
   <h3>2. The quote rule — compare the trade to the standing quote</h3>
   <p>
-    The quote rule ignores trade history entirely and instead compares each
-    trade's price to the prevailing bid-ask midpoint at the moment of the
-    trade — the quote in effect just before that trade printed:
+    The quote rule ignores past trades. It compares each price with the midpoint, \(\text{Mid}_t\): halfway between the best bid and best ask in effect just before the trade. The build-up above shows the formula. A price above the midpoint was most likely a buyer paying up. A price below it was most likely a seller hitting the bid. A price exactly on it gives no answer.
   </p>
-  <div class="tl-math">
-    \[
-    \text{Mid}_t = \frac{\text{Bid}_t + \text{Ask}_t}{2}, \qquad
-    \text{QuoteSign}(t) =
-    \begin{cases}
-    \text{Buy} & P_t > \text{Mid}_t \\
-    \text{Sell} & P_t < \text{Mid}_t \\
-    \text{undecided} & P_t = \text{Mid}_t
-    \end{cases}
-    \]
-  </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>Bid_t, Ask_t</code><span>the best bid and best ask in effect immediately before trade t printed</span></div>
-    <div class="tl-eq-chip c2"><code>Mid_t</code><span>the bid-ask midpoint — the quote rule's dividing line</span></div>
-    <div class="tl-eq-chip c4"><code>undecided</code><span>a trade printing exactly at the midpoint — the quote rule alone has no basis to pick a side</span></div>
-  </div>
+
   <p>
-    The intuition: a trade that executes above the midpoint most likely
-    happened because a buyer was aggressive enough to lift an offer (or pay
-    up through it), while a trade below the midpoint most likely happened
-    because a seller hit a bid. Unlike the tick rule, this genuinely uses
-    information about where liquidity was actually resting, not just where
-    the last print happened to land — which is why the quote rule is
-    generally considered the stronger classifier of the two, whenever
-    reliable, correctly time-stamped quote data is available to use it.
+    This uses more information than the tick rule, because it knows where buyers and sellers were actually quoting. When the quotes are reliable and correctly timed, it is generally considered the stronger of the two.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>The quote rule is like knowing the exact fair halfway price a fruit stand is offering apples at right now. If someone actually paid more than that halfway price, they were probably in a rush to buy. If they paid less, they were probably in a rush to sell. If they paid exactly the halfway price, there's no way to tell from that fact alone which side was in a hurry.</p>
+    <p>
+    A fruit stand will sell you an apple at one price and buy one back at a lower price. Halfway between is the fair price. If someone paid more than halfway, they were probably in a rush to buy. If they took less, they were probably in a rush to sell. If the price was exactly halfway, you cannot tell.
+  </p>
   </div>
 
   <h3>3. The Lee-Ready algorithm (1991) — quote rule first, tick rule to break ties</h3>
   <p>
-    Lee &amp; Ready's original algorithm, still the long-standing academic
-    standard for classifying historical exchange-tape (TAQ-style) data,
-    combines both rules above with one specific refinement to how the quote
-    is timed. Rather than compare a trade to whatever quote is timestamped
-    closest to it, Lee-Ready compares the trade to the quote that was in
-    effect a short lag — commonly five seconds, in the original paper's
-    exchange-tape-era convention — <em>before</em> the trade print. The
-    reason is subtle but important: on the older, slower tape infrastructure
-    the original paper was built for, a trade and the quote update it
-    triggered could appear to have nearly the same timestamp even though the
-    quote update was actually a consequence of the trade, not a cause of it.
-    Stepping back by a short lag avoids comparing a trade to a quote that had
-    already reacted to that very trade.
+    Lee and Ready joined the two rules and added a detail about timing. A trade can cause the quote to change, and on the slow tapes of the time the two could carry almost the same timestamp. Compare the trade with that new quote and you are using a quote that has already reacted to the trade. So they stepped back a little, commonly <strong>five seconds</strong>, and used the earlier quote.
   </p>
   <div class="tl-steps">
     <div class="tl-step">
       <div class="tl-step-num">1</div>
       <div class="tl-step-body">
         <h4>Apply the quote rule first, with the lagged quote</h4>
-        <p>Compare the trade's price to the midpoint of the quote in effect approximately five seconds before the print (the original paper's convention), not the most recent quote available at the trade's own timestamp.</p>
+        <p>
+    Compare the price with the midpoint of the quote from about five seconds before the trade, not the latest quote.
+  </p>
       </div>
     </div>
     <div class="tl-step">
       <div class="tl-step-num">2</div>
       <div class="tl-step-body">
         <h4>If the trade is not exactly at that midpoint, stop — the quote rule decides</h4>
-        <p>Above the lagged midpoint: buy. Below it: sell. Most trades resolve here.</p>
+        <p>
+    Above that midpoint is a buy and below it is a sell. Most trades are settled here.
+  </p>
       </div>
     </div>
     <div class="tl-step">
       <div class="tl-step-num">3</div>
       <div class="tl-step-body">
         <h4>If the trade prints exactly at that midpoint, fall back to the tick rule</h4>
-        <p>This is the one and only job the tick rule does inside Lee-Ready: break the specific tie the quote rule cannot resolve on its own.</p>
+        <p>
+    This is the tick rule's only job inside Lee-Ready.
+  </p>
       </div>
     </div>
-  </div>
-  <div class="tl-solid amber">
-    <strong>Lee-Ready's accuracy has been shown, in published research, to
-    degrade on modern electronic and high-frequency markets.</strong> This is
-    a documented empirical finding, not editorializing: work re-examining
-    Lee-Ready on contemporary data — notably Chakrabarty, Li, Nguyen &amp;
-    Van Ness — finds its classification accuracy falls meaningfully short of
-    its performance on the slower, specialist-driven markets the algorithm
-    was originally built and validated on. The mechanisms cited are concrete:
-    odd-lot trades (common on modern markets, rare when Lee-Ready was
-    designed), sub-penny pricing that packs far more possible price levels
-    into the same tick-size band the original algorithm assumed, and quote
-    updates now arriving on a timescale — microseconds to low milliseconds —
-    where the original five-second lag convention is arguably too coarse to
-    still be doing the job it was designed for.
-  </div>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Lee-Ready mostly trusts the "halfway price" trick, and only falls back on the "louder or quieter than last time" trick for the rare purchase that landed exactly on the halfway mark. It was designed back when prices updated at a fairly leisurely pace. On today's markets, where prices can update thousands of times a second, some of the assumptions behind that original design — like waiting a fixed five seconds before checking the quote — don't fit as well as they used to, and researchers have actually measured that the method gets more things wrong on modern data than it did on the older data it was built for.</p>
   </div>
 
   <div class="tl-box example">
@@ -387,14 +305,8 @@
     <div class="tl-box-label">Worked example</div>
     <h3>Classifying a 9-trade toy tape three ways</h3>
     <p>
-      A hypothetical instrument prints at a starting reference price of 100
-      (a seed trade, given, not itself classified). Nine subsequent trades
-      follow, each shown with the prevailing bid/ask quote in effect just
-      before it printed. Three trades are worth watching closely: trade 2
-      prints exactly at the midpoint (the deliberate tie case), and trades 4
-      and 7 are cases where the tick rule and the quote rule genuinely
-      disagree with each other.
-    </p>
+    A made-up instrument starts at a price of 100. That first "seed" trade is given and not classified. Nine trades follow, each shown with the bid/ask quote just before it. Watch trade 2, which prints exactly at the midpoint, and trades 4 and 7, where the tick rule and the quote rule disagree.
+  </p>
     <div class="tl-symbols"><table>
       <tr><td>t (seed)</td><td>price 100 — reference point only, not classified</td></tr>
       <tr><td>t1</td><td>price 101, quote 99/101 (mid 100) → tick: uptick → <strong>Buy</strong>. quote: 101 &gt; 100 → <strong>Buy</strong>. Lee-Ready: <strong>Buy</strong> (agree)</td></tr>
@@ -408,23 +320,8 @@
       <tr><td>t9</td><td>price 98, quote 96/98 (mid 97) → tick: uptick → <strong>Buy</strong>. quote: 98 &gt; 97 → <strong>Buy</strong>. Lee-Ready: <strong>Buy</strong> (agree)</td></tr>
     </table></div>
     <p>
-      Two things this small tape demonstrates cleanly. First, the tie at t2:
-      the quote rule genuinely cannot decide a trade printing exactly at the
-      midpoint, and Lee-Ready's specific fix is to reach for the tick rule
-      only in that narrow circumstance — not as a general second opinion,
-      just as a tiebreaker. Second, t4 and t7 show the tick rule and the
-      quote rule are not just two routes to the same answer: at both trades,
-      the price was unchanged from the previous print (so the tick rule,
-      seeing no fresh price movement, simply inherited whatever sign was
-      already running), while the quote itself had drifted down between
-      trades, leaving the unchanged trade price sitting above the new, lower
-      midpoint — which the quote rule reads as aggressive buying against a
-      softening market. Lee-Ready sides with the quote rule in both cases,
-      on the premise that the quote carries more information than a mere
-      tick-to-tick price comparison. Whether that premise still holds up as
-      well on modern markets is exactly the open question the Chakrabarty et
-      al. finding above is about.
-    </p>
+    <strong>The tie, t2.</strong> The quote rule cannot decide, so Lee-Ready uses the tick rule. That is the only time it does.<br><br><strong>The disagreements, t4 and t7.</strong> The price had not changed since the last trade, so the tick rule copied the earlier sell. But the quote had dropped, which left the same price sitting <em>above</em> the new midpoint. The quote rule reads that as a buy, and Lee-Ready follows it.<br><br><strong>How far to trust it today.</strong> Siding with the quote assumes the quote tells you more than the last price move. Published work, notably Chakrabarty, Li, Nguyen &amp; Van Ness, finds Lee-Ready clearly less accurate on modern electronic markets than on the slower ones it was built for. The reasons given are:<br>• <strong>odd lots</strong>, trades smaller than the standard lot, which used to be rare and are now common<br>• <strong>sub-penny pricing</strong>, which allows many more price levels<br>• <strong>very fast quotes</strong>, updating in microseconds to low milliseconds, so a five-second lag is arguably too coarse
+  </p>
   </div>
 
   <div class="tl-chart">
@@ -472,90 +369,35 @@
       <text x="600" y="192" text-anchor="middle" font-size="9" font-family="'DM Mono',monospace" fill="var(--green)">t9 Buy</text>
     </svg>
     <div class="tl-chart-caption">
-      Dots show each trade's final Lee-Ready classification: green for buy,
-      red for sell, amber for the one trade (t2) that printed exactly at the
-      midpoint and needed the tick-rule tiebreak. The two dots marked with an
-      asterisk (t4, t7) are the trades where the tick rule alone would have
-      classified the opposite way — the quote had moved even though the
-      trade price hadn't, and Lee-Ready sides with the quote. Illustrative
-      toy data, not a real trade tape.
-    </div>
+    Each dot shows the final Lee-Ready answer: green for buy, red for sell, amber for t2, the tie settled by the tick rule. The asterisks mark t4 and t7, where the tick rule alone would have said the opposite. Toy data, not a real tape.
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>Bulk Volume Classification — classifying a bar, not a trade</h2>
   <p>
-    Every method above classifies one trade at a time, and every one of them
-    needs either a clean price sequence or genuinely reliable, correctly
-    time-stamped quote data. Bulk Volume Classification (BVC), introduced by
-    Easley, López de Prado &amp; O'Hara (2012) alongside VPIN, takes a
-    deliberately different approach: instead of asking "was this specific
-    trade a buy or a sell," it asks a coarser question about an entire bar or
-    bucket of volume at once — <em>given how far the price moved over this
-    whole window, what fraction of the volume in it was probably
-    buy-initiated?</em> This is the exact method this curriculum's own
-    <a href="vpin-order-flow-toxicity.html">Order Flow Toxicity &amp;
-    VPIN</a> lesson already introduces as the classification step underneath
-    VPIN — this lesson gives that method its own full treatment rather than
-    re-deriving it, and the notation below matches that lesson's exactly.
+    The methods so far sign one trade at a time, and Lee-Ready also needs reliable quotes. Bulk Volume Classification (BVC), introduced by Easley, López de Prado &amp; O'Hara (2012), asks a broader question about a whole bar or bucket of volume: <em>given how far the price moved, what share of this volume was probably buying?</em> The notation matches the <a href="vpin-order-flow-toxicity.html">Order Flow Toxicity &amp; VPIN</a> lesson:
   </p>
   <div class="tl-math">
     \[ \text{BuyFraction}_\tau = \Phi\!\left(\frac{\Delta P_\tau}{\sigma_{\Delta P}}\right), \qquad
     V_{\text{buy},\tau} = V_\tau \cdot \text{BuyFraction}_\tau, \qquad
     V_{\text{sell},\tau} = V_\tau - V_{\text{buy},\tau} \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>ΔP_τ</code><span>the price change (close minus open) over bar τ</span></div>
-    <div class="tl-eq-chip c2"><code>σ_ΔP</code><span>an estimate of the typical bar-to-bar price-change volatility, from recent history</span></div>
-    <div class="tl-eq-chip c3"><code>Φ(·)</code><span>the standard normal cumulative distribution function — turns a standardized price move into a number between 0 and 1</span></div>
-    <div class="tl-eq-chip c4"><code>V_τ</code><span>the bar's total volume — BVC splits it, it never adds to or subtracts from it</span></div>
-  </div>
+  
   <p>
-    Read it the way the VPIN lesson does: standardize the bar's price change
-    into a z-score — how many "typical bar moves" this particular move was —
-    then feed that z-score through the standard normal CDF to get a number
-    between 0 and 1, and use that number directly as the fraction of the
-    bar's volume assumed buy-initiated. A bar that closed exactly flat
-    (\(\Delta P_\tau = 0\)) gets \(\Phi(0) = 0.5\): an even 50/50 split, the
-    "no directional evidence" case. A bar with a large positive price move
-    relative to its own recent volatility pushes \(\Phi(\cdot)\) toward 1 —
-    classified as almost entirely buy volume. The rest of the bar's volume,
-    \(1 - \text{BuyFraction}_\tau\), is classified sell — BVC always
-    allocates the bar's full volume between the two sides, never leaving any
-    of it unclassified.
+    For bar \(\tau\), \(\Delta P_\tau\) is the price change from open to close and \(V_\tau\) is the total volume. \(\sigma_{\Delta P}\) is the size of a typical bar move, estimated from recent history. Read the formula in two steps:<br>1. Divide the move by the typical move. This is the z-score, \(z\): how many typical moves the bar made.<br>2. Put \(z\) through \(\Phi\), the normal curve's running total, which turns any number into a share between 0 and 1. That is the buy share, and the rest is sell.<br><br>A flat bar gives \(\Phi(0) = 0.5\), an even split. A large rise pushes the share towards 1, almost all buying. A large fall pushes it towards 0.
   </p>
   <p>
-    The trade-off this buys is explicit: BVC never needs quote data at all —
-    only a price series and a volume series, bucketed into bars — which is
-    exactly why VPIN, built for real-time computation on high-frequency
-    futures data where clean, correctly time-stamped quote history isn't
-    always cheaply available, chose it over a genuine trade-by-trade
-    classifier like Lee-Ready. What it gives up in exchange is precision at
-    the level of any individual trade: BVC never asks whether trade number
-    47 specifically was a buy, only what fraction of the whole bar's volume
-    was probably on the buy side — a statistical proxy for aggregate
-    direction, not a verified per-trade tag.
+    BVC needs only prices and volumes, never quotes. That is why VPIN, built for real-time use on fast futures data, chose it over Lee-Ready. The cost is detail: it estimates the buy share of the whole bar and never says whether any one trade was a buy.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Instead of asking "was each individual customer buying or selling apples," BVC steps back and asks one question about the whole afternoon at once: did the apple price go up a lot, a little, or not at all? If it shot up, BVC guesses most of that afternoon's apples were bought by eager buyers. If the price barely moved, BVC guesses it was a normal, even mix of buyers and sellers. It never actually checks any one customer — it's a guess about the whole crowd, based only on where the price ended up.</p>
-  </div>
 
   <div class="tl-box example">
     <div class="tl-icon-badge purple">🧮</div>
     <div class="tl-box-label">Worked example</div>
     <h3>BVC buy-fraction across four toy price bars</h3>
     <p>
-      A fixed volatility estimate \(\sigma_{\Delta P} = 0.0004\) applies to
-      all four bars below (in practice this would be estimated from recent
-      history — held fixed here to isolate what changing \(\Delta P_\tau\)
-      alone does). The standard normal CDF values below are the same
-      well-known values the VPIN lesson's own worked example uses
-      (\(\Phi(0)=0.5000\), \(\Phi(0.50)=0.6915\)... this example reuses
-      \(\Phi(1.00)=0.8413\), \(\Phi(2.00)=0.9772\), and \(\Phi(-0.50)=0.3085\)
-      specifically, so the two lessons' numbers are directly comparable).
-    </p>
+    All four bars use the same typical move, \(\sigma_{\Delta P} = 0.0004\). In practice you would estimate it from recent history. Holding it fixed shows what the price change alone does.
+  </p>
     <div class="tl-symbols"><table>
       <tr><td>Bar A</td><td>\(\Delta P=+0.0008\) &rarr; \(z=\Delta P/\sigma=0.0008/0.0004=+2.00\) &rarr; \(\Phi(2.00)=0.9772\) &rarr; <strong>97.72% buy / 2.28% sell</strong> — a large rise, classified almost entirely buy</td></tr>
       <tr><td>Bar B</td><td>\(\Delta P=0.0000\) &rarr; \(z=0.00\) &rarr; \(\Phi(0)=0.5000\) &rarr; <strong>50.00% buy / 50.00% sell</strong> — a flat bar, classified as an even split</td></tr>
@@ -563,15 +405,8 @@
       <tr><td>Bar D</td><td>\(\Delta P=+0.0004\) &rarr; \(z=+1.00\) &rarr; \(\Phi(1.00)=0.8413\) &rarr; <strong>84.13% buy / 15.87% sell</strong> — a solid rise, skewed clearly buy but less extreme than Bar A</td></tr>
     </table></div>
     <p>
-      The pattern to notice: Bar A's price move is exactly twice Bar D's
-      (\(z=2.00\) versus \(z=1.00\)), and its buy-fraction is correspondingly
-      more extreme (97.72% versus 84.13%) — but not twice as extreme, because
-      \(\Phi(\cdot)\) compresses as it approaches 1, exactly like any
-      cumulative probability must. Bar B, the flat bar, lands precisely at
-      the 50/50 midpoint that \(\Phi(0)=0.5\) guarantees by the symmetry of
-      the normal distribution — this is mechanical, not a coincidence of
-      these particular numbers.
-    </p>
+    Bar A's move is twice Bar D's (\(z=2.00\) against \(z=1.00\)), but its buy share is only a little higher, 97.72% against 84.13%. The curve flattens as it nears 1, since a share can never pass 100%. A flat bar like Bar B always lands on 50/50, because the normal curve is symmetric.
+  </p>
   </div>
 
   <div class="tl-fade">
@@ -596,14 +431,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>Compute a BVC buy-fraction live, from your own inputs</h3>
     <p>
-      Starts on Bar D from the worked example above (\(\Delta P = 0.0004\),
-      \(\sigma_{\Delta P} = 0.0004\)). Edit either value and the standardized
-      z-score, the buy-fraction \(\Phi(z)\), and the resulting buy/sell split
-      of a hypothetical 1,000-unit bar all recalculate instantly, using the
-      same standard normal CDF the calculator implements from scratch (an
-      Abramowitz-Stegun error-function approximation — the same approach
-      this curriculum's Black-Scholes lesson uses).
-    </p>
+    Starts on Bar D from the worked example (\(\Delta P = 0.0004\), \(\sigma_{\Delta P} = 0.0004\)). Change either number to see the z-score, the buy share \(\Phi(z)\) and the split of a made-up 1,000-unit bar.
+  </p>
     <div class="tl-predict" data-answer="158.7" data-tol="5" data-unit=" units">
       <div class="tl-predict-q"><strong>Predict first.</strong> At \(\Delta P = +0.0004\) and \(\sigma_{\Delta P} = 0.0004\), 841.3 of a 1,000-unit bar is called buy. Flip the move to \(\Delta P = -0.0004\). How many units will be called buy now? Lock in a guess, then type -0.0004 into the first field to check.</div>
       <div class="tl-predict-reveal"><p><strong>158.7 units.</strong> Now \(z = -1\), and the normal curve is symmetric, so \(\Phi(-1) = 1 - \Phi(1) = 1 - 0.8413 = 0.1587\). The buy and sell shares simply swap. Now try \(\Delta P = 0\): any flat bar is split exactly 50/50, whatever its volatility.</p></div>
@@ -636,39 +465,11 @@
     <div class="tl-box-label">Real-world trading scenario</div>
     <h3>Why FX/OTC desks lean on BVC, not Lee-Ready<!-- DESK:START --> — and what this repo's own code actually shows<!-- DESK:END --></h3>
     <p>
-      Lee-Ready needs a genuine, correctly time-stamped record of the
-      prevailing best bid and best ask <em>at the moment of every single
-      trade</em>, going back far enough to apply its lag convention
-      correctly. Centralized, exchange-listed equity and futures markets
-      publish exactly this kind of consolidated quote data (the TAQ dataset
-      Lee-Ready was built for is the canonical example). FX spot and most
-      OTC instruments are structurally different: trading is fragmented
-      across many bilateral venues and liquidity providers, each quoting its
-      own book, with no single consolidated "national best bid/offer" tape
-      the way listed equities have one. Reconstructing a single, trustworthy,
-      correctly time-stamped prevailing-quote series across that fragmented
-      landscape — the exact input Lee-Ready requires — is a materially harder
-      data-engineering problem than it is on a single consolidated exchange
-      tape, which is precisely why BVC's only-needs-price-and-volume design
-      is attractive for FX and other OTC markets specifically.
-    </p>
+    Lee-Ready needs the best bid and best ask at the moment of <em>every trade</em>, correctly timed and going back far enough to apply the lag. Exchange-listed shares and futures publish that kind of record, and TAQ is the standard example. Spot FX and most over-the-counter (OTC) markets do not. Trading is spread over many venues and dealers, each quoting its own prices, with no single "best bid and offer" tape. Rebuilding one is much harder than reading it from an exchange. A method that needs only price and volume suits these markets better.
+  </p>
     <!-- DESK:START --><p>
-      This lesson's own factual claims here were checked against this
-      codebase directly rather than assumed. A repo-wide search for
-      Lee-Ready, tick-rule, and quote-rule implementation code (function
-      names, docstrings, comments) turns up <strong>zero matches anywhere in
-      this repository</strong> — the only place any of these three terms
-      appears at all is inside this project's own prose, in the
-      <a href="vpin-order-flow-toxicity.html">Order Flow Toxicity &amp;
-      VPIN</a> lesson's text, which mentions "the Lee-Ready tick rule" purely
-      as a contrast case for BVC, not as a description of code that exists.
-      Separately, that same VPIN lesson's own math section confirms, in its
-      own words, that VPIN's buy/sell split is built specifically on Bulk
-      Volume Classification — "a genuinely different object from a real
-      per-trade classification," in that lesson's own phrasing — which is
-      exactly the connection this lesson has been making explicit throughout
-      Section 03.
-    </p><!-- DESK:END -->
+    The claim about code was checked, not assumed: a search of this repository for Lee-Ready, tick-rule and quote-rule code found <strong>zero matches</strong>. The words appear only in lesson text. The <a href="vpin-order-flow-toxicity.html">Order Flow Toxicity &amp; VPIN</a> lesson confirms that VPIN's split uses Bulk Volume Classification, not a trade-by-trade rule.
+  </p><!-- DESK:END -->
   </div>
 
   <!-- WB:institutional_trade_classification:START -->
@@ -680,41 +481,28 @@
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-    In practice the choice between these methods is driven almost entirely
-    by what data is actually available, not by a pure accuracy ranking in
-    the abstract:
+    In practice the data you have decides the method, more than any ranking of accuracy:
   </p>
   <div class="tl-compare">
     <div class="tl-compare-card blue">
       <h4>Lee-Ready (quote rule + tick-rule tiebreak)</h4>
       <p>
-        The default choice on historical exchange-listed equity and futures
-        data with a genuine consolidated quote history — academic
-        microstructure research on TAQ-style datasets still leans on it
-        heavily, precisely because it's the long-standing, widely-replicated
-        standard other studies can be compared against. Its known accuracy
-        degradation on modern electronic markets (covered in Section 02) is
-        a live, acknowledged caveat researchers using it today are expected
-        to account for, not a reason it's been abandoned outright.
-      </p>
+    The default on historical exchange-listed data with a full quote history. Researchers still use it widely because other studies can be compared with it. Those using it today are expected to allow for its lower accuracy on modern markets.
+  </p>
     </div>
     <div class="tl-compare-card purple">
       <h4>Bulk Volume Classification</h4>
       <p>
-        The natural choice whenever reliable trade-by-trade quote data isn't
-        cheaply available, or when the downstream use case (like VPIN)
-        specifically wants a real-time, volume-bucketed signal rather than a
-        per-trade tag. Its cost is precision at the individual-trade level —
-        it classifies a whole bar's volume by one aggregate statistic, which
-        cannot distinguish a genuine wave of many small informed trades from
-        one large resting order simply being lifted by a single counterparty.
-      </p>
+    The natural choice when trade-by-trade quotes are not cheaply available, or when you want a real-time signal per bucket of volume, as VPIN does. It cannot tell a wave of small informed trades from one large order.
+  </p>
     </div>
   </div>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Lee-Ready is like carefully interviewing every single customer as they leave a store, one at a time, using a detailed checklist — thorough, but only possible if you actually have a clerk stationed at the door the whole time recording every entry and exit. BVC is like standing outside once an hour and just checking whether the store's total cash in the register went up a lot or a little — much less detailed about any one customer, but it works even when nobody was stationed at the door taking careful notes all day.</p>
+    <p>
+    Lee-Ready is like a clerk at the shop door who questions every customer on the way out. It is thorough, but you need a clerk there all day. BVC is like checking the till once an hour to see whether the cash went up a lot or a little. You learn less about each customer, but it works when nobody was at the door.
+  </p>
   </div>
 
   <div class="tl-box pitfall">
@@ -722,40 +510,17 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where trade classification quietly goes wrong</h3>
     <p>
-      <strong>Treating any of these methods as ground truth.</strong> Every
-      scheme in this lesson is an inference from incomplete data, not a
-      verified record of who actually initiated a trade. Even Lee-Ready,
-      applied correctly on the exact data it was designed for, has a
-      published, non-zero misclassification rate — treating its output as
-      exact is a category error the original authors never made.
-    </p>
+    <strong>Treating the output as fact.</strong> Every scheme here is a guess from incomplete data. Even Lee-Ready, used correctly on the data it was designed for, has a published error rate above zero.
+  </p>
     <p>
-      <strong>Applying Lee-Ready's five-second lag convention unexamined on
-      fast modern data.</strong> That specific lag was tuned to the tape
-      infrastructure Lee &amp; Ready had in 1991. Applying it uncritically to
-      a market where quotes update thousands of times a second is exactly
-      the kind of mismatch the Chakrabarty et al. degradation finding is
-      about — the fix in modern research is usually a much shorter lag or a
-      more careful sequencing rule, not abandoning the underlying logic.
-    </p>
+    <strong>Using the five-second lag on fast modern data.</strong> It was tuned to the tapes of 1991. Where quotes update thousands of times a second, researchers usually use a much shorter lag or a more careful ordering rule. They keep the underlying logic.
+  </p>
     <p>
-      <strong>Forgetting BVC classifies a bar, not a trade.</strong> A large
-      aggregate price move over a bar can come from many small trades all
-      pushing one direction, or from a single large trade — BVC produces the
-      identical buy/sell split either way, because it never looks below the
-      bar level. This is the exact same caveat this curriculum's VPIN lesson
-      raises about VPIN's own inputs, because it's the same underlying
-      method.
-    </p>
+    <strong>Forgetting that BVC classifies a bar, not a trade.</strong> Many small trades and one large trade that move the price equally get the same split. VPIN inherits this limit.
+  </p>
     <p>
-      <strong>Picking a classifier based on tradition rather than data
-      availability.</strong> Lee-Ready is not "more correct" in some
-      universal sense that BVC merely approximates — each method fits a
-      specific data situation (rich, reliable quote history versus
-      price-and-volume-only), and using Lee-Ready on data too sparse or too
-      fast for its assumptions produces worse classifications than a
-      properly-specified BVC would, not better ones.
-    </p>
+    <strong>Choosing by tradition instead of by data.</strong> Lee-Ready is not "more correct" everywhere. On data too sparse or too fast for its assumptions, it does worse than a properly set up BVC, not better.
+  </p>
   </div>
 
   <div class="tl-symbols"><table>
@@ -784,13 +549,27 @@
   <div class="tl-section-mark"><span>Section 05</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Trade classification is inference, not a data field.</strong> No raw trade record says who initiated it — every scheme in this lesson guesses that sign from price and quote data that is actually available.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The tick rule needs only a price series</strong> (uptick=buy, downtick=sell, zero-tick inherits the last sign); <strong>the quote rule needs the prevailing bid-ask midpoint</strong> and is generally the stronger of the two when reliable quote data exists.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Lee-Ready (1991) uses the quote rule as primary, the tick rule only to break exact-midpoint ties</strong> — and published research (Chakrabarty, Li, Nguyen &amp; Van Ness) has shown its accuracy degrades on modern electronic markets, a documented finding, not a hypothetical concern.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Bulk Volume Classification splits a whole bar's volume by \(\Phi(\Delta P/\sigma_{\Delta P})\)</strong> — this is the exact method this curriculum's own VPIN lesson already uses as its classification step, made explicit and given its own treatment here.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>BVC classifies a bar, not a trade</strong> — it cannot distinguish many small informed trades from one large trade producing the identical aggregate price move.</span></div>
-    <!-- DESK:START --><div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>Neither method is implemented anywhere in this codebase.</strong> A repo-wide search confirms zero Lee-Ready/tick-rule/quote-rule code exists — consistent with FX/OTC trading typically lacking the consolidated, correctly time-stamped quote history Lee-Ready specifically requires.</span></div><!-- DESK:END -->
-    <div class="tl-takeaway blue"><span class="tl-takeaway-icon">ℹ</span><span><strong>On a desk it is plumbing for every signed-flow signal.</strong> Lee-Ready (1991) has been the default trade-signing rule on TAQ equity data since the 1990s; feeds with an exchange aggressor flag, such as CME futures, make the guess unnecessary.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Trade direction is a guess, not a data field.</strong> The raw record does not say who started the trade.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>The tick rule needs only prices. The quote rule needs the bid-ask midpoint</strong> and is generally stronger when the quotes are reliable.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Lee-Ready (1991) uses the quote rule first and the tick rule only for exact ties.</strong> Published research (Chakrabarty, Li, Nguyen &amp; Van Ness) finds it less accurate on modern electronic markets.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>BVC splits a whole bar's volume by \(\Phi(\Delta P/\sigma_{\Delta P})\).</strong> It is the classification step inside VPIN.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>BVC labels the bar, not the trades.</strong> Many small informed trades and one large trade can look the same.</span>
+  </div>
+    <!-- DESK:START --><div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>Lee-Ready, the tick rule and the quote rule are not implemented in this codebase.</strong> FX and OTC markets usually lack the single, well-timed quote history Lee-Ready needs.</span>
+  </div><!-- DESK:END -->
+    <div class="tl-takeaway blue">
+    <span class="tl-takeaway-icon">ℹ</span><span><strong>On a desk it is plumbing for every signed-flow signal.</strong> Feeds with an exchange aggressor flag, such as CME futures, make the guess unnecessary.</span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 06</span></div>
@@ -798,91 +577,55 @@
   <details class="tl-quiz">
     <summary>Q1. Under the tick rule, how is a trade classified if its price is exactly unchanged from the immediately preceding trade?</summary>
     <div class="tl-answer">
-      A "zero tick" inherits the classification of the last trade that
-      <em>was</em> classified — it is not left undecided and it is not
-      automatically a buy or a sell. If several trades in a row print at the
-      same unchanged price, every one of them after the first simply repeats
-      whatever sign the trade that originally moved the price to that level
-      received, since the tick rule has no new price movement to react to
-      for any of the repeats.
-    </div>
+    It copies the sign of the last trade that was classified. This is called a zero tick. If several trades in a row print at the same price, they all repeat the sign of the trade that first moved the price there.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. A trade prints exactly at the bid-ask midpoint. What does the quote rule alone conclude, and what does the full Lee-Ready algorithm do differently?</summary>
     <div class="tl-answer">
-      The quote rule alone has no basis to pick a side — a trade exactly at
-      the midpoint is equally consistent with a buyer or a seller having been
-      the aggressor, so the quote rule is undecided. The full Lee-Ready
-      algorithm handles this specific case (and only this case) by falling
-      back to the tick rule: it compares the trade's price to the
-      immediately preceding trade's price and classifies it as an uptick,
-      downtick, or zero-tick exactly as the plain tick rule would. Away from
-      this exact tie, Lee-Ready uses the quote rule alone.
-    </div>
+    The quote rule alone is undecided, because a trade at the midpoint fits a hurried buyer and a hurried seller equally well. Lee-Ready then uses the tick rule: it compares the price with the previous trade and calls it a buy, a sell or a copy of the last sign. Away from an exact tie, Lee-Ready uses the quote rule alone.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. A price bar has volume \(V=2{,}000\) and a standardized price change with \(\Phi(\Delta P/\sigma_{\Delta P})=0.30\). What are \(V_\text{buy}\) and \(V_\text{sell}\) under Bulk Volume Classification?</summary>
     <div class="tl-answer">
-      \(V_\text{buy} = 2{,}000 \times 0.30 = 600\), and
-      \(V_\text{sell} = 2{,}000 - 600 = 1{,}400\). A buy-fraction below 0.5
-      means the bar's price fell relative to its own recent volatility, so
-      BVC classifies most of that bar's volume — 70% of it here — as
-      sell-initiated.
-    </div>
+    \(V_\text{buy} = 2{,}000 \times 0.30 = 600\), and \(V_\text{sell} = 2{,}000 - 600 = 1{,}400\). A buy share below 0.5 means the price fell over the bar, so BVC calls most of the volume, 70% here, selling.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. Name two specific factors, cited in published research, behind Lee-Ready's documented accuracy degradation on modern electronic markets.</summary>
     <div class="tl-answer">
-      Any two of: odd-lot trades (far more common on modern markets than
-      when the algorithm was designed), sub-penny pricing (packing far more
-      possible price levels into the same tick-size band the original
-      algorithm assumed), and quote updates now arriving on a microsecond-
-      to-low-millisecond timescale, where the original five-second lag
-      convention no longer necessarily does the job — avoiding comparing a
-      trade to a quote that already reacted to that very trade — it was
-      designed to do. This is the specific, published finding of work
-      including Chakrabarty, Li, Nguyen &amp; Van Ness, not a general
-      impression.
-    </div>
+    Any two of these. Odd-lot trades are far more common than when the method was designed. Sub-penny pricing allows many more price levels. Quotes now update in microseconds to low milliseconds, so a five-second lag may no longer do its job. These come from published work including Chakrabarty, Li, Nguyen &amp; Van Ness.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. This curriculum's own "Order Flow Toxicity & VPIN" lesson already describes a classification method as VPIN's basis. Which one, and how does it differ fundamentally from Lee-Ready?</summary>
     <div class="tl-answer">
-      Bulk Volume Classification (BVC). Lee-Ready classifies each individual
-      trade by comparing it to a specific prevailing quote (with the tick
-      rule as a narrow tiebreak) — a trade-by-trade classifier. BVC never
-      examines any individual trade at all; it looks only at a bar's
-      aggregate price change relative to its own volatility and assigns a
-      fraction of that bar's <em>entire</em> volume to the buy side via the
-      standard normal CDF. BVC needs only price and volume data — no quote
-      data at all — which is exactly why VPIN was built on it rather than on
-      a genuine per-trade classifier like Lee-Ready.
-    </div>
+    Bulk Volume Classification (BVC). Lee-Ready signs each trade by comparing it with the quote. BVC never looks at single trades: it takes the bar's price change relative to its usual size and assigns a share of the <em>whole</em> bar's volume to buying. It needs only price and volume, no quotes, which is why VPIN was built on it.
+  </div>
   </details>
   <!-- DESK:START --><details class="tl-quiz">
     <summary>Q6. A repo-wide search for Lee-Ready, tick-rule, or quote-rule implementation code in this codebase finds nothing. Why is that an unsurprising finding rather than an oversight?</summary>
     <div class="tl-answer">
-      Lee-Ready requires a genuine, correctly time-stamped record of the
-      prevailing best bid and best ask at the moment of every trade,
-      typically the kind of consolidated quote data centralized,
-      exchange-listed markets publish (the TAQ dataset it was built for is
-      the canonical example). This project's trading focus is
-      predominantly FX/OTC-style, where liquidity is fragmented across many
-      bilateral venues with no single consolidated best-bid/offer tape —
-      reconstructing the input Lee-Ready needs is a substantially harder
-      data problem in that setting, which is exactly why a
-      price-and-volume-only method like BVC is the more natural fit and the
-      one this codebase's own VPIN lesson actually leans on.
-    </div>
+    Lee-Ready needs the best bid and ask, correctly timed, at every trade. Exchange-listed markets publish that, with TAQ as the standard example. This project mostly covers FX and OTC-style markets, where trading is spread over many venues with no single quote tape. A price-and-volume method like BVC is the more natural fit there, and it is the one the VPIN lesson uses.
+  </div>
   </details><!-- DESK:END -->
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Charles M. C. Lee &amp; Mark J. Ready, "Inferring Trade Direction from Intraday Data," <em>Journal of Finance</em>, 46(2), 1991 — the original paper introducing the algorithm covered in Section 02, including the quote-rule-primary, tick-rule-tiebreak design and the original five-second lag convention.</li>
-    <li>David Easley, Marcos M. López de Prado &amp; Maureen O'Hara, "Flow Toxicity and Liquidity in a High-Frequency World," <em>Review of Financial Studies</em>, 2012 — introduces Bulk Volume Classification alongside VPIN; the same paper this curriculum's own <a href="vpin-order-flow-toxicity.html">Order Flow Toxicity &amp; VPIN</a> lesson cites for BVC.</li>
-    <li>Bidisha Chakrabarty, Bingguang Li, Vanthuan Nguyen &amp; Robert A. Van Ness, "Trade Classification Algorithms for Electronic Communications Network Trades," <em>Journal of Banking &amp; Finance</em>, 2007 (and related follow-up work by overlapping authors) — the re-examination of Lee-Ready's accuracy on modern electronic/high-frequency market data cited in Section 02's honest-limitations callout.</li>
-    <li>Maureen O'Hara, <em>Market Microstructure Theory</em>, Blackwell, 1995 — the foundational text situating trade classification within the broader informed-vs-noise-trader framework this whole curriculum's microstructure lessons build on.</li>
+    <li>
+    Charles M. C. Lee &amp; Mark J. Ready, "Inferring Trade Direction from Intraday Data," <em>Journal of Finance</em>, 46(2), 1991: the original paper, including the five-second lag.
+  </li>
+    <li>
+    David Easley, Marcos M. López de Prado &amp; Maureen O'Hara, "Flow Toxicity and Liquidity in a High-Frequency World," <em>Review of Financial Studies</em>, 2012: introduces Bulk Volume Classification alongside VPIN. Also cited in <a href="vpin-order-flow-toxicity.html">Order Flow Toxicity &amp; VPIN</a>.
+  </li>
+    <li>
+    Bidisha Chakrabarty, Bingguang Li, Vanthuan Nguyen &amp; Robert A. Van Ness, "Trade Classification Algorithms for Electronic Communications Network Trades," <em>Journal of Banking &amp; Finance</em>, 2007 (and related follow-up work by overlapping authors): tests Lee-Ready's accuracy on modern electronic markets.
+  </li>
+    <li>
+    Maureen O'Hara, <em>Market Microstructure Theory</em>, Blackwell, 1995: the standard text on informed and noise traders.
+  </li>
   </ul>
   </details>
 

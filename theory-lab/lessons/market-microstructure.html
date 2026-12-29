@@ -17,13 +17,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Market Microstructure · Lesson 1 of 7</div>
   <h1 class="tl-title">Market Microstructure: Price Impact &amp; the Bid-Ask Spread</h1>
-  <p class="tl-dek">A market maker facing an anonymous order never knows whether it comes from someone who knows something they don't, or someone who simply needs to trade — and that single piece of uncertainty is the formal origin of both the bid-ask spread and the fact that trading a bigger size moves the price against you.</p>
+  <p class="tl-dek">
+    A market maker never knows whether the person trading with them knows something they don't. That one doubt explains why there is a bid-ask spread, and why bigger orders move the price further.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT — the theory behind realistic-fill assumptions in backtesting</span>
-    <span>~32 min read</span>
+    <span>~20 min read</span>
     <span>Prereqs: none required — Correlation &amp; Linear Regression primer helpful</span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -38,13 +39,23 @@
 <div class="tl-tldr">
   <div class="tl-tldr-label">TL;DR</div>
   <ul>
-    <li>Glosten-Milgrom derives the bid-ask spread from pure Bayesian adverse selection: Spread \(=\alpha(V_H-V_L)\), where \(\alpha\) is the informed-trading share and \(V_H-V_L\) is the fundamental-value uncertainty — not an arbitrary fee, but the exact gap needed for zero expected profit.</li>
-    <li>This file's own worked numbers: with \(V_H=101\), \(V_L=99\), a spread of 0.60 at \(\alpha=0.3\) doubles to 1.20 at \(\alpha=0.6\), exactly tracking the formula, with the midpoint pinned at 100.00 both times.</li>
-    <li>Kyle's Lambda extends the same logic to order size: \(\Delta p=\lambda Q\) with \(\lambda=\sigma_v/(2\sigma_u)\); the worked example runs the same 500-unit order through \(\sigma_u=100\) (liquid, \(\lambda=0.01\), $5 impact) versus \(\sigma_u=20\) (thin, \(\lambda=0.05\), $25 impact) — a five-fold cost difference from liquidity alone.</li>
+    <li>
+    <strong>Why there is a spread (Glosten-Milgrom):</strong> it covers losses to better-informed traders. Spread \(=\alpha(V_H-V_L)\): the share of informed orders times how uncertain the value is.
+  </li>
+    <li>
+    Example: the value is either 101 or 99. With 30% informed orders the spread is 0.60. With 60% it doubles to 1.20, and the midpoint stays at 100.
+  </li>
+    <li>
+    <strong>Why size matters (Kyle):</strong> price impact is \(\Delta p=\lambda Q\), and \(\lambda\) is bigger in a thin market. The same 500-unit order costs $5 in a liquid session and $25 in a thin one.
+  </li>
 <!-- DESK:START -->
-    <li>Both models are the formal "why" behind this repo's fill discipline — the spread every backtest pays is the adverse-selection premium of section 3, and the extra slippage the house rule asks for on stop/breakout entries is a high-\(\lambda\) event (the backtester, bot/backtest.py, currently charges that slippage flat on every trade, because the journal does not record entry type) — connecting directly to this project's own empirical test of whether reported edge survives progressively more realistic fills.</li>
+    <li>
+    So a realistic test of a strategy must pay the spread, and more for size and thin markets. This project's rule asks for extra slippage on stop and breakout entries for this reason.
+  </li>
 <!-- DESK:END -->
-    <li><strong>Real-world episode:</strong> the 6 May 2010 Flash Crash. When liquidity providers could no longer tell why prices were falling, they did what Glosten-Milgrom says a market maker must when \(\alpha\) jumps: they widened to the edge or left. \(\sigma_u\) collapsed, \(\lambda\) became enormous for a few minutes, and some stocks traded at a penny.<!-- DESK:START --> The desk banked the spread as a real cost, but that result is unverified (<code>execution-gate</code>: above spread/ATR 0.15, zero of 30 strategy × timeframe cells were profitable; a code audit on 2026-10-31 could not reproduce it).<!-- DESK:END --></li>
+    <li>
+    <strong>Real-world episode:</strong> the 6 May 2010 Flash Crash. Market makers could not tell why prices were falling, so many widened their quotes or left. For a few minutes some stocks traded at a penny.<!-- DESK:START --> The desk banked the spread as a real cost, but that result is unverified (<code>execution-gate</code>: above spread/ATR 0.15, zero of 30 strategy × timeframe cells were profitable; a code audit on 2026-10-31 could not reproduce it).<!-- DESK:END -->
+  </li>
   </ul>
 </div>
 
@@ -116,40 +127,11 @@
   <h2>Why this matters</h2>
 <!-- DESK:START -->
   <p>
-    This repo already behaves as if trading costs real money in a way that
-    varies with circumstance, not just a flat commission. The house rules in
-    this project's own memory file are explicit about it: "costs on by
-    default... plus slippage on stop/breakout entries. Free fills are not
-    honest," and a standing anti-pattern warns against "assuming the intrabar
-    take-profit was hit on a daily bar (path is unknown) — prefer M1 fills."
-    In code, bot/backtest.py's apply_costs() charges that slippage on every
-    replayed trade, not only stop/breakout entries, because the journal records
-    carry no entry-type field; the code calls this the conservative choice.
-    This project's own fill-realism research goes further and empirically tests whether
-    a strategy's headline Sharpe survives being re-priced through
-    progressively more realistic, finer-grained fills. All of that is sound
-    practical discipline. None of it, as currently written anywhere in this
-    repo, explains <em>why</em> a spread exists in the first place, or
-    <em>why</em> slippage should be modeled as getting systematically worse
-    with order size and worse still in thin liquidity — as opposed to just
-    being a fixed friction you subtract off the top.
+    A backtest with free fills is not honest. This project's rules put costs on by default and add slippage, the gap between the price you expected and the price you got. This lesson explains <em>why</em> those costs exist, and why slippage should get worse with size and in thin markets.
   </p>
 <!-- DESK:END -->
   <p>
-    Every trader faces two questions: why does a quoted price have a spread at
-    all, and why does a bigger order move the price further? Market
-    microstructure theory answers both with two results from
-    the same year, 1985, that between them are the formal foundation under
-    almost every practical execution rule a trading desk follows. Glosten and
-    Milgrom explain why a bid-ask spread exists at all — not as an arbitrary
-    fee, but as a market maker's rational, calculated defense against
-    systematically losing money to counterparties who know more than they do.
-    Kyle explains why the <em>size</em> of an order matters — why trading
-    twice as much moves the price roughly twice as far, and why that
-    relationship is steeper in a thin market than a deep one. Together they
-    are the rigorous "why" behind a rule<!-- DESK:START --> this repo already enforces as pure
-    practical hygiene<!-- DESK:END -->: that fills are not free, that they get worse with size,
-    and that they get worse still exactly when liquidity is thin.
+    Two questions, then. Why does a quoted price have a spread at all? And why does a bigger order move the price further? Two papers from 1985 answered them. Glosten and Milgrom showed that the spread is a market maker's defence against people who know more. Kyle showed why the <em>size</em> of an order matters, and why it matters more in a thin market.
   </p>
 
   <div class="tl-box intuition">
@@ -157,45 +139,14 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>The market maker's dilemma: who am I actually trading against?</h3>
     <p>
-      Picture yourself as a market maker in some FX pair. Someone submits an
-      order to buy from you. You have no idea who they are or why they're
-      trading. Maybe they are a corporate treasury converting export revenue
-      back to their home currency — a reason completely unrelated to whether
-      the "true" value of the pair is about to move. Or maybe they are a
-      trader who, for whatever reason (a faster news feed, a better model, an
-      order flow signal, in the extreme case genuine inside information about
-      an imminent central bank action) actually knows the fair price is higher
-      than where you're currently quoting it. Call the first kind a
-      <strong>noise trader</strong> (also called a liquidity trader — they
-      trade for reasons orthogonal to value) and the second kind an
-      <strong>informed trader</strong>.
-    </p>
+    You are a market maker in an FX pair, and someone wants to buy from you. They might be a company converting its sales back into its home currency, with no view on the price. Call them a <strong>noise trader</strong>. Or they might really know the price should be higher, from faster news or a better model. Call them an <strong>informed trader</strong>. You can't tell which.
+  </p>
     <p>
-      If you quote a single "best guess" price and trade with anyone who shows
-      up at it, you will do fine, on average, against noise traders — their
-      buys and sells are unrelated to where the price is really headed, so
-      you win as often as you lose. But you will systematically <em>lose</em>
-      against informed traders: they only show up on the side of the trade
-      that is bad for you, by construction, precisely because they know
-      something you don't. If informed traders make up any meaningful share
-      of your flow, quoting at your single best-guess price is a losing
-      strategy over time — you are, without realizing it, giving free options
-      to anyone with better information.
-    </p>
+    Suppose you quote one price, your best guess. Against noise traders you win as often as you lose. Against informed traders you <em>lose</em>, because they only trade when your price is wrong. With enough of them, you go broke slowly.
+  </p>
     <p>
-      The fix is to not quote a single price at all. Quote <em>two</em> prices
-      — a bid (where you buy) below your best-guess fair value, and an ask
-      (where you sell) above it — and set them far enough apart that the
-      money you make, on average, from noise traders passing through that gap
-      is enough to cover the money you expect to lose, on average, to informed
-      traders trading against you. The width of that gap — the spread — is
-      not an arbitrary fee. It is calibrated <em>specifically</em> to survive
-      adverse selection: the structural fact that the people most likely to
-      trade with you when it's bad for you are exactly the people who know
-      something you don't. The more of your flow you suspect is informed, the
-      wider that protective gap has to be. This is the whole idea behind
-      Glosten-Milgrom, made precise below.
-    </p>
+    So quote <em>two</em> prices: a bid, where you buy, below your best guess, and an ask, where you sell, above it. What you earn from noise traders crossing that gap pays for what you lose to informed ones. The gap is the spread. The danger it protects against is called <strong>adverse selection</strong>: the people keenest to trade with you are the ones who know you are wrong. The more informed orders you expect, the wider the gap must be.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 02</span></div>
@@ -226,27 +177,12 @@
     </div>
   </div>
   <p>
-    Two separate results are covered here, in the order they build on each
-    other conceptually: (1) Glosten-Milgrom, a discrete, one-order-at-a-time
-    model that derives the bid-ask spread from adverse selection using
-    nothing but Bayes' theorem, and (2) Kyle's Lambda, a continuous model of
-    order <em>size</em> that generalizes the same adverse-selection logic into
-    a linear price-impact relationship. Glosten-Milgrom explains why there is
-    a gap between bid and ask even for a single share; Kyle explains why that
-    gap effectively widens further, and keeps widening, the more you try to
-    trade at once.
+    Two models follow. Glosten-Milgrom explains why a gap exists even for a single order. Kyle's Lambda adds the size of the order.
   </p>
 
   <h3>1. Setting up the market maker's problem</h3>
   <p>
-    Assume there is some "true" (fundamental, fully-informed) value of the
-    asset, \(V\), which for tractability takes one of two possible values
-    with equal prior probability: a high value \(V_H\) or a low value
-    \(V_L\), with \(V_H > V_L\). The market maker does not know which is true
-    — only that each is equally likely going in. A stream of orders arrives
-    one at a time, and each order is either a buy or a sell. Crucially, each
-    order comes from one of two types of trader, and the market maker cannot
-    tell which type is in front of them:
+    Suppose the asset has a true value \(V\). It is either high, \(V_H\), or low, \(V_L\), and both are equally likely. The market maker doesn't know which. Buy and sell orders arrive one at a time from two kinds of trader, who look the same:
   </p>
   <div class="tl-symbols"><table>
     <tr><td>Informed trader</td><td>Occurs with probability \(\alpha\) for any given order. Knows \(V\) exactly. Always trades in the direction that is profitable given that knowledge: buys if \(V=V_H\) (the asset is worth more than it looks), sells if \(V=V_L\).</td></tr>
@@ -254,185 +190,73 @@
     <tr><td>\(\alpha\)</td><td>The market maker's belief about the <strong>proportion of order flow that is informed</strong>. This single number is the whole story: it is exogenous here (assumed known or estimated from context — a busy pre-news session, a name with a history of informed trading, and so on), and everything about the resulting spread is driven by it.</td></tr>
   </table></div>
   <p>
-    The market maker is assumed to be risk-neutral and competitive — free
-    entry from other market makers drives expected profit on each quote to
-    exactly zero. That zero-expected-profit condition is what pins down the
-    bid and ask: each one must equal the market maker's <em>best updated
-    estimate</em> of \(V\), conditional on having just observed a buy (for
-    the ask) or a sell (for the bid). "Best updated estimate conditional on
-    new evidence" is exactly a job for Bayes' theorem.
+    Market makers compete with each other, so in this model each quote earns zero profit on average. That fixes the prices. The ask must equal the best estimate of \(V\) <em>given that someone just bought</em>. The bid must equal the best estimate given that someone just sold.
   </p>
 
   <h3>2. Bayesian updating: why a trade is itself evidence</h3>
   <p>
-    This is a direct application of the machinery from the Bayesian Inference
-    lesson in this Theory Lab, and it is worth stating the callback plainly:
-    <strong>every order the market maker sees is a piece of evidence that
-    updates their belief about \(V\)</strong>, in exactly the same
-    prior-times-likelihood-over-evidence sense as any other Bayesian update.
-    This is the deep reason prices move on trades at all, even absent any new
-    public news — the trade itself is informative, because it is more likely
-    to have come from an informed trader who knows something, than not.
+    <strong>Every order is a piece of evidence about \(V\).</strong> This is the same updating as in the Bayesian Inference lesson. It is why prices can move on trades alone, with no public news.
   </p>
   <p>
-    Let \(H\) be the hypothesis "\(V=V_H\)" and \(E\) be the evidence "the
-    order just observed was a buy." First, the two likelihoods — how likely a
-    buy order is, under each possible true value:
+    If the value is high, all the informed traders buy, plus half the noise traders:
   </p>
   <div class="tl-math">
     \[ P(\text{buy}\mid V_H) = \alpha\cdot 1 + (1-\alpha)\cdot\tfrac12 = \frac{1+\alpha}{2} \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>P(buy | V_H)</code><span>chance of seeing a buy if the asset is really worth more</span></div>
-    <div class="tl-eq-chip c2"><code>α·1</code><span>informed traders always buy in this state</span></div>
-    <div class="tl-eq-chip c3"><code>(1−α)·½</code><span>noise traders buy half the time regardless of value</span></div>
-  </div>
-  <div class="tl-math">
-    \[ P(\text{buy}\mid V_L) = \alpha\cdot 0 + (1-\alpha)\cdot\tfrac12 = \frac{1-\alpha}{2} \]
-  </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c4"><code>P(buy | V_L)</code><span>chance of seeing a buy if the asset is really worth less</span></div>
-    <div class="tl-eq-chip c1"><code>α·0</code><span>an informed trader never buys when they know it's overvalued</span></div>
-    <div class="tl-eq-chip c2"><code>(1−α)·½</code><span>only noise traders can produce this buy</span></div>
-  </div>
+
   <p>
-    Read the first line: if \(V\) is truly high, a buy order arrives either
-    because an informed trader showed up (probability \(\alpha\), and they
-    always buy in this case) or because a noise trader showed up and happened
-    to buy (probability \((1-\alpha)\times\tfrac12\)). The second line is the
-    mirror image: if \(V\) is truly low, a buy order can <em>only</em> come
-    from a noise trader who happened to buy — an informed trader would never
-    buy when they know the asset is overvalued. This asymmetry — a buy is
-    more likely when \(V_H\) is true than when \(V_L\) is true, and by exactly
-    how much more depends on \(\alpha\) — is the entire engine of the model.
+    If the value is low, no informed trader buys, so the chance of a buy is only \(\frac{1-\alpha}{2}\). A buy is therefore more likely when the value is high, and \(\alpha\), the informed share, sets by how much.
   </p>
   <p>
-    Apply Bayes' theorem exactly as derived in the Bayesian Inference lesson,
-    \(P(H\mid E) = P(E\mid H)P(H)/P(E)\), with the equal \(\tfrac12\) prior on
-    each state (the two \(\tfrac12\) priors cancel with the \(P(\text{buy})\)
-    normalizer, which itself works out to exactly \(\tfrac12\) — noise-trader
-    symmetry means a buy and a sell are unconditionally equally likely):
+    Start from 50/50, see one buy, and Bayes' theorem gives the new belief that the value is high:
   </p>
   <div class="tl-math">
     \[ P(V_H \mid \text{buy}) = \frac{P(\text{buy}\mid V_H)\,P(V_H)}{P(\text{buy})} = \frac{1+\alpha}{2} \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c3"><code>P(V_H | buy)</code><span>the posterior — updated belief that value is high, after seeing a buy</span></div>
-    <div class="tl-eq-chip c1"><code>P(V_H)</code><span>the flat 50% prior before any order arrives</span></div>
-    <div class="tl-eq-chip c4"><code>P(buy)</code><span>the normalizer, which works out to exactly ½</span></div>
-  </div>
+  
   <p>
-    Before the order, the market maker's belief was a flat 50/50 on \(V_H\)
-    versus \(V_L\). After observing a single buy order, that belief shifts to
-    \(\tfrac{1+\alpha}{2}\) in favor of \(V_H\) — strictly above 50%, and by
-    <em>more</em> the larger \(\alpha\) is. If \(\alpha=0\) (nobody is ever
-    informed), the posterior stays at exactly 50% — a buy tells you nothing,
-    because it's exactly as likely to come from a noise trader regardless of
-    \(V\). If \(\alpha\) is large, a buy is strong evidence for \(V_H\),
-    because a large share of buys are coming from people who know it's true.
-    This is the formal version of "prices move on trades even without public
-    news": the trade itself is the news, filtered through how much of the
-    market's flow the market maker believes is informed.
+    If \(\alpha=0\) the belief stays at 50%: with no informed traders, a buy tells you nothing. If \(\alpha=0.3\) it rises to 65%. The more informed traders there are, the more one buy should change your mind.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>A trade is a clue, not just a transaction. If you see someone buy, that's slightly more likely to happen in a world where the "true" value is high than in a world where it's low — because the people who actually know the value only buy when it's genuinely worth more. So just watching what people do, without anyone telling you anything, quietly shifts your best guess. The more of the buyers you suspect are "in the know," the more that one buy order should move your guess.</p>
-  </div>
 
   <h3>3. From the posterior to the quoted spread</h3>
   <p>
-    The zero-expected-profit condition says the ask must equal the market
-    maker's expected value of \(V\) <em>given a buy just arrived</em> — set
-    the ask any lower and informed buyers eat you alive; any higher and a
-    competing market maker undercuts you. Using the posterior above:
+    The ask is the average value under that new belief. Set it lower and informed buyers take your money. Set it higher and a rival undercuts you:
   </p>
   <div class="tl-math">
     \[ \text{Ask} = E[V\mid\text{buy}] = \frac{1+\alpha}{2}V_H + \frac{1-\alpha}{2}V_L \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>Ask</code><span>the price a market maker will sell at, set by zero-expected-profit</span></div>
-    <div class="tl-eq-chip c2"><code>E[V | buy]</code><span>expected fundamental value, given a buy just arrived</span></div>
-  </div>
+  
   <p>
-    By the exact mirror-image argument (a sell order shifts belief toward
-    \(V_L\) by the same logic), the bid is:
+    The bid is the mirror image, after a sell:
   </p>
   <div class="tl-math">
     \[ \text{Bid} = E[V\mid\text{sell}] = \frac{1+\alpha}{2}V_L + \frac{1-\alpha}{2}V_H \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c3"><code>Bid</code><span>the price a market maker will buy at, the mirror image of the Ask</span></div>
-    <div class="tl-eq-chip c4"><code>E[V | sell]</code><span>expected fundamental value, given a sell just arrived</span></div>
-  </div>
+  
   <p>
-    Subtract one from the other and almost everything cancels, leaving a
-    remarkably clean result:
+    Subtract one from the other and almost everything cancels:
   </p>
   <div class="tl-math">
     \[ \text{Spread} = \text{Ask} - \text{Bid} = \alpha\,(V_H - V_L) \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>Spread</code><span>Ask minus Bid — the protective gap that survives adverse selection</span></div>
-    <div class="tl-eq-chip c2"><code>α</code><span>share of order flow believed informed</span></div>
-    <div class="tl-eq-chip c3"><code>V_H − V_L</code><span>total fundamental-value uncertainty</span></div>
-  </div>
+  
   <p>
-    The spread is exactly the fraction of informed trading, \(\alpha\), times
-    the total uncertainty about fundamental value, \((V_H-V_L)\). Two
-    consequences worth sitting with: first, the <strong>midpoint</strong> of
-    the bid and ask, \(\tfrac{\text{Ask}+\text{Bid}}{2}\), works out to exactly
-    \(\tfrac{V_H+V_L}{2}\) — the unconditional prior mean, unaffected by
-    \(\alpha\). The market maker isn't shading their central estimate up or
-    down; they're widening symmetrically around it. Second, and this is the
-    headline result: <strong>the spread scales linearly with \(\alpha\)</strong>
-    holding value-uncertainty fixed. Double the market maker's belief that
-    flow is informed, and the spread they need to quote to survive doubles
-    with it. A spread is not an administrative fee — it is the price of
-    protection against adverse selection, sized exactly to the perceived risk
-    of it.
+    The spread is the informed share, \(\alpha\), times the range of possible values. Two things follow. First, the <strong>midpoint</strong> is always \(\tfrac{V_H+V_L}{2}\), whatever \(\alpha\) is: the market maker widens evenly around the same centre. Second, <strong>double \(\alpha\) and the spread doubles</strong>. In this model the spread is not a fee. It is the price of protection.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Think of a lemonade stand where the seller can't tell honest customers from people who somehow know the weather is about to ruin the lemon crop. If the seller quoted one price, the "insiders" would only ever buy right before the price should really be higher — a guaranteed loss for the seller. So the seller quotes two prices, a bit apart, so the extra money made from everyday customers covers the occasional loss to someone who actually knew something. The more insiders the seller suspects are out there, the wider that gap needs to be.</p>
+    <p>
+    Think of a lemonade stand whose seller can't tell ordinary customers from people who know the lemon crop is about to fail. With one price, the insiders would buy only when the price was about to rise, and the seller would lose. So the seller keeps two prices a little apart. The extra pennies from ordinary customers cover the odd loss to an insider.
+  </p>
   </div>
 
   <h3>4. Kyle's Lambda: the same logic for a continuum of order sizes</h3>
   <p>
-    Glosten-Milgrom prices one indivisible order at a time — a single buy or
-    sell, no notion of "how much." Real order flow has a size, and the same
-    adverse-selection logic implies something practically more important for
-    execution: <strong>the price concession a market maker demands should
-    grow with the size of the order</strong>, not just with whether it's a
-    buy or a sell. This is Kyle's (1985) contribution, and its headline
-    object is a single linear equation:
+    Glosten-Milgrom prices one order at a time and ignores size. Kyle (1985) added it. A bigger order is a stronger hint, so <strong>the price should move further for a bigger order</strong>:
   </p>
   <div class="tl-math">
     \[ \Delta p = \lambda\, Q \]
-  </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>Δp</code><span>price impact — how far the price moves as a result</span></div>
-    <div class="tl-eq-chip c2"><code>λ</code><span>Kyle's Lambda — price moved per unit of order flow</span></div>
-    <div class="tl-eq-chip c3"><code>Q</code><span>signed order flow — bigger and more one-sided moves price more</span></div>
-  </div>
-
-  <div class="tl-formula-parts">
-    <div class="tl-fp purple">
-      <div class="tl-fp-term">Δp</div>
-      <div class="tl-fp-name">Price impact</div>
-      <div class="tl-fp-desc">How far the price moves as a direct result of the order</div>
-    </div>
-    <div class="tl-fp amber">
-      <div class="tl-fp-term">λ</div>
-      <div class="tl-fp-name">Kyle's Lambda</div>
-      <div class="tl-fp-desc">Price-impact coefficient — the object the whole model exists to explain</div>
-    </div>
-    <div class="tl-fp blue">
-      <div class="tl-fp-term">Q</div>
-      <div class="tl-fp-name">Signed order flow</div>
-      <div class="tl-fp-desc">Positive for net buying, negative for net selling, bigger for a bigger order</div>
-    </div>
   </div>
 
   <div class="tl-symbols"><table>
@@ -442,123 +266,57 @@
   </table></div>
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Imagine dropping stones into two different ponds. A small pond ripples a lot from just one stone — there's not much water to absorb the splash. A big lake barely reacts to the same stone at all. Order size is the stone, price impact is the ripple, and \(\lambda\) is just "how rippled does this particular pond get per stone." A bigger order is a bigger stone; a thinner market is a smaller pond.</p>
+    <p>
+    Drop the same stone into a small pond and a big lake. The pond ripples a lot; the lake barely moves. The stone is your order, the ripple is the price impact, and \(\lambda\) says how much this pond ripples per stone.
+  </p>
   </div>
 
   <p>
-    Kyle's original setup swaps Glosten-Milgrom's binary informed/noise-order
-    sequence for a continuous, one-period version: an insider who knows the
-    asset's true liquidation value \(v\) (drawn from a distribution with
-    standard deviation \(\sigma_v\) — how much uncertainty there is about
-    fundamental value) chooses an order size to submit; simultaneously, noise
-    traders submit an aggregate random order flow with standard deviation
-    \(\sigma_u\) (how much random, value-unrelated trading volume the market
-    naturally has). The market maker sees only the <em>total</em> combined
-    order flow — insider plus noise, indistinguishable from one another — and
-    sets a single linear price rule \(p = \bar v + \lambda\,Q\) to break even
-    in expectation, exactly the same zero-expected-profit discipline as
-    Glosten-Milgrom, just solved as a continuous equilibrium instead of a
-    single Bayesian update. Solving that equilibrium (a fixed point: the
-    insider's optimal trade size depends on \(\lambda\), and \(\lambda\) in
-    turn depends on how aggressively the insider is expected to trade — the
-    full derivation is a Bayesian Nash equilibrium and is outside this
-    lesson's scope) yields:
+    In Kyle's model an insider knows the asset's true value \(v\) and chooses how much to trade. At the same time noise traders send in random orders. \(\sigma_v\) is how uncertain the value is, and \(\sigma_u\) is how much noise trading there normally is. The market maker sees only the <em>total</em>, \(Q\), and moves the price in a straight line with it, again to break even on average. The full solution is beyond this lesson, but the answer is short:
   </p>
   <div class="tl-math">
     \[ \lambda = \frac{\sigma_v}{2\,\sigma_u} \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c2"><code>λ</code><span>Kyle's Lambda — price-impact coefficient, and inverse of market depth</span></div>
-    <div class="tl-eq-chip c4"><code>σ_v</code><span>fundamental-value uncertainty — more of it means more for an insider to know</span></div>
-    <div class="tl-eq-chip c1"><code>σ_u</code><span>noise-trading depth — more of it dilutes the informed share</span></div>
-  </div>
+  
   <p>
-    Read this the way the model intends: \(\lambda\) rises when \(\sigma_v\)
-    is large (a lot of fundamental uncertainty — there's more for an insider
-    to potentially know, so the market maker must protect against it harder)
-    and falls when \(\sigma_u\) is large (a deep pool of noise/liquidity
-    trading — any given order is more likely to just be noise, diluting the
-    informed share, so it can be absorbed with less price concession). Kyle
-    himself defined <strong>market depth</strong> as \(1/\lambda\) — literally
-    "how much order flow it takes to move the price by one unit." A market
-    with many potentially-informed participants and thin noise-trading volume
-    has a small \(\sigma_u\) relative to \(\sigma_v\), hence a <strong>high
-    \(\lambda\)</strong> and shallow depth: the same-size order moves the
-    price a lot. A deep, mostly-noise-trader-dominated market has a
-    <strong>low \(\lambda\)</strong> and can absorb size with barely a ripple.
-    This is the formal object underneath the everyday trading intuition that
-    "slippage gets worse the bigger you trade, especially in a thin or
-    illiquid moment" — that intuition <em>is</em> \(\lambda\), just not
-    usually named as such.
+    \(\lambda\) is high when the value is very uncertain (large \(\sigma_v\)), because an insider may know a lot. It is low when there is plenty of noise trading (large \(\sigma_u\)), because any one order is probably harmless. Kyle called \(1/\lambda\) the <strong>market depth</strong>: how much order flow it takes to move the price by one unit. "Slippage gets worse in a thin market" is \(\lambda\) in everyday words.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>"Market depth" is just a fancy way of saying "how many other ordinary shoppers are around to soak up one big order without anyone noticing." A crowded farmers' market can absorb one person buying a huge pile of tomatoes without the price budging much — there's plenty of everyday buying and selling happening around it. An empty market stall with just you and the seller has no crowd to hide inside, so your big purchase alone visibly moves the price.</p>
-  </div>
 
   <div class="tl-box example">
     <div class="tl-icon-badge purple">🧮</div>
     <div class="tl-box-label">Worked example</div>
     <h3>Computing a spread and a price impact by hand</h3>
     <p>
-      <strong>Part 1 — Glosten-Milgrom spread.</strong> Suppose value
-      uncertainty puts \(V_H = 101\) and \(V_L = 99\) (a symmetric \(\pm 1\)
-      band around a par value of 100 — think of this in pip-scaled FX terms).
-      Compare two beliefs about informed-trading share, \(\alpha=0.3\) versus
-      \(\alpha=0.6\):
-    </p>
+    <strong>Part 1: the spread.</strong> The value is either \(V_H = 101\) or \(V_L = 99\). Compare an informed share of \(\alpha=0.3\) with \(\alpha=0.6\):
+  </p>
     <div class="tl-math">
       \[ \alpha=0.3:\quad \text{Ask}=0.65(101)+0.35(99)=100.30,\quad \text{Bid}=0.35(101)+0.65(99)=99.70,\quad \text{Spread}=0.60 \]
     </div>
-    <div class="tl-eq-break">
-      <div class="tl-eq-chip c1"><code>α=0.3</code><span>lower informed-trading belief → narrower spread, 0.60</span></div>
-    </div>
+    
     <div class="tl-math">
       \[ \alpha=0.6:\quad \text{Ask}=0.80(101)+0.20(99)=100.60,\quad \text{Bid}=0.20(101)+0.80(99)=99.40,\quad \text{Spread}=1.20 \]
     </div>
-    <div class="tl-eq-break">
-      <div class="tl-eq-chip c3"><code>α=0.6</code><span>double the informed-trading belief → spread exactly doubles, to 1.20</span></div>
-    </div>
+    
     <p>
-      Exactly as the formula \(\text{Spread}=\alpha(V_H-V_L)\) predicts:
-      \(0.3\times 2=0.60\) and \(0.6\times 2=1.20\). Doubling the market
-      maker's belief about informed-trading share exactly doubles the spread
-      they need to quote to stay at zero expected profit — with the midpoint
-      pinned at 100.00 in both cases.
-    </p>
+    The formula agrees: \(0.3\times 2=0.60\) and \(0.6\times 2=1.20\). Twice the informed share, twice the spread, and the midpoint is 100.00 both times.
+  </p>
     <p>
-      <strong>Part 2 — Kyle's Lambda price impact.</strong> Take value
-      uncertainty \(\sigma_v = 2\) (price units) as fixed, and compare two
-      liquidity regimes via the noise-trading volume \(\sigma_u\): a normal,
-      liquid session with \(\sigma_u=100\) (units of order flow), versus a
-      thin, illiquid session with \(\sigma_u=20\):
-    </p>
+    <strong>Part 2: the price impact.</strong> Keep the value uncertainty at \(\sigma_v = 2\). Compare a liquid session, with noise trading \(\sigma_u=100\), and a thin one, with \(\sigma_u=20\):
+  </p>
     <div class="tl-math">
       \[ \text{Liquid: } \lambda = \frac{2}{2(100)} = 0.01 \qquad\qquad \text{Thin: } \lambda' = \frac{2}{2(20)} = 0.05 \]
     </div>
-    <div class="tl-eq-break">
-      <div class="tl-eq-chip c1"><code>σ_u=100</code><span>liquid session — deep noise-trading volume → low λ=0.01</span></div>
-      <div class="tl-eq-chip c4"><code>σ_u=20</code><span>thin session — a fifth the depth → λ five times higher, 0.05</span></div>
-    </div>
+    
     <p>
-      Now push the <em>same</em> order, \(Q=500\) units, through both
-      regimes:
-    </p>
+    Now send the <em>same</em> order, \(Q=500\) units, into both:
+  </p>
     <div class="tl-math">
       \[ \text{Liquid: } \Delta p = 0.01 \times 500 = \$5 \qquad\qquad \text{Thin: } \Delta p' = 0.05 \times 500 = \$25 \]
     </div>
-    <div class="tl-eq-break">
-      <div class="tl-eq-chip c2"><code>Q=500 (both)</code><span>the exact same order size in both regimes</span></div>
-      <div class="tl-eq-chip c1"><code>$5 vs $25</code><span>same order, five-fold cost gap — purely a function of λ</span></div>
-    </div>
+    
     <p>
-      Identical order, five times the price impact, purely because the thin
-      session has a fifth as much noise-trading volume to absorb it into.
-      Nothing about the order itself changed — only the depth of the market
-      it landed in. This is precisely the chart below, and precisely the
-      mechanism behind the real-world trading scenario that follows it.
-    </p>
+    Same order, five times the impact, because the thin session has a fifth of the noise trading to absorb it. The chart below draws both cases.
+  </p>
   </div>
 
   <div class="tl-box example">
@@ -566,10 +324,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>Kyle's Lambda, live — change any input below</h3>
     <p>
-      Starts on the worked example's "liquid session" numbers. Edit any
-      field and both \(\lambda\) and the resulting price impact
-      \(\Delta p\) recalculate instantly.
-    </p>
+    Starts on the liquid session's numbers. Change any field and both \(\lambda\) and the price impact \(\Delta p\) update.
+  </p>
     <div class="tl-predict" data-answer="10" data-tol="0.5" data-unit="">
       <div class="tl-predict-q"><strong>Predict first.</strong> In the liquid session (\(\sigma_v = 2\), \(\sigma_u = 100\)) a 500-unit order moves the price $5. Suppose the noise-trading volume halves to \(\sigma_u = 50\), same order. What is the price impact, in dollars? Lock in a guess, then type 50 into the noise-trading field below to check it.</div>
       <div class="tl-predict-reveal"><p><strong>$10.</strong> \(\lambda = 2/(2 \times 50) = 0.02\), so \(\Delta p = 0.02 \times 500 = \$10\). Halve the noise volume and you double \(\lambda\), and with it the cost of the same order. Now try \(\sigma_u = 20\) for the thin session's $25, then 5 to see where a near-empty book heads.</p></div>
@@ -623,17 +379,8 @@
       <span><i style="background:var(--red)"></i>&lambda;&prime; = 0.05 — thin session liquidity</span>
     </div>
     <div class="tl-chart-caption">
-      Both lines pass through the origin — no order, no impact — and both are
-      straight, which is Kyle's linear price-impact assumption: impact is
-      proportional to size, not a step function or a curve. The steeper red
-      line is a strictly thinner market by the same 500-contract order: five
-      times the impact, from a market with a fifth as much noise-trading
-      volume to absorb it. Real markets deviate from perfect linearity at very
-      large sizes (empirical microstructure research finds impact grows
-      somewhat sub-linearly, closer to a square-root law, for the biggest
-      orders) — Kyle's linear model is the tractable first-order
-      approximation, not a claim that the line never bends.
-    </div>
+    Both lines start at zero and are straight, because Kyle assumes impact is proportional to size. The red line is the thinner market: at 500 contracts it costs $25 against $5 on the blue line. In real markets the line bends. For very large orders, impact grows more slowly than size, closer to a square root.
+  </div>
   </div>
 
   <!-- WB:market_microstructure:START -->
@@ -649,38 +396,17 @@
     <div class="tl-story-label">It actually happened</div>
     <h3>Twenty minutes in which the market makers left</h3>
     <p>
-      US markets were already nervous and falling on 6 May 2010, with the European sovereign-debt crisis in the
-      headlines. At 2:32 pm Eastern, a large fundamental trader (a mutual fund complex, hedging an equity position)
-      started selling <strong>75,000 E-mini S&amp;P 500 futures contracts</strong>, about $4.1 billion of exposure,
-      through an algorithm that sold a fixed share of recent volume without regard to price or time.
-    </p>
+    US markets were already nervous on 6 May 2010, with Europe's debt crisis in the headlines. At 2:32 pm Eastern a large mutual fund group, hedging its shares, began selling <strong>75,000 E-mini S&amp;P 500 futures contracts</strong>, about $4.1 billion. Its algorithm sold a fixed share of recent volume and ignored price and time.
+  </p>
     <p>
-      High-frequency traders and other intermediaries bought the first of those contracts, then, holding inventory
-      they did not want, sold it back. They increasingly sold to each other. The joint SEC/CFTC staff report calls this
-      "hot potato" trading: in one 14-second window, high-frequency traders traded more than 27,000 contracts, about
-      49% of all volume, while adding only about 200 contracts to their net position. Volume was huge. Real buying
-      interest was not. Buy-side depth in the E-mini fell to about $58 million, <strong>less than 1% of its level that
-      morning</strong>, and the contract fell more than 5% in about four and a half minutes. At 2:45:28 the exchange's automatic stop logic
-      paused E-mini trading for five seconds. Sellers thinned out, buyers came in, and prices started to recover.
-    </p>
+    High-frequency traders bought the first contracts, didn't want to keep them, and sold them on, more and more to each other. The SEC/CFTC staff report calls this "hot potato" trading. In one 14-second window they traded more than 27,000 contracts, about 49% of all volume, but added only about 200 to their net position. Volume was huge; real buying was not. Orders waiting to buy the E-mini fell to about $58 million, <strong>less than 1% of that morning's level</strong>, and the contract fell more than 5% in about four and a half minutes. At 2:45:28 the exchange paused trading for five seconds. Buyers returned and prices began to recover.
+  </p>
     <p>
-      In individual stocks it was worse. Many liquidity providers paused or pulled out. In interviews afterwards they
-      cited doubts about whether their own data feeds were accurate and fear of trading into an event they did not
-      understand. With them gone, the only orders left in some books were <strong>stub quotes</strong>: placeholder bids
-      at a penny and offers at $100,000, posted to meet quoting obligations and never meant to be hit. Market
-      sell orders then hit them. Accenture traded at one cent. More than 20,000 trades in over 300 securities executed
-      more than 60% away from their 2:40 pm prices, and the exchanges later cancelled those trades. The Dow fell nearly
-      1,000 points intraday and then recovered most of it within about twenty minutes. Afterwards the SEC banned stub quotes and
-      introduced single-stock circuit breakers.
-    </p>
+    Some individual stocks did worse. Many market makers paused or left. They later said they doubted their data and feared trading into something they did not understand. In some books only <strong>stub quotes</strong> were left: placeholder bids at a penny and offers at $100,000, never meant to trade. Market orders hit them, and Accenture traded at one cent. More than 20,000 trades in over 300 securities took place more than 60% away from their 2:40 pm prices, and were later cancelled. The Dow fell nearly 1,000 points and recovered most of it within about twenty minutes. The SEC then banned stub quotes and introduced single-stock circuit breakers.
+  </p>
     <p style="margin-bottom:0">
-      Run it through this lesson's two formulas. In Glosten-Milgrom terms, a market maker who suddenly cannot tell
-      <em>why</em> prices are falling has to assume \(\alpha\) is high, so the zero-profit spread \(\alpha(V_H-V_L)\)
-      blows out; with prices swinging that hard, \(V_H-V_L\) widened too. In Kyle's terms, \(\sigma_u\), the ordinary two-way
-      flow that absorbs an order, fell close to zero, so \(\lambda=\sigma_v/(2\sigma_u)\) became enormous. The worked
-      example's five-fold gap between a liquid and a thin session ($5 against $25 for the same 500 units) assumes the
-      thin session still has someone in it. For a few minutes, some books had nobody but the stub quotes.
-    </p>
+    Put it through the two formulas. A market maker who can't tell <em>why</em> prices are falling must assume \(\alpha\) is high. With prices swinging, \(V_H-V_L\) is wide too, so \(\alpha(V_H-V_L)\) blows out. In Kyle's terms ordinary two-way trading, \(\sigma_u\), fell close to zero, so \(\lambda=\sigma_v/(2\sigma_u)\) became enormous. The thin session in the worked example still has someone in it. For a few minutes, some books had only the stub quotes.
+  </p>
   </div>
 
   <div class="tl-chain">
@@ -695,18 +421,9 @@
     <div class="tl-chain-link end"><b>Outcome</b>Market orders hit stub quotes: trades at $0.01 and $100,000; more than 20,000 later cancelled</div>
   </div>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Imagine a shop whose shopkeepers suddenly can't tell whether their customers know something they don't. The safe thing for them to do is close the till. Then the only "price" left on the shelf is a silly placeholder tag, a penny or a hundred thousand dollars, and anyone who insists on trading right now pays it. That's what happened to some stocks for a few minutes in May 2010.</p>
-  </div>
-
   <h3>Where the textbook version breaks</h3>
   <p>
-    Both models assume liquidity is always there. Glosten-Milgrom's market maker always quotes, competing down to
-    zero expected profit. Kyle's \(\sigma_u\) is a fixed, exogenous amount of noise trading. On 6 May 2010 neither held.
-    Market makers can simply leave, and the noise-trading depth that sets \(\lambda\) is <em>endogenous</em>: it disappears
-    exactly when a large one-sided order needs it most. The straight line \(\Delta p=\lambda Q\) also assumes a smooth book.
-    A book with nothing between the last real bid and a one-cent stub turns impact into a jump, not a slope.
+    Both models assume someone is always there to trade. Glosten-Milgrom's market maker always quotes. Kyle's \(\sigma_u\) is a fixed amount. On 6 May 2010 neither held. Market makers can leave, and depth can vanish exactly when a big one-sided order needs it. The straight line \(\Delta p=\lambda Q\) also assumes a book without holes. With nothing between the last real bid and a one-cent stub, the price jumps.
   </p>
 
   <!-- DESK:START -->
@@ -717,44 +434,42 @@
     spread is above <strong>0.15 of the day's range (spread/ATR)</strong>, <strong>zero of 30 strategy × timeframe cells
     were profitable</strong>. Cost outruns edge as the timeframe speeds up, and the crossover is the same across
     strategies. This tests the ordinary quoted spread on normal days. It says nothing about size-driven impact or a
-    Flash-Crash-style withdrawal, which this desk, trading single small orders, has never measured.</span>
+    Flash-Crash-style withdrawal, which this desk, trading single small orders, has never measured. <em>A code audit on 2026-10-31 did not confirm this result, so treat it as unverified.</em></span>
   </div>
   <!-- DESK:END -->
 
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-    Nobody at a real trading desk solves the Glosten-Milgrom Bayesian update
-    or Kyle's fixed-point equilibrium by hand before placing an order. What
-    both models motivate, and what desks do use constantly, is a small set of
-    execution habits that only make sense once you understand adverse
-    selection and price impact are real, quantifiable forces rather than
-    vague folklore:
+    Traders don't solve these equations before each order. They use the habits that follow from them:
   </p>
 
   <div class="tl-icard-grid">
     <div class="tl-icard">
       <div class="tl-icon-badge blue">📅</div>
       <h4>1. Widen quoted spreads around scheduled information events</h4>
-      <p>A market maker quoting FX pairs ahead of a central bank rate decision or a jobs report widens mechanically because they know \(\alpha\), the informed-trading share, is about to spike as participants trade on leaked or fast-processed information.</p>
+      <p>
+    Before a rate decision or a jobs report, market makers widen their quotes. They expect more of the orders to come from people with faster or better information, so \(\alpha\) is higher.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">✂️</div>
       <h4>2. Slice large orders over time</h4>
-      <p>Algorithms like TWAP, VWAP, and implementation-shortfall schedules exist specifically to avoid dumping one large \(Q\) into the market at once, since \(\Delta p = \lambda Q\) says a single big clip costs more, in total, than the same size spread across many smaller clips that each let the market partially absorb and recover.</p>
+      <p>
+    Schedules such as TWAP and VWAP split one large \(Q\) into small pieces. By \(\Delta p = \lambda Q\), one big order costs more in total than the same size in small orders that let the market recover in between.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">📐</div>
       <h4>3. Estimate \(\lambda\) empirically</h4>
-      <p>The microstructure literature runs exactly the regression the formula suggests, \(\Delta p_t = \lambda\, Q_t + \varepsilon_t\), on real trade or bar data, to get a live, asset- and regime-specific estimate of price impact rather than relying on a textbook constant.</p>
+      <p>
+    Fit the straight line \(\Delta p_t = \lambda\, Q_t + \varepsilon_t\) to real trade data (\(\varepsilon_t\) is the leftover noise). That gives a \(\lambda\) for this market at this time, not a textbook constant.
+  </p>
     </div>
   </div>
 
   <p>
-    All three habits are the same underlying idea in different clothes:
-    informed-trading risk and thin liquidity both raise the true cost of
-    demanding immediacy, and a disciplined desk prices that cost in rather
-    than discovering it the hard way in a bad fill.
+    All three price in the cost of trading right now, before a bad fill does it for you.
   </p>
 
   <div class="tl-box scenario">
@@ -762,38 +477,14 @@
     <div class="tl-box-label">Real-world trading scenario</div>
     <h3>The same order, twice — why the London/Asia session gap is where slippage bites</h3>
     <p>
-      A retail trader places a moderately large market order in a
-      thinly-traded pair right around the low-liquidity transition between
-      the Asia and London sessions — a window with materially fewer active
-      participants on both sides of the book than during peak London/New York
-      overlap hours. The fill comes back meaningfully worse than the quoted
-      price at the moment the order was sent.
-    </p>
+    A retail trader sends a fairly large market order in a thinly traded pair, in the quiet stretch between the Asia and London sessions. Far fewer people are trading than at the London/New York overlap. The fill comes back clearly worse than the quote.
+  </p>
     <p>
-      This is not a broken platform, a scam broker, or bad luck. It is Kyle's
-      Lambda, exactly as derived above, playing out in real time: \(\lambda =
-      \sigma_v/(2\sigma_u)\) is <strong>high</strong> in that thin window
-      specifically because \(\sigma_u\) — the depth of ordinary, value-
-      unrelated liquidity trading available to absorb the order — has
-      collapsed. The identical order size that would barely move the price
-      during peak overlap liquidity (a low-\(\lambda\) regime, plenty of
-      noise-trader depth to absorb it) produces real, structural slippage
-      during the thin session (a high-\(\lambda\) regime), for the same
-      structural reason the worked example above showed a five-fold gap in
-      impact from the same 500-unit order in a liquid versus a thin market.
-      Nothing about the trader's order was unusual; the market it landed in
-      was thin, and thin markets have high \(\lambda\) by construction.
-    </p>
+    It need not be a broken platform or a bad broker. This is \(\lambda = \sigma_v/(2\sigma_u)\) at work. In that window \(\sigma_u\), the ordinary trading that could absorb the order, is low, so \(\lambda\) is <strong>high</strong>. The same order at the overlap would barely move the price. It is the $5 against $25 example again.
+  </p>
     <p>
-      The practical, actionable takeaway is not "avoid the market" — it's
-      <strong>size down, or avoid market/stop orders specifically, during
-      known thin-liquidity windows</strong> (session transitions, pre-market
-      gaps, illiquid pairs generally). The same order that is cheap to execute
-      at 9am London is not cheap to execute at 5am, purely as a function of
-      how much depth is available to trade against — a fact this lesson gives
-      you the formal vocabulary to reason about explicitly, rather than only
-      as an anecdotal "it always seems to fill worse around then."
-    </p>
+    The practical habit is to <strong>trade smaller, or avoid market and stop orders, when liquidity is known to be thin</strong>: session changes, pre-market gaps, illiquid pairs. An order that is cheap at 9am London may not be cheap at 5am.
+  </p>
   </div>
 
   <div class="tl-box pitfall">
@@ -801,58 +492,20 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where these models are misread or over-applied</h3>
     <p>
-      <strong>Treating \(\lambda\) as a fixed constant of an instrument.</strong>
-      \(\lambda = \sigma_v/(2\sigma_u)\) depends on time-varying inputs — how
-      much fundamental uncertainty exists right now, and how much noise-
-      trading depth is currently available — not on some permanent property
-      of "EUR/USD" as an instrument. The same pair has a low \(\lambda\)
-      during London/NY overlap and a high \(\lambda\) at a thin session
-      transition, exactly as the scenario box above describes. A single
-      "typical slippage" number for an instrument, applied at every hour of
-      the day, throws away the single most useful implication of the model.
-    </p>
+    <strong>Treating \(\lambda\) as fixed for an instrument.</strong> It depends on how uncertain the value is and how much trading there is <em>right now</em>. The same pair has a low \(\lambda\) at the London/NY overlap and a high one in a thin hour. One "typical slippage" number for all hours misses this.
+  </p>
     <p>
-      <strong>Confusing the spread with the total transaction cost.</strong>
-      Glosten-Milgrom isolates one specific component of the spread —
-      compensation for adverse selection. Real quoted spreads also bake in
-      order-processing costs and inventory-risk compensation (a market maker
-      holding an unwanted position also charges for the risk of carrying it,
-      a separate strand of the microstructure literature associated with
-      Ho-Stoll-style inventory models, not covered in this lesson). Treating
-      the whole observed spread as pure adverse-selection premium overstates
-      how much of it is really about informed-trading risk specifically.
-    </p>
+    <strong>Thinking the whole spread is adverse selection.</strong> Real spreads also cover the cost of processing orders and the risk of holding a position nobody wants. This lesson covers only one of the three parts.
+  </p>
     <p>
-      <strong>Assuming price impact is purely linear at every size.</strong>
-      Kyle's \(\Delta p = \lambda Q\) is a first-order, tractable
-      approximation, deliberately simple to make the equilibrium solvable.
-      Empirical market-impact research generally finds impact grows somewhat
-      sub-linearly for very large orders relative to typical daily volume
-      (often described as closer to a square-root relationship) — the straight
-      lines in the chart above are the model's assumption, not a guarantee
-      that doubling an already-enormous order exactly doubles its cost.
-    </p>
+    <strong>Assuming impact is a straight line at every size.</strong> That is Kyle's simplification. Studies generally find impact grows more slowly than size for very large orders, closer to a square root.
+  </p>
     <p>
-      <strong>Treating Kyle's Lambda as only permanent impact.</strong>
-      The model's \(\lambda\) is a single-period, permanent price-impact
-      coefficient — the new price stays there because the market maker has
-      permanently updated their belief about \(V\). Real executed trades also
-      incur <em>temporary</em> impact (price concessions that partially revert
-      once the immediate liquidity demand is satisfied) layered on top of the
-      permanent component. Conflating "the price moved while I was trading"
-      with "the price permanently repriced by that amount" overstates how
-      much of an observed intrabar move a single order's impact actually
-      explains.
-    </p>
+    <strong>Assuming the whole move is permanent.</strong> In Kyle's model it is: the market maker has changed their view of \(V\). Real trades also cause <em>temporary</em> impact, which partly reverses once you stop.
+  </p>
     <p>
-      <strong>Reading a wide spread as proof of informed trading, full stop.</strong>
-      A wide spread is consistent with a market maker's belief that \(\alpha\)
-      is high, but that belief can be wrong, stale, or driven by generic
-      uncertainty (a scheduled event with unknown outcome) rather than any
-      specific informed trader actually being present. The model describes
-      the market maker's rational defensive posture given their belief, not a
-      guarantee that informed traders are in fact currently active.
-    </p>
+    <strong>Reading a wide spread as proof of informed trading.</strong> It shows only that market makers are worried. They may be wrong, or simply unsure ahead of an event.
+  </p>
   </div>
 
   <div class="tl-drill" data-date="2010-05-06">
@@ -871,16 +524,32 @@
   <div class="tl-section-mark"><span>Section 05</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The spread exists because of adverse selection, not as a fee.</strong> \(\text{Spread}=\alpha(V_H-V_L)\) — the exact gap a competitive market maker needs to quote so that profits from noise traders offset expected losses to informed traders, leaving zero expected profit.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>A trade is itself Bayesian evidence.</strong> Observing a buy shifts the market maker's belief about fundamental value from a flat 50/50 prior toward \(V_H\), even with no public news at all — the order flow is the news.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Kyle's Lambda formalizes why size and depth both matter.</strong> \(\Delta p=\lambda Q\) with \(\lambda=\sigma_v/(2\sigma_u)\) says price impact scales with order size, and the rate it scales at depends on how much noise-trading depth is available to absorb it.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Thin markets mean high \(\lambda\), and high \(\lambda\) means the same order costs more.</strong> A 500-unit order that costs \$5 of impact in a deep market can cost \$25 in a market with a fifth the noise-trading depth — nothing about the order changed, only the depth it landed in.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>The spread is protection, not just a fee.</strong> \(\text{Spread}=\alpha(V_H-V_L)\): what noise traders pay covers what informed traders take.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>A trade is evidence.</strong> A buy raises the market maker's belief that the value is high, even with no news.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Bigger orders move the price further.</strong> \(\Delta p=\lambda Q\), with \(\lambda=\sigma_v/(2\sigma_u)\).</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Thin markets cost more.</strong> A 500-unit order costs \$5 of impact in the deep market and \$25 with a fifth of the noise trading.</span>
+  </div>
 <!-- DESK:START -->
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>This is the theoretical "why" behind this repo's cost/fill-realism discipline.</strong> The round-trip spread every backtest pays is, in theory, the adverse-selection premium of Glosten-Milgrom; the extra slippage the house rule asks for on stop/breakout entries is a high-\(\lambda\) event (bot/backtest.py currently charges it on every trade, a conservative superset) — this project's own house rules and existing fill-realism research were already correct, this lesson just supplies the citation.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>This is why honest backtests charge costs.</strong> The spread is the price of protection, and a stop or breakout entry is a high-\(\lambda\) moment.</span>
+  </div>
 <!-- DESK:END -->
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>\(\lambda\) is not a fixed constant of an instrument.</strong> It depends on time-varying fundamental uncertainty and time-varying noise-trading depth — the same pair has a low \(\lambda\) at London/NY overlap and a high \(\lambda\) at a thin session transition. A single "typical slippage" number applied at every hour throws that away.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Price impact is not purely linear or purely permanent in reality.</strong> Kyle's straight-line \(\Delta p=\lambda Q\) is a tractable first-order approximation; empirical impact grows sub-linearly at large size (closer to a square-root law), and real trades also carry temporary impact that partially reverts, on top of the model's permanent component.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Liquidity is not a constant; it leaves when you need it.</strong> Both models hold \(\sigma_u\) and the market maker's willingness to quote fixed. On 6 May 2010 market makers pulled out, E-mini buy depth fell below 1% of the morning's, and stocks traded at stub quotes of $0.01.<!-- DESK:START --> On normal days the spread alone already kills short-horizon ideas above spread/ATR 0.15 (<code>execution-gate</code>: 0 of 30 cells profitable; banked validated, unverified by a code audit).<!-- DESK:END --></span></div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>\(\lambda\) changes through the day.</strong> One "typical slippage" number for every hour is wrong.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Real impact bends and partly reverses.</strong> Kyle's straight, permanent line is a simplification.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Liquidity can leave when you need it.</strong> On 6 May 2010 market makers pulled out, orders to buy the E-mini fell below 1% of the morning's level, and some stocks traded at $0.01.<!-- DESK:START --> On normal days the spread alone already kills short-horizon ideas above spread/ATR 0.15 (<code>execution-gate</code>: 0 of 30 cells profitable; banked validated, unverified by a code audit).<!-- DESK:END --></span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 06</span></div>
@@ -888,120 +557,57 @@
   <details class="tl-quiz">
     <summary>Q1. Why does a market maker widen the bid-ask spread when they believe a larger fraction of incoming order flow is informed rather than noise?</summary>
     <div class="tl-answer">
-      Because the market maker's quotes are set by a zero-expected-profit
-      condition: the ask must equal the expected value of the asset
-      conditional on a buy order having just arrived, and the bid the mirror
-      image for a sell. Informed traders only ever trade in the direction
-      that's unprofitable for the market maker, so any informed share
-      \(\alpha\) creates a systematic expected loss on every trade unless it's
-      priced in. The derivation shows this precisely: Spread \(=
-      \alpha(V_H-V_L)\) — the spread is exactly the informed-trading
-      probability times the total fundamental-value uncertainty. A wider
-      spread isn't greed; it's the exact protective gap needed so that
-      profits earned from noise traders (who trade both directions equally,
-      regardless of the truth) offset expected losses to informed traders on
-      average, leaving zero expected profit overall.
-    </div>
+    Informed traders only trade when the quote is wrong, so the market maker loses to them on average. The spread has to earn that back from noise traders. In the model the break-even gap is \(\alpha(V_H-V_L)\), so a larger informed share \(\alpha\) needs a wider spread. That is not greed: at that width the market maker makes zero profit on average.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. In the Glosten-Milgrom model, why does observing a single buy order shift the market maker's belief about \(V\) from a 50/50 prior to \(\tfrac{1+\alpha}{2} : \tfrac{1-\alpha}{2}\) — and why does that shift grow as \(\alpha\) increases?</summary>
     <div class="tl-answer">
-      A buy order is more likely to occur when \(V=V_H\) than when \(V=V_L\),
-      because an informed trader always buys when they know the value is
-      high, adding to the noise-trader baseline of a 50/50 buy/sell split. The
-      likelihood of a buy under \(V_H\) is \(\tfrac{1+\alpha}{2}\) and under
-      \(V_L\) is \(\tfrac{1-\alpha}{2}\) — an asymmetry entirely caused by the
-      informed traders. Bayes' theorem converts that asymmetric likelihood
-      into an updated (posterior) belief, and because the size of the
-      asymmetry between the two likelihoods is controlled directly by
-      \(\alpha\), a larger \(\alpha\) means a buy order is stronger evidence
-      for \(V_H\), producing a bigger belief shift. At \(\alpha=0\) there is no
-      asymmetry at all (both likelihoods collapse to \(\tfrac12\)) and a buy
-      order is uninformative — the posterior stays at 50/50.
-    </div>
+    If the value is high, all informed traders buy as well as half the noise traders, so a buy has probability \(\tfrac{1+\alpha}{2}\). If it is low, only noise traders buy: \(\tfrac{1-\alpha}{2}\). Bayes' theorem turns that difference into the new belief. The larger \(\alpha\) is, the bigger the difference and the bigger the shift. At \(\alpha=0\) there is no difference, and the belief stays at 50/50.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. Why is Kyle's Lambda higher in a thin/illiquid market than in a deep, liquid one, holding fundamental-value uncertainty fixed?</summary>
     <div class="tl-answer">
-      \(\lambda = \sigma_v/(2\sigma_u)\): with \(\sigma_v\) (value
-      uncertainty) held fixed, \(\lambda\) is inversely proportional to
-      \(\sigma_u\), the standard deviation of noise/liquidity trading volume —
-      Kyle's proxy for how much value-unrelated order flow is available to
-      "hide" informed trades inside and absorb size generally. A thin market
-      has a small \(\sigma_u\): little ordinary trading volume to dilute or
-      absorb any given order, so the market maker must assume a larger share
-      of any order they see is potentially informed, and price a bigger
-      concession accordingly. A deep market has a large \(\sigma_u\), diluting
-      the informed share and letting size move through with much less price
-      concession. Kyle's own term for \(1/\lambda\) is market depth — precisely
-      "how much order flow it takes to move the price by one unit," which is
-      small (shallow) exactly when \(\lambda\) is large.
-    </div>
+    \(\lambda = \sigma_v/(2\sigma_u)\). A thin market has little noise trading, so \(\sigma_u\) is small and \(\lambda\) is large. With few ordinary orders around, any one order is more likely to be informed, so the market maker moves the price further. In a deep market the same order is lost in the crowd.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. What is the practical difference between the bid-ask spread (Glosten-Milgrom) and price impact (Kyle's Lambda) as sources of trading cost?</summary>
     <div class="tl-answer">
-      The spread is a roughly fixed, per-trade cost that you pay once by
-      crossing from bid to ask (or ask to bid), largely independent of how
-      large your order is, at least for small orders relative to typical
-      depth. Price impact, \(\Delta p = \lambda Q\), is a cost that scales
-      with the size of the order itself — it captures the fact that a bigger
-      order moves the price further against you as you execute it, on top of
-      whatever the quoted spread already costs. A small retail order mostly
-      pays the spread; a large institutional order can pay far more in price
-      impact than in spread, which is exactly why execution algorithms
-      (TWAP/VWAP/implementation-shortfall) exist specifically to manage
-      \(\lambda Q\) by slicing size over time, rather than to manage the
-      spread, which slicing doesn't materially change.
-    </div>
+    You pay the spread each time you cross from bid to ask, and for small orders it hardly depends on size. Price impact, \(\Delta p = \lambda Q\), grows with your order. A small retail order mostly pays the spread. A large institutional one can pay far more in impact, which is why schedules like TWAP and VWAP slice orders up.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. In the worked example, the same 500-unit order produced $5 of impact in one session and $25 in another. What changed, and what didn't?</summary>
     <div class="tl-answer">
-      The order itself didn't change — same size, \(Q=500\), same asset,
-      same fundamental-value uncertainty \(\sigma_v=2\). What changed was
-      \(\sigma_u\), the depth of ordinary noise/liquidity trading available to
-      absorb the order: 100 units in the "normal" session versus 20 units in
-      the "thin" session, a fifth as much. Because \(\lambda=\sigma_v/(2\sigma_u)\)
-      is inversely proportional to \(\sigma_u\), the thin session's \(\lambda\)
-      is five times larger (0.05 versus 0.01), and since impact is \(\lambda\)
-      times the (unchanged) order size, the impact is five times larger too
-      ($25 versus $5). This is the formal mechanism behind the real-world
-      scenario in this lesson: the same order costs more, structurally, when
-      it lands in a thinner market, with nothing about the trader's decision
-      needing to have been wrong.
-    </div>
+    The order did not change: \(Q=500\), same asset, same \(\sigma_v=2\). What changed was the noise trading, \(\sigma_u\): 100 in the liquid session, 20 in the thin one. That makes \(\lambda\) five times larger (0.05 against 0.01), so the impact is five times larger too.
+  </div>
   </details>
 <!-- DESK:START -->
   <details class="tl-quiz">
     <summary>Q6. Why does this project's rule to model extra slippage specifically on stop and breakout entries reflect Kyle's Lambda, rather than being an arbitrary conservative padding?</summary>
     <div class="tl-answer">
-      Stop and breakout entries fire, by design, during fast, directional
-      price moves — exactly the moments when momentary liquidity tends to
-      thin out (other participants pull quotes or step back rather than
-      absorb a fast move) and when the market is most likely to be responding
-      to genuine new information rather than routine noise trading. Both of
-      those are precisely the conditions that raise \(\lambda\): lower
-      \(\sigma_u\) (thinner momentary depth) and effectively higher perceived
-      \(\sigma_v\)/informed-trading share (a fast move is more likely to be
-      information-driven). So the same order size that would be cheap during
-      calm, orderly trading costs more exactly at the instant a stop or
-      breakout order triggers — which is exactly why the repo's fill
-      discipline singles those entry types out for extra slippage. (In practice
-      bot/backtest.py cannot tell entry types apart in its journal replay, so it
-      charges the slippage on every trade, which over-charges the other entries
-      rather than under-charging the risky ones.)
-    </div>
+    Stops and breakout entries fire during fast moves. Other traders are pulling their quotes, so \(\sigma_u\) is low. The move may also reflect real news, so the value is more uncertain and more of the orders may be informed. All of that raises \(\lambda\), so the same order costs more. (In practice the project's backtester can't tell entry types apart, so it charges the slippage on every trade. That over-charges some entries rather than under-charging the risky ones.)
+  </div>
   </details>
 <!-- DESK:END -->
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Lawrence R. Glosten &amp; Paul R. Milgrom, "Bid, Ask and Transaction Prices in a Specialist Market with Heterogeneously Informed Traders," <em>Journal of Financial Economics</em>, 1985 — the original adverse-selection derivation of the bid-ask spread.</li>
-    <li>Albert S. "Pete" Kyle, "Continuous Auctions and Insider Trading," <em>Econometrica</em>, 1985 — the original paper defining the linear price-impact coefficient now universally called Kyle's Lambda.</li>
-    <li>Maureen O'Hara, <em>Market Microstructure Theory</em>, Blackwell, 1995 — the standard textbook synthesis of both models and the broader microstructure literature built on them.</li>
-    <li><code>theory-lab/lessons/bayesian-inference.html</code><!-- DESK:START --> in this repo<!-- DESK:END --> — the Bayesian-updating machinery the Glosten-Milgrom derivation above applies directly.</li>
+    <li>
+    Lawrence R. Glosten &amp; Paul R. Milgrom, "Bid, Ask and Transaction Prices in a Specialist Market with Heterogeneously Informed Traders," <em>Journal of Financial Economics</em>, 1985: the original spread model.
+  </li>
+    <li>
+    Albert S. "Pete" Kyle, "Continuous Auctions and Insider Trading," <em>Econometrica</em>, 1985: the original paper behind Kyle's Lambda.
+  </li>
+    <li>
+    Maureen O'Hara, <em>Market Microstructure Theory</em>, Blackwell, 1995: the standard textbook on both models and what followed.
+  </li>
+    <li>
+    <code>theory-lab/lessons/bayesian-inference.html</code><!-- DESK:START --> in this repo<!-- DESK:END -->: the belief-updating used in this lesson.
+  </li>
   </ul>
   </details>
 

@@ -17,13 +17,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Collateral, Funding &amp; Rehypothecation 1 of 3</div>
   <h1 class="tl-title">Collateral, Margin &amp; Repo Markets</h1>
-  <p class="tl-dek">Every leveraged position and every derivatives trade rests on a layer of plumbing most people never see: collateral posted as a buffer, discounted for its own riskiness, and lent overnight through a market that is quietly one of the largest and most important in the global financial system.</p>
+  <p class="tl-dek">
+    Every borrowed position and every derivatives trade depends on three things most people never see: collateral posted as a cushion, a discount on what that collateral counts for, and a huge overnight lending market called repo.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT — institutional market-structure background<!-- DESK:START -->, not a claim about anything built or traded in this repo<!-- DESK:END --></span>
-    <span>~28 min read</span>
+    <span>~21 min read</span>
     <span>Prereqs: none — self-contained</span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -38,14 +39,25 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li><strong>Initial margin (IM)</strong> is posted upfront as a buffer against <em>potential future</em> exposure — sized using standardized methodologies named here without deriving their internals: <strong>SPAN</strong> for exchange-traded futures and options, <strong>ISDA SIMM</strong> for non-cleared OTC derivatives.</li>
-      <li><strong>Variation margin (VM)</strong> is exchanged periodically, often daily, to settle the <em>realized</em> mark-to-market change in a position's value — it isn't a buffer against the future, it's a payment for what has already happened.</li>
-      <li><strong>Haircuts</strong> discount collateral below its market value to buffer against the collateral's own price volatility and the time it might take to liquidate it in a default — $100 of a volatile bond posted as collateral might count as only $95 of eligible collateral value, a 5% haircut.</li>
-      <li>A <strong>repurchase agreement (repo)</strong> is economically a collateralized loan of cash: one party sells a security today with a simultaneous agreement to buy it back later at a slightly higher price — the price difference <em>is</em> the interest, called the repo rate.</li>
-      <li><strong>SOFR</strong> — the modern USD reference rate covered in <a href="swap-curves-ois.html">Swap Curves &amp; OIS Discounting</a> — is literally computed from real overnight Treasury repo transaction data, a direct, concrete tie between this lesson and that one.</li>
-      <li><strong>Who's in the market:</strong> money market funds lend the cash, primary dealers borrow it to fund bond inventories, banks lend when it pays, and the Fed stands at both edges. A mid-month tax date pulls cash out of money funds and lifts SOFR. That's a calendar effect, covered in <a href="fed-corridor-iorb-srf-discount-window.html">The Fed's Corridor</a>.</li>
-      <li>This is institutional market-structure background — the plumbing underneath leverage and derivatives — not a trading signal<!-- DESK:START -->, and not a claim about anything built in this repo<!-- DESK:END -->.</li>
-      <li><strong>Real-world episode:</strong> in March 2020's dash for cash, exchanges raised futures margins and repo lenders tightened haircuts just as volatility jumped. Hedge funds in the leveraged Treasury basis trade had to sell bonds to meet the calls, Treasury yields rose while stocks fell, and the Fed bought roughly a trillion dollars of Treasuries within about a month. A margin spiral, run through this lesson's machinery.</li>
+      <li>
+    <strong>Initial margin (IM)</strong> is a cushion posted up front against losses that <em>might</em> happen. The standard methods are <strong>SPAN</strong> for exchange-traded futures and options, and <strong>ISDA SIMM</strong> for non-cleared OTC derivatives.
+  </li>
+      <li>
+    <strong>Variation margin (VM)</strong> settles the gain or loss that has <em>already</em> happened, often every day.
+  </li>
+      <li>
+    A <strong>haircut</strong> counts collateral at less than its market price, in case it has to be sold in a hurry. With a 5% haircut, a $100 bond counts as $95.
+  </li>
+      <li>
+    A <strong>repo</strong> is a loan of cash against bonds. One side sells a bond today and agrees to buy it back later for slightly more. The extra is the interest.
+  </li>
+      <li>
+    <strong>SOFR</strong>, the main US dollar reference rate, is worked out from real overnight Treasury repo trades. <strong>Money market funds</strong> lend the cash and <strong>primary dealers</strong> borrow it. A mid-month tax date can lift SOFR, which is a calendar effect.
+  </li>
+
+      <li>
+    <strong>Real-world episode:</strong> in March 2020 margins and haircuts rose just as markets fell. Hedge funds had to sell Treasuries to raise cash, and the Fed bought roughly a trillion dollars of them within about a month.
+  </li>
     </ul>
   </div>
 
@@ -121,19 +133,7 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-  Almost every leveraged position, every derivatives trade, and every dealer's daily funding operation runs on
-  the same three pieces of machinery: margin (how much of a buffer has to sit against a position before and
-  after it moves), haircuts (how much a specific piece of collateral is actually trusted to be worth in a
-  liquidation), and repo (how a dealer actually funds an inventory of securities overnight, day after day).
-  None of this is exotic — it's the ordinary plumbing that sits underneath market-making, leverage, and
-  derivatives clearing everywhere in the world, and it rarely gets discussed on its own terms because it's
-  usually invisible when it's working correctly. <a href="swap-curves-ois.html">Swap Curves &amp; OIS
-  Discounting</a> already leans on part of this machinery without spelling it out — it discounts collateralized
-  derivatives at OIS/SOFR specifically <em>because</em> those trades are backed by daily-exchanged collateral
-  under a Credit Support Annex (CSA), and SOFR itself, as this lesson shows concretely, is built directly from
-  the repo market covered here. The next lesson in this category, <a href="rehypothecation-collateral-chains.html">Rehypothecation
-  &amp; Collateral Chains</a>, picks up exactly where this one leaves off: once collateral has been posted, what
-  is the counterparty actually allowed to <em>do</em> with it?
+    Three pieces of machinery sit under almost every leveraged position and derivatives trade. <strong>Margin</strong> is the cushion behind a position. <strong>Haircuts</strong> set how much your collateral counts for. <strong>Repo</strong> is how dealers fund their bonds overnight. You rarely hear about them because they usually just work. <a href="swap-curves-ois.html">Swap Curves &amp; OIS Discounting</a> already relies on them. The next lesson, <a href="rehypothecation-collateral-chains.html">Rehypothecation &amp; Collateral Chains</a>, asks what the other side may do with collateral once it has it.
   </p>
 
   <div class="tl-box intuition">
@@ -141,136 +141,82 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>A pawn shop, run twice a day</h3>
     <p>
-    Imagine a pawn shop that, instead of settling up once when you pawn an item and once when you redeem it,
-    settles up with you <em>every single day</em> the item sits in the shop, based on that day's estimate of
-    the item's value. If the item's estimated value drops today, the shop asks you for a bit more cash to keep
-    the loan properly covered — that daily top-up is variation margin, and it happens whether or not you ever
-    default, because it's just keeping the books honest about a value that's already moved. On top of that, on
-    day one, the shop also asks for a little extra cushion up front, beyond what the item is worth today — a
-    buffer against the item's value swinging hard before the shop could react and re-sell it if you disappeared
-    tomorrow. That upfront cushion is initial margin: not a settlement of anything that's already happened, but
-    a buffer against what <em>might</em> happen next. And critically, the shop doesn't value your item at its
-    full sticker price — a volatile, illiquid item gets valued at a discount, because if the shop actually had
-    to sell it in a hurry, it probably wouldn't fetch full price. That discount is the haircut. Repo, covered
-    later in this lesson, is the same shop's own funding trick in reverse: instead of pawning items <em>to</em>
-    someone, the shop temporarily sells an item it already owns to raise cash overnight, with a firm promise to
-    buy it back tomorrow for a little more than it sold it for — that little bit more is the interest.
-    </p>
+    Imagine a pawn shop that settles up with you <em>every day</em> your item sits there. If the item's value falls today, you hand over a bit more cash. That daily top-up is <strong>variation margin</strong>. On day one the shop also asks for an extra cushion, in case the value drops sharply before it can resell. That is <strong>initial margin</strong>. And it won't count your item at full price, because a rushed sale rarely gets full price. That discount is the <strong>haircut</strong>. <strong>Repo</strong> is how the shop funds itself: it sells something it owns today, and promises to buy it back tomorrow for a little more. The little more is the interest.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 02</span></div>
   <h2>Initial margin vs. variation margin</h2>
   <p>
-  These two terms get used almost interchangeably in casual conversation, but they answer two genuinely
-  different questions, and precision matters here: <strong>initial margin</strong> answers "how much of a
-  buffer do we need against what <em>could</em> go wrong before we can react?" — a forward-looking question.
-  <strong>Variation margin</strong> answers "how much has this position's value <em>already</em> moved since we
-  last settled?" — a backward-looking question about something that has already occurred.
+    The two sound alike but answer different questions. Initial margin asks what <em>could</em> go wrong. Variation margin asks what has <em>already</em> moved.
   </p>
   <div class="tl-compare">
     <div class="tl-compare-card blue">
       <h4>Initial margin (IM) — forward-looking buffer</h4>
       <p>
-      Posted upfront when a position or portfolio is opened (and periodically recalculated thereafter as the
-      portfolio changes), initial margin is sized to cover the potential loss that could accumulate between the
-      last variation-margin exchange and the point a defaulting counterparty's position could actually be closed
-      out or replaced in the market — the industry calls this window the "margin period of risk." IM is not a
-      payment for anything that has happened; it exists purely as a cushion against what might happen next,
-      returned (net of any losses) once the position is closed and settled.
-      </p>
+    You post it when you open a position, and it is recalculated as your portfolio changes. If you default, it takes time to close out your trades, and prices can move in that window (the "margin period of risk"). Initial margin covers that possible loss. It comes back to you, net of any losses, when the position is closed.
+  </p>
     </div>
     <div class="tl-compare-card green">
       <h4>Variation margin (VM) — backward-looking settlement</h4>
       <p>
-      Exchanged periodically — commonly daily, and intraday for especially volatile positions — variation
-      margin transfers cash (or, less commonly, other eligible collateral) equal to the realized mark-to-market
-      change in a position's value since the last exchange. If a position gained value for one side, that side
-      receives VM from the other; if it lost value, that side pays it. VM keeps each party's <em>current</em>
-      exposure to the other close to zero at every exchange, by settling gains and losses as they occur rather
-      than letting them accumulate unrealized.
-      </p>
+    It is paid regularly, commonly every day and sometimes within the day. If your position lost value since the last payment, you pay the difference, usually in cash. If it gained, you receive it. This keeps what each side owes the other close to zero.
+  </p>
     </div>
   </div>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Think of a security deposit versus a monthly rent payment. The security deposit (initial margin) is money set aside up front, before anything has gone wrong, just in case something breaks later. Rent (variation margin) is a regular payment for something that has already happened — you already lived in the apartment that month. One is a cushion against a possible future problem; the other is settling up for time that's already passed.</p>
+    <p>
+    Initial margin is like a security deposit: money set aside before anything goes wrong. Variation margin is like rent: a regular payment for time that has already passed.
+  </p>
   </div>
 
   <p>
-  How much IM is actually required is not a matter of each firm guessing independently — it's calculated using
-  standardized, industry-recognized methodologies, named here by name without deriving their internal mechanics:
+    Firms do not each guess how much initial margin to ask for. Two standard methods do most of the work.
   </p>
   <div class="tl-icard-grid">
     <div class="tl-icard">
       <div class="tl-icon-badge purple">📊</div>
       <h4>SPAN</h4>
-      <p>Standard Portfolio Analysis of Risk, developed by CME in the 1980s. Long the most widely used methodology for calculating required initial margin on exchange-traded futures and options portfolios (many clearinghouses, especially for cleared swaps, now use VaR-based models instead, and CME is moving to a successor, SPAN 2) — a scenario-based approach that evaluates a portfolio's worst plausible loss across a defined grid of price and volatility shift scenarios.</p>
+      <p>
+    Standard Portfolio Analysis of Risk, developed by CME in the 1980s for exchange-traded futures and options. It tests a portfolio against a grid of price and volatility moves and takes the worst plausible loss. Many clearinghouses now use VaR-based models instead, especially for cleared swaps, and CME is moving to SPAN 2.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge amber">🧮</div>
       <h4>ISDA SIMM</h4>
-      <p>The Standard Initial Margin Model, developed and maintained by ISDA for non-centrally-cleared (bilateral) OTC derivatives, and the industry-standard model large market participants use to meet the global uncleared-margin rules that followed the 2008 crisis (the rules require the margin, not this model; a regulatory standard schedule is the alternative). A sensitivity-based, parametric methodology — required IM is computed from a portfolio's risk sensitivities, bucketed by risk factor and asset class.</p>
+      <p>
+    The Standard Initial Margin Model, run by ISDA for OTC derivatives that are not centrally cleared. It works from how sensitive a portfolio is to each kind of risk. Rules brought in after the 2008 crisis require the margin, not this model, but most large firms use it to comply.
+  </p>
     </div>
   </div>
-  <p>
-  Both are named here as the real, standard methodologies actually used in practice — this lesson deliberately
-  does not attempt to derive their internal risk-scenario or sensitivity-bucketing mechanics, which are detailed,
-  proprietary-adjacent calculations maintained by CME and ISDA respectively. What matters for this lesson is the
-  precise conceptual distinction above: IM is a standardized, forward-looking buffer; VM is a simple,
-  backward-looking settlement of what has already moved.
-  </p>
 
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>Haircuts: why $100 of collateral often isn't worth $100</h2>
   <p>
-  A <strong>haircut</strong> is the percentage by which a piece of collateral's market value is discounted when
-  determining how much of a margin or collateral requirement it can actually satisfy. Two distinct risks justify
-  the discount, and both matter: first, the collateral's own price could fall between the moment it's valued
-  and the moment it might actually need to be sold; second, even at a fair price, selling a specific asset
-  quickly — especially in a stressed, default-driven scenario, possibly alongside other forced sellers — takes
-  time and can itself move the price against the seller. A haircut prices both of those risks into the
-  collateral's <em>counted</em> value, before anything has gone wrong.
+    A <strong>haircut</strong> is the percentage taken off collateral's market value when deciding how much it counts for. It covers two risks. The price could fall before the collateral is sold. And selling quickly, perhaps alongside other forced sellers, can push the price down further.
   </p>
   <div class="tl-box example">
     <div class="tl-icon-badge purple">🧮</div>
     <div class="tl-box-label">Worked example</div>
     <h3>$100 of a volatile bond, 5% haircut</h3>
     <p>
-    Suppose a counterparty wants to post $100 of market value in a specific corporate bond as collateral, and
-    the receiving party applies a 5% haircut to that bond because of its price volatility and the time it might
-    take to liquidate it in a default. The formula is simple:
-    </p>
+    You want to post a corporate bond worth $100. The other side applies a 5% haircut because the bond's price moves around and it could take time to sell:
+  </p>
     <div class="tl-math">\[ \text{Eligible collateral value} = \text{Market value} \times (1 - \text{Haircut \%}) \]</div>
-    <div class="tl-eq-break">
-      <div class="tl-eq-chip c1"><code>Market value</code><span>$100 — the bond's current observable market price</span></div>
-      <div class="tl-eq-chip c4"><code>Haircut %</code><span>5% — priced in for the bond's own volatility and liquidation time</span></div>
-      <div class="tl-eq-chip c2"><code>Eligible value</code><span>$100 × 0.95 = $95 — what the $100 bond actually counts for against a requirement</span></div>
-    </div>
+    
     <p>
-    So $100 of that bond only counts as $95 toward whatever margin or collateral obligation it's being posted
-    against — the remaining $5 is the buffer the receiving party has built in for its own protection. To fully
-    satisfy a $100 collateral requirement using only this bond, the poster would actually need to post roughly
-    $105.26 of market value (\(105.26 \times 0.95 \approx 100\)) — a direct, mechanical consequence of the
-    haircut.
-    </p>
+    That is \(\$100 \times 0.95 = \$95\). The other $5 is the receiver's protection. To meet a $100 requirement with this bond alone, you would need to post about $105.26 of it (\(105.26 \times 0.95 \approx 100\)).
+  </p>
   </div>
   <p>
-  Haircuts are not applied uniformly across every asset — they scale with how volatile and how liquid the
-  specific collateral actually is, because that's exactly the risk the haircut is meant to price in. The ranges
-  below are illustrative, order-of-magnitude figures reflecting the kind of practice seen across markets — real
-  haircut schedules vary by counterparty, tenor, credit rating, and regulatory regime, and are not a single
-  universal table.
+    The more volatile or harder to sell the collateral, the bigger the haircut. The ranges below are illustrative. Real ones vary with the counterparty, the length of the loan, the credit rating and the rules.
   </p>
   <div class="tl-stat-row">
     <div class="tl-stat green"><div class="tl-stat-num">~0–2%</div><div class="tl-stat-label">Cash &amp; short-dated G7 govt bonds</div><div class="tl-stat-sub">highly liquid, low volatility</div></div>
     <div class="tl-stat amber"><div class="tl-stat-num">~5–10%</div><div class="tl-stat-label">Investment-grade corporate bonds</div><div class="tl-stat-sub">more price/liquidity risk</div></div>
     <div class="tl-stat red"><div class="tl-stat-num">~15%+</div><div class="tl-stat-label">Listed equities</div><div class="tl-stat-sub">materially higher volatility</div></div>
-  </div>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>A haircut is like a pawn shop saying "your guitar is worth $500, but we'll only lend you $450 against it" — not because the guitar isn't worth $500 today, but because if you never come back for it, the shop might have to sell it in a hurry, and a rushed sale often doesn't fetch full price. The shakier or harder-to-sell the item, the bigger that gap between "what it's worth" and "what we'll actually count it as."</p>
   </div>
 
   <div class="tl-section-mark"><span>Section 04</span></div>
@@ -296,19 +242,14 @@
     </div>
   </div>
   <p>
-  A <strong>repurchase agreement</strong>, almost universally shortened to "repo," is a transaction in which one
-  party sells a security to a second party today, with a simultaneous, legally binding agreement to repurchase
-  that same (or a substantially identical) security at a specified future date, for a specified price that is
-  slightly <em>higher</em> than the original sale price. Nothing about the security itself changes — it's the
-  same bond changing hands twice, once out and once back. What makes a repo economically a loan, even though
-  it's legally structured as two sales, is exactly that price difference: the party who sold the security
-  receives cash now and pays back a bit more later — precisely how a collateralized loan works, just dressed in
-  the legal form of a sale-and-repurchase rather than a lending agreement.
+    A <strong>repurchase agreement</strong>, or repo, is two trades agreed at once. One side sells a bond today and commits to buy the same (or a nearly identical) bond back on a set date for a slightly <em>higher</em> price. In law that is two sales. In practice it is a loan: cash comes in today, a little more goes back later, and the bond is the security.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Imagine selling your bike to a friend today for $100, with an agreement that tomorrow you'll buy it back for $100.05. On paper, two sales happened. In reality, your friend just loaned you $100 overnight and charged you 5 cents of interest for it, holding the bike the whole time as a guarantee they'd get their money back. That is exactly what repo is — a loan dressed up as two trades.</p>
+    <p>
+    You sell your bike to a friend for $100 and agree to buy it back tomorrow for $100.05. On paper, two sales. Really, your friend lent you $100 overnight for 5 cents of interest and held the bike as a guarantee.
+  </p>
   </div>
 
   <div class="tl-steps">
@@ -317,13 +258,8 @@
       <div class="tl-step-body">
         <h4>The two parties, named by their economic role</h4>
         <p>
-        The party selling the security and receiving cash is economically the <strong>cash borrower</strong>
-        (even though legally it's "selling" the bond). The party buying the security and paying out cash is
-        economically the <strong>cash lender</strong>, temporarily holding the security as collateral for that
-        loan. From the cash lender's side, the exact same transaction is often called a <strong>reverse
-        repo</strong> — it's not a structurally different trade, just the mirror-image name for the other side
-        of the same agreement.
-        </p>
+    The side that sells the bond is the <strong>cash borrower</strong>. The side that buys it is the <strong>cash lender</strong>, holding the bond as collateral. From the lender's side the same trade is called a <strong>reverse repo</strong>.
+  </p>
       </div>
     </div>
     <div class="tl-step">
@@ -331,15 +267,9 @@
       <div class="tl-step-body">
         <h4>The repurchase price embeds the interest</h4>
         <p>
-        The agreed repurchase price is set above the original sale price by exactly enough to represent
-        interest on the cash for the term of the repo, at the agreed <strong>repo rate</strong>. In the U.S.
-        market, this is conventionally computed on an actual/360 day-count basis:
-        </p>
-        <div class="tl-math">\[ \text{Repurchase price} = \text{Sale price} \times \left(1 + r \times \frac{\text{term (days)}}{360}\right) \]</div>
-        <div class="tl-eq-break">
-          <div class="tl-eq-chip c3"><code>r</code><span>the repo rate — the annualized implicit interest rate</span></div>
-          <div class="tl-eq-chip c4"><code>term</code><span>the number of days between the sale leg and the repurchase leg — often just one (overnight)</span></div>
-        </div>
+    The buy-back price is the sale price plus interest for the term, at the agreed <strong>repo rate</strong> \(r\). In the US the interest is counted on an actual/360 basis: the real number of days, divided by 360. That is the formula in the build-up above.
+  </p>
+
       </div>
     </div>
     <div class="tl-step">
@@ -347,11 +277,8 @@
       <div class="tl-step-body">
         <h4>Overnight is the norm, not the exception</h4>
         <p>
-        A large share of repo activity is overnight — rolled fresh, day after day, sometimes for months at a
-        stretch — because it lets a dealer fund a large securities inventory flexibly, a day at a time, rather
-        than locking into a fixed-term loan. Term repos (a week, a month, longer) also exist, priced the same
-        way with a longer day count.
-        </p>
+    Much repo is overnight and simply renewed each day, sometimes for months. That lets a dealer fund a large, changing stock of bonds. Longer "term" repos of a week or a month are priced the same way, with more days in the formula.
+  </p>
       </div>
     </div>
   </div>
@@ -397,10 +324,8 @@
       </defs>
     </svg>
     <div class="tl-chart-caption">
-    The same security moves out and back; cash moves the opposite direction each leg, with slightly more cash
-    returning than went out — that extra amount is the repo interest. Legally this is two sales; economically
-    it's a fully collateralized cash loan.
-    </div>
+    The bond goes out and comes back. Cash moves the other way each time, and slightly more returns than went out. That extra is the interest.
+  </div>
   </div>
 
   <div class="tl-box example">
@@ -408,17 +333,12 @@
     <div class="tl-box-label">Worked example</div>
     <h3>Pricing an overnight repo</h3>
     <p>
-    A dealer repos out $50,000,000 (market value) of Treasury securities overnight at a repo rate of 5.30%,
-    actual/360 convention, one-day term.
-    </p>
+    A dealer repos out $50,000,000 of Treasuries for one night at 5.30%, actual/360. The interest is:
+  </p>
     <div class="tl-math">\[ \text{Interest} = 50{,}000{,}000 \times 0.0530 \times \frac{1}{360} = \$7{,}361.11 \]</div>
     <p>
-    The dealer receives $50,000,000 in cash today (ignoring any haircut on the Treasuries for this
-    illustration) and must pay back $50,007,361.11 tomorrow to get the securities back — that $7,361.11 is one
-    day's interest at 5.30% on $50 million, the repo rate made concrete. Roll this same trade every business
-    day for a month and the dealer has, in effect, taken out a revolving, fully collateralized short-term loan
-    funding its securities inventory.
-    </p>
+    So the dealer receives $50,000,000 today (ignoring any haircut to keep it simple) and pays back $50,007,361.11 tomorrow. The $7,361.11 is one day's interest. Repeat the trade every business day for a month and the dealer has a rolling loan, secured on its bonds.
+  </p>
   </div>
 
   <div class="tl-box example">
@@ -426,9 +346,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>Reprice the overnight repo, live</h3>
     <p>
-    Starts on the worked example's exact numbers: $50,000,000 overnight at 5.30%, actual/360. Change any field
-    and the interest and total repurchase price recalculate instantly.
-    </p>
+    It starts on the worked example: $50,000,000 overnight at 5.30%. Change any field and the interest and buy-back price update.
+  </p>
     <div class="tl-predict" data-answer="22083" data-tol="300" data-unit=" dollars">
       <div class="tl-predict-q"><strong>Predict first.</strong> A repo agreed on a Friday usually runs to Monday, so it accrues three days, not one. Same $50,000,000 at 5.30%: how much interest does the dealer pay? Lock in a guess in dollars, then type 3 into the term field below.</div>
       <div class="tl-predict-reveal"><p><strong>$22,083.33.</strong> \(50{,}000{,}000 \times 0.0530 \times 3/360 = 22{,}083.33\), exactly three times the overnight $7,361.11, because the formula is linear in the day count. Now try 30 days: a one-month term repo at the same rate costs $220,833.33.</p></div>
@@ -484,45 +403,45 @@
     there.
   </div>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>SOFR isn't a guess or a survey where banks say "we think overnight borrowing costs about this much" — it's built directly from real, actual overnight loans that happened, using government bonds as the collateral. It's less like asking people what they think gas costs, and more like literally averaging the price on every receipt from every gas station overnight.</p>
-  </div>
-
   <div class="tl-section-mark"><span>Section 05</span></div>
   <h2>Who is in the repo market</h2>
   <p>
-  The worked example above has two anonymous parties, a cash borrower and a cash lender. In the US Treasury repo
-  market those roles are filled by a fairly small cast, and each one comes with its own constraints. Knowing who sits
-  on which side explains most of what moves SOFR from day to day.
+    The example had a cash borrower and a cash lender. In the US Treasury repo market a small cast fills those roles, and knowing who they are explains most of what moves SOFR from day to day.
   </p>
   <div class="tl-icard-grid">
     <div class="tl-icard">
       <div class="tl-icon-badge green">💵</div>
       <h4>Money market funds: the cash lenders</h4>
-      <p>They hold investors' cash and must keep it safe and available, so they lend it overnight in repo against Treasuries. They have no account at the Fed, so they can't earn interest on reserves. When investors withdraw, funds have less to lend that night.</p>
+      <p>
+    They hold investors' cash and must keep it safe, so they lend it overnight against Treasuries. They have no account at the Fed, so they can't earn interest on reserves. When investors withdraw, there is less to lend that night.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">📑</div>
       <h4>Primary dealers: the borrowers and middlemen</h4>
-      <p>The securities firms that trade directly with the New York Fed and bid at Treasury auctions. They carry large bond inventories and fund them overnight in repo, which makes them the biggest cash borrowers. They also pass cash on to hedge funds and other leveraged investors.</p>
+      <p>
+    These firms trade directly with the New York Fed and bid at Treasury auctions. They fund large stocks of bonds in repo, which makes them the biggest cash borrowers. They also pass cash on to hedge funds.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge blue">🏦</div>
       <h4>Banks: lenders when it pays</h4>
-      <p>Banks hold reserves at the Fed and earn interest on them. They lend into repo when the repo rate beats that, after the cost of using their balance sheet. Around month-ends and quarter-ends some shrink their balance sheets for reporting dates, which pulls cash out.</p>
+      <p>
+    Banks earn interest on reserves at the Fed. They lend into repo when it pays more than that, after the cost of using their balance sheet. Around month-ends and quarter-ends some shrink their books, which pulls cash out.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge amber">🏛️</div>
       <h4>The Fed, at the edges</h4>
-      <p>The Fed doesn't set SOFR, but it stands at both edges. At the bottom, its overnight reverse repo facility takes cash from money funds at a fixed rate. At the top, the Standing Repo Facility lends cash against Treasuries at a fixed rate. Banks also have the discount window. The <a href="fed-corridor-iorb-srf-discount-window.html">Fed's Corridor</a> lesson covers each wall.</p>
+      <p>
+    The Fed doesn't set SOFR but stands at both edges. At the bottom, its overnight reverse repo facility takes cash from money funds at a fixed rate. At the top, the Standing Repo Facility lends cash against Treasuries at a fixed rate. Banks also have the discount window.
+  </p>
     </div>
   </div>
 
   <h3>The mid-month chain: a calendar effect, not a crisis</h3>
   <p>
-  Put those actors together and you can trace why SOFR tends to lift around the middle of the month. Each step is
-  someone meeting a known obligation on a known date:
+    Put them together and you can see why SOFR tends to lift around the middle of the month. Each step is someone paying a known bill on a known date.
   </p>
   <div class="tl-chain">
     <div class="tl-chain-link shock"><b>Mid-month tax date</b>Tax payments fall due; Treasury settlement often lands nearby</div>
@@ -536,16 +455,8 @@
     <div class="tl-chain-link end"><b>Outcome</b>SOFR lifts for a day or two, then settles</div>
   </div>
   <p>
-  This is plumbing working normally.<!-- DESK:START --> On this desk's data, 15 of 37 SOFR episodes above the Fed floor away from
-  month-end fell on the 14th–18th of a month. The week after those 37 episodes was not wider than control, but
-  the test is too small to tell (funding-stress).<!-- DESK:END --> The <a href="fed-corridor-iorb-srf-discount-window.html">Fed's Corridor</a>
-  lesson covers what caps the rise, and what happened in September 2019 when nothing did.
+    This is plumbing working normally: lots of people take money out of the savings jar on tax day, so borrowers pay a bit more until it flows back.<!-- DESK:START --> On this desk's data, 15 of 37 SOFR episodes above the Fed floor away from month-end fell on the 14th–18th of a month. The week after those 37 episodes was not wider than control, but the test is too small to tell (funding-stress).<!-- DESK:END --> The <a href="fed-corridor-iorb-srf-discount-window.html">Fed's Corridor</a> lesson covers what caps the rise, and what happened in September 2019 when nothing did.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Money funds are like a big shared savings jar that lends cash out every night. On tax day, lots of people take money out of the jar to pay the government, so there's less to lend that night. The bond dealers still need the same amount, so they have to offer a bit more to get it. The next day the money flows back and things calm down.</p>
-  </div>
 
   <div class="tl-section-mark"><span>Section 06</span></div>
   <h2>It actually happened: March 2020, the basis trade meets a margin call</h2>
@@ -554,34 +465,17 @@
     <div class="tl-story-label">It actually happened</div>
     <h3>The safest collateral in the world, financed on a thin haircut</h3>
     <p>
-      The mid-month chain above is plumbing doing its routine job. March 2020 showed what happens when the same
-      plumbing has to carry a stampede, and the pressure arrived through margin and haircuts rather than through
-      a tax date.
-    </p>
+    A tax date is a routine strain on the plumbing. March 2020 was a stampede, and it came through margin and haircuts.
+  </p>
     <p>
-      Going into 2020, a popular hedge fund trade was the <strong>Treasury cash-futures basis trade</strong>. A
-      fund buys a Treasury bond, sells the matching Treasury future, and pockets the small gap between their
-      prices as the two converge. The gap is tiny, so the trade only pays with leverage, and the leverage came
-      from this lesson's machinery. The fund finances the bond overnight in <strong>repo</strong>, where Treasuries
-      carry a low haircut (the scenario below uses 2%), and it posts <strong>initial margin</strong> on the short
-      future at the exchange. Most of the position is borrowed money, rolled every night.
-    </p>
+    Before 2020 a popular hedge fund trade was the <strong>Treasury cash-futures basis trade</strong>. A fund buys a Treasury bond, sells the matching future, and earns the small gap between the two prices as they converge. The gap is tiny, so it only pays with borrowed money. The fund finances the bond overnight in <strong>repo</strong>, where Treasuries carry a low haircut (2% in the scenario further down), and posts <strong>initial margin</strong> on the future. Most of the position is borrowed, and renewed every night.
+  </p>
     <p>
-      In mid-March 2020, as the pandemic hit markets, investors around the world rushed for cash, the "dash for
-      cash", and sold even Treasuries. Volatility jumped, so the exchange raised initial margin on Treasury
-      futures, variation margin had to be paid daily as prices swung, and repo lenders could ask for bigger
-      haircuts or lend less. Funds running the basis trade had to find cash for all of it on the same days. The way
-      to raise it was to sell the bonds, and dealers, whose balance sheets were already full, could not absorb the
-      flood. Yields on Treasuries, normally the haven, <em>rose</em> sharply in the middle of the month while stocks
-      were falling.
-    </p>
+    In mid-March 2020, as the pandemic hit, investors everywhere rushed for cash and sold even Treasuries. Volatility jumped. The exchange raised initial margin on Treasury futures, variation margin was due daily, and repo lenders could ask for bigger haircuts or lend less. The funds had to find cash for all of it at once, so they sold bonds. Dealers' balance sheets were already full and could not take them. Treasury yields <em>rose</em> sharply in the middle of the month, so bond prices fell, while stocks were falling too.
+  </p>
     <p style="margin-bottom:0">
-      The Federal Reserve stepped in on a scale never seen before. From March 15 it bought Treasuries in enormous
-      size, roughly a trillion dollars' worth within about a month, and greatly expanded its repo operations.
-      Economists at the Bank for International Settlements called the mechanism a <strong>margin spiral</strong>
-      (Schrimpf, Shin and Sushko, <em>BIS Bulletin</em>, 2020): higher margins force sales, sales move prices,
-      price moves raise margins again.
-    </p>
+    From March 15 the Federal Reserve bought roughly a trillion dollars of Treasuries within about a month and greatly expanded its repo lending. Economists at the Bank for International Settlements called the mechanism a <strong>margin spiral</strong> (Schrimpf, Shin and Sushko, <em>BIS Bulletin</em>, 2020): higher margins force sales, sales move prices, and price moves raise margins again.
+  </p>
   </div>
 
   <div class="tl-chain">
@@ -598,14 +492,14 @@
     <div class="tl-chain-link end"><b>Outcome</b>The Fed buys roughly a trillion dollars of Treasuries within about a month</div>
   </div>
   <p>
-    The link marked ★ is this lesson's concept. A haircut and an initial margin are sized for normal volatility.
-    When volatility jumps they are re-sized upward, and the trades they finance have to find the difference in
-    cash, the same day.
+    The ★ link is this lesson. Haircuts and initial margin are set for normal volatility. When volatility jumps they go up, and the borrower has to find the difference in cash, the same day.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>You borrowed almost the whole price of a bike from the pawn shop, because bikes are "safe". One day everyone panics, and the shop says: from now on we'll only lend you a bit less, so pay us the difference today. You don't have the money, so you sell the bike. So does everyone else, at the same time, and bike prices fall. Then the shop asks for even more.</p>
+    <p>
+    You borrowed almost the whole price of a bike from the pawn shop, because bikes are "safe". One day everyone panics. The shop says it will now lend a bit less, so you must pay the difference today. You don't have it, so you sell the bike. So does everyone else, and bike prices fall. Then the shop asks for even more.
+  </p>
   </div>
 
   <!-- WB:repo:START -->
@@ -616,11 +510,7 @@
 
   <h3>Where the textbook version breaks</h3>
   <p>
-    The textbook treats a haircut as a fixed property of the collateral: Treasuries are safe, so the haircut is
-    small. In March 2020 haircuts and margins turned out to be a function of volatility, and they rose exactly when
-    the borrower could least afford it. The textbook also assumes collateral can be sold near its market value. That
-    held only because the Fed became the buyer; without it, the liquidation price that the haircut is meant to
-    protect was itself moving.
+    The textbook treats a haircut as fixed: Treasuries are safe, so it is small. In March 2020 haircuts and margins rose with volatility, exactly when borrowers could least afford it. The textbook also assumes you can sell collateral near its market price. That held only because the Fed became the buyer.
   </p>
 
   <!-- DESK:START -->
@@ -644,29 +534,16 @@
   <div class="tl-section-mark"><span>Section 07</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-  <strong>Funding an inventory of securities.</strong> A dealer or bank holding a large book of bonds needs to
-  fund that inventory somehow — repo is the standard tool, letting the firm raise cash overnight against
-  securities it already owns, rolling the trade daily rather than tying up longer-term funding.
+    <strong>Funding a stock of bonds.</strong> A dealer raises cash overnight against bonds it already owns and renews the trade each day.
   </p>
   <p>
-  <strong>Cash-collateral reinvestment.</strong> On the other side of the trade, a cash-rich lender (a money
-  market fund is a very common example) uses repo — specifically reverse repo — as a safe, short-term,
-  fully-collateralized place to park cash overnight, earning the repo rate while holding high-quality
-  securities as protection.
+    <strong>Parking cash.</strong> A money market fund does the other side, a reverse repo. It earns the repo rate overnight and holds high-quality bonds as protection.
   </p>
   <p>
-  <strong>Margin calls in practice.</strong> When a position's mark-to-market value moves, the receiving party
-  issues a variation-margin call for the realized change; when a portfolio's risk profile changes meaningfully
-  (a new position added, volatility rises), the initial-margin requirement is recalculated — via SPAN (or a VaR model) for a
-  cleared futures/options book, via SIMM for a bilateral OTC book — and additional IM may be called for.
+    <strong>Margin calls.</strong> When a position's value moves, there is a variation-margin call for the change. When the risk changes, because a trade was added or volatility rose, initial margin is recalculated too and more may be called.
   </p>
   <p>
-  <strong>"General collateral" vs. "specials."</strong> Most repo trades reference "general collateral" (GC) —
-  any of a broad basket of eligible securities, priced at a standard GC rate. Occasionally a specific security
-  is in unusually high demand (for delivery against a short sale, for instance), and repo counterparties will
-  accept a lower repo rate specifically to get their hands on <em>that</em> security rather than any GC
-  substitute — the security is said to be trading "special." This is a real, routinely observed feature of repo
-  markets, not an edge case.
+    <strong>"General collateral" and "specials".</strong> Most repos accept any bond from a broad list, at the general collateral (GC) rate. Sometimes one particular bond is in heavy demand, for example to deliver against a short sale. Lenders then accept a lower rate on their cash to get hold of it, and that bond is said to trade "special". This happens routinely.
   </p>
 
   <div class="tl-box scenario">
@@ -674,16 +551,8 @@
     <div class="tl-box-label">A real-world trading scenario</div>
     <h3>A dealer funding a $100 million Treasury position overnight</h3>
     <p>
-    A fixed-income dealer holds $100 million (market value) of 10-year U.S. Treasuries in inventory and needs
-    to fund that position overnight rather than tie up its own balance sheet cash. The dealer enters an
-    overnight repo with a money market fund: the fund applies a 2% haircut on the Treasuries (a low haircut,
-    reflecting how liquid and low-volatility Treasuries are relative to corporate bonds or equities), so it
-    advances $98 million in cash against the $100 million of securities — the $2 million gap is the fund's
-    buffer if the dealer were unable to repurchase the next day and the fund had to sell the Treasuries itself.
-    The dealer pays a repo rate close to the prevailing SOFR-adjacent overnight level, rolls the trade again the
-    next morning, and repeats this daily as long as it wants to hold the position — the same mechanism as the
-    worked example above, run every business day, at institutional scale.
-    </p>
+    A dealer holds $100 million of 10-year Treasuries and wants to fund them overnight. A money market fund applies a 2% haircut, low because Treasuries are easy to sell and fairly stable. So it lends $98 million against $100 million of bonds. The $2 million gap protects the fund if the dealer cannot buy the bonds back and the fund has to sell them. The dealer pays a repo rate close to SOFR and renews the trade each morning for as long as it holds the bonds.
+  </p>
   </div>
 
   <div class="tl-box pitfall">
@@ -691,11 +560,21 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where margin and repo mechanics get misunderstood</h3>
     <ul>
-      <li><strong>Confusing initial margin with variation margin.</strong> IM is a forward-looking buffer against what might happen; VM is a backward-looking settlement of what already happened. Treating a VM call as if it were an additional buffer requirement (or vice versa) misreads the whole exercise.</li>
-      <li><strong>Treating a repo's legal form as its economic substance.</strong> A repo is legally two sales, but economically a collateralized loan — losing sight of the economic substance (e.g. in accounting or risk treatment) is a classic, real source of error.</li>
-      <li><strong>Assuming one haircut fits every asset.</strong> Haircuts scale with the specific collateral's volatility and liquidity — applying a Treasury-sized haircut to an equity or a high-yield bond dramatically understates the buffer actually needed.</li>
-      <li><strong>Ignoring "specialness."</strong> Assuming every repo trades at the general-collateral rate misses that a specific, high-demand security can trade at a materially lower repo rate purely because of demand to hold that exact security.</li>
-      <li><strong>Treating SPAN and SIMM as interchangeable.</strong> SPAN is the classic standard for exchange-traded futures and options; SIMM is the standard for bilateral, non-cleared OTC derivatives — they're built for structurally different market segments, not two names for the same thing.</li>
+      <li>
+    <strong>Mixing up the two margins.</strong> A variation-margin call pays for a move that has happened. It does not add to your cushion.
+  </li>
+      <li>
+    <strong>Taking the legal form at face value.</strong> A repo is two sales on paper and a secured loan in substance. Forgetting that causes real errors in accounting and risk.
+  </li>
+      <li>
+    <strong>Using one haircut for everything.</strong> A Treasury-sized haircut on an equity or a high-yield bond badly understates the cushion you need.
+  </li>
+      <li>
+    <strong>Forgetting specials.</strong> A bond in heavy demand can trade at a much lower repo rate than general collateral.
+  </li>
+      <li>
+    <strong>Swapping SPAN and SIMM.</strong> SPAN is for exchange-traded futures and options. SIMM is for bilateral, non-cleared OTC derivatives.
+  </li>
     </ul>
   </div>
 
@@ -715,13 +594,27 @@
   <div class="tl-section-mark"><span>Section 08</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Initial margin is forward-looking; variation margin is backward-looking.</strong> IM buffers against potential future exposure (sized via SPAN or ISDA SIMM); VM settles the realized mark-to-market change, typically daily.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>A haircut discounts collateral below its market value</strong> to buffer against the collateral's own volatility and liquidation time — $100 of a volatile bond at a 5% haircut counts as only $95.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>A repo is economically a collateralized loan</strong> structured legally as a sale and a simultaneous agreement to repurchase — the price difference between the two legs is the interest, the repo rate.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>SOFR is computed directly from overnight Treasury repo transaction data.</strong> A concrete, factual bridge from this lesson to the OIS-discounting machinery in <a href="swap-curves-ois.html">Swap Curves &amp; OIS Discounting</a>.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Money market funds lend, primary dealers borrow, the Fed sits at the edges.</strong> Tax date → money fund withdrawals → funds pull cash from repo → cash scarcer → SOFR lifts.<!-- DESK:START --> On this desk's data that pattern is the calendar, not a stress signal.<!-- DESK:END --></span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>The haircut ranges shown are illustrative, not a universal schedule.</strong> Real haircuts vary by counterparty, tenor, rating, and regulatory regime — treat the numbers here as order-of-magnitude, not a precise table.</span></div>
-    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>Haircuts and margins are not fixed; they rise with volatility (March 2020).</strong> The leveraged basis trade had to sell Treasuries to meet margin calls, a margin spiral the Fed stopped by buying roughly a trillion dollars of Treasuries.<!-- DESK:START --> On this desk's data the overnight rate has not been shown to be the warning light either (funding-stress, re-run 2026-12-27: too small to tell; 37 episodes of SOFR over the floor, 15 of them on the 14th–18th, did not come before a wider week).<!-- DESK:END --></span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Initial margin looks forward; variation margin looks back.</strong> One is a cushion against possible losses (sized by SPAN or ISDA SIMM). The other settles what has already moved.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>A haircut counts collateral below its market price.</strong> $100 of a volatile bond at a 5% haircut counts as $95.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>A repo is a secured loan written as two sales.</strong> The price difference between them is the interest.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>SOFR comes straight from overnight Treasury repo trades.</strong> It then feeds the discounting in <a href="swap-curves-ois.html">Swap Curves &amp; OIS Discounting</a>.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Money market funds lend, primary dealers borrow, the Fed sits at the edges.</strong> On a tax date funds have less cash to lend, so SOFR lifts.<!-- DESK:START --> On this desk's data that pattern is the calendar, not a stress signal.<!-- DESK:END --></span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>The haircut ranges here are illustrative.</strong> Real ones vary by counterparty, term, rating and rules.</span>
+  </div>
+    <div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>Haircuts and margins rise with volatility.</strong> In March 2020 basis traders had to sell Treasuries to meet margin calls, until the Fed bought roughly a trillion dollars of them.<!-- DESK:START --> On this desk's data the overnight rate has not been shown to be the warning light either (funding-stress, re-run 2026-12-27: too small to tell; 37 episodes of SOFR over the floor, 15 of them on the 14th–18th, did not come before a wider week).<!-- DESK:END --></span>
+  </div>
     <div class="tl-takeaway blue"><span class="tl-takeaway-icon">•</span><span><strong>This is institutional plumbing knowledge, not a trading signal.</strong><!-- DESK:START --> Nothing in this lesson is a claim about anything built, tested, or traded in this repo.<!-- DESK:END --></span></div>
   </div>
 
@@ -730,65 +623,52 @@
   <details class="tl-quiz">
     <summary>Q1. What is the precise conceptual difference between initial margin and variation margin?</summary>
     <div class="tl-answer">
-    Initial margin is a forward-looking buffer, posted upfront and periodically recalculated, sized to cover
-    the potential loss that could accumulate between the last variation-margin exchange and the point a
-    defaulting counterparty's position could be closed out — it's protection against something that
-    <em>might</em> happen. Variation margin is a backward-looking settlement, exchanged periodically (often
-    daily) to transfer the realized mark-to-market gain or loss that has <em>already</em> occurred since the
-    last exchange. IM buffers the future; VM settles the past.
-    </div>
+    Initial margin is a cushion posted up front, and recalculated over time, against losses that <em>might</em> build up before a defaulter's position can be closed. Variation margin is a regular payment, often daily, for the gain or loss that has <em>already</em> happened since the last one. One covers the future; the other settles the past.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. Name the two standardized methodologies mentioned for calculating initial margin, and which market segment each applies to.</summary>
     <div class="tl-answer">
-    SPAN (Standard Portfolio Analysis of Risk), developed by CME, is the classic standard used by exchanges and
-    clearinghouses for exchange-traded futures and options (many cleared-swap CCPs use VaR models instead). ISDA SIMM (Standard Initial Margin
-    Model), developed by ISDA, is the standard for non-centrally-cleared, bilateral OTC derivatives, the industry-standard
-    model large market participants use to meet the global uncleared-margin rules. They apply to structurally different
-    parts of the derivatives market — cleared vs. bilateral — and are not interchangeable.
-    </div>
+    SPAN, developed by CME, is the classic method for exchange-traded futures and options (many clearinghouses use VaR models for cleared swaps instead). ISDA SIMM is the industry standard for bilateral OTC derivatives that are not centrally cleared. They serve different parts of the market and are not interchangeable.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. In the worked example, why does $100 of a bond with a 5% haircut only count as $95 of eligible collateral, and what two risks is that discount meant to cover?</summary>
     <div class="tl-answer">
-    Eligible collateral value = market value × (1 − haircut %) = $100 × 0.95 = $95. The 5% discount is meant to
-    cover two distinct risks: first, that the bond's own price could fall between the time it's valued and the
-    time it might actually need to be sold; second, that liquidating this specific asset quickly — especially
-    in a stressed, default-driven scenario — takes time and can itself move the price against the seller.
-    </div>
+    Market value × (1 − haircut) = $100 × 0.95 = $95. The 5% covers two risks. The bond's price could fall before it is sold. And selling it quickly, especially in a stressed market, takes time and can itself push the price down.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. Why is a repo legally structured as two sales rather than as a loan, if it's economically a collateralized loan?</summary>
     <div class="tl-answer">
-    The lesson doesn't derive the legal-drafting history, but the key point to hold onto is the distinction
-    between legal form and economic substance: a repo is documented as a sale of a security today plus a
-    simultaneous, binding agreement to repurchase the same security later at a higher price. Economically,
-    that's indistinguishable from a cash loan secured by the security as collateral, with the price difference
-    between the two legs acting as the interest payment — the repo rate. Treating the legal form as if it
-    changed the economic substance (e.g., forgetting it's really a financing transaction) is exactly the
-    pitfall called out above.
-    </div>
+    This lesson does not cover the legal history. What matters is the difference between form and substance. On paper there is a sale today and a binding agreement to buy back later at a higher price. In substance it is a cash loan secured on the bond, and the price difference is the interest. Letting the paperwork hide that is one of the pitfalls above.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. How, specifically, does SOFR connect to the repo mechanism covered in this lesson?</summary>
     <div class="tl-answer">
-    SOFR (the Secured Overnight Financing Rate) is calculated directly from actual, large-volume overnight
-    Treasury repo transaction data, published daily by the Federal Reserve Bank of New York. It isn't a survey
-    or an estimate of borrowing costs the way LIBOR was — it's computed from real repo trades of exactly the
-    kind described in this lesson's mechanism and worked example. That's the concrete link to <a href="swap-curves-ois.html">Swap
-    Curves &amp; OIS Discounting</a>, where SOFR anchors the modern OIS discounting curve for collateralized
-    derivatives.
-    </div>
+    SOFR (the Secured Overnight Financing Rate) is calculated from a large volume of real overnight Treasury repo trades, the kind priced in the worked example. The New York Fed publishes it daily. It is not a survey or an estimate of borrowing costs, as LIBOR was. It then anchors the discounting curve in <a href="swap-curves-ois.html">Swap Curves &amp; OIS Discounting</a>.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>International Swaps and Derivatives Association (ISDA), ISDA SIMM methodology documentation — the official description of the sensitivity-based initial margin model for non-cleared derivatives referenced above.</li>
-    <li>CME Group, SPAN methodology overview — the official description of the scenario-based initial margin methodology used across CME-cleared and many other exchange-traded derivatives markets.</li>
-    <li>Federal Reserve Bank of New York, background materials on the Secured Overnight Financing Rate (SOFR) — the official description of how SOFR is constructed from Treasury repo transaction data, the same source referenced in <a href="swap-curves-ois.html">Swap Curves &amp; OIS Discounting</a>.</li>
-    <li>Basel Committee on Banking Supervision and the Board of the International Organization of Securities Commissions (IOSCO), "Margin requirements for non-centrally cleared derivatives" — the international regulatory framework underlying mandatory bilateral IM/VM exchange.</li>
-    <li>International Capital Market Association (ICMA), primers and guides on the European and global repo markets — a widely used practitioner reference on repo market mechanics, conventions, and terminology.</li>
+    <li>
+    International Swaps and Derivatives Association (ISDA), ISDA SIMM methodology documentation: the official description of the model.
+  </li>
+    <li>
+    CME Group, SPAN methodology overview: the official description of the scenario method.
+  </li>
+    <li>
+    Federal Reserve Bank of New York, background materials on the Secured Overnight Financing Rate (SOFR): how the rate is built from repo trades.
+  </li>
+    <li>
+    Basel Committee on Banking Supervision and the Board of the International Organization of Securities Commissions (IOSCO), "Margin requirements for non-centrally cleared derivatives": the international rules behind bilateral margin.
+  </li>
+    <li>
+    International Capital Market Association (ICMA), primers and guides on the European and global repo markets: a widely used practitioner reference.
+  </li>
   </ul>
   </details>
 

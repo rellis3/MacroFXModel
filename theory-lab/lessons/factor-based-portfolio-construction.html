@@ -17,18 +17,19 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Advanced Portfolio Construction · Portfolio Construction 3 of 4</div>
   <h1 class="tl-title">Factor-Based Portfolio Construction</h1>
-  <p class="tl-dek">Instead of estimating how every asset co-moves with every other asset directly, express each one's return as a handful of shared exposures — then build a portfolio by choosing how much of each exposure you actually want.</p>
+  <p class="tl-dek">
+    Describe each asset by a few shared traits, such as carry, momentum and value. Then build a portfolio by choosing how much of each trait you want.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT — theory only<!-- DESK:START -->, factors named here are not validated on this repo's OOS data<!-- DESK:END --></span>
-    <span>~23 min read</span>
+    <span>~18 min read</span>
     <span>Prereqs: PCA &amp; Factor Regimes, Alpha vs. Beta Separation</span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
   <div class="tl-callout">
-    <strong>Prefer pictures to prose?</strong> Try the <a href="factor-based-portfolio-construction-micro.html">Visual Guide</a> — the same ground covered here, broken into short interactive slides.
+    <strong>Prefer pictures to prose?</strong> Try the <a href="factor-based-portfolio-construction-micro.html">Visual Guide</a>: the same ground in short interactive slides.
   </div>
   <!-- CLASS:START -->
   <div class="tl-callout tl-class-callout">
@@ -38,12 +39,24 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>A factor model expresses each asset's return as \(r_i = \sum_k \beta_{ik} f_k + \varepsilon_i\) — a handful of shared factor exposures \(\beta_{ik}\) plus idiosyncratic noise — instead of estimating every pairwise covariance directly, which needs \(N(N-1)/2\) numbers that only grows worse as the universe gets larger.</li>
-      <li>The single-factor version of this is already covered in depth: the market-model regression from the Alpha vs. Beta Separation lesson is exactly \(K=1\) factor (the market itself). This lesson generalizes to \(K>1\) named factors and to <em>building a portfolio</em> from the exposures, not just measuring them after the fact.</li>
-      <li>Named FX/macro factor families — carry, momentum/trend, value — each come with real academic literature behind them (cited below)<!-- DESK:START -->, but citing that literature is not the same as this repo having validated any of them on its own out-of-sample data<!-- DESK:END -->.</li>
-      <li>Once exposures are estimated, portfolio-level factor exposure is just the weighted sum of asset-level exposures — so hitting a target profile ("long carry, neutral momentum") is a small linear system: solve for weights such that the weighted exposures match the target.</li>
-      <li>Worked example: a 2-asset, 2-factor system solved exactly for the weights that deliver a stated target exposure, with zero free parameters beyond the target itself.</li>
-      <li><strong>Real-world episode:</strong> the US value factor suffered by many measures its deepest and longest drawdown on record in 2018–2020; value-tilted books held exactly the exposure they solved for and earned exactly the factor's negative return, many investors cut near the low, and value rebounded from November 2020.<!-- DESK:START --> On this desk, the carry and trend baskets are underpowered and FX trend is null.<!-- DESK:END --></li>
+      <li>
+    A factor model explains each asset's return with a few shared drivers: \(r_i = \sum_k \beta_{ik} f_k + \varepsilon_i\). That needs far fewer numbers than measuring how every pair of assets moves together.
+  </li>
+      <li>
+    With one factor, the market, this is the model from the Alpha vs. Beta lesson. Here we use several factors, and <em>build a portfolio</em> from them.
+  </li>
+      <li>
+    The standard currency factors are carry, momentum and value. Each has real academic research behind it<!-- DESK:START -->, which is not the same as this repo having validated any of them on its own out-of-sample data<!-- DESK:END -->.
+  </li>
+      <li>
+    A portfolio's exposure to a factor is the weighted sum of its assets' exposures. So you can run it backwards: pick the exposure you want ("long carry, no momentum") and solve for the weights.
+  </li>
+      <li>
+    Worked example: two currency pairs, two factors, and the exact weights that hit the target.
+  </li>
+      <li>
+    <strong>Real-world episode:</strong> in 2018–2020 the US value factor had, by many measures, its deepest and longest losing run on record. Value funds held exactly the exposure they wanted and lost money with it. Many investors cut near the low, and value rebounded from November 2020.<!-- DESK:START --> On this desk, the carry and trend baskets are underpowered and FX trend is null.<!-- DESK:END -->
+  </li>
     </ul>
   </div>
 
@@ -105,28 +118,10 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    The PCA &amp; Factor Regimes lesson showed that a basket of correlated
-    instruments is often really a small number of common factors wearing many
-    costumes — and that PCA finds those factors <em>statistically</em>, purely
-    from the correlation structure of the data, with no economic story
-    attached to what a given component actually represents. The Alpha vs.
-    Beta Separation lesson showed the single-factor special case from the
-    other direction: regress a return stream against one specific, named
-    factor (the market) to split it into a slope (beta, cheap and hedgeable)
-    and an intercept (alpha, the part actually worth paying for).
+    Two earlier lessons lead here. PCA showed that many related assets are often driven by a few common factors, but it finds them <em>statistically</em>, with no name or story attached. Alpha vs. Beta took one named factor, the market, and split a return into the part it explains (beta) and the part it doesn't (alpha).
   </p>
   <p>
-    Factor-based portfolio construction sits between those two ideas and
-    extends both of them. Instead of PCA's statistically-discovered,
-    unnamed factors, it uses a small number of <em>named</em>, economically
-    motivated factors — carry, momentum, value are the standard FX/macro
-    trio. And instead of stopping at measuring one asset's exposure to one
-    factor (Alpha vs. Beta's market-model regression), it asks the next
-    question: given every asset's exposure to every named factor, what
-    weights across the basket deliver the overall factor profile you
-    actually want? That's a fundamentally different, cheaper parameter
-    problem than estimating a full covariance matrix directly, and it's the
-    idea developed step by step below.
+    This lesson uses a few <em>named</em> factors with an economic reason behind them. For currencies the usual three are carry, momentum and value. Then it asks: if you know every asset's exposure to every factor, what weights give the mix you want?
   </p>
 
   <div class="tl-box intuition">
@@ -134,22 +129,8 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>Describe a fruit basket by ripeness and sweetness, not fruit by fruit</h3>
     <p>
-      Imagine describing every possible pair of fruits in a basket by how
-      similar they are to each other — apple-to-orange, apple-to-banana,
-      orange-to-banana, and so on for every pair — an approach that gets
-      unmanageable fast as the basket grows, and tells you nothing about
-      <em>why</em> two fruits happen to be similar. The alternative:
-      describe each fruit along a small number of shared, meaningful
-      dimensions — how sweet, how ripe, how acidic — and any two fruits'
-      similarity falls straight out of comparing those few numbers, with a
-      story attached to why. A factor model does exactly this for asset
-      returns: instead of one number per pair of assets (an unstructured,
-      ever-growing pile of pairwise covariances), it uses a handful of
-      per-asset numbers — how much carry exposure, how much momentum
-      exposure, how much value exposure — from which every pairwise
-      relationship can be reconstructed, cheaply, and with an economic
-      story behind each dimension.
-    </p>
+    You could describe a fruit basket by comparing every pair: apple with orange, apple with banana, and so on. That list gets long fast, and it never says <em>why</em> two fruits are alike. Or you could score each fruit on a few traits, such as sweet, ripe and acidic. Now any two can be compared from their scores. A factor model does this for assets. Each gets a score for carry, momentum and value, and those scores tell you how any pair should move together.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 02</span></div>
@@ -186,27 +167,14 @@
       <div class="tl-step-body">
         <h4>The factor model — return as a sum of shared exposures</h4>
         <p>
-          Generalize the Alpha vs. Beta Separation lesson's single-factor
-          market model to \(K\) named factors:
-        </p>
+    With \(K\) named factors, the return of asset \(i\) is:
+  </p>
         <div class="tl-math">\[ r_i = \sum_{k=1}^{K} \beta_{ik}\, f_k + \varepsilon_i \]</div>
-        <div class="tl-eq-break">
-          <div class="tl-eq-chip c1"><code>r_i</code><span>asset i's return</span></div>
-          <div class="tl-eq-chip c2"><code>β_ik</code><span>asset i's exposure (loading) to factor k</span></div>
-          <div class="tl-eq-chip c3"><code>f_k</code><span>factor k's own return/realization that period</span></div>
-          <div class="tl-eq-chip c4"><code>ε_i</code><span>idiosyncratic return — whatever the named factors don't explain</span></div>
-        </div>
+        
         <p>
-          Setting \(K=1\) and \(f_1 = r_m - r_f\) (the market's excess
-          return) recovers exactly the Alpha vs. Beta Separation lesson's
-          single-index model — that lesson is this one's \(K=1\) special
-          case, not a different idea.
-        </p>
+    \(f_k\) is what factor \(k\) earned in the period. \(\beta_{ik}\) is the <strong>loading</strong>: how strongly asset \(i\) responds to it. \(\varepsilon_i\) is whatever the factors don't explain. With one factor, the market's return above the risk-free rate, this is the Alpha vs. Beta model.
+  </p>
 
-        <div class="tl-eli5">
-          <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-          <p>Instead of describing every person in a room by how they relate to every other person individually, you describe each person by a few shared traits — how tall, how loud, how funny — and any two people's relationship falls right out of comparing those traits. A factor model does the same thing for an asset's return: instead of one number for every possible pair of assets, use a handful of shared "traits" (carry, momentum, value) per asset.</p>
-        </div>
       </div>
     </div>
     <div class="tl-step">
@@ -214,34 +182,14 @@
       <div class="tl-step-body">
         <h4>Why this is a parameter-count win</h4>
         <p>
-          Estimating a full covariance matrix directly for \(N\) assets needs
-          \(N(N-1)/2\) distinct pairwise covariances (plus \(N\) variances) —
-          for a 30-instrument FX universe, 435 numbers, every one of them a
-          noisy sample estimate. A \(K\)-factor model instead needs only
-          \(N \times K\) loadings, a \(K\times K\) factor covariance matrix,
-          and \(N\) idiosyncratic variances:
-        </p>
+    To describe directly how \(N\) assets move together you need \(N(N-1)/2\) pairwise covariances, plus \(N\) variances. For 30 currency pairs that is 435 covariances, each a noisy estimate. A factor model builds the whole covariance matrix \(\Sigma\) from three smaller pieces:
+  </p>
         <div class="tl-math">\[ \Sigma = B\, F\, B^\top + D \]</div>
-        <div class="tl-eq-break">
-          <div class="tl-eq-chip c1"><code>B</code><span>the N×K loadings matrix — row i is asset i's exposure to every factor</span></div>
-          <div class="tl-eq-chip c2"><code>F</code><span>the K×K factor covariance matrix — how the factors themselves co-move</span></div>
-          <div class="tl-eq-chip c3"><code>D</code><span>N×N diagonal matrix of idiosyncratic variances — assumed uncorrelated across assets once factors are removed</span></div>
-        </div>
+        
         <p>
-          With \(N=30\) and \(K=3\) (carry, momentum, value), that's
-          \(30\times3=90\) loadings, \(3\times4/2=6\) factor
-          covariance terms, and 30 idiosyncratic variances — 126 numbers
-          total, versus 435 for the direct approach, and the ones that
-          remain (loadings, factor covariances) are typically far more
-          stable to estimate than 435 individually noisy pairwise
-          covariances, because every asset's loading estimate is pooling
-          information from the same underlying factor return series.
-        </p>
+    \(B\) holds the loadings, \(F\) says how the factors move together, and \(D\) holds each asset's leftover variance. With 30 assets and 3 factors that is \(30\times3=90\) loadings, \(3\times4/2=6\) factor terms and 30 leftover variances: 126 numbers. They are also usually steadier than the 435, because every asset is measured against the same few factors.
+  </p>
 
-        <div class="tl-eli5">
-          <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-          <p>Keeping track of how every guest at a huge party gets along with every other guest is a nightmare that explodes as more guests show up. But if you just note each guest's few defining traits, you can guess how any two get along from those traits alone — way fewer numbers to keep track of, and they're more reliable too, since they're built from broad, shared patterns rather than one noisy guess per pair.</p>
-        </div>
       </div>
     </div>
     <div class="tl-step">
@@ -249,21 +197,18 @@
       <div class="tl-step-body">
         <h4>Portfolio-level exposure — a weighted sum</h4>
         <p>
-          Once every asset's factor loadings are known, a portfolio's
-          exposure to any factor is simply the weighted sum of its
-          constituents' loadings to that factor:
-        </p>
+    Once you know each asset's loadings, the portfolio's exposure to a factor is a weighted sum:
+  </p>
         <div class="tl-math">\[ B_p = w^\top B, \qquad \text{i.e. } B_{p,k} = \sum_i w_i\, \beta_{ik} \]</div>
         <p>
-          This is the same weighted-sum logic as portfolio expected return
-          in the Markowitz lesson (\(E[R_p]=w^\top\mu\)) — nothing more
-          exotic than a dot product, just applied to factor loadings
-          instead of expected returns.
-        </p>
+    The weights \(w_i\) say how much you hold of each asset. The Markowitz lesson works out a portfolio's expected return in the same way.
+  </p>
 
         <div class="tl-eli5">
           <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-          <p>If each ingredient in a recipe has a "spiciness" rating, the spiciness of the whole dish is just how much of each ingredient you use, multiplied by its own spiciness, added up. A portfolio's exposure to a factor works exactly the same way — multiply each asset's amount held by its own factor rating and add it all up.</p>
+          <p>
+    If each ingredient has a "spiciness" score, the spiciness of the dish is the amount of each ingredient times its score, added up. Next we go the other way: "I want a dish exactly this spicy and this salty. How much of each ingredient do I need?"
+  </p>
         </div>
       </div>
     </div>
@@ -272,53 +217,15 @@
       <div class="tl-step-body">
         <h4>Solving for a target exposure profile</h4>
         <p>
-          Turn Step 3 around: instead of computing a portfolio's exposure
-          from its weights, specify the exposure you <em>want</em> — a
-          target vector \(q\) (e.g. "carry exposure +1.0, momentum exposure
-          0.0") — and solve for the weights that deliver it:
-        </p>
+    Now turn it around. Choose the exposure you <em>want</em>, called \(q\), for example carry +1.0 and momentum 0.0. Then solve for the weights:
+  </p>
         <div class="tl-math">\[ B^\top w = q \]</div>
-        <div class="tl-eq-break">
-          <div class="tl-eq-chip c1"><code>B^T</code><span>the K×N transposed loadings matrix — one row per factor</span></div>
-          <div class="tl-eq-chip c2"><code>w</code><span>the unknown weight vector being solved for</span></div>
-          <div class="tl-eq-chip c3"><code>q</code><span>the target exposure profile — one entry per factor</span></div>
-        </div>
+        
         <p>
-          With exactly as many assets as factors (\(N=K\)) and a
-          non-singular \(B^\top\), this is a square linear system with one
-          exact solution — the worked example below solves precisely this
-          case. With more assets than factors (\(N>K\), the realistic case),
-          the system is underdetermined — many weight vectors hit the same
-          target exposure — and the remaining freedom is typically used to
-          add a second objective on top (minimize idiosyncratic risk, cap
-          position sizes, or hold the smallest total notional that still
-          hits the target), turning Step 4 into a small constrained
-          optimization rather than a single linear solve.
-        </p>
+    With as many assets as factors there is normally one exact answer, as in the example below. With more assets than factors, which is the usual case, many sets of weights hit the target. You then need a second rule to choose one: the least leftover risk, the smallest positions, or a cap on each position.
+  </p>
 
-        <div class="tl-eli5">
-          <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-          <p>This flips the previous idea around: instead of asking "how spicy is this dish," you start from "I want a dish that's exactly this spicy and exactly this salty" and work backward to figure out how much of each ingredient to use. With exactly as many ingredients as flavors you're targeting, there's usually one exact answer; with more ingredients than flavors, many different recipes hit the same taste, and you need some other rule to pick just one.</p>
-        </div>
       </div>
-    </div>
-  </div>
-
-  <div class="tl-formula-parts">
-    <div class="tl-fp blue">
-      <div class="tl-fp-term">r_i = Σ β_ik f_k + ε_i</div>
-      <div class="tl-fp-name">The factor model</div>
-      <div class="tl-fp-desc">Return as a sum of shared exposures plus idiosyncratic noise</div>
-    </div>
-    <div class="tl-fp amber">
-      <div class="tl-fp-term">B_p = w^T B</div>
-      <div class="tl-fp-name">Portfolio exposure</div>
-      <div class="tl-fp-desc">Weighted sum of constituents' loadings — the same weighted-average logic as portfolio expected return</div>
-    </div>
-    <div class="tl-fp green">
-      <div class="tl-fp-term">B^T w = q</div>
-      <div class="tl-fp-name">Target-hitting weights</div>
-      <div class="tl-fp-desc">Solve for the weights that deliver a chosen exposure profile</div>
     </div>
   </div>
 
@@ -381,20 +288,17 @@
           <span class="tl-live" id="fp-target-val">+1.00</span>
         </div>
         <input type="range" id="fp-target-slider" min="0" max="200" step="5" value="100">
-        <div class="tl-hint">AUDUSD's loadings (carry +1.0, momentum +0.2) and USDJPY's loadings (carry -0.8, momentum +0.6) are fixed — real illustrative numbers, not estimated from data here. The two weights shown are the exact solution to the 2×2 linear system B^T w = q, solved live as you move the slider — momentum stays pinned at zero (neutral) throughout, by construction.</div>
+        <div class="tl-hint">
+    The loadings are fixed illustrative numbers, not estimates from data: AUDUSD carry +1.0 and momentum +0.2, USDJPY carry -0.8 and momentum +0.6. The weights are solved as you move the slider, and momentum stays at zero.
+  </div>
       </div>
     </div>
     <div class="tl-readout">
       Check: solved weights re-deliver target exposure exactly — carry ≈ <b id="fp-check-carry">1.00</b>, momentum ≈ <b id="fp-check-mom">0.00</b>
     </div>
     <div class="tl-chart-caption">
-      Left panel: two assets' fixed factor loadings on carry and momentum.
-      Right panel: the portfolio weights that exactly deliver the slider's
-      target carry exposure while holding momentum exposure neutral —
-      solved from \(B^\top w = q\) with real 2×2 linear algebra, not a
-      canned illustration. Drag the slider and watch both solved weights
-      scale together to keep hitting the target exactly.
-    </div>
+    Left: each pair's loadings on carry (blue) and momentum (green). Right: the weights that deliver the carry exposure on the slider with no momentum. Move the slider and both weights grow or shrink together.
+  </div>
     <script>
     (function(){
       var slider = document.getElementById('fp-target-slider');
@@ -451,27 +355,15 @@
     <div class="tl-box-label">Worked example</div>
     <h3>Solving the 2×2 system by hand</h3>
     <p>
-      Two factors — carry (\(C\)) and momentum (\(M\)) — and two assets:
-      AUDUSD with loadings \((C_1, M_1) = (1.0, 0.2)\), USDJPY with loadings
-      \((C_2, M_2) = (-0.8, 0.6)\). Target profile: long carry at exactly
-      \(+1.0\), momentum-neutral (\(0.0\)). Solving \(B^\top w = q\):
-    </p>
+    Two factors, carry (\(C\)) and momentum (\(M\)), and two assets. AUDUSD has loadings \((C_1, M_1) = (1.0, 0.2)\). USDJPY has \((C_2, M_2) = (-0.8, 0.6)\). The target is carry \(+1.0\) and momentum \(0.0\). Write one equation for each factor:
+  </p>
     <div class="tl-math">\[ \begin{cases} 1.0\,w_1 - 0.8\,w_2 = 1.0 \\ 0.2\,w_1 + 0.6\,w_2 = 0.0 \end{cases} \]</div>
     <p>
-      From the second equation, \(w_1 = -3w_2\). Substituting into the
-      first: \(-3w_2 - 0.8w_2 = 1.0 \Rightarrow -3.8w_2 = 1.0 \Rightarrow
-      w_2 = -0.263\), so \(w_1 = 0.789\). Checking both equations: carry
-      \(=0.789(1.0) + (-0.263)(-0.8) = 0.789+0.211=1.000\) ✓; momentum
-      \(=0.789(0.2)+(-0.263)(0.6)=0.158-0.158=0.000\) ✓.
-    </p>
+    The second equation gives \(w_1 = -3w_2\). Put that into the first: \(-3w_2 - 0.8w_2 = 1.0\), so \(-3.8w_2 = 1.0\), \(w_2 = -0.263\) and \(w_1 = 0.789\). Check carry: \(0.789(1.0) + (-0.263)(-0.8) = 0.789+0.211=1.000\) ✓. Check momentum: \(0.789(0.2)+(-0.263)(0.6)=0.158-0.158=0.000\) ✓.
+  </p>
     <p>
-      The target ("long carry, neutral momentum") is delivered by going
-      <strong>long AUDUSD at 78.9% of notional and short USDJPY at 26.3% of
-      notional</strong> — the short USDJPY leg exists specifically to cancel
-      out the momentum exposure AUDUSD's own carry position would otherwise
-      bring along with it, since AUDUSD isn't a pure carry instrument on its
-      own (it carries a small positive momentum loading too).
-    </p>
+    So you go <strong>long AUDUSD at 78.9% and short USDJPY at 26.3%</strong> of the portfolio's size. Why the short? AUDUSD brings a little momentum along with its carry, and the USDJPY short cancels it.
+  </p>
   </div>
 
   <div class="tl-fade">
@@ -496,11 +388,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>The same 2×2 solve, live — change any loading below</h3>
     <p>
-      Starts on the worked example's exact loadings, still targeting long
-      carry at \(+1.0\) and momentum-neutral (\(0.0\)). Edit any loading and
-      the solved weights \(w_1\) (AUDUSD), \(w_2\) (USDJPY) recalculate
-      instantly by solving \(B^\top w = q\) directly.
-    </p>
+    Starts on the worked example, with the same target. Change any loading and both weights update. If det(B) reaches zero, the two pairs' loadings point along the same line and there is no single answer.
+  </p>
     <div class="tl-predict" data-answer="100" data-tol="3" data-unit="%">
       <div class="tl-predict-q"><strong>Predict first.</strong> AUDUSD needs a short USDJPY leg only because its momentum loading is 0.2. Suppose AUDUSD were pure carry, with momentum loading \(M_1 = 0\). What would the AUDUSD weight \(w_1\) be? Lock in a guess, then set \(M_1\) to 0 below to check.</div>
       <div class="tl-predict-reveal"><p><strong>100%.</strong> With \(M_1 = 0\), \(\det(B) = 1.0 \times 0.6 - (-0.8)(0) = 0.6\), so \(w_1 = 0.6 / 0.6 = 1\) and \(w_2 = 0\). Nothing needs cancelling, so the USDJPY leg disappears and AUDUSD alone delivers carry +1.0. Now try \(M_1 = 0.4\) and watch the short USDJPY leg grow to cancel the extra momentum.</p></div>
@@ -538,62 +427,31 @@
     <div class="tl-box-label">Real-world trading scenario</div>
     <h3>Building a "long carry, neutral momentum" sleeve across five pairs</h3>
     <p>
-      A macro desk wants a specific factor profile for its FX sleeve this
-      quarter: meaningful long exposure to the carry factor (betting the
-      historical high-minus-low-interest-rate-differential premium persists),
-      but explicitly no directional bet on momentum/trend, because the desk
-      has a separate momentum book already carrying that risk and doesn't
-      want to double up. With loadings estimated for five candidate pairs on
-      both factors, the construction problem is exactly Step 4 generalized
-      to \(N=5>K=2\): infinitely many weight combinations hit the target
-      carry-long, momentum-neutral profile exactly, so the desk adds a
-      second, practical objective — say, minimize each pair's remaining
-      idiosyncratic risk, or cap any single pair's weight — to pick one
-      specific solution out of that whole family.
-    </p>
+    A desk wants long exposure to carry, betting that high-interest-rate currencies keep earning a premium. It wants no momentum, because another book already holds that. It has loadings for five pairs. Five weights and only two targets means endless combinations hit the target. So the desk adds a second goal, such as the least leftover risk or a cap on any one pair, to pick one.
+  </p>
     <p>
-      The mechanical exposure-matching part of this is exactly the linear
-      algebra above; the part that actually determines whether the sleeve
-      makes money is whether carry and momentum, as estimated for these five
-      specific pairs over this specific period, are real, persistent
-      factors and not noise — a separate, harder question the next section
-      is honest about.
-    </p>
+    Hitting the exposure is only the linear algebra above. Whether the portfolio makes money depends on a harder question: are carry and momentum, as measured for these pairs over this period, real and lasting, or just noise?
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>It actually happened: the "value winter", 2018–2020</h2>
   <p>
-    Step 4 delivers a factor exposure exactly: solve \(B^\top w = q\) and the book holds the tilt you asked for. What it
-    cannot deliver is the factor's <em>return</em>. The value factor, one of the three this lesson names, spent the
-    years up to 2020 showing how long a documented premium can be negative, and what that does to the people holding it.
+    Solving \(B^\top w = q\) gives you the exposure. It cannot give you the factor's <em>return</em>. In the years up to 2020 value showed how long a well-documented premium can be negative, and what that does to the people holding it.
   </p>
 
   <div class="tl-story" id="story-1">
     <div class="tl-story-label">It actually happened</div>
     <h3>The best-documented premium, and its worst run on record</h3>
     <p>
-      Value, buying what is cheap on a fundamental anchor and selling what is expensive, is one of the oldest and most
-      studied factors in finance. In equities it is the Fama–French "HML" factor; in currencies it is the real-exchange-rate
-      anchor from the PPP lesson; and Asness, Moskowitz &amp; Pedersen (2013), cited in this lesson, found it across
-      eight asset classes. By the late 2010s a large amount of money ran deliberate value tilts, built exactly the way this
-      lesson builds a target exposure.
-    </p>
+    Value means buying what is cheap on some fundamental measure and selling what is expensive. It is one of the oldest and most studied factors. In shares it is the Fama–French "HML" factor. In currencies it is the real exchange rate from the PPP lesson. Asness, Moskowitz &amp; Pedersen (2013) studied it across eight asset classes. By the late 2010s a lot of money held a deliberate value tilt.
+  </p>
     <p>
-      Then value stopped paying, for years. US value stocks lagged growth stocks through most of the 2010s, and the
-      lag became severe in 2018–2020 as large technology companies kept rising and cheap stocks kept getting cheaper.
-      In 2020 the gap widened again as the pandemic favoured exactly the companies already priced as expensive. By
-      many measures it was the deepest and longest drawdown in the value factor's recorded history, which in US equities
-      goes back to the 1920s. The causes are still argued over: very low interest rates helping long-duration growth
-      companies, intangible assets that book value does not capture, or simply a large, rare run of bad luck.
-    </p>
+    Then value stopped paying. US value stocks lagged growth stocks through most of the 2010s, and the gap became severe in 2018–2020 as large technology companies kept rising. In 2020 the pandemic favoured the companies already priced as expensive. By many measures it was the factor's deepest and longest drawdown on record, and the US record goes back to the 1920s. The causes are still debated: very low interest rates, assets that book value doesn't capture, or a rare run of bad luck.
+  </p>
     <p style="margin-bottom:0">
-      The cost was paid in clients as well as returns. Quant managers known for value tilts saw large outflows; AQR, whose
-      founders co-wrote the "everywhere" paper this lesson cites, saw its assets under management fall substantially and
-      published papers defending the factor while it lost. Then, on 9 November 2020, Pfizer announced its vaccine trial
-      results, and value had one of its sharpest one-day reversals in years. It went on to outperform through 2021 and
-      2022. Investors who had cut their tilt near the bottom missed the turn.
-    </p>
+    Clients left too. AQR, whose founders co-wrote the "everywhere" paper, saw its assets fall substantially. On 9 November 2020 Pfizer announced its vaccine results, and value had one of its sharpest one-day reversals in years. It went on to outperform through 2021 and 2022. Investors who had cut near the bottom missed the turn.
+  </p>
   </div>
 
   <div class="tl-chain">
@@ -608,23 +466,12 @@
     <div class="tl-chain-link end"><b>Outcome</b>The record drawdown, then the November 2020 rebound, caught by those who stayed</div>
   </div>
   <p>
-    The link marked ★ is this lesson's concept. \(B_p = w^\top B\) did its job perfectly: the exposure was there. The
-    lesson's model is \(r_i = \sum_k \beta_{ik} f_k + \varepsilon_i\), and nothing in it says \(f_k\) must be positive
-    over any horizon an investor can sit through.
+    The construction did its job: the exposure was there. But nothing in \(r_i = \sum_k \beta_{ik} f_k + \varepsilon_i\) says that \(f_k\), the factor's return, must be positive over a period you can sit through.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>You built a lunchbox that is exactly "half apples, half carrots", because apples have been the tastiest fruit for a hundred years. Your lunchbox was built perfectly. But for a few years apples tasted bad, and lots of kids swapped their apples away. Just after they did, apples got tasty again. Building the box right is not the same as the apples being good this year.</p>
-  </div>
 
   <h3>Where the textbook version breaks</h3>
   <p>
-    The factor model treats each \(f_k\) as a return series with a stable positive mean that a long enough history
-    reveals. The value winter broke that in two ways. The premium's sign was negative for longer than most investors'
-    patience or most backtests' out-of-sample windows, so "a long history says it works" and "it will work over my
-    horizon" came apart. And factor returns are not independent of who holds them: crowding and outflows from the
-    factor's own holders made the drawdown deeper, which is the pitfall above about crowding and decay, seen in real money.
+    The textbook treats a factor as having a stable positive average that a long history reveals. The value winter broke that in two ways. The factor lost for longer than most investors' patience, and longer than most out-of-sample tests. So "a long history says it works" is not "it will work while I hold it". And a factor's return depends on who else holds it: crowding, then forced selling by its own holders, made the losses deeper.
   </p>
 
   <!-- DESK:START -->
@@ -634,7 +481,7 @@
     The incumbents themselves: <strong>trend −0.16 out of sample; carry +0.61, which is 1.5 SE</strong> and sits in the
     2021-26 rate-divergence era (in-sample −0.12). On 7 USD crosses over 5.7 years the Sharpe SE is 0.41, so neither a
     real premium nor its absence can be established, and the carry basket's out-of-sample Sharpe is not to be cited as
-    an edge. Value has not been tested here at all.</span>
+    an edge. Value has not been tested here at all. <em>A code audit on 2026-10-31 did not confirm this result, so treat it as unverified.</em></span>
   </div>
   <!-- DESK:END -->
   <!-- DESK:START --><div class="tl-desktool">🛠 On the desk: <a href="../../fx-factor-v2.html">FX Factor Book v2</a> shows the desk's carry and trend factor baskets against their pre-registered gates, out of sample; it is this lesson's construction run on real loadings.</div><!-- DESK:END -->
@@ -644,7 +491,7 @@
     <span class="tl-verdict-tag">Desk test: nothing found</span>
     <span><strong>trend-following-fx: "momentum everywhere" did not show up in this desk's FX-only basket.</strong>
     FX-only basket: null, verified not-a-bug with an independent rebuild. Broad multi-asset: modest (~0.3 OOS), barely
-    beating buy-and-hold. A trend reading on an FX pair here describes the past, not the next month.</span>
+    beating buy-and-hold. A trend reading on an FX pair here describes the past, not the next month. <em>A code audit on 2026-10-31 did not confirm this result, so treat it as unverified.</em></span>
   </div>
   <!-- DESK:END -->
 
@@ -657,41 +504,33 @@
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-    The three factor families named in the TL;DR are each backed by real,
-    peer-reviewed FX/macro literature — stated here as the literature's
-    finding<!-- DESK:START -->, explicitly not as something this repo has re-tested and
-    confirmed on its own out-of-sample data<!-- DESK:END -->:
+    Each of the three has published, peer-reviewed research behind it. These are the papers' findings<!-- DESK:START -->, not something this repo has confirmed on its own out-of-sample data<!-- DESK:END -->.
   </p>
   <div class="tl-icard-grid">
     <div class="tl-icard">
       <div class="tl-icon-badge blue">💰</div>
       <h4>Carry</h4>
-      <p>Sort currencies by interest-rate differential; historically, high-rate currencies have offered a premium over low-rate ones, compensated (the literature argues) by exposure to global FX volatility risk — Menkhoff, Sarno, Schmeling &amp; Schrimpf (2012).</p>
+      <p>
+    Rank currencies by interest rate. Historically, high-rate currencies have earned a premium over low-rate ones. Menkhoff, Sarno, Schmeling &amp; Schrimpf (2012) argue it pays for the risk of jumps in global currency volatility.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">📈</div>
       <h4>Momentum / trend</h4>
-      <p>Currencies (and other assets) that have recently trended tend to keep trending over intermediate horizons — one of the "everywhere" asset classes in Asness, Moskowitz &amp; Pedersen (2013)'s cross-asset momentum study.</p>
+      <p>
+    Currencies and other assets that have been trending tend to keep trending over intermediate horizons: Asness, Moskowitz &amp; Pedersen (2013).
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">⚖️</div>
       <h4>Value</h4>
-      <p>Currencies that look cheap relative to a real-exchange-rate-deviation anchor tend to outperform over long horizons — the same framing the Purchasing Power Parity lesson develops in depth, and the value leg of Asness, Moskowitz &amp; Pedersen (2013)'s "everywhere" study.</p>
+      <p>
+    Currencies that look cheap against their real exchange rate tend to do better over long horizons. The PPP lesson covers this, and so do Asness, Moskowitz &amp; Pedersen (2013).
+  </p>
     </div>
   </div>
   <p>
-    Real multi-factor FX portfolios at systematic macro funds are typically
-    built exactly along the Step 4 path: estimate loadings for a broad
-    instrument universe against each named factor, then solve (or optimize)
-    for the weights that deliver a chosen combined exposure profile, often
-    layering a risk-based sizing rule (like the previous two lessons' risk
-    parity or hierarchical risk parity) on top of the factor-tilted weights
-    rather than using raw factor exposure alone as the final sizing rule.<!-- DESK:START -->
-    <strong>Citing this literature is not the same claim as this repo having
-    validated carry, momentum, or value on its own instrument universe and
-    time period</strong> — the academic record for these factors is real and
-    substantial, but whether they hold up, net of realistic costs, on this
-    project's own data is a separate, untested question.<!-- DESK:END -->
+    Systematic macro funds typically follow the steps above. They estimate loadings for many instruments and solve for the weights that give the mix they want. Then they often add a risk-based sizing rule, such as risk parity from the earlier lessons.<!-- DESK:START --> <strong>Citing this research is not the same as this repo having validated carry, momentum or value on its own instruments and period</strong>, after realistic costs. That is a separate, untested question.<!-- DESK:END -->
   </p>
 
   <div class="tl-box pitfall">
@@ -699,38 +538,17 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where factor-based construction goes wrong in practice</h3>
     <p>
-      <strong>Loadings are estimated, not known.</strong> Every \(\beta_{ik}\)
-      in this lesson's equations is itself a regression estimate with its
-      own standard error — exactly the same caveat the Alpha vs. Beta
-      Separation lesson raises about a single beta estimate, just now
-      multiplied across every asset and every factor. A target-hitting
-      weight solve built on noisy loadings delivers the target exposure
-      only as accurately as those loadings were actually estimated.
-    </p>
+    <strong>Loadings are estimates.</strong> Every \(\beta_{ik}\) comes from a regression with its own error. The solved weights hit the target only as accurately as the loadings were measured.
+  </p>
     <p>
-      <strong>Factor definitions are not standardized across providers.</strong>
-      "Momentum" or "value," computed with a different lookback window,
-      universe, or normalization, can produce meaningfully different factor
-      return series and loadings — there is no single, universally agreed
-      construction, unlike, say, a market-cap-weighted equity index.
-    </p>
+    <strong>Definitions differ.</strong> "Momentum" or "value" can be built with a different look-back, set of assets or scaling. The returns and loadings can then differ noticeably. There is no single agreed version.
+  </p>
     <p>
-      <strong>Crowding and factor decay.</strong> A factor's historical
-      premium reflects the compensation investors demanded for a risk (or
-      the inefficiency they exploited) at the time it was documented; as
-      more capital chases the same factor, the premium can compress —
-      exactly the kind of drift this whole site's in-sample-vs-OOS discipline
-      exists to catch, and exactly why this lesson refuses to claim these
-      factors are validated here.
-    </p>
+    <strong>Crowding and decay.</strong> As more money chases a factor, its premium can shrink. A past premium must be checked on data the original study never saw.
+  </p>
     <p>
-      <strong>The underdetermined case hides an implicit second objective.</strong>
-      When \(N>K\), "solve for the weights hitting the target" is really
-      "pick one solution from an entire family that all hit the target
-      equally well" — whatever tiebreaker gets used (minimum notional,
-      minimum idiosyncratic risk, position caps) is itself a real modeling
-      choice that changes the resulting portfolio, not a neutral default.
-    </p>
+    <strong>Forgetting the second rule.</strong> With more assets than factors, many portfolios hit the target. The rule that picks one, such as smallest positions or least leftover risk, is a real choice that changes what you hold.
+  </p>
   </div>
 
   <div class="tl-drill" data-date="2020-10-30">
@@ -749,13 +567,25 @@
   <div class="tl-section-mark"><span>Section 05</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>A factor model trades pairwise covariances for shared exposures.</strong> \(r_i = \sum_k \beta_{ik}f_k + \varepsilon_i\) needs \(N\times K\) loadings instead of \(N(N-1)/2\) pairwise covariances — a real parameter-count win that grows with the universe size.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The single-factor market model is this lesson's \(K=1\) special case.</strong> Alpha vs. Beta Separation already covers it in depth; this lesson generalizes to named, multi-factor exposures.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Portfolio-level exposure is a weighted sum, \(B_p = w^\top B\).</strong> Hitting a target exposure profile is solving \(B^\top w = q\) — a small linear system when \(N=K\), a constrained optimization when \(N>K\).</span></div>
-    <!-- DESK:START --><div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Citing carry/momentum/value literature is not validating them here.</strong> Menkhoff et al. (2012) and Asness, Moskowitz &amp; Pedersen (2013) are real, peer-reviewed findings — not evidence that these factors work on this repo's own instruments and time period.</span></div><!-- DESK:END -->
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Loadings are estimates, not facts.</strong> A target-hitting weight solve is only as good as the \(\beta_{ik}\) estimates feeding it, each with its own standard error.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>A factor model replaces pairwise covariances with shared exposures.</strong> For 30 assets and 3 factors: 126 numbers instead of 435, and the saving grows with more assets.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>The market model is the one-factor case.</strong> This lesson adds more factors, with names.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Portfolio exposure is a weighted sum, \(B_p = w^\top B\).</strong> To hit a target, solve \(B^\top w = q\). With more assets than factors you also need a second rule.</span>
+  </div>
+    <!-- DESK:START --><div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Citing research on carry, momentum and value does not validate them here.</strong> Those are real, peer-reviewed findings, but not evidence about this repo's own instruments and period.</span>
+  </div><!-- DESK:END -->
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Loadings are estimates, not facts.</strong> The solved weights are only as good as the \(\beta_{ik}\) behind them.</span>
+  </div>
     <!-- DESK:START --><div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>Not built or validated in this repo.</strong> No factor loadings are estimated, and no factor-tilted portfolio has been backtested, here.</span></div><!-- DESK:END -->
-    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>Delivering the exposure is not delivering the premium (the value winter).</strong> Value-tilted books held exactly the tilt they solved for through value's deepest drawdown on record, 2018–2020, and many holders cut before the November 2020 rebound.<!-- DESK:START --> Here, the carry and trend baskets are underpowered (trend −0.16 OOS, carry +0.61 at 1.5 SE) and FX trend tested null.<!-- DESK:END --></span></div>
+    <div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>Getting the exposure is not getting the premium.</strong> Value funds held exactly the tilt they solved for through the factor's deepest drawdown on record, and many investors cut before the November 2020 rebound.<!-- DESK:START --> Here, the carry and trend baskets are underpowered (trend −0.16 OOS, carry +0.61 at 1.5 SE) and FX trend tested null.<!-- DESK:END --></span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 06</span></div>
@@ -763,48 +593,54 @@
   <details class="tl-quiz">
     <summary>Q1. Why does a K-factor model need far fewer parameters than estimating a full covariance matrix directly, once the universe is large?</summary>
     <div class="tl-answer">
-      Direct covariance estimation needs one number per pair of assets, \(N(N-1)/2\), which grows roughly with the square of the universe size. A K-factor model instead needs \(N\times K\) loadings, a \(K\times K\) factor covariance matrix, and N idiosyncratic variances — growing linearly in N for fixed K. For a 30-asset universe and 3 factors, that's 126 numbers instead of 435, and the gap widens further as N grows.
-    </div>
+    Direct estimation needs a number for every pair, \(N(N-1)/2\), which grows roughly with the square of the number of assets. A factor model needs \(N\times K\) loadings, a small matrix for the factors, and one leftover variance per asset, which grows in step with \(N\). For 30 assets and 3 factors that is 126 numbers instead of 435.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. How does this lesson's factor model relate to the Alpha vs. Beta Separation lesson's market-model regression?</summary>
     <div class="tl-answer">
-      They are the same equation at different values of K. Setting K=1 and letting the single factor f_1 be the market's excess return recovers exactly \(r_i - r_f = \alpha_i + \beta_i(r_m-r_f) + \varepsilon_i\) — the market-model regression is this lesson's one-factor special case, not a separate framework.
-    </div>
+    It is the same equation with a different number of factors. Set \(K=1\) and let the one factor be the market's excess return, and you get \(r_i - r_f = \alpha_i + \beta_i(r_m-r_f) + \varepsilon_i\). The market model is the one-factor case.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. Given two assets and two factors, why does solving for a target exposure profile have exactly one solution, while five assets and two factors has infinitely many?</summary>
     <div class="tl-answer">
-      With N=K, the system B^T w = q is square — as many equations as unknowns — and, provided B^T is non-singular, has exactly one solution, the same way a 2x2 system of linear equations pins down exactly one (x,y). With N=5 and K=2, there are only 2 equations but 5 unknown weights, so the system is underdetermined: an entire 3-dimensional family of weight vectors all satisfy the same 2 target-exposure equations, and picking one specific member of that family requires an additional criterion beyond just hitting the target.
-    </div>
+    Two assets and two factors give two equations and two unknowns, which normally has exactly one answer (as long as \(B^\top\) is non-singular, meaning the two equations are not copies of each other). Five assets and two factors give two equations and five unknowns. Many sets of weights satisfy both, so you need another rule to choose one.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. In the worked example, why is USDJPY given a short (negative) weight rather than being left out of the portfolio entirely?</summary>
     <div class="tl-answer">
-      AUDUSD alone, at whatever size needed to hit +1.0 carry exposure, would also bring along an unwanted positive momentum exposure (its 0.2 momentum loading, scaled by that same large weight). The short USDJPY position is sized specifically to cancel that unwanted momentum exposure — USDJPY's own momentum loading (0.6) times its solved weight (-0.263) offsets AUDUSD's momentum contribution exactly, which is why momentum exposure comes out to 0.000 in the check, while carry still nets to the full target of 1.000.
-    </div>
+    AUDUSD delivers the carry but brings momentum you didn't ask for, because its momentum loading is 0.2. USDJPY's momentum loading is 0.6, so a weight of -0.263 cancels it exactly. The short also adds a little carry, because USDJPY's carry loading is negative. Carry comes to 1.000 and momentum to 0.000.
+  </div>
   </details>
   <!-- DESK:START -->
   <details class="tl-quiz">
     <summary>Q5. Why is "carry, momentum, and value are real, cited factors" not the same claim as "this repo's strategies have carry, momentum, or value edge"?</summary>
     <div class="tl-answer">
-      The cited papers document these factors' historical performance on the specific universes, time periods, and construction methodologies each paper used — real, peer-reviewed findings about those datasets. Whether the same factors, built from this repo's own instrument universe with its own realistic costs, would show the same premium over the same or a different period is an entirely separate empirical question that has not been tested here. Literature citation establishes that an idea is worth testing, not that the test has already been run and passed.
-    </div>
+    The papers show how these factors did on their own data: particular assets, years and methods. Whether the same factors would pay on this repo's instruments, after realistic costs, is a separate question that has not been tested here. A citation tells you an idea is worth testing, not that the test has been passed.
+  </div>
   </details>
   <!-- DESK:END -->
   <details class="tl-quiz">
     <summary>Q6. Why does the underdetermined case (more assets than factors) still require a real modeling decision, even after the target exposure is fully specified?</summary>
     <div class="tl-answer">
-      Because specifying the target exposure only pins down which combination of factor exposures the portfolio must deliver — it says nothing about how to choose among the many different weight vectors that all deliver that same combination equally well. Whatever secondary rule breaks that tie (minimizing idiosyncratic risk, capping individual position sizes, minimizing total notional) materially changes which specific portfolio gets built, so it's a real, consequential modeling choice, not a neutral technical detail that "solving the system" already settled.
-    </div>
+    The target only fixes the mix of exposures. Many different sets of weights deliver that same mix. The rule that breaks the tie, such as least leftover risk, capped positions or smallest total size, changes the portfolio you end up holding. So it is a real decision, not a technical detail.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Lukas Menkhoff, Lucio Sarno, Maik Schmeling &amp; Andreas Schrimpf, "Carry Trades and Global Foreign Exchange Volatility," <em>Journal of Finance</em>, 67(2), 681-718, 2012 — the carry-factor citation used throughout this lesson, linking the carry premium to global FX volatility risk.</li>
-    <li>Clifford Asness, Tobias Moskowitz &amp; Lasse Pedersen, "Value and Momentum Everywhere," <em>Journal of Finance</em>, 68(3), 929-985, 2013 — the momentum and value citation used throughout this lesson, documenting both factors across eight distinct asset classes including currencies.</li>
-    <li>Eugene Fama &amp; Kenneth French's multi-factor equity models — already referenced in the Alpha vs. Beta Separation lesson's Further Reading as the natural single-to-multi-factor extension this lesson generalizes in an FX/macro context.</li>
+    <li>
+    Lukas Menkhoff, Lucio Sarno, Maik Schmeling &amp; Andreas Schrimpf, "Carry Trades and Global Foreign Exchange Volatility," <em>Journal of Finance</em>, 67(2), 681-718, 2012: the carry paper used in this lesson.
+  </li>
+    <li>
+    Clifford Asness, Tobias Moskowitz &amp; Lasse Pedersen, "Value and Momentum Everywhere," <em>Journal of Finance</em>, 68(3), 929-985, 2013: momentum and value across eight asset classes, currencies included.
+  </li>
+    <li>
+    Eugene Fama &amp; Kenneth French's multi-factor equity models: the step from one factor to several, listed in the Alpha vs. Beta Separation lesson's Further Reading.
+  </li>
   </ul>
   </details>
 

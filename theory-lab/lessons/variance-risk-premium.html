@@ -17,10 +17,12 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Options in Practice · Lesson 5 of 8</div>
   <h1 class="tl-title">The Variance Risk Premium: Why Implied Volatility Usually Beats Realised</h1>
-  <p class="tl-dek">Options have, on average, been priced for more movement than then arrived. That gap pays the people who sell insurance, and it is why selling options looks so good right up to the month it does not.</p>
+  <p class="tl-dek">
+    On average, options have been priced for more movement than then arrived. That gap pays the people who sell insurance. It is why selling options looks so good right up to the month it does not.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT — a documented average and its price, not a strategy or a signal</span>
-    <span>~28 min read</span>
+    <span>~23 min read</span>
     <span>Prereqs: <a href="black-scholes.html">Black-Scholes</a>, <a href="options-four-positions.html">The Four Option Positions</a></span>
   </div>
 
@@ -41,12 +43,24 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>Implied volatility is the speed of movement an option is priced for. Realised volatility is the speed the market then actually moved. For S&amp;P 500 options the first has, on average, been higher than the second. That average gap is the <strong>variance risk premium</strong>.</li>
-      <li>In the one-month windows we measured for this lesson (January 1990 to late 2025), the VIX averaged 19.3 and the index then realised 15.4, a gap of about 3.9 volatility points. Implied vol finished above realised in 364 of 431 windows (84.5%). That is how often a seller paid on the gap itself wins. Someone selling a plain unhedged straddle wins less often (about 71% of months in this lesson's simulation), because a large move in either direction costs more than the gap pays.</li>
-      <li>The average hides a left tail. A short option gains at most the premium and can lose many times it. The five worst windows made up 57% of all the losses, and every one of them was a crisis.</li>
-      <li>The premium exists because investors pay for protection and dealers cannot hedge jumps perfectly. It is compensation for carrying variance that spikes exactly when stocks fall. It is not a mispricing you can lock in.</li>
-      <li>It is also <strong>not</strong> free money: it is smaller after costs, it is not constant, it is weak or absent in some markets, and it is no timing signal. Size it for the worst month, not the average one.</li>
-      <li><strong>Real-world episode:</strong> on 19 February 2020 the VIX closed at 14.38. By 16 March it closed at 82.69, the highest close in Cboe's history from 1990, and the S&amp;P 500 had fallen 33.9% by 23 March. The market was charging for 15% volatility and delivered more than 80%.</li>
+      <li>
+    Implied volatility is how much movement an option is priced for. Realised volatility is how much the market then moved. For S&amp;P 500 options the first has, on average, been higher. That average gap is the <strong>variance risk premium</strong>.
+  </li>
+      <li>
+    In our count of one-month windows (January 1990 to late 2025), the VIX averaged 19.3 and the index then realised 15.4. Implied beat realised in 364 of 431 windows (84.5%). Someone selling a straddle (a call plus a put) wins less often: about 71% of months in this lesson's simulation.
+  </li>
+      <li>
+    The average hides rare, very large losses. The most a short option can earn is the premium, but it can lose many times that. The five worst windows made up 57% of all the losses.
+  </li>
+      <li>
+    The premium exists because investors pay for protection and dealers cannot hedge jumps perfectly. It is pay for taking a risk, not a mispricing you can lock in.
+  </li>
+      <li>
+    It is <strong>not</strong> free money. It shrinks after costs, changes over time, is weak or absent in some markets, and does not tell you when to trade.
+  </li>
+      <li>
+    <strong>Real-world episode:</strong> on 19 February 2020 the VIX closed at 14.38. By 16 March it closed at 82.69, the highest close in Cboe's daily history from 1990. By 23 March the S&amp;P 500 had fallen 33.9%.
+  </li>
     </ul>
   </div>
 
@@ -117,15 +131,10 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    Almost everything people say about trading options for income comes back to one fact: option prices have, on average, been higher than the
-    moves they insure. If you sell something for more than it costs you on average, that sounds like a business. Whether it is a business, or
-    a slow way of collecting small amounts before a large one, depends on understanding exactly what the gap is, how big it is, why it exists
-    and what it does to the shape of your results.
+    Most talk about trading options for income rests on one fact: option prices have, on average, been higher than the moves they insure. That could be a business, or a slow way to collect small amounts before a large loss.
   </p>
   <p>
-    This lesson is the first one in the series that is about <em>why</em> a style of options trading might make money at all, which makes it the
-    right place to be most careful. The evidence for the premium is strong. The evidence that you can harvest it safely is much thinner,
-    and the way it goes wrong is specific: long runs of small gains, then a loss that is a large multiple of them.
+    The evidence for the premium is strong. The evidence that you can collect it safely is much thinner. It goes wrong in a particular way: a long run of small gains, then a loss many times bigger.
   </p>
 
   <div class="tl-box intuition">
@@ -133,18 +142,14 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>An option seller is an insurer</h3>
     <p>
-      A home insurer charges you more each year than it expects to pay out in claims, on average. That gap is how it stays in business. It is not
-      a trick: you are paying for the right to be made whole after a bad year, and the insurer is paid for standing ready to do it.
-    </p>
+    A home insurer charges more each year than it expects to pay out in claims, on average. That gap is how it stays in business.
+  </p>
     <p>
-      Now picture an insurer that has had thirty good years in a row. Its accounts look wonderful. Then a hurricane arrives and takes back a decade of profit in a
-      week. Nothing about the earlier years was fake, and the premiums were not "too high" in any sense that lets you collect them without bearing the storm. The
-      average was real <em>and</em> it was the price of the storm.
-    </p>
+    Now picture an insurer that has had thirty good years. Then a hurricane takes back a decade of profit in a week. The earlier profits were real. They were also the price of the storm.
+  </p>
     <p>
-      Selling a stock-index option is the same business. Buyers pay for protection against a sharp fall, or simply for the right to benefit from a big move. Sellers
-      collect the premium. The variance risk premium is the average amount by which those premiums exceeded the movement that then arrived.
-    </p>
+    Selling a stock-index option is the same business. Buyers pay for protection against a sharp fall, or for the chance to gain from a big move. Sellers collect the premium.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 02</span></div>
@@ -171,40 +176,23 @@
   </div>
 
   <p>
-    <strong>What exactly is being priced.</strong> An option's price depends on the volatility you expect between now and expiry. The market's version of that expectation
-    is the <strong>implied volatility</strong>, \(\sigma_{imp}\): the volatility that, put into the <a href="black-scholes.html">Black-Scholes</a> formula, reproduces the traded price.
-    What then happens is the <strong>realised volatility</strong>, \(\sigma_{real}\): the annualised standard deviation of the daily returns that actually occurred over the same
-    period. The difference is not a forecast error to be argued about. If you could trade the two directly, you would be paying one and receiving the other.
+    <strong>What is being priced.</strong> An option's price depends on the volatility expected before it expires. The <strong>implied volatility</strong>, \(\sigma_{imp}\), is the volatility that makes the <a href="black-scholes.html">Black-Scholes</a> formula match the traded price. The <strong>realised volatility</strong>, \(\sigma_{real}\), is the annualised standard deviation of the daily returns that then happened.
   </p>
   <p>
-    You can. A <strong>variance swap</strong> is a contract that does exactly this. At the end of its life, one side pays the other
-    the difference between realised variance and a fixed price agreed at the start, the <strong>variance strike</strong>:
+    You can trade one against the other with a <strong>variance swap</strong>. Variance is volatility squared. At the end, one side pays the other the difference between realised variance and a price fixed at the start, the <strong>variance strike</strong>, \(K_{var}\):
   </p>
   <div class="tl-math">\[ \text{payoff to the variance buyer} = N_{var}\,\bigl(\sigma_{real}^2 - K_{var}\bigr) \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>N_var</code><span>variance notional: money per one point of variance</span></div>
-    <div class="tl-eq-chip c2"><code>σ²_real</code><span>realised variance over the life of the contract</span></div>
-    <div class="tl-eq-chip c3"><code>K_var</code><span>the fixed strike, set so the swap costs nothing at the start</span></div>
-  </div>
+  
   <p>
-    Because the swap costs nothing to enter, its strike is the market's price for future variance: \(K_{var}\) is (the risk-neutral) expected realised variance. It can be
-    replicated by a portfolio of options across many strikes (Carr and Madan 1998; Demeterfi, Derman, Kamal and Zou 1999), and Carr and Wu (2009) used that to measure the premium. The Cboe's VIX is built on the same idea. It is the 30-day variance strike implied by S&amp;P 500
-    options, quoted as a volatility. So the variance risk premium has a precise definition:
+    \(N_{var}\) is the money paid per point of variance. The swap costs nothing to enter, so its strike is the market's price for future variance. It can be built from options at many strikes (Carr and Madan 1998; Demeterfi, Derman, Kamal and Zou 1999). The Cboe's VIX uses the same idea: it is the 30-day variance strike from S&amp;P 500 options, quoted as a volatility. The variance risk premium (VRP) is that price minus the variance that arrives on average, written \(\mathbb{E}\):
   </p>
   <div class="tl-math">\[ \text{VRP} \;=\; K_{var} \;-\; \mathbb{E}\bigl[\sigma_{real}^2\bigr] \;\approx\; \sigma_{imp}^2 - \sigma_{real}^2 \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>VRP</code><span>the premium: what the variance seller is paid, on average</span></div>
-    <div class="tl-eq-chip c2"><code>K_var</code><span>the price of variance in the option market (what the VIX squares to)</span></div>
-    <div class="tl-eq-chip c3"><code>E[σ²_real]</code><span>the variance that then arrives, on average</span></div>
-  </div>
+  
   <p>
-    <strong>A note on signs.</strong> Carr and Wu quote the premium as realised minus the swap rate, which is negative when sellers are paid. Many practitioners flip it. We use implied minus
-    realised, so a positive number means the seller was paid.
+    <strong>Which sign?</strong> We use implied minus realised, so a positive number means the seller was paid. Carr and Wu use realised minus the swap price, so theirs is negative when sellers are paid.
   </p>
   <p>
-    <strong>Volatility points and variance points.</strong> Volatility is quoted in points (a 20% implied volatility is 20 points). Variance is the square, so the same gap looks bigger: 20 implied against 15 realised is
-    5 volatility points but \(20^2 - 15^2 = 175\) variance points. The variance form is the one that matters for a variance swap and for the way losses scale, because variance
-    punishes large moves quadratically. A realised volatility of 30 against 20 implied is only 10 points the wrong way, but it is \(900 - 400 = 500\) variance points.
+    <strong>Volatility points and variance points.</strong> An implied volatility of 20 against 15 realised is a gap of 5 volatility points, but \(20^2 - 15^2 = 175\) variance points. Squaring makes big misses count for more: 30 realised against 20 implied is only 10 points, but \(900 - 400 = 500\) variance points.
   </p>
   <div class="tl-symbols">
     <table>
@@ -221,13 +209,13 @@
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Imagine you sell umbrella cover. You charge people as if it will rain a lot. Most weeks it rains less than you charged for, so you keep the difference. The gap between "how much rain I charged for" and "how much rain came" is the premium. It is a real thing, but it is the pay for the week the sky falls in.</p>
+    <p>
+    You sell umbrella cover, and you charge people as if it will rain a lot. Most weeks it rains less than you charged for, so you keep the difference. That difference is the premium. It is real, but it is your pay for the week the sky falls in.
+  </p>
   </div>
 
   <p>
-    <strong>Why the average hides a left tail.</strong> A short straddle's profit in one period is the premium minus the distance moved, \(P - |R|\). The distance \(|R|\) is never
-    negative, so the profit can never be more than the premium \(P\). But \(|R|\) has no ceiling. Most months it is smaller than \(P\), which is why most months pay. Occasionally it is several times \(P\).
-    The distribution of profit is therefore capped on the right and has a long tail on the left. Its average is positive and its <em>typical bad outcome</em> is far from its average.
+    <strong>Why the average hides big losses.</strong> A short straddle earns the premium minus the distance the price moved, \(P - |R|\). You can never earn more than \(P\), but the distance has no upper limit. Most months it is smaller than \(P\), so most months pay. Now and then it is several times \(P\).
   </p>
   <div class="tl-solid red">
     <strong>The trap.</strong> "It makes money in most months" and "it makes money on average" are both true, and neither tells you what the strategy does to your account in the rest.
@@ -238,24 +226,30 @@
     <div class="tl-icon-badge purple">🧮</div>
     <div class="tl-box-label">Worked example</div>
     <h3>Sell a 30-day straddle priced at 20% volatility; the market moves at 15%</h3>
-    <p>Spot is 100, 30 days to expiry (\(T = 30/365\)), rates zero. Use the exact Black-Scholes at-the-money straddle price, \(2\,(2N(\sigma\sqrt{T}/2) - 1)\) as a fraction of spot.</p>
+    <p>
+    The price is 100, there are 30 days to expiry (\(T = 30/365\)) and rates are zero. An at-the-money straddle, with its strike at today's price, costs \(2\,(2N(\sigma\sqrt{T}/2) - 1)\) as a fraction of that price. \(N\) is the normal cumulative distribution, and \(\sqrt{T} = 0.2867\).
+  </p>
     <div class="tl-math">\[ \text{collected} = 2\bigl(2N(0.20\times0.2867/2)-1\bigr) = 4.57\% \]</div>
-    <div class="tl-eq-break">
-      <div class="tl-eq-chip c1"><code>σ√T</code><span>0.20 × √(30/365) = 0.0573</span></div>
-      <div class="tl-eq-chip c2"><code>N(·)</code><span>the normal cumulative distribution</span></div>
-      <div class="tl-eq-chip c3"><code>4.57%</code><span>the premium, as a share of spot</span></div>
-    </div>
-    <p>If the price then really moves at 15% volatility, the average payout is the same formula at 15%, so \(2(2N(0.15\times0.2867/2)-1) = 3.43\%\). Because the distance moved averages the straddle value, the seller's average profit is the difference:</p>
+    
+    <p>
+    If the price then moves at 15% volatility, the average payout is the same formula at 15%: \(2(2N(0.15\times0.2867/2)-1) = 3.43\%\). The seller's average profit is the difference:
+  </p>
     <div class="tl-math">\[ 4.57\% - 3.43\% = 1.14\% \text{ of spot} \]</div>
-    <p>The quick formula agrees: \(0.798 \times 0.2867 \times (0.20 - 0.15) = 1.14\%\). In variance terms the gap is \(20^2-15^2 = 175\) points. The break-even range at expiry is 4.57% either side of spot, from 95.43 to 104.57.</p>
-    <p style="margin-bottom:0"><strong>Now the tail.</strong> If the index instead falls 10% in the month, the seller pays 10%, so the result is \(4.57\% - 10\% = -5.43\%\). A fall of 15% gives \(-10.43\%\). One such month undoes about nine average months of 1.14%, and the average month already assumed such months were rare.</p>
+    <p>
+    The quick formula from the build-up agrees: \(0.798 \times 0.2867 \times (0.20 - 0.15) = 1.14\%\). The seller breaks even if the price ends 4.57% either side of 100, at 95.43 or 104.57.
+  </p>
+    <p style="margin-bottom:0">
+    <strong>Now a bad month.</strong> If the index falls 10%, the result is \(4.57\% - 10\% = -5.43\%\). A fall of 15% gives \(-10.43\%\). That one month undoes about nine average months of 1.14%.
+  </p>
   </div>
 
   <div class="tl-box example">
     <div class="tl-icon-badge purple">🧪</div>
     <div class="tl-box-label">Try it yourself</div>
     <h3>Straddle premium, average payout and the gap — live</h3>
-    <p>Starts on the worked example: implied 20, realised 15, 30 days, spot 100, rates zero. Change any field. The calculator uses the exact at-the-money straddle formula.</p>
+    <p>
+    Starts on the worked example. Change any field. It uses the exact at-the-money straddle formula.
+  </p>
     <div class="tl-predict" data-answer="1.1" data-tol="0.15" data-unit="%">
       <div class="tl-predict-q"><strong>Predict first.</strong> You sell a 30-day at-the-money straddle priced at 20% implied volatility, and the market then moves at 15% realised volatility. About how much do you make on average, as a percentage of the spot price? Lock in a guess, then read the "average P&amp;L" line below.</div>
       <div class="tl-predict-reveal"><p><strong>About 1.1%.</strong> The premium is 4.57%, the average payout at 15% is 3.43%, and the difference is 1.14%. Both are close to 0.8 × 0.287 × volatility, so the profit is 0.8 × 0.287 × 5 points = 1.14%. Now set realised to 20 and see the average profit go to zero: when realised matches implied, a seller earns nothing on average and still carries the tail.</p></div>
@@ -314,8 +308,12 @@
     <div class="tl-readout"><span id="vrp-verdict">A positive average with tolerable drawdowns at this size. Now raise the crash chance or the size and watch the tail.</span></div>
     <button type="button" id="vrp-seed-btn" class="tl-scratch-reset-btn">Run another random draw</button>
     <button type="button" id="vrp-reset" class="tl-scratch-reset-btn">Reset to the lesson's settings</button>
-    <div class="tl-hint">This is a <strong>simulation</strong>, not data. Each month the underlying moves with ordinary volatility plus, with the chance you set, a one-off crash. The seller sells a 30-day at-the-money straddle at the implied volatility shown, holds it to expiry without hedging, and puts the capital back to work the next month. Rates are zero, the underlying has no drift, and the starting settings are chosen so that the average implied and total realised volatility are close to what the S&amp;P 500 data show. Real volatility clusters in time, which this toy ignores. The draws are fixed by a seed, so the same settings always give the same numbers.</div>
-    <div class="tl-chart-caption">The thin lines are single simulated lives; the green line is the median. The median looks like a business. The thin lines show what it is like to live one of them: long climbs, then sudden steps down. Move <strong>size</strong> to 3× and the same edge produces paths that fall by half. Move <strong>crash chance</strong> to zero and the drawdowns shrink, which is exactly the part of the world you cannot observe in advance.</div>
+    <div class="tl-hint">
+    This is a <strong>simulation</strong>, not data. Each month the price moves with ordinary volatility plus, with the chance you set, a one-off crash. The seller holds each 30-day at-the-money straddle to expiry without hedging, then repeats. The starting settings give average implied and realised volatility close to the S&amp;P 500 data. Real volatility comes in clusters, which this toy ignores.
+  </div>
+    <div class="tl-chart-caption">
+    Each thin line is one simulated life; the green line is the median. The median looks like a business. The thin lines show long climbs, then sudden steps down. Move <strong>size</strong> to 3× and the same edge produces paths that fall by half. Move <strong>crash chance</strong> to zero and the drawdowns shrink, but you cannot see that number in advance.
+  </div>
   </div>
 
   <div class="tl-chart interactive">
@@ -332,13 +330,15 @@
       <g id="vrp-hist-ticks"></g>
       <text x="340" y="246" text-anchor="middle" fill="var(--text3)" font-size="11" font-family="'DM Mono',monospace">one month's result, % of capital (bars: square-root scale)</text>
     </svg>
-    <div class="tl-chart-caption">Gains pile up under a hard ceiling set by the premium. Losses are not bounded by anything. The amber line, the average, sits just to the right of zero, a thin margin supported by a lot of small wins and held up against a thin, long tail. Left of about −40% the bars are lumped into one.</div>
+    <div class="tl-chart-caption">
+    Gains pile up under a hard ceiling, the premium. Losses have no such limit. The amber line, the average, sits just to the right of zero. Anything left of about −40% is lumped into one bar.
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>The evidence: how big is the gap, and how often does it pay?</h2>
   <p>
-    The research on this is old and consistent in direction. These are the studies this lesson relies on. Each is a real paper; the findings are paraphrased from their abstracts, so check the paper for sample periods and exact figures.
+    These are paraphrased from the papers' abstracts, so check each paper for its sample and exact figures.
   </p>
   <div class="tl-symbols">
     <table>
@@ -351,9 +351,7 @@
     </table>
   </div>
   <p>
-    <strong>Our own count.</strong> To see the shape yourself, we took Cboe's daily VIX closes and the S&amp;P 500's daily closes and cut January 1990 to late 2025 into
-    431 non-overlapping windows of 21 trading days. For each window we compared the VIX at the start with the annualised close-to-close volatility of the next 21 trading days. This is a rough
-    check, not a research-grade estimate: the VIX is not an at-the-money volatility (it includes the price of out-of-the-money puts), and close-to-close realised volatility ignores what happened inside the day.
+    <strong>Our own count.</strong> We cut daily closes of the VIX and the S&amp;P 500 from January 1990 to late 2025 into 431 separate windows of 21 trading days, and compared the VIX at the start of each with the volatility that followed. It is a rough check: the VIX is not an at-the-money volatility (it includes out-of-the-money puts), and daily closes miss moves inside the day.
   </p>
   <div class="tl-symbols">
     <table>
@@ -824,48 +822,43 @@
       <text x="340" y="326" text-anchor="middle" fill="var(--text3)" font-size="11" font-family="'DM Mono',monospace">VIX at the start of the month (implied, % a year)</text>
       <text x="18" y="155" text-anchor="middle" fill="var(--text3)" font-size="11" font-family="'DM Mono',monospace" transform="rotate(-90 18 155)">realised over next 21 days</text>
     </svg>
-    <div class="tl-chart-caption">Blue dots are below the diagonal, so the seller was paid; red dots are above it. The cloud sits under the line almost everywhere. The red dots are few, and some are a very long way above it. Three windows are labelled. Notice that the February 2020 window began with a VIX of only 15.</div>
+    <div class="tl-chart-caption">
+    Blue dots are below the diagonal, so the seller was paid. Red dots are above it. There are few of them, but some are a very long way up.
+  </div>
   </div>
   <div class="tl-box pitfall">
     <div class="tl-icon-badge red">⚠️</div>
     <div class="tl-box-label">Read this evidence carefully</div>
     <h3>One history, a few events</h3>
     <p style="margin-bottom:0">
-      This is a single market, one 35-year history, and the red dots are dominated by two crises. An average like this depends heavily on whether disasters of that size happen to be in
-      the sample. If a larger one arrives, the average moves. If none had arrived, the premium would look larger and safer than it is. Overlapping windows, which many studies use, would make
-      the sample look bigger without adding independent events.
-    </p>
+    This is one market and one 35-year history, and two crises dominate the red dots. A larger disaster would lower the average. Without any, the premium would look larger and safer than it is.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>Why the premium exists</h2>
   <p>
-    A premium that big needs an explanation, because otherwise someone would sell it until it vanished. The explanations are not exclusive, and they point the same way: sellers are being paid for carrying something unpleasant.
+    The explanations overlap, and all say the same thing: sellers are paid for carrying something unpleasant.
   </p>
   <div class="tl-box intuition">
     <div class="tl-icon-badge blue">💡</div>
     <div class="tl-box-label">Four reasons, in plain English</div>
     <h3>Insurance demand, dealer risk, bad-time risk, jumps</h3>
     <p>
-      <strong>1. Demand for protection.</strong> Portfolio managers and pension funds buy index puts to cap their downside, and they are price-insensitive because the alternative is explaining a large loss.
-      Garleanu, Pedersen and Poteshman (2009) model how that one-sided demand pushes option prices up when dealers cannot fully hedge what they sell.
-    </p>
+    <strong>1. Demand for protection.</strong> Fund managers buy index puts to limit their losses and are not very sensitive to the price. That one-sided demand pushes option prices up when dealers cannot fully hedge (Garleanu, Pedersen and Poteshman, 2009).
+  </p>
     <p>
-      <strong>2. Dealer risk.</strong> The dealer who sells you the option hedges by trading the underlying (see <a href="gamma-exposure-dealer-hedging.html">Gamma Exposure &amp; Dealer Hedging Flows</a>). That hedge is perfect only if prices move smoothly
-      and costlessly. When prices jump, or the market gaps overnight, the hedge slips. A dealer charges for that slippage, and for the capital it ties up.
-    </p>
+    <strong>2. Dealer risk.</strong> Dealers hedge the options they sell by trading the underlying (see <a href="gamma-exposure-dealer-hedging.html">Gamma Exposure &amp; Dealer Hedging Flows</a>). That works perfectly only if prices move smoothly and trading is free. They charge for the slippage and for the capital it ties up.
+  </p>
     <p>
-      <strong>3. It pays out in bad times.</strong> Volatility tends to rise when stocks fall (see <a href="vix-uncertainty-not-fear.html">The VIX Is an Uncertainty Index, Not a Fear Gauge</a>). A buyer of variance therefore holds something that gains in exactly the states when the rest of their wealth is falling.
-      That is what insurance is, and insurance costs more than its average payout. The seller earns the average difference as a reward for taking those states on.
-    </p>
+    <strong>3. It pays out in bad times.</strong> Volatility tends to rise when stocks fall (see <a href="vix-uncertainty-not-fear.html">The VIX Is an Uncertainty Index, Not a Fear Gauge</a>). So an option buyer gains just when the rest of their wealth is falling. Insurance like that costs more than its average payout.
+  </p>
     <p style="margin-bottom:0">
-      <strong>4. Jumps.</strong> Black-Scholes assumes smooth paths. Real prices sometimes gap, and no hedge works against a gap. The premium includes a price for that risk.
-    </p>
+    <strong>4. Jumps.</strong> Real prices sometimes gap, and trading the underlying cannot hedge a gap. The premium includes a price for that risk.
+  </p>
   </div>
   <p>
-    <strong>Where it is smaller or missing.</strong> The premium is not a law of nature. Carr and Wu report smaller premia for most of the individual stocks in their sample than for the major indices, and Driessen, Maenhout and Vilkov (2009) trace the index premium
-    largely to the price of correlation risk, not to the variance of single stocks. FX variance premia are studied separately (for example by Londono and Zhou, 2017) and are generally smaller and less consistent than the equity-index one.
-    It also varies through time: the gap is bigger after volatility spikes, but so is the risk, as the next section shows.
+    <strong>Where it is smaller or missing.</strong> Carr and Wu report smaller premia for most of their individual stocks than for the major indices. Driessen, Maenhout and Vilkov (2009) trace the index premium largely to the risk of stocks all moving together. FX premia (for example Londono and Zhou, 2017) are generally smaller and less consistent. The gap also changes over time.
   </p>
 
   <!-- WB:variance_risk_premium:START -->
@@ -880,17 +873,14 @@
     <div class="tl-story-label">It actually happened</div>
     <h3>The market was charging for 15% and delivered more than 80%</h3>
     <p>
-      On 19 February 2020 the S&amp;P 500 closed at 3,386.15, a record, and the VIX closed at 14.38. On 10 February, the VIX stood at 15.04: a 30-day at-the-money straddle priced at
-      that volatility cost about 3.4% of the index level.
-    </p>
+    On 10 February 2020 the VIX stood at 15.04. A 30-day at-the-money straddle priced at that volatility cost about 3.4% of the S&amp;P 500. On 19 February the index closed at a record 3,386.15.
+  </p>
     <p>
-      Then Covid-19 spread outside China. On 11 March the World Health Organization called it a pandemic. The S&amp;P 500 fell 7.6% on 9 March, 9.5% on 12 March and 12.0% on 16 March, and by the close on 23 March it was 2,237.40, 33.9% below its February peak.
-      The VIX closed at 82.69 on 16 March, the highest close in Cboe's daily history, which starts in 1990. Over the 23 trading days from 20 February to 23 March the index's realised volatility, from close-to-close returns, was about 84% a year, and six of those days moved the index by 5% or more, in one direction or the other.
-    </p>
+    Then Covid-19 spread outside China. The S&amp;P 500 fell 7.6% on 9 March, 9.5% on 12 March and 12.0% on 16 March, when the VIX closed at 82.69. By 23 March the index was 33.9% below its February peak. From 20 February to 23 March its realised volatility was about 84% a year.
+  </p>
     <p style="margin-bottom:0">
-      In our window count, the one that started on 10 February (VIX 15.0) saw 51% realised in the following 21 trading days, and the one that started on 11 March, when the VIX was already 53.9, saw 89%. The index fell
-      18.2% from 10 February to 11 March. A seller of a 30-day straddle on 10 February at the VIX would have collected about 3.4% and paid out about 18.2%, a loss of roughly 15% of the index level, about 13 months of the 1.14% average gain from the worked example. That approximation treats the VIX as an at-the-money volatility, which it is not exactly.
-    </p>
+    In our count, the window that started on 10 February realised 51%, and the one that started on 11 March (VIX 53.9) realised 89%. The index fell 18.2% between those two dates. A seller of a 30-day straddle on 10 February would have collected about 3.4% and paid out about 18.2%: a loss of roughly 15% of the index, or about 13 months of the worked example's 1.14% average gain. (This treats the VIX as an at-the-money volatility, which it is not exactly.)
+  </p>
   </div>
   <div class="tl-chain">
     <div class="tl-chain-link"><b>Calm</b>19 Feb 2020: VIX 14.38, S&amp;P 500 at a record</div>
@@ -904,56 +894,44 @@
     <div class="tl-chain-link end"><b>Outcome</b>VIX closes 82.69 on 16 Mar; sellers' premium for months is gone in weeks</div>
   </div>
   <p>
-    The starred link is this lesson. The market's price for movement was a fair price on average. It was a poor price for this one month, and a short-volatility book does not get to average across months before it is margined.
-    The same dataset also contains the opposite: after the 2008 spike, a window that began on 3 December 2008 had a VIX of 60.7 and 35.8% realised, the largest positive gap in the sample at about 25 points. High implied volatility has gone both ways.
+    The opposite happens too. A window that began on 3 December 2008, after that year's spike, had a VIX of 60.7 and realised 35.8%, the largest positive gap in the sample.
   </p>
   <div class="tl-box pitfall">
     <div class="tl-icon-badge red">⚠️</div>
     <div class="tl-box-label">Where the textbook version breaks</div>
     <h3>The premium assumes you are still there to collect it</h3>
     <p style="margin-bottom:0">
-      The average is the average of a very large number of months. Your account lives one path. Margin requirements rise when volatility rises, so the trader is asked for more money at exactly the wrong time.
-      Brokers and risk managers can close a position well before the "long run" arrives. The average premium accrues only to a seller with enough capital and discipline to be there for all of it,
-      and that is a statement about the seller, not about the market.
-    </p>
+    The average is taken over a very large number of months. Your account lives through one path. Margin requirements rise when volatility rises, so you are asked for more money at exactly the wrong time. Your broker can close the position long before the "long run" arrives.
+  </p>
   </div>
   <!-- DESK:START -->
   <div class="tl-desktool">🛠 On the desk: <a href="../../fx-vol-carry-backtest.html">FX/Gold Vol-Carry Backtester</a> computes the same implied-minus-realised gap from CME volatility indices for FX and gold. Look at the gap series there; this lesson makes no claim about what the backtest finds.</div>
   <!-- DESK:END -->
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>A weather forecaster who always says "big storm coming" is wrong most days, so people think the forecasts are silly. But the people who bought umbrellas on the one day a storm arrived were glad they paid. The seller of umbrellas looks clever for months and then loses on the one bad day. Both stories are true at the same time.</p>
-  </div>
-
   <div class="tl-section-mark"><span>Section 06</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-    <strong>Dealers and market makers</strong> sit on the other side of end-user demand and are structurally exposed to the premium; they earn it as part of the spread and manage the tail with hedges and limits, not with hope.
-    <strong>Systematic volatility funds</strong> sell index options or variance on a schedule, size them against a loss budget, and often buy cheap far-out-of-the-money options as a floor.
-    <strong>Index products</strong> such as the Cboe S&amp;P 500 PutWrite and BuyWrite indices systematically sell options, and are used as benchmarks for the idea.
-    <strong>Corporates and funds that need protection</strong> are on the paying side and treat the premium as a cost of insurance (see <a href="tail-risk-hedging-convexity.html">Tail Risk Hedging &amp; Portfolio Convexity</a>).
-    <strong>Retail traders</strong> most often meet the premium as covered calls and cash-secured puts. Later in this series: how to hedge an option, how short-volatility books are sized, and what the spread and margin do to the numbers.
+    <strong>Dealers</strong> earn the premium as part of the spread, and manage the big losses with hedges and limits. <strong>Volatility funds</strong> sell index options on a schedule and often buy cheap far-out-of-the-money options as a floor. <strong>Index products</strong> such as the Cboe S&amp;P 500 PutWrite index sell options by rule. <strong>Funds that need protection</strong> pay the premium as a cost of insurance (see <a href="tail-risk-hedging-convexity.html">Tail Risk Hedging &amp; Portfolio Convexity</a>). <strong>Retail traders</strong> most often meet it through covered calls and cash-secured puts.
   </p>
   <div class="tl-box pitfall">
     <div class="tl-icon-badge red">⚠️</div>
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where "sell the premium" goes wrong</h3>
     <p>
-      <strong>Confusing the hit rate with the edge.</strong> Winning in 85% of months is compatible with a small, or even negative, total, if the losing months are large enough. Look at the worst month, not the percentage of winners.
-    </p>
+    <strong>Confusing how often you win with how much you make.</strong> You can win in 85% of months and still make little, or lose overall, if the losing months are large enough. Look at the worst month.
+  </p>
     <p>
-      <strong>Sizing by the average.</strong> The simulation above shows the same edge at 1× and 3× size: the median path is nicer at 3×, and over four in ten paths halve at some point. Size comes from the worst case you can survive (see <a href="drawdowns-risk-of-ruin.html">Drawdowns, Risk of Ruin, and Why Good Systems Get Abandoned</a>).
-    </p>
+    <strong>Sizing by the average.</strong> In the simulation at 3× size the median path looks nicer, yet over four in ten paths halve at some point. Set size from the worst case you can survive (see <a href="drawdowns-risk-of-ruin.html">Drawdowns, Risk of Ruin, and Why Good Systems Get Abandoned</a>).
+  </p>
     <p>
-      <strong>Treating a high VIX as a safe moment to sell.</strong> The premium is bigger after spikes, and so is the chance of a second leg down. Our own count has windows that started above 50 and still lost badly.
-    </p>
+    <strong>Treating a high VIX as a safe moment to sell.</strong> The premium is bigger after spikes, and so is the chance of another fall. A window in our count that started with the VIX at 53.9 still lost badly.
+  </p>
     <p>
-      <strong>Counting the gap in volatility points as the profit.</strong> The profit is the gap times \(\sqrt{T}\) times about 0.8, as a share of the underlying, before the bid-ask spread, commissions and the cost of margin. At one-percent-a-month edges those costs are not small.
-    </p>
+    <strong>Treating the volatility gap as the profit.</strong> The average profit is the gap times \(\sqrt{T}\) times about 0.8, before the spread, commissions and margin costs. With an edge of about one percent a month, those costs are not small.
+  </p>
     <p style="margin-bottom:0">
-      <strong>Assuming it carries over.</strong> An equity-index premium measured over 35 years does not tell you the size of an FX, rate or single-stock premium. Measure it for the thing you trade, net of costs.
-    </p>
+    <strong>Assuming it carries over.</strong> A premium measured on the S&amp;P 500 does not tell you the size of an FX, rates or single-stock premium.
+  </p>
   </div>
   <div class="tl-solid amber">
     <strong>What this lesson does <u>not</u> say.</strong> It does not say selling options is a good idea for you. It does not say the premium is constant, large, or the same everywhere. It does not say high implied volatility is a signal to sell, or low is a signal to buy. It does not say the premium survives costs at any particular size.
@@ -976,55 +954,95 @@
   <div class="tl-section-mark"><span>Section 07</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The premium is the gap between implied and realised variance.</strong> Positive on average for S&amp;P 500 options: in our count the VIX averaged 19.3 and the next 21 days' realised volatility 15.4.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The seller's average profit is about 0.8 × √T × (σ<sub>imp</sub> − σ<sub>real</sub>) of spot.</strong> At 20 implied and 15 realised over 30 days that is 1.14% a month, before costs.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The research is consistent.</strong> Carr and Wu, Coval and Shumway, Bondarenko, and Bakshi and Kapadia all find option sellers paid on average in index options.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>It is insurance pricing, not a loophole.</strong> Investors demand protection, dealers cannot hedge jumps, and volatility rises when stocks fall.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>The average hides a left tail.</strong> Gains are capped at the premium, losses are not, and the five worst windows made up 57% of all losses.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>It is smaller after costs, varies through time, and is weaker in many other markets.</strong> Measure it for what you trade.</span></div>
-    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>It is not free money, and a high VIX is not a safe-to-sell signal.</strong> Size for the worst month you can survive; February to March 2020 showed 15% priced and over 80% delivered.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>The premium is the gap between implied and realised variance.</strong> In our S&amp;P 500 count the VIX averaged 19.3 and realised volatility 15.4.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>A straddle seller's average profit is about 0.8 × √T × (σ<sub>imp</sub> − σ<sub>real</sub>) of the price.</strong> At 20 against 15 over 30 days that is 1.14%, before costs.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>The research agrees.</strong> Carr and Wu, Coval and Shumway, Bondarenko, and Bakshi and Kapadia all find index option sellers paid on average.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>It is insurance pricing, not a loophole.</strong> Investors want protection, dealers cannot hedge jumps, and volatility rises when stocks fall.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>The average hides rare, large losses.</strong> The five worst windows made up 57% of all losses.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>It is smaller after costs, changes over time, and is weaker in many other markets.</strong></span>
+  </div>
+    <div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>It is not free money, and a high VIX is not a safe-to-sell signal.</strong> Size for the worst month you can survive.</span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 08</span></div>
   <h2>Self-test</h2>
   <details class="tl-quiz">
     <summary>Q1. Define the variance risk premium, and say what sign convention this lesson uses.</summary>
-    <div class="tl-answer">It is the market's price for future variance (the variance strike, which is what the VIX squares to) minus the variance that then arrives, on average: \(\text{VRP} \approx \sigma_{imp}^2 - \sigma_{real}^2\). This lesson uses implied minus realised, so a positive number means the seller was paid. Carr and Wu quote realised minus the swap rate, which is negative when sellers are paid.</div>
+    <div class="tl-answer">
+    It is the market's price for future variance (the variance strike, or the VIX squared) minus the variance that then arrives, on average: \(\text{VRP} \approx \sigma_{imp}^2 - \sigma_{real}^2\). We use implied minus realised, so positive means the seller was paid. Carr and Wu use the opposite sign.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. A strategy wins in 85% of months and has a positive average. Why can it still ruin an account?</summary>
-    <div class="tl-answer">A short straddle's gain is capped at the premium and its loss is not. The few losing months can be many times the typical gain, so one or two of them can undo years of premium. If the position is large relative to capital, a loss month can also trigger margin calls that end the trade before the average can arrive. The hit rate says how often you win, not how much you lose when you do not.</div>
+    <div class="tl-answer">
+    A short straddle's gain is capped at the premium and its loss is not, so one or two bad months can undo years of gains. If the position is large, a bad month can also trigger margin calls that end the trade before the average arrives. The win rate says how often you win, not how much you lose when you do not.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. Give two reasons the premium exists, and why neither makes it a free lunch.</summary>
-    <div class="tl-answer">Investors pay for protection and for the right to benefit from large moves, which pushes prices up; and dealers charge for the risk that they cannot hedge jumps and for the capital that hedging ties up. Also, volatility tends to rise when stocks fall, so the seller loses when wealth is already low. Each is a payment for bearing a specific risk, so the average is compensation for a tail and not a mispricing you can lock in.</div>
+    <div class="tl-answer">
+    Investors pay for protection, which pushes option prices up. Dealers charge for the jumps they cannot hedge and for the capital that hedging ties up. Volatility also tends to rise when stocks fall, so sellers lose when their other wealth is already down. Each is pay for carrying a real risk, not a mispricing you can lock in.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. Implied 24, realised 20, 30 days. What is the seller's approximate average P&amp;L as a share of spot?</summary>
-    <div class="tl-answer">\(0.798 \times \sqrt{30/365} \times (0.24 - 0.20) = 0.798 \times 0.2867 \times 0.04 \approx 0.92\%\). In variance terms the gap is \(24^2 - 20^2 = 176\) points.</div>
+    <div class="tl-answer">
+    \(0.798 \times \sqrt{30/365} \times (0.24 - 0.20) = 0.798 \times 0.2867 \times 0.04 \approx 0.92\%\). In variance terms the gap is \(24^2 - 20^2 = 176\) points.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. Why is "the VIX is high, so selling is safer" a poor rule?</summary>
-    <div class="tl-answer">Because the premium and the risk both rise after a spike. In our count the largest positive gap followed the 2008 spike (a VIX of 60.7 followed by 35.8% realised), but a window that started with a VIX of 53.9 on 11 March 2020 went on to realise 89%. The premium is larger on average, not guaranteed, and the tail you are exposed to is larger too.</div>
+    <div class="tl-answer">
+    The premium and the risk both rise after a spike. The largest positive gap in our count followed the 2008 spike (a VIX of 60.7, then 35.8% realised). But a window that started with the VIX at 53.9 on 11 March 2020 went on to realise 89%. A bigger premium on average is not a guarantee.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q6. What does the evidence in this lesson not show?</summary>
-    <div class="tl-answer">It does not show that selling options is profitable after costs for a particular trader, that the premium is the same in FX, rates or single stocks, that it is constant through time, or that it gives a market-timing signal. It is one market over one 35-year history, driven by a handful of crises, and it describes an average of many months, not what any single account experiences.</div>
+    <div class="tl-answer">
+    It does not show that selling options is profitable after costs for a particular trader. It does not show that the premium is constant, the same in FX, rates or single stocks, or a timing signal. It is one market over one 35-year history, driven by a handful of crises.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Peter Carr and Liuren Wu, <em>"Variance Risk Premiums"</em>, Review of Financial Studies 22(3), 2009, pp. 1311–1341 — the clean definition via variance swaps and the evidence for indices and stocks.</li>
-    <li>Joshua D. Coval and Tyler Shumway, <em>"Expected Option Returns"</em>, Journal of Finance 56(3), 2001, pp. 983–1009 — why straddle buyers lose on average.</li>
-    <li>Oleg Bondarenko, <em>"Why Are Put Options So Expensive?"</em>, Quarterly Journal of Finance 4(3), 2014 — the "overpriced puts" puzzle, tested model-free.</li>
+    <li>
+    Peter Carr and Liuren Wu, <em>"Variance Risk Premiums"</em>, Review of Financial Studies 22(3), 2009, pp. 1311–1341: the definition via variance swaps, and evidence for indices and stocks.
+  </li>
+    <li>
+    Joshua D. Coval and Tyler Shumway, <em>"Expected Option Returns"</em>, Journal of Finance 56(3), 2001, pp. 983–1009: why straddle buyers lose on average.
+  </li>
+    <li>
+    Oleg Bondarenko, <em>"Why Are Put Options So Expensive?"</em>, Quarterly Journal of Finance 4(3), 2014: the "overpriced puts" puzzle.
+  </li>
     <li>Gurdip Bakshi and Nikunj Kapadia, <em>"Delta-Hedged Gains and the Negative Market Volatility Risk Premium"</em>, Review of Financial Studies 16(2), 2003, pp. 527–566.</li>
     <li>Tim Bollerslev, George Tauchen and Hao Zhou, <em>"Expected Stock Returns and Variance Risk Premia"</em>, Review of Financial Studies 22(11), 2009, pp. 4463–4492.</li>
-    <li>Nicolae Garleanu, Lasse Heje Pedersen and Allen M. Poteshman, <em>"Demand-Based Option Pricing"</em>, Review of Financial Studies 22(10), 2009, pp. 4259–4299 — why one-sided demand lifts option prices.</li>
-    <li>Joost Driessen, Pascal J. Maenhout and Grigory Vilkov, <em>"The Price of Correlation Risk: Evidence from Equity Options"</em>, Journal of Finance 64(3), 2009, pp. 1377–1406 — why the index premium and the single-stock premium differ.</li>
+    <li>
+    Nicolae Garleanu, Lasse Heje Pedersen and Allen M. Poteshman, <em>"Demand-Based Option Pricing"</em>, Review of Financial Studies 22(10), 2009, pp. 4259–4299: why one-sided demand lifts option prices.
+  </li>
+    <li>
+    Joost Driessen, Pascal J. Maenhout and Grigory Vilkov, <em>"The Price of Correlation Risk: Evidence from Equity Options"</em>, Journal of Finance 64(3), 2009, pp. 1377–1406: why index and single-stock premia differ.
+  </li>
     <li>Bent Jesper Christensen and Nagpurnanand R. Prabhala, <em>"The Relation between Implied and Realized Volatility"</em>, Journal of Financial Economics 50(2), 1998, pp. 125–150.</li>
-    <li>Cboe, <em>"The Cboe Volatility Index – VIX"</em> methodology white paper — how the VIX is built from option prices across strikes.</li>
-    <li>Juan M. Londono and Hao Zhou, <em>"Variance Risk Premiums and the Forward Premium Puzzle"</em>, Journal of Financial Economics 124(2), 2017 — the FX version of the question.</li>
+    <li>
+    Cboe, <em>"The Cboe Volatility Index – VIX"</em> methodology white paper: how the VIX is built from option prices.
+  </li>
+    <li>
+    Juan M. Londono and Hao Zhou, <em>"Variance Risk Premiums and the Forward Premium Puzzle"</em>, Journal of Financial Economics 124(2), 2017: the FX version of the question.
+  </li>
   </ul>
   </details>
 

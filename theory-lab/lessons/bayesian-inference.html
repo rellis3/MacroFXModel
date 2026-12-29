@@ -17,13 +17,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Foundations &amp; Epistemics · Lesson 2 of 14</div>
   <h1 class="tl-title">Bayesian Inference &amp; Updating</h1>
-  <p class="tl-dek">A rule for turning "here is what I believed" plus "here is what I just observed" into "here is what I should believe now" — and the reason a positive signal is almost never as strong as it feels.</p>
+  <p class="tl-dek">
+    A rule for combining what you believed with what you just saw, to get what you should believe now. It also shows why a positive signal is almost never as strong as it feels.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT — a reasoning framework, not a signal</span>
-    <span>~25 min read</span>
+    <span>~17 min read</span>
     <span>Prereqs: Efficient Market Hypothesis (helpful, not required)</span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -40,12 +41,24 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>Bayes' theorem — \(P(H\mid E) = P(E\mid H)P(H)/P(E)\) — isn't a separate axiom, it's derived by writing \(P(H \cap E)\) two ways from the plain definition of conditional probability.</li>
-      <li>Worked example: a classifier that's 80% accurate at flagging trend days, when only 20% of days actually are trend days, gives a posterior of only <strong>50%</strong> that a flagged day is real — not 80%. That's the base-rate fallacy.</li>
-      <li>The interactive chart's sliders default to a 20% prior and 80% classifier accuracy, reproducing that same 50% posterior; drag them to see how a rarer prior or a weaker classifier pulls the posterior around.</li>
-      <li>A Bayes factor of 4 (0.80/0.20) is what actually separates the 20% prior from the 50% posterior here — "substantial" evidence on Jeffreys' scale, real but not decisive.</li>
-      <!-- DESK:START --><li>Bayesian updating is flagged here as a genuine, unbuilt alternative to this project's own fixed weighted scoring sum — a design hypothesis, not a validated improvement.</li><!-- DESK:END -->
-      <li>How it reached trading: Black and Litterman at Goldman Sachs (1990–92) used Bayes' rule to blend a manager's views with the market's equilibrium, and the same update now drives how desks revise beliefs about edges and regimes.</li>
+      <li>
+    Bayes' theorem, \(P(H\mid E) = P(E\mid H)P(H)/P(E)\), turns a starting belief (the prior) and some evidence into an updated belief (the posterior).
+  </li>
+      <li>
+    Worked example: a classifier is 80% accurate at flagging trend days, but only 20% of days are trend days. A flagged day is really a trend day only <strong>50%</strong> of the time, not 80%. Ignoring that is the base-rate fallacy.
+  </li>
+      <li>
+    The rarer the thing you are looking for, the less a positive flag means. Drag the chart's sliders to see it.
+  </li>
+      <li>
+    The Bayes factor measures the evidence alone. Here it is 0.80/0.20 = 4: "substantial" on Jeffreys' scale, but not decisive.
+  </li>
+      <!-- DESK:START --><li>
+    Bayesian updating is an unbuilt alternative to this project's fixed weighted score: a design hypothesis, not a validated improvement.
+  </li><!-- DESK:END -->
+      <li>
+    How it reached trading: Black and Litterman at Goldman Sachs (1990–92) used Bayes' rule to blend a manager's views with the market's own weights.
+  </li>
     </ul>
   </div>
 
@@ -102,22 +115,10 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    Every strategy<!-- DESK:START --> in this repo<!-- DESK:END --> eventually asks the same question in disguise:
-    "given what just happened, how much should I believe X?" X might be "this is
-    a trend day, not a reversion day," or "this level will hold," or "this
-    regime classifier's BUY flag is real." The honest answer is never just
-    "yes" or "no" — it is a number between 0 and 1, and it depends on two
-    separate things: how rare X was <em>before</em> you saw the new evidence,
-    and how strong the new evidence actually is. Bayesian inference is the
-    formal, provably-correct procedure for combining the two. It is not a
-    trading indicator; it is the logic that should sit underneath any
-    indicator that claims to update your belief in something.
+    Every strategy<!-- DESK:START --> in this repo<!-- DESK:END --> asks the same question: given what just happened, how much should I believe X? X might be "today is a trend day" or "this level will hold". The honest answer is a number between 0 and 1. It depends on two things: how common X was <em>before</em> the new evidence, and how strong the evidence is. Bayesian inference is the rule for combining them. It is not a trading indicator. It is the logic any indicator should rest on.
   </p>
   <p>
-    This is lesson 2 and not lesson 12 because almost every mistake described
-    later in this series — p-hacking, overfitting a classifier, trusting a
-    backtest's win rate at face value — is, underneath, a failure to account
-    for a prior.
+    It comes early in the series because many mistakes covered later, such as p-hacking or trusting a backtest's win rate at face value, come from ignoring the prior.
   </p>
 
   <div class="tl-solid purple">
@@ -132,29 +133,23 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>Updating a belief, not replacing it</h3>
     <p>
-      Imagine you think there's a 20% chance it will rain today (your prior —
-      what you believed before checking anything). You glance outside and see
-      dark clouds. Dark clouds are more common on days it rains than on days it
-      doesn't, so seeing them should raise your belief in rain. But not
-      straight to 100% — dark clouds sometimes pass without rain, and in most
-      climates it doesn't rain on most days. Bayesian inference is the
-      arithmetic for exactly how much to move your belief: a precise quantity
-      that depends on (a) how rare rain was to start with and (b) how much
-      more common dark clouds are on rainy days than on dry ones. Do this
-      again tomorrow — today's updated belief becomes tomorrow's starting
-      point — and you have <em>sequential</em> Bayesian updating, which is what
-      a well-built classifier or filter is supposed to be doing every time new
-      data arrives.
-    </p>
+    You think there is a 20% chance of rain today. That is your <strong>prior</strong>. Then you see dark clouds. They are more common on rainy days, so your belief in rain should rise. But not to 100%, because dark clouds often pass without rain. How far should it move? That depends on how rare rain was to begin with, and how much more common dark clouds are on rainy days than on dry ones. Tomorrow, today's updated belief is your new starting point. That is <em>sequential</em> updating.
+  </p>
   </div>
 
   <div class="tl-origin">
   <div class="tl-origin-label">How it reached trading</div>
   <h3>Expected returns too noisy to plug in</h3>
   <div class="tl-origin-who">Bayes' rule · into portfolio practice via Black &amp; Litterman, Goldman Sachs, 1990–92</div>
-  <p>Mean-variance optimisation needs an expected return for every asset, and a few years of data estimate those means very badly. Fed raw historical averages, an optimiser produces extreme, unstable portfolios that swing with every new month of data. The estimation-risk literature of the 1970s and 1980s (Klein &amp; Bawa 1976, Jorion 1986) showed that treating the unknown means as uncertain — a Bayesian move — gives more sensible weights.</p>
-  <p>Fischer Black and Robert Litterman made it a desk tool at Goldman Sachs. Their model (published 1990–92) starts from a prior that the market's own equilibrium weights imply, then updates it with the manager's views, each weighted by how confident the manager is. The posterior is a blend: no view, you hold the market; a strong view, you tilt toward it. It became one of the standard ways asset managers turn opinions into portfolio weights.</p>
-  <p>The same update runs through a modern desk: revising a signal's hit rate as trades come in, a regime probability as a new print lands, or an edge's credibility after a run of losses. Each piece of evidence moves the belief by an amount set by how informative it is.</p>
+  <p>
+    An optimiser that picks portfolio weights needs an expected return for every asset, and a few years of data estimate those averages very badly. Fed raw historical averages, it produces extreme portfolios that swing with every new month. Research in the 1970s and 1980s (Klein &amp; Bawa 1976, Jorion 1986) showed that treating the unknown averages as uncertain, a Bayesian move, gives more sensible weights.
+  </p>
+  <p>
+    Fischer Black and Robert Litterman made it a desk tool at Goldman Sachs. Their model (published 1990–92) starts from a prior implied by the market's own weights. It then updates that prior with the manager's views, each weighted by how confident the manager is. With no view, you hold the market. With a strong view, you tilt toward it. It became one of the standard ways to turn opinions into weights.
+  </p>
+  <p>
+    The same update runs through a modern desk: revising a signal's hit rate as trades come in, a regime probability after new data, or belief in an edge after a run of losses. Each piece of evidence moves the belief by as much as it is informative.
+  </p>
   <div class="tl-role">
     <div class="tl-role-stages">
       <span class="tl-role-stage">Data</span><span class="tl-role-stage on">Model</span><span class="tl-role-stage on">Signal</span><span class="tl-role-stage">Test</span><span class="tl-role-stage">Size &amp; risk</span><span class="tl-role-stage">Execute</span>
@@ -190,84 +185,20 @@
     </div>
   </div>
   <p>
-    Everything here is built from one definition:
-    <strong>conditional probability</strong>. Bayes' theorem is not a separate
-    axiom; it is that definition rearranged, by noticing that a shared
-    quantity can be written two different ways.
+    Everything here comes from one definition, <strong>conditional probability</strong>.
   </p>
   <p>
-    Let <code>H</code> stand for a hypothesis (a claim you're not sure is true
-    — "this is a trend day") and <code>E</code> stand for evidence (something
-    you actually observed — "the classifier fired BUY"). <code>P(H)</code>
-    means "the probability that H is true," a number between 0 (definitely
-    false) and 1 (definitely true). <code>P(H \cap E)</code> means "the
-    probability that both H and E are true" (∩ is set-intersection notation:
-    "and"). The conditional probability <code>P(H \mid E)</code> — read "the
-    probability of H, given E" — is <em>defined</em> as the probability of both
-    happening, divided by the probability of the condition happening at all:
+    Call the claim you are unsure about \(H\), the hypothesis ("today is a trend day"). Call what you observed \(E\), the evidence ("the classifier fired"). \(P(H)\) is the probability that \(H\) is true. \(P(H \cap E)\) is the probability that both are true (∩ means "and"). \(P(H \mid E)\), read "the probability of \(H\) given \(E\)", is the share of the times \(E\) happens in which \(H\) is also true:
   </p>
   <div class="tl-math">\[ P(H \mid E) = \frac{P(H \cap E)}{P(E)} \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c3"><code>P(H∩E)</code><span>probability both H and E are true</span></div>
-    <div class="tl-eq-chip c4"><code>P(E)</code><span>probability the condition E happens at all</span></div>
-  </div>
+
   <p>
-    This is just restricting your universe: out of all the times E happens,
-    what fraction also have H? Multiply both sides by <code>P(E)</code> to get
-    the "multiplication rule":
-  </p>
-  <div class="tl-math">\[ P(H \cap E) = P(H \mid E)\, P(E) \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>P(H∩E)</code><span>just the definition above, rearranged</span></div>
-  </div>
-  <p>
-    But <code>P(H \cap E)</code> is symmetric — "H and E" is the same event as
-    "E and H" — so the same definition applied the other way around gives:
-  </p>
-  <div class="tl-math">\[ P(H \cap E) = P(E \mid H)\, P(H) \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c2"><code>P(E∣H)</code><span>the same definition, applied the other way around</span></div>
-  </div>
-  <p>
-    Both expressions equal the same quantity, <code>P(H \cap E)</code>, so they
-    equal each other:
-  </p>
-  <div class="tl-math">\[ P(H \mid E)\, P(E) = P(E \mid H)\, P(H) \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>=</code><span>both sides equal the same P(H∩E), so they equal each other</span></div>
-  </div>
-  <p>
-    Divide both sides by <code>P(E)</code> and you have Bayes' theorem,
-    derived from nothing but "and" being symmetric:
+    "\(H\) and \(E\)" is the same event as "\(E\) and \(H\)". So the top can also be written \(P(E \mid H)\,P(H)\). That swap gives Bayes' theorem:
   </p>
   <div class="tl-math">\[ P(H \mid E) = \frac{P(E \mid H)\, P(H)}{P(E)} \]</div>
 
-  <div class="tl-formula-parts">
-    <div class="tl-fp green">
-      <div class="tl-fp-term">P(H)</div>
-      <div class="tl-fp-name">Prior</div>
-      <div class="tl-fp-desc">What you believed before seeing this evidence</div>
-    </div>
-    <div class="tl-fp blue">
-      <div class="tl-fp-term">P(E∣H)</div>
-      <div class="tl-fp-name">Likelihood</div>
-      <div class="tl-fp-desc">How probable this evidence is, if H were true</div>
-    </div>
-    <div class="tl-fp amber">
-      <div class="tl-fp-term">P(E)</div>
-      <div class="tl-fp-name">Evidence</div>
-      <div class="tl-fp-desc">Overall probability of seeing E at all, either way</div>
-    </div>
-    <div class="tl-fp purple">
-      <div class="tl-fp-term">P(H∣E)</div>
-      <div class="tl-fp-name">Posterior</div>
-      <div class="tl-fp-desc">Your updated belief — the answer</div>
-    </div>
-  </div>
-
   <p>
-    Every term in that equation has a name, because in practice you compute
-    them from different sources and it matters which is which:
+    Each part has a name:
   </p>
   <div class="tl-symbols">
     <table>
@@ -282,150 +213,64 @@
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Think of a detective settling on a suspect. Before any clues (the prior), you already have a rough sense of who's likely guilty. A clue turns up (the evidence); the likelihood is "how often would this exact clue show up if this suspect really did it." Bayes' rule says: take your starting guess, adjust it by how strongly the clue points at that suspect, and you get your updated guess (the posterior). It's careful bookkeeping for updating a hunch.</p>
+    <p>
+    A detective has a rough idea of who did it before any clues. That is the prior. Then a clue turns up. "How often would we see this clue if this suspect did it?" is the likelihood. Adjust the first hunch by how strongly the clue points at the suspect, and you have the posterior: the updated hunch.
+  </p>
   </div>
 
   <p>
-    <code>P(E)</code> is the term people get stuck on, because it isn't handed
-    to you — it has to be built from every way E could happen. If H is binary
-    (true or false), the <strong>law of total probability</strong> expands it
-    as:
+    \(P(E)\) is the hard part, because you have to build it. Count every way the evidence can appear, both when \(H\) is true and when it is false:
   </p>
   <div class="tl-math">\[ P(E) = P(E \mid H)\,P(H) \;+\; P(E \mid \lnot H)\,P(\lnot H) \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c2"><code>P(E∣H)P(H)</code><span>evidence when H is true, weighted by how often H is true</span></div>
-    <div class="tl-eq-chip c4"><code>P(E∣¬H)P(¬H)</code><span>evidence when H is false, weighted by how often it's false — often forgotten</span></div>
-  </div>
+  
   <p>
-    where <code>¬H</code> ("not H") is the complement of H, and
-    <code>P(\lnot H) = 1 - P(H)</code>. This is the step intuitive reasoning
-    skips: people anchor on <code>P(E \mid H)</code> (how good the test is)
-    and quietly forget <code>P(E \mid \lnot H)</code> (how often you'd see the
-    same evidence for the wrong reason). The worked example below shows how
-    much that skip costs you.
+    \(\lnot H\) means "not \(H\)", and \(P(\lnot H) = 1 - P(H)\). People remember the first term, how often the test fires when it should. They forget the second, how often it fires for the wrong reason. Those are the false alarms, and the worked example shows how much they matter.
   </p>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>To know how impressed to be by "dark clouds," you can't just ask "how often are there dark clouds on days it rains." You also have to count "how often are there dark clouds on days it doesn't rain" — those are the false alarms. Skipping that second count is what makes a good-sounding test feel far more convincing than it is.</p>
-  </div>
-
   <p>
-    <strong>Sequential updating.</strong> Bayes' theorem doesn't care whether
-    <code>P(H)</code> came from a textbook base rate or from yesterday's
-    posterior. Today's posterior <code>P(H \mid E_1)</code> becomes tomorrow's
-    prior when new evidence <code>E_2</code> arrives, and you apply the
-    theorem again:
+    <strong>Updating again and again.</strong> Today's posterior, \(P(H \mid E_1)\), becomes tomorrow's prior when new evidence \(E_2\) arrives. Then you apply the theorem again:
   </p>
   <div class="tl-math">\[ P(H \mid E_1, E_2) = \frac{P(E_2 \mid H, E_1)\, P(H \mid E_1)}{P(E_2 \mid E_1)} \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c3"><code>P(H∣E₁)</code><span>yesterday's posterior, now used as today's prior</span></div>
-    <div class="tl-eq-chip c1"><code>P(E₂∣H,E₁)</code><span>likelihood of the new evidence, given H and the old evidence</span></div>
-  </div>
+  
   <p>
-    If <code>E_2</code> is independent of <code>E_1</code> given H (a common
-    simplifying assumption, but not an automatic one), this collapses to
-    plugging the old posterior in as the new prior and multiplying by the new
-    likelihood ratio. This is what "the market updates on news" or "a
-    classifier updates on each new bar" formally means: not "throw out the old
-    belief and start over," but "multiply the old belief by how much more (or
-    less) likely the new data makes it."
+    If \(E_2\) is independent of \(E_1\) once you know \(H\), this gets simpler: multiply the old odds by how much more likely the new evidence is when \(H\) is true than when it is false. That independence is a common assumption, not an automatic fact. You never throw away the old belief. You nudge it, like turning a dial.
   </p>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>You don't start guessing from zero every time new information shows up. You take whatever you believed a moment ago and nudge it up or down based on the newest clue — today's answer becomes tomorrow's starting point, like slowly turning a dial instead of resetting it each time.</p>
-  </div>
-
   <p>
-    <strong>Bayes factors.</strong> Sometimes you want to compare two
-    competing hypotheses directly (e.g. "trend day" vs. "reversion day") and
-    ask how strongly the evidence favors one over the other, independent of
-    how you felt about them beforehand. Take the ratio of the two posteriors:
+    <strong>Bayes factors.</strong> Sometimes you want to compare two claims, such as "trend day" against "reversion day", and ask how strongly the evidence favours one, whatever you believed before. Divide one posterior by the other:
   </p>
   <div class="tl-math">\[ \frac{P(H_1 \mid E)}{P(H_2 \mid E)} = \underbrace{\frac{P(E \mid H_1)}{P(E \mid H_2)}}_{\text{Bayes factor, } K} \times \underbrace{\frac{P(H_1)}{P(H_2)}}_{\text{prior odds}} \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>K</code><span>Bayes factor — how many times more likely the evidence is under H₁</span></div>
-    <div class="tl-eq-chip c4"><code>P(H₁)/P(H₂)</code><span>prior odds — factored out separately from the evidence</span></div>
-  </div>
+  
   <p>
-    The term <code>K</code> is the <strong>Bayes factor</strong>: how many
-    times more likely the evidence was under \(H_1\) than under \(H_2\), with
-    the prior factored out. That separation is the point — <code>K</code>
-    tells you what the <em>evidence itself</em> is worth, so two people with
-    different priors can agree on <code>K</code> and still (correctly) land on
-    different posteriors. A rough, widely used convention (Harold Jeffreys,
-    1961) for interpreting <code>K</code>: 1–3 is "barely worth mentioning,"
-    3–10 is "substantial" evidence, 10–30 is "strong," 30–100 is "very
-    strong," and above 100 is "decisive." A Bayes factor of 3 is worth
-    noting, not worth betting the account on. A Bayes factor of 30 is a
-    different order of claim entirely.
+    \(K\) is the <strong>Bayes factor</strong>: how many times more likely the evidence is under \(H_1\) than under \(H_2\). It measures the evidence alone. Two people with different priors can agree on \(K\) and still, correctly, end with different posteriors. Harold Jeffreys (1961) gave a rough scale: 1–3 is "barely worth mentioning", 3–10 "substantial", 10–30 "strong", 30–100 "very strong", above 100 "decisive".
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>A Bayes factor is a plain "how many times more" number — a factor of 3 means the evidence is 3 times more likely to show up if your idea is right than if it's wrong. It describes only the strength of the new clue, not your whole final opinion: two people who started out disagreeing can agree the clue is "3 times more supportive" of one idea and still end up with different final beliefs, because they started from different places.</p>
-  </div>
 
   <div class="tl-box example">
     <div class="tl-icon-badge purple">🧮</div>
     <div class="tl-box-label">Worked example</div>
     <h3>A trend-day classifier's "80% accurate" is not the probability it's right</h3>
     <p>
-      A regime classifier flags "trend day" vs. "reversion day," and its
-      validation report says it's <strong>80% accurate</strong>: when a day
-      really is a trend day, it fires the trend-day flag 80% of the time (and
-      when a day really is a reversion day, it correctly stays quiet 80% of
-      the time — treat both error rates as equal for simplicity). Only
-      <strong>20% of days</strong> are actually trend days in this market —
-      most days revert. The classifier fires the flag today. What is the
-      probability that today really is a trend day?
-    </p>
+    A classifier labels each day "trend day" or "reversion day". Its report says it is <strong>80% accurate</strong>: it flags 80% of real trend days, and stays quiet on 80% of reversion days. In this market only <strong>20% of days</strong> are trend days. The flag fires today. What is the chance that today really is a trend day?
+  </p>
     <p>
-      The intuitive, wrong answer is "80%," because that's the number that got
-      quoted. The correct answer requires the prior. Define:
-    </p>
+    The tempting answer is 80%. To get the right one you need the prior. Here is what you know.
+  </p>
     <p>
-      \(H\) = "today is a trend day," so \(P(H) = 0.20\) (the base rate) and
-      \(P(\lnot H) = 0.80\).<br>
-      \(E\) = "the classifier fires the trend-day flag."<br>
-      \(P(E \mid H) = 0.80\) — true positive rate (fires correctly when it really is a trend day).<br>
-      \(P(E \mid \lnot H) = 0.20\) — false positive rate (fires anyway when it's actually a reversion day, since accuracy is symmetric at 80%).
-    </p>
-    <p>First, compute the total probability of the flag firing at all, over both cases:</p>
+    \(H\) = "today is a trend day", so \(P(H) = 0.20\) and \(P(\lnot H) = 0.80\).<br> \(E\) = "the classifier fires the trend-day flag".<br> \(P(E \mid H) = 0.80\), the true positive rate (it fires on a real trend day).<br> \(P(E \mid \lnot H) = 0.20\), the false positive rate (it fires on a reversion day).
+  </p>
+    <p>
+    First, how often does the flag fire at all? Add the true alarms and the false alarms:
+  </p>
     <div class="tl-math">\[ P(E) = P(E\mid H)P(H) + P(E\mid\lnot H)P(\lnot H) = (0.80)(0.20) + (0.20)(0.80) = 0.16 + 0.16 = 0.32 \]</div>
-    <div class="tl-eq-break">
-      <div class="tl-eq-chip c2"><code>0.16</code><span>true positives — real trend days that got flagged</span></div>
-      <div class="tl-eq-chip c4"><code>0.16</code><span>false positives — reversion days that got flagged anyway</span></div>
-    </div>
-    <p>Now apply Bayes' theorem:</p>
-    <div class="tl-math">\[ P(H \mid E) = \frac{P(E\mid H)\,P(H)}{P(E)} = \frac{0.16}{0.32} = 0.50 \]</div>
-    <div class="tl-eq-break">
-      <div class="tl-eq-chip c3"><code>0.50</code><span>the posterior — half the flagged days are real trend days, not 80%</span></div>
-    </div>
+    
     <p>
-      When the classifier flags trend-day, the probability it's right is only
-      <strong>50%</strong> — a coin flip — not 80%. This is the
-      <strong>base-rate fallacy</strong>: the 80% accuracy applies to
-      <em>each class separately</em>, but because trend days are rare (20% of
-      days) relative to reversion days (80% of days), the pool of false
-      positives from the much larger reversion-day population
-      (0.20 × 0.80 = 0.16) is exactly as large as the pool of true positives
-      from the small trend-day population (0.80 × 0.20 = 0.16). The flag alone
-      can't distinguish which pool you're in. Bayes' theorem can always be
-      rewritten as
-      \(P(H\mid E)=P(H)/[P(H)+P(\lnot H)P(E\mid\lnot H)/P(E\mid H)]\), for any
-      inputs, not just these — plug in the numbers and see that a rarer prior
-      always pulls the posterior further from the quoted accuracy. If trend
-      days were 50% of days instead of 20%, the same classifier would yield a
-      posterior of 80% — matching the quoted accuracy exactly, because a 50/50
-      prior contributes no distortion. The lesson is not "the classifier is
-      useless" — a jump from a 20% prior to a 50% posterior is real evidence,
-      a Bayes factor of \(0.80/0.20 = 4\), squarely in Jeffreys' "substantial"
-      band. The lesson is that <strong>the flag moved your belief, it didn't
-      resolve it</strong>, and reporting "80% accurate" without the base rate
-      badly overstates how confident you should be in any single flagged day.
-    </p>
+    Now apply Bayes' theorem:
+  </p>
+    <div class="tl-math">\[ P(H \mid E) = \frac{P(E\mid H)\,P(H)}{P(E)} = \frac{0.16}{0.32} = 0.50 \]</div>
+    
+    <p>
+    So a flagged day is really a trend day only <strong>50%</strong> of the time. This is the <strong>base-rate fallacy</strong>. Reversion days are so common that their false alarms (0.20 × 0.80 = 0.16) are as many as the true alarms (0.80 × 0.20 = 0.16). If trend days were 50% of days, the same classifier would give a posterior of 80%, matching the quoted accuracy. The rarer they are below that, the further the posterior falls. The classifier is still useful. Moving from 20% to 50% is real evidence, a Bayes factor of \(0.80/0.20 = 4\). But <strong>the flag moved your belief; it did not settle it</strong>.
+  </p>
   </div>
 
   <div class="tl-fade">
@@ -450,10 +295,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>The same Bayes' theorem calculation, live — change any input below</h3>
     <p>
-      Starts on the worked example's exact numbers. Edit the prior, the true
-      positive rate, or the false positive rate, and \(P(E)\), the posterior
-      \(P(H\mid E)\), and the Bayes factor \(K\) all recalculate instantly.
-    </p>
+    Starts on the worked example. Change the prior, the true positive rate or the false positive rate, and \(P(E)\), the posterior \(P(H\mid E)\) and the Bayes factor \(K\) update.
+  </p>
     <div class="tl-predict" data-answer="17.4" data-tol="3" data-unit="%">
       <div class="tl-predict-q"><strong>Predict first.</strong> Same 80%-accurate classifier, but in a quieter market where only 5% of days are trend days. The flag fires. What is the chance today really is a trend day? Lock in a guess, then type 5 into the prior field below to check it.</div>
       <div class="tl-predict-reveal"><p><strong>About 17.4%.</strong> True flags: \(0.80 \times 0.05 = 0.04\). False flags: \(0.20 \times 0.95 = 0.19\). So \(P(H\mid E) = 0.04/0.23 \approx 17.4\%\). The classifier and its Bayes factor of 4 have not changed at all; only the prior did, and now more than four in five flags are false alarms. Now set the prior to 50% and watch the posterior land exactly on 80%.</p></div>
@@ -515,12 +358,14 @@
       </div>
     </div>
     <div class="tl-chart-caption">
-      The classifier's headline "80% accurate" sounds like it should mean an 80% chance any flagged day really is a trend day. It doesn't. Because trend days are rare to begin with (the <strong>20% prior</strong>, purple bar), the false alarms drawn from the much larger population of reversion days catch up to the true alarms from the small trend-day population, and the number that actually describes your confidence in a flagged day is the <strong>50% posterior</strong> (blue bar) — a coin flip, not the quoted accuracy figure.
-    </div>
+    The purple bar is the <strong>20% prior</strong>. The blue bar is the <strong>50% posterior</strong> after the flag fires. Neither is the quoted 80%. Move the sliders to see how a rarer prior or a weaker classifier lowers the blue bar.
+  </div>
   </div>
 
   <div class="tl-chart">
-    <div class="tl-chart-label">The same math as natural frequencies (out of 1,000 days)</div>
+    <div class="tl-chart-label">
+    The same sum as day counts (out of 1,000 days)
+  </div>
     <svg viewBox="0 0 640 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Tree diagram splitting 1,000 days into 200 trend days and 800 non-trend days, then each into flagged and not-flagged counts using an 80% accurate classifier, showing 160 true-positive flags and 160 false-positive flags out of 320 total flags">
       <rect x="250" y="10" width="140" height="40" rx="2" style="fill:var(--s2);stroke:var(--border)" />
       <text x="320" y="30" fill="var(--text)" font-size="13" font-weight="700" text-anchor="middle" dominant-baseline="middle">1,000 days</text>
@@ -562,8 +407,8 @@
       <text x="320" y="290" fill="var(--blue)" font-size="12.5" font-weight="700" text-anchor="middle">= 50%</text>
     </svg>
     <div class="tl-chart-caption">
-      Same arithmetic as the bar chart above, but as counts instead of percentages — the way most people find easiest to reason about (Gigerenzer's "natural frequencies" technique). Out of 1,000 days, 200 are really trend days and 800 aren't. The 80%-accurate classifier correctly flags 160 of the 200 real trend days, but also incorrectly flags 160 of the 800 non-trend days — the two highlighted <strong>flagged</strong> boxes are the same size. So of the 320 total days that get flagged, only 160 — half — are actually trend days.
-    </div>
+    Counts are easier for most people than percentages (Gigerenzer calls them "natural frequencies"). Of 1,000 days, 200 are trend days and 800 are not. The classifier flags 160 of the 200 trend days. It also flags 160 of the 800 others. So 320 days get flagged, and only 160 of them, half, are real trend days.
+  </div>
   </div>
 
   <!-- WB:bayes:START -->
@@ -575,84 +420,57 @@
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-    Three places this shows up constantly, outside of pure statistics:
+    The same arithmetic turns up well outside trading:
   </p>
 
   <div class="tl-icard-grid">
     <div class="tl-icard">
       <div class="tl-icon-badge blue">🩺</div>
       <h4>Medical &amp; diagnostic testing</h4>
-      <p>A rare condition plus an imperfect test almost always means a positive result is less certain than it feels — the textbook version of the worked example above.</p>
+      <p>
+    A rare condition and an imperfect test mean that a positive result is less certain than it feels.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">📧</div>
       <h4>Spam filters &amp; fraud detection</h4>
-      <p>Built as literal Bayesian classifiers (naive Bayes): each feature is evidence that updates the posterior multiplicatively, one at a time.</p>
+      <p>
+    A "naive Bayes" filter treats each word as evidence and updates the odds of spam one word at a time.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">🧪</div>
       <h4>A/B testing</h4>
-      <p>Reports "87% probability variant B is better" instead of a p-value — because that's the statement people actually want, and a p-value doesn't say it.</p>
+      <p>
+    Reports "87% probability variant B is better", which is the statement people want and a p-value does not give.
+  </p>
     </div>
   </div>
 
   <p>
-    None of this is academic. Real screening-test debates (mammography, HIV
-    testing, COVID testing) turn on exactly the worked example's arithmetic.
-    A naive-Bayes spam filter treats each word as evidence for "spam" versus
-    "not spam" — the sequential-updating idea above. Bayesian A/B testing
-    reports a probability because a frequentist p-value does not say what
-    people want to know (more on that distinction directly below). In
-    quantitative finance specifically, Bayesian updating underlies Kalman
-    filters (used for rolling estimates of parameters like beta or volatility
-    that drift over time), and it is the formal justification for "don't
-    trust a signal in isolation — weight it by how rare/common the regime
-    it's claiming to detect actually is."
+    Debates over screening tests (mammography, HIV, COVID) turn on exactly this sum. In finance, Bayesian updating sits inside the Kalman filter, which tracks values such as beta or volatility as they drift. It is also the reason to weigh a signal by how rare the regime it claims to detect really is.
   </p>
   <p>
-    <strong>Bayesian vs. frequentist — the actual philosophical difference.</strong>
-    The two schools disagree about what the word "probability" <em>means</em>.
+    <strong>Bayesian or frequentist?</strong> The two schools disagree about what "probability" <em>means</em>.
   </p>
   <ul>
     <li>
-      <strong>Frequentist:</strong> probability is a long-run frequency —
-      "if I repeated this exact experiment infinitely many times, what
-      fraction of trials would show this outcome?" A hypothesis is either
-      true or false (a fixed, unknown fact about the world) — it doesn't have
-      a "probability" at all, only data generated under it does. A confidence
-      interval or p-value is a statement about the <em>procedure's</em>
-      long-run behavior. This is why "there's a 95% chance the true mean is
-      in this interval" is, strictly, a misstatement of a 95% confidence
-      interval — the true mean either is or isn't in the interval; the 95%
-      is how often the procedure would capture it across repeated
-      experiments.
-    </li>
+    <strong>Frequentist:</strong> probability is how often something happens over many repeats. A hypothesis is simply true or false, so it has no probability; only data does. A 95% confidence interval therefore does not mean "a 95% chance the true mean is in here". It means the method would capture the true mean in 95% of repeated experiments.
+  </li>
     <li>
-      <strong>Bayesian:</strong> probability is a degree of belief — a
-      number that quantifies your uncertainty about a specific claim. It is
-      perfectly coherent to say "there is an 87% probability today is a
-      trend day" about a single, never-to-be-repeated day, and to update
-      that number as evidence arrives, because probability here describes
-      the state of your knowledge.
-    </li>
+    <strong>Bayesian:</strong> probability is a degree of belief. You can say "there is an 87% probability today is a trend day" about one day that will never be repeated, and update that number as evidence arrives.
+  </li>
   </ul>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>A frequentist only trusts statements about a coin-flipping machine in general — "if you flipped this coin a million times, it'd land heads about half the time" — but won't say "there's a 70% chance it's heads" about one single flip that already happened. A Bayesian is comfortable putting a number on their confidence about that one specific flip, treating "probability" as a measure of how sure you are, not just a long-run tally.</p>
+    <p>
+    A coin has been flipped and is hidden under a cup. A frequentist will talk about what this coin does over a million flips, but not give odds on the one under the cup. A Bayesian is happy to: "I'm this sure it's heads."
+  </p>
   </div>
 
   <p>
-    Practically, each approach is built to answer a different question. A
-    frequentist significance test answers "if the null hypothesis were true,
-    how surprising is data this extreme?" (the p-value) — it never states
-    the probability the null is true. A Bayesian posterior answers "given
-    this data, what should I believe about the hypothesis?" directly — but
-    the price is a prior, an extra, sometimes contestable input a
-    frequentist test doesn't need. Neither is "more rigorous" in the
-    abstract. A lot of confusion in casual data analysis comes from silently
-    treating a p-value as if it were a posterior probability, which is the
-    base-rate fallacy in a different costume.
+    They answer different questions. A significance test asks "if there were no effect, how surprising is this data?" That is the p-value, and it never tells you the probability that there is no effect. A Bayesian posterior asks "given this data, what should I believe?", but it needs a prior, which people can dispute. Neither is more rigorous in general. Reading a p-value as if it were a posterior is another form of the base-rate fallacy.
   </p>
 
   <div class="tl-box pitfall">
@@ -660,41 +478,17 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where Bayesian reasoning quietly goes wrong</h3>
     <p>
-      <strong>Confusing \(P(E \mid H)\) with \(P(H \mid E)\).</strong> "The
-      classifier is 80% accurate" is a statement about \(P(E \mid H)\) — how
-      likely the flag is, given the truth. It is routinely misread as
-      \(P(H \mid E)\) — how likely the truth is, given the flag. These are
-      only equal when \(P(H) = P(E)\), which is essentially never the case for
-      a rare event. This is the entire mechanism behind the worked example,
-      and it has a name: the "prosecutor's fallacy," from its history in
-      courtroom misuse of forensic-match statistics.
-    </p>
+    <strong>Confusing \(P(E \mid H)\) with \(P(H \mid E)\).</strong> "80% accurate" tells you how likely the flag is on a real trend day. It does not tell you how likely a trend day is, given the flag. The two are equal only when \(P(H) = P(E)\), which is almost never true for a rare event. In courtrooms this mistake is called the "prosecutor's fallacy".
+  </p>
     <p>
-      <strong>Ignoring the prior entirely, or picking one that quietly does
-      all the work.</strong> A prior that's too confident makes new evidence
-      nearly irrelevant to the posterior; a "flat" or uninformative prior
-      still asserts something — there's no such thing as an assumption-free
-      starting point. State the prior and where it came from (a real
-      historical base rate, ideally) rather than letting a default sit there
-      unexamined.
-    </p>
+    <strong>Hiding the prior.</strong> An overconfident prior makes new evidence almost irrelevant. A "flat" prior is still an assumption. Say what your prior is and where it came from, ideally a real historical base rate.
+  </p>
     <p>
-      <strong>Chaining updates on evidence that isn't actually independent.</strong>
-      The simplified sequential-updating formula assumed each new piece of
-      evidence is conditionally independent of the others given H. Two
-      correlated signals — e.g. two level sources that are both really just
-      re-detecting the same daily pivot — get double-counted as two separate
-      confirmations, inflating the posterior further than the evidence
-      warrants. This is the risk with any naive multi-signal Bayesian score
-      that treats every signal as independent.
-    </p>
+    <strong>Counting the same evidence twice.</strong> Simple repeated updating assumes each new piece of evidence is independent once you know \(H\). Two level sources that both detect the same daily pivot are one piece of evidence, not two. Counting both pushes the posterior too high.
+  </p>
     <p>
-      <strong>Treating a Bayes factor as a posterior probability.</strong> A
-      Bayes factor of 30 is strong evidence in favor of \(H_1\) over \(H_2\) —
-      it is not a statement that \(P(H_1 \mid E) = 30/31\). The final
-      posterior still depends on the prior odds; a large Bayes factor applied
-      to a very unlikely prior can still land at a modest posterior.
-    </p>
+    <strong>Reading a Bayes factor as a posterior.</strong> A Bayes factor of 30 does not mean \(P(H_1 \mid E) = 30/31\). You still have to multiply by the prior odds. Strong evidence for a very unlikely claim can still leave a modest posterior.
+  </p>
   </div>
 
   <div class="tl-drill">
@@ -713,14 +507,30 @@
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Bayes' theorem is derived, not assumed.</strong> \(P(H\mid E) = P(E\mid H)P(H)/P(E)\) falls straight out of the definition of conditional probability applied two ways to the same quantity.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>A piece of evidence is not the same as the probability it implies.</strong> How much it should move your belief depends on the prior — how rare the thing was to begin with.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>The base-rate fallacy is the single most common failure.</strong> An "80% accurate" classifier flagging a rare (20%) event gives only a 50% posterior — not 80% — because false alarms from the much larger opposite population catch up to true alarms.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Sequential updating is just re-using yesterday's posterior as today's prior.</strong> Multiply by the new likelihood ratio — nothing is thrown out and re-derived from scratch.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>A Bayes factor isolates what the evidence itself is worth,</strong> separate from the prior — 1–3 is barely worth mentioning, 3–10 "substantial," 10–30 "strong," 30–100 "very strong," 100+ "decisive" (Jeffreys' scale).</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Bayesian and frequentist statistics disagree on what "probability" even means,</strong> not just on formulas — degree of belief about a single case, versus long-run frequency over repeated trials.</span></div>
-    <!-- DESK:START --><div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>A Bayesian confluence score is a hypothesis, not a result.</strong> It isn't built or validated in this repo — and it must beat the incumbent additive score OOS, not just sound more principled, before it would replace anything live.</span></div><!-- DESK:END -->
-    <div class="tl-takeaway blue"><span class="tl-takeaway-icon">ℹ</span><span><strong>How it reached trading: blending views with the market.</strong> Raw expected returns are too noisy for an optimiser; Black–Litterman (1990–92) treated the market as the prior and views as evidence — the template for every belief update on a desk.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Bayes' theorem follows from a definition.</strong> \(P(H\mid E) = P(E\mid H)P(H)/P(E)\) is conditional probability, written two ways.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Evidence is not the same as the belief it leaves you with.</strong> That also depends on how rare the thing was to begin with.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Beware the base-rate fallacy.</strong> An "80% accurate" flag on a 20% event gives a 50% posterior, because false alarms catch up with true ones.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Yesterday's posterior is today's prior.</strong> You adjust the belief; you do not start again.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>A Bayes factor measures the evidence alone.</strong> On Jeffreys' scale 3–10 is "substantial" and above 100 is "decisive".</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>"Probability" has two meanings.</strong> For a Bayesian it is a degree of belief about one case; for a frequentist, how often something happens over many repeats.</span>
+  </div>
+    <!-- DESK:START --><div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>A Bayesian confluence score is a hypothesis, not a result.</strong> It is not built or validated in this repo, and it must beat the current additive score OOS before it replaces anything live.</span>
+  </div><!-- DESK:END -->
+    <div class="tl-takeaway blue">
+    <span class="tl-takeaway-icon">ℹ</span><span><strong>In portfolios, the market is the prior and your views are the evidence.</strong> That is Black–Litterman (1990–92).</span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 05</span></div>
@@ -728,96 +538,58 @@
   <details class="tl-quiz">
     <summary>Q1. Why does a positive test result not mean what most people intuitively think it means?</summary>
     <div class="tl-answer">
-      Because people read a test's accuracy figure — \(P(E \mid H)\), the
-      chance of a positive result given the condition is real — as if it were
-      the answer to a different question: \(P(H \mid E)\), the chance the
-      condition is real given a positive result. Those are only the same
-      number when the base rate of the condition equals the base rate of a
-      positive test overall, which is essentially never true for anything
-      rare. The true posterior also depends on the prior \(P(H)\) and the
-      false-positive rate \(P(E \mid \lnot H)\), both of which get ignored by
-      the intuitive reading.
-    </div>
+    People read the accuracy figure, \(P(E \mid H)\), as if it were \(P(H \mid E)\). The first is the chance of a positive result when the condition is real. The second is the chance the condition is real after a positive result. The second also depends on how rare the condition is, \(P(H)\), and on the false positive rate, \(P(E \mid \lnot H)\). For anything rare, the two can be far apart.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. What's the difference between "updating" a belief and "re-deriving it from scratch"?</summary>
     <div class="tl-answer">
-      Updating means using your current posterior as the new prior and
-      multiplying in the new evidence's likelihood ratio — the old belief is
-      preserved and adjusted, not discarded. Re-deriving from scratch would
-      mean throwing away everything you'd learned and computing a fresh
-      posterior using only the newest piece of evidence and some generic
-      default prior. Sequential Bayesian updating is specifically the
-      mathematical justification for why it's correct to keep carrying
-      forward accumulated belief rather than resetting on every new
-      observation — as long as each new piece of evidence is properly
-      conditioned on what came before.
-    </div>
+    Updating starts from your current posterior and adjusts it with the new evidence. Starting from scratch throws away what you had learned and uses only the newest evidence. Updating is correct as long as you allow for any overlap between the new evidence and the old.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. What does a Bayes factor of 3 mean, versus a Bayes factor of 30?</summary>
     <div class="tl-answer">
-      A Bayes factor of 3 means the observed evidence is 3 times more
-      probable under \(H_1\) than under \(H_2\) — on Jeffreys' scale that's
-      "barely worth mentioning" to "substantial," a modest nudge. A Bayes
-      factor of 30 means the evidence is 30 times more probable under
-      \(H_1\) — "strong" evidence, a much bigger nudge to the posterior odds.
-      Neither number alone tells you the final posterior probability — you
-      still have to multiply by the prior odds \(P(H_1)/P(H_2)\) to get
-      there.
-    </div>
+    The evidence is 3 times, or 30 times, more likely under \(H_1\) than under \(H_2\). On Jeffreys' scale, 3 sits on the line between "barely worth mentioning" and "substantial", while 30 sits between "strong" and "very strong". Neither is a posterior. You still multiply by the prior odds, \(P(H_1)/P(H_2)\).
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. In the trend-day classifier example, why did an "80% accurate" classifier only give a 50% posterior?</summary>
     <div class="tl-answer">
-      Because trend days were rare to begin with (20% prior), the pool of
-      false alarms generated from the much larger population of reversion
-      days (80% of days × 20% false-positive rate = 0.16) ended up exactly
-      as large as the pool of correct alarms generated from the small
-      population of real trend days (20% of days × 80% true-positive rate =
-      0.16). The flag alone can't tell you which pool a given alarm came
-      from, so the posterior split 50/50 between them. A rarer prior always
-      pulls the posterior further away from the raw accuracy figure.
-    </div>
+    Because trend days are rare. False alarms from the many reversion days (80% × 20% = 0.16) are as many as the correct flags from the few trend days (20% × 80% = 0.16). The flag cannot tell you which group today is in, so the answer is half. If trend days were rarer still, it would be lower.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. What's the core philosophical disagreement between Bayesian and frequentist statistics — not just the different formulas, but what "probability" means to each?</summary>
     <div class="tl-answer">
-      Frequentists define probability as a long-run frequency over repeated
-      trials — under that definition, a fixed but unknown hypothesis doesn't
-      itself have a probability, only the data generated under repeated
-      experiments does. Bayesians define probability as a degree of belief, a
-      number that can meaningfully attach to a single, non-repeatable claim
-      ("this specific day is a trend day"), updated coherently as evidence
-      arrives. This is why a frequentist p-value answers "how surprising is
-      this data if the null were true?" while a Bayesian posterior answers
-      "what should I now believe about the hypothesis?" — genuinely different
-      questions, not two routes to the same number.
-    </div>
+    For a frequentist, probability is how often something happens over many repeats, so a fixed hypothesis has no probability; only the data does. For a Bayesian, it is a degree of belief that can apply to one claim, such as "today is a trend day". So a p-value says how surprising the data would be if there were no effect, while a posterior says what to believe about the hypothesis now.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q6. Why is a weighted additive score (like a 25/25/20/20/10 blend) not automatically "wrong" just because a Bayesian alternative exists?</summary>
     <div class="tl-answer">
-      Because "more principled-sounding" is not the same as "better" — <!-- DESK:START -->per the
-      Lego Principle in this project's own house discipline, <!-- DESK:END -->an idea only earns adoption by
-      beating the incumbent on true out-of-sample Sharpe with a non-trivial
-      OOS trade count, not by sounding more theoretically justified. A naive
-      Bayesian version also introduces its own failure mode — treating
-      correlated signals as independent evidence and double-counting them —
-      that a fixed weighted sum with hand-tuned weights doesn't automatically
-      have. Neither approach is assumption-free; both need to be tested, not
-      asserted.
-    </div>
+    Because sounding more principled is not the same as working better. <!-- DESK:START -->Per the Lego Principle in this project's own house discipline, <!-- DESK:END -->an alternative should be adopted only if it beats the current score out of sample, on a reasonable number of trades. A simple Bayesian score also has its own weakness: it can treat correlated signals as independent and count them twice. Both need testing.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Thomas Bayes (posthumously, via Richard Price), <em>"An Essay towards solving a Problem in the Doctrine of Chances"</em>, Philosophical Transactions of the Royal Society, 1763 — the original source, on inferring an unknown probability from observed trials.</li>
-    <li>Pierre-Simon Laplace, <em>Théorie analytique des probabilités</em>, 1812 — developed the general theorem (independently of, and in more usable form than, Bayes' original essay) and applied it broadly; much of what's taught as "Bayes' theorem" today owes as much to Laplace.</li>
-    <li>E.T. Jaynes, <em>Probability Theory: The Logic of Science</em>, Cambridge University Press, 2003 — the rigorous case for probability as extended logic / degree of belief, and the deepest single treatment of why the Bayesian framework is the consistent one.</li>
-    <li>Nate Silver, <em>The Signal and the Noise</em>, Penguin Press, 2012 — an accessible, practitioner-facing tour of Bayesian reasoning applied to forecasting (weather, elections, poker, markets), a good bridge from the math here to real-world judgment calls.</li>
-    <li>Harold Jeffreys, <em>Theory of Probability</em>, 3rd ed., Oxford University Press, 1961 — origin of the Bayes-factor interpretation scale referenced above.</li>
+    <li>
+    Thomas Bayes (posthumously, via Richard Price), <em>"An Essay towards solving a Problem in the Doctrine of Chances"</em>, Philosophical Transactions of the Royal Society, 1763: the original source.
+  </li>
+    <li>
+    Pierre-Simon Laplace, <em>Théorie analytique des probabilités</em>, 1812: developed the general theorem independently and in a more usable form.
+  </li>
+    <li>
+    E.T. Jaynes, <em>Probability Theory: The Logic of Science</em>, Cambridge University Press, 2003: the rigorous case for probability as a degree of belief.
+  </li>
+    <li>
+    Nate Silver, <em>The Signal and the Noise</em>, Penguin Press, 2012: a readable tour of Bayesian thinking in weather, elections, poker and markets.
+  </li>
+    <li>
+    Harold Jeffreys, <em>Theory of Probability</em>, 3rd ed., Oxford University Press, 1961: the source of the Bayes-factor scale.
+  </li>
   </ul>
   </details>
 

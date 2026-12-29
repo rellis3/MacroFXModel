@@ -17,13 +17,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Math Primer · Primer 4 of 4</div>
   <h1 class="tl-title">Returns, Log-Returns &amp; Compounding</h1>
-  <p class="tl-dek">Two ways to measure "how much did the price move," why they disagree the moment volatility shows up, and why that disagreement is the single fact underneath option pricing and position sizing alike.</p>
+  <p class="tl-dek">
+    Two ways to measure how far a price moved, why "average return" can mislead you, and what volatility costs you.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">PRIMER — the last of the four primers</span>
-    <span>~29 min read</span>
+    <span>~18 min read</span>
     <span>Prereqs: Correlation &amp; Linear Regression</span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -40,26 +41,22 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>Simple returns (% change) compound multiplicatively and pick up a
-      cross term when chained; log returns (\(\ln(P_t/P_{t-1})\)) are exactly
-      time-additive — a \(T\)-period log return is just the sum of the
-      one-period log returns, no approximation needed.</li>
-      <li>The arithmetic mean (\(\bar{R}\)) describes a typical single period;
-      the geometric mean (\(g\)) describes what actually happened to
-      compounded wealth, and the two coincide only when variance is zero:
-      \(g \approx \bar{R} - \sigma^2/2\) (volatility drag), a gap that grows
-      with variance, not with the mean.</li>
-      <li>Worked example: +50% then −50% has a 0% arithmetic mean but a real
-      25% loss ($100 → $150 → $75).</li>
-      <li>Volatility scales with the square root of time (\(\sigma_T =
-      \sigma\sqrt{T}\)), not time itself, because variances of independent
-      periods add while standard deviations don't<!-- DESK:START --> — the exact reason this
-      repo's engines scale daily σ by √5 for weekly and √20 for 20-day
-      horizons instead of re-estimating from scratch<!-- DESK:END -->.</li>
-      <li>Drag the chart's annualized-volatility slider and watch the
-      compounded-value line pull away from the fixed arithmetic-mean
-      projection as σ²/2 drag grows quadratically with σ.</li>
-      <li><strong>Real-world episode:</strong> daily-reset leveraged and inverse ETFs compound \(\prod(1+kR_t)\), so their drag grows like \(k^2\sigma^2/2\); in a 2009 regulators' example an index rose 2% while its 2× fund fell 6%. On 5 February 2018 the VIX more than doubled and the XIV inverse-VIX note lost over 90% in an evening and was wound up.<!-- DESK:START --> Whether short-vol carry pays on this desk is untested.<!-- DESK:END --></li>
+      <li>
+    <strong>Simple returns</strong> (percentage changes) multiply over time. <strong>Log returns</strong>, \(\ln(P_t/P_{t-1})\), add: sum the daily ones and you have the total, exactly.
+  </li>
+      <li>
+    The <strong>arithmetic mean</strong> \(\bar{R}\) is the plain average. The <strong>geometric mean</strong> \(g\) is what your money really grew at. The gap is called volatility drag: \(g \approx \bar{R} - \sigma^2/2\).
+  </li>
+      <li>
+    Up 50%, then down 50%: the average is 0%, but $100 becomes $150 and then $75. That is a 25% loss.
+  </li>
+      <li>
+    Volatility grows with the <em>square root</em> of time: \(\sigma_T = \sigma\sqrt{T}\).<!-- DESK:START --> This repo's engines use √5 for weekly and √20 for 20-day horizons for that reason.<!-- DESK:END -->
+  </li>
+      
+      <li>
+    <strong>Real-world episode:</strong> funds that reset their leverage every day suffer this drag badly. On 5 February 2018 the VIX more than doubled, and the XIV inverse-VIX note lost over 90% in an evening and was wound up.<!-- DESK:START --> Whether short-vol carry pays on this desk is untested.<!-- DESK:END -->
+  </li>
     </ul>
   </div>
 
@@ -127,26 +124,10 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    Every lesson from here on describes a price series with a mean and a
-    variance and calls the result "the return." There are two distinct
-    definitions of "return" in common use: the simple, percentage-change
-    return you'd compute by hand, and the log return that every stochastic
-    model in this series (Black-Scholes, GARCH, the Ornstein-Uhlenbeck
-    process, Kalman filters on price) is built on. They agree almost
-    exactly for small moves and diverge for large ones. That gap is the reason a
-    volatile strategy compounds slower than its own average return suggests,
-    and the reason option pricing models assume prices are lognormal rather than
-    normal<!-- DESK:START -->, as well as the reason this repo's forecast engine scales its volatility
-    bands by the square root of the horizon instead of the horizon itself<!-- DESK:END -->.
+    People use the word "return" for two different things: the percentage change you would work out by hand, and the log return used inside most pricing and volatility models. For small moves they nearly agree. For big moves they do not. The difference explains why a jumpy strategy grows more slowly than its average return suggests, and why option models work with logs of prices<!-- DESK:START -->. It is also why this repo's forecast engine scales its volatility bands by the square root of the horizon<!-- DESK:END -->.
   </p>
   <p>
-    This is the fourth and final math primer. The statistics primer gave you
-    mean, variance, and standard deviation; the probability primer gave you
-    independence and the Central Limit Theorem (why sums of many small,
-    independent things start looking Gaussian); the correlation and
-    regression primer gave you the machinery for relating two series. This
-    one applies all three to a price evolving through time, and to what
-    happens when you chain many periods of it together.
+    This is the last of the four primers. The others covered averages and spread, probability, and how two series relate. This one follows a price through time.
   </p>
 
   <div class="tl-box intuition">
@@ -154,17 +135,8 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>"Average return" is a trap if you don't say which average</h3>
     <p>
-      A strategy is up 50% in one period and down 50% in the next. Add the
-      two numbers, divide by two, and the "average return" is exactly 0%.
-      Yet $100 became $150 and then $75 (the picture above; the worked
-      example in Section 02 does the full sum). That is not a trick or a
-      rounding error: it is what multiplying does that adding doesn't,
-      because the loss is taken off a bigger base than the gain was added
-      to. It is why there are two different "averages" of a return series
-      (arithmetic and geometric), why the gap between them is called
-      volatility drag, and why that gap grows with variance, not with the
-      mean.
-    </p>
+    A strategy gains 50%, then loses 50%. Add the two and divide by two, and the average return is 0%. Yet $100 became $150, then $75. The loss was taken off a bigger pile than the gain was added to. So there are two "averages" of a set of returns, and it matters which one you are shown.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 02</span></div>
@@ -194,41 +166,18 @@
     </div>
   </div>
   <p>
-    <strong>Two definitions of return.</strong> Let \(P_t\) be a price (or
-    level, or NAV) at time \(t\), and \(P_{t-1}\) the price one period
-    earlier. The <strong>simple return</strong> — the one everyone computes
-    first, and the one that appears on a brokerage statement — is the
-    percentage change:
+    <strong>Two kinds of return.</strong> \(P_t\) is the price now and \(P_{t-1}\) the price one period earlier. The <strong>simple return</strong> is the percentage change you see on a statement:
   </p>
   <div class="tl-math">\[ R_t = \frac{P_t - P_{t-1}}{P_{t-1}} \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>Pₜ</code><span>price at the end of the period</span></div>
-    <div class="tl-eq-chip c2"><code>Pₜ₋₁</code><span>price one period earlier</span></div>
-    <div class="tl-eq-chip c4"><code>Rₜ</code><span>the plain percentage change</span></div>
-  </div>
+  
   <p>
-    The <strong>log return</strong> is the natural logarithm of the price
-    ratio instead:
+    The <strong>log return</strong> is the natural log of the price ratio:
   </p>
   <div class="tl-math">\[ r_t = \ln\!\left(\frac{P_t}{P_{t-1}}\right) \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c3"><code>ln(·)</code><span>natural logarithm of the price ratio</span></div>
-    <div class="tl-eq-chip c4"><code>rₜ</code><span>the log return — additive across time, derived below</span></div>
-  </div>
+  
   <p>
-    These are related by one identity:
-    \(1+R_t = P_t/P_{t-1} = e^{r_t}\), so \(r_t = \ln(1+R_t)\) and
-    \(R_t = e^{r_t}-1\). Neither definition is "more correct": a 10%
-    simple gain is a literal 10% more money, and that's what a P&amp;L
-    statement should show. But the two behave differently once you chain
-    periods together, which is why quantitative models default to log
-    returns almost everywhere.
+    You can switch between them: \(r_t = \ln(1+R_t)\) and \(R_t = e^{r_t}-1\). Neither is "more correct". A 10% simple gain is 10% more money, so that is what a statement should show. Log returns are easier once you chain periods together, so models use those.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>There are two ways to say how much something changed. A simple return is just "went up 10%" — easy to picture. A log return is a slightly different way of counting the same change using a special math trick, and it turns out to behave much more nicely when you chain a bunch of them together.</p>
-  </div>
 
   <div class="tl-symbols">
     <table>
@@ -242,150 +191,42 @@
     </table>
   </div>
   <p>
-    <strong>Why simple returns don't add across time.</strong> Chain two
-    periods of simple returns together and the result is not their sum.
-    Starting wealth \(W_0\) becomes \(W_0(1+R_1)\) after period 1, then
-    \(W_0(1+R_1)(1+R_2)\) after period 2. The two-period simple return is
-    \((1+R_1)(1+R_2) - 1 = R_1 + R_2 + R_1 R_2\) — the sum of the two
-    individual returns <em>plus a cross term</em> \(R_1R_2\) that doesn't
-    vanish unless one of the returns is zero. Simple returns compound
-    <strong>multiplicatively</strong>, not additively: the +50%/−50% trap
-    from the intuition box.
+    <strong>Simple returns do not add.</strong> Up 10%, then up 10% again, is a little more than 20%, because the second gain is on a bigger pile. In symbols, two periods give \((1+R_1)(1+R_2) - 1 = R_1 + R_2 + R_1 R_2\). The extra piece, \(R_1R_2\), is called the cross term. It is only zero if one of the returns is zero.
   </p>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>If you go up 10% one day and up 10% the next, you don't just get 20% total — you get a little extra bonus on top, because the second day's 10% grew off an already-bigger pile of money. That leftover bonus bit is the "cross term," and it's exactly why you can't just add simple percentages together across days.</p>
-  </div>
-
   <p>
-    <strong>Why log returns do add across time.</strong> The most useful
-    property in this primer falls straight out of one logarithm rule:
-    \(\ln(ab) = \ln a + \ln b\). Since
-    \(P_2/P_0 = (P_1/P_0)\cdot(P_2/P_1)\), taking the log of both sides gives:
+    <strong>Log returns do add.</strong> The rule \(\ln(ab) = \ln a + \ln b\) turns multiplying into adding. The two-period price ratio is one ratio times the other, so:
   </p>
   <div class="tl-math">\[ \ln\!\left(\frac{P_2}{P_0}\right) = \ln\!\left(\frac{P_1}{P_0}\right) + \ln\!\left(\frac{P_2}{P_1}\right) \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>ln(P₂/P₀)</code><span>the whole two-period log return</span></div>
-    <div class="tl-eq-chip c4"><code>= sum of legs</code><span>each one-period log return, added exactly — no cross term</span></div>
-  </div>
+  
   <p>
-    which is exactly \(r_{0\to 2} = r_{0\to 1} + r_{1\to 2}\): the log return
-    over the whole two-period stretch is the <em>sum</em> of the log
-    returns of each leg — no cross term, no approximation, for any size of
-    move. The same telescoping argument extends it to any number of
-    periods: the log return from time \(0\) to time \(T\) is
-    \(r_1 + r_2 + \cdots + r_T\). This is what "log returns are
-    time-additive" means, and it is why models that reason about returns
-    over different horizons (a day, a week, a month, an option's time to
-    expiry) almost always work in log returns: addition is far simpler to
-    build statistics and probability theory on than multiplicative
-    compounding.
+    The left side is the log return for the whole stretch. The right side is the two separate log returns added together. This is exact for any size of move and any number of periods, which is why models covering a day, a month or an option's whole life use log returns.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Log returns are built specially so that leftover bonus bit never shows up — add up log returns from a whole bunch of days in a row, and you get exactly the log return for the whole stretch, no extra bit left over, like stacking blocks that always fit together perfectly.</p>
+    <p>
+    Log returns are like building blocks that always fit. Stack up the ones for each day and you get exactly the height of the whole stretch, with nothing left over.
+  </p>
   </div>
 
   <p>
-    <strong>Arithmetic mean vs. geometric mean.</strong> Given a series of
-    simple returns \(R_1, \ldots, R_T\), there are two natural ways to ask
-    "what was the average return?" The <strong>arithmetic mean</strong> is
-    the plain average, \(\bar{R} = \frac{1}{T}\sum_t R_t\) — it answers "if I
-    picked one period at random, what return would I expect?" The
-    <strong>geometric mean</strong> \(g\) answers a different question: "what
-    single, constant per-period return, applied every period, would have
-    turned my actual starting wealth into my actual ending wealth?" Formally,
-    it solves \((1+g)^T = \prod_t (1+R_t)\), so:
+    <strong>Two averages.</strong> The <strong>arithmetic mean</strong>, \(\bar{R} = \frac{1}{T}\sum_t R_t\), adds up the \(T\) returns and divides by \(T\). It describes a typical single period. The <strong>geometric mean</strong> \(g\) asks something else: what steady return, the same every period, would have turned my starting money into my ending money? Multiply the growth factors together (\(\prod\) means "multiply them all"), take the \(T\)th root, and subtract 1:
   </p>
   <div class="tl-math">\[ g = \left(\prod_{t=1}^{T}(1+R_t)\right)^{1/T} - 1 \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>∏(1+Rₜ)</code><span>chain-multiply every period's wealth factor</span></div>
-    <div class="tl-eq-chip c3"><code>^(1/T)</code><span>take the T-th root to get a per-period rate</span></div>
-    <div class="tl-eq-chip c4"><code>g</code><span>the constant rate that reproduces actual ending wealth</span></div>
-  </div>
+  
   <p>
-    The geometric mean describes compounded performance; the arithmetic
-    mean describes the typical single period. They coincide only when every
-    \(R_t\) is identical (zero variance). With any spread at all, \(g\)
-    falls below \(\bar{R}\), and further the more variance there is: a
-    mechanical consequence of multiplying instead of adding, not a rounding
-    artifact.
+    The two are equal only if every return is the same. With any variation, \(g\) is lower, and in general the more the returns vary, the lower it is.
   </p>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Imagine grading a video game player two ways: "what's their typical single round score" (that's the arithmetic mean) versus "if every round had scored exactly the same, what score would give the exact same final total" (that's the geometric mean). These give different numbers whenever the rounds bounce around a lot instead of being steady.</p>
-  </div>
-
   <p>
-    <strong>Deriving the gap: volatility drag.</strong> To see where the gap
-    comes from, and that variance drives it, not the mean, work in log
-    returns and use one piece of calculus: for small \(x\),
-    \(\ln(1+x) \approx x - x^2/2\) (the second-order Taylor expansion of the
-    natural log around zero, more accurate the smaller \(x\) is). Apply it
-    to each period's simple return:
-  </p>
-  <div class="tl-math">\[ r_t = \ln(1+R_t) \approx R_t - \frac{R_t^2}{2} \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c2"><code>Rₜ</code><span>the period's simple return</span></div>
-    <div class="tl-eq-chip c4"><code>−Rₜ²/2</code><span>the second-order correction term — the seed of volatility drag</span></div>
-  </div>
-  <p>
-    Average both sides over many periods. The average of \(R_t\) is the
-    arithmetic mean \(\bar{R}\). The average of \(R_t^2\) is approximately
-    \(\sigma^2 + \bar{R}^2\) (the shortcut \(Var(X)=E[X^2]-(E[X])^2\) from
-    the probability primer); for the return sizes typical of a single trading
-    period, \(\bar{R}^2\) is small enough relative to \(\sigma^2\) to drop,
-    leaving:
-  </p>
-  <div class="tl-math">\[ \bar{r} \approx \bar{R} - \frac{\sigma^2}{2} \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c2"><code>R̄</code><span>the arithmetic mean return</span></div>
-    <div class="tl-eq-chip c4"><code>σ²/2</code><span>the drag subtracted off it</span></div>
-  </div>
-  <p>
-    Because log returns are additive across time, the average log return
-    over many periods <em>is</em> the compounded per-period growth rate, so
-    \(\bar{r} \approx g\). That gives the volatility-drag formula that also
-    anchors the Kelly Criterion lesson:
+    <strong>Volatility drag.</strong> The build-up above shows where the gap comes from. For moves that are not too large:
   </p>
   <div class="tl-math">\[ g \approx \bar{R} - \frac{\sigma^2}{2} \]</div>
-  <div class="tl-formula-parts">
-    <div class="tl-fp blue">
-      <div class="tl-fp-term">R̄</div>
-      <div class="tl-fp-name">Arithmetic mean</div>
-      <div class="tl-fp-desc">The typical single-period return, naively averaged</div>
-    </div>
-    <div class="tl-fp amber">
-      <div class="tl-fp-term">σ²/2</div>
-      <div class="tl-fp-name">Volatility drag</div>
-      <div class="tl-fp-desc">Grows quadratically with σ — the cost of compounding through variance</div>
-    </div>
-    <div class="tl-fp purple">
-      <div class="tl-fp-term">g</div>
-      <div class="tl-fp-name">Geometric growth rate</div>
-      <div class="tl-fp-desc">What your money actually experiences, compounded</div>
-    </div>
-  </div>
+  
   <p>
-    Read this literally: the compounded growth rate you experience is
-    approximately the average per-period return, <em>minus half the
-    variance</em>. That subtracted term, \(\sigma^2/2\), is
-    <strong>volatility drag</strong> (sometimes called variance drain). It
-    costs nothing if returns are perfectly steady (\(\sigma=0\)), and
-    doubling volatility at a fixed arithmetic mean quadruples it, because
-    the term is \(\sigma^2\), not \(\sigma\). This is why two strategies
-    with identical average returns can have wildly different outcomes: the
-    steadier one keeps almost all of its arithmetic mean as real growth,
-    and the choppier one gives a chunk of it back to its own variance.
+    So your money grows at roughly the average return <em>minus half the variance</em>. That missing part, \(\sigma^2/2\), is <strong>volatility drag</strong>. Perfectly steady returns have none. Double the volatility and the drag is four times as big. Two strategies with the same average return can therefore end in very different places: the steadier one keeps more of it. The Kelly Criterion lesson builds on this formula.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Bumpy, unpredictable growth quietly eats into your results compared to smooth, steady growth — even if they average out to look the same on paper. The bumpier things are, the bigger the bite taken out of your real, actual growth. This hidden bite is called volatility drag.</p>
-  </div>
 
   <div class="tl-solid amber">
     <strong>The trap:</strong> a gain and an equal-sized loss are not opposites
@@ -395,46 +236,18 @@
   </div>
 
   <p>
-    <strong>Why volatility scales with the square root of time.</strong> Log
-    returns being additive across time buys one more result<!-- DESK:START -->, and it's the
-    one this repo's engines lean on daily (literally)<!-- DESK:END -->. Suppose one-period log
-    returns \(r_1, \ldots, r_T\) are approximately independent of each other
-    — a reasonable assumption for non-overlapping windows with no strong
-    serial correlation, and the same independence the probability primer
-    built the Central Limit Theorem on. The \(T\)-period log return is their
-    sum, \(r_{0\to T} = \sum_{t=1}^{T} r_t\), and, from the probability
-    primer, <strong>the variance of a sum of independent variables is the
-    sum of their variances</strong> (true of variances only, not of standard
-    deviations). If every period has the same variance \(\sigma^2\):
+    <strong>Volatility and time.</strong> How volatile is a month, if you know how volatile a day is?<!-- DESK:START --> This repo's engines use the answer every day.<!-- DESK:END --> A month's log return is the sum of its daily log returns. If the days are roughly independent, their <strong>variances add</strong>. (Standard deviations do not.) So over \(T\) periods, each with variance \(\sigma^2\):
   </p>
   <div class="tl-math">\[ \text{Var}(r_{0\to T}) = \sum_{t=1}^{T}\text{Var}(r_t) = T\sigma^2 \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>ΣVar(rₜ)</code><span>variances of independent periods simply add</span></div>
-    <div class="tl-eq-chip c4"><code>Tσ²</code><span>T periods of equal variance σ², summed</span></div>
-  </div>
+  
   <p>
-    Standard deviation is the square root of variance, so the \(T\)-period
-    volatility is:
+    Volatility is the square root of variance:
   </p>
   <div class="tl-math">\[ \sigma_T = \sqrt{T\sigma^2} = \sigma\sqrt{T} \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c2"><code>σ</code><span>one-period volatility</span></div>
-    <div class="tl-eq-chip c3"><code>√T</code><span>volatility scales by the square root of the horizon, not the horizon itself</span></div>
-  </div>
+  
   <p>
-    This is the famous "square-root-of-time" rule. It is not an empirical
-    regularity someone noticed in market data — it's a direct algebraic
-    consequence of (1) log returns adding across time and (2) variances of
-    independent things adding. If daily volatility is \(\sigma\), then
-    4-day volatility is \(2\sigma\) (not \(4\sigma\)) and 16-day volatility
-    is \(4\sigma\): the <em>time</em> horizon has to increase fourfold to
-    double the volatility.
+    This is the "square-root-of-time" rule. If one day's volatility is \(\sigma\), four days' is \(2\sigma\), not \(4\sigma\), and 16 days' is \(4\sigma\). You need four times as long to double the volatility. A 20-day month is only about 4.5 times as volatile as a day, since √20 ≈ 4.5.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>If you know how wobbly something is in one day, you can't just multiply that wobbliness by the number of days to guess how wobbly it'll be over a month — you multiply by the square root of the number of days instead. So a month (about 20 days) isn't 20 times wobblier than a day, it's only about 4.5 times wobblier, since √20 ≈ 4.5.</p>
-  </div>
 
   <div class="tl-chart interactive">
     <div class="tl-chart-label">Arithmetic mean vs. compounded (geometric) growth</div>
@@ -454,7 +267,9 @@
       <div class="tl-control">
         <div class="tl-control-head"><span>Annualized volatility σ</span><span class="tl-live" id="ret-sigma-val">20%</span></div>
         <input type="range" id="ret-sigma-slider" min="5" max="50" step="1" value="20">
-        <div class="tl-hint">Drag to change annualized volatility. The dashed arithmetic-mean projection is fixed (it doesn't depend on σ); the solid compounded-value line redraws using g ≈ μ − σ²/2, holding the 8%/year arithmetic mean μ fixed.</div>
+        <div class="tl-hint">
+    Drag to change the yearly volatility. The dashed line, the arithmetic-mean projection, stays put at 8% a year. The solid line shows what your money does, using g ≈ μ − σ²/2 (μ is another symbol for the arithmetic mean).
+  </div>
       </div>
     </div>
     <div class="tl-readout">Volatility drag ≈ σ²/2 = <b id="ret-drag-val">2.00</b>% per year</div>
@@ -462,7 +277,9 @@
       <span><i style="background:var(--text3)"></i>Arithmetic-mean projection</span>
       <span><i style="background:var(--blue)"></i>Actual compounded value</span>
     </div>
-    <div class="tl-chart-caption">Illustrative, not real data. Two paths with the exact same 8%/year arithmetic mean diverge once volatility is added, because compounding is multiplicative — this is exactly the geometric-vs-arithmetic-mean gap the Kelly Criterion lesson later builds a whole sizing argument around. Drag the slider: at low σ the two lines nearly coincide, and by σ = 50% the drag (σ²/2 = 12.5%) exceeds the 8% arithmetic mean entirely, so the compounded line ends up <em>below</em> its $100 starting value despite a positive average return every period.</div>
+    <div class="tl-chart-caption">
+    An illustration, not real data. Both lines have the same average return of 8% a year. At low σ they almost touch. At σ = 50% the drag is σ²/2 = 12.5%, more than the 8% average, so the solid line ends <em>below</em> its $100 start.
+  </div>
   </div>
 
   <div class="tl-box example">
@@ -470,31 +287,14 @@
     <div class="tl-box-label">Worked example</div>
     <h3>+50% then −50%: a 0% average return that loses you 25%</h3>
     <p>
-      Take $100 through two periods: period 1 is \(R_1=+50\%\), period 2 is
-      \(R_2=-50\%\). The <strong>arithmetic mean</strong> is
-      \((0.50 + (-0.50))/2 = 0\%\) — by that measure, "nothing happened."
-    </p>
+    Start with $100. Period 1 returns \(R_1=+50\%\) and period 2 returns \(R_2=-50\%\). The <strong>arithmetic mean</strong> is \((0.50 + (-0.50))/2 = 0\%\). It says nothing happened.
+  </p>
     <p>
-      Now compound it for real. After period 1: \(100 \times 1.50 = \$150\).
-      After period 2: \(150 \times 0.50 = \$75\). Starting from $100 and
-      ending at $75 is a <strong>25% loss</strong> — despite a 0% arithmetic
-      average return. The geometric mean here is
-      \(g = \sqrt{1.50\times 0.50} - 1 = \sqrt{0.75}-1 \approx -13.4\%\) per
-      period, which correctly compounds: \((1-0.134)^2 \approx 0.75\), back
-      to the actual $75 ending value. The arithmetic mean told you the
-      typical single-period return; the geometric mean told you what
-      actually happened to your money.
-    </p>
+    Now follow the money: \(100 \times 1.50 = \$150\), then \(150 \times 0.50 = \$75\). That is a <strong>25% loss</strong>. The <strong>geometric mean</strong> is \(g = \sqrt{1.50\times 0.50} - 1 = \sqrt{0.75}-1 \approx -13.4\%\) per period. It passes the test: \((1-0.134)^2 \approx 0.75\), which is your $75.
+  </p>
     <p>
-      The log-return version confirms the additivity property exactly, not
-      approximately. \(r_1 = \ln(1.50) \approx 0.4055\),
-      \(r_2 = \ln(0.50) \approx -0.6931\). Their sum is
-      \(0.4055 + (-0.6931) = -0.2877\). The log return of the whole
-      two-period move computed directly is
-      \(\ln(75/100) = \ln(0.75) \approx -0.2877\) — the same number. (The
-      Taylor approximation earlier was only for the shortcut formula
-      \(g\approx\bar{R}-\sigma^2/2\), not for this exact identity.)
-    </p>
+    The log returns add up exactly. \(\ln(1.50) \approx 0.4055\) and \(\ln(0.50) \approx -0.6931\), which sum to about \(-0.2877\). Go straight from start to finish and you get the same: \(\ln(75/100) \approx -0.2877\).
+  </p>
   </div>
 
   <div class="tl-fade">
@@ -519,10 +319,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>Compound any two-period return sequence, live</h3>
     <p>
-      Starts on the worked example's exact \(+50\%\) then \(-50\%\). Edit the
-      starting value or either period's return and the ending value, the
-      arithmetic mean, and the geometric mean all recalculate instantly.
-    </p>
+    Starts on the worked example. Change the starting value or either return and the rest updates.
+  </p>
     <div class="tl-predict" data-answer="-1" data-tol="0.3" data-unit="%">
       <div class="tl-predict-q"><strong>Predict first.</strong> +50% then −50% loses 25%. What about a gentler swing, +10% then −10%? Guess the total return, then type 10 and −10 into the two return fields below.</div>
       <div class="tl-predict-reveal"><p><strong>−1%</strong>: $100 becomes $110, then $99. The loss is the cross term, \(0.10 \times (-0.10) = -1\%\). Swings five times smaller cost twenty-five times less, because the drag grows with the square of the move. Now try +20% then −20%, and then +100% then −50%.</p></div>
@@ -560,37 +358,21 @@
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>It actually happened: products that compound every day</h2>
   <p>
-    The +50% / −50% example above is a toy. There is a whole class of real products whose design makes this lesson's
-    arithmetic their main risk: exchange-traded funds and notes that promise a multiple \(k\) of an index's
-    <em>daily</em> return, and reset every day. Their holders meet volatility drag, and sometimes the −100% floor
-    of simple returns, in their account statements.
+    The +50% / −50% example is a toy, but some real products work this way. Certain exchange-traded funds and notes promise a multiple \(k\) of an index's <em>daily</em> return, and reset every day. The arithmetic on this page is their main risk.
   </p>
 
   <div class="tl-story" id="story-1">
     <div class="tl-story-label">It actually happened</div>
     <h3>2009 to 5 February 2018: from slow decay to a one-day wipe-out</h3>
     <p>
-      A fund that delivers \(k\) times each day's index return \(R_t\) ends a period at \(\prod_t (1 + kR_t)\) of where it
-      started, not at \(k\) times the index's total return. Run the lesson's own logic through it: an index that rises
-      10% and then falls 9.09% is back where it started, but a 2× daily fund goes \(1.20 \times 0.8182 = 0.982\), and a
-      −1× inverse fund goes \(0.90 \times 1.0909 = 0.982\). Both lose about 1.8% on a flat index. Plugging \(kR_t\) into
-      the drag formula, the product's growth is roughly \(k\bar{R} - k^2\sigma^2/2\): doubling the leverage quadruples
-      the drag.
-    </p>
+    A fund that delivers \(k\) times each day's index return \(R_t\) ends at \(\prod_t (1 + kR_t)\) times where it started. That is not \(k\) times the index's total return. Say an index rises 10%, then falls 9.09%, back to where it began. A 2× fund goes \(1.20 \times 0.8182 = 0.982\). A −1× fund, which bets against the index, goes \(0.90 \times 1.0909 = 0.982\). Both lose about 1.8% on a flat index. In the drag formula, growth is roughly \(k\bar{R} - k^2\sigma^2/2\), so doubling the leverage makes the drag four times as big.
+  </p>
     <p>
-      After the 2008 crisis, when these funds had become popular, US regulators spelled this out. In 2009 FINRA
-      reminded brokers that leveraged and inverse ETFs are generally unsuitable for buy-and-hold retail investors, and
-      the SEC and FINRA issued a joint investor alert. Its example: between 1 December 2008 and 30 April 2009 an index
-      gained 2%, while a fund seeking twice its daily return fell 6% and a fund seeking twice the inverse fell 25%.
-    </p>
+    These funds had become popular by the time of the 2008 crisis, and US regulators then spelled out the problem. In 2009 FINRA reminded brokers that leveraged and inverse ETFs are generally unsuitable for ordinary investors who buy and hold. A joint alert from the SEC and FINRA gave an example. Between 1 December 2008 and 30 April 2009 an index gained 2%. A fund seeking twice its daily return fell 6%, and a fund seeking twice the inverse fell 25%.
+  </p>
     <p style="margin-bottom:0">
-      The extreme case came on 5 February 2018. Inverse-volatility products, which held short positions in
-      short-dated VIX futures, had compounded strongly through the calm of 2017. That afternoon the VIX index more than
-      doubled in a single session, its largest one-day percentage rise on record. Credit Suisse's XIV note, built to
-      return the inverse of a VIX-futures index each day, lost more than 90% of its value in one evening, which
-      triggered a clause letting the issuer redeem it, and it was wound up. A similar ProShares fund survived but later
-      cut its target from −1× to −0.5× the daily index.
-    </p>
+    The extreme case came on 5 February 2018. Inverse-volatility products held short positions in VIX futures, so they gained when expected volatility fell and lost when it jumped. They had done very well in the calm of 2017. That afternoon the VIX more than doubled in one session, its largest one-day percentage rise on record. Credit Suisse's XIV note lost more than 90% of its value in one evening. That triggered a clause letting the issuer redeem it, and it was wound up. A similar ProShares fund survived, but later cut its target from −1× to −0.5× the daily index.
+  </p>
   </div>
 
   <div class="tl-chain">
@@ -605,24 +387,19 @@
     <div class="tl-chain-link end"><b>Outcome</b>XIV is wound up after losing more than 90% in an evening; a rival halves its leverage</div>
   </div>
   <p>
-    The link marked ★ is this lesson's concept. The years of strong returns before February 2018 and the single bad
-    session are the same arithmetic: a product of daily gross returns, in which no number of good days can rebuild
-    wealth that one day has taken close to zero.
+    The link marked ★ is this lesson. The good years and the one terrible day follow the same arithmetic: daily growth factors multiplied together. Once one of them is close to zero, a run of good days cannot rebuild what was lost.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Imagine a jar of marbles where every day you add or remove a share of whatever is in the jar. Lots of small good days fill it up nicely. But if one day you have to remove almost every marble, there is hardly anything left to grow from, and even a long run of good days afterwards only grows that tiny pile. A daily-reset fund is that jar, and a big jump day is the day almost every marble goes.</p>
+    <p>
+    Picture a jar of marbles. Each day you add or remove a share of what is in it. Many small good days fill it nicely. Then one day you must remove almost every marble. A long run of good days after that only grows a tiny pile.
+  </p>
   </div>
 
   <h3>Where the textbook version breaks</h3>
   <p>
-    \(g \approx \bar{R} - \sigma^2/2\) is a second-order approximation that assumes small, roughly continuous
-    period returns, and the \(\sqrt{T}\) rule assumes independent periods. Daily leverage multiplies \(\sigma\) by
-    \(k\), and a single jump day puts \(kR_t\) far outside the small-move zone, where the exact product, and the
-    −100% floor on simple returns, take over: the approximation says "a bit of drag", the product says "gone".
-    Volatility clustering breaks the independence assumption too: the days that hurt arrived together, not spread
-    evenly across the years.
+    The drag formula, \(g \approx \bar{R} - \sigma^2/2\), is an approximation for small moves, and the \(\sqrt{T}\) rule assumes independent periods. A daily-reset fund multiplies each move by \(k\), and one jump day is far outside the "small move" zone. There the formula says "a bit of drag" and the exact product says "gone". The bad days were not independent either: they arrived together.
   </p>
 
   <!-- DESK:START -->
@@ -647,41 +424,31 @@
     <div class="tl-icard">
       <div class="tl-icon-badge blue">🧮</div>
       <h4>Quant modeling</h4>
-      <p>Defaults to log returns for volatility, GARCH, regression, and price-path simulation — additivity across time and unbounded range make normality far more defensible.</p>
+      <p>
+    Uses log returns for volatility, GARCH, regression and simulated price paths. They add over time and have no lower limit, so a normal curve is easier to justify.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">📑</div>
       <h4>Performance reporting</h4>
-      <p>Almost always uses simple returns and the geometric mean — a fund's "annualized return" is CAGR, because that's what reconciles with the dollars in the account.</p>
+      <p>
+    Almost always uses simple returns and the geometric mean. A fund's "annualised return" is its compound annual growth rate (CAGR), because that matches the money in the account.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge amber">📏</div>
       <h4>Risk desks &amp; VaR scaling</h4>
-      <p>Scale a 1-day VaR to a 10-day VaR by multiplying by √10 rather than re-estimating — a convenience that collapses if the independence assumption breaks.</p>
+      <p>
+    Turn a 1-day loss estimate (VaR) into a 10-day one by multiplying by √10. It is a shortcut, and it fails if the days are not independent.
+  </p>
     </div>
   </div>
 
   <p>
-    The cards give the headline; two details sit behind them. First, log
-    returns suit modeling for a second reason besides additivity (a daily
-    model and a monthly model are the same math, summed over more periods):
-    they can range from \(-\infty\) to \(+\infty\) while simple returns are
-    bounded below at \(-100\%\). This is the justification for the standard
-    assumption that price levels are <strong>lognormally</strong>
-    distributed: if log returns are approximately normal (a sum of many
-    small, roughly independent shocks, the Central Limit Theorem argument
-    from the probability primer), then the price level, being
-    \(e^{\text{sum of normals}}\), is lognormal by definition. That
-    assumption is the foundation Black-Scholes is built on.
+    Log returns suit models for another reason. A simple return cannot go below −100%, but a log return can take any value, as a normal curve does. If log returns are roughly normal, then the price, which depends on \(e\) raised to their sum, follows what is called a <strong>lognormal</strong> distribution. Black-Scholes is built on that assumption.
   </p>
   <p>
-    Second, a tearsheet that shows the arithmetic mean return next to the
-    CAGR (compound annual growth rate) gives a quick volatility-drag check:
-    the bigger the gap between them, the more variance is eating into
-    compounded performance, whatever the win rate or average trade looks
-    like in isolation. And the \(\sqrt{T}\) scaling of a 1-day 95% VaR is a
-    convenience, not a law of nature, a theme this series returns to more
-    than once.
+    A quick check on any performance report: compare the arithmetic mean with the CAGR. The bigger the gap, the more volatility is eating the growth, however good the win rate looks.
   </p>
 
   <div class="tl-box pitfall">
@@ -689,49 +456,17 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where returns-and-compounding reasoning quietly goes wrong</h3>
     <p>
-      <strong>Averaging simple returns and reporting it as "the" return over
-      a longer period.</strong> The arithmetic mean describes a typical
-      single period, not what happened to compounded wealth; in the worked
-      example the gap is the difference between "flat" and "down 25%."
-      Treat any headline "average return" that doesn't specify arithmetic
-      or geometric as ambiguous: a summary that reports only the arithmetic
-      mean is, intentionally or not, reporting the more flattering of the
-      two numbers.
-    </p>
+    <strong>Reporting the plain average as "the" return.</strong> In the worked example that is the difference between "flat" and "down 25%". If a report does not say which average it uses, ask. The arithmetic mean is the more flattering of the two.
+  </p>
     <p>
-      <strong>Trusting log-return additivity for very large returns.</strong>
-      The exact additivity identity \(r_{0\to T} = \sum r_t\) always holds —
-      that part is algebra, not approximation. What breaks down for large
-      moves is the separate small-\(x\) approximation
-      \(\ln(1+x)\approx x - x^2/2\) behind the volatility-drag formula
-      \(g\approx\bar{R}-\sigma^2/2\) (a genuine concern for daily crypto or
-      single-name equity moves, less so for typical daily FX). When returns
-      are large, use the exact geometric-mean formula instead.
-    </p>
+    <strong>Using the drag formula for very large moves.</strong> Log returns always add exactly. But \(g\approx\bar{R}-\sigma^2/2\) is an approximation for small moves. It is a real concern for daily moves in crypto or single shares, less so for typical daily FX. For large moves, use the exact geometric mean.
+  </p>
     <p>
-      <strong>Applying square-root-of-time scaling to today's risk, or to
-      tail quantiles.</strong> Strictly, the derivation only needs the periods
-      to be uncorrelated so that their variances add; with serially
-      uncorrelated returns, \(\sqrt{T}\) holds for the long-run
-      (unconditional) variance even when volatility clusters. What volatility
-      clustering (calm following calm, turbulence following turbulence, the
-      phenomenon the GARCH lesson models) breaks is using one long-run
-      \(\sigma\) for <em>today</em>:
-      starting from a turbulent spell, the next \(T\) days' risk is above
-      \(\sigma\sqrt{T}\); starting from a calm one, it is below. Fat tails
-      make scaling a VaR quantile by \(\sqrt{T}\) less reliable still, and
-      genuine autocorrelation in the returns themselves breaks the variance
-      rule directly. Treat the rule as a default and check it against
-      realized multi-period volatility.
-    </p>
+    <strong>Using √T for today's risk.</strong> The rule only needs returns that are uncorrelated from one period to the next, and then it holds for the <em>long-run</em> variance. But volatility clusters. After a wild spell, the next \(T\) days are riskier than \(\sigma\sqrt{T}\); after a calm one, less risky. Fat tails make a scaled-up VaR less reliable still. If the returns themselves are correlated over time, the rule breaks. Use it as a first guess and check it against real multi-day volatility.
+  </p>
     <p>
-      <strong>Confusing "zero average return" with "no loss."</strong> This
-      is the intuition-box trap as a pitfall: a position can show a 0% (or
-      even positive) arithmetic mean return while losing money in
-      compounded terms, purely because of variance. Check realized ending
-      equity against the arithmetic-mean-implied projection to catch it
-      before it's mistaken for a healthy, break-even system.
-    </p>
+    <strong>Reading "zero average return" as "no loss".</strong> An average of 0%, or even a positive one, can go with losing money. Look at the ending balance.
+  </p>
   </div>
 
   <div class="tl-drill" data-date="2018-02-05">
@@ -751,14 +486,30 @@
   <div class="tl-section-mark"><span>Section 05</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Log returns add across time; simple returns don't.</strong> \(\ln(P_2/P_0)=\ln(P_1/P_0)+\ln(P_2/P_1)\) is exact for any size of move, while chaining simple returns picks up a cross term.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Arithmetic mean ≠ geometric mean.</strong> They coincide only at zero variance; the gap between them, \(g\approx\bar{R}-\sigma^2/2\), is volatility drag, and it grows with variance, not with the mean.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>+50% then −50% is a real 25% loss, not a wash.</strong> A 0% arithmetic average return can still lose real money once you're compounding.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Volatility scales with √T, not T.</strong> \(\sigma_T=\sigma\sqrt{T}\) falls directly out of variances adding for independent periods<!-- DESK:START --> — the exact reason this repo scales daily σ by ×1/×√5/×√20 for daily/weekly/20-day horizons<!-- DESK:END -->.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Drag grows quadratically with σ.</strong> Doubling volatility quadruples the drag (σ², not σ) — which is why two strategies with identical average returns can compound to very different real outcomes.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>√T scaling describes long-run σ, not today's risk.</strong> With serially uncorrelated returns the long-run variance still scales with T, but volatility clustering makes today's multi-period risk differ from σ√T (higher or lower), and fat tails make √T-scaled VaR unreliable.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>An unlabeled "average return" is ambiguous.</strong> A headline figure that doesn't say arithmetic or geometric should be treated as potentially the more flattering of the two numbers.</span></div>
-    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>One day near −100% cannot be averaged away.</strong> Daily-reset leveraged and inverse products compound drag of roughly \(k^2\sigma^2/2\), and a single jump day sits outside the \(\sigma^2/2\) approximation: in February 2018 an inverse-VIX note lost more than 90% in an evening and was wound up.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Log returns add across time; simple returns do not.</strong> This is exact for any size of move.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>The arithmetic mean is a typical period; the geometric mean is what your money did.</strong> The gap is volatility drag, about \(\sigma^2/2\).</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>+50% then −50% is a 25% loss.</strong> An average return of 0% can still lose money.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Volatility grows with √T, not T.</strong> Variances add when periods are independent<!-- DESK:START -->, which is why this repo scales daily σ by ×1/×√5/×√20 for daily/weekly/20-day horizons<!-- DESK:END -->.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Double the volatility and the drag is four times as big.</strong></span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>√T describes the long run, not today.</strong> Volatility clusters, so the next few days can be riskier or calmer than the rule says.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Ask which average.</strong> A report that does not say may be showing the more flattering one.</span>
+  </div>
+    <div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>One day near −100% cannot be averaged away.</strong> In February 2018 an inverse-VIX note lost more than 90% in an evening and was wound up.</span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 06</span></div>
@@ -766,100 +517,53 @@
   <details class="tl-quiz">
     <summary>Q1. Why can two return series have the same arithmetic mean but wildly different compounded outcomes?</summary>
     <div class="tl-answer">
-      Because compounding is multiplicative, not additive: ending wealth is a
-      product of \((1+R_t)\) terms, and the geometric mean that actually
-      governs that product is approximately \(g \approx \bar{R} - \sigma^2/2\)
-      — it depends on variance as well as the arithmetic mean. Two series can
-      share the same \(\bar{R}\) while having very different \(\sigma^2\); the
-      higher-variance one suffers more volatility drag and compounds to a
-      lower ending value even though its "typical single period" looks
-      identical on paper. The +50%/−50% example makes this concrete: the
-      arithmetic mean is 0%, but a real 25% loss results.
-    </div>
+    Ending wealth comes from multiplying, so it depends on how much the returns vary as well as on their average: \(g \approx \bar{R} - \sigma^2/2\). With the same average, the more volatile series loses more to drag and ends lower. The +50%/−50% example shows it: a 0% average and a 25% loss.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. Why are log returns additive across time while simple returns are not?</summary>
     <div class="tl-answer">
-      Chaining simple returns multiplies wealth factors together —
-      \((1+R_1)(1+R_2)\) — which expands to \(R_1+R_2+R_1R_2\), a sum plus a
-      nonzero cross term. Chaining log returns instead adds the logs of those
-      same wealth factors directly, because \(\ln(ab)=\ln a+\ln b\) is an
-      exact identity with no cross term:
-      \(\ln(P_2/P_0)=\ln(P_1/P_0)+\ln(P_2/P_1)\). This holds exactly for any
-      size of move, which is why log returns, not simple returns, are the
-      natural unit for reasoning about returns across different time
-      horizons.
-    </div>
+    Simple returns multiply: \((1+R_1)(1+R_2)-1\) gives \(R_1+R_2\) plus an extra cross term, \(R_1R_2\). Log returns turn that multiplying into adding, because \(\ln(ab)=\ln a+\ln b\). There is no cross term, and it is exact for any size of move.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. Why does a strategy's volatility roughly quadruple if you extend the holding period from 1 day to 16 days?</summary>
     <div class="tl-answer">
-      Volatility scales with the <em>square root</em> of time, not time
-      itself: \(\sigma_T = \sigma\sqrt{T}\), because variances of
-      approximately independent periods add (\(\text{Var}(r_{0\to T}) =
-      T\sigma^2\)) and standard deviation is the square root of variance.
-      Going from 1 day to 16 days multiplies the horizon by 16, so volatility
-      scales by \(\sqrt{16}=4\) — quadruples — not by 16.<!-- DESK:START --> This is exactly the
-      ×1 / ×√5 / ×√20 scaling this project uses for its daily / weekly /
-      20-day horizons.<!-- DESK:END -->
-    </div>
+    Volatility grows with the <em>square root</em> of time. If the days are roughly independent, their variances add, so 16 days have 16 times the variance of one. Volatility is the square root of that: \(\sqrt{16}=4\) times, not 16 times.<!-- DESK:START --> This project scales by ×1 / ×√5 / ×√20 for its daily / weekly / 20-day horizons in the same way.<!-- DESK:END -->
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. In the +50%/−50% worked example, why does the log-return sum exactly equal the log return of the whole two-period move, while the simple-return average does not equal the whole-period simple return?</summary>
     <div class="tl-answer">
-      Log-return additivity, \(r_{0\to2}=r_1+r_2\), is an exact algebraic
-      identity from \(\ln(ab)=\ln a+\ln b\) — no approximation, so
-      \(\ln(1.5)+\ln(0.5)=\ln(0.75)\) matches to full precision. Simple
-      returns compound multiplicatively: the two-period simple return is
-      \((1+R_1)(1+R_2)-1\), which equals \(R_1+R_2\) only when the cross term
-      \(R_1R_2\) is zero. Here \(R_1R_2 = 0.5\times(-0.5) = -0.25\), which is
-      exactly why the "0% average" and the actual "−25% outcome" differ by
-      25 percentage points.
-    </div>
+    Log returns add exactly, so \(\ln(1.5)+\ln(0.5)=\ln(0.75)\). Simple returns leave a cross term: \(R_1R_2 = 0.5\times(-0.5) = -0.25\). The two returns add up to 0%, and the cross term is the missing −25%.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. Why does Black-Scholes assume prices are lognormally distributed rather than normally distributed?</summary>
     <div class="tl-answer">
-      The model assumes log returns, not price levels, are approximately
-      normal — a reasonable assumption if each log return is the sum of many
-      small, roughly independent shocks (the Central Limit Theorem
-      argument). Because log returns add across time
-      (\(r_{0\to T}=\sum r_t\)), the price level itself is \(P_T = P_0
-      e^{\sum r_t}\) — an exponential of a (approximately) normal quantity,
-      which is the definition of a lognormal distribution. A normal
-      assumption directly on price levels would allow negative prices, which
-      a lognormal assumption rules out by construction, matching the reality
-      that prices (and FX rates) can't go below zero.
-    </div>
+    The model assumes that <em>log returns</em> are roughly normal. That is reasonable if each one is the sum of many small, roughly independent shocks. The price is then \(P_T = P_0 e^{\sum r_t}\), and \(e\) raised to a normal quantity is what "lognormal" means. If prices themselves were normal, the model would allow negative prices. A lognormal price is always above zero.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Zvi Bodie, Alex Kane, and Alan J. Marcus, <em>Investments</em>, McGraw-Hill (any recent edition) — the standard MBA-level textbook treatment of arithmetic vs. geometric mean returns, including the standard worked examples this primer's own example follows the spirit of.</li>
-    <li>Paul A. Samuelson, <em>"The 'Fallacy' of Maximizing the Geometric Mean in Long Sequences of Investing or Gambling"</em>, Proceedings of the National Academy of Sciences, 1971 — Samuelson's classic, sharp clarification of exactly when maximizing geometric mean growth is and isn't the correct objective for an investor, a necessary counterweight before treating "maximize compounded growth" as an unconditional rule.</li>
-    <li>John C. Hull, <em>Options, Futures, and Other Derivatives</em>, Pearson (any recent edition) — Chapter on "The Black-Scholes-Merton Model" derives the lognormal price / normal log-return assumption from first principles, the direct bridge from this primer to the upcoming options-pricing lesson.</li>
+    <li>
+    Zvi Bodie, Alex Kane, and Alan J. Marcus, <em>Investments</em>, McGraw-Hill (any recent edition): the standard textbook treatment of arithmetic and geometric mean returns.
+  </li>
+    <li>
+    Paul A. Samuelson, <em>"The 'Fallacy' of Maximizing the Geometric Mean in Long Sequences of Investing or Gambling"</em>, Proceedings of the National Academy of Sciences, 1971: when the highest compound growth is, and is not, the right goal for an investor.
+  </li>
+    <li>
+    John C. Hull, <em>Options, Futures, and Other Derivatives</em>, Pearson (any recent edition): the chapter on "The Black-Scholes-Merton Model" explains the lognormal price assumption.
+  </li>
   </ul>
   </details>
 
   <div class="tl-section-mark"><span>Section 07</span></div>
   <h2>You've finished the primer</h2>
   <div class="tl-callout">
-    That's the full primer sequence. You now have the statistical vocabulary
-    (mean, variance, standard deviation, z-scores); the probability
-    foundations (expectation, independence, and why the Central Limit
-    Theorem makes "approximately normal" a reasonable default for sums of
-    small shocks); the regression toolkit (covariance, correlation, ordinary
-    least squares, R²); and, from this page, the returns math —
-    log-additivity, the arithmetic/geometric mean gap, and
-    square-root-of-time scaling — that every lesson ahead will lean on
-    without re-deriving it. Next in the <a href="../hub.html">Theory Lab hub</a>'s order
-    comes the Deeper Foundations tier, starting with
-    <a href="linear-algebra-matrices.html">Linear Algebra &amp; Matrices</a>; after
-    that tier, <a href="emh.html">Lesson 1: The Efficient Market
-    Hypothesis</a> takes up the question of whether there's anything left to find
-    in a price series at all, which is where the substantive material
-    begins.
+    You now have the basics: averages and spread, probability, correlation and regression, and how returns build up over time. Later lessons use all of them. Next in the <a href="../hub.html">Theory Lab hub</a> is the Deeper Foundations tier, starting with <a href="linear-algebra-matrices.html">Linear Algebra &amp; Matrices</a>. After that, <a href="emh.html">Lesson 1: The Efficient Market Hypothesis</a> asks whether there is anything left to find in a price series at all.
   </div>
 
   <nav class="tl-fits" aria-label="Where this lesson fits">

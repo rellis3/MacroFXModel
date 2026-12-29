@@ -17,13 +17,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Cross-Asset &amp; Structure · Lesson 10 of 14</div>
   <h1 class="tl-title">Principal Component Analysis &amp; Factor Regimes</h1>
-  <p class="tl-dek">A basket of currency pairs looks like many separate bets, but most days it's really one bet — "risk-on or risk-off" — wearing several costumes; PCA is the tool that measures exactly how true that is, and when.</p>
+  <p class="tl-dek">
+    A basket of currency pairs looks like many separate bets. On most days it is really one bet, "risk-on or risk-off". PCA (principal component analysis) measures how true that is, and when.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT<!-- DESK:START --> — partially built (eigenvalues only) in this repo<!-- DESK:END --></span>
-    <span>~31 min read</span>
+    <span>~21 min read</span>
     <span>Prereqs: Cointegration &amp; Statistical Arbitrage</span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -40,12 +41,24 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>PCA finds the direction (eigenvector) through a basket's return data along which it varies the most — the "eigenvalue" measures how much variance lies along that direction, and the explained variance ratio (\(\lambda_i / \sum_j \lambda_j\)) turns that into a headline percentage, e.g. "PC1 explains 72% of the basket's variance."</li>
-      <li>Because eigenvectors of a covariance/correlation matrix are mutually perpendicular, the principal components they define are uncorrelated by construction, not by empirical coincidence — PC1 captures the most shared variance, PC2 the next-most orthogonal to it, and so on.</li>
-      <li>A component's loadings (the entries of its eigenvector, one per instrument) show which pairs actually make up that shared factor — a large loading means that instrument drives the component; a near-zero loading means it barely participates.</li>
-      <!-- DESK:START --><li>This repo is partially built here already: this project already computes the eigenvalues of a correlation matrix (feeding an "effective number of bets" metric in this project's own diversification research), but it deliberately doesn't return the eigenvectors/loadings — the "which instruments drive PC1" piece this lesson covers is not yet built.</li><!-- DESK:END -->
-      <li>PCA is a descriptive/risk-visibility tool, not a trading signal by itself — correlation structure (and PC1 dominance) shifts across regimes, famously spiking toward 1 in a crisis, so any rule built on top of it needs its own OOS validation.</li>
-      <li><strong>Real-world episode:</strong> March 2020's dash for cash. Firms and funds sold whatever was liquid to raise dollars, even Treasuries and gold, and almost every currency fell against the dollar at once. The basket collapsed onto one factor just when diversification was needed.<!-- DESK:START --> This desk's PCA audit of its spread sleeves (<code>spread-sleeve-factor-audit</code>) found ~55% of raw risk was unpaid factor risk, with a correction that leaves the relative-value reading unconfirmed; the 2-year stream it rests on did not hold on point-in-time data.<!-- DESK:END --></li>
+      <li>
+    PCA finds the direction along which a basket's returns vary the most, called PC1. Its share of the total variance is the explained variance ratio, \(\lambda_i / \sum_j \lambda_j\): for example, "PC1 explains 72% of the basket's variance".
+  </li>
+      <li>
+    The components are uncorrelated with each other by construction. PC1 captures the most variance, PC2 the most of what is left, and so on.
+  </li>
+      <li>
+    A component's loadings, one number per instrument, show which pairs make up that shared factor.
+  </li>
+      <!-- DESK:START --><li>
+    This repo already computes the eigenvalues of a correlation matrix, for an "effective number of bets" measure in its diversification research. It does not return the eigenvectors, or loadings, so "which instruments drive PC1" is not yet built.
+  </li><!-- DESK:END -->
+      <li>
+    PCA describes risk. It is not a trading signal. Correlations change with the market regime and can jump towards 1 in a crisis, so any rule built on it needs its own out-of-sample test.
+  </li>
+      <li>
+    <strong>Real-world episode:</strong> the dash for cash in March 2020. Firms and funds sold whatever they could to raise dollars, and almost every currency fell against the dollar at once. The basket collapsed onto one factor just when diversification was needed.<!-- DESK:START --> This desk's PCA audit of its spread sleeves (<code>spread-sleeve-factor-audit</code>) found ~55% of raw risk was unpaid factor risk, with a correction that leaves the relative-value reading unconfirmed; the 2-year stream it rests on did not hold on point-in-time data.<!-- DESK:END -->
+  </li>
     </ul>
   </div>
 
@@ -147,30 +160,10 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    Open any multi-pair FX dashboard on a day the market moves and a familiar
-    pattern shows up: EURUSD up, GBPUSD up, AUDUSD up, USDJPY down, USDCHF down —
-    six or seven "different" pairs that all just told you the same thing,
-    dollar weakness (or strength), at the same time. If you hold positions in
-    all of them thinking you have seven independent views, you don't; you have
-    one large, leveraged bet on a single common factor and some small residual
-    noise around it. The opposite can also be true: most days the basket looks
-    coordinated, and then one pair — say, a pair with an idiosyncratic domestic
-    story, a central bank surprise, a commodity shock — decouples and moves on
-    its own reasons. Knowing which situation you're in, quantitatively rather
-    than by eyeballing a heatmap, is the entire point of this lesson.
+    On a day when the dollar moves, EURUSD, GBPUSD and AUDUSD go up while USDJPY and USDCHF go down. The pairs are all telling you the same thing. If you hold them all, you do not have several independent views. You have one large bet on the dollar, plus some small leftovers. On other days one pair breaks away for its own reasons, such as a central bank surprise. This lesson shows how to measure which situation you are in.
   </p>
   <p>
-    Principal Component Analysis (PCA) is the standard statistical tool for
-    exactly this question: given a basket of correlated series, how many
-    genuinely independent sources of variation are actually driving them, and
-    how much of today's move is the shared one versus the pair-specific one?
-    <!-- DESK:START -->This repo already has a foot in this door — this project already
-    computes the <em>eigenvalues</em> of a correlation matrix to build an
-    "effective number of bets" metric in this project's own diversification research. This
-    lesson explains the full machinery those eigenvalues come from, including
-    the piece that isn't built yet: the <em>eigenvectors</em>, which tell you not
-    just "how concentrated is the basket" but "concentrated around what — which
-    pairs, in which direction, make up the dominant factor."<!-- DESK:END -->
+    PCA is the standard tool. It answers two questions about a basket. How many separate things are really driving it? And how much of today's move is shared rather than specific to one pair?<!-- DESK:START --> This project already computes the <em>eigenvalues</em>, which say how concentrated the basket is. It has not built the <em>eigenvectors</em>, which say what it is concentrated in: which pairs, and in which direction.<!-- DESK:END -->
   </p>
 
   <div class="tl-box intuition">
@@ -178,33 +171,11 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>Finding the camera angle that shows the most motion</h3>
     <p>
-      Imagine filming a swarm of fireflies at night from many possible camera
-      angles. Most angles show a confusing tangle of dots moving in every
-      direction. But there's usually one specific angle — one specific line of
-      sight — from which the swarm's motion looks the biggest and clearest:
-      maybe the fireflies are mostly drifting left-to-right together, and if you
-      point your camera straight down that left-right axis, almost all of the
-      apparent motion is captured in that single dimension. Point the camera
-      90 degrees off that axis and you'd barely see anything move at all — you'd
-      have picked the angle with the <em>least</em> information.
-    </p>
+    Imagine filming a swarm of fireflies at night. From most angles you see a tangle of dots. But suppose they are mostly drifting left to right together. Then one line across the picture captures nearly all the motion. Look along a line at right angles to it and you barely see anything move.
+  </p>
     <p>
-      PCA is the mathematical procedure for finding that best camera angle
-      automatically, except instead of fireflies in physical space it works on
-      a cloud of data points — in our case, each point is one day's return
-      across several currency pairs, so a 3-pair basket produces a cloud of
-      points in 3-dimensional space (one axis per pair). PCA finds the
-      direction through that cloud along which the data is most spread out
-      (the "first principal component," PC1), then the next-best direction
-      that's perpendicular to the first and captures most of what's left (PC2),
-      and so on. "Spread out" here is a direct stand-in for "variance" — a
-      direction along which the cloud is spread out wide is a direction that
-      explains a lot of the day-to-day movement; a direction along which the
-      cloud is thin is a direction that barely matters. If most of the cloud's
-      spread lives along one single direction, that means most of what's
-      "moving" in your basket is really one underlying thing, viewed from
-      several angles (several currency pairs) at once.
-    </p>
+    PCA finds that best line automatically. Here each dot is one day's returns, so three pairs give a cloud of points in three dimensions. The direction in which the cloud is most spread out is the first principal component, PC1. The next best direction, at right angles to it, is PC2, and so on. "Spread out" means variance. If most of the spread lies along one direction, most of what moves in your basket is really one thing.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 02</span></div>
@@ -234,207 +205,69 @@
     </div>
   </div>
   <p>
-    Start from data you already know how to build: daily (or hourly, or
-    weekly — PCA doesn't care about the horizon) returns for \(N\) instruments
-    over \(T\) time periods. Arrange that as a table with \(T\) rows (one per
-    day) and \(N\) columns (one per instrument) — call this matrix \(R\).
-    Everything below builds up from that table.
+    Start with a table \(R\) of returns: \(T\) rows, one per day, and \(N\) columns, one per instrument.
   </p>
 
   <h3>Step 1 — the covariance matrix</h3>
   <p>
-    Before you can ask "what's the shared factor," you need a precise way to
-    describe how every pair of instruments in the basket co-moves. That's the
-    covariance matrix. For two return series \(x\) and \(y\), covariance is the
-    average product of their simultaneous deviations from their own means:
-  </p>
-  <div class="tl-math">
-    \[ \text{Cov}(x,y) = \frac{1}{T-1}\sum_{t=1}^{T} (x_t - \bar{x})(y_t - \bar{y}) \]
-  </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>xₜ − x̄, yₜ − ȳ</code><span>each series' deviation from its own mean, on the same day</span></div>
-    <div class="tl-eq-chip c4"><code>Cov(x,y)</code><span>positive if they tend to co-move, negative if they move opposite, ≈0 if unrelated</span></div>
-  </div>
-  <p>
-    Read this as: on each day \(t\), take how far \(x\) was from its own average
-    that day, take how far \(y\) was from its own average that day, and multiply
-    the two. If \(x\) and \(y\) tend to be above-average on the same days and
-    below-average on the same days, most of those products are positive
-    (positive times positive, or negative times negative), so the sum — and the
-    covariance — comes out positive: they co-move. If one tends to be
-    above-average exactly when the other is below-average, the products are
-    mostly negative: they move opposite each other. If there's no consistent
-    relationship, positive and negative products roughly cancel and covariance
-    comes out near zero. (Covariance's units are messy — return-of-\(x\)
-    times return-of-\(y\) — which is why the more familiar correlation,
-    covariance divided by the product of the two standard deviations, is
-    usually reported instead; correlation is the same idea rescaled to always
-    sit in \([-1, 1]\). PCA can be run on either the covariance matrix or the
-    correlation matrix — on a correlation matrix every instrument is
-    automatically put on the same footing regardless of how volatile it is
-    individually, which is usually what you want across a mixed FX basket
-    where, say, GBPJPY is naturally noisier day-to-day than EURCHF.)
-  </p>
-  <p>
-    For an \(N\)-instrument basket, you compute this pairwise number for every
-    combination and arrange the results in an \(N \times N\) grid — the
-    covariance matrix \(\Sigma\) (capital sigma). Its diagonal entries are each
-    instrument's own variance (covariance of a series with itself); its
-    off-diagonal entries are the pairwise covariances. <!-- DESK:START -->This is exactly the same
-    object this project's own pair-ranking tooling already renders as a heatmap for you
-    (using correlation instead of raw covariance) — PCA is the next step
-    <em>after</em> you have that grid, not a replacement for it.<!-- DESK:END -->
+    First measure how each two instruments move together. The build-up above starts with covariance. Each day, take how far each series was from its own average and multiply the two. Then average the products.
   </p>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Covariance is a simple two-step check repeated every day: was pair A above or below its own normal that day, and was pair B above or below its own normal that same day? If they're usually both above-normal together (or both below-normal together), covariance comes out positive — they're moving as a team. If one's up exactly when the other is down, covariance comes out negative — they're pulling in opposite directions.</p>
-  </div>
+  <p>
+    The result is positive if the two tend to be above or below average on the same days, negative if they move opposite ways, and near zero if there is no pattern. Correlation is the same idea rescaled to lie between −1 and 1. PCA works on either. For a mixed FX basket the correlation matrix is usually better, because it treats a noisy pair such as GBPJPY and a quiet one such as EURCHF equally.
+  </p>
+  <p>
+    Do this for every pair and lay the answers out in an \(N \times N\) grid. This is the covariance matrix \(\Sigma\) (capital sigma). Its diagonal holds each instrument's own variance.<!-- DESK:START --> This project's pair-ranking tool already shows this grid as a heatmap, using correlation. PCA is the next step after it.<!-- DESK:END -->
+  </p>
 
   <h3>Step 2 — what an eigenvector and eigenvalue actually are</h3>
   <p>
-    This is the one piece of linear algebra this lesson needs, and it's worth
-    building from scratch rather than waving at "diagonalize the matrix." A
-    matrix like \(\Sigma\) can be thought of as a machine that takes any
-    direction (a vector) and transforms it — stretching it, squishing it,
-    rotating it. Feed the matrix almost any starting direction and the output
-    direction usually points somewhere different from the input.
+    Think of the matrix \(\Sigma\) as a machine. Feed it an arrow (a direction) and it gives you back another arrow. Almost any arrow comes out pointing somewhere new.
   </p>
   <p>
-    An <strong>eigenvector</strong> of \(\Sigma\) is special: it's one of the
-    (very few) directions where the matrix's transformation doesn't rotate the
-    vector at all — it only stretches or shrinks it, leaving it pointing along
-    the exact same line. The amount of stretching is the corresponding
-    <strong>eigenvalue</strong>. Formally, \(v\) is an eigenvector of \(\Sigma\)
-    with eigenvalue \(\lambda\) (lambda) if:
+    A few special arrows come out along the same line, only longer or shorter. Each is an <strong>eigenvector</strong>, \(v\). The amount of stretching is its <strong>eigenvalue</strong>, \(\lambda\) (lambda). In symbols:
   </p>
   <div class="tl-math">
     \[ \Sigma v = \lambda v \]
   </div>
 
-  <div class="tl-formula-parts">
-    <div class="tl-fp blue">
-      <div class="tl-fp-term">Σ</div>
-      <div class="tl-fp-name">The covariance matrix</div>
-      <div class="tl-fp-desc">The "machine" that transforms any direction you feed it</div>
-    </div>
-    <div class="tl-fp purple">
-      <div class="tl-fp-term">v</div>
-      <div class="tl-fp-name">The eigenvector</div>
-      <div class="tl-fp-desc">A special direction Σ only stretches, never rotates — a principal component</div>
-    </div>
-    <div class="tl-fp amber">
-      <div class="tl-fp-term">λ</div>
-      <div class="tl-fp-name">The eigenvalue</div>
-      <div class="tl-fp-desc">How much variance lies along that direction — ranks the components</div>
-    </div>
-  </div>
-
   <p>
-    Read this literally: multiplying the matrix \(\Sigma\) by the vector \(v\)
-    gives back the same vector \(v\), just scaled by the number \(\lambda\) —
-    nothing about \(v\)'s direction changed, only its length. For a covariance
-    matrix specifically (which is always symmetric and, for real data,
-    "positive semi-definite" — a technical guarantee that its eigenvalues are
-    never negative), there's a beautiful, guaranteed result: an
-    \(N \times N\) covariance matrix always has exactly \(N\) eigenvectors,
-    and — this is the key fact for everything below — those \(N\) eigenvectors
-    are <em>mutually perpendicular</em> (technically: orthogonal) to each other.
-    They form a complete, non-overlapping set of directions that together
-    span the whole space the data lives in.
+    For a covariance matrix there are always \(N\) such directions, all at right angles to each other, and no eigenvalue is ever negative. The eigenvalue is the variance of the data along that direction.
   </p>
   <p>
-    That last property is what makes eigenvectors of a covariance matrix so
-    useful as "factors": because they're mutually perpendicular by
-    construction, the amount the data varies along one eigenvector is
-    completely uninformative about how much it varies along another. They are,
-    by the geometry alone, <em>uncorrelated</em> with each other — not because
-    you asked for that, but because perpendicular directions in the data cloud
-    can't share variance with each other by definition. This is exactly the
-    "best camera angle" from the intuition box, generalized: instead of one
-    best angle, a covariance matrix gives you a whole set of mutually
-    perpendicular best angles, ranked by how much of the data's spread each one
-    captures.
+    The data's movements along these directions are also <em>uncorrelated</em> with each other. That comes from how they are built, not from anything you discovered in the market.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Think of the covariance matrix as a machine that grabs any arrow and yanks it around. Almost any arrow you feed it gets bent to point somewhere new. But there are a couple of special arrows that the machine only stretches or shrinks — it never bends them off their own line. Those special arrows are eigenvectors, and how much they got stretched is the eigenvalue — the bigger the stretch, the more that direction matters.</p>
-  </div>
 
   <h3>Step 3 — principal components, ranked by eigenvalue</h3>
   <p>
-    Each eigenvector \(v_i\) of \(\Sigma\), paired with its eigenvalue
-    \(\lambda_i\), defines one <strong>principal component</strong>. Sort them
-    by eigenvalue from largest to smallest: \(\lambda_1 \geq \lambda_2 \geq
-    \dots \geq \lambda_N\). The eigenvector with the largest eigenvalue is
-    <strong>PC1</strong> — the single direction along which the basket's daily
-    returns vary the most, i.e. the direction that best explains "what
-    happened today" in the fewest dimensions. PC2 is the next-largest
-    eigenvalue's eigenvector — the direction, perpendicular to PC1, that best
-    explains whatever variance PC1 didn't. And so on down to PC\(_N\), which by
-    the time you get there is usually mopping up scraps of noise.
+    Each eigenvector is one <strong>principal component</strong>. Sort them by eigenvalue, largest first: \(\lambda_1 \geq \lambda_2 \geq \dots \geq \lambda_N\). <strong>PC1</strong> has the largest eigenvalue, so it explains the most of the basket's movement. PC2 explains the most of what is left. The last few are usually scraps of noise.
   </p>
   <p>
-    Each day's actual return vector can then be re-expressed not as "3.2 pips
-    on EURUSD, -1.1 pips on GBPUSD, ..." but as "this many units along PC1,
-    this many along PC2, ..." — a re-description of the exact same information
-    in a rotated coordinate system chosen so that the first few axes carry as
-    much of the story as possible. A day's score on PC1 (its coordinate along
-    that eigenvector) is called its <strong>PC1 score</strong>; it is a single
-    number that stands in for "how much did the common factor move today."
+    You can now describe a day as "this much along PC1, this much along PC2" instead of pair by pair. The first number is the day's <strong>PC1 score</strong>: how much the common factor moved that day.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Once you've found all those special stretch-only arrows, you line them up from "stretched the most" to "stretched the least." The one stretched the most (PC1) is the single direction that captures the biggest chunk of how the whole basket actually moves — like finding the one camera angle that shows the most action, then the next-best angle perpendicular to it, and so on.</p>
-  </div>
 
   <h3>Step 4 — explained variance ratio</h3>
   <p>
-    The eigenvalues themselves tell you exactly how much of the basket's total
-    variance each component accounts for, because the sum of all \(N\)
-    eigenvalues equals the total variance in the system (the sum of the
-    diagonal of \(\Sigma\), a fact called the trace being preserved). The
-    <strong>explained variance ratio</strong> of component \(i\) is simply its
-    eigenvalue's share of that total:
+    The eigenvalues add up to the basket's total variance, which is also the sum of the diagonal of \(\Sigma\) (called the trace). So each component's share, its <strong>explained variance ratio</strong>, is:
   </p>
   <div class="tl-math">
     \[ \text{EVR}_i = \frac{\lambda_i}{\sum_{j=1}^{N} \lambda_j} \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c2"><code>λᵢ</code><span>component i's own eigenvalue</span></div>
-    <div class="tl-eq-chip c3"><code>Σⱼλⱼ</code><span>the total variance across all N components</span></div>
-    <div class="tl-eq-chip c4"><code>EVRᵢ</code><span>component i's share of the total — sums to 1 across all components</span></div>
-  </div>
+  
   <p>
-    If \(\text{EVR}_1 = 0.72\), that means 72% of the total variance across
-    every instrument in the basket, every day, is captured by a single
-    direction — PC1. The remaining 28% is spread across PC2 through PC\(_N\),
-    the more idiosyncratic structure. This single number is the headline
-    output of a PCA-on-a-basket exercise: it directly answers "how much of
-    what moves in this basket is one thing."
+    If \(\text{EVR}_1 = 0.72\), one direction captures 72% of the variance in the basket. The other 28% is spread over the remaining components. This is the headline result: how much of the basket is really one thing.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>If you add up how much every special direction got stretched, that total is the whole basket's total wobble. Explained variance ratio just asks what fraction of that total wobble belongs to one particular direction — if PC1's share is 72%, that means almost three-quarters of everything moving in the basket, on any given day, boils down to one shared story.</p>
-  </div>
 
   <h3>Step 5 — loadings</h3>
   <p>
-    An eigenvector \(v_i\) is itself a list of \(N\) numbers — one per
-    instrument in the basket — because it's a direction in the same
-    \(N\)-dimensional space the return data lives in. Those numbers are called
-    the component's <strong>loadings</strong>: how much, and in which
-    direction (sign), each original instrument contributes to that component.
-    A loading close to zero means that instrument barely participates in this
-    component; a large-magnitude loading means it's a dominant contributor.
+    An eigenvector is a list of \(N\) numbers, one per instrument. These are the component's <strong>loadings</strong>. A large loading, positive or negative, means the instrument plays a big part in that component. A loading near zero means it barely takes part.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>A loading is just "how much does this one instrument show up in this particular shared story." If EURUSD has a big loading on PC1 and some obscure pair has a loading near zero, it means EURUSD is a starring character in whatever PC1 represents, while that other pair is basically an extra who barely appears in that scene at all.</p>
+    <p>
+    Think of PC1 as a film. The loadings are the cast list. If EURUSD has a big loading, it is a star. A pair with a loading near zero is an extra who hardly appears.
+  </p>
   </div>
 
   <div class="tl-symbols"><table>
@@ -448,15 +281,7 @@
     <tr><td>loading (of instrument \(k\) on PC\(_i\))</td><td>The \(k\)-th entry of eigenvector \(v_i\) — how strongly, and in which sign direction, instrument \(k\) participates in component \(i\). Read across a component's loadings to see which instruments define it; read down a single instrument's loadings across PC1, PC2, … to see which components that instrument shows up in.</td></tr>
   </table></div>
   <p>
-    One sign-convention wrinkle worth flagging before the worked example:
-    eigenvectors are only defined up to an overall sign flip — \(v\) and
-    \(-v\) satisfy \(\Sigma v = \lambda v\) equally well, since \(\Sigma(-v) =
-    -\Sigma v = -\lambda v = \lambda(-v)\). Different PCA implementations may
-    hand you PC1 with all-positive loadings or all-negative loadings for the
-    exact same underlying factor — the direction is the same, only the
-    labeling of "which end is positive" is arbitrary. What's never arbitrary
-    is the <em>relative</em> sign and magnitude between instruments within one
-    component — that's the actual content.
+    One warning about signs. \(v\) and \(-v\) are equally good eigenvectors, so one program may give PC1 all positive loadings and another all negative. That overall sign means nothing. What matters is the size and sign of the loadings <em>relative</em> to each other.
   </p>
 
   <div class="tl-box example">
@@ -464,14 +289,8 @@
     <div class="tl-box-label">Worked example</div>
     <h3>Three FX pairs, one common driver and one holdout</h3>
     <p>
-      Suppose you take daily returns on three pairs — EURUSD, GBPUSD, and
-      AUDJPY — over some historical window, and their pairwise correlation
-      matrix (a stand-in for a normalized covariance matrix, so PCA can be run
-      directly on it) comes back looking like this — plausible numbers, not
-      pulled from real data, but internally consistent with a market where the
-      first two pairs share a strong dollar-driven common factor and the third
-      is more independent:
-    </p>
+    Take daily returns on EURUSD, GBPUSD and AUDJPY. Suppose their correlation matrix looks like this. The numbers are plausible but invented:
+  </p>
     <div class="tl-math">
       \[
       \Sigma \approx
@@ -489,42 +308,14 @@
       \]
     </div>
     <p>
-      Read the off-diagonal entries as ordinary correlations: EURUSD and
-      GBPUSD move together strongly (0.75) — unsurprising, both are "USD on
-      one side" majors that share a lot of dollar-flow-driven variance. AUDJPY
-      is only weakly linked to either (0.20 and 0.15) — it has its own
-      commodity/risk-sentiment/carry drivers that don't fully overlap with the
-      EUR/GBP dollar-bloc story.
-    </p>
+    EURUSD and GBPUSD move together strongly (0.75), since both have the dollar on one side. AUDJPY is only weakly linked to them (0.20 and 0.15), because it has its own drivers, such as commodities and risk sentiment.
+  </p>
     <p>
-      Running PCA on this matrix (the eigen-decomposition itself is mechanical<!-- DESK:START -->
-      — this is exactly what this project already computes via a Jacobi
-      rotation, described below<!-- DESK:END -->) would produce three eigenvalues summing to 3
-      (the trace of a 3×3 correlation matrix, since every diagonal entry is
-      1). Given the structure above, expect something like
-      \(\lambda_1 \approx 1.82\), \(\lambda_2 \approx 0.93\),
-      \(\lambda_3 \approx 0.25\) — so \(\text{EVR}_1 \approx 1.82/3 \approx
-      61\%\). PC1's loadings would come out roughly
-      \((0.68,\ 0.67,\ 0.29)\) — EURUSD and GBPUSD loading almost equally and
-      strongly (they're the pair driving the shared factor), AUDJPY loading in
-      the same direction but noticeably smaller, since some, but not all, of
-      its variance is shared with the other two.
-    </p>
+    PCA gives three eigenvalues: \(\lambda_1 \approx 1.82\), \(\lambda_2 \approx 0.93\) and \(\lambda_3 \approx 0.25\).<!-- DESK:START --> (This project computes them with a method called Jacobi rotation.)<!-- DESK:END --> They add up to 3, because each of the three diagonal entries is 1. So \(\text{EVR}_1 \approx 1.82/3 \approx 61\%\). PC1's loadings are roughly \((0.68,\ 0.67,\ 0.29)\). EURUSD and GBPUSD lead almost equally, and AUDJPY takes a smaller part in the same direction.
+  </p>
     <p>
-      Contrast that with a basket where AUDJPY were <em>fully</em> idiosyncratic
-      (correlations of 0.02 and -0.03 instead of 0.20 and 0.15): PC1 would then
-      load almost entirely on EURUSD and GBPUSD alone — something like
-      \((0.71, 0.71, -0.01)\) — with \(\text{EVR}_1\) a little lower, about
-      58% (almost all of it the two pairs' shared variance, out of three
-      pairs' worth of total variance) rather than 61%, and a separate component (likely PC2 or PC3)
-      would load almost entirely on AUDJPY by itself, since a fully
-      idiosyncratic instrument can't be "explained" by any shared direction —
-      it needs its own dimension. That contrast is the whole diagnostic in
-      miniature: a high loading on PC1 for every instrument, with a high
-      \(\text{EVR}_1\), says "this basket is really one trade in several
-      costumes"; a pair sitting near-zero on PC1 and picking up its own later
-      component says "this one is actually doing something different."
-    </p>
+    Now suppose AUDJPY really went its own way, with correlations of 0.02 and −0.03. PC1's loadings become about \((0.71, 0.71, -0.01)\), so AUDJPY drops out of it, and \(\text{EVR}_1\) slips to about 58%. AUDJPY gets a component almost to itself. So if every pair loads on PC1 and \(\text{EVR}_1\) is high, the basket is really one trade. A pair near zero on PC1 with its own component is doing something different.
+  </p>
   </div>
 
   <div class="tl-fade">
@@ -549,13 +340,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>Recompute the explained variance ratios, live</h3>
     <p>
-      Starts on the worked example's exact eigenvalues (\(\lambda_1\approx1.82\),
-      \(\lambda_2\approx0.93\), \(\lambda_3\approx0.25\)). Edit any eigenvalue
-      and every \(\text{EVR}_i=\lambda_i/\sum_j\lambda_j\) from Step 4
-      recalculates instantly — try shrinking \(\lambda_3\) toward the
-      "fully idiosyncratic AUDJPY" contrast above and watch \(\text{EVR}_1\)
-      rise toward that case's ~50%.
-    </p>
+    Starts on the worked example's eigenvalues. Change any of them and every share \(\text{EVR}_i=\lambda_i/\sum_j\lambda_j\) updates.
+  </p>
     <div class="tl-predict" data-answer="80" data-tol="3" data-unit="%">
       <div class="tl-predict-q"><strong>Predict first.</strong> In a sell-off the three pairs start moving together, and the eigenvalues shift to \(\lambda_1 = 2.40\), \(\lambda_2 = 0.45\), \(\lambda_3 = 0.15\). They still add up to 3. What is EVR₁ now? Lock in a guess, then type those three values into the fields below to check it.</div>
       <div class="tl-predict-reveal"><p><strong>80%.</strong> \(2.40 / (2.40 + 0.45 + 0.15) = 2.40 / 3 = 0.80\). The total variance did not change; it just moved into one direction, up from about 61%. That is what "correlations go to one" looks like in this table. Now try \(\lambda_1 = 1.00\), \(\lambda_2 = 1.00\), \(\lambda_3 = 1.00\): three truly separate bets, 33.3% each.</p></div>
@@ -637,22 +423,20 @@
           <span class="tl-live" id="pca-corr-val">r ≈ 0.75</span>
         </div>
         <input type="range" id="pca-corr-slider" min="0" max="95" step="5" value="75">
-        <div class="tl-hint">Drag to change how tightly the two series co-move — the point cloud and the PC1/PC2 arrows below update live.</div>
+        <div class="tl-hint">
+    Drag to change how closely the two series move together. The points and the PC1 and PC2 arrows update live.
+  </div>
       </div>
     </div>
     <div class="tl-readout">
       PC1 explains ≈ <b id="pca-var-val">87.5%</b> of total variance.
-      <div class="tl-hint">Illustrative simplification for this teaching example only, not a general PCA formula for baskets of more than two instruments. For the true 2-variable case (two equally-volatile series with correlation r) the exact relationship is PC1's variance share = (1+|r|)/2 — e.g. r = 0.75 gives (1+0.75)/2 = 87.5%. That exact formula is what's computed live here.</div>
+      <div class="tl-hint">
+    With two equally volatile series and correlation r, PC1's share is exactly (1+|r|)/2. For r = 0.75 that is (1+0.75)/2 = 87.5%. This shortcut works only for two series, not for larger baskets.
+  </div>
     </div>
     <div class="tl-chart-caption">
-      Each blue dot is one day's return pair for two correlated instruments; the cloud is
-      elongated because the two mostly move together. PC1 (red) is the direction the cloud
-      is actually spread out along the most — for a basket of correlated FX pairs this is
-      very often "everything moving together," a shared risk factor. PC2 (amber), perpendicular
-      to PC1 and much shorter, is what's left over: the smaller slice of variance PC1 doesn't
-      explain. This is a schematic 2-variable illustration; a real basket has as many
-      components as instruments, but in practice only the first few ever matter.
-    </div>
+    Each blue dot is one day's returns for two correlated instruments. PC1 (red) runs along the direction where the cloud is most spread out. For FX pairs that is very often a shared risk factor. PC2 (amber), at right angles and much shorter, is what is left over. A real basket has as many components as instruments, but usually only the first few matter.
+  </div>
     <script>
     (function(){
       var pc1Line = document.getElementById('pca-pc1-line');
@@ -750,34 +534,21 @@
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>It actually happened: March 2020, when correlations went to one</h2>
   <p>
-    The caveat later in this lesson, that correlations "tend to spike toward 1 in a crisis", is easy to nod
-    along to. In March 2020 it showed up across almost every market in the space of two weeks.
+    Correlations tend to jump towards 1 in a crisis. In March 2020 that happened across almost every market within two weeks.
   </p>
 
   <div class="tl-story" id="story-1">
     <div class="tl-story-label">It actually happened</div>
     <h3>March 2020: the dash for cash</h3>
     <p>
-      As COVID-19 spread and lockdowns began, the S&amp;P 500 fell about 34% from its 19 February peak to its
-      23 March low, and the VIX closed at a record 82.69 on 16 March. What made the middle of March unusual was
-      <em>what</em> got sold. Firms, funds and foreign borrowers all needed dollars at once, to meet margin
-      calls, redemptions and dollar debts. They sold whatever they could sell quickly, including assets that
-      normally rally in a panic. For several days long-dated US Treasury yields <em>rose</em> during an equity
-      crash, and gold fell too.
-    </p>
+    As COVID-19 spread and lockdowns began, the S&amp;P 500 fell about 34% from its 19 February peak to its 23 March low. The VIX closed at a record 82.69 on 16 March. Firms, funds and foreign borrowers all needed dollars at once, for margin calls, redemptions and dollar debts. They sold whatever they could sell quickly, including assets that normally rise in a panic. For several days long-dated US Treasury yields <em>rose</em> during an equity crash, and gold fell too.
+  </p>
     <p>
-      In FX, the dollar rose sharply against almost every other currency at the same time. In the language of
-      this lesson, a basket of pairs that normally carries several distinct stories (a euro story, a
-      commodity-bloc story, a yen story) collapsed onto one factor: the dollar. That is what a dominant PC1
-      looks like. A large \(\lambda_1\) share, and an "effective number of bets" close to one, arrived exactly
-      when diversification was supposed to help.
-    </p>
+    The dollar rose sharply against almost every other currency at the same time. A basket that normally carries several stories (the euro, the commodity currencies, the yen) collapsed onto one: the dollar. That is a dominant PC1: a large share for \(\lambda_1\), and an "effective number of bets" close to one.
+  </p>
     <p style="margin-bottom:0">
-      The Federal Reserve cut rates to zero on 15 March and widened its dollar swap lines with other central
-      banks on 15 and 19 March, so they could lend dollars on to their own banks. On 23 March it announced
-      open-ended asset purchases and new credit facilities. The dollar squeeze eased after that, and with it
-      the one-factor market.
-    </p>
+    The Federal Reserve cut rates to zero on 15 March. On 15 and 19 March it widened its dollar swap lines, which let other central banks lend dollars to their own banks. On 23 March it announced open-ended asset purchases and new credit facilities. After that the dollar squeeze eased, and the one-factor market with it.
+  </p>
   </div>
 
   <div class="tl-chain">
@@ -789,35 +560,32 @@
     <div class="tl-chain-arrow">→</div>
     <div class="tl-chain-link concept"><b>★ This lesson · λ₁ / Σλ</b>Pairs that looked like separate bets load on one factor. EVR₁ jumps and the effective number of bets falls, just when diversification is needed</div>
     <div class="tl-chain-arrow">→</div>
-    <div class="tl-chain-link"><b>Risk-targeting investors</b>Models that size by recent volatility and correlation now show far more risk, so they are forced to cut exposure, adding to the selling</div>
+    <div class="tl-chain-link">
+    <b>Risk-targeting investors</b>Models that size by recent volatility and correlation show far more risk, so they must cut exposure, adding to the selling
+  </div>
     <div class="tl-chain-arrow">→</div>
     <div class="tl-chain-link end"><b>Outcome</b>Fed cuts to zero, widens dollar swap lines, then open-ended purchases on 23 March; the squeeze eases</div>
   </div>
 
   <p>
-    <strong>Where the textbook version breaks.</strong> PCA summarises one covariance matrix for the whole
-    window, as if the structure inside it were constant. A PCA fitted on the calm months before March 2020
-    described a market with several factors, and that market disappeared in days. Correlation is also an
-    <em>average</em> linear co-movement. Assets tend to fall together more tightly than they rise together, so a
-    calm-period eigenvalue spectrum overstates how many independent bets you hold in the tail, which is when it
-    matters most.
+    <strong>Where the textbook version breaks.</strong> PCA describes one window of history as if nothing changed inside it. A PCA fitted on the calm months before March 2020 showed several factors, and that market disappeared in days. Correlation is also an <em>average</em>. Assets tend to fall together more tightly than they rise together. So a calm-period PCA overstates how many separate bets you hold when it matters most.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Most days the fireflies drift in a few different directions, so you need a few camera angles to see them all. In March 2020 something scared all of them at once and they flew the same way. One camera angle showed everything. If you'd thought you were watching several separate swarms, you found out you were really watching one.</p>
+    <p>
+    Most days the fireflies drift in a few different directions, so you need a few camera angles to see them all. In March 2020 something scared them all and they flew the same way. One angle showed everything. You thought you were watching several swarms, but it was really one.
+  </p>
   </div>
 
   <p>
-    The tempting trading claim: <em>strip out the dominant factors with PCA, and what's left is a cleaner,
-    diversified bet.</em><!-- DESK:START --> This desk ran exactly that audit on its spread sleeves, and separately tested what
-    follows a day when everything falls together.<!-- DESK:END -->
+    The tempting trading claim is this: <em>strip out the dominant factors with PCA, and what's left is a cleaner, diversified bet.</em><!-- DESK:START --> This desk ran exactly that audit on its spread sleeves, and separately tested what follows a day when everything falls together.<!-- DESK:END -->
   </p>
 
   <!-- DESK:START -->
   <div class="tl-verdict context" data-evidence="spread-sleeve-factor-audit" data-evidence-date="2026-09-22">
     <span class="tl-verdict-tag">Desk data: base rate</span>
-    <span><strong>Are the yield-spread sleeves a disguised dollar bet?</strong> The desk ran a currency-space PCA (K=2, noise band), built a factor-neutral book with costs on every leg including hedges, and found on the original backtest that neutralising raised out-of-sample Sharpe (2Y 1.02→1.33, 10Y 0.58→1.01, combined 0.98→1.36) while cutting OOS vol about 60-65%; about 55% of the raw book's risk was factor risk that did not pay. Its own caveats: in-sample is weak for every version, the OOS strength sits in the 2022-24 rate-divergence cycle, and the PC-only hedge can leave net USD in the book (correction dated 2026-09-22), so the relative-value claim is unconfirmed. <strong>Correction, 2026-10-17:</strong> the audit hedged the 2-year and 10-year sleeves' return streams, and the 2-year stream does not hold on point-in-time data (net Sharpe 0.09, not 1.1). The Sharpe figures below therefore inherit that problem, and the audit has not been re-run on honest data. The ledger files it as context.</span>
+    <span><strong>Are the yield-spread sleeves a disguised dollar bet?</strong> The desk ran a currency-space PCA (K=2, noise band), built a factor-neutral book with costs on every leg including hedges, and found on the original backtest that neutralising raised out-of-sample Sharpe (2Y 1.02→1.33, 10Y 0.58→1.01, combined 0.98→1.36) while cutting OOS vol about 60-65%; about 55% of the raw book's risk was factor risk that did not pay. Its own caveats: in-sample is weak for every version, the OOS strength sits in the 2022-24 rate-divergence cycle, and the PC-only hedge can leave net USD in the book (correction dated 2026-09-22), so the relative-value claim is unconfirmed. <strong>Correction, 2026-10-17:</strong> the audit hedged the 2-year and 10-year sleeves' return streams, and the 2-year stream does not hold on point-in-time data (net Sharpe 0.09, not 1.1). The Sharpe figures above therefore inherit that problem, and the audit has not been re-run on honest data. The ledger files it as context.</span>
   </div>
   <!-- DESK:END -->
 
@@ -835,33 +603,24 @@
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-    In FX and rates specifically, running PCA across the G10 majors (or across
-    a curve of interest-rate tenors, where it's an even older and more
-    standard tool) very reliably produces a PC1 that is intuitively readable
-    as a broad "dollar factor" or "risk sentiment factor" — most major pairs
-    load onto it with the same sign relative to USD strength/weakness, because
-    a large share of daily FX variance really is driven by shared macro
-    inputs: global risk appetite, US rate expectations, broad dollar flows.
-    PC2 and beyond typically pick up more regional or idiosyncratic structure
-    — a euro-area-specific factor, a commodity-bloc factor, and so on. On rate
-    curves, the classic and extremely well-documented result (going back
-    decades in the fixed-income literature) is that the first three principal
-    components of a yield curve's covariance matrix map almost exactly onto
-    "level" (parallel shifts), "slope" (steepening/flattening), and
-    "curvature" (butterfly) — a result stable enough that many trading desks
-    quote curve risk directly in level/slope/curvature units rather than raw
-    tenor-by-tenor exposure.
+    Across the major currencies, PC1 usually reads as a broad "dollar" or "risk sentiment" factor. Most pairs load on it the same way, because they share the same big drivers: risk appetite, US rate expectations and dollar flows. PC2 and beyond tend to pick up regional stories, such as the euro area or the commodity currencies. On interest-rate curves the pattern is one of the best documented in finance. The first three components are close to "level" (all rates move together), "slope" (the curve steepens or flattens) and "curvature" (the middle moves against the ends). Many desks quote curve risk in those terms.
   </p>
-  <p>Two concrete uses fall out of this:</p>
+  <p>
+    There are two main uses:
+  </p>
 
   <div class="tl-compare">
     <div class="tl-compare-card blue">
       <h4>Risk aggregation</h4>
-      <p>A portfolio across many correlated instruments can have its total risk decomposed into "how much exposure do I have to PC1 (the common factor) versus PC2, PC3, …" — a cleaner view of true concentration than a large pairwise correlation grid, because a grid full of medium-to-high numbers doesn't tell you whether that's one dominant factor or several moderate ones; the eigenvalue spectrum does. This is exactly the motivation behind an "effective number of bets" metric.</p>
+      <p>
+    Split a portfolio's risk into its exposure to PC1, PC2 and so on. A grid full of medium-to-high correlations cannot tell you whether there is one dominant factor or several moderate ones. The eigenvalues can. That is the idea behind an "effective number of bets".
+  </p>
     </div>
     <div class="tl-compare-card purple">
       <h4>Anomaly / regime detection</h4>
-      <p>Watching each day's PC1 score, and how much of that day's variance PC1 alone explained, flags unusual days — an instrument that normally loads heavily on PC1 suddenly barely moving with it, or a normally-idiosyncratic instrument suddenly co-moving tightly with the pack, is often a sign something instrument-specific happened rather than a shared macro move.</p>
+      <p>
+    Watch each day's PC1 score and how much of the day it explains. If a pair that normally follows PC1 suddenly doesn't, something specific to that pair has probably happened.
+  </p>
     </div>
   </div>
 
@@ -880,60 +639,20 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where PCA on a market basket goes wrong in practice</h3>
     <p>
-      <strong>Treating the loadings/eigenvalues as fixed.</strong> A covariance
-      matrix — and therefore its eigenvectors and eigenvalues — is estimated
-      over whatever window of history you feed it, and market correlation
-      structure genuinely changes across regimes (the crisis-correlations-go-
-      to-1 effect mentioned above is the sharpest version of this). A PCA run
-      on the last two years might describe a materially different factor
-      structure than one run on the last two months. Report the estimation
-      window explicitly, and treat PC1/EVR as regime-dependent readings, not
-      permanent properties of a basket.
-    </p>
+    <strong>Treating the results as fixed.</strong> They describe the window you used. The last two years and the last two months can give quite different factors. Always state the window.
+  </p>
     <p>
-      <strong>Not rescaling instruments with very different volatility before
-      running PCA on raw covariance.</strong> Covariance (unlike correlation)
-      is scale-dependent — an instrument with much larger absolute daily moves
-      (say, a volatile emerging-market cross next to a stable G10 pair)
-      mechanically dominates a raw-covariance-based PCA regardless of how
-      correlated it actually is with anything else, simply because its
-      variance term is bigger. Running PCA on the <em>correlation</em> matrix
-      (equivalent to standardizing every series to unit variance first) is the
-      standard fix, and the one used throughout this lesson<!-- DESK:START --> and in
-      this project's own implementation<!-- DESK:END -->.
-    </p>
+    <strong>Using raw covariance when volatilities differ a lot.</strong> A volatile emerging-market pair will dominate PC1 just because its moves are bigger. Use the <em>correlation</em> matrix, as this lesson does<!-- DESK:START --> and as this project's own code does<!-- DESK:END -->.
+  </p>
     <p>
-      <strong>Reading "uncorrelated by construction" as "economically
-      independent."</strong> PC2, PC3, … are mathematically guaranteed to be
-      uncorrelated with PC1 over the exact sample used to fit them — that's a
-      property of eigenvectors, not evidence about the real world. It does not
-      mean PC2 represents some clean, interpretable economic story ("the euro-
-      specific factor") — later components increasingly mix genuine
-      idiosyncratic signal with plain estimation noise, especially past the
-      first two or three when the basket isn't huge. Don't over-interpret
-      every component's loadings as meaningful; PC1 (and often PC2, on a large
-      liquid basket) is usually the only one worth naming.
-    </p>
+    <strong>Reading "uncorrelated" as "economically independent".</strong> The components are uncorrelated only in the sample you fitted. PC2 need not be a clean story such as "the euro factor", and later components are increasingly noise. PC1, and often PC2 on a large liquid basket, is usually all that is worth naming.
+  </p>
     <p>
-      <strong>Small \(N\), unstable eigenvectors.</strong> With only 3-5
-      instruments and a modest sample size, eigenvector directions — especially
-      for the smaller, later components — can be noisy and sensitive to which
-      exact days are in the sample. Eigenvalues are comparatively more stable
-      than eigenvectors under sampling noise, particularly when two eigenvalues
-      are close together (the corresponding eigenvector directions become
-      poorly determined and can rotate into each other with small data
-      perturbations — a classic numerical-linear-algebra caveat, not specific
-      to finance). Don't over-read a precise-looking loading number to two
-      decimal places from a small basket over a short window.
-    </p>
+    <strong>Trusting loadings from a small basket.</strong> With 3 to 5 instruments and a short sample, the directions can change with a few different days, especially when two eigenvalues are close together. Eigenvalues are steadier than eigenvectors. Do not read a loading to two decimal places.
+  </p>
     <p>
-      <strong>PCA is not causal.</strong> A high loading tells you an
-      instrument co-moves strongly with the dominant statistical direction —
-      it does not tell you <em>why</em>, and doesn't distinguish "this pair is
-      driven by the same macro cause as the others" from "this pair happens to
-      be correlated with the others over this window for reasons that won't
-      persist." Same caution as correlation itself, one layer up.
-    </p>
+    <strong>Reading it as a cause.</strong> A high loading says a pair moves with the main factor. It does not say <em>why</em>, or that it will continue.
+  </p>
   </div>
 
   <div class="tl-drill" data-date="2020-03-16">
@@ -953,13 +672,27 @@
   <div class="tl-section-mark"><span>Section 05</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>A basket of correlated pairs often really is one bet.</strong> If PC1 explains 72% of variance, most of what moves your book on any given day is a single shared factor wearing several costumes.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Eigenvectors of a covariance matrix are perpendicular by construction.</strong> Principal components are uncorrelated because of the geometry, not because you found something — PC1 captures the most shared variance, PC2 the next-most orthogonal to it, and so on.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Loadings tell you which instruments make up a factor.</strong> A large loading means that instrument drives the component; a near-zero loading means it barely participates — the diagnostic eigenvalues alone can't give you.</span></div>
-    <!-- DESK:START --><div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>This repo has eigenvalues, not eigenvectors, yet.</strong> This project's own eigenvalue computation feeds "effective number of bets" but deliberately doesn't return loadings — the "which instruments drive PC1" piece is a documented, unbuilt extension.</span></div><!-- DESK:END -->
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Factor structure shifts across regimes.</strong> Correlations — and PC1 dominance — famously spike toward 1 in a crisis; a PCA fit on calm markets can describe a very different structure than one fit during stress.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>PCA is descriptive, not causal, and not a forecast.</strong> High loadings tell you co-movement, not why, and don't predict tomorrow's structure — any trading rule built on top still needs its own honest OOS validation.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Diversification measured in calm markets disappears when it's needed.</strong> In March 2020's dash for cash, currencies collapsed onto one dollar factor and even Treasuries and gold were sold.<!-- DESK:START --> On this desk, PCA-neutralising the spread sleeves raised OOS Sharpe and showed ~55% of raw risk was unpaid factor risk, but a 2026-09-22 correction leaves the relative-value reading unconfirmed until net USD is also hedged, and the 2-year stream did not hold on point-in-time data.<!-- DESK:END --></span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>A basket of correlated pairs is often one bet.</strong> If PC1 explains 72% of the variance, most of what moves your book is one shared factor.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Components are uncorrelated by construction.</strong> It is how they are built, not something you found in the market.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Loadings tell you which instruments make up a factor.</strong> Eigenvalues alone cannot.</span>
+  </div>
+    <!-- DESK:START --><div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>This repo has eigenvalues, not eigenvectors, yet.</strong> They feed "effective number of bets". Returning the loadings is a documented extension that has not been built.</span>
+  </div><!-- DESK:END -->
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Factor structure changes with the regime.</strong> A PCA fitted on calm markets can look very different from one fitted in a crisis.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>PCA describes. It does not explain or forecast.</strong> Any trading rule built on it needs its own out-of-sample test.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Diversification measured in calm markets can vanish when you need it.</strong> In March 2020 currencies collapsed onto one dollar factor.<!-- DESK:START --> On this desk, PCA-neutralising the spread sleeves raised OOS Sharpe and showed ~55% of raw risk was unpaid factor risk, but a 2026-09-22 correction leaves the relative-value reading unconfirmed until net USD is also hedged, and the 2-year stream did not hold on point-in-time data.<!-- DESK:END --></span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 06</span></div>
@@ -967,107 +700,60 @@
   <details class="tl-quiz">
     <summary>Q1. If PC1 explains 70% of the variance across your FX basket, what does that imply about the diversification benefit of holding all those pairs at once?</summary>
     <div class="tl-answer">
-      It implies the diversification benefit is much smaller than the number
-      of positions suggests. Holding, say, 6 pairs where PC1 explains 70% of
-      variance means roughly 70% of what moves your combined book on any given
-      day is really one common factor moving through all 6 positions at once —
-      not 6 independent sources of risk. The "effective number of bets" is
-      much closer to 1-2 than to 6. This doesn't mean the positions are
-      literally the same trade, but it does mean a shock to that common factor
-      (e.g. a broad dollar move) will hit most of the book in the same
-      direction simultaneously, which is exactly the concentration a naive
-      position count hides.
-    </div>
+    It is much smaller than the number of positions suggests. With 6 pairs, about 70% of what moves the book is one common factor running through all of them. The effective number of bets is much closer to 1 or 2 than to 6. The positions are not identical, but one broad dollar move would hit most of the book at once.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. Why are principal components always uncorrelated with each other, by construction, rather than as an empirical finding?</summary>
     <div class="tl-answer">
-      Because principal components are the eigenvectors of a covariance
-      (or correlation) matrix, and for a symmetric matrix like that, distinct
-      eigenvectors are mathematically guaranteed to be mutually perpendicular
-      (orthogonal) to each other. Perpendicular directions in a data cloud
-      cannot share variance with each other by geometric definition — the
-      amount the data spreads along one such direction says nothing about how
-      much it spreads along a direction at 90 degrees to it. So "uncorrelated"
-      here isn't a pattern you discovered in the data; it's a structural
-      consequence of how the components were constructed in the first place.
-    </div>
+    They are the eigenvectors of a covariance (or correlation) matrix. For that kind of matrix the eigenvectors are at right angles, and the data's movements along them are uncorrelated. This follows from how they are calculated, so it tells you nothing new about the market.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. What is the difference between a loading and an eigenvalue — what question does each one answer?</summary>
     <div class="tl-answer">
-      An eigenvalue (\(\lambda_i\)) answers "how much total variance does this
-      component capture" — it's a single number per component, describing the
-      component's overall importance across the whole basket. A loading is a
-      per-instrument number within a component — one entry of the eigenvector
-      \(v_i\) — answering "how much, and in which direction, does this
-      specific instrument contribute to this specific component." A component
-      can have a large eigenvalue (it explains a lot of variance overall)
-      while a particular instrument still has a small loading on it (that
-      instrument barely participates in that particular shared factor, even
-      though the factor itself is important for the basket as a whole).
-    </div>
+    An eigenvalue is one number per component: how much of the total variance it captures. A loading is one number per instrument within a component: how much, and in which direction, that instrument takes part. A component can matter a lot (a large eigenvalue) while one instrument barely takes part in it (a small loading).
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. In the worked example, why did AUDJPY's PC1 loading shrink (and a new component pick it up) when its correlations to EURUSD/GBPUSD were lowered from 0.20/0.15 to 0.02/-0.03?</summary>
     <div class="tl-answer">
-      PC1 is the direction of maximum shared variance — it's built to capture
-      whatever moves multiple instruments together. When AUDJPY's correlation
-      with the other two pairs dropped toward zero, there was less shared
-      movement left for PC1 to capture from that instrument, so PC1's
-      "camera angle" tilted to point more purely along the EURUSD/GBPUSD
-      shared direction, and AUDJPY's loading on it shrank correspondingly. But
-      AUDJPY's own variance didn't disappear — it still moves, just not in sync
-      with the others — so that variance has to show up somewhere in the
-      eigen-decomposition (the total must still sum correctly). It shows up as
-      its own, separate component, because a fully idiosyncratic instrument's
-      variance can't be explained by any direction shared with something else;
-      it needs a dimension of its own.
-    </div>
+    PC1 captures what the instruments share. With its correlations near zero, AUDJPY shared almost nothing, so PC1 turned towards EURUSD and GBPUSD alone and AUDJPY's loading shrank. But AUDJPY still moves, and the total variance must still add up. So its own movement appears as a separate component.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. Why does running PCA on the raw covariance matrix (instead of the correlation matrix) risk giving misleading results across a mixed basket of, say, a stable G10 pair and a volatile EM cross?</summary>
     <div class="tl-answer">
-      Covariance carries the units and scale of the underlying series — an
-      instrument with much larger absolute daily moves has a mechanically
-      larger variance term, regardless of how correlated it actually is with
-      the rest of the basket. PCA on raw covariance will tend to let that
-      high-variance instrument dominate the top component simply because it
-      contributes the most raw variance, not because it shares the most
-      structure with the others. Running PCA on the correlation matrix instead
-      (equivalent to standardizing every series to unit variance first)
-      removes that scale effect, so the components reflect actual co-movement
-      structure rather than which instrument happens to be loudest.
-    </div>
+    Covariance depends on the size of the moves. The volatile pair has a much larger variance, so it will tend to dominate PC1 even if it shares little with the others. A correlation matrix puts every series on the same scale first, so the components show which pairs really move together.
+  </div>
   </details>
   <!-- DESK:START -->
   <details class="tl-quiz">
     <summary>Q6. This project already computes eigenvalues from a correlation matrix, feeding an "effective number of bets" metric. What specifically would need to be added to get from that to a usable "what does PC1 look like today" diagnostic, and why isn't the eigenvalue number alone enough?</summary>
     <div class="tl-answer">
-      The eigenvalues alone tell you how concentrated the basket's variance is
-      overall (a single summary number — the effective number of bets) but
-      not around <em>what</em>. To answer "what does PC1 look like," you need
-      the eigenvectors — the loadings — which the current
-      implementation deliberately doesn't
-      return (it only needed the eigenvalue spectrum for the effective-bets
-      formulas). The eigenvectors fall out of the same Jacobi-rotation
-      algorithm as the accumulated rotation matrix, so extracting them is an
-      extension of existing code rather than a new algorithm — but until
-      that's built, the existing tooling can tell you "your book is
-      concentrated" without being able to tell you "concentrated in EURUSD and
-      GBPUSD specifically."
-    </div>
+    The eigenvalues say how concentrated the basket is, but not in <em>what</em>. For that you need the eigenvectors, or loadings, which the current code does not return because the effective-bets formulas did not need them. The same Jacobi rotation method produces them, so it is an extension of existing code, not a new algorithm. Until then the tool can say "your book is concentrated" but not "concentrated in EURUSD and GBPUSD".
+  </div>
   </details>
   <!-- DESK:END -->
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Karl Pearson, "On Lines and Planes of Closest Fit to Systems of Points in Space," <em>Philosophical Magazine</em>, 1901 — the original geometric formulation PCA is built on (finding the best-fitting line/plane through a cloud of points), predating its statistical/finance use by decades.</li>
-    <li>Harold Hotelling, "Analysis of a Complex of Statistical Variables into Principal Components," <em>Journal of Educational Psychology</em>, 1933 — the paper that formalized PCA in its modern statistical form and coined "principal components."</li>
-    <li>Ruey S. Tsay, <em>Analysis of Financial Time Series</em>, Wiley — the standard financial-econometrics textbook treatment of PCA/factor models applied to asset returns and yield curves, including the level/slope/curvature result referenced above.</li>
-    <li>Barra (now part of MSCI) multi-factor risk model methodology — the commercial template for statistical/fundamental factor risk models built on this exact eigen-decomposition idea, widely used across equity and multi-asset risk management; general methodology overviews are publicly available from MSCI.</li>
-    <li>Robert Litterman &amp; José Scheinkman, "Common Factors Affecting Bond Returns," <em>Journal of Fixed Income</em>, 1991 — the classic empirical demonstration of the level/slope/curvature PCA decomposition on yield curves referenced in the practitioner-use section.</li>
+    <li>
+    Karl Pearson, "On Lines and Planes of Closest Fit to Systems of Points in Space," <em>Philosophical Magazine</em>, 1901: the original geometric idea.
+  </li>
+    <li>
+    Harold Hotelling, "Analysis of a Complex of Statistical Variables into Principal Components," <em>Journal of Educational Psychology</em>, 1933: gave PCA its modern form and its name.
+  </li>
+    <li>
+    Ruey S. Tsay, <em>Analysis of Financial Time Series</em>, Wiley: the standard textbook treatment for asset returns and yield curves.
+  </li>
+    <li>
+    Barra (now part of MSCI) multi-factor risk model methodology: the commercial template for factor risk models. General overviews are publicly available from MSCI.
+  </li>
+    <li>
+    Robert Litterman &amp; José Scheinkman, "Common Factors Affecting Bond Returns," <em>Journal of Fixed Income</em>, 1991: the classic level, slope and curvature result.
+  </li>
   </ul>
   </details>
 

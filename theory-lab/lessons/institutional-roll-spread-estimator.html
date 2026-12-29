@@ -17,13 +17,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Market Microstructure Extensions 2 of 5</div>
   <h1 class="tl-title">Roll's Implicit Spread Estimator</h1>
-  <p class="tl-dek">No quotes, no order book, no depth data — just a raw series of trade prices. Roll's 1984 insight is that the bid-ask spread leaves a fingerprint even there: it forces consecutive price changes to bounce against each other, and that bounce alone is enough to back the spread out.</p>
+  <p class="tl-dek">
+    What if all you have is a list of trade prices, with no bid and no ask? Roll showed in 1984 that the spread still leaves a trace: prices bounce back and forth, and the size of the bounce tells you the spread.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT<!-- DESK:START --> — a classical price-only estimator, verified nowhere in this repo: no file computes a serial covariance of price changes for spread estimation, and this repo's own Market Microstructure lesson never mentions Roll's estimator (it derives Glosten-Milgrom and Kyle's Lambda, both of which assume quotes are visible)<!-- DESK:END --></span>
-    <span>~26 min read</span>
+    <span>~17 min read</span>
     <span>Prereqs: <a href="institutional-trade-classification.html">Trade Classification: Lee-Ready &amp; Bulk Volume</a>, <a href="market-microstructure.html">Market Microstructure: Price Impact &amp; the Bid-Ask Spread</a></span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -38,12 +39,24 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>Roll (1984) assumes the true efficient price \(m_t\) is a random walk with no serial correlation in its own changes, but every <em>observed</em> trade price bounces between the bid and the ask: \(P_t = m_t + \tfrac{s}{2}q_t\), \(q_t=\pm1\).</li>
-      <li>That mechanical bounce alone — with no real price movement required — forces the observed price-change series to have <strong>negative</strong> lag-1 serial covariance: \(\mathrm{Cov}(\Delta P_t,\Delta P_{t-1}) = -\tfrac{s^2}{4}\). Solving backwards gives the estimator, \(s = 2\sqrt{-\mathrm{Cov}(\Delta P_t,\Delta P_{t-1})}\).</li>
-      <li><strong>The critical catch:</strong> that square root only exists when the empirical covariance actually comes out negative, as the theory predicts. In short, noisy, or strongly trending samples it very often comes out positive instead — and the estimator is then simply undefined, not just imprecise.</li>
-      <li>This lesson's own 14-print worked example, built from a spread of exactly \(s=0.10\), recovers a Roll estimate of \(0.0986\) — within about 1.4% — while a second, purely trending series with no bounce at all produces a <em>positive</em> covariance and no estimate at all.</li>
-      <li>Corwin &amp; Schultz (2012) is the modern successor most worth knowing by name: it estimates the effective spread from daily high/low ranges instead of transaction-price serial covariance, and is considerably more robust in exactly the short-sample, trending conditions that break Roll's estimator.</li>
-      <li><strong>How it reached trading:</strong> Roll (1984) backed the spread out of trade prices alone, and with Hasbrouck's 2009 Bayesian refinement and Corwin &amp; Schultz's 2012 alternative it is how researchers and quants put a cost on long histories and quote-less markets.</li>
+      <li>
+    Each printed price is the true price \(m_t\) plus or minus half the spread: \(P_t = m_t + \tfrac{s}{2}q_t\), with \(q_t=+1\) at the ask and \(-1\) at the bid.
+  </li>
+      <li>
+    So a move up tends to be followed by a move down. In numbers, one price change and the next have a <strong>negative</strong> covariance, \(-\tfrac{s^2}{4}\). Turn that around and \(s = 2\sqrt{-\mathrm{Cov}(\Delta P_t,\Delta P_{t-1})}\).
+  </li>
+      <li>
+    <strong>The catch:</strong> in real samples the covariance often comes out positive. Then there is no square root to take, and no estimate at all.
+  </li>
+      <li>
+    In the worked example, 14 made-up trades with a true spread of 0.10 give an estimate of 0.0986, about 1.4% too low.
+  </li>
+      <li>
+    Corwin &amp; Schultz (2012) is a newer method that uses daily highs and lows. It fails less often.
+  </li>
+      <li>
+    <strong>How it reached trading:</strong> Roll's idea, with later versions by Hasbrouck (2009) and others, is how researchers put a trading cost on long histories and on markets without quotes.
+  </li>
     </ul>
   </div>
 
@@ -110,32 +123,10 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    The <a href="market-microstructure.html">Market Microstructure: Price Impact
-    &amp; the Bid-Ask Spread</a> lesson in this Theory Lab derives, from first
-    principles, <em>why</em> a bid-ask spread exists at all: Glosten-Milgrom's
-    \(\text{Spread}=\alpha(V_H-V_L)\), a market maker's calculated defense
-    against adverse selection. That derivation — and Kyle's Lambda alongside
-    it — takes for granted that you can actually <em>see</em> the bid and the
-    ask being quoted. Checked against that lesson directly: it never mentions
-    Roll's estimator<!-- DESK:START -->, and neither does anywhere else in this repository — a
-    repo-wide search for a serial-covariance computation on price changes,
-    specifically for the purpose of backing out a spread, turns up nothing<!-- DESK:END -->.
-    This lesson is new ground, not a restatement of anything already here.
+    The <a href="market-microstructure.html">Market Microstructure: Price Impact &amp; the Bid-Ask Spread</a> lesson explains <em>why</em> a spread exists: a market maker needs protection from traders who know more. It assumes you can <em>see</em> the bid and the ask. This lesson is for when you cannot.
   </p>
   <p>
-    In practice, a researcher is frequently handed something much thinner than
-    a full quote history: a plain series of trade prints, timestamp and price,
-    nothing else. That was the entire state of publicly available U.S. equity
-    data for decades before consolidated quote feeds became standard, and it
-    remains the state of many datasets today — some FX venues, many
-    retail-facing data feeds, older or lower-tier historical archives, and any
-    dataset that simply never captured the book. <strong>Roll's (1984)
-    question is exactly this practical one: given nothing but a series of
-    transaction prices, with no bid, no ask, and no depth, can the effective
-    spread still be recovered?</strong> The answer turns out to be yes — not
-    by observing the spread directly, but by noticing a very specific
-    statistical fingerprint it leaves behind in how consecutive trade prices
-    move.
+    Often a researcher has only trade prices and times. That was true of public US share data for decades, and it is still true of some FX venues, many retail feeds and older archives. <strong>Roll's question was practical: from trade prices alone, can you recover the spread?</strong> Yes, often, because the spread leaves a pattern in how prices move from trade to trade.
   </p>
 
   <div class="tl-box intuition">
@@ -143,40 +134,26 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>The bid-ask bounce: apparent price moves that aren't real price moves</h3>
     <p>
-      Picture a security with a genuinely stable "true" value — nothing about
-      it is actually changing. Every trade, though, executes at one of two
-      prices: the bid (a seller crosses in) or the ask (a buyer crosses in).
-      Purely by chance, suppose the sequence of trades goes ask, bid, ask, bid.
-      Look only at the raw sequence of printed prices, with no idea which side
-      each trade hit: the price appears to fall (ask → bid), then rise back
-      (bid → ask), then fall again, then rise again — a jagged, oscillating
-      series that looks exactly like genuine volatility, even though the
-      underlying value of the security never moved by a single cent. This is
-      the <strong>bid-ask bounce</strong>: mechanical noise injected into the
-      observed price series purely by which side of the spread each trade
-      happened to hit, with zero contribution from any real change in value.
-    </p>
+    Picture something whose true value is not changing at all. Every trade still happens at one of two prices: the ask when a buyer crosses the spread, or the bid when a seller does. Suppose trades go ask, bid, ask, bid. The printed price falls, rises, falls and rises. It looks like real movement, but the value never moved. This is the <strong>bid-ask bounce</strong>.
+  </p>
     <p>
-      Roll's insight is that this bounce isn't just noise to be filtered out —
-      it's structured noise, and its structure depends on exactly one unknown
-      quantity: the spread \(s\) itself. A trade that hits the ask sits
-      \(s/2\) above the true price; a trade that hits the bid sits \(s/2\)
-      below it. Every time a trade alternates from one side to the other, the
-      observed price swings by roughly a full spread's worth, with no true
-      movement behind it at all. That swinging has a very specific
-      statistical signature — and reverse-engineering the size of the spread
-      from that signature, using nothing but the printed prices, is the whole
-      of what follows.
-    </p>
+    Roll saw that the bounce is useful. A trade at the ask prints half a spread (\(s/2\)) above the true price, and a trade at the bid prints half a spread below. When trades switch sides, the price jumps by a full spread. So the size of the bounce reveals the size of the spread.
+  </p>
   </div>
 
   <div class="tl-origin">
     <div class="tl-origin-label">How it reached trading</div>
     <h3>A spread from a tape with no quotes</h3>
     <div class="tl-origin-who">Roll measure · Roll, 1984 → cost estimates for long histories and quote-less markets</div>
-    <p>For most of market history there are trade prices but no quotes: decades of daily closing prices exist, while intraday quote data for US stocks (TAQ) begins only in 1993, and many OTC markets never published quotes at all. Anyone testing a strategy over a long sample, or in a market without a quote feed, had no direct way to know what crossing the spread cost.</p>
-    <p>Richard Roll's 1984 Journal of Finance paper, <em>A Simple Implicit Measure of the Effective Bid-Ask Spread in an Efficient Market</em>, backed the spread out of the negative autocovariance of price changes. Hasbrouck (2009) made it far more usable with a Bayesian Gibbs-sampler version on daily data; Bao, Pan &amp; Wang (2011) used the same autocovariance as a corporate-bond illiquidity measure; Corwin &amp; Schultz (2012) offered a high-low alternative.</p>
-    <p>Today it is a first-pass transaction-cost and liquidity estimate for long backtests, for instruments without clean quote history, and a standard liquidity control in empirical research.</p>
+    <p>
+    For most of market history there are trade prices but no quotes. Daily closes go back decades, while intraday quote data for US stocks (TAQ) starts only in 1993, and many off-exchange (OTC) markets never published quotes. Anyone testing a strategy over a long period had no direct way to know what crossing the spread cost.
+  </p>
+    <p>
+    Richard Roll's 1984 Journal of Finance paper, <em>A Simple Implicit Measure of the Effective Bid-Ask Spread in an Efficient Market</em>, worked the spread out from price changes alone. Hasbrouck (2009) made the idea far more usable on daily data with a Bayesian version. Bao, Pan &amp; Wang (2011) used the same covariance to measure how hard corporate bonds are to trade. Corwin &amp; Schultz (2012) offered a method based on highs and lows.
+  </p>
+    <p>
+    Today it gives a first estimate of trading costs for long backtests and for markets without clean quotes. It is also a standard liquidity measure in research.
+  </p>
     <div class="tl-role">
       <div class="tl-role-stages"><span class="tl-role-stage on">Data</span><span class="tl-role-stage">Model</span><span class="tl-role-stage">Signal</span><span class="tl-role-stage on">Test</span><span class="tl-role-stage">Size &amp; risk</span><span class="tl-role-stage">Execute</span></div>
       <dl>
@@ -216,200 +193,62 @@
 
   <h3>1. Setting up the model: a true price plus a bounce</h3>
   <p>
-    Roll's model has exactly two moving parts. First, an unobservable
-    "efficient" or "true" price \(m_t\) — the fair value the security would
-    trade at if every trade happened right at the midpoint — which follows a
-    random walk with <strong>no serial correlation in its own changes</strong>:
-    \(\Delta m_t = m_t - m_{t-1}\) is mean-zero and uncorrelated across time,
-    exactly the informationally-efficient-price assumption already used
-    throughout this Theory Lab (the same "prices, not price changes, carry
-    memory" idea behind the <a href="stationarity-acf-pacf.html">Stationarity,
-    ACF &amp; PACF</a> lesson's treatment of a random walk as the canonical
-    non-stationary series with zero own-autocovariance in its differences).
-    Second, every <em>observed</em> transaction price is not \(m_t\) itself,
-    but \(m_t\) plus or minus half the spread, depending on which side of the
-    market the trade hit:
-  </p>
-  <div class="tl-math">\[ P_t = m_t + \frac{s}{2}\,q_t, \qquad q_t = \begin{cases}+1 & \text{trade at the ask}\\-1 & \text{trade at the bid}\end{cases} \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>P_t</code><span>the observed, printed transaction price — the only thing actually recorded</span></div>
-    <div class="tl-eq-chip c2"><code>m_t</code><span>the unobservable true efficient price — never printed anywhere</span></div>
-    <div class="tl-eq-chip c3"><code>s</code><span>the (here assumed constant) effective bid-ask spread — the unknown this lesson solves for</span></div>
-    <div class="tl-eq-chip c4"><code>q_t</code><span>the trade-side indicator: +1 at the ask, −1 at the bid, assumed i.i.d. and equally likely each trade, independent of \(\Delta m_t\)</span></div>
-  </div>
-  <p>
-    \(q_t\) being independent and identically distributed, coin-flip-like
-    across trades is the model's key simplifying assumption: it says nothing
-    about <em>which</em> trades land on which side beyond "roughly half and
-    half, with no memory from one trade to the next." Real order flow can
-    violate this (a run of buyer-initiated trades during a genuine rally, for
-    instance) — a point this lesson returns to directly when discussing why
-    the estimator can fail.
+    The model has two parts. The first is a true price \(m_t\) that you never see. It follows a random walk, so its moves have <strong>no memory</strong>: one move says nothing about the next (see <a href="stationarity-acf-pacf.html">Stationarity, ACF &amp; PACF</a>). The second is the bounce. Each trade prints at \(m_t\) plus or minus half the spread \(s\), depending on its side, \(q_t\).
   </p>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Imagine a see-saw sitting perfectly balanced and never actually tipping over — that's the true price, calm and steady. Now imagine someone keeps tapping one end and then the other, completely at random, just to make it wobble a little each time — that's a trade landing at the ask, then the bid, then the ask again. Watching only the wobble, without knowing which end got tapped, it looks like the see-saw is doing something on its own. It isn't. The wobble is entirely explained by which end got tapped, and how hard — which here means the size of the spread.</p>
-  </div>
+  <p>
+    The model treats \(q_t\) as a fair coin flip with no memory. Statisticians call this i.i.d. Real trading can break the assumption: in a rally, many buyers may arrive in a row. That is one reason the method can fail.
+  </p>
 
   <h3>2. From the bounce to a price change</h3>
   <p>
-    The quantity that actually gets analyzed is the observed <strong>price
-    change</strong> from one trade to the next, \(\Delta P_t = P_t - P_{t-1}\).
-    Substituting the model in:
+    We work with the <strong>price change</strong> from one trade to the next, \(\Delta P_t = P_t - P_{t-1}\). It has two parts: the real move in value, \(\Delta m_t\), and the bounce.
   </p>
-  <div class="tl-math">\[ \Delta P_t = \Delta m_t + \frac{s}{2}\big(q_t - q_{t-1}\big) \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>ΔP_t</code><span>the observed, printed price change — what any transaction-price dataset actually contains</span></div>
-    <div class="tl-eq-chip c2"><code>Δm_t</code><span>the genuine, unobservable change in fair value — mean zero, no serial correlation</span></div>
-    <div class="tl-eq-chip c3"><code>(s/2)(q_t − q_{t-1})</code><span>the bounce term — the entire spurious part of the observed move, driven purely by which side the last two trades hit</span></div>
-  </div>
+
   <p>
-    Every observed price change is a sum of two pieces that have nothing to
-    do with each other: a genuine (if usually tiny) move in fair value, and a
-    mechanical bounce term that depends only on whether consecutive trades
-    landed on the same side of the market or opposite sides. If two
-    consecutive trades hit the same side (\(q_t = q_{t-1}\)), the bounce term
-    is exactly zero — no bounce, no spurious move. If they land on opposite
-    sides, the bounce term is \(\pm s\), a full spread's worth of spurious
-    price change, in whichever direction the flip went.
+    If two trades in a row hit the same side, the bounce part is zero. If they hit opposite sides, it is a full spread, \(+s\) or \(-s\), with no change in value behind it.
   </p>
 
   <h3>3. Deriving the covariance result</h3>
   <p>
-    Roll's central result is about how \(\Delta P_t\) relates to
-    \(\Delta P_{t-1}\), the <em>previous</em> price change — exactly the
-    lag-1 serial covariance this curriculum calls \(\gamma(1)\) in the
-    <a href="stationarity-acf-pacf.html">Stationarity, ACF &amp; PACF</a>
-    lesson, applied here to the price-change series rather than a generic
-    series \(X_t\). Because \(\Delta m_t\) is mean-zero, serially
-    uncorrelated, and independent of every \(q\), every cross-term involving
-    a \(\Delta m\) vanishes in expectation, leaving only the bounce terms to
-    interact with each other:
+    Now compare each price change with the one before it. Covariance measures whether two things tend to move together (positive) or in opposite ways (negative). The real moves have no memory, so they drop out. Only the bounces are left.
   </p>
-  <div class="tl-math">\[ \mathrm{Cov}(\Delta P_t,\Delta P_{t-1}) = \left(\frac{s}{2}\right)^{2}\mathrm{Cov}\big(q_t - q_{t-1},\; q_{t-1} - q_{t-2}\big) \]</div>
+  
   <p>
-    Expand the covariance of the two bracketed terms into four pieces. Since
-    the \(q\)'s are i.i.d. across trades, \(\mathrm{Cov}(q_t,q_{t-1})=0\) and
-    \(\mathrm{Cov}(q_t,q_{t-2})=0\) and \(\mathrm{Cov}(q_{t-1},q_{t-2})=0\) —
-    the only surviving term is a \(q_{t-1}\) covarying with <em>itself</em>:
+    Two bounces in a row share one trade, \(q_{t-1}\). Multiply out the covariance and every term with two different trades is zero, because the flips are independent. Only the shared trade remains, with a minus sign:
   </p>
   <div class="tl-math">\[ \mathrm{Cov}(q_t-q_{t-1},\,q_{t-1}-q_{t-2}) = \underbrace{\mathrm{Cov}(q_t,q_{t-1})}_{0} - \underbrace{\mathrm{Cov}(q_t,q_{t-2})}_{0} - \underbrace{\mathrm{Var}(q_{t-1})}_{=\,1} + \underbrace{\mathrm{Cov}(q_{t-1},q_{t-2})}_{0} = -1 \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c4"><code>Var(q_{t-1}) = 1</code><span>q is ±1 with equal probability, so E[q]=0 and E[q²]=1 — its variance is exactly 1</span></div>
-    <div class="tl-eq-chip c1"><code>all other terms = 0</code><span>i.i.d. trade sides mean nothing about one trade's side predicts a <em>different</em> trade's side</span></div>
-  </div>
+  
   <p>
-    The only surviving piece is the shared \(q_{t-1}\) term, appearing with a
-    <strong>negative</strong> sign because it's being subtracted in one factor
-    and added in the other. Substituting back:
+    Its variance is 1 because \(q\) is always \(+1\) or \(-1\) with equal chance. Multiply by \((s/2)^2\) and you have Roll's result: \(\mathrm{Cov}(\Delta P_t,\Delta P_{t-1}) = -s^2/4\).
   </p>
-  <div class="tl-math">\[ \boxed{\ \mathrm{Cov}(\Delta P_t,\Delta P_{t-1}) = -\frac{s^{2}}{4}\ } \]</div>
-  <div class="tl-formula-parts">
-    <div class="tl-fp purple">
-      <div class="tl-fp-term">Cov(ΔP_t, ΔP_t−1)</div>
-      <div class="tl-fp-name">Lag-1 serial covariance</div>
-      <div class="tl-fp-desc">Of the observed price-change series — the only quantity computed directly from data</div>
-    </div>
-    <div class="tl-fp amber">
-      <div class="tl-fp-term">−s²/4</div>
-      <div class="tl-fp-name">Roll's theoretical result</div>
-      <div class="tl-fp-desc">A pure artifact of the bid-ask bounce — no real price movement is required to produce it</div>
-    </div>
-  </div>
+
   <p>
-    Two things are worth sitting with here, because both are exactly what the
-    intuition section promised. <strong>Why negative:</strong> a bounce that
-    pushes \(\Delta P_t\) one direction is, on average, undone by the next
-    bounce — a trade that just crossed to the ask (pushing the observed price
-    up) is exactly as likely as ever to be followed by a trade back at the
-    bid (pushing it back down), and that systematic "what went up mechanically
-    comes back down mechanically" pattern <em>is</em> negative serial
-    covariance, definitionally. Real information-driven price moves have no
-    reason to reverse themselves this way; the bid-ask bounce mechanically
-    does, every time consecutive trades land on different sides. <strong>Why
-    a factor of 4, not 1:</strong> each individual bounce displaces the
-    observed price by a <em>half</em>-spread, \(s/2\), not a full spread — and
-    covariance is built from a product of two such displacements, so the
-    half-spread gets squared: \((s/2)^2 = s^2/4\). The \(\tfrac14\) isn't an
-    arbitrary constant tucked into the formula; it falls straight out of
-    measuring the bounce in half-spread units and then squaring it.
+    <strong>Why negative?</strong> After a print at the ask, the next price can only stay on that side or drop back to the bid. So a bounce up tends to be followed by a move down, and the reverse. Real news has no reason to undo itself like that. <strong>Why a 4?</strong> Each trade sits <em>half</em> a spread from the true price, and covariance multiplies two of those halves: \((s/2)^2 = s^2/4\).
   </p>
   <p>
-    One further structural implication worth stating plainly, since the
-    self-test below returns to it: because the \(q\)'s are i.i.d. with no
-    memory beyond one lag, the model predicts \(\mathrm{Cov}(\Delta
-    P_t,\Delta P_{t-k})=0\) for every \(k\ge 2\) — the bid-ask bounce is a
-    strictly one-period phenomenon in this model. Only the very next price
-    change is systematically related to the current one; anything two or
-    more trades apart carries no mechanical bounce relationship at all.
+    The effect lasts only one step. Price changes two or more trades apart share no trade, so in this model their covariance is zero.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>If a ball keeps bouncing between a low wall and a high wall, and you only ever measure how far it moved on each bounce, you'll notice something reliable: a big move toward the high wall is almost always followed by a move back toward the low wall, and vice versa. The moves aren't random noise pointing every which way — they're specifically anti-correlated, because the ball can only be bouncing between the same two walls. The spread is the distance between the walls; the bounce pattern in the moves is the clue that lets you measure that distance without ever seeing the walls themselves.</p>
+    <p>
+    A ball bounces between a low wall and a high wall. You cannot see the walls, only how far the ball moves each time. A big move up is nearly always followed by a move down. From the size of those moves you can work out how far apart the walls are. The walls are the bid and the ask, and the gap is the spread.
+  </p>
   </div>
 
   <h3>4. Solving for the spread — and the crucial caveat</h3>
   <p>
-    Rearranging Roll's result to solve for the one unknown, \(s\), is a
-    single algebraic step: multiply both sides by \(-4\) and take a square
-    root.
+    Turn the result around to get the spread: multiply by \(-4\) and take the square root. That is the last line of the build-up, \(s = 2\sqrt{-\mathrm{Cov}(\Delta P_t,\Delta P_{t-1})}\).
   </p>
-  <div class="tl-math">\[ s = 2\sqrt{-\,\mathrm{Cov}(\Delta P_t,\Delta P_{t-1})} \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c2"><code>s</code><span>Roll's estimated effective spread — the entire output of the method</span></div>
-    <div class="tl-eq-chip c3"><code>Cov(ΔP_t, ΔP_t−1)</code><span>the empirical lag-1 serial covariance, computed directly from a real transaction-price series</span></div>
-  </div>
+
   <p>
-    That negative sign under the square root is not a cosmetic detail — it is
-    the single most important practical fact about this estimator, and it
-    deserves to be stated as plainly as possible.
+    <strong>This only works when the covariance comes out negative.</strong> The theory says it is negative <em>on average</em>. A real, short, noisy sample can easily give a positive number, especially when the price is trending and one move is followed by another like it. Then the formula asks for the square root of a negative number, and there is no estimate: not a poor one, none. This is routine, so plan for the periods that give no answer.
   </p>
-  <div class="tl-solid amber">
-    <strong>The estimator only exists when the empirical covariance actually
-    comes out negative.</strong> Roll's derivation is a statement about what
-    the covariance is <em>on average</em>, under a specific idealized model —
-    it is not a guarantee about what any one finite, real, noisy sample of
-    trade prices will produce. In short windows, in strongly trending
-    markets, or whenever the "true price is a pure, memoryless random walk"
-    assumption is violated even mildly (momentum, mean-reversion, a real
-    autocorrelated drift in the fundamental value itself), the
-    <em>empirical</em> serial covariance very commonly comes out
-    <strong>positive</strong> instead of negative. When that happens, there is
-    no real number whose square is that (positive) quantity times \(-4\) —
-    the formula asks for the square root of a negative number, and Roll's
-    estimator is simply <strong>undefined</strong>, full stop, not just noisy
-    or imprecise. This is a routine, expected outcome of applying the method
-    to real short or trending samples, not a rare edge case — anyone using
-    Roll's estimator in practice needs a plan for what to do with a window
-    that returns no answer at all, because a meaningful share of windows
-    will.
-  </div>
 
   <h3>5. Beyond Roll: high-low range estimators</h3>
   <p>
-    Roll's estimator is the foundational member of a much broader literature
-    of price-only spread and impact estimators, not the last word in it. The
-    modern estimator most worth knowing by name is Corwin &amp; Schultz
-    (2012), which takes a completely different route to the same goal:
-    instead of the serial covariance of transaction prices, it uses the
-    observed <strong>high and low</strong> price over a trading day (or other
-    fixed interval), comparing the range over single days against the range
-    over overlapping two-day windows. The core idea, stated without deriving
-    it here, is that the daily high-low range grows with both genuine
-    volatility <em>and</em> the spread (a high print is inflated toward the
-    ask, a low print is deflated toward the bid), while volatility itself
-    scales differently across a one-day versus a two-day window than the
-    spread's fixed per-trade contribution does — comparing the two ranges
-    lets the spread component be isolated algebraically. Because it never
-    needs a negative serial covariance to exist, it does not suffer from
-    Roll's "sometimes returns nothing at all" failure mode nearly as often,
-    and it has become the more commonly cited choice in recent empirical
-    microstructure work specifically for that robustness. This lesson's
-    depth budget goes to Roll, as the historically foundational and
-    conceptually clearest result; Corwin-Schultz is flagged here by name so
-    it is recognized on sight, not derived.
+    The best-known newer method is Corwin &amp; Schultz (2012). It uses each day's <strong>high and low</strong>. The high was probably a trade at the ask and the low a trade at the bid, so the day's range contains both real volatility and the spread. Over two days the volatility part grows and the spread part does not. Comparing one-day and two-day ranges separates them. It needs no negative covariance, so it returns nothing far less often, and recent research often prefers it. We name it here without deriving it.
   </p>
 
   <div class="tl-symbols"><table>
@@ -426,15 +265,8 @@
     <div class="tl-box-label">Worked example</div>
     <h3>Recovering a known 0.10 spread from 14 toy transaction prints</h3>
     <p>
-      Construct a toy true price that drifts slowly upward, \(m_t = 100.00 +
-      0.02t\) for \(t=0,\dots,13\) (a genuine trend — this is not a flat,
-      unmoving efficient price), with a constant true spread of exactly
-      \(s=0.10\) (so a half-spread of \(0.05\)). Each of the 14 trades is
-      assigned to the ask (+) or the bid (&minus;) by a fixed, hand-picked
-      pattern that mixes runs and flips — deliberately not a perfectly
-      mechanical alternation, since a real order-flow sequence never is
-      either:
-    </p>
+    Make up a true price that drifts up steadily, \(m_t = 100.00 + 0.02t\) for \(t=0,\dots,13\), with a true spread of \(s=0.10\), so half a spread is \(0.05\). The 14 trades hit the ask or the bid in a hand-picked pattern with some runs and some flips:
+  </p>
     <div class="tl-symbols"><table>
       <tr><td>t</td><td>0&emsp;1&emsp;2&emsp;3&emsp;4&emsp;5&emsp;6&emsp;7&emsp;8&emsp;9&emsp;10&emsp;11&emsp;12&emsp;13</td></tr>
       <tr><td>true \(m_t\)</td><td>100.00&emsp;100.02&emsp;100.04&emsp;100.06&emsp;100.08&emsp;100.10&emsp;100.12&emsp;100.14&emsp;100.16&emsp;100.18&emsp;100.20&emsp;100.22&emsp;100.24&emsp;100.26</td></tr>
@@ -442,36 +274,23 @@
       <tr><td>observed \(P_t\)</td><td>100.05&emsp;99.97&emsp;99.99&emsp;100.11&emsp;100.13&emsp;100.15&emsp;100.07&emsp;100.19&emsp;100.21&emsp;100.13&emsp;100.25&emsp;100.17&emsp;100.19&emsp;100.31</td></tr>
     </table></div>
     <p>
-      The 13 consecutive price changes, \(\Delta P_1,\dots,\Delta P_{13}\):
-    </p>
+    That gives 13 price changes, \(\Delta P_1,\dots,\Delta P_{13}\):
+  </p>
     <div class="tl-symbols"><table>
       <tr><td>ΔP</td><td>&minus;0.08&emsp;0.02&emsp;0.12&emsp;0.02&emsp;0.02&emsp;&minus;0.08&emsp;0.12&emsp;0.02&emsp;&minus;0.08&emsp;0.12&emsp;&minus;0.08&emsp;0.02&emsp;0.12</td></tr>
     </table></div>
     <p>
-      Pair each \(\Delta P_t\) (for \(t=2,\dots,13\), 12 values) with the
-      previous change \(\Delta P_{t-1}\), and compute their sample covariance
-      the same way this curriculum's own
-      <a href="primer-correlation-regression.html">Correlation &amp; Linear
-      Regression</a> primer does — averaging the product of deviations from
-      each series' own mean, dividing by the number of pairs:
-    </p>
+    Pair each change with the one before it, which makes 12 pairs. Take each series' own average away, multiply the pairs together, add them up and divide by 12, as in the <a href="primer-correlation-regression.html">Correlation &amp; Linear Regression</a> primer:
+  </p>
     <div class="tl-math">\[ \overline{\Delta P_t} = 0.0283,\qquad \overline{\Delta P_{t-1}} = 0.0117,\qquad \widehat{\mathrm{Cov}}(\Delta P_t,\Delta P_{t-1}) = \frac{-0.02917}{12} = -0.002431 \]</div>
-    <div class="tl-eq-break">
-      <div class="tl-eq-chip c1"><code>−0.02917</code><span>the sum of all 12 cross-products of deviations, computed pair by pair</span></div>
-      <div class="tl-eq-chip c4"><code>/12</code><span>divided by the number of paired observations — negative, exactly as Roll's model predicts</span></div>
-    </div>
-    <p>The empirical covariance is negative, so the square root is real, and Roll's estimator applies cleanly:</p>
+    
+    <p>
+    The covariance is negative, so there is an estimate:
+  </p>
     <div class="tl-math">\[ s_{\text{Roll}} = 2\sqrt{0.002431} \approx 0.0986 \]</div>
     <p>
-      Compare that to the <strong>true</strong> spread used to construct the
-      data, \(s=0.10\): the estimator recovers \(0.0986\), about 1.4% below
-      the true value — a genuinely close recovery of a known quantity, using
-      nothing but the 14 printed prices and Roll's single formula. Nothing
-      about the trend in \(m_t\) contaminated the result, exactly as the
-      derivation above predicts: a smooth drift with no serial correlation of
-      its own contributes nothing to \(\mathrm{Cov}(\Delta P_t,\Delta
-      P_{t-1})\), leaving the bounce term to do all the work.
-    </p>
+    The <strong>true</strong> spread was \(0.10\) and the estimate is \(0.0986\), about 1.4% too low, from 14 prices and one formula. The steady upward drift did not spoil it. A constant drift disappears when you take the averages away.
+  </p>
   </div>
 
   <div class="tl-fade">
@@ -496,12 +315,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>Feed in a price series, live — including one that breaks the estimator</h3>
     <p>
-      Starts loaded with the worked example's own 14 prices above. Edit the
-      list (comma- or space-separated) and the sample serial covariance and
-      Roll spread estimate recompute instantly. The second button loads a
-      purely trending series with no bid-ask bounce at all — watch the
-      covariance flip positive and the estimator refuse to return a number.
-    </p>
+    Starts with the worked example's 14 prices. Edit the list and the covariance and spread update. The second button loads a series that only trends, with no bounce: the covariance turns positive and there is no estimate.
+  </p>
     <div class="tl-predict">
       <div class="tl-predict-q"><strong>Predict first.</strong> The worked example's 14 prints give a spread estimate of 0.0986. The trending series below rises every trade, by a little more each time, with no bounce. What will Roll's estimator report for it? Pick one, then press "Load a trending series" to check.</div>
       <ul class="tl-predict-options">
@@ -566,15 +381,8 @@
       <text x="66" y="36" fill="var(--blue)" font-size="10" font-family="'DM Mono',monospace">observed P_t (bounces)</text>
     </svg>
     <div class="tl-chart-caption">
-      The true price (grey, dashed) rises smoothly with no bounce at all — it
-      is a random walk with zero serial correlation in its own changes. The
-      bid and ask levels (red and green, dashed) track it in perfect
-      parallel, a constant half-spread on either side. The actual observed
-      trade prices (solid blue) zig-zag between the two dashed reference
-      lines as consecutive trades alternate sides — visually, exactly the
-      "apparent volatility with no real movement behind it" the intuition box
-      above describes, superimposed on the genuine underlying drift.
-    </div>
+    The true price (grey, dashed) rises smoothly. The ask (green, dashed) and bid (red, dashed) sit half a spread above and below it. The printed prices (solid blue) jump between the two as trades change sides. That zig-zag is the bounce.
+  </div>
   </div>
 
   <!-- WB:institutional_roll_spread_estimator:START -->
@@ -586,26 +394,29 @@
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-    Roll's estimator is rarely a desk's final word on spread cost — it is a
-    cheap, quote-free sanity check, and its main practical value is exactly
-    that cheapness. A few habits follow directly from everything derived
-    above:
+    Roll's estimator is a cheap check for when you have no quotes, not a final answer on cost. Three habits help:
   </p>
   <div class="tl-icard-grid">
     <div class="tl-icard">
       <div class="tl-icon-badge blue">📉</div>
       <h4>1. Compute it over rolling windows, expect gaps</h4>
-      <p>Because the estimator is undefined whenever the empirical covariance is non-negative, a rolling-window application of Roll's estimator to real data routinely produces a series with real holes in it — windows with no estimate at all — rather than a smooth, always-populated time series. Any pipeline built on this estimator needs to treat "no estimate this window" as a normal, expected outcome, not an error to suppress.</p>
+      <p>
+    Run it month by month, say, and some months will give no estimate. Treat that as normal, not as an error to hide.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">✅</div>
       <h4>2. Cross-check against Corwin-Schultz where possible</h4>
-      <p>Since the high-low estimator doesn't share Roll's specific failure mode, running both side by side on the same data — even without deriving Corwin-Schultz in full — gives a useful robustness check: broad agreement between the two is reassuring, and Roll simply failing to return a number in a window where Corwin-Schultz does is itself informative about how much bounce structure that window actually contains.</p>
+      <p>
+    The high-low method does not fail in the same way, so run both. If they agree, that is reassuring. If only Corwin-Schultz returns a number, that tells you the bounce pattern was weak in that period.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">🕰️</div>
       <h4>3. Reach for it specifically when quotes genuinely aren't available</h4>
-      <p>When quote or order-book data exists, a direct, observed quoted or effective spread is almost always preferable to any implicit estimator — Roll's method exists for the specific situation where that data simply isn't there, historically or in a given venue, not as a general substitute for looking at the actual quotes when they're on hand.</p>
+      <p>
+    If you have real quotes, use them. An observed spread is almost always better than an estimated one.
+  </p>
     </div>
   </div>
 
@@ -614,21 +425,8 @@
     <div class="tl-box-label">Real-world trading scenario</div>
     <h3>Backfilling a spread estimate for a thin, quote-poor historical window</h3>
     <p>
-      Suppose a research project needs a rough spread history for a
-      thinly-traded FX cross going back further than any usable quote feed is
-      available, but a clean series of transaction prints exists for the
-      whole period. Rather than leaving the spread column blank for those
-      early years, a rolling application of Roll's estimator (say, over
-      monthly windows of daily closes, or intraday windows of individual
-      prints, depending on what the data actually supports) fills in a
-      genuinely informative — if noisy, and sometimes missing — implied
-      spread series, built from data that was already there. The honest
-      caveat travels with the result: some windows, especially the more
-      volatile or thinly-traded ones, will come back with no estimate at all,
-      and that absence needs to be represented explicitly (a missing value,
-      not a zero, and certainly not silently interpolated over) rather than
-      quietly dropped or backfilled with a neighboring window's number.
-    </p>
+    A research project needs a spread history for a thinly traded FX cross, going back before any usable quotes. Trade prices exist for the whole period. Running Roll's estimator over rolling windows fills in a rough spread series from data already there. Some windows, especially the more volatile or thinly traded ones, will give no estimate. Mark those as missing. Don't write zero, and don't quietly copy a neighbouring month.
+  </p>
   </div>
 
   <div class="tl-box pitfall">
@@ -636,36 +434,14 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where Roll's estimator is misread or misapplied</h3>
     <p>
-      <strong>Treating an undefined result as "the spread is roughly zero."</strong>
-      A non-negative empirical covariance means the model's assumptions broke
-      down for that window — usually a real trend, a short sample, or
-      correlated order flow — not that the true spread was small. Silently
-      substituting zero, or dropping the observation without flagging why,
-      throws away exactly the information that the estimator's own
-      assumptions didn't hold there.
-    </p>
+    <strong>Reading "no estimate" as "no spread".</strong> A covariance of zero or more means the model's assumptions failed in that window. The cause is usually a trend, a short sample or one-sided trading. It does not mean the spread was small.
+  </p>
     <p>
-      <strong>Confusing this lesson's "bid-ask bounce" with the same phrase
-      used elsewhere in this curriculum for a different job.</strong> The
-      <a href="hurst-variance-ratio.html">Hurst &amp; the Variance Ratio Test</a>
-      and <a href="institutional-bipower-variation.html">Bipower Variation</a>
-      lessons both mention bid-ask bounce too — but there it shows up as
-      <em>contamination to be filtered out</em> of a realized-variance or
-      mean-reversion estimate, a nuisance the estimator has to survive. Here,
-      the exact same underlying phenomenon is the <em>signal being
-      measured</em> — Roll's method exists specifically to extract the
-      bounce's size, not to remove its influence from something else. Same
-      mechanism, opposite role in the two applications.
-    </p>
+    <strong>Mixing up two uses of the bounce.</strong> The <a href="hurst-variance-ratio.html">Hurst &amp; the Variance Ratio Test</a> and <a href="institutional-bipower-variation.html">Bipower Variation</a> lessons treat it as <em>noise to remove</em>. Here it is the <em>signal</em> being measured.
+  </p>
     <p>
-      <strong>Assuming a constant spread over the estimation window.</strong>
-      Roll's derivation assumes \(s\) is fixed for the whole sample. A real
-      spread that widens around news or thins during a session transition —
-      exactly the kind of time-varying behavior the
-      <a href="market-microstructure.html">Market Microstructure</a> lesson's
-      \(\lambda\) discussion warns about for price impact — is being averaged
-      over by a single Roll estimate, not tracked through the window.
-    </p>
+    <strong>Forgetting that spreads change.</strong> Roll assumes one fixed \(s\) for the whole window. If the spread widened around news, you get one blended figure. The <a href="market-microstructure.html">Market Microstructure</a> lesson gives a similar warning about price impact.
+  </p>
   </div>
 
   <div class="tl-drill">
@@ -684,12 +460,24 @@
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Roll's estimator recovers an effective spread from transaction prices alone</strong> — no quotes, no order book, exploiting the fact that the bid-ask bounce mechanically creates negative serial covariance in observed price changes.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The core result, derived directly:</strong> \(\mathrm{Cov}(\Delta P_t,\Delta P_{t-1}) = -s^2/4\) — negative because a bounce in one direction is mechanically undone by the next, and a factor of 4 because the bounce is measured in half-spread units, then squared.</span></div>
-    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>The estimator, \(s=2\sqrt{-\mathrm{Cov}(\Delta P_t,\Delta P_{t-1})}\), is undefined whenever the empirical covariance is non-negative</strong> — a routine, expected outcome in short or trending samples, not a rare failure. Any real application needs a plan for windows that return no answer at all.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The worked 14-print example recovers 0.0986 against a true spread of 0.10</strong> — about 1.4% off, and only because a genuine drift in the true price contributes nothing to the lag-1 covariance, leaving the bounce term to do all the work.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Corwin &amp; Schultz (2012) is the more robust modern successor,</strong> estimating the effective spread from daily high-low ranges instead — worth knowing by name even without deriving it, specifically because it doesn't share Roll's undefined-result failure mode.</span></div>
-    <div class="tl-takeaway blue"><span class="tl-takeaway-icon">ℹ</span><span><strong>Its desk use is costing a backtest when there are no quotes.</strong> For long daily samples, corporate bonds or other OTC instruments, a Roll-type estimate (or Hasbrouck's 2009 Bayesian version) supplies the spread a backtest must charge.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>You can estimate a spread from trade prices alone.</strong> The bid-ask bounce makes each move tend to undo the last.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>The key result:</strong> \(\mathrm{Cov}(\Delta P_t,\Delta P_{t-1}) = -s^2/4\). It is negative because bounces reverse, and has a 4 because half a spread is squared.</span>
+  </div>
+    <div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>If the covariance is not negative, there is no estimate.</strong> This is common in short or trending samples, so decide in advance how to handle it.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>The example recovers 0.0986 against a true 0.10.</strong> The steady drift in the true price does not get in the way.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Corwin &amp; Schultz (2012) is the sturdier newer method.</strong> It uses daily highs and lows, so it fails less often.</span>
+  </div>
+    <div class="tl-takeaway blue">
+    <span class="tl-takeaway-icon">ℹ</span><span><strong>Its main use is costing a backtest without quotes,</strong> such as long daily histories, corporate bonds and other OTC markets.</span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 05</span></div>
@@ -697,93 +485,55 @@
   <details class="tl-quiz">
     <summary>Q1. What data does Roll's estimator require, and why was that a significant advantage historically?</summary>
     <div class="tl-answer">
-      Only a series of transaction (trade) prices — no bid, no ask, no
-      order-book depth. This mattered because, for decades, consolidated
-      quote data was either unavailable, expensive, or simply never recorded
-      for large stretches of market history, while transaction prices were
-      far more commonly captured. Roll's method let researchers estimate the
-      effective bid-ask spread from exactly the kind of thin data — price and
-      timestamp only — that was often all that existed, and it remains
-      relevant today anywhere only transaction prices are reported.
-    </div>
+    Only trade prices: no bid, no ask and no order-book depth. For decades quotes were often missing, expensive or never recorded, while trade prices were kept. Roll's method let researchers estimate the spread from the data they had. It still helps wherever only trades are reported.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. Explain, in your own words, why the bid-ask bounce produces <em>negative</em> serial covariance in the observed price-change series, even when the true efficient price never moves.</summary>
     <div class="tl-answer">
-      Every observed price is the true price plus or minus a half-spread,
-      depending on whether the trade hit the ask or the bid. When two
-      consecutive trades land on different sides, the observed price swings
-      by roughly a full spread, and that swing tends to reverse itself on the
-      following trade if it, too, switches sides — a rise driven by hitting
-      the ask is systematically prone to being followed by a fall back toward
-      (or through) the bid, and vice versa. That "what bounced one way
-      mechanically tends to bounce back" pattern is negative serial
-      covariance by definition, and the formal derivation confirms it: with
-      \(q_t\) i.i.d., the only surviving term in
-      \(\mathrm{Cov}(q_t-q_{t-1},\,q_{t-1}-q_{t-2})\) is \(-\mathrm{Var}(q_{t-1})=-1\),
-      producing \(\mathrm{Cov}(\Delta P_t,\Delta P_{t-1})=-s^2/4\), strictly
-      negative for any spread \(s>0\).
-    </div>
+    Each printed price is the true price plus or minus half a spread. When trades switch from bid to ask, the price jumps up by a full spread, and when they switch back it falls again. So a move one way tends to be followed by a move the other way, which is what negative covariance means. The maths gives \(\mathrm{Cov}(\Delta P_t,\Delta P_{t-1})=-s^2/4\), negative for any spread above zero.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. Why does Roll's covariance result come out as \(-s^2/4\) rather than \(-s^2\)?</summary>
     <div class="tl-answer">
-      Because each individual trade's bounce displaces the observed price by
-      a <em>half</em>-spread, \(s/2\), away from the true price — not by a
-      full spread. Covariance is a product of two such displacements, so the
-      half-spread gets squared: \((s/2)^2 = s^2/4\). The factor of 4 in the
-      denominator isn't an arbitrary constant; it falls directly out of
-      measuring the bounce in half-spread units and then squaring that
-      quantity when forming the covariance.
-    </div>
+    Because each trade sits <em>half</em> a spread, \(s/2\), from the true price. Covariance multiplies two such distances, and \((s/2)^2 = s^2/4\).
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. A real transaction-price sample produces a lag-1 serial covariance of \(\Delta P_t\) equal to \(+0.0004\). What does Roll's estimator say, and what does this most plausibly indicate about the sample?</summary>
     <div class="tl-answer">
-      Roll's estimator is undefined here: \(s=2\sqrt{-\mathrm{Cov}}\) requires
-      a negative covariance, and \(+0.0004\) is positive, so there is no real
-      square root to take. This is not a rare or exotic outcome — it happens
-      routinely in short windows, in strongly trending samples, or whenever
-      the underlying assumption that the true price is a memoryless random
-      walk with no serial correlation is violated (a real, persistent
-      momentum or mean-reversion in the fundamental value itself, or
-      correlated rather than i.i.d. trade-side flow). The correct response is
-      to report "no estimate for this window," not to force a number out of
-      the formula or to interpret the failure as "the spread must be near
-      zero."
-    </div>
+    There is no estimate. \(s=2\sqrt{-\mathrm{Cov}}\) needs a negative covariance, and \(+0.0004\) is positive. This is common in short windows, in trending samples, and when buyers or sellers arrive in runs. Report "no estimate for this window". Don't read it as a spread near zero.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. Given a computed \(\mathrm{Cov}(\Delta P_t,\Delta P_{t-1}) = -0.0025\), what spread does Roll's estimator imply?</summary>
     <div class="tl-answer">
-      \(s = 2\sqrt{-(-0.0025)} = 2\sqrt{0.0025} = 2(0.05) = 0.10\). The
-      covariance is negative, so the estimator applies cleanly, and the
-      implied effective spread is exactly 0.10 in whatever price units the
-      series was measured in.
-    </div>
+    \(s = 2\sqrt{-(-0.0025)} = 2\sqrt{0.0025} = 2(0.05) = 0.10\). The covariance is negative, so the formula works. The spread is 0.10, in the same units as the prices.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q6. How does Corwin &amp; Schultz's (2012) high-low estimator differ from Roll's in what data it uses, and why does that make it more robust in practice?</summary>
     <div class="tl-answer">
-      Corwin-Schultz uses each period's observed high and low price — not the
-      serial covariance of consecutive transaction prices — comparing the
-      range measured over single-day windows against the range measured over
-      overlapping two-day windows to isolate the spread's contribution to
-      that range algebraically. Because it never depends on a serial
-      covariance coming out negative, it doesn't inherit Roll's specific
-      failure mode of returning no estimate at all in short, trending, or
-      otherwise assumption-violating samples — the exact weakness this lesson
-      spends the most time on for Roll's own estimator.
-    </div>
+    It uses each day's high and low, not the covariance of trade prices. It compares one-day ranges with two-day ranges to separate the spread from volatility. It does not need a negative covariance, so it avoids Roll's main weakness of giving no answer in short or trending samples.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Richard Roll, <em>"A Simple Implicit Measure of the Effective Bid-Ask Spread in an Efficient Market,"</em> Journal of Finance, 39(4), 1984 — the original derivation covered in full above.</li>
-    <li>Shane A. Corwin &amp; Paul Schultz, <em>"A Simple Way to Estimate Bid-Ask Spreads from Daily High and Low Prices,"</em> Journal of Finance, 67(2), 2012 — the high-low range estimator named as Roll's modern, more robust successor.</li>
-    <li><code>theory-lab/lessons/market-microstructure.html</code><!-- DESK:START --> in this repo<!-- DESK:END --> — the Glosten-Milgrom and Kyle's Lambda derivations this lesson's spread notation and adverse-selection framing build on.</li>
-    <li><code>theory-lab/lessons/stationarity-acf-pacf.html</code><!-- DESK:START --> in this repo<!-- DESK:END --> — the autocovariance and lag notation, \(\gamma(k)\), this lesson's \(\mathrm{Cov}(\Delta P_t,\Delta P_{t-1})\) is a direct application of.</li>
+    <li>
+    Richard Roll, <em>"A Simple Implicit Measure of the Effective Bid-Ask Spread in an Efficient Market,"</em> Journal of Finance, 39(4), 1984: the original paper.
+  </li>
+    <li>
+    Shane A. Corwin &amp; Paul Schultz, <em>"A Simple Way to Estimate Bid-Ask Spreads from Daily High and Low Prices,"</em> Journal of Finance, 67(2), 2012: the high-low method.
+  </li>
+    <li>
+    <code>theory-lab/lessons/market-microstructure.html</code><!-- DESK:START --> in this repo<!-- DESK:END -->: why a spread exists.
+  </li>
+    <li>
+    <code>theory-lab/lessons/stationarity-acf-pacf.html</code><!-- DESK:START --> in this repo<!-- DESK:END -->: covariance at a lag, written \(\gamma(k)\) there. This lesson uses \(\gamma(1)\) of the price changes.
+  </li>
   </ul>
   </details>
 

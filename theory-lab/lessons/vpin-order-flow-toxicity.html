@@ -17,18 +17,19 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Market Microstructure · Lesson 4 of 7</div>
   <h1 class="tl-title">Order Flow Toxicity &amp; VPIN</h1>
-  <p class="tl-dek">A metric built to answer one question in real time — "is the flow hitting this book right now unusually informed?" — by watching volume instead of the clock, and a famous, still-contested claim that it flashed a warning before the market fell apart in minutes.</p>
+  <p class="tl-dek">
+    VPIN asks one question in real time: is the flow hitting this market right now unusually one-sided, as if someone knows something? It watches volume instead of the clock. A famous and still disputed claim says it gave a warning before the 2010 Flash Crash.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT<!-- DESK:START --> — not built or tested in this repo<!-- DESK:END --></span>
-    <span>~28 min read</span>
+    <span>~18 min read</span>
     <span>Prereqs: market-microstructure.html (Kyle's Lambda &amp; Glosten-Milgrom)</span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
   <div class="tl-callout">
-    <strong>Prefer pictures to prose?</strong> Try the <a href="vpin-order-flow-toxicity-micro.html">Visual Guide</a> — the same ground covered here, broken into short interactive slides.
+    <strong>Prefer pictures?</strong> The <a href="vpin-order-flow-toxicity-micro.html">Visual Guide</a> covers the same ground in short interactive slides.
   </div>
   <!-- CLASS:START -->
   <div class="tl-callout tl-class-callout">
@@ -38,13 +39,25 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>VPIN (Volume-Synchronized Probability of Informed Trading) takes Glosten-Milgrom's informed-vs-noise-trader split and tries to estimate it, live, from the tape — its one real innovation is bucketing trades by <strong>volume</strong> instead of by <strong>time</strong>.</li>
-      <li>Equal-<em>volume</em> buckets (each containing exactly \(V\) units of traded volume, however long that takes) track the arrival of new information far better than equal-<em>time</em> bars, because informed traders react to information by trading more, not by trading on a schedule.</li>
-      <li>Each bucket's volume is split into a buy-initiated and sell-initiated share using Bulk Volume Classification (BVC) — a normal-CDF function of the price change over the bucket, not a genuine trade-by-trade buyer/seller tag.</li>
-      <li>VPIN is the rolling average, over the last \(n\) buckets, of each bucket's absolute order imbalance \(|V_\text{buy}-V_\text{sell}|\), normalized by bucket volume — a number between 0 and 1 that rises when volume is one-sided.</li>
-      <li>VPIN is famous for allegedly spiking before the May 6, 2010 "Flash Crash" — but that claim is genuinely disputed in the academic literature, not a settled predictive triumph, and this lesson covers the critique as seriously as the original claim.</li>
-      <li>The worked example below runs 5 hypothetical buckets through the full calculation by hand and lands on VPIN ≈ 0.58 — a high, "one-sided-flow" reading, and shows exactly what number is actually being averaged.</li>
-      <li><strong>Real-world episode:</strong> what the order flow on 6 May 2010 actually was, per the SEC/CFTC staff report. The big seller was hedging, not informed. Much of the volume was intermediaries passing the same contracts back and forth: more than 27,000 contracts in 14 seconds for a net change of about 200. Both push VPIN up mechanically, so a high reading that day doesn't settle the dispute either way.<!-- DESK:START --> Whether a high VPIN warns of a rougher tape ahead is <strong>untested</strong> on this desk.<!-- DESK:END --></li>
+      <li>
+    <strong>What it is:</strong> VPIN (Volume-Synchronized Probability of Informed Trading) tries to estimate, live from trades, how much of the flow is informed.
+  </li>
+      <li>
+    <strong>The clock:</strong> it cuts the day into buckets of equal <em>volume</em> \(V\), not equal time.
+  </li>
+      <li>
+    <strong>The guess:</strong> Bulk Volume Classification (BVC) splits each bucket into buying and selling from its price change alone. It never checks individual trades.
+  </li>
+      <li>
+    <strong>The number:</strong> VPIN is the average imbalance \(|V_\text{buy}-V_\text{sell}|\) over the last \(n\) buckets, divided by bucket volume. It runs from 0 (balanced) to 1 (all one way). The worked example gives about 0.58.
+  </li>
+      <li>
+    <strong>The dispute:</strong> VPIN is famous for supposedly rising before the Flash Crash of 6 May 2010. Researchers still argue about whether that was a real warning.
+  </li>
+      
+      <li>
+    <strong>The real flow that day:</strong> the big seller was hedging, not informed, and fast traders passed the same contracts back and forth. Both push VPIN up mechanically, so a high reading doesn't settle the dispute.<!-- DESK:START --> Whether a high VPIN warns of a rougher tape ahead is <strong>untested</strong> on this desk.<!-- DESK:END -->
+  </li>
     </ul>
   </div>
 
@@ -121,50 +134,40 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    The <a href="market-microstructure.html">Market Microstructure</a> lesson in
-    this series derives the bid-ask spread from a single idea: a market maker
-    cannot tell whether the order in front of them comes from an informed
-    trader (someone who knows something about fundamental value) or a noise
-    trader (someone trading for reasons unrelated to value), and prices that
-    uncertainty into the spread via a belief parameter, \(\alpha\) — the
-    fraction of order flow believed informed. That lesson treats \(\alpha\) as
-    a fixed, exogenous input: something the market maker is assumed to already
-    know or estimate from context.
+    A market maker cannot tell whether an order comes from an <strong>informed trader</strong>, who knows something about value, or a <strong>noise trader</strong>, who trades for other reasons. The <a href="market-microstructure.html">Market Microstructure</a> lesson shows how that doubt is priced into the bid-ask spread through \(\alpha\), the share of flow believed to be informed. There, \(\alpha\) is simply given.
   </p>
   <p>
-    VPIN exists to answer the obvious follow-up question: <em>where does that
-    number actually come from, moment to moment, from real trade data?</em> It
-    is an attempt to build a live, computable proxy for "how informed does the
-    current order flow look" directly from the tape — not a new theory of why
-    a spread or price impact exists (Glosten-Milgrom and Kyle already cover
-    that), but an applied estimation technique layered on top of the same
-    informed-vs-noise distinction. Whether that estimation technique actually
-    works as advertised is a genuinely open, actively argued question in the
-    market microstructure literature, and this lesson treats it that way
-    throughout — a metric can be well-motivated, widely cited, and still have
-    a contested track record; both things are true here at once.
+    VPIN tries to answer the next question: <em>where does that number come from, moment to moment, in real trade data?</em> It is a way of estimating, not a new theory of the spread. Whether it works as advertised is still argued over, and this lesson gives both sides.
   </p>
 
   <div class="tl-icard-grid">
     <div class="tl-icard">
       <div class="tl-icon-badge blue">🔗</div>
       <h4>Builds on Glosten-Milgrom</h4>
-      <p>The informed-trader / noise-trader split and the belief parameter \(\alpha\) are exactly the concepts VPIN tries to estimate live from volume data, not a new model of the spread itself.</p>
+      <p>
+    The informed and noise split, and \(\alpha\), come from there. VPIN tries to estimate them live from volume.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">⏱️</div>
       <h4>A different kind of clock</h4>
-      <p>The core mechanical idea — sample by volume, not by time — reappears anywhere a series needs to track "how much information has actually arrived" rather than "how much time has passed."</p>
+      <p>
+    Sampling by volume helps whenever you care how much has happened, not how much time has passed.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">🚨</div>
       <h4>An early-warning claim</h4>
-      <p>VPIN's public reputation rests almost entirely on one event — the May 2010 Flash Crash — covered honestly, claim and critique both, later in this lesson.</p>
+      <p>
+    VPIN's public reputation rests almost entirely on one event, the May 2010 Flash Crash.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge amber">✂️</div>
       <h4>Feeds into execution decisions</h4>
-      <p>A desk that believes flow is currently toxic behaves differently — pulling back size, widening, or slowing an execution schedule — which is exactly the territory the next lesson in this series covers.</p>
+      <p>
+    A desk that thinks flow is toxic may trade smaller or slower. That is the next lesson's subject.
+  </p>
     </div>
   </div>
 
@@ -173,39 +176,17 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>Why watch volume instead of the clock?</h3>
     <p>
-      Imagine trying to detect "something important is happening in this
-      market" by checking in every five minutes, no matter what. On a slow,
-      quiet Tuesday afternoon, a five-minute window might contain almost no
-      trading at all — there's nothing to see. Thirty seconds after a
-      surprise headline hits, that same five-minute window could contain more
-      trading than the rest of the day combined — and a fixed-time sampling
-      scheme is still forced to treat that one window as "one observation,"
-      exactly like the quiet one. Time-based bars quietly assume that
-      information arrives at a constant rate throughout the day. It doesn't.
-    </p>
+    Suppose you check a market every five minutes. On a quiet Tuesday afternoon, one check might show almost no trading. Just after a surprise headline, the same five minutes might hold more trading than the rest of the day combined. Time bars count both as one observation, as if information arrived at a steady rate. It doesn't.
+  </p>
     <p>
-      VPIN's founding idea is to flip the sampling rule around: instead of
-      "close out an observation every \(X\) minutes," close one out
-      <strong>every time \(V\) units of volume have traded</strong>, however
-      long or short that takes. On the quiet Tuesday afternoon, a volume
-      bucket might span twenty minutes. In the thirty seconds after the
-      headline, it might span three. The claim — plausible, and the actual
-      empirical motivation behind the technique — is that volume-based
-      sampling synchronizes much better with the rate at which genuinely new
-      information is entering the market, because informed traders reveal
-      themselves by trading <em>more</em> when they have something to act on,
-      not by trading on a fixed schedule. Once you're sampling in "volume
-      time" instead of calendar time, the next question is simply: within each
-      of those equal-volume buckets, how one-sided was the trading? A bucket
-      where almost everyone was buying (or almost everyone was selling) looks
-      like informed flow pushing in one direction. A bucket split roughly
-      50/50 looks like ordinary two-sided noise trading. VPIN is just that
-      one-sidedness, averaged over a rolling window of recent buckets.
-    </p>
+    VPIN closes an observation <strong>every time \(V\) units have traded</strong>. That might take twenty minutes on the quiet afternoon and three seconds after the headline. The idea is that informed traders give themselves away by trading <em>more</em>, so volume keeps better pace with new information than the clock does. VPIN then asks how one-sided each bucket was. Nearly all buying, or nearly all selling, looks like informed flow. A 50/50 split looks like ordinary noise.
+  </p>
   </div>
 
   <div class="tl-chart">
-    <div class="tl-chart-label">Time bars vs. volume bars, over the same trading session</div>
+    <div class="tl-chart-label">
+    Time bars and volume bars over the same trading session
+  </div>
     <svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two rows of bars along the same timeline. The top row, labeled time clock, shows bars of equal width but wildly different heights, since volume traded per fixed time interval varies a lot, with one very tall bar during a news spike. The bottom row, labeled volume clock, shows bars of equal height or area but different widths, narrow during the news spike and wide during quiet periods, since each bar always represents the same amount of traded volume.">
       <text x="20" y="26" font-size="12" font-family="'DM Sans',sans-serif" fill="var(--text)" font-weight="600">Time clock — fixed 5-minute bars</text>
       <line x1="20" y1="100" x2="620" y2="100" style="stroke:var(--text3);stroke-width:1"/>
@@ -233,7 +214,9 @@
       <text x="255" y="205" text-anchor="middle" font-size="10" font-family="'DM Mono',monospace" fill="var(--red)">news hits</text>
       <text x="330" y="250" text-anchor="middle" font-size="10" font-family="'DM Sans',sans-serif" fill="var(--text3)">7 buckets, each the exact same traded volume — width shrinks when trading is fast</text>
     </svg>
-    <div class="tl-chart-caption">Illustrative, not fitted to real data. The time clock (top) forces every 5-minute interval to count as one observation, whether it contained almost no trading or a burst of activity. The volume clock (bottom) instead closes a bucket the instant a fixed amount of volume has traded — buckets narrow sharply during the news burst and widen during quiet stretches, keeping the amount of "information" per observation roughly constant instead of the amount of time.</div>
+    <div class="tl-chart-caption">
+    Illustrative, not real data. On the time clock (top) every bar lasts five minutes, however much was traded. On the volume clock (bottom) every bucket holds the same volume, so buckets are narrow during the news burst and wide when trading is quiet.
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 02</span></div>
@@ -263,156 +246,42 @@
     </div>
   </div>
   <p>
-    VPIN (Volume-Synchronized Probability of Informed Trading) was introduced
-    by Easley, López de Prado and O'Hara as a computable, real-time proxy for
-    the informed-trading share \(\alpha\) from Glosten-Milgrom-style models.
-    Building it takes three steps: (1) reorganize the tape into equal-volume
-    buckets, (2) classify each bucket's volume into a buy-initiated and
-    sell-initiated share, and (3) average the resulting imbalance over a
-    rolling window.
+    Easley, López de Prado and O'Hara introduced VPIN as a live stand-in for \(\alpha\). It takes three steps: cut the trades into equal-volume buckets, split each bucket into buying and selling, then average the imbalance.
   </p>
 
   <h3>1. Equal-volume buckets</h3>
   <p>
-    Pick a fixed bucket size \(V\) — some fixed number of shares, contracts,
-    or lots (in practice often chosen as a fraction of a typical day's total
-    volume, e.g. \(1/50\) of average daily volume, so that roughly 50 buckets
-    span a normal trading day). Then walk through the raw trade tape in order
-    and close out a new bucket every time cumulative volume since the last
-    bucket boundary reaches exactly \(V\). If a single trade would push
-    cumulative volume past the boundary, that trade's volume is split across
-    the end of one bucket and the start of the next, so that every bucket's
-    total volume is exactly \(V\) — only each bucket's <em>duration</em> in
-    calendar time varies.
-  </p>
-  <div class="tl-math">
-    \[ \sum_{\text{trades in bucket }\tau} \text{volume} = V \quad \text{for every bucket } \tau \]
-  </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>V</code><span>the fixed bucket size — the same for every bucket, by construction</span></div>
-    <div class="tl-eq-chip c2"><code>τ</code><span>(tau) the bucket index — 1, 2, 3, … as buckets close out in sequence</span></div>
-  </div>
-  <p>
-    This is the entire mechanical innovation relative to an ordinary time
-    bar. Everything downstream — the classification step and the averaging
-    step — could in principle be run on time bars instead, but doing it on
-    volume buckets is the specific choice that gives VPIN its name and its
-    claimed edge over a plain time-sampled toxicity measure.
+    Pick a fixed bucket size \(V\), often about \(1/50\) of average daily volume, so that roughly 50 buckets fill a normal day. Go through the trades in order and close a bucket each time \(V\) has traded. A trade that crosses the boundary is split between the two buckets. Every bucket then holds exactly \(V\), and only its <em>duration</em> varies.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Instead of checking on a store "every five minutes no matter what," imagine checking in "every time 100 more customers have walked through the door" — however long that takes. On a slow afternoon that might be an hour; during a big sale it might be two minutes. That's the whole trick: measure by how much is happening, not by the clock.</p>
+    <p>
+    Instead of checking on a shop every five minutes, you check every time 100 more customers have walked in. On a slow afternoon that might take an hour. During a big sale it might take two minutes. You measure by how much is happening, not by the clock.
+  </p>
   </div>
 
   <h3>2. Bulk Volume Classification (BVC) — splitting a bucket into buy and sell volume</h3>
   <p>
-    A genuine trade-by-trade classifier (like the Lee-Ready tick rule used
-    elsewhere in the microstructure literature) needs quote data and
-    trade-by-trade direction tagging. VPIN's original formulation deliberately
-    avoids that requirement and instead classifies an entire bucket's volume
-    at once, using only the bucket's price change and its overall volatility —
-    this is <strong>Bulk Volume Classification</strong>. The idea: if the
-    price rose over the course of the bucket, more of that bucket's volume was
-    probably buy-initiated (aggressive buyers lifting offers pushes price up);
-    if price fell, more was probably sell-initiated. The <em>size</em> of the
-    price move, standardized by its usual volatility, sets exactly how
-    lopsided that split should be assumed to be:
-  </p>
-  <div class="tl-math">
-    \[ V_{\text{buy},\tau} = V \cdot Z\!\left(\frac{\Delta P_\tau}{\sigma_{\Delta P}}\right), \qquad V_{\text{sell},\tau} = V - V_{\text{buy},\tau} \]
-  </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>ΔP_τ</code><span>the price change (close minus open) over bucket τ</span></div>
-    <div class="tl-eq-chip c2"><code>σ_ΔP</code><span>the typical (standard deviation of) price change per bucket, estimated over recent history</span></div>
-    <div class="tl-eq-chip c3"><code>Z(·)</code><span>the standard normal cumulative distribution function (CDF) — same object as the "percentile" from the Descriptive Statistics primer</span></div>
-    <div class="tl-eq-chip c4"><code>V_buy,τ / V_sell,τ</code><span>the buy- and sell-classified share of bucket τ's fixed volume V — always summing back to V</span></div>
-  </div>
-  <p>
-    Read this the way BVC intends it: standardize the bucket's price change
-    into a z-score (exactly the z-score from the Descriptive Statistics primer
-    in this series — how many "typical bucket moves" this particular move
-    was), then feed that z-score through the normal CDF to get a number
-    between 0 and 1, and use that number directly as the fraction of the
-    bucket's volume assumed buy-initiated. A bucket that closed flat
-    (\(\Delta P_\tau = 0\)) gets \(Z(0)=0.5\) — classified as an even 50/50
-    split, exactly the "no informed skew" case. A bucket with a large positive
-    price move relative to its usual volatility pushes \(Z(\cdot)\) toward 1 —
-    classified as almost entirely buy volume. This is a genuinely different
-    object from a real per-trade classification: it never actually asks "was
-    this specific trade a buy or a sell," only "given how far the price moved
-    over the whole bucket, what fraction of the bucket's volume was probably
-    on the aggressive-buy side" — a statistical proxy, not a ground-truth tag,
-    and exactly the point the academic critique later in this lesson leans on.
+    Checking each trade needs quote data. VPIN avoids that. BVC takes the whole bucket at once and uses only its price change: if the price rose, more of the volume was probably buying, and if it fell, more was probably selling. How far it moved, compared with a usual bucket's move, sets how lopsided the split is.
   </p>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>BVC never actually asks any individual trader "were you buying or selling?" It just looks at whether the price went up or down over the whole bucket and guesses: price went up a lot, so probably mostly buying; price stayed flat, so probably an even split. It's a reasonable guess based on the overall effect, not a real headcount of who did what.</p>
-  </div>
+  <p>
+    The first two steps of the build-up do this. Dividing \(\Delta P_\tau\) by \(\sigma_{\Delta P}\) gives a z-score: how many typical bucket moves this one was. The normal curve \(Z(\cdot)\) turns it into a share between 0 and 1. A flat bucket gives 0.5, an even split. A bucket that rose two typical moves gives 0.9772, so almost all its volume is called buying. This is an educated guess, not a record of who did what.
+  </p>
 
   <h3>3. Order imbalance and the VPIN average</h3>
   <p>
-    Once every bucket has a buy/sell split, each bucket's <strong>order
-    imbalance</strong> is simply the absolute difference between the two:
+    The <strong>order imbalance</strong> \(\text{OI}_\tau\) is the gap between the two sides, ignoring which is bigger. A balanced bucket scores 0 and a fully one-sided bucket scores \(V\).
   </p>
-  <div class="tl-math">
-    \[ \text{OI}_\tau = |V_{\text{buy},\tau} - V_{\text{sell},\tau}| \]
-  </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>OI_τ</code><span>order imbalance in bucket τ — how one-sided that bucket's classified volume was</span></div>
-    <div class="tl-eq-chip c3"><code>| · |</code><span>absolute value — a bucket dominated by selling counts the same as one dominated by buying</span></div>
-  </div>
-  <p>
-    A perfectly balanced bucket (\(V_\text{buy}=V_\text{sell}=V/2\)) has
-    \(\text{OI}_\tau = 0\). A bucket classified as entirely one-sided
-    (\(V_\text{buy}=V\), \(V_\text{sell}=0\), or the mirror image) has the
-    maximum possible \(\text{OI}_\tau = V\). VPIN itself is the average of
-    this imbalance over the last \(n\) buckets, normalized by the total volume
-    those \(n\) buckets represent (\(n\cdot V\), since every bucket has the
-    same fixed volume \(V\)):
-  </p>
-  <div class="tl-math">
-    \[ \text{VPIN} = \frac{1}{n\cdot V}\sum_{\tau=1}^{n} |V_{\text{buy},\tau} - V_{\text{sell},\tau}| \]
-  </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c2"><code>n</code><span>the rolling window length — how many recent buckets are averaged together</span></div>
-    <div class="tl-eq-chip c4"><code>n·V</code><span>the total volume across the whole window — the normalizer that keeps VPIN between 0 and 1</span></div>
-  </div>
-
-  <div class="tl-formula-parts">
-    <div class="tl-fp blue">
-      <div class="tl-fp-term">OI_τ / V</div>
-      <div class="tl-fp-name">One bucket's toxicity</div>
-      <div class="tl-fp-desc">How one-sided a single volume bucket's classified flow was, between 0 (balanced) and 1 (fully one-sided)</div>
-    </div>
-    <div class="tl-fp amber">
-      <div class="tl-fp-term">n</div>
-      <div class="tl-fp-name">The averaging window</div>
-      <div class="tl-fp-desc">Smooths out single-bucket noise, at the cost of lagging behind a sudden change</div>
-    </div>
-    <div class="tl-fp purple">
-      <div class="tl-fp-term">VPIN</div>
-      <div class="tl-fp-name">The result</div>
-      <div class="tl-fp-desc">A single number, ~0 to ~1, meant to track "how informed does recent flow look right now"</div>
-    </div>
-  </div>
 
   <p>
-    Because \(0 \le \text{OI}_\tau \le V\) for every bucket, VPIN itself is
-    bounded between 0 (every recent bucket was perfectly balanced — flow looks
-    like ordinary two-sided noise trading) and 1 (every recent bucket was
-    classified as entirely one-sided — flow looks maximally informed by this
-    proxy). In practice VPIN rarely approaches either extreme; it is read as a
-    relative, time-varying signal — is it high or low <em>compared to its own
-    recent history</em> — not as a literal probability in the strict Bayesian
-    sense its name implies (a pitfall covered below).
+    VPIN adds up the imbalances of the last \(n\) buckets and divides by the volume they hold, \(n\cdot V\). A larger \(n\) smooths out noise but reacts more slowly.
   </p>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>VPIN close to 0 means recent trading was calm and balanced — about as many people buying as selling. VPIN close to 1 means recent trading was heavily one-sided — almost everyone was buying, or almost everyone was selling. It doesn't say who's right or where price is headed, only how lopsided the recent action has looked.</p>
-  </div>
+  <p>
+    The result lies between 0 and 1, and in practice rarely gets near either end. Read it against <em>its own recent history</em>. Despite the name, it is not a literal probability.
+  </p>
 
   <div class="tl-symbols"><table>
     <tr><td>\(V\)</td><td>The fixed bucket size — every equal-volume bucket contains exactly this much traded volume.</td></tr>
@@ -428,7 +297,9 @@
   </table></div>
 
   <div class="tl-chart">
-    <div class="tl-chart-label">A hypothetical VPIN time series around a stress event</div>
+    <div class="tl-chart-label">
+    An invented VPIN series around a stress event
+  </div>
     <svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Line chart of a hypothetical VPIN reading from 0 to 1 over roughly 60 volume buckets. VPIN drifts around a moderate baseline of about 0.3, rises somewhat in the buckets leading up to a labeled stress event, and then spikes sharply during the event itself before decaying back toward baseline afterward.">
       <line x1="50" y1="220" x2="610" y2="220" style="stroke:var(--text3);stroke-width:1"/>
       <line x1="50" y1="220" x2="50" y2="30" style="stroke:var(--text3);stroke-width:1"/>
@@ -443,12 +314,9 @@
       <line x1="50" y1="163" x2="610" y2="163" style="stroke:var(--text3);stroke-width:1;stroke-dasharray:2,4;opacity:.5"/>
       <text x="600" y="180" text-anchor="end" font-size="10" font-family="'DM Mono',monospace" fill="var(--text3)">≈0.3 baseline</text>
     </svg>
-    <div class="tl-chart-caption">Illustrative, not real market data. A rise in VPIN ahead of a stress event, followed by a sharp spike and a slow decay, is the shape of the claim made about the May 2010 Flash Crash — but whether a rise like this is genuinely predictive, or is simply what VPIN mechanically does whenever prices move a lot (since BVC directly converts big price moves into high imbalance), is exactly the disputed question covered in the scenario box below.</div>
+    <div class="tl-chart-caption">
+    Illustrative, not real market data. VPIN sits near 0.3, rises a little before the stress event, spikes during it and then fades. That is the shape claimed for May 2010. But BVC turns big price moves into high imbalance, so VPIN tends to rise whenever prices move a lot. Whether the early rise is a warning is the disputed question.
   </div>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>VPIN going up right before a crash sounds like a smoke alarm going off before a fire. But smoke alarms also go off for burnt toast — so before trusting the alarm as proof of danger, you'd want to know how often it goes off for nothing. That's exactly the disagreement among researchers about VPIN: it really did rise before one famous crash, but nobody has proven it doesn't rise just as often on ordinary days too.</p>
   </div>
 
   <div class="tl-box example">
@@ -456,23 +324,17 @@
     <div class="tl-box-label">Worked example</div>
     <h3>Computing VPIN by hand over a 5-bucket window</h3>
     <p>
-      Take a fixed bucket size \(V=1{,}000\) contracts and a rolling window of
-      \(n=5\) buckets. Each bucket's standardized price change,
-      \(\Delta P_\tau/\sigma_{\Delta P}\), has already been computed (that
-      standardization uses exactly the z-score machinery from the
-      Descriptive Statistics primer); this example starts from those five
-      z-scores and their standard-normal CDF values, using the same
-      well-known table values that primer introduces (\(Z(0)=0.5000\),
-      \(Z(1.00)=0.8413\), \(Z(2.00)=0.9772\), \(Z(-0.50)=0.3085\),
-      \(Z(-1.50)=0.0668\)).
-    </p>
+    Take buckets of \(V=1{,}000\) contracts and a window of \(n=5\). The five price changes, in typical moves, are 1.00, −0.50, 0, 2.00 and −1.50. The normal curve turns them into \(Z(1.00)=0.8413\), \(Z(-0.50)=0.3085\), \(Z(0)=0.5000\), \(Z(2.00)=0.9772\) and \(Z(-1.50)=0.0668\).
+  </p>
 
     <div class="tl-steps">
       <div class="tl-step">
         <div class="tl-step-num">1</div>
         <div class="tl-step-body">
           <h4>Classify each bucket's volume with BVC</h4>
-          <p>Multiply each bucket's \(Z(\cdot)\) value by \(V=1{,}000\) to get \(V_\text{buy}\), then subtract from \(V\) to get \(V_\text{sell}\):</p>
+          <p>
+    Multiply each \(Z\) by 1,000 to get \(V_\text{buy}\). The rest is \(V_\text{sell}\):
+  </p>
           <div class="tl-math">
             \[
             \begin{aligned}
@@ -501,7 +363,9 @@
             \end{aligned}
             \]
           </div>
-          <p>Bucket 3 closed flat — an even split, zero imbalance. Bucket 4 had the largest standardized price move (\(Z=0.9772\), almost entirely buy-classified) and produces the largest imbalance.</p>
+          <p>
+    Bucket 3 closed flat, so its imbalance is zero. Bucket 4 had the largest price move and has the largest imbalance.
+  </p>
         </div>
       </div>
       <div class="tl-step">
@@ -518,15 +382,8 @@
       </div>
     </div>
     <p>
-      A VPIN reading of about 0.58 over this window says: averaged across the
-      last five equal-volume buckets, roughly 58% of the classified volume was
-      one-sided rather than balanced. Whether that specific number is "high"
-      depends entirely on this instrument's own recent history of VPIN
-      readings — one flat bucket (bucket 3) sitting next to two very lopsided
-      ones (buckets 4 and 5) is exactly the kind of mixed window real data
-      produces; a single clean number like this toy example is not a claim
-      about what any real market actually looks like.
-    </p>
+    VPIN is about 0.58: on average, the gap between buying and selling was 58% of a bucket's volume. Whether that is high depends on this market's own history.
+  </p>
   </div>
 
   <div class="tl-box example">
@@ -534,12 +391,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>Recompute VPIN over the same 5-bucket window, live</h3>
     <p>
-      Starts on the worked example's exact five \(Z(\cdot)\) values (bucket
-      size \(V=1{,}000\) fixed, as in the example above). Edit any bucket's
-      standard-normal CDF value and every downstream quantity — each
-      bucket's buy/sell split, its order imbalance, and the final VPIN —
-      recalculates instantly.
-    </p>
+    This starts on the worked example's five \(Z\) values, with \(V=1{,}000\). Change any of them and the total imbalance and VPIN update.
+  </p>
     <div class="tl-predict" data-answer="0.386" data-tol="0.02" data-unit="">
       <div class="tl-predict-q"><strong>Predict first.</strong> The worked window gives VPIN ≈ 0.577. Suppose bucket 4 had closed flat instead, so its \(Z(\cdot)\) is 0.5 rather than 0.9772. What would VPIN be? Lock in a guess, then type 0.5 into the Z(τ=4) field below to check it.</div>
       <div class="tl-predict-reveal"><p><strong>About 0.386.</strong> A flat bucket splits 500/500, so its imbalance is zero and bucket 4's 954.4 contracts drop out of the sum: \(2{,}886.4 - 954.4 = 1{,}932.0\), and \(1{,}932.0 / 5{,}000 \approx 0.386\). One lopsided bucket moved the whole window by about 0.19. Now set all five fields to 0.5 and watch VPIN fall to zero.</p></div>
@@ -598,55 +451,26 @@
     <div class="tl-box-label">Real-world trading scenario</div>
     <h3>May 6, 2010 — the "Flash Crash," and what VPIN's role in it actually was</h3>
     <p>
-      On May 6, 2010, U.S. equity index futures and a wide swath of individual
-      stocks fell roughly 5–9% in minutes, then largely recovered within the
-      same session — one of the most-studied episodes in modern market
-      structure. VPIN entered the public conversation almost entirely because
-      of this event: Easley, López de Prado and O'Hara published research
-      arguing that VPIN, computed on E-mini S&amp;P 500 futures order flow,
-      rose to unusually high levels in the hours <em>before</em> the crash,
-      framing it as evidence of building "order flow toxicity" — informed or
-      aggressive one-sided flow accumulating faster than liquidity providers
-      could absorb it — that a real-time monitor could in principle have
-      flagged as an early warning.
-    </p>
-    <p>
-      That is the famous half of the story. The other half, equally important
-      to state plainly: this claim was directly challenged in the academic
-      literature, most prominently by Andersen &amp; Bondarenko, who
-      re-examined the same data and argued VPIN's apparent predictive power
-      was considerably weaker than portrayed and highly sensitive to modeling
-      choices the original papers did not fully stress-test — particularly
-      the Bulk Volume Classification method itself, the bucket-size parameter
-      \(V\), and the rolling window length \(n\). Different reasonable
-      choices for those parameters produced meaningfully different VPIN
-      paths around the same event, which is a real problem for a metric being
-      proposed as an operational early-warning tool rather than a purely
-      descriptive, after-the-fact statistic.
-    </p>
+    On 6 May 2010, US equity index futures and many individual stocks fell roughly 5&ndash;9% in minutes, then largely recovered within the same session. VPIN became famous because of that day.
+  </p>
+    
     <div class="tl-compare">
       <div class="tl-compare-card amber">
         <h4>The claim</h4>
-        <p>VPIN, computed from E-mini order flow, rose to elevated levels ahead of the May 6, 2010 crash — presented as evidence of accumulating toxic, one-sided order flow that overwhelmed available liquidity, and as a proof of concept for VPIN as a real-time systemic-risk monitor.</p>
+        <p>
+    Easley, López de Prado and O'Hara argued that VPIN on E-mini S&amp;P 500 futures rose to unusually high levels in the hours <em>before</em> the crash. They read it as one-sided flow building faster than liquidity providers could absorb it, which a live monitor could have flagged.
+  </p>
       </div>
       <div class="tl-compare-card purple">
         <h4>The critique</h4>
-        <p>Andersen &amp; Bondarenko and related work argue the predictive signal is fragile to the BVC classification choice and to \(V\)/\(n\), that similar VPIN elevations occur at many other times without a subsequent crash, and that at least part of any pre-crash rise plausibly reflects ordinary, already-rising volatility rather than a distinct "toxicity" phenomenon BVC is uniquely detecting.</p>
+        <p>
+    Andersen &amp; Bondarenko re-examined it. They argued that the signal depends heavily on BVC, \(V\) and \(n\), that VPIN is similarly high at many other times with no crash after, and that at least part of the rise plausibly reflects volatility that was already rising.
+  </p>
       </div>
     </div>
     <p>
-      This is a genuinely unresolved dispute, not a case where one side has
-      been quietly proven right — treat "VPIN predicted the Flash Crash" as a
-      contested claim you should be able to state both sides of, not a settled
-      fact to repeat uncritically. The honest summary is that VPIN measures
-      something real and mechanically well-defined (rolling, volume-bucketed
-      order imbalance), and that a rise in it around a stress event is a fact
-      about the data — but whether that rise constitutes genuine
-      <em>advance</em> warning of a specific type of upcoming instability, as
-      opposed to a coincident or mildly-lagging symptom of volatility that
-      was already building for other reasons, remains an open, actively
-      debated empirical question.
-    </p>
+    The dispute is not settled. VPIN does measure something well defined, the recent imbalance by volume. Whether its rise gave <em>advance</em> warning, or was just a symptom of volatility already building, is still an open question.
+  </p>
   </div>
 
   <!-- WB:vpin_order_flow_toxicity:START -->
@@ -659,64 +483,48 @@
   <h2>It actually happened: what the flow really was on 6 May 2010</h2>
 
   <p>
-    The scenario box above sets out the argument about whether VPIN <em>warned</em> of the Flash Crash. This section
-    looks at something more basic that both sides take as given: what the order flow going into those volume buckets
-    actually was. The joint SEC/CFTC staff report published that September reconstructed it trade by trade.
+    Whatever VPIN did or didn't warn of, what was the order flow that day? The joint SEC/CFTC staff report published that September rebuilt it trade by trade.
   </p>
 
   <div class="tl-story" id="story-1">
     <div class="tl-story-label">It actually happened</div>
     <h3>Toxic to market makers, and nobody knew anything</h3>
     <p>
-      The large seller at the center of the day was a mutual fund complex <strong>hedging</strong> an existing equity
-      position. It sold 75,000 E-mini S&amp;P 500 contracts, about $4.1 billion, through an algorithm set to sell a fixed
-      share of the previous minute's volume, with no limit on price or time. In Glosten-Milgrom terms it was a noise
-      trader: it was trading for a reason unrelated to what the index was worth. It was just a very large, very
-      one-sided noise trader.
-    </p>
+    The large seller was a mutual fund complex <strong>hedging</strong> shares it already held. It sold 75,000 E-mini S&amp;P 500 contracts, about $4.1 billion, through an algorithm set to sell a fixed share of the previous minute's volume, with no limit on price or time. In this lesson's terms it was a very large noise trader: its reason had nothing to do with what the index was worth.
+  </p>
     <p>
-      High-frequency traders and other intermediaries bought the first contracts, and then had to get rid of them.
-      They sold aggressively, much of it to each other. In one 14-second stretch they traded <strong>more than 27,000
-      contracts, about 49% of all volume, while their net holding changed by only about 200 contracts</strong>. The
-      report called this "hot potato" trading. Volume exploded, and because the sell algorithm was keyed to volume, it
-      sold faster too.
-    </p>
+    High-frequency traders and other intermediaries bought first, then sold aggressively, much of it to each other. In one 14-second stretch they traded <strong>more than 27,000 contracts, about 49% of all volume, while their net holding changed by only about 200</strong>. The report called this "hot potato" trading. The algorithm was tied to volume, so as volume exploded it sold faster too.
+  </p>
     <p style="margin-bottom:0">
-      Now feed that tape into this lesson's machinery. The volume clock closes a bucket every \(V\) contracts, so
-      recycled hot-potato volume makes buckets close faster, even though no new information arrived. Prices were
-      falling hard inside each bucket, so Bulk Volume Classification, \(V_\text{buy}=V\cdot Z(\Delta P/\sigma_{\Delta P})\),
-      labels most of every bucket as selling. Both push VPIN toward 1. The flow really was toxic to anyone providing
-      liquidity: buy-side depth in the E-mini fell to less than 1% of its morning level. But it was toxic because it was
-      one-sided and enormous, not because anyone in it knew something.
-    </p>
+    Feed that into VPIN. Recycled volume closes buckets faster, though no new information arrived. Prices were falling hard inside each bucket, so BVC calls most of the volume selling. Both push VPIN towards 1. The flow really did hurt anyone providing liquidity: buy-side depth in the E-mini fell to less than 1% of its morning level. But it hurt because it was huge and one-sided, not because anyone knew something.
+  </p>
   </div>
 
   <div class="tl-chain">
-    <div class="tl-chain-link shock"><b>Hedger</b>Sells 75,000 E-mini contracts at a fixed share of volume, with no price limit</div>
-    <div class="tl-chain-arrow">→</div>
-    <div class="tl-chain-link"><b>Intermediaries</b>Buy, then must unload: 27,000+ contracts traded in 14 seconds for a net change of about 200</div>
-    <div class="tl-chain-arrow">→</div>
-    <div class="tl-chain-link concept"><b>VPIN · this lesson</b>Recycled volume speeds the volume clock; falling prices make BVC call each bucket a sell; the imbalance average climbs</div>
-    <div class="tl-chain-arrow">→</div>
-    <div class="tl-chain-link"><b>Liquidity providers</b>Hurt by one-sided flow whoever is behind it: they pull back</div>
-    <div class="tl-chain-arrow">→</div>
-    <div class="tl-chain-link end"><b>Outcome</b>E-mini buy depth under 1% of the morning's; VPIN high, and the argument over what that meant still open</div>
+    <div class="tl-chain-link shock">
+    <b>Hedger</b>Sells 75,000 E-mini contracts at a fixed share of volume, with no price limit
   </div>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>VPIN counts how lopsided the trading is, and it counts faster when there's more trading. On the day of the Flash Crash, one big seller wasn't hiding a secret; it just had a lot to sell. Then a group of fast traders kept passing the same contracts back and forth like a hot potato, which looked like loads of extra trading. The counter went up because the trading was lopsided and busy, not because anybody knew anything.</p>
+    <div class="tl-chain-arrow">→</div>
+    <div class="tl-chain-link">
+    <b>Intermediaries</b>Buy, then must unload: 27,000+ contracts in 14 seconds for a net change of about 200
+  </div>
+    <div class="tl-chain-arrow">→</div>
+    <div class="tl-chain-link concept">
+    <b>VPIN · this lesson</b>Buckets close faster, BVC calls them selling, and the average imbalance climbs
+  </div>
+    <div class="tl-chain-arrow">→</div>
+    <div class="tl-chain-link">
+    <b>Liquidity providers</b>Hurt by one-sided flow whoever is behind it, they pull back
+  </div>
+    <div class="tl-chain-arrow">→</div>
+    <div class="tl-chain-link end">
+    <b>Outcome</b>E-mini buy depth under 1% of the morning's; what a high VPIN meant is still argued
+  </div>
   </div>
 
   <h3>Where the textbook version breaks</h3>
   <p>
-    VPIN inherits two assumptions. From Glosten-Milgrom, it inherits the idea that one-sided flow means
-    <strong>informed</strong> flow. On 6 May the biggest one-sided flow was an uninformed hedge, which hurt market makers
-    just as badly, so "toxic" and "informed" came apart. From the volume clock, it inherits the idea that
-    <strong>volume tracks the arrival of information</strong>. Hot-potato trading is volume with no new information and
-    almost no change in anyone's position. A measure that rises mechanically with big one-way price moves and with
-    recycled volume will look high in a crash whether or not it carried advance warning, and that is exactly the gap
-    the Andersen &amp; Bondarenko critique points at.
+    VPIN rests on two assumptions, and both failed that day. The first is that one-sided flow means <strong>informed</strong> flow. The biggest one-sided flow was an uninformed hedge. The second is that <strong>volume tracks new information</strong>. Hot-potato trading is volume with no news in it. So VPIN would look high in a crash like this whether or not it had given any warning.
   </p>
 
   <!-- DESK:START -->
@@ -737,26 +545,29 @@
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-    Whatever one concludes about the Flash Crash specifically, the underlying
-    idea — a live, computable order-flow-imbalance monitor — is genuinely used
-    on trading and risk desks, generally as one input feeding a broader
-    picture rather than a standalone trading signal fired in isolation:
+    Trading and risk desks do use live order-imbalance monitors, usually as one input and not as a signal on their own:
   </p>
   <div class="tl-icard-grid">
     <div class="tl-icard">
       <div class="tl-icon-badge blue">🛡️</div>
       <h4>Market-making risk controls</h4>
-      <p>A market maker (or automated quoting engine) watching an order-flow-toxicity proxy rise can mechanically widen quoted spreads or shrink quoted size, echoing exactly the Glosten-Milgrom logic — protect against adverse selection when the belief that flow is informed goes up.</p>
+      <p>
+    When the reading rises, a market maker can widen its spread or quote a smaller size. That is the Glosten-Milgrom logic: protect yourself when flow looks more likely to be informed.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">🐌</div>
       <h4>Slowing an execution schedule</h4>
-      <p>A desk executing a large order that sees a toxicity proxy spike may pause or slow its own participation, on the theory that trading into unusually one-sided flow right now is more likely to get run over — directly relevant to the execution-algorithm choices in the next lesson.</p>
+      <p>
+    A desk working a large order may pause or slow down when the reading spikes, on the theory that trading into very one-sided flow is costly.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">📊</div>
       <h4>One input among many</h4>
-      <p>In practice, VPIN-style measures typically sit alongside realized volatility, quoted-spread widening, and order-book depth as one input into a composite "market is stressed right now" read, rather than being trusted alone.</p>
+      <p>
+    VPIN-style measures usually sit beside realised volatility, spreads and order-book depth in a wider "is the market stressed?" reading.
+  </p>
     </div>
   </div>
 
@@ -765,49 +576,20 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where VPIN gets over-trusted or misapplied</h3>
     <p>
-      <strong>Treating VPIN as a literal, calibrated probability.</strong> The
-      name says "probability of informed trading," but VPIN is a normalized
-      order-imbalance average, not a probability derived from a fitted
-      likelihood model in the way a genuine Bayesian posterior (like the
-      Glosten-Milgrom belief update) is. A VPIN of 0.6 does not mean "60%
-      chance the next trade is informed" in any rigorous statistical sense —
-      it means recent volume buckets, as classified by BVC, were on average
-      60% one-sided.
-    </p>
+    <strong>Reading VPIN as a probability.</strong> Despite its name, 0.6 does not mean "60% chance the next trade is informed". It means recent buckets, as BVC classified them, were on average 60% one-sided.
+  </p>
     <p>
-      <strong>Forgetting BVC is a statistical proxy for trade direction, not a
-      real classification.</strong> Bulk Volume Classification infers buy/sell
-      volume purely from a bucket's aggregate price change — it never checks
-      an actual trade against the prevailing bid/ask the way a tick-rule
-      classifier does. A large price move driven by, say, a single large
-      resting order being lifted can get classified identically to a genuine
-      wave of many small informed trades — BVC cannot distinguish the two.
-    </p>
+    <strong>Treating BVC as fact.</strong> It sees only the bucket's price change. One large order and a wave of small informed trades can look identical to it.
+  </p>
     <p>
-      <strong>Ignoring parameter sensitivity.</strong> The bucket size \(V\)
-      and window length \(n\) are free choices, not derived from theory —
-      exactly the concern the Andersen &amp; Bondarenko critique raises. A
-      VPIN series computed with one \(V\) can look meaningfully different from
-      one computed with another on the same underlying tape, which matters a
-      great deal if the metric is being used as an operational threshold
-      trigger rather than a purely descriptive, after-the-fact statistic.
-    </p>
+    <strong>Ignoring the settings.</strong> \(V\) and \(n\) are free choices, not set by theory. Different choices can give clearly different VPIN series from the same trades, which matters if a threshold triggers action.
+  </p>
     <p>
-      <strong>Confusing "VPIN is high" with "a crash is coming."</strong>
-      Elevated VPIN readings occur far more often than crashes do — most
-      periods of one-sided flow resolve without any dramatic price
-      dislocation at all. Reading every VPIN spike as an imminent-crash signal
-      overstates what even VPIN's own proponents claim; the disputed evidence
-      concerns one specific historical episode, not a general, reliable
-      early-warning property established across many events.
-    </p>
+    <strong>Hearing "a crash is coming".</strong> VPIN is high far more often than markets crash. The disputed evidence concerns one episode, not a warning proven across many.
+  </p>
     <p>
-      <strong>Using VPIN as a look-ahead-biased backtest input.</strong> Like
-      any rolling statistic, VPIN computed with a window that includes data
-      from after the decision point it's supposedly informing is not a live,
-      tradeable signal — a subtle version of the exact lookahead-bias trap<!-- DESK:START -->
-      this project's own house rules warn about<!-- DESK:END --> for any rolling series.
-    </p>
+    <strong>Using future data in a backtest.</strong> If the window includes trades from after the decision, the result is not one you could have acted on. That is the lookahead trap<!-- DESK:START --> this project's own house rules warn about<!-- DESK:END -->.
+  </p>
   </div>
 
   <div class="tl-drill" data-date="2010-05-06">
@@ -827,13 +609,25 @@
   <div class="tl-section-mark"><span>Section 05</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>VPIN's real innovation is the volume clock, not a new theory.</strong> Bucketing by traded volume instead of elapsed time better tracks the rate at which new information enters the market, on the theory that informed traders reveal themselves by trading more, not on a fixed schedule.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Bulk Volume Classification turns a price move into a buy/sell split.</strong> \(V_\text{buy}=V\cdot Z(\Delta P/\sigma_{\Delta P})\) — a flat bucket splits 50/50, a large standardized price move skews almost entirely to one side.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>VPIN is a rolling, normalized average of order imbalance.</strong> \(\text{VPIN}=\frac{1}{nV}\sum|V_\text{buy,τ}-V_\text{sell,τ}|\), bounded between 0 (balanced flow) and 1 (fully one-sided flow) over the window.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>The Flash Crash "early warning" claim is genuinely disputed, not settled.</strong> Andersen &amp; Bondarenko's critique — sensitivity to the BVC method and to the \(V\)/\(n\) parameters, and comparable VPIN elevations at other times without a crash following — is a serious, unresolved challenge to the original claim, not a footnote to dismiss.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>BVC classifies a bucket, not a trade.</strong> It infers direction purely from an aggregate price move, standardized by volatility — a statistical proxy for order flow, not a verified per-trade buyer/seller tag the way a genuine tick-rule classifier is.</span></div>
-    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>"VPIN predicted the Flash Crash" is not a fact to repeat as settled.</strong> It is one side of an active academic argument — treat it, and this whole metric's forecasting track record, with the same "built ≠ works ≠ has edge" discipline<!-- DESK:START --> this project applies to every other signal<!-- DESK:END -->.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Toxic is not the same as informed.</strong> On 6 May 2010 the big seller was hedging, and intermediaries traded more than 27,000 contracts in 14 seconds for a net change of about 200. One-sided, recycled volume pushes VPIN up whether or not anyone knows anything.<!-- DESK:START --> Whether VPIN warns of a rougher tape is untested on this desk.<!-- DESK:END --></span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>VPIN's real innovation is the volume clock.</strong> The theory is that informed traders show themselves by trading more, so volume tracks new information better than time does.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>BVC turns a price move into a buy/sell split.</strong> A flat bucket splits 50/50, and a large move goes almost entirely to one side.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>VPIN is an average of recent imbalance.</strong> It runs from 0 (balanced) to 1 (fully one-sided).</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>The Flash Crash "early warning" claim is disputed, not settled.</strong> The reading depends on BVC, \(V\) and \(n\), and it is similarly high at other times with no crash after.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>BVC classifies a bucket, not a trade.</strong> It is a guess from the price move, not a record of who bought.</span>
+  </div>
+    
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Toxic is not the same as informed.</strong> On 6 May 2010 the big seller was hedging. One-sided, recycled volume pushes VPIN up whether or not anyone knows anything.<!-- DESK:START --> Whether VPIN warns of a rougher tape is untested on this desk.<!-- DESK:END --></span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 06</span></div>
@@ -841,97 +635,58 @@
   <details class="tl-quiz">
     <summary>Q1. What is the single core mechanical difference between a VPIN volume bucket and an ordinary time bar?</summary>
     <div class="tl-answer">
-      A time bar closes after a fixed amount of <em>elapsed time</em> (e.g.
-      every 5 minutes), regardless of how much volume traded during that
-      window. A VPIN volume bucket closes after a fixed amount of <em>traded
-      volume</em> \(V\), regardless of how much time that takes — a bucket can
-      span twenty minutes on a quiet day and thirty seconds during a burst of
-      activity. The motivation is that this synchronizes sampling with the
-      rate information is actually arriving (proxied by trading activity),
-      rather than with the clock.
-    </div>
+    A time bar closes after a fixed amount of <em>time</em>, however much trades. A volume bucket closes after a fixed amount of <em>volume</em> \(V\), however long that takes. The aim is to sample at the pace information arrives, using trading activity as the guide.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. In Bulk Volume Classification, why does a bucket that closes exactly flat (\(\Delta P_\tau=0\)) get classified as a 50/50 buy/sell split?</summary>
     <div class="tl-answer">
-      BVC sets \(V_\text{buy},\tau = V\cdot Z(\Delta P_\tau/\sigma_{\Delta P})\),
-      where \(Z(\cdot)\) is the standard normal CDF. A price change of zero
-      standardizes to a z-score of exactly 0, and the standard normal CDF at 0
-      is exactly 0.5 by the symmetry of the normal distribution around its
-      mean — so \(V_\text{buy}=0.5V\) and \(V_\text{sell}=0.5V\). Mechanically,
-      a flat bucket is being read as "no net directional evidence in the price
-      move," which BVC translates directly into an even split, whether or not
-      that's actually true of the underlying trades.
-    </div>
+    BVC sets \(V_\text{buy} = V\cdot Z(\Delta P_\tau/\sigma_{\Delta P})\). A price change of zero gives a z-score of 0, and half of the normal curve lies below 0, so \(Z(0)=0.5\). Buying and selling each get \(0.5V\), whether or not the real trades were evenly split.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. A bucket has \(V=2{,}000\) and a standardized price change with \(Z(\Delta P/\sigma_{\Delta P})=0.90\). What is that bucket's order imbalance \(\text{OI}_\tau\)?</summary>
     <div class="tl-answer">
-      \(V_\text{buy}=2{,}000\times0.90=1{,}800\), so
-      \(V_\text{sell}=2{,}000-1{,}800=200\). Order imbalance is
-      \(|1{,}800-200|=1{,}600\) — 80% of the bucket's volume was classified as
-      one-sided (\(1{,}600/2{,}000=0.8\)), which is exactly what a 90%
-      buy-classification implies: 90% buy versus 10% sell is an 80-percentage-point
-      gap between the two sides.
-    </div>
+    \(V_\text{buy}=2{,}000\times0.90=1{,}800\), so \(V_\text{sell}=200\). The imbalance is \(|1{,}800-200|=1{,}600\), which is 80% of the bucket.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. Why is a rolling window of \(n\) buckets used, rather than reporting each bucket's own order imbalance directly as "VPIN"?</summary>
     <div class="tl-answer">
-      A single bucket's classification is noisy — it can be dominated by one
-      unusual print, a resting order being lifted, or ordinary short-term
-      randomness, none of which necessarily reflects a sustained shift in how
-      informed the flow really is. Averaging over the last \(n\) buckets
-      smooths that single-bucket noise out, at a real cost: the resulting
-      VPIN reading necessarily lags a sudden true change in flow toxicity,
-      since it's an average that includes older, possibly stale buckets
-      alongside the newest one. Choosing \(n\) is a real bias-variance
-      tradeoff — larger \(n\) is smoother but slower to react; smaller \(n\)
-      reacts faster but is noisier.
-    </div>
+    One bucket is noisy. A single unusual trade can dominate it. Averaging over \(n\) buckets smooths that out, but the reading then lags a sudden change. A larger \(n\) is smoother and slower; a smaller \(n\) is quicker and noisier.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. What is the Andersen &amp; Bondarenko critique of VPIN's role in the May 2010 Flash Crash, in plain terms?</summary>
     <div class="tl-answer">
-      They argue that VPIN's apparent pre-crash rise is considerably less
-      robust and less clearly predictive than the original research portrayed
-      — the pattern is sensitive to the Bulk Volume Classification method and
-      to the choice of bucket size \(V\) and window length \(n\), reasonable
-      alternative choices produce meaningfully different VPIN paths around
-      the same event, and comparably elevated VPIN readings occur at many
-      other times that were not followed by a crash. The upshot is that "VPIN
-      spiked before the Flash Crash" is real as a description of one
-      particular computation on one particular dataset, but the stronger
-      claim — that VPIN is a reliable, general early-warning indicator for
-      this type of event — is not something the critique accepts as
-      established.
-    </div>
+    They argue that the rise before the crash is much less robust than first presented. It depends on BVC and on the choice of \(V\) and \(n\), and VPIN is just as high at many other times with no crash after. So "VPIN rose before the Flash Crash" describes one calculation on one dataset. It does not show that VPIN is a reliable early warning.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q6. Why is BVC described in this lesson as classifying "a bucket, not a trade" — and why does that distinction matter?</summary>
     <div class="tl-answer">
-      A genuine trade-by-trade classifier (like the Lee-Ready tick rule) looks
-      at each individual trade against the prevailing quote to tag it buy- or
-      sell-initiated. BVC never does this — it looks only at the bucket's
-      aggregate price change and volatility, and converts that single number
-      into an assumed buy/sell split applied uniformly to the whole bucket's
-      volume. This matters because two very different underlying realities
-      (many small informed trades all pushing one direction, versus one large
-      resting order getting lifted by a single buyer) can produce the same
-      aggregate price change and therefore get classified identically by BVC
-      — the method cannot tell them apart, which is exactly the kind of
-      approximation error the academic critique targets.
-    </div>
+    A trade-by-trade method such as Lee-Ready tags each trade as a buy or a sell. BVC looks only at the bucket's overall price change and splits all its volume from that. So many small informed trades and one buyer lifting a large resting order can get the same label, and VPIN cannot tell them apart.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>David Easley, Marcos M. López de Prado &amp; Maureen O'Hara, "Flow Toxicity and Liquidity in a High-Frequency World," <em>Review of Financial Studies</em>, 2012 — the primary paper introducing VPIN and the Bulk Volume Classification method.</li>
-    <li>David Easley, Marcos M. López de Prado &amp; Maureen O'Hara, "The Volume Clock: Insights into the High-Frequency Paradigm," <em>Journal of Portfolio Management</em>, 2012 — the volume-time sampling argument in more depth.</li>
-    <li>Torben G. Andersen &amp; Oleg Bondarenko, "VPIN and the Flash Crash," <em>Journal of Financial Markets</em>, 2014 — the central critique covered honestly in this lesson's scenario box; argues VPIN's predictive content is considerably weaker than claimed and sensitive to the BVC/parameter choices.</li>
-    <li>Torben G. Andersen &amp; Oleg Bondarenko, "Assessing Measures of Order Flow Toxicity and Early Warning Signals for Market Turbulence," <em>Review of Finance</em>, 2015 — a broader follow-up assessment of order-flow-toxicity measures generally, not only VPIN.</li>
-    <li>Maureen O'Hara, <em>Market Microstructure Theory</em>, Blackwell, 1995 — the foundational text underlying the Glosten-Milgrom framework this lesson builds on.</li>
+    <li>
+    David Easley, Marcos M. López de Prado &amp; Maureen O'Hara, "Flow Toxicity and Liquidity in a High-Frequency World," <em>Review of Financial Studies</em>, 2012: the main paper on VPIN and BVC.
+  </li>
+    <li>
+    David Easley, Marcos M. López de Prado &amp; Maureen O'Hara, "The Volume Clock: Insights into the High-Frequency Paradigm," <em>Journal of Portfolio Management</em>, 2012: more on sampling by volume.
+  </li>
+    <li>
+    Torben G. Andersen &amp; Oleg Bondarenko, "VPIN and the Flash Crash," <em>Journal of Financial Markets</em>, 2014: the main critique.
+  </li>
+    <li>
+    Torben G. Andersen &amp; Oleg Bondarenko, "Assessing Measures of Order Flow Toxicity and Early Warning Signals for Market Turbulence," <em>Review of Finance</em>, 2015: a wider look at toxicity measures.
+  </li>
+    <li>
+    Maureen O'Hara, <em>Market Microstructure Theory</em>, Blackwell, 1995: the background to the Glosten-Milgrom model.
+  </li>
   </ul>
   </details>
 

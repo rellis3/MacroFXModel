@@ -17,13 +17,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">State Space Extensions 2 of 3</div>
   <h1 class="tl-title">The Kalman Smoother &amp; Extended/Unscented Kalman Filters</h1>
-  <p class="tl-dek">Two separate upgrades to the plain Kalman filter: a backward pass that uses the whole dataset to sharpen every past estimate, and two ways of handling a genuinely nonlinear state-space model instead of a linear one.</p>
+  <p class="tl-dek">
+    Two upgrades to the plain Kalman filter. One goes back over the whole dataset and sharpens every past estimate. The other handles relationships that are curves instead of straight lines.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT<!-- DESK:START --> — not built or tested anywhere in this repo<!-- DESK:END --></span>
-    <span>~28 min read</span>
+    <span>~20 min read</span>
     <span>Prereqs: Kalman Filter &amp; Adaptive Relationships, The Particle Filter</span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -38,12 +39,24 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>The plain Kalman filter is <strong>forward-only</strong> — its estimate at time \(t\) uses only data through \(t\). The <strong>Rauch-Tung-Striebel (RTS) smoother</strong> adds a backward pass that revisits every past estimate using the entire dataset, including observations from <em>after</em> that point in time.</li>
-      <li>The <strong>Extended Kalman Filter (EKF)</strong> handles a nonlinear state-space model by re-linearizing it at every step via a first-order Taylor expansion — the Jacobian — evaluated at the current estimate, then running the ordinary linear Kalman equations on that local linear approximation.</li>
-      <li>The <strong>Unscented Kalman Filter (UKF)</strong> instead picks a small, deterministic set of representative points (<strong>sigma points</strong>), pushes each one through the <em>true</em> nonlinear function with no approximation, and reconstructs the mean and covariance from where those points land — generally more accurate than the EKF for strongly nonlinear systems, and it never requires computing a Jacobian.</li>
-      <li>The worked example smooths a two-day hedge-ratio track from the Kalman filter lesson, and separately runs EKF and UKF against the same nonlinear observation function — the two land within about 0.003 of each other here, because the nonlinearity is mild relative to the uncertainty band in play; the gap widens as nonlinearity or uncertainty grows.</li>
-      <li>Honest scope note: EKF and UKF matter for genuinely nonlinear systems. The plain linear Kalman filter already suffices for this curriculum's existing linear-Gaussian applications (e.g. tracking a hedge ratio) — reaching for either extension without a real nonlinearity in hand adds complexity for no benefit.</li>
-      <li><strong>How it reached trading:</strong> as the estimation engine for term-structure and volatility models whose observed prices are curved functions of hidden factors, with the smoother kept for research reconstruction, not live signals.</li>
+      <li>
+    The plain filter is <strong>forward-only</strong>: its estimate at time \(t\) uses data up to \(t\). The <strong>Rauch-Tung-Striebel (RTS) smoother</strong> adds a backward pass that revises every past estimate using later data too.
+  </li>
+      <li>
+    The <strong>Extended Kalman Filter (EKF)</strong> handles a curve by drawing a tangent line to it at the current estimate, then running the ordinary Kalman equations. The tangent's slope is called the Jacobian.
+  </li>
+      <li>
+    The <strong>Unscented Kalman Filter (UKF)</strong> pushes a few chosen points (<strong>sigma points</strong>) through the <em>true</em> curve and averages the results. It needs no Jacobian and is generally more accurate for strongly curved systems.
+  </li>
+      <li>
+    In the worked example, the EKF and UKF land about 0.003 apart, because the curve bends only mildly over that range. The gap grows with more curve or more uncertainty.
+  </li>
+      <li>
+    You need these only for truly nonlinear systems. For tracking a hedge ratio, the plain filter is enough.
+  </li>
+      <li>
+    <strong>How it reached trading:</strong> through term-structure and volatility models, whose prices are curved functions of hidden factors. The smoother is for research, not live signals.
+  </li>
     </ul>
   </div>
 
@@ -105,27 +118,10 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    The Kalman filter lesson built one recursion — predict, then update — and left two limitations
-    explicitly flagged rather than solved. First, that filter only ever looks backward in time: the
-    estimate \(\hat{x}_{t\mid t}\) at time \(t\) is the best guess using data through \(t\) <em>only</em>,
-    even if the full dataset runs on for years afterward. That's exactly right for a live system (you
-    genuinely don't have tomorrow's data yet), but it's needlessly conservative for historical analysis,
-    where the whole series already sits on disk — day 40's true state is knowable with more precision
-    once day 41 through day 200 are also available to check against. Second, that filter's whole closed
-    form depends on the state and observation equations being <em>linear</em>. Real systems are routinely
-    not: a nonlinear sensor reading, a state that saturates or mean-reverts nonlinearly, a relationship
-    that's roughly linear only very close to the current estimate but curves away from it further out.
+    The Kalman filter lesson left two limits open. First, the filter only uses the past. Its estimate \(\hat{x}_{t\mid t}\) uses data up to time \(t\), which is right for a live system. But when you study history, you already have the later data, and it can sharpen the estimate for day 40. Second, the filter needs its equations to be <em>linear</em>. Many real relationships look straight only close to the current estimate and curve away further out.
   </p>
   <p>
-    This lesson covers three named extensions built directly on the plain Kalman filter's own
-    predict/update machinery — none of it is re-derived from scratch here, only extended in one of two
-    directions. The <strong>RTS smoother</strong> answers the first limitation: given the entire dataset,
-    go back and sharpen every historical estimate using the future observations the live filter didn't
-    have yet. The <strong>Extended</strong> and <strong>Unscented</strong> Kalman filters answer the
-    second: keep the same predict/update skeleton, but replace its linear-algebra core with something
-    that tolerates a genuinely nonlinear \(f\) or \(h\) — the same nonlinear state-space setup introduced
-    in the particle filter lesson, \(x_t = f(x_{t-1}, w_t)\), \(y_t = h(x_t, v_t)\), but handled here by
-    a cheaper, deterministic approximation instead of a full particle swarm.
+    The <strong>RTS smoother</strong> fixes the first limit. The <strong>Extended</strong> and <strong>Unscented</strong> filters fix the second. They keep the same predict and update steps but allow curved functions: \(f\) for how the hidden state moves and \(h\) for how it shows up in the data. This is the same setup as the particle filter lesson, \(x_t = f(x_{t-1}, w_t)\), \(y_t = h(x_t, v_t)\), handled more cheaply.
   </p>
 
   <div class="tl-box intuition">
@@ -133,40 +129,26 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>Hindsight is fair game once you're not live anymore</h3>
     <p>
-      Recall the Kalman filter's boat-at-night analogy: a running position estimate, updated once per
-      radar ping, using only pings received so far. Now imagine the voyage is already over, and every
-      single radar ping from the whole night is sitting in a logbook in front of you. Where was the boat
-      at 2am? The <em>live</em> answer — the one the crew actually had to navigate by, in real time, at
-      2am — could only use pings up through 2am. But your logbook answer, written the next morning, can
-      also use the 3am, 4am, and 5am pings: if the boat's position implied by the 2am estimate looks
-      inconsistent with where it clearly had to be by 4am, given how boats move, you can and should
-      revise the 2am estimate in hindsight. That revised, better-informed answer is exactly what an RTS
-      smoother computes — one backward pass through the log, using everything, sharpening every past
-      estimate the live filter had to commit to early and provisionally.
-    </p>
+    Think of the boat tracked by radar at night. At 2am, the crew could use only the pings received so far. Next morning the whole logbook is in front of you. If the 2am estimate does not fit where the boat clearly was at 4am, you can revise it. That is what the RTS smoother does: one backward pass through the log, sharpening every estimate.
+  </p>
     <p>
-      The nonlinear extensions solve a completely different problem, best pictured geometrically. The
-      Kalman filter's update step needs to know how a change in the hidden state translates into a
-      change in what's observed — for a linear relationship, that translation is the same everywhere (a
-      constant slope). For a nonlinear relationship, the translation itself changes depending on where
-      you currently are on the curve. The Extended Kalman Filter's answer is to draw a straight tangent
-      line touching the curve at the current best guess, and use that tangent's slope as a stand-in for
-      the true curve nearby — accurate right at the touch point, worse the further you stray from it. The
-      Unscented Kalman Filter's answer is different: instead of drawing one tangent line at one point,
-      send out a small handful of scouts to a few carefully chosen nearby points, let each one walk the
-      <em>actual</em> curve (no straight-line approximation at all), and then average where the scouts
-      ended up to reconstruct the answer — trading one convenient approximation for a few honest, exact
-      evaluations of the real function.
-    </p>
+    The nonlinear filters solve a different problem. On a straight line, the slope is the same everywhere. On a curve, it depends on where you stand. The EKF draws a tangent line at the current best guess and uses its slope. That is accurate at the touch point and worse further away. The UKF sends a few scouts to nearby points, lets each walk the <em>actual</em> curve, and averages where they end up.
+  </p>
   </div>
 
   <div class="tl-origin">
     <div class="tl-origin-label">How it reached trading</div>
     <h3>When prices are curved functions of a hidden state</h3>
     <div class="tl-origin-who">Extended &amp; unscented filters, RTS smoother · rates and volatility models, 1990s–2000s</div>
-    <p>The plain Kalman filter needs every relationship to be linear. Much of what a rates or derivatives desk observes is not: an option price is a curved function of hidden volatility, a yield in a square-root (CIR-type) model is not linear-Gaussian in its factor, and a regime probability is squeezed between 0 and 1. Estimating such models from market prices meant either crude linear approximations or slow full-likelihood methods.</p>
-    <p>From the 1990s, econometricians fitting multi-factor term-structure models to bond and swap yields used Kalman-type filters as a quasi-likelihood engine, and the extended and unscented versions became the usual way to handle nonlinear pricing equations; Christoffersen, Dorion, Jacobs &amp; Karoui (2014) compared the two directly on swap-rate data. The Rauch–Tung–Striebel smoother plays a different role: the best estimate of what a hidden factor <em>was</em>, using data from both sides of each date.</p>
-    <p>On a desk today: filtering hidden factors out of yield curves and implied-volatility surfaces with the EKF or UKF, and using the smoother to reconstruct historical factor paths for research and post-mortems, never for a live signal.</p>
+    <p>
+    The plain filter needs every relationship to be linear, and much of what a rates or derivatives desk sees is not. An option price is a curved function of hidden volatility. A yield in a square-root (CIR-type) model is not linear-Gaussian in its factor. A regime probability is squeezed between 0 and 1. Fitting such models meant crude straight-line approximations or slow full-likelihood methods.
+  </p>
+    <p>
+    From the 1990s, econometricians fitted term-structure models to bond and swap yields with Kalman-type filters, and the extended and unscented versions became the usual way to handle nonlinear pricing equations. Christoffersen, Dorion, Jacobs &amp; Karoui (2014) compared the two on swap-rate data. The smoother does another job: the best estimate of what a hidden factor <em>was</em>, using data from both sides of each date.
+  </p>
+    <p>
+    Today desks use the EKF or UKF to read hidden factors out of yield curves and implied-volatility surfaces. They use the smoother to rebuild past factor paths for research and post-mortems, never for a live signal.
+  </p>
     <div class="tl-role">
       <div class="tl-role-stages"><span class="tl-role-stage">Data</span><span class="tl-role-stage on">Model</span><span class="tl-role-stage">Signal</span><span class="tl-role-stage on">Test</span><span class="tl-role-stage">Size &amp; risk</span><span class="tl-role-stage">Execute</span></div>
       <dl>
@@ -202,31 +184,16 @@
 
   <h3>Part A — the RTS smoother: a backward pass over the whole dataset</h3>
   <p>
-    Start from the forward Kalman filter exactly as derived in the Kalman filter lesson: run predict and
-    update for every \(t = 1, \ldots, T\), storing at each step the filtered estimate and variance,
-    \(\hat{x}_{t\mid t}\) and \(P_{t\mid t}\), <em>and</em> the predicted estimate and variance one step
-    ahead of it, \(\hat{x}_{t+1\mid t}\) and \(P_{t+1\mid t}\) (the predict step's output, before that
-    step's own update folds in \(y_{t+1}\)). The smoother then runs backward, from \(t=T-1\) down to
-    \(t=1\), refining each filtered estimate using the already-smoothed value one step ahead of it:
+    First run the ordinary filter forward over all \(T\) days. At each step store the filtered estimate and variance, \(\hat{x}_{t\mid t}\) and \(P_{t\mid t}\), and the prediction for the next day, \(\hat{x}_{t+1\mid t}\) and \(P_{t+1\mid t}\). Then work backward from \(t=T-1\) to \(t=1\):
   </p>
   <div class="tl-math">\[
     C_t = \frac{P_{t\mid t}}{P_{t+1\mid t}} \qquad
     \hat{x}_{t\mid T} = \hat{x}_{t\mid t} + C_t\left(\hat{x}_{t+1\mid T} - \hat{x}_{t+1\mid t}\right) \qquad
     P_{t\mid T} = P_{t\mid t} + C_t^2\left(P_{t+1\mid T} - P_{t+1\mid t}\right)
   \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>C_t</code><span>the smoother (backward) gain — how much this step's estimate should defer to what the future revealed</span></div>
-    <div class="tl-eq-chip c2"><code>x̂_t|T</code><span>the smoothed estimate at time t — using ALL T observations, not just the first t</span></div>
-    <div class="tl-eq-chip c3"><code>P_t|T</code><span>the smoothed variance at time t — always ≤ the filtered variance P_t|t, since more data can only sharpen the estimate</span></div>
-  </div>
+  
   <p>
-    Read \(C_t\) as a direct cousin of the ordinary Kalman gain — it's a ratio of "how uncertain this
-    step's filtered estimate was" to "how uncertain the very next step's <em>predicted</em> estimate
-    was," and it controls how strongly this step's smoothed value gets pulled toward wherever the
-    future's smoothed trajectory ended up. The recursion starts from the simple boundary condition
-    \(\hat{x}_{T\mid T} = \hat{x}_{T\mid T}\) — the very last time step's smoothed estimate is identical
-    to its filtered one, because there is no future data left to fold in — and works backward from there,
-    one step at a time, each step using the already-computed smoothed value one step ahead of it.
+    The subscript \(t\mid T\) means "for day \(t\), using all the data up to \(T\)". The smoother gain \(C_t\) compares how unsure the filtered estimate was with how unsure the next day's prediction was. It sets how strongly the future pulls on today. The last day has no future, so its smoothed estimate is simply its filtered one, and the backward pass starts there.
   </p>
 
   <div class="tl-box example">
@@ -234,10 +201,8 @@
     <div class="tl-box-label">Worked example</div>
     <h3>Smoothing the Kalman filter lesson's two-day hedge-ratio track</h3>
     <p>
-      Reusing the Kalman filter lesson's own worked example exactly (not re-derived here): tracking a
-      hedge ratio with \(\hat{x}_{0\mid 0}=1.20\), \(P_{0\mid 0}=0.0400\), \(Q=0.0009\), \(R=0.0100\),
-      \(H_t=1\). That lesson's forward pass produced:
-    </p>
+    The Kalman filter lesson tracked a hedge ratio with \(\hat{x}_{0\mid 0}=1.20\), \(P_{0\mid 0}=0.0400\), \(Q=0.0009\), \(R=0.0100\), \(H_t=1\). Its forward pass gave:
+  </p>
     <p>
       Day 1: \(\hat{x}_{1\mid 0}=1.20\), \(P_{1\mid 0}=0.0409\) (predicted); \(\hat{x}_{1\mid 1}\approx
       1.321\), \(P_{1\mid 1}\approx 0.0080\) (filtered).<br>
@@ -245,9 +210,8 @@
       1.311\), \(P_{2\mid 2}\approx 0.0047\) (filtered).
     </p>
     <p>
-      Day 2 is the last time step, so its smoothed estimate equals its filtered one:
-      \(\hat{x}_{2\mid 2}=1.311\), \(P_{2\mid 2}=0.0047\). Now smooth Day 1 using that:
-    </p>
+    Day 2 is the last day, so its smoothed estimate equals its filtered one: \(\hat{x}_{2\mid 2}=1.311\), \(P_{2\mid 2}=0.0047\). Use it to smooth Day 1:
+  </p>
     <div class="tl-math">\[
       C_1 = \frac{P_{1\mid 1}}{P_{2\mid 1}} = \frac{0.0080}{0.0089} \approx 0.899
     \]</div>
@@ -258,20 +222,14 @@
       P_{1\mid 2} = 0.0080 + 0.899^2 \times (0.0047 - 0.0089) = 0.0080 - 0.00339 \approx 0.00461
     \]</div>
     <p>
-      The <em>filtered</em> Day 1 estimate was 1.321 — the best guess a live trader would have had at the
-      end of Day 1, using only Day 1's data. The <em>smoothed</em> Day 1 estimate is 1.312 — slightly
-      lower, because Day 2's observation (1.30, below Day 1's estimate) retroactively pulls the Day 1
-      read down a little once it's known. Just as importantly, the smoothed uncertainty
-      (\(P_{1\mid 2}\approx 0.0046\)) is noticeably lower than the filtered uncertainty
-      (\(P_{1\mid 1}\approx 0.0080\)) — Day 1's estimate really is better known in hindsight, precisely
-      because there's more data bearing on it. Neither of these numbers was available to a live trader at
-      the end of Day 1; both require Day 2's observation, which is exactly why a smoothed estimate must
-      never be treated as something a live system could have produced at the time.
-    </p>
+    A live trader at the end of Day 1 had 1.321. In hindsight the best estimate is 1.312, because Day 2's reading (1.30) was lower and pulls it down a little. The uncertainty also falls, from \(P_{1\mid 1}\approx 0.0080\) to \(P_{1\mid 2}\approx 0.0046\), because more data now bears on Day 1. Both smoothed numbers need Day 2's reading. So never treat a smoothed estimate as something a live system could have known.
+  </p>
 
     <div class="tl-eli5">
       <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-      <p>Think of writing a diary entry about yesterday versus rereading it a week later once you know how the week actually turned out. The smoother gain \(C_t\) is basically "how much should I revise yesterday's entry now that I know what happened after it?" If yesterday's guess was shaky (high uncertainty) and the days right after turned out to be very informative, you revise a lot. If yesterday's guess was already solid, there's not much left to correct.</p>
+      <p>
+    Reread a diary entry a week later, once you know how the week turned out. If your guess that day was shaky and the next days told you a lot, you revise it a lot. If it was already solid, there is little to correct. The gain \(C_t\) is how much you revise.
+  </p>
     </div>
   </div>
 
@@ -306,7 +264,9 @@
       <div class="tl-control">
         <div class="tl-control-head"><span>Process variance Q</span><span class="tl-live" id="ks-q-val">Q = 0.0085</span></div>
         <input type="range" id="ks-q-slider" min="1" max="100" step="1" value="40">
-        <div class="tl-hint">A larger Q means the filtered estimate trusts each new observation more (bigger swings) — and gives the backward smoother more room to pull each past point toward the fuller picture.</div>
+        <div class="tl-hint">
+    A larger Q makes the filtered estimate trust each new reading more, so it swings more. It also gives the smoother more to correct.
+  </div>
       </div>
     </div>
     <div class="tl-readout">
@@ -318,39 +278,22 @@
       <span><i style="background:var(--green)"></i>Smoothed (whole dataset)</span>
     </div>
     <div class="tl-chart-caption">
-      Both lines are computed live from the same fixed 8-step observation sequence, running the actual
-      forward predict/update recursion from the Kalman filter lesson and then the RTS backward pass
-      derived above — with \(R=0.02\) fixed and the process variance \(Q\) set by the slider. The
-      smoothed line consistently sits inside the filtered line's swings, and its shaded band
-      (\(P_{t\mid T}\)) is visibly narrower than the filtered variance would be — exactly the two effects
-      the worked example showed by hand for a single step.
-    </div>
+    Both lines are calculated live from the same 8 observations: the forward filter, then the RTS backward pass, with \(R=0.02\) fixed and \(Q\) set by the slider. The smoothed line stays inside the filtered line's swings, and its shaded band (\(P_{t\mid T}\)) is narrower than the filtered variance would be. These are the same two effects as in the worked example.
+  </div>
   </div>
 
   <h3>Part B — the Extended Kalman Filter: linearize, then run the linear equations</h3>
   <p>
-    Now take the nonlinear state-space model from the particle filter lesson, \(x_t = f(x_{t-1}) + w_t\),
-    \(y_t = h(x_t) + v_t\) (writing the noise as additive here, the standard EKF setup). The EKF's whole
-    idea is: at every step, replace \(f\) and \(h\) with their first-order Taylor expansion — a straight
-    line tangent to the true curve at the current best estimate — and then run the <em>exact same</em>
-    predict/update equations from the Kalman filter lesson on that local linear stand-in:
+    Take the nonlinear model \(x_t = f(x_{t-1}) + w_t\), \(y_t = h(x_t) + v_t\), with the noise simply added on. At every step the EKF replaces the curves \(f\) and \(h\) with their tangent lines at the current best estimate. It needs the two slopes:
   </p>
   <div class="tl-math">\[
     F_t = \left.\frac{\partial f}{\partial x}\right|_{\hat{x}_{t-1\mid t-1}}
     \qquad
     H_t = \left.\frac{\partial h}{\partial x}\right|_{\hat{x}_{t\mid t-1}}
   \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>F_t</code><span>the Jacobian of the transition function — the slope of the true curve f, evaluated at last step's estimate</span></div>
-    <div class="tl-eq-chip c2"><code>H_t</code><span>the Jacobian of the observation function — the slope of the true curve h, evaluated at this step's predicted estimate</span></div>
-  </div>
+  
   <p>
-    In one dimension, a Jacobian is just an ordinary derivative — the ordinary slope of \(f\) or \(h\) at
-    a single point. (In the general multi-dimensional case it's a matrix of partial derivatives, one per
-    input/output pair; that generalization is out of scope here, but the scalar case shown captures the
-    entire idea.) With \(F_t\) and \(H_t\) in hand, the EKF's predict and update steps are <em>literally</em>
-    the Kalman filter lesson's own equations, with the true nonlinear functions used to propagate the
-    mean and the Jacobians used only to propagate the uncertainty:
+    These slopes are called Jacobians. In one dimension a Jacobian is just an ordinary derivative. (With several hidden numbers it becomes a matrix, which we skip here.) The steps are then the Kalman filter's own. The true functions move the estimate, and the slopes move only the uncertainty:
   </p>
   <div class="tl-math">\[
     \hat{x}_{t\mid t-1} = f(\hat{x}_{t-1\mid t-1}) \qquad P_{t\mid t-1} = F_t^2\, P_{t-1\mid t-1} + Q
@@ -362,69 +305,36 @@
     P_{t\mid t} = (1 - K_t H_t)\,P_{t\mid t-1}
   \]</div>
   <p>
-    Notice precisely what changed and what didn't, compared to the plain Kalman filter: the
-    <em>mean</em> is still propagated through the true nonlinear \(f\) and \(h\) — no approximation there
-    at all — but the <em>uncertainty</em> (\(P\)) is propagated as if the system were linear with slope
-    \(F_t\) or \(H_t\), which is only as accurate as the tangent-line approximation is at that point. That
-    mismatch — exact mean propagation, approximate covariance propagation — is the entire source of the
-    EKF's known weakness: it can become overconfident (an understated \(P\)) whenever the true curve
-    bends away from its tangent line faster than the current uncertainty band is narrow.
+    So the <em>estimate</em> goes through the true \(f\) and \(h\), but the <em>uncertainty</em> \(P\) is carried as if the system were a straight line. That is the EKF's known weakness. If the curve bends away from its tangent within the current uncertainty band, the EKF can become overconfident: its \(P\) is too small.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Imagine trying to predict a hilly hiking trail using only a ruler laid flat against the ground exactly where you're standing. Right at your feet, the ruler matches the trail perfectly. A few steps ahead, though, the trail curves away from that flat ruler — maybe it climbs a hill the ruler has no idea is coming. The EKF is exactly that ruler: it re-lays itself fresh at every single step (so it's never wildly wrong for long), but it can still misjudge how steep the trail gets between one step and the next, especially on a sharply curving stretch.</p>
+    <p>
+    Lay a ruler flat on a hilly trail where you stand. At your feet it matches perfectly. A few steps ahead the trail curves away from it. The EKF is that ruler. It is laid down again at every step, but it can still misjudge a sharp bend.
+  </p>
   </div>
 
   <h3>Part C — the Unscented Kalman Filter: sample the true curve instead of linearizing it</h3>
   <p>
-    The UKF keeps the same predict/update skeleton but replaces the Taylor-expansion step entirely. Instead
-    of linearizing \(f\) or \(h\), it picks a small, deterministic set of points — <strong>sigma
-    points</strong> — that exactly capture the current estimate's mean and variance, pushes each one
-    through the <em>true</em>, unaltered nonlinear function, and reconstructs the propagated mean and
-    variance from where those points land. For a state of dimension \(L\) (here \(L=1\), the scalar case
-    used throughout this curriculum), the standard construction uses \(2L+1\) sigma points:
+    The UKF does not use a tangent. It picks a small fixed set of <strong>sigma points</strong> that exactly match the current estimate's mean and variance, and pushes each one through the <em>true</em> function. For a state with \(L\) hidden numbers it uses \(2L+1\) points. Here \(L=1\), so there are three: the estimate itself and one point on each side.
   </p>
   <div class="tl-math">\[
     \chi_0 = \hat{x} \qquad \chi_1 = \hat{x} + \sqrt{(L+\lambda)P} \qquad \chi_2 = \hat{x} - \sqrt{(L+\lambda)P}
   \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c3"><code>χ_i</code><span>the i-th sigma point — a specific, deterministically chosen candidate value near the current estimate</span></div>
-    <div class="tl-eq-chip c4"><code>λ</code><span>a scaling parameter controlling how far the sigma points spread from the mean — a chosen constant, not derived</span></div>
-  </div>
+  
   <p>
-    (The general multivariate case needs a matrix square root of \(P\), typically via Cholesky
-    decomposition, spreading \(2L\) points symmetrically along every dimension — that machinery is out of
-    scope here, but the scalar case above shows the whole idea with three sigma points: the mean itself,
-    and one point pushed out to either side by an amount set by \(P\) and \(\lambda\).) Each sigma point is
-    pushed through the true function, \(Y_i = h(\chi_i)\), and the mean/variance of the transformed
-    observation are reconstructed as weighted sums:
+    The constant \(\lambda\) sets how far apart the points sit. It is chosen, not derived. (With more hidden numbers you need a matrix square root of \(P\), which we skip.) Each point goes through the true function, \(Y_i = h(\chi_i)\). Weighted sums then rebuild three things: the predicted observation \(\hat{y}\), its variance \(P_{yy}\) (including the noise \(R\)), and \(P_{xy}\), which measures how the state and the observation move together:
   </p>
   <div class="tl-math">\[
     \hat{y} = \sum_i W_i^{(m)} Y_i \qquad
     P_{yy} = \sum_i W_i^{(c)} \left(Y_i - \hat{y}\right)^2 + R \qquad
     P_{xy} = \sum_i W_i^{(c)} \left(\chi_i - \hat{x}\right)\left(Y_i - \hat{y}\right)
   \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>W_i^(m), W_i^(c)</code><span>mean and covariance weights for sigma point i — chosen constants, one per sigma point, that sum to 1</span></div>
-    <div class="tl-eq-chip c2"><code>P_yy</code><span>the reconstructed variance of the predicted observation — combines curvature captured by the sigma points plus observation noise R</span></div>
-    <div class="tl-eq-chip c3"><code>P_xy</code><span>the reconstructed cross-covariance between the state and the observation — the UKF's stand-in for the EKF's P·H term</span></div>
-  </div>
+  
   <p>
-    From there, the update step mirrors the ordinary Kalman gain exactly, just built from these
-    reconstructed quantities instead of a Jacobian: \(K = P_{xy}/P_{yy}\), \(\hat{x}_{t\mid t} =
-    \hat{x} + K(y_t - \hat{y})\), \(P_{t\mid t} = P - K\,P_{xy}\). The crucial structural difference from
-    the EKF: <em>nothing here was linearized</em>. Every sigma point walked the real, unaltered nonlinear
-    function; the only approximation left is reconstructing a mean and variance from a handful of exact
-    points, rather than linearizing the function that produced them — which is why the UKF is generally
-    more accurate than the EKF whenever the nonlinearity is strong enough that a single tangent line
-    stops being a good local stand-in.
+    The weights \(W_i^{(m)}\) and \(W_i^{(c)}\) are chosen constants, one per point. The update then looks like the ordinary one: \(K = P_{xy}/P_{yy}\), \(\hat{x}_{t\mid t} = \hat{x} + K(y_t - \hat{y})\), \(P_{t\mid t} = P - K\,P_{xy}\). <em>Nothing was replaced by a straight line.</em> The only approximation is rebuilding a mean and variance from a few points. That is why the UKF is generally more accurate when the curve bends strongly.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Instead of trusting one ruler laid down at your feet, send out three actual scouts to walk the real trail — one right where you're standing, one a bit ahead, one a bit behind — and let each one report exactly what they found, hills and all, with no ruler involved. Then average their honest reports to build your overall picture. It costs a bit more legwork than reading one ruler, but nobody had to pretend the trail was flat anywhere.</p>
-  </div>
 
   <div class="tl-symbols">
     <table>
@@ -463,12 +373,8 @@
       <span><i style="background:var(--purple)"></i>UKF's sigma points (on the true curve)</span>
     </div>
     <div class="tl-chart-caption">
-      The EKF's red tangent line matches the true black curve exactly at \(\hat{x}=1.30\), then peels
-      away increasingly as \(x\) moves further from it — visible here as the growing gap between the red
-      line and the black curve toward either edge. The UKF's three purple dots sit exactly <em>on</em>
-      the true curve — no linearization anywhere — and its reconstructed mean/variance come from
-      averaging those three exact points instead of trusting the tangent line's slope.
-    </div>
+    The EKF's red tangent line touches the true curve at \(\hat{x}=1.30\) and peels away on either side. The UKF's three purple dots sit exactly <em>on</em> the curve, and its mean and variance come from averaging them.
+  </div>
   </div>
 
   <div class="tl-box example">
@@ -476,39 +382,31 @@
     <div class="tl-box-label">Worked example</div>
     <h3>EKF vs. UKF against the same nonlinear observation, x̂=1.30</h3>
     <p>
-      Take a deliberately simple, textbook nonlinearity for clean hand computation: the observation
-      function is \(h(x) = x^2\) (a toy nonlinearity, chosen for arithmetic clarity, not a specific
-      trading relationship). Predicted state \(\hat{x}_{t\mid t-1} = 1.30\), predicted variance
-      \(P_{t\mid t-1} = 0.01\) (std. dev. 0.10), observation noise \(R = 0.02\), and an actual observation
-      \(y_t = 1.75\).
-    </p>
-    <p><strong>EKF:</strong> the Jacobian of \(h(x)=x^2\) is \(H = 2x\), evaluated at \(\hat{x}=1.30\):
-      \(H = 2.60\). Predicted observation \(h(\hat{x}) = 1.30^2 = 1.69\).</p>
+    Use a simple curve so the sums are easy: \(h(x) = x^2\). It is a toy, not a trading relationship. The predicted state is \(\hat{x}_{t\mid t-1} = 1.30\) with variance \(P_{t\mid t-1} = 0.01\) (standard deviation 0.10). The noise is \(R = 0.02\) and the actual observation is \(y_t = 1.75\).
+  </p>
+    <p>
+    <strong>EKF.</strong> The slope of \(x^2\) is \(H = 2x\), so at 1.30 \(H = 2.60\). The predicted observation is \(h(\hat{x}) = 1.30^2 = 1.69\). As before, \(e\) is the surprise and \(S\) its variance.
+  </p>
     <div class="tl-math">\[
       e = 1.75 - 1.69 = 0.06 \qquad S = 2.60^2\times 0.01 + 0.02 = 0.0876 \qquad K = \frac{0.01\times 2.60}{0.0876} \approx 0.297
     \]</div>
     <div class="tl-math">\[
       \hat{x}_{t\mid t} = 1.30 + 0.297\times 0.06 \approx 1.3178 \qquad P_{t\mid t} = (1-0.297\times2.60)\times 0.01 \approx 0.00228
     \]</div>
-    <p><strong>UKF</strong> (scalar, \(L=1\), choosing \(\lambda=2\) as an illustrative scaling constant —
-      itself a chosen input, exactly like the EKF needed no such choice but the plain KF needed \(Q,R\)):
-      \(\sqrt{(L+\lambda)P} = \sqrt{3\times 0.01} = 0.1732\). Three sigma points:
-      \(\chi_0=1.30\), \(\chi_1=1.4732\), \(\chi_2=1.1268\), with weights
-      \(W_0=2/3\approx0.667\), \(W_1=W_2=1/6\approx0.167\).
-    </p>
-    <p>Push each through the true \(h(x)=x^2\): \(Y_0=1.6900\), \(Y_1=2.1703\), \(Y_2=1.2697\).</p>
+    <p>
+    <strong>UKF.</strong> Choose \(\lambda=2\) as an example, with \(L=1\). Then \(\sqrt{(L+\lambda)P} = \sqrt{3\times 0.01} = 0.1732\). The three sigma points are \(\chi_0=1.30\), \(\chi_1=1.4732\), \(\chi_2=1.1268\), with weights \(W_0=2/3\approx0.667\) and \(W_1=W_2=1/6\approx0.167\).
+  </p>
+    <p>
+    Square each one: \(Y_0=1.6900\), \(Y_1=2.1703\), \(Y_2=1.2697\). Then average:
+  </p>
     <div class="tl-math">\[
       \hat{y} = 0.667(1.6900) + 0.167(2.1703) + 0.167(1.2697) \approx 1.700
     \]</div>
     <p>
-      Already a small but telling difference from the EKF: the UKF's reconstructed predicted observation
-      is 1.700, not the EKF's 1.690 — because \(E[x^2] \geq (E[x])^2\) whenever \(x\) has any variance at
-      all (Jensen's inequality: the curve bends upward, so averaging the curve's <em>outputs</em> gives a
-      slightly higher value than evaluating the curve at the averaged <em>input</em>). The EKF's tangent
-      line cannot see this — it only knows the slope at one point, not the curvature around it.
-    </p>
+    The UKF predicts 1.700, not the EKF's 1.690. The curve bends upward, so the average of the squares is higher than the square of the average: \(E[x^2] \geq (E[x])^2\) (Jensen's inequality). A tangent line knows the slope at one point and cannot see this. The rest of the update:
+  </p>
     <div class="tl-math">\[
-      P_{yy} = \underbrace{0.0678}_{\text{curvature term}} + \underbrace{0.02}_{R} = 0.0878
+      P_{yy} = \underbrace{0.0678}_{\text{spread of the points}} + \underbrace{0.02}_{R} = 0.0878
       \qquad P_{xy} \approx 0.02601 \qquad
       K = \frac{P_{xy}}{P_{yy}} = \frac{0.02601}{0.0878} \approx 0.296
     \]</div>
@@ -516,15 +414,8 @@
       \hat{x}_{t\mid t} = 1.30 + 0.296\times(1.75-1.700) \approx 1.3148 \qquad P_{t\mid t} \approx 0.00230
     \]</div>
     <p>
-      EKF lands at \(\hat{x}_{t\mid t}\approx 1.3178\); UKF lands at \(\approx 1.3148\) — about 0.003
-      apart, with almost identical updated uncertainty (\(0.00228\) vs. \(0.00230\)). For this particular
-      curvature (\(x^2\)) and this particular uncertainty band (\(\sigma\approx 0.10\)), the two methods
-      nearly agree, because the tangent line is still a fairly good local stand-in over that narrow a
-      band. That gap is exactly what widens as the true function's curvature grows relative to the
-      uncertainty band — a stronger nonlinearity, or a wider \(P\), pushes the sigma points further from
-      \(\hat{x}\) into territory the tangent line increasingly misrepresents, while the UKF keeps sampling
-      the true curve regardless.
-    </p>
+    The EKF lands at \(\hat{x}_{t\mid t}\approx 1.3178\) and the UKF at \(\approx 1.3148\), about 0.003 apart, with almost the same uncertainty (\(0.00228\) and \(0.00230\)). They nearly agree because the tangent is a good stand-in over such a narrow band. A stronger curve or a larger \(P\) widens the gap.
+  </p>
   </div>
 
   <div class="tl-box example">
@@ -532,11 +423,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>The same one-step EKF vs. UKF update, live — change any input below</h3>
     <p>
-      Starts on the worked example's exact numbers for \(h(x)=x^2\). Edit any field and every downstream
-      quantity — the EKF's Jacobian, innovation and gain, the UKF's reconstructed predicted observation,
-      and both methods' updated state estimates — recalculates instantly, holding \(\lambda=2\), \(L=1\)
-      fixed exactly as the worked example chose them.
-    </p>
+    Starts on the worked example, \(h(x)=x^2\). Change any field to see both filters update. \(\lambda=2\) and \(L=1\) stay fixed.
+  </p>
     <div class="tl-predict" data-answer="0.037" data-tol="0.015" data-unit="">
       <div class="tl-predict-q"><strong>Predict first.</strong> At \(P = 0.01\) the EKF and UKF land only 0.003 apart. Keep \(\hat{x} = 1.30\), \(R = 0.02\) and \(y = 1.75\), but make the prediction ten times less certain: \(P = 0.10\). How far apart are the two estimates now (the \(\Delta\) readout)? Lock in a guess, then type 0.10 into the predicted-variance field below to check it.</div>
       <div class="tl-predict-reveal"><p><strong>About 0.037</strong>, more than ten times the old gap. The EKF lands at 1.3224, the UKF at 1.2855. With a wider band, the sigma points sit further out on the curve, and the UKF's predicted observation rises to 1.79, above the actual 1.75, so it revises down while the EKF's tangent line still says up. Now try \(P = 0.25\) and watch the gap reach about 0.09.</p></div>
@@ -572,16 +460,15 @@
   <div class="tl-compare">
     <div class="tl-compare-card red">
       <h4>EKF — linearize, then apply the linear formula</h4>
-      <p>Cheap: one derivative evaluation per step. Exact mean propagation through the true \(f\)/\(h\),
-      but covariance propagation only as good as the tangent line locally. Can become overconfident
-      (understated \(P\)) when curvature is strong relative to the uncertainty band.</p>
+      <p>
+    Cheap: one slope per step. The estimate goes through the true \(f\) and \(h\), but the uncertainty is only as good as the tangent line. Can become overconfident (\(P\) too small) when the curve is strong.
+  </p>
     </div>
     <div class="tl-compare-card purple">
       <h4>UKF — sample the true curve, skip the derivative</h4>
-      <p>Needs no Jacobian at all — useful when \(f\)/\(h\) isn't differentiable in closed form, or the
-      derivative is awkward to derive. Generally more accurate for strongly nonlinear systems, at the
-      cost of evaluating the true function \(2L{+}1\) times per step instead of once, and choosing the
-      scaling constant \(\lambda\) (and its relatives \(\alpha,\beta,\kappa\) in the fuller formulation).</p>
+      <p>
+    No Jacobian, so it is useful when \(f\) or \(h\) is hard to differentiate. Generally more accurate for strongly nonlinear systems. It costs \(2L{+}1\) function evaluations per step instead of one, and you must choose \(\lambda\) (or \(\alpha,\beta,\kappa\) in the fuller version).
+  </p>
     </div>
   </div>
 
@@ -590,20 +477,8 @@
     <div class="tl-box-label">A named scenario</div>
     <h3>Writing a research note on a whole year's drifting relationship, versus running it live tomorrow</h3>
     <p>
-      Suppose an analyst wants to write up how a hedge ratio actually behaved over the past calendar year,
-      for a research note explaining what happened and why. That's exactly the RTS smoother's use case: run
-      the ordinary forward filter across the whole year first, then run the backward pass using the entire
-      year of data, and report the smoothed trajectory — the best-informed reconstruction of what the ratio
-      was doing at every point, now that the whole year's outcomes are already known. But if that same
-      analyst then wants to <em>trade</em> tomorrow off "what the model currently thinks the ratio is,"
-      the smoothed trajectory is the wrong number to use — tomorrow's true state is not yet known, so only
-      the plain filtered estimate (or, if the relationship is genuinely nonlinear, an EKF/UKF filtered
-      estimate) is valid to act on live. Mixing the two up — reporting a smoothed backtest as if it
-      represented what a live system could have known in real time — is the single most common way this
-      family of tools gets misused, and it is presented here purely to illustrate the distinction<!-- DESK:START -->, not as a
-      claim that either the smoother or either nonlinear filter has been built or validated for any live
-      use in this repo<!-- DESK:END -->.
-    </p>
+    An analyst writes a note on how a hedge ratio behaved over the past year. The RTS smoother is right for this: run the filter forward over the year, then the backward pass, and report the smoothed path. The same analyst then wants to <em>trade</em> tomorrow on what the ratio is now. The smoothed path is the wrong tool for that. Only a filtered estimate (plain, or EKF/UKF if the relationship is truly nonlinear) is valid live. Presenting a smoothed backtest as if it were known in real time is the most common misuse of these tools<!-- DESK:START -->. Neither the smoother nor either nonlinear filter has been built or validated for live use in this repo<!-- DESK:END -->.
+  </p>
   </div>
 
   <!-- WB:kalman_smoother_ekf_ukf:START -->
@@ -615,34 +490,13 @@
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-    The RTS smoother takes its name from Herbert Rauch, Frank Tung, and Charlotte Striebel's 1965 paper
-    (cited below), and is the standard tool whenever a state-space model is being fit to historical data
-    for reporting or research rather than run live — smoothing a macro time series' unobserved trend
-    component, reconstructing a full historical volatility path, or producing the cleanest possible
-    historical reconstruction of any hidden state a Kalman-style model tracks, precisely because the
-    smoother is strictly better-informed than the filter for anything already in the past.
+    <strong>The RTS smoother</strong> is named after Herbert Rauch, Frank Tung and Charlotte Striebel, who published it in 1965. It is the standard tool for fitting a state-space model to past data: smoothing a macro trend, or rebuilding a historical volatility path.
   </p>
   <p>
-    The EKF has been the default nonlinear extension of the Kalman filter since the 1960s — it was, in
-    fact, part of the Apollo program's guidance computer alongside the plain linear filter, since a
-    spacecraft's actual dynamics are nonlinear. It remains the standard choice across robotics (nonlinear
-    sensor models like bearing-only tracking), aerospace, and any estimation problem where the nonlinearity
-    is mild enough, or the required update rate fast enough, that its lower computational cost outweighs
-    its approximation error. The UKF, introduced by Julier and Uhlmann in 1997 (cited below), is reached
-    for when the nonlinearity is strong enough that the EKF's linearization visibly degrades performance,
-    or when the transition/observation function isn't conveniently differentiable in closed form (making
-    the Jacobian itself awkward or expensive to derive) — at the cost of evaluating the true function
-    several times per step instead of once, and choosing its own scaling constants.
+    <strong>The EKF</strong> has been the default nonlinear version since the 1960s and was part of the Apollo program's guidance computer. It is still standard in robotics and aerospace, where the curves are mild or speed matters. <strong>The UKF</strong>, introduced by Julier and Uhlmann in 1997, is used when the curve is strong enough to hurt the EKF, or when the function is hard to differentiate.
   </p>
   <p>
-    In quantitative finance specifically, EKF/UKF-style extensions show up wherever a Kalman-style
-    state-space model's relationship between the hidden state and the observation is not linear — for
-    example, if a hidden factor enters an observed price through a nonlinear pricing formula rather than
-    directly, or if a volatility-like quantity is modeled as a hidden state feeding into a squared or
-    exponential observation relationship. This curriculum's own existing linear-Gaussian applications —
-    tracking a hedge ratio, a beta, a factor loading — are, by design, exactly the case where the plain
-    Kalman filter from that lesson already suffices; nothing about those specific use cases currently
-    requires EKF or UKF machinery.
+    <strong>In finance</strong>, both appear when a hidden factor reaches the observed price through a curve, such as a nonlinear pricing formula, or when hidden volatility enters as a square or an exponential. Hedge ratios, betas and factor loadings are linear cases, so the plain filter is enough.
   </p>
 
   <div class="tl-box pitfall">
@@ -650,47 +504,20 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where these extensions get misused</h3>
     <p>
-      <strong>Treating a smoothed estimate as something a live system could have known.</strong> This is
-      the single most important pitfall in this lesson, and it's the exact same trap the Hidden Markov
-      Model lesson flags for Viterbi-decoded regime labels: a smoothed state estimate uses observations
-      from <em>after</em> the point being estimated. A backtest that quietly substitutes smoothed
-      estimates for what a live filter would have produced is using information from the future without
-      saying so.
-    </p>
+    <strong>Treating a smoothed estimate as something a live system knew.</strong> This is the most important trap here. A smoothed estimate uses data from <em>after</em> the day it describes. A backtest that uses it is using the future without saying so. The Hidden Markov Model lesson warns of the same trap with Viterbi labels.
+  </p>
     <p>
-      <strong>EKF divergence when the nonlinearity is strong relative to the current uncertainty band.</strong>
-      Because the EKF only linearizes locally, a sharp enough curve or a wide enough \(P\) can make the
-      tangent-line approximation badly wrong — sometimes badly enough that the filter's estimate drifts
-      away from the truth and its own reported uncertainty shrinks anyway (false confidence). There is no
-      automatic warning built into the EKF's equations for this; it has to be checked externally, e.g. by
-      monitoring whether the innovations behave as the model expects.
-    </p>
+    <strong>EKF divergence.</strong> With a sharp curve or a large \(P\), the tangent line can be badly wrong. The estimate then drifts from the truth while the reported uncertainty shrinks. Nothing in the equations warns you. You have to check, for example by watching whether the surprises behave as the model expects.
+  </p>
     <p>
-      <strong>Assuming "unscented" means "exact."</strong> The UKF avoids linearizing the function, but
-      reconstructing a mean and variance from a handful of sigma points is still only exact when the true
-      relationship is itself linear (in which case both EKF and UKF reduce to the plain Kalman filter,
-      exactly). For a genuinely nonlinear function it remains an approximation — a better one than a
-      first-order Taylor expansion in most cases, not a perfect one.
-    </p>
+    <strong>Assuming "unscented" means "exact".</strong> For a nonlinear function the UKF is still an approximation. It is usually a better one than the tangent line, not a perfect one.
+  </p>
     <p>
-      <strong>The UKF's scaling constants are themselves a chosen input, not a derived quantity.</strong>
-      \(\lambda\) (and its relatives in the fuller \(\alpha,\beta,\kappa\) formulation) controls how far
-      the sigma points spread — exactly the same category of chosen, tunable input as the Kalman filter
-      lesson's \(Q\) and \(R\), and subject to the identical warning against grid-searching it against
-      backtest performance.
-    </p>
+    <strong>Forgetting that \(\lambda\) is chosen.</strong> Like \(Q\) and \(R\), it is an input. Don't tune it to a backtest.
+  </p>
     <p>
-      <strong>Reaching for EKF/UKF when the problem is actually linear.</strong> Both extensions reduce
-      to the plain Kalman filter exactly when \(f\) and \(h\) truly are linear — in that case they add
-      computational cost (a Jacobian, or several extra function evaluations per step) for zero accuracy
-      benefit. Confirm the nonlinearity is real and material before reaching past the plain filter.
-    </p>
-  </div>
-
-  <div class="tl-solid amber">
-    <strong>Worth remembering:</strong> the EKF's exact-mean/approximate-covariance mismatch is the
-    single root cause of nearly every EKF failure mode — it never shows up as an error message, only as an
-    estimate that's quietly wrong and a reported uncertainty that's quietly too small to notice.
+    <strong>Using the EKF or UKF on a linear problem.</strong> If \(f\) and \(h\) are straight lines, both reduce to the plain Kalman filter. You add work and gain no accuracy.
+  </p>
   </div>
 
   <div class="tl-drill">
@@ -709,13 +536,27 @@
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The RTS smoother is one backward pass over the whole dataset</strong>, using the already-smoothed value one step ahead and the smoother gain \(C_t = P_{t\mid t}/P_{t+1\mid t}\) — strictly sharper than the forward-only filter, but only available after the fact.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The EKF linearizes via the Jacobian at every step</strong>, then runs the exact same predict/update equations from the plain Kalman filter — exact mean propagation, approximate covariance propagation.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The UKF samples the true curve at a few sigma points instead of linearizing it</strong>, needing no Jacobian and generally beating the EKF for strongly nonlinear systems.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The worked example's EKF and UKF landed within about 0.003 of each other</strong> — close, because a mild curvature over a narrow uncertainty band is still well approximated by a tangent line; the two diverge more as either grows.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>A smoothed estimate has lookahead baked in — never valid as a live signal.</strong> The same trap the Hidden Markov Model lesson flags for Viterbi labels applies here identically.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Concept lesson only, and only needed for genuine nonlinearity.</strong><!-- DESK:START --> This repo's existing linear-Gaussian applications (hedge-ratio tracking) are already fully served by the plain Kalman filter — nothing here is built, tested, or validated, and explaining the extensions is not a claim either produces edge.<!-- DESK:END --></span></div>
-    <div class="tl-takeaway blue"><span class="tl-takeaway-icon">ℹ</span><span><strong>Pick the tool by the desk problem.</strong> Prices curved in a hidden factor → EKF or UKF, the usual choice for nonlinear term-structure and volatility models; a historical reconstruction for research → RTS smoother, never a live signal; strongly non-Gaussian states → the particle filter.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>The RTS smoother is one backward pass over the whole dataset</strong>, with gain \(C_t = P_{t\mid t}/P_{t+1\mid t}\). It is sharper than the live filter, but only available afterwards.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>The EKF uses a tangent line at every step.</strong> The estimate goes through the true curve; the uncertainty uses the slope.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>The UKF samples the true curve at a few sigma points.</strong> It needs no Jacobian and generally beats the EKF on strong curves.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>In the example they land about 0.003 apart</strong>, because the curve is mild over a narrow band.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>A smoothed estimate has lookahead built in.</strong> It is never valid as a live signal.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Concept lesson only, and only needed for real nonlinearity.</strong><!-- DESK:START --> The plain Kalman filter already covers this repo's linear uses. Nothing here is built, tested or validated.<!-- DESK:END --></span>
+  </div>
+    <div class="tl-takeaway blue">
+    <span class="tl-takeaway-icon">ℹ</span><span><strong>Match the tool to the problem.</strong> Prices curved in a hidden factor: EKF or UKF. Rebuilding history for research: RTS smoother. Strongly non-Gaussian states: the particle filter.</span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 05</span></div>
@@ -723,71 +564,55 @@
   <details class="tl-quiz">
     <summary>Q1. Why can a smoothed estimate \(\hat{x}_{t\mid T}\) never be produced by a live trading system operating at time \(t\)?</summary>
     <div class="tl-answer">
-      Because computing it requires observations from after time \(t\) — up through \(T\) — which a live
-      system operating at time \(t\) does not yet have. The smoothed estimate is only computable after
-      the fact, once the full dataset through \(T\) is available; it answers "what do we now know, in
-      hindsight, about time \(t\)?" not "what could we have known, live, at time \(t\)?"
-    </div>
+    It needs observations from after time \(t\), up to \(T\), and a live system at time \(t\) does not have them yet. The smoothed estimate says what we now know, in hindsight, about time \(t\). It does not say what anyone could have known then.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. In the worked example, why is the smoothed Day 1 variance (≈0.0046) lower than the filtered Day 1 variance (≈0.0080)?</summary>
     <div class="tl-answer">
-      The filtered variance reflects everything known through Day 1 only. The smoothed variance
-      additionally incorporates Day 2's observation, which is more information bearing on the true state
-      at Day 1 — and more information can only ever sharpen (never worsen) an estimate, which is exactly
-      why smoothed variance is always less than or equal to filtered variance at the same time step.
-    </div>
+    The filtered variance uses data through Day 1 only. The smoothed variance also uses Day 2's reading. In this model more data can only sharpen an estimate, never worsen it, so the smoothed variance is always less than or equal to the filtered one.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. What exactly does the EKF linearize, and what does it leave un-approximated?</summary>
     <div class="tl-answer">
-      The EKF linearizes the <em>covariance</em> propagation — it uses the Jacobian (the local slope) of
-      \(f\) and \(h\) to propagate \(P\) as if the system were linear at that point. It does <em>not</em>
-      linearize the mean propagation: the predicted state \(\hat{x}_{t\mid t-1}=f(\hat{x}_{t-1\mid t-1})\)
-      and predicted observation \(h(\hat{x}_{t\mid t-1})\) both use the true, unaltered nonlinear
-      functions directly.
-    </div>
+    It linearises how the <em>uncertainty</em> moves: \(P\) is carried using the Jacobians, the local slopes of \(f\) and \(h\). It does not replace the functions applied to the estimate. The predicted state \(\hat{x}_{t\mid t-1}=f(\hat{x}_{t-1\mid t-1})\) and predicted observation \(h(\hat{x}_{t\mid t-1})\) both use the true curves.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. Why did the UKF's predicted observation (1.700) come out slightly higher than the EKF's (1.690) for h(x)=x², given the same starting estimate and uncertainty?</summary>
     <div class="tl-answer">
-      This is Jensen's inequality at work: for a convex function like \(x^2\), the average of the
-      function's outputs across a spread of inputs is always at least as large as the function evaluated
-      at the average input, whenever there's genuine spread (variance) in those inputs — \(E[x^2] \geq
-      (E[x])^2\). The UKF's sigma points genuinely sample that spread and average the true curve's
-      outputs, capturing this curvature effect. The EKF's tangent line only evaluates the function at the
-      single mean point, \(h(\hat{x})=1.30^2=1.69\), and has no way to see the curvature around it.
-    </div>
+    Because of Jensen's inequality. For a curve that bends upward, like \(x^2\), the average of the outputs is at least as large as the output at the average input: \(E[x^2] \geq (E[x])^2\). The UKF averages three points spread along the curve, so it picks this up. The EKF only evaluates \(h(\hat{x})=1.30^2=1.69\) at one point.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. If a nonlinear observation function turned out to actually be linear, what would the EKF's Jacobian and the UKF's sigma-point reconstruction reduce to?</summary>
     <div class="tl-answer">
-      Both would reduce exactly to the plain Kalman filter. If \(h(x) = Hx\) is truly linear, its
-      Jacobian is simply the constant \(H\) everywhere (no approximation, since a straight line's tangent
-      line is itself), and the UKF's sigma points, each pushed through that same linear function, would
-      reconstruct precisely the same mean and variance the ordinary linear Kalman update produces — there
-      would be no divergence between EKF, UKF, and the plain filter at all.
-    </div>
+    Both reduce to the plain Kalman filter. If \(h(x) = Hx\), the slope is \(H\) everywhere, so the tangent line is the line itself. Sigma points pushed through a straight line give back exactly the mean and variance the ordinary update uses. All three filters agree.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q6. Name one situation where the UKF would be clearly preferred over the EKF, and one where the plain linear Kalman filter is clearly preferred over either.</summary>
     <div class="tl-answer">
-      Prefer the UKF over the EKF when the nonlinearity is strong relative to the current uncertainty band
-      (the tangent line badly misrepresents the true curve nearby), or when the observation/transition
-      function isn't conveniently differentiable in closed form, making a Jacobian awkward to obtain.
-      Prefer the plain linear Kalman filter over either nonlinear extension whenever the true relationship
-      genuinely is linear and Gaussian — in that case the plain filter is exact, cheaper, and simpler, and
-      reaching for EKF/UKF machinery only adds computational cost with no accuracy benefit.
-    </div>
+    Prefer the UKF when the curve is strong relative to the uncertainty band, or when the function is hard to differentiate. Prefer the plain filter whenever the relationship is linear and Gaussian. There it is exact, cheaper and simpler.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>H. E. Rauch, F. Tung &amp; C. T. Striebel, <em>"Maximum Likelihood Estimates of Linear Dynamic Systems,"</em> AIAA Journal, 1965 — the original paper behind the RTS smoother.</li>
-    <li>Simon J. Julier &amp; Jeffrey K. Uhlmann, <em>"A New Extension of the Kalman Filter to Nonlinear Systems,"</em> Proceedings of AeroSense: Signal Processing, Sensor Fusion, and Target Recognition VI, 1997 — the original Unscented Kalman Filter paper.</li>
-    <li>Eric A. Wan &amp; Rudolph van der Merwe, <em>"The Unscented Kalman Filter for Nonlinear Estimation,"</em> IEEE Adaptive Systems for Signal Processing, Communications, and Control Symposium, 2000 — a widely cited, more accessible tutorial derivation of the UKF.</li>
-    <li>Dan Simon, <em>Optimal State Estimation: Kalman, H∞, and Nonlinear Approaches</em>, Wiley, 2006 — a comprehensive, rigorous text covering the plain Kalman filter, the RTS smoother, and both the EKF and UKF in one consistent notation.</li>
+    <li>
+    H. E. Rauch, F. Tung &amp; C. T. Striebel, <em>"Maximum Likelihood Estimates of Linear Dynamic Systems,"</em> AIAA Journal, 1965: the original RTS smoother paper.
+  </li>
+    <li>
+    Simon J. Julier &amp; Jeffrey K. Uhlmann, <em>"A New Extension of the Kalman Filter to Nonlinear Systems,"</em> Proceedings of AeroSense: Signal Processing, Sensor Fusion, and Target Recognition VI, 1997: the original UKF paper.
+  </li>
+    <li>
+    Eric A. Wan &amp; Rudolph van der Merwe, <em>"The Unscented Kalman Filter for Nonlinear Estimation,"</em> IEEE Adaptive Systems for Signal Processing, Communications, and Control Symposium, 2000: a more accessible tutorial on the UKF.
+  </li>
+    <li>
+    Dan Simon, <em>Optimal State Estimation: Kalman, H∞, and Nonlinear Approaches</em>, Wiley, 2006: covers the plain filter, the smoother, the EKF and the UKF in one notation.
+  </li>
   </ul>
   </details>
 

@@ -17,13 +17,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Advanced Portfolio &amp; Market Structure · Lesson 3 of 5</div>
   <h1 class="tl-title">Markowitz &amp; Black-Litterman</h1>
-  <p class="tl-dek">Harry Markowitz gave portfolio construction its first real mathematics — and, almost immediately, practitioners discovered the mathematics was so sensitive to its own inputs that it was barely usable as written. Black-Litterman is the fix everyone actually uses: start from what the market already believes, and nudge it, rather than trying to specify the whole truth yourself.</p>
+  <p class="tl-dek">
+    Markowitz showed how to find the best mix of assets. In practice his answer swings wildly when a forecast changes slightly. Black-Litterman fixes that: start from what the market already believes, then nudge it.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT<!-- DESK:START --> — the theory behind this repo's diversification tooling<!-- DESK:END --></span>
-    <span>~35 min read</span>
+    <span>~21 min read</span>
     <span>Prereqs: Linear Algebra &amp; Matrices, Correlation &amp; Linear Regression primer</span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -38,14 +39,24 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>Portfolio variance is a quadratic form \(w^\top \Sigma w\), not a weighted average — the cross-covariance terms are exactly where diversification benefit lives<!-- DESK:START -->, the same idea this project's own diversification research measures via effective-bets metrics rather than prescribes weights for<!-- DESK:END -->.</li>
-      <li>Solving for the minimum-variance combination at every target return traces the <strong>efficient frontier</strong>; its leftmost point is the minimum-variance portfolio.</li>
-      <li>Markowitz's optimizer is extremely sensitive to the expected-return inputs specifically (far more than to the covariance matrix) — small forecast nudges can flip "optimal" weights into extreme long/short corner solutions, the "error-maximization" flaw that kept it from being used naively for decades.</li>
-      <li>Black-Litterman fixes this by starting from a market-equilibrium prior \(\Pi = \delta\Sigma w_{mkt}\) and Bayesian-blending it with a handful of confidence-weighted investor views, rather than asking for a precise forecast for every instrument.</li>
+      <li>
+    A portfolio's risk is not the average of its parts' risks. It depends on how they move <em>together</em>: \(w^\top \Sigma w\).
+  </li>
+      <li>
+    For each target return there is a least-risky mix. Joined up, those mixes form the <strong>efficient frontier</strong>. Its leftmost point is the minimum-variance portfolio.
+  </li>
+      <li>
+    Markowitz's optimiser takes your return forecasts as exact. In the worked example, a half-point change to one forecast moves ten points of weight.
+  </li>
+      <li>
+    <strong>Black-Litterman</strong> starts from the returns the market's own holdings imply. It then moves towards your views only as far as your confidence allows.
+  </li>
 <!-- DESK:START -->
-      <li>Nothing in this repo currently runs either optimizer — every strategy here is single-instrument; this is the theory a future multi-instrument portfolio-construction layer, built on this project's own existing covariance machinery, would sit on.</li>
+      
 <!-- DESK:END -->
-      <li><strong>Real-world episode:</strong> for two decades managers who fed real forecasts into a mean-variance optimiser got extreme, unstable weights, the error maximisation Michaud named in 1989. Black and Litterman built their fix at Goldman around 1990–92 for clients who had hit that wall, and later studies found equal weights hard to beat out of sample.<!-- DESK:START --> Optimiser versus equal weights is untested on this desk.<!-- DESK:END --></li>
+      <li>
+    <strong>Real-world episode:</strong> managers who fed real forecasts into an optimiser got extreme, unstable weights. Black and Litterman built their fix at Goldman around 1990–92. Later studies found equal weights hard to beat out of sample.<!-- DESK:START --> Optimiser versus equal weights is untested on this desk.<!-- DESK:END -->
+  </li>
     </ul>
   </div>
 
@@ -108,29 +119,10 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    A single trading strategy<!-- DESK:START --> (every one in this repo, so far)<!-- DESK:END --> answers a single-instrument question:
-    given this pair, this level, this regime, what's the edge? On its own, it doesn't answer the next question up — given a basket of
-    positions across many instruments, how much of each should you actually
-    hold at once? That second question is portfolio construction, and it has
-    had a formal mathematical answer since 1952: Harry Markowitz's mean-variance
-    framework, the theory that a portfolio's risk is not the average of its
-    holdings' individual risks but a function of how they move <em>together</em>,
-    and that there's a mathematically identifiable "best" trade-off between
-    expected return and risk for any given set of assets and beliefs about them.
+    A trading strategy usually asks about one instrument: is there an edge here? The next question is how much of each position to hold at once. Harry Markowitz answered it with mathematics in 1952. For any set of beliefs about your assets, there is a best trade-off between return and risk.
   </p>
   <p>
-    <!-- DESK:START -->This repo already has real infrastructure one layer below this question:
-    this project already computes correlation matrices and
-    their eigenvalue structure to answer "how many genuinely independent bets
-    does this basket have" (the subject of the PCA &amp; Factor Regimes lesson).
-    Markowitz's framework is the natural next layer on top of exactly that
-    correlation matrix — instead of just describing how concentrated a basket
-    is, it would prescribe <em>what weights to hold</em>. <!-- DESK:END -->This lesson builds
-    that framework from the ground up, is honest about the well-documented
-    practical flaw that kept it from being used naively for decades, and
-    explains the fix — Black-Litterman — that turned it into something real
-    asset managers actually run.<!-- DESK:START --> None of this is built here yet; this lesson
-    is the theory a future portfolio-construction layer would sit on.<!-- DESK:END -->
+    This lesson builds that idea, shows the flaw that made it hard to use for decades, and explains the fix, Black-Litterman, that asset managers do use.<!-- DESK:START --> The project already measures how many independent bets a basket holds (the PCA &amp; Factor Regimes lesson). Choosing the weights is the next step.<!-- DESK:END -->
   </p>
 
   <div class="tl-box intuition">
@@ -138,34 +130,11 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>Not "how much do I own," but "how much do I own <em>together</em>"</h3>
     <p>
-      Imagine you're told two currency pairs each have the same expected
-      return and the same volatility, and asked which is the better portfolio
-      holding. The question as posed is unanswerable — it depends entirely on
-      what else is already in the portfolio. If the rest of your book is long
-      commodity currencies and short-dollar, and pair A tends to move with
-      that book while pair B tends to move against it, then B is doing real
-      work — it's dampening the swings of everything else — even though, in
-      isolation, A and B look identical. Markowitz's core insight, in one
-      sentence, is that <strong>a position's risk contribution to a portfolio
-      is not its own volatility — it's its volatility filtered through how it
-      co-moves with everything else you hold.</strong> A portfolio's variance
-      is not a weighted average of its parts' variances; it's a weighted sum
-      that also depends on every pairwise covariance between those parts,
-      and that second term is where diversification benefit — or its absence
-      — actually lives.
-    </p>
+    Two currency pairs have the same expected return and the same volatility. Which is better to hold? You can't say until you know what else you own. If pair A moves with the rest of your book and pair B moves against it, B is the better one: it calms the swings. That is Markowitz's idea. <strong>What matters is not a position's own volatility, but how it moves with everything else you hold.</strong>
+  </p>
     <p>
-      The practical punch line follows immediately: for any target level of
-      expected return, there is one specific combination of weights across
-      your available instruments that achieves it with the <em>least possible
-      risk</em> — because some combinations happen to cancel more of each
-      other's noise than others. Find that combination for every possible
-      target return, and you've traced out a curve: the <strong>efficient
-      frontier</strong>. Everything below and to the right of that curve is a
-      portfolio someone could improve — more return for the same risk, or
-      less risk for the same return — just by reweighting. Everything on the
-      curve is, given your inputs, as good as it gets.
-    </p>
+    Some mixes cancel more of each other's swings than others. So for each target return, one mix has the <em>least risk</em>. Join those mixes up and you get a curve, the <strong>efficient frontier</strong>. Below it, you could do better just by changing the weights. On it, you can't, given your forecasts.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 02</span></div>
@@ -196,305 +165,96 @@
     </div>
   </div>
   <p>
-    This builds directly on the matrix-vector notation from the Linear
-    Algebra &amp; Matrices lesson — a portfolio's risk and return are both,
-    quite literally, a vector and a matrix acting on that vector, and nothing
-    more exotic than that.
+    The formulas use vectors and matrices from the Linear Algebra &amp; Matrices lesson.
   </p>
 
   <h3>Step 1 — portfolio expected return</h3>
   <p>
-    Say you're choosing weights across \(N\) instruments — \(w_i\) is the
-    fraction of the portfolio (as a share of capital, or of risk budget) held
-    in instrument \(i\), and \(E[R_i]\) is your belief about instrument
-    \(i\)'s expected return over the horizon you care about. A portfolio's
-    expected return is simply the weighted average of its parts:
+    The weight \(w_i\) is the share of the portfolio in instrument \(i\), and \(E[R_i]\) is the return you expect from it. The portfolio's expected return is the weighted average:
   </p>
   <div class="tl-math">
     \[ E[R_p] = \sum_{i=1}^{N} w_i\, E[R_i] \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>wᵢ</code><span>the fraction of the portfolio held in instrument i</span></div>
-    <div class="tl-eq-chip c2"><code>E[Rᵢ]</code><span>your belief about instrument i's expected return</span></div>
-    <div class="tl-eq-chip c3"><code>E[R_p] = w^T μ</code><span>portfolio expected return — a dot product of weights and the expected-return vector</span></div>
-  </div>
+  
   <p>
-    Nothing subtle here — if you're 60% long EURUSD with an expected return of
-    2% and 40% long AUDJPY with an expected return of 5%, the portfolio's
-    expected return is \(0.6(2\%) + 0.4(5\%) = 3.2\%\). Written as a matrix
-    expression, with \(w\) the column vector of weights and \(\mu\) the column
-    vector of expected returns, this is just \(E[R_p] = w^\top \mu\) — a dot
-    product, the simplest possible matrix-vector operation.
+    Put 60% in EURUSD, expected to return 2%, and 40% in AUDJPY, expected to return 5%. The portfolio's expected return is \(0.6(2\%) + 0.4(5\%) = 3.2\%\). In short form this is \(w^\top \mu\), where \(w\) is the list of weights and \(\mu\) the list of expected returns.
   </p>
 
   <h3>Step 2 — portfolio variance (the part that isn't just an average)</h3>
   <p>
-    Portfolio <em>risk</em> does not work the same simple way, and this is the
-    entire reason Markowitz's paper mattered. Let \(\Sigma\) be the covariance
-    matrix of the instruments' returns (the same object built in the PCA
-    lesson: an \(N \times N\) grid whose diagonal holds each instrument's own
-    variance and whose off-diagonal entries hold the pairwise covariances).
-    Portfolio variance is the quadratic form:
+    Risk is different, and this is why Markowitz's paper mattered. The covariance matrix \(\Sigma\) is a grid. Its diagonal holds each instrument's own variance, and the other entries say how each pair moves together. Portfolio variance is:
   </p>
   <div class="tl-math">
     \[ \text{Var}(R_p) = w^\top \Sigma w \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>w</code><span>portfolio weight vector</span></div>
-    <div class="tl-eq-chip c2"><code>Σ</code><span>covariance matrix of instrument returns</span></div>
-    <div class="tl-eq-chip c3"><code>w^T Σ w</code><span>portfolio variance — a quadratic form, not an average</span></div>
-  </div>
+  
   <p>
-    Read this the same way the Linear Algebra lesson reads \(Av\): first
-    \(\Sigma w\) is the covariance matrix acting on the weight vector — a new
-    vector describing how much each instrument's variance-and-covariance
-    exposure gets scaled by the weights — and then \(w^\top(\cdot)\) takes the
-    dot product of that result with the weights again, folding everything
-    into one number. Expand it for two instruments and the two-term structure
-    becomes visible directly:
+    With two instruments you can see what is inside:
   </p>
   <div class="tl-math">
     \[ \text{Var}(R_p) = w_1^2 \sigma_1^2 + w_2^2 \sigma_2^2 + 2 w_1 w_2\, \text{Cov}(R_1, R_2) \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>w₁²σ₁², w₂²σ₂²</code><span>each instrument's own variance, scaled by its weight squared</span></div>
-    <div class="tl-eq-chip c2"><code>2w₁w₂Cov(R₁,R₂)</code><span>the cross term — where diversification benefit actually lives</span></div>
-    <div class="tl-eq-chip c4"><code>sign</code><span>can be negative — a negative covariance actively subtracts from portfolio variance</span></div>
-  </div>
+  
   <p>
-    The first two terms are exactly what you'd expect — each instrument's own
-    variance, scaled by its weight squared. The third term is the one a naive
-    "risk is just a weighted average" intuition misses entirely: it can be
-    zero (uncorrelated instruments, no interaction), positive (correlated
-    instruments amplifying each other's risk), or <em>negative</em> — if
-    \(\text{Cov}(R_1,R_2)\) is negative, that cross term actively
-    <em>subtracts</em> from total portfolio variance, meaning the combined
-    position can genuinely be less risky than either instrument held alone.
-    That's diversification benefit, made numerically explicit rather than
-    asserted qualitatively<!-- DESK:START --> — and it's precisely the same covariance matrix
-    machinery this project already builds and
-    eigen-decomposes for its effective-bets metrics<!-- DESK:END -->.
+    The first two terms are each instrument's own variance, times its weight squared. The third is the cross term. If the two tend to move together it adds risk. If they are unrelated it is zero. If they move opposite ways it is <em>negative</em> and takes risk away. That is diversification in numbers.<!-- DESK:START --> The project uses the same covariance matrix for its effective-bets measure.<!-- DESK:END -->
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Adding up risk isn't like adding up weights on a scale — it's more like packing umbrellas for a trip. If everyone brings the exact same umbrella, you're carrying N times the bulk of one umbrella. But if half the group brings umbrellas and the other half brings sunscreen (things useful in opposite weather), the group as a whole is prepared for more with less total stuff, because the two kinds of gear partly substitute for each other. That "partly substitute for each other" effect is exactly the cross term in the portfolio-variance formula, and it's the entire mathematical reason diversification works.</p>
-  </div>
 
   <h3>Step 3 — the efficient frontier</h3>
   <p>
-    Fix a target expected return and ask: among every combination of weights
-    that achieves it, which one has the smallest \(w^\top \Sigma w\)? Solve
-    that question for every achievable target return in turn (this is a
-    constrained optimization — minimize variance subject to hitting a given
-    return and the weights summing to 1 — whose full derivation isn't needed
-    to use the result, so it's not repeated here) and the collection of
-    answers traces a curve in expected-return-versus-risk space: the
-    <strong>efficient frontier</strong>.
+    Pick a target return. Among all the mixes that reach it, find the one with the smallest \(w^\top \Sigma w\). Repeat for every target and the answers trace a curve on a chart of return against risk: the <strong>efficient frontier</strong>.
   </p>
   <p>
-    The frontier has a characteristic shape: it curves, rather than forming a
-    straight line, because of exactly the cross-covariance term from Step
-    2 — diversification benefit means you can often get <em>more</em> expected
-    return for a given increase in risk than a naive linear trade-off would
-    suggest, especially near the low-risk end. The single leftmost point on
-    the curve — the portfolio with the lowest possible variance achievable
-    from any combination of the available instruments, full stop, regardless
-    of what return it happens to deliver — is called the
-    <strong>minimum-variance portfolio</strong>. Every point on the curve
-    above and to the right of it is "efficient" (more return, deliberately
-    accepting more risk to get it); the mirror-image lower branch of the same
-    curve (same risk, but lower return than the minimum-variance point already
-    achieves at that risk) is mathematically reachable but never rational to
-    hold — it's strictly dominated by the minimum-variance point itself, which
-    gets the same risk for a better return.
+    It curves because of the cross term. Its leftmost point is the mix with the lowest risk of all, the <strong>minimum-variance portfolio</strong>. Going up and to the right, each point takes more risk for more return. The curve also has a lower half, which nobody should hold: directly above each point on it is another with the same risk and more return.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Picture every possible mix of your instruments plotted as a dot on a "how much risk, how much return" map. Most dots are wasteful — you could get more return for the same risk, or less risk for the same return, just by mixing differently. The efficient frontier is the outer edge of that whole cloud of dots: the best deal available at every risk level, with nothing better sitting further out.</p>
-  </div>
 
   <h3>Step 4 — Markowitz's famous practical flaw</h3>
   <p>
-    Everything above is clean, correct mathematics, and for decades it was
-    also, in practice, close to unusable — for a specific, well-documented
-    reason that is worth stating plainly rather than glossing over: the
-    optimizer is <strong>extremely sensitive to the expected-return inputs</strong>,
-    \(E[R_i]\), far more sensitive than to the covariance matrix \(\Sigma\).
-    Covariances can be estimated reasonably stably from historical data<!-- DESK:START --> (that's
-    exactly the correlation-matrix machinery this repo already has)<!-- DESK:END -->; expected
-    returns cannot — a return forecast is inherently the least reliable, most
-    opinion-laden number in the whole model, yet it's the input the optimizer's
-    output depends on most violently.
+    The maths is right, but for decades it was close to unusable. The optimiser is <strong>extremely sensitive to the expected returns</strong>, far more than to the covariances. Covariances can be estimated fairly well from past data. Expected returns can't. The least reliable input is the one that matters most.
   </p>
   <p>
-    Concretely: nudge one instrument's expected-return forecast by a fraction
-    of a percentage point — well within any honest forecaster's margin of
-    error — and the "optimal" weights can swing from a modest long position to
-    an enormous long, or flip sign entirely into a large short, often paired
-    with an equally extreme offsetting position elsewhere to keep the target
-    return and budget constraints satisfied. The optimizer isn't malfunctioning;
-    it's doing exactly what it was asked to do — find the corner of the
-    feasible region that squeezes the most return-per-unit-of-variance out of
-    whatever numbers it was given, taken as if they were exact. But because
-    real return forecasts are never exact, the result is a portfolio that
-    looks like a confident, extreme bet built on top of what was actually a
-    vague, low-conviction estimate. This isn't a minor footnote — it's the
-    single most cited practical criticism of mean-variance optimization
-    (sometimes called the optimizer's "error-maximization" property: it doesn't
-    just fail to filter out estimation error, it actively concentrates the
-    portfolio in exactly the assets where your errors happen to look most
-    favorable), and it's the reason "just run Markowitz" was, for a long time,
-    something academics recommended and desks quietly avoided doing literally.
+    Change one forecast by a fraction of a point, well inside any honest margin of error. The "best" weights can jump to a huge long position, or flip to a large short, often with an equally extreme position on the other side. The optimiser is doing what it was told: get the most out of these numbers, taken as exact. So it puts the most money where your errors happen to look best. This is called <strong>error maximisation</strong>, and it is the best-known criticism of the method.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Tell a hyper-literal genie "give me the best possible outcome using exactly these numbers, no questions asked," and a tiny nudge to one number can send the genie's answer to a wildly different, extreme place — because the genie treats every number you gave it as gospel truth, not as a rough guess with a fuzzy margin of error. That's the raw optimizer: it isn't broken, it's just taking your uncertain forecasts far more literally than you ever meant them.</p>
-  </div>
 
   <h3>Step 5 — Black-Litterman: start from the market, not from a blank page</h3>
   <p>
-    Fischer Black and Robert Litterman's 1992 fix does not abandon
-    mean-variance optimization — the frontier, the covariance matrix, the
-    quadratic-form variance are all still exactly what's described above. What
-    changes is <em>where the expected-return vector comes from</em>. Instead
-    of asking an investor to specify a precise expected return for every
-    single instrument (the step that made the optimizer so fragile), Black-
-    Litterman starts from the assumption that <strong>current market prices
-    already embed a reasonable estimate of expected returns</strong> — a
-    direct extension of the same "take the market seriously as a strong
-    prior, unless you have a specific reason not to" framing from the EMH
-    lesson. If everyone's capital, in aggregate, is currently allocated
-    according to today's market-cap (or, in an FX context, position/flow)
-    weights, then those weights themselves imply a specific vector of expected
-    returns — the returns that would make the current allocation the
-    mean-variance-optimal one. That implied vector, called \(\Pi\) (capital
-    pi), is recovered by literally reversing the optimization:
+    Fischer Black and Robert Litterman's 1992 fix keeps all of the maths above. It changes only <em>where the expected returns come from</em>. Don't ask the investor to forecast every asset. Assume <strong>current market prices already contain a reasonable estimate</strong>. If investors as a group hold today's market weights, ask: what expected returns would make those weights the best choice? Run the optimiser backwards and you get them. They are called \(\Pi\) (capital pi):
   </p>
   <div class="tl-math">
     \[ \Pi = \delta\, \Sigma\, w_{mkt} \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>Π</code><span>(capital pi) the equilibrium expected-return vector — the Bayesian prior</span></div>
-    <div class="tl-eq-chip c2"><code>δ</code><span>risk-aversion scalar, calibrated from the market portfolio's own return/variance</span></div>
-    <div class="tl-eq-chip c3"><code>Σ w_mkt</code><span>the same covariance-acting-on-weights operation from Step 2, run in reverse</span></div>
-    <div class="tl-eq-chip c4"><code>w_mkt</code><span>current market-equilibrium (or flow/position) weights</span></div>
-  </div>
-
-  <div class="tl-formula-parts">
-    <div class="tl-fp blue">
-      <div class="tl-fp-term">Σ w_mkt</div>
-      <div class="tl-fp-name">The market's own risk</div>
-      <div class="tl-fp-desc">Covariance acting on today's equilibrium weights, same operation as Step 2's w^TΣw</div>
-    </div>
-    <div class="tl-fp amber">
-      <div class="tl-fp-term">δ</div>
-      <div class="tl-fp-name">The risk-aversion scalar</div>
-      <div class="tl-fp-desc">One number, calibrated from the market portfolio's realized return and variance</div>
-    </div>
-    <div class="tl-fp purple">
-      <div class="tl-fp-term">Π</div>
-      <div class="tl-fp-name">The result</div>
-      <div class="tl-fp-desc">The implied equilibrium expected-return vector — the prior everything else updates</div>
-    </div>
-  </div>
 
   <p>
-    where \(w_{mkt}\) is the vector of current market-equilibrium weights and
-    \(\delta\) is a single risk-aversion scalar calibrated from the market
-    portfolio's own observed return and variance. Note the right-hand side:
-    it's the covariance matrix acting on a weight vector, the exact same
-    \(\Sigma w\) operation from Step 2 — reverse-engineering equilibrium
-    returns from equilibrium weights uses nothing more exotic than the
-    forward calculation run backwards.
+    \(w_{mkt}\) holds today's market weights, and \(\delta\) is one number for how much investors dislike risk, set from the market's own return and variance. \(\Sigma w_{mkt}\) is the same matrix-times-weights step as in Step 2.
   </p>
   <p>
-    This equilibrium vector \(\Pi\) becomes the <strong>prior</strong>. The
-    investor is then asked for something far smaller and more honest than "the
-    expected return of every asset in the basket": a handful of specific
-    <strong>views</strong>, each with its own stated confidence — for example,
-    "I believe EURUSD will outperform GBPUSD by 2% over the next quarter, and
-    I hold that view with moderate confidence." A view like that is the
-    <strong>likelihood</strong>. Black-Litterman then <strong>blends</strong>
-    the equilibrium prior with the investor's views to produce a posterior
-    expected-return vector — the number that actually gets fed into the
-    optimizer from Step 3, in place of raw, unmoderated forecasts.
+    \(\Pi\) is the starting belief, or <strong>prior</strong>. The investor then adds only a few <strong>views</strong>, each with a confidence. For example: "I believe EURUSD will outperform GBPUSD by 2% over the next quarter, with moderate confidence." Black-Litterman <strong>blends</strong> the two, and the blend goes into the optimiser in place of raw forecasts.
   </p>
   <p>
-    That blend is explicitly Bayesian, in exactly the sense built up in the
-    Bayesian Inference lesson: prior belief, updated by new evidence, in
-    proportion to how confident each side is, produces a posterior belief.
-    The cleanest way to see the mechanics is the two-normal-distributions case
-    that Bayesian updating reduces to when both the prior and the "evidence"
-    are treated as noisy estimates of the same unknown quantity: if the prior
-    estimate is \(\mu_0\) with variance \(\sigma_0^2\), and a new, independent
-    estimate comes in at \(\mu_1\) with variance \(\sigma_1^2\), the standard
-    result for combining them (precision-weighted averaging, precision being
-    the inverse of variance) is:
+    The blending is Bayesian. In the simplest case you have two estimates of the same number. The prior is \(\mu_0\) with variance \(\sigma_0^2\). The view is \(\mu_1\) with variance \(\sigma_1^2\). A small variance means "I'm sure". Combine them like this:
   </p>
   <div class="tl-math">
     \[ \mu_{\text{post}} = \frac{\mu_0/\sigma_0^2 + \mu_1/\sigma_1^2}{1/\sigma_0^2 + 1/\sigma_1^2}, \qquad \sigma_{\text{post}}^2 = \frac{1}{1/\sigma_0^2 + 1/\sigma_1^2} \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>μ₀, σ₀²</code><span>the prior estimate and its variance (uncertainty)</span></div>
-    <div class="tl-eq-chip c2"><code>μ₁, σ₁²</code><span>the new estimate — the view — and its own variance</span></div>
-    <div class="tl-eq-chip c3"><code>1/σ²</code><span>precision — inverse variance; each side pulls in proportion to it</span></div>
-    <div class="tl-eq-chip c4"><code>μ_post</code><span>the precision-weighted blended posterior mean</span></div>
-  </div>
+  
   <p>
-    Each side's pull on the posterior mean is weighted by its own precision —
-    a low-uncertainty estimate (small variance, large \(1/\sigma^2\)) pulls
-    the blended answer strongly toward itself; a high-uncertainty estimate
-    barely moves it. This is precisely the logic Black-Litterman applies at
-    portfolio scale: the equilibrium prior \(\Pi\) carries an uncertainty
-    (scaled by a parameter usually called \(\tau\), applied to \(\Sigma\)
-    itself), and each investor view carries its own stated uncertainty (the
-    matrix \(\Omega\), literally the numerical expression of "moderate
-    confidence" versus "very confident"). The full multi-asset,
-    multi-view version of the same precision-weighting idea is the model's
-    published master formula:
+    Each estimate pulls in proportion to its <strong>precision</strong>, which is 1 divided by its variance. A sure estimate pulls hard; a vague one barely moves the answer. In the picture at the top the market says 5%, your view says 7% and the view gets 40% of the weight. The blend is \(5\% + 0.4 \times 2\% = 5.80\%\). For many assets and views at once, the same idea is written with matrices:
   </p>
   <div class="tl-math">
     \[ E[R]_{BL} = \left[(\tau\Sigma)^{-1} + P^\top \Omega^{-1} P\right]^{-1} \left[(\tau\Sigma)^{-1}\Pi + P^\top \Omega^{-1} Q\right] \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>τΣ</code><span>the prior's uncertainty — a scaling of the covariance matrix</span></div>
-    <div class="tl-eq-chip c2"><code>P, Q</code><span>the pick matrix (which instruments each view touches) and the view-return vector</span></div>
-    <div class="tl-eq-chip c3"><code>Ω</code><span>(capital omega) the confidence matrix — how sure the investor is in each view</span></div>
-    <div class="tl-eq-chip c4"><code>E[R]_BL</code><span>the posterior expected-return vector actually fed to the optimizer</span></div>
-  </div>
+  
   <p>
-    where \(Q\) is the vector of view returns ("EURUSD outperforms GBPUSD by
-    2%"), \(P\) is a "pick matrix" that encodes which instruments each view
-    touches, and \(\Omega\) is the confidence matrix for those views. It looks
-    more intimidating than it is: it is the exact matrix generalization of the
-    scalar precision-weighted average two equations above — the equilibrium
-    prior and the investor's views, each weighted by how much uncertainty is
-    attached to it, blended into one posterior expected-return vector. That
-    posterior — never the raw, unmoderated \(\Pi\) alone, and never the raw
-    view alone — is what gets handed to the Step 3 optimizer.
+    You don't need to compute this by hand. \(Q\) lists the view returns ("2%"), and \(P\) says which instruments each view is about. \(\Omega\) says how unsure you are of each view. \(\tau\) is a scale factor: \(\tau\Sigma\) says how unsure you are of the prior. As before, each side is weighted by its precision.
   </p>
   <p>
-    This is exactly what tames the Step 4 instability. A single strong view on
-    one pair no longer gets fed to the optimizer as if it were an exact,
-    isolated fact about that one instrument in a vacuum — it gets blended with
-    the market's own equilibrium belief about that instrument <em>and</em>
-    everything correlated with it, moderated by exactly how confident the
-    investor said they were. A modest-confidence view produces a modest pull
-    away from equilibrium; the market prior, not the investor's raw forecast,
-    still dominates unless the view is both large and stated with high
-    confidence. The corner-solution, wildly-extreme-weight failure mode of
-    naive Markowitz largely disappears, not because the underlying
-    optimization math changed, but because the input feeding it is no longer
-    a fragile, ungrounded guess — it's a market-anchored belief nudged by a
-    small, explicitly-quantified amount of genuinely new information.
+    This is what calms the swings in Step 4. A view is no longer an exact fact. It is mixed with the market's belief about that instrument <em>and</em> everything related to it. The prior dominates unless your view is both large and confident.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Black-Litterman starts from "the market's already-existing best guess" instead of a blank page, then lets you nudge that guess only as hard as you're actually willing to bet on your own opinion. A whispered hunch barely moves the needle; a loudly, confidently stated view moves it a lot further — but even the loudest view is still just pulling on a sensible starting point, not replacing it outright, which is exactly what keeps the final answer from swinging to an extreme.</p>
+    <p>
+    Start from the market's best guess, not a blank page. Then push it only as hard as you trust your own opinion. A quiet hunch barely moves it. A confident view moves it further, but it is still pulling on a sensible starting point.
+  </p>
   </div>
 
   <div class="tl-symbols"><table>
@@ -515,45 +275,14 @@
     <div class="tl-box-label">Worked example</div>
     <h3>How small an input change it takes to flip the optimizer's answer</h3>
     <p>
-      Take a simplified two-instrument portfolio — a "safe" pair with expected
-      return 3% and a "risky" pair with expected return 4%, annualized
-      volatilities of 8% and 15%, and a modest positive correlation of 0.3
-      between them. Solving for the maximum-return-per-unit-of-variance
-      portfolio (the tangency portfolio, the standard mean-variance target)
-      with these exact inputs might come back with something intuitively
-      sensible — roughly 62% in the safe pair and 38% in the risky one.
-    </p>
+    Take a "safe" pair with expected return 3% and volatility 8%, and a "risky" pair with 4% and 15%. Their correlation is 0.3, and cash pays 2%. The mix with the best return over cash per unit of risk is called the tangency portfolio. Here it is roughly 62% safe and 38% risky.
+  </p>
     <p>
-      Now nudge only the risky pair's expected return from 4% to 4.5% — a
-      half-percentage-point change, easily within the noise of any realistic
-      forecasting process, and arguably not even a meaningfully different
-      belief about the asset. Because the optimizer is solving a ratio
-      (expected excess return divided by risk contribution) rather than an
-      absolute comparison, that small change can be enough to swing the
-      optimal weight in the risky pair sharply higher — from about 38% to
-      about 48% of the tangency portfolio, a ten-point jump from a half-point
-      nudge — and with more assets and shorting allowed the swings get far
-      larger, as the optimizer tries to squeeze more of the now-slightly-more-attractive risky return
-      into the portfolio. Nothing about the real-world relationship between
-      these two instruments changed; a rounding-level adjustment to one input
-      the investor was never confident about to begin with produced a
-      dramatically different "optimal" allocation. Scale this up to a basket
-      of eight or ten correlated FX pairs, where small return forecasts differ
-      from each other by fractions of a percent and the covariance structure
-      has several near-offsetting relationships, and the instability compounds
-      — this is exactly the mechanism behind the notorious extreme long/short
-      corner solutions naive Markowitz optimization is known to produce.
-    </p>
+    Now raise only the risky pair's forecast, from 4% to 4.5%. The risky weight jumps from about 38% to about 48%: ten points of weight from half a point of forecast. Nothing about the two pairs changed, only a guess. With eight or ten related FX pairs and shorting allowed, the swings get far larger. That is where the extreme long and short positions come from.
+  </p>
     <p>
-      Black-Litterman defuses exactly this failure mode by construction: if
-      that same "risky pair, +4.5%" belief is expressed as a single, explicit
-      view with moderate (not absolute) confidence, and blended with an
-      equilibrium prior built from the whole basket's actual market weights,
-      the posterior expected return for the risky pair moves only partway
-      from its equilibrium value toward 4.5% — precision-weighted by how
-      confident the view was stated to be — rather than being taken as exact.
-      The resulting weight shift is a moderate tilt, not a corner solution.
-    </p>
+    In Black-Litterman the 4.5% would be a view with moderate confidence. The blended return would move only partway from the market's value towards 4.5%, so the weight would shift moderately too.
+  </p>
   </div>
 
   <div class="tl-box example">
@@ -561,14 +290,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>The exact two-asset tangency weights, live</h3>
     <p>
-      A clean 2-asset instance of the same mean-variance optimizer described
-      above: given two risky assets' expected returns, vols and their
-      correlation (and a fixed 2% risk-free rate<!-- DESK:START -->, matching this repo's other
-      worked examples<!-- DESK:END -->), the maximum-Sharpe (tangency) portfolio weight has a
-      closed form. Starts on the worked example's numbers. Nudge the risky
-      pair's expected return from 4% up toward 4.5% — the same half-point
-      change the box above describes — and watch the weight swing live.
-    </p>
+    Two assets, a fixed 2% cash rate, and the exact tangency weights. Starts on the worked example's numbers. Raise the risky pair from 4% towards 4.5% and watch the weight swing.
+  </p>
 
     <div class="tl-predict" data-answer="47.88" data-tol="3" data-unit="%">
       <div class="tl-predict-q"><strong>Predict first.</strong> On the default numbers the risky pair's tangency weight is 37.55%. Nudge only its expected return, from 4% to 4.5%. What does the risky weight become? Lock in a guess, then type 4.5 into the "Risky pair" field below.</div>
@@ -657,26 +380,20 @@
           <span class="tl-live" id="mvo-slider-val">moderate</span>
         </div>
         <input type="range" id="mvo-slider" min="0" max="100" step="5" value="40">
-        <div class="tl-hint">Drag right to simulate feeding the optimizer more aggressive, less-hedged return forecasts. The raw Markowitz frontier (blue) reaches noticeably further into extreme corner territory; the Black-Litterman frontier (green) — anchored to the market-equilibrium prior — moves only a little, because each view is precision-weighted against that prior rather than taken as exact.</div>
+        <div class="tl-hint">
+    Drag right to feed the optimiser more extreme return forecasts. The raw Markowitz curve (blue) reaches much further out. The Black-Litterman curve (green) moves only a little, because it stays tied to the market prior.
+  </div>
       </div>
     </div>
     <div class="tl-readout">
       Farthest reachable point — raw Markowitz: <b id="mvo-blue-readout">E[R] ≈ 16.3%, σ ≈ 30.3%</b> &nbsp;|&nbsp; Black-Litterman-blended: <b id="mvo-green-readout">E[R] ≈ 12.4%, σ ≈ 23.2%</b>
-      <div class="tl-hint">Illustrative schematic, not a fit to real return/risk data — the point is the relative shape and damping, not the exact numbers.</div>
+      <div class="tl-hint">
+    A sketch, not a fit to real data. Only the shapes matter.
+  </div>
     </div>
     <div class="tl-chart-caption">
-      The efficient frontier's leftmost point (red) is the minimum-variance
-      portfolio — lowest achievable risk, whatever return it happens to carry.
-      Moving up and to the right trades additional risk for additional
-      expected return. The blue curve is the frontier the raw Markowitz
-      optimizer can reach given its point-estimate inputs — as those inputs
-      are treated more aggressively (drag the slider), it bows out further
-      into corner-solution territory. The green curve, anchored around the
-      Black-Litterman equilibrium prior and only nudged by explicitly
-      confidence-weighted views, stays comparatively tucked in throughout —
-      the visual expression of "moderated by the market prior, not taken as
-      exact."
-    </div>
+    The red point is the minimum-variance portfolio, the lowest risk you can reach. The blue curve is what raw Markowitz reaches when it takes the forecasts as exact. The green curve starts from the market prior and moves only with confidence-weighted views, so it stays closer in.
+  </div>
     <script>
     (function(){
       var slider = document.getElementById('mvo-slider');
@@ -744,43 +461,14 @@
     <div class="tl-box-label">Real-world trading scenario</div>
     <h3>One modest AUD/NZD view, two very different portfolios</h3>
     <p>
-      Suppose a trader holds a specific, limited view: "I think AUD will
-      outperform NZD by about 1.5% over the next quarter, with moderate
-      confidence" — a perfectly ordinary, realistic piece of conviction, the
-      kind any G10-macro desk forms routinely. Now consider two different ways
-      of turning that single view into a portfolio.
-    </p>
+    A trader thinks "AUD will outperform NZD by about 1.5% over the next quarter, with moderate confidence". There are two ways to turn that ordinary view into a portfolio.
+  </p>
     <p>
-      <strong>Fed into a raw Markowitz optimizer</strong> — with every other
-      instrument's expected return left at zero, or at a naive historical
-      average, since the trader has no other specific views — that one
-      modest, hedged-sounding statement can produce startlingly immoderate
-      output: a large long AUD position, a large offsetting short NZD
-      position, sized far beyond what "moderate confidence in a 1.5%
-      difference" should imply. This isn't a bug in the arithmetic; it's
-      exactly the Step 4 sensitivity problem playing out on a single-view
-      basket — with almost nothing else in the input vector to compete
-      against it, the optimizer treats the one specific number it was given
-      as if it were certain, and sizes the position to fully exploit it,
-      unconstrained by anything resembling the trader's actual, moderate
-      conviction.
-    </p>
+    <strong>Raw Markowitz.</strong> The trader has no other views, so every other forecast is left at zero or a past average. The result can be a very large long AUD and short NZD position. The optimiser has no input for "moderate confidence". It treats the 1.5% as certain and bets on it fully.
+  </p>
     <p>
-      <strong>Fed into Black-Litterman instead</strong>, the same view is
-      blended with the market-implied equilibrium returns for the
-      <em>whole</em> currency basket — not just AUD and NZD in isolation — and
-      the blend is weighted by the confidence the trader actually stated. The
-      result is a materially more moderate tilt: a real, directional lean
-      toward long AUD / short NZD, appropriately larger than doing nothing,
-      but nowhere near the raw optimizer's extreme corner solution — because
-      the view was treated as one moderately-confident update to a reasonable
-      market-anchored starting point, not as the entire, exact truth about the
-      world. The size of the resulting position scales sensibly with the
-      stated confidence: a "high confidence" version of the same view would
-      produce a larger tilt than a "low confidence" version, in a way the raw
-      optimizer — which has no native concept of "confidence," only point
-      estimates — cannot represent at all.
-    </p>
+    <strong>Black-Litterman.</strong> The same view is blended with the market-implied returns for the <em>whole</em> basket, weighted by its confidence. The result still leans long AUD and short NZD, but moderately. More confidence gives a bigger lean.
+  </p>
   </div>
 
   <!-- WB:markowitz:START -->
@@ -792,45 +480,29 @@
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>It actually happened: the optimiser nobody would trade, and the fix built at Goldman</h2>
   <p>
-    Step 4 calls error-maximisation "the single most cited practical criticism" of mean-variance optimisation. It
-    earned that status in real portfolios, over roughly two decades, and Black-Litterman was born as a direct response
-    to clients who had run into it.
+    Black-Litterman was built for clients who had run into error maximisation in real portfolios.
   </p>
 
   <div class="tl-story" id="story-1">
     <div class="tl-story-label">It actually happened</div>
     <h3>From Markowitz's frontier to a trading desk's waste-paper basket</h3>
     <p>
-      Markowitz's 1952 framework was taught everywhere by the 1980s, and computers had made the optimisation cheap. Yet
-      the portfolio managers who tried it on real forecasts kept getting the same result: large long and short positions
-      in a few assets, weights that jumped when a forecast moved slightly, and allocations no investment committee would
-      sign. Richard Michaud's 1989 paper gave the pattern its name: an optimiser fed estimates <em>maximises the
-      errors</em>, piling into exactly the assets whose expected returns happen to be overestimated. Chopra and Ziemba
-      (1993) then measured the asymmetry this lesson's Step 4 describes: for a typical investor, errors in expected
-      returns mattered roughly ten times as much as errors in variances.
-    </p>
+    By the 1980s Markowitz's framework was taught everywhere and computers had made it cheap. But managers who used real forecasts kept getting large long and short positions in a few assets, and weights that jumped when a forecast moved slightly. No investment committee would sign them. Richard Michaud's 1989 paper named the problem: the optimiser <em>maximises the errors</em>. Chopra and Ziemba (1993) measured it. For a typical investor, errors in expected returns mattered roughly ten times as much as errors in variances.
+  </p>
     <p>
-      At Goldman Sachs around 1990, Fischer Black and Robert Litterman were working with clients who managed global bond
-      and currency portfolios and kept hitting this wall. Their fix, first published as a Goldman research paper in 1990
-      and then as "Global Portfolio Optimization" in the <em>Financial Analysts Journal</em> in 1992, was the one built
-      in Step 5: stop asking the manager for an expected return on every asset, start from the returns that make the
-      market's own holdings optimal, and move away from that only where the manager states a view and a confidence.
-      Their paper sets the problem out directly, contrasting the extreme portfolios that unconstrained optimisation on
-      naive return estimates produces with the far more balanced equilibrium-anchored version.
-    </p>
+    Around 1990 Fischer Black and Robert Litterman were at Goldman Sachs, working with clients who ran global bond and currency portfolios and kept hitting this wall. Their answer is Step 5: start from the returns that make the market's holdings the best choice, and move away only where the manager has a view and a confidence. It came out as a Goldman paper in 1990 and in the <em>Financial Analysts Journal</em> in 1992.
+  </p>
     <p style="margin-bottom:0">
-      The verdict from outside Goldman was blunter still. DeMiguel, Garlappi and Uppal (2009) ran fourteen
-      optimisation-based models against the naive rule of equal weights across seven datasets, and none of them
-      consistently beat \(1/N\) out of sample. By their estimate, the estimation window needed for sample-based
-      mean-variance to beat \(1/N\) with 25 assets ran to thousands of months of data, far more history than any market
-      has.
-    </p>
+    Others were harsher still. DeMiguel, Garlappi and Uppal (2009) tested fourteen optimising models against simply splitting money equally (\(1/N\)), across seven datasets. None consistently beat \(1/N\) out of sample. With 25 assets, they estimated that mean-variance would need thousands of months of data to win. No market has that much.
+  </p>
   </div>
 
   <div class="tl-chain">
     <div class="tl-chain-link shock"><b>Shock · real forecasts</b>Managers feed noisy expected returns into a frictionless optimiser</div>
     <div class="tl-chain-arrow">→</div>
-    <div class="tl-chain-link concept"><b>★ This lesson · error maximisation</b>Treating every \(E[R_i]\) as exact, the optimiser concentrates in the assets whose errors look most favourable: extreme long/short corners</div>
+    <div class="tl-chain-link concept">
+    <b>★ This lesson · error maximisation</b>The optimiser takes every \(E[R_i]\) as exact and piles into the assets whose errors look best: extreme long and short positions
+  </div>
     <div class="tl-chain-arrow">→</div>
     <div class="tl-chain-link"><b>Investment committees</b>Refuse to trade the raw output; forced to override with caps, constraints or judgement</div>
     <div class="tl-chain-arrow">→</div>
@@ -839,18 +511,12 @@
     <div class="tl-chain-link end"><b>Outcome</b>Naive mean-variance largely abandoned in practice; 1/N proves hard to beat out of sample</div>
   </div>
   <p>
-    The link marked ★ is this lesson's concept. The optimiser did exactly what Step 3 asks of it. The failure was in
-    treating estimates as facts, and Black-Litterman's contribution was to give the optimiser a sensible answer for every
-    asset the manager had no real view on.
+    ★ marks this lesson's idea. The optimiser did what it was asked. The mistake was treating estimates as facts.
   </p>
 
   <h3>Where the textbook version breaks</h3>
   <p>
-    The frontier is derived as if \(E[R]\) and \(\Sigma\) were known. In practice they are estimated, and the optimiser
-    has no term for estimation error, so it treats its own noise as signal. The more assets, the worse it gets: the
-    number of inputs grows with \(N^2\) while the history to estimate them does not. Black-Litterman repairs the input
-    side, but it inherits the same single-period, frictionless setting and still needs a stated confidence that nobody
-    measures directly.
+    The frontier assumes \(E[R]\) and \(\Sigma\) are known. They are estimates, and the optimiser can't tell noise from signal. More assets make it worse, because the number of inputs grows with \(N^2\) while the history does not. Black-Litterman repairs the return inputs. It still looks at only one period, ignores trading costs, and needs a confidence that nobody can measure directly.
   </p>
 
   <!-- DESK:START -->
@@ -870,55 +536,34 @@
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-    In institutional asset management, essentially nobody runs unconstrained
-    naive Markowitz mean-variance optimization on raw analyst forecasts and
-    trades the output directly — the extreme-weight problem from Step 4 is
-    too well known and too easily demonstrated for that to survive a risk
-    committee. What actually gets used is some combination of: Black-Litterman
-    or a similar Bayesian-shrinkage approach to moderate the expected-return
-    inputs; hard position and turnover constraints layered on top of the
-    optimizer (capping any single position's weight, capping how far the
-    optimizer can move from a benchmark or from last period's holdings); and,
-    very commonly, simply not optimizing on expected returns at all — running
-    "risk parity" or minimum-variance-only portfolios that use just the
-    (comparatively stable) covariance matrix and skip the fragile
-    expected-return vector entirely, accepting a less "optimal" but far more
-    robust allocation.
+    Big asset managers almost never feed raw forecasts to an unconstrained optimiser and trade the result. They use one or more of these three fixes:
   </p>
 
   <div class="tl-icard-grid">
     <div class="tl-icard">
       <div class="tl-icon-badge blue">🧭</div>
       <h4>Black-Litterman / Bayesian shrinkage</h4>
-      <p>Moderate the expected-return inputs themselves before they ever reach the optimizer — the fix this lesson builds in detail above.</p>
+      <p>
+    Calm the return forecasts before they reach the optimiser, as this lesson does.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">🔒</div>
       <h4>Hard position &amp; turnover constraints</h4>
-      <p>Cap any single position's weight, or how far the optimizer can move from a benchmark or last period's holdings, regardless of what the raw math wants.</p>
+      <p>
+    Cap each position, and cap how far the weights can move from a benchmark or from last period.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">⚖️</div>
       <h4>Risk-parity / minimum-variance-only</h4>
-      <p>Skip the fragile expected-return vector entirely and optimize only on the comparatively stable covariance matrix — less "optimal," far more robust.</p>
+      <p>
+    Drop return forecasts and use only the covariance matrix, which is steadier. The answer is less "optimal" but far more robust.
+  </p>
     </div>
   </div>
   <p>
-    Black-Litterman specifically is widely used at multi-asset and
-    macro-overlay desks for exactly the reason built up above: it lets a
-    portfolio manager express a small number of genuine, specific
-    convictions — the two or three trades they actually have a view on this
-    quarter — without being forced to fabricate a precise, false-precision
-    forecast for every other instrument in the universe just to make the
-    optimizer run. Everything the manager has no view on simply stays at its
-    market-implied equilibrium value, which is a far more defensible default
-    than an arbitrary "flat" or "zero" assumption. The confidence parameter
-    (\(\Omega\)) is also a genuine, separate lever from the view itself — the
-    same directional belief, stated with low versus high confidence, produces
-    a smaller versus larger tilt away from equilibrium, which maps naturally
-    onto how position sizing already ought to scale with conviction (the same
-    theme the Kelly Criterion lesson develops from a different angle — sizing
-    should track how sure you actually are, not just the sign of your view).
+    Managers like Black-Litterman because they state only the two or three views they really have. Everything else stays at its market-implied value. Confidence (\(\Omega\)) is a separate dial: the same view gives a small or a large position depending on how sure you are.
   </p>
 
   <div class="tl-box pitfall">
@@ -926,58 +571,20 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where Markowitz/Black-Litterman goes wrong in practice</h3>
     <p>
-      <strong>Trusting the raw optimizer's output as if the inputs were
-      exact.</strong> This is Step 4 restated as a warning rather than a
-      description: an unconstrained Markowitz optimization is, by
-      construction, maximally exploiting whatever estimation error is hiding
-      in your expected-return inputs. If the output allocation looks
-      surprisingly extreme or concentrated, the correct read is almost always
-      "the inputs were more uncertain than the model was told," not "the
-      model found a hidden edge."
-    </p>
+    <strong>Trusting the raw output.</strong> Extreme weights almost always mean the inputs were less certain than the model was told, not that it found a hidden edge.
+  </p>
     <p>
-      <strong>Treating Black-Litterman's moderation as a free pass on the
-      view quality.</strong> Blending with an equilibrium prior tames the
-      <em>optimizer's</em> instability — it does not validate the
-      <em>view</em> itself. A confidently-stated but wrong view still pulls
-      the posterior in the wrong direction; Black-Litterman just prevents
-      that pull from being amplified into an absurd position size. The model
-      is honest about uncertainty in the blending step, not about whether the
-      view is correct in the first place.
-    </p>
+    <strong>Thinking Black-Litterman checks your view.</strong> It doesn't. A confident but wrong view still pulls the answer the wrong way. The method only stops it growing into an absurd position.
+  </p>
     <p>
-      <strong>Getting the confidence matrix (\(\Omega\)) wrong in either
-      direction.</strong> Set view confidence too high (\(\Omega\) too small)
-      and Black-Litterman degenerates back toward raw Markowitz's instability
-      for that view; set it too low and the view barely moves the portfolio
-      at all, making the whole exercise pointless. There's no universal
-      "correct" \(\Omega\) — it has to reflect the investor's genuine
-      conviction, and different reasonable choices of \(\tau\) and \(\Omega\)
-      can produce meaningfully different posteriors from the same stated
-      view, a real practical calibration burden the model doesn't remove.
-    </p>
+    <strong>Setting the confidence badly.</strong> Too high (\(\Omega\) too small) and the old instability comes back for that view. Too low and the view does nothing. There is no "correct" \(\Omega\) or \(\tau\), and reasonable choices can give quite different answers.
+  </p>
     <p>
-      <strong>Ignoring transaction costs and turnover.</strong> Both
-      frameworks, as derived above, are single-period and frictionless — they
-      say nothing about how expensive it is to trade from today's actual
-      holdings to the newly "optimal" weights. Re-optimizing every period on
-      updated inputs, without a turnover penalty or rebalancing band, can
-      produce a portfolio that chases small, noisy shifts in the frontier at
-      real cost, eroding exactly the theoretical edge the optimization was
-      meant to capture.
-    </p>
+    <strong>Ignoring trading costs.</strong> Both methods as shown here assume trading is free. Re-optimising every period can chase small, noisy changes and pay for each one.
+  </p>
     <p>
-      <strong>An FX-specific wrinkle: there is no obvious "market portfolio"
-      to reverse-engineer \(\Pi\) from.</strong> Black-Litterman's equilibrium
-      step leans on equity markets' natural market-cap weighting — a real,
-      observable, economically meaningful quantity. FX has no equivalent
-      single number; net global positioning, central-bank reserve
-      composition, or simple equal-weighting across a chosen basket are all
-      workable stand-ins, but each embeds its own assumption about what
-      "equilibrium" means for currencies, and that choice should be made
-      deliberately and stated, not treated as a solved, off-the-shelf input
-      the way it effectively is in equities.
-    </p>
+    <strong>FX has no obvious "market portfolio".</strong> Shares have market values, so \(w_{mkt}\) is clear. Currencies don't. Global positioning, central-bank reserves or equal weights can stand in, but each is an assumption. Say which one you chose.
+  </p>
   </div>
 
   <div class="tl-drill">
@@ -996,26 +603,50 @@
   <div class="tl-section-mark"><span>Section 05</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Portfolio variance is a quadratic form, \(w^\top \Sigma w\), not a weighted average.</strong> The cross-covariance terms are exactly where diversification benefit — or its absence — actually lives.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The efficient frontier traces the minimum-variance combination at every target return.</strong> Its leftmost point, the minimum-variance portfolio, is the lowest achievable risk regardless of what return it happens to carry.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Markowitz's optimizer is extremely sensitive to the expected-return inputs specifically.</strong> A fraction-of-a-percent forecast nudge can flip "optimal" weights into extreme long/short corners — the well-documented "error-maximization" flaw.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Black-Litterman fixes this by starting from a market-equilibrium prior.</strong> \(\Pi = \delta\Sigma w_{mkt}\), Bayesian-blended with a handful of confidence-weighted investor views, replaces the fragile raw forecast vector.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Nobody runs unconstrained naive Markowitz in practice.</strong> Real desks use Black-Litterman or similar shrinkage, hard position/turnover constraints, or skip expected returns entirely with risk-parity/min-variance-only portfolios.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Portfolio risk is \(w^\top \Sigma w\), not an average.</strong> How the holdings move together decides it.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>The efficient frontier is the least risk at each target return.</strong> Its leftmost point is the minimum-variance portfolio.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Raw Markowitz is very sensitive to return forecasts.</strong> A half-point nudge can swing the weights: "error maximisation".</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Black-Litterman starts from the market,</strong> \(\Pi = \delta\Sigma w_{mkt}\), and blends in your views by confidence.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Real desks tame the optimiser:</strong> calmer inputs, position limits, or no return forecasts at all.</span>
+  </div>
 <!-- DESK:START -->
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>None of this is built in this repo yet.</strong> Every strategy here is single-instrument; a portfolio-construction layer would be genuinely new infrastructure, not a quick extension of the existing diversification tooling.</span></div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>This project has no portfolio-construction layer yet.</strong> Every strategy here trades a single instrument.</span>
+  </div>
 <!-- DESK:END -->
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Black-Litterman moderates the optimizer's instability — it does not validate the view.</strong> A confidently-stated but wrong view still pulls the posterior in the wrong direction; the model just prevents that pull from becoming an absurd position size.</span></div>
-    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>Naive mean-variance failed in real portfolios, not just on paper.</strong> Michaud (1989) named error maximisation, Chopra &amp; Ziemba (1993) found errors in means about ten times as costly as errors in variances, Black-Litterman was built at Goldman for clients who had hit the wall, and DeMiguel et al. (2009) found none of fourteen optimisers consistently beat 1/N.<!-- DESK:START --> Untested on this desk.<!-- DESK:END --></span></div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Black-Litterman doesn't check your view.</strong> A confident, wrong view still pulls the wrong way.</span>
+  </div>
+    <div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>Raw mean-variance failed in real portfolios.</strong> DeMiguel et al. (2009) found that none of fourteen optimising models consistently beat equal weights.<!-- DESK:START --> Untested on this desk.<!-- DESK:END --></span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 06</span></div>
   <h2 id="where-it-breaks">Where it breaks</h2>
   <div class="tl-breaks">
-    <p>This lesson already shows why naive mean-variance fails. This box collects the failures in one place. Knowing a result is the first step. Knowing where it fails is what mastery looks like.</p>
+    <p>
+    The main failures in one place.
+  </p>
     <ul class="tl-breaks-list">
-      <li><span class="tl-breaks-assume">Assumes: Expected returns are known.</span><span class="tl-breaks-real">In practice: Expected returns are estimated with large error, and the optimiser puts the most weight where the errors flatter it. Michaud (1989) called it "error maximisation".</span><span class="tl-breaks-so">So: Shrink the inputs (Black-Litterman, shrinkage estimators), constrain the weights, or skip return forecasts altogether (minimum variance, risk parity).</span></li>
-      <li><span class="tl-breaks-assume">Assumes: Optimised beats simple out of sample.</span><span class="tl-breaks-real">In practice: DeMiguel, Garlappi &amp; Uppal (2009) tested 14 optimised portfolio models against simply putting 1/N in each asset. None beat 1/N consistently out of sample.</span><span class="tl-breaks-so">So: Always compare with 1/N. If your optimiser does not beat it out of sample, it is adding noise.</span></li>
-      <li><span class="tl-breaks-assume">Assumes: Correlations are stable.</span><span class="tl-breaks-real">In practice: Correlations tend to rise in sell-offs, when diversification is needed most: in late 2008 most risky assets fell together.</span><span class="tl-breaks-so">So: Stress the covariance matrix with crisis-period correlations before you trust the diversification figure.</span></li>
+      <li>
+    <span class="tl-breaks-assume">Assumes: Expected returns are known.</span><span class="tl-breaks-real">In practice: They are estimates with large errors, and the optimiser puts the most weight where the errors flatter it.</span><span class="tl-breaks-so">So: Calm the inputs, limit the weights, or skip return forecasts (minimum variance, risk parity).</span>
+  </li>
+      <li>
+    <span class="tl-breaks-assume">Assumes: Optimised beats simple out of sample.</span><span class="tl-breaks-real">In practice: None of the 14 models DeMiguel, Garlappi &amp; Uppal (2009) tested beat 1/N consistently.</span><span class="tl-breaks-so">So: Always compare with 1/N. An optimiser that can't beat it is adding noise.</span>
+  </li>
+      <li>
+    <span class="tl-breaks-assume">Assumes: Correlations are stable.</span><span class="tl-breaks-real">In practice: They tend to rise in sell-offs, when you need diversification most. In late 2008 most risky assets fell together.</span><span class="tl-breaks-so">So: Test the portfolio with crisis-period correlations too.</span>
+  </li>
     </ul>
     <p class="tl-breaks-src">Sources: Michaud (1989), "The Markowitz Optimization Enigma: Is 'Optimized' Optimal?", <em>Financial Analysts Journal</em>; DeMiguel, Garlappi &amp; Uppal (2009), "Optimal Versus Naive Diversification", <em>Review of Financial Studies</em>.</p>
   </div>
@@ -1024,117 +655,60 @@
   <details class="tl-quiz">
     <summary>Q1. Why does portfolio variance, \(w^\top \Sigma w\), depend on more than just each instrument's own variance and its weight?</summary>
     <div class="tl-answer">
-      Because the quadratic form \(w^\top \Sigma w\) includes cross terms —
-      \(2 w_i w_j \text{Cov}(R_i, R_j)\) for every pair of instruments — that
-      capture how the instruments move together, not just how much each moves
-      on its own. Those cross terms can be positive (correlated instruments
-      compounding each other's variance), negative (anti-correlated
-      instruments partially canceling each other's variance, i.e. genuine
-      diversification benefit), or near zero (independent instruments,
-      variances simply add). A weighted average of individual variances would
-      miss all of this — it's exactly the covariance structure, not just the
-      individual risks, that determines whether a combination of positions is
-      more or less risky than its parts.
-    </div>
+    The formula has a cross term, \(2 w_i w_j \text{Cov}(R_i, R_j)\), for every pair. It adds risk when two instruments move together, takes risk away when they move opposite ways, and is near zero when they are unrelated. An average of the separate variances would miss all of this.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. Why is the raw Markowitz optimizer so sensitive to the expected-return inputs specifically, more than to the covariance matrix?</summary>
     <div class="tl-answer">
-      Covariances can be estimated with reasonable stability from historical
-      return data<!-- DESK:START --> — that's exactly the kind of matrix this project
-      already builds<!-- DESK:END -->. Expected returns
-      cannot be estimated nearly as reliably; a forecast of future return is
-      inherently the least certain input in the model, often little more than
-      an informed guess with a wide error band. Yet the optimizer is solving
-      for the combination that maximizes return-per-unit-of-risk, a ratio that
-      is acutely sensitive to small changes in the numerator (expected
-      return) whenever assets have similar risk characteristics. The result
-      is that a fraction-of-a-percent nudge to an uncertain, low-conviction
-      number can flip the "optimal" weights dramatically — the model is
-      amplifying noise in exactly the input that has the most noise to begin
-      with.
-    </div>
+    The optimiser looks for the most return per unit of risk, so a small change in expected return matters a lot, above all between assets with similar risk. Covariances can be estimated fairly well from history. Expected returns can't. So the method amplifies noise in exactly the input that has the most.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. What role does the "market equilibrium prior" play in Black-Litterman, and why is that a genuinely Bayesian idea rather than just a convenient default?</summary>
     <div class="tl-answer">
-      The equilibrium prior \(\Pi\) — the expected returns reverse-engineered
-      from current market weights via \(\Pi = \delta \Sigma w_{mkt}\) — plays
-      the role of the starting belief that gets updated, exactly as a prior
-      does in Bayesian inference: it's the answer you'd give before
-      incorporating any new, specific information. It's genuinely Bayesian,
-      not just a convenient placeholder, because the model then combines it
-      with new evidence (the investor's views) via precision weighting —
-      each side pulling the posterior in proportion to how confident it is —
-      which is the same structural logic as combining a prior probability
-      with new evidence via Bayes' rule. Using market prices as that starting
-      belief is also a direct application of the EMH lesson's framing: taking
-      the market as a reasonable prior, worth deviating from only when you
-      have a specific, evidenced reason to (a stated view), not by default.
-    </div>
+    The prior \(\Pi\) is what you would believe before adding any view of your own: the returns that today's market weights imply. The model then updates it with your views, each side weighted by its precision. That is how a Bayesian prior works. You move away from the market only when you have a specific reason, and only as far as your confidence justifies.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. In the AUD/NZD scenario, why does the raw Markowitz optimizer produce an extreme position from a "moderate confidence" view, while Black-Litterman produces a moderate one?</summary>
     <div class="tl-answer">
-      The raw optimizer has no way to represent "moderate confidence" at all —
-      it only accepts a point estimate (AUD outperforms NZD by 1.5%) and,
-      with little else in the input vector to compete against that number, it
-      treats it as exact and sizes the position to fully exploit it. Black-
-      Litterman, by contrast, requires the view to come with an explicit
-      confidence (\(\Omega\)), and blends it with the market-equilibrium prior
-      for the whole basket via precision weighting — a moderate-confidence
-      view pulls the posterior only partway from equilibrium toward the
-      view's stated number, producing a real but proportionate tilt rather
-      than a corner solution. The size of the resulting position scales with
-      the stated confidence in a way the raw optimizer structurally cannot
-      represent.
-    </div>
+    The raw optimiser takes only a number, 1.5%, and no confidence. With no other views to compete with, it treats that number as exact and bets on it fully. Black-Litterman asks for a confidence (\(\Omega\)) and blends the view with the market's returns for the whole basket. The forecast moves only partway, so the position is a moderate lean.
+  </div>
   </details>
 <!-- DESK:START -->
   <details class="tl-quiz">
     <summary>Q5. What, specifically, would need to be built for this repo to go from its current correlation/eigenvalue diversification tooling to an actual Black-Litterman-style portfolio optimizer, and why is that a large step rather than a small one?</summary>
     <div class="tl-answer">
-      The covariance-matrix piece — the correlation-matrix and
-      eigenvalue computation this project already has
-      — is already there and is exactly the \(\Sigma\) both the variance
-      formula and the equilibrium-return formula need. What's missing is
-      substantial: a source for expected-return views (or a principled way to
-      source/estimate them per instrument), a defensible definition of
-      "market-equilibrium weights" in an FX context (which has no natural
-      market-cap analogue the way equities do), the actual constrained-
-      optimization solver, and — per this repo's standard discipline — a real
-      IS/OOS validation of whatever the combined portfolio-construction layer
-      produces, since the way signals get combined is its own claim, separate
-      from whether the underlying signals individually have edge. It's a new,
-      meaningfully sized piece of infrastructure sitting on top of an
-      existing foundation, not a small extension of it.
-    </div>
+    The covariance matrix \(\Sigma\) already exists. Four things are missing. One is a source of return views. Another is a sensible definition of market weights for FX, which has no market values to use. The third is a solver that respects position limits. The last is a proper out-of-sample test, because combining signals is its own claim, separate from whether each signal works. Together that is a new system, not a small add-on.
+  </div>
   </details>
 <!-- DESK:END -->
   <details class="tl-quiz">
     <summary>Q6. Why does the efficient frontier's lower branch (same risk as the minimum-variance portfolio's neighborhood, but lower return) never actually get held, even though it's mathematically reachable?</summary>
     <div class="tl-answer">
-      For any given level of risk on that lower branch, the minimum-variance
-      portfolio (or a nearby point on the upper branch) achieves the same
-      risk with a strictly higher expected return — the lower branch is
-      "dominated" in the sense that there's always a reachable alternative
-      that's at least as good on risk and strictly better on return. Rational
-      portfolio choice, by definition, never accepts a dominated option when
-      an equal-risk, higher-return alternative is available, which is exactly
-      why only the upper branch of the curve is called the "efficient"
-      frontier — the lower branch is mathematically part of the same curve
-      but economically irrelevant.
-    </div>
+    For every point on the lower half there is one directly above it with the same risk and a higher expected return. So nobody would choose the lower one. That is why only the upper half is called "efficient".
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Harry Markowitz, "Portfolio Selection," <em>Journal of Finance</em>, 1952 — the founding paper of modern portfolio theory; part of the body of work for which Markowitz shared the 1990 Nobel Memorial Prize in Economic Sciences.</li>
-    <li>Harry Markowitz, <em>Portfolio Selection: Efficient Diversification of Investments</em>, Wiley, 1959 — Markowitz's own full-length elaboration of the 1952 paper's framework.</li>
-    <li>Fischer Black &amp; Robert Litterman, "Global Portfolio Optimization," <em>Financial Analysts Journal</em>, 1992 — the original Black-Litterman paper, developed at Goldman Sachs, explicitly framed around fixing mean-variance optimization's practical instability.</li>
-    <li>Richard Michaud, "The Markowitz Optimization Enigma: Is 'Optimized' Optimal?," <em>Financial Analysts Journal</em>, 1989 — the widely cited paper naming and formalizing the "error-maximization" critique of naive mean-variance optimization referenced in Step 4.</li>
-    <li>Thomas Idzorek, "A Step-by-Step Guide to the Black-Litterman Model," 2005 (widely circulated practitioner working paper) — a commonly used, more implementation-oriented walkthrough of the master formula's terms and calibration.</li>
+    <li>
+    Harry Markowitz, "Portfolio Selection," <em>Journal of Finance</em>, 1952: the founding paper. He shared the 1990 economics Nobel.
+  </li>
+    <li>
+    Harry Markowitz, <em>Portfolio Selection: Efficient Diversification of Investments</em>, Wiley, 1959: his book-length version.
+  </li>
+    <li>
+    Fischer Black &amp; Robert Litterman, "Global Portfolio Optimization," <em>Financial Analysts Journal</em>, 1992: the original Black-Litterman paper.
+  </li>
+    <li>
+    Richard Michaud, "The Markowitz Optimization Enigma: Is 'Optimized' Optimal?," <em>Financial Analysts Journal</em>, 1989: the "error-maximization" criticism.
+  </li>
+    <li>
+    Thomas Idzorek, "A Step-by-Step Guide to the Black-Litterman Model," 2005: a practical walkthrough of the full formula.
+  </li>
   </ul>
   </details>
 

@@ -17,13 +17,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Fixed Income Mathematics · Lesson 4 of 5</div>
   <h1 class="tl-title">Curve Fitting: Nelson-Siegel &amp; Svensson</h1>
-  <p class="tl-dek">Bootstrapping gives you a curve that fits your bonds exactly and kinks unpredictably in between them. Nelson-Siegel and Svensson trade a sliver of that exact fit for a lot of stability — four (or six) numbers that describe an entire yield curve's level, slope and hump at once, and that central banks publish every single trading day.</p>
+  <p class="tl-dek">
+    Bootstrapping gives you a curve that fits your bonds exactly but can kink between them. Nelson-Siegel and Svensson give up a little of that fit for a lot of stability. Four numbers (or six) describe the whole yield curve: its level, its slope and its hump. Central banks publish curves built this way every trading day.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT<!-- DESK:START -->; desk verdicts quoted where tested<!-- DESK:END --></span>
-    <span>~28 min read</span>
+    <span>~22 min read</span>
     <span>Prereqs: Bootstrapping the Yield Curve</span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -38,13 +39,25 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>Pure bootstrapping connects zero rates point-to-point through the exact bonds you feed it — between sparse or noisy inputs the resulting curve can kink, wiggle, or become unstable to extrapolate, especially where few liquid bonds exist at a given maturity.</li>
-      <li>Nelson-Siegel (1987) replaces that piecewise construction with one smooth function of four parameters — \(\beta_0\) (long-run level), \(\beta_1\) (slope), \(\beta_2\) (curvature/hump), \(\lambda\) (decay rate) — describing an entire curve's shape at once.</li>
-      <li>Each parameter has a clean economic reading: \(\beta_0\) is where the curve settles at very long maturities, \(\beta_0+\beta_1\) is the very-short-end rate (so \(\beta_1\)'s sign sets whether the curve tilts up or down), \(\beta_2\) controls a single hump or trough in the belly, and \(\lambda\) controls where along the maturity axis that hump sits.</li>
-      <li>Svensson (1994) adds a second curvature term with its own decay parameter \(\lambda_2\), giving the curve two independent humps — the extra flexibility central banks like the ECB and the Fed actually use in their own published curves.</li>
-      <li>Fitting either model to observed bond yields is a nonlinear least-squares problem with no closed-form solution — solved iteratively, and prone to different local optima depending on the starting guess, especially for \(\lambda\).</li>
-      <li>The worked example plugs \(\beta_0=4.5\%,\ \beta_1=-2.0\%,\ \beta_2=1.0\%,\ \lambda=2.0\) into the formula by hand at 1Y, 2Y, 5Y and 10Y, producing 3.11%, 3.50%, 4.05% and 4.29% — a smooth, upward-sloping, gently humped curve generated entirely from four numbers.</li>
-      <li><strong>Real-world episode:</strong> 2022. As the Fed hiked, the level factor rose and the slope factor \(\beta_1\) flipped from negative to positive (the curve inverted), and a curve that rose, fell, then rose again at the long end put Svensson's second hump to work.<!-- DESK:START --> Forecasting the betas (Diebold-Li) is <em>untested</em> here; reading the flip as a recession signal was banked <strong>NULL</strong> (<code>curve-inversion</code>), then reopened by a code audit (2026-10-31: ten episodes is underpowered, not null), so it is not settled.<!-- DESK:END --></li>
+      <li>
+    A bootstrapped curve passes through every bond exactly. Where bonds are few or noisy, it can kink or wiggle, and it is unreliable beyond the last bond.
+  </li>
+      <li>
+    Nelson-Siegel (1987) uses one smooth function with four numbers: \(\beta_0\) (long-run level), \(\beta_1\) (slope), \(\beta_2\) (curvature, the hump) and \(\lambda\) (decay, which places the hump). The short-end rate is \(\beta_0+\beta_1\), so the sign of \(\beta_1\) sets the tilt.
+  </li>
+      <li>
+    Svensson (1994) adds a second hump with its own decay \(\lambda_2\). The ECB and the Fed use this form in the curves they publish.
+  </li>
+      <li>
+    Fitting has no closed-form answer. A computer searches step by step, and different starting guesses, especially for \(\lambda\), can lead to different answers.
+  </li>
+      <li>
+    The worked example uses \(\beta_0=4.5\%,\ \beta_1=-2.0\%,\ \beta_2=1.0\%,\ \lambda=2.0\). It gives 3.11% at 1 year, 3.50% at 2, 4.05% at 5 and 4.29% at 10.
+  </li>
+      
+      <li>
+    <strong>Real-world episode: 2022.</strong> As the Fed raised rates, \(\beta_1\) flipped from negative to positive and the curve inverted. By late 2023 the curve rose, fell, then rose again at the long end, a shape that needs Svensson's second hump.<!-- DESK:START --> Forecasting the betas (Diebold-Li) is <em>untested</em> here. Reading the flip as a recession signal was banked <strong>NULL</strong> (<code>curve-inversion</code>), then reopened by a code audit (2026-10-31: ten episodes is underpowered, not null), so it is not settled.<!-- DESK:END -->
+  </li>
     </ul>
   </div>
 
@@ -112,31 +125,10 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    Bootstrapping a yield curve — stripping zero-coupon rates out of a ladder
-    of coupon-bearing bond prices, one maturity at a time — is exact by
-    construction: feed it real bond prices and it hands back a curve that
-    reprices every one of those bonds perfectly. But "exact" and "well-behaved"
-    are different properties. Bootstrapping only knows about the specific
-    maturities it was fed. Between two widely spaced input bonds, or across a
-    patch of the curve where the available bonds are thin, illiquid, or
-    slightly noisy, the piecewise result can kink sharply, overshoot, or even
-    imply an economically strange forward rate for a stretch of maturities
-    nobody actually traded. A single stale or off-the-run quote can visibly
-    distort the curve around it, and extrapolating a bootstrapped curve
-    beyond its longest input bond is close to guesswork.
+    Bootstrapping works out zero-coupon rates from bond prices, one maturity at a time. The result reprices every one of those bonds perfectly. But exact is not the same as well-behaved. Between two widely spaced bonds, or where bonds are rarely traded, the curve can kink, overshoot, or imply an odd forward rate that nobody traded. One stale quote can visibly bend the curve around it. Beyond the longest bond, the curve is close to guesswork.
   </p>
   <p>
-    Parametric curve fitting takes a completely different approach: instead
-    of connecting the dots exactly, pick a smooth mathematical <em>shape</em> —
-    one flexible enough to describe the handful of ways a real yield curve
-    actually looks (rising, falling, humped, inverted) — and find the small
-    number of parameters that make that shape fit the observed bond prices as
-    closely as possible, without being forced through every single one of
-    them exactly. Nelson-Siegel is the classic version of that idea: a
-    four-parameter curve that is smooth everywhere by construction, stable to
-    extrapolate, and immune to a single noisy input bond distorting the whole
-    shape. Svensson is the natural one-term extension once four parameters
-    aren't flexible enough.
+    Parametric fitting picks a smooth <em>shape</em> that can rise, fall, hump or invert, as real yield curves do. It then finds the few numbers that bring it as close as possible to the observed bonds, without forcing it through each one.
   </p>
 
   <div class="tl-box intuition">
@@ -144,50 +136,26 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>A curve shape with only four knobs</h3>
     <p>
-      Nearly every real yield curve, on nearly every day, looks like one of a
-      small number of shapes: roughly flat, tilted up (short rates below long
-      rates — the normal case), tilted down (an inversion, often read as a
-      recession signal), or one of those two shapes with a bump or a dip
-      somewhere in the middle. Nelson-Siegel's insight is that you don't need
-      to specify every single point of that curve independently — you can
-      describe the whole family of shapes with just four dials: <em>how high
-      does the curve eventually settle</em> (level), <em>how much lower or
-      higher does the short end sit relative to that</em> (slope), <em>is
-      there a bump or a dip in the belly, and how big</em> (curvature), and
-      <em>roughly where along the maturity axis does that bump sit</em>
-      (decay rate).
-    </p>
+    Most real yield curves have one of a few shapes: roughly flat, tilted up (the normal case), tilted down (an inversion, often read as a recession signal), or tilted with a bump or dip in the middle. Nelson-Siegel describes them all with four dials: <em>how high the curve finally settles</em> (level), <em>how far the short end sits below or above that</em> (slope), <em>how big the bump or dip is</em> (curvature), and <em>roughly where it sits</em> (decay).
+  </p>
     <p>
-      Turning those four dials produces a smooth curve every time — there's no
-      way to accidentally create a jagged kink, because the underlying
-      function is smooth by construction. The cost is that a four-dial shape
-      can't perfectly reproduce every last basis point of every bond's
-      quoted yield — it wasn't built to. It was built to capture the shape a
-      real curve actually takes, cheaply, robustly, and with very few numbers
-      to store, transmit, or forecast.
-    </p>
+    Turning the dials always gives a smooth curve, never a jagged one. The cost is that four dials cannot match every bond's yield to the last basis point. They capture the overall shape, with very few numbers to store or forecast.
+  </p>
   </div>
 
   <div class="tl-compare">
     <div class="tl-compare-card blue">
       <h4>Bootstrapping — exact, but locally fragile</h4>
-      <p>Reprices every input bond exactly. Between inputs, the curve is only
-      as well-behaved as the specific bonds and interpolation rule used to
-      connect them — sparse or noisy inputs can produce visible kinks, and
-      extrapolating past the last input maturity has no principled anchor.</p>
+      <p>
+    Reprices every input bond exactly. Between bonds, the curve depends on which bonds you have and how you join them. Few or noisy bonds can cause kinks, and nothing guides the curve past the last one.
+  </p>
     </div>
     <div class="tl-compare-card purple">
       <h4>Parametric (Nelson-Siegel / Svensson) — smooth, but approximate</h4>
-      <p>A handful of parameters describe the entire curve's shape at once.
-      Smooth and stable everywhere, including extrapolation, and immune to any
-      single noisy quote distorting the whole curve — at the cost of not
-      exactly repricing every input bond.</p>
+      <p>
+    A handful of numbers describes the whole curve. It is smooth everywhere, steadier beyond the last bond, and one noisy quote does not put a kink in it. The cost is that it does not reprice every bond exactly.
+  </p>
     </div>
-  </div>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Bootstrapping is like connecting dots with a ruler — perfectly accurate at each dot, but the line between two far-apart dots can zig and zag oddly. Nelson-Siegel instead draws one smooth curve that generally passes close to all the dots without insisting on hitting every single one exactly — like sketching a smooth hill instead of a jagged connect-the-dots picture.</p>
   </div>
 
   <div class="tl-section-mark"><span>Section 02</span></div>
@@ -217,67 +185,23 @@
     </div>
   </div>
   <p>
-    Nelson &amp; Siegel (1987) proposed modeling the instantaneous forward
-    rate curve as the solution to a particular second-order differential
-    equation with equal real roots, which — after integrating to get the
-    corresponding <em>yield</em> (spot rate) at each maturity — produces one
-    remarkably compact closed-form expression for the yield \(y(\tau)\) at
-    maturity \(\tau\):
+    In the build-up above, \(y(\tau)\) is the yield at maturity \(\tau\) (in years). Nelson and Siegel (1987) reached that formula by choosing a simple smooth shape for the <em>forward</em> rate, the solution of a particular second-order differential equation, and turning it into yields.
   </p>
-  <div class="tl-math">
-    \[ y(\tau) = \beta_0 + \beta_1\left(\frac{1-e^{-\tau/\lambda}}{\tau/\lambda}\right) + \beta_2\left(\frac{1-e^{-\tau/\lambda}}{\tau/\lambda} - e^{-\tau/\lambda}\right) \]
-  </div>
-
-  <div class="tl-formula-parts">
-    <div class="tl-fp blue">
-      <div class="tl-fp-term">\(\beta_0\)</div>
-      <div class="tl-fp-name">Level</div>
-      <div class="tl-fp-desc">The long-run yield the curve settles toward as maturity grows</div>
-    </div>
-    <div class="tl-fp green">
-      <div class="tl-fp-term">\(\beta_1\)</div>
-      <div class="tl-fp-name">Slope</div>
-      <div class="tl-fp-desc">Short end minus long-run level — its sign flips the curve's tilt</div>
-    </div>
-    <div class="tl-fp amber">
-      <div class="tl-fp-term">\(\beta_2\)</div>
-      <div class="tl-fp-name">Curvature</div>
-      <div class="tl-fp-desc">The size (and sign) of a single hump or dip in the belly</div>
-    </div>
-    <div class="tl-fp purple">
-      <div class="tl-fp-term">\(\lambda\)</div>
-      <div class="tl-fp-name">Decay rate</div>
-      <div class="tl-fp-desc">Controls where along the maturity axis the hump sits</div>
-    </div>
-  </div>
 
   <p>
-    It helps to name the recurring building block once. Let
-    \(x=\tau/\lambda\) and define the <strong>decay function</strong>
-    \(e^{-x}\) and the <strong>slope loading</strong>
-    \(L(\tau)=\dfrac{1-e^{-x}}{x}\). The formula above is then just
-    \(y(\tau)=\beta_0+\beta_1 L(\tau)+\beta_2\big(L(\tau)-e^{-x}\big)\) — three
-    additive pieces, each multiplying a fixed "loading" function of maturity
-    by a parameter that says how much of that shape to include.
+    One block keeps coming back, so give it a name. Let \(x=\tau/\lambda\), which is maturity rescaled by the decay number. Then \(e^{-x}\) is the <strong>decay function</strong>: it starts at 1 and fades to 0. The <strong>slope loading</strong> is \(L(\tau)=\dfrac{1-e^{-x}}{x}\). A loading is a fixed shape that says how much a parameter matters at each maturity. The formula is then \(y(\tau)=\beta_0+\beta_1 L(\tau)+\beta_2\big(L(\tau)-e^{-x}\big)\).
   </p>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>x = τ/λ</code><span>maturity rescaled by the decay parameter — unitless</span></div>
-    <div class="tl-eq-chip c2"><code>e⁻ˣ</code><span>decays from 1 (at τ=0) toward 0 as τ grows — the "how much short-term behavior is left" weight</span></div>
-    <div class="tl-eq-chip c3"><code>L(τ)</code><span>the slope loading — starts at 1, decays smoothly to 0</span></div>
-    <div class="tl-eq-chip c4"><code>L(τ) − e⁻ˣ</code><span>the curvature loading — zero at both ends, positive in between (β₂ sets hump or dip)</span></div>
-  </div>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>The whole formula is just three ingredients stacked together: a baseline number that never changes with maturity, a piece that matters a lot for short maturities and fades away for long ones, and a piece that's zero at both ends but bulges up or down somewhere in the middle. Mixing different amounts of those three ingredients is literally all it takes to draw almost any realistic yield curve shape.</p>
+    <p>
+    The formula stacks three ingredients: a number that never changes with maturity, a piece that matters most for short maturities and then fades, and a piece that is zero at both ends but bulges in the middle. Mix different amounts of the three and you can draw almost any realistic yield curve.
+  </p>
   </div>
 
   <h3>What each parameter does, and why — the two limiting cases</h3>
   <p>
-    The cleanest way to see what \(\beta_0\), \(\beta_1\) and \(\beta_2\)
-    actually mean is to evaluate the formula at the two extremes of maturity,
-    \(\tau\to 0\) and \(\tau\to\infty\), where the loadings collapse to simple
-    numbers.
+    To see what the parameters mean, look at the two ends of the curve, where the loadings turn into simple numbers.
   </p>
 
   <div class="tl-steps">
@@ -286,20 +210,12 @@
       <div class="tl-step-body">
         <h4>As \(\tau\to 0\): the instantaneous short rate</h4>
         <p>
-          For small \(x\), a first-order expansion of the exponential,
-          \(e^{-x}\approx 1-x\), gives
-          \(1-e^{-x}\approx x\), so \(L(\tau)=\dfrac{1-e^{-x}}{x}\to 1\).
-          Meanwhile \(e^{-x}\to 1\) too, so the curvature loading
-          \(L(\tau)-e^{-x}\to 1-1=0\). The formula collapses to:
-        </p>
+    When \(x\) is tiny, \(e^{-x}\approx 1-x\), so \(1-e^{-x}\approx x\) and \(L(\tau)\to 1\). Also \(e^{-x}\to 1\), so the curvature loading \(L(\tau)-e^{-x}\) goes to \(1-1=0\). That leaves:
+  </p>
         <div class="tl-math">\[ y(0) = \beta_0 + \beta_1 \]</div>
         <p>
-          The instantaneous short-end rate is \(\beta_0+\beta_1\) — this is
-          exactly why \(\beta_1\) is called the <strong>slope</strong>: if
-          \(\beta_1<0\), the short end sits below the long-run level
-          \(\beta_0\) (a normal, upward-sloping curve); if \(\beta_1>0\), the
-          short end sits above it (an inverted curve).
-        </p>
+    This is why \(\beta_1\) is called the <strong>slope</strong>. If \(\beta_1&lt;0\), the short end sits below the long-run level \(\beta_0\), which is a normal, upward-sloping curve. If \(\beta_1&gt;0\), the short end sits above it, which is an inverted curve.
+  </p>
       </div>
     </div>
     <div class="tl-step">
@@ -307,20 +223,12 @@
       <div class="tl-step-body">
         <h4>As \(\tau\to\infty\): the long-run level</h4>
         <p>
-          As \(x\to\infty\), \(e^{-x}\to 0\), so \(L(\tau)=\dfrac{1-e^{-x}}{x}\to 0\)
-          as well (the numerator approaches 1 while the denominator grows
-          without bound), and the curvature loading \(L(\tau)-e^{-x}\to 0-0=0\).
-          Both the slope and curvature terms vanish entirely, leaving:
-        </p>
+    As \(x\) grows, \(e^{-x}\to 0\). In \(L(\tau)\) the top approaches 1 while the bottom keeps growing, so \(L(\tau)\to 0\). The slope and curvature terms both vanish, leaving:
+  </p>
         <div class="tl-math">\[ y(\infty) = \beta_0 \]</div>
         <p>
-          \(\beta_0\) is exactly the yield the curve converges to at very long
-          maturities — its <strong>long-run level</strong>. Note this also
-          means \(\beta_0\) alone should be economically sensible on its own
-          (a plausible long-run rate) — a fit that produces an implausible
-          \(\beta_0\) is a sign something's gone wrong with the fit, not a
-          quirk to shrug off.
-        </p>
+    So \(\beta_0\) is the <strong>long-run level</strong>. It should be a believable long-run rate on its own. If it is not, something has gone wrong with the fit.
+  </p>
       </div>
     </div>
     <div class="tl-step">
@@ -328,21 +236,8 @@
       <div class="tl-step-body">
         <h4>In between: the hump, and where it sits</h4>
         <p>
-          The curvature loading \(L(\tau)-e^{-x}\) is exactly zero at both
-          \(\tau=0\) and \(\tau=\infty\) (shown above) but nonzero in
-          between — it rises from 0, peaks somewhere in the middle of the
-          maturity range, then decays back to 0. That single hump-shaped
-          loading, scaled by \(\beta_2\), is what lets the curve bow away
-          from a straight line connecting its short and long ends: a positive
-          \(\beta_2\) adds a hump (the belly sits above where a straight
-          short-to-long line would put it); a negative \(\beta_2\) creates a
-          dip. \(\lambda\) sets the maturity scale of the whole curve — it
-          rescales exactly where, along the maturity axis, that hump's peak
-          sits (a smaller \(\lambda\) pulls the hump toward shorter
-          maturities; a larger \(\lambda\) pushes it toward longer ones), and
-          it does so for the slope loading \(L(\tau)\) too, controlling how
-          quickly the short-end behavior decays away as maturity grows.
-        </p>
+    The curvature loading \(L(\tau)-e^{-x}\) is zero at both ends. In between it rises, peaks and fades back. A positive \(\beta_2\) lifts the belly of the curve, and a negative \(\beta_2\) makes it sag. \(\lambda\) sets where the peak sits: a smaller \(\lambda\) pulls it towards short maturities, a larger one pushes it further out. \(\lambda\) also sets how quickly the slope loading fades.
+  </p>
       </div>
     </div>
   </div>
@@ -351,28 +246,31 @@
     <div class="tl-icard">
       <div class="tl-icon-badge blue">📏</div>
       <h4>\(\beta_0\) — Level</h4>
-      <p>Where the whole curve settles at very long maturities. Should be an economically sensible long-run rate on its own.</p>
+      <p>
+    Where the curve settles at very long maturities.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">📉</div>
       <h4>\(\beta_1\) — Slope</h4>
-      <p>Short end minus long-run level, \(y(0)-\beta_0\). Negative ⇒ normal upward-sloping curve; positive ⇒ inverted.</p>
+      <p>
+    Short end minus long-run level, \(y(0)-\beta_0\). Negative means a normal curve; positive means inverted.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge amber">🐫</div>
       <h4>\(\beta_2\) — Curvature</h4>
-      <p>Size and direction of a single hump (positive) or dip (negative) in the belly of the curve.</p>
+      <p>
+    The size and direction of the single hump (positive) or dip (negative) in the belly.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">⏳</div>
       <h4>\(\lambda\) — Decay</h4>
-      <p>Sets the maturity at which the hump sits, and how quickly short-end behavior fades into the long-run level.</p>
+      <p>
+    Where the hump sits, and how fast the short end's effect fades.
+  </p>
     </div>
-  </div>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Think of the four numbers as four dials on a machine that draws yield curves. One dial sets how high the curve eventually flattens out far in the future. One dial sets whether short-term rates start above or below that flat level. One dial adds a bump or a dip somewhere in the middle. The last dial slides that bump left or right along the timeline. Four dials, one smooth curve every time — no way to accidentally draw a jagged line.</p>
   </div>
 
   <div class="tl-solid red">
@@ -387,70 +285,33 @@
 
   <h3>The Svensson extension — a second, independent hump</h3>
   <p>
-    Svensson (1994) adds exactly one more curvature term, structurally
-    identical to Nelson-Siegel's, but built on its own separate decay
-    parameter \(\lambda_2\):
+    Svensson (1994) adds one more curvature term. It has the same form as the first, with its own size \(\beta_3\) and its own decay \(\lambda_2\):
   </p>
   <div class="tl-math">
     \[ y(\tau) = \beta_0 + \beta_1\left(\frac{1-e^{-\tau/\lambda_1}}{\tau/\lambda_1}\right) + \beta_2\left(\frac{1-e^{-\tau/\lambda_1}}{\tau/\lambda_1} - e^{-\tau/\lambda_1}\right) + \beta_3\left(\frac{1-e^{-\tau/\lambda_2}}{\tau/\lambda_2} - e^{-\tau/\lambda_2}\right) \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>β₃</code><span>the size (and sign) of a second, independent hump</span></div>
-    <div class="tl-eq-chip c4"><code>λ₂</code><span>a second decay parameter — sets where the second hump sits, separate from λ₁</span></div>
-  </div>
+  
   <p>
-    (The original Nelson-Siegel's single decay parameter is relabeled
-    \(\lambda_1\) here purely to distinguish it from Svensson's \(\lambda_2\)
-    — some sources keep the original notation \(\lambda\) for the first term
-    and simply add \(\beta_3,\lambda_2\).) Because the two curvature terms
-    are structurally identical up to which decay parameter they use, Svensson
-    is best read as "Nelson-Siegel, twice, sharing one level and one slope" —
-    six parameters in total (\(\beta_0,\beta_1,\beta_2,\beta_3,\lambda_1,\lambda_2\))
-    instead of four, buying a second independent hump at a plausibly different
-    maturity than the first. This is the extra flexibility central banks like
-    the ECB and the U.S. Federal Reserve actually use in the curves they
-    publish daily.
+    The original \(\lambda\) is now called \(\lambda_1\), to tell it apart from \(\lambda_2\). Think of Svensson as Nelson-Siegel with a second hump that can sit at a different maturity, sharing one level and one slope. That makes six parameters instead of four.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Plain Nelson-Siegel can only draw a curve with one bump. Svensson just bolts on a second, independent bump-making dial, so the curve can have two separate bulges at two different points along the timeline instead of being stuck with just one.</p>
-  </div>
 
   <h3>Fitting the curve: nonlinear least squares</h3>
   <p>
-    Neither Nelson-Siegel nor Svensson can be fit with ordinary linear
-    regression, because \(\lambda\) (and \(\lambda_2\)) appear <em>inside</em>
-    the exponential and division — the model is linear in
-    \(\beta_0,\beta_1,\beta_2,(\beta_3)\) for a <em>fixed</em> \(\lambda\), but
-    nonlinear once \(\lambda\) itself is also being estimated from the data.
-    In practice, \(\lambda\) is solved for jointly with the betas by
-    minimizing the sum of squared differences between the model's fitted
-    yields (or, more precisely in most implementations, fitted bond prices)
-    and the actually observed ones:
+    If you fixed \(\lambda\), the formula would be a plain weighted sum of loadings, and ordinary linear regression could find the betas. But \(\lambda\) is usually unknown too, and it sits <em>inside</em> the exponential and the division. So all the parameters are found together, by making the sum of squared gaps between observed and fitted yields as small as possible. (Most real systems use bond prices instead of yields.)
   </p>
   <div class="tl-math">
     \[ \min_{\beta_0,\beta_1,\beta_2,\lambda} \ \sum_{i=1}^{n} \Big(y_i^{\text{obs}} - y(\tau_i;\ \beta_0,\beta_1,\beta_2,\lambda)\Big)^2 \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c2"><code>yᵢᵒᵇˢ</code><span>the i-th observed bond/instrument yield</span></div>
-    <div class="tl-eq-chip c3"><code>n</code><span>how many observed yields/bonds are being fit at once</span></div>
-  </div>
+  
   <p>
-    This is exactly the nonlinear least-squares optimization problem covered
-    in this curriculum's Numerical Methods material — there is no closed-form
-    solution, so it is solved iteratively (Gauss-Newton, Levenberg-Marquardt,
-    or a general-purpose nonlinear optimizer), starting from an initial guess
-    and refining it step by step until the sum of squared errors stops
-    improving meaningfully. Because the objective is genuinely nonlinear in
-    \(\lambda\) (and doubly so in Svensson's \(\lambda_1,\lambda_2\) pair), the
-    optimizer can converge to different local optima depending on where it
-    starts — a real practical wrinkle covered in the pitfalls section below.
+    Here \(y_i^{\text{obs}}\) is the \(i\)-th observed yield and \(n\) is how many you are fitting. There is no closed-form answer. A computer starts from a guess and improves it step by step until the error stops falling (Gauss-Newton and Levenberg-Marquardt are common methods). Because \(\lambda\) makes the problem nonlinear, different starting guesses can end at different answers.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Fitting the curve means trying different dial settings until the drawn curve lands as close as possible to all the real, observed bond yields at once — like adjusting a car radio's tuning knob until the static clears up the most, except here a computer tries thousands of settings automatically instead of you turning the knob by hand.</p>
+    <p>
+    Fitting is like tuning an old car radio. You turn the dials until the static clears as much as it can. Here a computer tries the settings for you, until the curve lands as close as possible to all the real bond yields at once.
+  </p>
   </div>
 
   <div class="tl-symbols"><table>
@@ -523,12 +384,16 @@
       <div class="tl-control">
         <div class="tl-control-head"><span>λ — decay</span><span class="tl-live" id="ns-lam-val">λ = 2.0</span></div>
         <input type="range" id="ns-lam-slider" min="0.3" max="8" step="0.1" value="2.0">
-        <div class="tl-hint">Drag any slider — the curve, the y-axis scale, and the five marked maturities all recompute live from the real Nelson-Siegel formula (no lookup table).</div>
+        <div class="tl-hint">
+    Drag any slider. The curve, the vertical scale and the five marked maturities are recalculated from the Nelson-Siegel formula.
+  </div>
       </div>
     </div>
     <div class="tl-readout" id="ns-mat-readout">1Y <b>3.11%</b> · 2Y <b>3.50%</b> · 5Y <b>4.05%</b> · 10Y <b>4.29%</b> · 30Y <b>4.43%</b></div>
-    <div class="tl-readout" id="ns-shape-readout" style="margin-top:4px">Shape: upward-sloping (short end below long-run level), with a hump in the belly of the curve.</div>
-    <div class="tl-chart-caption">Real math, computed in the browser: \(y(\tau)=\beta_0+\beta_1 L(\tau)+\beta_2(L(\tau)-e^{-\tau/\lambda})\) evaluated at 151 maturities from 0 to 30 years. The purple dots mark 1Y, 2Y, 5Y, 10Y and 30Y — the same maturities used in the worked example below. Try dragging λ to a small value (e.g. 0.5) and watch the hump move toward the short end; drag β₁ positive to see the curve invert.</div>
+    <div class="tl-readout" id="ns-shape-readout" style="margin-top:4px">Shape: upward-sloping (short end below long-run level), with positive curvature, which lifts the middle of the curve.</div>
+    <div class="tl-chart-caption">
+    The curve from 0 to 30 years, starting on the worked example's numbers. The purple dots mark 1, 2, 5, 10 and 30 years. Try a small λ, such as 0.5, and the hump moves towards the short end. Make β₁ positive and the curve inverts.
+  </div>
   </div>
 
   <div class="tl-box example">
@@ -536,10 +401,8 @@
     <div class="tl-box-label">Worked example</div>
     <h3>Plugging in a parameter set by hand</h3>
     <p>
-      Take \(\beta_0=4.5\%\), \(\beta_1=-2.0\%\), \(\beta_2=1.0\%\),
-      \(\lambda=2.0\) — the same parameters the chart above starts on. Compute
-      the yield at \(\tau=1,2,5,10\) years.
-    </p>
+    Take \(\beta_0=4.5\%\), \(\beta_1=-2.0\%\), \(\beta_2=1.0\%\), \(\lambda=2.0\), the numbers the chart above starts on. Find the yield at \(\tau=1,2,5,10\) years.
+  </p>
     <div class="tl-steps">
       <div class="tl-step">
         <div class="tl-step-num">1</div>
@@ -576,10 +439,8 @@
           <div class="tl-math">\[ L(10) = \frac{1-0.0067}{5.0} = 0.1987 \]</div>
           <div class="tl-math">\[ y(10) = 4.5 - 2.0(0.1987) + 1.0(0.1987-0.0067) = 4.5 - 0.3973 + 0.1920 = 4.2946\% \]</div>
           <p>
-            Notice the curve is already closing in on \(\beta_0=4.5\%\) by
-            10 years, and would sit at 4.4333% at 30 years — consistent with
-            the \(\tau\to\infty\) limit derived above.
-          </p>
+    By 10 years the curve is already close to \(\beta_0=4.5\%\). At 30 years it would be 4.4333%, closer still, as the long-run limit says it should be.
+  </p>
         </div>
       </div>
     </div>
@@ -607,11 +468,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>Evaluate the fitted curve at any maturity, live</h3>
     <p>
-      Starts on the worked example's exact parameters, \(\beta_0=4.5\%\),
-      \(\beta_1=-2.0\%\), \(\beta_2=1.0\%\), \(\lambda=2.0\). Change any
-      parameter or the maturity \(\tau\) and \(y(\tau)\) recalculates
-      instantly from the Nelson-Siegel formula above.
-    </p>
+    It starts on the worked example's numbers. Change any parameter, or the maturity \(\tau\), and \(y(\tau)\) updates at once.
+  </p>
     <div class="tl-predict" data-answer="6.25" data-tol="0.15" data-unit="%">
       <div class="tl-predict-q"><strong>Predict first.</strong> With the worked parameters, the 1-year yield is 3.11%. Flip only the slope, from \(\beta_1=-2.0\) to \(\beta_1=+2.0\). What is the 1-year yield now? Lock in a guess, then set the maturity to 1 and the slope to 2 below to check it.</div>
       <div class="tl-predict-reveal"><p><strong>About 6.25%.</strong> The slope term was \(-2.0\times0.7870=-1.574\); flipping its sign makes it \(+1.574\), a swing of 3.15 points: \(4.5+1.574+0.1805\approx6.2545\%\). The curve is now inverted: the short end sits above the 4.5% level. Now try maturity 30 and see both versions close in on \(\beta_0\).</p></div>
@@ -653,38 +511,14 @@
     <div class="tl-box-label">Real-world trading scenario</div>
     <h3>Why the ECB and the Fed both publish a Svensson-family curve, not a bootstrap</h3>
     <p>
-      The European Central Bank publishes a daily euro area AAA-rated
-      government bond yield curve fitted with a Svensson-family parametric
-      model, built from a set of underlying bonds that is often sparse at
-      some maturities and changes composition over time as bonds mature and
-      new ones are issued. A pure bootstrap of that same bond set, on a day
-      where (say) the 7-year and 9-year segments are thinly represented, could
-      easily produce a visible kink or an implausible forward rate right
-      where liquidity is weakest — a genuine distortion, not a real market
-      view. Refitting a smooth four-or-six-parameter curve to the same data
-      instead produces a curve that changes shape gradually and predictably
-      as the input bonds change day to day, and that extrapolates sensibly
-      beyond the longest available bond.
-    </p>
+    The European Central Bank publishes a daily yield curve for AAA-rated euro area government bonds, fitted with a Svensson-family model. Its set of bonds is often thin at some maturities, and it changes as bonds mature and new ones are issued. If, say, few bonds sit around 7 and 9 years one day, a pure bootstrap could show a kink or a strange forward rate there, which is a distortion and not a market view. A smooth fitted curve changes shape gradually from day to day, and behaves more sensibly beyond the longest bond.
+  </p>
     <p>
-      In the U.S. Treasury market, economists Refet
-      Gürkaynak, Brian Sack and Jonathan Wright built (and the Federal Reserve Board still
-      updates) a widely used daily Treasury yield curve dataset fitted with
-      exactly this Svensson-style extended Nelson-Siegel form — used
-      throughout academic and practitioner research as the standard
-      reference "smooth" Treasury curve, precisely because it is far more
-      stable, and far easier to interpolate or extrapolate from, than
-      stitching together whichever specific on-the-run and off-the-run bonds
-      happened to be liquid on a given day.
-    </p>
+    In the US, economists Refet Gürkaynak, Brian Sack and Jonathan Wright built a daily Treasury curve in the same Svensson form, which the Federal Reserve Board still updates. Researchers and practitioners widely use it as the standard "smooth" Treasury curve.
+  </p>
     <p>
-      A rates desk pricing a bond or swap at an odd maturity — say 17 years,
-      between the market's usual round 15-year and 20-year points — reads
-      that rate straight off the fitted parametric curve rather than
-      re-running a bootstrap, precisely because the parametric curve was
-      built to behave sensibly everywhere, not just exactly at the maturities
-      of the bonds that happened to be used to fit it.
-    </p>
+    Say a rates desk must price a bond or swap at 17 years, between the usual 15-year and 20-year points. It reads the rate straight off the fitted curve instead of running a new bootstrap.
+  </p>
   </div>
 
   <!-- WB:nelson_siegel_svensson:START -->
@@ -696,36 +530,21 @@
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>It actually happened: 2022, the year the factors moved</h2>
   <p>
-    Level, slope and curvature are usually described as slow-moving. In 2022 they moved fast enough to watch,
-    and the slope factor changed sign.
+    Level, slope and curvature are usually described as slow-moving. In 2022 they moved fast enough to watch, and the slope changed sign.
   </p>
 
   <div class="tl-story" id="story-1">
     <div class="tl-story-label">It actually happened</div>
     <h3>2022–2023: level up, slope flipped, and a second hump</h3>
     <p>
-      Through 2021 the US Treasury curve had the textbook Nelson-Siegel shape: a short end held near zero by
-      the Fed and a 10-year yield around 1.5%. In this lesson's notation, a low \(\beta_0\) and a negative
-      \(\beta_1\). Inflation had been building through 2021, and in March 2022 the Fed began raising rates. It
-      then moved faster than at any time since the early 1980s, including four 75bp increases in a row from
-      June to November. By December 2022 the target range was 4.25–4.50%.
-    </p>
+    Through 2021 the US Treasury curve had the textbook shape. The Fed held the short end near zero, and the 10-year yield was around 1.5%. In this lesson's terms, that is a low \(\beta_0\) and a negative \(\beta_1\). Inflation had been building, and in March 2022 the Fed began raising rates. It moved faster than at any time since the early 1980s, with four 75bp increases in a row from June to November. By December 2022 the target range was 4.25–4.50%.
+  </p>
     <p>
-      The front of the curve repriced most. The 2-year Treasury yield went from roughly 0.7% at the start of
-      2022 to about 4.4% at the end; the 10-year went from about 1.5% to under 4%. Both rose, but the short end
-      rose more, and from July 2022 the 2-year stayed above the 10-year. In Nelson-Siegel terms, \(\beta_1\)
-      went from negative to positive: \(y(0)=\beta_0+\beta_1\) now sat above \(y(\infty)=\beta_0\). At its deepest, in
-      2023, the 10-year yield was roughly a full percentage point below the 2-year.
-    </p>
+    The 2-year yield went from roughly 0.7% at the start of 2022 to about 4.4% at the end. The 10-year went from about 1.5% to under 4%. Both rose, but the short end rose more, and from July 2022 the 2-year stayed above the 10-year. In Nelson-Siegel terms, \(\beta_1\) went from negative to positive: \(y(0)=\beta_0+\beta_1\) now sat above \(y(\infty)=\beta_0\). At the deepest point, in 2023, the 10-year yield was roughly a full percentage point below the 2-year.
+  </p>
     <p style="margin-bottom:0">
-      The shape that followed is the one this lesson's red box warns about. Treasury bills, priced off the
-      last few hikes, yielded more than 2-year notes, which were priced for cuts to come, which yielded more
-      than 10-year bonds; yet by late 2023 the 30-year yielded more than the 10-year again. A curve that rises
-      for a few months, falls for years, then turns up at the long end has a hump and a dip. One Nelson-Siegel
-      hump can fit the rise-then-fall but not the turn back up; that is the case Svensson's second term, with
-      its own \(\lambda_2\), was built for. For holders of long
-      bonds, 2022 was one of the worst calendar years on record for US Treasury returns.
-    </p>
+    Next came the shape the red box above warns about. Treasury bills, priced off the last few hikes, yielded more than 2-year notes, which were priced for cuts to come. Those yielded more than 10-year bonds. Yet by late 2023 the 30-year yielded more than the 10-year again. That is a hump and a dip. One Nelson-Siegel hump can fit the rise and fall, but not the turn back up. Svensson's second term was built for that. For holders of long bonds, 2022 was one of the worst calendar years on record for US Treasury returns.
+  </p>
   </div>
 
   <div class="tl-chain">
@@ -743,11 +562,7 @@
   </div>
 
   <p>
-    <strong>Where the textbook version breaks.</strong> Nelson-Siegel describes any single day's curve well.
-    Diebold and Li's step, forecasting the fitted betas with simple time-series models, also assumes the
-    factors' behaviour is stable: that the mean and persistence of \(\beta_0,\beta_1,\beta_2\) estimated on past
-    data still apply. A model fitted on the 2010s, when the short end sat near zero for years, learned a
-    \(\beta_1\) that was almost always negative. 2022 was a regime change in exactly that factor.
+    <strong>Where the textbook version breaks.</strong> Nelson-Siegel describes any single day's curve well. Diebold and Li went a step further and <em>forecast</em> the fitted betas with simple time-series models. That assumes the betas keep behaving as they did in the past. A model fitted on the 2010s, when the short end sat near zero for years, learned a \(\beta_1\) that was almost always negative. In 2022 exactly that changed.
   </p>
 
   <!-- DESK:START -->
@@ -767,8 +582,7 @@
 
 <!-- DESK:START -->
   <p>
-    The slope flip's most famous reading, inversion as a recession call, has been tested here in its spread
-    form (10-year minus 2-year), not as the fitted \(\beta_1\):
+    The best-known reading of an inverted curve is as a recession call. It has been tested here using the 10-year minus 2-year spread, not the fitted \(\beta_1\):
   </p>
 <!-- DESK:END -->
 
@@ -778,7 +592,7 @@
     <span><strong>curve-inversion: reading the flip as a sell signal fails.</strong> Ten inversion episodes since
     1976-06. A recession followed within 24 months after <strong>6 of 10 (60%, 95% CI [31%, 83%])</strong>.
     Forward Nasdaq at +12 months: <strong>+10.5% vs +13.0%</strong> for a month-matched control (p=0.33), and
-    steepening episodes did worse (−1.1% at +12m, n=6). The fitted \(\beta_1\) itself has not been tested.</span>
+    steepening episodes did worse (−1.1% at +12m, n=6). The fitted \(\beta_1\) itself has not been tested. <em>A code audit on 2026-10-31 reopened this test, so treat the result as not settled.</em></span>
   </div>
   <!-- DESK:END -->
   <!-- DESK:START --><div class="tl-desktool">🛠 On the desk: <a href="../../yield-curve.html">Yield Curve</a> shows each currency's 10-year minus short-rate slope and flags inversions; that sign is the spread-form cousin of this lesson's \(\beta_1\).</div><!-- DESK:END -->
@@ -786,45 +600,16 @@
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-    <strong>Daily curve publication.</strong> Central banks and Treasury
-    departments that publish an official smooth reference curve mostly
-    use Nelson-Siegel or, more often, the Svensson extension (some, such as
-    the Bank of England, use smoothing splines instead) — refit fresh
-    each trading day from that day's observed bond prices via the
-    nonlinear least-squares procedure above.
+    <strong>Daily curve publication.</strong> Most central banks and treasuries that publish an official smooth curve use Nelson-Siegel or, more often, Svensson. They refit it each trading day to that day's bond prices. Some, such as the Bank of England, use smoothing splines instead.
   </p>
   <p>
-    <strong>Interpolation and extrapolation.</strong> A rates desk that needs
-    a discount rate or forward rate at a maturity nobody happens to be
-    quoting reads it straight off the fitted curve, rather than inventing an
-    ad-hoc interpolation rule between two bootstrapped points — the
-    parametric curve is smooth and economically sensible by construction at
-    every maturity, including beyond the longest bond used to fit it.
+    <strong>Filling the gaps.</strong> A desk that needs a rate at a maturity nobody is quoting reads it off the fitted curve, with no special rule for joining two bootstrapped points. That includes maturities beyond the longest bond.
   </p>
   <p>
-    <strong>A compact risk-factor decomposition.</strong> Because
-    \(\beta_0,\beta_1,\beta_2\) map directly onto "level, slope, curvature,"
-    risk managers use the three fitted numbers themselves as a compact
-    summary of how the whole curve moved — level risk, slope (steepener/
-    flattener) risk, and curvature (butterfly) risk — for hedging and
-    scenario analysis, without tracking every individual maturity point
-    separately. It's a genuinely useful coincidence (not proven here, but
-    well documented in the term-structure literature) that empirical
-    principal component analysis of historical yield curve changes — covered
-    elsewhere in this curriculum's Principal Component Analysis lesson —
-    tends to find that the same three shapes, level, slope and curvature,
-    are in fact the first three empirical factors driving real yield curve
-    movements.
+    <strong>A short summary of risk.</strong> \(\beta_0,\beta_1,\beta_2\) match level, slope and curvature. Risk managers use them to describe how the whole curve moved: level risk, slope risk (steepeners and flatteners) and curvature risk (butterflies). Studies using principal component analysis, covered in its own lesson, tend to find the same three shapes as the main drivers.
   </p>
   <p>
-    <strong>Forecasting the curve, not just describing it.</strong> Diebold
-    and Li (2006) turned the static Nelson-Siegel fit into a dynamic
-    forecasting model: treat the fitted \(\beta_0(t),\beta_1(t),\beta_2(t)\)
-    as three separate time series (holding \(\lambda\) fixed across time),
-    forecast each with a simple univariate time-series model, then reassemble
-    a forecast yield curve for a future date from the three forecast betas —
-    a widely cited applied technique for the specific problem of forecasting
-    an entire curve's shape rather than one point on it at a time.
+    <strong>Forecasting the curve.</strong> Diebold and Li (2006) hold \(\lambda\) fixed and treat the fitted \(\beta_0,\beta_1,\beta_2\) as three time series. They forecast each one with a simple model, then rebuild a whole future curve from the three forecasts.
   </p>
 
   <div class="tl-box pitfall">
@@ -832,48 +617,17 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where curve fitting goes wrong in practice</h3>
     <p>
-      <strong>Chasing every wiggle with more parameters.</strong> Adding
-      Svensson's second hump term (or further ad-hoc terms beyond it) to
-      force the fit closer to every observed bond defeats the entire purpose
-      of a parametric smoothing method — a six-parameter fit to eight bonds
-      is barely different from an unconstrained interpolation, and loses the
-      stability that was the whole point of fitting a smooth shape in the
-      first place.
-    </p>
+    <strong>Adding parameters to chase every wiggle.</strong> A six-parameter fit to eight bonds is barely different from joining the dots. It loses the stability you wanted from a smooth shape.
+  </p>
     <p>
-      <strong>\(\lambda\) (and \(\lambda_2\)) estimation instability.</strong>
-      The optimization is genuinely nonlinear in the decay parameters, and the
-      least-squares surface can have multiple local minima or long flat
-      ridges — different reasonable starting guesses can converge to visibly
-      different \(\lambda\) values with similar fit quality. This gets worse
-      in Svensson when \(\lambda_1\) and \(\lambda_2\) end up close to each
-      other: the two curvature terms become nearly collinear (nearly the same
-      shape, just relabeled between \(\beta_2\) and \(\beta_3\)), and the fit
-      can no longer tell the two humps apart reliably. Practitioners commonly
-      bound or separate the two decay parameters, or grid-search several
-      starting values and keep the best-converged fit, rather than trusting a
-      single optimizer run from one arbitrary starting point.
-    </p>
+    <strong>Unstable \(\lambda\) and \(\lambda_2\).</strong> Different sensible starting guesses can give visibly different \(\lambda\) values that fit about equally well. It gets worse in Svensson when \(\lambda_1\) and \(\lambda_2\) end up close together. The two humps then have nearly the same shape, and the fit cannot tell \(\beta_2\) from \(\beta_3\). Practitioners often keep the two decay numbers apart, or try several starting values and keep the best fit.
+  </p>
     <p>
-      <strong>Mistaking the fitting residual for a trading opportunity.</strong>
-      Unlike a bootstrap, a Nelson-Siegel or Svensson fit generally does
-      <em>not</em> reprice its own input bonds exactly — a small residual
-      between the fitted curve and any individual input bond's actual yield
-      is normal and expected. Treating that residual as a "mispriced bond" to
-      trade against the fitted curve is trading fitting noise, not a real
-      market inefficiency; the curve was never built to match that bond
-      exactly in the first place.
-    </p>
+    <strong>Mistaking the fitting gap for a trade.</strong> A fitted curve normally misses each bond's yield by a little. That gap does not mean the bond is mispriced. Trading it is trading fitting noise.
+  </p>
     <p>
-      <strong>Forcing a genuinely two-humped curve into plain Nelson-Siegel.</strong>
-      As shown above, the classic four-parameter form is mathematically
-      capable of exactly one hump. If the real curve has a hump and a dip
-      (for instance, priced-in hikes, then cuts, then a long end that turns
-      back up), plain Nelson-Siegel will visibly under-fit no
-      matter how its four parameters are tuned — that is specifically what
-      motivates reaching for Svensson, not adding more Nelson-Siegel-style
-      terms of the same shape.
-    </p>
+    <strong>Forcing a hump and a dip into plain Nelson-Siegel.</strong> The four-parameter form can draw only one hump or dip. If the real curve has both, it will fit visibly badly however you set the four numbers. That is the case for Svensson.
+  </p>
   </div>
 
   <div class="tl-drill" data-date="2022-12-14">
@@ -893,13 +647,27 @@
   <div class="tl-section-mark"><span>Section 05</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Parametric fitting trades a little exact-fit for a lot of stability.</strong> Four numbers replace a piecewise construction that can kink between sparse or noisy inputs.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Each parameter has a clean economic reading.</strong> \(\beta_0\) is the long-run level (\(\tau\to\infty\)), \(\beta_0+\beta_1\) is the short-end rate (\(\tau\to 0\)), \(\beta_2\) sizes a single hump/dip, and \(\lambda\) places it along the maturity axis.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Svensson's \(\beta_3,\lambda_2\) term buys a second, independent hump</strong> — the flexibility central banks like the ECB and the Fed actually use in their own published curves.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Fitting is nonlinear least squares, not a closed-form solve.</strong> \(\lambda\) sits inside the exponential, so it's estimated jointly with the betas by iterative optimization.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>\(\lambda\) (and \(\lambda_2\)) are the hard part.</strong> The optimization surface is prone to local minima and near-collinearity between the two decay parameters in Svensson — a single optimizer run from one starting guess isn't enough to trust.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>The fitted curve is a smoothed approximation, not an exact reprice.</strong> Small residuals against the input bonds are normal — don't mistake fitting noise for a trading edge.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>The factors are stable until the regime changes.</strong> In 2022 the slope factor \(\beta_1\) flipped from negative to positive as the Fed hiked, and a curve that rose, fell and rose again needed Svensson's second hump.<!-- DESK:START --> Forecasting the betas (Diebold-Li) is untested on this desk; reading the inversion as a sell signal is not settled (curve-inversion: banked null, reopened by a code audit as underpowered on ten episodes).<!-- DESK:END --></span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Parametric fitting gives up a little exactness for a lot of stability.</strong> Four numbers replace a curve that can kink where bonds are few or noisy.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Each parameter has a clear meaning.</strong> \(\beta_0\) is the long-run level, \(\beta_0+\beta_1\) is the short-end rate, \(\beta_2\) sizes one hump or dip, and \(\lambda\) places it.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Svensson's \(\beta_3\) and \(\lambda_2\) add a second hump.</strong> The ECB and the Fed use this form in their published curves.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Fitting is nonlinear least squares.</strong> \(\lambda\) sits inside the exponential, so a computer has to search for the answer.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>\(\lambda\) and \(\lambda_2\) are the hard part.</strong> One run from one starting guess is not enough to trust.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>The fitted curve is an approximation.</strong> Small gaps against the input bonds are normal and are not a trading edge.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>The factors are stable until the regime changes.</strong> In 2022 \(\beta_1\) flipped from negative to positive as the Fed hiked, and the curve that followed needed Svensson's second hump.<!-- DESK:START --> Forecasting the betas (Diebold-Li) is untested on this desk. Reading the inversion as a sell signal is not settled (curve-inversion: banked null, reopened by a code audit as underpowered on ten episodes).<!-- DESK:END --></span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 06</span></div>
@@ -907,80 +675,49 @@
   <details class="tl-quiz">
     <summary>Q1. Why can a pure bootstrap produce a visibly kinked curve, and how does Nelson-Siegel avoid that by construction?</summary>
     <div class="tl-answer">
-      A bootstrap only knows about the exact bonds it's given — between two
-      widely spaced or thinly traded input maturities, the piecewise
-      construction can kink, overshoot, or imply an odd forward rate, because
-      nothing constrains the shape in between beyond whatever interpolation
-      rule is used. Nelson-Siegel instead evaluates one smooth, continuous
-      function of \(\tau\) everywhere — since \(y(\tau)\) is built from smooth
-      exponential terms with no piecewise switching, there is no mechanism by
-      which the fitted curve could develop a kink, no matter how sparse or
-      noisy the underlying bonds used to fit it are.
-    </div>
+    A bootstrap only knows the bonds it is given. Between widely spaced or thinly traded maturities, the shape depends on the joining rule, so it can kink, overshoot or imply an odd forward rate. Nelson-Siegel is one smooth function of \(\tau\) at every maturity. It has no joins, so it has nowhere to kink, however few or noisy the bonds.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. What does the sign of \(\beta_1\) tell you about the curve's slope, and why?</summary>
     <div class="tl-answer">
-      Evaluating the formula at \(\tau\to 0\) gives \(y(0)=\beta_0+\beta_1\)
-      — the instantaneous short rate. Since \(\beta_0\) alone is the
-      long-run level (\(\tau\to\infty\)), a negative \(\beta_1\) means the
-      short end sits below the long-run level: a normal, upward-sloping
-      curve. A positive \(\beta_1\) means the short end sits above the
-      long-run level: an inverted curve. The sign of \(\beta_1\) is
-      therefore a direct, literal readout of the curve's overall tilt.
-    </div>
+    At the short end, \(y(0)=\beta_0+\beta_1\). At the long end, the curve settles at \(\beta_0\). So a negative \(\beta_1\) puts the short end below the long-run level: a normal, upward-sloping curve. A positive \(\beta_1\) puts it above: an inverted curve.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. What new flexibility does Svensson's \(\beta_3,\lambda_2\) term add over plain Nelson-Siegel, and what real curve feature motivates adding it?</summary>
     <div class="tl-answer">
-      Plain Nelson-Siegel's curvature term is mathematically capable of
-      producing exactly one hump or dip. Svensson adds a second curvature
-      term, structurally identical but built on its own decay parameter
-      \(\lambda_2\), which lets the fitted curve have two independent humps
-      at two different maturities. This matters when the real curve genuinely
-      has a hump and a dip — for example, pricing that reflects near-term
-      hikes, then cuts further out, then a long end that turns back up (a
-      simple rise-then-fall hike-then-cut curve is only one hump) — a shape plain Nelson-Siegel cannot represent well no
-      matter how its four parameters are tuned.
-    </div>
+    Plain Nelson-Siegel can draw only one hump or dip. Svensson adds a second curvature term with its own decay \(\lambda_2\), so the curve can have two, at different maturities. You need that when the market prices near-term hikes, then cuts, and then the long end turns back up. A simple rise and fall is only one hump, so it does not need Svensson.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. Why is fitting Nelson-Siegel or Svensson to observed bond yields a nonlinear least-squares problem rather than something solved with ordinary linear regression?</summary>
     <div class="tl-answer">
-      For a fixed, known value of \(\lambda\), the model is linear in
-      \(\beta_0,\beta_1,\beta_2\) (and \(\beta_3\) in Svensson) — it's just a
-      weighted sum of fixed loading functions. But \(\lambda\) itself is also
-      unknown and needs to be estimated from the data, and it appears inside
-      an exponential and a division, which ordinary linear regression cannot
-      handle. The full problem — estimating the betas and \(\lambda\)
-      jointly — is therefore nonlinear, has no closed-form solution, and must
-      be solved with an iterative numerical optimizer.
-    </div>
+    With \(\lambda\) fixed, the model is a weighted sum of fixed loadings, so it is linear in the betas. But \(\lambda\) usually has to be estimated too, and it sits inside an exponential and a division, which linear regression cannot handle. Finding the betas and \(\lambda\) together has no closed-form answer, so a computer searches for it step by step.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. A fitted Svensson curve doesn't exactly reprice the bonds used to fit it — is that a red flag, or evidence of a mispriced bond to trade against the curve?</summary>
     <div class="tl-answer">
-      Neither, generally. Unlike a bootstrap, a parametric fit was never built
-      to reprice every input bond exactly — it was built to capture the
-      curve's overall shape smoothly and stably using only a handful of
-      parameters, which is a fundamentally different goal from an exact
-      interpolation. A small residual between the fitted curve and any one
-      bond's actual yield is the normal, expected cost of that trade-off.
-      Treating that residual as a real arbitrage opportunity is trading
-      fitting noise, not a genuine market inefficiency, unless it's confirmed
-      through independent means (e.g. a genuinely stale quote, a real
-      liquidity premium, or a documented persistent basis) rather than just
-      reading it off the fit's own residual.
-    </div>
+    Neither, usually. A parametric fit was built to capture the overall shape with a few numbers, not to match every bond. Small gaps are the expected cost, and trading them is trading fitting noise. You would need separate evidence of a real cause, such as a stale quote, a genuine liquidity premium or a documented lasting gap.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Charles R. Nelson and Andrew F. Siegel, <em>"Parsimonious Modeling of Yield Curves,"</em> Journal of Business, 1987 — the original paper introducing the four-parameter form derived above.</li>
-    <li>Lars E. O. Svensson, <em>"Estimating and Interpreting Forward Interest Rates: Sweden 1992-1994,"</em> NBER Working Paper No. 4871, 1994 — the extension adding the second curvature term and decay parameter.</li>
-    <li>Francis X. Diebold and Canlin Li, <em>"Forecasting the Term Structure of Government Bond Yields,"</em> Journal of Econometrics, 2006 — the widely cited dynamic extension treating the fitted betas as forecastable time series.</li>
-    <li>Refet S. Gürkaynak, Brian Sack, and Jonathan H. Wright, <em>"The U.S. Treasury Yield Curve: 1961 to the Present,"</em> <em>Journal of Monetary Economics</em>, 2007 (Federal Reserve Board FEDS working paper 2006-28) — documents the Fed's own Svensson-family fitted Treasury curve dataset referenced in the scenario above.</li>
+    <li>
+    Charles R. Nelson and Andrew F. Siegel, <em>"Parsimonious Modeling of Yield Curves,"</em> Journal of Business, 1987: the original four-parameter paper.
+  </li>
+    <li>
+    Lars E. O. Svensson, <em>"Estimating and Interpreting Forward Interest Rates: Sweden 1992-1994,"</em> NBER Working Paper No. 4871, 1994: adds the second hump and its decay parameter.
+  </li>
+    <li>
+    Francis X. Diebold and Canlin Li, <em>"Forecasting the Term Structure of Government Bond Yields,"</em> Journal of Econometrics, 2006: forecasts the fitted betas as time series.
+  </li>
+    <li>
+    Refet S. Gürkaynak, Brian Sack, and Jonathan H. Wright, <em>"The U.S. Treasury Yield Curve: 1961 to the Present,"</em> <em>Journal of Monetary Economics</em>, 2007 (Federal Reserve Board FEDS working paper 2006-28): the Fed's Svensson-family Treasury curve described in the scenario above.
+  </li>
   </ul>
   </details>
 
@@ -1114,8 +851,8 @@
 
     var slopeDesc = b1 < -0.05 ? 'upward-sloping (short end below long-run level)' :
       (b1 > 0.05 ? 'inverted (short end above long-run level)' : 'flat');
-    var humpDesc = Math.abs(b2) < 0.1 ? 'essentially no hump' :
-      (b2 > 0 ? 'a hump in the belly of the curve' : 'a dip (inverted hump) in the belly');
+    var humpDesc = Math.abs(b2) < 0.1 ? 'almost no curvature' :
+      (b2 > 0 ? 'positive curvature, which lifts the middle of the curve' : 'negative curvature, which lowers the middle of the curve');
     shapeReadout.textContent = 'Shape: ' + slopeDesc + ', with ' + humpDesc + '.';
   }
 

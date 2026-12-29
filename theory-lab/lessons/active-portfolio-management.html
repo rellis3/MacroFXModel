@@ -17,13 +17,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Advanced Portfolio Construction · Portfolio Construction 4 of 4</div>
   <h1 class="tl-title">Active Portfolio Management</h1>
-  <p class="tl-dek">Alpha vs. Beta Separation showed how to pull a return stream apart into a market bet and a residual. This lesson asks the next question: how good is that residual, really — and is there even a way for the "average active dollar" to win at all?</p>
+  <p class="tl-dek">
+    The Alpha vs. Beta Separation lesson split a return into a market bet and a residual. This lesson asks how good that residual is, and whether the average active dollar can win at all.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT — theory only<!-- DESK:START -->, no manager, forecast series or portfolio in this repo has an IR, IC, breadth or Active Share computed for it<!-- DESK:END --></span>
-    <span>~27 min read</span>
+    <span>~21 min read</span>
     <span>Prereqs: Alpha vs. Beta Separation, Sharpe/Sortino/Calmar &amp; the Deflated Sharpe Ratio, Factor-Based Portfolio Construction</span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -38,12 +39,24 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>The <strong>Information Ratio</strong>, \(IR = \alpha/\omega\), is the Sharpe ratio's benchmark-relative cousin: excess return over a chosen <em>benchmark</em>, divided by <em>tracking error</em> (the volatility of that excess return) — not excess return over cash divided by total volatility.</li>
-      <li>The <strong>Information Coefficient</strong> \(IC\) is the raw per-forecast skill number — the correlation between what a manager predicted and what actually happened. In practice an \(IC\) of just 0.05–0.10 is considered genuinely good.</li>
-      <li>The <strong>Fundamental Law of Active Management</strong>, \(IR \approx IC \times \sqrt{BR}\), says a modest edge repeated across many <em>independent</em> bets compounds into a strong aggregate Information Ratio — the same logic that makes a diversified portfolio's Sharpe ratio beat any single position's. The trap: breadth (\(BR\)) means independent bets, and correlated bets are not independent bets, no matter how many trade tickets they generate.</li>
-      <li><strong>Active Share</strong> (Cremers &amp; Petajisto) measures how different a portfolio's <em>holdings</em> are from its benchmark's; <strong>tracking error</strong> measures how different its <em>returns</em> have been. These are not the same axis, and a portfolio can score high on one and low on the other — the mismatch is often the most useful diagnostic in the whole lesson.</li>
-      <li>The mandatory honest caveat: before costs, the average actively-managed dollar's return <em>must</em> equal the market's return, because active managers collectively hold the market portfolio — a pure accounting identity (Sharpe, 1991), not a claim about anyone's skill. After costs, the average active dollar underperforms. Everything else here is about finding the manager on the right side of that split, not proof that doing so is easy.</li>
-      <li><strong>Real-world episode:</strong> in the August 2007 "quant quake", quant equity funds with thousands of positions each found their books overlapped, so one fund's forced unwind made every "independent" bet lose at once and effective breadth collapsed toward one.<!-- DESK:START --> On this desk's seven USD crosses, breadth is too thin to detect a realistic edge (underpowered).<!-- DESK:END --></li>
+      <li>
+    The <strong>Information Ratio</strong>, \(IR = \alpha/\omega\), is return over a chosen <em>benchmark</em> divided by <em>tracking error</em>, the volatility of that excess return. It is the Sharpe ratio measured against a benchmark instead of cash.
+  </li>
+      <li>
+    The <strong>Information Coefficient</strong>, \(IC\), is skill per forecast: the correlation between what was predicted and what happened. An \(IC\) of just 0.05–0.10 is considered good.
+  </li>
+      <li>
+    The <strong>Fundamental Law</strong>, \(IR \approx IC \times \sqrt{BR}\), says a small edge repeated over many <em>independent</em> bets adds up. The trap: correlated bets are not independent, however many trades you place.
+  </li>
+      <li>
+    <strong>Active Share</strong> measures how different a portfolio's <em>holdings</em> are from its benchmark's. <strong>Tracking error</strong> measures how different its <em>returns</em> have been. A portfolio can be high on one and low on the other.
+  </li>
+      <li>
+    Before costs, the average active dollar <em>must</em> earn the market's return. After costs it earns less. This is accounting (Sharpe, 1991), not a comment on anyone's skill.
+  </li>
+      <li>
+    <strong>Real-world episode:</strong> in the August 2007 "quant quake", funds with thousands of positions found their books overlapped. One large unwind made the "independent" bets lose together.<!-- DESK:START --> On this desk's seven USD crosses, breadth is too thin to detect a realistic edge (underpowered).<!-- DESK:END -->
+  </li>
     </ul>
   </div>
 
@@ -106,28 +119,10 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    The Alpha vs. Beta Separation lesson built the tool for splitting any return
-    stream into a market bet (beta, cheap and hedgeable) and a residual (alpha,
-    the part actually worth paying for). It stopped there, at the split itself —
-    it never asked how to judge whether a given alpha is <em>good</em>, or how a
-    manager who repeats small, imperfect calls many times over can still end up
-    with a strong track record. That's the gap this lesson fills: once alpha is
-    isolated, how skilled does a manager have to be, per call, to produce a
-    given level of risk-adjusted outperformance, and how many independent calls
-    does that manager actually need to make?
+    The Alpha vs. Beta Separation lesson split a return into beta (cheap, and can be hedged) and alpha (the part worth paying for). It did not say how to judge whether an alpha is <em>good</em>. That needs two numbers: how skilled a manager is on each call, and how many independent calls they make.
   </p>
   <p>
-    It also introduces a second, entirely different lens on the same question —
-    not "how much better did the returns look," but "how different are the
-    actual holdings." Two portfolios can report the same tracking error against
-    a benchmark yet be built in completely opposite ways: one from a handful of
-    concentrated, high-conviction stock or currency picks, the other from a
-    benchmark-hugging position with one large factor tilt layered on top.
-    Telling those two apart — and knowing which one you're actually paying an
-    active fee for — is the second half of this lesson, and it closes with the
-    single most important caveat in the whole topic: a rigorous accounting
-    identity that says the average active dollar cannot win before costs, and
-    must lose after them.
+    There is a second way to look at a manager: how different are the actual <em>holdings</em>? Two funds can have the same tracking error, one from many distinctive picks, the other from a benchmark-like book with one large bet on top. You want to know which one you are paying for. The lesson ends with the main caveat: the average active dollar cannot beat the market.
   </p>
 
   <div class="tl-box intuition">
@@ -135,23 +130,8 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>A weather forecaster doesn't need to be right every day</h3>
     <p>
-      Imagine a forecaster who predicts, every single trading day for a year,
-      whether tomorrow will be slightly better or slightly worse than average
-      for a given currency pair. On any one day, that forecaster is barely
-      better than a coin flip — maybe right 52% of the time instead of 50%.
-      That's a tiny edge, and useless if it's the only call being made. But
-      repeat that tiny edge across 250 trading days, on genuinely independent
-      information each time, and the accumulated record starts to look
-      unmistakably skilled — not because any single call got much better, but
-      because the noise in 250 small, uncorrelated bets washes out while the
-      tiny edge keeps compounding. That's the entire intuition behind the
-      Fundamental Law below: skill per bet (\(IC\)) and number of independent
-      bets (\(BR\)) trade off against each other, and a manager can build a
-      strong track record from either a rare high-conviction insight or a
-      large number of small, genuinely uncorrelated ones. The catch — and it's
-      a catch that trips up real portfolios constantly — is that "independent"
-      is doing all the work in that sentence, not "many."
-    </p>
+    Imagine a forecaster who says each day whether a currency pair will do slightly better or worse than average. She is right 52% of the time instead of 50%. On one day that edge is almost useless. Over 250 days, with fresh information each time, the good and bad luck partly cancels while the small edge keeps adding up. So a strong record can come from a few very good calls or from many slightly good ones. But the calls must be <em>independent</em>. "Many" is not enough.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 02</span></div>
@@ -184,38 +164,14 @@
       <div class="tl-step-body">
         <h4>The Information Ratio — risk-adjusted skill against a benchmark</h4>
         <p>
-          Where the Sharpe ratio measures excess return over <em>cash</em> per
-          unit of <em>total</em> volatility, the Information Ratio measures
-          excess return over a chosen <em>benchmark</em> per unit of the
-          volatility of that excess return alone:
-        </p>
+    The Sharpe ratio measures return over <em>cash</em> per unit of <em>total</em> volatility. The Information Ratio measures return over a chosen <em>benchmark</em> per unit of the volatility of that gap:
+  </p>
         <div class="tl-math">\[ IR = \frac{\alpha}{\omega} \]</div>
-        <div class="tl-eq-break">
-          <div class="tl-eq-chip c1"><code>IR</code><span>Information Ratio — risk-adjusted skill at beating this specific benchmark</span></div>
-          <div class="tl-eq-chip c2"><code>α</code><span>annualized benchmark-relative excess return</span></div>
-          <div class="tl-eq-chip c3"><code>ω</code><span>(omega) tracking error — annualized std. dev. of that excess return</span></div>
-        </div>
+        
         <p>
-          Contrast this directly with the Sharpe ratio,
-          \(S = (r_p - r_f)/\sigma_p\), covered in the Sharpe, Sortino, Calmar
-          &amp; the Deflated Sharpe Ratio lesson: Sharpe is
-          <strong>benchmark-agnostic</strong> — it only asks whether a
-          portfolio beat cash, using the portfolio's <em>total</em> volatility
-          as the denominator. The Information Ratio is explicitly
-          <strong>benchmark-relative</strong> — it asks whether a portfolio
-          beat a specific comparison (an index, a peer group, a passive
-          allocation), using only the volatility of the <em>gap</em> between
-          the two as the denominator. A manager can have a mediocre Sharpe
-          ratio (their total portfolio wasn't especially smooth) while still
-          having an excellent Information Ratio (whatever bumpiness there was,
-          it consistently beat the benchmark) — the two ratios are answering
-          genuinely different questions, not two versions of the same one.
-        </p>
+    Here \(\alpha\) is the yearly return over the benchmark and \(\omega\) is the tracking error. The Sharpe ratio, \(S = (r_p - r_f)/\sigma_p\), asks "did I beat cash, given how bumpy my whole ride was?" The Information Ratio asks "did I beat my yardstick, given how bumpy the gap to it was?" A manager can have a mediocre Sharpe ratio and still an excellent Information Ratio.
+  </p>
 
-        <div class="tl-eli5">
-          <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-          <p>The Sharpe ratio asks "did I beat just sitting in cash, given how bumpy my whole ride was." The Information Ratio asks a narrower, different question: "did I beat this one specific yardstick I said I'd be measured against, given how bumpy the gap between me and that yardstick was." You could be a smooth investor overall but a mediocre yardstick-beater, or a bumpy investor overall who still consistently edges out the yardstick — they're genuinely not measuring the same thing.</p>
-        </div>
       </div>
     </div>
     <div class="tl-step">
@@ -223,32 +179,14 @@
       <div class="tl-step-body">
         <h4>The Information Coefficient — raw skill per forecast</h4>
         <p>
-          The Information Coefficient is the correlation between a manager's
-          forecasted returns (or scores, rankings, signals) and the returns
-          that were subsequently realized:
-        </p>
+    The Information Coefficient is the correlation between a manager's forecasts (or scores, or rankings) and the returns that followed:
+  </p>
         <div class="tl-math">\[ IC = \operatorname{corr}(\text{forecast},\, \text{realized return}) \]</div>
-        <div class="tl-eq-break">
-          <div class="tl-eq-chip c1"><code>IC</code><span>Information Coefficient — a correlation, so it runs from −1 to +1</span></div>
-          <div class="tl-eq-chip c4"><code>+1</code><span>forecasts perfectly ranked the realized outcomes</span></div>
-          <div class="tl-eq-chip c4"><code>0</code><span>forecasts carried no information at all about what actually happened</span></div>
-        </div>
+        
         <p>
-          \(IC\) is the single most sobering number in active management: it
-          is a correlation over an entire universe of forecasts, not a
-          per-trade win rate, and in practice an \(IC\) of just
-          <strong>0.05 to 0.10</strong> is considered genuinely good — a
-          working professional forecasting edge, not a rounding error. That
-          concrete number matters for what follows, because it's the input
-          the Fundamental Law multiplies by \(\sqrt{BR}\): a manager never
-          needs anywhere close to \(IC=0.5\) to build a strong track record,
-          provided \(BR\) is large enough and genuinely independent.
-        </p>
+    It runs from −1 to +1, and 0 means the forecasts carried no information. It is a correlation over all the forecasts, not a win rate. In practice an \(IC\) of just <strong>0.05 to 0.10</strong> is considered good, professional-level skill. A manager never needs anything like \(IC=0.5\), as long as there are enough independent bets.
+  </p>
 
-        <div class="tl-eli5">
-          <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-          <p>Imagine grading a weather forecaster not on "did they nail tomorrow's exact temperature," but on "across a whole year of forecasts, did their guesses lean the right direction even slightly more often than random chance." A tiny lean in the right direction, repeated across hundreds of calls, is what a "good" IC of 0.05–0.10 actually looks like — it sounds unimpressively small, but it's real, professional-grade skill, not noise.</p>
-        </div>
       </div>
     </div>
     <div class="tl-step">
@@ -256,33 +194,14 @@
       <div class="tl-step-body">
         <h4>The Fundamental Law of Active Management</h4>
         <p>
-          Grinold &amp; Kahn's Fundamental Law connects the two numbers above
-          to the Information Ratio through <em>breadth</em> — the number of
-          independent bets made per year:
-        </p>
+    Grinold and Kahn's Fundamental Law links skill to the Information Ratio through <em>breadth</em>, \(BR\), the number of independent bets made per year:
+  </p>
         <div class="tl-math">\[ IR \approx IC \times \sqrt{BR} \]</div>
-        <div class="tl-eq-break">
-          <div class="tl-eq-chip c1"><code>IR</code><span>the resulting Information Ratio</span></div>
-          <div class="tl-eq-chip c2"><code>IC</code><span>skill per forecast — how good each individual call is</span></div>
-          <div class="tl-eq-chip c3"><code>BR</code><span>breadth — the number of statistically independent bets made per year</span></div>
-        </div>
+        
         <p>
-          The \(\sqrt{BR}\) term is the same diversification arithmetic behind
-          why a portfolio of many uncorrelated positions has a higher Sharpe
-          ratio than any one position alone: uncorrelated noise partially
-          cancels across bets while a genuine, repeated edge does not, so the
-          signal-to-noise ratio improves with the square root of the number of
-          independent trials. A manager doesn't need a rare, high-conviction
-          insight to post a strong Information Ratio — modest skill (\(IC
-          \approx 0.05\text{–}0.10\)), applied across enough truly independent
-          calls, compounds into a respectable \(IR\) the same way many small,
-          uncorrelated positions compound into a respectable portfolio Sharpe.
-        </p>
+    This is why a portfolio of many uncorrelated positions has a higher Sharpe ratio than any one of them. The noise in separate bets partly cancels, while a real, repeated edge does not. So the ratio improves with the square root of the number of independent bets. Four times the breadth doubles the ratio.
+  </p>
 
-        <div class="tl-eli5">
-          <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-          <p>A forecaster who's only slightly better than a coin flip on any single call can still build an impressively good track record — as long as they make that same slightly-better-than-a-coin-flip call many, many times, on genuinely separate, unrelated situations. The catch is "genuinely separate": if all your calls are secretly the same bet wearing different outfits, repeating it 50 times doesn't give you 50 independent shots — it gives you one bet dressed up 50 ways.</p>
-        </div>
       </div>
     </div>
     <div class="tl-step">
@@ -290,35 +209,19 @@
       <div class="tl-step-body">
         <h4>Active Share — a holdings-based measure, not a return-based one</h4>
         <p>
-          Everything above is built from a portfolio's <em>returns</em>.
-          Active Share, from Cremers &amp; Petajisto (2009), instead measures
-          how different the actual <em>holdings</em> are from the benchmark's:
-        </p>
+    Everything so far uses a portfolio's <em>returns</em>. Active Share, from Cremers and Petajisto (2009), looks at its <em>holdings</em>. Add up the gaps between the portfolio's weight \(w_{p,i}\) and the benchmark's weight \(w_{b,i}\) in each holding \(i\), then halve the total:
+  </p>
         <div class="tl-math">\[ \text{Active Share} = \frac{1}{2}\sum_{i} \left| w_{p,i} - w_{b,i} \right| \]</div>
-        <div class="tl-eq-break">
-          <div class="tl-eq-chip c1"><code>w_p,i</code><span>the portfolio's weight in holding i</span></div>
-          <div class="tl-eq-chip c2"><code>w_b,i</code><span>the benchmark's weight in that same holding i</span></div>
-          <div class="tl-eq-chip c4"><code>1/2</code><span>prevents double counting — every overweight elsewhere is exactly offset by an underweight</span></div>
-        </div>
+        
         <p>
-          Active Share runs from 0% (holdings identical to the benchmark, a
-          literal index fund) to 100% (zero overlap with the benchmark at
-          all). It is a fundamentally different axis from tracking error:
-          tracking error is a statistical property of the <em>return
-          series</em>, computed with no knowledge of what's actually held;
-          Active Share is a mechanical property of the <em>positions
-          themselves</em>, computed with no reference to how those positions'
-          returns behaved. Two portfolios can post identical tracking error
-          against a benchmark while holding almost completely different
-          instruments, and two portfolios can hold almost identical positions
-          while producing very different tracking error — the divergence
-          between the two measures is the single most useful diagnostic this
-          lesson has to offer, developed fully in the chart below.
-        </p>
+    The half stops double counting, because every overweight is matched by an underweight somewhere else. Active Share runs from 0% (identical to the benchmark) to 100% (no overlap). Tracking error knows nothing about what is held; Active Share knows nothing about how it performed. So two portfolios can have the same tracking error with very different holdings, or similar holdings with very different tracking error. The chart below shows the four combinations.
+  </p>
 
         <div class="tl-eli5">
           <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-          <p>Two students can get the exact same final grade (tracking error) in totally different ways — one by studying completely different material from the syllabus, the other by studying almost exactly the syllabus with one small extra topic tacked on. Active Share is like checking their actual notebooks (the holdings) instead of just their grade (the returns) — it tells you whether a fund is genuinely doing something different, or just quietly hugging the benchmark with one big side bet.</p>
+          <p>
+    Two students get the same grade (tracking error). One studied completely different material; the other studied the syllabus plus one extra topic. Active Share checks their notebooks (the holdings), not just their grade (the returns).
+  </p>
         </div>
       </div>
     </div>
@@ -335,24 +238,6 @@
     correlation-adjusted opportunity set supports.
   </div>
 
-  <div class="tl-formula-parts">
-    <div class="tl-fp blue">
-      <div class="tl-fp-term">IR = α / ω</div>
-      <div class="tl-fp-name">Information Ratio</div>
-      <div class="tl-fp-desc">Benchmark-relative excess return per unit of tracking error</div>
-    </div>
-    <div class="tl-fp amber">
-      <div class="tl-fp-term">IR ≈ IC × √BR</div>
-      <div class="tl-fp-name">Fundamental Law</div>
-      <div class="tl-fp-desc">Per-forecast skill, compounded across independent bets</div>
-    </div>
-    <div class="tl-fp green">
-      <div class="tl-fp-term">AS = ½Σ|w_p,i − w_b,i|</div>
-      <div class="tl-fp-name">Active Share</div>
-      <div class="tl-fp-desc">How different the holdings are from the benchmark's, 0–100%</div>
-    </div>
-  </div>
-
   <div class="tl-symbols"><table>
     <tr><td>\(IR\)</td><td>Information Ratio — annualized benchmark-relative excess return divided by tracking error.</td></tr>
     <tr><td>\(\alpha\)</td><td>Annualized excess return over the chosen benchmark (not over cash — contrast with Sharpe's \(r_p - r_f\)).</td></tr>
@@ -367,7 +252,9 @@
   </table></div>
 
   <div class="tl-chart">
-    <div class="tl-chart-label">Active Share × tracking error — a 2×2 that most manager due-diligence skips</div>
+    <div class="tl-chart-label">
+    Active Share × tracking error: four kinds of fund
+  </div>
     <svg viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A 2 by 2 diagram with Active Share (holdings-based distinctiveness) on the horizontal axis and tracking error (return-based distinctiveness) on the vertical axis, defining four portfolio archetypes: low Active Share and low tracking error is a closet index fund; low Active Share and high tracking error is closet indexing with large factor or beta timing bets; high Active Share and low tracking error is concentrated individual picks with benchmark-like aggregate risk; high Active Share and high tracking error is a genuinely concentrated high-conviction active bet">
       <rect x="90" y="40" width="230" height="240" style="fill:var(--red-bg);opacity:.55"/>
       <rect x="320" y="40" width="230" height="240" style="fill:var(--purple-bg);opacity:.55"/>
@@ -407,15 +294,8 @@
       <text x="435" y="134" fill="var(--text2)" font-size="10.5" text-anchor="middle">concentrated active management.</text>
     </svg>
     <div class="tl-chart-caption">
-      Active Share (horizontal) is computed from the <em>positions</em>;
-      tracking error (vertical) is computed from the <em>return series</em> —
-      two independent axes that can and do diverge. The bottom-left and
-      top-left quadrants are both dangerous for an allocator paying an active
-      fee, but for opposite reasons: bottom-left is a fund doing almost
-      nothing different at all, while top-left is a fund whose apparent
-      "activeness" is really just a factor or beta timing bet layered on an
-      otherwise benchmark-like book.
-    </div>
+    Active Share (horizontal) comes from the <em>positions</em>. Tracking error (vertical) comes from the <em>returns</em>. If you pay an active fee, both left-hand boxes are a problem. Bottom-left does almost nothing different from the benchmark. Top-left looks active, but it is a benchmark-like book with one or two large bets on top.
+  </div>
   </div>
 
   <div class="tl-box example">
@@ -423,38 +303,19 @@
     <div class="tl-box-label">Worked example</div>
     <h3>Part 1 — checking the Fundamental Law's arithmetic</h3>
     <p>
-      A manager's forecasts have an estimated \(IC = 0.10\) — at the top of
-      the "genuinely good" range. The manager re-ranks 9 G10 currency pairs
-      once per quarter, giving \(9 \times 4 = 36\) nominal forecasts per year;
-      taken at face value as fully independent bets, \(BR = 36\). The
-      Fundamental Law then predicts:
-    </p>
+    A manager's \(IC\) is 0.10, the top of the "good" range. She re-ranks 9 G10 currency pairs once a quarter, so \(9 \times 4 = 36\) forecasts a year. If all are independent, \(BR = 36\) and the law predicts:
+  </p>
     <div class="tl-math">\[ IR \approx IC \times \sqrt{BR} = 0.10 \times \sqrt{36} = 0.10 \times 6 = 0.60 \]</div>
     <p>
-      Checking this is internally consistent with the \(IR=\alpha/\omega\)
-      definition: an annualized benchmark-relative excess return of
-      \(\alpha = 3.0\%\) against a tracking error of \(\omega = 5.0\%\) gives
-      \(IR = 3.0/5.0 = 0.60\) — the same number, arrived at two different
-      ways, which is exactly the point of the Fundamental Law: it connects
-      the return-based \(IR\) to the forecast-based \(IC\) and \(BR\) that
-      produced it.
-    </p>
+    The return side agrees. An excess return of \(\alpha = 3.0\%\) on a tracking error of \(\omega = 5.0\%\) gives \(IR = 3.0/5.0 = 0.60\). The law links that return-based number to the skill and breadth behind it.
+  </p>
     <p>
-      The <strong>caveat immediately applies</strong>: \(BR=36\) only holds if
-      those 36 quarterly calls are genuinely independent. If the manager's
-      rankings are really one dominant "dollar strength vs. weakness" view
-      applied across 9 correlated G10 crosses, the true breadth could be
-      closer to \(BR=4\) (one independent view, refreshed quarterly) than
-      \(BR=36\) — which would predict \(IR \approx 0.10 \times \sqrt{4} =
-      0.20\), a much less impressive number than 0.60. Nothing about the
-      arithmetic itself flags this — only checking the actual correlation
-      structure of the 9 pairs' forecasts does.
-    </p>
+    <strong>The catch:</strong> \(BR=36\) needs 36 independent calls. If the rankings are really one "strong dollar or weak dollar" view spread over 9 correlated pairs, breadth could be nearer \(BR=4\): one view, refreshed quarterly. Then \(IR \approx 0.10 \times \sqrt{4} = 0.20\). The formula cannot warn you. You have to check how correlated the forecasts are.
+  </p>
     <h3>Part 2 — computing Active Share for a 6-name toy portfolio</h3>
     <p>
-      A macro FX sleeve is benchmarked against a G10 currency-exposure index.
-      Its portfolio weights and the benchmark's weights across six positions:
-    </p>
+    A currency portfolio is measured against a G10 currency index. These are the weights in six positions:
+  </p>
     <div class="tl-symbols"><table>
       <tr><td>EUR</td><td>Portfolio 40% · Benchmark 25% · \(|w_p-w_b|=15\)</td></tr>
       <tr><td>JPY</td><td>Portfolio 10% · Benchmark 20% · \(|w_p-w_b|=10\)</td></tr>
@@ -464,21 +325,12 @@
       <tr><td>Rest of G10</td><td>Portfolio 10% · Benchmark 10% · \(|w_p-w_b|=0\)</td></tr>
     </table></div>
     <p>
-      Both sets of weights sum to 100% (40+10+15+25+0+10 = 100 for the
-      portfolio; 25+20+15+15+15+10 = 100 for the benchmark). Summing the
-      absolute differences: \(15+10+0+10+15+0 = 50\). Active Share is half of
-      that sum:
-    </p>
+    Both sets of weights add up to 100%. The gaps add up to \(15+10+0+10+15+0 = 50\). Active Share is half of that:
+  </p>
     <div class="tl-math">\[ \text{Active Share} = \frac{1}{2}(50) = 25\% \]</div>
     <p>
-      A 25% Active Share is, on its own, a fairly modest number — this sleeve
-      is holding real over/underweights in EUR, JPY, AUD and CAD, but three
-      of six positions (GBP and "Rest of G10") sit exactly on the benchmark.
-      Whether 25% counts as "active enough" depends entirely on what tracking
-      error this same portfolio produced — which is precisely the second axis
-      the 2×2 above exists to check, not something the holdings-based number
-      alone can answer.
-    </p>
+    25% is fairly modest. The portfolio is over or underweight in EUR, JPY, AUD and CAD, while two of the six positions (GBP and "Rest of G10") match the benchmark. To judge whether that is "active enough" you also need its tracking error, the other axis of the chart above.
+  </p>
   </div>
 
   <div class="tl-fade">
@@ -503,13 +355,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>The Fundamental Law, live — change any input below</h3>
     <p>
-      Starts on Part 1's exact numbers. Edit the skill, the number of
-      instruments re-ranked, or how often they're re-ranked, and both the
-      implied breadth and the predicted Information Ratio recalculate
-      instantly — a fast way to feel how much of an impressive-looking
-      \(IR\) is really coming from \(IC\) versus from an assumption of
-      independence across bets.
-    </p>
+    Starts on Part 1's numbers. Change the skill, the number of pairs, or how often they are re-ranked. Watch how much of a good-looking \(IR\) comes from skill and how much from assuming the bets are independent.
+  </p>
     <div class="tl-predict" data-answer="0.20" data-tol="0.02">
       <div class="tl-predict-q"><strong>Predict first.</strong> Keep \(IC = 0.10\). Suppose the nine pairs are really one dollar view, so there is one independent call, re-ranked four times a year. What Information Ratio does the law predict? Lock in a guess, then set the pairs field to 1 below to check.</div>
       <div class="tl-predict-reveal"><p><strong>0.20.</strong> Breadth falls from \(9 \times 4 = 36\) to \(1 \times 4 = 4\), so \(IR \approx 0.10 \times \sqrt{4} = 0.20\). A ninefold drop in breadth cuts the ratio only threefold, because of the square root, but it is still a third of what the headline promised. Now try \(IC = 0.30\) with breadth 4: that is the skill you would need to get back to 0.60.</p></div>
@@ -543,108 +390,74 @@
     <div class="tl-box-label">Real-world trading scenario</div>
     <h3>An allocator's due diligence turns up a closet indexer</h3>
     <p>
-      An allocation committee is reviewing "Fund X," a G10 FX fund charging a
-      full active management fee. On the surface the numbers look reasonable:
-      a multi-year Information Ratio of roughly 0.3 against its stated
-      benchmark, with a tracking error of about 3% — not spectacular, but not
-      obviously a red flag either. The committee's first pass, using only
-      \(IR\) and \(\omega\), would likely wave the fund through.
-    </p>
+    A committee is reviewing "Fund X", a G10 currency fund that charges a full active fee. Its Information Ratio is about 0.3 over several years, with a tracking error of about 3%. Nothing looks wrong. On those two numbers alone, the committee would probably approve it.
+  </p>
     <p>
-      As a second, independent check, the committee requests Fund X's actual
-      quarter-end holdings and computes Active Share against the same
-      benchmark — the same \(\tfrac{1}{2}\sum|w_{p,i}-w_{b,i}|\) calculation
-      as the worked example above, just run on the fund's real position file.
-      The result comes back at 18% — deep in the low-Active-Share range. Fund
-      X's modest 3% tracking error, it turns out, is being generated almost
-      entirely by one persistent overweight to a single high-beta currency,
-      sitting on top of a book that otherwise looks close to the benchmark
-      itself.
-    </p>
+    As a second check, the committee asks for the fund's actual quarter-end holdings and works out Active Share, using the same sum as Part 2. It comes back at 18%, which is low. Almost all of the 3% tracking error comes from one lasting overweight in a single high-beta currency. The rest of the book looks much like the benchmark.
+  </p>
     <p>
-      That's the bottom-left/top-left boundary from the 2×2 above in
-      practice: a fund with return-based numbers that look like modest,
-      plausible active management is, on a holdings basis, close to a passive
-      position with one factor bet layered on top — "closet indexing," in
-      Cremers &amp; Petajisto's own term for exactly this pattern, discovered
-      only because the committee checked a <em>holdings-based</em> measure
-      that a returns-only review would never have surfaced.
-    </p>
+    This is the left-hand side of the chart above: returns that look like modest active management, from a nearly passive book with one bet on top. Cremers and Petajisto call it "closet indexing". A review of returns alone would have missed it.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>It actually happened: August 2007, when a thousand bets turned out to be one</h2>
   <p>
-    The breadth trap above is usually told as a small-scale mistake: one manager counting five correlated currency
-    positions as five bets. In August 2007 it happened at the scale of an industry, to funds that held thousands of
-    positions each and had built their whole case on \(\sqrt{BR}\).
+    The breadth trap is usually told as one manager counting five correlated positions as five bets. In August 2007 it happened to a whole industry, to funds holding thousands of positions each.
   </p>
 
   <div class="tl-story" id="story-1">
     <div class="tl-story-label">It actually happened</div>
     <h3>The quant quake: maximum breadth on paper, one bet in practice</h3>
     <p>
-      By 2007, quantitative long/short equity funds were the purest commercial application of the Fundamental Law.
-      Their pitch was exactly \(IR \approx IC \times \sqrt{BR}\): a small edge per stock (an \(IC\) in the range this
-      lesson calls genuinely good), applied across thousands of names, long the ones the model liked and short the ones
-      it didn't, with market beta hedged out. On paper the breadth was enormous, so a modest per-stock edge was supposed
-      to compound into a steady, high Information Ratio.
-    </p>
+    By 2007, quantitative long/short equity funds were the purest commercial use of the Fundamental Law. They took a small edge per stock and applied it to thousands of names. They bought the ones the model liked, sold short the ones it did not, and hedged out the market. On paper the breadth was enormous, so a small edge was supposed to add up to a steady, high Information Ratio.
+  </p>
     <p>
-      The problem was that many of these funds ranked stocks on similar ideas: value, momentum, earnings quality,
-      short-term reversal. So their books overlapped. In the week of 6 August 2007, with subprime losses spreading
-      through credit markets, many of them suffered sudden, severe losses over a few days, losses that had little to do
-      with the direction of the broad market. Goldman Sachs's Global Equity Opportunities fund was reported to have lost
-      roughly 30% in early August, and on 13 August Goldman and outside investors put $3 billion into it.
-      Goldman's finance chief described the moves as 25-standard-deviation events, several days in a row.
-    </p>
+    But many of these funds ranked stocks on similar ideas: value, momentum, earnings quality, short-term reversal. So their books overlapped. In the week of 6 August 2007, with subprime losses spreading through credit markets, many lost heavily over a few days, and the losses had little to do with the direction of the broad market. Goldman Sachs's Global Equity Opportunities fund was reported to have lost roughly 30% in early August. On 13 August Goldman and outside investors put $3 billion into it. Goldman's finance chief described the moves as 25-standard-deviation events, several days in a row.
+  </p>
     <p>
-      The best-documented account, by Amir Khandani and Andrew Lo, offers a hypothesis rather than a proven fact: at
-      least one large fund unwound a quant equity book quickly, probably to raise cash or cut risk after losses
-      elsewhere. Its selling pushed down the stocks that similar funds were long and pushed up the ones they were
-      short. Those funds took losses, hit their own risk limits, and had to sell the same positions too. Prices
-      rebounded sharply on Friday 10 August, after many had already cut. (The same week, told as a mean-reversion
-      story, is in <a href="ou-mean-reversion.html">Ornstein-Uhlenbeck &amp; Mean Reversion</a>.)
-    </p>
+    The best-documented account, by Amir Khandani and Andrew Lo, is a hypothesis, not a proven fact. At least one large fund sold a quant equity book quickly, probably to raise cash or cut risk after losses elsewhere. That pushed down the stocks similar funds owned and pushed up the ones they were short. Those funds lost money, hit their risk limits, and had to cut the same positions. Prices rebounded sharply on Friday 10 August, after many had already cut. (The same week, told as a mean-reversion story, is in <a href="ou-mean-reversion.html">Ornstein-Uhlenbeck &amp; Mean Reversion</a>.)
+  </p>
     <p style="margin-bottom:0">
-      What it cost, in this lesson's terms: thousands of positions that were supposed to be independent draws of a
-      small edge turned out to share one hidden factor, "what crowded quant funds own." For a few days the \(IC\) on
-      that whole book was sharply negative <em>at the same time on every name</em>, which is precisely what independent
-      bets are never supposed to do. Effective breadth collapsed toward one.
-    </p>
+    In this lesson's terms, thousands of "independent" positions shared one hidden factor: being what crowded quant funds own. For a few days the \(IC\) was sharply negative <em>across the whole book at the same time</em>. Effective breadth collapsed toward one.
+  </p>
   </div>
 
   <div class="tl-chain">
-    <div class="tl-chain-link shock"><b>Shock · credit turmoil</b>Subprime losses spread; a large fund (hypothesised) needs cash or less risk</div>
+    <div class="tl-chain-link shock">
+    <b>Shock · credit turmoil</b>Subprime losses spread; a large fund (hypothesised) needs cash or less risk
+  </div>
     <div class="tl-chain-arrow">→</div>
-    <div class="tl-chain-link"><b>That fund</b>Forced to unwind its most liquid book fast: a quant long/short equity portfolio</div>
+    <div class="tl-chain-link">
+    <b>That fund</b>Quickly unwinds its easiest book to sell: quant long/short equity
+  </div>
     <div class="tl-chain-arrow">→</div>
-    <div class="tl-chain-link concept"><b>★ This lesson · breadth</b>Other quant funds held overlapping longs and shorts, so thousands of "independent" bets were one crowded bet</div>
+    <div class="tl-chain-link concept">
+    <b>★ This lesson · breadth</b>Other quant funds hold the same longs and shorts, so thousands of bets are really one
+  </div>
     <div class="tl-chain-arrow">→</div>
-    <div class="tl-chain-link"><b>Their risk managers</b>Losses hit limits, so they were forced to cut the same positions, deepening the move</div>
+    <div class="tl-chain-link">
+    <b>Their risk managers</b>Losses hit limits, forcing cuts in the same positions
+  </div>
     <div class="tl-chain-arrow">→</div>
-    <div class="tl-chain-link end"><b>Outcome</b>Days of severe losses, a sharp rebound on 10 August, and many funds out before it</div>
+    <div class="tl-chain-link end">
+    <b>Outcome</b>Days of severe losses, then a sharp rebound on 10 August that many missed
+  </div>
   </div>
   <p>
-    The link marked ★ is this lesson's concept. \(BR\) is a count of <em>independent</em> bets, and independence was
-    measured on calm data inside each fund. Nobody's risk model held the one factor that tied all the funds together:
-    each other.
+    The link marked ★ is this lesson's idea. Each fund measured independence on calm data from its own book. Nobody's risk model held the factor that tied them together: each other.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Lots of kids each flipped a thousand slightly lucky coins and felt very safe, because a thousand coins can't all land wrong at once. But they had all borrowed their coins from the same box, and when one kid had to give his back in a hurry, everyone's coins started landing wrong together. A thousand coins from one box is really one coin.</p>
+    <p>
+    Lots of kids each flipped a thousand slightly lucky coins and felt safe, because a thousand coins can't all land wrong at once. But all the coins came from the same box. When one kid had to give his back in a hurry, everyone's coins started landing wrong together. A thousand coins from one box is really one coin.
+  </p>
   </div>
 
   <h3>Where the textbook version breaks</h3>
   <p>
-    The Fundamental Law assumes the bets are independent and that \(IC\) is a stable property of the forecaster. August
-    2007 broke both. Correlation between positions was estimated within each fund, on history in which the crowding
-    factor rarely moved, and it went close to one across funds once forced selling started. And \(IC\) is not stationary:
-    in a liquidation the same signal that earned a small positive edge for years turned sharply negative on every name at
-    once. A related long-run fact sits under this lesson's zero-sum floor: S&amp;P's SPIVA scorecards have shown for
-    years that most actively managed US equity funds trail their benchmark over long horizons after fees, which is
-    Sharpe's arithmetic showing up in the data.
+    The law assumes the bets are independent and that \(IC\) is stable. August 2007 broke both. Correlations had been measured on history in which the crowding factor rarely moved, and they went close to one once forced selling began. And a signal that had earned a small edge for years turned sharply negative on every name at once. Costs matter too. S&amp;P's SPIVA scorecards have shown for years that most actively managed US equity funds trail their benchmark over long horizons after fees.
   </p>
 
   <!-- DESK:START -->
@@ -655,7 +468,7 @@
     primaries within noise, largest improvement +0.26 Sharpe against a Bonferroni bar of +1.04. <strong>5.7 years out
     of sample on 7 USD crosses gives a Sharpe SE of 0.41 and a minimum detectable improvement of about +1.4</strong>,
     while the literature sizes these overlays at +0.1 to +0.3. This is the Fundamental Law read backwards: with this
-    little breadth, a genuinely good \(IC\) cannot be told apart from zero in any realistic history.</span>
+    little breadth, a genuinely good \(IC\) cannot be told apart from zero in any realistic history. <em>A code audit on 2026-10-31 did not confirm this result, so treat it as unverified.</em></span>
   </div>
   <!-- DESK:END -->
 <!-- DESK:START --><div class="tl-desktool">🛠 On the desk: <a href="../../rank-ic.html">Rank-IC diagnostic</a> measures the \(IC\) of the desk's own scores against forward outcomes, in and out of sample: the first input to \(IR \approx IC\sqrt{BR}\).</div><!-- DESK:END -->
@@ -669,20 +482,7 @@
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-    Institutional manager selection teams use \(IR\), \(IC\) and Active Share
-    as three separate, complementary due-diligence checks rather than a
-    single combined score. \(IR\) answers "did this manager beat the stated
-    benchmark, per unit of the risk taken to do it." \(IC\), where a manager's
-    raw forecast history is available, answers the more fundamental "is there
-    real, positive skill in the individual calls, independent of how
-    concentrated or sized the resulting bets happened to be." And Active
-    Share answers a question neither return-based number can: "is the fee
-    being paid for a genuinely different portfolio, or for a benchmark-like
-    book with a name attached." The Fundamental Law connects the first two —
-    a plausible \(IR\) can come from either rare high-conviction skill or
-    many small, independent edges, and knowing which one a manager is
-    actually running matters for whether that \(IR\) is likely to persist as
-    market conditions change.
+    Teams that choose managers use three separate checks. \(IR\) asks: did this manager beat the benchmark, for the risk taken to do it? \(IC\), when past forecasts are available, asks: is there real skill in the individual calls? Active Share asks: is the fee paying for a different portfolio, or for a benchmark-like one with a name on it? It also matters where an \(IR\) comes from. A few high-conviction calls and many small independent edges may not last equally well when markets change.
   </p>
 
   <div class="tl-solid blue">
@@ -706,50 +506,22 @@
     doing so is easy or common<!-- DESK:START -->, or that this repo has identified one<!-- DESK:END -->.
   </div>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Picture a pizza that's already been completely divided among everyone at the table — the average slice size, by definition, is just one divided by the number of people, no matter who's "better" at getting pizza. Investing works the same way before fees: since every single share of every company has to be owned by someone, the average actively-managed dollar's return can't beat the market — it has to exactly equal it, purely because of how the ownership adds up. Once you subtract the cost of trying, the average active dollar actually does worse than just holding everything passively.</p>
-  </div>
-
   <div class="tl-box pitfall">
     <div class="tl-icon-badge red">⚠️</div>
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where active management measurement goes wrong in practice</h3>
     <p>
-      <strong>Counting correlated bets as independent ones.</strong> As
-      flagged in the solid callout above, inflating \(BR\) by treating five
-      correlated positions as five independent bets is the single most common
-      misapplication of the Fundamental Law — it makes a target \(IR\) look
-      achievable with far less real skill than the strategy's true,
-      correlation-adjusted opportunity set can support.
-    </p>
+    <strong>Counting correlated bets as independent.</strong> This is the most common misuse of the Fundamental Law. Treating five correlated positions as five bets makes a target \(IR\) look reachable with far less skill than it really needs.
+  </p>
     <p>
-      <strong>A high Information Ratio over a short history barely means
-      anything.</strong> The same short-track-record problem the Sharpe,
-      Sortino, Calmar &amp; the Deflated Sharpe Ratio lesson raises for a
-      headline Sharpe number applies identically to \(IR\) — a handful of
-      quarters of strong benchmark-relative performance is close to
-      indistinguishable from noise, and that lesson's minimum-track-record
-      discussion is the right place to check how many observations are
-      actually needed before trusting a reported ratio at all.
-    </p>
+    <strong>Trusting a high Information Ratio from a short history.</strong> A few good quarters are close to indistinguishable from noise. The Sharpe, Sortino, Calmar &amp; the Deflated Sharpe Ratio lesson shows how to work out how long a record you need.
+  </p>
     <p>
-      <strong>Conflating tracking error with Active Share.</strong> They
-      answer different questions and can diverge sharply, as the 2×2 above
-      shows — a low tracking error does not imply benchmark-like holdings,
-      and a high Active Share does not imply large realized return deviation.
-      Checking only one of the two, as is common in practice, misses exactly
-      the closet-indexing pattern the scenario above is built around.
-    </p>
+    <strong>Mixing up tracking error and Active Share.</strong> Low tracking error does not prove benchmark-like holdings, and high Active Share does not prove large return gaps. Checking only one misses cases like Fund X.
+  </p>
     <p>
-      <strong>Forgetting the zero-sum floor.</strong> A positive \(IR\) or a
-      high Active Share are descriptive facts about a specific manager over a
-      specific history — neither one repeals the accounting identity above.
-      The base rate for "the average active dollar, after costs" is
-      underperformance, and any specific manager's numbers need to clear that
-      bar convincingly, on genuinely out-of-sample history, before being
-      treated as the exception.
-    </p>
+    <strong>Forgetting the starting odds.</strong> After costs, the average active dollar underperforms. A good \(IR\) or a high Active Share describes one manager over one stretch of history. Treat a manager as the exception only when the out-of-sample evidence is convincing.
+  </p>
   </div>
 
   <div class="tl-drill" data-date="2007-08-08">
@@ -768,15 +540,31 @@
   <div class="tl-section-mark"><span>Section 05</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>IR is Sharpe's benchmark-relative cousin.</strong> \(IR=\alpha/\omega\) measures skill at beating a specific benchmark using tracking error as the denominator, not skill at beating cash using total volatility.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>An IC of 0.05–0.10 is genuinely good.</strong> The Information Coefficient is a correlation over an entire forecast universe, not a per-trade win rate — real, useful skill looks small on this scale.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The Fundamental Law, \(IR\approx IC\times\sqrt{BR}\), lets modest skill compound.</strong> Many small, independent edges can produce as strong an \(IR\) as one rare high-conviction insight — the worked example checks this arithmetic two ways and gets the same 0.60.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Breadth means independent bets, not trade count.</strong> Correlated positions inflate \(BR\) and make a target \(IR\) look far more achievable than the manager's true opportunity set supports — the single most common misapplication of this formula.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Active Share (holdings) and tracking error (returns) are different axes and can diverge.</strong> Low Active Share plus high tracking error is a classic closet-indexing signature that a returns-only review misses entirely.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>The zero-sum floor is an accounting identity, not an opinion.</strong> Before costs the average active dollar equals the market; after costs it must underperform (Sharpe, 1991) — every tool in this lesson is about finding the exception, not proof that exceptions are common.</span></div>
-    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>Crowding turns breadth into one bet (August 2007).</strong> Quant equity funds with thousands of positions each held overlapping books; when one large unwind started, the "independent" bets all lost together.<!-- DESK:START --> On this desk's seven USD crosses, breadth is so thin that a realistic improvement can't be detected at all (fx-factor-book-v2, UNDERPOWERED: minimum detectable +1.4 Sharpe vs a realistic +0.1 to +0.3).<!-- DESK:END --></span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>IR is the Sharpe ratio against a benchmark.</strong> \(IR=\alpha/\omega\): return over the benchmark, divided by tracking error.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>An IC of 0.05–0.10 is good.</strong> It is a correlation over all the forecasts, not a win rate, so real skill looks small.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>\(IR\approx IC\times\sqrt{BR}\) lets modest skill add up.</strong> In the example, 0.10 × √36 = 0.60, the same as 3.0% / 5.0%.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Breadth means independent bets, not trade count.</strong> Nine pairs that are one dollar view give an IR of 0.20, not 0.60.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Check holdings as well as returns.</strong> Low Active Share with high tracking error is a sign of closet indexing plus one big bet.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>The average active dollar earns the market's return before costs and less after them.</strong> That is accounting, not opinion (Sharpe, 1991).</span>
+  </div>
+    <div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>Crowding turns breadth into one bet.</strong> In August 2007, quant funds with thousands of overlapping positions all lost together.<!-- DESK:START --> On this desk's seven USD crosses, breadth is so thin that a realistic improvement can't be detected at all (fx-factor-book-v2, UNDERPOWERED: minimum detectable +1.4 Sharpe vs a realistic +0.1 to +0.3).<!-- DESK:END --></span>
+  </div>
     <!-- DESK:START -->
-    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>Not built or validated in this repo.</strong> No manager, forecast series, or portfolio here has an \(IR\), \(IC\), breadth, or Active Share number actually computed against real data.</span></div>
+    <div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>Not built or validated in this repo.</strong> No manager, forecast series or portfolio here has had these numbers computed on real data.</span>
+  </div>
     <!-- DESK:END -->
   </div>
 
@@ -784,35 +572,53 @@
   <h2>Self-test</h2>
   <details class="tl-quiz">
     <summary>Q1. How does the Information Ratio differ from the Sharpe ratio — both in what goes in the numerator and what goes in the denominator?</summary>
-    <div class="tl-answer">The Sharpe ratio's numerator is excess return over the risk-free rate, and its denominator is the portfolio's total volatility — it is benchmark-agnostic, only asking whether a portfolio beat cash. The Information Ratio's numerator is excess return over a specific chosen benchmark, and its denominator is tracking error — the volatility of that benchmark-relative excess return alone, not the portfolio's total volatility. IR answers "did this beat a specific comparison, per unit of the risk taken relative to it," which is a different question from Sharpe's "did this beat cash, per unit of total risk."</div>
+    <div class="tl-answer">
+    Sharpe divides return over <em>cash</em> by the portfolio's <em>total</em> volatility. The Information Ratio divides return over a chosen <em>benchmark</em> by tracking error, the volatility of that gap alone. So Sharpe asks "did this beat cash?" and IR asks "did this beat the benchmark?", each for the risk taken to do it.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. Why is an Information Coefficient of 0.05–0.10 described as "genuinely good" rather than weak?</summary>
-    <div class="tl-answer">IC is a correlation computed across an entire universe of forecasts, not a per-trade accuracy rate — it measures whether forecasted rankings, on average, line up even slightly better than chance with what actually happened, across potentially hundreds of individual calls. A correlation that small is easy to dismiss as noise by intuition, but the Fundamental Law shows that a small, real, repeated edge compounds into a meaningful Information Ratio once enough independent bets are made — so 0.05–0.10 represents real, professional-grade forecasting skill, not a rounding error.</div>
+    <div class="tl-answer">
+    IC is a correlation over all the forecasts, not a win rate. It asks whether predictions line up with outcomes a little better than chance. The Fundamental Law shows that a small, real edge repeated over enough independent bets gives a meaningful Information Ratio. So 0.05–0.10 is professional-level skill.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. In the worked example, IC=0.10 and BR=36 gives IR≈0.60. What independently checks that this number is consistent, and why does that check matter?</summary>
-    <div class="tl-answer">The check is computing IR directly from IR=α/ω using the illustrative α=3.0% and ω=5.0%, giving 3.0/5.0=0.60 — the same value the Fundamental Law predicted from IC and BR alone. It matters because it demonstrates the Fundamental Law is not an independent, separately-fitted formula — it is an approximation that connects the forecast-level statistics (IC, BR) to the return-level statistics (α, ω) that they, in aggregate, produce.</div>
+    <div class="tl-answer">
+    Work out IR from returns instead: α/ω = 3.0/5.0 = 0.60, the same value. It matters because the law is not a separate score. It is an approximation that links forecast-level numbers (IC, BR) to the return-level numbers (α, ω) they produce.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. Why would treating a manager's 9 correlated G10 currency positions as 9 independent bets overstate their predicted Information Ratio?</summary>
-    <div class="tl-answer">The Fundamental Law's √BR term only produces a genuine noise-cancellation benefit when the bets are actually statistically independent — if all 9 positions move together during, say, a dollar-strength regime, their combined outcome behaves much more like a single large bet than nine small, uncorrelated ones. Plugging in BR=36 (treating each of the 9 pairs' 4 quarterly calls as independent) when the true independent breadth is closer to BR=4 overstates the predicted IR substantially (0.60 vs. roughly 0.20 in the worked example), because the formula has no way to detect that the bets weren't actually independent — that check has to be done separately, on the correlation structure of the forecasts themselves.</div>
+    <div class="tl-answer">
+    The √BR term only helps when the noise in separate bets cancels, and that needs independence. If all 9 pairs move with the dollar, they behave like one large bet. Using BR=36 when true breadth is nearer 4 gives an IR of 0.60 instead of roughly 0.20. The formula cannot detect this, so you must check the correlation of the forecasts yourself.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. A fund reports a modest, plausible Information Ratio and tracking error. Why might a due-diligence team still want to compute its Active Share separately?</summary>
-    <div class="tl-answer">Tracking error and Active Share are independent axes — tracking error is computed purely from the return series, with no reference to what is actually held, while Active Share is computed purely from the holdings, with no reference to how those holdings' returns behaved. A fund can generate a given tracking error either from broad, genuinely different individual positions or from a benchmark-like book with one or two large factor/beta bets layered on top — the return-based numbers alone cannot distinguish between those two very different portfolios, but Active Share, computed on the actual position file, can. This is exactly how the "closet indexing" pattern in the scenario above gets uncovered.</div>
+    <div class="tl-answer">
+    Tracking error comes only from returns; Active Share comes only from holdings. The same tracking error can come from many genuinely different positions, or from a benchmark-like book with one or two large bets on top. Returns alone cannot tell these apart. Active Share can, and that is how Fund X was caught.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q6. Why does Sharpe's zero-sum result hold regardless of whether active managers, on average, are skilled or unskilled?</summary>
-    <div class="tl-answer">It follows purely from the definition of "the market" as the sum of everything held by every investor. Passive investors, by construction, hold the market portfolio. Since every unit of every security must be held by someone, whatever is left over — held by everyone who is not passive — must, in aggregate, also equal the market portfolio; there is nothing else for it to be. That means the average active dollar's return equals the market's return before any costs are subtracted, purely as an accounting identity about who holds what, with no assumption anywhere in the derivation about whether any individual manager is skilled. Costs then push the average active dollar's return below the average passive dollar's, since passive investing has minimal costs by comparison.</div>
+    <div class="tl-answer">
+    It follows from what "the market" means: everything held by everyone. Passive investors hold the market portfolio, so what is left for active investors, taken together, must be the market portfolio too. Their average return before costs is therefore the market's return, whatever their skill. Active investing costs more, so after costs the average active dollar falls behind the average passive one.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Richard C. Grinold &amp; Ronald N. Kahn, <em>Active Portfolio Management</em>, 2nd ed., McGraw-Hill, 1999 — the primary source for the Information Ratio, Information Coefficient and the Fundamental Law of Active Management used throughout this lesson.</li>
-    <li>William F. Sharpe, "The Arithmetic of Active Management," <em>Financial Analysts Journal</em>, 47(1), 7-9, 1991 — the source for the zero-sum accounting identity in the mandatory honest-framing box: before costs, the average active dollar's return equals the market's; after costs, it must underperform.</li>
-    <li>Martijn Cremers &amp; Antti Petajisto, "How Active Is Your Fund Manager? A New Measure That Predicts Performance," <em>Review of Financial Studies</em>, 22(9), 3329-3365, 2009 — the source for the Active Share measure and the closet-indexing pattern discussed in the scenario above.</li>
+    <li>
+    Richard C. Grinold &amp; Ronald N. Kahn, <em>Active Portfolio Management</em>, 2nd ed., McGraw-Hill, 1999: the main source for the Information Ratio, Information Coefficient and Fundamental Law.
+  </li>
+    <li>
+    William F. Sharpe, "The Arithmetic of Active Management," <em>Financial Analysts Journal</em>, 47(1), 7-9, 1991: why the average active dollar matches the market before costs and trails it after.
+  </li>
+    <li>
+    Martijn Cremers &amp; Antti Petajisto, "How Active Is Your Fund Manager? A New Measure That Predicts Performance," <em>Review of Financial Studies</em>, 22(9), 3329-3365, 2009: the source for Active Share and closet indexing.
+  </li>
   </ul>
   </details>
 

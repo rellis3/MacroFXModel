@@ -23,10 +23,12 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">How Markets Talk to Each Other · Lesson 4 of 5</div>
   <h1 class="tl-title">What the Yield Curve Says About Growth</h1>
-  <p class="tl-dek">The yield curve is the bond market's best guess at where interest rates are going, plus a fee for waiting. That makes it a genuine reading of what the market <em>expects</em> — and a much shakier forecast of what will <em>happen</em>. This lesson teaches you to read the shape, and then shows exactly where the famous "inversion means recession" chain breaks in the data.</p>
+  <p class="tl-dek">
+    The yield curve is the bond market's best guess at where interest rates are going, plus a fee for waiting. It tells you what the market <em>expects</em>. It is a much weaker guide to what will <em>happen</em>.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT — explained here<!-- DESK:START -->; desk verdicts quoted where tested<!-- DESK:END --></span>
-    <span>~17 min read</span>
+    <span>~18 min read</span>
     <span>Prereqs: Bond Pricing &amp; YTM, Central Bank Policy</span>
   </div>
 
@@ -44,11 +46,21 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li><strong>A long yield ≈ the average policy rate the market expects over its life + a term premium.</strong> So the curve's shape is, mostly, a picture of the expected path of rates.</li>
-      <li><strong>Upward-sloping</strong> = rates expected to rise or stay put, with growth and inflation holding up. <strong>Flat or inverted</strong> = cuts expected — usually because the market thinks the economy will slow.</li>
-      <li><strong>Inversions are usually made at the front end</strong>: the central bank hikes, the 2-year rises above the 10-year. <strong>Bull/bear steepening/flattening</strong> tells you which end moved and in which direction.</li>
-      <li><strong>Recessions are dated by the NBER, in hindsight</strong> — not by "two negative quarters".</li>
-      <!-- DESK:START --><li><strong>The desk's verdict on the trade: NULL.</strong> Ten inversion episodes since 1976; a recession followed within 24 months in 6 of 10 (60%, CI [31%, 83%]); forward Nasdaq did not separate from a matched control; and steepenings were followed by <em>worse</em> returns. The curve measures expectations. It is not a timing signal.</li><!-- DESK:END -->
+      <li>
+    <strong>A long yield ≈ the average policy rate the market expects over its life + a term premium</strong> (a fee for locking money away).
+  </li>
+      <li>
+    <strong>Sloping up</strong> means rates are expected to rise or stay put. <strong>Flat or inverted</strong> means cuts are expected, usually because the market thinks the economy will slow.
+  </li>
+      <li>
+    <strong>Most inversions start at the short end</strong>: the central bank raises rates and the 2-year yield climbs above the 10-year.
+  </li>
+      <li>
+    <strong>US recessions are dated by the NBER, in hindsight</strong>, not by "two negative quarters".
+  </li>
+      <!-- DESK:START --><li>
+    <strong>The desk's test found no trade:</strong> it was banked null, then reopened as too small to settle. Of ten inversions since 1976, 6 were followed by a recession within 24 months (60%, CI [31%, 83%]), and the Nasdaq afterwards did not separate from a matched control.
+  </li><!-- DESK:END -->
     </ul>
   </div>
 
@@ -129,22 +141,10 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    "The yield curve has inverted" is one of the most quoted lines in markets,
-    and usually arrives attached to "...so a recession is coming". This
-    sequence has been about how markets talk to each other: the
-    <a href="domino-chain-cross-asset.html">domino chain</a> across assets,
-    <a href="investor-mood-forced-selling.html">investor mood and forced
-    selling</a>, and <a href="vix-uncertainty-not-fear.html">the VIX as
-    uncertainty, not fear</a>. The Treasury curve is the market that speaks
-    most directly about the <em>economy</em>: it prices where the Fed will
-    take rates, and the Fed takes rates where it thinks growth and inflation
-    are going.
+    "The yield curve has inverted" usually comes with "...so a recession is coming". Earlier lessons covered the <a href="domino-chain-cross-asset.html">domino chain</a> across assets, <a href="investor-mood-forced-selling.html">investor mood and forced selling</a>, and <a href="vix-uncertainty-not-fear.html">the VIX as uncertainty, not fear</a>. The Treasury curve is the market that speaks most directly about the <em>economy</em>. It prices where the Fed will take rates, and that depends on growth and inflation.
   </p>
   <p>
-    The difference between those two sentences — "the curve shows what is
-    expected" and "the curve predicts what will happen" — is the whole lesson.
-    The first is true almost by construction.<!-- DESK:START --> The second is a claim this desk
-    has tested, and the result is in Section 05.<!-- DESK:END -->
+    "The curve shows what is expected" and "the curve predicts what will happen" are different claims. The first is true almost by construction.<!-- DESK:START --> The second has been tested on this desk, and the result is in Section 05.<!-- DESK:END -->
   </p>
 
   <div class="tl-box intuition">
@@ -152,24 +152,18 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>Lend for two years, or lend for ten?</h3>
     <p>
-      If you lend to the US government for ten years, you could instead have
-      lent for two years and then re-lent at whatever rate exists in two years'
-      time. Investors compare the two, so the 10-year yield ends up close to
-      the average of the short rates people expect over the next ten years —
-      plus a little extra for locking money away and bearing the risk that
-      rates jump.
-    </p>
+    You can lend to the US government for ten years, or lend for two and then re-lend at whatever rate exists by then. Investors compare the two. So the 10-year yield ends up close to the average short rate people expect over ten years, plus a little extra for locking money away.
+  </p>
     <p style="margin-bottom:0">
-      So when the 10-year yields <em>less</em> than the 2-year, the market is
-      saying: "short rates are high now, and I expect them to be lower later."
-      Rates are usually cut when the economy weakens. That is why an inverted
-      curve is read as an expected slowdown. Notice the word: <em>expected</em>.
-    </p>
+    If the 10-year yields <em>less</em> than the 2-year, the market is saying: "short rates are high now, and I expect them to be lower later." Rates are usually cut when the economy weakens. That is why an inverted curve is read as an <em>expected</em> slowdown.
+  </p>
   </div>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>The yield curve is a line of prices for borrowing money for a short time, a medium time and a long time. Normally borrowing for longer costs more, so the line slopes up, like a slide. When the long end costs less than the short end, the line tips over. That means people think rates will come down later — usually because they think the economy will get weaker. It's a guess by lots of people at once, not a crystal ball.</p>
+    <p>
+    The curve is a line of prices for borrowing for a short, medium or long time. Longer normally costs more, so the line slopes up. When long borrowing costs less, the line tips over. People think rates will come down, usually because the economy will get weaker. It is a guess by lots of people at once, not a crystal ball.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 02</span></div>
@@ -201,64 +195,25 @@
   </div>
 
   <h3>1. A long yield is an expected path plus a premium</h3>
-  <div class="tl-math">
-    \[ y_n \;\approx\; \frac{1}{n}\sum_{i=0}^{n-1} \mathbb{E}_t\!\left[r_{t+i}\right] \;+\; TP_n \]
-  </div>
-  <div class="tl-formula-parts">
-    <div class="tl-fp blue">
-      <div class="tl-fp-term">y<sub>n</sub></div>
-      <div class="tl-fp-name">The n-year yield</div>
-      <div class="tl-fp-desc">A point on the curve — the 2-year, the 10-year</div>
-    </div>
-    <div class="tl-fp green">
-      <div class="tl-fp-term">(1/n)ΣE[r]</div>
-      <div class="tl-fp-name">Expected path</div>
-      <div class="tl-fp-desc">The average policy rate the market expects over n years</div>
-    </div>
-    <div class="tl-fp amber">
-      <div class="tl-fp-term">TP<sub>n</sub></div>
-      <div class="tl-fp-name">Term premium</div>
-      <div class="tl-fp-desc">Extra yield for duration risk. Not observed; model-estimated; can be negative</div>
-    </div>
-  </div>
+
   <p>
-    The 2-year yield is dominated by the next few Fed meetings, which is why
-    it is often called the market's vote on policy. The 10-year mixes a long
-    expected path with a term premium that QE, inflation uncertainty and
-    government bond supply all push around (see
-    <a href="qe-qt-balance-sheet.html">QE and QT</a>). That second piece is
-    the main reason the curve can mislead: a flat curve can mean "cuts
-    expected" or simply "term premium squeezed".
+    The first two steps of the build-up give the rule: a yield is the expected path plus a term premium. The 2-year yield depends mostly on the next few Fed meetings. The 10-year mixes a long expected path with a premium that central-bank bond buying (QE), inflation worries and government bond supply all push around (see <a href="qe-qt-balance-sheet.html">QE and QT</a>). So a flat curve can mislead: it may mean "cuts expected", or only "term premium squeezed".
   </p>
 
   <h3>2. Pulling the expected path out: forward rates</h3>
   <p>
-    Two yields give you the rate the market is implicitly locking in
-    <em>between</em> their maturities. Using simple annual compounding as an
-    approximation:
+    Two yields tell you the average rate implied for the years <em>between</em> them. Take what lending for \(n\) years earns, take away what the first \(m\) years earn, and spread the rest over the years left. That is the \(f_{m\to n}\) formula in the build-up. It is an approximation that ignores compounding.
   </p>
-  <div class="tl-math">
-    \[ f_{m\to n} \;\approx\; \frac{n\,y_n - m\,y_m}{n-m} \]
-  </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>f(m→n)</code><span>the average rate implied for the years between m and n</span></div>
-    <div class="tl-eq-chip c2"><code>n·yₙ</code><span>total return locked in by lending for n years</span></div>
-    <div class="tl-eq-chip c3"><code>m·yₘ</code><span>the part already earned over the first m years</span></div>
-  </div>
+
   <p>
-    If the 5-year yields less than the 2-year, the forward rate for years 2–5
-    is <em>below</em> today's 2-year: the market is pricing cuts (before
-    allowing for any term premium inside the forward).
+    If the 5-year yields less than the 2-year, the forward rate for years 2–5 is <em>below</em> today's 2-year. The market is pricing cuts, before allowing for any term premium in the forward.
   </p>
 
   <h3>3. Slope measures: 2s10s and 3m10y</h3>
   <div class="tl-math">
     \[ \text{2s10s} = y_{10} - y_{2}, \qquad \text{3m10y} = y_{10} - y_{0.25} \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>2s10s</code><span>the most quoted slope; negative = inverted</span></div>
-    <div class="tl-eq-chip c4"><code>3m10y</code><span>the slope favoured in much of the academic recession work</span></div>
-  </div>
+  
   <div class="tl-symbols"><table>
     <tr><td>\(y_n\)</td><td>Yield on an \(n\)-year Treasury (\(y_{0.25}\) = 3-month bill).</td></tr>
     <tr><td>\(r_{t+i}\)</td><td>The short-term policy rate in year \(t+i\).</td></tr>
@@ -297,55 +252,55 @@
     <div class="tl-controls" id="yc-controls"></div>
     <div class="tl-readout">2s10s <b id="yc-2s10s">—</b> · 3m10y <b id="yc-3m10y">—</b> · implied 2y→5y forward <b id="yc-fwd">—</b></div>
     <div class="tl-readout">Change vs "before": Δ2y <b id="yc-d2">—</b> · Δ10y <b id="yc-d10">—</b> → <b id="yc-move">—</b></div>
-    <div class="tl-chart-caption">The presets are illustrative shapes, not historical curves. The slope, forward rate (\(f_{2\to5}\approx(5y_5-2y_2)/3\)) and move label are computed live from the sliders. The forward is the market's implied path <em>plus</em> any term premium — read a falling forward as "cuts priced", not as a promise.</div>
+    <div class="tl-chart-caption">
+    The presets are made-up shapes, not historical curves. The slope, the forward (\(f_{2\to5}\approx(5y_5-2y_2)/3\)) and the move label update as you drag the sliders. The forward is the expected path <em>plus</em> any term premium, so read a falling forward as "cuts priced", not as a promise.
+  </div>
   </div>
 
   <h3>4. Four ways the curve can change</h3>
   <p>
-    "Bull" means yields falling (bond prices rising); "bear" means yields
-    rising. "Steepening" means the 10-year minus the 2-year gets bigger;
-    "flattening" means it shrinks. Which end does most of the moving tells you
-    what is being repriced:
+    "Bull" means yields are falling (bond prices rising). "Bear" means yields are rising. "Steepening" means the 10-year minus the 2-year gets bigger, and "flattening" means it shrinks. The end that moves most tells you what is being repriced:
   </p>
   <div class="tl-compare">
     <div class="tl-compare-card green">
       <h4>Bull steepening</h4>
-      <p>Front end falls faster than the long end. The market is pricing rate cuts — often as the Fed starts easing, or as a slowdown is feared. Typical of the end of an inversion.</p>
+      <p>
+    The short end falls faster. The market is pricing rate cuts, often as the Fed starts easing or a slowdown is feared. Typical at the end of an inversion.
+  </p>
     </div>
     <div class="tl-compare-card amber">
       <h4>Bear steepening</h4>
-      <p>Long end rises faster. Stronger growth or inflation expectations, a rising term premium, or worries about bond supply and credibility — the front end is anchored by the Fed.</p>
+      <p>
+    The long end rises faster. Possible causes: stronger growth or inflation expected, a rising term premium, or worries about bond supply. The Fed holds the short end in place.
+  </p>
     </div>
     <div class="tl-compare-card purple">
       <h4>Bear flattening</h4>
-      <p>Front end rises faster. Hikes being priced. This is how most inversions are made: the Fed lifts the 2-year above the 10-year.</p>
+      <p>
+    The short end rises faster as rate rises are priced. Most inversions are made this way: the Fed lifts the 2-year above the 10-year.
+  </p>
     </div>
     <div class="tl-compare-card blue">
       <h4>Bull flattening</h4>
-      <p>Long end falls faster. Long-run growth or inflation expectations fading, or a rush into duration for safety, while the front end stays pinned.</p>
+      <p>
+    The long end falls faster. Long-run growth or inflation expectations are fading, or investors are rushing into long bonds for safety.
+  </p>
     </div>
   </div>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Think of the curve as a see-saw. If the short end goes up (the Fed raising rates), the see-saw tips flatter — and can tip all the way over. If the short end drops (the Fed cutting), it tips back steep. Watching which end moved tells you whether people are thinking about the Fed's next steps or about the far future.</p>
+    <p>
+    Think of a see-saw. The Fed raises rates and the short end goes up, so the see-saw tips flatter, and can tip right over. The Fed cuts and it tips back steep. Watch which end moved.
+  </p>
   </div>
 
   <h3>5. Who actually calls a recession</h3>
   <p>
-    In the US, recessions are dated by the <strong>National Bureau of Economic
-    Research's Business Cycle Dating Committee</strong>. It picks the month of
-    the peak and the month of the trough, judging the fall in activity on its
-    depth, how widely it spreads across the economy, and how long it lasts —
-    and it announces those dates in hindsight, typically many months after the
-    turning point. "Two consecutive quarters of falling GDP" is a newspaper
-    shorthand, not the definition. In 2022, the first estimates of GDP showed
-    two negative quarters in a row, and no recession was declared.
+    In the US, the <strong>National Bureau of Economic Research's Business Cycle Dating Committee</strong> does. It picks the month of the peak and the month of the trough by judging how deep, how widespread and how long the fall in activity was. It announces them in hindsight, typically many months later. "Two consecutive quarters of falling GDP" is newspaper shorthand. In 2022 the first GDP estimates showed two negative quarters in a row, and no recession was declared.
   </p>
   <p>
-    This matters for anyone trying to trade the curve: the thing it is said
-    to predict is only labelled after the fact. You cannot know, at the time,
-    whether you are in one.
+    So the thing the curve is said to predict is only labelled after the fact. At the time, you cannot know whether you are in one.
   </p>
 
   <div class="tl-box example">
@@ -364,7 +319,9 @@
         <div class="tl-step-num">2</div>
         <div class="tl-step-body">
           <h4>Slopes</h4>
-          <p>2s10s = 4.10 − 4.50 = <strong>−40bp</strong>. 3m10y = 4.10 − 5.30 = <strong>−120bp</strong>. Both inverted.</p>
+          <p>
+    2s10s = 4.10 − 4.50 = <strong>−40bp</strong>. 3m10y = 4.10 − 5.30 = <strong>−120bp</strong>. Both are inverted. (100bp, or basis points, is one percentage point.)
+  </p>
         </div>
       </div>
       <div class="tl-step">
@@ -372,14 +329,18 @@
         <div class="tl-step-body">
           <h4>The forward for years 2–5</h4>
           <div class="tl-math">\[ f_{2\to5} \approx \frac{5(4.00) - 2(4.50)}{3} = \frac{20 - 9}{3} \approx 3.67\% \]</div>
-          <p>The market is implicitly locking in an average of about 3.67% for years 2 to 5, well under today's 5.30% bill rate.</p>
+          <p>
+    The market is pricing an average of about 3.67% for years 2 to 5, well under today's 5.30% bill rate.
+  </p>
         </div>
       </div>
       <div class="tl-step">
         <div class="tl-step-num">4</div>
         <div class="tl-step-body">
           <h4>Take out a premium</h4>
-          <p style="margin-bottom:0">If the term premium in that forward is, say, +0.30%, the expected rate is nearer 3.37% — roughly two percentage points of cuts priced from the bill rate. If the premium is negative, as some model estimates were after years of QE, fewer cuts are priced than the raw forward suggests. Either way the curve is telling you what is <em>expected</em>; it says nothing about whether that expectation is right.</p>
+          <p style="margin-bottom:0">
+    If the term premium in that forward is, say, +0.30%, the expected rate is nearer 3.37%, roughly two percentage points of cuts from the bill rate. If the premium is negative, as some models estimated after years of QE, fewer cuts are priced than the forward suggests. Either way this is what is <em>expected</em>. It does not say the expectation is right.
+  </p>
         </div>
       </div>
     </div>
@@ -414,19 +375,25 @@
   <div class="tl-story" id="story-1">
     <div class="tl-story-label">It actually happened</div>
     <h3>2006–07: the textbook case, with a long fuse</h3>
-    <p>The Fed raised its target rate to 5.25% in June 2006 and held it there for over a year. Through much of 2006 and into 2007 the 2s10s curve sat flat or inverted. The curve had turned positive again by the middle of 2007, the Fed began cutting in September 2007, the stock market peaked in October 2007, and the NBER later dated the start of the recession to December 2007 — an announcement it made in December 2008, a full year after the fact. The curve was "right". But anyone who sold equities on the inversion gave up more than a year of rising prices first.</p>
+    <p>
+    The Fed raised its target rate to 5.25% in June 2006 and held it there for over a year. The 2s10s curve was flat or inverted through much of 2006 and into 2007, and positive again by mid-2007. The Fed began cutting in September 2007 and stocks peaked in October. The NBER dated the recession from December 2007, but only announced that in December 2008. The curve was "right". But anyone who sold equities on the inversion first missed more than a year of rising prices.
+  </p>
   </div>
 
   <div class="tl-story" id="story-2">
     <div class="tl-story-label">It actually happened</div>
     <h3>2022–24: the longest inversion — and no recession (as of writing)</h3>
-    <p>The Fed began hiking in March 2022 and raised rates faster than at any time in four decades. The 2s10s curve inverted in July 2022 and stayed inverted until around September 2024, when the Fed began cutting — the longest continuous 2s10s inversion in the series, and at its deepest, in 2023, around a full percentage point below zero, the deepest since the early 1980s. Recession forecasts were everywhere. The first GDP estimates for the first half of 2022 even showed two negative quarters. Yet the NBER declared no recession, unemployment stayed low, and, as of this writing, none has been dated to follow that inversion. It un-inverted through a <strong>bull steepening</strong>: the 2-year fell faster than the 10-year as cuts were priced.</p>
+    <p>
+    The Fed began raising rates in March 2022, faster than at any time in four decades. The 2s10s curve inverted in July 2022 and stayed inverted until around September 2024, when the Fed began cutting. It was the longest continuous inversion in the series. At its deepest, in 2023, it was around a full percentage point below zero, the deepest since the early 1980s. Recession forecasts were everywhere. Yet the NBER declared none, unemployment stayed low and, as of this writing, no recession has been dated to follow it. It ended with a <strong>bull steepening</strong>, as cuts were priced and the 2-year fell faster than the 10-year.
+  </p>
   </div>
 
   <div class="tl-story" id="story-3">
     <div class="tl-story-label">It actually happened</div>
     <h3>August 2019: right for the wrong reason</h3>
-    <p>The curve inverted briefly in August 2019. A recession did follow — beginning in February 2020, caused by a pandemic no bond market priced in 2019.<!-- DESK:START --> On the desk's own count, the Nasdaq-100 rose 48.5% over the year after that inversion.<!-- DESK:END --> "The curve called it" and "you could have traded it" are different sentences.</p>
+    <p>
+    The curve inverted briefly in August 2019. A recession began in February 2020, caused by a pandemic that no bond market priced in 2019.<!-- DESK:START --> On the desk's own count, the Nasdaq-100 rose 48.5% over the year after that inversion.<!-- DESK:END --> "The curve called it" and "you could have traded it" are different claims.
+  </p>
   </div>
 
   <p>The chain everyone tells<!-- DESK:START -->, and where the data says it breaks<!-- DESK:END -->:</p>
@@ -447,21 +414,11 @@
     <div class="tl-box-label">Real-world trading scenario</div>
     <h3>A morning note says "the curve just inverted — de-risk"</h3>
     <p>
-      Read it in three steps. <strong>Which end moved?</strong> If the 2-year
-      rose on a hawkish surprise (bear flattening), the curve is telling you
-      about the Fed's next meetings; if the 10-year fell on weak data (bull
-      flattening), it is telling you about long-run growth. <strong>What is
-      priced?</strong> Back out the 2→5 forward: how many cuts does it imply,
-      and how much of that could be a squeezed term premium?
-      <strong>What is it worth?</strong> As an equity timing signal, nothing<!-- DESK:START --> on this desk's own
-      test — ten episodes, no separation from a control<!-- DESK:END -->.
-    </p>
+    <strong>Which end moved?</strong> If the 2-year rose on a surprise from the Fed (bear flattening), the curve is telling you about the next meetings. If the 10-year fell on weak data (bull flattening), it is about long-run growth. <strong>What is priced?</strong> Work out the 2→5 forward. How many cuts does it imply, and could part of it be a squeezed term premium? <strong>What is it worth?</strong> As an equity timing signal, nothing has been shown<!-- DESK:START --> on this desk's own test: ten episodes, no separation from a control<!-- DESK:END -->.
+  </p>
     <p style="margin-bottom:0">
-      The honest note: "The curve is pricing cuts — the market expects a
-      slowdown. Historically that expectation has been wrong about four times
-      in ten, and the equity follow-through has not been distinguishable from
-      ordinary months." That is a description of expectations, not a trade.
-    </p>
+    An honest note would say: "The curve is pricing cuts, so the market expects a slowdown. In the past a recession did not follow within two years about four times in ten, and equity returns afterwards could not be told apart from ordinary months." That describes expectations. It is not a trade.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 04</span></div>
@@ -470,22 +427,30 @@
     <div class="tl-icard">
       <div class="tl-icon-badge blue">🏠</div>
       <h4>Rates people actually pay</h4>
-      <p>Very roughly: bill rates feed savings accounts and money funds; the 2- to 10-year area feeds car loans and business borrowing; the 10-year is the benchmark US mortgage rates trade at a spread to. The curve's shape is the shape of the economy's borrowing costs.</p>
+      <p>
+    Very roughly, bill rates feed savings accounts and money funds. The 2- to 10-year area feeds car loans and business borrowing. US mortgage rates are set at a spread to the 10-year.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">🗳️</div>
       <h4>The 2-year as a policy vote</h4>
-      <p>Traders read the 2-year (and futures on the policy rate) as the market's view of the next several meetings. A move in the 2-year after data is a repricing of the Fed.</p>
+      <p>
+    Traders read the 2-year, and futures on the policy rate, as the market's view of the next several meetings. When the 2-year moves after data, the market is repricing the Fed.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge amber">📐</div>
       <h4>Level, slope, curvature</h4>
-      <p>Most yield-curve moves decompose into three factors — everything up or down together, the slope changing, the middle bending. Curve trades (steepeners, flatteners, butterflies) bet on slope or curvature, not on direction.</p>
+      <p>
+    Most curve moves split into three parts: everything up or down together, the slope changing, and the middle bending. Curve trades (steepeners, flatteners, butterflies) bet on the slope or the bend, not on direction.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">🏦</div>
       <h4>Bank margins</h4>
-      <p>Banks borrow short and lend long, so a steeper curve tends to help their net interest margin and an inverted one squeezes it — one of the more mechanical routes from the curve to an equity sector.</p>
+      <p>
+    Banks borrow short and lend long. A steeper curve tends to help their profit margin on lending, and an inverted one squeezes it.
+  </p>
     </div>
   </div>
 
@@ -499,24 +464,14 @@
   <!-- DESK:START -->
   <div class="tl-verdict null" data-evidence="curve-inversion" data-evidence-date="2026-10-01">
     <span class="tl-verdict-tag">Desk test: nothing found</span>
-    <span><strong>curve-inversion — NULL for the tradeable half.</strong> 12,581 daily 10y–2y observations, 1976-06 to 2026-10, collapse to <strong>ten</strong> inversion episodes (the unit is the episode — one inversion contributes hundreds of days). Recession within 24 months followed <strong>6 of 10 — 60%, 95% CI [31%, 83%]</strong>, an interval that contains a coin flip; within 12 months only 3 of 10. Forward Nasdaq against a month-matched control: +3m −1.6% vs +2.2%, +6m −1.7% vs +5.7% (p=0.057), +12m +10.5% vs +13.0% (p=0.33). Leave-one-out passed (2008 is not carrying it). <strong>The mirror killed it: steepening episodes returned −1.1% at +12m on n=6 — worse than inversions</strong>, so curve shape is not what separates the periods.</span>
+    <span><strong>curve-inversion — NULL for the tradeable half.</strong> 12,581 daily 10y–2y observations, 1976-06 to 2026-10, collapse to <strong>ten</strong> inversion episodes (the unit is the episode — one inversion contributes hundreds of days). Recession within 24 months followed <strong>6 of 10 — 60%, 95% CI [31%, 83%]</strong>, an interval that contains a coin flip; within 12 months only 3 of 10. Forward Nasdaq against a month-matched control: +3m −1.6% vs +2.2%, +6m −1.7% vs +5.7% (p=0.057), +12m +10.5% vs +13.0% (p=0.33). Leave-one-out passed (2008 is not carrying it). <strong>The mirror killed it: steepening episodes returned −1.1% at +12m on n=6 — worse than inversions</strong>, so curve shape is not what separates the periods. <em>A code audit on 2026-10-31 reopened this test, so treat the result as not settled.</em></span>
   </div>
   <!-- DESK:END -->
 <!-- DESK:START -->  <p>
-    Three things to keep from that entry. First, the conditional is easy to
-    flip: nearly every recession was preceded by an inversion, but only 60% of
-    inversions were followed by a recession within two years, and four of ten
-    by none at all. Second, even the half that is real cannot be traded,
-    because the NBER dates recessions in arrears. Third, the one nominally
-    significant horizon moved from p=0.029 to p=0.057 on a cosmetic change to
-    how an episode end was labelled — fragility, not signal.
+    Three things to keep. First, do not flip the odds: nearly every recession was preceded by an inversion, but only 60% of inversions were followed by a recession within two years. Second, even the half that is real cannot be traded, because the NBER dates recessions late. Third, the one result that looked significant moved from p=0.029 to p=0.057 after a cosmetic change to how an episode's end was labelled. That is fragile.
   </p>
   <p>
-    Two neighbouring results point the same way: a 2-year shock of ±14bp in a
-    week was <strong>not</strong> followed by a more volatile FX week
-    (<code>front-end-shock</code>, banked null, reopened by a code audit 2026-10-31, not settled), and conditioning on what yields did
-    into a data release made a predictor <em>worse</em> than a shuffled
-    placebo (<code>priced-in-direction</code>, banked null, reopened by a code audit 2026-10-31, not settled).
+    Two related tests found nothing either. A 2-year shock of ±14bp in a week was <strong>not</strong> followed by a more volatile FX week (<code>front-end-shock</code>, banked null, reopened by a code audit 2026-10-31, not settled). Adding what yields did into a data release made a predictor <em>worse</em> than a shuffled placebo (<code>priced-in-direction</code>, banked null, reopened by a code audit 2026-10-31, not settled).
   </p><!-- DESK:END -->
 
   <!-- DESK:START -->
@@ -525,14 +480,8 @@
     <div class="tl-box-label">Where this connects to MacroFXModel</div>
     <h3>The curve is drawn; the inversion trade is banked as null</h3>
     <p style="margin-bottom:0">
-      The verdict is the <code>curve-inversion</code> entry in
-      <code>js/deskEvidence.js</code> (write-up in
-      <code>MD files/CURVE_INVERSION_PREREG.md</code>), built on FRED's
-      <code>T10Y2Y</code> and <code>USREC</code>. The dashboard's rates chapter
-      already shows eleven tenors with a level/slope/curvature split. The
-      mortgage link above is untestable here for now — the 30-year mortgage
-      rate series is not yet pulled.
-    </p>
+    The verdict is the <code>curve-inversion</code> entry in <code>js/deskEvidence.js</code> (write-up in <code>MD files/CURVE_INVERSION_PREREG.md</code>), built on FRED's <code>T10Y2Y</code> and <code>USREC</code>. The dashboard's rates chapter shows eleven tenors with a level/slope/curvature split. The mortgage link above cannot be tested here yet, because the 30-year mortgage rate series is not pulled.
+  </p>
   </div>
   <div class="tl-desktool">🛠 On the desk: <a href="../../rates.html">Rates &amp; Policy</a> charts the 2-, 10- and 30-year yields and the 2s10s and 2s30s slopes over three years, and <a href="../../yield-curve.html">Yield Curve</a> reads the 10-year minus short-rate slope per currency.</div>
   <!-- DESK:END -->
@@ -541,12 +490,19 @@
     <div class="tl-icon-badge red">⚠️</div>
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where the curve gets misread</h3>
-    <p><strong>Flipping the conditional.</strong> "Every recession was preceded by an inversion" (high P(inversion | recession)) is not "every inversion leads to a recession"<!-- DESK:START --> — on this desk's count, P(recession within 24m | inversion) is 60%, with an interval from 31% to 83%<!-- DESK:END -->.</p>
-    <p><strong>Ignoring the lag.</strong> In 2006–07, inversion came more than a year before the recession, and equities rose in between. In 2001, 2007 and 2020 the curve had already re-steepened by the time the recession began.</p>
-    <p><strong>Forgetting the term premium.</strong> QE compressed long-end term premia. A flat curve built on a squeezed premium says less about expected cuts than the same shape would have in the 1990s.</p>
-    <p style="margin-bottom:0"><strong>Treating "two negative quarters" as the definition.</strong> It is not; the NBER is. 2022 is the counter-example.</p>
+    <p>
+    <strong>Flipping the odds.</strong> "Every recession was preceded by an inversion" does not mean "every inversion leads to a recession"<!-- DESK:START -->: on this desk's count, a recession followed within 24 months 60% of the time, with an interval from 31% to 83%<!-- DESK:END -->.
+  </p>
+    <p>
+    <strong>Ignoring the lag.</strong> In 2006–07 the inversion came more than a year before the recession, and equities rose in between. In 2001, 2007 and 2020 the curve had already steepened again when the recession began.
+  </p>
+    <p>
+    <strong>Forgetting the term premium.</strong> QE squeezed it at the long end. A flat curve then says less about expected cuts than the same shape would have in the 1990s.
+  </p>
+    <p style="margin-bottom:0">
+    <strong>Treating "two negative quarters" as the definition.</strong> The NBER decides. 2022 is the counter-example.
+  </p>
   </div>
-
 
   <div class="tl-drill" data-date="2022-07">
     <div class="tl-drill-label">Scenario drill · July 2022</div>
@@ -565,42 +521,68 @@
   <div class="tl-section-mark"><span>Section 06</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>A yield ≈ expected policy path + term premium.</strong> The curve's shape is mostly the market's expected path of rates — a measurement of expectations.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Inversions are usually built at the front end.</strong> The Fed hikes, the 2-year rises above the 10-year, and forwards price cuts later.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Bull/bear × steepening/flattening tells you which end moved and why.</strong> The end of an inversion is usually a bull steepening as cuts arrive.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Recessions are NBER-dated in hindsight.</strong> "Two negative quarters" is shorthand, and what the curve "predicts" is labelled only after the fact.</span></div>
-    <!-- DESK:START --><div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>The inversion trade found nothing on this desk as run (curve-inversion: banked null, reopened by a code audit 2026-10-31 as underpowered on ten episodes, not settled).</strong> Never write that an inversion means equities fall: that is not shown either way.</span></div><!-- DESK:END -->
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>A yield ≈ expected policy path + term premium.</strong> The curve's shape is mostly the path of rates the market expects.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Inversions usually start at the short end.</strong> The Fed raises rates, the 2-year passes the 10-year, and forwards price cuts later.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Bull or bear, steepening or flattening, tells you which end moved.</strong> Inversions usually end with a bull steepening as cuts arrive.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Recessions are dated in hindsight by the NBER.</strong> You cannot know the outcome in time to trade it.</span>
+  </div>
+    <!-- DESK:START --><div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>The inversion trade found nothing on this desk as run (curve-inversion: banked null, reopened by a code audit 2026-10-31 as underpowered on ten episodes, not settled).</strong> Never write that an inversion means equities fall: that is not shown either way.</span>
+  </div><!-- DESK:END -->
   </div>
 
   <div class="tl-section-mark"><span>Section 07</span></div>
   <h2>Self-test</h2>
   <details class="tl-quiz">
     <summary>Q1. The 2-year is at 4.8% and the 5-year at 4.2%. What average rate is priced for years 2–5, and what does it suggest?</summary>
-    <div class="tl-answer">\(f_{2\to5}\approx(5\times4.2-2\times4.8)/3=(21-9.6)/3=3.8\%\). Lower than today's 2-year, so the market is pricing rate cuts over that window — before allowing for any term premium inside the forward.</div>
+    <div class="tl-answer">
+    \(f_{2\to5}\approx(5\times4.2-2\times4.8)/3=(21-9.6)/3=3.8\%\). That is below today's 2-year, so the market is pricing cuts over those years, before allowing for any term premium in the forward.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. The 2-year falls 30bp and the 10-year falls 10bp. Name the move and what it usually signals.</summary>
-    <div class="tl-answer">2s10s rises by 20bp with yields falling: a bull steepening. The front end is pricing cuts faster than the long end moves — typically the Fed starting, or being expected to start, easing.</div>
+    <div class="tl-answer">
+    The 2s10s slope rises by 20bp while yields fall: a bull steepening. The short end is pricing cuts faster than the long end moves, typically because the Fed is starting to ease or is expected to.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. Why is "the curve tells you a slowdown is expected" a safer statement than "the curve predicts a recession"?</summary>
-    <div class="tl-answer">The first is close to true by construction: an inverted forward curve is the market pricing lower rates later, which usually means it expects weaker growth. The second is a forecast claim, and the expectation has been wrong often<!-- DESK:START --> — on the desk's count, four of ten inversions since 1976 were followed by no recession within two years<!-- DESK:END -->.</div>
+    <div class="tl-answer">
+    The first is close to true by construction: an inverted curve prices lower rates later, which usually means weaker growth is expected. The second is a forecast, and it has often been wrong<!-- DESK:START -->: on the desk's count, four of ten inversions since 1976 were followed by no recession within two years<!-- DESK:END -->.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. Who dates US recessions, and why does that matter for trading the curve?</summary>
-    <div class="tl-answer">The NBER's Business Cycle Dating Committee, judging depth, breadth and duration and announcing peaks and troughs in hindsight — often many months later (the December 2007 peak was announced in December 2008). So the outcome the curve is said to predict cannot be known in time to trade on it.</div>
+    <div class="tl-answer">
+    The NBER's Business Cycle Dating Committee, which judges how deep, broad and long the fall was. It announces the dates in hindsight, often many months later: the December 2007 peak was announced in December 2008. So you cannot know the outcome in time to trade on it.
+  </div>
   </details>
 <!-- DESK:START -->  <details class="tl-quiz">
     <summary>Q5. What killed the curve-inversion test on this desk?</summary>
-    <div class="tl-answer">The mirror. If inversions specifically warn of weaker equities, steepenings should look different. Instead, steepening episodes returned −1.1% at +12 months on n=6 — worse than inversions — and the inversion returns never separated from a month-matched control. Curve shape is not what separates the periods. (A code audit on 2026-10-31 reopened this test: ten episodes is underpowered rather than null, and steepenings also come as cuts start, so the mirror cannot kill the signal on its own. Not settled.)</div>
+    <div class="tl-answer">
+    The mirror test. If inversions warn of weaker equities, steepenings should look better. Instead they returned −1.1% at +12 months on n=6, worse than inversions, and inversion returns never separated from a month-matched control. (A code audit on 2026-10-31 reopened the test. Ten episodes is underpowered, not null, and steepenings also come as cuts start, so the mirror cannot kill the signal on its own. Not settled.)
+  </div>
   </details><!-- DESK:END -->
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Arturo Estrella and Gikas Hardouvelis (1991), "The Term Structure as a Predictor of Real Economic Activity", <em>Journal of Finance</em> — the early statement of the slope–growth link.</li>
-    <li>Arturo Estrella and Frederic Mishkin (1998), "Predicting U.S. Recessions: Financial Variables as Leading Indicators", <em>Review of Economics and Statistics</em> — the 3-month/10-year spread as a recession-probability model.</li>
-    <li>Tobias Adrian, Richard Crump and Emanuel Moench (2013), "Pricing the Term Structure with Linear Regressions", <em>Journal of Financial Economics</em> — the term-premium model behind the New York Fed's published series.</li>
+    <li>
+    Arturo Estrella and Gikas Hardouvelis (1991), "The Term Structure as a Predictor of Real Economic Activity", <em>Journal of Finance</em>: the early statement of the link between slope and growth.
+  </li>
+    <li>
+    Arturo Estrella and Frederic Mishkin (1998), "Predicting U.S. Recessions: Financial Variables as Leading Indicators", <em>Review of Economics and Statistics</em>: a recession-probability model using the 3-month/10-year spread.
+  </li>
+    <li>
+    Tobias Adrian, Richard Crump and Emanuel Moench (2013), "Pricing the Term Structure with Linear Regressions", <em>Journal of Financial Economics</em>: the model behind the New York Fed's term-premium series.
+  </li>
     <li>National Bureau of Economic Research, Business Cycle Dating Committee — its published procedure and the list of US peaks and troughs.</li>
     <li><a href="yield-curve-construction.html">Yield Curve Construction</a> — how the curve itself is built from bond prices.</li>
     <li><a href="bond-pricing-ytm.html">Bond Pricing &amp; YTM</a> — price, yield and why they move inversely.</li>

@@ -17,13 +17,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Foundation Mathematics · Lesson 2 of 5</div>
   <h1 class="tl-title">Trigonometry, Logarithms &amp; Exponentials</h1>
-  <p class="tl-dek">Sine, cosine, \(e^x\) and \(\ln x\) — the three functions behind cycles, continuous growth, and why log-returns are the honest way to add up performance over time.</p>
+  <p class="tl-dek">
+    Sine, cosine, \(e^x\) and \(\ln x\): the functions behind cycles, steady growth, and returns you can add up.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT<!-- DESK:START --> — not built or tested in this repo<!-- DESK:END --></span>
-    <span>~22 min read</span>
+    <span>~16 min read</span>
     <span>Prereqs: Algebra &amp; Functions Refresher</span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -40,13 +41,25 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>Sine and cosine measure the vertical and horizontal position of a point moving around the unit circle (radius 1) as its angle \(\theta\) increases — they're periodic, repeating identically every \(2\pi\) radians (360°), which is exactly why anything cyclical (seasons, intraday patterns) gets modeled with them.</li>
-      <li><strong>Radians</strong> measure angle by arc length instead of degrees — \(2\pi\) radians is a full circle, and radians are what calculus-based formulas use natively, so degrees need converting first.</li>
-      <li>\(e^x\) (the natural exponential) and \(\ln x\) (its inverse, the natural logarithm) undo each other exactly: \(\ln(e^x)=x\) and \(e^{\ln x}=x\). The log rules — \(\ln(ab)=\ln a+\ln b\), \(\ln(a/b)=\ln a - \ln b\), \(\ln(a^n)=n\ln a\) — turn multiplication into addition.</li>
-      <li><strong>Continuous compounding</strong>, \(e^{rt}\), is the limit of compounding more and more frequently (yearly → monthly → daily → every instant) — derived directly from the definition of \(e\) as that limit.</li>
-      <li><strong>Log-returns are additive across time</strong> — sum daily log-returns and you get the total log-return over the whole period, exactly, with no compounding correction needed. Simple (percentage) returns don't have this property; they compound multiplicatively instead.</li>
-      <li>The worked example converts a 5% annual simple rate to its continuously-compounded equivalent (≈4.879%), and sums four daily log-returns to confirm they equal the 4-day total log-return exactly.</li>
-      <li><strong>How it reached trading:</strong> Osborne (1959) argued that log prices, not prices, follow a random walk, and from Black–Scholes–Merton (1973) on, log returns and continuous compounding \(e^{-rT}\) became the desk standard.</li>
+      <li>
+    Walk round a circle of radius 1. <strong>Sine</strong> is your height and <strong>cosine</strong> is your sideways position. Both repeat every lap, so they suit anything that cycles.
+  </li>
+      <li>
+    <strong>Radians</strong> measure an angle by how far you walk round the edge. A full circle is \(2\pi\) radians. Calculus formulas need radians, not degrees.
+  </li>
+      <li>
+    \(e^x\) and \(\ln x\) undo each other. Logs turn multiplying into adding: \(\ln(ab)=\ln a+\ln b\).
+  </li>
+      <li>
+    <strong>Continuous compounding</strong>, \(e^{rt}\), is what you get when interest is added more and more often, until it is added every instant.
+  </li>
+      <li>
+    <strong>Log-returns add up over time.</strong> Add the daily ones and you get the exact total. Simple (percentage) returns do not add; they multiply.
+  </li>
+      
+      <li>
+    <strong>In trading:</strong> Osborne (1959) argued that the log of a price, not the price, moves like a random walk. Since Black–Scholes–Merton (1973), log-returns and continuous compounding, \(e^{-rT}\), have been the desk standard.
+  </li>
     </ul>
   </div>
 
@@ -107,39 +120,37 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    Two unrelated-looking topics live in this lesson because they show up
-    everywhere else in this curriculum for the same underlying reason: both
-    describe things that grow or repeat in a structured, mathematically
-    precise way. Sine and cosine describe anything that cycles — and cyclical
-    behavior (seasonality, intraday rhythms, mean-reverting oscillation) is
-    modeled with exactly these functions later in this curriculum's signal
-    processing material. \(e^x\) and \(\ln x\) describe anything that
-    compounds continuously — and almost every pricing model, growth-rate
-    calculation, and returns series in finance is built on the natural
-    exponential and its inverse. Get comfortable with both here, in their
-    plainest form, and the notation stops being a barrier everywhere else.
+    Two topics share this page. Sine and cosine describe things that repeat: seasons, daily rhythms, prices that swing back and forth. \(e^x\) and \(\ln x\) describe things that grow by compounding, and almost every pricing model and return series in finance uses them. Meet them here in their plainest form and later formulas will look familiar.
   </p>
 
   <div class="tl-icard-grid">
     <div class="tl-icard">
       <div class="tl-icon-badge blue">〰️</div>
       <h4>Cycles &amp; seasonality, later in this curriculum</h4>
-      <p>Any model of a repeating pattern — seasonal, intraday, or otherwise cyclical — is built from sine and cosine waves, exactly as introduced here.</p>
+      <p>
+    Models of a repeating pattern, over a year or a day, are built from sine and cosine waves.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">📈</div>
       <h4>Continuous-time pricing models</h4>
-      <p>Almost every option-pricing and continuous-growth formula later in this curriculum is expressed using \(e^{x}\) — this lesson is where that notation first becomes second nature.</p>
+      <p>
+    Almost every option-pricing and steady-growth formula later on uses \(e^{x}\).
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">➕</div>
       <h4>The returns primer, elsewhere in this curriculum</h4>
-      <p>The returns primer builds an entire argument about compounding on log-returns' additivity — this lesson derives exactly why that additivity holds.</p>
+      <p>
+    The returns primer relies on log-returns adding up. This page shows why they do.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge amber">🌀</div>
       <h4>Complex numbers, next lesson</h4>
-      <p>Euler's formula fuses \(e^x\) and the trig functions from this lesson into one identity — the very next lesson in this tier picks up exactly where this one leaves off.</p>
+      <p>
+    Euler's formula joins \(e^x\) to sine and cosine. The next lesson starts there.
+  </p>
     </div>
   </div>
 
@@ -148,40 +159,26 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>A point going around a circle, and money growing every instant instead of once a year</h3>
     <p>
-      Imagine a point starting at the 3 o'clock position on a circle of radius
-      1, then walking counterclockwise around the rim. At any moment, that
-      point has a height above the center and a horizontal distance from the
-      center. <strong>Sine</strong> is that height; <strong>cosine</strong> is
-      that horizontal distance. As the point keeps walking around and around,
-      both values rise and fall in a smooth, repeating wave — and because the
-      circle is the same shape every time around, the wave repeats <em>exactly</em>,
-      forever. That's periodicity: whatever the sine and cosine values were one
-      full lap ago, they're identical again now.
-    </p>
+    A point starts at the 3 o'clock position on a circle of radius 1 and walks anticlockwise round the rim. <strong>Sine</strong> is its height above the centre. <strong>Cosine</strong> is how far it is to the side. As it walks, both rise and fall in a smooth wave. Every lap is the same, so the wave repeats <em>exactly</em>, for ever.
+  </p>
     <p>
-      \(e^x\) and \(\ln x\) come from a completely different question: what
-      happens to compound interest if, instead of compounding once a year, you
-      compound twice a year, then monthly, then daily, then every single
-      instant, with no gaps at all? Each time you compound more often, you earn
-      a little more (interest on interest, more often) — but the gains from
-      compounding more frequently get smaller and smaller each time, and the
-      whole thing settles down to a specific, finite number as the compounding
-      frequency goes to infinity. That settled-down number is \(e\)
-      (approximately 2.71828), and \(e^{rt}\) is the formula for "growing at
-      rate \(r\) continuously, with no gaps, for time \(t\)." The natural
-      logarithm \(\ln x\) is simply the question run backwards: "what
-      continuous growth rate, over what time, would it take to reach \(x\)
-      starting from 1?"
-    </p>
+    \(e^x\) and \(\ln x\) come from a different question. What if interest were added twice a year instead of once, then monthly, then daily, then every instant? Each step earns a little more, but the extra gets smaller and smaller, and the total settles on a fixed number. For 100% growth over one year, 1 grows to \(e\), about 2.71828. The formula \(e^{rt}\) covers any rate \(r\) and any time \(t\). The natural logarithm \(\ln x\) runs it backwards: how much continuous growth takes you from 1 to \(x\)?
+  </p>
   </div>
 
   <div class="tl-origin">
     <div class="tl-origin-label">How it reached trading</div>
     <h3>Returns that don't add up</h3>
     <div class="tl-origin-who">Log prices and continuous compounding · Osborne, 1959 — Samuelson, 1965 — Black, Scholes &amp; Merton, 1973</div>
-    <p>A position that gains 50% and then loses 50% is not flat; it is down 25%. Simple percentage returns do not add across days, averaging them overstates growth, and a rate quoted annually, semi-annually or daily gives a different number for the same deal. All of that makes performance and carry hard to compare and aggregate.</p>
-    <p>In 1959 the physicist M. F. M. Osborne argued that the logarithm of a stock price, not the price, behaves like a random walk, which makes log returns the natural unit. Paul Samuelson's 1965 warrant-pricing work used the same exponential ("geometric") form, and the Black–Scholes–Merton model of 1973 built option pricing on it, with continuous compounding \(e^{-rT}\) as the discount factor. The number \(e\) itself came from a money question: Jacob Bernoulli's 1683 puzzle about crediting interest ever more often.</p>
-    <p>On a desk today, return series are stored as log returns because they add across time and volatility scales with \(\sqrt{t}\); derivatives models discount with \(e^{-rT}\); and sine and cosine come back in the Fourier methods used to price options and to look for cycles.</p>
+    <p>
+    Gain 50%, then lose 50%, and you are not level. You are down 25%. Simple percentage returns do not add across days, and averaging them overstates growth. A rate also changes with how often it is compounded: yearly, twice a year or daily, the same deal gets a different number. All of that makes performance hard to compare.
+  </p>
+    <p>
+    In 1959 the physicist M. F. M. Osborne argued that the logarithm of a stock price behaves like a random walk, which makes log-returns the natural unit. Paul Samuelson's 1965 work on pricing warrants used the same form. The Black–Scholes–Merton model of 1973 built option pricing on it, with \(e^{-rT}\) to discount future money. The number \(e\) itself came from a money question: in 1683 Jacob Bernoulli asked what happens if interest is credited more and more often.
+  </p>
+    <p>
+    Today desks store returns as log-returns, because they add across time. Derivatives models discount with \(e^{-rT}\). Sine and cosine come back in the Fourier methods used to price options and look for cycles.
+  </p>
     <div class="tl-role">
       <div class="tl-role-stages">
         <span class="tl-role-stage on">Data</span><span class="tl-role-stage on">Model</span><span class="tl-role-stage">Signal</span><span class="tl-role-stage">Test</span><span class="tl-role-stage">Size &amp; risk</span><span class="tl-role-stage">Execute</span>
@@ -223,133 +220,61 @@
 
   <h3>The unit circle, sine, and cosine</h3>
   <p>
-    Draw a circle of radius 1 centered at the origin — the <strong>unit
-    circle</strong>. Pick an angle \(\theta\), measured counterclockwise from
-    the positive horizontal axis, and walk that far around the circle's edge.
-    The point you land on has coordinates \((\cos\theta, \sin\theta)\) —
-    that's the definition, full stop. Cosine is the horizontal (\(x\))
-    coordinate; sine is the vertical (\(y\)) coordinate.
+    Draw a circle of radius 1 around the origin: the <strong>unit circle</strong>. Start at 3 o'clock and go anticlockwise through an angle \(\theta\) ("theta"). The point you reach has these coordinates, cosine across and sine up:
   </p>
   <div class="tl-math">
     \[ (\text{point on unit circle at angle } \theta) = (\cos\theta,\ \sin\theta) \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>θ</code><span>(theta) the angle swept counterclockwise from the 3 o'clock position</span></div>
-    <div class="tl-eq-chip c2"><code>cos θ</code><span>the horizontal coordinate of the point at that angle</span></div>
-    <div class="tl-eq-chip c3"><code>sin θ</code><span>the vertical coordinate of the point at that angle</span></div>
-  </div>
+  
   <p>
-    <strong>Tangent</strong> is defined as the ratio \(\tan\theta =
-    \sin\theta/\cos\theta\) — geometrically, the slope of the line from the
-    origin through that point. Because it's a ratio, tangent is undefined
-    wherever \(\cos\theta = 0\) (dividing by zero) — exactly the points where
-    the line through the origin is perfectly vertical, at \(\theta = 90°\) and
-    \(270°\).
+    <strong>Tangent</strong> is sine divided by cosine. It is the slope of the line from the centre to your point. At 90° and 270° that line is vertical and \(\cos\theta = 0\), so tangent has no value there.
   </p>
   <div class="tl-math">
     \[ \tan\theta = \frac{\sin\theta}{\cos\theta} \]
   </div>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Imagine walking around the rim of a merry-go-round that's exactly 1 step across the middle. At every spot you stand, sine tells you how high up you are, and cosine tells you how far sideways you are from the center. Walk all the way around and you land back where you started — and it works exactly the same way every single lap. Tangent is just sine divided by cosine — it tells you how tilted the line from the middle out to you would be.</p>
-  </div>
-
   <h3>Radians vs. degrees</h3>
   <p>
-    Degrees split a full circle into 360 arbitrary pieces (a convention
-    inherited from ancient Babylonian astronomy). <strong>Radians</strong>
-    instead measure angle by the actual arc length traveled around a
-    unit-radius circle — an angle of 1 radian sweeps out an arc exactly 1 unit
-    long. Since the full circumference of a unit circle is \(2\pi\) (from
-    \(C = 2\pi r\) with \(r=1\)), a full circle is exactly \(2\pi\) radians.
+    Degrees split a circle into 360 pieces, a custom from ancient Babylonian astronomy. <strong>Radians</strong> measure how far you walk along the edge of a circle of radius 1. Walk a distance of 1 and you have turned 1 radian. The whole edge is \(2\pi\) long, where \(\pi \approx 3.14159\), so a full circle is \(2\pi\) radians:
   </p>
   <div class="tl-math">
     \[ 2\pi \text{ radians} = 360° \qquad\Rightarrow\qquad \text{radians} = \text{degrees} \times \frac{\pi}{180} \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c4"><code>π</code><span>(pi) ≈ 3.14159, the ratio of a circle's circumference to its diameter</span></div>
-    <div class="tl-eq-chip c2"><code>2π rad</code><span>one full trip around the circle — 360°</span></div>
-  </div>
+  
   <p>
-    Radians aren't just an alternate convention chosen for style — every
-    calculus-based trig formula elsewhere in this curriculum (derivatives of
-    \(\sin\) and \(\cos\), the Taylor series behind Euler's formula in the next
-    lesson) is only clean and correct when the angle is in radians. Plugging
-    degrees into those formulas silently gives a wrong answer, so the habit of
-    converting first is worth building now.
+    This is more than a matter of taste. The calculus formulas for sine and cosine, and Euler's formula in the next lesson, only work in radians. Put degrees in and you get a wrong answer with no warning, so convert first.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Degrees chop a circle into 360 make-believe slices, like cutting a pizza into a lot of skinny pieces for no special reason. Radians measure the circle a more honest way — by how far you actually walked along its edge. Walking all the way around a circle is always exactly \(2\pi\) radians, no matter how big or small the circle is.</p>
-  </div>
 
   <h3>Periodicity — why cycles use sine and cosine</h3>
   <p>
-    Because walking one full \(2\pi\) radians around the circle returns you to
-    exactly the same point, sine and cosine repeat their values identically
-    every \(2\pi\) radians:
+    A full lap brings you back to the same point, so sine and cosine repeat every \(2\pi\) radians:
   </p>
   <div class="tl-math">
     \[ \sin(\theta + 2\pi) = \sin\theta \qquad \cos(\theta + 2\pi) = \cos\theta \]
   </div>
-  <div class="tl-solid blue">
-    <strong>Foreshadowing:</strong> this exact repeating property — a function
-    that returns to the same value after a fixed interval — is why cycle and
-    seasonality analysis later in this curriculum is built out of sine and
-    cosine waves of different frequencies added together. A repeating pattern
-    in data (a weekly rhythm, a seasonal effect) is modeled as a wave with a
-    matching period; decomposing a messy series into a sum of such waves is
-    the whole idea behind spectral/Fourier-style analysis, covered properly in
-    a later Signal Processing lesson.
-  </div>
 
   <h3>The natural exponential, \(e^x\)</h3>
   <p>
-    The number \(e \approx 2.71828\) is defined as the limit of compounding
-    100% growth over more and more sub-periods within one unit of time:
+    Take 100% growth over one period and split it into \(n\) equal steps, with interest added at each step. As \(n\) gets larger and larger (that is what \(\lim_{n\to\infty}\) means), the result settles on \(e\):
   </p>
   <div class="tl-math">
     \[ e = \lim_{n\to\infty}\left(1+\frac{1}{n}\right)^n \approx 2.71828\ldots \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>n</code><span>the number of compounding sub-periods — the limit lets this grow without bound</span></div>
-    <div class="tl-eq-chip c2"><code>e</code><span>the settled-down value the expression approaches — irrational, never terminates or repeats</span></div>
-  </div>
+  
   <p>
-    \(e^x\) is the function "raise \(e\) to the power \(x\)" — the
-    <strong>natural exponential</strong>. Its defining property, and the whole
-    reason it's "natural" rather than an arbitrary choice of base, is that its
-    own rate of change at any point equals its own value at that point (a
-    calculus fact, not needed to use the function here, but the reason it
-    appears constantly in growth models). For this lesson, treat \(e^x\)
-    simply as continuous, unbounded growth: it's always positive, always
-    increasing, and grows faster and faster as \(x\) increases.
+    \(e^x\) means "raise \(e\) to the power \(x\)". It is called the <strong>natural exponential</strong>. It is always positive, always rising, and rises faster as \(x\) grows. What makes it "natural" is that its slope at any point equals its height at that point, which is why it appears in so many growth models.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Imagine a piggy bank that grows a tiny bit bigger every single second, nonstop, instead of getting a lump of allowance once a week. \(e^x\) is the number you'd end up with after growing that way for a while — always getting bigger, never stopping, and never once dropping below zero.</p>
-  </div>
 
   <h3>The natural logarithm, \(\ln x\), and the log rules</h3>
   <p>
-    The <strong>natural logarithm</strong> \(\ln x\) is defined as the inverse
-    of \(e^x\) — exactly the "swap and rearrange" construction from the
-    previous lesson, applied to this specific function:
+    The <strong>natural logarithm</strong> \(\ln x\) is the inverse of \(e^x\), the undo button from the last lesson. It asks "what power of \(e\) gives \(x\)?" It only works for positive \(x\), because no power of \(e\) is zero or negative:
   </p>
   <div class="tl-math">
     \[ \ln(e^x) = x \qquad\qquad e^{\ln x} = x \quad (x>0) \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c3"><code>ln x</code><span>"what power must \(e\) be raised to, to get \(x\)?"</span></div>
-    <div class="tl-eq-chip c4"><code>x &gt; 0</code><span>\(\ln x\) is only defined for positive \(x\) — \(e^{\text{anything}}\) is never zero or negative</span></div>
-  </div>
+  
   <p>
-    Three log rules follow directly from the corresponding rules for
-    exponents, and they matter enough to memorize — they're what turns
-    multiplicative problems into additive ones throughout this curriculum:
+    Three log rules are worth learning by heart. They turn multiplying into adding, dividing into subtracting, and powers into multiplying:
   </p>
   <div class="tl-formula-parts">
     <div class="tl-fp blue"><div class="tl-fp-term">ln(ab) = ln a + ln b</div><div class="tl-fp-name">Product rule</div><div class="tl-fp-desc">Log of a product is the sum of the logs</div></div>
@@ -357,96 +282,52 @@
     <div class="tl-fp amber"><div class="tl-fp-term">ln(aⁿ) = n·ln a</div><div class="tl-fp-name">Power rule</div><div class="tl-fp-desc">An exponent inside the log becomes a multiplier outside it</div></div>
   </div>
   <p>
-    These follow because \(\ln\) undoes \(e^x\), and exponents themselves obey
-    \(e^a \cdot e^b = e^{a+b}\) — multiplying two exponentials adds their
-    exponents. Taking \(\ln\) of both sides of that fact is exactly the
-    product rule above.
+    They come from the rule for powers, \(e^a \cdot e^b = e^{a+b}\): multiply two exponentials and you add their powers. A log reads off the power, so logs add too.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>If \(e^x\) means "how big something gets after growing for x amount of time," then \(\ln x\) asks the same question backwards: "how long did this take to grow this big?" The log rules are just a shortcut — instead of multiplying two growing things together, you can add up how long each one grew.</p>
+    <p>
+    If \(e^x\) says how big something gets after growing for a time \(x\), then \(\ln x\) asks how long it took to get that big. Grow for one stretch and then another, and the times simply add up. That is the product rule.
+  </p>
   </div>
 
   <h3>Continuous compounding — deriving \(e^{rt}\)</h3>
   <p>
-    Compounding a rate \(r\) per year, \(m\) times per year, for \(t\) years,
-    gives the standard compound-growth formula:
+    Say a rate \(r\) a year is compounded \(m\) times a year for \(t\) years. The growth factor is:
   </p>
   <div class="tl-math">
     \[ \left(1+\frac{r}{m}\right)^{mt} \]
   </div>
   <p>
-    As the compounding frequency \(m\) increases without bound — compounding
-    monthly, then daily, then every second, then continuously — this
-    expression approaches a limit. Substitute \(n = m/r\) (so \(m = nr\)) and
-    the exponent becomes \(mt = nrt\):
+    Now let \(m\) grow: monthly, daily, every second. Write \(n = m/r\), so that \(r/m = 1/n\) and \(mt = nrt\). The definition of \(e\) appears inside the brackets:
   </p>
   <div class="tl-math">
     \[ \left(1+\frac{r}{m}\right)^{mt} = \left[\left(1+\frac{1}{n}\right)^{n}\right]^{rt} \xrightarrow{\ m\to\infty\ (n\to\infty)\ } e^{rt} \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>m</code><span>compounding frequency per year — the thing being pushed to infinity</span></div>
-    <div class="tl-eq-chip c3"><code>[(1+1/n)ⁿ]</code><span>exactly the limit-definition of \(e\) from above, raised to the power \(rt\)</span></div>
-    <div class="tl-eq-chip c2"><code>e^{rt}</code><span>the continuously-compounded growth factor — the limit of ever-more-frequent compounding</span></div>
-  </div>
+  
   <p>
-    This is not a coincidence or a separate formula to memorize — it's
-    literally the definition of \(e\) from a few paragraphs above, appearing
-    inside the ordinary compound-interest formula once the compounding
-    frequency is pushed to infinity. \(e^{rt}\) is what "growing continuously
-    at rate \(r\) for time \(t\), with compounding happening every infinitesimal
-    instant rather than at discrete intervals" actually means, spelled out.
+    So \(e^{rt}\) is the ordinary compound-interest formula with interest added every instant.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Imagine a piggy bank that adds a tiny bit of extra money every single instant, with absolutely no breaks — not once a year, not once a day, but constantly. \(e^{rt}\) is exactly how much money you'd end up with if that piggy bank never, ever stopped adding.</p>
-  </div>
 
   <h3>Log-returns vs. simple returns, and why log-returns add</h3>
   <p>
-    A <strong>simple return</strong> over one period is the familiar percentage
-    change: \(R = (P_1 - P_0)/P_0\), equivalently \(P_1/P_0 = 1+R\). A
-    <strong>log-return</strong> is defined instead as the natural log of the
-    price ratio:
+    A <strong>simple return</strong> is the usual percentage change, \(R = (P_1 - P_0)/P_0\), so \(P_1/P_0 = 1+R\). Here \(P_0\) is the starting price and \(P_1\) the ending price. A <strong>log-return</strong> is the natural log of that price ratio:
   </p>
   <div class="tl-math">
     \[ r = \ln\left(\frac{P_1}{P_0}\right) \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>r</code><span>the log-return over one period</span></div>
-    <div class="tl-eq-chip c2"><code>P₀, P₁</code><span>the price at the start and end of the period</span></div>
-  </div>
+  
   <p>
-    Chain two periods together — price moves from \(P_0\) to \(P_1\) to
-    \(P_2\). The total log-return over both periods is \(\ln(P_2/P_0)\).
-    Rewrite the ratio inside the log as a product of the two one-period ratios,
-    then apply the product rule from above:
+    Over two periods the price ratios multiply. The log turns that into a sum, as the build-up at the top of this section shows step by step:
   </p>
   <div class="tl-math">
     \[ \ln\!\left(\frac{P_2}{P_0}\right) = \ln\!\left(\frac{P_2}{P_1}\cdot\frac{P_1}{P_0}\right) = \ln\!\left(\frac{P_2}{P_1}\right) + \ln\!\left(\frac{P_1}{P_0}\right) = r_2 + r_1 \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c4"><code>P₂/P₀ = (P₂/P₁)(P₁/P₀)</code><span>the total price ratio is the product of the two step ratios — plain algebra</span></div>
-    <div class="tl-eq-chip c3"><code>r₁ + r₂</code><span>the log product rule turns that product straight into a sum of log-returns</span></div>
-  </div>
+  
   <p>
-    That's the whole reason log-returns are additive: the log rules convert
-    multiplication of price ratios (how compounding actually works) directly
-    into addition of returns. Simple returns don't have this property —
-    compounding two simple returns is \((1+R_1)(1+R_2)-1\), which is <em>not</em>
-    \(R_1+R_2\) except as a rough approximation for very small returns. The
-    returns primer elsewhere in this curriculum builds an entire argument
-    about the gap between arithmetic and geometric compounding on exactly this
-    distinction — this lesson is the algebraic reason that distinction exists
-    in the first place.
+    Simple returns do not do this. Two of them combine to \((1+R_1)(1+R_2)-1\), which is <em>not</em> \(R_1+R_2\), though it is close when both returns are very small.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Say you grow a plant for two weeks. If you use regular percentages, you can't just add week 1's growth and week 2's growth to get the right two-week total — it doesn't work that way once things are compounding. But if you use log-returns instead, you really can just add them up, like stacking two Lego bricks, and you get exactly the right total every time.</p>
-  </div>
 
   <div class="tl-symbols"><table>
     <tr><td>\(\theta\)</td><td>(theta) An angle, typically measured in radians in this lesson.</td></tr>
@@ -478,56 +359,57 @@
       <div class="tl-control">
         <div class="tl-control-head"><span>Compounding frequency per year</span><span class="tl-live" id="fa2-m-val">m = 1 (annual)</span></div>
         <input type="range" id="fa2-m-slider" min="0" max="4" step="1" value="0">
-        <div class="tl-hint">Drag right: 1 (annual) → 4 (quarterly) → 12 (monthly) → 252 (daily) → continuous. Same 8%/year rate throughout — only the compounding frequency changes. Watch the blue curve converge onto the dashed continuous-compounding curve.</div>
+        <div class="tl-hint">
+    Drag right: 1 (annual), 4 (quarterly), 12 (monthly), 252 (daily), then continuous. The rate stays at 8% a year. Watch the blue curve close in on the dashed one.
+  </div>
       </div>
     </div>
     <div class="tl-readout">Ending value after 10 years on $100: <b id="fa2-val">$215.89</b> · continuous limit: <b>$222.55</b></div>
-    <div class="tl-chart-caption">Illustrative, not fitted to real data. At \(r=8\%\)/year over 10 years, compounding annually gives \((1.08)^{10}\times100\); compounding daily (\(m=252\)) already gets within a few cents of the continuous limit \(100\,e^{0.8}\) — most of the gain from compounding more often happens quickly, and the remaining gap to "infinitely often" is small.</div>
+    <div class="tl-chart-caption">
+    An illustration, not real data. $100 at \(r=8\%\) a year for 10 years, compounded once a year, becomes \((1.08)^{10}\times100\). Daily compounding (\(m=252\)) is already within a few cents of the continuous limit, \(100\,e^{0.8}\). Most of the gain from compounding more often comes early.
+  </div>
   </div>
 
   <div class="tl-box example">
     <div class="tl-icon-badge purple">🧮</div>
     <div class="tl-box-label">Worked example</div>
     <h3>Converting an annual rate to continuous compounding, and checking log-return additivity</h3>
-    <p><strong>Part 1 — 5% simple annual rate to its continuously-compounded equivalent.</strong>
-    Find the continuous rate \(r_c\) that grows $1 by the same factor in one
-    year as a 5% simple annual rate does. Simple annual growth factor:
-    \(1+0.05=1.05\). Set the continuous formula equal to it and solve for
-    \(r_c\):</p>
+    <p>
+    <strong>Part 1: turn a 5% simple annual rate into a continuous rate.</strong> We want the continuous rate \(r_c\) that grows $1 as much in one year. The simple rate multiplies it by \(1.05\), so:
+  </p>
     <div class="tl-math">
       \[ e^{r_c \cdot 1} = 1.05 \quad\Rightarrow\quad r_c = \ln(1.05) \]
     </div>
-    <p>Computing \(\ln(1.05)\) (e.g. via a calculator, or the series
-    \(\ln(1+x)\approx x - x^2/2 + x^3/3-\dots\) for small \(x\)):</p>
+    <p>
+    A calculator gives:
+  </p>
     <div class="tl-math">
       \[ r_c = \ln(1.05) \approx 0.04879 = 4.879\% \]
     </div>
     <p>
-      Check: \(e^{0.04879} \approx 1.05000\) — matches. A 4.879% continuously
-      compounded rate grows money exactly as fast over one year as a 5% simple
-      annual rate — continuous compounding always needs a slightly
-      <em>smaller</em> quoted rate to match a given simple rate, because it's
-      compounding infinitely often rather than once.
-    </p>
-    <p><strong>Part 2 — log-returns over a 4-day price series sum to the total log-return.</strong>
-    Suppose a price series over 4 days is: \(P_0=100\), \(P_1=102\),
-    \(P_2=101\), \(P_3=104\), \(P_4=103\). Compute each day's log-return:</p>
+    Check: \(e^{0.04879} \approx 1.05000\). The continuous rate is always a little <em>smaller</em> than the simple rate it matches, because interest is being added all the time.
+  </p>
+    <p>
+    <strong>Part 2: add up four daily log-returns.</strong> The prices are \(P_0=100\), \(P_1=102\), \(P_2=101\), \(P_3=104\), \(P_4=103\). Each day's log-return is:
+  </p>
     <div class="tl-math">
       \[ r_1=\ln\!\frac{102}{100}=0.019803,\quad r_2=\ln\!\frac{101}{102}=-0.009852,\quad r_3=\ln\!\frac{104}{101}=0.029270,\quad r_4=\ln\!\frac{103}{104}=-0.009662 \]
     </div>
-    <p>Sum the four daily log-returns:</p>
+    <p>
+    Add them:
+  </p>
     <div class="tl-math">
       \[ r_1+r_2+r_3+r_4 = 0.019803 - 0.009852 + 0.029270 - 0.009662 = 0.029559 \]
     </div>
-    <p>Now compute the total log-return directly from the start and end prices:</p>
+    <p>
+    Now go straight from the first price to the last:
+  </p>
     <div class="tl-math">
       \[ \ln\!\left(\frac{P_4}{P_0}\right) = \ln\!\left(\frac{103}{100}\right) = \ln(1.03) \approx 0.029559 \]
     </div>
     <p>
-      The two match (0.029559 vs. 0.029559, identical to six decimal places). Summing four daily log-returns gives exactly
-      the whole period's log-return, with no separate compounding calculation
-      needed — precisely the additivity property derived above.
-    </p>
+    The two match. Adding the daily log-returns gives the return for the whole period, with no compounding step.
+  </p>
   </div>
 
   <div class="tl-fade">
@@ -552,12 +434,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>Convert a simple rate to its continuous equivalent, live</h3>
     <p>
-      Starts on Part 1's exact numbers, a 5% simple annual rate over 1 year.
-      Change either input and the continuous rate \(r_c=\ln(1+R)\)
-      recalculates instantly — and the simple and continuous growth factors
-      stay equal, however \(t\) is changed, exactly because \(r_c\) was
-      defined to make them match.
-    </p>
+    Starts on Part 1: 5% over 1 year. Change either box and the continuous rate \(r_c=\ln(1+R)\) updates. The two growth factors stay equal whatever \(t\) is, because \(r_c\) was chosen to make them match.
+  </p>
     <div class="tl-predict" data-answer="9.53" data-tol="0.3" data-unit="%">
       <div class="tl-predict-q"><strong>Predict first.</strong> A 5% simple rate matches a continuous rate of 4.879%. What continuous rate matches a 10% simple rate? A hint: it will be a little under 10%. Lock in a guess, then type 10 into the rate box below to check.</div>
       <div class="tl-predict-reveal"><p><strong>About 9.53%.</strong> The continuous rate is \(\ln(1.10) = 0.09531\). Because continuous compounding adds interest every instant, it needs a slightly smaller rate to grow money as much as 10% paid once a year. The gap grows with the rate: about 0.12 points at 5%, about 0.47 points at 10%. Try 50% next and see the gap widen.</p></div>
@@ -587,24 +465,11 @@
     <div class="tl-box-label">Real-world trading scenario</div>
     <h3>Aggregating a month of daily performance without a compounding error</h3>
     <p>
-      A trader wants to report a month's performance from 21 daily returns.
-      Two colleagues do it two different ways. Colleague A sums the 21
-      <em>simple</em> daily percentage returns and reports that total as "the
-      month's return." Colleague B converts each day to a log-return, sums
-      those 21 numbers, then converts the sum back with \(e^{(\cdot)}-1\) to
-      get a simple return for the month.
-    </p>
+    A trader has 21 daily returns and wants the month's total. Colleague A adds up the 21 <em>simple</em> percentage returns. Colleague B turns each into a log-return, adds those, and converts the sum back to a percentage with \(e^{(\cdot)}-1\) (raise \(e\) to the sum, then subtract 1).
+  </p>
     <p>
-      Colleague A's number is wrong, and increasingly wrong the more volatile
-      the month was — summing simple returns silently ignores that gains and
-      losses compound multiplicatively, not additively (this is exactly the
-      "+50% then −50% is a real loss, not a wash" trap covered in the returns
-      primer elsewhere in this curriculum). Colleague B's number is exact,
-      because log-returns really do sum across time, as derived above — the
-      only extra step is converting the summed log-return back into a simple
-      percentage at the very end, using \(e^{(\cdot)}-1\), the inverse of how
-      log-returns were defined in the first place.
-    </p>
+    Colleague A is wrong, and the bumpier the month, the bigger the error. Gains and losses multiply, so +50% then −50% is a real loss, not a wash. Colleague B is exact, because log-returns add. Turning the sum back into a percentage at the end just undoes the log.
+  </p>
   </div>
 
   <!-- WB:foundation_trig_logs_exponentials:START -->
@@ -616,33 +481,10 @@
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-    Quant desks default to log-returns for almost every statistical
-    calculation on a return series — computing volatility, correlating two
-    instruments, running a regression — specifically because of the
-    additivity property derived above: it lets multi-period statements (a
-    week's return, a month's return) be built by simple addition instead of a
-    compounding correction, and it also makes returns symmetric in a way
-    simple returns aren't (a log-return of \(+x\) and a log-return of \(-x\)
-    are exact opposites in a way \(+x\%\) and \(-x\%\) simple returns are not,
-    once you check what price they actually imply). Continuous compounding,
-    \(e^{rt}\), is likewise the default convention inside most pricing models
-    — a bond's discount factor, an option's risk-free growth term, any
-    "grows at rate \(r\)" assumption in a continuous-time model — because
-    continuous-time mathematics (calculus, differential equations) is far
-    cleaner to work with than a formula that has to specify a compounding
-    frequency.
+    Quant desks use log-returns for most statistics on returns: volatility, correlation, regression. A week's or a month's return is then a simple sum. Log-returns are also even-handed: \(+x\) followed by \(-x\) brings the price back to where it started, which +50% and −50% do not. Pricing models use \(e^{rt}\) for a similar reason. It makes the calculus much cleaner than a formula that has to state how often interest is paid.
   </p>
   <p>
-    Sine and cosine waves are the standard building block for modeling any
-    known-period cycle in a time series — a seasonal effect, an intraday
-    volatility pattern, a repeating cross-asset relationship — by fitting a
-    wave of the matching period (or a sum of several waves of different
-    periods, letting each capture a different cycle length) and checking how
-    much of the data's variation that wave actually explains. That
-    decomposition, applied systematically across many frequencies at once, is
-    exactly what the Fourier Transform does — the tool a later Signal
-    Processing lesson in this curriculum covers properly, building directly on
-    the sine/cosine vocabulary from this page.
+    To model a cycle of known length, such as a seasonal effect or the daily pattern in volatility, analysts fit a sine or cosine wave of that length and check how much of the data it explains. They can add several waves for several cycles. The Fourier Transform does this across many wave lengths at once. A later Signal Processing lesson covers it.
   </p>
 
   <div class="tl-box pitfall">
@@ -650,35 +492,17 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where this goes wrong in practice</h3>
     <p>
-      <strong>Feeding degrees into a formula that expects radians.</strong>
-      Most calculus-based trig formulas, and most programming languages'
-      built-in \(\sin\)/\(\cos\) functions, assume the input is in radians.
-      Passing in a raw degree value silently produces a completely wrong
-      number with no error raised — always convert first.
-    </p>
+    <strong>Using degrees where radians are expected.</strong> Most calculus formulas, and the \(\sin\) and \(\cos\) in most programming languages, expect radians. Give them degrees and you get a wrong number and no error message.
+  </p>
     <p>
-      <strong>Summing simple returns instead of log-returns.</strong> As shown
-      in the scenario above, adding raw percentage returns across multiple
-      periods systematically misstates the true compounded outcome, and the
-      error grows with volatility — a calm series barely notices, a volatile
-      one is noticeably wrong.
-    </p>
+    <strong>Adding simple returns.</strong> The total is wrong, and the error grows with volatility. In a calm series you will hardly notice; in a jumpy one you will.
+  </p>
     <p>
-      <strong>Forgetting that \(\ln x\) is undefined for \(x\le0\).</strong>
-      A log-return requires a positive price ratio; if a series ever contains
-      a zero or negative "price" (common with spreads, or with data quality
-      issues), \(\ln\) of that value is undefined or produces \(-\infty\),
-      and silently propagating a resulting \(\text{NaN}\) or infinity through
-      a downstream calculation is a real, common bug.
-    </p>
+    <strong>Taking the log of zero or a negative number.</strong> \(\ln x\) has no value there. Spreads can go negative and bad data can contain zeros, and the resulting error value (\(\text{NaN}\) or infinity) can spread quietly through a calculation.
+  </p>
     <p>
-      <strong>Treating a converted continuous rate as "the same number" as
-      the simple rate.</strong> A continuously-compounded rate is always
-      slightly smaller than the equivalent simple annual rate (as the worked
-      example showed, 4.879% vs. 5%) — quoting one convention's number as if
-      it were the other, without converting, understates or overstates the
-      true growth.
-    </p>
+    <strong>Mixing up the two kinds of rate.</strong> 4.879% continuous and 5% simple are the same growth over a year. Quote one as if it were the other and you misstate the growth.
+  </p>
   </div>
 
   <div class="tl-drill">
@@ -696,13 +520,27 @@
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Sine and cosine are coordinates on the unit circle.</strong> \((\cos\theta,\sin\theta)\) is the point at angle \(\theta\) — periodic every \(2\pi\) radians, which is exactly why cyclical data gets modeled with them.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Radians, not degrees, are the native unit for calculus-based formulas.</strong> Convert before plugging an angle into anything beyond basic geometry.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>\(e^x\) and \(\ln x\) are exact inverses.</strong> The log rules (product → sum, quotient → difference, power → multiply) are the reason logs turn multiplicative problems into additive ones.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>\(e^{rt}\) is the limit of compounding infinitely often.</strong> It falls straight out of the definition of \(e\) itself — not a separate formula to memorize.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Log-returns are additive across time; simple returns are not.</strong> Sum log-returns for an exact multi-period total; summing simple returns is only a rough approximation, worse the more volatile the series.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>A continuously-compounded rate is always a bit smaller than the equivalent simple rate.</strong> 5% simple ≈ 4.879% continuous over one year — the two conventions are not interchangeable numbers.</span></div>
-    <div class="tl-takeaway blue"><span class="tl-takeaway-icon">ℹ</span><span><strong>Logs are how desks make returns add up.</strong> Since Osborne (1959) and Black–Scholes–Merton (1973), models work in log prices and discount with \(e^{-rT}\), because log returns add across time and simple returns do not.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Sine and cosine are coordinates on the unit circle.</strong> They repeat every \(2\pi\) radians, so they suit data that cycles.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Calculus formulas need radians.</strong> Convert degrees first.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>\(e^x\) and \(\ln x\) undo each other.</strong> Logs turn multiplying into adding.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>\(e^{rt}\) is compounding every instant.</strong> It is the ordinary compound-interest formula taken to its limit.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Log-returns add across time; simple returns do not.</strong> Adding simple returns is only a rough guide, and worse when prices are jumpy.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>A continuous rate is a bit smaller than the simple rate it matches.</strong> 5% simple is about 4.879% continuous over one year.</span>
+  </div>
+    <div class="tl-takeaway blue">
+    <span class="tl-takeaway-icon">ℹ</span><span><strong>Desks work in logs.</strong> Since Osborne (1959) and Black–Scholes–Merton (1973), models use log prices and discount with \(e^{-rT}\).</span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 05</span></div>
@@ -710,59 +548,46 @@
   <details class="tl-quiz">
     <summary>Q1. Convert 90° to radians, and state what point on the unit circle that angle corresponds to.</summary>
     <div class="tl-answer">
-      \(90° \times \pi/180 = \pi/2\) radians. At \(\theta = \pi/2\), the point
-      on the unit circle is \((\cos(\pi/2), \sin(\pi/2)) = (0, 1)\) — straight
-      up from the center, a quarter of the way around the circle from the
-      starting 3 o'clock position.
-    </div>
+    \(90° \times \pi/180 = \pi/2\) radians. The point is \((\cos(\pi/2), \sin(\pi/2)) = (0, 1)\): the top of the circle, a quarter of the way round from 3 o'clock.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. Why does \(\ln(ab) = \ln a + \ln b\)? Derive it from the fact that \(e^a \cdot e^b = e^{a+b}\).</summary>
     <div class="tl-answer">
-      Let \(a = \ln x\) and \(b = \ln y\), so \(x = e^a\) and \(y=e^b\). Then
-      \(xy = e^a \cdot e^b = e^{a+b}\) (exponent rule). Taking \(\ln\) of both
-      sides: \(\ln(xy) = a+b = \ln x + \ln y\). The log product rule is just
-      the exponent-addition rule, viewed through the inverse relationship
-      between \(e^x\) and \(\ln x\).
-    </div>
+    Call the two numbers \(x\) and \(y\), and write them as powers of \(e\): \(x = e^a\) and \(y=e^b\), so \(a = \ln x\) and \(b = \ln y\). Then \(xy = e^a \cdot e^b = e^{a+b}\). Take \(\ln\) of both sides: \(\ln(xy) = a+b = \ln x + \ln y\).
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. A rate of 6% is compounded continuously for 2 years on $500. What's the ending value?</summary>
     <div class="tl-answer">
-      \(FV = 500 \times e^{0.06\times2} = 500\times e^{0.12} \approx 500 \times
-      1.1275 \approx \$563.75\). This uses \(e^{rt}\) directly, with \(r=0.06\)
-      and \(t=2\).
-    </div>
+    Use \(e^{rt}\) with \(r=0.06\) and \(t=2\): \(500 \times e^{0.12} \approx 500 \times 1.1275 \approx \$563.75\).
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. A price moves from 50 to 55 in one period, then from 55 to 55 in the next (no change). What is the total log-return over both periods, computed two ways?</summary>
     <div class="tl-answer">
-      Way 1 (directly): \(\ln(55/50) = \ln(1.10) \approx 0.09531\). Way 2
-      (summing daily log-returns): period 1 is \(\ln(55/50)\approx0.09531\);
-      period 2 is \(\ln(55/55)=\ln(1)=0\). Sum: \(0.09531+0=0.09531\) — matches
-      exactly, confirming additivity even when one period has zero return.
-    </div>
+    Directly: \(\ln(55/50) = \ln(1.10) \approx 0.09531\). By adding: period 1 is \(\ln(55/50)\approx0.09531\) and period 2 is \(\ln(55/55)=\ln(1)=0\), which add up to \(0.09531\). The two match. A period with no change adds zero.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. Why is a degree-based angle dangerous to plug directly into a formula like \(\sin\theta\) inside a programming language or calculus formula?</summary>
     <div class="tl-answer">
-      Most calculus identities and most programming languages' built-in
-      trigonometric functions assume the input angle is already in radians,
-      not degrees. Plugging in "90" meaning 90 degrees, when the function
-      expects radians, silently computes \(\sin(90\text{ radians})\) instead
-      of \(\sin(90°)\) — a completely different, essentially arbitrary number
-      (90 radians is many full trips around the circle past \(90°\)), with no
-      error raised to flag the mistake. Always convert degrees to radians
-      first: multiply by \(\pi/180\).
-    </div>
+    Calculus formulas and most programming languages expect radians. Type 90 meaning degrees and you get \(\sin(90\text{ radians})\), which is many laps round the circle and a completely different number. No error appears. Multiply degrees by \(\pi/180\) first.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Gilbert Strang, <em>Calculus</em>, Wellesley-Cambridge Press (open-access edition via MIT OpenCourseWare) — a widely used text with a clean, geometric build-up of the unit circle, \(e^x\), and \(\ln x\) from first principles.</li>
-    <li>Steven Strogatz, "Power Tools," <em>The New York Times</em> (Opinionator series on mathematics), 2010 — an accessible, well-known essay on exponentials and logarithms, aimed at exactly the intuition this lesson tries to build.</li>
-    <li>John C. Hull, <em>Options, Futures, and Other Derivatives</em>, Pearson (any recent edition) — the standard quantitative-finance reference for continuous compounding and log-return conventions as used in pricing models.</li>
+    <li>
+    Gilbert Strang, <em>Calculus</em>, Wellesley-Cambridge Press (free edition from MIT OpenCourseWare): builds the unit circle, \(e^x\) and \(\ln x\) clearly from pictures.
+  </li>
+    <li>
+    Steven Strogatz, "Power Tools," <em>The New York Times</em> (Opinionator series on mathematics), 2010: a short, readable essay on exponentials and logarithms.
+  </li>
+    <li>
+    John C. Hull, <em>Options, Futures, and Other Derivatives</em>, Pearson (any recent edition): the standard reference for continuous compounding and log-returns in pricing models.
+  </li>
   </ul>
   </details>
 

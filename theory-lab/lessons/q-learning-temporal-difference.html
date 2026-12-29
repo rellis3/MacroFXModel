@@ -15,15 +15,16 @@
 <div id="page">
   <div class="tl-crumb"><a href="../hub.html">Theory Lab</a> / Reinforcement Learning / Q-Learning &amp; Temporal-Difference Methods</div>
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
-  <div class="tl-kicker">Reinforcement Learning 2 of 3</div>
+  <div class="tl-kicker">Reinforcement Learning 2 of 4</div>
   <h1 class="tl-title">Q-Learning &amp; Temporal-Difference Methods</h1>
-  <p class="tl-dek">How to learn the Bellman equation's values from raw experience, one step at a time, without ever needing to know the environment's transition probabilities or wait for an episode to end.</p>
+  <p class="tl-dek">
+    How to learn the values in the Bellman equation from raw experience, one step at a time, without knowing the odds of each move or waiting for an episode to end.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT — explained here<!-- DESK:START -->, not built or tested anywhere in this repo<!-- DESK:END --></span>
     <span>~16 min read</span>
     <span>Prereqs: MDPs, Value Functions &amp; the Bellman Equation</span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -38,13 +39,25 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>Temporal-difference (TD) learning updates a value estimate toward a target built from the <em>next step's own estimate</em>, rather than waiting for a full episode's actual return — the TD(0) update is \(V(s) \leftarrow V(s) + \alpha[r + \gamma V(s') - V(s)]\).</li>
-      <li>The bracketed quantity is the <strong>TD error</strong> — the gap between what you expected and what the very next step revealed — and it's the update signal every method in this lesson is built from.</li>
-      <li>Q-learning is the action-value version, and it's <strong>off-policy</strong>: \(Q(s,a) \leftarrow Q(s,a) + \alpha[r+\gamma\max_{a'}Q(s',a') - Q(s,a)]\) — the bootstrap term always uses the <em>greedy</em> action, regardless of which action the agent's actual (exploring) behavior took next.</li>
-      <li>SARSA is the on-policy sibling: it bootstraps off \(Q(s',a')\) for the action \(a'\) actually taken, not the best one — the two differ only in that one substitution, with real behavioral consequences.</li>
-      <li>Worked example in this lesson: explicit Q-table updates on the same 3-state flat/long/short MDP from the previous lesson, converging (with a constant step size) toward — but not exactly onto — the \(Q^*\) values solved for by hand there.</li>
-      <li>Model-free learning removes the previous lesson's biggest limitation (needing \(P\) and \(R\) up front) but trades it for a new one: you need enough sampled experience, and enough exploration, for the estimates to actually converge.</li>
-      <li><strong>How it reached trading:</strong> Moody &amp; Saffell tested it on stock-index allocation in the late 1990s, and Nevmyvaka, Feng &amp; Kearns (2006) used a tabular version on real order-book data to cut execution costs.</li>
+      <li>
+    Temporal-difference (TD) learning updates a guess using the <em>next step's own guess</em>, without waiting for the final result: \(V(s) \leftarrow V(s) + \alpha[r + \gamma V(s') - V(s)]\).
+  </li>
+      <li>
+    The part in brackets is the <strong>TD error</strong>: the gap between what you expected and what the next step showed. Every method here is built on it.
+  </li>
+      <li>
+    Q-learning does this for actions: \(Q(s,a) \leftarrow Q(s,a) + \alpha[r+\gamma\max_{a'}Q(s',a') - Q(s,a)]\). It is <strong>off-policy</strong>: it always uses the <em>best-looking</em> next action, whatever the exploring agent really did. SARSA uses the action actually taken, so it is on-policy.
+  </li>
+      
+      <li>
+    The worked example updates a Q-table on the last lesson's flat/long/short market. It climbs towards the true \(Q^*\) values but, with a constant step size, never lands exactly on them.
+  </li>
+      <li>
+    You no longer need \(P\) and \(R\) (the odds and rewards) in advance. In return you need enough experience, and enough exploration, for the guesses to settle.
+  </li>
+      <li>
+    <strong>In trading:</strong> Moody &amp; Saffell tested it on stock-index allocation in the late 1990s. Nevmyvaka, Feng &amp; Kearns (2006) used a table version on real order-book data to cut execution costs.
+  </li>
     </ul>
   </div>
 
@@ -112,23 +125,10 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    The previous lesson solved a 3-state MDP by hand — but it could only do
-    that because every transition probability and every reward was already
-    written down in the diagram. No real trading environment hands you that
-    table. What's actually available is a stream of experience: you were in
-    some state, you took some action, you observed a reward and a next
-    state. Temporal-difference learning is the family of methods that turns
-    a stream of exactly that shape — \((s,a,r,s')\) tuples — into value
-    estimates, without ever needing an explicit model of the environment.
+    The previous lesson solved a small market by hand, but only because every probability and reward was written down. No real market gives you that table. What you have is a stream of experience: you were in a state, took an action, got a reward and landed in a new state. TD learning turns those \((s,a,r,s')\) records into value estimates without a model of the market.
   </p>
   <p>
-    This is the same generalization Kelly-style sizing eventually needs too:
-    the clean formula \(f^*=\mu/\sigma^2\) assumes \(\mu\) and \(\sigma^2\)
-    are known, and the honest caveat in that lesson was that a real trader
-    only ever has <em>estimates</em> of them, built from data. TD learning is
-    what estimating a value function directly from streamed data actually
-    looks like, worked out as an explicit update rule rather than left as a
-    caveat.
+    Kelly sizing has the same problem. The formula \(f^*=\mu/\sigma^2\) assumes you know \(\mu\) and \(\sigma^2\), when a real trader only has <em>estimates</em> from data. TD learning is a rule for building such estimates as the data arrives.
   </p>
 
   <div class="tl-box intuition">
@@ -136,35 +136,18 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>Why look one step ahead instead of waiting for the whole story?</h3>
     <p>
-      Suppose you're estimating how good it is to hold a position, and you
-      want to learn from experience rather than from a model. One option —
-      Monte Carlo estimation — is to wait until the whole trade (or the whole
-      episode) is over, see the total return it actually produced, and use
-      that as a training signal. This works, but it's slow: you learn
-      nothing until the entire episode finishes, and if episodes are long
-      (or don't naturally end at all, like an ongoing trading account), you
-      wait a long time between updates, and every update is noisy because it
-      depends on the entire, highly variable path that happened to occur.
-    </p>
+    Say you want to learn from experience how good it is to hold a position. One way, called Monte Carlo, is to wait until the trade or episode is over and use the total return. It works, but it is slow, because you learn nothing until the end. It is also noisy, because the result depends on everything that happened along the way.
+  </p>
     <p>
-      Temporal-difference learning takes a shortcut: instead of waiting for
-      the actual final outcome, it uses <em>your own current best guess</em>
-      about how good the very next state is, right after taking just one
-      step. "I thought holding this position was worth roughly \(X\); I just
-      took one step and I'm now in a state I estimate is worth \(Y\) — that
-      one step's real reward plus my updated guess about \(Y\) should have
-      matched my original guess about \(X\); to the extent it didn't, nudge
-      \(X\) toward that new number." This is called <strong>bootstrapping</strong>
-      — building an estimate partly out of another, more current estimate —
-      and it's what lets a TD method update after every single step, using
-      far less data per update, at the cost of leaning on an estimate that
-      is itself still being learned.
-    </p>
+    TD learning takes a shortcut. "I thought holding was worth \(X\). I took one step, got a real reward, and I'm now somewhere I think is worth \(Y\). The reward plus \(Y\) should have matched \(X\). It didn't, so nudge \(X\) towards it." Using one estimate to improve another is called <strong>bootstrapping</strong>. You can update after every step, but you are leaning on a guess that is still being learned.
+  </p>
   </div>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Imagine guessing how a road trip will go. Waiting for the whole trip to finish before learning anything is Monte Carlo — accurate, but slow, and one weird detour can throw the whole lesson off. Temporal-difference learning is like updating your guess after every single mile, using your best current guess about the rest of the trip — quicker feedback, even though that guess about "the rest of the trip" is itself still a work in progress.</p>
+    <p>
+    Imagine guessing how long a road trip will take. Monte Carlo waits until you arrive before it learns anything, and one odd detour can spoil the lesson. TD learning updates the guess after every mile, using your best current guess about the rest of the trip.
+  </p>
   </div>
 
   <div class="tl-origin">
@@ -172,31 +155,14 @@
     <h3>Learning a trading rule without a model of the market</h3>
     <div class="tl-origin-who">Q-learning · tested on trading in the late 1990s (Moody &amp; Saffell); on execution by Nevmyvaka, Feng &amp; Kearns (2006)</div>
     <p>
-    Dynamic programming needs the transition probabilities written down, and nobody
-    can write down the transition probabilities of a market. Q-learning, which came out of
-    1989 machine-learning research, removes that requirement: it learns the value of each
-    action in each state from a stream of (state, action, reward, next state) records.
-    For a trader, those records are exactly what a fills log or a historical order book
-    contains.
-    </p>
+    Nobody can write down the transition probabilities of a market. Q-learning, from 1989 machine-learning research, does not need them. It learns the value of each action in each state from (state, action, reward, next state) records, which is what a fills log or a historical order book contains.
+  </p>
     <p>
-    John Moody and Matthew Saffell were among the first to test it on markets, in work
-    from the late 1990s published as "Learning to trade via direct reinforcement" (2001).
-    On a stock-index allocation problem they compared a Q-learning trader with a
-    direct policy-learning one, and reported that the direct approach did better. The cleaner success came
-    in execution. Yuriy Nevmyvaka, Yi Feng and Michael Kearns (2006) used a tabular,
-    Q-learning-style method on historical order-book data for NASDAQ stocks. The state was time
-    left, shares left and a few market variables; the action was where to place the limit
-    price. Their learned policies cut trading costs substantially compared with simple
-    submit-and-leave strategies.
-    </p>
+    John Moody and Matthew Saffell were among the first to test it on markets, in work from the late 1990s published as "Learning to trade via direct reinforcement" (2001). On a stock-index allocation problem, learning the policy directly did better than Q-learning. The clearer success came in execution. Yuriy Nevmyvaka, Yi Feng and Michael Kearns (2006) used a Q-learning-style table on historical order-book data for NASDAQ stocks. The state was time left, shares left and a few market variables; the action was where to place the limit price. The learned policies cut trading costs substantially compared with simple submit-and-leave strategies.
+  </p>
     <p>
-    Today Q-learning-style methods live mainly in execution and market-making research
-    (for example Spooner and colleagues' 2018 market-making agents), and in offline
-    evaluation: estimating what a different rule would have earned from fills logged under
-    the current one. The deep version in the next lessons carries the same update into
-    larger state spaces.
-    </p>
+    Today these methods live mainly in execution and market-making research (for example Spooner and colleagues' 2018 market-making agents). They are also used to estimate what a different rule would have earned from fills logged under the current one. The next lessons take the same update to larger state spaces.
+  </p>
     <div class="tl-role">
       <div class="tl-role-stages"><span class="tl-role-stage">Data</span><span class="tl-role-stage on">Model</span><span class="tl-role-stage">Signal</span><span class="tl-role-stage">Test</span><span class="tl-role-stage">Size &amp; risk</span><span class="tl-role-stage on">Execute</span></div>
       <dl>
@@ -234,150 +200,56 @@
     </div>
   </div>
   <p>
-    <strong>TD(0) — learning the value of a state from one step of
-    experience.</strong> Recall the Bellman equation from the previous
-    lesson: \(V^\pi(s) = E[r + \gamma V^\pi(s')]\). If you only ever have
-    <em>samples</em> of \((s,r,s')\) rather than the full expectation, the
-    natural move is to treat one sampled transition as a noisy estimate of
-    that expectation and nudge your current value estimate toward it —
-    <strong>a little at a time</strong>, not all the way, since any single
-    sample is noisy:
+    <strong>TD(0): learning a state's value from one step.</strong> The last lesson's Bellman equation says \(V^\pi(s) = E[r + \gamma V^\pi(s')]\): a state is worth the average reward plus the discounted value of the next state. With only <em>samples</em> of \((s,r,s')\), treat each one as a noisy reading of that average and move your guess towards it, <strong>a little at a time</strong>:
   </p>
   <div class="tl-math">\[ V(s) \leftarrow V(s) + \alpha\big[\,r + \gamma V(s') - V(s)\,\big] \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>V(s)</code><span>current value estimate for state s, before this update</span></div>
-    <div class="tl-eq-chip c2"><code>α</code><span>(alpha) the learning rate — how large a step to take toward the new information, 0 &lt; α ≤ 1</span></div>
-    <div class="tl-eq-chip c3"><code>r+γV(s')</code><span>the TD target — one real reward plus the discounted current estimate of the next state</span></div>
-    <div class="tl-eq-chip c4"><code>r+γV(s')−V(s)</code><span>the TD error — how wrong the old estimate turned out to be, given this one sample</span></div>
-  </div>
+  
   <p>
-    The bracketed term \(r+\gamma V(s') - V(s)\) is named the
-    <strong>TD error</strong>, usually written \(\delta\). It's exactly the
-    Bellman equation's identity, but with an equals sign turned into a
-    "how far off is the left side from the right side, right now" residual —
-    zero TD error, on average, is precisely the condition the true value
-    function satisfies at the fixed point. Every update above nudges
-    \(V(s)\) by a fraction \(\alpha\) of that gap, which is why a small
-    \(\alpha\) makes learning stable but slow, and a large \(\alpha\) makes
-    it fast but noisy — the exact same speed-versus-stability trade a
-    learning rate makes in any gradient-based estimation procedure.
+    \(\alpha\) is the learning rate, between 0 and 1. \(r+\gamma V(s')\) is the target: one real reward plus the discounted guess for the next state. The bracket is the <strong>TD error</strong>, written \(\delta\). At the true values it is zero on average. A small \(\alpha\) learns slowly but steadily; a large one learns fast but is noisy.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>The TD error is just "how surprised was I?" You thought a state was worth some amount; you take one step, get a real reward, and update your guess about what's next — and if that combination doesn't match what you originally expected, that gap is the TD error. The learning rate α decides how much you let one single surprise change your mind — a small α means "adjust a little, stay cautious," a big α means "believe this one data point a lot."</p>
+    <p>
+    The TD error means "how surprised was I?" You expected one thing, and the next step showed another. The learning rate α decides how much one surprise changes your mind: a small α stays cautious, a big α believes this one data point a lot.
+  </p>
   </div>
 
   <p>
-    Compare this explicitly against the alternative: a <strong>Monte Carlo</strong>
-    update would instead wait for the entire episode to finish, compute the
-    actual realized return \(G_t = r_t + \gamma r_{t+1} + \gamma^2 r_{t+2}+\cdots\)
-    from that point forward, and update \(V(s) \leftarrow V(s) + \alpha[G_t -
-    V(s)]\) — using the <em>true, fully realized</em> future return instead
-    of a bootstrapped one-step estimate. Monte Carlo's target is unbiased
-    (it's the real thing, not an estimate of it) but has to wait for an
-    episode to end and carries the full variance of an entire trajectory; TD's
-    target is available after a single step and has much lower variance, but
-    is biased whenever the current \(V(s')\) estimate is still wrong (which,
-    early in learning, it always is).
+    A <strong>Monte Carlo</strong> update uses the full return \(G_t = r_t + \gamma r_{t+1} + \gamma^2 r_{t+2}+\cdots\) as its target: \(V(s) \leftarrow V(s) + \alpha[G_t - V(s)]\). That target is unbiased, because it is the real result, but it only arrives when the episode ends and it carries all the noise of the whole path. TD's target arrives after one step and is much less noisy. It is biased while the guess \(V(s')\) is still wrong, which early on it always is.
   </p>
 
   <p>
-    <strong>Q-learning — the same idea applied to action values.</strong>
-    State values alone don't tell you which action to take without also
-    knowing the transition model; action values \(Q(s,a)\) do. Q-learning
-    applies the identical TD logic to the Bellman <em>optimality</em>
-    equation for \(Q^*\) derived in the previous lesson:
+    <strong>Q-learning: the same idea for actions.</strong> State values alone do not tell you what to do unless you know the model. Action values \(Q(s,a)\) do. Q-learning applies the TD step to the Bellman <em>optimality</em> equation, which gives the update in the build-up above. Its target is \(r+\gamma \max_{a'} Q(s',a')\): the reward, which is real, plus the discounted value of the best-looking next action, which is still a guess.
   </p>
-  <div class="tl-math">\[ Q(s,a) \leftarrow Q(s,a) + \alpha\Big[\,r + \gamma \max_{a'} Q(s',a') - Q(s,a)\,\Big] \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>Q(s,a)</code><span>current estimated value of taking action a in state s</span></div>
-    <div class="tl-eq-chip c3"><code>max_a' Q(s',a')</code><span>the value of the best action available in the next state, under the current estimates</span></div>
-    <div class="tl-eq-chip c4"><code>r+γmax Q(s',a')−Q(s,a)</code><span>the TD error for Q-learning specifically</span></div>
-  </div>
-  <div class="tl-formula-parts">
-    <div class="tl-fp blue">
-      <div class="tl-fp-term">r</div>
-      <div class="tl-fp-name">Real, observed reward</div>
-      <div class="tl-fp-desc">The only piece of this update that isn't an estimate</div>
-    </div>
-    <div class="tl-fp amber">
-      <div class="tl-fp-term">max_a' Q(s',a')</div>
-      <div class="tl-fp-name">The bootstrap</div>
-      <div class="tl-fp-desc">Best-case estimate of the next state, using current (possibly still wrong) Q-values</div>
-    </div>
-    <div class="tl-fp purple">
-      <div class="tl-fp-term">Q(s,a)</div>
-      <div class="tl-fp-name">The result</div>
-      <div class="tl-fp-desc">Nudged a small step (α) toward the TD target above</div>
-    </div>
-  </div>
+
   <p>
-    <strong>Why this is "off-policy."</strong> Notice precisely what
-    appears in the update: \(\max_{a'} Q(s',a')\) — the value of the
-    <em>best available</em> action in the next state, full stop. It doesn't
-    matter what action the agent actually takes next in real life. In
-    practice, an agent has to explore to discover good actions at all, so it
-    typically behaves according to an <strong>ε-greedy</strong> policy — take
-    the current best-known action most of the time, but with small
-    probability ε take a random action instead, purely to keep gathering
-    information about alternatives. Q-learning's update completely ignores
-    which of those two cases just happened; it always bootstraps off the
-    greedy choice. This means Q-learning is learning about (converging
-    toward the values of) the <em>greedy policy</em>, while behaving according
-    to a <em>different, exploring policy</em> — learning about one policy
-    while following another is the textbook definition of
-    <strong>off-policy</strong> learning.
+    <strong>Why it is "off-policy".</strong> To find good actions an agent has to explore. It usually follows an <strong>ε-greedy</strong> policy: take the best-known action most of the time, but with a small probability ε take a random one. Q-learning's update ignores which of the two happened. It always uses \(\max_{a'} Q(s',a')\), the <em>best</em> next action. So it learns the value of the greedy policy (always take the best-known action) while following a different, exploring one. That is what <strong>off-policy</strong> means.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Think of a mouse in a maze that sometimes wanders down a random tunnel just to see what's there, instead of always taking the path it currently thinks is fastest. Q-learning is like the mouse keeping a private notebook that always assumes "if I were being smart, I'd take the best-known path from here" — even on the runs where it actually wandered off to explore. It learns the value of the smart, no-detours path while its real feet keep occasionally wandering.</p>
+    <p>
+    Think of a mouse in a maze that sometimes tries a random tunnel. Q-learning is a notebook that always assumes "from here, I'd take the best path I know", even on runs where the mouse wandered off.
+  </p>
   </div>
 
   <p>
-    <strong>SARSA — the on-policy sibling, briefly.</strong> Change exactly
-    one thing in the update — replace the \(\max\) over next actions with
-    the value of whichever action the agent's actual behavior policy
-    genuinely took next, \(a'\):
+    <strong>SARSA: the on-policy version.</strong> Change one thing. Replace the \(\max\) with the value of the action \(a'\) the agent really took next:
   </p>
   <div class="tl-math">\[ Q(s,a) \leftarrow Q(s,a) + \alpha\Big[\,r + \gamma\, Q(s',a') - Q(s,a)\,\Big] \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c2"><code>Q(s',a')</code><span>the value of the action ACTUALLY taken next, by the same exploring behavior policy — not the best available one</span></div>
-  </div>
+  
   <p>
-    Because SARSA's bootstrap term reflects the actual (exploring, sometimes
-    random) behavior, it's on-policy: it learns the value of the policy it's
-    genuinely following, exploration and all — including the occasional cost
-    of a random exploratory action gone wrong. Q-learning, by always
-    bootstrapping off the best action regardless of what was actually taken,
-    learns the value of the purely greedy policy even while the agent is
-    still exploring around it. This single substitution is the entire
-    difference between the two algorithms, and it has a real behavioral
-    consequence: Q-learning can end up preferring riskier paths that are
-    optimal <em>if you never explore off them again</em>, while SARSA
-    naturally accounts for the ongoing cost of the exploration it's actually
-    doing.
+    SARSA learns the value of the policy it is actually following, including the cost of random actions that go wrong. Q-learning learns the value of always choosing the best-looking action, even while the agent explores. So Q-learning can prefer a riskier path that is best <em>only if you never stray from it</em>, while SARSA allows for the straying. In the mouse's case, SARSA's notebook records the tunnels it really ran down, dangerous ones included.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>SARSA is the same mouse, but its notebook is more honest: it only ever writes down the value of whatever tunnel it genuinely just ran down next, wandering included. So if the mouse's exploring habit occasionally sends it down a dangerous tunnel, SARSA's numbers reflect that real risk, while Q-learning's numbers pretend the mouse always takes the best tunnel from here on — even though, in real life, it doesn't.</p>
-  </div>
 
   <div class="tl-box example">
     <div class="tl-icon-badge purple">🧮</div>
     <div class="tl-box-label">Worked example</div>
     <h3>Explicit Q-table updates on the flat/long/short MDP</h3>
     <p>
-      Reuse the exact <a href="mdp-bellman-equation.html">3-state MDP</a>
-      from the previous lesson (Flat / Long / Short, \(\gamma=0.9\)), where
-      value iteration solved for \(Q^*(\text{Long},\text{Hold})=10\) by hand.
-      Now forget that we know the model at all — initialize every
-      \(Q(s,a)=0\) and learn purely from sampled experience, with a
-      deliberately large learning rate \(\alpha=0.5\) so the arithmetic stays
-      readable.
-    </p>
+    Take the <a href="mdp-bellman-equation.html">3-state market</a> from the previous lesson (Flat / Long / Short, \(\gamma=0.9\)), where \(Q^*(\text{Long},\text{Hold})=10\) was solved by hand. Now pretend you do not know the model. Start every \(Q(s,a)\) at 0 and learn only from samples, with a large learning rate \(\alpha=0.5\) to keep the arithmetic simple.
+  </p>
     <div class="tl-steps">
       <div class="tl-step">
         <div class="tl-step-num">1</div>
@@ -389,14 +261,8 @@
             0 + 0.5(-0.1) = -0.05\).
           </p>
           <p>
-            Notice this dips <em>negative</em> — a single unlucky-looking
-            sample of the transition cost, before any of Long's real upside
-            has been discovered yet, temporarily makes Open look worse than
-            Stay (\(Q(\text{Flat,Stay})=0\)). This is expected and completely
-            normal early in learning: individual samples are noisy, and only
-            enough of them, combined with exploration that keeps trying
-            Open anyway, will straighten the ranking out.
-          </p>
+    The value went <em>negative</em>. This sample only showed the cost of opening, so for now Open looks worse than Stay (\(Q(\text{Flat,Stay})=0\)). That is normal early on. More samples, and exploration that keeps trying Open, will correct the ranking.
+  </p>
         </div>
       </div>
       <div class="tl-step">
@@ -419,13 +285,8 @@
             0.5+0.5(0.95)=0.975\).
           </p>
           <p>
-            Repeating this exact sampled transition (Long, Hold, +1, back to
-            Long) follows a clean recursion, \(Q_{k+1} = 0.95\,Q_k+0.5\),
-            whose fixed point is exactly \(Q^*(\text{Long},\text{Hold})=10\)
-            — the same number solved for algebraically in the previous
-            lesson, now being approached purely from repeated sampled
-            experience instead of a known model.
-          </p>
+    Repeat this sample (Long, Hold, +1, back to Long) and the guess follows \(Q_{k+1} = 0.95\,Q_k+0.5\). It settles at exactly \(Q^*(\text{Long},\text{Hold})=10\), the previous lesson's answer, reached here from experience and not from a known model.
+  </p>
         </div>
       </div>
     </div>
@@ -436,9 +297,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>The same TD update, live — change any input below</h3>
     <p>
-      Starts on step 3's exact numbers above. Edit any field and the TD
-      target, TD error, and updated \(Q(s,a)\) all recalculate instantly.
-    </p>
+    Starts on step 3's numbers. Change any field and the TD target, TD error and new \(Q(s,a)\) update.
+  </p>
     <div class="tl-predict" data-answer="1.426" data-tol="0.01" data-unit="">
       <div class="tl-predict-q"><strong>Predict first.</strong> After step 3, \(Q(\text{Long, Hold}) = 0.975\). The agent holds again, earns +1, and stays in Long, so the best next guess is also 0.975. What is the new \(Q\)? Lock in a guess, then type 0.975 into both the current \(Q(s,a)\) field and the \(\max_{a'}Q(s',a')\) field below.</div>
       <div class="tl-predict-reveal"><p><strong>About 1.426.</strong> Target \(= 1 + 0.9 \times 0.975 = 1.8775\). TD error \(= 1.8775 - 0.975 = 0.9025\). New \(Q = 0.975 + 0.5 \times 0.9025 \approx 1.426\). It still climbs fast, because it is far below 10. Now try a current \(Q\) and best next guess of 10: the TD error is exactly 0, which is what the true value means.</p></div>
@@ -511,12 +371,8 @@
       <text x="26" y="150" text-anchor="middle" fill="var(--text3)" font-size="11" font-family="'DM Mono',monospace" transform="rotate(-90 26 150)">Q(Long, Hold)</text>
     </svg>
     <div class="tl-chart-caption">
-      Each repeated sample of the same (Long, Hold, +1, Long) transition
-      closes roughly 5% of the remaining gap to \(Q^*=10\) (since
-      \(\alpha(1-\gamma)=0.05\) here) — fast early progress, then a long,
-      slow approach that never exactly touches the asymptote in finite time
-      with a constant learning rate.
-    </div>
+    The chart's first two points are steps 2 and 3 above. Each repeat closes about 5% of the remaining gap to \(Q^*=10\), since \(\alpha(1-\gamma)=0.05\) here. Progress is fast at first, then slow, and with a constant learning rate it never quite touches the line.
+  </div>
   </div>
 
   <div class="tl-box scenario">
@@ -524,20 +380,8 @@
     <div class="tl-box-label">Real-world trading scenario</div>
     <h3>Why off-policy matters for a system that must keep exploring</h3>
     <p>
-      A systematic strategy that's still refining its own rules can't only
-      ever take the action it currently believes is best — it needs to keep
-      testing alternatives to avoid getting stuck on a locally-good-looking
-      but globally suboptimal habit (the same exploration/exploitation
-      tension that shows up in any adaptive sizing or regime-detection
-      system). Q-learning's off-policy property means the system can keep
-      exploring — trying the occasional non-greedy action to gather
-      information — while its learned \(Q\)-values still converge toward
-      what the fully greedy, no-longer-exploring policy would be worth. SARSA
-      would instead learn the value of "acting greedily, except for the
-      exploration noise I'm actually generating" — arguably more honest about
-      what's really happening, but conflating the policy's true worth with
-      the cost of the exploration used to learn it.
-    </p>
+    A strategy that is still learning cannot only take the action it currently rates best. It has to keep testing others, or it may get stuck on a habit that looks good but is not the best. Q-learning lets it explore while its \(Q\)-values still move towards what the no-longer-exploring policy would be worth. SARSA would learn the value of "best action, plus the random tries I really make". That is arguably more honest about what is happening, but it mixes the policy's worth with the cost of learning it.
+  </p>
   </div>
 
   <!-- WB:q_learning_temporal_difference:START -->
@@ -549,28 +393,10 @@
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-    Q-learning in its tabular form (an explicit \(Q(s,a)\) entry for every
-    state-action pair, as in the worked example) only works when the state
-    space is small enough to enumerate. Deep Q-Networks (DQN, Mnih et al.
-    2015) replaced the table with a neural network approximating
-    \(Q(s,a;\theta)\), which is what made Q-learning practical for
-    high-dimensional inputs like raw pixels in Atari games — the same TD
-    update rule, just with the table entry replaced by a network's output
-    and the update turned into a gradient step on \(\theta\) instead of a
-    direct table overwrite. TD methods more broadly (TD(0) here is the
-    simplest case of a whole family, including multi-step and eligibility-trace
-    variants like TD(λ)) remain the standard tool anywhere an agent needs to
-    learn values from an ongoing stream of experience rather than from a
-    known model or from waiting out full episodes.
+    A table with one entry for every state and action only works when there are few states. Deep Q-Networks (DQN, Mnih et al. 2015) replaced the table with a neural network, \(Q(s,a;\theta)\), where \(\theta\) is the network's weights. The TD update stays the same, applied as a gradient step on \(\theta\). That made Q-learning practical for inputs like the raw pixels of Atari games. TD(0) is the simplest of a family that includes multi-step versions such as TD(λ). They remain the standard way to learn values from a continuing stream of experience.
   </p>
   <p>
-    Outside of games and robotics, the same off-policy-versus-on-policy
-    distinction shows up any time a system logs data under one behavior (an
-    existing rule, or exploration noise) but wants to evaluate a
-    <em>different</em> candidate policy from those same logs — off-policy
-    methods are exactly the tool built for reusing already-collected
-    experience to answer "what would a different rule have been worth,"
-    without having to actually run that different rule live first.
+    The off-policy idea is useful elsewhere too. If your logs come from one rule and you want to judge a <em>different</em> one, off-policy methods estimate what the other rule would have been worth, without running it live first.
   </p>
 
   <div class="tl-box pitfall">
@@ -578,41 +404,20 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where TD learning and Q-learning quietly go wrong</h3>
     <p>
-      <strong>A constant learning rate never exactly converges.</strong> As
-      the chart above shows, the sequence keeps closing roughly 5% of the
-      remaining gap every step but never reaches it in finite time. Formal
-      convergence guarantees for TD and Q-learning require the step size to
-      decay over time under the Robbins-Monro conditions (\(\sum_k \alpha_k =
-      \infty\) and \(\sum_k \alpha_k^2 < \infty\) — enough total movement to
-      reach the target, but shrinking fast enough for the noise to average
-      out). A constant \(\alpha\), used here purely so the worked arithmetic
-      stays readable, converges only to a neighborhood of \(Q^*\) and keeps a
-      permanent residual variance from every subsequent sample.
-    </p>
+    <strong>A constant learning rate never exactly converges.</strong> Proofs of convergence need the step size to shrink over time in a particular way, the Robbins-Monro conditions: \(\sum_k \alpha_k = \infty\) (enough total movement to get there) and \(\sum_k \alpha_k^2 \lt \infty\) (shrinking fast enough for noise to average out). A constant \(\alpha\) only gets near \(Q^*\), and each new noisy sample keeps moving it.
+  </p>
     <p>
-      <strong>Insufficient exploration means some \((s,a)\) pairs never get
-      learned correctly.</strong> Both TD and Q-learning's convergence
-      guarantees require every state-action pair to be visited infinitely
-      often (in the limit). A purely greedy behavior policy can get stuck
-      always taking the same action from a state and never discover that a
-      different action there was actually better — this is exactly why
-      ε-greedy (or another explicit exploration mechanism) isn't optional
-      machinery, it's load-bearing for the math to hold.
-    </p>
+    <strong>Too little exploration.</strong> The proofs also need every state-action pair to be visited again and again without end. An agent that always takes its current favourite may never find that another action was better. That is why ε-greedy, or something like it, is required and not optional.
+  </p>
     <p>
-      <strong>Q-learning's known overestimation bias.</strong> Because the
-      update always bootstraps off a \(\max\) over noisy estimates, and the
-      max of several noisy numbers is itself upward-biased relative to the
-      true best value, tabular and especially function-approximated Q-learning
-      systematically overestimates action values, particularly early in
-      learning or under heavy noise. Double Q-learning (van Hasselt, 2010) is
-      the standard fix, using two separately updated estimators to decouple
-      the action-selection max from the action-value estimate being used.
-    </p>
+    <strong>Scores that run too high.</strong> The update takes the \(\max\) of several noisy guesses, and the highest of several noisy guesses is usually too high. So Q-learning tends to overestimate, most of all early on, with a lot of noise, or when a network replaces the table. The standard fix is Double Q-learning (van Hasselt, 2010), which uses two separate estimates: one to choose the action and one to value it.
+  </p>
 
     <div class="tl-eli5">
       <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-      <p>If you ask five noisy weather apps for tomorrow's temperature and then trust whichever one gave the highest number, you'll tend to end up too optimistic — not because any one app is lying, but because picking the max of several guesses systematically favors whichever one happened to overshoot. Q-learning does exactly that every update, picking the max over its own still-noisy value estimates, which is why its scores tend to run a little too high, especially early on.</p>
+      <p>
+    Ask five noisy weather apps for tomorrow's temperature and trust the highest. You will usually expect it too warm, because the highest is often the one that overshot. Q-learning does this at every update.
+  </p>
     </div>
   </div>
 
@@ -632,13 +437,27 @@
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>TD learning bootstraps off the next step's own estimate</strong> instead of waiting for the full episode's realized return — lower variance per update, but biased whenever the current estimate is still wrong.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The TD error \(r+\gamma V(s')-V(s)\) is the update signal underneath every method in this lesson</strong> — including, as the next lesson shows, actor-critic's advantage estimate.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Q-learning is off-policy: it bootstraps off \(\max_{a'}Q(s',a')\) regardless of the action actually taken next.</strong> It learns the value of the greedy policy while the agent's real behavior is still exploring.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>SARSA changes exactly one term — the max becomes the actually-taken next action — making it on-policy instead.</strong> It learns the value of the policy actually being followed, exploration and all.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>A constant learning rate converges to a neighborhood of \(Q^*\), not exactly onto it.</strong> Formal convergence needs a decaying step size satisfying the Robbins-Monro conditions.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Exploration isn't optional — it's part of the convergence guarantee.</strong> Every state-action pair needs to be visited enough for its Q-value to be learned correctly; a purely greedy behavior policy can permanently miss better alternatives.</span></div>
-    <div class="tl-takeaway blue"><span class="tl-takeaway-icon">•</span><span><strong>Its clearest trading use is execution.</strong> Nevmyvaka, Feng &amp; Kearns (2006) learned where to place limit orders from historical order-book data, without a market model. Directional trading results, from Moody &amp; Saffell onward, have been weaker.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>TD learning uses the next step's own guess</strong> and does not wait for the final result. That is less noisy, but biased while the guess is still wrong.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>The TD error \(r+\gamma V(s')-V(s)\) drives every method here.</strong> In the next lesson it becomes actor-critic's advantage estimate.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Q-learning is off-policy.</strong> It uses \(\max_{a'}Q(s',a')\) whatever the agent did next, so it learns the greedy policy's value while still exploring.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>SARSA is on-policy.</strong> It replaces the max with the action really taken, so it learns the value of the policy being followed, exploration included.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>A constant learning rate gets near \(Q^*\), not exactly onto it.</strong> Formal convergence needs a shrinking step size.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Exploration is not optional.</strong> An agent that always takes its favourite can permanently miss better actions.</span>
+  </div>
+    <div class="tl-takeaway blue">
+    <span class="tl-takeaway-icon">•</span><span><strong>Its clearest trading use is execution.</strong> Nevmyvaka, Feng &amp; Kearns (2006) learned where to place limit orders without a market model. Directional trading results, from Moody &amp; Saffell onward, have been weaker.</span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 05</span></div>
@@ -646,82 +465,52 @@
   <details class="tl-quiz">
     <summary>Q1. What does "bootstrapping" mean in the context of TD learning, and what does it trade away relative to a Monte Carlo update?</summary>
     <div class="tl-answer">
-      Bootstrapping means building a target for updating one value estimate
-      out of another value estimate that is itself still being learned — TD's
-      target \(r+\gamma V(s')\) uses the current (possibly still wrong)
-      estimate of \(V(s')\) rather than the actual realized return from that
-      point forward. This trades a small amount of bias (the target is only
-      as good as the current, imperfect estimate of \(V(s')\)) for a large
-      reduction in variance and the ability to update after every single
-      step rather than waiting for an entire episode to finish, which is
-      what a Monte Carlo update requires.
-    </div>
+    Bootstrapping means improving one guess with another guess that is still being learned. TD's target \(r+\gamma V(s')\) uses the current guess for \(V(s')\), not the real return from that point. You accept some bias, because that guess may be wrong. In return you get much less noise and an update after every step. Monte Carlo has to wait for the whole episode.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. Why is Q-learning called "off-policy," specifically — what two things is it learning about versus following?</summary>
     <div class="tl-answer">
-      Q-learning's update always uses \(\max_{a'}Q(s',a')\) — the value of
-      whichever action looks best in the next state under current estimates
-      — regardless of what action the agent's actual behavior policy (often
-      ε-greedy, which sometimes acts randomly to explore) took next. So the
-      values being learned converge toward the value of the purely greedy
-      policy, while the data used to learn them is generated by a different,
-      exploring behavior policy. Learning about one policy's values while
-      generating experience under a different one is exactly what "off-policy"
-      means.
-    </div>
+    The update always uses \(\max_{a'}Q(s',a')\), the best-looking next action, whatever the agent really did. So it learns about the greedy policy. The data comes from following a different policy, often ε-greedy, which sometimes acts at random. Learning about one policy while following another is what "off-policy" means.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. In the worked example, why did Q(Flat, Open) become negative after just one sampled transition, even though Open is actually the better action at Flat?</summary>
     <div class="tl-answer">
-      Because that one sample only captured the small negative transition
-      cost (r=−0.1) of opening a position, before any subsequent sample had
-      yet revealed the large positive value of holding a resulting Long
-      position. Q-learning updates from whatever single sample it just saw;
-      early on, with all downstream Q-values still at their initial zero, the
-      bootstrap term contributes nothing, so the estimate temporarily
-      reflects only the immediate cost. Repeated sampling of the full chain
-      of transitions — including the profitable Hold-in-Long samples — is
-      what eventually corrects the ranking, which is exactly why sufficient
-      exploration and enough samples are part of the convergence guarantee,
-      not an optional nicety.
-    </div>
+    That sample only showed the small cost of opening (r=−0.1). Every other Q-value was still zero, so the profit from holding Long had not appeared yet. More samples of the whole chain, including the profitable Hold-in-Long ones, correct the ranking. That is why enough samples and exploration are part of the convergence guarantee.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. What single substitution turns Q-learning's update rule into SARSA's, and what real behavioral difference does it create?</summary>
     <div class="tl-answer">
-      Replace \(\max_{a'}Q(s',a')\) with \(Q(s',a')\) for whichever action
-      \(a'\) the behavior policy actually took next. The behavioral
-      consequence: Q-learning evaluates the purely greedy policy regardless
-      of exploration, so it can favor paths that are optimal only if
-      exploration stops entirely; SARSA evaluates the policy actually being
-      followed, exploration noise included, so it naturally accounts for the
-      real, ongoing risk of the exploratory actions the agent keeps taking.
-    </div>
+    Replace \(\max_{a'}Q(s',a')\) with \(Q(s',a')\) for the action \(a'\) the agent really took next. Q-learning then values the greedy policy and can favour paths that are best only if exploring stops. SARSA values the policy being followed, so it allows for the continuing risk of exploratory actions.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. Why does a constant learning rate α in the worked example's recursion never let Q(Long, Hold) exactly reach 10, no matter how many updates run?</summary>
     <div class="tl-answer">
-      The recursion \(Q_{k+1}=0.95\,Q_k+0.5\) always closes exactly the same
-      fraction (5%, i.e. \(\alpha(1-\gamma)\)) of whatever gap remains to the
-      fixed point 10 — a geometric approach that gets arbitrarily close but
-      only reaches the limit as the number of updates goes to infinity, never
-      at any finite step. Formal convergence proofs for TD and Q-learning
-      instead require a learning rate that decays over time (the
-      Robbins-Monro conditions), which both allows enough total movement to
-      reach the target and shrinks the residual noise from each sample to
-      zero in the limit — something a fixed α cannot do.
-    </div>
+    The rule \(Q_{k+1}=0.95\,Q_k+0.5\) closes the same 5% of the remaining gap each time, which is \(\alpha(1-\gamma)\). There is always some gap left, so it gets as close as you like but never arrives in a finite number of steps. Formal proofs use a learning rate that shrinks over time (the Robbins-Monro conditions), which also removes the leftover noise from each sample.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Richard S. Sutton, <em>"Learning to Predict by the Methods of Temporal Differences"</em>, Machine Learning, 1988 — the original TD learning paper.</li>
-    <li>Christopher J. C. H. Watkins and Peter Dayan, <em>"Q-Learning"</em>, Machine Learning, 1992 — the original Q-learning paper, including its convergence proof and the off-policy framing.</li>
-    <li>Richard S. Sutton and Andrew G. Barto, <em>Reinforcement Learning: An Introduction</em> (2nd ed.), MIT Press, 2018 — Chapters 6–7 cover TD learning, SARSA, and Q-learning side by side with the clearest available exposition of the on-policy/off-policy distinction.</li>
-    <li>Volodymyr Mnih et al., <em>"Human-level control through deep reinforcement learning"</em>, Nature, 2015 — the Deep Q-Network paper that scaled tabular Q-learning to high-dimensional inputs via function approximation.</li>
-    <li>Hado van Hasselt, <em>"Double Q-learning"</em>, NeurIPS, 2010 — the standard fix for Q-learning's overestimation bias, referenced in the pitfalls section above.</li>
+    <li>
+    Richard S. Sutton, <em>"Learning to Predict by the Methods of Temporal Differences"</em>, Machine Learning, 1988: the original TD learning paper.
+  </li>
+    <li>
+    Christopher J. C. H. Watkins and Peter Dayan, <em>"Q-Learning"</em>, Machine Learning, 1992: the original Q-learning paper, with its convergence proof.
+  </li>
+    <li>
+    Richard S. Sutton and Andrew G. Barto, <em>Reinforcement Learning: An Introduction</em> (2nd ed.), MIT Press, 2018: Chapters 6–7 cover TD learning, SARSA and Q-learning side by side.
+  </li>
+    <li>
+    Volodymyr Mnih et al., <em>"Human-level control through deep reinforcement learning"</em>, Nature, 2015: the Deep Q-Network paper.
+  </li>
+    <li>
+    Hado van Hasselt, <em>"Double Q-learning"</em>, NeurIPS, 2010: the standard fix for overestimation.
+  </li>
   </ul>
   </details>
 

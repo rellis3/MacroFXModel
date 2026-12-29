@@ -17,10 +17,12 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Deep Learning &amp; Modern ML for Trading · Lesson 5 of 6</div>
   <h1 class="tl-title">Anomaly Detection: Isolation Forests &amp; Autoencoders</h1>
-  <p class="tl-dek">Two ways to let a model find "this doesn't look like the rest" on its own, across many variables at once — without ever writing down a threshold rule by hand.</p>
+  <p class="tl-dek">
+    Two ways to let a model spot "this doesn't look like the rest" across many variables at once, without writing a rule for each one.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT<!-- DESK:START --> — not built or tested anywhere in this repo<!-- DESK:END --></span>
-    <span>~22 min read</span>
+    <span>~17 min read</span>
     <span>Prereqs: <a href="data-cleaning-outliers-missing-data.html">Data Cleaning: Outliers, Bad Ticks &amp; Missing Data</a> helpful for the classical baseline this lesson contrasts against</span>
   </div>
 
@@ -38,12 +40,24 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li><strong>Isolation Forest</strong> (Liu, Ting &amp; Zhou, 2008) builds an ensemble of random trees that split the data on random features at random thresholds; anomalies are "few and different," so they get carved off in <strong>fewer splits</strong> than normal points — a shorter average path length across the ensemble is the anomaly score.</li>
-      <li><strong>Autoencoders</strong> are neural networks trained to reconstruct their own input through a narrow bottleneck layer; the reconstruction only holds up well for patterns the network saw a lot of during training. The <strong>reconstruction error</strong> — how far the output is from the original input — <em>is</em> the anomaly score.</li>
-      <li>Both methods generalize the classical, univariate rules in <a href="data-cleaning-outliers-missing-data.html">Data Cleaning: Outliers, Bad Ticks &amp; Missing Data</a> (rolling median/MAD thresholds) to <strong>multivariate</strong> anomalies — a point that looks completely normal on every single variable in isolation, but whose <em>combination</em> of variables has never occurred before.</li>
-      <li>Anomaly detection is the pointwise, cross-sectional cousin of <a href="change-point-detection.html">Change-Point Detection</a>'s sequential framing: change-point tools ask "has the process shifted, over time"; anomaly detectors ask "is this individual observation unusual, right now, relative to everything else."</li>
-      <li><strong>Mandatory honest framing:</strong> an anomaly score flags "this is statistically unusual" — never "this is wrong," and never "this is a trading opportunity." What counts as unusual always needs a human decision about context, and a model trained on one regime will flag an entirely normal but different regime as one long anomaly.</li>
-      <li><strong>How it reached trading:</strong> Single-variable bad-tick filters (e.g. Brownlees &amp; Gallo, 2006) came first; Isolation Forest and autoencoders brought multivariate checks to data quality and trade surveillance.</li>
+      <li>
+    <strong>Isolation Forest</strong> (Liu, Ting &amp; Zhou, 2008) cuts the data at random. Odd points end up alone after <strong>fewer cuts</strong> than ordinary ones, so a short average path is the anomaly signal.
+  </li>
+      <li>
+    <strong>Autoencoders</strong> are neural networks that squeeze their input down and rebuild it. They rebuild familiar patterns well and strange ones badly. The size of the miss, the <strong>reconstruction error</strong>, is the anomaly score.
+  </li>
+      <li>
+    Both catch <strong>multivariate</strong> anomalies: each variable looks normal alone, but the <em>combination</em> is new. The one-variable rules in <a href="data-cleaning-outliers-missing-data.html">Data Cleaning: Outliers, Bad Ticks &amp; Missing Data</a> cannot see these.
+  </li>
+      <li>
+    <a href="change-point-detection.html">Change-Point Detection</a> asks "has the process shifted over time?" Anomaly detection asks "is this one observation unusual compared with the rest?"
+  </li>
+      <li>
+    <strong>The limit:</strong> a high score means "statistically unusual". It never means "wrong" or "a trading opportunity". A model trained in one regime will flag a normal but different regime as one long anomaly.
+  </li>
+      <li>
+    <strong>How it reached trading:</strong> one-variable bad-tick filters (e.g. Brownlees &amp; Gallo, 2006) came first. Isolation Forest and autoencoders added multivariate checks to data quality and trade surveillance.
+  </li>
     </ul>
   </div>
 
@@ -123,18 +137,7 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-  <a href="data-cleaning-outliers-missing-data.html">Data Cleaning: Outliers, Bad Ticks &amp; Missing Data</a>
-  already covers the classical toolkit for catching a bad value: a rolling median/MAD filter, or a
-  maximum-plausible-return-per-tick bound. Both of those are deliberately simple, deliberately
-  <strong>univariate</strong> rules — they look at one series at a time and ask "is this single number too far
-  from its recent neighbors." That simplicity is a feature, not a limitation, for the fat-finger-print and
-  stale-quote problems that lesson targets. But a large class of real anomalies are invisible to any univariate
-  rule, because no single variable ever leaves its normal range — it's the <em>combination</em> that's wrong. A
-  spread that's perfectly normal, paired with a volume that's perfectly normal, paired with a bid-ask width
-  that's perfectly normal, can still be an anomaly if that specific <em>combination</em> of spread, volume, and
-  width has never co-occurred before. Catching that requires a model that can reason about many variables
-  jointly — which is exactly what Isolation Forest and autoencoders are built to do, at the cost of being
-  harder to explain in a single sentence than "more than five MADs from the median."
+    <a href="data-cleaning-outliers-missing-data.html">Data Cleaning: Outliers, Bad Ticks &amp; Missing Data</a> covers simple filters that watch one series at a time. The rolling MAD filter, for example, flags a value too many median absolute deviations from the recent median. That works well for fat-finger prints and stale quotes. But some anomalies never push any single variable out of its normal range. The spread is normal, the volume is normal, the quote rate is normal, yet those three values have never appeared <em>together</em> before. To catch that, a model must look at all the variables jointly. The price is that its flags are harder to explain than "more than five MADs from the median".
   </p>
 
   <div class="tl-box intuition">
@@ -142,20 +145,11 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>Two very different ways to notice "this one's odd"</h3>
     <p>
-    Isolation Forest's idea: if you're trying to separate one weird kid out of a crowded classroom by asking
-    random yes/no questions ("taller than the person next to you?", "wearing blue?"), the weird kid — who
-    stands out on several axes at once — gets isolated in just a couple of questions, while an ordinary kid
-    buried in a dense cluster of similar classmates takes many more questions to separate from everyone else.
-    Isolation Forest does exactly this with random trees: it doesn't need to know <em>what</em> makes a point
-    unusual ahead of time, only that unusual points are quicker to isolate through random splitting.
-    </p>
+    <strong>Isolation Forest.</strong> Picture picking one child out of a crowded classroom with random yes/no questions: "taller than the person next to you?", "wearing blue?" A child who stands out in several ways is alone after a couple of questions. An ordinary child among many similar ones takes far more. The method never needs to know <em>what</em> makes a point odd, only how quickly random cuts isolate it.
+  </p>
     <p>
-    Autoencoders take a completely different route: train a network to compress its input down to a small
-    bottleneck and then rebuild it from that compressed version, using mostly normal data. A network that's
-    only ever practiced compressing-and-rebuilding <em>normal</em> patterns gets good at that specific job and
-    stays bad at anything unfamiliar — so when a genuinely unusual input comes through, the reconstruction
-    comes out noticeably wrong. The size of that mistake is the anomaly score.
-    </p>
+    <strong>Autoencoders.</strong> Train a network to compress its input and rebuild it, using mostly normal data. It gets good at normal patterns and stays bad at unfamiliar ones. When something odd comes through, the rebuilt version is noticeably wrong. The size of that mistake is the score.
+  </p>
   </div>
 
   <div class="tl-origin">
@@ -163,26 +157,14 @@
     <h3>A bad tick, a fat finger, or something worse?</h3>
     <div class="tl-origin-who">Outlier detection · tick-data cleaning (e.g. Brownlees &amp; Gallo, 2006) and surveillance; Isolation Forest (2008) and autoencoders in the 2010s</div>
     <p>
-    Every market-data feed carries bad prints: misplaced decimals, stale quotes,
-    trades reported out of sequence. Every venue also sees activity that might be a fat
-    finger or manipulation. The first defences were single-variable rules. Brownlees
-    &amp; Gallo (2006), for example, set out a now widely cited filter that drops a tick if
-    it sits too far from a trimmed local mean of its neighbours. Rules like that check one
-    reading at a time, so they miss a tick whose spread, volume and quote rate are each
-    normal but whose combination is not.
-    </p>
+    Every market-data feed carries bad prints: misplaced decimals, stale quotes, trades reported out of order. Venues also see activity that might be a fat finger or manipulation. The first defences checked one variable at a time. Brownlees &amp; Gallo (2006), for example, set out a widely cited filter that drops a tick too far from a trimmed local mean of its neighbours. Such rules miss a tick whose spread, volume and quote rate are each normal but whose combination is not.
+  </p>
     <p>
-    Multivariate detectors from general data mining fill that gap. Card issuers had
-    used learned fraud scores since the 1990s, and after 2008 Isolation Forest and, in
-    the 2010s, autoencoders spread into financial data-quality checks and trade
-    surveillance, which scans orders for patterns such as spoofing or wash trades.
-    </p>
+    Multivariate detectors from general data mining fill that gap. Card issuers had used learned fraud scores since the 1990s. After 2008 Isolation Forest, and in the 2010s autoencoders, spread into financial data checks and trade surveillance, which scans orders for patterns such as spoofing or wash trades.
+  </p>
     <p>
-    On a desk, these models sit at the front of the pipeline, flagging ticks to
-    clean or investigate before they reach a model or a risk figure. They also run
-    alongside it, as alerts that market conditions no longer look like anything in the
-    training data. They are checks, not signals.
-    </p>
+    On a desk these models sit at the front of the pipeline, flagging ticks to check before they reach a model or a risk figure. They also warn when market conditions no longer look like the training data. They are checks, not signals.
+  </p>
     <div class="tl-role">
       <div class="tl-role-stages"><span class="tl-role-stage on">Data</span><span class="tl-role-stage">Model</span><span class="tl-role-stage">Signal</span><span class="tl-role-stage">Test</span><span class="tl-role-stage on">Size &amp; risk</span><span class="tl-role-stage">Execute</span></div>
       <dl>
@@ -217,98 +199,43 @@
   </div>
   <h3>Isolation Forest — anomalies are few and different</h3>
   <p>
-  Fei Tony Liu, Kai Ming Ting &amp; Zhi-Hua Zhou introduced Isolation Forest in "Isolation Forest," Proceedings
-  of the 8th IEEE International Conference on Data Mining (ICDM), 2008 (cited in full below), built around one
-  precise structural insight: anomalies are <strong>"few and different"</strong> — rare, and sitting apart from
-  the dense region where most of the data lives. That structural property, rather than any distance or density
-  calculation, is what the algorithm exploits directly.
+    Isolation Forest was introduced by Fei Tony Liu, Kai Ming Ting and Zhi-Hua Zhou in 2008. It rests on one idea: anomalies are <strong>"few and different"</strong>. They are rare, and they sit apart from the dense region where most of the data lives. The method uses that directly, without measuring any distance or density.
   </p>
   <p>
-  An <strong>isolation tree</strong> is built by recursively splitting the data: at each node, pick a feature
-  at random, then pick a split value at random between that feature's observed minimum and maximum in the
-  current node's data, and partition the points into two child nodes. Repeat until every point is alone in its
-  own leaf (or a maximum tree depth is reached). Because anomalies are few and sit apart from the dense normal
-  region, a random split is disproportionately likely to separate an anomaly from everything else almost
-  immediately — it takes only a handful of random cuts to wall off a point that's already far from the crowd,
-  while a normal point buried in a dense cluster requires many more cuts before it ends up alone.
+    An <strong>isolation tree</strong> is built by random cutting. Pick a variable at random. Pick a cut value at random between its smallest and largest value. Split the points into two groups. Repeat in each group until every point is alone, or the tree reaches a maximum depth. The number of cuts it takes to isolate a point \(x\) is its <strong>path length</strong>, \(h(x)\). A point far from the crowd is usually walled off in a handful of cuts. A point deep inside a dense cluster needs many more.
   </p>
-  <div class="tl-formula-parts">
-    <div class="tl-fp blue"><div class="tl-fp-term">random feature, random split</div><div class="tl-fp-name">One node's decision</div><div class="tl-fp-desc">No feature or threshold is chosen deliberately — the randomness is the whole mechanism</div></div>
-    <div class="tl-fp amber"><div class="tl-fp-term">path length h(x)</div><div class="tl-fp-name">Splits until isolated</div><div class="tl-fp-desc">How many random cuts it took to wall this one point off alone in its own leaf</div></div>
-    <div class="tl-fp purple"><div class="tl-fp-term">short h(x) → anomaly</div><div class="tl-fp-name">The insight, made operational</div><div class="tl-fp-desc">Few-and-different points get isolated fast; normal points buried in a dense cluster take much longer</div></div>
-  </div>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Imagine a game of "20 Questions," but the questions are all random guesses instead of clever ones — "is it bigger than a shoebox?", "is it red?" If you're thinking of something totally ordinary, like "a regular apple," random questions take forever to pin it down exactly, because there are a million things it could still be confused with. But if you're thinking of something bizarre — "a flaming purple bicycle" — even random, dumb questions narrow it down fast, because almost nothing else fits that weird combination. Isolation Forest is that game played automatically: things that get pinned down in very few random questions are the weird ones.</p>
-  </div>
 
   <p>
-  A single tree's path length for one point can be noisy — one particular sequence of random splits might get
-  lucky or unlucky. Isolation Forest averages over an <strong>ensemble</strong> of many independently built
-  random trees to smooth this out, and converts the average path length into a bounded anomaly score using
-  Liu, Ting &amp; Zhou's normalization:
+    One tree can be lucky or unlucky, so Isolation Forest builds many random trees (an <strong>ensemble</strong>) and averages the path length. It then turns that average into a score between 0 and 1:
   </p>
   <div class="tl-math">\[
     s(x, n) = 2^{-\, \frac{E[h(x)]}{c(n)}}
   \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>E[h(x)]</code><span>the average path length for point x, across every tree in the ensemble</span></div>
-    <div class="tl-eq-chip c2"><code>c(n)</code><span>the average path length of an unsuccessful search in a Binary Search Tree of n points — the expected path length for an <em>ordinary</em> point, used to normalize the score</span></div>
-    <div class="tl-eq-chip c3"><code>s(x, n)</code><span>the anomaly score — bounded between 0 and 1</span></div>
-  </div>
+  
   <p>
-  Why a <em>shorter</em> average path length signals an anomaly, made explicit through the formula: as
-  \(E[h(x)]\) gets smaller relative to \(c(n)\), the exponent \(-E[h(x)]/c(n)\) moves toward 0, which pushes
-  \(s(x,n)\) toward 1 — the maximum possible score. As \(E[h(x)]\) approaches \(c(n)\) (an ordinary path
-  length, the same as a typical point in an unstructured tree), \(s(x,n)\) settles around 0.5. Scores well
-  below 0.5 correspond to path lengths <em>longer</em> than typical, meaning that point took extra splits to
-  isolate — consistent with sitting inside a dense, ordinary region. In practice: scores close to 1 flag
-  likely anomalies, scores close to 0.5 or below flag likely normal points, and a threshold (often the top
-  1-5% of scores) turns the continuous score into a binary flag when one is needed.
+    Here \(E[h(x)]\) is the average path length and \(c(n)\) is the path length expected for an ordinary point among \(n\) points. If the path is much shorter than \(c(n)\), the exponent is close to 0 and the score is close to 1: a likely anomaly. If the path is about \(c(n)\), the score is about 0.5. If it is longer, the score falls below 0.5: a point deep in the crowd. To get a yes/no flag you choose a threshold, often the top 1-5% of scores.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Think of the score as "how fast did we catch this one?" measured on a 0-to-1 scale. Caught almost instantly (score near 1) means it stuck out a mile. Took forever to corner (score near 0) means it blended right into the crowd. Averaging across a whole forest of random-question games, instead of trusting just one game, keeps a single lucky or unlucky round of questions from fooling the answer.</p>
-  </div>
 
   <h3>Autoencoders — reconstruction error as the anomaly score</h3>
   <p>
-  An <strong>autoencoder</strong> is a neural network with two halves: an <strong>encoder</strong> that
-  compresses the input \(x\) down into a lower-dimensional <strong>latent</strong> (or "bottleneck") vector
-  \(z\), and a <strong>decoder</strong> that expands \(z\) back out to reconstruct an approximation
-  \(\hat{x}\) of the original input. The network is trained end-to-end with no labels at all, purely to
-  minimize the gap between its own output and its own input:
+    An <strong>autoencoder</strong> is a neural network in two halves. The <strong>encoder</strong> compresses the input \(x\) into a shorter list of numbers \(z\), called the <strong>latent</strong> or "bottleneck" vector. The <strong>decoder</strong> expands \(z\) back into \(\hat{x}\), its best rebuild of the input. Training needs no labels. It just makes the gap between input and rebuild as small as possible:
   </p>
   <div class="tl-math">\[
     z = f_{\text{enc}}(x), \qquad \hat{x} = f_{\text{dec}}(z), \qquad \mathcal{L}(x) = \lVert x - \hat{x} \rVert^2
   \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>z</code><span>the compressed latent representation — forced through a bottleneck narrower than the raw input, so the network can't just memorize the identity function</span></div>
-    <div class="tl-eq-chip c2"><code>x̂</code><span>the network's reconstruction — its best attempt to rebuild x from only the compressed z</span></div>
-    <div class="tl-eq-chip c3"><code>ℒ(x)</code><span>the reconstruction loss — the squared distance between original and reconstruction, the exact quantity minimized during training</span></div>
-  </div>
+  
   <p>
-  Because the bottleneck is narrower than the input, the network cannot simply pass every input straight
-  through unchanged — it is forced to learn which patterns in the training data are common enough to be worth
-  encoding efficiently, discarding whatever it can safely reconstruct approximately instead of exactly. Trained
-  on data that is <strong>mostly normal</strong>, the network becomes good specifically at compressing and
-  rebuilding <em>normal</em> patterns, and stays comparatively bad at anything that looks unfamiliar — the
-  network was never given the chance to practice a pattern it rarely or never saw.
+    The gap \(\mathcal{L}(x)\) is the squared distance between \(x\) and \(\hat{x}\). Because the bottleneck is narrower than the input, the network cannot simply copy everything through. It has to learn the patterns that are common in the training data. Trained on <strong>mostly normal</strong> data, it becomes good at rebuilding normal patterns and stays worse at anything it rarely or never saw.
   </p>
   <p>
-  The reconstruction-error-as-anomaly-score idea, stated precisely: at inference time, run any new point
-  \(x\) through the trained encoder-decoder and measure \(\lVert x - \hat{x} \rVert^2\) again. A normal point,
-  resembling what the network trained on, reconstructs well and produces a small error. An anomalous point —
-  one that doesn't fit the patterns the network learned — reconstructs poorly, and that reconstruction
-  <em>gap</em> is itself the anomaly score. No separate scoring mechanism is bolted on; the training objective
-  and the anomaly score are the same quantity, just evaluated on new data instead of training data.
+    To score a new point, run it through the trained network and measure the same gap. A normal point is rebuilt well, so the error is small. A point that does not fit the learned patterns is rebuilt badly, so the error is large. The quantity the network was trained to shrink is also the anomaly score.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>An autoencoder is like someone who's only ever seen golden retrievers, trying to sketch a cat from memory right after glancing at it. They compress what they saw down to a rough mental note ("four legs, medium size, fur"), then try to redraw it from that note. Because their entire practiced vocabulary is "golden retriever," the sketch comes out looking suspiciously dog-shaped — pointier ears than a real dog, but still not a convincing cat. The sketch isn't wrong because they're bad at drawing; it's wrong in a very specific, informative way that reveals the cat never fit the pattern they'd practiced. That gap between the real cat and the dog-shaped sketch is exactly the reconstruction error.</p>
+    <p>
+    Imagine an artist who has only ever drawn golden retrievers. Show them a cat, let them jot a rough note ("four legs, medium size, fur"), then ask them to redraw it from the note. The sketch comes out dog-shaped. The gap between the real cat and the dog-shaped sketch is the reconstruction error, and it tells you the cat did not fit what they had practised.
+  </p>
   </div>
 
   <div class="tl-symbols">
@@ -381,11 +308,8 @@
       <text x="320" y="298" text-anchor="middle" style="fill:var(--text3);font-family:'DM Mono',monospace;font-size:9.5px">same underlying data, two different points being isolated</text>
     </svg>
     <div class="tl-chart-caption">
-    The anomaly (red, left) sits apart from the dense cluster, so two random splits are enough to wall it off
-    alone. An ordinary point buried inside the same dense cluster (green, right) needs several more splits
-    before the surrounding crowd of similar points has been fully separated away from it — the shorter path
-    length on the left is exactly the signal Isolation Forest's score is built from.
-    </div>
+    The anomaly (red, left) sits apart from the blue cluster, so two random cuts leave it alone. An ordinary point inside the same cluster (green, right) still has neighbours after four cuts and needs more. That shorter path on the left is what the score measures.
+  </div>
   </div>
 
   <div class="tl-box example">
@@ -393,22 +317,14 @@
     <div class="tl-box-label">Worked example</div>
     <h3>Isolation Forest score from path lengths, across a small ensemble</h3>
     <p>
-    Take an isolation forest of \(t = 100\) trees built on \(n = 256\) points, giving a normalization constant
-    of roughly \(c(256) \approx 10.24\) (the standard \(c(n) = 2H(n-1) - 2(n-1)/n\), using the harmonic-number
-    approximation \(H(m) \approx \ln(m) + 0.5772\)). Suppose a candidate point's path lengths, averaged across
-    all 100 trees, come out to \(E[h(x)] = 3.2\) — much shorter than the ~10.24 an ordinary point in this
-    dataset would need:
-    </p>
+    Take a forest of \(t = 100\) trees built on \(n = 256\) points. The ordinary path length is \(c(n) = 2H(n-1) - 2(n-1)/n\), where \(H(m) \approx \ln(m) + 0.5772\). That gives \(c(256) \approx 10.24\). Suppose one point averages \(E[h(x)] = 3.2\) cuts across the 100 trees, far fewer than 10.24:
+  </p>
     <div class="tl-math">\[
       s(x, 256) = 2^{-\frac{3.2}{10.24}} = 2^{-0.3125} \approx 0.805
     \]</div>
     <p>
-    A score of roughly 0.805 sits well above 0.5, flagging this point as a likely anomaly. Contrast that with a
-    second point whose average path length comes out to \(E[h(x)] = 9.8\) — close to the ordinary
-    \(c(256)\approx 10.24\) baseline: \(s(x,256) = 2^{-9.8/10.24} \approx 2^{-0.957} \approx 0.516\), landing
-    right around 0.5, the score of a typical, unremarkable point that took roughly the expected number of
-    splits to isolate.
-    </p>
+    A score of about 0.805 is well above 0.5, so the point is flagged as a likely anomaly. Now take a second point that averages \(E[h(x)] = 9.8\) cuts, close to the ordinary 10.24. Its score is \(2^{-9.8/10.24} \approx 2^{-0.957} \approx 0.515\), right around 0.5: an ordinary point.
+  </p>
   </div>
 
   <div class="tl-fade">
@@ -433,10 +349,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>Recompute the anomaly score from a path length, live</h3>
     <p>
-    Starts on the worked example's exact numbers: \(n=256\) points, average path length \(E[h(x)]=3.2\). Edit
-    either field and both the normalization constant \(c(n)\) and the anomaly score \(s(x,n)\) recalculate
-    instantly from the same formulas derived above.
-    </p>
+    Starts on the worked example: \(n=256\) points, average path length \(E[h(x)]=3.2\). Change either field and \(c(n)\) and the score \(s(x,n)\) update.
+  </p>
     <div class="tl-predict" data-answer="10.24" data-tol="0.3" data-unit="">
       <div class="tl-predict-q"><strong>Predict first.</strong> Keep \(n = 256\). What average path length \(E[h(x)]\) gives a score of exactly 0.5, the mark of a perfectly ordinary point? Lock in a guess, then type it into the first field below to check it.</div>
       <div class="tl-predict-reveal"><p><strong>About 10.24, the value of \(c(256)\) itself.</strong> When the average path equals \(c(n)\), the exponent is \(-1\) and \(2^{-1} = 0.5\). That is what \(c(n)\) means: the cuts an ordinary point needs. Now try 20, twice the ordinary path: the score drops to about 0.26, a point buried deep in the crowd.</p></div>
@@ -466,27 +380,11 @@
     <div class="tl-box-label">A named scenario</div>
     <h3>A multivariate anomaly a MAD filter would sail straight past</h3>
     <p>
-    Consider a single FX cross's tick, described by three variables at once: the bid-ask spread, the trade
-    volume, and the quote-update frequency in the preceding minute. On this particular tick, the spread sits
-    at the 60th percentile of its own recent history, volume sits at the 55th percentile of its own recent
-    history, and quote-update frequency sits at the 65th percentile of its own recent history — every single
-    variable, taken on its own, is unremarkable. A rolling MAD filter run separately on each of the three
-    series (the classical approach from <a href="data-cleaning-outliers-missing-data.html">Data Cleaning:
-    Outliers, Bad Ticks &amp; Missing Data</a>) would flag none of them; nothing crosses a few-MADs-from-the-median
-    threshold on any single axis.
-    </p>
+    Take one tick in an FX cross, described by three variables: the bid-ask spread, the volume, and how often quotes updated in the last minute. The spread is at the 60th percentile of its recent history, volume at the 55th and quote frequency at the 65th. Each one is unremarkable. A MAD filter run on each series separately would flag nothing.
+  </p>
     <p>
-    But this exact <em>combination</em> — moderately wide spread, moderately elevated volume, and moderately
-    elevated quote frequency occurring together — has essentially never happened in this pair's recent
-    history; ordinarily, wide spreads and heavy quote-update activity go together with either genuinely high
-    or genuinely low volume, not a bland middle value. An Isolation Forest or an autoencoder trained on the
-    joint distribution of these three variables would isolate this point quickly (few splits needed to wall it
-    off from the "normal" joint clusters) or reconstruct it poorly (the network never practiced this specific
-    combination), flagging it as unusual precisely because the multivariate structure — not any one variable —
-    is what's off. This is presented purely to illustrate <em>why</em> a multivariate detector catches
-    something a univariate rule structurally cannot<!-- DESK:START -->; it is not a claim that this scenario, or any anomaly
-    detector built on it, has been built, backtested, or validated anywhere in this repo<!-- DESK:END -->.
-    </p>
+    But suppose this <em>combination</em> has essentially never happened in this pair. Usually, wide spreads and busy quoting come with volume that is clearly high or clearly low, not in the middle. An Isolation Forest trained on all three variables would isolate the tick in few cuts, and an autoencoder would rebuild it poorly. Either would flag it. The example is only here to show <em>why</em> a multivariate detector sees what a one-variable rule cannot<!-- DESK:START -->; it is not a claim that this scenario, or any anomaly detector built on it, has been built, backtested, or validated anywhere in this repo<!-- DESK:END -->.
+  </p>
   </div>
 
   <div class="tl-solid amber">
@@ -507,44 +405,40 @@
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-  Isolation Forest is the workhorse default for tabular, multivariate anomaly detection in practice: it trains
-  fast (no gradient descent, just building random trees), needs very little hyperparameter tuning, and scales
-  well to datasets with many features — a natural fit for a data-quality layer that needs to watch dozens of
-  fields on every incoming record at once, well beyond what a handful of separate univariate rules could
-  practically cover. Autoencoders are reached for when the data has structure a tree-based method handles
-  less naturally — long sequences, images, or very high-dimensional embeddings — or when the practitioner
-  wants a smoothly differentiable score that can itself be inspected (which input dimensions contributed most
-  to the reconstruction error, a form of built-in diagnostic that a tree ensemble's score doesn't offer as
-  directly).
+    Isolation Forest is the usual first choice for tables with many columns. It trains fast, needs little tuning, and can watch dozens of fields on every record at once. Autoencoders are used when the data has more structure, such as long sequences, images or very high-dimensional inputs. They also show which inputs contributed most to the error, which helps explain a flag.
   </p>
   <p>
-  In both cases, the standard workflow is the same: fit the model on a large window of data assumed to be
-  <em>mostly</em> normal (both methods tolerate a small contamination fraction of undetected anomalies in the
-  training set without much degradation), score new observations against that fitted model, and treat the
-  resulting score as one input into a human review process — not as an automated accept/reject gate on its
-  own, especially for anything consequential like flagging a trade or halting a feed.
+    The workflow is the same for both. Fit the model on a large window of <em>mostly</em> normal data; a few undetected anomalies in it do little harm. Score new observations against it. Then treat the score as one input to a human review, not as an automatic accept or reject, especially when the consequence is halting a feed or flagging a trade.
   </p>
 
   <div class="tl-icard-grid">
     <div class="tl-icard">
       <div class="tl-icon-badge blue">🌲</div>
       <h4>Isolation Forest — fast, tabular-friendly</h4>
-      <p>No distance or density computation needed; trains quickly, handles many features at once, minimal tuning required.</p>
+      <p>
+    Trains quickly, handles many variables at once, needs little tuning.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">🧠</div>
       <h4>Autoencoders — flexible, inspectable</h4>
-      <p>Handle sequences, images, and high-dimensional structure a tree ensemble handles less naturally; the per-dimension error is itself diagnostic.</p>
+      <p>
+    Handle sequences, images and high-dimensional data; the error in each input helps explain the flag.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">🧩</div>
       <h4>Multivariate by construction</h4>
-      <p>Both catch a bad <em>combination</em> of otherwise-normal variables — the structural gap a per-series MAD filter cannot close.</p>
+      <p>
+    Both catch a bad <em>combination</em> of variables that each look normal.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge amber">🔎</div>
       <h4>A score, not a verdict</h4>
-      <p>Standard practice treats the anomaly score as one input to human review, not an automatic accept/reject gate.</p>
+      <p>
+    One input to human review, not an automatic gate.
+  </p>
     </div>
   </div>
 
@@ -553,11 +447,21 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where anomaly detection gets over-trusted</h3>
     <ul>
-      <li><strong>Reading "anomalous" as "wrong."</strong> The score measures statistical rarity relative to training data, not correctness. A genuinely valid but rare event (a real, sharp news-driven move) scores identically to a genuine data error — the score alone cannot distinguish them.</li>
-      <li><strong>Reading "anomalous" as "an opportunity."</strong> Nothing about a high anomaly score implies the unusual pattern is profitable, predictable, or repeatable — it is a description of rarity relative to history, not a forecast of future edge.</li>
-      <li><strong>Training on one regime and scoring another.</strong> Both methods learn "normal" from whatever data they were fit on. A model fit during a calm regime will flag an entire subsequent volatile-but-legitimate regime as one long anomaly, because it never saw anything like it before — not because anything is actually wrong.</li>
-      <li><strong>Treating the score as calibrated probability.</strong> Isolation Forest's \(s(x,n)\) and an autoencoder's reconstruction error are both relative, model-specific quantities, not probabilities that a point is "truly" anomalous with some percent confidence.</li>
-      <li><strong>Skipping the human-judgment step.</strong> What counts as "unusual enough to act on" is a threshold decision that depends entirely on context (what asset, what regime, what the downstream consequence of a false positive is) — the model surfaces a ranked list of candidates, it does not make that call.</li>
+      <li>
+    <strong>Reading "anomalous" as "wrong".</strong> The score measures rarity compared with the training data. A real, sharp news-driven move can score just like a data error. The score alone cannot tell them apart.
+  </li>
+      <li>
+    <strong>Reading "anomalous" as "an opportunity".</strong> A high score does not mean the pattern is profitable, predictable or repeatable. It describes the past, not a future edge.
+  </li>
+      <li>
+    <strong>Training in one regime and scoring another.</strong> A model fitted in a calm period will flag a volatile but legitimate period as one long anomaly, because it has never seen anything like it.
+  </li>
+      <li>
+    <strong>Treating the score as a probability.</strong> Neither \(s(x,n)\) nor a reconstruction error is a percentage chance that a point is truly anomalous. Both are relative to one model.
+  </li>
+      <li>
+    <strong>Skipping human judgement.</strong> How unusual is "unusual enough to act on"? That depends on the asset, the regime and the cost of a false alarm. The model gives you a ranked list; you make the call.
+  </li>
     </ul>
   </div>
 
@@ -577,13 +481,27 @@
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Isolation Forest's core insight: anomalies are "few and different."</strong> Random recursive splitting isolates rare, separated points in fewer cuts than points buried in a dense normal cluster — the average path length across an ensemble of random trees is the anomaly score.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>A shorter average path length signals an anomaly.</strong> \(s(x,n)=2^{-E[h(x)]/c(n)}\) pushes toward 1 as the path length shrinks relative to the ordinary baseline \(c(n)\) — few splits needed means the point sits apart from the crowd.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Autoencoders score anomalies by how badly they reconstruct.</strong> Trained mostly on normal data through a compressed bottleneck, the network reconstructs familiar patterns well and unfamiliar ones poorly — that reconstruction gap is the score.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Both are genuinely multivariate.</strong> They catch a bad combination of otherwise-individually-normal variables, closing a structural gap a per-series MAD threshold cannot.</span></div>
-    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>An anomaly score is never "this is wrong" or "this is an opportunity."</strong> It is a measure of statistical rarity relative to training data, full stop — every downstream judgment about what "unusual" means here requires a human.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Regime-trained models flag regime shifts as anomalies.</strong> A model fit on one regime cannot tell "genuinely wrong" apart from "a different, legitimate regime it has simply never seen" — both look identical to it.</span></div>
-    <div class="tl-takeaway blue"><span class="tl-takeaway-icon">•</span><span><strong>On a desk, anomaly detection guards the pipeline.</strong> It catches bad ticks and odd trading activity that one-variable rules miss, before they reach a model or a risk figure. It is a check, not a signal.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Anomalies are "few and different".</strong> Random cuts isolate them faster than points buried in a crowd.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>A shorter average path means a higher score.</strong> \(s(x,n)=2^{-E[h(x)]/c(n)}\) nears 1 for few cuts, and is 0.5 for an ordinary path.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Autoencoders score by how badly they rebuild.</strong> Trained on mostly normal data, they rebuild familiar patterns well and strange ones poorly.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Both look at variables together.</strong> They catch odd combinations that a separate MAD filter on each series misses.</span>
+  </div>
+    <div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>A score never says "this is wrong" or "this is an opportunity".</strong> It says "this is rare compared with the training data". A person decides what that means.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>A new regime looks like an anomaly.</strong> The model cannot tell "wrong" from "legitimate but never seen before".</span>
+  </div>
+    <div class="tl-takeaway blue">
+    <span class="tl-takeaway-icon">•</span><span><strong>On a desk, it guards the pipeline.</strong> It catches bad ticks and odd trading before they reach a model or a risk figure. It is a check, not a signal.</span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 05</span></div>
@@ -591,64 +509,49 @@
   <details class="tl-quiz">
     <summary>Q1. State Isolation Forest's core insight in one sentence, and explain why it means anomalies get isolated in fewer splits.</summary>
     <div class="tl-answer">
-    Anomalies are "few and different" — rare, and sitting apart from the dense region where most of the data
-    lives. Because a random split is disproportionately likely to fall between an isolated point and the
-    crowd, it takes only a handful of random cuts to wall off a point that's already separated from the
-    normal cluster, while a normal point buried deep inside a dense group of similar points needs many more
-    cuts before the whole surrounding crowd has been separated away from it.
-    </div>
+    Anomalies are "few and different": rare, and apart from the dense region where most data lives. A random cut is likely to fall in the gap between such a point and the crowd, so a handful of cuts leaves it alone. A point deep in a cluster has many close neighbours, and it takes many more cuts to separate them all.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. Why does a shorter average path length E[h(x)] push Isolation Forest's score s(x,n) toward 1 rather than toward 0?</summary>
     <div class="tl-answer">
-    The score formula is \(s(x,n) = 2^{-E[h(x)]/c(n)}\). As \(E[h(x)]\) shrinks relative to the ordinary
-    baseline \(c(n)\), the exponent \(-E[h(x)]/c(n)\) moves toward 0 (from a more negative number), and
-    \(2^0=1\) is the maximum of that function — so a shorter-than-typical path length pushes the score up
-    toward 1, the anomaly end of the scale. A path length close to \(c(n)\) (typical for an ordinary point)
-    pushes the exponent toward \(-1\), giving a score around 0.5.
-    </div>
+    The score is \(s(x,n) = 2^{-E[h(x)]/c(n)}\). As \(E[h(x)]\) gets smaller, the exponent rises towards 0, and \(2^0=1\) is the highest value the score can reach. When \(E[h(x)]\) is about \(c(n)\), the exponent is about \(-1\) and the score is about 0.5.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. What forces an autoencoder to learn something other than the identity function, and why does that matter for anomaly detection?</summary>
     <div class="tl-answer">
-    The bottleneck layer is deliberately narrower (lower-dimensional) than the input, so the network
-    physically cannot pass every input through unchanged — it has to choose which patterns to encode
-    efficiently and which to approximate. Trained mostly on normal data, it becomes specifically good at
-    compressing and rebuilding the patterns common in that training data, and stays comparatively bad at
-    anything unfamiliar. That's exactly why reconstruction error on a new point is informative: it directly
-    measures how well that point fits the patterns the bottleneck learned to prioritize.
-    </div>
+    The bottleneck is narrower than the input, so the network cannot just copy everything through (that copying is the "identity function"). It has to learn the most common patterns. Trained on mostly normal data, it rebuilds normal patterns well and unfamiliar ones badly. So the error on a new point measures how well it fits what the network learned.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. Give a concrete example of a multivariate anomaly that a rolling MAD filter, applied separately to each variable, would completely miss.</summary>
     <div class="tl-answer">
-    A tick where the bid-ask spread, trade volume, and quote-update frequency each sit at an unremarkable
-    percentile individually (say, 55th-65th) but whose specific joint combination has essentially never
-    occurred together before — ordinarily wide spreads and heavy quote activity co-occur with clearly high or
-    clearly low volume, not a bland middle value. Since no single variable crosses a per-series MAD threshold,
-    a univariate filter run on each series separately flags nothing, even though the joint pattern is highly
-    unusual — exactly the gap Isolation Forest and autoencoders are built to close.
-    </div>
+    A tick whose spread, volume and quote-update frequency each sit at an ordinary percentile (say, 55th-65th), but whose combination has essentially never occurred before. Usually wide spreads and heavy quoting come with clearly high or clearly low volume. No single series crosses its MAD threshold, so separate filters flag nothing.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. Why can a model trained during a calm market regime flag an entire subsequent volatile-but-legitimate period as anomalous, and why isn't that necessarily a bug?</summary>
     <div class="tl-answer">
-    Both Isolation Forest and an autoencoder learn "normal" entirely from whatever data they were trained on.
-    If that training window was calm, the model has never seen the joint patterns that show up in a genuinely
-    different, more volatile — but entirely legitimate — regime, so those patterns look statistically rare to
-    it, producing high anomaly scores throughout. This isn't a flaw in the arithmetic; it's the honest
-    consequence of the method only ever being able to describe "unusual relative to what it was shown," which
-    is exactly why the mandatory framing of this lesson insists a high score means "unusual," never "wrong."
-    </div>
+    Both methods learn "normal" only from their training data. If that was calm, the patterns of a volatile but legitimate period look rare, so scores stay high throughout. The arithmetic is working as designed. A high score means "unusual compared with what I was shown", not "wrong".
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Fei Tony Liu, Kai Ming Ting &amp; Zhi-Hua Zhou, <em>"Isolation Forest,"</em> Proceedings of the 8th IEEE International Conference on Data Mining (ICDM), 2008 — the original paper introducing Isolation Forest, the "few and different" insight, and the path-length-based anomaly score derived above.</li>
-    <li>Charu C. Aggarwal, <em>Outlier Analysis</em>, 2nd ed., Springer, 2017 — a broad, well-cited survey covering both classical statistical outlier detection and the multivariate/ensemble methods (including isolation-based and autoencoder-based approaches) this lesson focuses on.</li>
-    <li>See <a href="data-cleaning-outliers-missing-data.html">Data Cleaning: Outliers, Bad Ticks &amp; Missing Data</a> for the classical, univariate rolling-median/MAD baseline this lesson's multivariate methods extend.</li>
-    <li>See <a href="change-point-detection.html">Change-Point Detection</a> for the sequential, "has something changed over time" cousin of this lesson's pointwise, "is this one observation unusual right now" framing.</li>
+    <li>
+    Fei Tony Liu, Kai Ming Ting &amp; Zhi-Hua Zhou, <em>"Isolation Forest,"</em> Proceedings of the 8th IEEE International Conference on Data Mining (ICDM), 2008: the original paper, with the "few and different" idea and the path-length score.
+  </li>
+    <li>
+    Charu C. Aggarwal, <em>Outlier Analysis</em>, 2nd ed., Springer, 2017: a broad survey of classical, ensemble, isolation-based and autoencoder-based methods.
+  </li>
+    <li>
+    <a href="data-cleaning-outliers-missing-data.html">Data Cleaning: Outliers, Bad Ticks &amp; Missing Data</a>: the one-variable median/MAD rules these methods extend.
+  </li>
+    <li>
+    <a href="change-point-detection.html">Change-Point Detection</a>: for "has something changed over time?" rather than "is this one observation unusual?"
+  </li>
   </ul>
   </details>
 

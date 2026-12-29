@@ -17,10 +17,12 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Market Microstructure · Lesson 6 of 7</div>
   <h1 class="tl-title">FX Fixings &amp; the WM/Reuters 4pm Fix</h1>
-  <p class="tl-dek">One exchange rate, stamped at 4pm in London, that trillions of dollars of funds and indices are valued at. How it is calculated, how banks fill the orders that target it, why month-end moves it, and how it was rigged until 2013.</p>
+  <p class="tl-dek">
+    One exchange rate, stamped at 4pm in London, is used to value trillions of dollars of funds and indices. This lesson covers how it is worked out, how banks fill orders that target it, why month-end moves it, and how it was rigged until 2013.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT — how the benchmark works, not a trading signal</span>
-    <span>~34 min read</span>
+    <span>~26 min read</span>
     <span>Prereqs: <a href="execution-algorithms.html">Execution Algorithms</a>, <a href="market-microstructure.html">Market Microstructure</a></span>
   </div>
 
@@ -39,12 +41,24 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>A <strong>fix</strong> is one published exchange rate for one moment of the day. The one that matters most is the WM/Reuters 4pm London closing rate (renamed WM/Refinitiv, and since late 2023 just "WMR", run by an LSEG company). Index providers, fund valuations and custodians use it, so big orders are timed to it.</li>
-      <li>Since 15 February 2015 the 4pm rate is the <strong>median</strong> of one-second snapshots of trades and best quotes over a five-minute window, 15:57:30 to 16:02:30 London time. Before that the window was one minute, 15:59:30 to 16:00:30.</li>
-      <li>A median is hard to push. To drag it beyond where the market would have printed anyway, you have to hold the price there for close to half the window: about 30 seconds before 2015, about 150 seconds now.</li>
-      <li>Banks take <strong>fixing orders</strong>: a promise to deal at a rate nobody knows yet. They net buyers against sellers and trade the rest around the window. That promise, and the private knowledge of the flow that comes with it, is where the conflict of interest lives.</li>
-      <li><strong>Month-end and quarter-end:</strong> hedged international funds top up their currency hedges at the fix. The rule of thumb: the currency of the stock market that rose most gets sold. On the lesson's illustrative numbers, US stocks up 4% against foreign stocks up 1% means about $20bn of net dollar selling.</li>
-      <li><strong>Real-world episode:</strong> on 12 November 2014 UK, US and Swiss regulators fined six banks about $4.3bn combined for FX failings, including attempts to manipulate the 4pm fix through chat rooms. In May 2015 four banks pleaded guilty in the US. The window was widened, and the FX Global Code (2017) now spells out what a bank filling a fixing order may and may not do.</li>
+      <li>
+    A <strong>fix</strong> is one published exchange rate for one moment of the day. The biggest is the WM/Reuters 4pm London closing rate, now called WMR. Indices and funds are valued at it, so big orders are timed to it.
+  </li>
+      <li>
+    Since 15 February 2015 it is the <strong>median</strong> (the middle value) of one-second price samples over five minutes, 15:57:30 to 16:02:30 London time. Before that the window was one minute.
+  </li>
+      <li>
+    A median is hard to push. To drag it far, you must hold the price there for close to half the window: about 30 seconds before 2015, about 150 seconds now.
+  </li>
+      <li>
+    In a <strong>fixing order</strong> a bank promises to deal at a rate nobody knows yet. It also learns what its clients are about to do. That is the conflict of interest.
+  </li>
+      <li>
+    <strong>Month-end:</strong> funds that hedge their currency risk adjust those hedges at the fix. Rule of thumb: the currency of the stock market that rose most gets sold.
+  </li>
+      <li>
+    <strong>What went wrong:</strong> on 12 November 2014 regulators fined six banks about $4.3bn over FX failings, including attempts to manipulate the 4pm fix through chat rooms. In May 2015 four banks pleaded guilty in the US.
+  </li>
     </ul>
   </div>
 
@@ -100,48 +114,43 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    Foreign exchange has no closing auction and no single exchange. It trades around the clock, across dozens of
-    platforms and thousands of bilateral relationships, so "the price of the euro" at any moment depends on who you
-    ask. That is fine for a trader, who only needs a price to trade at. It is a real problem for anyone who has to
-    <em>value</em> something: an index made of shares in twenty currencies, a fund that strikes its net asset value
-    once a day, a custodian converting dividends, an auditor checking a balance sheet. They all need one agreed number,
-    at one agreed time, that nobody can argue about later.
+    Foreign exchange has no closing auction and no single exchange. It trades round the clock in many places, so "the price of the euro" depends on who you ask. That is fine for a trader. It is a problem for anyone who has to <em>value</em> something, such as an index of shares in twenty currencies or a fund that sets its price once a day. They need one agreed number at one agreed time.
   </p>
   <p>
-    A <strong>fixing</strong>, or <strong>fix</strong>, is that number. The administrator publishes it for a stated
-    moment, from a published method. WM/Reuters started publishing its rates in 1994, for exactly this reason: before
-    there was an agreed close, different funds were using different rates and their reported returns could not be
-    compared. The 4pm London closing rate became the standard. The administrator says major index providers,
-    including MSCI, FTSE Russell and S&amp;P, use its rates.
+    A <strong>fixing</strong>, or <strong>fix</strong>, is that number. WM/Reuters started publishing its rates in 1994, because funds using different rates could not compare their returns. The 4pm London rate became the standard. The administrator (the company that publishes it, now part of LSEG) says index providers including MSCI, FTSE Russell and S&amp;P use its rates.
   </p>
   <p>
-    For a trader the consequence is simple. If thousands of funds are valued at the 4pm rate, then thousands of funds
-    want to <em>trade</em> at the 4pm rate, because trading at the rate you are valued at is the only way to have no
-    tracking error. So the minutes around 4pm London are when a large share of the day's benchmark-linked flow goes
-    through, all at once, and at month-end and quarter-end there is much more of it. You need to know when that happens,
-    what it does to price and liquidity, and where the legal line runs for anyone handling those orders.
+    If thousands of funds are valued at the 4pm rate, many of them also want to <em>trade</em> at it. That way their return matches their index, with no <strong>tracking error</strong> (the gap between the two) from currency. So a large share of this trading goes through in a few minutes around 4pm London, and more of it at month-end and quarter-end.
   </p>
 
   <div class="tl-icard-grid">
     <div class="tl-icard">
       <div class="tl-icon-badge blue">📈</div>
       <h4>Index providers</h4>
-      <p>An index of shares in many currencies needs one FX rate per currency per day to be converted into one base currency. A published fix gives every user the same number.</p>
+      <p>
+    An index of shares in many currencies needs one FX rate per currency per day. A published fix gives every user the same number.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">🧺</div>
       <h4>Passive funds and ETFs</h4>
-      <p>A fund tracking that index is valued at the same rate. Trading its FX at the fix removes tracking error from currency, which is why the FSB found passive funds the most likely to use it.</p>
+      <p>
+    A fund tracking that index is valued at the same rate, so it trades there too. The Financial Stability Board (FSB), which reviewed the benchmarks in 2014, found passive funds the most likely users.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">🏦</div>
       <h4>Custodians and fund administrators</h4>
-      <p>They convert income, subscriptions and redemptions, and strike net asset values. An independent rate is easy to verify for clients and auditors.</p>
+      <p>
+    They convert income and value funds. An independent rate is easy for clients and auditors to check.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge amber">🔁</div>
       <h4>Asset managers and corporates</h4>
-      <p>Mandate transfers between managers, hedge roll-overs and month-end rebalancing are often done at the fix. The FSB noted that transfers between managers are among the largest fix trades of all.</p>
+      <p>
+    Moving a portfolio between managers, rolling hedges and month-end rebalancing are often done at the fix.
+  </p>
     </div>
   </div>
 
@@ -150,18 +159,11 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>A class photo, taken at four o'clock</h3>
     <p>
-      Think of the fix as a class photo. The market never stands still, but at 4pm London the photographer takes one
-      picture, and that picture goes in every yearbook: every index, every fund report, every custody statement. So
-      everyone who will be judged by the photo wants to be standing in it. That is why trading crowds into the few
-      minutes around 4pm.
-    </p>
+    The market never stands still, but at 4pm London a photographer takes one picture, and it goes in every yearbook: every index and every fund report. Everyone who will be judged by the photo wants to be in it. That is why trading crowds into a few minutes.
+  </p>
     <p>
-      Two problems follow. First, a crowd that all wants to buy at once moves the price, so the photo shows the crowd
-      as much as the market. Second, the people organising the crowd, the banks taking the orders, know where everyone
-      is going to stand before the photo is taken. Until 2013 some of them used that knowledge, and the rules changed:
-      the shutter now stays open for five minutes instead of one, and the photo is the <em>middle</em> of all the frames,
-      so a few people jumping in front of the lens no longer changes the picture much.
-    </p>
+    Two problems follow. First, a crowd buying at once moves the price, so the photo shows the crowd as much as the market. Second, the banks organising the crowd know where everyone will stand before the photo is taken. Until 2013 some of them used that knowledge. Now the shutter stays open for five minutes instead of one, and the photo is the <em>middle</em> of all the frames.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 02</span></div>
@@ -188,94 +190,31 @@
   </div>
 
   <p>
-    <strong>What the administrator actually does.</strong> For the liquid "trade currencies" (about two dozen,
-    including all of the G10), WMR takes a snapshot every second during the window from the main electronic trading
-    platforms, such as LSEG's Matching and EBS. It prefers executed trades and falls back to the best bid and offer
-    when trades are too thin. It takes the <strong>median</strong> of those samples. For the much larger set of
-    less-traded currencies it samples quotes less often, every 15 seconds, over its own window. The FSB's 2014 report
-    describes the quote-based version as the average of the median bid and the median offer:
-  </p>
-  <div class="tl-math">\[ F = \frac{\operatorname{median}(\text{bid}_s) + \operatorname{median}(\text{offer}_s)}{2} \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>F</code><span>the published fix (mid rate)</span></div>
-    <div class="tl-eq-chip c2"><code>bidₛ, offerₛ</code><span>the best bid and offer captured in snapshot s</span></div>
-    <div class="tl-eq-chip c3"><code>median</code><span>the middle value once all snapshots are sorted</span></div>
-  </div>
-  <p>
-    The window is centred on the hour. From 15 February 2015 it runs from 15:57:30 to 16:02:30, two and a half
-    minutes either side of 4pm London time. Before that it ran from 15:59:30 to 16:00:30. Note that it is London
-    clock time: 4pm in London is 11am in New York for almost all of the year, except for a few weeks around March and the
-    end of October, when the two countries change their clocks on different dates.
+    <strong>How the rate is made.</strong> For about two dozen heavily traded currencies, including all of the G10, WMR samples the main electronic trading platforms every second during the window. It prefers actual trades, and uses the best bid and offer when trades are too thin. Then it takes the <strong>median</strong>. When it uses quotes, the FSB's 2014 report says the fix is the average of the median bid and the median offer. Less-traded currencies are sampled every 15 seconds.
   </p>
 
   <p>
-    <strong>Why a median, not an average.</strong> Suppose a trader slams in one trade far away from the market. An
-    average moves by the size of that outlier divided by the number of samples:
-  </p>
-  <div class="tl-math">\[ \Delta\bar{x} = \frac{x_{\text{out}} - \bar{x}}{N} \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>Δx̄</code><span>how far the average moves</span></div>
-    <div class="tl-eq-chip c2"><code>x_out</code><span>the price of the one off-market trade</span></div>
-    <div class="tl-eq-chip c4"><code>N</code><span>the number of samples in the window</span></div>
-  </div>
-  <p>
-    So a far enough outlier can move an average as much as you like. A median ignores how far the outlier is. It only
-    cares how many samples sit above and below the middle. One wild print shifts the median by at most one place in the
-    sorted list. The FSB put it plainly: to be certain of influencing the median, extra trades "would have to be such as
-    to hold the whole market close to the desired outcome throughout a large part of the fixing window."
+    The window runs two and a half minutes either side of 4pm London time. That is 11am in New York for most of the year, but not for a few weeks around March and the end of October, when the two countries change their clocks on different dates.
   </p>
 
   <p>
-    <strong>Making "a large part of the window" exact.</strong> Call the level the market would have fixed at without
-    you \(m\), and your target \(m + \Delta\). The median is at or above the target when at least half of the \(N\)
-    samples are. You hold the price at the target for \(k\) seconds. The other \(N-k\) seconds are ordinary market
-    prices, and a share \(q\) of them happen to land at or above the target anyway. So you need
+    <strong>Why a median, not an average.</strong> One trade far from the market can drag an average as far as you like, if it is far enough away. A median ignores how far away it is. It only counts how many samples sit above and below the middle, so one wild print moves it by at most one place in the sorted list.
   </p>
-  <div class="tl-math">\[ k + (N-k)\,q \;\ge\; \frac{N}{2} \quad\Longrightarrow\quad \frac{k}{N} \;\ge\; \frac{\tfrac12 - q}{1-q} \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>k</code><span>seconds you hold the price at the target</span></div>
-    <div class="tl-eq-chip c2"><code>q</code><span>share of ordinary samples that land at or above the target anyway</span></div>
-    <div class="tl-eq-chip c3"><code>N/2</code><span>half the samples: what the median needs</span></div>
-  </div>
-  <p>
-    In a simple model where ordinary prices in the window scatter normally around \(m\) with spread \(\sigma_w\), the
-    share above the target is \(q = 1 - \Phi(\Delta/\sigma_w)\), where \(\Phi\) is the area under the standard normal
-    curve. Put the two together:
-  </p>
-  <div class="tl-math">\[ T_{\text{hold}} = N\,\frac{\tfrac12 - q}{1-q}, \qquad q = 1-\Phi\!\left(\frac{\Delta}{\sigma_w}\right) \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>T_hold</code><span>seconds of the window you must control</span></div>
-    <div class="tl-eq-chip c2"><code>Δ</code><span>how far above the clean fix you want it, in pips</span></div>
-    <div class="tl-eq-chip c3"><code>σ_w</code><span>how widely ordinary prices scatter in the window, in pips</span></div>
-    <div class="tl-eq-chip c4"><code>Φ</code><span>standard normal cumulative probability</span></div>
-  </div>
-
-  <div class="tl-formula-parts">
-    <div class="tl-fp blue">
-      <div class="tl-fp-term">N</div>
-      <div class="tl-fp-name">The window</div>
-      <div class="tl-fp-desc">Samples in the window. The 2015 reform multiplied it by about five, from 61 to 301.</div>
-    </div>
-    <div class="tl-fp amber">
-      <div class="tl-fp-term">(½ − q)/(1 − q)</div>
-      <div class="tl-fp-name">The share you must own</div>
-      <div class="tl-fp-desc">Zero for no push; about 41% for a one-spread push; close to 50% for a push far outside the natural range.</div>
-    </div>
-    <div class="tl-fp purple">
-      <div class="tl-fp-term">T<sub>hold</sub></div>
-      <div class="tl-fp-name">The cost of pushing</div>
-      <div class="tl-fp-desc">Seconds you must hold the price against everyone else. More seconds means more money spent and a longer, more visible footprint.</div>
-    </div>
-  </div>
 
   <p>
-    Two facts fall out. First, \(T_{\text{hold}}\) is proportional to \(N\): at the same push, the five-minute window
-    makes a would-be manipulator hold the price about five times as long. Second, as the target moves far outside the
-    normal scatter, \(q \to 0\) and \(T_{\text{hold}} \to N/2\). The limit was about 30 seconds of pushing before
-    2015 and about 150 seconds after. The model is deliberately simple: it ignores that holding a price also drags the
-    seconds after it, and that real samples are not independent. But it captures why the reform made the fix harder to
-    move, and why collusion was so valuable before it: pooling several banks' orders made it far easier to dominate
-    half a one-minute window.
+    The FSB put it plainly: to be certain of influencing the median, extra trades "would have to be such as to hold the whole market close to the desired outcome throughout a large part of the fixing window."
+  </p>
+
+  <p>
+    <strong>How large a part?</strong> The build-up above works it out. Without you, the fix would be \(m\). You want it \(\Delta\) higher. You need half the samples at or above your target. Some ordinary prices, a share \(q\), land there anyway, and you must supply the rest by holding the price there.
+  </p>
+
+  <p>
+    The share \(q\) depends on how far you push compared with \(\sigma_w\), the normal scatter of prices in the window. In the formula, \(\Phi\) is the area under the bell curve up to a point.
+  </p>
+
+  <p>
+    Two things follow. First, the hold time \(T_{\text{hold}}\) grows with the number of samples \(N\), so the five-minute window takes about five times as long to push. Second, for a target far outside the normal scatter, \(q\) falls to zero and you must hold for half the window. The model is simple: it ignores that holding a price also drags the seconds after it, and that real samples are not independent. But it shows why collusion was so valuable before 2015. Banks that pooled their orders could far more easily dominate half of a one-minute window.
   </p>
 
   <div class="tl-symbols">
@@ -295,41 +234,23 @@
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Line up 301 kids by height and pick the one in the middle. If one giant joins the line, the middle kid barely changes. To change who is in the middle, you need to swap in about 150 tall kids. The old line only had 61 kids, so about 30 swaps did it. That is why making the window five times longer made the fix much harder to cheat.</p>
+    <p>
+    Line up 301 kids by height and pick the one in the middle. If one giant joins the line, the middle kid barely changes. To really change who is in the middle, you need to swap in about 150 tall kids. The old line had only 61 kids, so about 30 swaps did it. That is why the longer window is much harder to cheat.
+  </p>
   </div>
 
   <h3>Month-end: where the predictable flow comes from</h3>
   <p>
-    Most days the orders at the fix roughly cancel. The FSB found that the net imbalance at the fix has no obvious
-    day-to-day direction, with one exception: it tends to be larger at month-ends and quarter-ends. The reason is
-    <strong>hedge rebalancing</strong>. Many international equity funds own foreign shares but hedge away the
-    currency, usually with forwards that they adjust once a month, at the month-end fix.
+    The FSB found no obvious day-to-day direction in the orders at the fix, but the imbalance tends to be larger at month-ends and quarter-ends. The reason is <strong>hedge rebalancing</strong>. Many funds own foreign shares but hedge away the currency, usually with forwards (agreed future exchanges) that they adjust once a month at the month-end fix.
   </p>
   <p>
-    Take a European fund holding US shares with the dollar hedged. Over the month, US shares rise 4%. The fund now owns
-    4% more dollars' worth of stock than its hedge covers, so at month-end it sells that extra 4% of dollars forward.
-    Now take a US fund holding hedged European shares that rose 1% in euros. It sells 1% more euros, which means it
-    <em>buys</em> dollars. Net those two across the market:
+    Take a European fund holding US shares with the dollar hedged. US shares rise 4%, so it owns 4% more dollars of stock than its hedge covers. At month-end it sells that extra 4% of dollars forward. Now take a US fund holding hedged European shares that rose 1%. It sells 1% more euros, which means it <em>buys</em> dollars. Let \(A\) be the hedged US shares held abroad, \(B\) the hedged foreign shares held by US investors, and \(r_{US}\) and \(r_F\) the two stock returns. The net dollar flow, buying (+) or selling (−), is:
   </p>
   <div class="tl-math">\[ \text{Flow}_{USD} = B\,r_F - A\,r_{US} \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>Flow_USD</code><span>net dollar buying (+) or selling (−) from hedge top-ups</span></div>
-    <div class="tl-eq-chip c2"><code>A·r_US</code><span>dollars foreign investors must sell after US stocks rise</span></div>
-    <div class="tl-eq-chip c3"><code>B·r_F</code><span>dollars US investors must buy after foreign stocks rise</span></div>
-  </div>
+  
   <p>
-    The trader's rule of thumb follows directly: <strong>at month-end, the currency of the stock market that went up
-    the most tends to be sold.</strong> If US stocks beat the rest of the world, expect dollar selling into the fix; if
-    the rest of the world beat the US, expect dollar buying. Funds that rebalance unhedged index weights push the same way:
-    after US stocks outperform they sell US shares and buy foreign ones, which also means selling dollars. Melvin and
-    Prins (2015) tested exactly this channel and found that equity gains over the month predict that market's currency
-    weakening before the month-end 4pm fix. Bank research desks publish month-end estimates built on the same idea.
+    So the rule of thumb: <strong>at month-end, the currency of the stock market that went up the most tends to be sold.</strong> Funds that rebalance unhedged holdings push the same way. After US stocks do best, they sell US shares and buy foreign ones, which also sells dollars. Melvin and Prins (2015) tested this and found that a market's equity gains over the month predict its currency weakening before the month-end 4pm fix.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>You promised to keep an umbrella exactly as big as your sandcastle. Your sandcastle grew, so at the end of the month you have to buy a bigger umbrella. Every fund with a bigger sandcastle buys umbrellas on the same afternoon, and umbrellas get pricier for a few minutes.</p>
-  </div>
 
   <div class="tl-chart interactive">
     <div class="tl-chart-label">How long must you hold the price to move a median fix?</div>
@@ -362,12 +283,12 @@
       </div>
     </div>
     <div class="tl-readout">Share of the window you must own: <b id="fxf-h-share">40.6%</b> · 1-minute window: <b id="fxf-h-t1">24.7 s</b> of 61 · 5-minute window: <b id="fxf-h-t5">122.1 s</b> of 301</div>
-    <div class="tl-hint">Push Δ far beyond σ<sub>w</sub> and both curves flatten at half their window. Shrink σ<sub>w</sub> (a calm, tight market) and even a small push needs nearly half the window.</div>
+    <div class="tl-hint">
+    Push Δ far beyond σ<sub>w</sub> and both curves flatten at half their window. Shrink σ<sub>w</sub> (a calm market) and even a small push needs nearly half the window.
+  </div>
     <div class="tl-chart-caption">
-      Computed from \(T_{\text{hold}} = N(\tfrac12 - q)/(1-q)\) with \(q = 1-\Phi(\Delta/\sigma_w)\). At every push the
-      five-minute window demands about five times as many seconds of control as the old one-minute window. That is the
-      whole point of the 2015 change: it did not make manipulation impossible, it made it slower, costlier and easier to see.
-    </div>
+    Computed from \(T_{\text{hold}} = N(\tfrac12 - q)/(1-q)\) with \(q = 1-\Phi(\Delta/\sigma_w)\). At every push the five-minute window needs about five times as many seconds of control. The 2015 change did not make manipulation impossible. It made it slower, costlier and easier to see.
+  </div>
   </div>
   <script>
   (function(){
@@ -432,55 +353,26 @@
     <div class="tl-box-label">Worked example</div>
     <h3>Filling a fixing order, honestly and otherwise (illustrative numbers)</h3>
     <p>
-      An index fund needs to buy €500m against dollars at today's 4pm fix. Another client of the same bank needs to
-      sell €200m at the fix. The bank accepts both orders: it promises to deal with each client at the fix rate, plus
-      an agreed, disclosed fee. The bank does not know that rate yet.
-    </p>
+    An index fund needs to buy €500m against dollars at today's 4pm fix. Another client of the same bank needs to sell €200m at the fix. The bank accepts both: each client deals at the fix rate, plus an agreed, disclosed fee. The bank does not know that rate yet.
+  </p>
     <p>
-      <strong>Step 1, net.</strong> The two orders partly cancel. The bank can cross €200m of the fund's purchase
-      against the seller internally, at the fix, so only the residual has to go to the market:
-    </p>
-    <div class="tl-math">\[ \text{€500m} - \text{€200m} = \text{€300m to buy} \]</div>
-    <div class="tl-eq-break">
-      <div class="tl-eq-chip c1"><code>€500m</code><span>client buy order at the fix</span></div>
-      <div class="tl-eq-chip c2"><code>€200m</code><span>client sell order at the fix, crossed internally</span></div>
-      <div class="tl-eq-chip c3"><code>€300m</code><span>the residual the bank must buy in the market</span></div>
-    </div>
+    <strong>Step 1, net.</strong> The bank matches €200m of the two orders against each other at the fix. That leaves €500m − €200m = €300m to buy in the market.
+  </p>
+
     <p>
-      <strong>Step 2, size the risk.</strong> In EUR/USD a pip is 0.0001 dollars per euro, so on €300m every pip of
-      difference between the bank's buying price and the fix is
-    </p>
-    <div class="tl-math">\[ 300{,}000{,}000 \times 0.0001 = \$30{,}000 \text{ per pip} \]</div>
-    <div class="tl-eq-break">
-      <div class="tl-eq-chip c1"><code>0.0001</code><span>one pip in EUR/USD</span></div>
-      <div class="tl-eq-chip c4"><code>$30,000</code><span>the bank's profit or loss per pip of mismatch</span></div>
-    </div>
+    <strong>Step 2, size the risk.</strong> In EUR/USD a pip is 0.0001 dollars per euro. On €300m, each pip between the bank's buying price and the fix is worth \(300{,}000{,}000 \times 0.0001 = \$30{,}000\).
+  </p>
+
     <p>
-      <strong>Step 3a, the honest fill.</strong> The bank buys the €300m spread through the window, because buying
-      evenly while the median is being measured is the closest it can get to paying the median. Say it averages
-      1.10012 and the fix prints 1.10010. It sold to the client at 1.10010 but paid 1.10012: a 0.2-pip shortfall, or
-      \(0.00002 \times 300{,}000{,}000 = \$6{,}000\), which the agreed fee is meant to cover. The bank was paid for
-      carrying risk, not for moving the price.
-    </p>
+    <strong>Step 3a, the honest fill.</strong> The bank buys the €300m evenly through the window, because that is the closest it can get to paying the median. Say it averages 1.10012 and the fix prints 1.10010. It is 0.2 pips short, or \(0.00002 \times 300{,}000{,}000 = \$6{,}000\), which the agreed fee is meant to cover. It is paid for carrying risk, not for moving the price.
+  </p>
     <p>
-      <strong>Step 3b, the conflicted fill.</strong> Instead the bank buys the whole €300m between 15:50 and 15:57,
-      before the window, averaging 1.09990. Its own buying lifts the market, and the fix prints 1.10010. It still
-      sells to the client at the fix, so it keeps
-    </p>
-    <div class="tl-math">\[ (1.10010 - 1.09990) \times 300{,}000{,}000 = \$60{,}000 \]</div>
-    <div class="tl-eq-break">
-      <div class="tl-eq-chip c1"><code>1.09990</code><span>bank's average buying price, before the window</span></div>
-      <div class="tl-eq-chip c2"><code>1.10010</code><span>the fix the client is charged</span></div>
-      <div class="tl-eq-chip c4"><code>$60,000</code><span>the bank's gain: 2 pips paid by its own client</span></div>
-    </div>
+    <strong>Step 3b, the conflicted fill.</strong> Instead the bank buys the whole €300m between 15:50 and 15:57, before the window, averaging 1.09990. Its own buying lifts the market, and the fix prints 1.10010. It still sells to the client at the fix, so it keeps 2 pips: \((1.10010 - 1.09990) \times 300{,}000{,}000 = \$60{,}000\), paid by its own client.
+  </p>
+
     <p style="margin-bottom:0">
-      The two pips the client overpaid exist partly <em>because</em> the bank bought first. That is the conflict at the
-      heart of fixing orders, and why the FX Global Code's examples of unacceptable practice include buying more than the
-      client's interest just before the window "with the intent of inflating or deflating the price against the Client."
-      Trading before the window is not banned in itself: the same principle allows working an order before, during or
-      after the window "so long as not to intentionally negatively impact the market price and outcome to the Client."
-      The line is intent, and what the bank does with what it knows.
-    </p>
+    The client overpaid partly <em>because</em> the bank bought first. The FX Global Code, the industry's rulebook, lists this as unacceptable: buying more than the client's interest just before the window "with the intent of inflating or deflating the price against the Client." Trading before the window is not banned in itself, "so long as not to intentionally negatively impact the market price and outcome to the Client." The line is intent.
+  </p>
   </div>
 
   <div class="tl-solid red">
@@ -524,15 +416,12 @@
       </div>
     </div>
     <div class="tl-readout">Share of the 20 minutes' activity inside the window: <b id="fxf-p-share">48.5%</b> · peak: <b id="fxf-p-max">3.2×</b> a normal 15 seconds</div>
-    <div class="tl-hint">Switch to the one-minute window: the same fix-related volume squeezed into a fifth of the time makes a far taller, narrower spike. Then try quarter-end.</div>
+    <div class="tl-hint">
+    Switch to the one-minute window: the same volume squeezed into a fifth of the time makes a far taller, narrower spike. Then try quarter-end.
+  </div>
     <div class="tl-chart-caption">
-      Stylised, not measured: the heights are made up so the shapes can be compared. The shapes follow what the FSB
-      (2014) and the administrator (WMR market analysis, 2020–21 data) describe: activity rises gently from about 15:55,
-      jumps as the window opens at 15:57:30, stays high, tails off in the last 30 to 60 seconds and falls straight back
-      after; volatility rises slightly and peaks in the first 30 seconds; month-ends are consistently busier; and spreads
-      tighten inside the window rather than widen. One real number for scale: in WMR's analysis of EUR/USD from Q1 2020 to
-      Q1 2021, the average absolute move from the 3pm to the 4pm rate was 0.1209%, against 0.0810% from 4pm to 5pm.
-    </div>
+    Stylised, not measured: the heights are made up. The shapes follow what the FSB (2014) and the administrator (2020–21 data) describe. Activity rises from about 15:55, jumps when the window opens, stays high, then falls straight back. Volatility peaks in the first 30 seconds. Month-ends are busier, and spreads tighten inside the window rather than widen. For scale, in WMR's analysis of EUR/USD from Q1 2020 to Q1 2021, the average absolute move from the 3pm to the 4pm rate was 0.1209%, against 0.0810% from 4pm to 5pm.
+  </div>
   </div>
   <script>
   (function(){
@@ -621,31 +510,17 @@
     <div class="tl-box-label">Worked example</div>
     <h3>A month-end estimate, start to finish (illustrative numbers)</h3>
     <p>
-      It is the last business day of the month. Month to date, US equities are up 4% and foreign equities are up 1% in
-      their own currencies. Suppose foreign investors hold \(A = \$600\)bn of US equities with the dollar hedged, and US
-      investors hold \(B = \$400\)bn of foreign equities with the currency hedged. These holdings are made up for the
-      example; the real ones are not published in this form.
-    </p>
+    It is the last business day of the month. US equities are up 4% and foreign equities are up 1% in their own currencies. Suppose foreign investors hold \(A = \$600\)bn of US equities with the dollar hedged, and US investors hold \(B = \$400\)bn of hedged foreign equities. Both holdings are made up for the example.
+  </p>
     <div class="tl-math">\[ A\,r_{US} = 600 \times 0.04 = \$24\text{bn of dollars to sell} \]</div>
-    <div class="tl-eq-break">
-      <div class="tl-eq-chip c1"><code>A = $600bn</code><span>hedged US equities owned abroad</span></div>
-      <div class="tl-eq-chip c2"><code>r_US = 4%</code><span>US equity return this month</span></div>
-    </div>
+    
     <div class="tl-math">\[ B\,r_F = 400 \times 0.01 = \$4\text{bn of dollars to buy} \]</div>
-    <div class="tl-eq-break">
-      <div class="tl-eq-chip c1"><code>B = $400bn</code><span>hedged foreign equities owned by US investors</span></div>
-      <div class="tl-eq-chip c3"><code>r_F = 1%</code><span>foreign equity return in local currency</span></div>
-    </div>
+    
     <div class="tl-math">\[ \text{Flow}_{USD} = 4 - 24 = -\$20\text{bn} \]</div>
-    <div class="tl-eq-break">
-      <div class="tl-eq-chip c4"><code>−$20bn</code><span>net dollar selling from hedge top-ups</span></div>
-    </div>
+    
     <p style="margin-bottom:0">
-      If about half of that is executed at the fix itself (the rest spread over the preceding days or done some other
-      way), the fix sees roughly $10bn of net dollar selling. Read the answer as a <strong>direction and an order of
-      magnitude</strong>: the dollar is more likely to be offered than bid into 4pm. The size depends on holdings,
-      hedge ratios and timing that nobody outside the funds knows precisely.
-    </p>
+    If about half of that is traded at the fix itself, the fix sees roughly $10bn of net dollar selling. Read the answer as <strong>a direction and a rough size</strong>. Nobody outside the funds knows the holdings, hedge ratios and timing precisely.
+  </p>
   </div>
 
   <div class="tl-box example">
@@ -653,10 +528,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>Month-end hedge-rebalancing estimator</h3>
     <p>
-      Starts on the worked example's numbers. Enter the hedged holdings, the month-to-date equity returns and the share
-      you think goes through the fix. The calculator does the arithmetic above and tells you which way the dollar flow
-      points. All inputs are your assumptions; none of them is published data.
-    </p>
+    Starts on the worked example's numbers and does the same arithmetic. All inputs are your assumptions. None of them is published data.
+  </p>
     <div class="tl-predict" data-answer="10" data-tol="1" data-unit="bn">
       <div class="tl-predict-q"><strong>Predict first.</strong> Keep \(A = \$600\)bn and \(B = \$400\)bn, but swap the returns: US equities up 1% and foreign equities up 4%. How many billion dollars is the net flow, and which way does it point? Lock in a number, then type 1 and 4 into the two return fields below to check it.</div>
       <div class="tl-predict-reveal"><p><strong>About $10bn of net dollar buying.</strong> Foreign hedgers now sell only \(600 \times 1\% = \$6\)bn, while US hedgers buy \(400 \times 4\% = \$16\)bn, so the flow is \(16 - 6 = +\$10\)bn. The sign flipped because the market that rose most flipped. Now set both returns to 3% and see why a bigger holding on one side still decides the direction.</p></div>
@@ -698,25 +571,14 @@
     <div class="tl-box-label">Real-world trading scenario (illustrative)</div>
     <h3>Long USD/JPY into a quarter-end, with US stocks well ahead</h3>
     <p>
-      It is the last business day of a quarter. US equities have rallied hard over the quarter while Japanese and
-      European equities are flat. You are long USD/JPY from a macro view, with a stop 25 pips below the market, and it is
-      15:40 in London. The month-end arithmetic points one way: hedgers abroad must sell dollars to top up their hedges,
-      and some of it will hit the 4pm fix. The window will be busy, spreads tight, and the price can jump in the first
-      30 seconds.
-    </p>
+    It is the last business day of a quarter. US equities have rallied hard while Japanese and European equities are flat. You are long USD/JPY with a stop 25 pips below the market, and it is 15:40 in London. The month-end arithmetic points one way: hedgers abroad must sell dollars, and some of that will hit the 4pm fix.
+  </p>
     <p>
-      Three sensible moves. <strong>One:</strong> decide before 15:57:30 whether you want to carry the position through
-      the window at all; a stop sitting a few pips away is a stop placed in the busiest five minutes of the day.
-      <strong>Two:</strong> if you hold, widen the stop to something the fix can plausibly print through, or cut size
-      so the wider stop costs the same. <strong>Three:</strong> do not chase the move after 16:02:30. The forced flow is
-      finished once the window closes, and research on the major fixes finds the dollar's pre-fix move tends to reverse
-      afterwards rather than continue.
-    </p>
+    Three sensible moves. <strong>One:</strong> decide before 15:57:30 whether to carry the position through the window at all. A tight stop is sitting in the busiest five minutes of the day. <strong>Two:</strong> if you hold, use a stop the fix is less likely to reach, and cut size so it costs the same. <strong>Three:</strong> do not chase the move after 16:02:30. Research on the major fixes finds the dollar's pre-fix move tends to reverse afterwards.
+  </p>
     <p style="margin-bottom:0">
-      What you should not do: try to "front-run the fix" with size you would not otherwise trade. The expected edge is a
-      few basis points on a normal day, the estimate of the flow is rough, everyone else has the same estimate, and
-      part of the flow trades in the days before.
-    </p>
+    What not to do: trade extra size to "front-run the fix". The average move is a few basis points, the flow estimate is rough, everyone else has the same estimate, and part of the flow trades in the days before.
+  </p>
   </div>
 
   <!-- WB:fx_fixings_wm_reuters:START -->
@@ -728,45 +590,24 @@
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>It actually happened: the FX fixing scandal, 2013–2015</h2>
   <p>
-    Every piece of this lesson's mechanics shows up in the scandal: the one-minute window, the netting of fixing
-    orders, the private knowledge of client flow, and the median that a group could dominate when it pooled its orders.
+    The scandal had every piece of this lesson, from the one-minute window to a median that a group could dominate.
   </p>
 
   <div class="tl-story" id="story-1">
     <div class="tl-story-label">It actually happened</div>
     <h3>Chat rooms, a one-minute window, and $4.3 billion in one day</h3>
     <p>
-      In June 2013 Bloomberg News reported, citing dealers with knowledge of the practice, that traders at some of the
-      biggest banks had been pushing through trades before and during the 60-second window to move the WM/Reuters
-      rates, and colluding with counterparts to improve their odds. Regulators in the UK, the US, Switzerland and
-      elsewhere opened investigations. The Financial Stability Board set up a group to review the benchmarks, and its
-      final report on 30 September 2014 recommended widening the window, transparent pricing of fixing orders, separate
-      handling of them inside banks, and no sharing of positions or flows between market-makers.
-    </p>
+    In June 2013 Bloomberg News reported, citing dealers, that traders at some of the biggest banks had been pushing trades through before and during the 60-second window to move the WM/Reuters rates, and colluding to improve their odds. Regulators in several countries opened investigations. The FSB's final report on 30 September 2014 recommended a wider window, transparent pricing of fixing orders, separate handling of them inside banks, and no sharing of positions or flows between dealers.
+  </p>
     <p>
-      On 12 November 2014 the regulators acted together. The UK's Financial Conduct Authority fined Citibank, HSBC,
-      JPMorgan Chase, RBS and UBS a combined £1,114,918,000 for failings in G10 spot FX between January 2008 and October
-      2013. It found that traders formed tight groups with names such as "the players", "the 3 musketeers" and "the
-      A-team", shared confidential information about client orders, and used it to try to manipulate the 4pm WM/Reuters
-      and the 1:15pm (London time) ECB fixes and to trigger clients' stop-loss orders. The US Commodity Futures Trading
-      Commission fined the same five banks $1.475bn (Citibank and JPMorgan $310m each, RBS and UBS $290m each, HSBC
-      $275m). The US Office of the Comptroller of the Currency fined Bank of America $250m, Citibank $350m and JPMorgan
-      $350m. Switzerland's FINMA ordered UBS to pay CHF 134m. Six banks, about $4.3bn in one day.
-    </p>
+    On 12 November 2014 the regulators acted together. The UK's Financial Conduct Authority (FCA) fined Citibank, HSBC, JPMorgan Chase, RBS and UBS a combined £1,114,918,000 for failings between January 2008 and October 2013. It found that traders in tight groups with names such as "the players", "the 3 musketeers" and "the A-team" had shared confidential client orders. They used them to try to manipulate the 4pm WM/Reuters and 1:15pm (London time) ECB fixes and to trigger clients' stop-loss orders. The US regulators, the CFTC and the OCC, and Switzerland's FINMA added the fines shown below. In all, six banks were fined about $4.3bn in one day.
+  </p>
     <p>
-      Barclays had pulled out of that settlement. On 20 May 2015 Citicorp, JPMorgan, Barclays and RBS agreed to plead
-      guilty in the US to conspiring to manipulate the price of dollars and euros, with criminal fines of $925m, $550m,
-      $650m and $395m. The Justice Department said euro-dollar traders who called themselves "The Cartel" had coordinated
-      trading around the ECB and WM/Reuters fixes and agreed to hold back bids or offers so as not to move the rate
-      against each other's positions. The same day the Federal Reserve fined six banks more than $1.8bn. In between, on
-      15 February 2015, the 4pm window was widened from one minute to five.
-    </p>
+    Barclays had pulled out of that settlement. On 20 May 2015 Citicorp, JPMorgan, Barclays and RBS agreed to plead guilty in the US to conspiring to manipulate the price of dollars and euros, with criminal fines of $925m, $550m, $650m and $395m. The Justice Department said euro-dollar traders who called themselves "The Cartel" had coordinated their trading around the fixes and agreed to hold back bids or offers so as not to hurt each other's positions. The same day the Federal Reserve fined six banks more than $1.8bn.
+  </p>
     <p style="margin-bottom:0">
-      Individual prosecutions went less well for the authorities. Three of the traders in that chat room were charged in
-      the US in January 2017 and acquitted by a jury in Manhattan on 26 October 2018. The lasting changes were to the
-      market's plumbing: the five-minute median, separate fix desks, transparent fees, and the FX Global Code, first
-      published in May 2017, whose Principle 10 sets out what a bank handling a fixing order may and may not do.
-    </p>
+    Cases against individuals went less well. Three of the traders in that chat room were charged in the US in January 2017 and acquitted by a jury on 26 October 2018. The lasting changes were to the market itself: the five-minute window, separate fix desks, transparent fees, and the FX Global Code, first published in May 2017. Its Principle 10 covers fixing orders.
+  </p>
   </div>
 
   <div class="tl-stat-row">
@@ -788,9 +629,7 @@
     <div class="tl-chain-link end"><b>Outcome</b>~$4.3bn fines on 12 Nov 2014; guilty pleas in May 2015; 5-minute window from 15 Feb 2015</div>
   </div>
   <p>
-    The starred link is the mechanism from Section 02. A median over 61 seconds is hard for one bank with one order to
-    move, but a group that nets its orders together and agrees not to trade against each other can control enough of
-    the window.
+    The starred link is the mechanism from Section 02. One bank with one order struggles to move a median over 61 seconds. A group that pools its orders, and agrees not to trade against each other, can control enough of the window.
   </p>
 
   <div class="tl-box pitfall">
@@ -798,74 +637,66 @@
     <div class="tl-box-label">Where the textbook version breaks</div>
     <h3>A median protects against one big trader, not against a coordinated crowd</h3>
     <p style="margin-bottom:0">
-      The median argument in Section 02 assumes the "ordinary" samples are independent of whoever is pushing. Collusion
-      breaks exactly that assumption: if several banks trade the same way, or hold back the other way, the ordinary
-      samples stop being ordinary and \(q\) rises in the pusher's favour. A wider window raises the cost, but the deeper
-      fix was behavioural: separate desks, recorded procedures, no sharing of client flow, and transparent fees so banks
-      are paid for risk rather than for where the fix prints. The DOJ's description of "The Cartel" holding back bids and
-      offers is the median's weak spot in plain sight.
-    </p>
-  </div>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Some kids who were in charge of lining everyone up for the class photo whispered to each other about where people were going to stand, then shuffled the line so the photo came out the way that helped them. When the teachers found out, the schools had to pay huge fines, and now the photo takes five minutes and nobody in charge of the line is allowed to whisper.</p>
+    The model in Section 02 assumes the "ordinary" samples are independent of whoever is pushing. Collusion breaks that. If several banks trade the same way, or hold back the other way, \(q\) rises in the pusher's favour. A wider window raises the cost, but the deeper fix was behaviour: separate desks, recorded procedures, no sharing of client flow, and transparent fees.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-    <strong>The other fixes on the clock.</strong> The 4pm London rate is the biggest, but not the only one, and
-    research finds the same pattern around all the major ones.
+    <strong>The other fixes on the clock.</strong> The 4pm London rate is the biggest, but not the only one.
   </p>
   <div class="tl-icard-grid">
     <div class="tl-icard">
       <div class="tl-icon-badge blue">🇬🇧</div>
       <h4>WMR 4pm London</h4>
-      <p>The closing spot rate for 150+ currencies, from a five-minute median. WMR also publishes intraday rates through the day (half-hourly for the main currencies), a 2pm CET fix and a 12 noon New York fix.</p>
+      <p>
+    The closing spot rate for 150+ currencies. WMR also publishes rates through the day, including a 2pm CET fix and a 12 noon New York fix.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">🇪🇺</div>
       <h4>ECB reference rates</h4>
-      <p>Set by a daily concertation between central banks, now normally around 14:10 CET (it was 14:15 CET at the time of the scandal) and, since 1 July 2016, published at around 16:00 CET. The ECB says they are for information only and strongly discourages using them for transactions.</p>
+      <p>
+    Agreed daily between central banks, now normally around 14:10 CET (14:15 CET at the time of the scandal), and published at around 16:00 CET. The ECB says they are for information only and strongly discourages trading at them.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge amber">🇯🇵</div>
       <h4>Tokyo 9:55 fix</h4>
-      <p>Each Japanese bank sets its own rate for customers from market prices at about 9:55am Tokyo time. Payment days ending in 5 or 0 ("gotobi") and month-ends bring heavier importer dollar demand, and the dollar tends to firm into 9:55.</p>
+      <p>
+    Each Japanese bank sets its own customer rate at about 9:55am Tokyo time. Payment days ending in 5 or 0 ("gotobi") and month-ends bring more dollar demand from importers, and the dollar tends to firm into 9:55.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">🔄</div>
       <h4>The round-the-clock pattern</h4>
-      <p>Krohn, Mueller and Whelan (2024) find the dollar tends to rise into the Tokyo, ECB and London fixes and fall back afterwards: roughly 2.5 basis points each way per day across nine major currencies, 1999 to 2019.</p>
+      <p>
+    Krohn, Mueller and Whelan (2024) find the dollar tends to rise into the Tokyo, ECB and London fixes and fall back afterwards: roughly 2.5 basis points each way per day across nine major currencies, 1999 to 2019.
+  </p>
     </div>
   </div>
   <p>
-    <strong>How banks fill fixing orders today.</strong> The FSB declined to ban trading at a yet-to-be-determined
-    price, because clients need it. Instead the sell side now typically does four things. It prices the service openly,
-    with a disclosed fee or spread rather than an "at mid, free" promise that pushed dealers to earn their money from the
-    price. It runs fixing orders through separate, documented processes, often on a dedicated desk or algorithm. It nets
-    client interest internally and executes only the residual. And it works that residual through the calculation
-    window, sometimes starting earlier, in a way it can show was meant to track the fix rather than move it. The FSB
-    also encouraged industry netting facilities, where orders to trade at the fix are matched against each other
-    before anything reaches the market.
+    <strong>How banks fill fixing orders today.</strong> The FSB did not ban trading at a price that is not yet known, because clients need it. Banks now typically charge an open fee or spread, instead of an "at mid, free" promise that pushed them to earn their money from the price. They run fixing orders on a separate desk or algorithm. They net client orders first. Then they trade what is left through the window, in a way they can show was meant to follow the fix, not move it.
   </p>
   <p>
-    <strong>How the buy side uses it.</strong> The FSB found a clear split. Passive funds and ETFs favour the fix
-    because it removes currency tracking error. Many active managers deliberately avoid it, noting that the most liquid
-    moment of the day is not the same as the best price, and execute through the day with algorithms instead. Asset
-    managers are expected to do due diligence on which rate and execution method actually serves their clients.
+    <strong>How investors use it.</strong> Passive funds and ETFs favour the fix. Many active managers avoid it, since the busiest moment is not the same as the best price, and trade through the day with algorithms instead.
   </p>
 
   <div class="tl-compare">
     <div class="tl-compare-card green">
       <h4>What a trader should do around a fix</h4>
       <ul>
-        <li>Keep a fix calendar: 4pm London daily, month-end and quarter-end above all, the ECB rate at 14:10 CET, Tokyo 9:55 (busiest on 5th and 10th days).</li>
-        <li>Estimate the month-end sign from relative equity performance, and treat the size as rough.</li>
-        <li>Decide about stops and size before 15:57:30, not during the window.</li>
-        <li>If you must execute size, choose consciously between the fix (liquid, tight spreads, everyone's price) and an algorithm over a longer period.</li>
-        <li>If you handle client fixing orders, follow your written procedure and the FX Global Code's Principle 10.</li>
+        <li>
+    Keep a fix calendar: 4pm London daily, month-end and quarter-end above all, the ECB rate at 14:10 CET, Tokyo 9:55.
+  </li>
+
+        <li>
+    For large orders, choose consciously between the fix (busy, tight spreads, everyone's price) and an algorithm over a longer period.
+  </li>
+        <li>
+    If you handle client fixing orders, follow your written procedure and the FX Global Code's Principle 10.
+  </li>
       </ul>
     </div>
     <div class="tl-compare-card red">
@@ -873,9 +704,10 @@
       <ul>
         <li>Share, ask for or act on another party's fixing orders, positions or flows.</li>
         <li>Trade extra size into the window, or just before it, intending to move the print.</li>
-        <li>Treat the pre-fix drift as a free trade: it is a few basis points against your costs, and it reverses.</li>
-        <li>Leave a tight stop sitting in the window on a big month-end and call the fill bad luck.</li>
-        <li>Assume the month-end estimate is all still to come: part of it trades in the days before.</li>
+        <li>
+    Treat the pre-fix drift as a free trade: it is a few basis points before your costs, and it tends to reverse.
+  </li>
+
       </ul>
     </div>
   </div>
@@ -885,25 +717,15 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where traders get the fix wrong</h3>
     <p>
-      <strong>Confusing the fix with the close.</strong> FX has no official close; "the 4pm fix" and "the New York 5pm
-      roll" are different things. Many charting platforms draw daily bars at New York 5pm, so a daily candle and a
-      fund's valuation rate are not the same price, and month-end performance figures in different reports can disagree
-      for that reason alone.
-    </p>
+    <strong>Confusing the fix with the close.</strong> FX has no official close. Many charting platforms end the daily bar at New York 5pm, so a daily candle and a fund's 4pm London valuation use different prices. Performance figures in different reports can disagree for that reason alone.
+  </p>
+    
     <p>
-      <strong>Forgetting the clock changes.</strong> The window is 4pm London local time. During the few weeks a year
-      when the UK and US change clocks on different dates, it is not at 11am New York.
-    </p>
-    <p>
-      <strong>Treating the month-end model as a forecast of size.</strong> The arithmetic gives a sign and an order of
-      magnitude. Hedge ratios, the share executed at the fix, pre-positioning and other flows (index changes, corporate
-      payments, mandate transfers) all move the real number, and the market prices in some of the estimate before 4pm.
-    </p>
+    <strong>Treating the month-end model as a forecast of size.</strong> It gives a direction and a rough size. Other flows, such as index changes and corporate payments, move the real number, and the market prices in some of the estimate before 4pm.
+  </p>
     <p style="margin-bottom:0">
-      <strong>Reading every spike as manipulation.</strong> Price moves in the window are mostly the net balance of
-      genuine supply and demand finally meeting. The FSB noted this explicitly. A big print at a quarter-end fix is
-      usually just a big imbalance.
-    </p>
+    <strong>Reading every spike as manipulation.</strong> Moves in the window are mostly real supply and demand finally meeting. A big print at a quarter-end fix is usually just a big imbalance.
+  </p>
   </div>
 
   <div class="tl-drill" data-date="2014-11-12">
@@ -922,13 +744,27 @@
   <div class="tl-section-mark"><span>Section 05</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>A fix is one agreed rate for one moment.</strong> The WM/Reuters (now WMR) 4pm London closing rate is the one indices, fund valuations and custodians use, so a large share of benchmark-linked FX is timed to it.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Since 15 February 2015 it is a five-minute median</strong>, 15:57:30 to 16:02:30 London time, of one-second snapshots of trades and best quotes. Before that the window was one minute.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Moving a median means owning about half the window.</strong> \(T_{\text{hold}} = N(\tfrac12-q)/(1-q)\): roughly 30 seconds of pushing at most before 2015, roughly 150 seconds now. Wider windows make manipulation slower, costlier and more visible.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Fixing orders are a promise at an unknown price.</strong> Banks net client interest and trade the residual around the window; on €300m, every pip of mismatch is $30,000, which is why pricing and process must be transparent.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Month-end sign rule:</strong> hedge top-ups sell the currency of the stock market that rose most. \(\text{Flow}_{USD} = B\,r_F - A\,r_{US}\) gives the direction and a rough size.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Know it, don't worship it.</strong> The pre-fix drift is a few basis points and tends to reverse; flow estimates are rough and partly priced in. Use the fix calendar to manage stops and execution, not as a stand-alone signal.</span></div>
-    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>Client flow is never your signal.</strong> Sharing fixing orders and coordinating around the fix cost six banks about $4.3bn on 12 November 2014, led to guilty pleas in May 2015, and is now spelled out as unacceptable in the FX Global Code.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>A fix is one agreed rate for one moment.</strong> Indices and funds are valued at the WMR 4pm London rate, so a lot of FX trading is timed to it.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Since 15 February 2015 it is a five-minute median</strong>, 15:57:30 to 16:02:30 London time. Before that the window was one minute.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Moving a median far means owning about half the window:</strong> roughly 30 seconds before 2015, roughly 150 seconds now.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Fixing orders are a promise at an unknown price.</strong> Banks net client orders and trade the rest around the window. On €300m, every pip of mismatch is $30,000.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Month-end rule:</strong> hedge top-ups sell the currency of the stock market that rose most. \(\text{Flow}_{USD} = B\,r_F - A\,r_{US}\) gives the direction and a rough size.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Know it, don't worship it.</strong> The pre-fix drift is a few basis points and tends to reverse. Use the fix calendar to manage stops and execution, not as a signal on its own.</span>
+  </div>
+    <div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>Client flow is never your signal.</strong> Sharing fixing orders and coordinating around the fix cost six banks about $4.3bn on 12 November 2014, and the FX Global Code now spells it out as unacceptable.</span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 06</span></div>
@@ -936,71 +772,69 @@
   <details class="tl-quiz">
     <summary>Q1. Why do index funds want to trade FX at the 4pm London fix even if it is not the cheapest moment of the day?</summary>
     <div class="tl-answer">
-      Because the index, and therefore the fund's benchmark, converts foreign holdings at that same rate. Trading at the
-      rate you are measured against removes currency tracking error: whatever the rate is, the fund and its index use the
-      same one. The FSB found passive funds and ETFs were the most likely users of the fix for exactly this reason, while
-      many active managers avoid it and trade through the day instead.
-    </div>
+    The index converts foreign holdings at that same rate. Trading at the rate you are measured against removes currency tracking error: whatever the rate is, the fund and its index use the same one. Many active managers avoid the fix and trade through the day instead.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. Since February 2015, what window and statistic define the WMR 4pm rate for a major currency pair, and what was it before?</summary>
     <div class="tl-answer">
-      A median of one-second snapshots (executed trades, with best bid and offer as a fallback) over five minutes,
-      from 15:57:30 to 16:02:30 London time: 301 samples. Before 15 February 2015 it was one minute, 15:59:30 to
-      16:00:30: 61 samples. The FSB's September 2014 report recommended the wider window.
-    </div>
+    A median of one-second samples (trades, with best bid and offer as a fallback) over five minutes, from 15:57:30 to 16:02:30 London time: 301 samples. Before 15 February 2015 it was one minute, 15:59:30 to 16:00:30: 61 samples.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. Using the hold-time formula, roughly how many seconds must someone hold EUR/USD one "scatter" (Δ = σ_w) above the clean level to move the median there, in the old and new windows?</summary>
     <div class="tl-answer">
-      With \(\Delta = \sigma_w\), \(q = 1 - \Phi(1) \approx 0.1587\), so the share needed is
-      \((0.5 - 0.1587)/(1 - 0.1587) \approx 0.406\). That is about \(0.406 \times 61 \approx 25\) seconds in the
-      one-minute window and \(0.406 \times 301 \approx 122\) seconds in the five-minute window. For pushes far outside
-      the natural scatter the answer approaches half the window: 30 and 150 seconds.
-    </div>
+    With \(\Delta = \sigma_w\), \(q = 1 - \Phi(1) \approx 0.1587\). The share needed is \((0.5 - 0.1587)/(1 - 0.1587) \approx 0.406\). That is about \(0.406 \times 61 \approx 25\) seconds in the one-minute window and \(0.406 \times 301 \approx 122\) seconds in the five-minute window.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. A bank holds client fixing orders to buy €500m and sell €200m of EUR/USD. What does it need to trade, and what is a pip worth on that amount?</summary>
     <div class="tl-answer">
-      It can cross €200m internally at the fix and only needs to buy the residual €300m in the market. A pip is 0.0001
-      dollars per euro, so on €300m it is \(300{,}000{,}000 \times 0.0001 = \$30{,}000\). That is the bank's profit or
-      loss for every pip between its average buying price and the fix, which is why the risk has to be priced openly
-      and the execution designed to track, not move, the fix.
-    </div>
+    It nets €200m between the clients and buys the remaining €300m in the market. A pip is 0.0001 dollars per euro, so on €300m it is \(300{,}000{,}000 \times 0.0001 = \$30{,}000\). That is the bank's profit or loss for every pip between its average buying price and the fix.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. At month-end, US stocks are up 4% and foreign stocks up 1%. Which way should hedge rebalancing push the dollar at the fix, and why?</summary>
     <div class="tl-answer">
-      Towards dollar selling. Foreign investors holding hedged US shares now own more dollars' worth of stock than their
-      hedges cover, so they sell more dollars forward. US investors holding hedged foreign shares top up by selling a
-      smaller amount of foreign currency, which means buying dollars. With \(A = 600\), \(B = 400\) (in $bn):
-      \(400 \times 1\% - 600 \times 4\% = 4 - 24 = -\$20\)bn. The currency of the market that rose most gets sold.
-    </div>
+    Towards dollar selling. Foreign investors with hedged US shares now own more dollars of stock than their hedges cover, so they sell more dollars forward. US investors with hedged foreign shares buy a smaller amount of dollars. With \(A = 600\), \(B = 400\) (in $bn): \(400 \times 1\% - 600 \times 4\% = 4 - 24 = -\$20\)bn.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q6. What did the 12 November 2014 enforcement actions find, who imposed them, and roughly how much did they total?</summary>
     <div class="tl-answer">
-      The FCA (£1.11bn on Citibank, HSBC, JPMorgan Chase, RBS and UBS), the CFTC ($1.475bn on the same five), the OCC
-      ($950m on Bank of America, Citibank and JPMorgan) and FINMA (CHF 134m from UBS): about $4.3bn across six banks.
-      Regulators found traders had shared confidential client order information in chat groups and attempted to
-      manipulate FX benchmarks including the 4pm WM/Reuters fix. Criminal guilty pleas by Citicorp, JPMorgan, Barclays
-      and RBS followed on 20 May 2015.
-    </div>
+    Traders had shared confidential client orders in chat groups and tried to manipulate FX benchmarks, including the 4pm WM/Reuters fix. The fines came from the FCA (£1.11bn, five banks), the CFTC ($1.475bn, the same five), the OCC ($950m on Bank of America, Citibank and JPMorgan) and FINMA (CHF 134m from UBS): about $4.3bn across six banks.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Financial Stability Board, <em>Foreign Exchange Benchmarks: Final Report</em>, 30 September 2014 — the review behind the five-minute window, with a clear description of the old WM/Reuters method, how the market uses the fix, trading patterns around it, and the fifteen recommendations.</li>
-    <li>Global Foreign Exchange Committee, <em>FX Global Code</em>, first published May 2017, updated December 2024 — Principle 10 lists acceptable and unacceptable practices for handling fixing orders.</li>
-    <li>LSEG / FTSE Russell, <em>WMR FX Benchmarks</em> methodology, fact sheet and "WMR Spot Rates – Market Analysis" — the administrator's own description of the window, sources and the activity, spread and volatility patterns around 4pm.</li>
+    <li>
+    Financial Stability Board, <em>Foreign Exchange Benchmarks: Final Report</em>, 30 September 2014: the review behind the five-minute window.
+  </li>
+    <li>
+    Global Foreign Exchange Committee, <em>FX Global Code</em>, first published May 2017, updated December 2024: Principle 10 covers fixing orders.
+  </li>
+    <li>
+    LSEG / FTSE Russell, <em>WMR FX Benchmarks</em> methodology, fact sheet and "WMR Spot Rates – Market Analysis": the administrator's own description of the rate and of trading around 4pm.
+  </li>
     <li>Financial Conduct Authority, "FCA fines five banks £1.1 billion for FX failings and announces industry-wide remediation programme", press release and final notices, 12 November 2014; CFTC Release 7056-14 and OCC News Release 2014-157, same day.</li>
     <li>US Department of Justice, "Five Major Banks Agree to Parent-Level Guilty Pleas", 20 May 2015; Federal Reserve Board enforcement press release, same day.</li>
-    <li>Michael Melvin and John Prins, "Equity hedging and exchange rates at the London 4 p.m. fix", <em>Journal of Financial Markets</em> 22 (2015), 50–72 — the month-end hedge-rebalancing channel, tested.</li>
-    <li>Ingomar Krohn, Philippe Mueller and Paul Whelan, "Foreign Exchange Fixings and Returns Around the Clock", <em>Journal of Finance</em> 79(1) (2024), 541–578 — the dollar's rise into the Tokyo, ECB and London fixes and its reversal afterwards.</li>
-    <li>Martin D. D. Evans, "Forex trading and the WMR Fix", <em>Journal of Banking &amp; Finance</em> 87 (2018), 233–247 — a model of dealer trading at the fix, with evidence of high volatility and reversals around it across 21 currencies.</li>
-    <li>P. S. Michelberger and J. H. Witte, "Foreign exchange market microstructure and the WM/Reuters 4pm fix", <em>Journal of Finance and Data Science</em> 2(1) (2016), 26–41 — volatility and extreme moves around the fix, and the old and new window definitions.</li>
-    <li>Takatoshi Ito and Masahiro Yamada, "Puzzles in the Forex Tokyo 'Fixing': Order Imbalances and Biased Pricing by Banks", Columbia CJEB Working Paper 352, 2016 — how the 9:55 Tokyo fix works and the effect of 5th and 10th payment days.</li>
+    <li>
+    Michael Melvin and John Prins, "Equity hedging and exchange rates at the London 4 p.m. fix", <em>Journal of Financial Markets</em> 22 (2015), 50–72: tests the month-end hedging effect.
+  </li>
+    <li>
+    Ingomar Krohn, Philippe Mueller and Paul Whelan, "Foreign Exchange Fixings and Returns Around the Clock", <em>Journal of Finance</em> 79(1) (2024), 541–578: the dollar's rise into the fixes and its reversal.
+  </li>
+    <li>
+    Martin D. D. Evans, "Forex trading and the WMR Fix", <em>Journal of Banking &amp; Finance</em> 87 (2018), 233–247: a model of dealer trading at the fix, with evidence from 21 currencies.
+  </li>
+    <li>
+    P. S. Michelberger and J. H. Witte, "Foreign exchange market microstructure and the WM/Reuters 4pm fix", <em>Journal of Finance and Data Science</em> 2(1) (2016), 26–41: volatility and extreme moves around the fix.
+  </li>
+    <li>
+    Takatoshi Ito and Masahiro Yamada, "Puzzles in the Forex Tokyo 'Fixing': Order Imbalances and Biased Pricing by Banks", Columbia CJEB Working Paper 352, 2016: how the 9:55 Tokyo fix works.
+  </li>
   </ul>
   </details>
 

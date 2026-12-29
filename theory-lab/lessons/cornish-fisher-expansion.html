@@ -17,13 +17,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Risk Deep Dive 4 of 5</div>
   <h1 class="tl-title">Cornish-Fisher Expansion</h1>
-  <p class="tl-dek">The textbook Gaussian VaR formula quietly assumes returns are symmetric and normally-tailed — the Cornish-Fisher expansion adjusts the quantile itself for skew and fat tails, without ever refitting the whole distribution.</p>
+  <p class="tl-dek">
+    The usual VaR formula assumes returns follow a neat bell curve. Real returns are lopsided and have more extreme days. The Cornish-Fisher expansion fixes this by adjusting one number in the formula.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT — explains a quantile-adjustment technique<!-- DESK:START -->; not built or used anywhere in this repo<!-- DESK:END --></span>
-    <span>~22 min read</span>
+    <span>~17 min read</span>
     <span>Prereqs: <a href="coherent-risk-measures.html">Coherent Risk Measures: VaR, CVaR &amp; the Artzner Axioms</a> (this lesson builds directly on its VaR definition)</span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -38,12 +39,22 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>The standard Gaussian VaR formula, \(\text{VaR}_\alpha = -\mu - z_\alpha \sigma\), assumes returns are normally distributed — but real return series usually have negative skewness \(S\) and positive excess kurtosis \(K\) (fatter tails than a bell curve).</li>
-      <li>The Cornish-Fisher expansion (Cornish &amp; Fisher, 1938) replaces the plain normal quantile \(z_\alpha\) with an adjusted quantile \(z_{CF}\) that corrects for \(S\) and \(K\), then plugs \(z_{CF}\) into the same VaR formula in place of \(z_\alpha\).</li>
-      <li>For a realistic negative-skew, fat-tailed return series (\(S=-0.5\), \(K=3\)), the worked example below shows the CF-adjusted 95% VaR coming out about 4.7% larger than the plain Gaussian VaR — a meaningfully more conservative number, computed from the exact same \(\mu\) and \(\sigma\).</li>
-      <li>The adjustment only touches the quantile \(z_\alpha \to z_{CF}\); it never requires refitting a whole new distribution to the data, which is why it's cheap to bolt onto an existing Gaussian VaR pipeline.</li>
-      <li><strong>Honest limitation:</strong> for sufficiently extreme skew/kurtosis combinations, the Cornish-Fisher transform stops producing a valid, monotonically increasing quantile function — it is a useful correction within a bounded range of inputs, not a universal fix for non-normality.</li>
-      <li><strong>Real-world episode:</strong> in March 2020 (S&amp;P 500 −12% on March 16) bank VaR models calibrated on a calm year recorded exceptions far more often than 1 in 100, and the ECB temporarily cut the capital multiplier those exceptions would have raised. Cornish-Fisher can only correct for the skew and kurtosis your sample has seen.</li>
+      <li>
+    The standard formula is \(\text{VaR}_\alpha = -\mu - z_\alpha \sigma\). It assumes a bell curve. Real returns often have negative skewness \(S\) (bad surprises are bigger) and positive excess kurtosis \(K\) (more extreme days).
+  </li>
+      <li>
+    Cornish-Fisher (1938) swaps the normal quantile \(z_\alpha\) for an adjusted one, \(z_{CF}\), built from \(S\) and \(K\). Nothing else in the formula changes.
+  </li>
+      <li>
+    In the worked example (\(S=-0.5\), \(K=3\)), the 95% VaR comes out about 4.7% larger, from the same \(\mu\) and \(\sigma\).
+  </li>
+      
+      <li>
+    <strong>Its limit:</strong> if skew or kurtosis is extreme enough, the formula breaks and can give nonsense.
+  </li>
+      <li>
+    <strong>Real-world episode:</strong> in March 2020 (S&amp;P 500 −12% on March 16), bank VaR models set on a calm year were beaten far more often than 1 day in 100. The correction only knows the skew and kurtosis your sample has seen.
+  </li>
     </ul>
   </div>
 
@@ -115,17 +126,7 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-  <a href="coherent-risk-measures.html">Coherent Risk Measures</a> defines \(\text{VaR}_p(L)\) precisely as a
-  quantile of the loss distribution and doesn't assume any particular shape for that distribution. In
-  practice, though, the single most common way people actually <em>compute</em> a VaR number is to assume
-  returns are normally distributed and read the quantile straight off a standard normal table. That's a
-  convenient shortcut, and it's also a specific, checkable assumption — one that fails for almost every
-  real financial return series. Daily FX, equity, and rates returns are not symmetric (a currency can gap
-  much further on a surprise devaluation than it typically drifts on an ordinary day) and they are not
-  thin-tailed (large moves happen more often than a bell curve predicts). A VaR number computed as if
-  neither of those things were true is quietly understating the loss threshold exactly where it matters
-  most — the tail. The Cornish-Fisher expansion is the standard fix that doesn't require throwing out the
-  Gaussian formula and starting over: it corrects the one number that's wrong, the quantile itself.
+    VaR (Value at Risk) is the loss you expect to stay within on, say, 95% of days. <a href="coherent-risk-measures.html">Coherent Risk Measures</a> defines it without assuming any shape for returns. In practice, though, most people take the shortcut of a bell curve. That is wrong for almost every real return series. A currency can gap much further on a surprise devaluation than it drifts on an ordinary day, and large moves happen more often than the curve predicts. So the VaR can be too small exactly where it matters. Cornish-Fisher keeps the formula and corrects the one number that is wrong.
   </p>
 
   <div class="tl-box intuition">
@@ -133,20 +134,8 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>Same ruler, moved mark</h3>
     <p>
-    Imagine a tailor who always marks a hem 1.645 inches up from the floor because that's the right
-    number for someone with perfectly average, symmetric proportions. Most customers aren't perfectly
-    average — some lean noticeably more one way, some have unusually long or short limbs relative to
-    their height — and for those customers, using the "average person" mark produces a hem that's
-    subtly wrong, always in the same direction their body deviates from average. The Cornish-Fisher
-    expansion is the tailor learning to nudge that 1.645-inch mark based on two easily measured facts
-    about the specific customer: how lopsided they are (skewness) and how much more extreme their
-    proportions are than typical (kurtosis). The tape measure, the hem formula, none of that changes —
-    only the one number being plugged into it moves, and it moves in a direction and amount that depends
-    on exactly how this customer differs from the idealized average one. That's precisely what
-    Cornish-Fisher does to a VaR quantile: it keeps the same formula, and nudges \(z_\alpha\) into
-    \(z_{CF}\) using the return series's actual skewness and kurtosis instead of assuming they're both
-    zero, as a pure normal distribution would.
-    </p>
+    A tailor always marks a hem 1.645 inches from the floor, because that suits a customer with perfectly average proportions. Most people are not average, so the mark is slightly off. Cornish-Fisher teaches the tailor to nudge the mark using two facts about the customer: how lopsided they are (skewness) and how extreme their proportions are (kurtosis). The tape measure and the method stay the same. Only the mark moves.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 02</span></div>
@@ -178,36 +167,17 @@
 
   <h3>Recall: the Gaussian VaR formula</h3>
   <p>
-  <a href="coherent-risk-measures.html">Coherent Risk Measures</a> already covers what VaR means and why
-  it's a defensible (if incomplete) risk statistic — this lesson doesn't re-derive that. What it adds is
-  the most common way VaR actually gets <em>computed</em> in practice: assume a return \(R\) is normally
-  distributed with mean \(\mu\) and standard deviation \(\sigma\), and read the loss threshold straight off
-  the normal distribution's quantile function.
+    Assume a return \(R\) is normally distributed with mean \(\mu\) and standard deviation \(\sigma\) (its typical wobble). Then the VaR is:
   </p>
   <div class="tl-math">\[ \text{VaR}_\alpha = -\mu - z_\alpha \sigma \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>μ</code><span>the mean of the return series</span></div>
-    <div class="tl-eq-chip c2"><code>σ</code><span>the standard deviation of the return series</span></div>
-    <div class="tl-eq-chip c4"><code>α</code><span>the tail probability, e.g. 0.05 for a 95%-confidence VaR</span></div>
-    <div class="tl-eq-chip c3"><code>z_α</code><span>the standard normal quantile at tail probability α, e.g. \(z_{0.05} \approx -1.645\)</span></div>
-  </div>
+  
   <p>
-  Read this as: the loss threshold equals minus the mean return, minus \(z_\alpha\) standard deviations —
-  and because \(z_\alpha\) is negative for a small \(\alpha\) (it's on the left tail of the return
-  distribution), subtracting it adds a positive amount to the loss threshold, exactly as it should. This
-  formula is exact <em>if</em> returns really are normally distributed. The entire rest of this lesson is
-  about what to do when they aren't.
+    Here \(\alpha\) is the chance of a worse day, 0.05 for a 95% VaR. \(z_\alpha\) is how many standard deviations out that point sits on a bell curve: \(z_{0.05} \approx -1.645\). It is negative, so subtracting it makes the VaR bigger. The formula is exact <em>if</em> returns really are normal. The rest of this lesson is about what to do when they are not.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>The plain Gaussian formula is like guessing how bad your worst day of the year will be using only "on average, how good or bad are my days" and "how much do my days usually wobble." That works fine if your days are all shaped the same, boringly symmetric way. It stops working the moment your bad days are a very different shape than your good days — which, for most real markets, they are.</p>
-  </div>
 
   <h3>Real returns have skew and fat tails</h3>
   <p>
-  Two extra moments describe how a real return distribution departs from the normal shape the formula
-  above assumes:
+    Two numbers describe how far a real distribution is from a bell curve:
   </p>
   <div class="tl-symbols">
     <table>
@@ -216,48 +186,27 @@
     </table>
   </div>
   <p>
-  A return series with \(S<0\) and \(K>0\) — negative skew and fat tails — is the typical shape for daily
-  equity-index returns and for many carry-currency returns: crashes are sharper than rallies, and both extremes happen more
-  often than a bell curve predicts. Plugging \(\mu\) and \(\sigma\) alone into the Gaussian VaR formula
-  throws this shape information away entirely; \(S\) and \(K\) never appear in it.
+    Daily equity-index returns and many carry currencies typically have \(S \lt 0\) and \(K>0\): crashes are sharper than rallies, and extreme days are more common than the curve predicts. The plain formula uses only \(\mu\) and \(\sigma\), so it never sees any of this.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Skewness is "which direction are the surprises lopsided in" — negative skewness means the nasty surprises tend to be bigger than the pleasant ones, even if pleasant surprises happen more often. Kurtosis is "how often do genuinely extreme days happen, in either direction, compared to what a nice smooth bell curve would predict." Real markets are typically lopsided toward nasty surprises and have more extreme days than a bell curve expects — both facts a plain average-and-wobble summary completely ignores.</p>
+    <p>
+    Skewness asks which way the surprises lean. Negative means the nasty ones tend to be bigger than the pleasant ones, even if pleasant ones come more often. Kurtosis asks how often really extreme days happen, in either direction, compared with a smooth bell curve.
+  </p>
   </div>
 
   <h3>The Cornish-Fisher adjusted quantile</h3>
   <p>
-  Cornish and Fisher's 1938 result gives an adjusted quantile \(z_{CF}\) — built from the plain normal
-  quantile \(z_\alpha\) plus correction terms in \(S\) and \(K\) — that is used <em>in place of</em>
-  \(z_\alpha\) in the exact same VaR formula above:
+    The adjusted quantile is the plain one plus corrections for \(S\) and \(K\). You use it <em>in place of</em> \(z_\alpha\) in the same VaR formula:
   </p>
   <div class="tl-math">\[
   z_{CF} = z_\alpha + \frac{(z_\alpha^2-1)S}{6} + \frac{(z_\alpha^3-3z_\alpha)K}{24} - \frac{(2z_\alpha^3-5z_\alpha)S^2}{36}
   \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>z_α</code><span>the starting point — the plain Gaussian quantile</span></div>
-    <div class="tl-eq-chip c3"><code>S</code><span>skewness — feeds the two skew-related correction terms</span></div>
-    <div class="tl-eq-chip c2"><code>K</code><span>excess kurtosis — feeds the fat-tail correction term</span></div>
-    <div class="tl-eq-chip c4"><code>z_CF</code><span>the adjusted quantile — substitute this for z_α in the VaR formula</span></div>
-  </div>
-  <div class="tl-formula-parts">
-    <div class="tl-fp blue"><div class="tl-fp-term">z_α</div><div class="tl-fp-name">The baseline</div><div class="tl-fp-desc">What you'd use if returns really were normal — S=0, K=0 collapses everything below to zero</div></div>
-    <div class="tl-fp amber"><div class="tl-fp-term">(z_α²−1)S/6 − (2z_α³−5z_α)S²/36</div><div class="tl-fp-name">Skew correction</div><div class="tl-fp-desc">Pushes the quantile further into the tail when losses are more extreme than gains (S&lt;0)</div></div>
-    <div class="tl-fp purple"><div class="tl-fp-term">(z_α³−3z_α)K/24</div><div class="tl-fp-name">Kurtosis correction</div><div class="tl-fp-desc">Pushes the quantile further out when the distribution has fatter tails than normal (K&gt;0), but only beyond \(|z_\alpha|&gt;\sqrt{3}\) (about 95.8% confidence); at 95% it pulls the quantile slightly in</div></div>
-  </div>
-  <p>
-  Every term besides \(z_\alpha\) vanishes when \(S=0\) and \(K=0\) — so a perfectly normal return series
-  gives \(z_{CF}=z_\alpha\) exactly, and the Cornish-Fisher VaR reduces back to the plain Gaussian VaR. The
-  adjustment is purely a correction for how far the actual distribution's shape departs from normal;
-  it adds nothing when there's no departure to correct for.
-  </p>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Going back to the tailor: the Cornish-Fisher formula is the exact recipe for how much to nudge that hem mark, based on measuring exactly how lopsided and how extreme this particular customer's proportions are. If the customer happens to be perfectly average in every way, the recipe correctly says "nudge it by zero" — you get the original mark back untouched.</p>
-  </div>
+  <p>
+    The terms with \(S\) and \(S^2\) correct for skew. The term with \(K\) corrects for fat tails, and its direction depends on how far out you look: at 95% it pulls the quantile in slightly, and beyond about 95.8% it pushes it out. If returns are perfectly normal, \(S=0\) and \(K=0\), every correction is zero and you are back to \(z_\alpha\).
+  </p>
 
   <div class="tl-symbols">
     <table>
@@ -290,12 +239,8 @@
       <text x="150" y="107" text-anchor="middle" style="font:10px 'DM Sans',sans-serif;fill:var(--amber)">captures →</text>
     </svg>
     <div class="tl-chart-caption">
-    The curve is a left-skewed distribution shaped to match the worked example's skewness (S=−0.5) — note
-    the long, slow-decaying left (loss) tail versus the shorter right tail. The plain Gaussian quantile
-    (blue) sits at the "average-shape" position; the Cornish-Fisher-adjusted quantile (red) sits further
-    into the tail, capturing the extra loss risk (amber sliver) that treating this distribution as
-    perfectly normal would miss.
-    </div>
+    The curve is lopsided to match the worked example (S=−0.5): a long left (loss) tail and a shorter right one. The plain Gaussian quantile is in blue. The Cornish-Fisher one, in red, sits further into the loss tail. The amber sliver between them is the extra loss risk a bell curve would miss.
+  </div>
   </div>
 
   <div class="tl-box example">
@@ -303,16 +248,16 @@
     <div class="tl-box-label">Worked example</div>
     <h3>Plain Gaussian VaR vs. Cornish-Fisher VaR, walked arithmetically</h3>
     <p>
-    A daily return series has \(\mu = 0\%\), \(\sigma = 1.20\%\), skewness \(S=-0.5\), and excess kurtosis
-    \(K=3\) — a realistic negative-skew, fat-tailed shape for a daily FX or equity return series. Compute
-    the 95%-confidence VaR (\(\alpha=0.05\), \(z_{0.05}=-1.645\)) both ways.
-    </p>
+    A daily return series has \(\mu = 0\%\), \(\sigma = 1.20\%\), \(S=-0.5\) and \(K=3\), a realistic shape for daily FX or equity returns. Work out the 95% VaR both ways (\(\alpha=0.05\), \(z_{0.05}=-1.645\)).
+  </p>
     <div class="tl-steps">
       <div class="tl-step">
         <div class="tl-step-num">1</div>
         <div class="tl-step-body">
           <h4>Plain Gaussian VaR</h4>
-          <p>Plug \(z_\alpha=-1.645\) straight into the VaR formula:</p>
+          <p>
+    Put \(z_\alpha=-1.645\) into the VaR formula:
+  </p>
           <div class="tl-math">\[ \text{VaR}_{0.05} = -0\% - (-1.645)(1.20\%) = 1.974\% \]</div>
         </div>
       </div>
@@ -321,10 +266,8 @@
         <div class="tl-step-body">
           <h4>The skew correction terms</h4>
           <p>
-          With \(z_\alpha=-1.645\): \(z_\alpha^2-1 = 1.706025\), so the first skew term is
-          \((1.706025)(-0.5)/6 = -0.14217\). And \(2z_\alpha^3-5z_\alpha = -0.67782\), so the second skew
-          term is \(-(-0.67782)(0.25)/36 = +0.00471\).
-          </p>
+    First term: \(z_\alpha^2-1 = 1.706025\), so \((1.706025)(-0.5)/6 = -0.14217\). Second term: \(2z_\alpha^3-5z_\alpha = -0.67782\), so \(-(-0.67782)(0.25)/36 = +0.00471\).
+  </p>
         </div>
       </div>
       <div class="tl-step">
@@ -359,10 +302,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>The same quantile adjustment, live — change &mu;, &sigma;, skew, kurtosis or the confidence level</h3>
     <p>
-      Starts on the worked example's exact numbers. Edit any field and \(z_\alpha\), the skew and kurtosis
-      correction terms, \(z_{CF}\), and both VaR numbers recalculate instantly — try pushing \(S\) toward 0
-      to watch the Cornish-Fisher VaR collapse back onto the plain Gaussian one.
-    </p>
+    It starts on the worked example. Change any field and both VaR numbers update. Try moving \(S\) and \(K\) to 0: the Cornish-Fisher VaR falls back onto the plain one.
+  </p>
     <div class="tl-predict" data-answer="3.96" data-tol="0.15" data-unit="%">
       <div class="tl-predict-q"><strong>Predict first.</strong> At 95% the nudge is small: 1.974% becomes 2.066%. Keep the same series (σ = 1.20%, S = −0.5, K = 3) and raise the confidence to 99%. The Gaussian VaR becomes 2.792%. What will the Cornish-Fisher VaR be? Lock in a guess, then type 99 into "Confidence" below to check.</div>
       <div class="tl-predict-reveal"><p><strong>About 3.96%.</strong> At 99%, \(z_\alpha = -2.326\). The skew term is now \(-0.368\) and the kurtosis term has flipped sign to \(-0.701\), because \(|z_\alpha|\) is past \(\sqrt{3}\). With \(+0.094\) from the last term, \(z_{CF} \approx -3.301\), so the VaR is \(3.301 \times 1.20\% \approx 3.96\%\): about 42% above the Gaussian 2.792%. Now try S = −3 with K = 0 at 95% and then 99%: the 99% number comes out smaller, the breakdown the pitfalls warn about.</p></div>
@@ -421,18 +362,8 @@
     <div class="tl-box-label">Real-world trading scenario</div>
     <h3>A risk desk's daily VaR limit understates true tail risk on a carry book</h3>
     <p>
-    A desk running short-volatility FX carry trades reports a daily 99% VaR limit computed the standard
-    way: historical \(\mu\) and \(\sigma\) plugged into the plain Gaussian formula. The strategy's return
-    profile is exactly the shape carry trades are known for — small, steady gains most days (positive
-    carry) punctuated by occasional sharp drawdowns when a funding currency spikes (a classic negative-skew,
-    fat-tailed profile, since the strategy's own construction caps the upside per period while leaving the
-    downside comparatively open). Reporting VaR the plain Gaussian way is, in effect, pretending the desk's
-    returns look like a coin flip around a fair average — the exact opposite of the strategy's actual return
-    shape. A risk manager who recomputes the same VaR limit using that desk's own historical skewness and
-    kurtosis in the Cornish-Fisher adjustment gets a materially larger, more honest number for how bad a
-    genuinely bad day could be — without needing to build or fit an entirely new distributional model, just
-    by feeding two already-computable sample statistics into the adjusted quantile formula above.
-    </p>
+    A desk runs FX carry trades that are short volatility. It reports a daily 99% VaR from the plain formula. But carry earns small, steady gains most days and suffers an occasional sharp loss when a funding currency spikes: negative skew and fat tails. The plain formula treats those returns as evenly balanced, which they are not. Put that book's own skewness and kurtosis into Cornish-Fisher and the VaR comes out clearly larger and more honest. No new model is needed, just two extra statistics from the same data.
+  </p>
   </div>
 
   <!-- WB:cornish_fisher_expansion:START -->
@@ -448,31 +379,17 @@
     <div class="tl-story-label">It actually happened</div>
     <h3>A calm year in the window, a crash on the screen</h3>
     <p>
-      Going into 2020, the year of returns sitting in most risk models' look-back windows was a quiet one. A
-      daily VaR estimated on that year, whatever the method, had seen small \(\sigma\) and few extreme days, so
-      its sample \(S\) and \(K\) described a mild distribution.
-    </p>
+    Going into 2020, most risk models were looking back over a quiet year. Whatever the method, that year had a small \(\sigma\) and few extreme days, so its \(S\) and \(K\) described a mild distribution.
+  </p>
     <p>
-      Then the pandemic reached Western markets. On <strong>March 16, 2020</strong> the S&amp;P 500 fell about
-      <strong>12%</strong> in one session, its worst day since October 1987, and the VIX closed above 82, a
-      record. Days of 5% and more, up and down, came one after another. Bank trading desks that report a 99%
-      daily VaR expect to see a loss bigger than it on about 1 day in 100. In March 2020 many of them recorded
-      exceptions far more often than that, clustered in a few weeks.
-    </p>
+    Then the pandemic reached Western markets. On <strong>March 16, 2020</strong> the S&amp;P 500 fell about <strong>12%</strong>, its worst day since October 1987, and the VIX closed above 82, a record. Days of 5% and more, up and down, came one after another. A 99% daily VaR should be beaten on about 1 day in 100. In March 2020 many banks recorded such misses, called exceptions, far more often, bunched into a few weeks.
+  </p>
     <p>
-      Under the Basel rules, too many exceptions in a year raise the multiplier a bank applies to its VaR when
-      it sets market-risk capital. So the models' miss was about to raise capital requirements in the middle of
-      the crisis, exactly when banks were being asked to keep markets running. In April 2020 the
-      <strong>European Central Bank</strong> temporarily cut the part of that multiplier its supervisors set, for the
-      banks it supervises, citing the extraordinary market volatility, so that the exceptions would not push capital
-      up mid-crisis.
-    </p>
+    Under the Basel rules, too many exceptions raise the multiplier on a bank's VaR, and so the capital it must hold. That would have hit in the middle of the crisis, just when banks were being asked to keep markets running. In April 2020 the <strong>European Central Bank</strong> temporarily cut the part of the multiplier its supervisors set, for the banks it supervises.
+  </p>
     <p style="margin-bottom:0">
-      Most banks' regulatory VaR is historical simulation, not a Gaussian formula with a Cornish-Fisher
-      adjustment. But the problem is the same one this lesson's pitfalls warn about. The Cornish-Fisher
-      quantile in Section 02 is built from the \(S\) and \(K\) of the sample you feed it. Feed it a calm year
-      and \(z_{CF}\) sits close to \(z_\alpha\): the correction can only fix the tail shape the window has seen.
-    </p>
+    Most banks' regulatory VaR replays past returns (historical simulation) and does not use Cornish-Fisher. But the problem is the same. \(z_{CF}\) is built from the \(S\) and \(K\) of your sample. Feed it a calm year and it stays close to \(z_\alpha\).
+  </p>
   </div>
 
   <div class="tl-chain">
@@ -487,22 +404,19 @@
     <div class="tl-chain-link end"><b>Outcome</b>Capital multipliers set to rise mid-crisis; the ECB temporarily cuts them in April 2020</div>
   </div>
   <p>
-    The link marked ★ is this lesson's concept. Cornish-Fisher corrects the quantile for skew and kurtosis, but
-    only for the skew and kurtosis that are in the sample.
+    The ★ link is this lesson: Cornish-Fisher corrects for skew and kurtosis, but only for what is in the sample.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>You decide how big an umbrella to carry by looking at last year's weather. Last year was dry, so even after you "allow for storms" the umbrella you pick is small. Then the biggest storm in thirty years arrives. Your rule for allowing for storms was fine; it just had no storms to learn from.</p>
+    <p>
+    You choose an umbrella by looking at last year's weather. Last year was dry, so even after you "allow for storms" you pick a small one. Then the biggest storm in thirty years arrives. Your rule was fine. It just had no storms to learn from.
+  </p>
   </div>
 
   <h3>Where the textbook version breaks</h3>
   <p>
-    The expansion assumes the distribution is fixed and that its sample skewness and kurtosis are good estimates
-    of the true ones. March 2020 broke both. The distribution changed under the model in a matter of days, and the
-    higher moments that matter most are the ones a calm window estimates worst, because they are driven by the
-    few extreme days it doesn't contain. A bigger \(K\) fed in after the fact would also have pushed many inputs
-    toward the non-monotonic region the pitfalls below describe.
+    The formula assumes the distribution stays the same and that your sample gives a good estimate of its skewness and kurtosis. March 2020 broke both. The distribution changed within days. And \(S\) and \(K\) depend on a few extreme days, which a calm window does not contain. Feeding in a much bigger \(K\) afterwards would also have pushed many inputs towards the range where the formula breaks, described in the pitfalls below.
   </p>
 
   <!-- DESK:START -->
@@ -518,29 +432,17 @@
   <h2>How practitioners actually use this</h2>
   <ul>
     <li>
-    <strong>A drop-in upgrade to an existing Gaussian VaR pipeline.</strong> Because the correction only
-    changes \(z_\alpha \to z_{CF}\) and leaves the rest of the formula untouched, it's a small, cheap change
-    to bolt onto a VaR calculation that's already built around the normal-quantile approach — no need to
-    refit a new parametric distribution or rebuild the pipeline around historical simulation.
-    </li>
+    <strong>A cheap upgrade.</strong> If you already compute a bell-curve VaR, you change one number and keep the rest.
+  </li>
     <li>
-    <strong>A standard tool in risk-management and portfolio software.</strong> Cornish-Fisher-adjusted VaR
-    is a documented, commonly offered option in commercial risk platforms and appears throughout the
-    quantitative risk literature (see Favre &amp; Galeano, 2002, in Further Reading) specifically because it
-    gives a fast, moment-based way to account for non-normality without a full distributional refit.
-    </li>
+    <strong>A standard option in risk software.</strong> Many commercial platforms offer it, and it appears throughout the risk literature (see Favre &amp; Galeano, 2002, in Further Reading).
+  </li>
     <li>
-    <strong>Only as good as the sample moments feeding it.</strong> Skewness and especially kurtosis are
-    notoriously noisy to estimate from a limited sample — a short or unstable return history can produce
-    an \(S\) and \(K\) that don't reflect the distribution's true shape, and the CF adjustment inherits
-    whatever estimation error is baked into those two numbers.
-    </li>
+    <strong>Only as good as its inputs.</strong> A short or unstable history gives a poor \(S\) and \(K\), and the correction inherits those errors.
+  </li>
     <li>
-    <strong>A stepping stone toward, not a replacement for, full tail modeling.</strong> Cornish-Fisher is
-    a local correction around the Gaussian quantile — for genuinely extreme tail estimation, practitioners
-    often turn to purpose-built tail machinery instead (see Further Reading for pointers on where that
-    conversation continues).
-    </li>
+    <strong>A first step, not a full tail model.</strong> For really extreme losses, practitioners often turn to tools built for the tail.
+  </li>
   </ul>
 
   <div class="tl-box pitfall">
@@ -561,29 +463,16 @@
       is a useful correction within a bounded range of \((S,K)\) inputs, not a universal fix for
       non-normality.
 
-      <div class="tl-eli5">
-        <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-        <p>Imagine the tailor's nudge-the-hem rule works great for normal amounts of lopsidedness, but if you feed it an absurdly extreme customer, the formula can get confused and tell you to make the "worse" hem mark end up higher than the "better" one — nonsense a real ruler would never produce. That's exactly what can happen here: for extreme enough skew or kurtosis, the adjustment can output a 99%-confidence loss number that's smaller than the 95%-confidence one, which is obviously wrong and a sign the formula has been pushed past where it's trustworthy.</p>
-      </div>
       </li>
       <li>
-      <strong>Treating "more conservative" as automatically "more correct."</strong> The worked example
-      above shows CF-VaR coming out larger than Gaussian VaR for negative skew and positive excess kurtosis
-      — but the direction and size of the adjustment depend entirely on the sign and magnitude of \(S\) and
-      \(K\) that were fed in. A badly estimated \(S\) or \(K\) (see below) can push \(z_{CF}\) the wrong way
-      just as easily as the right one.
-      </li>
+    <strong>Thinking "bigger" means "more correct".</strong> The correction made VaR larger in the example because of the \(S\) and \(K\) used. A badly estimated \(S\) or \(K\) can push it the wrong way just as easily.
+  </li>
       <li>
-      <strong>Feeding it noisy sample skewness/kurtosis from a short history.</strong> \(S\) and especially
-      \(K\) are higher-order moments, and higher-order sample moments converge far more slowly and noisily
-      than the mean or variance. A CF adjustment computed from, say, 60 days of returns can be dominated by
-      one or two extreme observations rather than reflecting the distribution's true shape.
-      </li>
+    <strong>Using a short history.</strong> \(S\) and especially \(K\) settle down much more slowly than the mean or variance. With, say, 60 days of returns, one or two extreme days can decide the answer.
+  </li>
       <li>
-      <strong>Forgetting this is still a quantile-based statistic.</strong> Everything the coherent-risk-measures
-      lesson says about VaR's blind spot past the threshold still applies here — Cornish-Fisher adjusts
-      <em>where</em> the quantile sits, it does not turn VaR into an average-of-the-tail measure like CVaR.
-      </li>
+    <strong>Forgetting it is still VaR.</strong> It moves <em>where</em> the loss threshold sits. It still says nothing about how bad losses are beyond that point, as CVaR does.
+  </li>
     </ul>
   </div>
 
@@ -603,13 +492,27 @@
   <div class="tl-section-mark"><span>Section 05</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Cornish-Fisher adjusts the quantile, not the formula.</strong> \(z_\alpha \to z_{CF}\) is the entire change — the VaR formula \(-\mu-z\sigma\) stays exactly the same.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The correction vanishes for a truly normal series.</strong> S=0, K=0 collapses every correction term to zero, so \(z_{CF}=z_\alpha\) exactly.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The worked example is concrete: 2.066% vs. 1.974%.</strong> A realistic S=−0.5, K=3 return series produces a CF-adjusted 95% VaR about 4.7% larger than the plain Gaussian number, from identical μ and σ.</span></div>
-    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>The expansion can become non-monotonic for extreme skew/kurtosis.</strong> Outside a bounded range of (S,K), the "adjusted quantile" it produces is not a valid quantile function at all — a documented limitation, not a universal fix.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>It's only as good as the sample S and K feeding it.</strong> Higher-order moments are noisy in short samples — a badly estimated skew or kurtosis can push the adjustment the wrong way.</span></div>
-    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>A calm window gives a calm correction (March 2020).</strong> Sample S and K from a quiet year leave \(z_{CF}\) close to \(z_\alpha\); when the tail arrived, VaR exceptions piled up far beyond 1 in 100.<!-- DESK:START --> Whether CF-VaR beats Gaussian VaR out of sample is untested here.<!-- DESK:END --></span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>This lesson is conceptual.</strong> It explains the technique precisely<!-- DESK:START -->; it is not a claim that Cornish-Fisher-adjusted VaR is computed or used anywhere in this project<!-- DESK:END -->.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>It adjusts the quantile, not the formula.</strong> \(z_\alpha\) becomes \(z_{CF}\), and \(-\mu-z\sigma\) stays the same.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>For a truly normal series it does nothing.</strong> With S=0 and K=0, \(z_{CF}=z_\alpha\).</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>The example: 2.066% against 1.974%.</strong> With S=−0.5 and K=3, the 95% VaR is about 4.7% larger from the same μ and σ.</span>
+  </div>
+    <div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>It breaks for extreme skew or kurtosis.</strong> Outside a limited range it can give a smaller loss at higher confidence, which makes no sense.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>It is only as good as your S and K.</strong> Both are noisy in short samples and can push the correction the wrong way.</span>
+  </div>
+    <div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>A calm window gives a calm correction.</strong> In March 2020, VaR exceptions piled up far beyond 1 in 100.<!-- DESK:START --> Whether CF-VaR beats Gaussian VaR out of sample is untested here.<!-- DESK:END --></span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>This lesson is conceptual.</strong> It explains the technique<!-- DESK:START -->; it is not a claim that Cornish-Fisher VaR is computed or used anywhere in this project<!-- DESK:END -->.</span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 06</span></div>
@@ -617,66 +520,55 @@
   <details class="tl-quiz">
     <summary>Q1. What single quantity does the Cornish-Fisher expansion adjust, and what stays exactly the same as the plain Gaussian VaR formula?</summary>
     <div class="tl-answer">
-    It adjusts only the quantile — \(z_\alpha\) becomes \(z_{CF}\). The surrounding formula,
-    \(\text{VaR}_\alpha = -\mu - z\sigma\), is completely unchanged; \(z_{CF}\) is simply substituted for
-    \(z_\alpha\) inside it.
-    </div>
+    Only the quantile: \(z_\alpha\) becomes \(z_{CF}\). The formula around it, \(\text{VaR}_\alpha = -\mu - z\sigma\), does not change, and neither do \(\mu\) and \(\sigma\).
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. Why does z_CF equal z_α exactly when a return series is perfectly normal?</summary>
     <div class="tl-answer">
-    A perfectly normal series has skewness \(S=0\) and excess kurtosis \(K=0\). Every correction term in
-    the Cornish-Fisher formula is multiplied by \(S\), \(K\), or \(S^2\), so with both equal to zero, all
-    three correction terms vanish and \(z_{CF}\) reduces to \(z_\alpha\) with nothing added or subtracted.
-    </div>
+    A normal series has \(S=0\) and \(K=0\). Every correction term is multiplied by \(S\), \(K\) or \(S^2\), so all three are zero and \(z_{CF}=z_\alpha\).
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. In the worked example (S=−0.5, K=3), is z_CF more negative or less negative than z_α, and why does that make the resulting VaR larger?</summary>
     <div class="tl-answer">
-    \(z_{CF}\approx-1.722\) is more negative than \(z_\alpha=-1.645\). Because the VaR formula subtracts
-    \(z\) times \(\sigma\), a more negative \(z\) subtracts a more negative quantity, which adds more to
-    the VaR — so a more negative \(z_{CF}\) directly produces a larger (more conservative) VaR number,
-    exactly as the arithmetic in the worked example shows (2.066% vs. 1.974%).
-    </div>
+    More negative: \(z_{CF}\approx-1.722\) against \(z_\alpha=-1.645\). VaR is minus \(z\) times \(\sigma\) (the mean is zero here), so a more negative \(z\) gives a bigger number: 2.066% instead of 1.974%.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. What, precisely, goes wrong with the Cornish-Fisher expansion for sufficiently extreme skew/kurtosis?</summary>
     <div class="tl-answer">
-    The implied quantile function can stop being monotonically increasing in the confidence level \(\alpha\)
-    — meaning the "adjusted VaR" at a higher confidence level (e.g. 99%) can come out smaller than at a
-    lower one (e.g. 95%) on the same distribution, which is nonsensical for a genuine quantile. This is a
-    known, documented limitation (Jaschke, 2002) — the technique is valid only within a bounded region of
-    skew/kurtosis inputs, not universally.
-    </div>
+    Higher confidence should always mean a larger VaR. With extreme skew or kurtosis, the formula can give a 99% VaR that is <em>smaller</em> than the 95% VaR for the same series, which makes no sense. This limit is documented (Jaschke, 2002): the method works only within a bounded range of \(S\) and \(K\).
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. Why is the Cornish-Fisher adjustment only as reliable as the sample skewness and kurtosis fed into it?</summary>
     <div class="tl-answer">
-    \(S\) and \(K\) are higher-order (third and fourth) standardized moments, and higher-order sample
-    moments converge much more slowly and noisily than the mean or standard deviation, especially in short
-    samples. A handful of extreme observations can dominate a sample's estimated skewness or kurtosis,
-    meaning a CF adjustment built on a short or unstable history can reflect estimation noise rather than
-    the distribution's true shape.
-    </div>
+    \(S\) and \(K\) are driven by a few extreme days, so they are much noisier than the mean or standard deviation, above all in short samples. One or two outliers can dominate them. The correction then reflects that noise, not the true shape of returns.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q6. A colleague says "Cornish-Fisher VaR is always more conservative than Gaussian VaR, so it's always the safer number to use." What's wrong with that statement?</summary>
     <div class="tl-answer">
-    Whether \(z_{CF}\) is more or less negative than \(z_\alpha\) — i.e. whether the adjustment makes VaR
-    larger or smaller — depends entirely on the sign and size of the sample \(S\) and \(K\) that go into
-    it, not on some built-in conservative bias in the formula itself. A badly estimated or genuinely
-    positively-skewed, thin-tailed series could push \(z_{CF}\) toward a smaller VaR than the Gaussian
-    number. The direction of the adjustment is data-dependent, not automatic.
-    </div>
+    It is not always larger. Whether \(z_{CF}\) moves out or in depends on the sign and size of the \(S\) and \(K\) you feed in. A positively skewed, thin-tailed series, or a badly estimated one, can give a smaller VaR than the plain formula. Nothing in the method makes it cautious by design.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>E.A. Cornish and R.A. Fisher, "Moments and Cumulants in the Specification of Distributions," <em>Revue de l'Institut International de Statistique</em>, Vol. 5, No. 4, 1938, pp. 307–320 — the original source deriving the expansion this lesson is built around.</li>
-    <li>Laurent Favre and José-Antonio Galeano, "Mean-Modified Value-at-Risk Optimization with Hedge Funds," <em>Journal of Alternative Investments</em>, Vol. 5, No. 2, 2002, pp. 21–25 — a widely cited application of the Cornish-Fisher-adjusted VaR formula to real, non-normal return series.</li>
-    <li>Stefan Jaschke, "The Cornish-Fisher-Expansion in the Context of Delta-Gamma-Normal Approximations," <em>Journal of Risk</em>, Vol. 4, No. 4, 2002, pp. 33–52 — formally characterizes when the Cornish-Fisher transform fails to produce a valid, monotonic quantile function, the source behind this lesson's non-monotonicity pitfall.</li>
-    <li>See also <a href="coherent-risk-measures.html">Coherent Risk Measures: VaR, CVaR &amp; the Artzner Axioms</a> for the underlying VaR definition this lesson builds on, and <a href="quantile-regression.html">Quantile Regression</a> for a fundamentally different, conditional approach to the same underlying question.</li>
+    <li>
+    E.A. Cornish and R.A. Fisher, "Moments and Cumulants in the Specification of Distributions," <em>Revue de l'Institut International de Statistique</em>, Vol. 5, No. 4, 1938, pp. 307–320: the original source.
+  </li>
+    <li>
+    Laurent Favre and José-Antonio Galeano, "Mean-Modified Value-at-Risk Optimization with Hedge Funds," <em>Journal of Alternative Investments</em>, Vol. 5, No. 2, 2002, pp. 21–25: a widely cited use of the adjusted VaR on real returns.
+  </li>
+    <li>
+    Stefan Jaschke, "The Cornish-Fisher-Expansion in the Context of Delta-Gamma-Normal Approximations," <em>Journal of Risk</em>, Vol. 4, No. 4, 2002, pp. 33–52: when and why the formula breaks.
+  </li>
+    <li>
+    See also <a href="coherent-risk-measures.html">Coherent Risk Measures: VaR, CVaR &amp; the Artzner Axioms</a> for the definition of VaR, and <a href="quantile-regression.html">Quantile Regression</a> for a different way to answer the same question.
+  </li>
   </ul>
   </details>
 

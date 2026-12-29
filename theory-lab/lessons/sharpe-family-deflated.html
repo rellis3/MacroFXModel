@@ -17,13 +17,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Applied Statistics &amp; Validation · Lesson 5 of 7</div>
   <h1 class="tl-title">Sharpe, Sortino, Calmar &amp; the Deflated Sharpe Ratio</h1>
-  <p class="tl-dek">Three ways to divide return by risk, built from scratch — then the formal answer to a question every backtest eventually has to face: how much of your best reported Sharpe ratio is just the residue of trying many variations?</p>
+  <p class="tl-dek">
+    Three ways to compare return with risk. Then the question every backtest has to face: how much of your best Sharpe ratio came from trying many versions and keeping the luckiest?
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT — extends the performance statistics<!-- DESK:START --> used throughout this project<!-- DESK:END --> and the Multiple Testing lesson</span>
-    <span>~36 min read</span>
+    <span>~23 min read</span>
     <span>Prereqs: Multiple Testing &amp; the Look-Elsewhere Effect, Descriptive Statistics &amp; the Normal Distribution</span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -40,12 +41,24 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>Sharpe = mean excess return ÷ its std. dev., annualized by \(\sqrt{k}\) (not \(k\)) because variance, not std. dev., is what adds linearly across independent periods<!-- DESK:START --> — this is exactly how this project's own Sharpe calculation works<!-- DESK:END -->.</li>
-      <li>Sortino swaps in downside deviation (std. dev. computed only over below-MAR periods) so upside wobble stops counting against a strategy<!-- DESK:START --> — matches this project's own Sortino calculation's exact convention (divide by the downside count \(n_d\), not total \(n\))<!-- DESK:END -->.</li>
-      <li>Calmar = CAGR ÷ worst peak-to-trough drawdown, a single realized event rather than an average dispersion statistic<!-- DESK:START --> — this project's own Calmar calculation takes both as caller-supplied inputs rather than assuming one definition<!-- DESK:END -->.</li>
-      <li>The Deflated Sharpe Ratio corrects a reported Sharpe for how many variations were tried before it was picked: in the lesson's worked example (\(N=50\) trials whose Sharpes are spread with \(\sigma_{SR}=0.66\)), the best of 50 is expected to reach \(SR_0\approx1.50\) even if none has an edge, so a reported 1.80 only clears that bar by 0.30 — working out to \(DSR\approx0.82\), not the near-100% a naive zero-benchmark test would claim.</li>
-      <!-- DESK:START --><li>This project's own performance-metrics module already ships the Sharpe-honesty pair (a Sharpe standard-error function and a minimum-track-record-length function) that DSR's non-normality correction reuses, and <code>js/backtestStats.js</code> also exports a working <code>deflatedSharpe()</code>, used by several engines and a tradeable-instrument filter; the open risk is the trial count \(N\) fed into it, which is only as honest as the logged search.</li><!-- DESK:END -->
-      <li><strong>Real-world episode:</strong> LTCM's smooth, high-return 1995–97 record came from a leveraged short-liquidity book that lost about $4.6 billion in 1998<!-- DESK:START -->; and this desk's own Fibonacci-level system backtest reported a Sharpe of 18.4 and 85.7% wins against 39.6% live, a ratio computed correctly from fills that could not happen<!-- DESK:END -->.</li>
+      <li>
+    <strong>Sharpe</strong> is average excess return divided by its standard deviation. To turn it into a yearly figure, multiply by \(\sqrt{k}\), where \(k\) is the number of periods in a year.
+  </li>
+      <li>
+    <strong>Sortino</strong> divides by downside deviation instead, so upside swings don't count against you.
+  </li>
+      <li>
+    <strong>Calmar</strong> divides yearly growth (CAGR) by the worst fall from peak to trough.
+  </li>
+      <li>
+    The <strong>Deflated Sharpe Ratio</strong> (DSR) corrects for how many versions you tried. In our example the best of 50 tries should reach about 1.50 by luck alone. So a reported 1.80 clears the bar by only 0.30, giving \(DSR\approx0.82\) instead of near-certainty.
+  </li>
+      <!-- DESK:START --><li>
+    This project's performance-metrics module has a Sharpe standard-error function and a minimum-track-record-length function. <code>js/backtestStats.js</code> also exports a working <code>deflatedSharpe()</code>, used by several engines and a tradeable-instrument filter. The open risk is the trial count \(N\) fed into it, which is only as honest as the logged search.
+  </li><!-- DESK:END -->
+      <li>
+    <strong>Real-world episode:</strong> LTCM's smooth, high-return 1995–97 record came from a leveraged book that lost about $4.6 billion in 1998<!-- DESK:START -->; and this desk's own Fibonacci-level system backtest reported a Sharpe of 18.4 and 85.7% wins against 39.6% live, from fills that could not happen<!-- DESK:END -->.
+  </li>
     </ul>
   </div>
 
@@ -115,30 +128,10 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    Every backtest<!-- DESK:START --> in this repo<!-- DESK:END --> ends the same way: a single number that's
-    supposed to summarize "was this good." Almost always that number is a
-    Sharpe ratio, sometimes a Sortino or a Calmar. Those three ratios are the
-    subject of the first half of this lesson, built up from the same
-    return/std-dev arithmetic the Math Primer already covers — nothing exotic,
-    just three different, precise answers to "risk-adjusted how much."
+    Every backtest<!-- DESK:START --> in this repo<!-- DESK:END --> ends with a number meant to answer "was this good?" It is usually a Sharpe ratio, sometimes a Sortino or a Calmar. The first half of this lesson explains all three.
   </p>
   <p>
-    The second half of the lesson is the more important one<!-- DESK:START --> for how this repo
-    actually works. The Lego Principle's validation rule (this project's own house
-    rule, principle
-    5) already says a strategy "wins" only if it beats the incumbent on OOS
-    Sharpe with a non-trivial trade count — but it says nothing yet about what
-    happens to that Sharpe number when it was selected as the best of many
-    variations tried along the way<!-- DESK:END -->. The Multiple Testing lesson in this series
-    showed that testing 70 pair/regime slices and reporting the "significant"
-    survivors overstates how special they are, purely from the number of
-    chances taken. The exact same effect happens to a Sharpe ratio, and it is
-    arguably the more dangerous version of the two, because a Sharpe ratio
-    looks like a single, self-contained fact about a strategy — it doesn't
-    visibly carry a record of how many parameter sweeps, lookback windows, or
-    entry-rule variants were tried to produce it. The Deflated Sharpe Ratio
-    (Bailey &amp; López de Prado, 2014) is the formal tool built specifically
-    to put that hidden number back into the calculation.
+    The second half matters more. The Multiple Testing lesson tested 70 slices of data and showed that a few "winners" turn up by chance. The same thing happens to Sharpe ratios. Worse, a Sharpe ratio looks like a plain fact about a strategy. Nothing in it tells you how many settings were tried to get it. The Deflated Sharpe Ratio (Bailey &amp; López de Prado, 2014) puts that missing number back in.
   </p>
 
   <div class="tl-box intuition">
@@ -146,36 +139,11 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>Three ratios, three different denominators — plus one correction that changes what "good" means</h3>
     <p>
-      The <strong>Sharpe ratio</strong> asks the simplest question: for every
-      unit of <em>total</em> up-and-down wobble a strategy produces, how much
-      excess return did you actually get? It treats a big up-swing and a big
-      down-swing as equally "risky," because both widen the standard
-      deviation in the denominator the same way. The <strong>Sortino
-      ratio</strong> objects to that: nobody complains about upside
-      surprises, so why should upside variance count against a strategy the
-      same way downside variance does? Sortino answers the exact same
-      question as Sharpe but only counts the <em>bad</em> half of the wobble.
-      The <strong>Calmar ratio</strong> throws out variance-based risk
-      entirely and asks a completely different, more visceral question
-      instead: forget the average day-to-day noise — how bad did the single
-      worst losing streak actually get, peak to trough, and how does the
-      strategy's return compare to that one specific number?
-    </p>
+    The <strong>Sharpe ratio</strong> asks: for each unit of <em>total</em> wobble, how much extra return did you get? It treats big gains and big losses as equally risky. The <strong>Sortino ratio</strong> asks the same but counts only the <em>bad</em> wobble. The <strong>Calmar ratio</strong> asks something else: how does your yearly return compare with the worst fall you had to sit through?
+  </p>
     <p>
-      All three ratios share a blind spot, though: none of them know how they
-      were produced. A Sharpe of 1.8 looks identical whether it's the only
-      thing you ever tried, or the single winner you kept after testing 50
-      variations and discarding the other 49. Those are not the same claim.
-      If 50 people each flip a coin five times, the odds are about four in five that
-      at least one of them gets five heads in a row, just from volume — that coin isn't secretly a better coin, and the strategy
-      variation with the best backtested Sharpe out of 50 isn't automatically
-      the one with the most real edge. The <strong>Deflated Sharpe
-      Ratio</strong> is what happens when you ask, honestly: given how many
-      variations were actually tried, how good would the best one look purely
-      by luck, with zero real skill anywhere in the search — and does the
-      reported Sharpe clear <em>that</em> bar, not the far lower bar of "is
-      it above zero."
-    </p>
+    None of them knows how it was produced. A Sharpe of 1.8 looks the same whether it was your only test or the best of 50. Those are very different claims. If 50 people each flip a coin five times, the odds are about four in five that someone gets five heads in a row. That coin isn't special. The <strong>Deflated Sharpe Ratio</strong> asks how good the best of your tries would look from luck alone, and whether your result beats <em>that</em>, not just zero.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 02</span></div>
@@ -205,174 +173,41 @@
     </div>
   </div>
   <p>
-    <strong>Sharpe ratio.</strong> For a series of per-period returns
-    \(R_1,\ldots,R_T\) with risk-free rate \(r_f\), define the per-period
-    excess return \(X_i = R_i - r_f\). The Sharpe ratio is the mean excess
-    return divided by its standard deviation:
-  </p>
-  <div class="tl-math">\[ SR = \frac{\bar{X}}{\sigma_X} = \frac{\text{mean per-period excess return}}{\text{std. dev. of per-period excess return}} \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>X̄</code><span>mean per-period excess return — the numerator</span></div>
-    <div class="tl-eq-chip c2"><code>σₓ</code><span>std. dev. of per-period excess return — the risk denominator</span></div>
-    <div class="tl-eq-chip c3"><code>SR</code><span>the result — return earned per unit of total wobble</span></div>
-  </div>
-
-  <div class="tl-formula-parts">
-    <div class="tl-fp blue">
-      <div class="tl-fp-term">X̄</div>
-      <div class="tl-fp-name">The reward</div>
-      <div class="tl-fp-desc">Mean excess return over the risk-free rate, per period</div>
-    </div>
-    <div class="tl-fp amber">
-      <div class="tl-fp-term">σₓ</div>
-      <div class="tl-fp-name">The risk</div>
-      <div class="tl-fp-desc">Standard deviation of that same excess return — total up-and-down wobble</div>
-    </div>
-    <div class="tl-fp purple">
-      <div class="tl-fp-term">SR</div>
-      <div class="tl-fp-name">The ratio</div>
-      <div class="tl-fp-desc">Reward per unit of risk — the single most-quoted number on any tearsheet</div>
-    </div>
-  </div>
-  <p>
-    This is a per-period number — computed on whatever bar the returns are
-    sampled at (daily, weekly, per-trade). To compare strategies sampled at
-    different frequencies on a common footing, it's annualized by multiplying
-    by the square root of the number of periods per year, \(k\):
-  </p>
-  <div class="tl-math">\[ SR_{annual} = SR \times \sqrt{k} \]</div>
-  <p>
-    <strong>Why \(\sqrt{k}\), specifically.</strong> This isn't an arbitrary
-    convention — it's the exact same square-root-of-time scaling this
-    series' Returns &amp; Compounding primer derives for volatility, applied
-    here to a ratio instead of to \(\sigma\) alone. For a return series that's
-    roughly independent period to period (no strong autocorrelation), summing
-    \(k\) of them to get an annual figure sums their means linearly but sums
-    their <em>variances</em> linearly too — and variance, not standard
-    deviation, is the additive quantity for independent draws:
-  </p>
-  <div class="tl-math">\[ \mu_{annual} \approx k\,\bar{X}, \qquad \sigma^2_{annual} \approx k\,\sigma_X^2 \quad\Longrightarrow\quad \sigma_{annual} \approx \sqrt{k}\,\sigma_X \]</div>
-  <p>
-    Divide the annualized mean by the annualized standard deviation and the
-    \(k\)'s don't cancel evenly — the mean scales by a full factor of \(k\)
-    while the standard deviation scales by only \(\sqrt{k}\), leaving a net
-    \(\sqrt{k}\) behind:
-  </p>
-  <div class="tl-math">\[ SR_{annual} = \frac{k\bar{X}}{\sqrt{k}\,\sigma_X} = \sqrt{k}\cdot\frac{\bar{X}}{\sigma_X} = \sqrt{k}\cdot SR \]</div>
-  <p>
-    This is precisely why "annualize a Sharpe ratio by \(\sqrt{k}\)" is not a
-    rule of thumb — it falls straight out of the same "variance adds, standard
-    deviation doesn't" fact that makes daily volatility scale to a 20-day
-    horizon by \(\sqrt{20}\) rather than by 20<!-- DESK:START -->, which is the exact scaling
-    this project's own vol math (its
-    horizon-scaled \(\sigma\)) depends on throughout<!-- DESK:END -->. It also carries the same
-    caveat forward: the derivation assumes the per-period returns are close to
-    independent. A strategy whose returns are meaningfully <em>positively</em> autocorrelated
-    (overlapping holding periods, smoothed or stale marks) violates that
-    assumption, and naive \(\sqrt{k}\) annualization then <em>overstates</em>
-    the true annualized Sharpe (negative autocorrelation does the reverse) — a point Lo (2002) makes formally and one
-    worth remembering any time an annualized Sharpe looks unusually clean.
+    <strong>Sharpe ratio.</strong> Take each period's return and subtract the risk-free rate. That is the excess return. The Sharpe ratio is its average, \(\bar{X}\), divided by its standard deviation, \(\sigma_X\).
   </p>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>The Sharpe ratio is basically "how much extra return did you earn for every unit of bumpiness along the way." Two strategies can make the same amount of money, but the one with a smoother ride — fewer scary swings — gets rewarded with a higher Sharpe, because it delivered that return with less white-knuckle turbulence. The oddly specific square-root-of-time scaling is just the honest way to convert a daily bumpiness number into a fair yearly comparison — it isn't an arbitrary rule, it falls out of how randomness actually stacks up over many days.</p>
-  </div>
+  <p>
+    That gives a Sharpe per day, week or trade, depending on your data. To compare strategies, turn it into a yearly figure by multiplying by \(\sqrt{k}\), where \(k\) is the number of periods in a year.
+  </p>
+  
+  <p>
+    <strong>Why \(\sqrt{k}\)?</strong> Over \(k\) independent periods the average return adds up, so it grows by \(k\). Variance also grows by \(k\), so the standard deviation grows only by \(\sqrt{k}\). Divide one by the other and \(\sqrt{k}\) is left.
+  </p>
 
   <p>
-    <strong>Sortino ratio.</strong> Sharpe's standard deviation \(\sigma_X\)
-    treats a period that beats expectations and a period that misses it as
-    equally "risky," because both contribute to variance the same way — a
-    squared deviation doesn't know which side of the mean it came from. For a
-    strategy with real upside/downside asymmetry (a trend-follower with small
-    frequent losses and rare large wins, say), that's a real distortion:
-    Sharpe effectively penalizes the strategy for having good months, because
-    good months widen \(\sigma_X\) exactly as much as bad ones do. The
-    Sortino ratio (Sortino &amp; van der Meer, 1991; Sortino &amp; Price,
-    1994) fixes this by replacing full standard deviation with
-    <strong>downside deviation</strong> — a standard deviation computed only
-    over the periods that fell short of some minimum acceptable return
-    (MAR), typically zero:
+    This only holds if the periods are close to independent. If returns tend to follow each other (<em>positive</em> autocorrelation, from overlapping trades or stale prices), \(\sqrt{k}\) <em>overstates</em> the yearly Sharpe. Negative autocorrelation does the reverse. Lo (2002) shows this formally. Remember it when a Sharpe looks unusually clean.
+  </p>
+
+  <p>
+    <strong>Sortino ratio.</strong> Sharpe penalises a strategy for good months, because big gains widen \(\sigma_X\) just as big losses do. That is unfair to, say, a trend-follower with many small losses and a few large wins. Sortino (Sortino &amp; van der Meer, 1991; Sortino &amp; Price, 1994) uses <strong>downside deviation</strong> instead. It counts only the periods below a minimum acceptable return (MAR), typically zero:
   </p>
   <div class="tl-math">\[ DD = \sqrt{\frac{1}{n_d}\sum_{i:\,X_i < MAR} (X_i - MAR)^2}, \qquad Sortino = \frac{\bar{X} - MAR}{DD}\times\sqrt{k} \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>DD</code><span>downside deviation — std. dev. computed only over below-MAR periods</span></div>
-    <div class="tl-eq-chip c2"><code>MAR</code><span>minimum acceptable return threshold<!-- DESK:START --> — zero in this repo<!-- DESK:END --></span></div>
-    <div class="tl-eq-chip c4"><code>n_d</code><span>count of periods that fell below the MAR — the divisor</span></div>
-  </div>
+  
   <p>
-    where \(n_d\) is the count of periods that fell below the MAR. This<!-- DESK:START -->
-    matches this project's own Sortino calculation exactly
-    — it<!-- DESK:END --> accumulates squared deviations only over \(r &lt; 0\) periods,
-    divides by the count of those periods, and annualizes by the same
-    \(\sqrt{k}\) as Sharpe (the more common textbook definition, Sortino &amp; Price's
-    target downside deviation, divides by the <em>total</em> period count \(n\) instead of just the downside count
-    \(n_d\), which gives a smaller DD and a higher Sortino)<!-- DESK:START -->; this project's implementation follows the semi-deviation-of-losses
-    convention above, which is one standard variant among a few in the
-    literature<!-- DESK:END -->). The intuitive payoff: a strategy whose variance is
-    disproportionately made of favorable big wins gets a Sortino
-    <em>higher</em> than its Sharpe, because the wins that inflate Sharpe's
-    denominator don't touch Sortino's at all — Sortino is answering "how
-    risky is this, counting only the part of the wobble an investor would
-    actually call bad."
+    Here \(n_d\) is the number of periods below the MAR.<!-- DESK:START --> This project's own Sortino calculation uses the same convention.<!-- DESK:END --> The more common textbook version divides by <em>all</em> \(n\) periods, which gives a smaller DD and a higher Sortino, so check which one you are reading. If most of a strategy's wobble comes from big wins, its Sortino will be <em>higher</em> than its Sharpe.
   </p>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Imagine grading a rollercoaster ride by counting every twist and turn as equally scary, even the fun upward loops. Sharpe does that — a big surprise win counts against a strategy exactly like a big surprise loss does, just because both are "surprises." Sortino only counts the drops that actually made your stomach lurch — the downside moves — and lets the upside surprises off the hook entirely, which is a fairer way to score a strategy that mostly surprises you pleasantly.</p>
-  </div>
-
   <p>
-    <strong>Calmar ratio.</strong> Sharpe and Sortino both use a dispersion
-    statistic — an <em>average</em> measure of how spread out returns are —
-    in the denominator. The Calmar ratio (Young, 1991) throws that idea out
-    entirely and uses something that isn't a dispersion measure at all: the
-    single worst realized peak-to-trough decline in the equity curve.
+    <strong>Calmar ratio.</strong> Sharpe and Sortino measure typical wobble. Calmar (Young, 1991) uses one event: the worst fall from a peak to a trough.
   </p>
   <div class="tl-math">\[ Calmar = \frac{CAGR}{|MaxDD|} \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>CAGR</code><span>compound annual growth rate</span></div>
-    <div class="tl-eq-chip c4"><code>MaxDD</code><span>worst realized peak-to-trough equity decline, one specific event</span></div>
-  </div>
+  
   <p>
-    <!-- DESK:START -->matching this project's own Calmar calculation, which takes both quantities from the caller rather than
-    assuming a single definition of "annual return" (definitions vary too
-    much across engines to bake one in silently — the same reasoning
-    documented in that module's own header comment about why Sharpe used to
-    mean different things in different backtest cards). <!-- DESK:END -->\(MaxDD\) is not an
-    average of anything; it's a single specific realized event — the worst
-    drop the equity curve actually experienced, start to finish, in the
-    exact historical path that occurred. That's a fundamentally different
-    kind of risk statistic from \(\sigma\), and it's why Calmar can disagree
-    sharply with Sharpe.
+    CAGR is the compound yearly growth rate. \(MaxDD\) is the deepest drop the account actually went through. It is not an average, so Calmar can disagree sharply with Sharpe.
   </p>
   <p>
-    <strong>When Calmar tells you something Sharpe doesn't.</strong> Picture
-    two strategies with the same annualized return. Strategy A wobbles
-    moderately almost every day but has never had a genuinely deep drawdown —
-    its worst peak-to-trough loss is a shallow 6%. Strategy B is quieter on
-    most ordinary days (a lower day-to-day \(\sigma\), so a <em>higher</em>
-    Sharpe) but is exposed to occasional violent moves — a short-volatility or
-    carry-style profile that mostly looks calm until it doesn't — producing a
-    genuinely brutal 45% drawdown once in the sample. Sharpe, built from
-    average dispersion, rewards Strategy B for its quiet typical day and
-    barely notices the one catastrophic stretch buried in the tail of the
-    same distribution it's averaging over. Calmar, built from the single
-    worst realized outcome, flips the ranking completely: Strategy A's
-    Calmar is high, Strategy B's is low, because Calmar is specifically
-    measuring the thing an actual trader or investor experiences as "the
-    worst it got," not "how noisy was a typical day." A strategy with a
-    modest Sharpe but a genuinely small max drawdown is often more
-    <em>usable</em> in practice — easier to keep trading through, less likely
-    to trigger a redemption or a loss of nerve — than a high-Sharpe strategy
-    that is occasionally brutal, even when their average risk-adjusted return
-    numbers look similar on paper.
+    <strong>When they disagree.</strong> Take two strategies with the same yearly return. Strategy A wobbles most days but never falls more than 6%. Strategy B is quieter on most days, so it has a <em>higher</em> Sharpe, but once in the sample it fell 45%. Short-volatility and carry strategies can look like this. Sharpe prefers B. Calmar prefers A, because it looks only at the worst stretch. Many people would find A easier to stick with.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Sharpe asks "how bumpy is a typical day." Calmar asks a completely different question: "what was the single worst stretch this thing ever put you through, and how does your yearly gain compare to that?" A strategy can feel calm almost every day and still have one nightmare month buried in the data — Sharpe barely notices that one bad month because it's averaging over hundreds of calm ones, but Calmar is built entirely around that one worst stretch, because that's the part an actual investor remembers and has to survive.</p>
-  </div>
 
   <div class="tl-symbols">
     <table>
@@ -393,38 +228,10 @@
   </div>
 
   <p>
-    <strong>The Deflated Sharpe Ratio — the problem it solves.</strong> This
-    is the direct Sharpe-ratio analogue of the Multiple Testing lesson's
-    central point<!-- DESK:START -->, and this project's own house rule already names the general
-    version of it: "count the cells and state the chance-baseline (multiple
-    testing): finding a few 'winners' among 70 slices is what noise does.
-    Survivors must beat chance <em>and</em> be IS-consistent." That rule was
-    written for p-values across slices<!-- DESK:END -->. A Sharpe ratio search has exactly the
-    same structure — a researcher backtests \(N\) variations of a signal
-    (different lookbacks, thresholds, filters), gets \(N\) different Sharpe
-    ratios back, and reports only the best one. The best-of-\(N\) Sharpe is
-    inflated by the search itself, in exactly the way the best-of-70 p-value
-    is inflated by testing 70 slices — more trials means more chances for one
-    to look good purely from the noise in a finite backtest sample, with zero
-    real edge required anywhere in the search.
+    <strong>The problem the Deflated Sharpe Ratio solves.</strong> A researcher tests \(N\) versions of a signal, with different lookbacks, thresholds and filters, and reports only the best Sharpe. The more versions, the more chances for one to look good through noise, even with no edge in any of them.
   </p>
   <p>
-    The Deflated Sharpe Ratio (Bailey &amp; López de Prado, 2014) is the
-    formal correction. It takes as <strong>inputs</strong>: the number of
-    trials \(N\) actually run, the variance of the Sharpe ratios observed
-    across those \(N\) trials (\(\sigma_{SR}^2\) — how spread out the
-    search's own results were), the reported track record's length \(T\), and
-    that same track record's skewness \(\gamma_3\) and kurtosis \(\gamma_4\)<!-- DESK:START -->
-    — the same fat-tail diagnostics this project's own skewness and
-    excess-kurtosis functions already compute, and the same ones
-    already feeding its minimum-track-record-length function's "fat-tail-adjusted"
-    figure per this project's own house rule<!-- DESK:END -->. It produces two <strong>outputs</strong>: first, a
-    corrected benchmark \(SR_0\) — the Sharpe ratio you'd <em>expect</em> the
-    best of \(N\) purely-lucky, zero-skill trials to show, which becomes the
-    bar the reported Sharpe has to clear instead of the naive bar of zero;
-    second, the DSR itself — a probability between 0 and 1 that the true,
-    population Sharpe ratio of the selected strategy is actually above zero,
-    after both corrections.
+    The DSR (Bailey &amp; López de Prado, 2014) needs five <strong>inputs</strong>: the number of trials \(N\), how spread out their Sharpe ratios were (\(\sigma_{SR}\)), the number of returns in the reported record \(T\), and that record's skewness \(\gamma_3\) and kurtosis \(\gamma_4\). It gives two <strong>outputs</strong>. The first is \(SR_0\), the Sharpe you would <em>expect</em> from the best of \(N\) tries with no skill. That becomes the bar to beat, instead of zero. The second is the DSR itself: a probability from 0 to 1 that the true Sharpe is above zero after these corrections.
   </p>
 
   <div class="tl-solid amber">
@@ -434,112 +241,40 @@
     page — but they are not the same claim, and only DSR tells them apart.
   </div>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>If you buy 50 lottery scratch tickets and one of them wins a decent prize, that winning ticket isn't magic — with 50 tries, someone was going to win something, purely from playing enough times. A backtested Sharpe ratio works the same way: if you test 50 variations of a strategy, the best one is going to look good even if none of the 50 have any real edge, purely because you gave luck 50 chances to show up somewhere. The Deflated Sharpe Ratio asks: how good would the best of 50 lucky-but-worthless tries look, on average — and does your actual best result beat even that inflated bar?</p>
-  </div>
-
   <p>
-    <strong>How \(SR_0\), the chance-expected ceiling, is built.</strong>
-    This step is a direct application of extreme value theory (the subject of
-    this series' EVT lesson) to a different quantity — instead of the
-    distribution of an <em>extreme return</em>, it is the distribution of the
-    <em>maximum of \(N\) approximately Gaussian numbers</em> (the \(N\)
-    trial-level Sharpe ratios). A classical EVT result for the expected
-    maximum of \(N\) i.i.d. standard normal draws gives Bailey &amp; López de
-    Prado's approximation:
-  </p>
-  <div class="tl-math">\[ SR_0 \;\approx\; \sigma_{SR}\Big[(1-\gamma_E)\,\Phi^{-1}\!\Big(1-\tfrac{1}{N}\Big) \;+\; \gamma_E\,\Phi^{-1}\!\Big(1-\tfrac{1}{Ne}\Big)\Big] \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>N</code><span>number of variations tried before reporting the best one</span></div>
-    <div class="tl-eq-chip c2"><code>σ_SR</code><span>spread of the N trials' own Sharpe ratios</span></div>
-    <div class="tl-eq-chip c3"><code>γ_E</code><span>Euler-Mascheroni constant, ≈0.5772</span></div>
-    <div class="tl-eq-chip c4"><code>SR₀</code><span>the chance-expected ceiling — what luck alone should produce</span></div>
-  </div>
-  <p>
-    Both terms increase with \(N\) (more trials, more room for an extreme
-    draw) and the whole expression is scaled by \(\sigma_{SR}\) (more
-    dispersion across the \(N\) trials' own results, more room for one of
-    them to land far above the pack purely by chance). This is exactly the
-    "count the cells" instinct from the Multiple Testing lesson, turned into
-    an explicit number: more variations tried, and more spread in what those
-    variations returned, both raise the bar the eventual "best" one has to
-    clear before it means anything.
-  </p>
-  <p>
-    <strong>How the final probability is built.</strong> With \(SR_0\) as
-    the corrected benchmark instead of zero, the DSR asks how many standard
-    errors the observed Sharpe \(\widehat{SR}\) sits above \(SR_0\) — using a
-    standard error that itself widens for a track record with negative skew
-    or fat tails, rather than assuming Gaussian returns:
-  </p>
-  <div class="tl-math">\[ DSR(\widehat{SR}) \;=\; \Phi\!\left(\frac{(\widehat{SR}-SR_0)\sqrt{T-1}}{\sqrt{1-\gamma_3\widehat{SR}+\frac{\gamma_4-1}{4}\widehat{SR}^2}}\right) \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>ŜR − SR₀</code><span>the gap the reported Sharpe clears above the chance ceiling</span></div>
-    <div class="tl-eq-chip c2"><code>T</code><span>number of return observations in the track record; ŜR and SR₀ must be per-observation (not annualized) Sharpes at that same frequency</span></div>
-    <div class="tl-eq-chip c3"><code>γ₃, γ₄</code><span>skew and kurtosis — widen the standard error for fat tails</span></div>
-    <div class="tl-eq-chip c4"><code>DSR</code><span>probability the true Sharpe exceeds zero, after both corrections</span></div>
-  </div>
-  <p>
-    The denominator inside that square root is not a new idea introduced just
-    for DSR — it is the exact same skew/kurtosis-adjusted variance-inflation
-    term already sitting inside the<!-- DESK:START --> project's own<!-- DESK:END -->
-    minimum-track-record-length function (its adjustment variable:
-    <code>1 - skew*sr + ((kurt-1)/4)*sr*sr</code>), which exists there for the
-    identical reason: a Sharpe estimate's own standard error is not the
-    simple Gaussian one once the underlying returns are skewed or fat-tailed,
-    and FX/macro pnl reliably is both. DSR and the<!-- DESK:START --> project's own<!-- DESK:END -->
-    minimum-track-record-length function are, in effect, the same non-normality
-    correction applied to two related questions — "how many years of live
-    data would it take to trust this Sharpe" versus "given the search that
-    produced it, what's the probability this Sharpe is real right now" — and
-    both trace back to the same Bailey &amp; López de Prado research program.
+    <strong>How the bar \(SR_0\) is built.</strong> It estimates the largest of \(N\) random draws from a bell curve, using extreme value theory (see that lesson). The third step of the build-up above shows the formula.
   </p>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Once you know the "luck ceiling" from testing 50 variations, DSR asks the final honest question: how far above that ceiling does your actual best result sit, and how confident can you be in that gap given how much data you actually have? It turns the whole thing into one number between 0% and 100% — not "is this Sharpe good," but "given everything — the search, the sample size, even how lopsided the returns were — what's the real probability this strategy has genuine edge at all."</p>
-  </div>
+  <p>
+    You don't need to memorise it. Two things raise the bar: more versions tried (\(N\)), and more spread between their results (\(\sigma_{SR}\)). Both give luck more room to produce one very good-looking result.
+  </p>
+  <p>
+    <strong>How the probability is built.</strong> Take the reported Sharpe, \(\widehat{SR}\), and measure how many standard errors it sits above \(SR_0\). Then turn that into a probability with the bell curve, \(\Phi\).
+  </p>
+
+  <p>
+    Two details matter. The standard error gets wider when returns have negative skew or fat tails, as FX and macro returns reliably do. And both Sharpes must be in the same units as \(T\): with daily returns, use daily Sharpes, not yearly ones.<!-- DESK:START --> The project's minimum-track-record-length function uses the same skew and kurtosis adjustment.<!-- DESK:END -->
+  </p>
 
   <div class="tl-box example">
     <div class="tl-icon-badge purple">🧮</div>
     <div class="tl-box-label">Worked example</div>
     <h3>Computing all three ratios from one hypothetical daily return series</h3>
     <p>
-      Suppose a backtest produces daily excess returns with mean
-      \(\bar{X}=0.0004\) (4 basis points/day) and standard deviation
-      \(\sigma_X = 0.006\) (60bp/day), over \(k=252\) trading days/year. The
-      per-period, then annualized, Sharpe ratio:
-    </p>
+    A backtest has an average daily excess return of \(\bar{X}=0.0004\) (4 basis points) and a standard deviation of \(\sigma_X = 0.006\) (60bp), over \(k=252\) trading days a year:
+  </p>
     <div class="tl-math">\[ SR = \frac{0.0004}{0.006} = 0.0667, \qquad SR_{annual} = 0.0667\times\sqrt{252} = 0.0667\times15.87 \approx 1.06 \]</div>
     <p>
-      Now suppose the days that lost money did so in a fairly tight, orderly
-      way — losses were small and consistent rather than occasional violent
-      gap-downs — giving a downside deviation of \(DD = 0.0045\), smaller
-      than the full \(\sigma_X = 0.006\) because most of that total dispersion
-      actually comes from the size of the wins, not the losses:
-    </p>
+    Its losses were small and steady; most of the wobble came from the wins. So the downside deviation is smaller, \(DD = 0.0045\):
+  </p>
     <div class="tl-math">\[ Sortino_{annual} = \frac{0.0004}{0.0045}\times\sqrt{252} = 0.0889\times15.87 \approx 1.41 \]</div>
     <p>
-      Sortino (1.41) comes out meaningfully above Sharpe (1.06) here — exactly
-      the pattern this lesson's math predicts for a strategy whose variance
-      is disproportionately made of favorable upside moves rather than
-      symmetric noise: Sortino simply isn't charging the strategy for the
-      part of its wobble that nobody experiences as risk. Finally, suppose
-      this same return stream compounds to a 9.5% annualized return (CAGR)
-      but experienced one stretch where the equity curve fell 12% peak to
-      trough before recovering:
-    </p>
+    Sortino (1.41) is higher than Sharpe (1.06), because it ignores the wobble from big wins. Now suppose the account grew 9.5% a year (CAGR), and its worst fall was 12% from peak to trough:
+  </p>
     <div class="tl-math">\[ Calmar = \frac{9.5\%}{12\%} \approx 0.79 \]</div>
     <p>
-      Three numbers, three different stories about the same underlying
-      strategy: a solid but unremarkable Sharpe, a noticeably better Sortino
-      (because the variance that matters is asymmetric here), and a Calmar
-      below 1 (because the worst realized drawdown was a meaningful fraction
-      of the annual return itself — a strategy where a bad stretch can wipe
-      out more than a year of gains, worth knowing even with a respectable
-      Sharpe sitting right next to it).
-    </p>
+    One strategy, three stories. The Sharpe is solid. The Sortino is better, because much of the wobble was on the upside. The Calmar is below 1, because the worst fall was larger than a whole year's gain.
+  </p>
   </div>
 
   <div class="tl-box example">
@@ -547,12 +282,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>Recompute Sharpe, Sortino and Calmar — live</h3>
     <p>
-      Starts on the worked example's exact numbers (mean 4bp/day, std 60bp/day,
-      downside deviation 45bp/day, 9.5% CAGR, 12% max drawdown, 252 trading
-      days/year). Edit any field and all three annualized ratios recalculate
-      instantly, so you can feel how each one reacts differently to the same
-      underlying change.
-    </p>
+    Starts on the worked example: mean 4bp a day, standard deviation 60bp, downside deviation 45bp, CAGR 9.5%, max drawdown 12%. Change any field and all three ratios update.
+  </p>
     <div class="tl-predict" data-answer="0.79" data-tol="0.05" data-unit="">
       <div class="tl-predict-q"><strong>Predict first.</strong> The worked example gives an annual Sharpe of 1.06 and a Sortino of 1.41. Suppose the extra wobble is all on winning days: daily σ rises from 60bp to 80bp while the downside deviation stays at 45bp. What is the annual Sharpe now? Lock in a guess, then type 80 into the σ field below to check it.</div>
       <div class="tl-predict-reveal"><p><strong>About 0.79.</strong> \(4/80 = 0.05\) a day, and \(0.05 \times \sqrt{252} \approx 0.79\). Sortino stays at 1.41 and Calmar at 0.79, because neither one charges for upside wobble. That gap is exactly why Sortino exists. Now try raising the downside deviation instead and watch which ratio moves.</p></div>
@@ -637,17 +368,8 @@
       <text x="340" y="313" text-anchor="middle" fill="var(--text3)" font-size="11" font-family="'DM Mono',monospace">annualized Sharpe ratio</text>
     </svg>
     <div class="tl-chart-caption">
-      Both bars are Sharpe ratios, on the same axis — the difference between
-      them is not a modeling error, it's the price of running 50 variations
-      and keeping only the winner. The right bar isn't zero: with 50 trials
-      and realistic dispersion across them, pure luck alone is expected to
-      produce a best-of-50 Sharpe around 1.5. A raw 1.80 clearing 1.5 by only
-      0.3, once the reported track record's own length, skew and kurtosis are
-      folded in (the Deflated Sharpe Ratio step, not shown as a third bar
-      because it outputs a probability, not a Sharpe), is a meaningfully
-      weaker claim than the same 1.80 would be if it were the only variation
-      ever tried.
-    </div>
+    Both bars are yearly Sharpe ratios. The left bar is the reported 1.80. The right bar is about 1.50, what luck alone is expected to give the best of 50 tries. The reported result beats luck by only about 0.30. The DSR is not drawn, because it is a probability, not a Sharpe.
+  </div>
   </div>
 
   <div class="tl-box scenario">
@@ -655,59 +377,19 @@
     <div class="tl-box-label">Real-world scenario</div>
     <h3>50 variations of a mean-reversion signal, one reported Sharpe of 1.8 — how impressive is it really?</h3>
     <p>
-      A researcher builds a mean-reversion signal and, in the course of
-      development, backtests 50 variations of it — different lookback
-      windows, different z-score entry thresholds, a couple of different exit
-      rules. The best of the 50 posts an annualized Sharpe ratio of 1.8 over ten
-      years of daily returns, and that's the number that goes in the writeup: "the
-      strategy achieves a Sharpe of 1.8." <!-- DESK:START -->This is exactly the scenario
-      this project's own house rule is written to catch: "finding a few
-      'winners' among 70 slices is what noise does. Survivors must beat
-      chance <em>and</em> be IS-consistent." <!-- DESK:END -->Fifty parameter variations is
-      the same shape of problem as seventy regime slices — a search, with a
-      single reported survivor.
-    </p>
+    A researcher backtests 50 versions of a mean-reversion signal, with different lookbacks, entry thresholds and exits. The best has a yearly Sharpe of 1.8 over ten years of daily returns, and that is the number in the write-up.
+  </p>
     <p>
-      Applying the DSR machinery above, with the trial dispersion, track
-      length, and non-normality inputs a real sweep like this would plausibly
-      show — \(N=50\) trials with a standard deviation of \(\sigma_{SR}=0.66\)
-      across their annualized Sharpe ratios, \(T=2{,}520\) daily returns, and a return distribution
-      with skew \(\gamma_3=-0.4\) and kurtosis \(\gamma_4=7\) (moderately
-      fat-tailed and left-skewed, unremarkable for a stop-driven FX
-      mean-reversion book that occasionally gets caught in a breakout):
-    </p>
+    Suppose the 50 Sharpe ratios have a spread of \(\sigma_{SR}=0.66\). There are \(T=2{,}520\) daily returns, with skew \(\gamma_3=-0.4\) and kurtosis \(\gamma_4=7\), so losses are somewhat larger and extremes more common than on a bell curve. First, the bar set by luck:
+  </p>
     <div class="tl-math">\[ SR_0 \approx 0.66\big[0.4228\times\Phi^{-1}(0.98) + 0.5772\times\Phi^{-1}(0.9926)\big] \approx 0.66\times2.28 \approx 1.50 \]</div>
     <p>
-      That's the expected-by-chance ceiling: with 50 variations whose Sharpes are
-      spread this widely, the best of the 50 is expected to come out around
-      <strong>1.50</strong> even if none of them has a real edge. (The formula uses the spread you
-      observed across the trials. Ten years of daily data on a strategy with no edge would by
-      itself give a spread of only about 0.32, so 0.66 says these variants differ from each other by
-      more than sampling noise, and a tighter search would set a lower bar.)
-      The reported 1.80 clears that ceiling by only 0.30 — not by the full
-      1.80 it appears to clear if you compare it to zero. Running that gap
-      through the full DSR formula, with the track record's own skew and
-      kurtosis widening the standard error, needs both Sharpes back in
-      per-day units to match \(T\) (divide by \(\sqrt{252}\): \(\widehat{SR}=0.1134\),
-      \(SR_0=0.0946\)), exactly as Bailey &amp; López de Prado do in their own example:
-    </p>
+    So the best of 50 should reach about <strong>1.50</strong> even if none has an edge. The reported 1.80 beats that by only 0.30. (Ten years of daily data with no edge would by itself give a spread of only about 0.32. So 0.66 means these versions differ by more than sampling noise. A tighter search would set a lower bar.) Next, turn both into daily figures by dividing by \(\sqrt{252}\): \(\widehat{SR}=0.1134\) and \(SR_0=0.0946\). Then:
+  </p>
     <div class="tl-math">\[ DSR \approx \Phi\!\left(\frac{(0.1134-0.0946)\sqrt{2519}}{\sqrt{1-(-0.4)(0.1134)+\frac{7-1}{4}(0.1134)^2}}\right) = \Phi\!\left(\frac{0.0188\times50.19}{1.032}\right) \approx \Phi(0.91) \approx 0.82 \]</div>
     <p>
-      An 82% probability that the true Sharpe ratio is above zero — elevated,
-      genuinely more than a coin flip, but a long way from the near-certainty
-      a raw 1.80 suggests when judged in isolation. Contrast that with what a
-      naive test would say if it ignored the 50 trials entirely and simply
-      asked "is 1.8 significantly above zero": the same track record's own
-      standard error gives a z-score of \(0.1134\sqrt{2519}/1.032\approx5.5\), a
-      probability effectively indistinguishable from 100%. That gap — near
-      certainty on a naive read, 82% once the search itself is priced in —
-      <em>is</em> the multiple-testing correction, made concrete for a single
-      Sharpe ratio instead of a table of p-values. And 82% is still not the
-      end of the story: it corrects for the search, it does not replace<!-- DESK:START --> this
-      repo's own<!-- DESK:END --> OOS discipline<!-- DESK:START --> (Lego Principle 5)<!-- DESK:END --> — a signal still needs to
-      clear a true out-of-sample split with a non-trivial trade count on data
-      the search never touched at all, on top of clearing its own DSR.
-    </p>
+    That is an 82% probability that the true Sharpe is above zero. It beats a coin flip but is far from certain. Ignore the 50 tries and just ask "is 1.8 above zero?", and you get \(0.1134\sqrt{2519}/1.032\approx5.5\) standard errors, which looks like almost 100%. The gap between those two answers is the cost of the search. The strategy must still pass a proper out-of-sample test<!-- DESK:START --> (Lego Principle 5)<!-- DESK:END -->: data the search never touched, with enough trades.
+  </p>
   </div>
 
   <!-- WB:sharpe_family_deflated:START -->
@@ -719,32 +401,21 @@
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>It actually happened: two Sharpe ratios that measured the wrong thing</h2>
   <p>
-  The real-world scenario above is a ratio inflated by the search behind it. These two were inflated by something DSR cannot
-  see: a sample with no storm in it, and returns no live account could have earned.
+    The Sharpe above was inflated by the search. The DSR cannot see other problems, such as a sample with no storm in it<!-- DESK:START --> or returns no live account could have earned<!-- DESK:END -->.
   </p>
 
   <div class="tl-story" id="story-1">
     <div class="tl-story-label">It actually happened</div>
     <h3>Long-Term Capital Management, 1994–1998: the smoothest curve on Wall Street</h3>
     <p>
-      Long-Term Capital Management opened in 1994, run by John Meriwether with partners who included Myron Scholes and Robert
-      Merton, who shared the 1997 Nobel prize in economics. Its core trades were convergence bets: buy the cheaper of two
-      nearly identical bonds, short the dearer one, and wait for the small gap between them to close. Each gap was tiny, so
-      the fund used heavy leverage, with a balance sheet of the order of 25 times its capital going into 1998.
-    </p>
+    Long-Term Capital Management opened in 1994, run by John Meriwether. Its partners included Myron Scholes and Robert Merton, who shared the 1997 Nobel prize in economics. Its main trades were convergence bets: buy the cheaper of two nearly identical bonds, sell the dearer one short, and wait for the gap to close. Each gap was tiny, so the fund borrowed heavily. Going into 1998 its balance sheet was of the order of 25 times its capital.
+  </p>
     <p>
-      For three years the record looked like Strategy B from the Calmar discussion in Section 02: returns of roughly 40% a
-      year after fees in 1995 and 1996, with low reported volatility. Measured on that sample, a Sharpe ratio, a Sortino ratio
-      and a Calmar ratio would all have looked excellent, because the sample contained no stress.
-    </p>
+    For three years it looked like Strategy B from the Calmar discussion in Section 02. It made roughly 40% a year after fees in 1995 and 1996, with low reported volatility. Its Sharpe, Sortino and Calmar would all have looked excellent, because the sample contained no stress.
+  </p>
     <p style="margin-bottom:0">
-      In August 1998 Russia defaulted on its domestic debt. Investors everywhere ran for the safest, most liquid bonds, and the
-      spreads LTCM was betting would narrow widened instead, across many of its trades at once. At that leverage the losses
-      ran into billions within weeks, and its positions were too large to sell without moving prices further against it. In
-      September 1998 the Federal Reserve Bank of New York brought its creditor banks together, and they put in about
-      <strong>$3.6 billion</strong> to take over the portfolio and wind it down. The fund lost roughly <strong>$4.6
-      billion</strong> in 1998.
-    </p>
+    In August 1998 Russia defaulted on its domestic debt. Investors rushed to the safest bonds, and the gaps LTCM expected to close widened instead, across many trades at once. Losses ran into billions within weeks, and its positions were too large to sell without moving prices further against it. In September the Federal Reserve Bank of New York brought its creditor banks together. They put in about <strong>$3.6 billion</strong> to take over the portfolio and wind it down. The fund lost roughly <strong>$4.6 billion</strong> in 1998.
+  </p>
   </div>
 
   <div class="tl-chain">
@@ -765,19 +436,11 @@
     <div class="tl-story-label">It actually happened here</div>
     <h3>This desk, 2026: a Sharpe ratio of 18.4</h3>
     <p>
-      The desk's own example runs the other way: not a real return stream hiding a tail, but a simulated one that could not
-      have happened. A backtest of a Fibonacci-level vote portfolio, 10,190 trades from mid-2021 to 2026, reported a
-      <strong>Sharpe ratio of 18.4</strong> and an <strong>85.7%</strong> win rate on trades that risked one unit to make
-      about one. The paper-trading bot playing the same game over 90 days won <strong>39.6%</strong> of its 101 trades and
-      lost $13,696 on paper.
-    </p>
+    The desk's own example is a simulated record that could not have happened. A backtest of a Fibonacci-level vote portfolio, 10,190 trades from mid-2021 to 2026, reported a <strong>Sharpe ratio of 18.4</strong> and an <strong>85.7%</strong> win rate on trades that risked one unit to make about one. The paper-trading bot playing the same game over 90 days won <strong>39.6%</strong> of its 101 trades and lost $13,696 on paper.
+  </p>
     <p style="margin-bottom:0">
-      The audit found no arithmetic error: seven trades a day at 0.5% risk and 85% wins really does compound like that. The
-      inflation sat upstream, in what counted as a fill and what a fill cost. Its leading explanations: an 8-pip target
-      modelled with no spread paid on either leg, and a limit order counted as filled whenever a bar's range touched it,
-      when in live trading the touches that fill are disproportionately the ones that keep going through the level. No FX
-      strategy sustains 85% wins at one-to-one. The Sharpe of 18.4 was not a measurement of edge; it was the symptom.
-    </p>
+    The audit found no arithmetic error. The problem was in the fills. Its leading explanations: an 8-pip target modelled with no spread paid, and a limit order counted as filled whenever a bar's range touched it. In live trading, the touches that fill are more often the ones that keep going through the level. No FX strategy sustains 85% wins at one-to-one. The Sharpe of 18.4 was a symptom, not an edge.
+  </p>
   </div><!-- DESK:END -->
 
   <div class="tl-eli5">
@@ -787,12 +450,7 @@
 
   <h3>Where the textbook version breaks</h3>
   <p>
-  Every ratio in this lesson is estimated from the sample you have, and assumes that sample is a fair draw of the risks to
-  come: roughly stationary, roughly independent periods, tails that have shown up at least once. LTCM's returns came from
-  being short liquidity, a payoff that stays calm until a flight to quality, and 1995–97 contained none. The skew and
-  kurtosis terms in the DSR denominator cannot repair that: they correct for tails the sample contains, not for tails it has
-  not drawn yet.<!-- DESK:START --> The Fibonacci-level system case breaks a different assumption, that the returns fed into the ratio are ones a live
-  account could have earned.<!-- DESK:END --> DSR deflates for the search; it has nothing to say about a fill model.
+    Every ratio here assumes your sample is a fair draw of the risks to come. LTCM was exposed to a sudden rush for safety, a payoff that stays calm until the rush arrives, and 1995–97 contained none. The skew and kurtosis terms in the DSR cannot fix that. They correct for extreme days the sample contains, not for ones it has never seen.<!-- DESK:START --> The Fibonacci-level case breaks a different assumption: that a live account could have earned those returns.<!-- DESK:END --> Nor can the DSR tell you whether your simulated trades would really have been filled.
   </p>
 
   <!-- DESK:START -->
@@ -809,52 +467,34 @@
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-    Sharpe, Sortino and Calmar are reported side by side on essentially every
-    institutional tearsheet, precisely because they answer genuinely
-    different questions and none of them subsumes the others: Sharpe for a
-    general risk-adjusted-return comparison, Sortino when a strategy's
-    return profile is known or suspected to be asymmetric (options-selling,
-    trend-following, anything with a convex or concave payoff shape), and
-    Calmar specifically when the audience — an allocator, a risk committee,
-    a trader deciding whether they can personally stomach the strategy — cares
-    about the worst realized outcome more than the average one. None of the
-    three is "the" right metric; the right move is to name which question is
-    being asked before quoting a number<!-- DESK:START -->, exactly the kind of "name the
-    benchmark before claiming improvement" discipline this project's own working
-    agreement already asks for<!-- DESK:END -->.
+    Professional reports usually show all three ratios side by side, because they answer different questions. Decide which question you are asking before you quote a number.
   </p>
 
   <div class="tl-icard-grid">
     <div class="tl-icard">
       <div class="tl-icon-badge blue">📊</div>
       <h4>Sharpe</h4>
-      <p>The default, general-purpose risk-adjusted-return comparison — use when there's no known asymmetry to account for.</p>
+      <p>
+    The default for comparing strategies in general.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">📈</div>
       <h4>Sortino</h4>
-      <p>Reach for this when the return profile is known or suspected asymmetric — options-selling, trend-following, convex or concave payoffs.</p>
+      <p>
+    For lopsided returns, such as option selling or trend-following.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge amber">🩹</div>
       <h4>Calmar</h4>
-      <p>Use when the audience cares most about the worst realized outcome — an allocator, a risk committee, a trader who has to live through the drawdown.</p>
+      <p>
+    For anyone who cares most about the worst stretch: an investor, a risk committee, or a trader who must live through it.
+  </p>
     </div>
   </div>
   <p>
-    The Deflated Sharpe Ratio, and the broader research program it comes
-    from (Bailey, Borwein, López de Prado &amp; Zhu's related work on
-    backtest overfitting), is used differently — less as a routine tearsheet
-    line and more as a gate a result has to pass before it's taken seriously
-    at all. Quant research groups that run large parameter sweeps or feature
-    searches (which is most of them) treat an un-deflated "best Sharpe from
-    the grid search" as close to meaningless on its own, precisely because
-    grid searches are engineered to find outliers — that's the entire point
-    of running one. The honest question after any sweep isn't "what was the
-    best Sharpe," it's "given how many things I tried, is the best Sharpe
-    still better than what an empty search with the same shape would have
-    handed me for free." DSR is the answer to that second question, stated as
-    a number instead of a gut feeling.
+    The Deflated Sharpe Ratio is used less as a line in a report and more as a gate. A big parameter search is designed to find outliers, so its best Sharpe means little by itself. The better question is: given how many things I tried, does my best beat what luck would have given me for free?
   </p>
 
   <div class="tl-box pitfall">
@@ -862,58 +502,20 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where the Sharpe family, and its deflated version, quietly go wrong</h3>
     <p>
-      <strong>Reporting a Sharpe ratio annualized by \(\sqrt{k}\) on
-      autocorrelated returns.</strong> The \(\sqrt{k}\) derivation above
-      assumes roughly independent per-period returns. Overlapping-window
-      backtests, smoothed or illiquid marks, and anything with genuine
-      positive serial correlation in its returns will show a naively annualized
-      Sharpe that overstates the true one — a subtle inflation that has
-      nothing to do with edge and everything to do with the annualization
-      formula's own assumption being violated.
-    </p>
+    <strong>Multiplying by \(\sqrt{k}\) when returns are not independent.</strong> Overlapping trades and stale prices make the yearly Sharpe look better than it is.
+  </p>
     <p>
-      <strong>Reaching for Calmar or Sortino only after Sharpe already looks
-      unflattering.</strong> All three ratios should be named up front as
-      answering different questions, decided by what the audience actually
-      cares about — not selected after the fact because one of them happens
-      to flatter a particular result. Cherry-picking the metric that looks
-      best is a much smaller-scale version of the exact multiple-testing
-      problem DSR exists to correct.
-    </p>
+    <strong>Choosing the ratio after seeing the results.</strong> Decide in advance which one suits the question. Picking the most flattering is a small version of the problem the DSR exists to fix.
+  </p>
     <p>
-      <strong>Undercounting \(N\) when computing a Deflated Sharpe Ratio.</strong>
-      DSR is only as honest as the trial count fed into it. A researcher who
-      formally logs 10 backtest runs but informally eyeballed and discarded
-      20 more along the way (adjusting a threshold "by feel," rerunning,
-      trying again) has really run something closer to 30 trials, not 10 —
-      and every trial that isn't counted understates \(SR_0\) and overstates
-      the resulting DSR. This is the identical undercounting failure mode the
-      Multiple Testing lesson flags for informal, unlogged slice-testing;
-      here it inflates a Sharpe ratio instead of a p-value.
-    </p>
+    <strong>Undercounting \(N\).</strong> If you logged 10 backtests but tried and dropped 20 more "by feel", you ran about 30 trials. Leaving them out makes \(SR_0\) too low and the DSR too high.
+  </p>
     <p>
-      <strong>Treating the \(N\) trials as independent when they're really
-      correlated.</strong> The extreme-value-theory approximation behind
-      \(SR_0\) is cleanest when the \(N\) trial outcomes are close to
-      independent draws. In practice, a parameter sweep over adjacent
-      lookback windows (19-day vs 20-day vs 21-day) produces highly
-      correlated equity curves and Sharpe ratios, not independent ones — the
-      true "effective" number of independent trials is smaller than the raw
-      count of variations tried, meaning a literal-\(N\) DSR calculation on a
-      dense grid search is itself somewhat conservative, but not by an amount
-      the formula quantifies on its own.
-    </p>
+    <strong>Treating similar trials as independent.</strong> A 19-day, a 20-day and a 21-day lookback give nearly the same result, so the effective number of trials is smaller than the count. Using the full count is then somewhat too strict, but the formula does not say by how much.
+  </p>
     <p>
-      <strong>Treating a high DSR as proof, not evidence.</strong> DSR
-      corrects for the specific selection bias of trying \(N\) variations and
-      keeping the best. It says nothing about costs, regime shift, data
-      snooping in the feature design itself (rather than the parameter
-      sweep), or whether the strategy still works on data the entire search —
-      not just the reported trial — never touched. A DSR of 0.9 on an
-      in-sample search is still an in-sample number; the out-of-sample bar<!-- DESK:START --> (this project's own,
-      Lego Principle 5)<!-- DESK:END --> is a separate, still-mandatory hurdle, not one DSR
-      substitutes for.
-    </p>
+    <strong>Treating a high DSR as proof.</strong> It corrects only for trying \(N\) versions and keeping the best. It says nothing about costs, changing markets, or choices made before the search began. A DSR of 0.9 on in-sample data is still an in-sample number. You still need an out-of-sample test.
+  </p>
   </div>
 
   <div class="tl-drill" data-date="1998">
@@ -932,14 +534,30 @@
   <div class="tl-section-mark"><span>Section 05</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Three ratios, three different questions.</strong> Sharpe divides by total wobble, Sortino by downside-only wobble, Calmar by the single worst realized drawdown — none subsumes the others.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Annualize Sharpe by \(\sqrt{k}\), not \(k\).</strong> Variance adds linearly across independent periods, standard deviation doesn't<!-- DESK:START --> — the same square-root-of-time scaling behind this repo's own vol math<!-- DESK:END -->.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Sortino stops charging a strategy for good months.</strong> By only accumulating deviations below the MAR, it rewards asymmetric, upside-heavy return profiles that Sharpe penalizes.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Calmar surfaces the worst realized event, not an average.</strong> A high-Sharpe strategy can still be practically unusable if its one bad stretch was brutal — Calmar is built to catch exactly that.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>A reported Sharpe hides how many variations produced it.</strong> The Deflated Sharpe Ratio benchmarks the reported Sharpe against \(SR_0\), the chance-expected ceiling for a best-of-\(N\) search — not against zero.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Undercounting \(N\) silently inflates DSR.</strong> Informal reruns and "nudge it by feel" iterations count as trials too — leaving them out understates \(SR_0\) and overstates the resulting probability.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>A high DSR is not proof, and it isn't a substitute for OOS.</strong> It only corrects for the selection bias of trying \(N\) variations — costs, regime shift, and the out-of-sample bar<!-- DESK:START --> (this repo's own, Lego Principle 5)<!-- DESK:END --> are separate, still-mandatory hurdles.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>A Sharpe ratio measures the sample and the fills you assumed, nothing more<!-- DESK:START --> (backtest-artifacts, CONTEXT)<!-- DESK:END -->.</strong> LTCM's calm 1995–97 contained no flight to quality, and 1998 cost about $4.6 billion.<!-- DESK:START --> This desk's Fibonacci-level system backtest showed Sharpe 18.4 and 85.7% wins against 39.6% live.<!-- DESK:END --> DSR corrects for the search, not for a missing tail or an impossible fill.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Three ratios, three questions.</strong> Sharpe divides by all the wobble, Sortino by the downside wobble, Calmar by the worst drawdown.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Annualise Sharpe by \(\sqrt{k}\), not \(k\).</strong> Over independent periods variance adds up; standard deviation does not.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Sortino doesn't charge you for good months.</strong> It counts only returns below your minimum.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Calmar shows the worst stretch.</strong> A strategy with a high Sharpe can still have one fall that is too deep to live with.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>A Sharpe hides how many versions were tried.</strong> The DSR compares it with \(SR_0\), the best you would expect from luck, not with zero.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Count every trial.</strong> Informal reruns count too. Leave them out and the DSR comes out too high.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>A high DSR is not proof.</strong> Costs, changing markets and an out-of-sample test<!-- DESK:START --> (Lego Principle 5)<!-- DESK:END --> are separate hurdles.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>A Sharpe ratio measures only the sample and the fills you assumed<!-- DESK:START --> (backtest-artifacts, CONTEXT)<!-- DESK:END -->.</strong> LTCM's calm 1995–97 had no rush for safety in it, and 1998 cost about $4.6 billion.<!-- DESK:START --> This desk's Fibonacci-level system backtest showed Sharpe 18.4 and 85.7% wins against 39.6% live.<!-- DESK:END --></span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 06</span></div>
@@ -947,104 +565,67 @@
   <details class="tl-quiz">
     <summary>Q1. Why does annualizing a Sharpe ratio use \(\sqrt{k}\) rather than \(k\) itself?</summary>
     <div class="tl-answer">
-      Because mean and variance scale differently under summation of
-      (roughly) independent periods: the annualized mean scales linearly by
-      \(k\), but variance also scales linearly by \(k\), which means
-      annualized standard deviation scales only by \(\sqrt{k}\). Dividing the
-      \(k\)-scaled numerator by the \(\sqrt{k}\)-scaled denominator leaves a
-      net \(\sqrt{k}\) — the same square-root-of-time volatility scaling
-      derived in the Returns &amp; Compounding primer, applied here to a
-      ratio. It also means the scaling is only valid when returns are close
-      to independent period to period; meaningful positive autocorrelation makes naive
-      \(\sqrt{k}\) annualization overstate the true Sharpe.
-    </div>
+    Over \(k\) independent periods the average return grows by \(k\). Variance also grows by \(k\), so the standard deviation grows by \(\sqrt{k}\). Dividing leaves \(\sqrt{k}\). If returns are positively autocorrelated, this overstates the true Sharpe.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. Why does it make more intuitive sense to penalize only downside deviation, as Sortino does, for a strategy with asymmetric returns?</summary>
     <div class="tl-answer">
-      Standard deviation treats a period that beats expectations and one that
-      misses it as equally "risky," because a squared deviation from the mean
-      doesn't distinguish direction. For a strategy whose variance comes
-      disproportionately from favorable big wins (a trend-follower, say),
-      Sharpe effectively punishes it for having good outcomes, since those
-      widen the denominator exactly as much as a bad outcome would. Sortino
-      only accumulates deviations below a minimum acceptable return, so a
-      strategy isn't charged in its risk measure for the part of its
-      variability that nobody would actually call risk.
-    </div>
+    Standard deviation treats a big gain and a big loss as equally risky. So a strategy with a few very large wins, such as a trend-follower, is punished by Sharpe for doing well. Sortino counts only returns below a minimum acceptable level, so it charges only for the part people would call risk.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. Why can a strategy have a great Sharpe ratio but be unusable in practice because of its Calmar ratio?</summary>
     <div class="tl-answer">
-      Sharpe is built from an average dispersion statistic (standard
-      deviation) computed over the whole return series; Calmar is built from
-      a single specific realized event (the worst peak-to-trough drawdown).
-      A strategy can be quiet on most ordinary days — giving it a high Sharpe
-      — while still carrying exposure to a rare but genuinely severe
-      drawdown that a variance-based statistic barely registers because it's
-      one stretch inside a much longer, calmer series. Calmar surfaces
-      exactly that worst-case realized outcome, which is often what actually
-      determines whether a real investor or trader can keep following the
-      strategy through a bad stretch, independent of how good its average
-      risk-adjusted return looks.
-    </div>
+    Sharpe averages the wobble over the whole record, so one terrible stretch hidden among many calm days barely shows. Calmar is built on that stretch alone. A deep fall is often what makes a real investor or trader give up, however good the average looks.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. What specifically does the Deflated Sharpe Ratio correct for that a plain Sharpe ratio doesn't?</summary>
     <div class="tl-answer">
-      A plain Sharpe ratio doesn't know how it was produced — it looks
-      identical whether it's the only strategy ever tested or the single
-      survivor kept after testing many variations. DSR corrects for exactly
-      that: it uses the number of trials \(N\) and the spread of Sharpe
-      ratios across those trials to compute \(SR_0\), the Sharpe a purely
-      lucky, zero-skill best-of-\(N\) search would be expected to produce,
-      and then benchmarks the reported Sharpe against \(SR_0\) instead of
-      zero. It additionally widens or narrows the standard error of that
-      comparison using the track record's own skewness and kurtosis, rather
-      than assuming Gaussian returns<!-- DESK:START --> — the same non-normality correction
-      already used in this project's own minimum-track-record-length function<!-- DESK:END -->.
-    </div>
+    It corrects for how many versions were tried. It uses the number of trials \(N\) and the spread of their Sharpe ratios to work out \(SR_0\), what the best of \(N\) would show by luck alone, and compares the reported Sharpe with that instead of zero. It also adjusts the standard error for skew and fat tails, rather than assuming bell-curve returns.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. In the DSR formula, what does it mean if \(\sigma_{SR}\) (the spread of Sharpe ratios across the N trials) is large rather than small?</summary>
     <div class="tl-answer">
-      A larger spread across the trials means the search's own outcomes were
-      more dispersed — some trials did much better or worse than others by
-      chance alone — which gives pure luck more room to produce an extreme
-      best-of-\(N\) result. That raises \(SR_0\), the chance-expected ceiling,
-      which in turn makes it harder for the actually reported Sharpe to clear
-      the bar by a meaningful margin. A tight, low-dispersion set of trial
-      outcomes implies a lower \(SR_0\) and makes a given reported Sharpe look
-      comparatively more impressive, all else equal.
-    </div>
+    The trials gave very different results, so luck had more room to produce one extreme winner. That raises \(SR_0\), and the reported Sharpe finds it harder to clear the bar. With a small spread, \(SR_0\) is lower and the same Sharpe is more impressive, all else equal.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q6. Why is undercounting the number of trials \(N\) one of the most damaging mistakes when computing a Deflated Sharpe Ratio?</summary>
     <div class="tl-answer">
-      \(SR_0\), the chance-expected ceiling the reported Sharpe must clear,
-      rises with \(N\). If a researcher only logs the formal backtest runs
-      but doesn't count the informal threshold nudges and reruns tried along
-      the way, the true number of variations explored is larger than the
-      \(N\) fed into the formula. That understates \(SR_0\), which in turn
-      overstates the final DSR — producing a falsely reassuring probability
-      that the true Sharpe is positive. It's the identical undercounting
-      failure this series' Multiple Testing lesson warns about for informal,
-      unlogged slice-testing, here inflating a Sharpe-based probability
-      instead of understating a p-value's true multiple-testing burden.
-    </div>
+    The bar \(SR_0\) rises with \(N\). If you count only the logged tests and forget the informal tweaks and reruns, the bar comes out too low. The DSR is then too high, and you get false reassurance that the true Sharpe is positive.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>William F. Sharpe, <em>"Mutual Fund Performance"</em>, Journal of Business, 1966 — the original "reward-to-variability ratio," the source of the Sharpe ratio's name and its first formal statement.</li>
-    <li>Frank A. Sortino &amp; Robert van der Meer, <em>"Downside Risk"</em>, Journal of Portfolio Management, 1991, and Sortino &amp; Lee N. Price, <em>"Performance Measurement in a Downside Risk Framework"</em>, Journal of Investing, 1994 — the downside-deviation refinement and its formalization as the Sortino ratio.</li>
-    <li>Terry W. Young, <em>"Calmar Ratio: A Smoother Tool"</em>, Futures magazine, 1991 — the original statement of return-over-max-drawdown as a performance measure.</li>
-    <li>Andrew W. Lo, <em>"The Statistics of Sharpe Ratios"</em>, Financial Analysts Journal, 2002 — the standard-error derivation for an estimated Sharpe ratio, including the autocorrelation caveat on \(\sqrt{k}\) annualization<!-- DESK:START -->, and the basis for this project's own Sharpe standard-error calculation<!-- DESK:END -->.</li>
-    <li>David H. Bailey &amp; Marcos López de Prado, <em>"The Sharpe Ratio Efficient Frontier"</em>, Journal of Risk, 2012 — the Probabilistic Sharpe Ratio and Minimum Track Record Length<!-- DESK:START -->, the direct basis for this project's own minimum-track-record-length function<!-- DESK:END -->.</li>
-    <li>David H. Bailey &amp; Marcos López de Prado, <em>"The Deflated Sharpe Ratio: Correcting for Selection Bias, Backtest Overfitting, and Non-Normality"</em>, Journal of Portfolio Management, 2014 — the primary citation for this lesson's second half: the full DSR derivation, the extreme-value-theory approximation for \(SR_0\), and worked examples of the selection-bias correction.</li>
-    <li>David H. Bailey, Jonathan M. Borwein, Marcos López de Prado &amp; Qiji Jim Zhu, <em>"Pseudo-Mathematics and Financial Charlatanism: The Effects of Backtest Overfitting on Out-of-Sample Performance"</em>, Notices of the AMS, 2014 — the broader, more accessible case for why un-deflated backtest metrics systematically mislead, with the same authors' perspective on why this matters beyond the formula itself.</li>
-    <li>Roger Lowenstein, <em>When Genius Failed: The Rise and Fall of Long-Term Capital Management</em> (Random House, 2000) — the narrative history of the fund whose smooth pre-1998 record is this lesson's real-world episode.</li>
+    <li>
+    William F. Sharpe, <em>"Mutual Fund Performance"</em>, Journal of Business, 1966: the original "reward-to-variability ratio".
+  </li>
+    <li>
+    Frank A. Sortino &amp; Robert van der Meer, <em>"Downside Risk"</em>, Journal of Portfolio Management, 1991, and Sortino &amp; Lee N. Price, <em>"Performance Measurement in a Downside Risk Framework"</em>, Journal of Investing, 1994: downside deviation and the Sortino ratio.
+  </li>
+    <li>
+    Terry W. Young, <em>"Calmar Ratio: A Smoother Tool"</em>, Futures magazine, 1991: the original Calmar ratio.
+  </li>
+    <li>
+    Andrew W. Lo, <em>"The Statistics of Sharpe Ratios"</em>, Financial Analysts Journal, 2002: how uncertain a Sharpe ratio is, and the autocorrelation warning<!-- DESK:START -->; the basis for this project's own Sharpe standard-error calculation<!-- DESK:END -->.
+  </li>
+    <li>
+    David H. Bailey &amp; Marcos López de Prado, <em>"The Sharpe Ratio Efficient Frontier"</em>, Journal of Risk, 2012: how long a track record needs to be<!-- DESK:START -->; the basis for this project's own minimum-track-record-length function<!-- DESK:END -->.
+  </li>
+    <li>
+    David H. Bailey &amp; Marcos López de Prado, <em>"The Deflated Sharpe Ratio: Correcting for Selection Bias, Backtest Overfitting, and Non-Normality"</em>, Journal of Portfolio Management, 2014: the source for this lesson's second half.
+  </li>
+    <li>
+    David H. Bailey, Jonathan M. Borwein, Marcos López de Prado &amp; Qiji Jim Zhu, <em>"Pseudo-Mathematics and Financial Charlatanism: The Effects of Backtest Overfitting on Out-of-Sample Performance"</em>, Notices of the AMS, 2014: a more accessible case against trusting overfitted backtests.
+  </li>
+    <li>
+    Roger Lowenstein, <em>When Genius Failed: The Rise and Fall of Long-Term Capital Management</em> (Random House, 2000): the story of LTCM.
+  </li>
   </ul>
   </details>
 

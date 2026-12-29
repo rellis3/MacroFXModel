@@ -17,13 +17,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Advanced Portfolio Construction · Portfolio Construction 2 of 3</div>
   <h1 class="tl-title">Hierarchical Risk Parity</h1>
-  <p class="tl-dek">Mean-variance optimization needs to invert the covariance matrix — a matrix that gets more numerically fragile the more correlated its assets are. Hierarchical Risk Parity's answer is to never invert it at all: cluster the assets by similarity first, then allocate down the resulting tree.</p>
+  <p class="tl-dek">
+    Mean-variance optimization has to invert the covariance matrix, and that goes wrong when assets move together. Hierarchical Risk Parity never inverts it. It groups similar assets into a tree, then splits the money down the tree.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT — theory only<!-- DESK:START -->, no clustering-based allocator built or tested in this repo<!-- DESK:END --></span>
-    <span>~24 min read</span>
+    <span>~18 min read</span>
     <span>Prereqs: Markowitz &amp; Black-Litterman, Risk Parity &amp; Equal Risk Contribution</span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -38,12 +39,24 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>Mean-variance optimization requires inverting the full covariance matrix \(\Sigma^{-1}\) — numerically unstable and ill-conditioned once assets are highly correlated, on top of the expected-return fragility the Markowitz lesson already covers.</li>
-      <li>Hierarchical Risk Parity (HRP), from Marcos López de Prado's 2016 paper, sidesteps the inversion entirely, in three stages: <strong>tree clustering</strong> (group assets by a correlation-distance metric into a dendrogram), <strong>quasi-diagonalization</strong> (reorder the covariance matrix by dendrogram leaf order so similar assets sit adjacent), and <strong>recursive bisection</strong> (allocate weight top-down by splitting the tree and assigning inverse-variance-proportional weight to each half).</li>
-      <li>The correlation-distance metric \(d_{ij} = \sqrt{0.5(1-\rho_{ij})}\) turns "how correlated" into "how far apart," which is what a standard hierarchical clustering algorithm needs to build the dendrogram.</li>
-      <li>The claimed benefit, stated as the source's own claim: HRP never inverts the full covariance matrix, and López de Prado reports it as more robust out-of-sample than mean-variance optimization on ill-conditioned matrices.</li>
-      <!-- DESK:START --><li>This repo has not independently validated that OOS claim on its own instrument universe — it's reported here as the published result, not as something re-tested and confirmed in this codebase.</li><!-- DESK:END -->
-      <li><strong>Real-world episode:</strong> in autumn 2008 the carry unwind pushed high-yielding currencies to move almost as one, so the covariance matrix became close to singular exactly when allocation mattered most: Markowitz's curse, the problem HRP was built around.<!-- DESK:START --> HRP versus simpler allocators is untested on this desk's FX universe.<!-- DESK:END --></li>
+      <li>
+    Mean-variance optimization needs the inverse of the covariance matrix, \(\Sigma^{-1}\). When assets are highly correlated, that inverse is unstable: tiny errors become huge weight changes.
+  </li>
+      <li>
+    Hierarchical Risk Parity (HRP), from Marcos López de Prado's 2016 paper, avoids it in three stages: <strong>cluster</strong> similar assets into a tree, <strong>reorder</strong> the matrix so they sit together, and <strong>split</strong> the weight down the tree.
+  </li>
+      <li>
+    To build the tree, each correlation becomes a distance: \(d_{ij} = \sqrt{0.5(1-\rho_{ij})}\). Highly correlated assets are close together.
+  </li>
+      <li>
+    López de Prado reports that HRP holds up better out of sample than mean-variance optimization on such matrices. That is his claim.
+  </li>
+      <!-- DESK:START --><li>
+    This repo has not tested that claim on its own instruments.
+  </li><!-- DESK:END -->
+      <li>
+    <strong>Real-world episode:</strong> in autumn 2008 the carry unwind made high-yielding currencies move almost as one. The covariance matrix came close to having no usable inverse, just when allocation mattered most.<!-- DESK:START --> HRP versus simpler allocators is untested on this desk's FX universe.<!-- DESK:END -->
+  </li>
     </ul>
   </div>
 
@@ -118,39 +131,18 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    The Markowitz &amp; Black-Litterman lesson built the well-documented case
-    that mean-variance optimization is fragile because of its expected-return
-    inputs. There's a second, more purely mechanical fragility sitting
-    underneath that one, which shows up even if expected returns were somehow
-    known perfectly: the optimizer needs \(\Sigma^{-1}\), the <em>inverse</em>
-    of the covariance matrix, and matrix inversion is a numerically dangerous
-    operation once the matrix is close to singular — which is exactly what
-    happens as a basket's assets become more correlated with each other. A
-    highly correlated basket (many FX pairs sharing a dominant dollar or
-    risk-on/risk-off factor, in the language of the PCA lesson) pushes the
-    covariance matrix toward exactly the ill-conditioned regime where
-    inversion amplifies small estimation errors into large, unstable weight
-    swings — a second, independent source of the same brittleness the
-    Markowitz lesson already flags, this time coming from the matrix
-    algebra itself rather than the forecast inputs.
+    The Markowitz &amp; Black-Litterman lesson showed that mean-variance optimization is fragile because it depends on expected returns. There is a second problem, even if you knew those returns perfectly. The optimizer needs \(\Sigma^{-1}\), the <em>inverse</em> of the covariance matrix. When assets are highly correlated, such as FX pairs that all follow the dollar, the matrix is close to <strong>singular</strong>, meaning it nearly has no inverse. Small measurement errors then turn into large, unstable weight swings.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Imagine trying to figure out exactly how much each ingredient in a recipe individually contributed to the taste, by solving for all the ingredient interactions at once. If two ingredients are nearly identical — say butter and margarine — that math gets wobbly, and a tiny measurement error can spit out a wild, nonsensical answer. That wobbliness is exactly what happens when you try to invert a covariance matrix full of very similar, highly correlated assets.</p>
+    <p>
+    Imagine working out how much each ingredient adds to a recipe, all at once. If two are nearly the same, say butter and margarine, you can't tell them apart, and a tiny measuring error gives a wild answer. Inverting a matrix full of near-identical assets goes wrong in the same way.
+  </p>
   </div>
 
   <p>
-    The Risk Parity &amp; Equal Risk Contribution lesson offered one way out —
-    stop needing expected returns — but its general, correlation-aware
-    solution still works with the full covariance matrix and, in most
-    numerical implementations, still touches an inversion or an equivalent
-    ill-conditioned operation somewhere in the solve. Hierarchical Risk
-    Parity goes a step further: it restructures the problem itself so that a
-    full-matrix inversion is never required at any stage, by using the
-    covariance matrix's <em>correlation structure</em> to build a tree first,
-    and then allocating down that tree with only small, well-conditioned
-    sub-problems at each step.
+    The Risk Parity &amp; Equal Risk Contribution lesson removed the need for expected returns, but its correlation-aware version still works with the full covariance matrix. HRP goes further. It uses the correlations to build a tree, then makes one small, stable decision at each fork.
   </p>
 
   <div class="tl-box intuition">
@@ -158,22 +150,8 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>Divide a company's budget by department, not by employee</h3>
     <p>
-      Imagine allocating a company's travel budget across every individual
-      employee simultaneously, all at once, accounting for how every single
-      person's travel patterns co-vary with every other person's — hopeless,
-      and it gets more numerically fragile the more employees share the same
-      role (near-duplicate travel patterns look almost linearly dependent to
-      the math, exactly like near-duplicate assets do to a covariance
-      matrix). The obvious fix nobody needs to be told is hierarchical:
-      split the budget across departments first (engineering vs. sales vs.
-      operations), then within each department split it across teams, then
-      within each team split it across individuals. At every step, the
-      decision is a small, well-behaved one — "more to this half or that
-      half of what's already a coherent, similar group" — never one giant,
-      fragile, all-at-once inversion. HRP applies exactly that idea to a
-      correlation matrix: cluster similar assets into a tree first, then
-      allocate top-down, one well-conditioned split at a time.
-    </p>
+    You would not set a company's travel budget by weighing every employee against every other at once. You would split it between departments, then teams, then people. Each step is a small, sensible choice. HRP does the same with assets: group the similar ones into a tree, then split the money from the top down.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 02</span></div>
@@ -203,9 +181,7 @@
     </div>
   </div>
   <p>
-    López de Prado's algorithm runs in three distinct stages, each one
-    feeding the next. None of the three, individually, requires inverting
-    the full \(N\times N\) covariance matrix.
+    There are three stages, and none of them inverts the full covariance matrix.
   </p>
 
   <div class="tl-steps">
@@ -214,10 +190,8 @@
       <div class="tl-step-body">
         <h4>Tree clustering — turn correlation into distance, then cluster</h4>
         <p>
-          Standard hierarchical clustering needs a distance, not a
-          correlation — "how far apart" rather than "how alike." Convert
-          every pairwise correlation \(\rho_{ij}\) into a distance with:
-        </p>
+    Clustering needs to know how far apart two assets are, not how alike. So turn each correlation \(\rho_{ij}\) into a distance:
+  </p>
         <div class="tl-math">\[ d_{ij} = \sqrt{\tfrac{1}{2}(1-\rho_{ij})} \]</div>
         <div class="tl-eq-break">
           <div class="tl-eq-chip c1"><code>ρᵢⱼ</code><span>correlation between assets i and j, range [-1, 1]</span></div>
@@ -225,23 +199,9 @@
           <div class="tl-eq-chip c3"><code>d_ij</code><span>a proper distance metric, range [0, 1] — 0 for identical, 1 for perfectly anti-correlated</span></div>
         </div>
         <p>
-          This is the same idea a correlation-network / minimum-spanning-tree
-          read on a cross-pair basket uses to turn a correlation matrix into a
-          graph of distances (see <a href="correlation-networks-mst.html">Correlation
-          Networks &amp; MST</a> for that framing directly) —
-          here, instead of a network, the distances feed a standard
-          hierarchical (agglomerative) clustering algorithm: start with every
-          asset as its own cluster, repeatedly merge the two closest clusters,
-          and record the distance at which each merge happened. The result is
-          a <strong>dendrogram</strong> — a tree whose leaves are the
-          individual assets and whose internal nodes are merges, each labeled
-          with the distance at which that merge occurred.
-        </p>
+    Start with every asset on its own. Join the two closest, then repeat, noting the distance at each join. The result is a tree called a <strong>dendrogram</strong>: the leaves are the assets and each fork is a join. The same distance is used to draw networks in <a href="correlation-networks-mst.html">Correlation Networks &amp; MST</a>.
+  </p>
 
-        <div class="tl-eli5">
-          <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-          <p>Correlation tells you how alike two things are; distance tells you how far apart they are — this formula just flips one into the other, the way "these two songs are 90% similar" and "these two songs are 10% different" say the same thing backwards. Once everything is measured as a distance, an ordinary grouping tool — the same kind used to build a family tree — can start clustering the closest pairs together first.</p>
-        </div>
       </div>
     </div>
     <div class="tl-step">
@@ -249,23 +209,14 @@
       <div class="tl-step-body">
         <h4>Quasi-diagonalization — reorder the matrix by leaf order</h4>
         <p>
-          The dendrogram from Stage 1 implies a specific left-to-right order
-          of the leaves (assets) — the order they'd naturally be listed in if
-          you read the tree along its bottom. Reordering the rows and
-          columns of the original covariance matrix into that exact leaf
-          order is "quasi-diagonalization": it doesn't literally diagonalize
-          the matrix (off-diagonal entries are still there), but it pushes
-          the largest correlations toward the diagonal in contiguous blocks —
-          similar assets end up sitting next to each other, and dissimilar
-          ones end up far apart. This single reordering step is what makes
-          Stage 3 tractable: it turns "allocate across N assets with an
-          arbitrary correlation structure" into "allocate across a tree of
-          nested, mostly-internally-correlated blocks."
-        </p>
+    The tree puts its leaves in a natural order. List the rows and columns of the covariance matrix in that order. No value changes, but similar assets now sit next to each other, so the large correlations gather in blocks near the diagonal. That is why it is called "quasi-diagonalization".
+  </p>
 
         <div class="tl-eli5">
           <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-          <p>This step doesn't change any of the actual numbers — it just re-seats everyone at a dinner table so that people who get along best (are most correlated) end up sitting next to each other, instead of scattered randomly around the room. Nobody changed; the seating chart just got smarter, which makes the next step much easier.</p>
+          <p>
+    It is like a new seating plan for a dinner. Nobody changes, but the people who get on best now sit together instead of being scattered around the room. That makes the next step much easier.
+  </p>
         </div>
       </div>
     </div>
@@ -274,15 +225,8 @@
       <div class="tl-step-body">
         <h4>Recursive bisection — split the tree, weight each half by inverse variance</h4>
         <p>
-          Starting at the root of the dendrogram, recursively split each
-          cluster into its two immediate sub-clusters (exactly the two
-          branches that merged last, read backwards) and divide that
-          cluster's current weight allocation between them in inverse
-          proportion to each sub-cluster's own variance — the same
-          risk-parity intuition from the previous lesson, just applied one
-          binary split at a time instead of to all \(N\) assets
-          simultaneously:
-        </p>
+    Start at the top of the tree with 100% of the weight. At each fork, divide it between the two branches, giving the calmer one more. \(V_1\) and \(V_2\) are the variances of the two branches:
+  </p>
         <div class="tl-math">\[ \alpha_1 = 1 - \frac{V_1}{V_1+V_2}, \qquad \alpha_2 = 1-\alpha_1 = \frac{V_1}{V_1+V_2} \]</div>
         <div class="tl-eq-break">
           <div class="tl-eq-chip c1"><code>V₁, V₂</code><span>the two sub-clusters' own variances (each computed via inverse-variance weighting of its members — a small, well-conditioned calculation)</span></div>
@@ -290,39 +234,10 @@
           <div class="tl-eq-chip c3"><code>sign</code><span>the lower-variance sub-cluster always gets the larger share, by construction</span></div>
         </div>
         <p>
-          Recurse down both branches, all the way to individual assets, and
-          each asset ends up with a final weight equal to the product of
-          every split fraction along its own path from the root — the
-          cascading structure the worked example below computes explicitly.
-          At no point in this stage does the algorithm invert the full
-          covariance matrix; every calculation is either a small
-          sub-cluster's inverse-variance weighting or a one-number split
-          between two already-computed cluster variances.
-        </p>
+    Repeat down to single assets. Each asset's final weight is the product of all the splits on its path from the top. The full covariance matrix is never inverted. To keep the sums short, this lesson uses only the variances inside each branch and splits at the tree's own forks. López de Prado's published version also uses the correlations inside each branch, and cuts the ordered list in half each time, so its weights come out somewhat different.
+  </p>
 
-        <div class="tl-eli5">
-          <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-          <p>Picture splitting an inheritance between two siblings, but the calmer, more financially stable sibling gets a bigger share and the more volatile, unpredictable one gets less. Now repeat that same "calmer one gets more" rule at every fork in the family tree, all the way down to individual people, until everyone ends up with their final amount.</p>
-        </div>
       </div>
-    </div>
-  </div>
-
-  <div class="tl-formula-parts">
-    <div class="tl-fp blue">
-      <div class="tl-fp-term">d_ij = √(½(1-ρᵢⱼ))</div>
-      <div class="tl-fp-name">Stage 1 — distance</div>
-      <div class="tl-fp-desc">Turns correlation into a proper distance metric so a dendrogram can be built</div>
-    </div>
-    <div class="tl-fp amber">
-      <div class="tl-fp-term">reorder by leaf order</div>
-      <div class="tl-fp-name">Stage 2 — quasi-diagonalize</div>
-      <div class="tl-fp-desc">Similar assets end up adjacent in the matrix, no values change</div>
-    </div>
-    <div class="tl-fp green">
-      <div class="tl-fp-term">α = 1 - V₁/(V₁+V₂)</div>
-      <div class="tl-fp-name">Stage 3 — bisect</div>
-      <div class="tl-fp-desc">Split each cluster's weight between its two halves, lower-variance half gets more</div>
     </div>
   </div>
 
@@ -385,21 +300,11 @@
       <text x="310" y="62" fill="var(--purple)" font-size="9.5" text-anchor="middle">root: 0.72</text>
     </svg>
     <div class="tl-legend">
-      <span><i style="background:var(--blue)"></i>"Risk-on" bloc — EURUSD, GBPUSD, AUDUSD cluster together first (low distance, high correlation)</span>
-      <span><i style="background:var(--amber)"></i>"Safe-haven" bloc — USDJPY, USDCHF cluster together separately</span>
-      <span><i style="background:var(--purple)"></i>Root merge — the two blocs only join at the highest distance, i.e. lowest cross-bloc correlation</span>
-    </div>
+    <span><i style="background:var(--blue)"></i>"Risk-on" bloc: EURUSD, GBPUSD and AUDUSD</span> <span><i style="background:var(--amber)"></i>"Safe-haven" bloc: USDJPY and USDCHF</span> <span><i style="background:var(--purple)"></i>Root: the two blocs join last, at the largest distance</span>
+  </div>
     <div class="tl-chart-caption">
-      Built from a single, self-consistent 5×5 correlation matrix via
-      single-linkage clustering: EURUSD/GBPUSD merge first (\(\rho=0.80\)),
-      then USDJPY/USDCHF (\(\rho=0.65\)); AUDUSD then joins the first pair
-      (\(\rho\approx0.5\) to each); the two blocs merge last, at the root, at
-      the basket's lowest cross-bloc correlations (roughly \(\rho\approx
-      -0.1\) to \(-0.2\)). Quasi-diagonalizing the covariance matrix means
-      reading its rows/columns in exactly this leaf order — EURUSD, GBPUSD,
-      AUDUSD, USDJPY, USDCHF — so the two blocs form visible, contiguous
-      blocks instead of being scattered through an arbitrarily-ordered matrix.
-    </div>
+    The height of each join is the distance. EURUSD and GBPUSD join first (\(\rho=0.80\)), then USDJPY and USDCHF (\(\rho=0.65\)). AUDUSD then joins the first pair (\(\rho\approx0.5\) to each). The two blocs, which are slightly negatively correlated, join last, at the root. The tree uses single linkage: the distance between two groups is the distance between their closest members. Stage 2 lists the matrix in this order: EURUSD, GBPUSD, AUDUSD, USDJPY, USDCHF.
+  </div>
   </div>
 
   <div class="tl-box example">
@@ -407,23 +312,16 @@
     <div class="tl-box-label">Worked example</div>
     <h3>Recursive bisection down the same tree</h3>
     <p>
-      Give the same five pairs illustrative annualized volatilities —
-      EURUSD 8%, GBPUSD 9%, AUDUSD 11%, USDJPY 7%, USDCHF 6% — and cascade
-      weight down the dendrogram above, splitting at each merge in inverse
-      proportion to each side's variance (Stage 3's \(\alpha\) formula,
-      using each cluster's inverse-variance-weighted variance as \(V\)).
-    </p>
+    Give the five pairs illustrative yearly volatilities: EURUSD 8%, GBPUSD 9%, AUDUSD 11%, USDJPY 7%, USDCHF 6%. Now split the weight down the tree above with the Stage 3 formula. Each cluster's variance is \(V = 1/\sum_i (1/\sigma_i^2)\), as in the build-up.
+  </p>
     <div class="tl-steps">
       <div class="tl-step">
         <div class="tl-step-num">1</div>
         <div class="tl-step-body">
           <h4>Root split — the two blocs</h4>
           <p>
-            Bloc-left {EURUSD, GBPUSD, AUDUSD} has inverse-variance-weighted
-            variance \(V_L = 0.00276\); bloc-right {USDJPY, USDCHF} has
-            \(V_R = 0.00208\). The lower-variance bloc gets more weight:
-            \(\alpha_L = 1 - V_L/(V_L+V_R) = 0.429\), \(\alpha_R = 0.571\).
-          </p>
+    The left bloc {EURUSD, GBPUSD, AUDUSD} has \(V_L = 0.00276\); the right bloc {USDJPY, USDCHF} has \(V_R = 0.00208\). The calmer one gets more: \(\alpha_L = 1 - V_L/(V_L+V_R) = 0.429\), \(\alpha_R = 0.571\).
+  </p>
         </div>
       </div>
       <div class="tl-step">
@@ -431,12 +329,8 @@
         <div class="tl-step-body">
           <h4>Left bloc splits into {EURUSD, GBPUSD} and {AUDUSD}</h4>
           <p>
-            \(V_{EG}=0.00358\), \(V_A=0.0121\) (AUDUSD alone, so its cluster
-            variance is just its own). \(\alpha_{EG} = 1 -
-            0.00358/(0.00358+0.0121) = 0.772\), \(\alpha_A = 0.228\). Of the
-            bloc's 0.429 total: {EURUSD,GBPUSD} get \(0.772\times0.429=0.331\),
-            AUDUSD gets \(0.228\times0.429=0.098\).
-          </p>
+    \(V_{EG}=0.00358\) for the pair, and \(V_A=0.0121\) for AUDUSD alone. \(\alpha_{EG} = 1 - 0.00358/(0.00358+0.0121) = 0.772\), \(\alpha_A = 0.228\). Of the bloc's 0.429, {EURUSD,GBPUSD} get \(0.772\times0.429=0.331\) and AUDUSD gets \(0.228\times0.429=0.098\).
+  </p>
         </div>
       </div>
       <div class="tl-step">
@@ -453,15 +347,8 @@
       </div>
     </div>
     <p>
-      Final HRP weights: <strong>EURUSD 18.5%, GBPUSD 14.6%, AUDUSD 9.8%,
-      USDJPY 24.2%, USDCHF 32.9%</strong> (sums to 100%, rounding). Notice
-      the two lowest-volatility pairs (USDCHF, EURUSD) end up with the two
-      largest weights within their respective blocs, and the safe-haven bloc
-      as a whole outweighs the risk-on bloc (57.1% vs. 42.9%) because it has
-      the lower combined variance — every split is a small, two-way,
-      well-conditioned calculation; the full 5×5 covariance matrix was never
-      inverted at any point.
-    </p>
+    Final weights: <strong>EURUSD 18.5%, GBPUSD 14.6%, AUDUSD 9.8%, USDJPY 24.2%, USDCHF 32.9%</strong>. The calmest pair in each bloc (EURUSD, USDCHF) gets that bloc's largest weight. The safe-haven bloc gets more than the risk-on bloc (57.1% against 42.9%) because its combined variance is lower.
+  </p>
   </div>
 
   <div class="tl-box example">
@@ -469,13 +356,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>The same recursive bisection, live — change any volatility below</h3>
     <p>
-      Starts on the worked example's exact volatilities and the same fixed
-      tree ({EURUSD,GBPUSD,AUDUSD} vs. {USDJPY,USDCHF}, then splitting again
-      at each merge). Edit any pair's volatility and every split down the
-      tree — each \(\alpha\), and all five final weights — recalculates
-      instantly, using each cluster's inverse-variance-weighted variance as
-      \(V\), exactly as in Stage 3.
-    </p>
+    Starts on the worked example, with the tree fixed. Change any volatility and every split \(\alpha\) and all five weights update.
+  </p>
     <div class="tl-predict" data-answer="2.6" data-tol="0.6" data-unit="%">
       <div class="tl-predict-q"><strong>Predict first.</strong> AUDUSD runs at 11% volatility and ends with 9.8% of the basket. Double its volatility to 22%, everything else unchanged. What final weight does HRP give AUDUSD now? Lock in a guess, then type 22 into "AUDUSD vol" below to check.</div>
       <div class="tl-predict-reveal"><p><strong>About 2.6%.</strong> Doubling the volatility quadruples the variance, to 0.0484. Inside the risk-on bloc the split moves from 0.772 / 0.228 to about 0.931 / 0.069, and the bloc itself now looks riskier, so it gets only 38.4% at the root instead of 42.9%. \(0.384 \times 0.069 \approx 0.026\). Weights fall with variance, not volatility, and the change ripples up the tree. Now try 6% for AUDUSD instead and watch it become the bloc's biggest weight.</p></div>
@@ -534,27 +416,11 @@
     <div class="tl-box-label">Real-world trading scenario</div>
     <h3>A 12-pair G10 basket with two obvious currency blocs</h3>
     <p>
-      Consider a basket of 12 G10 crosses built to express a broad
-      dollar-strength or dollar-weakness view — commodity-bloc pairs (AUD,
-      NZD, CAD crosses) that tend to move together on risk sentiment, and a
-      separate safe-haven/funding bloc (JPY, CHF crosses) that tends to move
-      the other way in the same risk episodes, plus a scattering of
-      European crosses somewhere in between. A naive mean-variance
-      optimizer fed this basket's full covariance matrix is working with a
-      matrix that has several near-duplicate rows (multiple pairs carrying
-      almost the same commodity-bloc signal) — exactly the ill-conditioned
-      structure that makes \(\Sigma^{-1}\) numerically unreliable and prone
-      to wild, unstable weight swings from tiny estimation noise.
-    </p>
+    Take 12 G10 crosses that express a view on the dollar. The commodity pairs (AUD, NZD, CAD) tend to move together. The safe-haven pairs (JPY, CHF) tend to move the other way in the same episodes. European crosses sit in between. Several rows of the covariance matrix are almost copies, which is just when \(\Sigma^{-1}\) becomes unreliable and weights swing wildly.
+  </p>
     <p>
-      HRP handles the same basket by first discovering the commodity-bloc
-      and safe-haven clusters automatically from the correlation-distance
-      dendrogram (no one needs to hand-label which pairs "belong" together),
-      then allocating top-down: how much to the commodity bloc as a whole
-      versus the safe-haven bloc as a whole, then how much to each pair
-      within its own bloc — every one of those decisions a small, two-way
-      split, never a single fragile inversion of the full 12×12 matrix.
-    </p>
+    HRP finds the two blocs from the tree, with no hand-labelling. It decides how much each bloc gets, then how much each pair gets within its bloc. Every decision is a small two-way split, never one inversion of the 12×12 matrix.
+  </p>
   </div>
 
   <!-- WB:hierarchical_risk_parity:START -->
@@ -566,38 +432,21 @@
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>It actually happened: autumn 2008, when the blocs became one bet each</h2>
   <p>
-    López de Prado's paper opens with a problem he called <em>Markowitz's curse</em>: the more correlated the assets,
-    the more a portfolio needs diversifying, and the more unstable the inverse-covariance solution becomes. That is a
-    statement about crises, because crises are when correlations jump. Autumn 2008 in currency markets shows both
-    halves of the curse, and the shape of the tree this lesson builds, in a few weeks.
+    López de Prado's paper describes <em>Markowitz's curse</em>: the more correlated the assets, the more you need to diversify, and the less stable the inverse-covariance answer becomes. Correlations jump in a crisis, so that is when the curse bites. Autumn 2008 in currencies shows it.
   </p>
 
   <div class="tl-story" id="story-1">
     <div class="tl-story-label">It actually happened</div>
     <h3>September–October 2008: the carry unwind sorts G10 into two blocs</h3>
     <p>
-      Going into 2008, a popular trade was to borrow in low-yielding currencies, mainly the yen and the Swiss franc, and
-      hold high-yielding ones such as the Australian and New Zealand dollars. A book of several high-yielders funded in
-      several low-yielders looked diversified: different countries, different central banks, different economies.
-      Measured on the calm years before, their correlations were positive but well short of one.
-    </p>
+    Before 2008 a popular trade was to borrow in low-yielding currencies, mainly the yen and the Swiss franc, and hold high-yielding ones such as the Australian and New Zealand dollars. A book of several of these looked diversified: different countries, different central banks. In the calm years their correlations were positive but well short of one.
+  </p>
     <p>
-      After Lehman Brothers failed on 15 September 2008, funding dried up and investors facing losses and margin calls
-      unwound carry positions together. The high-yielders fell as one block: AUD/USD dropped by more than a third
-      between its July high and late October. The yen rose sharply against almost everything. (The funding side of the
-      same weeks, where covered interest parity broke, is in <a href="interest-rate-parity.html">Interest Rate
-      Parity</a>.) Within each bloc, correlations rose toward one, so the rows of the covariance matrix for the
-      high-yielders became close to duplicates of each other. A basket of five "different" carry trades had become, for
-      risk purposes, one carry trade.
-    </p>
+    After Lehman Brothers failed on 15 September 2008, funding dried up and investors facing margin calls sold carry positions together. AUD/USD dropped by more than a third between its July high and late October. The yen rose sharply against almost everything. (For the funding side of those weeks, see <a href="interest-rate-parity.html">Interest Rate Parity</a>.) Correlations within each bloc rose toward one. Five "different" carry trades had become one.
+  </p>
     <p style="margin-bottom:0">
-      This is exactly the regime this lesson is built for, and it cuts both ways. A covariance matrix with
-      near-duplicate rows is close to singular, so any allocator that inverts it is least reliable exactly when the
-      allocation matters most. At the same time the tree became <em>easier</em> to read: within-bloc distances
-      \(d_{ij}=\sqrt{\tfrac12(1-\rho_{ij})}\) shrank toward zero and the risk-on and safe-haven blocs pulled apart, which
-      is the structure HRP's recursive bisection allocates across. The catch is the order of events. The tree an
-      allocator held in August was estimated on calm data, before the blocs had tightened.
-    </p>
+    So any allocator that inverted the matrix was least reliable just when it mattered most. The tree, meanwhile, became <em>easier</em> to read: distances \(d_{ij}=\sqrt{\tfrac12(1-\rho_{ij})}\) within each bloc shrank toward zero and the two blocs pulled apart. The catch is timing. The tree you held in August was built on calm data.
+  </p>
   </div>
 
   <div class="tl-chain">
@@ -607,24 +456,19 @@
     <div class="tl-chain-arrow">→</div>
     <div class="tl-chain-link"><b>Correlations</b>High-yielders move almost as one; the yen moves against all of them</div>
     <div class="tl-chain-arrow">→</div>
-    <div class="tl-chain-link concept"><b>★ This lesson · Markowitz's curse</b>Near-duplicate rows make \(\Sigma\) close to singular: inverse-covariance weights are least reliable just as the blocs sharpen</div>
+    <div class="tl-chain-link concept">
+    <b>★ This lesson · Markowitz's curse</b>Near-duplicate rows make \(\Sigma\) close to singular, so inverse-covariance weights are least reliable just as the blocs sharpen
+  </div>
     <div class="tl-chain-arrow">→</div>
     <div class="tl-chain-link end"><b>Outcome</b>"Diversified" carry baskets lose as one bet; AUD/USD down more than a third in about three months</div>
   </div>
   <p>
-    The link marked ★ is this lesson's concept: the problem HRP was designed around. It does not say HRP would have
-    made money in 2008. It says the instability HRP avoids is real, and that it peaks in the same weeks correlation goes
-    to one.
+    ★ marks this lesson's concept. The episode does not say HRP would have made money in 2008. It says the instability HRP avoids is real, and that it is worst when correlations go to one.
   </p>
 
   <h3>Where the textbook version breaks</h3>
   <p>
-    HRP avoids the matrix inversion, not the estimation. Its tree, its leaf order and every split's inverse variance are
-    read from a correlation matrix estimated on past data, and in 2008 that matrix changed within weeks: within-bloc
-    correlations rose toward one and volatilities jumped several-fold. A tree built in the calm would have grouped the
-    blocs roughly right but weighted them on calm variances, so the high-yield bloc, the one about to fall, would have
-    looked cheaper in risk terms than it was. Correlation-distance also assumes a single linear correlation describes
-    each pair, when in a crisis the relationship in the tail is what matters.
+    HRP avoids the inversion, not the estimation. The tree and every split come from past data, and in 2008 correlations and volatilities changed within weeks. A tree built in the calm would have grouped the blocs roughly right. But it would have used calm variances, so the high-yield bloc, the one about to fall, would have looked safer than it was. One correlation per pair also says little about how assets behave in extreme moves.
   </p>
 
   <!-- DESK:START -->
@@ -638,30 +482,11 @@
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-    HRP is used in practice specifically as an alternative to mean-variance
-    optimization on baskets where the covariance matrix is expected to be
-    poorly conditioned — large, highly correlated universes (broad equity
-    universes, credit baskets, or an FX universe with several currencies
-    sharing common blocs) where a literal matrix inversion is either
-    numerically unreliable or produces weights that swing dramatically
-    between re-estimation periods. López de Prado's own reported result,
-    stated here as the source's claim rather than an independently confirmed
-    one, is that HRP's out-of-sample performance is more robust than
-    mean-variance optimization or naive risk parity specifically <em>because
-    of</em> that ill-conditioning avoidance — HRP is designed to degrade
-    gracefully as correlation increases, where matrix inversion degrades
-    catastrophically.
+    HRP is used instead of mean-variance optimization on large, highly correlated sets of assets, such as shares, credit, or currencies that fall into blocs. There, inversion is unreliable or gives weights that swing from one update to the next. López de Prado reports that HRP is more robust out of sample than mean-variance optimization or simple risk parity <em>because</em> it avoids that problem. That is his result, not one confirmed here.
   </p>
   <!-- DESK:START -->
   <p>
-    <strong>This repo has not independently validated that OOS advantage on
-    its own instrument universe.</strong> The claim above is reported
-    honestly as López de Prado's published result — a real, peer-reviewed
-    finding worth knowing — not as something this project has re-tested and
-    confirmed. Whether HRP actually outperforms simpler alternatives on this
-    project's own FX basket, with its own realized correlation structure and
-    costs, is an open empirical question, not a settled one just because the
-    original paper reported a positive result on its own dataset.
+    <strong>This repo has not tested that advantage on its own instruments.</strong> It is a real, peer-reviewed finding. Whether HRP beats simpler methods on this project's FX basket, with its own costs, is an open question.
   </p>
   <!-- DESK:END -->
 
@@ -669,17 +494,23 @@
     <div class="tl-icard">
       <div class="tl-icon-badge blue">🌳</div>
       <h4>Tree clustering</h4>
-      <p>Correlation-distance hierarchical clustering builds the dendrogram — the same distance idea a correlation-network/MST read uses to turn correlation into a graph.</p>
+      <p>
+    Turns correlations into distances and builds the tree.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">🔲</div>
       <h4>Quasi-diagonalization</h4>
-      <p>Reordering by leaf order, no values change — just makes the block structure visible and the next stage tractable.</p>
+      <p>
+    Lists the matrix in tree order, so similar assets sit together.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">✂️</div>
       <h4>Recursive bisection</h4>
-      <p>Top-down, inverse-variance splitting at every branch — small, well-conditioned sub-problems all the way down, never one full-matrix inversion.</p>
+      <p>
+    Splits the weight at every fork, giving the calmer side more.
+  </p>
     </div>
   </div>
 
@@ -688,39 +519,17 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where HRP goes wrong in practice</h3>
     <p>
-      <strong>The choice of linkage method changes the tree.</strong> This
-      lesson uses single linkage (cluster distance = the closest pair between
-      two clusters) because it's the simplest to compute by hand, but
-      complete linkage, average linkage, or Ward's method can all produce a
-      meaningfully different dendrogram from the exact same correlation
-      matrix — "the" clustering is not unique, and the resulting weights
-      depend on that choice.
-    </p>
+    <strong>Forgetting that the tree depends on your method.</strong> This lesson uses single linkage because it is the easiest by hand. Complete linkage, average linkage or Ward's method can give a different tree, and different weights, from the same correlations.
+  </p>
     <p>
-      <strong>Still ignores expected returns entirely.</strong> Like plain
-      risk parity, HRP has no mechanism for expressing a genuine view that
-      one asset's expected return is better than another's — it allocates
-      purely on the correlation/variance structure, all the way down the
-      tree, and gives up the same information the previous lesson's risk
-      parity gives up, for the same reason.
-    </p>
+    <strong>Expecting it to use your views.</strong> Like plain risk parity, HRP ignores expected returns. It has no way to say one asset looks better than another.
+  </p>
     <p>
-      <strong>The correlation matrix itself is still an estimate.</strong>
-      Avoiding matrix <em>inversion</em> instability doesn't avoid
-      correlation <em>estimation</em> instability — the dendrogram, the
-      quasi-diagonal ordering, and every split's inverse-variance weighting
-      all depend on a correlation matrix that was itself estimated from a
-      finite, noisy sample, and can look different on the next re-estimation
-      window.
-    </p>
+    <strong>Thinking the estimates no longer matter.</strong> The tree, the order and every split come from a finite, noisy sample. They can look different at the next update.
+  </p>
     <p>
-      <strong>The claimed OOS advantage is the source's own result, not an
-      independently re-proven one.</strong> Treat "HRP beats mean-variance
-      OOS on ill-conditioned matrices" the way this whole site treats every
-      other backtested claim: real, published, worth knowing<!-- DESK:START --> — and not yet
-      confirmed on this project's own data until it's actually been tested
-      here, with real costs and a genuine out-of-sample split<!-- DESK:END -->.
-    </p>
+    <strong>Treating the out-of-sample advantage as proven.</strong> It is a published result, worth knowing<!-- DESK:START -->, but not confirmed on this project's own data, with real costs and a genuine out-of-sample split<!-- DESK:END -->.
+  </p>
   </div>
 
   <div class="tl-drill" data-date="2008-09">
@@ -739,14 +548,30 @@
   <div class="tl-section-mark"><span>Section 05</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Mean-variance optimization needs \(\Sigma^{-1}\), and inversion gets numerically fragile as assets become more correlated.</strong> This is a mechanical fragility, separate from and additional to the expected-return fragility the Markowitz lesson covers.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>HRP runs in three stages — cluster, reorder, bisect — and never inverts the full covariance matrix at any of them.</strong> Every calculation is a small, well-conditioned sub-problem.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The correlation-distance metric \(d_{ij}=\sqrt{0.5(1-\rho_{ij})}\) is what turns a correlation matrix into something a standard clustering algorithm can use.</strong> Same idea a correlation-network/MST view uses.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Recursive bisection allocates by inverse cluster variance at every split.</strong> The lower-variance side of each split always receives the larger share, cascading down to a final weight per asset.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>The claimed OOS robustness advantage is López de Prado's own reported result, not independently re-confirmed here.</strong><!-- DESK:START --> This repo has not tested HRP against alternatives on its own instrument universe.<!-- DESK:END --></span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>The dendrogram is not unique.</strong> Different linkage methods (single, complete, average, Ward) can produce meaningfully different trees, and therefore different final weights, from the identical correlation matrix.</span></div>
-    <!-- DESK:START --><div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>Not built or validated in this repo.</strong> Every strategy here is single-instrument; a clustering-based allocator would be genuinely new infrastructure, untested on this project's data.</span></div><!-- DESK:END -->
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Markowitz's curse peaks in a crisis (autumn 2008).</strong> The carry unwind made high-yielding currencies move almost as one, so \(\Sigma\) went close to singular just as allocation mattered most. HRP avoids that inversion but not the estimation: its tree and variances were still read from calm data.<!-- DESK:START --> Untested on this desk's FX universe.<!-- DESK:END --></span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Inverting \(\Sigma\) gets fragile as assets become more correlated.</strong> This is separate from the expected-return problem in the Markowitz lesson.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>HRP has three stages: cluster, reorder, split.</strong> None of them inverts the full covariance matrix.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>\(d_{ij}=\sqrt{0.5(1-\rho_{ij})}\) turns correlation into distance,</strong> which is what clustering needs.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>At every fork the calmer side gets more.</strong> The final weight is the product of the splits down the path.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>The out-of-sample advantage is López de Prado's own reported result, not re-confirmed here.</strong><!-- DESK:START --> This repo has not tested HRP against alternatives on its own instrument universe.<!-- DESK:END --></span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>The tree is not unique.</strong> Another linkage method can give different weights from the same correlations.</span>
+  </div>
+    <!-- DESK:START --><div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>Not built or validated in this repo.</strong> Every strategy here is single-instrument, so a clustering allocator would be new and untested.</span>
+  </div><!-- DESK:END -->
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Markowitz's curse is worst in a crisis.</strong> In autumn 2008 high-yielding currencies moved almost as one. HRP avoids the inversion, but its tree and variances were still read from calm data.<!-- DESK:START --> Untested on this desk's FX universe.<!-- DESK:END --></span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 06</span></div>
@@ -754,46 +579,52 @@
   <details class="tl-quiz">
     <summary>Q1. Why does mean-variance optimization become more numerically fragile as a basket's assets become more correlated, even setting the expected-return problem aside entirely?</summary>
     <div class="tl-answer">
-      The optimizer needs \(\Sigma^{-1}\), and matrix inversion is unreliable when a matrix is close to singular — which happens as its rows/columns become close to linear combinations of each other. Highly correlated assets produce almost-duplicate rows in the covariance matrix, pushing it toward exactly that near-singular, ill-conditioned regime, where small estimation errors in the covariance matrix get amplified into large, unstable changes in the inverted result and therefore in the optimal weights.
-    </div>
+    The optimizer needs \(\Sigma^{-1}\). Highly correlated assets give the covariance matrix rows that are almost copies of each other, so it is close to singular and nearly has no inverse. Small estimation errors then become large, unstable changes in the weights.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. Why is \(d_{ij}=\sqrt{0.5(1-\rho_{ij})}\) needed before clustering, instead of clustering directly on the correlation values?</summary>
     <div class="tl-answer">
-      Standard hierarchical clustering algorithms are built around a distance metric — a number that gets larger the more dissimilar two things are, and that satisfies basic distance properties (non-negative, zero only for identical items). Correlation runs the opposite direction (larger means more similar, not less) and isn't itself a proper distance metric. The transform flips this: perfectly correlated assets (\(\rho=1\)) map to distance 0, perfectly anti-correlated assets (\(\rho=-1\)) map to distance 1, and the result behaves like a genuine distance a clustering algorithm can consume directly.
-    </div>
+    Clustering needs a number that gets larger as two things become less alike. Correlation does the opposite. The formula flips it: \(\rho=1\) gives a distance of 0 and \(\rho=-1\) gives 1. The result behaves like a true distance.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. What does quasi-diagonalization actually change about the covariance matrix, and what does it leave unchanged?</summary>
     <div class="tl-answer">
-      It changes only the order in which rows and columns are listed — reordering them to match the dendrogram's leaf order. It changes none of the underlying covariance values themselves. The effect of the reordering is that assets belonging to the same cluster end up adjacent to each other in the matrix, so the large correlations end up visually and computationally grouped into contiguous blocks near the diagonal, instead of scattered arbitrarily through the matrix — which is what makes the next stage's block-by-block, top-down allocation tractable.
-    </div>
+    It changes only the order of the rows and columns, to match the leaves of the tree. The covariance values stay the same. Similar assets end up next to each other, so large correlations form blocks near the diagonal, ready for the top-down split.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. In the recursive bisection formula \(\alpha_1 = 1 - V_1/(V_1+V_2)\), why does the lower-variance cluster always end up with the larger share?</summary>
     <div class="tl-answer">
-      If \(V_1\) is small relative to \(V_2\), the ratio \(V_1/(V_1+V_2)\) is small, so \(\alpha_1 = 1 - (\text{small number})\) is close to 1 — cluster 1 gets nearly all the parent's weight. If \(V_1\) is large relative to \(V_2\), the ratio approaches 1, so \(\alpha_1\) approaches 0 — cluster 1 gets almost none of the weight. The formula is constructed so that whichever side has less variance (is "calmer") receives more weight, the same risk-parity-style logic as equal risk contribution, just applied one binary split at a time instead of across all assets simultaneously.
-    </div>
+    If \(V_1\) is small compared with \(V_2\), then \(V_1/(V_1+V_2)\) is small and \(\alpha_1\) is close to 1. If \(V_1\) is large, \(\alpha_1\) is close to 0. So the calmer side always gets more. It is the risk-parity idea applied to two branches at a time.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. In the worked example, why does the {USDJPY, USDCHF} bloc receive a larger total weight (57.1%) than the {EURUSD, GBPUSD, AUDUSD} bloc (42.9%), even though it contains only two assets versus three?</summary>
     <div class="tl-answer">
-      The root-level split is decided purely by each bloc's own combined variance, not by how many assets it contains. The {USDJPY, USDCHF} bloc's inverse-variance-weighted variance (0.00208) is lower than the {EURUSD, GBPUSD, AUDUSD} bloc's (0.00276), so per the bisection formula the lower-variance bloc receives the larger share of the root's weight — the number of members in each bloc plays no direct role in that particular split.
-    </div>
+    The top split looks only at each bloc's combined variance. The {USDJPY, USDCHF} bloc has 0.00208 and the {EURUSD, GBPUSD, AUDUSD} bloc has 0.00276, so the safe-haven bloc is calmer and gets more. The number of assets plays no direct part in the formula.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q6. Why is "HRP is more robust out-of-sample than mean-variance optimization" described in this lesson as a claim rather than a settled fact?</summary>
     <div class="tl-answer">
-      Because it is López de Prado's own reported empirical result from his 2016 paper's own dataset and setup — a real, peer-reviewed finding<!-- DESK:START -->, but one that has not been independently re-tested on this repo's own instrument universe, with this repo's own costs and a genuine in-sample/out-of-sample split<!-- DESK:END -->. A published result being real and worth knowing is not the same as it having been confirmed to hold here; this site's own discipline treats every backtested claim, including a well-cited academic one, as needing its own OOS test before being trusted for this specific use case.
-    </div>
+    It is López de Prado's own result, from his own data and setup in the 2016 paper. It is a real, peer-reviewed finding<!-- DESK:START -->, but it has not been re-tested on this repo's own instruments, with its own costs and a genuine in-sample/out-of-sample split<!-- DESK:END -->. A published result still needs its own out-of-sample test before you rely on it for a different use.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Marcos López de Prado, "Building Diversified Portfolios that Outperform Out-of-Sample," <em>Journal of Portfolio Management</em>, 42(4), 59-69, 2016 — the original HRP paper: the source of the three-stage algorithm and its OOS claims described (and flagged as unvalidated here) throughout this lesson.</li>
-    <li>Marcos López de Prado, <em>Advances in Financial Machine Learning</em>, Wiley, 2018 — a fuller treatment of HRP alongside related clustering-based portfolio techniques, from the same author.</li>
-    <li>Thomas Raffinot, "Hierarchical Clustering-Based Asset Allocation," <em>Journal of Portfolio Management</em>, 44(2), 2017 — an independent follow-up exploring alternative linkage methods and clustering choices referenced in the Common Pitfalls section above.</li>
+    <li>
+    Marcos López de Prado, "Building Diversified Portfolios that Outperform Out-of-Sample," <em>Journal of Portfolio Management</em>, 42(4), 59-69, 2016: the original HRP paper and the source of the out-of-sample claim.
+  </li>
+    <li>
+    Marcos López de Prado, <em>Advances in Financial Machine Learning</em>, Wiley, 2018: a fuller treatment by the same author.
+  </li>
+    <li>
+    Thomas Raffinot, "Hierarchical Clustering-Based Asset Allocation," <em>Journal of Portfolio Management</em>, 44(2), 2017: an independent follow-up on other linkage methods.
+  </li>
   </ul>
   </details>
 

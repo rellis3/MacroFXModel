@@ -17,13 +17,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Applied Statistics &amp; Validation · Lesson 7 of 7</div>
   <h1 class="tl-title">Bootstrapping &amp; Monte Carlo Simulation</h1>
-  <p class="tl-dek">Two ways to manufacture "many possible outcomes" out of a single dataset — and the one, easy-to-miss reason neither one tells you whether a signal will work on data it has never seen.</p>
+  <p class="tl-dek">
+    Two ways to turn one dataset into many possible outcomes, and why neither can tell you whether a signal will work on data it has never seen.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT<!-- DESK:START --> — formalizes a validation discipline used throughout this project; the bootstrap and block bootstrap already run in js/backtestStats.js and js/statsCore.js<!-- DESK:END --></span>
-    <span>~27 min read</span>
+    <span>~18 min read</span>
     <span>Prereqs: Probability &amp; Random Variables primer</span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -40,12 +41,22 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>The bootstrap resamples your one real dataset with replacement, thousands of times, to approximate the sampling distribution of a statistic (a Sharpe ratio, a mean, a max drawdown) with no assumption about its shape.</li>
-      <li>For time series (volatility clustering, serial correlation), a plain bootstrap shuffles that structure away and understates uncertainty — the block bootstrap resamples contiguous blocks instead, so short-term dependence survives in the resample.</li>
-      <li>Monte Carlo simulation is a different move: fit a parametric model (GARCH, GBM) to the data and generate brand-new synthetic paths from it, rather than resampling real observations.</li>
-      <li>Both tools only describe what's plausible given what you already have — the one sample, or a model fitted to that sample — never what would happen against market conditions that sample never contained.</li>
-      <li><!-- DESK:START -->As this project's own working philosophy states: <!-- DESK:END -->"Don't let Monte Carlo stand in for OOS. Resampling from a strategy's own realized return distribution shows the range of outcomes consistent with that mean/std — it says nothing about whether the signal generalizes to data it hasn't seen. It's a legitimate expectation-setting tool; label it as that, not as robustness evidence."</li>
-      <li>How it reached trading: Boyle (1977) brought Monte Carlo into option pricing, and Brock, Lakonishok &amp; LeBaron (1992) and White's Reality Check (2000) made the bootstrap the standard way to test trading rules and put error bars on backtests.</li>
+      <li>
+    The bootstrap redraws your one real dataset, with replacement, thousands of times. The spread of the results shows how uncertain a statistic is (a mean, a Sharpe ratio, a max drawdown), with no assumption about its shape.
+  </li>
+      <li>
+    In time series, neighbouring days are linked. A plain bootstrap shuffles that away and understates uncertainty. The block bootstrap redraws whole runs of days, so short-term links survive.
+  </li>
+      <li>
+    Monte Carlo simulation is different: fit a model (GARCH, GBM) to the data, then generate brand-new made-up paths from it.
+  </li>
+      <li>
+    Both only describe what is plausible given the sample you already have. Neither says what happens in market conditions that sample never contained.
+  </li>
+      
+      <li>
+    In trading, Boyle (1977) brought Monte Carlo into option pricing, and Brock, Lakonishok &amp; LeBaron (1992) and White's Reality Check (2000) used the bootstrap to test trading rules.
+  </li>
     </ul>
   </div>
 
@@ -131,17 +142,7 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    A backtest produces exactly one number for "the Sharpe ratio" and exactly
-    one equity curve, computed from exactly one historical sample. That
-    immediately raises an honest question: if history had unfolded even
-    slightly differently — a few different trades, a slightly different
-    ordering of the same market moves — how much would that Sharpe ratio have
-    moved around? Bootstrapping and Monte Carlo simulation are the two
-    standard tools for answering variants of that question without needing a
-    second, independent dataset. They are genuinely useful, widely used in
-    finance, and completely legitimate techniques. They are also<!-- DESK:START -->, this
-    project's own house discipline states plainly,<!-- DESK:END --> not a substitute for
-    testing whether a signal generalizes:
+    A backtest gives you one Sharpe ratio (return per unit of risk) and one equity curve, from one stretch of history. What if history had gone slightly differently: a few different trades, or the same moves in another order? How much would that Sharpe ratio have changed? Bootstrapping and Monte Carlo simulation answer that kind of question without a second dataset. Both are useful and legitimate. But they are not a test of whether a signal works on new data (out of sample, or OOS). The rule<!-- DESK:START --> in this project's house discipline<!-- DESK:END --> is:
   </p>
   <p>
     <em>"Don't let Monte Carlo stand in for OOS. Resampling from a strategy's
@@ -151,16 +152,7 @@
     it as that, not as robustness evidence."</em>
   </p>
   <p>
-    <!-- DESK:START -->That sentence is asserted in this repo's house rules without derivation.
-    <!-- DESK:END -->This lesson is the from-scratch statistical explanation of exactly why
-    it's correct — what the bootstrap and Monte Carlo simulation each
-    mechanically do, what question each one actually answers, and why that
-    question is a different question from "does this signal have real,
-    generalizable edge."<!-- DESK:START --> The repo also already runs the mechanics: js/backtestStats.js
-    reports a bootstrap confidence interval on Sharpe and total return and a trade-order
-    Monte Carlo drawdown distribution, and js/statsCore.js provides a stationary
-    (Politis–Romano) block bootstrap. This lesson explains what those numbers can and
-    cannot tell you.<!-- DESK:END -->
+    This lesson shows why that rule is right: what each tool does, which question it answers, and why that is not the same as "does this signal have a real edge?"<!-- DESK:START --> The repo already runs both: js/backtestStats.js reports a bootstrap confidence interval on Sharpe and total return and a trade-order Monte Carlo drawdown distribution, and js/statsCore.js provides a stationary (Politis–Romano) block bootstrap.<!-- DESK:END -->
   </p>
 
   <div class="tl-box intuition">
@@ -168,42 +160,24 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>One bag of marbles, reached into many times — versus a dice machine run many times</h3>
     <p>
-      Imagine you have exactly one bag of marbles pulled from some larger,
-      unknown population, and you want to know how much the average marble
-      weight in "a bag like this" would bounce around if you'd happened to
-      draw a different bag. You don't have access to more bags. The
-      bootstrap's trick is to pretend your one bag <em>is</em> the population:
-      reach into it, pull out a marble, note its weight, put it back, and
-      repeat until you've "filled" a new bag the same size as the original.
-      Compute the average weight of that new bag. Do this thousands of times
-      and you get thousands of averages — a whole distribution of plausible
-      averages, built entirely out of the one bag you actually have. That's
-      the bootstrap, and the same idea applies word-for-word to a strategy's
-      historical trades: reach into your one set of realized trades, with
-      replacement, over and over, and see how much the Sharpe ratio (or the
-      mean, or the max drawdown) wobbles across those reaches.
-    </p>
+    You have one bag of marbles, taken from a larger supply you cannot see. How much would the average weight change if you had been given a different bag? You have no other bags, so you pretend this one <em>is</em> the whole supply. Pull out a marble, note its weight, put it back, and repeat until you have "filled" a new bag of the same size. Work out its average. Do this thousands of times and you have thousands of plausible averages. That is the bootstrap. For a strategy, the marbles are its past trades and the average can be a Sharpe ratio or a max drawdown.
+  </p>
     <p>
-      Monte Carlo simulation starts from a different place. Instead of
-      reaching into a bag of real observations, you build a small machine —
-      an assumed model, like a GARCH process or geometric Brownian motion,
-      fit with parameters estimated from your data — and you run that machine
-      thousands of times, each run generating a brand-new, entirely synthetic
-      path. Neither approach requires new, real, unseen data. That's exactly
-      their appeal, and exactly their limit: both describe what's plausible
-      <em>given what you already have</em> — the one sample, or the one fitted
-      model built from that sample — never what would happen against a market
-      condition that sample never contained.
-    </p>
+    Monte Carlo simulation starts elsewhere. You build a small machine: a model such as GARCH (volatility that comes in bursts) or geometric Brownian motion (GBM, a random walk for prices), with settings estimated from your data. Then you run it thousands of times, and each run makes a brand-new, made-up path. Neither method needs new real data. That is the appeal, and also the limit.
+  </p>
   </div>
 
   <div class="tl-origin">
   <div class="tl-origin-label">How it reached trading</div>
   <h3>One backtest, one path — how lucky was it?</h3>
   <div class="tl-origin-who">Monte Carlo into option pricing: Boyle, 1977 · bootstrap into trading-rule tests: Brock, Lakonishok &amp; LeBaron, 1992; White, 2000</div>
-  <p>A backtest is a single path through history. Its Sharpe ratio and maximum drawdown have no tidy standard-error formula, and an option whose payoff depends on the whole price path has no closed-form price. For both, traders needed a way to generate many plausible alternative paths.</p>
-  <p>Phelim Boyle (1977) brought Monte Carlo simulation into option pricing; it is now how desks value path-dependent exotics and run Monte Carlo VaR. Efron's 1979 bootstrap reached trading research when Brock, Lakonishok and LeBaron (1992) resampled returns to test whether technical trading rules beat what random-walk and GARCH-type null models produce. Sullivan, Timmermann and White (1999) and White's Reality Check (2000) extended it with block resampling to test the best of many rules after the search.</p>
-  <p>On a desk today the bootstrap puts confidence intervals on a strategy's Sharpe and drawdown, and Monte Carlo generates the stress paths behind risk limits and option prices.</p>
+  <p>
+    A backtest is one path through history. Its Sharpe ratio and maximum drawdown have no tidy error formula, and many options whose payoff depends on the whole price path have no simple price formula. For both, traders needed a way to generate many plausible paths.
+  </p>
+  <p>
+    Phelim Boyle (1977) brought Monte Carlo into option pricing. Desks now use it to value path-dependent options and for Monte Carlo VaR (an estimate of how bad a loss could be). Efron's 1979 bootstrap reached trading research when Brock, Lakonishok and LeBaron (1992) resampled returns to test whether technical trading rules beat what random-walk and GARCH-type models produce. Sullivan, Timmermann and White (1999) and White's Reality Check (2000) extended it, with block resampling, to test the best of many rules.
+  </p>
+  
   <div class="tl-role">
     <div class="tl-role-stages">
       <span class="tl-role-stage">Data</span><span class="tl-role-stage">Model</span><span class="tl-role-stage">Signal</span><span class="tl-role-stage on">Test</span><span class="tl-role-stage on">Size &amp; risk</span><span class="tl-role-stage">Execute</span>
@@ -239,166 +213,36 @@
     </div>
   </div>
   <p>
-    <strong>The setup.</strong> You observe one sample of \(n\) values,
-    \(x_1, x_2, \dots, x_n\) — daily returns, closed-trade P&amp;Ls, whatever
-    the unit of the strategy is — drawn from some true, unknown distribution
-    \(F\). You compute a statistic of interest, \(T\) — the sample mean, a
-    Sharpe ratio, a max drawdown, a hit rate — and you get one number,
-    \(T(x_1,\dots,x_n)\). The question that matters for judging that number is:
-    how much would \(T\) itself have varied if you'd drawn a different sample
-    of size \(n\) from \(F\)? That's asking for the <strong>sampling
-    distribution</strong> of \(T\) — and classically, answering it required
-    either assuming \(F\) is some known shape (normal, and lean on the CLT
-    from the Probability primer for an analytic standard error) or deriving a
-    statistic-specific formula by hand. Neither option exists cleanly for
-    something like a Sharpe ratio or a max drawdown computed on a short,
-    lumpy, possibly non-normal trade sequence.
+    <strong>The question.</strong> You have \(n\) values \(x_1, x_2, \dots, x_n\), such as daily returns or trade results, drawn from a true distribution \(F\) that you do not know. You compute a statistic \(T\) from them, such as a mean or a Sharpe ratio, and get one number. How much would \(T\) have varied with a different sample of the same size? That spread is called its <strong>sampling distribution</strong>. The usual ways to find it assume a known shape for \(F\) or need a formula for each statistic. A Sharpe ratio or a max drawdown on a short, lumpy list of trades gives you neither.
   </p>
   <p>
-    <strong>Efron's bootstrap (1979).</strong> Bradley Efron's insight was to
-    stop trying to know \(F\) at all. Instead, treat the
-    <strong>empirical distribution</strong> of the sample you already have —
-    written \(\hat F_n\), which just means "put probability \(1/n\) on each of
-    your \(n\) observed values" — as a stand-in for the true \(F\):
+    <strong>Efron's bootstrap (1979).</strong> Bradley Efron's idea was to stop trying to know \(F\). The build-up above shows the steps. Treat your own sample as the population (\(\hat F_n\)). Draw a <strong>resample</strong> of \(n\) values from it with replacement (the starred \(x^{*}\)). Recompute the statistic to get one <strong>replicate</strong>, \(T^*_b\). Repeat \(B\) times, usually 1,000 to 10,000 or more.
   </p>
-  <div class="tl-math">\[ \hat{F}_n(x) = \frac{1}{n}\sum_{i=1}^n \mathbb{1}(x_i \le x) \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>F̂ₙ</code><span>empirical distribution — the bootstrap's stand-in for the true F</span></div>
-    <div class="tl-eq-chip c4"><code>1/n</code><span>probability mass put on each observed value</span></div>
-  </div>
-  <p>
-    A <strong>bootstrap resample</strong> is then built by drawing \(n\) new
-    observations independently from \(\hat F_n\) — which, mechanically, just
-    means drawing \(n\) values <strong>with replacement</strong> from your
-    original \(n\) observations, each one equally likely to be picked every
-    time:
-  </p>
-  <div class="tl-math">\[ x_1^{*},\, x_2^{*},\, \dots,\, x_n^{*} \;\overset{\text{iid}}{\sim}\; \hat{F}_n \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c2"><code>xᵢ*</code><span>one value in a resample — drawn with replacement from the originals</span></div>
-  </div>
-  <p>
-    Because the draw is with replacement, a resample of size \(n\) will
-    typically contain some original observations more than once and leave
-    some out entirely — that's expected and is exactly what makes the
-    resample a genuinely different sample from the original, rather than a
-    reshuffled copy of it. Compute the same statistic \(T\) on this resample
-    to get one <strong>bootstrap replicate</strong>, \(T^*\). Repeat the whole
-    draw-and-compute step \(B\) times (in practice, \(B\) = 1,000 to 10,000 or
-    more, since it's cheap to do on a computer):
-  </p>
-  <div class="tl-math">\[ T^*_b = T\big(x_1^{*(b)}, \dots, x_n^{*(b)}\big), \qquad b = 1, \dots, B \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c3"><code>T*ᵦ</code><span>one bootstrap replicate — T computed on the b-th resample</span></div>
-    <div class="tl-eq-chip c4"><code>B</code><span>how many resamples you draw, typically 1,000–10,000+</span></div>
-  </div>
-
-  <div class="tl-formula-parts">
-    <div class="tl-fp blue">
-      <div class="tl-fp-term">x*</div>
-      <div class="tl-fp-name">Resample</div>
-      <div class="tl-fp-desc">n values drawn with replacement from the original data</div>
-    </div>
-    <div class="tl-fp green">
-      <div class="tl-fp-term">T*ᵦ</div>
-      <div class="tl-fp-name">Replicate</div>
-      <div class="tl-fp-desc">The statistic recomputed on that resample</div>
-    </div>
-    <div class="tl-fp amber">
-      <div class="tl-fp-term">SEᵦₒₒₜ</div>
-      <div class="tl-fp-name">Bootstrap SE</div>
-      <div class="tl-fp-desc">Standard deviation across all B replicates</div>
-    </div>
-    <div class="tl-fp purple">
-      <div class="tl-fp-term">CI</div>
-      <div class="tl-fp-name">Percentile interval</div>
-      <div class="tl-fp-desc">The 2.5th/97.5th percentile of the replicates, directly</div>
-    </div>
-  </div>
 
   <p>
-    The collection \(\{T^*_1, \dots, T^*_B\}\) is the bootstrap's answer: an
-    approximation to the sampling distribution of \(T\), built entirely out of
-    the one dataset you actually had, with no assumption about \(F\)'s shape.
-    From that collection you get two of the most commonly reported outputs.
-    The <strong>bootstrap standard error</strong> is simply the standard
-    deviation of the replicates:
+    "With replacement" means a value goes back in the bag after it is drawn. So some values turn up more than once and others not at all, which is what makes each resample different from the original.
   </p>
-  <div class="tl-math">\[ SE_{boot} = \sqrt{\frac{1}{B-1}\sum_{b=1}^{B}\big(T^*_b - \bar{T}^{*}\big)^2}\,, \qquad \bar{T}^{*} = \frac{1}{B}\sum_{b=1}^{B} T^*_b \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>T̄*</code><span>the average replicate across all B resamples</span></div>
-    <div class="tl-eq-chip c2"><code>SEᵦₒₒₜ</code><span>ordinary standard deviation of the replicates</span></div>
-  </div>
+
   <p>
-    And a <strong>percentile confidence interval</strong> is read straight off
-    the sorted replicates — for a 95% interval, take the value at the 2.5th
-    percentile and the value at the 97.5th percentile of \(\{T^*_1,\dots,T^*_B\}\):
+    The replicates give you two results. Their standard deviation is the <strong>bootstrap standard error</strong>, \(SE_{boot}\). And the middle 95% of them is a <strong>confidence interval</strong>: sort them, then read off the values at the 2.5th and 97.5th percentiles.
   </p>
-  <div class="tl-math">\[ \text{95\% bootstrap CI} \;=\; \big[\, T^{*}_{(0.025)},\; T^{*}_{(0.975)} \,\big] \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c3"><code>T*₍₀.₀₂₅₎, T*₍₀.₉₇₅₎</code><span>read straight off the sorted replicates — no formula needed</span></div>
-  </div>
+
   <p>
-    Notice what this does and does not require. It requires only the original
-    \(n\) observations and a rule for computing \(T\) — it works identically
-    whether \(T\) is a simple mean with a known analytic formula or a Sharpe
-    ratio, a max-drawdown, or a Deflated Sharpe Ratio with no clean closed-form
-    sampling distribution at all. That generality, not needing to assume a
-    parametric shape for \(F\) or derive a statistic-specific formula, is the
-    entire reason the bootstrap became one of the most widely used tools in
-    applied statistics after 1979.
+    All you need is the data and a rule for computing \(T\). The same steps work for a simple mean and for a max drawdown with no formula. That is why the bootstrap became so widely used.
+  </p>
+
+  <p>
+    <strong>The block bootstrap: for data that is not independent.</strong> The plain bootstrap treats every value as a separate marble. Market data is not like that. Volatile days cluster together, and moves can trend. Shuffle single days and those links disappear, along with the way a run of bad days can pile up. The confidence interval then comes out too narrow, which makes you overconfident.
+  </p>
+  <p>
+    Hans Künsch's fix (1989) is to redraw <strong>blocks</strong> of \(l\) days in a row, say 10 trading days. List every overlapping block of that length, draw enough of them with replacement to cover \(n\) days, and join them up (trimming to length \(n\)). Each block is a real, unbroken run from history, so the links inside it survive. Then compute \(T\) and repeat as before. The block length matters: too short and the links are still broken at the joins, too long and there are too few different blocks to draw from. Politis &amp; Romano's "stationary bootstrap" (1994) uses random block lengths, so less depends on picking exactly the right one.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>You have one hand of cards. To get a feel for "how different could my hand have been," you shuffle those exact same cards back into the deck, redraw the same number of cards (some might come up twice, some might not come up at all), and see what hand you get. Do that thousands of times and you build up a real sense of how much your hand's "score" wobbles — all without ever getting a genuinely new card you didn't already have.</p>
-  </div>
-
-  <p>
-    <strong>The block bootstrap — for data that isn't independent.</strong>
-    The plain bootstrap above assumes each \(x_i\) is drawn independently, and
-    that assumption is baked into the resampling step: picking \(x_7^{*}\) has
-    no effect on the chance of picking \(x_{12}^{*}\) next. Financial time
-    series routinely violate that assumption in exactly the way
-    other lessons describe elsewhere in this tier: adjacent observations carry
-    real serial correlation — volatility clustering, trending runs, mean-
-    reverting bounces — so treating each day or each trade as an
-    interchangeable, independent marble in the bag destroys information that
-    was actually in the data. Shuffling a volatility-clustered return series
-    into independent single-day draws and resampling from that shuffled bag
-    produces synthetic paths with the clustering structure erased, which
-    understates how much a real block of bad days can compound together — the
-    plain bootstrap's confidence interval ends up too narrow, quietly
-    overconfident, for exactly the reason a naive CLT-based calculation does
-    (a point this tier's ARIMA/VAR material develops further under
-    autocorrelation).
+    <p>
+    The plain bootstrap cuts a film into single frames and shuffles them, which destroys the story. The block bootstrap cuts it into short scenes and shuffles those. Each scene still plays in order, so "this leads to that" survives.
   </p>
-  <p>
-    The fix, due to Hans Künsch (1989), is the <strong>block bootstrap</strong>:
-    instead of resampling single, independent observations, resample
-    contiguous <strong>blocks</strong> of \(l\) consecutive observations at a
-    time. Concretely: fix a block length \(l\) (say, 10 trading days), form
-    every overlapping contiguous block of that length from the original series
-    (\(\{x_1,\dots,x_l\}, \{x_2,\dots,x_{l+1}\}\), and so on), draw
-    \(k = \lceil n/l \rceil\) of those blocks with replacement, and concatenate
-    them (trimming to length \(n\)) to build one resampled series. Because
-    each block is a real, intact, consecutive run lifted straight out of
-    history, whatever short-term serial dependence existed inside that run —
-    the day-to-day correlation the plain bootstrap would have shuffled away —
-    survives inside the resample. Compute \(T\) on the resampled series exactly
-    as before, repeat \(B\) times, and read off \(SE_{boot}\) or the percentile
-    CI the same way. (A related refinement, Politis &amp; Romano's 1994
-    "stationary bootstrap," draws block lengths themselves at random from a
-    geometric distribution rather than fixing one \(l\), which avoids the
-    plain block bootstrap's sensitivity to picking exactly the right block
-    length — too short and the correlation still leaks out at the block
-    boundaries, too long and there are too few distinct blocks left to
-    resample meaningfully.)
-  </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Plain bootstrapping tears a movie into individual frames and shuffles them randomly — which destroys the story, because what happens in frame 50 is closely tied to what happened in frame 49. The block bootstrap instead cuts the movie into short scenes and shuffles those scenes around instead. Each scene still plays out in its original order internally, so the "this leads to that" structure — the stuff that actually mattered — survives, even though the overall movie is now a novel remix of real scenes.</p>
   </div>
 
   <div class="tl-symbols">
@@ -418,14 +262,7 @@
   </div>
 
   <p>
-    <strong>Monte Carlo simulation.</strong> The bootstrap resamples the
-    <em>actual observed values</em>, over and over, with replacement. Monte
-    Carlo simulation is a different move: instead of resampling real
-    observations, fit a parametric model to the data — a GARCH(1,1) process
-    for volatility, geometric Brownian motion for a price path, an assumed
-    return distribution with an estimated mean and standard deviation — and
-    then generate brand-new, entirely synthetic observations directly from
-    that fitted model, using freshly drawn random innovations at each step:
+    <strong>Monte Carlo simulation.</strong> Here you do not redraw real values. You fit a model to the data, then generate new values from it with fresh random numbers at each step. For returns:
   </p>
   <div class="tl-math">\[ r_t^{(sim)} = \hat\mu + \hat\sigma_t \, z_t, \qquad z_t \overset{\text{iid}}{\sim} \mathcal{N}(0,1) \ \text{(or a fitted residual distribution)} \]</div>
   <div class="tl-eq-break">
@@ -433,42 +270,11 @@
     <div class="tl-eq-chip c4"><code>zₜ</code><span>a freshly drawn random innovation at each step</span></div>
   </div>
   <p>
-    Running that recursion forward many times, independently, produces many
-    synthetic return/price/equity paths, \(S^{(1)}, S^{(2)}, \dots, S^{(M)}\),
-    each one a plausible trajectory <em>under the assumed model</em>. Looking
-    across those \(M\) paths at the spread of terminal outcomes, drawdowns, or
-    any other path-dependent statistic gives a Monte Carlo estimate of the
-    range of outcomes the model considers plausible — exactly analogous to
-    what the bootstrap's replicates give you, but generated from a fitted
-    model's assumed mechanics rather than resampled from the raw data itself.
+    Run this many times and you get many made-up paths, each plausible <em>if the model is right</em>. Look across them at the final values or the drawdowns, and you have the range of outcomes the model considers plausible. It is like the bootstrap's replicates, but made by a model instead of drawn from real data.
   </p>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Instead of reshuffling real cards like the bootstrap, Monte Carlo builds a little dice-rolling machine that's designed to behave like your data does — same average, same typical swings — and then rolls those dice thousands of times to generate entirely made-up, but statistically similar, outcomes. It's powerful because you can generate as many "what if" paths as you want, but it's only as trustworthy as the little machine's design: if the dice were built wrong, every path it spits out inherits that same wrongness.</p>
-  </div>
-
   <p>
-    <strong>The critical distinction — read this paragraph twice.</strong>
-    Both techniques answer some version of the same question: "given what I
-    already have — one historical sample, or one fitted model built from that
-    sample — what range of outcomes is consistent with it?" That is a real,
-    useful, well-posed statistical question, and both tools answer it validly.
-    It is <em>not</em> the same question as "will this signal work on a
-    market, or a time period, it has never seen?" Every bootstrap resample is
-    built from the same \(n\) original observations, generated by the same
-    signal, over the same historical period — reshuffling and re-drawing from
-    that fixed pool cannot create information about a regime that pool never
-    contained. Every Monte Carlo path is generated from a model whose
-    parameters were themselves estimated from that same historical sample —
-    if the fitted \(\hat\mu\), \(\hat\sigma\), or GARCH parameters are wrong
-    for tomorrow's regime, every synthetic path inherits that same
-    mis-specification, no matter how many thousands of paths you generate.
-    Neither procedure has any mechanism for learning about data outside the
-    sample it started from.<!-- DESK:START --> That is exactly why this repo's own house
-    discipline states the rule quoted at the top of this lesson, and the rest of this
-    page exists to make precisely why that rule is true, not just asserted,
-    fully explicit.<!-- DESK:END -->
+    <strong>The key distinction.</strong> Both tools answer: "given what I already have, what range of outcomes fits with it?" That is a useful question. It is <em>not</em> the same as "will this signal work in a market or a period it has never seen?" Every resample comes from the same \(n\) observations, made by the same signal over the same period. Every Monte Carlo path comes from a model whose settings were estimated from that same sample. If those settings are wrong for tomorrow, every path is wrong in the same way, however many you generate.
   </p>
 
   <div class="tl-solid red">
@@ -480,11 +286,15 @@
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Imagine studying for a test by rewriting your own class notes over and over in slightly different orders. No matter how many times you do it, you're still only ever reviewing what you already wrote down — you can't accidentally learn something the teacher never covered. Bootstrapping and Monte Carlo are exactly this: incredibly useful for understanding how solid your existing notes are, but structurally incapable of testing you on material you haven't seen, which is the only thing that tells you if you're actually ready for a real exam.</p>
+    <p>
+    You revise for a test by rewriting your own notes in different orders. However often you do it, you only review what you already wrote down. You cannot learn something your notes never covered. Bootstrapping and Monte Carlo show how solid your notes are. Only the real exam shows whether you are ready.
+  </p>
   </div>
 
   <div class="tl-chart">
-    <div class="tl-chart-label">A historical equity curve fanning into simulated forward paths</div>
+    <div class="tl-chart-label">
+    A historical equity curve fanning into simulated forward paths
+  </div>
     <svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A solid blue historical equity curve running into a cone of many faint amber simulated forward paths spreading out to the right, like a Monte Carlo fan chart">
       <line x1="10" y1="250" x2="630" y2="250" stroke="var(--border)" stroke-width="1.5"/>
       <line x1="260" y1="15" x2="260" y2="245" stroke="var(--border2)" stroke-width="1.5" stroke-dasharray="4 4"/>
@@ -515,7 +325,9 @@
       <span><i style="background:var(--blue)"></i> realized historical equity — one real sample</span>
       <span><i style="background:var(--amber)"></i> bootstrap / Monte Carlo paths built from that same sample</span>
     </div>
-    <div class="tl-chart-caption">Schematic, not simulated data. Every faint amber path in the cone is generated from the same historical sample (or a model fitted to it) that produced the blue line — the cone's width is a genuine, useful measure of variability <strong>within</strong> that sample's own statistical character (its realized mean, volatility, serial correlation), not a measure of how the strategy would perform under market conditions, regimes, or a future period that sample never contained. A wide cone and a narrow cone are both compatible with a signal that has zero out-of-sample edge.</div>
+    <div class="tl-chart-caption">
+    Schematic, not simulated data. Every amber path is generated from the same historical sample as the blue line, or from a model fitted to it. The width of the cone measures variability <strong>within</strong> that sample. It does not show how the strategy would do in conditions the sample never contained. A wide cone and a narrow cone can both belong to a signal with zero out-of-sample edge.
+  </div>
   </div>
 
   <div class="tl-box example">
@@ -523,21 +335,13 @@
     <div class="tl-box-label">Worked example</div>
     <h3>Bootstrapping the mean of five trade returns, by hand</h3>
     <p>
-      Suppose a strategy has closed exactly five trades, with percentage
-      returns \(x = \{2,\, -1,\, 3,\, -2,\, 1\}\) (in percent). The sample mean
-      is:
-    </p>
+    A strategy has closed five trades, with returns \(x = \{2,\, -1,\, 3,\, -2,\, 1\}\) in percent. The sample mean is:
+  </p>
     <div class="tl-math">\[ \bar{x} = \frac{2 + (-1) + 3 + (-2) + 1}{5} = \frac{3}{5} = 0.6 \]</div>
-    <div class="tl-eq-break">
-      <div class="tl-eq-chip c2"><code>0.6%</code><span>the one number a backtest report would show — nothing about its stability</span></div>
-    </div>
+    
     <p>
-      That's the one number a backtest report would show: "average trade
-      return = 0.6%." The bootstrap asks: how much would that 0.6% wobble if
-      the five trades had come out slightly differently? Draw three resamples
-      by hand, each one five values pulled with replacement from the same
-      five original numbers:
-    </p>
+    A backtest report would show just that: "average trade return = 0.6%." How much would it wobble with slightly different trades? Draw three resamples by hand, each one five values pulled with replacement from the same five:
+  </p>
     <div class="tl-math">
       \[
       \begin{aligned}
@@ -547,29 +351,10 @@
       \end{aligned}
       \]
     </div>
-    <div class="tl-eq-break">
-      <div class="tl-eq-chip c1"><code>1.4, −1.2, 1.6</code><span>three resample means, from the exact same five original values</span></div>
-    </div>
+    
     <p>
-      Notice each resample reuses the same five original values — nothing new
-      has entered — yet the resample means already range from \(-1.2\) to
-      \(1.6\), swinging well past the original \(0.6\) in both directions,
-      just from which values happened to repeat and which happened to be
-      left out. In practice you would not stop at three: you would draw
-      \(B = 10{,}000\) such resamples, collect all 10,000 resample means
-      \(\bar{x}^{*}_1, \dots, \bar{x}^{*}_{10{,}000}\), and then read off
-      \(SE_{boot}\) as the standard deviation of that whole collection, and a
-      95% confidence interval as its 2.5th and 97.5th percentiles. The exact
-      same mechanical procedure, with \(T\) swapped from "sample mean" to
-      "Sharpe ratio computed on the resampled sequence of trades," is precisely
-      how a bootstrap confidence interval for a strategy's Sharpe ratio is
-      built<!-- DESK:START --> — and precisely the technique the Repo Connection box below warns
-      against over-trusting<!-- DESK:END -->. Five trades is a deliberately extreme example to
-      make the mechanism vivid; the same logic, and the same limitation, apply
-      identically whether \(n\) is 5 or 500 — resampling can characterize the
-      spread <em>within</em> the sample you have, but it cannot conjure a
-      sixth, genuinely new trade that never happened.
-    </p>
+    Nothing new has entered, yet the three means already run from \(-1.2\) to \(1.6\), just from which trades repeated and which were left out. In practice you would draw \(B = 10{,}000\) resamples. The standard deviation of the 10,000 means is \(SE_{boot}\), and their 2.5th and 97.5th percentiles are the 95% confidence interval. Swap "mean" for "Sharpe ratio" and you have an error bar for a strategy's Sharpe ratio. The limit is the same with 5 trades or 500: no sixth, new trade ever appears.
+  </p>
   </div>
 
   <div class="tl-fade">
@@ -594,13 +379,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>Change the five trade returns, watch the resamples wobble</h3>
     <p>
-      Starts on the worked example's exact five trade returns. The three
-      resamples reuse the exact same draw pattern as the worked example
-      (resample 1 draws trades 1,1,2,5,3; resample 2 draws 4,4,5,2,4;
-      resample 3 draws 3,5,3,1,2) — edit any \(x_i\) and the sample mean and
-      all three resample means recalculate instantly, from the same fixed
-      draw pattern.
-    </p>
+    Starts on the worked example's five trades. The draws stay fixed (resample 1 takes trades 1,1,2,5,3; resample 2 takes 4,4,5,2,4; resample 3 takes 3,5,3,1,2). Change any \(x_i\) and all four means update.
+  </p>
     <div class="tl-predict" data-answer="1.2" data-tol="0.05" data-unit="%">
       <div class="tl-predict-q"><strong>Predict first.</strong> Resample 2 drew trades 4, 4, 5, 2 and 4, so its mean is \(-1.2\%\). Change trade 4 from \(-2\) to \(+2\) and leave the others alone. What is resample 2's mean now? Lock in a guess, then type 2 into the \(x_4\) field below to check it.</div>
       <div class="tl-predict-reveal"><p><strong>1.2%.</strong> Resample 2 is now \(\{2, 2, 1, -1, 2\}\), and \((2+2+1-1+2)/5 = 1.2\). One trade drawn three times moved the resample by 2.4 points, while the original mean only moved from 0.6% to 1.4%. That is exactly how a single outlier trade makes a bootstrap interval wide. Now try making trade 4 a huge loss, say \(-10\), and watch resample 2 collapse.</p></div>
@@ -650,52 +430,35 @@
     <div class="tl-icard">
       <div class="tl-icon-badge blue">📏</div>
       <h4>Performance-metric confidence intervals</h4>
-      <p>Bootstrapping a Sharpe ratio, max drawdown, or hit rate — metrics with no clean analytic sampling distribution — is a standard, legitimate risk-desk request.</p>
+      <p>
+    A bootstrap error bar for a Sharpe ratio, max drawdown or hit rate, which have no simple error formula.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">🎲</div>
       <h4>Monte Carlo option pricing &amp; risk</h4>
-      <p>Pricing path-dependent derivatives and computing portfolio VaR by simulating thousands of joint scenarios rather than a single closed-form formula.</p>
+      <p>
+    Pricing options that depend on the whole price path, and computing portfolio VaR from thousands of simulated scenarios.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">🧱</div>
       <h4>Block bootstrapping in econometrics</h4>
-      <p>The standard fix wherever a time series' own serial correlation would otherwise be silently discarded — standard errors for autocorrelations, or for regressions on overlapping returns, for instance.</p>
+      <p>
+    The standard fix when a time series has links from one day to the next, such as regressions on overlapping returns.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge amber">🏖️</div>
       <h4>Retirement planning</h4>
-      <p>Simulating thousands of possible future market paths to show a saver the range of outcomes — an expectation-setting exercise, never a guarantee.</p>
+      <p>
+    Simulating thousands of market paths to show a saver the range of outcomes. It sets expectations and guarantees nothing.
+  </p>
     </div>
   </div>
 
   <p>
-    <strong>Performance-metric confidence intervals.</strong> Efron &amp;
-    Tibshirani's own textbook (Further Reading) popularized using the
-    bootstrap for exactly the metrics that don't have clean analytic sampling
-    distributions — a Sharpe ratio, a max drawdown, a hit rate on a modest
-    number of trades. A bootstrap CI around a reported Sharpe ratio is a
-    standard, legitimate risk-desk request, precisely because it's honest
-    about sampling uncertainty in a way a single point estimate never is.
-    <strong>Monte Carlo option pricing and risk</strong> is one of finance's
-    oldest applied uses of simulation: pricing a path-dependent derivative (an
-    Asian option, a barrier option) by simulating thousands of price paths
-    under a risk-neutral process and averaging the discounted payoff, and
-    computing portfolio Value-at-Risk by simulating thousands of joint
-    scenarios across a book's risk factors rather than relying on a single
-    closed-form formula. <strong>Block bootstrapping in econometrics</strong>
-    is the standard fix wherever a time series' own serial correlation would
-    otherwise be silently discarded — bootstrapping the standard error of a
-    sample autocorrelation, or of a regression on overlapping returns, for instance,
-    needs the block variant for exactly the reason described above (a fully specified
-    model such as GARCH or ARIMA is more often bootstrapped by resampling its
-    standardized residuals and rebuilding the series through the fitted model). <strong>Sequence-of-returns /
-    retirement planning</strong> is a widely visible use of Monte Carlo
-    outside trading proper: simulating thousands of possible future market
-    paths to show a saver the range of retirement-portfolio outcomes
-    consistent with an assumed return and volatility — a legitimate
-    expectation-setting exercise that<!-- DESK:START -->, just as this project's own rule states,<!-- DESK:END --> is
-    never sold as a guarantee the future will resemble any one simulated path.
+    <strong>Two details.</strong> For an Asian or barrier option, whose payoff depends on the price along the way, a desk simulates thousands of price paths under a risk-neutral process and averages the discounted payoff. And when a full model such as GARCH or ARIMA is available, researchers more often resample its leftover errors (standardised residuals) and rebuild the series through the model, instead of using blocks.
   </p>
 
   <div class="tl-box scenario">
@@ -703,37 +466,14 @@
     <div class="tl-box-label">Real-world trading scenario</div>
     <h3>The reassuringly narrow bootstrap interval that proved nothing about tomorrow</h3>
     <p>
-      A researcher backtests a strategy and reports an attractive Sharpe
-      ratio. Wanting to check how solid that number is, they bootstrap the
-      strategy's trade returns 10,000 times, compute the Sharpe ratio on each
-      resample, and get back a tight, reassuring-looking 95% confidence
-      interval — the resampled Sharpe barely moves across all 10,000 draws.
-      "The range of outcomes is narrow," the researcher concludes, "this looks
-      robust."
-    </p>
+    A researcher's backtest shows an attractive Sharpe ratio. To check it, they bootstrap the trades 10,000 times and compute the Sharpe ratio on each resample. The 95% confidence interval is tight. "The range of outcomes is narrow," they conclude, "this looks robust."
+  </p>
     <p>
-      It doesn't, or at least not in the way that conclusion implies. Every
-      one of those 10,000 resamples was built by reaching into the exact same
-      bag of trades — generated by the exact same signal, over the exact same
-      historical period. A tight bootstrap interval is genuine evidence that
-      the <em>sample</em> is internally consistent: the trades don't include
-      one or two outlier events so extreme that resampling them in and out
-      wildly swings the Sharpe ratio. That is a real, useful, and legitimately
-      reassuring fact about data quality and outlier sensitivity. It is a
-      completely different fact from whether the <em>signal</em> that
-      generated those trades would produce anything like that same Sharpe
-      ratio on a market, or a regime, or a time period it has never traded
-      through — a question the bootstrap has no way to touch, because it
-      never leaves the historical sample it started from.
-    </p>
+    It isn't, at least not in that sense. All 10,000 resamples came from the same bag of trades, made by the same signal over the same period. The tight interval does show something real: the <em>sample</em> is consistent, and no one or two extreme trades carry the result. It says nothing about whether the <em>signal</em> would do as well in a market or period it has never traded.
+  </p>
     <p>
-      A narrow, confidence-inspiring bootstrap band and genuine out-of-sample
-      validity are two different questions with two different answers, and
-      conflating them — treating "the resample is stable" as if it meant "the
-      strategy is robust" — is a documented, easy-to-fall-into way backtests
-      mislead their own authors. The fix is not to distrust the bootstrap; the
-      fix is to be precise about which of the two questions it just answered.
-    </p>
+    "The resample is stable" and "the strategy is robust" are two different claims. The bootstrap is not at fault. Just be clear which of the two it has answered.
+  </p>
   </div>
 <!-- DESK:START --><div class="tl-desktool">🛠 On the desk: <a href="../../multi-spread-sleeve.html">Multi-spread sleeve</a> bootstraps its out-of-sample trades 1,000 times and shuffles their order for drawdown paths, and its text states the same limit: uncertainty within one sample, not proof the edge generalises.</div><!-- DESK:END -->
 
@@ -742,44 +482,17 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where these ideas quietly get misapplied</h3>
     <p>
-      <strong>Reporting a tight bootstrap or Monte Carlo interval as
-      "robustness evidence."</strong> This is the scenario above, generalized:
-      a narrow interval says the original sample is internally consistent, not
-      that the underlying signal has out-of-sample edge. State plainly which
-      claim a given number supports — sample consistency, or generalization —
-      and never let the first stand in for the second.
-    </p>
+    <strong>Calling a tight interval "robustness evidence".</strong> It shows the sample is consistent, not that the signal has an out-of-sample edge. Say which of the two claims a number supports.
+  </p>
     <p>
-      <strong>Using a plain (i.i.d.) bootstrap on serially correlated data.</strong>
-      Resampling single, independent observations from a return series that
-      exhibits volatility clustering or autocorrelation destroys exactly the
-      dependence structure that mattered, and understates the true variability
-      — the resulting confidence interval looks tighter and more confident
-      than it should be, for the same underlying reason a naive CLT-based
-      standard error is too optimistic on dependent data. Use the block
-      bootstrap (or the stationary bootstrap) for time series, and choose a
-      block length long enough to capture the relevant serial correlation.
-    </p>
+    <strong>Using a plain bootstrap on linked data.</strong> If returns cluster or trend, the plain version makes the interval look tighter than it should. Use the block or stationary bootstrap, with blocks long enough to capture the links.
+  </p>
     <p>
-      <strong>Treating a Monte Carlo model's assumptions as settled fact.</strong>
-      Every synthetic path in a Monte Carlo simulation inherits whatever
-      mis-specification exists in the fitted model — a GARCH model that
-      understates tail risk, a GBM assumption that ignores jumps, drift or
-      volatility parameters estimated over a calm period. Thousands of paths
-      generated from a wrong model produce a precise-looking, wrong answer;
-      more simulated paths reduce simulation noise around the model's own
-      implied distribution, they do not correct the model's mis-specification.
-    </p>
+    <strong>Treating the model as fact.</strong> A GARCH model that understates extreme days, a GBM that ignores jumps, or settings estimated in a calm period will be wrong in every path. More paths give a more precise answer to the wrong model. They do not fix it.
+  </p>
     <p>
-      <strong>Expecting the bootstrap to manufacture information that isn't in
-      a small original sample.</strong> Resampling 20 real trades 10,000 times
-      produces 10,000 numbers, but every one of them is built from the same 20
-      underlying data points. A small \(n\) means the empirical distribution
-      \(\hat F_n\) is itself a noisy, coarse approximation of the true \(F\) —
-      the bootstrap faithfully reflects the uncertainty already present in a
-      small sample, it cannot shrink that uncertainty below what 20 real
-      observations can actually support, however large \(B\) is set.
-    </p>
+    <strong>Expecting the bootstrap to create information.</strong> Resample 20 trades 10,000 times and you still have 20 trades. With so few, \(\hat F_n\) is a rough picture of the true \(F\). The bootstrap reports that uncertainty; a larger \(B\) cannot shrink it.
+  </p>
   </div>
 
   <div class="tl-drill">
@@ -798,13 +511,27 @@
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The bootstrap resamples your one dataset with replacement.</strong> Thousands of resamples approximate a statistic's sampling distribution — a Sharpe ratio, a mean, a max drawdown — with no assumption about its shape.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Use the block bootstrap for time series.</strong> A plain bootstrap shuffles away volatility clustering and serial correlation, understating true uncertainty; resampling contiguous blocks preserves it.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Monte Carlo simulates from a fitted model, not real observations.</strong> It generates brand-new synthetic paths from an assumed process (GARCH, GBM) rather than resampling actual data.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Neither tool can leave the sample it started from.</strong> Both describe what's plausible given what you already have — never what would happen under conditions that sample never contained.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>A narrow bootstrap interval is not robustness evidence.</strong> It proves the sample is internally consistent, not that the underlying signal generalizes — conflating the two is a documented, easy way backtests mislead their own authors.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Walk-forward validation is the tool that actually tests generalization.</strong> It splits real history into a fitting period and a genuinely separate later testing period the signal never touched — bootstrapping and Monte Carlo cannot substitute for that, no matter how many replicates are run.</span></div>
-    <div class="tl-takeaway blue"><span class="tl-takeaway-icon">ℹ</span><span><strong>How it reached trading: error bars on a single backtest.</strong> Monte Carlo prices path-dependent options (Boyle, 1977); the bootstrap tests trading rules (Brock, Lakonishok &amp; LeBaron, 1992; White, 2000) and sizes the luck in a Sharpe or drawdown.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>The bootstrap redraws your one dataset with replacement.</strong> The spread across thousands of resamples is the error bar, with no assumption about shape.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Use the block bootstrap for time series.</strong> A plain one shuffles away the links between days and understates uncertainty.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Monte Carlo simulates from a fitted model.</strong> Its paths are made up, not redrawn from real data.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Neither tool can leave the sample it started from.</strong> Conditions that sample never contained stay unknown.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>A narrow interval is not robustness evidence.</strong> It shows the sample is consistent, not that the signal works on new data.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Walk-forward validation is the tool that tests generalisation.</strong> It fits on one period and tests on a separate, later period the signal never touched.</span>
+  </div>
+    <div class="tl-takeaway blue">
+    <span class="tl-takeaway-icon">ℹ</span><span><strong>How it reached trading:</strong> Monte Carlo prices path-dependent options (Boyle, 1977); the bootstrap tests trading rules (Brock, Lakonishok &amp; LeBaron, 1992; White, 2000) and shows how much of a Sharpe ratio or drawdown could be luck.</span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 05</span></div>
@@ -812,106 +539,58 @@
   <details class="tl-quiz">
     <summary>Q1. Why does bootstrapping a strategy's own historical trades NOT prove it will work on new, unseen data?</summary>
     <div class="tl-answer">
-      Because every bootstrap resample is built by drawing, with replacement,
-      from that same fixed set of original trades — generated by the same
-      signal, over the same historical period. No amount of reshuffling or
-      re-drawing from a fixed pool of observations can introduce information
-      about a market condition, regime, or time period that pool never
-      contained. The bootstrap characterizes sampling variability
-      <em>within</em> the sample you have; it has no mechanism for testing
-      generalization to data outside that sample, which is a structurally
-      different question that only a true out-of-sample test (walk-forward
-      validation, a held-out period the signal was never fit to) can answer.
-    </div>
+    Because every resample is drawn from the same trades, made by the same signal over the same period. Redrawing cannot add information about conditions that pool never contained. The bootstrap measures variability <em>within</em> your sample. Only an out-of-sample test, on data the signal was never fitted to, can show whether it generalises.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. Why do you need a BLOCK bootstrap instead of a plain bootstrap for time series data?</summary>
     <div class="tl-answer">
-      The plain bootstrap draws single observations independently, which
-      implicitly assumes the original observations were independent of each
-      other. Financial time series routinely violate that assumption —
-      volatility clustering and other serial correlation mean adjacent
-      observations carry real information about each other. Resampling single
-      points independently shuffles that structure away, so the resampled
-      series understates how a real, contiguous run of bad days can compound —
-      producing a confidence interval that's falsely narrow. The block
-      bootstrap resamples contiguous blocks of consecutive observations
-      instead of single independent points, so whatever short-term serial
-      dependence existed inside each block survives intact in the resample.
-    </div>
+    The plain bootstrap draws single values as if each were independent. In market data, neighbouring days are linked: volatility clusters, for example. Drawing single days breaks those links and hides how bad days pile up, so the interval comes out falsely narrow. The block bootstrap draws runs of consecutive days, so the links inside each run survive.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. What is Monte Carlo simulation actually simulating, and what does that make it a legitimate test of — versus not a test of?</summary>
     <div class="tl-answer">
-      Monte Carlo simulation generates synthetic paths from an assumed,
-      fitted model (e.g. GARCH or GBM with parameters estimated from the
-      historical data) rather than resampling the real observations directly.
-      It is a legitimate test of "what range of outcomes is plausible if the
-      fitted model's assumptions hold" — an expectation-setting exercise. It
-      is not a test of whether the model's assumptions themselves are correct
-      for the future, and it is not a test of whether the underlying trading
-      signal generalizes to conditions the historical data used to fit the
-      model never contained — the model was estimated from the same sample
-      the strategy was built and tested on.
-    </div>
+    It simulates made-up paths from a model fitted to past data. It is a fair test of "what range of outcomes is plausible if this model holds". It does not test whether the model is right for the future, or whether the signal works in new conditions, because the model was estimated from the same sample.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. If you bootstrap 10,000 resamples from only 20 original trades, what have you actually learned, and what's the limit of what you can learn?</summary>
     <div class="tl-answer">
-      You've learned an approximation of how much a statistic (say, the mean
-      return or the Sharpe ratio) would plausibly vary if drawn repeatedly
-      from a population that looks like those 20 trades — a genuine,
-      useful measure of sampling uncertainty given a small sample. The limit
-      is that all 10,000 resamples are still built from the same 20
-      underlying data points; the empirical distribution of 20 observations
-      is itself a coarse, noisy stand-in for the true underlying distribution,
-      and no amount of resampling can shrink that underlying coarseness — it
-      is not equivalent to having collected 10,000 (or even 1,000) genuinely
-      new, independent trades.
-    </div>
+    You have learned roughly how much a statistic would vary across samples that look like those 20 trades. That is a useful measure of uncertainty. But all 10,000 resamples come from the same 20 trades, which are only a rough picture of the true distribution. It is not the same as having 10,000, or even 1,000, new trades.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. Why would you prefer a bootstrap standard error over an analytic, CLT-based standard error for something like a Sharpe ratio or a max drawdown?</summary>
     <div class="tl-answer">
-      A CLT-based analytic standard error typically requires assuming a
-      specific distributional shape (often normality) and, for many
-      statistics of practical interest — a Sharpe ratio, a max drawdown, a hit
-      rate on a modest trade count — a clean closed-form formula for the
-      sampling distribution simply doesn't exist, or exists only under
-      assumptions that don't hold for real, often skewed or fat-tailed,
-      trading returns. The bootstrap sidesteps both problems: it makes no
-      distributional assumption about the underlying data and works
-      identically regardless of how complicated the statistic \(T\) is,
-      because it never needs an analytic formula for T's sampling
-      distribution — it estimates that distribution empirically, by
-      resampling.
-    </div>
+    The analytic version usually assumes a shape, often the normal curve, and needs a formula. For a Sharpe ratio or a max drawdown the formula may not exist, or may only hold under assumptions that real, skewed, fat-tailed returns break. The bootstrap assumes no shape and needs no formula. It estimates the spread directly by resampling.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q6. Given the validation rule quoted at the top of this lesson, what tool should actually be used to test whether a signal generalizes, and how does it differ structurally from bootstrapping or Monte Carlo?</summary>
     <div class="tl-answer">
-      Walk-forward validation with a purged cross-validation split (this
-      tier's previous lesson) is the tool built for that question. It differs
-      structurally in exactly the way that matters: instead of resampling or
-      simulating from the same historical sample the signal was fit to, it
-      splits real history into a fitting period and a genuinely separate,
-      later testing period (with a purge gap to prevent information leaking
-      across the boundary), refits or re-runs the strategy only on the
-      fitting side, and evaluates performance strictly on the held-out side
-      the strategy never touched. Bootstrapping and Monte Carlo never leave
-      the original sample; walk-forward validation's entire purpose is to
-      test performance on data structurally outside it.
-    </div>
+    Walk-forward validation with purged cross-validation, the previous lesson. It splits real history into a fitting period and a separate, later testing period, with a gap (the purge) so information cannot leak across. The strategy is fitted on the first and judged only on the second. Bootstrapping and Monte Carlo never leave the original sample.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Bradley Efron, "Bootstrap Methods: Another Look at the Jackknife," <em>Annals of Statistics</em>, 1979 — the original paper introducing the bootstrap.</li>
-    <li>Bradley Efron &amp; Robert J. Tibshirani, <em>An Introduction to the Bootstrap</em>, Chapman &amp; Hall/CRC, 1993 — the standard textbook treatment, covering standard errors, confidence intervals, and the bootstrap's theoretical justification in far more depth than this lesson.</li>
-    <li>Hans R. Künsch, "The Jackknife and the Bootstrap for General Stationary Observations," <em>Annals of Statistics</em>, 1989 — the original moving block bootstrap for dependent, time-series data.</li>
-    <li>Dimitris N. Politis &amp; Joseph P. Romano, "The Stationary Bootstrap," <em>Journal of the American Statistical Association</em>, 1994 — the random block-length refinement of the block bootstrap.</li>
-    <li>Oliver Ledoit &amp; Michael Wolf, "Robust Performance Hypothesis Testing with the Sharpe Ratio," <em>Journal of Empirical Finance</em>, 2008 — a direct finance application of resampling-based inference to Sharpe ratio comparisons, including the serial-correlation caveats covered above.</li>
+    <li>
+    Bradley Efron, "Bootstrap Methods: Another Look at the Jackknife," <em>Annals of Statistics</em>, 1979: the original bootstrap paper.
+  </li>
+    <li>
+    Bradley Efron &amp; Robert J. Tibshirani, <em>An Introduction to the Bootstrap</em>, Chapman &amp; Hall/CRC, 1993: the standard textbook.
+  </li>
+    <li>
+    Hans R. Künsch, "The Jackknife and the Bootstrap for General Stationary Observations," <em>Annals of Statistics</em>, 1989: the original block bootstrap for time series.
+  </li>
+    <li>
+    Dimitris N. Politis &amp; Joseph P. Romano, "The Stationary Bootstrap," <em>Journal of the American Statistical Association</em>, 1994: random block lengths.
+  </li>
+    <li>
+    Oliver Ledoit &amp; Michael Wolf, "Robust Performance Hypothesis Testing with the Sharpe Ratio," <em>Journal of Empirical Finance</em>, 2008: resampling used to compare Sharpe ratios, including for serially linked returns.
+  </li>
   </ul>
   </details>
 

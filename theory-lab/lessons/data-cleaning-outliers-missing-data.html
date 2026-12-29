@@ -17,13 +17,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Institutional Data Engineering 2 of 5</div>
   <h1 class="tl-title">Data Cleaning: Outliers, Bad Ticks &amp; Missing Data</h1>
-  <p class="tl-dek">Fat-finger prints, stale quotes, halts, and gaps each need a different fix — and the single most common way to get the fix itself wrong is to clean using statistics computed over data that hadn't happened yet.</p>
+  <p class="tl-dek">
+    Bad prints, stale quotes, halts and gaps each need a different fix. The commonest mistake is to clean old data using numbers that had not happened yet.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT — explains real industry practice<!-- DESK:START -->, not a claim about this repo's own data pipeline<!-- DESK:END --></span>
-    <span>~23 min read</span>
+    <span>~18 min read</span>
     <span>Prereqs: <a href="data-pipeline-raw-to-trading-ready.html">The Data Pipeline: Raw Feeds to Trading-Ready Data</a></span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -38,11 +39,21 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>Four concrete failure modes: <strong>bad/fat-finger prints</strong> (a single wildly-off tick), <strong>stale quotes</strong> (a feed that stops updating but doesn't disconnect), <strong>halts and gaps</strong>, and <strong>duplicate/out-of-order timestamps</strong>.</li>
-      <li>Standard detection: a <strong>rolling median/MAD-based outlier filter</strong> and a <strong>maximum-plausible-return-per-tick bound</strong> — both computed from data available up to that point, never the whole sample.</li>
-      <li>Missing-data handling is a genuine tradeoff, not a default: <strong>forward-fill</strong> (simple, but manufactures a fake flat/zero-return period), <strong>interpolation</strong> (smooths the gap, but invents data that never existed), and <strong>flagging-and-excluding</strong> (honest, but shrinks the usable sample) — each has a case where it's the wrong choice.</li>
-      <li><strong>Mandatory pitfall:</strong> cleaning with whole-sample statistics ("remove anything &gt;5σ from the full-sample mean") is itself a lookahead-bias bug, exactly like the feature-construction leaks in <a href="feature-engineering-leakage-reproducibility.html">Feature Engineering, Leakage &amp; Reproducibility</a> — a cleaning step must only use information available up to that point in time.</li>
-      <li><strong>Real-world episode:</strong> on 8 December 2005 a Mizuho trader sold 610,000 J-Com shares at ¥1 instead of 1 share at ¥610,000. The prints were accurate and the trades stood, at a cost of roughly ¥40 billion: an extreme print is not automatically a bad print.<!-- DESK:START --> Whether this desk's own cleaning choices change its results is untested.<!-- DESK:END --></li>
+      <li>
+    Four things go wrong in raw data: <strong>bad or fat-finger prints</strong>, <strong>stale quotes</strong>, <strong>halts and gaps</strong>, and <strong>duplicate or out-of-order timestamps</strong>.
+  </li>
+      <li>
+    Two standard checks catch most of it: a <strong>rolling median/MAD filter</strong> and a <strong>limit on how far one tick can plausibly move</strong>. Both use only data available at the time.
+  </li>
+      <li>
+    There are three ways to handle a gap. <strong>Forward-fill</strong> fakes a calm period. <strong>Interpolation</strong> invents data. <strong>Flagging and excluding</strong> is honest but shrinks your sample. Each is sometimes wrong.
+  </li>
+      <li>
+    <strong>The big trap:</strong> cleaning with whole-sample statistics ("remove anything &gt;5σ from the full-sample mean") uses the future to judge the past. That is lookahead bias, the same leak described in <a href="feature-engineering-leakage-reproducibility.html">Feature Engineering, Leakage &amp; Reproducibility</a>.
+  </li>
+      <li>
+    <strong>Real-world episode:</strong> on 8 December 2005 a Mizuho trader sold 610,000 J-Com shares at ¥1 instead of 1 share at ¥610,000. The prints were accurate and the trades stood, at a cost of roughly ¥40 billion. An extreme print is not automatically a bad print.<!-- DESK:START --> Whether this desk's own cleaning choices change its results is untested.<!-- DESK:END -->
+  </li>
     </ul>
   </div>
 
@@ -112,13 +123,7 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-  <a href="data-pipeline-raw-to-trading-ready.html">The Data Pipeline: Raw Feeds to Trading-Ready Data</a>
-  named cleaning as Stage 3 — the step that fixes what validation flagged. This lesson is that stage in
-  full: the concrete failure modes a raw feed actually produces, the standard ways to detect them, and
-  the real tradeoffs in how to handle what's missing once a bad or absent value has been identified.
-  None of this is exotic — every one of these failure modes shows up routinely in real feeds — but each
-  one has a specific wrong way to fix it that looks completely reasonable until it quietly corrupts
-  everything built downstream.
+    <a href="data-pipeline-raw-to-trading-ready.html">The Data Pipeline</a> named cleaning as Stage 3: fixing what the checks flagged. This lesson covers that stage. All of these faults turn up routinely in real feeds. Each has a wrong fix that looks reasonable and quietly spoils everything built on top.
   </p>
 
   <div class="tl-box intuition">
@@ -126,17 +131,8 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>A copy editor who can only read pages that already exist</h3>
     <p>
-    Imagine a copy editor checking a manuscript for typos. A good editor reads sentence by sentence,
-    flags a word that looks obviously wrong given everything read <em>so far</em>, and fixes it using
-    only the context available up to that point. A bad editor reads the entire book first, memorizes
-    every word choice the author eventually settles on in Chapter 20, and then goes back to "fix" a
-    slightly unusual word in Chapter 2 based on that future knowledge — even though nobody reading the
-    book in order would have had that context yet. The second editor isn't being more careful; they're
-    quietly using information from the future to judge the past. Data cleaning has exactly this trap: a
-    filter that decides whether today's tick is "outlier" or not by comparing it to statistics computed
-    over the entire dataset, including tomorrow's data, is the second editor — technically thorough, but
-    dishonest about what a live system standing at that moment could actually have known.
-    </p>
+    A good copy editor reads a book from the start. If a word looks wrong given everything <em>so far</em>, they flag it. A bad editor reads to the end first, then goes back and "fixes" chapter 2 using what they learned in chapter 20. That is not more careful. It judges the past with information nobody had at the time. A filter that decides whether today's tick is an outlier using the whole dataset, tomorrow included, is the second editor.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 02</span></div>
@@ -148,12 +144,8 @@
       <div class="tl-step-body">
         <h4>Bad or fat-finger prints — a single wildly-off tick</h4>
         <p>
-        A single trade or quote print at a price wildly inconsistent with everything around it —
-        classically a manual order entry error (an extra zero, a decimal point in the wrong place), but
-        it can also come from a feed-side transmission glitch that corrupts one message. The signature is
-        distinctive: one isolated tick miles from its neighbors, immediately followed by the price
-        snapping straight back to where it was before.
-        </p>
+    One price far from everything around it, then a snap straight back. The classic cause is a typing error: an extra zero, or a decimal point in the wrong place. A transmission glitch in the feed can do it too.
+  </p>
       </div>
     </div>
     <div class="tl-step">
@@ -161,12 +153,8 @@
       <div class="tl-step-body">
         <h4>Stale quotes — a feed that stops updating but doesn't disconnect</h4>
         <p>
-        A feed connection can remain technically "up" — no disconnect event, no error code — while the
-        actual quotes stop refreshing, silently repeating the last known price or spread for minutes or
-        longer. This is more dangerous than an outright disconnect precisely because nothing in the
-        connection status signals a problem; a system consuming the feed sees a continuous stream of
-        valid-looking messages that simply aren't reflecting the real market anymore.
-        </p>
+    The connection stays "up" but the prices stop refreshing, and the last one repeats for minutes or longer. This is more dangerous than a disconnect, because nothing signals a problem. The messages look valid; they just no longer reflect the market.
+  </p>
       </div>
     </div>
     <div class="tl-step">
@@ -174,12 +162,8 @@
       <div class="tl-step-body">
         <h4>Exchange halts and gaps</h4>
         <p>
-        Trading genuinely stops — a circuit breaker, a scheduled market closure, a liquidity event — and
-        then resumes, often at a meaningfully different price. Unlike a stale quote, a halt is a real
-        market event with a real (if wide) price jump on either side of it; the cleaning task isn't to
-        "fix" the gap as if it were an error, but to represent it honestly as a period with no valid
-        price observations, distinct from either a bad tick or ordinary low activity.
-        </p>
+    Trading really stops, for a circuit breaker, a scheduled close or a liquidity event, and often restarts at a different price. This is a real event, not an error. The job is not to "fix" the jump but to record honestly that there were no valid prices in between.
+  </p>
       </div>
     </div>
     <div class="tl-step">
@@ -187,20 +171,10 @@
       <div class="tl-step-body">
         <h4>Duplicate or out-of-order timestamps</h4>
         <p>
-        Network retransmission, multiplexed feed sources, or clock-sync drift between an exchange's
-        matching engine and a vendor's distribution layer can all produce the same tick appearing twice,
-        or two ticks arriving in an order that doesn't match their true sequence timestamps. Left
-        unhandled, a duplicate silently double-counts a move (inflating apparent volume or repeating a
-        return), and an out-of-order pair can make a later validation or feature-construction step
-        compute a "return" between two prices that were never actually adjacent in time.
-        </p>
+    A resent message or a clock mismatch can make one tick appear twice, or two ticks arrive in the wrong order. A duplicate counts a move twice. An out-of-order pair can give you a "return" between two prices that were never next to each other in time.
+  </p>
       </div>
     </div>
-  </div>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Think of four different ways a phone call can go wrong. A fat-finger print is like someone shouting a completely wrong number once, then correcting themselves right away. A stale quote is like the line staying connected but the other person going silent while you keep hearing "still there, still there." A halt is like the call genuinely dropping for a real reason — no fake fixing needed, just an honest gap. And duplicate/out-of-order timestamps are like getting the same voicemail twice, or hearing the end of a sentence before the beginning. Each one needs its own kind of fix, not one universal patch.</p>
   </div>
 
   <div class="tl-section-mark"><span>Section 03</span></div>
@@ -227,101 +201,50 @@
   </div>
 
   <p>
-  Two conceptual tools do most of the work of catching the failure modes above, before any decision is
-  made about how to handle what's been flagged.
+    Two checks do most of the work of finding these faults. What to do with a flagged value is a separate decision, covered next.
   </p>
 
   <div class="tl-compare">
     <div class="tl-compare-card blue">
       <h4>Rolling median/MAD-based outlier filter</h4>
       <p>
-      Rather than comparing a new tick to a mean and standard deviation (both of which are themselves
-      distorted by the very outliers being hunted for), compute a rolling median and a rolling
-      <strong>median absolute deviation (MAD)</strong> — the median of the absolute deviations from the
-      median — using only data up to and including the current point. A new tick that falls many MADs
-      from the rolling median is flagged as a candidate outlier. The median and MAD are robust
-      statistics: unlike a mean/standard-deviation pair, a handful of extreme values barely moves them,
-      which is exactly the property needed to detect extreme values without the detector itself being
-      thrown off by them.
-      </p>
+    The median is the middle value. The <strong>median absolute deviation (MAD)</strong> is the typical distance from that middle. Compute both from the ticks before the one you are checking, and flag a new tick that sits many MADs away. Why not the mean and standard deviation? Because the outlier you are hunting distorts them. If one pupil's test score is entered as 1,000,000, the class average is wrecked, but the median barely moves.
+  </p>
       <div class="tl-math">\[ \text{MAD} = \text{median}\big(\,|x_i - \text{median}(x)|\,\big) \]</div>
     </div>
     <div class="tl-compare-card green">
       <h4>Maximum-plausible-return-per-tick bound</h4>
       <p>
-      Independently of any rolling statistic, set an absolute, instrument-specific bound on how large a
-      single-tick-to-single-tick return can plausibly be, given that instrument's typical volatility and
-      the minimum realistic time between two genuine consecutive prints. A tick implying a return outside
-      that bound is flagged regardless of what the rolling statistics say — a useful second check because
-      it catches an outlier even during a rolling window that has itself been contaminated by a recent
-      run of bad prints.
-      </p>
+    Set a fixed limit, for each instrument, on how large a move between two ticks can plausibly be. Flag anything beyond it, whatever the rolling statistics say. This second check still works when a run of bad prints has already spoiled the rolling window.
+  </p>
     </div>
-  </div>
-
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>x_i</code><span>the value (price, return) being checked at position \(i\)</span></div>
-    <div class="tl-eq-chip c2"><code>median(x)</code><span>the rolling median, computed using only data up to \(i\)</span></div>
-    <div class="tl-eq-chip c3"><code>MAD</code><span>a robust, outlier-resistant measure of spread — barely moved by the extreme values it's meant to catch</span></div>
-  </div>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Imagine your class's average test score, then one kid scores a 1,000,000 by mistake. That single number wrecks the "average" — it drags it wildly upward, so the average itself stops being a useful yardstick for spotting weird scores. The median (the middle score when everyone's lined up in order) barely budges no matter how crazy that one number is, which is exactly why it's a much safer ruler to measure "how far off is this new value" against.</p>
   </div>
 
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>Missing-data handling: three approaches, three real tradeoffs</h2>
   <p>
-  Once a value has been flagged as bad or is genuinely absent (a halt, a dropped connection), a decision
-  has to be made about what — if anything — fills the gap. None of the three standard approaches is
-  universally correct; each is the wrong choice in a specific, concrete situation.
+    Once a value is flagged as bad or simply missing, you must decide what, if anything, fills the gap. None of the three usual answers is always right.
   </p>
 
   <div class="tl-compare">
     <div class="tl-compare-card blue">
       <h4>Forward-fill</h4>
       <p>
-      Repeat the last known good value for as long as the gap lasts. Simple, and often defensible for a
-      short gap in an illiquid instrument where "the price didn't move" is a reasonable assumption. The
-      failure case: forward-filling across a real market event (a halt around a shock, a stale-quote
-      period during a genuine news release) manufactures a flat, zero-return period that looks exactly
-      like real, calm information to anything downstream — a volatility estimator or a trend feature
-      built on top of it will read the manufactured flatness as an authentic quiet period, when in reality
-      the feed simply stopped reporting.
-      </p>
+    Repeat the last good value until data returns. This is simple, and often fair for a short gap in a thinly traded instrument. It fails across a real event, such as a halt around a shock. It creates a flat, zero-return stretch that a volatility estimate will read as a calm market, when the feed had simply stopped.
+  </p>
     </div>
     <div class="tl-compare-card amber">
       <h4>Interpolation</h4>
       <p>
-      Draw a line (linear or otherwise) between the last known good value before the gap and the first
-      known good value after it, filling the gap with points along that line. This avoids the artificial
-      flat-line problem and can be reasonable for a very short, clearly spurious single-tick gap — but
-      note it uses the first value <em>after</em> the gap, which a live system would not yet have had, so
-      in a backtest it is itself a small lookahead unless the fill is delayed until that value arrives. The
-      failure case: interpolating across a longer or more consequential gap invents data that never
-      existed — the interpolated path implies a smooth, gradual price move that may bear no resemblance
-      to what actually happened during a halt, which in reality often resumes at a sharp, discontinuous
-      level rather than anywhere close to the average of before-and-after.
-      </p>
+    Draw a line from the last good value before the gap to the first good one after it. This can be fine for a single bad tick. But it uses a price from <em>after</em> the gap, which a live system would not have yet, so in a backtest it is a small lookahead. Across a long gap it invents a smooth path, when real markets often reopen at a sharply different level.
+  </p>
     </div>
     <div class="tl-compare-card purple">
       <h4>Flagging and excluding</h4>
       <p>
-      Mark the period as missing and exclude it from any calculation that would otherwise treat it as a
-      real observation, rather than filling it with any value at all. This is the most honest option —
-      it never manufactures data — but it shrinks the usable sample, and in a strategy or model that
-      needs a specific bar count or a continuous window (a fixed-length rolling feature, a fixed-size
-      backtest window), a run of excluded periods can force awkward downstream handling of its own. The
-      failure case: excluding too liberally on a feed with routine short micro-gaps can throw away a
-      meaningful fraction of otherwise-fine data for no real benefit.
-      </p>
+    Mark the period as missing and leave it out of calculations. This is the most honest option, because it never makes up data. But it shrinks your sample, and is awkward for anything that needs a fixed number of bars. Used too freely on a feed with many tiny gaps, it throws away good data for no benefit.
+  </p>
     </div>
-  </div>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>If a page is torn out of a diary, you have three honest choices: assume nothing happened that day and copy yesterday's entry (forward-fill), guess a smooth, plausible middle-ground entry that gently bridges yesterday to tomorrow (interpolation), or just admit the page is missing and skip it when telling the story (flagging and excluding). None of these recovers what actually happened — they're just different ways of being honest, or dishonest, about a gap you can't actually fill with the truth.</p>
   </div>
 
   <div class="tl-solid red">
@@ -337,11 +260,6 @@
     lessons: both are instances of the identical underlying discipline (never let time index \(i\)'s
     computation see data from \(> i\)) applied to two different stages of the same pipeline — cleaning
     the raw series here, versus building a feature from an already-clean series there.
-  </div>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>It's like grading a student's answer on question 3 of a test by comparing it to the answer key for the whole test — including questions they haven't reached yet. That's cheating, even if the grader didn't mean to cheat. A live data-cleaning system, ticking along in real time, can only ever compare "right now" to what already happened — never to next week's data — so any cleaning rule that peeks at the future is a rule nobody running the system live could ever actually follow.</p>
   </div>
 
   <div class="tl-symbols">
@@ -381,11 +299,8 @@
       <text x="500" y="200" text-anchor="middle" style="fill:var(--green);font-family:'DM Mono',monospace;font-size:10px;font-weight:600">cleaned series (day 5 replaced)</text>
     </svg>
     <div class="tl-chart-caption">
-    The rolling median/MAD band around day 5 is built using only days 1-4 — the flag fires without ever
-    looking at day 6 onward. This is the point-in-time-correct version of the filter; a full-sample
-    version would instead build the band from all 10 days, including days after the spike, which is
-    exactly the lookahead-bias trap described above.
-    </div>
+    The band around day 5 uses only days 1 to 4, so the flag fires without looking at day 6 or later. A full-sample version would build the band from all 10 days, including those after the spike. That is the lookahead trap.
+  </div>
   </div>
 
   <div class="tl-box example">
@@ -397,21 +312,11 @@
       <div class="tl-predict-reveal"><p><strong>About 696.</strong> \(|4.50 - 1.02| = 3.48\), and \(3.48 / 0.005 = 696\). A threshold of 10 MADs flags it at once, using only ticks 1 to 4. The next question, whether to delete it, is a different one: see the J-Com story in section 05.</p></div>
     </div>
     <p>
-    Take a short tick sequence for a spread: \(x = [1.02, 1.01, 1.03, 1.02, 4.50, 1.03]\) — position 5 is
-    a spurious print (say, a keying error: 4.50 typed where 1.045 was meant). Checking
-    position 5 using only positions 1-4:
-    </p>
+    Take a short run of spread readings: \(x = [1.02, 1.01, 1.03, 1.02, 4.50, 1.03]\). Position 5 is a typing error: 4.50 where 1.045 was meant. Check it using only positions 1 to 4.
+  </p>
     <p>
-    Rolling median of \([1.02, 1.01, 1.03, 1.02]\) is \(1.02\). The absolute deviations from that median
-    are \([0.00, 0.01, 0.01, 0.00]\), so the rolling MAD is \(0.005\) (the median of those four
-    deviations). Position 5's value of \(4.50\) deviates from the rolling median by
-    \(|4.50 - 1.02| = 3.48\) — roughly <strong>696 MADs</strong> away. Even a generous threshold of, say,
-    10 MADs flags this instantly, using nothing but data from positions 1-4. A full-sample version of the
-    same check would instead compute the median and MAD over all six values (including the spike itself,
-    which distorts both), which is both circular — the outlier contaminates the very statistic used to
-    detect it — and, more importantly for the lookahead point, would have required already knowing
-    position 6's value to build the check applied at position 5.
-    </p>
+    The median of \([1.02, 1.01, 1.03, 1.02]\) is \(1.02\). The distances from it are \([0.00, 0.01, 0.01, 0.00]\), and their median, the MAD, is \(0.005\). The new value is \(|4.50 - 1.02| = 3.48\) away, which is roughly <strong>696 MADs</strong>. Even a generous limit of 10 MADs flags it at once. A full-sample version would use all six values. That includes the spike itself, and position 6, which had not happened yet.
+  </p>
   </div>
 
   <div class="tl-fade">
@@ -436,23 +341,11 @@
     <div class="tl-box-label">A real-world trading scenario</div>
     <h3>The Tokyo-lunch fat-finger that a full-sample filter missed for two years</h3>
     <p>
-    A research desk maintains a multi-year daily FX dataset and runs an annual cleaning pass: compute the
-    full-sample mean and standard deviation of daily returns for each pair, flag anything beyond 5
-    standard deviations as a fat finger, and manually review the flagged days. A one-off fat-finger print
-    during thin Tokyo-lunch liquidity in a minor cross sits at roughly 4.2 standard deviations under this
-    full-sample check — just inside the threshold — and passes through uncaught for two years, quietly
-    inflating that single day's realized volatility in every downstream calculation that touches it.
-    </p>
+    A research desk cleans several years of daily FX returns once a year. It computes the mean and standard deviation of the whole sample and flags anything beyond 5 standard deviations. One fat-finger print, made in thin Tokyo-lunch trading in a minor cross, sits at roughly 4.2. It slips through for two years and inflates that day's volatility in every later calculation.
+  </p>
     <p>
-    Rebuilding the same check as a rolling, only-past MAD filter (as this lesson recommends) flags the
-    same day immediately: measured against the handful of days immediately preceding it — the only
-    context a live system would have had on that actual date — the same print is enormously more extreme
-    in local, contemporaneous terms than it is against two years of full-sample statistics, which include
-    plenty of other volatile days elsewhere in the sample that quietly widen the full-sample standard
-    deviation and mask this one. The full-sample check wasn't just less precise; it was structurally the
-    wrong tool, because it could only ever have been run with two years of hindsight — not the way a
-    live cleaning pipeline actually has to operate, one new tick at a time.
-    </p>
+    A rolling MAD filter that uses only the past flags the same day at once. Next to the few days before it, the print is far more extreme. The full sample hid it, because plenty of other volatile days had widened the standard deviation. The old check could also only ever be run with hindsight. A live pipeline has to judge one new tick at a time.
+  </p>
   </div>
 
   <!-- WB:data_cleaning_outliers_missing_data:START -->
@@ -464,35 +357,21 @@
   <div class="tl-section-mark"><span>Section 05</span></div>
   <h2>It actually happened: the fat finger the tape was right about</h2>
   <p>
-    Failure mode 1 above describes the classic fat-finger print: a manual entry error produces one wild tick, the
-    price snaps back, and the cleaning job is to flag it and not let it poison anything downstream. The most famous
-    fat finger in market history did not fit that picture, because the error was in the order, not in the data.
+    The usual fat finger is a data error: one wild tick, a snap back, and a flag. The most famous fat finger in market history was different. The mistake was in the order, not in the data.
   </p>
 
   <div class="tl-story" id="story-1">
     <div class="tl-story-label">It actually happened</div>
     <h3>8 December 2005: 610,000 shares at ¥1</h3>
     <p>
-      J-Com, a Japanese recruitment company, listed on the Tokyo Stock Exchange's Mothers market on 8 December 2005.
-      A trader at Mizuho Securities meant to sell <strong>1 share at ¥610,000</strong>. The order went in as
-      <strong>610,000 shares at ¥1</strong>. J-Com had only about 14,500 shares in issue, so the order offered more
-      than forty times every share that existed. A warning was reported to have appeared and been overridden.
-    </p>
+    J-Com, a Japanese recruitment company, listed on the Tokyo Stock Exchange's Mothers market on 8 December 2005. A trader at Mizuho Securities meant to sell <strong>1 share at ¥610,000</strong>. The order went in as <strong>610,000 shares at ¥1</strong>. J-Com had only about 14,500 shares in issue, so this was more than forty times every share that existed. A warning was reported to have appeared and been overridden.
+  </p>
     <p>
-      The price collapsed to the exchange's daily limit and the order kept filling. Mizuho tried to cancel it and
-      could not: a flaw in the exchange's own trading system stopped the cancellation going through. Other firms and
-      individual traders bought the shares, and the firm was left short far more stock than could ever be delivered.
-      The trades stood; the settlement of shares that did not exist was resolved in cash. Mizuho's loss was roughly
-      ¥40 billion. The exchange's president resigned within weeks, several securities firms that had profited later
-      agreed under official pressure to give up those gains, and in 2009 a Tokyo court ordered the exchange to pay
-      Mizuho about ¥10.7 billion for the failed cancellation.
-    </p>
+    The price fell to the exchange's daily limit and the order kept filling. Mizuho tried to cancel, but a flaw in the exchange's own system stopped it. The trades stood, and shares that did not exist were settled in cash. Mizuho lost roughly ¥40 billion. The exchange's president resigned within weeks. Several firms that had profited later agreed, under official pressure, to give up those gains. In 2009 a Tokyo court ordered the exchange to pay Mizuho about ¥10.7 billion for the failed cancellation.
+  </p>
     <p style="margin-bottom:0">
-      For a data cleaner, the uncomfortable fact is this: every print on the J-Com tape that morning was accurate.
-      An outlier filter would have been right to flag the session as extreme. A cleaning rule that then
-      <em>replaced</em> those prints as "bad ticks" would have erased trades that really happened, losses that
-      were really booked, and the profits other traders really made.
-    </p>
+    Every print on the J-Com tape that morning was accurate. A filter would have been right to flag the session as extreme. A rule that then <em>replaced</em> those prints as "bad ticks" would have erased real trades, real losses and real profits.
+  </p>
   </div>
 
   <div class="tl-chain">
@@ -507,9 +386,7 @@
     <div class="tl-chain-link end"><b>Outcome</b>Mizuho loses roughly ¥40 billion; the exchange's president resigns</div>
   </div>
   <p>
-    The link marked ★ is this lesson's concept. Detection and handling really are separate decisions: the same
-    extreme session is "flag it" for detection and "keep it" for handling, because the venue's record says it
-    happened.
+    The link marked ★ is this lesson's point. Finding and handling are separate decisions. This session is "flag it" for the first and "keep it" for the second, because the exchange's record says it happened.
   </p>
 
   <div class="tl-eli5">
@@ -519,13 +396,7 @@
 
   <h3>Where the textbook version breaks</h3>
   <p>
-    The fat-finger signature in this lesson assumes the mistake lives in the data: one isolated tick, miles from its
-    neighbours, then a snap back. J-Com broke that assumption. The mistake lived in the order, the data recorded it
-    faithfully, and the extreme session was a real market event closer to the lesson's "halt and gap" case than to a
-    bad tick. An outlier filter answers "is this unusual?"; only the venue's trade record, including any trades it
-    later cancels, answers "did this happen?" A plausibility bound on <em>size</em> (shares traded against shares in
-    issue) would have caught the order before the fact; no price filter applied afterwards can tell you whether to
-    delete it.
+    An outlier filter answers "is this unusual?" Only the exchange's trade record, including any trades it later cancels, answers "did this happen?" J-Com's mistake was in the order; the data recorded it faithfully. A limit on order <em>size</em>, compared with shares in issue, would have caught it beforehand. No price filter applied afterwards can tell you whether to delete it.
   </p>
 
   <!-- DESK:START -->
@@ -539,36 +410,37 @@
   <div class="tl-section-mark"><span>Section 06</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-  Production data-cleaning pipelines run these checks as streaming, one-tick-at-a-time computations —
-  or as batch code that replays exactly that only-past logic, never a whole-file pass that peeks ahead — so the exact same logic
-  that cleans a live feed in real time is what generates the historical, "already cleaned" dataset used
-  for research. Rolling-window outlier detectors, per-instrument plausible-return bounds, and explicit
-  gap/halt flags are standard, well-understood tools; the real engineering discipline is less about
-  inventing a cleverer filter and more about making sure the filter used to build historical research data
-  is provably the same filter (same window, same only-past discipline) that would run on a live tick
-  arriving right now.
+    Real cleaning systems check one tick at a time, or replay history exactly that way. The hard part is not a cleverer filter. It is making sure the filter that built your research data is the same one, with the same window and the same only-past rule, that runs on a live tick.
   </p>
 
   <div class="tl-icard-grid">
     <div class="tl-icard">
       <div class="tl-icon-badge blue">📏</div>
       <h4>Robust, not mean-based</h4>
-      <p>Median/MAD resist being distorted by the very outliers they're meant to catch — a mean/std-based filter can be fooled by its own targets.</p>
+      <p>
+    The median and MAD are hard to distort. A filter built on the mean can be fooled by the very values it is hunting.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">🕰️</div>
       <h4>Only-past, always</h4>
-      <p>Every rolling statistic used for cleaning must be recomputed fresh at each point using only prior data — the same discipline a feature needs.</p>
+      <p>
+    Recompute every rolling statistic at each point, using only earlier data.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">🧩</div>
       <h4>Match the fix to the failure</h4>
-      <p>A fat finger, a stale quote, and a genuine halt are different events and usually need different handling, not one blanket rule.</p>
+      <p>
+    A fat finger, a stale quote and a halt are different events and usually need different handling.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge amber">🗒️</div>
       <h4>Log what was changed</h4>
-      <p>Every cleaning decision (flagged, filled how, or excluded) should be recorded — an unrecorded fix is indistinguishable from silent corruption later.</p>
+      <p>
+    Record what was flagged, filled or excluded. Later, an unrecorded fix looks just like corrupted data.
+  </p>
     </div>
   </div>
 
@@ -577,12 +449,24 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where cleaning quietly goes wrong</h3>
     <ul>
-      <li><strong>Using full-sample mean/standard deviation for outlier detection.</strong> The single most damaging version of this lesson's mandatory pitfall — it's both statistically fragile (a mean/std pair is distorted by the outliers it's hunting) and a lookahead-bias bug.</li>
-      <li><strong>Forward-filling across a genuine market event.</strong> Manufactures a fake flat/zero-return period that a volatility or trend feature will read as real, calm information.</li>
-      <li><strong>Interpolating across a long or consequential gap.</strong> Invents a smooth path through data that, in reality, likely resumed at a sharp discontinuity rather than anywhere near the interpolated average.</li>
-      <li><strong>Excluding too liberally on a feed with routine short micro-gaps.</strong> Shrinks the usable sample for no real benefit if the gaps are genuinely inconsequential.</li>
-      <li><strong>Confusing a halt with a bad tick.</strong> A halt is a real event with a real (if wide) price jump either side of it — it should be represented as missing, not "corrected" toward some assumed continuous path.</li>
-      <li><strong>Treating a duplicate/out-of-order timestamp as a data quality footnote.</strong> Left unhandled it silently double-counts a move or computes a return between two prices that were never actually adjacent in time.</li>
+      <li>
+    <strong>Using the full-sample mean and standard deviation to find outliers.</strong> It is easily distorted by the outliers, and it is lookahead bias.
+  </li>
+      <li>
+    <strong>Forward-filling across a real market event.</strong> It fakes a calm period that later calculations will believe.
+  </li>
+      <li>
+    <strong>Interpolating across a long gap.</strong> It draws a smooth path where the market probably jumped.
+  </li>
+      <li>
+    <strong>Excluding too much.</strong> Dropping every tiny, harmless gap shrinks your sample for no benefit.
+  </li>
+      <li>
+    <strong>Treating a halt as a bad tick.</strong> A halt is a real event. Mark it as missing; do not smooth it away.
+  </li>
+      <li>
+    <strong>Ignoring duplicate or out-of-order timestamps.</strong> They count moves twice or create returns that never happened.
+  </li>
     </ul>
   </div>
 
@@ -602,13 +486,27 @@
   <div class="tl-section-mark"><span>Section 07</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Four distinct failure modes, four distinct signatures.</strong> Fat-finger prints, stale quotes, halts, and duplicate/out-of-order timestamps each need their own detection and handling — not one blanket rule.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Median/MAD is the robust default for outlier detection.</strong> It resists being distorted by the very extreme values it's meant to catch, unlike a mean/standard-deviation pair.</span></div>
-    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>Cleaning with full-sample statistics is a lookahead-bias bug.</strong> The single sharpest, most easily missed mistake in this lesson — it must never happen, in cleaning any more than in feature construction.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Every missing-data strategy has a real, concrete failure case.</strong> Forward-fill manufactures fake calm; interpolation invents data; flagging-and-excluding shrinks the sample. There is no universally-correct default.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Detection and handling are separate decisions.</strong> Flagging a bad value is a different question from deciding what, if anything, replaces it — conflating the two hides the tradeoff.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Log every cleaning decision.</strong> An unrecorded fix is indistinguishable from silent corruption once enough time has passed.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>An outlier is not the same as an error.</strong> J-Com's 2005 fat finger was a real, standing trade, recorded accurately. Flag extremes, but remove only what the venue says never happened, and log the decision.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Four faults, four signatures.</strong> Bad prints, stale quotes, halts and timestamp errors each need their own check and their own fix.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Use the median and MAD to find outliers.</strong> Extreme values barely move them, unlike the mean and standard deviation.</span>
+  </div>
+    <div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>Cleaning with full-sample statistics is lookahead bias.</strong> It uses future data to judge the past.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Every way of filling a gap can fail.</strong> Forward-fill fakes calm, interpolation invents data, and excluding shrinks the sample.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Finding and handling are separate decisions.</strong> Flagging a value does not tell you what should replace it, if anything.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Log every cleaning decision.</strong> Later, an unrecorded fix looks just like corruption.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>An outlier is not the same as an error.</strong> J-Com's 2005 fat finger was a real trade, recorded accurately. Remove only what the exchange says never happened.</span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 08</span></div>
@@ -616,68 +514,46 @@
   <details class="tl-quiz">
     <summary>Q1. Why is a stale quote often more dangerous to catch than an outright feed disconnect?</summary>
     <div class="tl-answer">
-    A disconnect is visible in the connection status itself — something downstream can check "is this
-    feed even up right now" and get an honest answer. A stale quote leaves the connection technically
-    live while the actual prices stop refreshing, so nothing in the connection metadata signals a
-    problem; a consuming system sees a continuous stream of valid-looking messages that simply aren't
-    reflecting the real market, and only a check on the content (is the price actually changing) rather
-    than the connection status can catch it.
-    </div>
+    A disconnect shows up in the connection status, so a system can check for it. With a stale quote the connection looks healthy while the prices stop refreshing. Only a check on the content, "is the price still changing?", will catch it.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. Why is median/MAD preferred over mean/standard deviation for outlier detection?</summary>
     <div class="tl-answer">
-    A mean and standard deviation are themselves heavily influenced by extreme values — a single huge
-    outlier can drag the mean toward it and inflate the standard deviation, making the very outlier being
-    hunted for look less extreme relative to a yardstick it has already distorted. The median and median
-    absolute deviation are robust statistics: a handful of extreme values barely moves either one, so the
-    detector stays sensitive to genuinely extreme points instead of being fooled by them.
-    </div>
+    One huge outlier drags the mean towards it and inflates the standard deviation, so it looks less extreme against a yardstick it has already bent. A few extreme values barely move the median and MAD, so the check stays sensitive.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. Give a concrete case where forward-fill is the wrong missing-data strategy, and explain why.</summary>
     <div class="tl-answer">
-    Forward-filling across a genuine halt or a stale-quote period during a real news event manufactures a
-    flat, zero-return stretch that looks exactly like a calm, information-free period to anything
-    downstream. A volatility estimator or a trend-following feature built on top of that filled data will
-    read the manufactured flatness as authentic market quiet, when in reality the feed simply stopped
-    reporting during a period that may have been anything but calm — the fill has invented information
-    (that nothing happened) rather than honestly representing an absence of information.
-    </div>
+    Forward-filling across a halt, or a stale quote during a real news event, creates a flat, zero-return stretch. A volatility estimate reads that as a calm market, when the feed had simply stopped and the period may have been anything but calm. The fill claims "nothing happened" when the truth is "we don't know".
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. What exactly makes "remove anything more than 5 standard deviations from the full-sample mean" a lookahead-bias bug, and which other lesson's failure mode does it mirror?</summary>
     <div class="tl-answer">
-    Computing the mean and standard deviation over the entire sample uses every future data point,
-    relative to whichever row is currently being checked, to decide whether that row looks normal or
-    extreme. A live cleaning pipeline processing ticks one at a time as they arrive could never reproduce
-    this — it has no way to know the full-sample statistics until the sample is complete, which by
-    definition is after every row in it has already occurred. This is the identical failure mode
-    <a href="feature-engineering-leakage-reproducibility.html">Feature Engineering, Leakage &amp;
-    Reproducibility</a> describes for a feature z-scored using full-sample mean/standard deviation instead
-    of only-past statistics — the same underlying rule (never let time index \(i\)'s computation see data
-    from \(&gt; i\)) applied one stage earlier, to cleaning the raw series rather than to a feature built
-    from it.
-    </div>
+    The full-sample mean and standard deviation include every later data point, so the future helps decide whether today's row looks normal. A live system could never do that. It is the same mistake <a href="feature-engineering-leakage-reproducibility.html">Feature Engineering, Leakage &amp; Reproducibility</a> describes for features scaled with full-sample statistics, made one stage earlier.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. Why can a maximum-plausible-return-per-tick bound catch something a rolling MAD filter might miss?</summary>
     <div class="tl-answer">
-    A rolling MAD filter's own reference window can itself become contaminated — for example, by a
-    cluster of several bad prints occurring close together, which drags the rolling median and MAD toward
-    the contamination and makes a subsequent bad print look less extreme relative to an already-distorted
-    local baseline. An absolute, instrument-specific plausible-return bound doesn't depend on any recent
-    window at all, so it still flags an implausible move even during a stretch where the rolling
-    statistics have temporarily been thrown off by recent bad data.
-    </div>
+    The rolling window can itself be spoiled. Several bad prints close together drag the median and MAD towards them, so the next bad print looks less extreme. A fixed limit on plausible moves does not depend on recent data, so it still fires.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Christophe Leys, Christophe Ley, Olivier Klein, Philippe Bernard &amp; Laurent Licata, "Detecting outliers: Do not use standard deviation around the mean, use absolute deviation around the median," <em>Journal of Experimental Social Psychology</em>, 49(4), 2013 — the standard, widely-cited case for median/MAD over mean/standard-deviation for robust outlier detection, applicable well beyond its original field.</li>
-    <li>Tim N. Falkenberry, "High Frequency Data Filtering," Tick Data Inc. technical paper, 2002 — a practitioner-oriented treatment of exactly the failure modes named in this lesson (bad ticks, out-of-sequence records, exchange-specific quirks) in real historical tick data.</li>
-    <li>Christian T. Brownlees &amp; Giampiero M. Gallo, "Financial econometric analysis at ultra-high frequency: Data handling concerns," <em>Computational Statistics &amp; Data Analysis</em>, 51(4), 2006 — an academic treatment of cleaning and filtering ultra-high-frequency data before any econometric modeling is applied to it.</li>
+    <li>
+    Christophe Leys, Christophe Ley, Olivier Klein, Philippe Bernard &amp; Laurent Licata, "Detecting outliers: Do not use standard deviation around the mean, use absolute deviation around the median," <em>Journal of Experimental Social Psychology</em>, 49(4), 2013: the widely cited case for median and MAD.
+  </li>
+    <li>
+    Tim N. Falkenberry, "High Frequency Data Filtering," Tick Data Inc. technical paper, 2002: a practical treatment of these faults in real tick data.
+  </li>
+    <li>
+    Christian T. Brownlees &amp; Giampiero M. Gallo, "Financial econometric analysis at ultra-high frequency: Data handling concerns," <em>Computational Statistics &amp; Data Analysis</em>, 51(4), 2006: an academic treatment of cleaning very high-frequency data.
+  </li>
   </ul>
   </details>
 

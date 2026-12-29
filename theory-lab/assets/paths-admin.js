@@ -94,32 +94,32 @@
  "lessons": {
   "action-trade-plan": {
    "t": "From a View to a Trade Plan",
-   "min": 20,
+   "min": 22,
    "micro": true
   },
   "action-expected-value": {
    "t": "Thinking in Expected Value",
-   "min": 28,
+   "min": 23,
    "micro": true
   },
   "action-vol-to-size": {
    "t": "From a Volatility Forecast to a Position Size",
-   "min": 22,
+   "min": 21,
    "micro": true
   },
   "action-edge-after-costs": {
    "t": "Does the Edge Survive Costs?",
-   "min": 20,
+   "min": 21,
    "micro": true
   },
   "action-base-rates": {
    "t": "Base Rates First",
-   "min": 20,
+   "min": 22,
    "micro": true
   },
   "action-combining-signals": {
    "t": "Combining Signals That Disagree",
-   "min": 22,
+   "min": 23,
    "micro": true
   },
   "action-calibration-scoring": {
@@ -129,7 +129,7 @@
   },
   "action-edge-decay": {
    "t": "When an Edge Has Stopped Working",
-   "min": 22,
+   "min": 24,
    "micro": true
   }
  }

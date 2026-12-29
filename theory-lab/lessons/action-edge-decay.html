@@ -35,10 +35,12 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">From Analysis to Action · Lesson 8 of 8</div>
   <h1 class="tl-title">When an Edge Has Stopped Working</h1>
-  <p class="tl-dek">Every edge has losing stretches, and some edges really do die. This lesson separates the two with arithmetic you set up in advance — streak odds, a test of the live record, a CUSUM alarm, and an honest count of how many trades it takes — and ends with a decay verdict you can act on.</p>
+  <p class="tl-dek">
+    Every edge has losing stretches, and some edges really do die. This lesson separates the two with arithmetic you set up in advance, and ends with a decay verdict you can act on.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT</span>
-    <span>~22 min read</span>
+    <span>~24 min read</span>
     <span>Prereqs: <a href="drawdowns-risk-of-ruin.html">Drawdowns and Risk of Ruin</a>; <a href="primer-stats-normal.html">Normal distribution</a></span>
   </div>
 
@@ -55,11 +57,21 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li><strong>A losing streak is weak evidence.</strong> At a tested 55% win rate, a run of 7+ losses turns up somewhere in 180 trades about 31% of the time. Streaks tell you about variance, not about the edge.</li>
-      <li><strong>Test the whole live record against the tested one.</strong> \(z = (W - np_0)/\sqrt{np_0q_0}\). 88 wins from 180 against a tested 55% is \(z = -1.65\): suggestive, not conclusive.</li>
-      <li><strong>Small decays take hundreds of trades to see.</strong> Telling 55% from 50% reliably (5% false alarm, 80% power) needs about 615 trades; 63% from 50% needs about 88. Work this number out <em>before</em> you go live.</li>
-      <li><strong>CUSUM watches trade by trade.</strong> Add a little for each loss, take a little off for each win, never go below zero, and stop at a threshold \(h\) chosen for an acceptable false-alarm rate. With \(h = 3\), false alarms in 300 trades are about 3.5%, and a fall from 55% to 50% is caught within 1,000 trades about 95% of the time.</li>
-      <li><strong>Write the rule first, act on the rule.</strong> Green / amber (half size, review) / red (stop, re-test). Never re-fit the strategy on the live sample to make the alarm go away.</li>
+      <li>
+    <strong>A losing streak is weak evidence.</strong> At a tested 55% win rate, a run of 7+ losses turns up somewhere in 180 trades about 31% of the time.
+  </li>
+      <li>
+    <strong>Test the whole live record against the tested one.</strong> \(z = (W - np_0)/\sqrt{np_0q_0}\). 88 wins from 180 against a tested 55% is \(z = -1.65\): suggestive, not conclusive.
+  </li>
+      <li>
+    <strong>Small decays take hundreds of trades to see.</strong> Telling 55% from 50% (5% false alarm, 80% power) needs about 615 trades; 63% from 50% needs about 88. Work this out <em>before</em> you go live.
+  </li>
+      <li>
+    <strong>CUSUM watches trade by trade.</strong> Add a little for each loss, take a little off for each win, never go below zero, and stop at a threshold \(h\). With \(h = 3\), false alarms in 300 trades are about 3.5%, and a fall from 55% to 50% is caught within 1,000 trades about 95% of the time.
+  </li>
+      <li>
+    <strong>Write the rule first, then act on it.</strong> Green, amber (half size, review) or red (stop, re-test). Never re-fit the strategy on the live sample to make the alarm go away.
+  </li>
     </ul>
   </div>
 
@@ -122,20 +134,10 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    <a href="drawdowns-risk-of-ruin.html">Drawdowns and Risk of Ruin</a> showed that a system with a
-    real edge still loses eight in a row and still sits underwater for months — and that people
-    abandon good systems at the bottom. That lesson ended with an instruction: <em>define "broken" in
-    advance</em>. This one builds that definition.
+    <a href="drawdowns-risk-of-ruin.html">Drawdowns and Risk of Ruin</a> showed that a system with a real edge still loses eight in a row and still sits underwater for months, and that people abandon good systems at the bottom. It ended with an instruction: <em>define "broken" in advance</em>. This lesson builds that definition.
   </p>
   <p>
-    The failure runs both ways. Switch off too readily and you abandon every edge in its first
-    ordinary slump. Switch off too reluctantly and you keep paying for an edge that crowding, a new
-    regime or a change in costs has already removed. The tools here are the ones statisticians built
-    for exactly this question — has the process changed, or is this the usual noise? — and they
-    connect to <a href="change-point-detection.html">change-point detection</a> (the general theory),
-    <a href="action-base-rates.html">Base Rates First</a> (how to weigh a live record against a prior),
-    and <a href="action-calibration-scoring.html">Scoring Your Own Calls</a> (the same discipline,
-    applied to forecasts rather than trades).
+    The failure runs both ways. Switch off too readily and you abandon every edge in its first ordinary slump. Switch off too slowly and you keep paying for an edge that crowding, a new regime or a change in costs has already removed. The tools connect to <a href="change-point-detection.html">change-point detection</a> (the general theory), <a href="action-base-rates.html">Base Rates First</a> (weighing a live record against a prior) and <a href="action-calibration-scoring.html">Scoring Your Own Calls</a> (the same discipline for forecasts).
   </p>
 
   <div class="tl-box intuition">
@@ -143,26 +145,26 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>A smoke alarm needs a threshold</h3>
     <p>
-      A smoke alarm that goes off every time you make toast is useless — you take the battery out, and
-      then it misses the real fire. One that only goes off when the kitchen is fully ablaze is useless
-      too. A good alarm is set so false alarms are rare and real fires are caught quickly, and you
-      cannot have both perfectly: lower the threshold and you get more toast alarms; raise it and real
-      fires take longer to notice.
-    </p>
+    A smoke alarm that goes off every time you make toast is useless: you take the battery out, and then it misses the real fire. One that only goes off when the kitchen is ablaze is useless too. You cannot have both perfectly. Lower the threshold and you get more toast alarms. Raise it and real fires take longer to notice.
+  </p>
     <p style="margin-bottom:0">
-      Watching a trading edge is the same problem. Every loss is a little smoke. Most of it is toast.
-      The job is to decide, before any of it happens, how much smoke over how long counts as a fire —
-      and to know how long a real fire would take to set the alarm off.
-    </p>
+    Every trading loss is a little smoke, and most of it is toast. Decide beforehand how much smoke, over how long, counts as a fire. And know how long a real fire would take to set the alarm off.
+  </p>
   </div>
 
   <div class="tl-origin">
     <div class="tl-origin-label">How it reached trading</div>
     <h3>Is the manager unlucky, or has the skill gone?</h3>
     <div class="tl-origin-who">CUSUM: E. S. Page, 1954 · sequential testing: Abraham Wald, 1940s · into manager monitoring: Philips, Yashchin &amp; Stein, 2003</div>
-    <p>Allocators and risk managers have always faced the question: a strategy or a manager has had a bad year — fire them, or hold? Comparing annual returns with a benchmark answers it badly. A year is too short to separate skill from luck, and looking again every month quietly raises the chance of a false alarm each time you look.</p>
-    <p>The tools came from industrial quality control, where a factory needs to know as soon as a machine drifts out of tolerance without stopping the line for every odd part: Page's cumulative-sum (CUSUM) chart of 1954, built on Wald's sequential probability ratio test. In 2003 Thomas Philips, Emmanuel Yashchin and David Stein set out a CUSUM scheme for monitoring active managers' excess returns, tuned so that a manager with real skill rarely triggers it while one who has lost it does within a predictable time.</p>
-    <p>The same machinery applies to any trading rule with a tested record: a strategy's live trades are the factory's parts, and the tested win rate or average return is the tolerance.</p>
+    <p>
+    A strategy or a manager has had a bad year. Fire them, or hold? Comparing annual returns with a benchmark answers this badly. A year is too short to separate skill from luck, and looking again every month quietly raises the chance of a false alarm.
+  </p>
+    <p>
+    The tools came from factories, which need to know when a machine drifts out of tolerance without stopping the line for every odd part. Page's cumulative-sum (CUSUM) chart of 1954 built on Wald's sequential probability ratio test. In 2003 Thomas Philips, Emmanuel Yashchin and David Stein set out a CUSUM scheme for active managers. A manager with real skill rarely triggers it, while one who has lost it does within a predictable time.
+  </p>
+    <p>
+    The same method fits any trading rule with a tested record. The live trades are the factory's parts, and the tested win rate or average return is the tolerance.
+  </p>
     <div class="tl-role">
       <div class="tl-role-stages">
         <span class="tl-role-stage">Data</span><span class="tl-role-stage">Model</span><span class="tl-role-stage">Signal</span><span class="tl-role-stage on">Test</span><span class="tl-role-stage on">Size &amp; risk</span><span class="tl-role-stage">Execute</span>
@@ -200,60 +202,33 @@
 
   <h3>1. Streaks: compute them, do not read them</h3>
   <p>
-    With a win rate \(p\) and loss rate \(q = 1 - p\), a run of \(k\) losses starting at one
-    particular trade has probability \(q^k\). The number that matters is the chance of such a run
-    <em>somewhere</em> in \(n\) trades, which comes from the recursion in
-    <a href="drawdowns-risk-of-ruin.html">the drawdowns lesson</a>:
+    With a win rate \(p\) and loss rate \(q = 1 - p\), a run of \(k\) losses starting at one particular trade has probability \(q^k\). What matters is the chance of such a run <em>somewhere</em> in \(n\) trades. The method for that is in <a href="drawdowns-risk-of-ruin.html">the drawdowns lesson</a>.
   </p>
-  <div class="tl-math">
-    \[ P(\text{run} \ge k \text{ in } n) = 1 - a_n, \qquad a_n = \sum_{j=0}^{k-1} p\,q^{j}\,a_{n-j-1}, \quad a_n = 1 \text{ for } n < k \]
-  </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>aₙ</code><span>chance that n trades contain no losing run of k or more</span></div>
-    <div class="tl-eq-chip c2"><code>p qʲ</code><span>j losses, then the win that ends the run</span></div>
-    <div class="tl-eq-chip c4"><code>1 − aₙ</code><span>chance the run turns up somewhere</span></div>
-  </div>
+
   <p>
-    At 55%, a run of 7 starting on one given trade is \(0.45^7 \approx 0.0037\), about 1 in 268. Over
-    180 trades it is 30.6%; over 300 trades, 46.0%. A streak is a fact about the shape of the record,
-    not its average. A system with no edge at all produces streaks of almost the same length.
+    At 55%, a run of 7 starting on one given trade is \(0.45^7 \approx 0.0037\), about 1 in 268. Over 180 trades it is 30.6%; over 300 trades, 46.0%. A system with no edge at all produces streaks of almost the same length.
   </p>
 
   <h3>2. The record test: is the live win rate still the tested one?</h3>
   <p>
-    The question that does carry information is whether the <em>whole</em> live record is consistent
-    with the tested edge. If the tested win rate is \(p_0\) and you have won \(W\) of \(n\) live
-    trades, then under "nothing has changed" \(W\) has mean \(np_0\) and standard deviation
-    \(\sqrt{np_0q_0}\):
+    The better question is whether the <em>whole</em> live record fits the tested edge. Say the tested win rate is \(p_0\), its loss rate is \(q_0 = 1 - p_0\), and you have won \(W\) of \(n\) live trades. If nothing has changed, \(W\) averages \(np_0\) with standard deviation \(\sqrt{np_0q_0}\). The build-up above divides the shortfall by that noise:
   </p>
   <div class="tl-math">
     \[ z = \frac{W - n\,p_0}{\sqrt{n\,p_0\,q_0}} \]
   </div>
-  <div class="tl-formula-parts">
-    <div class="tl-fp blue"><div class="tl-fp-term">W − np₀</div><div class="tl-fp-name">The shortfall</div><div class="tl-fp-desc">Wins you have, minus wins the tested edge would expect</div></div>
-    <div class="tl-fp amber"><div class="tl-fp-term">√(np₀q₀)</div><div class="tl-fp-name">The noise</div><div class="tl-fp-desc">How far luck alone typically moves the win count after n trades</div></div>
-    <div class="tl-fp purple"><div class="tl-fp-term">z</div><div class="tl-fp-name">The verdict number</div><div class="tl-fp-desc">Below −1.28: 1-in-10 territory. Below −2.33: 1-in-100</div></div>
-  </div>
+  
   <p>
-    For a strategy measured in R (profit per trade in units of the amount risked) rather than wins,
-    use the average: \(z = (\bar{x} - \mu_0)/(s/\sqrt{n})\), with \(\mu_0\) the tested average and
-    \(s\) the standard deviation of live trades. Either way, the test compares the live record with
-    the <em>tested</em> number, not with zero.
+    If nothing has changed, \(z\) falls below −1.28 about 1 time in 10 and below −2.33 about 1 time in 100. Some strategies are measured in R (profit per trade in units of the amount risked) instead of wins. For those use the average: \(z = (\bar{x} - \mu_0)/(s/\sqrt{n})\), where \(\bar{x}\) is the live average, \(\mu_0\) the tested average and \(s\) the standard deviation of live trades. Either way you compare with the <em>tested</em> number, not with zero.
   </p>
 
   <h3>3. How many trades before you can tell</h3>
   <p>
-    Fix the false-alarm rate \(\alpha\) (switching off a healthy edge) and the power \(1-\beta\)
-    (catching a dead one). To tell a tested \(p_0\) from a decayed \(p_1\), you need roughly
+    Choose two rates first. The false-alarm rate \(\alpha\) is how often you would switch off a healthy edge. The power \(1-\beta\) is how often you would catch a dead one. To tell a tested \(p_0\) from a decayed \(p_1\) (with loss rate \(q_1 = 1 - p_1\)), you need roughly
   </p>
   <div class="tl-math">
     \[ n \approx \left( \frac{z_{\alpha}\sqrt{p_0q_0} + z_{\beta}\sqrt{p_1q_1}}{p_0 - p_1} \right)^{2} \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>z_α</code><span>1.645 for a 5% one-sided false-alarm rate</span></div>
-    <div class="tl-eq-chip c2"><code>z_β</code><span>0.842 for 80% power — catching a real decay four times in five</span></div>
-    <div class="tl-eq-chip c3"><code>p₀ − p₁</code><span>the size of the decay; halve it and n roughly quadruples</span></div>
-  </div>
+  
   <div class="ed-scroll">
   <table class="ed-table">
     <tr><th>Tested → decayed</th><th>55% → 50%</th><th>60% → 50%</th><th>63% → 50%</th><th>55% → 52%</th><th>52% → 50%</th></tr>
@@ -261,40 +236,26 @@
   </table>
   </div>
   <p>
-    The same arithmetic in R: a fall of 0.1R per trade, when one trade's standard deviation is 1R,
-    needs about \((2.487/0.1)^2 \approx 619\) trades; a fall of 0.2R, about 155. The lesson in the
-    table is uncomfortable and important: <strong>a thin edge decaying a little is, for practical
-    purposes, invisible for a year or more</strong>. If your strategy takes 100 trades a year and its
-    edge is 55% against a 50% break-even, no honest test can tell you within six months that it has
-    died.
+    The table uses a 5% one-sided false-alarm rate (\(z_\alpha = 1.645\)) and 80% power (\(z_\beta = 0.842\)). Halve the size of the decay and the trades needed roughly quadruple. The same arithmetic works in R. If one trade's standard deviation is 1R, a fall of 0.1R per trade needs about \((2.487/0.1)^2 \approx 619\) trades, and a fall of 0.2R about 155. So <strong>a thin edge decaying a little is, for practical purposes, invisible for a year or more</strong>. At 100 trades a year, no honest test can tell you within six months that a 55% edge has fallen to a 50% break-even.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Is a coin a tiny bit unfair? Flip it ten times and you cannot tell. Flip it a thousand times and you start to. The smaller the unfairness, the more flips you need — and an edge is just a slightly unfair coin.</p>
+    <p>
+    Is a coin a tiny bit unfair? Flip it ten times and you cannot tell. Flip it a thousand times and you start to. The smaller the unfairness, the more flips you need. An edge is just a slightly unfair coin.
+  </p>
   </div>
 
   <h3>4. CUSUM: an alarm that watches every trade</h3>
   <p>
-    Testing the record once a month has a hidden cost: every look is another chance of a false alarm.
-    Page's CUSUM looks after every trade with a known false-alarm rate. For a win/loss record, give each
-    trade a score — the log of how much likelier that outcome is under "decayed" (\(p_1\)) than under
-    "as tested" (\(p_0\)) — and keep a running sum that is never allowed below zero:
+    Every time you re-test the record, you add another chance of a false alarm. Page's CUSUM looks after every trade with a known false-alarm rate. Give each trade a score \(\lambda_t\): the log of how much likelier that outcome is under "decayed" (\(p_1\)) than under "as tested" (\(p_0\)). Then keep a running sum \(S_t\) that is never allowed below zero:
   </p>
   <div class="tl-math">
     \[ \lambda_t = \begin{cases} \ln(p_1/p_0) & \text{win} \\ \ln(q_1/q_0) & \text{loss} \end{cases}, \qquad S_t = \max(0,\ S_{t-1} + \lambda_t), \qquad \text{alarm when } S_t \ge h \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>λ</code><span>a win scores negative, a loss positive. For 55% vs 50%: win −0.095, loss +0.105</span></div>
-    <div class="tl-eq-chip c2"><code>max(0, …)</code><span>good runs cannot bank credit forever; the sum forgets old wins, so it reacts to a recent change</span></div>
-    <div class="tl-eq-chip c3"><code>Sₜ</code><span>the evidence that the edge has dropped since the last time the record looked healthy</span></div>
-    <div class="tl-eq-chip c4"><code>h</code><span>the alarm level; higher means fewer false alarms and slower detection</span></div>
-  </div>
+  
   <p>
-    Set \(p_1\) to the break-even win rate — for a payoff ratio \(b\) (average win ÷ average loss) that
-    is \(1/(1+b)\) — and the CUSUM is asking the question you care about: <em>has this stopped making
-    money?</em> Choosing \(h\) is the smoke-alarm trade-off. Simulated for a tested 55% against a
-    break-even 50% (40,000 paths each, seed 3):
+    For 55% against 50%, a win scores −0.095 and a loss +0.105. The floor at zero stops good runs from banking credit for ever, so the sum reacts to a recent change. Set \(p_1\) to the break-even win rate, \(1/(1+b)\), where \(b\) is the payoff ratio (average win ÷ average loss). The CUSUM then asks: <em>has this stopped making money?</em> Choosing \(h\) is the smoke-alarm trade-off. This table was simulated for a tested 55% against a break-even 50% (40,000 paths each, seed 3):
   </p>
   <div class="ed-scroll">
   <table class="ed-table">
@@ -307,27 +268,19 @@
   </table>
   </div>
   <p>
-    No setting is fast <em>and</em> quiet, because a five-point fall in win rate is small. What the
-    table buys you is honesty: you know, in advance, roughly how long a real decay will take to show
-    and how often a healthy system will trip the alarm anyway.
+    No setting is fast <em>and</em> quiet, because a five-point fall in win rate is small. But you know in advance roughly how long a real decay takes to show, and how often a healthy system will trip the alarm anyway.
   </p>
 
   <h3>5. One number for the whole record: the likelihood ratio</h3>
   <p>
-    The CUSUM's running sum is built from a likelihood ratio. Applied to the whole record at once, it
-    says how many times likelier the live record is under "decayed" than under "as tested":
+    The likelihood ratio (LR) applies the same idea to the whole record at once. It says how many times likelier the live record is under "decayed" than under "as tested":
   </p>
   <div class="tl-math">
     \[ \text{LR} = \left(\frac{p_1}{p_0}\right)^{W} \left(\frac{q_1}{q_0}\right)^{n-W} \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>W, n − W</code><span>wins and losses in the live record</span></div>
-    <div class="tl-eq-chip c3"><code>LR</code><span>above 1 favours "decayed"; multiply your prior odds by it (Bayes in one line)</span></div>
-  </div>
+  
   <p>
-    That links straight to <a href="action-base-rates.html">Base Rates First</a>: a strategy that passed
-    an honest out-of-sample test deserves prior odds in its favour, and the live record moves those
-    odds by LR — no more.
+    LR above 1 favours "decayed". Multiply your prior odds by it, as in <a href="action-base-rates.html">Base Rates First</a>. A strategy that passed an honest out-of-sample test deserves prior odds in its favour, and the live record moves those odds by LR and no more.
   </p>
 
   <div class="tl-symbols"><table>
@@ -351,10 +304,7 @@
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>The tools: decay simulator and record checker</h2>
   <p>
-    The simulator generates one live record from a strategy whose win rate drops at a trade you
-    choose, runs the CUSUM on it, and then repeats that 1,000 times to tell you how often the alarm
-    is false and how long a real decay takes to catch. Set "win rate after the change" equal to the
-    tested rate to see a healthy system's false alarms.
+    The simulator generates one live record whose win rate drops at a trade you choose, and runs the CUSUM on it. It then repeats that 1,000 times to show how often the alarm is false and how long a real decay takes to catch. To see a healthy system's false alarms, set "win rate after the change" equal to the tested rate.
   </p>
 
   <div class="tl-chart interactive" id="ed-sim">
@@ -407,7 +357,9 @@
       <span class="tl-hint" id="ed-seed">seed 10</span>
     </div>
     <div class="tl-readout" id="ed-readout"></div>
-    <div class="tl-chart-caption">Each trade wins \(b\)R with the current win rate and loses 1R otherwise. The CUSUM tests "as tested" (\(p_0\)) against "break-even" (\(p_1 = 1/(1+b)\)). The 1,000-path statistics use the same settings. Try h = 2 with no change and count the false alarms; then a change to 50% at trade 0 and see how long it takes.</div>
+    <div class="tl-chart-caption">
+    Each trade wins \(b\)R with the current win rate and loses 1R otherwise. The CUSUM tests "as tested" (\(p_0\)) against "break-even" (\(p_1 = 1/(1+b)\)). Try a change to 50% at trade 0 and see how long it takes to catch.
+  </div>
   </div>
 
   <div class="tl-chart interactive" id="ed-check">
@@ -421,7 +373,9 @@
     </div>
     <div class="tl-readout" id="rc-readout"></div>
     <div class="ed-verdict" id="rc-verdict"></div>
-    <div class="tl-chart-caption">Rules used: z above −1.28 → green (no evidence of decay); between −1.28 and −2.33 → amber (review, half size); at or below −2.33 → red (stop, re-test). "Decayed" means the break-even win rate \(1/(1+b)\). Trades are assumed independent; real losses cluster, so treat every number here as optimistic about how quickly you can tell.</div>
+    <div class="tl-chart-caption">
+    Rules used: z above −1.28 → green (no evidence of decay); between −1.28 and −2.33 → amber (review, half size); at or below −2.33 → red (stop, re-test). "Decayed" means the break-even win rate \(1/(1+b)\). Trades are assumed independent. Real losses cluster, so treat every number here as optimistic about how quickly you can tell.
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 04</span></div>
@@ -431,11 +385,15 @@
     <div class="tl-icon-badge purple">🧮</div>
     <div class="tl-box-label">Worked example</div>
     <h3>180 live trades, 88 wins, and seven losses in a row</h3>
-    <p>A EUR/USD system, tested out of sample at \(p_0 = 55\%\) with average win equal to average loss (\(b = 1\), break-even 50%). Live: 180 trades, 88 wins (48.9%). The first 120 trades went roughly to plan (67 wins); the last 60 have gone badly (21 wins, 39 losses), ending in seven straight losses.</p>
+    <p>
+    A EUR/USD system was tested out of sample at \(p_0 = 55\%\), with average win equal to average loss (\(b = 1\), break-even 50%). Live: 180 trades, 88 wins (48.9%). The first 120 trades went roughly to plan (67 wins). The last 60 have gone badly (21 wins, 39 losses), ending in seven straight losses.
+  </p>
     <div class="tl-steps">
       <div class="tl-step"><div class="tl-step-num">1</div><div class="tl-step-body">
         <h4>The streak</h4>
-        <p>\(P(\text{run} \ge 7 \text{ in } 180) = 30.6\%\) at 55%. Roughly one live record in three has one. On its own: not evidence.</p>
+        <p>
+    \(P(\text{run} \ge 7 \text{ in } 180) = 30.6\%\) at 55%. Roughly one live record in three has one. On its own, it is not evidence.
+  </p>
       </div></div>
       <div class="tl-step"><div class="tl-step-num">2</div><div class="tl-step-body">
         <h4>The record</h4>
@@ -443,19 +401,27 @@
       </div></div>
       <div class="tl-step"><div class="tl-step-num">3</div><div class="tl-step-body">
         <h4>How much should that move you?</h4>
-        <p>\(\text{LR} = (0.50/0.55)^{88}(0.50/0.45)^{92} = e^{1.306} = 3.7\): the record is 3.7 times likelier if the edge has gone. Start from even odds and that is a 79% chance the edge has gone. But the system passed an honest out-of-sample test — say prior odds of 3 : 1 that it is real — and the chance it has gone is \( (3.7/3)/(1 + 3.7/3) \approx 55\%\). A coin flip, not a verdict.</p>
+        <p>
+    \(\text{LR} = (0.50/0.55)^{88}(0.50/0.45)^{92} = e^{1.306} = 3.7\). Start from even odds and that is a 79% chance the edge has gone. But the system passed an honest out-of-sample test. Say that is worth prior odds of 3 : 1 that it is real. Then the chance it has gone is \( (3.7/3)/(1 + 3.7/3) \approx 55\%\). A coin flip, not a verdict.
+  </p>
       </div></div>
       <div class="tl-step"><div class="tl-step-num">4</div><div class="tl-step-body">
         <h4>Could 180 trades even tell?</h4>
-        <p>Power to detect 55% → 50% at a 5% false-alarm rate with \(n = 180\) is only about 38%. You would need about 615 trades for 80%. The record is suggestive because the test is weak, not because the evidence is clean.</p>
+        <p>
+    With \(n = 180\) and a 5% false-alarm rate, the power to detect 55% → 50% is only about 38%. You would need about 615 trades for 80%. This is a weak test, so the record can only be suggestive.
+  </p>
       </div></div>
       <div class="tl-step"><div class="tl-step-num">5</div><div class="tl-step-body">
         <h4>The CUSUM</h4>
-        <p>With \(h = 3\), tuned to 50%: the bad 60-trade stretch alone adds \(39 \times 0.105 - 21 \times 0.095 = +2.11\). The CUSUM reads at least 2.1 — close to the alarm, not over it.</p>
+        <p>
+    With \(h = 3\), tuned to 50%, the bad 60-trade stretch alone adds \(39 \times 0.105 - 21 \times 0.095 = +2.11\). The CUSUM reads at least 2.1: close to the alarm, not over it.
+  </p>
       </div></div>
       <div class="tl-step"><div class="tl-step-num">6</div><div class="tl-step-body">
         <h4>The usable output</h4>
-        <p><strong>Decay verdict: AMBER — review.</strong> Halve the size now. Check for a cause you can name: wider spreads or worse fills, a data or code change, a regime the backtest never saw. Keep trading at half size and let the rule decide: <strong>red</strong> (stop and re-test) if the CUSUM reaches 3 or \(z\) falls to −2.33; back to <strong>green</strong> and full size if \(z\) recovers above −1.28.</p>
+        <p>
+    <strong>Decay verdict: AMBER, review.</strong> Halve the size now. Check for a cause you can name: wider spreads or worse fills, a data or code change, a regime the backtest never saw. Then let the rule decide. Go to <strong>red</strong> (stop and re-test) if the CUSUM reaches 3 or \(z\) falls to −2.33. Go back to <strong>green</strong> and full size if \(z\) recovers above −1.28.
+  </p>
       </div></div>
     </div>
   </div>
@@ -489,7 +455,9 @@
       </div></div>
       <div class="tl-step"><div class="tl-step-num">2</div><div class="tl-step-body">
         <h4>Before launch: the alarm</h4>
-        <p>Choose \(h\) from the simulator for an acceptable false-alarm rate over a year of trades. Write down the streak length you should expect (the drawdowns lesson) so it does not frighten you.</p>
+        <p>
+    Choose \(h\) from the simulator for an acceptable false-alarm rate over a year of trades. Write down the streak length you should expect, so it does not frighten you.
+  </p>
       </div></div>
       <div class="tl-step"><div class="tl-step-num">3</div><div class="tl-step-body">
         <h4>Every trade</h4>
@@ -501,11 +469,15 @@
       </div></div>
       <div class="tl-step"><div class="tl-step-num">5</div><div class="tl-step-body">
         <h4>On amber or red: look for a cause</h4>
-        <p>Costs and fills against the backtest's; data or code changes (replay the live period through the backtest); the regime; crowding — is everyone trading this now?</p>
+        <p>
+    Costs and fills against the backtest's; data or code changes (replay the live period through the backtest); the regime; crowding (is everyone trading this now?).
+  </p>
       </div></div>
       <div class="tl-step"><div class="tl-step-num">6</div><div class="tl-step-body">
         <h4>Never fix it on the live sample</h4>
-        <p>No re-optimising parameters on the losing stretch. A re-launch needs a fresh out-of-sample test and a fresh entry in this review.</p>
+        <p>
+    No re-optimising on the losing stretch. A re-launch needs a fresh out-of-sample test and a fresh entry in this review.
+  </p>
       </div></div>
     </div>
   </div>
@@ -528,53 +500,31 @@
     <div class="tl-chain-arrow">→</div>
     <div class="tl-chain-link"><b>Decision</b>Amber: half size and review. Red: stop and re-test</div>
     <div class="tl-chain-arrow">→</div>
-    <div class="tl-chain-link end"><b>Outcome</b>Capital stops leaking — without abandoning a sound edge in an ordinary streak</div>
+    <div class="tl-chain-link end">
+    <b>Outcome</b>Capital stops leaking, without abandoning a sound edge in an ordinary streak
   </div>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>A fishing spot can stop working because other people found it and caught all the fish. You can't tell from one bad afternoon — fishing is like that. But if you write down every trip, you can see when the good spot has really gone quiet, and move before you waste the whole summer.</p>
   </div>
 
   <div class="tl-story" id="story-1">
     <div class="tl-story-label">It actually happened</div>
     <h3>August 2007: the quant quake, and the slow decay before it</h3>
     <p>
-      In the second week of August 2007 many quantitative long/short equity funds — firms running
-      different models, apparently independently — suffered sudden, severe losses in the same few
-      days, the worst of them while the broad stock market moved relatively little. Much of the loss reversed shortly afterwards,
-      but not before some funds had cut positions near the worst point.
-    </p>
+    In the second week of August 2007 many quantitative long/short equity funds suffered sudden, severe losses in the same few days. They ran different models, apparently independently, and the broad stock market moved relatively little on the worst days. Much of the loss reversed shortly afterwards, but not before some funds had cut positions near the worst point.
+  </p>
     <p>
-      Amir Khandani and Andrew Lo's study, "What Happened to the Quants in August 2007?", reconstructed
-      the episode with a simple short-term contrarian strategy as a stand-in for the funds' models.
-      Their explanation: many funds held similar positions, and the rapid unwinding of one or more
-      large portfolios pushed prices against all of them at once. They also found something slower:
-      the stand-in strategy's returns had been falling for years before 2007 as more capital pursued
-      similar trades, so that funds needed more leverage to earn the same returns — which made the
-      crowded unwind more violent when it came.
-    </p>
+    Amir Khandani and Andrew Lo reconstructed the episode with a simple short-term contrarian strategy standing in for the funds' models. Their explanation: many funds held similar positions, and the rapid unwinding of one or more large portfolios pushed prices against all of them at once. They also found something slower. The stand-in strategy's returns had been falling for years as more capital pursued similar trades. Funds needed more leverage to earn the same returns, which made the unwind more violent.
+  </p>
     <p style="margin-bottom:0">
-      Both kinds of "stopped working" are in this one episode. The gradual erosion was real decay,
-      visible only over years of data. The August losses looked like decay but were a crowding
-      shock, and much of them came back. A rule that only watched the last week would have read the
-      two exactly backwards.
-    </p>
+    So the episode holds both kinds of "stopped working". The gradual erosion was real decay, visible only over years of data. The August losses looked like decay but were a crowding shock, and much of them came back. A rule that only watched the last week would have read the two exactly backwards.
+  </p>
   </div>
 
   <div class="tl-story" id="story-2">
     <div class="tl-story-label">It actually happened</div>
     <h3>2016: publication as a decay event</h3>
     <p style="margin-bottom:0">
-      R. David McLean and Jeffrey Pontiff studied 97 published variables that had been shown to
-      predict stock returns ("Does Academic Research Destroy Stock Return Predictability?",
-      <em>Journal of Finance</em>, 2016). They compared each one's returns in the original study's
-      sample, in the period after that sample but before publication, and after publication. Returns
-      were 26% lower out of sample and 58% lower after publication. The authors read the first drop as
-      partly statistical luck in the original studies and the larger post-publication drop as
-      investors trading on what they had read. Edges decay for a reason you can name — someone else
-      found them — and the decay is usually partial, not a switch from on to off.
-    </p>
+    R. David McLean and Jeffrey Pontiff studied 97 published variables that had been shown to predict stock returns. Compared with the original studies, returns were 26% lower in the period after the study's sample but before publication, and 58% lower after publication. The authors read the first drop as partly statistical luck in the original studies, and the larger one as investors trading on what they had read. This decay had a cause you can name, and it was partial, not a switch from on to off.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 06</span></div>
@@ -603,22 +553,30 @@
     <div class="tl-icard">
       <div class="tl-icon-badge blue">📐</div>
       <h4>Power before launch</h4>
-      <p>Work out how many live trades it would take to see a decay to break-even. If the answer is five years, accept that the live record will not rescue a bad decision — the research has to be right.</p>
+      <p>
+    Work out how many live trades it would take to see a decay to break-even. If the answer is five years, the live record will not rescue a bad decision. The research has to be right.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge amber">🚦</div>
       <h4>Graded responses</h4>
-      <p>A watch level that cuts size and triggers a review, and a stop level that switches off. Cutting size on amber limits the cost of being wrong in either direction.</p>
+      <p>
+    A watch level cuts size and triggers a review; a stop level switches off. Cutting size on amber limits the cost of being wrong in either direction.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">🔁</div>
       <h4>Replay the live period</h4>
-      <p>Run the live dates through the backtest engine. If the backtest also loses there, it is the market; if it wins, the gap is execution, data or code — not decay.</p>
+      <p>
+    Run the live dates through the backtest engine. If the backtest also loses there, it is the market. If it wins, the gap is execution, data or code, not decay.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">🧭</div>
       <h4>Name the mechanism</h4>
-      <p>Decay has causes: publication, crowding, a regime change, cost changes. A statistical alarm plus a named cause is a much stronger case than either alone (see <a href="change-point-detection.html">change-point detection</a> and <a href="regime-switching-state-space.html">regime switching</a>).</p>
+      <p>
+    A statistical alarm plus a named cause (publication, crowding, a regime change, cost changes) is a much stronger case than either alone. See <a href="change-point-detection.html">change-point detection</a> and <a href="regime-switching-state-space.html">regime switching</a>.
+  </p>
     </div>
   </div>
 
@@ -626,12 +584,22 @@
     <div class="tl-icon-badge red">⚠️</div>
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where decay calls go wrong</h3>
-    <p><strong>Judging by the streak.</strong> The streak is the most vivid part of the record and the least informative. Use the whole record.</p>
+    <p>
+    <strong>Judging by the streak.</strong> It is the most vivid part of the record and the least informative.
+  </p>
     <p><strong>Testing against zero instead of the tested edge.</strong> "Still profitable" can hide a fall from 60% to 52%. Compare with \(p_0\), and with break-even.</p>
-    <p><strong>Looking every week with a fixed 5% test.</strong> Each look is another chance of a false alarm; after a year of weekly looks a healthy system will very likely "fail" once. Use a CUSUM or a threshold set for repeated looking.</p>
-    <p><strong>Expecting a quick answer.</strong> A 55%-to-50% decay takes hundreds of trades to show. Plan for that rather than deciding on six weeks.</p>
-    <p><strong>Ignoring clustering.</strong> Real losses bunch in bad regimes, so streaks run longer and records wander further than the independent-trade formulas say. Treat the numbers as the optimistic case.</p>
-    <p style="margin-bottom:0"><strong>Re-fitting on the loss.</strong> Changing parameters until the live stretch looks good is in-sample optimisation on the worst sample you have. It resets nothing and guarantees the next decay.</p>
+    <p>
+    <strong>Looking every week with a fixed 5% test.</strong> After a year of weekly looks, the chance that a healthy system "fails" at least once is far above 5%. Use a CUSUM or a threshold set for repeated looking.
+  </p>
+    <p>
+    <strong>Expecting a quick answer.</strong> Do not decide on six weeks of trades.
+  </p>
+    <p>
+    <strong>Ignoring clustering.</strong> Real losses bunch in bad regimes, so streaks run longer and records wander further than the independent-trade formulas say.
+  </p>
+    <p style="margin-bottom:0">
+    <strong>Re-fitting on the loss.</strong> Changing parameters until the live stretch looks good is in-sample optimisation on the worst sample you have.
+  </p>
   </div>
 
   <div class="tl-drill" data-date="2007-08-06">
@@ -650,12 +618,18 @@
   <div class="tl-section-mark"><span>Section 08</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Streaks are not verdicts.</strong> At 55%, a run of 7 appears in 180 trades about 31% of the time, edge or no edge.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Test the whole record against the tested edge:</strong> \(z = (W - np_0)/\sqrt{np_0q_0}\), with LR to say how far it should move your odds.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Streaks are not verdicts.</strong> Even with a healthy 55% edge, a run of 7 losses appears in 180 trades about 31% of the time.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Test the whole record against the tested edge.</strong> Use \(z\) for the band, and LR to say how far it should move your odds.</span>
+  </div>
     <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Know the trades needed in advance.</strong> 55% → 50% needs about 615; 63% → 50% about 88. Small decays are slow to see.</span></div>
     <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>CUSUM watches every trade with a known false-alarm rate.</strong> Choose \(h\) from the trade-off table, not from how you feel.</span></div>
     <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Grade the response.</strong> Amber halves size and looks for a cause; red stops and sends the idea back to an out-of-sample re-test.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Not tested here:</strong> no desk strategy has yet run live long enough for a full decay test; the validated spread sleeve would need about 88 live trades to show a fall to 50%.</span></div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Not tested here:</strong> no desk strategy has yet run live long enough for a full decay test.</span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 09</span></div>
@@ -666,35 +640,59 @@
   </details>
   <details class="tl-quiz">
     <summary>Q2. Why is "eight losses in a row" weaker evidence of decay than "won 48% of 400 trades against a tested 55%"?</summary>
-    <div class="tl-answer">A long streak is common in long records whether or not there is an edge (at 55%, a run of 8 is about 24% likely in 300 trades). The 400-trade record uses every trade: expected 220, standard deviation 9.95, observed 192, so \(z = -2.81\) — beyond the red line.</div>
+    <div class="tl-answer">
+    A long streak is common in long records whether or not there is an edge (at 55%, a run of 8 is about 24% likely in 300 trades). The 400-trade record uses every trade: expected 220, standard deviation 9.95, observed 192, so \(z = -2.81\), beyond the red line.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. About how many trades do you need to tell a 55% edge from 50% at a 5% false-alarm rate with 80% power? What does that imply for a strategy that trades 100 times a year?</summary>
-    <div class="tl-answer">About 615. At 100 trades a year that is six years. The live record cannot rescue a bad research decision on any useful timescale, so the out-of-sample test before launch carries most of the weight.</div>
+    <div class="tl-answer">
+    About 615. At 100 trades a year that is six years. The live record cannot rescue a bad research decision in any useful time, so the out-of-sample test before launch carries most of the weight.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. In a CUSUM for 55% against 50%, what does one win and one loss do to the score, and why is the sum floored at zero?</summary>
-    <div class="tl-answer">A win adds \(\ln(0.50/0.55) = -0.095\); a loss adds \(\ln(0.50/0.45) = +0.105\). The floor stops a long good stretch from banking so much credit that a later decay takes forever to show. The CUSUM measures evidence of a fall <em>since the record last looked healthy</em>.</div>
+    <div class="tl-answer">
+    A win adds \(\ln(0.50/0.55) = -0.095\); a loss adds \(\ln(0.50/0.45) = +0.105\). Without the floor, a long good stretch would bank so much credit that a later decay took for ever to show. The CUSUM measures evidence of a fall <em>since the record last looked healthy</em>.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. You lower the CUSUM threshold from 4 to 2 to catch decay faster. What do you pay?</summary>
-    <div class="tl-answer">False alarms. For 55% against 50%, the chance a healthy system trips the alarm within 300 trades rises from about 0.5% to about 21%; median time to catch a real decay falls from about 475 to about 194 trades. Faster and quieter cannot both improve.</div>
+    <div class="tl-answer">
+    False alarms. For 55% against 50%, the chance a healthy system trips the alarm within 300 trades rises from about 0.5% to about 21%. The median time to catch a real decay falls from about 475 to about 194 trades.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q6. A strategy's backtest won 80% of trades; live it has won 42% from the very first trade. Decay?</summary>
-    <div class="tl-answer">Almost certainly not. A gap that large from day one points at the backtest: look-ahead, survivorship, fills or stops that could not happen live. Replay the live period through the backtest and audit what it could see at decision time before using any decay test — a decay test assumes the tested number was real.</div>
+    <div class="tl-answer">
+    Almost certainly not. A gap that large from day one points at the backtest: look-ahead, survivorship, or fills and stops that could not happen live. Replay the live period through the backtest first. A decay test assumes the tested number was real.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>E. S. Page, "Continuous Inspection Schemes", <em>Biometrika</em>, 1954 — the original CUSUM.</li>
-    <li>Abraham Wald, <em>Sequential Analysis</em>, Wiley, 1947 — the sequential probability ratio test the CUSUM is built on.</li>
-    <li>Thomas K. Philips, Emmanuel Yashchin and David M. Stein, "Using Statistical Process Control to Monitor Active Managers", <em>Journal of Portfolio Management</em>, 2003 — CUSUM applied to manager performance.</li>
-    <li>Amir E. Khandani and Andrew W. Lo, "What Happened to the Quants in August 2007?", 2007 (later in the <em>Journal of Investment Management</em> and the <em>Journal of Financial Markets</em>) — crowding, unwinds and the slow decline of a contrarian strategy's returns.</li>
-    <li>R. David McLean and Jeffrey Pontiff, "Does Academic Research Destroy Stock Return Predictability?", <em>Journal of Finance</em>, 2016 — how much published effects shrink out of sample and after publication.</li>
-    <li>Michèle Basseville and Igor V. Nikiforov, <em>Detection of Abrupt Changes: Theory and Application</em>, Prentice Hall, 1993 — the standard reference on CUSUM and change detection.</li>
-    <li><a href="drawdowns-risk-of-ruin.html">Drawdowns and Risk of Ruin</a>, <a href="change-point-detection.html">Change-Point Detection</a> and <a href="action-base-rates.html">Base Rates First</a> — the streak arithmetic, the general theory, and how to weigh a live record against a prior.</li>
+    <li>
+    E. S. Page, "Continuous Inspection Schemes", <em>Biometrika</em>, 1954: the original CUSUM.
+  </li>
+    <li>
+    Abraham Wald, <em>Sequential Analysis</em>, Wiley, 1947: the test the CUSUM is built on.
+  </li>
+    <li>
+    Thomas K. Philips, Emmanuel Yashchin and David M. Stein, "Using Statistical Process Control to Monitor Active Managers", <em>Journal of Portfolio Management</em>, 2003: CUSUM applied to managers.
+  </li>
+    <li>
+    Amir E. Khandani and Andrew W. Lo, "What Happened to the Quants in August 2007?", 2007 (later in the <em>Journal of Investment Management</em> and the <em>Journal of Financial Markets</em>).
+  </li>
+    <li>
+    R. David McLean and Jeffrey Pontiff, "Does Academic Research Destroy Stock Return Predictability?", <em>Journal of Finance</em>, 2016.
+  </li>
+    <li>
+    Michèle Basseville and Igor V. Nikiforov, <em>Detection of Abrupt Changes: Theory and Application</em>, Prentice Hall, 1993: the standard reference on change detection.
+  </li>
+    <li>
+    <a href="drawdowns-risk-of-ruin.html">Drawdowns and Risk of Ruin</a>, <a href="change-point-detection.html">Change-Point Detection</a> and <a href="action-base-rates.html">Base Rates First</a>: the streak arithmetic, the general theory, and weighing a live record against a prior.
+  </li>
   </ul>
   </details>
 

@@ -24,13 +24,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Market Plumbing · Lesson 3 of 3</div>
   <h1 class="tl-title">Reading Macro Research: How to Check Someone Else's Numbers</h1>
-  <p class="tl-dek">A good macro research page reads like a finished argument: a chart, a correlation, a state badge, a premium. This lesson is the routine for checking one before you lean on it. It asks two questions, compared with what, and how many independent points, and it looks for four usual suspects: trending levels, too few points, the calendar, and a "premium" that is really the model's error.</p>
+  <p class="tl-dek">
+    A good macro research page looks finished: a chart, a correlation, a badge, a premium. This lesson is a routine for checking one before you lean on it. Ask two questions: compared with what, and how many independent points? Then look for four usual suspects: trending levels, too few points, the calendar, and a "premium" that is really the model's error.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT — explained here<!-- DESK:START -->; desk verdicts quoted where tested<!-- DESK:END --></span>
-    <span>~22 min read</span>
+    <span>~21 min read</span>
     <span>Prereqs: <a href="fed-corridor-iorb-srf-discount-window.html">The Fed's Corridor</a>, <a href="primer-correlation-regression.html">Correlation &amp; Regression</a></span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -45,12 +46,24 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li><strong>Two questions first.</strong> <em>Compared with what?</em> A number means little until it beats a simple benchmark. <em>How many independent points?</em> A pattern means little until it beats the noise you would get from that many points by chance.</li>
-      <li><strong>Suspect 1, trending levels.</strong> Two series that both drift up correlate strongly even when they have nothing to do with each other. Check the changes, and check against a straight time trend.</li>
-      <li><strong>Suspect 2, too few points.</strong> With \(n\) independent points, chance alone produces correlations up to about \(2/\sqrt{n}\). Nine points need about 0.67 before a correlation means anything.</li>
-      <li><strong>Suspect 3, the calendar.</strong> Overnight funding tightens at month-ends, quarter-ends and mid-month tax dates. A reading taken across one of those dates needs that date's own baseline.</li>
-      <li><strong>Suspect 4, the residual premium.</strong> "Price is 4× what the model says" divides the price by a model. The premium contains every error the model makes, so it moves when the model is wrong as well as when the market is.</li>
-      <!-- DESK:START --><li><strong>The desk's verdicts on plumbing claims:</strong> SOFR a little over the floor away from month-end did not come before a wider week, and real draws on the Standing Repo Facility are too few to judge (<code>funding-stress</code>, UNDERPOWERED: too small to tell); the 99th-percentile SOFR spike is month-end plumbing (<code>repo-stress-range</code>, CONTEXT); a thin reverse-repo buffer and bigger quarter-end spikes go together, but the test is too small to tell (<code>quarter-end-funding-spike</code>, UNDERPOWERED).</li><!-- DESK:END -->
+      <li>
+    <strong>Two questions first.</strong> <em>Compared with what?</em> A number has to beat a simple benchmark. <em>How many independent points?</em> A pattern has to beat what chance gives you from that many points.
+  </li>
+      <li>
+    <strong>Suspect 1, trending levels.</strong> Two series that both drift up correlate strongly even when they are unrelated. Check the changes, and compare with a straight time trend.
+  </li>
+      <li>
+    <strong>Suspect 2, too few points.</strong> With \(n\) independent points, chance alone gives correlations up to about \(2/\sqrt{n}\). Nine points need about 0.67.
+  </li>
+      <li>
+    <strong>Suspect 3, the calendar.</strong> Overnight funding tightens at month-ends, quarter-ends and mid-month tax dates. Compare a reading with the same date in earlier months.
+  </li>
+      <li>
+    <strong>Suspect 4, the leftover premium.</strong> "Price is 4× what the model says" contains every error the model makes. It moves when the model is wrong as well as when the market is.
+  </li>
+      <!-- DESK:START --><li>
+    <strong>The desk's verdicts on plumbing claims:</strong> SOFR (the overnight repo rate) a little over the floor away from month-end did not come before a wider week, and real draws on the Standing Repo Facility are too few to judge (<code>funding-stress</code>, UNDERPOWERED: too small to tell). The 99th-percentile SOFR spike is month-end plumbing (<code>repo-stress-range</code>, CONTEXT). A thin reverse-repo buffer and bigger quarter-end spikes go together, but the test is too small to tell (<code>quarter-end-funding-spike</code>, UNDERPOWERED).
+  </li><!-- DESK:END -->
     </ul>
   </div>
 
@@ -106,17 +119,10 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    The two lessons before this one built the plumbing:
-    <a href="fed-corridor-iorb-srf-discount-window.html">The Fed's Corridor</a> covers the floor and ceiling around overnight
-    rates, and <a href="qe-qt-balance-sheet.html">QE and QT</a> covers how the amount of cash in the system grows and shrinks.
-    Once you know that machinery, you start reading other people's research about it: notes, dashboards and long research
-    pages that join funding, debt, gold and the dollar into one story.
+    The last two lessons covered the plumbing: <a href="fed-corridor-iorb-srf-discount-window.html">The Fed's Corridor</a> explained the floor and ceiling around overnight rates, and <a href="qe-qt-balance-sheet.html">QE and QT</a> how the amount of cash in the system grows and shrinks. Once you know that, you start reading other people's research: notes, dashboards and long pages that join funding, debt, gold and the dollar into one story.
   </p>
   <p>
-    Some of those pages are excellent. Many contain the same few mistakes, made honestly, which turn a weak result into a
-    strong-looking one. You don't need to rebuild a page to check it. You need a short routine that finds the places where
-    a number could be big for a dull reason. This lesson teaches that routine on real numbers from two research pages,
-    with the author not named, because the point is the checks and not the person.
+    Some of those pages are excellent. Many make the same few honest mistakes, which make a weak result look strong. You don't need to rebuild a page to check it. You need to find the places where a number could be big for a dull reason. The examples here use real numbers from two research pages. The authors are not named, because the point is the checks and not the person.
   </p>
 
   <div class="tl-box intuition">
@@ -124,30 +130,24 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>A good result has to beat a boring explanation</h3>
     <p>
-      Every number in a research page has a boring rival. A high correlation's rival is "both things just went up over
-      time". A striking pattern's rival is "with this few points, chance does that". A stress reading's rival is "it was
-      month-end". A big premium's rival is "the model is off".
-    </p>
+    Every number has a boring rival. For a high correlation it is "both things just went up over time". For a striking pattern, "with this few points, chance does that". For a stress reading, "it was month-end". For a big premium, "the model is off".
+  </p>
     <p style="margin-bottom:0">
-      Checking a page means naming the boring rival for each number and seeing whether the number still stands after you
-      account for it. If it does, the page has told you something. If it doesn't, the page may still be right, but this
-      number isn't the evidence for it.
-    </p>
+    Name the boring rival and see whether the number survives it. If it does, the page has told you something. If it doesn't, the page may still be right, but this number is not the evidence for it.
+  </p>
   </div>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Your friend says, "My plant grows taller every time I sing to it!" Before you believe it, you ask: did the plant grow when nobody sang? Plants grow anyway, every week. So the singing has to beat "plants just grow". That's all checking research is: making the exciting reason beat the boring one.</p>
+    <p>
+    Your friend says, "My plant grows taller every time I sing to it!" But did it grow when nobody sang? Plants grow anyway, every week. The singing has to beat "plants just grow".
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 02</span></div>
   <h2>Suspect 1: trending levels</h2>
   <p>
-    A <strong>level</strong> is the value of a series at a date: the gold price in a given year, the stock of government
-    debt in a given year. A <strong>change</strong> is how much it moved since the last date. Many macro series drift
-    upward for decades: prices, debt, money supply, nominal GDP. Correlate any two of them on levels and you get a
-    large number, because both lines go from bottom-left to top-right. That number tells you they share a direction over
-    time, which you could have guessed without any data.
+    A <strong>level</strong> is a series' value at a date, such as the gold price or the stock of government debt in a given year. A <strong>change</strong> is how much it moved since the last date. Many macro series drift up for decades: prices, debt, money supply, nominal GDP. Correlate any two on levels and you get a large number, because both lines rise from left to right. That only tells you they went the same way over time.
   </p>
 
   <div class="tl-eqbuild">
@@ -171,26 +171,17 @@
     </div>
   </div>
 
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>ρ(X, Y)</code><span>the correlation between two series: +1 moves in step, 0 no straight-line link, −1 moves opposite</span></div>
-    <div class="tl-eq-chip c2"><code>X_t</code><span>the level of series X at date t, for example the gold price at the end of year t</span></div>
-    <div class="tl-eq-chip c3"><code>ΔX_t</code><span>the change in X since the previous date: X_t minus X_{t−1}</span></div>
-    <div class="tl-eq-chip c4"><code>t</code><span>time itself, the straight-line benchmark: 1, 2, 3, …</span></div>
-  </div>
-
   <p>
-    Statisticians call a high levels correlation between unrelated trending series a <strong>spurious
-    correlation</strong>, and a regression built on one a <strong>spurious regression</strong>. The technical name for a
-    series that wanders with no fixed average to return to is <em>non-stationary</em>; <a href="stationarity-acf-pacf.html">Stationarity,
-    ACF &amp; PACF</a> covers the tests. For reading a page you only need the two checks above: benchmark against time,
-    and look at the changes.
+    In the build-up, \(\rho\) is the correlation: +1 means two series move in step, 0 means no straight-line link and −1 means they move opposite ways. A high levels correlation between unrelated trending series is called a <strong>spurious correlation</strong>, and a regression built on one is a <strong>spurious regression</strong>. A series that wanders with no fixed average to return to is <em>non-stationary</em>; <a href="stationarity-acf-pacf.html">Stationarity, ACF &amp; PACF</a> covers the tests. To read a page you only need two checks: compare with time, and look at the changes.
   </p>
 
   <div class="tl-box example">
     <div class="tl-icon-badge purple">🧮</div>
     <div class="tl-box-label">Worked example</div>
     <h3>Gold against a debt-based model, checked three ways</h3>
-    <p>A research page reported that gold tracks a model built from government debt, with a correlation of 0.89 on yearly levels. Re-running the same data three ways:</p>
+    <p>
+    A research page said gold tracks a model built from government debt, with a correlation of 0.89 on yearly levels. Here is the same data, re-run three ways:
+  </p>
     <div class="tl-steps">
       <div class="tl-step">
         <div class="tl-step-num">1</div>
@@ -203,18 +194,24 @@
         <div class="tl-step-num">2</div>
         <div class="tl-step-body">
           <h4>The benchmark: gold against time</h4>
-          <p>Gold against a straight line of years: \(\rho = 0.86\). The debt model adds 0.03 over the plain fact that gold rose over the period. Most of the 0.89 is shared drift.</p>
+          <p>
+    Gold against a straight line of years: \(\rho = 0.86\). The debt model adds only 0.03 to the plain fact that gold rose. Most of the 0.89 is shared drift.
+  </p>
         </div>
       </div>
       <div class="tl-step">
         <div class="tl-step-num">3</div>
         <div class="tl-step-body">
           <h4>The fair test: changes</h4>
-          <p>On quarterly changes \(\rho = 0.24\). On yearly changes, 20 points, \(\rho = 0.16\). Section 03 shows that 20 points produce correlations up to about ±0.44 by chance, so 0.16 is noise. Years when debt grew faster were not clearly years when gold grew faster.</p>
+          <p>
+    On quarterly changes \(\rho = 0.24\). On yearly changes, 20 points, \(\rho = 0.16\). Section 03 shows that 20 points give correlations up to about ±0.44 by chance, so 0.16 is noise. Years when debt grew faster were not clearly years when gold grew faster.
+  </p>
         </div>
       </div>
     </div>
-    <p style="margin-bottom:0">That doesn't prove debt is irrelevant to gold. It shows that the 0.89 is not the evidence for the link.</p>
+    <p style="margin-bottom:0">
+    That doesn't prove debt is irrelevant to gold. It shows that the 0.89 is not evidence for the link.
+  </p>
   </div>
 
   <div class="tl-chart interactive">
@@ -234,50 +231,41 @@
           <button type="button" id="rm-draw">Draw a new pair</button>
           <button type="button" id="rm-many">Run 1,000 pairs</button>
         </div>
-        <div class="tl-hint">Each walk adds a fresh random step at every date, drawn independently of the other walk. There is no link between them at all. The noise band is ±2/√n for the 60 levels and the 59 changes.</div>
+        <div class="tl-hint">
+    Each walk takes a fresh random step at every date, independent of the other. There is no link between them. The noise band is ±2/√n for the 60 levels and the 59 changes.
+  </div>
       </div>
     </div>
     <div class="tl-readout">Levels r = <b id="rm-rl">0.69</b> · changes r = <b id="rm-rc">0.11</b> · noise band ±<b id="rm-band">0.26</b></div>
     <div class="rm-tally" id="rm-tally">Draw a few pairs. Watch how often the <strong>levels</strong> correlation lands outside the noise band, and how rarely the <strong>changes</strong> correlation does.</div>
     <div class="tl-chart-caption">
-      This is the experiment Granger and Newbold ran in 1974 (Section 06). Two walks that share nothing produce a levels
-      correlation outside the noise band far more often than the 5% a fair test allows. Their changes behave: about 5% of
-      draws land outside, as they should.
-    </div>
+    Granger and Newbold ran this kind of experiment in 1974 (Section 06). The levels of two unrelated walks correlate outside the noise band far more often than the 5% a fair test allows. Their changes behave: about 5% of draws land outside, as they should.
+  </div>
   </div>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>You get taller every year. The trees in the park get taller every year. If you write both down, it looks like you and the trees are "connected". You're not. You're both just growing. To check if you're really connected, ask: in the years you grew a lot, did the trees grow a lot too?</p>
+    <p>
+    You get taller every year. So do the trees in the park. Write both down and you look "connected", but you are both just growing. A better question: in the years you grew a lot, did the trees grow a lot too?
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>Suspect 2: too few points</h2>
   <p>
-    Even when two series are truly unrelated, a sample of them will rarely show a correlation of exactly zero. With a few
-    points, chance alone throws up big numbers. The question is how big a correlation has to be before chance is an
-    unlikely explanation. For \(n\) independent points, the usual 5% cut-off is:
+    Two unrelated series rarely show a correlation of exactly zero in a sample. With few points, chance alone throws up big numbers. So how big must a correlation be before chance is an unlikely explanation? For \(n\) independent points, the usual 5% cut-off is:
   </p>
   <div class="tl-math">
     \[ |r| \;>\; r_{\text{crit}} \;=\; \frac{t_{n-2}}{\sqrt{t_{n-2}^{2} + n - 2}} \;\approx\; \frac{2}{\sqrt{n}} \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>r</code><span>the correlation the page reports, from its sample</span></div>
-    <div class="tl-eq-chip c2"><code>n</code><span>the number of independent points behind it</span></div>
-    <div class="tl-eq-chip c3"><code>t_{n−2}</code><span>the 5% two-sided value of Student's t with n − 2 degrees of freedom (about 2 once n is past 20 or so)</span></div>
-    <div class="tl-eq-chip c4"><code>2/√n</code><span>the quick rule: good enough to check a page in your head</span></div>
-  </div>
+  
   <p>
-    The quick rule gives 0.67 for 9 points, 0.45 for 20, 0.20 for 100 and 0.06 for 1,000. Notice how fast the bar falls:
-    a correlation of 0.3 is noise from 20 points and solid from 1,000.
+    Here \(r\) is the correlation the page reports, and \(t_{n-2}\) is the 5% cut-off from Student's t table, about 2 once \(n\) is past 20 or so. The quick rule \(2/\sqrt{n}\) is good enough to check a page: 0.67 for 9 points, 0.45 for 20, 0.20 for 100 and 0.06 for 1,000. A correlation of 0.3 is noise from 20 points and solid from 1,000.
   </p>
 
   <h3>"Independent" is doing a lot of work</h3>
   <p>
-    The \(n\) in the formula counts <em>independent</em> points. Many pages have fewer than they seem to. Five daily
-    readings of a 5-day moving average share most of their days, so they are closer to one reading than five. Weekly
-    data in a period with one big trend is closer to one episode than to 52. Twenty years of yearly data are 20 points,
-    not the 240 months inside them. When in doubt, count the number of times the thing could have come out differently.
+    The \(n\) counts <em>independent</em> points, and many pages have fewer than they seem to. Five daily readings of a 5-day moving average share most of their days, so they are closer to one reading than five. A year of weekly data inside one big trend is closer to one episode than to 52. Twenty years of yearly data are 20 points, not 240 months. When in doubt, count how many times the thing could have come out differently.
   </p>
 
   <div class="tl-chart interactive">
@@ -286,7 +274,7 @@
       <div class="tl-predict-q"><strong>Predict first.</strong> A page shows a correlation from 9 weekly points. At the usual 5% level, how large must the correlation be before chance is an unlikely explanation? Lock in a guess, then set the slider to 9 to check.</div>
       <div class="tl-predict-reveal"><p><strong>About 0.67.</strong> With 9 points and 7 degrees of freedom, the 5% value of t is about 2.36, and 2.36 ÷ √(2.36² + 7) ≈ 0.67. The quick rule 2/√9 also gives 0.67. Any correlation from 9 points that is smaller than that, positive or negative, is inside the range chance produces.</p></div>
     </div>
-    <svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The noise band for a correlation, drawn as a shaded region from minus the critical value to plus the critical value on a scale from minus one to plus one. A slider sets the number of points; the band narrows as points are added. Markers show two example correlations, 0.16 and 0.89.">
+    <svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The noise band for a correlation, drawn as a shaded region from minus the critical value to plus the critical value on a scale from minus one to plus one. A slider sets the number of points; the band narrows as points are added. Markers show two example correlations, 0.16 and 0.67.">
       <line x1="40" y1="120" x2="600" y2="120" style="stroke:var(--text3);stroke-width:1"/>
       <rect id="rm-nband" x="320" y="80" width="0" height="80" style="fill:var(--red);opacity:.16"/>
       <line x1="320" y1="70" x2="320" y2="170" style="stroke:var(--text3);stroke-width:1;stroke-dasharray:3,3"/>
@@ -301,84 +289,86 @@
       <div class="tl-control">
         <div class="tl-control-head"><span>Independent points n</span><span class="tl-live" id="rm-n-val">20</span></div>
         <input type="range" id="rm-n" min="5" max="200" step="1" value="20">
-        <div class="tl-hint">The band uses the t-distribution cut-off, computed in the page; the quick rule 2/√n is shown beside it. The amber marker is the yearly-changes correlation from Section 02; the blue marker is a correlation of 0.67.</div>
+        <div class="tl-hint">
+    The band uses the exact t cut-off; the quick rule 2/√n is shown beside it. The amber marker is the yearly-changes correlation from Section 02 (0.16). The blue marker is a correlation of 0.67.
+  </div>
       </div>
     </div>
     <div class="tl-readout">Needs |r| &gt; <b id="rm-crit">0.44</b> · quick rule 2/√n = <b id="rm-quick">0.45</b> · r = 0.16 is <b id="rm-v1">noise</b> · r = 0.67 is <b id="rm-v2">beyond chance</b></div>
     <div class="tl-chart-caption">
-      Slide to 9 and the 0.67 marker sits right on the edge of the band. Slide to 200 and even 0.16 clears it. The same
-      correlation can be noise or evidence; the number of independent points decides which.
-    </div>
+    At 9 points the 0.67 marker sits right on the edge of the band. At 200, even 0.16 clears it. The same correlation can be noise or evidence, depending on how many independent points it has.
+  </div>
   </div>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Flip a coin three times and get three heads. Is the coin magic? Probably not: that happens one time in eight. Flip it a hundred times and get 75 heads, and now something really is going on. Small samples make wild-looking results all by themselves.</p>
+    <p>
+    Flip a coin three times and get three heads. Magic coin? Probably not: that happens one time in eight. Flip it a hundred times and get 75 heads, and something really is going on. Small samples make wild-looking results all by themselves.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>Suspect 3: the calendar</h2>
   <p>
-    Overnight funding has a calendar. <a href="fed-corridor-iorb-srf-discount-window.html">The Fed's Corridor</a> covers
-    the mid-month chain: tax dates pull cash out of money market funds and into the Treasury's account, and SOFR lifts
-    for a day or two. Month-ends add a second effect: some banks shrink their balance sheets for reporting dates, so less
-    cash is lent on the last day of the month. Quarter-ends are stronger still. Holidays thin out trading on the days
-    around them.
+    Overnight funding follows a calendar. <a href="fed-corridor-iorb-srf-discount-window.html">The Fed's Corridor</a> covers mid-month: tax dates pull cash out of money market funds into the Treasury's account, and SOFR rises for a day or two. At month-end some banks shrink their balance sheets for reporting dates, so less cash is lent. Quarter-ends are stronger still. Holidays thin out trading on the days around them.
   </p>
   <p>
-    So a funding reading has two parts: the calendar part, which happens every month whatever the state of the system,
-    and the part left over. Only the second part says anything about stress. The check is to compare a reading with the
-    same calendar slot in earlier months, not with an ordinary mid-month day.
+    So a funding reading has two parts: the calendar part, which happens every month anyway, and what is left over. Only the second says anything about stress. Compare a reading with the same calendar slot in earlier months, not with an ordinary mid-month day.
   </p>
 
   <div class="tl-box example">
     <div class="tl-icon-badge purple">🧮</div>
     <div class="tl-box-label">Worked example</div>
     <h3>A "Scarce" badge from a five-day average</h3>
-    <p>A dollar-funding page flagged funding as <em>Scarce</em> because SOFR averaged 9.4 basis points over IORB, the rate the Fed pays banks, across five days. The five daily readings were:</p>
+    <p>
+    A dollar-funding page flagged funding as <em>Scarce</em> because SOFR averaged 9.4 basis points (bp, hundredths of a percent) over IORB, the rate the Fed pays banks, across five days:
+  </p>
     <div class="tl-math">\[ \frac{5 + 8 + 13 + 12 + 9}{5} = \frac{47}{5} = 9.4\text{ bp} \]</div>
-    <p>The five days spanned the Thanksgiving holiday and the month-end turn. The page itself noted, elsewhere, that month-ends spike on their own. So the average mixes the calendar into the badge. The fair comparison is the same five-day window around earlier month-ends: if those also averaged high single digits, 9.4 is an ordinary month-end, not scarcity.</p>
-    <p style="margin-bottom:0">This is a check, not a verdict. Reserves really were lower than a year before, and a month-end in a tighter system can be bigger than older month-ends. The point is that the badge can't tell those two stories apart until it compares like with like.</p>
+    <p>
+    Those five days covered Thanksgiving and the month-end turn, and the page itself noted elsewhere that month-ends spike on their own. So the badge mixes in the calendar. The fair comparison is the same five-day window around earlier month-ends. If those also averaged high single digits, 9.4 is an ordinary month-end, not scarcity.
+  </p>
+    <p style="margin-bottom:0">
+    This is a check, not a verdict. Reserves really were lower than a year before, and month-ends can be bigger in a tighter system. The badge cannot tell the two stories apart until it compares like with like.
+  </p>
   </div>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>The ice-cream shop is always busy on Saturdays. If you only visit on Saturdays, you'll think the shop is "packed" every week. To know if it's really getting busier, compare this Saturday with last Saturday, not with a quiet Tuesday.</p>
+    <p>
+    The ice-cream shop is always busy on Saturdays. To know whether it is really getting busier, compare this Saturday with last Saturday, not with a quiet Tuesday.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 05</span></div>
   <h2>Suspect 4: a premium that is really the model's error</h2>
   <p>
-    Many pages build a "fair value" from a model, then report how far the price sits above it: a premium, a multiple, a
-    gap. The arithmetic is simple:
+    Many pages work out a "fair value" from a model, then report how far the price sits above it. The premium is the market price \(P_t\) divided by the model's estimate \(\hat{M}_t\):
   </p>
   <div class="tl-math">
     \[ \text{premium}_t \;=\; \frac{P_t}{\hat{M}_t} \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>P_t</code><span>the market price at date t, for example gold</span></div>
-    <div class="tl-eq-chip c2"><code>M̂_t</code><span>the model's value at date t; the hat means estimated, not observed</span></div>
-    <div class="tl-eq-chip c4"><code>premium_t</code><span>everything about the price that the model does not explain</span></div>
-  </div>
+  
   <p>
-    The last chip is the catch. The premium is the model's <strong>residual</strong>, its leftover. If the model misses
-    something that matters, the premium absorbs it. A premium can rise because the market got exuberant, or because the
-    model left out a driver, or because the model's own input was revised. A page that names the premium after one cause,
-    a "debt premium" or a "fear premium", is choosing one of those stories without showing the others are ruled out.
+    That makes the premium the model's <strong>residual</strong>: everything about the price the model does not explain. It can rise because the market got carried away, because the model left out a driver, or because the model's own input was revised. A page that calls it a "debt premium" or a "fear premium" has picked one story without showing the others are ruled out.
   </p>
   <p>
-    A second trap follows. When the price and the model move together, the premium barely changes even if both moved a
-    lot. Then "the premium is stable" says nothing about whether the model is right.
+    There is a second trap. When price and model move together, the premium barely changes even if both moved a lot. So "the premium is stable" does not show that the model is right.
   </p>
 
   <div class="tl-box example">
     <div class="tl-icon-badge purple">🧮</div>
     <div class="tl-box-label">Worked example</div>
     <h3>A 4.05× premium after a fall in both</h3>
-    <p>A page showed gold at 4.05× its debt-based model value. Then the model value fell 17% and gold fell 21%. The new premium is:</p>
+    <p>
+    A page showed gold at 4.05× its debt-based model value. Then the model value fell 17% and gold fell 21%:
+  </p>
     <div class="tl-math">\[ 4.05 \times \frac{1 - 0.21}{1 - 0.17} = 4.05 \times \frac{0.79}{0.83} \approx 3.85\times \]</div>
-    <p>The page printed 3.83×; the small gap is rounding in the two percentages. Both inputs fell by about a fifth, and the premium moved by only about 5%. Gold fell roughly as much as the model said it should, which on its own is a point in the model's favour.</p>
-    <p style="margin-bottom:0">What the premium can't tell you is why gold sits at about four times the model in the first place. That is the part of the price the model doesn't explain, and the page's label for it is a hypothesis, not a finding.</p>
+    <p>
+    The page printed 3.83×; the small gap is rounding in the two percentages. Both fell by about a fifth, and the premium moved by only about 5%. Gold fell roughly as much as the model said it should, which on its own is a point in the model's favour.
+  </p>
+    <p style="margin-bottom:0">
+    But the premium can't tell you why gold sits at about four times the model in the first place. The page's label for that is a hypothesis, not a finding.
+  </p>
   </div>
 
   <div class="tl-fade">
@@ -411,41 +401,29 @@
     <div class="tl-story-label">It actually happened</div>
     <h3>1926: Yule's "nonsense correlation"</h3>
     <p>
-      In 1926 the statistician G. Udny Yule gave a lecture to the Royal Statistical Society with a pointed title:
-      <em>Why do we sometimes get nonsense-correlations between time-series?</em> His headline example used official
-      figures for England and Wales from 1866 to 1911. The death rate per 1,000 people and the share of marriages held in
-      the Church of England correlated at <strong>+0.95</strong>.
-    </p>
+    In 1926 the statistician G. Udny Yule gave the Royal Statistical Society a lecture called <em>Why do we sometimes get nonsense-correlations between time-series?</em> His main example used official figures for England and Wales from 1866 to 1911. The death rate per 1,000 people and the share of marriages held in the Church of England correlated at <strong>+0.95</strong>.
+  </p>
     <p style="margin-bottom:0">
-      Nobody believed that church weddings kept people alive. Both series had simply drifted down over the same 46 years.
-      Yule's point was the one in Section 02: when two series trend, their levels correlation measures the shared trend,
-      and ordinary significance rules, built for independent points, badly overstate how sure you can be.
-    </p>
+    Nobody believed that church weddings affected the death rate. Both series had simply drifted down over the same 46 years. When two series trend, their levels correlation measures the shared trend. The ordinary significance rules assume independent points, so they badly overstate how sure you can be.
+  </p>
   </div>
 
   <div class="tl-story" id="story-2">
     <div class="tl-story-label">It actually happened</div>
     <h3>1974: Granger and Newbold put a number on it</h3>
     <p>
-      Nearly fifty years later, the econometricians Clive Granger and Paul Newbold ran the experiment in the chart in
-      Section 02. They generated pairs of independent random walks, regressed one on the other, and counted how often the
-      standard test declared a "significant" relationship at the 5% level. A fair test should do that about one time in
-      twenty. For pairs of random walks it did it roughly three times in four.
-    </p>
+    Nearly fifty years later, the econometricians Clive Granger and Paul Newbold generated pairs of independent random walks, like those in the Section 02 chart, and regressed one on the other. They counted how often the standard test found a "significant" link at the 5% level. A fair test should do that about one time in twenty. For random walks it was roughly three times in four.
+  </p>
     <p style="margin-bottom:0">
-      Their paper, <em>Spurious Regressions in Econometrics</em>, warned that a high fit on trending levels should be
-      treated as a warning sign, not a result. Granger later shared the 2003 Nobel prize in economics for methods for
-      series that trend together, which is the careful way to test a levels relationship.
-    </p>
+    Their paper, <em>Spurious Regressions in Econometrics</em>, said a high fit on trending levels is a warning sign, not a result. Granger later shared the 2003 Nobel prize in economics for methods for series that trend together, the careful way to test a levels relationship.
+  </p>
   </div>
 
   <!-- DESK:START -->
   <div class="tl-section-mark"><span>Section 07</span></div>
   <h2>What this desk found when it tested plumbing claims</h2>
   <p>
-    Funding pages lean on a small set of claims: SOFR over the floor means stress, a spike in the overnight rate means
-    trouble, a thin reverse-repo buffer means a bigger squeeze at the next quarter-end. This desk has tested each one on its
-    own data. Read a funding page against these results before you read it against the headline.
+    Funding pages lean on a few claims: SOFR over the floor means stress, a spike in the overnight rate means trouble, a thin reverse-repo buffer means a bigger squeeze at the next quarter-end. This desk has tested each on its own data. Read a funding page against these results before its headline.
   </p>
   <!-- DESK:END -->
 
@@ -479,7 +457,7 @@
     quarter-ends can't confirm it.</strong> Spearman −0.32 [−0.65, +0.07], Holm p 0.17, just outside the random-date
     placebo. Descriptively, thin reverse repo with below-median reserves averaged a 14.5bp spike (n 14) against 3.8bp
     otherwise (n 19), and quarter-ends average about twice month-ends (8.3 vs 4.2bp). The fit's forward record: about
-    +15bp at 31 December 2026.</span>
+    +15bp at 31 December 2026. <em>A code audit on 2026-10-31 did not confirm this result, so treat it as unverified.</em></span>
   </div>
   <!-- DESK:END -->
 
@@ -501,46 +479,46 @@
     <div class="tl-icard">
       <div class="tl-icon-badge blue">📏</div>
       <h4>Compared with what?</h4>
-      <p>For every headline number, name the boring benchmark: time for a trend, the same calendar slot for a funding reading, last year's value for a premium. Then ask how much the number beats it by.</p>
+      <p>
+    Name the boring benchmark for every headline number: time for a trend, the same calendar slot for a funding reading, last year's value for a premium. By how much does the number beat it?
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">🔢</div>
       <h4>Count the independent points</h4>
-      <p>Then apply 2/√n. Overlapping windows, one long trend, and a handful of episodes all shrink n. If the page doesn't say how many points it used, that is the first question to ask the author.</p>
+      <p>
+    Then apply 2/√n. Overlapping windows, one long trend and a handful of episodes all shrink n. If the page doesn't say how many points it used, ask that first.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge amber">🗓️</div>
       <h4>Put the dates on a calendar</h4>
-      <p>Mark month-ends, quarter-ends, the mid-month tax dates and holidays on any window a funding claim uses. A window that crosses one needs that slot's own history as the baseline.</p>
+      <p>
+    Mark month-ends, quarter-ends, mid-month tax dates and holidays on any window a funding claim uses. If it crosses one, compare it with that slot's own history.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">🧩</div>
       <h4>Ask what the residual contains</h4>
-      <p>A premium over a model is everything the model misses. List the other drivers that could sit in it before accepting the page's name for it.</p>
+      <p>
+    A premium is everything the model misses. List the other drivers that could be in it before you accept the page's name for it.
+  </p>
     </div>
   </div>
   <p>
-    Then write down what you think, with a date. "This page implies SOFR will run more than 15bp over its norm at
-    quarter-end" can be checked on a known day. "Funding is scarce" can't. A dated forecast is the one form of a research
-    claim that the market will grade for you.
+    Then write down what you think, with a date. "This page implies SOFR will run more than 15bp over its norm at quarter-end" can be checked on a known day. "Funding is scarce" can't.
   </p>
 
   <div class="tl-box scenario">
     <div class="tl-icon-badge amber">🎯</div>
     <div class="tl-box-label">Real-world trading scenario</div>
-    <h3>A colleague forwards a page: "funding scarce, gold cheap to debt"</h3>
+    <h3>A colleague forwards a page: "funding scarce, gold dear against debt"</h3>
     <p>
-      A colleague sends a research page that ties gold to government debt with a 0.89 correlation, flags funding as
-      scarce, and says gold trades at a premium that "should" mean-revert. They want to add gold. Before arguing about gold,
-      you run the routine. Levels correlation: benchmark against time, 0.86, so little added. Changes: 0.16 from 20 years,
-      inside the ±0.44 noise band. The scarce badge: a five-day average across Thanksgiving and month-end. The premium:
-      the model's residual, labelled with one cause.
-    </p>
+    A colleague sends a page that ties gold to government debt with a 0.89 correlation, flags funding as scarce, and says gold's premium "should" mean-revert. They want to sell gold. You run the routine. Levels: time alone scores 0.86, so little is added. Changes: 0.16 from 20 years, inside the ±0.44 noise band. The scarce badge: a five-day average across Thanksgiving and month-end. The premium: the model's residual, labelled with one cause.
+  </p>
     <p style="margin-bottom:0">
-      Your reply isn't "the page is wrong". It is: "None of these numbers is evidence for the trade yet. If the funding
-      story is right, it should show up as an unusually big spike at the year-end turn, against earlier year-ends. Let's
-      write that down and check it." That keeps the idea alive and makes it testable.
-    </p>
+    You don't reply "the page is wrong". You reply: "None of these numbers is evidence for the trade yet. If the funding story is right, the year-end turn should show an unusually big spike against earlier year-ends. Let's write that down and check it." The idea stays alive, and now it can be tested.
+  </p>
   </div>
 
   <div class="tl-box pitfall">
@@ -552,7 +530,9 @@
       <li><strong>Counting overlapping points as independent.</strong> Rolling averages, overlapping windows and one long trend all mean fewer real points than rows.</li>
       <li><strong>Comparing a month-end with a mid-month day.</strong> Funding readings need the same calendar slot as their baseline.</li>
       <li><strong>Taking a premium's name as its cause.</strong> A premium over a model is the model's residual. Its label is a hypothesis.</li>
-      <li><strong>Swinging to "the page is wrong".</strong> A weak number is not evidence against the idea. It means this number isn't evidence for it. The fix is a better test or a dated prediction, not a rebuttal.</li>
+      <li>
+    <strong>Swinging to "the page is wrong".</strong> A weak number is not evidence against the idea. It just isn't evidence for it. The fix is a better test or a dated prediction.
+  </li>
     </ul>
   </div>
 
@@ -573,11 +553,15 @@
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
     <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Two questions check most pages.</strong> Compared with what? How many independent points?</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Trending levels always correlate.</strong> Benchmark against time and test the changes. In the worked example, 0.89 on levels was 0.86 against time and 0.16 on yearly changes.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Trending levels almost always correlate.</strong> Compare with time and test the changes. The example's 0.89 on levels was 0.86 against time and 0.16 on yearly changes.</span>
+  </div>
     <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Chance produces correlations up to about 2/√n.</strong> Nine points need about 0.67; twenty need about 0.44.</span></div>
     <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Funding readings need their own calendar slot as the baseline.</strong> Month-ends, quarter-ends, tax dates and holidays lift rates every time.</span></div>
     <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>A premium over a model is the model's residual.</strong> Its name is a hypothesis about what the model left out.</span></div>
-    <!-- DESK:START --><div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>SOFR over the floor as a stress flag is too small to tell on this desk's data (funding-stress, UNDERPOWERED).</strong> 15 of 37 non-month-end episodes fell on the 14th–18th and the week after was not wider; there have been only 11 real facility draws, six of them at month-end.</span></div><!-- DESK:END -->
+    <!-- DESK:START --><div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>SOFR over the floor as a stress flag is too small to tell on this desk's data (funding-stress, UNDERPOWERED).</strong> 15 of 37 non-month-end episodes fell on the 14th–18th, and the week after was not wider. There have been only 11 real facility draws, six at month-end.</span>
+  </div><!-- DESK:END -->
     <!-- DESK:START --><div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>The thin-buffer lead is too small to tell (quarter-end-funding-spike, UNDERPOWERED).</strong> Spearman −0.32 [−0.65, +0.07] on 33 quarter-ends; the dated forward record is about +15bp at 31 Dec 2026.</span></div><!-- DESK:END -->
   </div>
 
@@ -585,23 +569,33 @@
   <h2>Self-test</h2>
   <details class="tl-quiz">
     <summary>Q1. Two series have a levels correlation of 0.89. One of them correlates 0.86 with a plain time trend. What does that tell you?</summary>
-    <div class="tl-answer">Most of the 0.89 is shared drift: both series rose over the period. The second series adds very little beyond the passage of time. The fair test is the correlation of their changes, which asks whether faster growth in one went with faster growth in the other.</div>
+    <div class="tl-answer">
+    Most of the 0.89 is shared drift: both series rose over the period, and the second adds very little to the passage of time. The fair test is the correlation of their changes: did faster growth in one go with faster growth in the other?
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. A page reports a correlation of 0.5 from 12 monthly points. Is it evidence of a link?</summary>
-    <div class="tl-answer">Not on its own. The quick bar is 2/√12 ≈ 0.58, and the exact 5% cut-off for 12 points is about 0.58 too. A correlation of 0.5 is inside what chance produces from 12 points. And if those months sit inside one long trend, the real number of independent points is smaller still.</div>
+    <div class="tl-answer">
+    Not on its own. The quick bar is 2/√12 ≈ 0.58, and the exact 5% cut-off is about 0.58 too, so 0.5 is inside what chance produces from 12 points. If those months sit inside one long trend, the real number of independent points is smaller still.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. A funding badge turns "Scarce" on a five-day average that includes a month-end. What comparison would make it meaningful?</summary>
-    <div class="tl-answer">The same five-day window around earlier month-ends. Month-ends lift overnight rates every time, so the question is whether this one is bigger than other month-ends, not whether it is bigger than an ordinary mid-month day.</div>
+    <div class="tl-answer">
+    The same five-day window around earlier month-ends. Month-ends lift overnight rates every time, so the question is whether this one is bigger than other month-ends, not bigger than an ordinary mid-month day.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. Gold is at 4.05× a model. The model falls 17% and gold falls 21%. Did the premium "collapse"?</summary>
-    <div class="tl-answer">No. 4.05 × 0.79 / 0.83 ≈ 3.85×, a fall of about 5%. Both fell by about a fifth, so gold moved roughly as the model said. The premium changed little, and it still contains everything the model doesn't explain.</div>
+    <div class="tl-answer">
+    No. 4.05 × 0.79 / 0.83 ≈ 3.85×, a fall of about 5%. Both fell by about a fifth, so gold moved roughly as the model said. The premium still contains everything the model doesn't explain.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. Granger and Newbold regressed independent random walks on each other. How often did the 5% test find a "significant" link, and why?</summary>
-    <div class="tl-answer">Roughly three times in four instead of one in twenty. The walks wander with no fixed average, so any two of them drift together or apart over a sample, and the standard test treats that shared wandering as if it came from many independent points.</div>
+    <div class="tl-answer">
+    Roughly three times in four instead of one in twenty. Random walks have no fixed average, so any two drift together or apart over a sample. The standard test treats that drift as if it came from many independent points.
+  </div>
   </details>
 
   <details class="tl-section-collapse">

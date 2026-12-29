@@ -17,13 +17,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Market Microstructure Extensions 3 of 5</div>
   <h1 class="tl-title">Glosten-Milgrom: Sequential Bayesian Market Making</h1>
-  <p class="tl-dek">A market maker facing one anonymous order at a time never learns who it came from — only whether it was a buy or a sell. That single bit of information is enough, applied through nothing but Bayes' rule, to derive a bid-ask spread from scratch, and to explain why quotes tighten as a session's trades accumulate and widen again right before the next scheduled surprise.</p>
+  <p class="tl-dek">
+    A market maker sees one anonymous order at a time and learns only whether it was a buy or a sell. That is enough to work out a bid-ask spread from scratch, using Bayes' rule. It also explains why spreads tighten as trades come in and widen before the next scheduled surprise.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT<!-- DESK:START --> — confirmed absent from this codebase; a different Bayesian scoring method exists, but for signals, not quotes<!-- DESK:END --></span>
-    <span>~27 min read</span>
+    <span>~19 min read</span>
     <span>Prereqs: <a href="market-microstructure.html">Market Microstructure: Price Impact &amp; the Bid-Ask Spread</a> (Kyle's Lambda), <a href="bayesian-inference.html">Bayesian Inference &amp; Updating</a></span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -39,12 +40,24 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>Glosten-Milgrom (1985) is a <strong>discrete, one-trader-at-a-time</strong> model: each arrival is informed (probability \(\mu\)) or noise (probability \(1-\mu\)), and the market maker's whole job is picking a bid and ask via Bayes' rule — a completely different mechanism from Kyle's Lambda's continuous, size-driven linear price impact, already covered in this Theory Lab.</li>
-      <li>A trade is evidence, exactly the way this curriculum's Bayesian Inference lesson defines evidence: \(P(V{=}V_H\mid\text{buy}) = P(\text{buy}\mid V_H)P(V_H)/P(\text{buy})\), and because informed traders correlate their side with the truth while noise traders don't, every single buy or sell moves the market maker's belief \(\delta\).</li>
-      <li>Zero-expected-profit pricing forces Ask \(=E[V\mid\text{buy}]\) above \(E[V]\) and Bid \(=E[V\mid\text{sell}]\) below it — the spread is the market maker's exact insurance premium against adverse selection, and it collapses to zero the moment \(\mu=0\): no informed traders, no adverse selection, no spread.</li>
-      <li>Worked numbers used throughout (\(\delta_0=0.5\), \(\mu=0.3\), \(V_H=105\), \(V_L=95\)): the opening quote is Ask 101.50 / Bid 98.50 (spread 3.00); after a sequence of buy, buy, sell the quote tightens to 102.75/100.00/103.65/101.50 and back to 102.75/100.00 — spreads of 3.00 → 2.75 → 2.15 → 2.75, verified by hand and by the live calculator below.</li>
-      <li>This produces a genuine, testable prediction: quoted spreads should widen ahead of scheduled high-information events (a central bank decision, a jobs report) and narrow afterward as the resulting trades reveal the news — a real, documented empirical pattern, not a theoretical curiosity.</li>
-      <li><strong>How it reached trading:</strong> Glosten &amp; Milgrom (1985), alongside Kyle (1985), made adverse selection a priced part of the spread, which is the logic behind how dealers price "toxic" flow and widen into announcements today.</li>
+      <li>
+    <strong>The model:</strong> traders arrive one at a time. Each is informed (probability \(\mu\)) or noise (probability \(1-\mu\)). The market maker cannot tell which.
+  </li>
+      <li>
+    <strong>A trade is evidence.</strong> Informed traders buy only when the value is high, so a buy raises the market maker's belief \(\delta\) that it is high. A sell lowers it.
+  </li>
+      <li>
+    <strong>Break-even prices:</strong> Ask \(=E[V\mid\text{buy}]\) and Bid \(=E[V\mid\text{sell}]\). The gap covers losses to informed traders. With \(\mu=0\) there is no spread.
+  </li>
+      <li>
+    <strong>Worked numbers</strong> (\(\delta_0=0.5\), \(\mu=0.3\), \(V_H=105\), \(V_L=95\)): the first quote is 98.50 / 101.50. After a buy, a buy and a sell, the spread goes 3.00 → 2.75 → 2.15 → 2.75.
+  </li>
+      <li>
+    <strong>A prediction you can test:</strong> spreads should widen before a big scheduled event, such as a jobs report, and narrow after it. Real markets show this pattern.
+  </li>
+      <li>
+    <strong>How it reached trading:</strong> Glosten &amp; Milgrom (1985), alongside Kyle (1985), made the risk of trading against better-informed people a priced part of the spread. Dealers still use that logic for "toxic" flow.
+  </li>
     </ul>
   </div>
 
@@ -101,60 +114,24 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters — and why it isn't Kyle's Lambda again</h2>
   <p>
-    <a href="market-microstructure.html">Market Microstructure: Price Impact &amp;
-    the Bid-Ask Spread</a>, already in this Theory Lab, covers two 1985 results
-    side by side: Glosten-Milgrom's spread and Kyle's Lambda's price impact.
-    That lesson introduces Glosten-Milgrom in its simplest possible form — a
-    single quote, a flat 50/50 prior on \(V\) that never moves, informed
-    share written \(\alpha\). This lesson is that same model taken all the
-    way to what actually makes it interesting: a market maker who requotes
-    <em>after every single trade</em>, starting from whatever they believed a
-    moment ago, not a fixed 50/50 reset each time. Setting the prior to
-    exactly 0.5 in every formula below reproduces that earlier lesson's
-    Spread \(=\alpha(V_H-V_L)\) result exactly — confirming these are the
-    same model, not two different ones — but a market maker who only ever
-    quotes once, from a fixed prior, has thrown away the single most
-    practically useful thing this model predicts: that spreads move,
-    systematically, as trading itself reveals information.
+    <a href="market-microstructure.html">Market Microstructure: Price Impact &amp; the Bid-Ask Spread</a> shows this model in its simplest form: one quote, a fixed 50/50 starting belief, and the informed share written \(\alpha\). Here the market maker requotes <em>after every trade</em>, starting from what they believed a moment ago. Set the belief to 0.5 and you get that lesson's result again, Spread \(=\alpha(V_H-V_L)\). What is new is that the spread moves as trades reveal information.
   </p>
   <p>
-    It is worth being precise about how different this model's <em>machinery</em>
-    is from Kyle's, since both live in the same lesson elsewhere in this
-    curriculum and are easy to blur together. Kyle's Lambda is a single
-    informed trader continuously choosing an order <strong>size</strong> to
-    disguise their information inside random noise-trader volume, and the
-    object it produces is a linear, continuous price-impact function,
-    \(\Delta p=\lambda Q\) — price moves smoothly with the size of net order
-    flow. Glosten-Milgrom has no notion of size at all. Traders arrive one at
-    a time, in discrete sequence; each is either informed or noise, full
-    stop; and the market maker's entire task each time is simply to pick a
-    bid and an ask via Bayesian updating before the next arrival shows up.
-    There is no impact function here — only a bid and an ask, revised, one
-    trade at a time, forever. Kyle explains why a bigger order costs more.
-    Glosten-Milgrom explains something more fundamental: why there is a gap
-    between bid and ask <em>at all</em>, for an order of any size whatsoever —
-    and it does this with no inventory-holding cost and no explicit
-    order-processing fee anywhere in the model. Pure adverse selection is
-    sufficient, by itself, to produce a spread.
+    The two 1985 models are easy to mix up. In Kyle's, one informed trader picks an order <strong>size</strong> to hide in random volume, and price moves smoothly with net order flow: \(\Delta p=\lambda Q\). Glosten-Milgrom has no order size at all. It explains why there is a gap between bid and ask for <em>any</em> order, with no inventory cost and no processing fee in the model.
   </p>
 
   <div class="tl-compare">
     <div class="tl-compare-card blue">
       <h4>Kyle's Lambda (already covered)</h4>
       <p>
-        One insider chooses order <strong>size</strong> continuously to hide
-        inside noise volume. Output: a linear price-impact coefficient
-        \(\lambda=\sigma_v/(2\sigma_u)\). Answers: "how much does trading
-        more cost?"
-      </p>
+    One insider chooses an order <strong>size</strong> to hide inside noise volume. Output: a price-impact number, \(\lambda=\sigma_v/(2\sigma_u)\), where \(\sigma_v\) is how uncertain the value is and \(\sigma_u\) is how much noise volume there is. Answers: "how much does trading more cost?"
+  </p>
     </div>
     <div class="tl-compare-card purple">
       <h4>Glosten-Milgrom (this lesson)</h4>
       <p>
-        Traders arrive one at a time, each simply informed or noise. Output:
-        a discrete bid and ask, re-set by Bayes' rule after every arrival.
-        Answers: "why is there a gap between bid and ask in the first place?"
-      </p>
+    Traders arrive one at a time, informed or noise. Output: a bid and an ask, reset by Bayes' rule after every arrival. Answers: "why is there a gap between bid and ask at all?"
+  </p>
     </div>
   </div>
 
@@ -163,49 +140,26 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>A market maker who learns something from every single ticket</h3>
     <p>
-      Picture a market maker who has no continuous price feed, no chart, no
-      news terminal — the only information they get, ever, is a stream of
-      orders arriving one at a time, each one either a buy or a sell. They
-      cannot see who sent it. Some fraction of arrivals, call it \(\mu\), are
-      traders who genuinely know whether the asset is really worth more
-      (\(V_H\)) or less (\(V_L\)) than the current quote — and an informed
-      trader who knows this will only ever buy when it's actually worth more,
-      and only ever sell when it's actually worth less. The rest of the
-      arrivals, \(1-\mu\) of them, are ordinary liquidity traders buying or
-      selling for reasons that have nothing to do with the asset's true
-      value — a treasury desk converting cashflows, a retail order, portfolio
-      rebalancing — and they flip a mental coin, buying or selling with equal
-      probability regardless of the truth.
-    </p>
+    Picture a market maker with no chart and no news. All they see is a stream of orders, each a buy or a sell. A share \(\mu\) of them come from traders who know whether the asset is worth a high value (\(V_H\)) or a low one (\(V_L\)). Those traders buy only when it is high and sell only when it is low. The rest, \(1-\mu\), trade for unrelated reasons, such as a treasury desk converting cash. They buy or sell with equal chance.
+  </p>
     <p>
-      The market maker's entire problem is this: every order they see is
-      slightly more likely to be a buy if the asset is really worth more, and
-      slightly more likely to be a sell if it's really worth less — simply
-      because the informed traders are in there, always pushing in the
-      "correct" direction. That means <strong>every single order is
-      evidence</strong>, whether the market maker wants it to be or not. A
-      market maker who ignores this and quotes one flat "best guess" price
-      will get run over by the informed traders every time, because informed
-      traders only ever show up on the side of a trade that's bad for the
-      market maker. The fix, exactly as in the Kyle's-Lambda lesson's own
-      framing of the problem, is to quote two prices — a bid below the
-      market maker's best guess, an ask above it — sized so that what's made
-      from noise traders passing through the gap offsets what's lost to
-      informed traders on the other side. What Glosten-Milgrom adds beyond
-      that single insight is the machinery to say <em>exactly</em> how wide
-      that gap needs to be, and — because the market maker's belief keeps
-      shifting after every trade — exactly how it should change, quote by
-      quote, as the session goes on.
-    </p>
+    So buys are a little more common when the asset is worth more, and sells when it is worth less. <strong>Every order is evidence.</strong> A market maker who quotes one flat "best guess" price loses to the informed traders every time they turn up. The answer is two prices, a bid and an ask, set so that the money made from noise traders covers the money lost to informed ones. The model says how wide the gap must be, and how it should change after each trade.
+  </p>
   </div>
 
   <div class="tl-origin">
     <div class="tl-origin-label">How it reached trading</div>
     <h3>Why the dealer loses to the trader who knows more</h3>
     <div class="tl-origin-who">Glosten–Milgrom model · Glosten &amp; Milgrom, 1985 (with Kyle, 1985) → dealer and specialist pricing</div>
-    <p>Before it, the bid-ask spread was explained as the price of immediacy (Demsetz, 1968) and the cost of carrying inventory (Stoll, 1978; Ho &amp; Stoll, 1981). Neither explained why a dealer with no inventory problem still quotes wide, or why spreads blow out before an earnings release. Bagehot's 1971 essay and Copeland &amp; Galai (1983) had pointed at the answer: some of the people you trade with know more than you do.</p>
-    <p>Lawrence Glosten and Paul Milgrom's 1985 Journal of Financial Economics paper made that a working model: the spread is the dealer's break-even charge for being picked off by informed traders. Kyle's continuous-auction model appeared the same year. Together they gave adverse selection its own line in every spread decomposition that followed, from Glosten &amp; Harris (1988) to Huang &amp; Stoll (1997).</p>
-    <p>On a desk it is the logic behind "toxic flow": dealers check how prices move after each client's trades (markouts), quote wider to flow that keeps being right, and widen into scheduled announcements.</p>
+    <p>
+    Before 1985 the spread was explained as the price of immediacy (Demsetz, 1968) and the cost of holding inventory (Stoll, 1978; Ho &amp; Stoll, 1981). Neither explained why a dealer with no inventory problem still quotes wide, or why spreads jump before an earnings release. Bagehot's 1971 essay and Copeland &amp; Galai (1983) had pointed at the answer: some of the people you trade with know more than you do.
+  </p>
+    <p>
+    Lawrence Glosten and Paul Milgrom's 1985 paper in the Journal of Financial Economics turned that into a working model. Kyle's model appeared the same year. After them, being picked off by better-informed traders, called <em>adverse selection</em>, had its own line when people split the spread into parts, from Glosten &amp; Harris (1988) to Huang &amp; Stoll (1997).
+  </p>
+    <p>
+    On a desk this is the logic behind "toxic flow". Dealers check how prices move after each client's trades (markouts), quote wider to flow that keeps being right, and widen before scheduled announcements.
+  </p>
     <div class="tl-role">
       <div class="tl-role-stages"><span class="tl-role-stage">Data</span><span class="tl-role-stage on">Model</span><span class="tl-role-stage">Signal</span><span class="tl-role-stage">Test</span><span class="tl-role-stage">Size &amp; risk</span><span class="tl-role-stage on">Execute</span></div>
       <dl>
@@ -245,13 +199,7 @@
 
   <h3>1. Setting up the model, precisely</h3>
   <p>
-    There is a true, fundamental value of the asset, \(V\), which takes one
-    of two possible values: a high value \(V_H\) or a low value \(V_L\), with
-    \(V_H>V_L\). Unlike the earlier, simplified treatment, the market maker's
-    belief that \(V=V_H\) is a genuine variable that moves over time — call
-    it \(\delta\), starting from some prior \(\delta_0\) before any trades
-    are observed. Traders arrive one at a time, in sequence, and each
-    arrival is one of exactly two types:
+    The asset's true value \(V\) is either \(V_H\) or \(V_L\), with \(V_H>V_L\). The market maker's belief that it is \(V_H\) is \(\delta\), starting at \(\delta_0\). Traders arrive one at a time, and each is one of two types:
   </p>
   <div class="tl-symbols"><table>
     <tr><td>Informed trader</td><td>Arrives with probability \(\mu\). Knows \(V\) exactly. Always trades in the profitable direction: buys with certainty if \(V=V_H\), sells with certainty if \(V=V_L\).</td></tr>
@@ -260,193 +208,87 @@
     <tr><td>\(\mu\)</td><td>The (assumed known, or estimated from context) proportion of arriving order flow that is informed. Held fixed across the whole sequence below — only \(\delta\) moves.</td></tr>
   </table></div>
   <p>
-    The market maker cannot see which type just arrived — only whether the
-    order was a buy or a sell — and must post a bid and an ask <em>before</em>
-    that arrival shows up, using only whatever \(\delta\) currently is. As
-    before, assume the market maker is risk-neutral and competitive: free
-    entry from rival market makers drives expected profit on every quote to
-    exactly zero, which pins the bid and ask down to the market maker's
-    best updated estimate of \(V\) conditional on the trade that's about to
-    happen.
+    The bid and ask must be posted <em>before</em> the next trader arrives, using the current \(\delta\). Assume the market maker does not mind risk and faces competition. Rivals then push the expected profit on every quote down to zero.
   </p>
 
   <h3>2. The Bayesian update, worked out in full</h3>
   <p>
-    This is a direct application of the machinery already derived in
-    <a href="bayesian-inference.html">Bayesian Inference &amp; Updating</a> —
-    the same \(P(H\mid E) = P(E\mid H)P(H)/P(E)\), the same law-of-total-
-    probability denominator, nothing new assumed. Let \(H\) be the hypothesis
-    "\(V=V_H\)" and \(E\) be the evidence "the order just observed was a
-    buy." First, the two likelihoods — how likely a buy is, under each
-    possible true value of \(V\):
+    This is the same rule as in <a href="bayesian-inference.html">Bayesian Inference &amp; Updating</a>: \(P(H\mid E) = P(E\mid H)P(H)/P(E)\). Here \(H\) is "the value is \(V_H\)" and \(E\) is "the order was a buy". The build-up above gives the two chances of a buy: 0.65 if the value is high and 0.35 if it is low, when \(\mu=0.3\).
   </p>
-  <div class="tl-math">\[ P(\text{buy}\mid V_H) = \mu\cdot 1 + (1-\mu)\cdot\tfrac12 \qquad\qquad P(\text{buy}\mid V_L) = \mu\cdot 0 + (1-\mu)\cdot\tfrac12 \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>μ·1</code><span>an informed trader buys with certainty when V is really high</span></div>
-    <div class="tl-eq-chip c2"><code>μ·0</code><span>an informed trader never buys when they know V is really low</span></div>
-    <div class="tl-eq-chip c3"><code>(1−μ)·½ (both)</code><span>a noise trader buys half the time regardless of the truth</span></div>
-  </div>
+
   <p>
-    Read this exactly as the asymmetry it is: if \(V\) is truly high, a buy
-    can come from an informed trader (who always buys in this state) or a
-    noise trader who happened to buy; if \(V\) is truly low, a buy can
-    <em>only</em> come from a noise trader — an informed trader would never
-    buy something they know is overvalued. That asymmetry, entirely caused
-    by \(\mu\), is the whole engine of the model: whenever \(\mu>0\), a buy
-    is strictly more likely under \(V_H\) than under \(V_L\), which is
-    exactly what "a trade is evidence" means in Bayesian terms.
+    The gap between those two numbers comes entirely from \(\mu\). If the value is low, a buy can only come from a noise trader. So whenever \(\mu>0\), a buy is more likely under \(V_H\) than under \(V_L\).
   </p>
   <p>
-    Apply the law of total probability (the same expansion
-    \(P(E)=P(E\mid H)P(H)+P(E\mid\lnot H)P(\lnot H)\) from the Bayesian
-    Inference lesson) to get the unconditional probability of a buy at all,
-    using the market maker's <em>current</em> belief \(\delta\) as the prior:
+    Bayes' rule also needs the overall chance of a buy. Weight each case by the current belief \(\delta\):
   </p>
   <div class="tl-math">\[ P(\text{buy}) = P(\text{buy}\mid V_H)\,\delta + P(\text{buy}\mid V_L)\,(1-\delta) \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c4"><code>δ</code><span>the market maker's belief right now — the prior for this update, whatever trade came before it</span></div>
-  </div>
-  <p>Now Bayes' rule itself, exactly the form derived in the Bayesian Inference lesson:</p>
-  <div class="tl-math">\[ P(V_H \mid \text{buy}) = \frac{P(\text{buy}\mid V_H)\,\delta}{P(\text{buy})} \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>P(V_H | buy)</code><span>the posterior — updated belief that V is high, after seeing this one buy</span></div>
-    <div class="tl-eq-chip c2"><code>P(buy | V_H)·δ</code><span>numerator: likelihood times prior, exactly as derived in the Bayesian Inference lesson</span></div>
-  </div>
+  
   <p>
-    And the mirror-image update for a sell — same law of total probability,
-    same Bayes' rule, with \(P(\text{sell}\mid V_H)=1-P(\text{buy}\mid V_H)\)
-    and \(P(\text{sell}\mid V_L)=1-P(\text{buy}\mid V_L)\):
+    That goes on the bottom of Bayes' rule, and gives the new belief after a buy:
+  </p>
+  <div class="tl-math">\[ P(V_H \mid \text{buy}) = \frac{P(\text{buy}\mid V_H)\,\delta}{P(\text{buy})} \]</div>
+  
+  <p>
+    A sell works the same way in mirror image. Its chances are \(P(\text{sell}\mid V_H)=1-P(\text{buy}\mid V_H)\) and \(P(\text{sell}\mid V_L)=1-P(\text{buy}\mid V_L)\):
   </p>
   <div class="tl-math">\[ P(V_H \mid \text{sell}) = \frac{P(\text{sell}\mid V_H)\,\delta}{P(\text{sell})}, \qquad P(\text{sell}) = P(\text{sell}\mid V_H)\,\delta + P(\text{sell}\mid V_L)\,(1-\delta) \]</div>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Every trade is a little clue, and Bayes' rule is just the exact arithmetic for how big a clue it is. A buy is a slightly stronger clue for "the asset is really worth more" than for "it's really worth less" — because some of the buyers actually know something, and knowing-buyers only ever buy when it's genuinely worth more. The market maker doesn't need to know <em>which</em> buyer just showed up to still correctly update their guess, using nothing but how much more common buys are in the "really worth more" world than in the "really worth less" world.</p>
+    <p>
+    Every trade is a little clue, and Bayes' rule works out how big a clue it is. Some buyers really know something, and they only buy when the asset is worth more. So a buy hints at "worth more". The market maker doesn't need to know <em>which</em> buyer turned up. It is enough that buys are more common in the "worth more" world than in the "worth less" world.
+  </p>
   </div>
 
   <h3>3. From the posterior to the quote — and why a spread exists at all</h3>
   <p>
-    Zero-expected-profit pricing says the ask must equal the market maker's
-    expected value of \(V\) given that a buy is about to arrive; set it any
-    lower and informed buyers eat the market maker alive, any higher and a
-    rival market maker undercuts the quote. Using the posterior derived
-    above:
+    To break even, the ask must equal what the asset is worth on average <em>given that a buy arrives</em>. Any lower and the market maker loses money to informed buyers. Any higher and a rival undercuts. The bid is the same idea for a sell:
   </p>
   <div class="tl-math">\[ \text{Ask} = E[V\mid\text{buy}] = P(V_H\mid\text{buy})\,V_H + \big(1-P(V_H\mid\text{buy})\big)\,V_L \]</div>
   <div class="tl-math">\[ \text{Bid} = E[V\mid\text{sell}] = P(V_H\mid\text{sell})\,V_H + \big(1-P(V_H\mid\text{sell})\big)\,V_L \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c3"><code>Ask</code><span>the market maker's sell price — pinned to the belief conditional on a buy having just arrived</span></div>
-    <div class="tl-eq-chip c4"><code>Bid</code><span>the market maker's buy price — the mirror image, conditional on a sell</span></div>
-  </div>
+  
   <p>
-    Because \(\mu\ge 0\), \(P(\text{buy}\mid V_H)\ge P(\text{buy}\mid V_L)\)
-    always, with equality only at \(\mu=0\). That single inequality is
-    everything: it guarantees \(P(V_H\mid\text{buy}) \ge \delta\) and
-    \(P(V_H\mid\text{sell}) \le \delta\) — a buy can only ever raise the
-    market maker's belief in \(V_H\), a sell can only ever lower it — which
-    in turn guarantees Ask \(\ge E[V] \ge\) Bid, with the unconditional
-    current expectation \(E[V]=\delta V_H + (1-\delta)V_L\) sitting exactly
-    between them. The spread, Ask minus Bid, is strictly positive whenever
-    \(\mu>0\) — pure adverse selection is sufficient on its own to produce a
-    spread, with no inventory-holding cost and no order-processing fee
-    anywhere in this derivation.
+    A buy can only raise the belief and a sell can only lower it. So the ask sits at or above the current average value, \(E[V]=\delta V_H + (1-\delta)V_L\), and the bid sits at or below it. While the market maker is still unsure of the value, the spread is above zero whenever \(\mu>0\). If \(\mu=0\), a buy tells you nothing, the belief never moves, and Ask \(=\) Bid \(=E[V]\). All of the spread in this model comes from informed trading.
   </p>
-  <div class="tl-solid purple">
-    <strong>The edge case is the whole proof.</strong> Set \(\mu=0\) — no
-    informed traders at all — and \(P(\text{buy}\mid V_H)=P(\text{buy}\mid
-    V_L)=\tfrac12\) exactly: a buy is now completely uninformative, the
-    posterior equals the prior no matter what is observed, and Ask
-    \(=\) Bid \(=E[V]\). Zero informed trading produces exactly zero spread
-    in this model. Every dollar of spread Glosten-Milgrom predicts exists
-    <em>because</em> \(\mu>0\) — it is a direct, calibrated read on how much
-    informed-trading risk the market maker believes they are facing, not an
-    administrative fee bolted on separately.
-  </div>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>If literally nobody trading against you ever knows more than you do, there's no reason to protect yourself with a gap between your buy and sell price at all — you'd just quote one price and be fine on average. The moment even a few of the people you trade with might genuinely know something you don't, quoting one price becomes a losing bet, and the gap you need to survive grows exactly in proportion to how many of them you think there are.</p>
-  </div>
 
   <h3>4. Sequential updating: quotes that move, and a testable prediction</h3>
   <p>
-    Here is the part the single-shot version of this model, covered
-    elsewhere in this Theory Lab, deliberately leaves out: nothing about
-    Bayes' rule cares whether \(\delta\) came from a textbook prior or from
-    the market maker's own posterior one trade ago. After observing a trade
-    and updating \(\delta\), the market maker simply <strong>requotes</strong>
-    — posts a brand-new bid and ask for the next arrival, computed from the
-    updated \(\delta\) using the exact same two formulas above. Today's
-    posterior becomes the very next quote's prior, exactly the sequential-
-    updating idea already established in the Bayesian Inference lesson.
+    After a trade, the market maker updates \(\delta\) and <strong>requotes</strong> with the same formulas. The belief after one trade is the starting belief for the next.
   </p>
   <p>
-    Two structural facts fall straight out of the formulas above, without
-    needing any new machinery. First, the spread is <strong>widest exactly
-    when \(\delta=\tfrac12\)</strong> — maximal uncertainty about \(V\) — and
-    shrinks toward zero as \(\delta\) moves toward either 0 or 1, because a
-    market maker who is already nearly certain what \(V\) is has very little
-    left to be adversely selected on. Second, because each buy pushes
-    \(\delta\) away from \(\tfrac12\) (toward more certainty about \(V_H\))
-    and each sell pushes it the other way, a run of same-direction trades
-    drives \(\delta\) steadily away from indifference and the quoted spread
-    <strong>narrows as the sequence accumulates</strong> — right up until a
-    trade in the <em>other</em> direction arrives, which pulls \(\delta\)
-    back toward \(\tfrac12\) and widens the spread again. Narrowing is not
-    automatic trade-by-trade; it is what happens, on average, as evidence
-    keeps accumulating in one direction — and the worked example below shows
-    both effects concretely, including the widening-back-up case.
+    Two things follow. First, the spread is <strong>widest at \(\delta=\tfrac12\)</strong>, when the market maker is most unsure, and shrinks towards zero as \(\delta\) nears 0 or 1. Second, starting from 50/50, a run of trades in the same direction moves \(\delta\) away from \(\tfrac12\), so the spread <strong>narrows</strong>. A trade the other way pulls \(\delta\) back towards \(\tfrac12\) and widens it again.
   </p>
   <p>
-    This yields a genuine, testable, real-world prediction, not just a
-    theoretical curiosity: quoted spreads should be systematically
-    <strong>wider heading into scheduled high-information-asymmetry
-    moments</strong> — earnings, a jobs report, a
-    <a href="central-bank-policy.html">central bank policy decision</a> —
-    precisely because more participants are trading on private forecasts,
-    faster models, or simply anticipation of the outcome before it's public,
-    which is exactly what a spike in the market maker's perceived \(\mu\)
-    means in this model. Immediately afterward, the burst of trading that
-    follows the release is the market rapidly working through exactly the
-    sequential update derived above: each print pushes \(\delta\) further
-    from indifference, the residual uncertainty about the "true" post-news
-    value collapses fast, and the spread compresses accordingly. This is a
-    well-documented empirical pattern in real markets — spreads visibly
-    widen pre-announcement and compress post-announcement — and it is
-    exactly what this section's math predicts, not an empirical coincidence
-    layered on afterward.
+    This gives a prediction you can check. Spreads should be <strong>wider before scheduled events</strong> such as earnings, a jobs report or a <a href="central-bank-policy.html">central bank policy decision</a>. More people are then trading on forecasts or faster models, so the market maker thinks \(\mu\) is higher. After the news, each trade moves \(\delta\) further from 50/50, doubt about the new value falls fast, and the spread narrows. This pattern is well documented in real markets.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Right before a big scheduled announcement, more of the people trading might already have a good guess what it'll say — so the market maker widens the gap to protect against them. The instant the announcement drops and people start actually trading on it, each trade is a strong, consistent clue, and the market maker's guess firms up fast — so the gap shrinks again almost as quickly as it widened, trade by trade, exactly like turning a dial rather than flipping a switch.</p>
-  </div>
 
   <div class="tl-box example">
     <div class="tl-icon-badge purple">🧮</div>
     <div class="tl-box-label">Worked example</div>
     <h3>A full sequence, computed by hand: buy, buy, sell</h3>
     <p>
-      Take \(\delta_0=0.5\) (fully uncertain prior), \(\mu=0.3\) (30% of
-      arrivals are informed), \(V_H=105\), \(V_L=95\). First the two
-      likelihoods, fixed for the whole sequence:
-    </p>
+    Take \(\delta_0=0.5\) (no idea either way), \(\mu=0.3\) (30% of arrivals are informed), \(V_H=105\) and \(V_L=95\). The chances of a buy stay fixed throughout:
+  </p>
     <div class="tl-math">\[ P(\text{buy}\mid V_H)=0.3(1)+0.7(0.5)=0.65 \qquad P(\text{buy}\mid V_L)=0.3(0)+0.7(0.5)=0.35 \]</div>
     <p><strong>Opening quote, from \(\delta_0=0.5\):</strong></p>
     <div class="tl-math">\[ P(\text{buy}) = 0.65(0.5)+0.35(0.5) = 0.500 \qquad P(V_H\mid\text{buy}) = \frac{0.65(0.5)}{0.500} = 0.6500 \]</div>
     <div class="tl-math">\[ \text{Ask}_0 = 0.65(105)+0.35(95) = 101.50 \qquad \text{Bid}_0 = 0.35(105)+0.65(95) = 98.50 \qquad \text{Spread}_0 = 3.00 \]</div>
-    <div class="tl-eq-break">
-      <div class="tl-eq-chip c1"><code>δ₀ = 0.50</code><span>maximal uncertainty — the widest this quote will ever be under these parameters</span></div>
-      <div class="tl-eq-chip c2"><code>Spread₀ = 3.00</code><span>matches μ(V_H−V_L)=0.3×10=3.00 exactly, confirming the δ=0.5 special case</span></div>
-    </div>
-    <p><strong>Trade 1 arrives: a BUY.</strong> The market maker updates using \(\delta_0=0.5\) as the prior — this is exactly the calculation above, so \(\delta_1 = P(V_H\mid\text{buy}) = 0.6500\).</p>
+    
+    <p>
+    This is the widest quote you can get with these inputs, and it matches \(\mu(V_H-V_L)=0.3\times10=3.00\). <strong>Trade 1 is a BUY.</strong> The new belief was worked out just above: \(\delta_1 = P(V_H\mid\text{buy}) = 0.6500\).
+  </p>
     <p><strong>New quote, from \(\delta_1=0.65\):</strong></p>
     <div class="tl-math">\[ \text{Ask}_1 = \frac{0.65^2(105) + 0.35^2(95)}{0.65^2+0.35^2}= 102.75 \qquad \text{Bid}_1 = \frac{0.65(0.35)(105)+0.35(0.65)(95)}{0.65(0.35)+0.35(0.65)} = 100.00 \]</div>
     <div class="tl-math">\[ \text{Spread}_1 = 2.75 \]</div>
-    <p><strong>Trade 2 arrives: another BUY,</strong> updating from \(\delta_1=0.65\): \(\delta_2 = P(V_H\mid\text{buy}) = \dfrac{0.65(0.65)}{0.65(0.65)+0.35(0.35)} = \dfrac{0.4225}{0.5450} = 0.7752\).</p>
+    <p>
+    <strong>Trade 2 is another BUY.</strong> Start from \(\delta_1=0.65\): \(\delta_2 = P(V_H\mid\text{buy}) = \dfrac{0.65(0.65)}{0.65(0.65)+0.35(0.35)} = \dfrac{0.4225}{0.5450} = 0.7752\).
+  </p>
     <p><strong>New quote, from \(\delta_2=0.7752\):</strong></p>
     <div class="tl-math">\[ \text{Ask}_2 = 103.65 \qquad \text{Bid}_2 = 101.50 \qquad \text{Spread}_2 = 2.15 \]</div>
-    <p><strong>Trade 3 arrives: a SELL,</strong> updating from \(\delta_2=0.7752\): \(\delta_3 = P(V_H\mid\text{sell}) = \dfrac{0.35(0.7752)}{0.35(0.7752)+0.65(0.2248)} = 0.6500\).</p>
+    <p>
+    <strong>Trade 3 is a SELL.</strong> Start from \(\delta_2=0.7752\): \(\delta_3 = P(V_H\mid\text{sell}) = \dfrac{0.35(0.7752)}{0.35(0.7752)+0.65(0.2248)} = 0.6500\). The new quote:
+  </p>
     <div class="tl-math">\[ \text{Ask}_3 = 102.75 \qquad \text{Bid}_3 = 100.00 \qquad \text{Spread}_3 = 2.75 \]</div>
     <div class="tl-symbols"><table>
       <tr><td>Stage</td><td>δ (belief \(V{=}V_H\)) — Ask — Bid — Spread</td></tr>
@@ -456,20 +298,8 @@
       <tr><td>After sell #3</td><td>0.6500 — 102.75 — 100.00 — <strong>2.75</strong></td></tr>
     </table></div>
     <p>
-      Two consistent buys shrink the spread monotonically, 3.00 → 2.75 →
-      2.15, exactly as the "narrows toward certainty" claim above predicts.
-      The sell that follows doesn't send \(\delta\) all the way back to the
-      original 0.50 prior — it lands exactly back at 0.6500, precisely the
-      belief (and precisely the quote) that existed right after the very
-      first buy. That is not a coincidence: expressed as odds,
-      \(\delta/(1-\delta)\), each buy multiplies the odds by the same fixed
-      factor \(0.65/0.35\), and each sell multiplies by its exact reciprocal
-      — so two buys and one sell net out to exactly one buy's worth of
-      evidence, landing precisely where one buy alone would. Every number in
-      this table has been independently verified in Node.js and matches to
-      full floating-point precision; the live calculator below reproduces it
-      exactly.
-    </p>
+    Two buys shrink the spread from 3.00 to 2.75 to 2.15. The sell does not take the belief back to 0.50. It returns to 0.6500, the same belief and quote as after the first buy. To see why, write the belief as odds, \(\delta/(1-\delta)\). Each buy multiplies the odds by \(0.65/0.35\) and each sell divides by the same number. So two buys and a sell leave exactly one buy's worth of evidence.
+  </p>
   </div>
 
   <div class="tl-box example">
@@ -477,12 +307,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>Set the parameters, then requote after each trade, live</h3>
     <p>
-      Starts on the worked example's numbers. Change \(\delta_0\), \(\mu\),
-      \(V_H\) or \(V_L\) and the opening quote below recalculates instantly
-      (and the simulation resets to that new starting point). Then click
-      "Buy arrives" or "Sell arrives" repeatedly to watch \(\delta\) update
-      and the market maker requote, exactly as derived above.
-    </p>
+    Starts on the worked example. Change \(\delta_0\), \(\mu\), \(V_H\) or \(V_L\) and the opening quote updates, and the simulation starts again. Then click "Buy arrives" or "Sell arrives" to watch \(\delta\) move and the market maker requote.
+  </p>
     <div class="tl-predict" data-answer="6" data-tol="0.2" data-unit="">
       <div class="tl-predict-q"><strong>Predict first.</strong> With 30% informed traders the opening spread is 3.00. Keep the prior at 50% and the values at 105 and 95, but double the informed share to 60%. What will the opening spread be? Lock in a guess, then type 60 into the informed-share field to check.</div>
       <div class="tl-predict-reveal"><p><strong>6.00.</strong> At \(\delta_0 = 0.5\) the spread is \(\mu(V_H - V_L) = 0.6 \times 10 = 6.00\): the quote moves to 103.00 / 97.00. Twice the informed flow means twice the insurance. Now set the informed share to 0 and watch the spread close completely.</p></div>
@@ -512,9 +338,8 @@
     <button type="button" id="gm-scratch-reset" class="tl-scratch-reset-btn">Reset to worked-example numbers</button>
 
     <p style="margin-top:18px;border-top:1px solid var(--border);padding-top:14px;font-size:13.5px;color:var(--text2)">
-      <strong style="color:var(--text)">Now simulate the sequence.</strong> Each click updates \(\delta\)
-      by Bayes' rule from whatever it currently is, then requotes.
-    </p>
+    <strong style="color:var(--text)">Now simulate the sequence.</strong> Each click updates \(\delta\) from its current value, then requotes.
+  </p>
     <div class="tl-btnrow">
       <button type="button" id="gm-sim-buy" class="tl-btn">Buy arrives →</button>
       <button type="button" id="gm-sim-sell" class="tl-btn">← Sell arrives</button>
@@ -582,18 +407,14 @@
       <text x="120" y="262" fill="var(--text3)" font-size="10.5" font-family="'DM Mono',monospace">V_L = 95</text>
     </svg>
     <div class="tl-chart-caption">
-      Every quote is anchored around the current unconditional expectation
-      \(E[V]=\delta V_H+(1-\delta)V_L\) — never above it (the ask) and never
-      below it (the bid). A buy is evidence <em>for</em> \(V_H\), so it
-      pushes the next quote's whole picture upward; a sell pushes it
-      downward. The gap itself is not decoration — it is exactly as wide as
-      needed to keep the market maker's expected profit at zero given how
-      much of the flow is believed informed.
-    </div>
+    The current average value \(E[V]=\delta V_H+(1-\delta)V_L\) sits between the two prices: the ask is never below it and the bid is never above it. A buy moves the next quote up and a sell moves it down. The gap is just wide enough for the market maker to break even on average.
+  </div>
   </div>
 
   <div class="tl-chart">
-    <div class="tl-chart-label">The spread narrows with consecutive confirming trades — and widens back on a contrarian one</div>
+    <div class="tl-chart-label">
+    The spread narrows after two buys and widens again after a sell
+  </div>
     <svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bar chart of the quoted spread across four stages of the worked example: 3.00 at the opening quote, 2.75 after one buy, 2.15 after two buys, and back up to 2.75 after a third trade that is a sell.">
       <line x1="60" y1="220" x2="600" y2="220" style="stroke:var(--border2)"/>
       <text x="26" y="120" text-anchor="middle" fill="var(--text3)" font-size="11" font-family="'DM Mono',monospace" transform="rotate(-90 26 120)">spread</text>
@@ -615,14 +436,8 @@
       <text x="520" y="238" text-anchor="middle" fill="var(--text3)" font-size="10.5" font-family="'DM Mono',monospace">after sell #3</text>
     </svg>
     <div class="tl-chart-caption">
-      Two buys in a row push \(\delta\) steadily away from 0.50, and the
-      spread shrinks monotonically as it does — 3.00 → 2.75 → 2.15. The
-      third trade, a sell, is contrarian evidence: it pulls \(\delta\) back
-      toward indifference, and the spread widens again, back to 2.75.
-      Narrowing is what happens on average as consistent evidence
-      accumulates in one direction; it is not a one-way ratchet that only
-      ever tightens.
-    </div>
+    Two buys move \(\delta\) away from 0.50 and the spread shrinks: 3.00 → 2.75 → 2.15. The sell is evidence the other way. It pulls \(\delta\) back towards 50/50, and the spread widens to 2.75.
+  </div>
   </div>
 
   <!-- WB:institutional_glosten_milgrom:START -->
@@ -634,25 +449,29 @@
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-    Nobody at a real desk runs this exact Bayesian update by hand, trade by
-    trade — but the intuition it formalizes shows up constantly, under
-    different names:
+    Nobody on a real desk does this update by hand, trade by trade. The idea turns up under other names:
   </p>
   <div class="tl-icard-grid">
     <div class="tl-icard">
       <div class="tl-icon-badge blue">🧪</div>
       <h4>Order-flow toxicity metrics</h4>
-      <p>Measures like VPIN (Volume-Synchronized Probability of Informed Trading) are direct practical descendants of exactly this idea: estimate, from observed order-flow imbalance, how "informed" current flow looks, and widen protective quotes when it looks more toxic — the empirical cousin of watching \(\mu\) rise.</p>
+      <p>
+    VPIN (Volume-Synchronized Probability of Informed Trading) and similar measures use the imbalance between buying and selling to estimate how "informed" the flow looks. When it looks more toxic, quotes widen. It is a practical way of watching \(\mu\) rise.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">⚡</div>
       <h4>Algorithmic requoting after every print</h4>
-      <p>Electronic market makers update quotes essentially trade-by-trade, not on a fixed clock — a direct, practical echo of Glosten-Milgrom's discrete "requote after every arrival" structure, as distinct from Kyle's continuous impact curve.</p>
+      <p>
+    Electronic market makers update quotes almost trade by trade, not on a fixed clock. That is close to this model's "requote after every arrival".
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge amber">📅</div>
       <h4>Pre/post-event spread scheduling</h4>
-      <p>Desks mechanically widen spreads ahead of scheduled releases and watch them compress in the minutes after, precisely because the perceived informed share and the market's residual uncertainty both spike beforehand and both resolve fast once the first wave of trades has priced the news in.</p>
+      <p>
+    Desks widen spreads before scheduled releases and see them narrow in the minutes after. Beforehand, both the likely informed share and the doubt about the outcome are high. Both settle quickly once the first wave of trades has priced the news in.
+  </p>
     </div>
   </div>
 
@@ -661,29 +480,11 @@
     <div class="tl-box-label">Real-world trading scenario</div>
     <h3>Watching a G10 pair's spread breathe around a rate decision</h3>
     <p>
-      In the hour before a scheduled central bank decision, a market maker
-      quoting a major FX pair widens their spread well beyond its normal
-      level — not because liquidity has physically vanished the way it does
-      in Kyle's thin-session example, but because they believe a materially
-      higher share of the flow crossing their book in this window is trading
-      on a private read of the likely outcome. That is a rise in the
-      market maker's perceived \(\mu\), exactly as this lesson's model
-      defines it, and the wider spread is the exact protective response the
-      zero-expected-profit condition demands. See
-      <a href="central-bank-policy.html">Central Bank Policy</a> for what
-      actually drives the outcome uncertainty behind this.
-    </p>
+    In the hour before a rate decision, a market maker in a major FX pair widens well beyond normal. They think more of the flow reaching them is trading on a private view of the outcome. In the model, \(\mu\) has gone up, so the break-even spread is wider. See <a href="central-bank-policy.html">Central Bank Policy</a> for what makes the outcome uncertain.
+  </p>
     <p>
-      The moment the decision is announced, order flow surges — and,
-      crucially, it is no longer a coin flip: the initial wave of trades is
-      heavily one-sided, reflecting genuine reaction to the news. Each of
-      those early trades is powerful evidence in the Bayesian sense derived
-      above, and \(\delta\) (or its real-world analogue, the market's
-      residual uncertainty about the new fair value) collapses fast over the
-      next several prints. Spreads compress accordingly, often within
-      minutes — the exact sequential-updating mechanism from Section 02,
-      playing out live rather than as a hand-worked example.
-    </p>
+    Once the decision is out, orders surge and the first wave is mostly one way. Each of those trades is strong evidence, so doubt about the new fair value falls fast. Spreads narrow, often within minutes. This is the buy, buy sequence from the worked example happening live.
+  </p>
   </div>
 
   <div class="tl-box pitfall">
@@ -691,47 +492,20 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where this model is misread or over-applied</h3>
     <p>
-      <strong>Confusing \(\mu\) and \(\delta\).</strong> \(\mu\) is a fixed
-      parameter — the assumed share of informed arrivals — and does not move
-      trade to trade in this lesson's setup. \(\delta\) is the variable that
-      actually updates: the market maker's belief about \(V\). Mixing them up
-      is an easy notational trap, since both are probabilities between 0 and
-      1 that both matter to the quote.
-    </p>
+    <strong>Mixing up \(\mu\) and \(\delta\).</strong> Both are probabilities. \(\mu\) is the share of informed arrivals and stays fixed in this lesson. \(\delta\) is the market maker's belief about \(V\), and it moves with every trade.
+  </p>
     <p>
-      <strong>Treating Glosten-Milgrom and Kyle's Lambda as competing
-      explanations for the same thing.</strong> They aren't. Glosten-Milgrom
-      explains the existence and size of a discrete bid-ask gap from a
-      sequence of unit trades; Kyle explains how the price concession scales
-      with order <em>size</em> in a continuous setting. A real quoted spread
-      and real observed slippage can both be present, driven by both
-      mechanisms simultaneously, without either model needing to be "wrong."
-    </p>
+    <strong>Treating Glosten-Milgrom and Kyle's Lambda as rivals.</strong> One explains why there is a gap between bid and ask. The other explains how cost grows with order <em>size</em>. A real market can show both at once.
+  </p>
     <p>
-      <strong>Assuming the spread narrows monotonically, trade after
-      trade.</strong> The worked example above shows this directly: two
-      confirming buys narrow the spread, but the very next contrarian sell
-      widens it back up. Narrowing is a statement about what tends to happen
-      as evidence accumulates <em>in one direction</em> — not a one-way
-      ratchet that can only ever tighten as a session goes on.
-    </p>
+    <strong>Expecting the spread to narrow after every trade.</strong> It narrows as evidence builds up <em>in one direction</em>. In the worked example the sell widened it again.
+  </p>
     <p>
-      <strong>Reading the whole observed spread as pure adverse-selection
-      premium.</strong> Exactly the same caveat already raised in the Kyle's
-      Lambda lesson applies here: real quoted spreads also bake in
-      order-processing costs and inventory-risk compensation (Ho-Stoll-style
-      inventory models, not covered in either lesson). Glosten-Milgrom
-      isolates one real, provable component of the spread — it is not a
-      claim that adverse selection is the only thing in it.
-    </p>
+    <strong>Reading the whole spread as the cost of informed trading.</strong> Real spreads also cover processing costs and the risk of holding inventory (Ho-Stoll-style models, not covered here). This model explains one part, not all of it.
+  </p>
     <p>
-      <strong>Treating \(\mu\) and \(\delta_0\) as directly observable.</strong>
-      Neither is handed to a real market maker on a plate. In practice both
-      are estimated — from historical order-flow patterns, from a scheduled
-      calendar of information events, or from toxicity proxies like VPIN —
-      and every conclusion drawn from this model inherits whatever
-      uncertainty exists in those estimates.
-    </p>
+    <strong>Treating \(\mu\) and \(\delta_0\) as known.</strong> Nobody hands them to a real market maker. They are estimated from past order flow, the event calendar or measures like VPIN, and every result is only as good as those estimates.
+  </p>
   </div>
 
   <div class="tl-drill">
@@ -750,13 +524,27 @@
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Glosten-Milgrom and Kyle's Lambda are structurally different models.</strong> One is discrete, sequential, single-order, and produces a bid/ask via Bayesian updating; the other is continuous, size-driven, and produces a linear impact coefficient. Both are 1985 results, and neither is a special case of the other.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>A trade is Bayesian evidence, derived exactly as this curriculum's Bayesian Inference lesson defines evidence.</strong> \(P(V_H\mid\text{buy})=P(\text{buy}\mid V_H)\delta/P(\text{buy})\), with the asymmetry between \(P(\text{buy}\mid V_H)\) and \(P(\text{buy}\mid V_L)\) generated entirely by \(\mu\).</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Pure adverse selection is sufficient to produce a spread — no inventory or order-processing cost required.</strong> At \(\mu=0\) the spread collapses to exactly zero; the spread's entire existence in this model is a function of \(\mu>0\).</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The market maker requotes after every trade, using the previous quote's posterior as the new prior.</strong> Worked numbers: \(\delta_0{=}0.5,\mu{=}0.3,V_H{=}105,V_L{=}95\) gives an opening spread of 3.00, narrowing to 2.75 then 2.15 after two confirming buys, and widening back to 2.75 after one contrarian sell — verified independently in Node.js.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Narrowing is not a one-way ratchet.</strong> Spreads shrink as evidence accumulates consistently in one direction and widen back on new, conflicting evidence — the model predicts genuine oscillation, not monotonic tightening.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>The testable, real-world prediction: spreads widen ahead of scheduled information events and compress after.</strong> Both because \(\mu\) is believed higher pre-event and because the resulting trades sharply resolve \(\delta\) post-event — a genuine, documented empirical pattern, not solely a theoretical artifact.</span></div>
-    <div class="tl-takeaway blue"><span class="tl-takeaway-icon">ℹ</span><span><strong>On a desk this is the theory of toxic flow.</strong> Dealers measure post-trade markouts by client and quote wider to flow that keeps being right; the model says that is the break-even response to being picked off, not a punishment.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Glosten-Milgrom and Kyle's Lambda are different models.</strong> One gives a bid and ask, one trade at a time. The other gives a price impact that grows with size. Neither is a special case of the other.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>A trade is evidence.</strong> \(P(V_H\mid\text{buy})=P(\text{buy}\mid V_H)\delta/P(\text{buy})\). A buy is a clue only because some traders are informed (\(\mu>0\)).</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Informed trading alone is enough to create a spread.</strong> No inventory or processing cost is needed. At \(\mu=0\) the spread is zero.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>The market maker requotes after every trade.</strong> In the worked example the spread goes from 3.00 to 2.75 to 2.15 after two buys, and back to 2.75 after a sell.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Narrowing can reverse.</strong> Spreads shrink while the evidence agrees and widen when it conflicts.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Spreads widen before scheduled events and narrow after.</strong> Before, \(\mu\) looks higher. After, the trades settle \(\delta\). Real markets show this pattern.</span>
+  </div>
+    <div class="tl-takeaway blue">
+    <span class="tl-takeaway-icon">ℹ</span><span><strong>On a desk this is the theory of toxic flow.</strong> Dealers quote wider to clients whose trades keep being right. In the model that is what it takes to break even, not a punishment.</span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 05</span></div>
@@ -764,34 +552,14 @@
   <details class="tl-quiz">
     <summary>Q1. What is the single most fundamental structural difference between Kyle's Lambda and Glosten-Milgrom, as market microstructure models?</summary>
     <div class="tl-answer">
-      Kyle's Lambda is a continuous model in which one informed trader
-      chooses an order <em>size</em> to disguise their information inside
-      random noise-trader volume, producing a linear price-impact function
-      \(\Delta p=\lambda Q\) that moves smoothly with net order flow.
-      Glosten-Milgrom is a discrete, sequential model with no notion of
-      order size at all: traders arrive one at a time, each is simply
-      informed or noise, and the market maker's job is to post a bid and ask
-      via Bayesian updating before each arrival — with no continuous impact
-      function, only discrete quotes revised trade by trade. They answer
-      different questions: Kyle explains why bigger orders cost more;
-      Glosten-Milgrom explains why a bid-ask gap exists in the first place,
-      for an order of any size.
-    </div>
+    In Kyle's model one informed trader chooses an order <em>size</em> to hide in noise volume, and price moves smoothly with net order flow, \(\Delta p=\lambda Q\). Glosten-Milgrom has no size. Traders arrive one at a time, and the market maker resets a bid and an ask by Bayes' rule. Kyle explains why bigger orders cost more; Glosten-Milgrom explains why there is a gap for an order of any size.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. Why does observing a single buy order necessarily raise the market maker's posterior belief that \(V=V_H\), for any \(\mu>0\)?</summary>
     <div class="tl-answer">
-      Because \(P(\text{buy}\mid V_H)=\mu+\tfrac{1-\mu}{2}\) is strictly
-      greater than \(P(\text{buy}\mid V_L)=\tfrac{1-\mu}{2}\) whenever
-      \(\mu>0\) — an informed trader always buys when \(V=V_H\) and never
-      buys when \(V=V_L\), while noise traders buy with equal probability
-      regardless. That asymmetry means a buy is inherently more consistent
-      with the world in which \(V=V_H\) than with the world in which
-      \(V=V_L\), and Bayes' rule mechanically converts a likelihood
-      asymmetry like that into a posterior shift in the same direction —
-      exactly the same logic already established in the Bayesian Inference
-      lesson.
-    </div>
+    Informed traders buy when \(V=V_H\) and never when \(V=V_L\); noise traders buy half the time either way. So \(P(\text{buy}\mid V_H)=\mu+\tfrac{1-\mu}{2}\) is bigger than \(P(\text{buy}\mid V_L)=\tfrac{1-\mu}{2}\) whenever \(\mu>0\). A buy fits the high-value world better, and Bayes' rule turns that into a higher belief in \(V_H\).
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. Using \(\delta_0=0.5\), \(\mu=0.3\), \(V_H=105\), \(V_L=95\), walk through computing the opening ask.</summary>
@@ -806,58 +574,40 @@
   <details class="tl-quiz">
     <summary>Q4. Why doesn't Glosten-Milgrom need any inventory-holding cost or order-processing fee to produce a positive spread — and what happens to the spread if \(\mu=0\)?</summary>
     <div class="tl-answer">
-      The spread here is derived purely from the zero-expected-profit
-      condition applied to a market maker who is being adversely selected:
-      Ask \(=E[V\mid\text{buy}]\ge E[V]\) and Bid
-      \(=E[V\mid\text{sell}]\le E[V]\) follow directly from the fact that a
-      buy is more likely under \(V_H\) than \(V_L\) (and the mirror for
-      sell) — nothing about holding inventory or processing an order enters
-      the derivation at all. If \(\mu=0\), then
-      \(P(\text{buy}\mid V_H)=P(\text{buy}\mid V_L)=\tfrac12\) exactly, a
-      trade carries no information whatsoever, the posterior always equals
-      the prior, and Ask \(=\) Bid \(=E[V]\) — the spread is exactly zero.
-    </div>
+    The spread comes only from breaking even against better-informed traders. A buy is more likely when the value is high, so Ask \(=E[V\mid\text{buy}]\ge E[V]\), and by the same logic Bid \(=E[V\mid\text{sell}]\le E[V]\). If \(\mu=0\), a buy has probability \(\tfrac12\) either way and tells you nothing. The belief never moves, Ask \(=\) Bid \(=E[V]\), and the spread is zero.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. In the worked sequence (buy, buy, sell), why doesn't the third trade — a sell — send \(\delta\) all the way back to the original 0.50 prior?</summary>
     <div class="tl-answer">
-      Expressed as odds, \(\delta/(1-\delta)\), each buy multiplies the
-      current odds by the fixed factor \(0.65/0.35\) and each sell multiplies
-      by the exact reciprocal, \(0.35/0.65\) — buy and sell are mirror-image
-      evidence of equal strength in opposite directions. Two buys followed
-      by one sell therefore net out to exactly one buy's worth of evidence
-      (two multiplications by the buy factor, one by its reciprocal, leaves
-      one factor of the buy multiplier remaining), which is why \(\delta\)
-      after buy-buy-sell lands at exactly 0.6500 — precisely the belief (and
-      precisely the quote) that existed right after the very first buy alone,
-      not back at the original 0.50.
-    </div>
+    Write the belief as odds, \(\delta/(1-\delta)\). Each buy multiplies the odds by \(0.65/0.35\) and each sell multiplies them by \(0.35/0.65\), so one sell cancels one buy. Buy, buy, sell leaves one buy's worth of evidence. That is why \(\delta\) lands on 0.6500, where it was after the first buy, and not on 0.50.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q6. What genuine, testable real-world prediction does sequential Bayesian updating make about spreads around a scheduled event like a central bank decision?</summary>
     <div class="tl-answer">
-      Quoted spreads should be systematically wider in the period leading up
-      to a scheduled high-information-asymmetry event, because the market
-      maker's perceived share of informed order flow, \(\mu\), is believed
-      to spike as more participants trade ahead of the outcome. Immediately
-      after the announcement, the resulting burst of one-sided, information-
-      revealing trades drives a fast sequence of Bayesian updates that pulls
-      \(\delta\) rapidly away from indifference, collapsing residual
-      uncertainty about the new fair value — and the spread should compress
-      accordingly, often within minutes. This is a real, well-documented
-      empirical pattern in markets around events such as central bank
-      decisions, not merely a theoretical artifact of the model.
-    </div>
+    Spreads should be wider before the event, because the market maker thinks more of the flow is informed (a higher \(\mu\)). After the announcement, a burst of mostly one-way trades moves \(\delta\) quickly away from 50/50. Doubt falls and the spread narrows, often within minutes. This pattern is well documented around events such as central bank decisions.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Lawrence R. Glosten &amp; Paul R. Milgrom, "Bid, Ask and Transaction Prices in a Specialist Market with Heterogeneously Informed Traders," <em>Journal of Financial Economics</em>, 14(1), 1985 — the original derivation this lesson works through in full, including the sequential-updating extension.</li>
-    <li>Albert S. "Pete" Kyle, "Continuous Auctions and Insider Trading," <em>Econometrica</em>, 1985 — the companion 1985 result covered in the prerequisite lesson, contrasted throughout this one.</li>
-    <li>Maureen O'Hara, <em>Market Microstructure Theory</em>, Blackwell, 1995 — the standard textbook synthesis of both this model and the wider adverse-selection literature it founded.</li>
-    <li><code>theory-lab/lessons/bayesian-inference.html</code><!-- DESK:START --> in this repo<!-- DESK:END --> — the Bayes'-rule machinery this lesson's derivation applies directly, notation and all.</li>
-    <li><code>theory-lab/lessons/market-microstructure.html</code><!-- DESK:START --> in this repo<!-- DESK:END --> — the single-shot, fixed-prior version of this exact model, presented alongside Kyle's Lambda.</li>
+    <li>
+    Lawrence R. Glosten &amp; Paul R. Milgrom, "Bid, Ask and Transaction Prices in a Specialist Market with Heterogeneously Informed Traders," <em>Journal of Financial Economics</em>, 14(1), 1985: the original paper, including the trade-by-trade updating.
+  </li>
+    <li>
+    Albert S. "Pete" Kyle, "Continuous Auctions and Insider Trading," <em>Econometrica</em>, 1985: the companion model from the same year.
+  </li>
+    <li>
+    Maureen O'Hara, <em>Market Microstructure Theory</em>, Blackwell, 1995: the standard textbook on both models.
+  </li>
+    <li>
+    <code>theory-lab/lessons/bayesian-inference.html</code><!-- DESK:START --> in this repo<!-- DESK:END -->: the Bayes' rule steps used here.
+  </li>
+    <li>
+    <code>theory-lab/lessons/market-microstructure.html</code><!-- DESK:START --> in this repo<!-- DESK:END -->: the one-quote version of this model, beside Kyle's Lambda.
+  </li>
   </ul>
   </details>
 

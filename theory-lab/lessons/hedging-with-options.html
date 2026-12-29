@@ -30,10 +30,12 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Options in Practice · Lesson 8 of 8</div>
   <h1 class="tl-title">Hedging with Options: Puts, Collars and FX Cover</h1>
-  <p class="tl-dek">A hedge is insurance: a certain cost today for a better worst case later. Here is how the protective put, the collar and the put spread are built, how a business hedges a currency payment with a forward, an option or a seagull, what each costs, and when the premium is not worth paying.</p>
+  <p class="tl-dek">
+    A hedge is insurance: a certain cost today for a better worst case later. See how a protective put, a put spread and a collar are built, how a business hedges a currency payment, what each costs, and when it is not worth paying.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT — how hedges are built and priced; nothing here says a hedge will pay</span>
-    <span>~39 min read</span>
+    <span>~31 min read</span>
     <span>Prereqs: <a href="options-four-positions.html">The Four Option Positions</a>, <a href="black-scholes.html">Black-Scholes-Merton Option Pricing</a></span>
   </div>
 
@@ -56,12 +58,24 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li><strong>A hedge is insurance, not a profit line.</strong> You pay a certain premium now to improve the worst case later. On average that costs you something. The only question is whether the protection is worth its price.</li>
-      <li><strong>Protective put.</strong> A six-month 95 put on a stock at 100 costs 2.68 (about 2.68%). Your worst case is then the 5 points to the strike plus the premium, 7.68%, whatever the market does, and you keep every gain above 102.68.</li>
-      <li><strong>Cheaper hedges change the shape, not just the price.</strong> A 95/85 put spread costs 2.08 but protects nothing below 85. A 95/110 collar costs −0.08 (a small credit) but stops your gains at +10.08%. Always ask where the hole is.</li>
-      <li><strong>Size by exposure, not by feel.</strong> Contracts = beta × portfolio value ÷ (index level × multiplier). A $2m portfolio at beta 1.2 against an index at 5,000 needs 4.8 contracts, so 5. Basis risk (your holdings are not the index) is left over.</li>
-      <li><strong>Currency cover.</strong> A forward fixes 1.0881 with no premium (the 81.3 pips over spot are an interest difference, not a fee). An option at 1.10 costs 1.74% of the amount and keeps the upside. Collars, participating forwards and seagulls pay for protection by giving something up; the seagull gives protection back in the far tail.</li>
-      <li><strong>Real-world episode:</strong> on 19 February 2020 the VIX closed at 14.38; on 16 March it closed at a record 82.69. On a flat-volatility illustration, the same three-month put, 10% out of the money, went from about 0.26% of the portfolio to 7.01%. Same insurance, 27 times the price.</li>
+      <li>
+    <strong>A hedge is insurance, not a profit line.</strong> You pay a premium now to improve the worst case later. On average that costs you something.
+  </li>
+      <li>
+    <strong>Protective put.</strong> A six-month 95 put on a stock at 100 costs 2.68. Your worst case is then a 7.68% loss, and you keep every gain above 102.68.
+  </li>
+      <li>
+    <strong>Cheaper hedges have a hole.</strong> A 95/85 put spread costs 2.08 but protects nothing below 85. A 95/110 collar costs −0.08 (a small credit) but stops your gains at +10.08%.
+  </li>
+      <li>
+    <strong>Size by exposure.</strong> Contracts = beta × portfolio value ÷ (index level × multiplier). A $2m portfolio with beta 1.2, against an index at 5,000, needs 4.8 contracts, so 5.
+  </li>
+      <li>
+    <strong>Currency cover.</strong> A forward fixes 1.0881 with no premium. An option at 1.10 costs 1.74% of the amount and keeps the benefit if the euro falls. Collars, participating forwards and seagulls pay for protection by giving something up.
+  </li>
+      <li>
+    <strong>Real-world episode:</strong> the VIX closed at 14.38 on 19 February 2020 and at a record 82.69 on 16 March. On a simple illustration, the same three-month put went from about 0.26% of the portfolio to 7.01%: 27 times the price.
+  </li>
     </ul>
   </div>
 
@@ -121,22 +135,10 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    Every earlier lesson in this series is about taking a view with options. This one is about the opposite job: you already
-    own something, or owe something, and you want to be sure one bad outcome cannot hurt you more than you can bear. A
-    portfolio manager with a drawdown limit, a company that will have to pay a supplier in euros, and a private investor
-    holding one large share position are all in the same situation. None of them is forecasting. They are buying a better
-    worst case.
+    Earlier lessons use options to take a view. This one does the opposite job. You already own something, or owe something, and you want one bad outcome not to hurt more than you can bear. A fund manager with a loss limit, a company that must pay a supplier in euros and an investor with one large shareholding are all in this position. None of them is forecasting.
   </p>
   <p>
-    Options are the natural tool because they pay only when the bad thing happens, and they leave the good outcome mostly
-    open. A forward or a sale of the asset also removes the risk, but it removes the benefit too. That asymmetry is what you
-    are paying for, and the price is set by the market's view of how far the asset might move, which is its
-    <a href="black-scholes.html">implied volatility</a>.
-  </p>
-  <p>
-    Hedging with options is easy to describe and easy to get wrong. The failures are rarely in the arithmetic. They come
-    from paying too much, from a hole nobody looked for, from a hedge that does not match the exposure, or from running a
-    hedge for years without asking what it costs. Each section below says what goes wrong as well as how the hedge works.
+    Options suit the job because they pay when the bad thing happens and leave most of the good outcome open. Selling the asset, or using a forward, removes the risk but the benefit too. You pay for that difference. The price depends on how far the market thinks the asset might move, its <a href="black-scholes.html">implied volatility</a>.
   </p>
 
   <div class="tl-box intuition">
@@ -144,23 +146,26 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>You do not insure the house because you expect a fire</h3>
     <p>
-      You pay a known, small amount each year so that one ruinous outcome stops being ruinous. Most years the policy
-      "wastes" your money, and nobody calls that a mistake. A hedge works the same way. The premium is the cost of sleeping
-      at night, and it is higher when the insurer thinks fire is likelier.
-    </p>
+    You pay a small, known amount each year so that one ruinous outcome stops being ruinous. Most years the policy "wastes" your money, and nobody calls that a mistake. A hedge works the same way, and it costs more when the insurer thinks fire is likelier.
+  </p>
     <p>
-      The same analogy shows the traps. A policy with a large excess (a deep out-of-the-money put) is cheap but pays
-      little in a small disaster. A policy that excludes flood (a put spread below its lower strike) is cheaper still but
-      silent exactly when the worst happens. A policy you buy while the house is already burning costs the most. And if
-      you insure the neighbour's house instead of your own (the wrong index), it may not pay when yours burns.
-    </p>
+    The traps are the same too. A policy with a large excess (a put far below the market) pays little in a small disaster. One that excludes flood (a put spread below its lower strike) is silent when the worst happens. One bought while the house is burning costs the most.
+  </p>
   </div>
 
   <div class="tl-icard-grid">
-    <div class="tl-icard"><div class="tl-icon-badge red">💸</div><h4>Paying too much</h4><p>Premium is a certain loss. Hedge every month at the money and the cost can take most of the return you hold the asset to earn.</p></div>
-    <div class="tl-icard"><div class="tl-icon-badge amber">🕳</div><h4>A hole you did not look for</h4><p>Cheaper structures give something up: a cap on gains, or no cover below a lower strike. The loss that hurts most can sit in the hole.</p></div>
-    <div class="tl-icard"><div class="tl-icon-badge blue">🎯</div><h4>Hedging the wrong thing</h4><p>An index put on a stock-specific portfolio leaves basis risk. A hedge that does not match the exposure is a separate bet.</p></div>
-    <div class="tl-icard"><div class="tl-icon-badge purple">⏳</div><h4>Hedging after the shock</h4><p>Protection costs most when everyone wants it. The premium rises with the volatility that just arrived.</p></div>
+    <div class="tl-icard"><div class="tl-icon-badge red">💸</div><h4>Paying too much</h4><p>
+    Hedge every month at the money and the cost can take most of the return you hold the asset to earn.
+  </p></div>
+    <div class="tl-icard"><div class="tl-icon-badge amber">🕳</div><h4>A hole you did not look for</h4><p>
+    Cheaper structures give something up: a cap on gains, or no cover below a lower strike.
+  </p></div>
+    <div class="tl-icard"><div class="tl-icon-badge blue">🎯</div><h4>Hedging the wrong thing</h4><p>
+    An index put on particular stocks leaves basis risk: the two may not move together.
+  </p></div>
+    <div class="tl-icard"><div class="tl-icon-badge purple">⏳</div><h4>Hedging after the shock</h4><p>
+    Protection costs most when everyone wants it, just after volatility has jumped.
+  </p></div>
   </div>
 
   <div class="tl-section-mark"><span>Section 02</span></div>
@@ -191,62 +196,31 @@
   </div>
 
   <p>
-    <strong>The protective put.</strong> You hold one share worth \(S_0\) and buy a European put with strike \(K\) and expiry
-    \(T\), paying premium \(P\) now. At expiry the profit per share is the formula above. Three numbers describe the hedge:
+    <strong>The protective put.</strong> You hold a share worth \(S_0\) and buy a European put with strike \(K\) and expiry \(T\), paying premium \(P\) now. Three numbers describe the hedge: the worst profit (negative, so a loss), the price where you break even, and the cost as a share of the position.
   </p>
   <div class="tl-math">\[ \text{floor} = K - S_0 - P, \qquad \text{breakeven} = S_0 + P, \qquad \text{cost} = \frac{P}{S_0} \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>K − S₀ − P</code><span>the worst profit, a negative number: the gap to the strike plus the premium</span></div>
-    <div class="tl-eq-chip c2"><code>S₀ + P</code><span>where the shares must end for the hedged position to break even</span></div>
-    <div class="tl-eq-chip c3"><code>P / S₀</code><span>the premium as a share of the position: what the insurance costs</span></div>
-  </div>
+  
   <p>
-    Notice what is not in the formula: your view. The floor is fixed the day you buy, and it does not depend on what the
-    market does next. The premium \(P\) does depend on the market's view. It comes from the
-    <a href="black-scholes.html">Black-Scholes price</a> at the volatility the market quotes, so it rises when implied
-    volatility rises, and it is dearer for a strike close to the current price than for one far away.
+    The floor is fixed the day you buy, whatever the market does next. The premium comes from the <a href="black-scholes.html">Black-Scholes price</a>. It rises with implied volatility, and it is dearer for a strike close to today's price.
   </p>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>A protective put is a "you can't lose more than this" ticket for your shares. You pay a little for the ticket today. If the price drops a lot, you hand over the shares at the ticket price. If the price goes up, you keep the gain and the ticket just expires. The ticket costs more when everyone is scared.</p>
-  </div>
-
   <p>
-    <strong>Cheaper cousins.</strong> Two other ways to build protection are common, and each is the protective put with a
-    leg added.
+    <strong>Cheaper cousins.</strong> A <strong>put spread</strong> adds a second put, which you sell at a lower strike \(K_\ell\) for a premium \(P_\ell\):
   </p>
   <div class="tl-math">\[ \Pi_{\text{spread}} = S_T - S_0 + \max(K - S_T,0) - \max(K_\ell - S_T,0) - (P - P_\ell) \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>K_ℓ</code><span>the lower strike: a put you sell to help pay for the one you buy</span></div>
-    <div class="tl-eq-chip c2"><code>P − P_ℓ</code><span>net premium of the put spread: cheaper than the plain put</span></div>
-    <div class="tl-eq-chip c3"><code>−max(K_ℓ − S_T, 0)</code><span>the hole: below K_ℓ the sold put cancels the bought one and the loss grows again</span></div>
-  </div>
+  
   <p>
-    The put spread is cheaper because the put you sell is worth something. The price is a hole: protection stops at
-    \(K_\ell\). The collar uses a sold call instead, so the hole is above the market rather than below it: you give up the
-    best outcomes rather than insuring less of the worst ones. The zero-cost collar chooses \(K_c\) so that the two premiums
-    match:
+    The put you sell makes the spread cheaper, but below \(K_\ell\) the two puts cancel and your loss grows again. A <strong>collar</strong> sells a call instead, so you give up gains above the call strike \(K_c\), the cap. In a zero-cost collar, \(K_c\) is chosen so the call premium \(C\) matches the put premium:
   </p>
   <div class="tl-math">\[ C(K_c) = P(K_p) \quad\Longrightarrow\quad \text{net premium} = P - C = 0 \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>C(K_c)</code><span>premium received for the call you sell at the cap</span></div>
-    <div class="tl-eq-chip c2"><code>P(K_p)</code><span>premium paid for the put you buy at the floor</span></div>
-    <div class="tl-eq-chip c4"><code>K_c</code><span>solved for: the cap the market lets you sell at no net cost</span></div>
-  </div>
 
   <div class="tl-box example">
     <div class="tl-icon-badge purple">🧩</div>
     <div class="tl-box-label">The Lego view</div>
     <h3>Put-call parity says a hedged share is a call plus cash</h3>
     <p>
-      With no dividends, put-call parity is \(C - P = S_0 - K e^{-rT}\). Rearranged, \(S_0 + P = C + K e^{-rT}\): a share
-      plus a put at strike \(K\) has the same payoff as a call at strike \(K\) plus the cash that grows to \(K\). So a
-      protective put is a long call in disguise, and a collar is a call spread plus cash. This is the same reshuffle that
-      makes <a href="covered-call-equals-short-put.html">a covered call equal to a short put</a>. The four positions in
-      <a href="options-four-positions.html">the first lesson of this group</a> are the only bricks. Every hedge is a
-      stack of them.
-    </p>
+    With no dividends, put-call parity is \(C - P = S_0 - K e^{-rT}\). Rearranged, \(S_0 + P = C + K e^{-rT}\): a share plus a put pays the same as a call plus the cash that grows to \(K\). The same reshuffle makes <a href="covered-call-equals-short-put.html">a covered call equal to a short put</a>. Every hedge is a stack of <a href="options-four-positions.html">the four basic positions</a>.
+  </p>
   </div>
 
   <div class="tl-symbols">
@@ -317,13 +291,12 @@
         <tr id="hw-eq-row-spr"><td>Put spread</td><td><b id="hw-eq-spr-prem">2.08</b></td><td><b id="hw-eq-spr-crash">−22.08</b></td><td><b id="hw-eq-spr-rally">+27.92</b></td><td><b id="hw-eq-spr-be">102.08</b></td></tr>
         <tr id="hw-eq-row-col"><td>Collar</td><td><b id="hw-eq-col-prem">−0.08</b></td><td><b id="hw-eq-col-crash">−4.92</b></td><td><b id="hw-eq-col-rally">+10.08</b></td><td><b id="hw-eq-col-be">99.92</b></td></tr>
     </table></div>
-    <div class="tl-hint">S₀ = 100, six months, r = 4%, no dividends. Profit and premium are per 100 of stock, so they read as percentages of the position. A negative premium is a credit. Try the two volatility sliders: set puts at 24% and the call at 18%, which is how a real skew prices them, and watch the "free" collar start to cost money.</div>
+    <div class="tl-hint">
+    S₀ = 100, six months, r = 4%, no dividends. Figures are per 100 of stock, so they read as percentages. A negative premium is a credit. Try puts at 24% and the call at 18%, closer to real markets (this gap is called skew), and watch the "free" collar start to cost money.
+  </div>
     <div class="tl-chart-caption">
-      The put sets a floor and keeps all the upside, but it is the dearest. The put spread is cheaper and the floor ends at the
-      lower strike, so the crash column shows the hole. The collar has the best crash outcome and the worst rally outcome. The
-      structure that "looks free" has simply been paid for by the gains it gave away. With skew, puts trade at a higher
-      volatility than calls, so a real collar needs a lower cap, or a small net debit, to match the put.
-    </div>
+    The put keeps all the upside but costs the most. The put spread is cheaper, but its floor ends at the lower strike: see the crash column. The collar has the best crash outcome and the worst rally outcome.
+  </div>
   </div>
   <script>
 
@@ -433,21 +406,24 @@ window.hwOpt = (function () {
     <div class="tl-box-label">Worked example</div>
     <h3>1,000 shares at $100, six months, three ways to protect them</h3>
     <p>
-      You hold 1,000 shares of a broad equity fund at \(S_0 = 100\), a $100,000 position (ten option contracts of 100
-      shares). Inputs for every price below: \(T = 0.5\), \(r = 4\%\), implied volatility 20% for every strike, no dividends.
-    </p>
+    You hold 1,000 shares of a broad equity fund at \(S_0 = 100\), a $100,000 position (ten option contracts of 100 shares). Every price uses \(T = 0.5\), \(r = 4\%\), implied volatility 20% for every strike, and no dividends.
+  </p>
     <div class="tl-steps">
       <div class="tl-step"><div class="tl-step-num">1</div><div class="tl-step-body"><h4>Price the put and the call</h4>
         <p>Black-Scholes gives \(P(95) = 2.68\), \(P(85) = 0.60\) and \(C(110) = 2.76\) per share. On 1,000 shares the 95 put costs $2,679.</p></div></div>
       <div class="tl-step"><div class="tl-step-num">2</div><div class="tl-step-body"><h4>Protective put: floor and breakeven</h4>
         <div class="tl-math">\[ \text{floor} = 95 - 100 - 2.68 = -7.68, \qquad \text{breakeven} = 100 + 2.68 = 102.68 \]</div>
-        <p>The worst case is a loss of 7.68% ($7,679) however far the market falls. The shares must rise 2.68% before the hedged position is ahead.</p></div></div>
+        <p>
+    The worst case is a loss of 7.68% ($7,679) however far the market falls. The shares must rise 2.68% before you are ahead.
+  </p></div></div>
       <div class="tl-step"><div class="tl-step-num">3</div><div class="tl-step-body"><h4>Put spread: cheaper, with a hole</h4>
         <p>Net premium \(2.68 - 0.60 = 2.08\). Between 95 and 85 the loss is capped at \(5 + 2.08 = 7.08\), but a crash to 70 costs \(22.08\).</p></div></div>
       <div class="tl-step"><div class="tl-step-num">4</div><div class="tl-step-body"><h4>Collar: nearly free, capped</h4>
         <p>Net premium \(2.68 - 2.76 = −0.08\), a small credit. Worst case \(5 - 0.08 = 4.92\) lost, best case \(10 - (-0.08) = +10.08\) gained.</p></div></div>
     </div>
-    <p>The profit on 1,000 shares, in dollars, at six possible prices (premium interest ignored):</p>
+    <p>
+    Profit on 1,000 shares, in dollars, at six possible prices (interest on the premium ignored):
+  </p>
     <div class="hw-wrap"><table class="hw-table">
 <tr><th>Fund ends at</th><th>70</th><th>85</th><th>95</th><th>100</th><th>110</th><th>125</th></tr>
 <tr><td>Unhedged</td><td>−30,000</td><td>−15,000</td><td>−5,000</td><td>0</td><td>+10,000</td><td>+25,000</td></tr>
@@ -456,11 +432,8 @@ window.hwOpt = (function () {
 <tr><td>Collar 95/110</td><td>−4,922</td><td>−4,922</td><td>−4,922</td><td>+78</td><td>+10,078</td><td>+10,078</td></tr>
 </table></div>
     <p style="margin-top:12px">
-      <strong>What it really costs to trade.</strong> The numbers above use the model price. In a real market you pay the ask and a
-      commission. Say the 95 put quotes 2.66 bid, 2.70 ask and you pay 2.70, plus $0.65 a contract on ten contracts. The cost is
-      10 × 100 × 2.70 + 10 × 0.65 = $2,706.50, so the true floor is a loss of $7,706.50 (7.71%), about 3 cents a share worse than the model says. For a liquid index
-      fund that is small. For a thinly traded option, the spread alone can eat the protection.
-    </p>
+    <strong>Real trading costs more.</strong> Say the 95 put is quoted 2.66 bid, 2.70 ask, plus $0.65 a contract. Ten contracts cost 10 × 100 × 2.70 + 10 × 0.65 = $2,706.50, so the true floor is a loss of $7,706.50 (7.71%). For a thinly traded option the gap can eat the protection.
+  </p>
   </div>
 
   <div class="tl-box example">
@@ -468,10 +441,8 @@ window.hwOpt = (function () {
     <div class="tl-box-label">Try it yourself</div>
     <h3>Price a protective put, live</h3>
     <p>
-      Starts on the worked example's numbers. Change the strike, the months, the volatility or the size and every figure
-      recalculates. The "annualised" line repeats the premium as if you bought the same hedge again and again until a year had
-      passed.
-    </p>
+    Starts on the worked example. Change any field and the rest updates. "Annualised" repeats the premium as if you bought the same hedge again and again for a year.
+  </p>
     <div class="tl-predict" data-answer="5.17" data-tol="0.3" data-unit="%">
       <div class="tl-predict-q"><strong>Predict first.</strong> At 20% volatility the six-month 95 put costs 2.68% of the position. If implied volatility jumped to 30%, with nothing else changed, what would it cost, as a percentage of the position? Lock in a guess, then type 30 into the volatility field below to check.</div>
       <div class="tl-predict-reveal"><p><strong>5.17%.</strong> Volatility rose by half (20 to 30) but the premium rose by 93%, nearly double. A 95 put is out of the money, and it gains more than proportionally when the market starts to treat a big fall as likelier. Now try a 3-month version and a strike of 90 to see how the cost moves.</p></div>
@@ -552,15 +523,12 @@ window.hwOpt = (function () {
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>Sizing the hedge and setting the budget</h2>
   <p>
-    A hedge has two dials besides its shape: how much of the exposure it covers, and how often you pay for it. Both are
-    easy to set by feel, and both turn a sensible hedge into a mismatch or a leak.
+    A hedge has two more settings: how much of the exposure it covers, and how often you pay for it.
   </p>
 
   <h3>How many contracts: the hedge ratio</h3>
   <p>
-    If you hold shares of the very thing the option is written on, the ratio is one for one: ten contracts of 100 shares
-    cover 1,000 shares. If you hold a portfolio and hedge with an index option, you scale by how much the portfolio tends
-    to move with the index, its <strong>beta</strong>:
+    If the option is written on the very shares you hold, match them one for one: ten contracts of 100 shares cover 1,000 shares. If you hedge a portfolio with an index option, scale by <strong>beta</strong>, how much the portfolio tends to move when the index moves:
   </p>
   <div class="tl-math">\[ N = \frac{\beta \, V}{I \times m} \]</div>
   <div class="tl-eq-break">
@@ -570,9 +538,7 @@ window.hwOpt = (function () {
     <div class="tl-eq-chip c4"><code>I × m</code><span>index level times the contract multiplier: the notional of one contract</span></div>
   </div>
   <p>
-    Where does beta come from? The hedge that minimises the variance of the hedged position uses
-    \(h^* = \rho\,\sigma_s/\sigma_f\), the correlation between your holdings and the hedge instrument times the ratio of
-    their volatilities, which is exactly the regression beta. The share of variance the hedge removes is \(\rho^2\).
+    Beta comes from the correlation between your holdings and the index, times the ratio of their volatilities. This is the hedge size \(h^*\) that leaves the least variance:
   </p>
   <div class="tl-math">\[ h^* = \rho\,\frac{\sigma_s}{\sigma_f}, \qquad \text{variance removed} = \rho^2 \]</div>
   <div class="tl-eq-break">
@@ -585,28 +551,18 @@ window.hwOpt = (function () {
     <div class="tl-box-label">Worked example</div>
     <h3>$2m of shares, beta 1.2, hedged with index puts</h3>
     <p>
-      Your holdings have \(\rho = 0.8\) with the index, volatility 22.5% a year, against the index's 15%. So
-      \(\beta = 0.8 \times 22.5 / 15 = 1.2\), and a perfect hedge would still leave \(1 - 0.8^2 = 36\%\) of your
-      variance. The index trades at 5,000 (an illustrative level) with a multiplier of 100, so one contract covers $500,000.
-    </p>
+    Your holdings have \(\rho = 0.8\) with the index and volatility of 22.5% a year, against 15% for the index. So \(\beta = 0.8 \times 22.5 / 15 = 1.2\), and even a perfect hedge leaves \(1 - 0.8^2 = 36\%\) of your variance. The index is at 5,000 (illustrative) with a multiplier of 100, so one contract covers $500,000.
+  </p>
     <div class="tl-math">\[ N = \frac{1.2 \times 2{,}000{,}000}{5{,}000 \times 100} = 4.8 \;\approx\; 5 \text{ contracts} \]</div>
     <p>
-      Rounding up to 5 covers $2.5m of index against $2.4m of beta-adjusted exposure, about 4% too much. Buy the 4,750 put
-      (95%) for six months at 20% volatility: 133.9 index points, so $13,393 a contract, $66,964 for five, which is
-      3.35% of the portfolio. That is more than the 2.68% a one-for-one hedge costs, because you cover 1.2 times the
-      notional and rounded up.
-    </p>
+    Five contracts cover $2.5m of index against $2.4m of beta-adjusted exposure, about 4% too much. The six-month 4,750 put (95%) at 20% volatility costs $13,393 a contract (133.9 index points). Five cost $66,964, or 3.35% of the portfolio.
+  </p>
     <p>
-      <strong>Case A, the index does what beta says.</strong> The index falls 20% to 4,000, so the portfolio falls
-      \(1.2 \times 20\% = 24\%\), a loss of $480,000. The five puts pay \((4{,}750 - 4{,}000) \times 100 \times 5 = \$375{,}000\). Net of
-      the $66,964 premium the loss is $171,964, or 8.60%.
-    </p>
+    <strong>Case A: the index does what beta says.</strong> The index falls 20% to 4,000, so the portfolio falls \(1.2 \times 20\% = 24\%\), a loss of $480,000. The puts pay \((4{,}750 - 4{,}000) \times 100 \times 5 = \$375{,}000\). After the premium, the loss is $171,964, or 8.60%.
+  </p>
     <p style="margin-bottom:0">
-      <strong>Case B, basis risk.</strong> Your shares fall the same 24%, but the index falls only 10% to 4,500. The puts pay
-      \((4{,}750 - 4{,}500) \times 500 = \$125{,}000\). The loss is $421,964, or 21.10%. The hedge
-      worked as designed, and it covered about a quarter of the loss. The remaining 36% of variance is the price of hedging
-      holdings with an instrument that is not them.
-    </p>
+    <strong>Case B: basis risk.</strong> Your shares fall the same 24%, but the index falls only 10% to 4,500. The puts pay \((4{,}750 - 4{,}500) \times 500 = \$125{,}000\), about a quarter of the loss. After the premium you are down $421,964, or 21.10%.
+  </p>
   </div>
 
   <div class="tl-solid red">
@@ -617,8 +573,7 @@ window.hwOpt = (function () {
 
   <h3>How often you pay: the hedge budget</h3>
   <p>
-    A one-off hedge for a known event is a decision. A hedge you roll every month is a running cost. The "cost if nothing
-    happens" is the premium each time, scaled to a year:
+    A hedge you roll over and over is a running cost. If nothing happens, a year costs roughly:
   </p>
   <div class="tl-math">\[ \text{annual cost} \;\approx\; \frac{12}{m}\cdot\frac{P(K, m)}{S_0} \]</div>
   <div class="tl-eq-break">
@@ -627,9 +582,7 @@ window.hwOpt = (function () {
     <div class="tl-eq-chip c3"><code>12 / m</code><span>how many times a year you buy it</span></div>
   </div>
   <p>
-    The cost is also what is left of the premium's meaning: it is the decay you pay for the right to be protected, the
-    theta you met in <a href="theta-decay.html">Theta Decay</a>. At the worked example's inputs, the 95 put loses about
-    0.0097 per share per day if nothing moves, about $9.73 a day on 1,000 shares.
+    That cost is time decay, the theta from <a href="theta-decay.html">Theta Decay</a>.
   </p>
 
   <div class="tl-chart interactive">
@@ -666,12 +619,12 @@ window.hwOpt = (function () {
     <div class="tl-readout">
       Per roll: 1-month <b id="hw-r-p1">0.52%</b> · 3-month <b id="hw-r-p3">1.60%</b> · 6-month <b id="hw-r-p6">2.68%</b> · 12-month <b id="hw-r-p12">4.03%</b>
     </div>
-    <div class="tl-hint">r = 4%, no dividends, the market stays at 100 through every roll. Drag the volatility slider to 30% and see the bill; drag the strike down to 85 and see a cheap hedge that only covers a disaster.</div>
+    <div class="tl-hint">
+    r = 4%, no dividends, and the market stays at 100 through every roll. Drag volatility to 30% and see the bill. Drag the strike down to 85 for a cheap hedge that only covers a disaster.
+  </div>
     <div class="tl-chart-caption">
-      Shorter hedges are cheaper each time and not cheaper per year: a one-month 95 put rolled twelve times costs more than a
-      twelve-month one. Moving the strike further from the market cuts the bill a lot, because the options are worth less,
-      and it also cuts the protection by the same logic.
-    </div>
+    Shorter hedges are cheaper each time but not per year: a one-month 95 put rolled twelve times costs more than one twelve-month put.
+  </div>
   </div>
   <script>
 
@@ -700,7 +653,7 @@ window.hwOpt = (function () {
 
   </script>
   <p>
-    The full table at 20% volatility (annual cost in % of the position, if nothing moves):
+    Annual cost at 20% volatility, in % of the position, if nothing moves:
   </p>
   <div class="hw-wrap"><table class="hw-table">
 <tr><th>Put strike</th><th>1-month</th><th>3-month</th><th>6-month</th><th>12-month</th></tr>
@@ -709,15 +662,14 @@ window.hwOpt = (function () {
 <tr><td>90</td><td>0.76</td><td>2.33</td><td>2.73</td><td>2.53</td></tr>
 </table></div>
   <p>
-    <strong>From budget to strike.</strong> Turn the question round. A hedge budget of 2% of the position a year buys, with
-    three-month puts at 20% volatility, a strike of about 89, 11% out of the money.
-    With six-month puts it buys a strike near 88. The budget fixes how much disaster you can insure,
-    not the other way round.
+    <strong>From budget to strike.</strong> Turn the question round. At 20% volatility, a budget of 2% of the position a year buys three-month puts with a strike of about 89, or six-month puts near 88. The budget decides how large a fall you must bear yourself.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Paying for a hedge again and again is like renewing a phone-screen insurance plan every month. Each month's fee looks tiny, but twelve of them in a year add up to a lot, even if you never drop the phone. The closer the plan is to "fix any scratch", the more it costs.</p>
+    <p>
+    Paying for a hedge again and again is like renewing phone-screen insurance every month. Each fee looks tiny, but twelve of them add up, even if you never drop the phone. The closer the plan is to "fix any scratch", the more it costs.
+  </p>
   </div>
 
   <div class="tl-box scenario">
@@ -725,38 +677,36 @@ window.hwOpt = (function () {
     <div class="tl-box-label">Real-world trading scenario</div>
     <h3>"This position may not lose more than 8% in the next six months"</h3>
     <p>
-      A risk limit says the 1,000-share position may not lose more than 8% from today over the next six months. Which hedge
-      from the worked example keeps within it?
-    </p>
+    A risk limit says the 1,000-share position may not lose more than 8% over the next six months. Which hedge from the worked example keeps within it?
+  </p>
     <ul>
-      <li><strong>The 95 put:</strong> worst case 7.68%. Within the limit. A 94 put is cheaper, but its worst case is 8.37%, which breaks it, and a strike of about 94.5 is the lowest that works.</li>
-      <li><strong>The 95/85 put spread:</strong> worst case 7.08% only while the price stays above 85. Below 85 the loss keeps growing, to 22.08% at 70. It looks like the cheap answer and it fails the limit in the very scenario the limit exists for.</li>
-      <li><strong>The 95/110 collar:</strong> worst case 4.92%, inside the limit with room to spare, at the cost of gains above +10.08%.</li>
+      <li>
+    <strong>The 95 put:</strong> worst case 7.68%, inside the limit. A 94 put is cheaper, but its worst case is 8.37%. A strike of about 94.5 is the lowest that works.
+  </li>
+      <li>
+    <strong>The 95/85 put spread:</strong> worst case 7.08%, but only above 85. At 70 the loss is 22.08%. It fails in the very scenario the limit exists for.
+  </li>
+      <li>
+    <strong>The 95/110 collar:</strong> worst case 4.92%, inside the limit, but you give up gains above +10.08%.
+  </li>
     </ul>
     <p style="margin-bottom:0">
-      The limit is a statement about the worst case, so the structure has to be judged on its worst case, not its premium.
-      The collar and the put pass; the spread passes only on paper. Which of the two to choose depends on whether you would
-      rather pay 2.68% or give up gains beyond +10%.
-    </p>
+    Judge a structure on its worst case, not its premium. The put and the collar pass; the spread does not. Would you rather pay 2.68%, or give up the gains beyond about +10%?
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>Hedging a currency payment: forward, option, collar, participating forward, seagull</h2>
   <p>
-    A company does not hold a portfolio. It has a cash flow in a foreign currency on a known date, and the exchange rate
-    on that date is a risk it did not choose. The same tools apply, with a different vocabulary and one new ingredient: the
-    <strong>forward</strong>, which removes the risk entirely at the cost of the benefit.
+    A company often has to pay or receive foreign currency on a known date, at a rate it cannot know. The same tools apply, plus one more: the <strong>forward</strong>, a rate fixed today for a later date. It removes the risk, and the benefit with it.
   </p>
   <div class="tl-box example">
     <div class="tl-icon-badge purple">🧮</div>
     <div class="tl-box-label">The setting for every FX number below (hypothetical inputs)</div>
     <h3>A US importer owes €10,000,000 in six months</h3>
     <p style="margin-bottom:0">
-      EURUSD (dollars per euro) is 1.0800. Six-month rates, continuously compounded: dollar \(r_d = 4.5\%\), euro
-      \(r_f = 3.0\%\). Implied volatility is a flat 8% for every strike, which real smiles are not. The importer is hurt if the
-      euro rises, so it needs the right to <em>buy</em> euros at a fixed rate: a euro call (a dollar put). Currency options are
-      traded over the counter, and the buyer's premium is quoted in several conventions; here it is in dollars per euro.
-    </p>
+    EURUSD (dollars per euro) is 1.0800. Six-month rates, continuously compounded, are \(r_d = 4.5\%\) for dollars and \(r_f = 3.0\%\) for euros. Implied volatility is 8% for every strike, which is simpler than real markets. The importer is hurt if the euro rises, so it needs the right to <em>buy</em> euros at a fixed rate: a euro call.
+  </p>
   </div>
 
   <h3>The forward: the price of certainty</h3>
@@ -767,22 +717,15 @@ window.hwOpt = (function () {
     <div class="tl-eq-chip c3"><code>F − S</code><span>the forward points: not a fee, the interest difference over the period</span></div>
   </div>
   <p>
-    Here \(F = 1.0800 \times e^{0.015 \times 0.5} = 1.0881\), which is \(81.3\) pips above spot. Buying euros forward costs more than
-    buying them now because dollar rates are higher than euro rates. If the importer bought euros today instead, it would
-    earn 3% on them instead of 4.5% on dollars. The points pay for that gap, as in
-    <a href="interest-rate-parity.html">covered interest parity</a>. They are interest, not a charge, and they are not a
-    forecast. The cost of the hedge versus today's spot is \(0.0081 \times 10{,}000{,}000 = \$81,305\).
+    Here \(F = 1.0800 \times e^{0.015 \times 0.5} = 1.0881\), which is \(81.3\) pips (ten-thousandths) above spot, or $81,305 on the payment. The gap is not a fee or a forecast. Buy the euros today instead and you earn 3% on them rather than 4.5% on dollars. The gap makes up that difference, as in <a href="interest-rate-parity.html">covered interest parity</a>.
   </p>
   <p>
-    The forward costs nothing upfront and is firm: if the euro falls to 1.00 the importer still pays 1.0881, an opportunity
-    cost of $881,305 against going unhedged. A forward also carries an obligation, so if the rate moves against it the bank may
-    ask for collateral, depending on the credit terms. An option you buy has no such call: your loss is capped at the premium.
+    The forward costs nothing upfront, but it is an obligation. If the euro falls to 1.00 the importer still pays 1.0881, which is $881,305 more than going unhedged. The bank may also ask for collateral, depending on the credit terms. With an option you buy, you can lose only the premium.
   </p>
 
   <h3>The option and the structures built from it</h3>
   <p>
-    A currency option is priced by Black-Scholes with the foreign interest rate in the place of the dividend yield, the
-    <strong>Garman-Kohlhagen</strong> form. The call on one euro, struck at \(K\), is:
+    A currency option uses Black-Scholes with the foreign interest rate in place of the dividend yield. This is the <strong>Garman-Kohlhagen</strong> formula. For a call on one euro, struck at \(K\):
   </p>
   <div class="tl-math">\[ C = S\,e^{-r_f T} N(d_1) - K\,e^{-r_d T} N(d_2), \qquad d_{1,2} = \frac{\ln(S/K) + (r_d - r_f \pm \tfrac12\sigma^2)T}{\sigma\sqrt{T}} \]</div>
   <div class="tl-eq-break">
@@ -791,26 +734,29 @@ window.hwOpt = (function () {
     <div class="tl-eq-chip c3"><code>N(d₁), N(d₂)</code><span>the normal probabilities from Black-Scholes; swap signs for the put</span></div>
   </div>
   <p>
-    With these inputs a euro call struck at 1.10 costs \(0.0188\) dollars per euro, which is \(1.74\%\) of the amount, or
-    $187,776 on €10m. The effective rate the importer pays at expiry, per euro, is the rate it ends up paying for euros
-    after the structure has done its work:
+    With these inputs a euro call struck at 1.10 costs \(0.0188\) dollars per euro: \(1.74\%\) of the amount, or $187,776 on €10m. Here is the rate per euro the importer ends up paying under each structure:
   </p>
   <div class="tl-steps">
     <div class="tl-step"><div class="tl-step-num">1</div><div class="tl-step-body"><h4>Forward</h4>
-      <p>Rate paid \(= F = 1.0881\) always. No premium. No benefit if the euro falls.</p></div></div>
+      <p>
+    Rate paid \(= F = 1.0881\) always. No premium, and no benefit if the euro falls.
+  </p></div></div>
     <div class="tl-step"><div class="tl-step-num">2</div><div class="tl-step-body"><h4>Vanilla call at \(K = 1.10\)</h4>
-      <p>Rate paid \(= \min(S_T, K) + C = \min(S_T, 1.10) + 0.0188\). You pay market below 1.10 and 1.10 above it, plus the premium either way. The worst case, 1.1188, is <em>worse</em> than the forward's 1.0881: an out-of-the-money option is insurance with a deductible, and you keep the upside if the euro falls.</p></div></div>
+      <p>
+    Rate paid \(= \min(S_T, K) + C = \min(S_T, 1.10) + 0.0188\). You pay the market rate up to 1.10 and never more than 1.10, plus the premium either way. The worst case, 1.1188, is <em>worse</em> than the forward's 1.0881. In return you keep the benefit if the euro falls.
+  </p></div></div>
     <div class="tl-step"><div class="tl-step-num">3</div><div class="tl-step-body"><h4>Zero-cost collar</h4>
-      <p>Buy the 1.10 call, sell a euro put at \(K_p\) chosen so its premium equals the call's: \(K_p = 1.0769\). Rate paid \(= \text{clamp}(S_T,\ 1.0769,\ 1.10)\). You are protected above 1.10 and obliged to pay 1.0769 if the euro is lower, so almost all of the benefit of a falling euro is sold: only the 0.3% between spot and \(K_p\) is left.</p></div></div>
+      <p>
+    Buy the 1.10 call and sell a euro put at \(K_p = 1.0769\), chosen so the two premiums match. Rate paid \(= \text{clamp}(S_T,\ 1.0769,\ 1.10)\): the market rate, but never below 1.0769 or above 1.10. You have sold almost all the benefit of a falling euro.
+  </p></div></div>
     <div class="tl-step"><div class="tl-step-num">4</div><div class="tl-step-body"><h4>Participating forward</h4>
-      <p>Buy the 1.10 call on the full amount and sell the 1.10 put on only a fraction \(f = C/P\), which is \(0.0188 / 0.0304 = 61.8\%\). Above 1.10 you pay 1.10. Below it you pay \(f \times 1.10 + (1-f) \times S_T\), so you share in the benefit on the remaining 38.2%. At 1.00 that is 1.0618.</p></div></div>
+      <p>
+    Buy the 1.10 call on the full amount and sell the 1.10 put on only a fraction \(f = C/P = 0.0188 / 0.0304 = 61.8\%\). Above 1.10 you pay 1.10. Below it you pay \(f \times 1.10 + (1-f) \times S_T\), so you keep the benefit on the other 38.2%. At 1.00 you pay 1.0618.
+  </p></div></div>
     <div class="tl-step"><div class="tl-step-num">5</div><div class="tl-step-body"><h4>Seagull</h4>
-      <p>Buy the 1.10 call, sell a 1.14 call and sell a put at \(1.0576\), so the premiums net to zero. You are protected between 1.10 and 1.14. Above 1.14, each extra cent costs you again: at 1.20 you pay 1.1600, not 1.20 and not 1.10. Below 1.0576 you pay 1.0576.</p></div></div>
-  </div>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>You have to buy a toy in six months and you are scared it will get dearer. A forward is paying today's price for the toy later: safe, but if it gets cheaper you still pay the old price. An option is paying a small fee for the right to buy at a set price: if the toy gets cheaper you buy it cheap. The "free" versions pay the fee by promising to sell something back, so you give up some of the good news, or, with the seagull, you lose your protection if the price goes crazy high.</p>
+      <p>
+    Buy the 1.10 call, sell a 1.14 call and sell a put at \(1.0576\), so the premiums net to zero. You are protected between 1.10 and 1.14. Above 1.14 each extra cent costs you again: at 1.20 you pay 1.1600. Below 1.0576 you still pay 1.0576.
+  </p></div></div>
   </div>
 
   <div class="tl-chart interactive">
@@ -868,13 +814,12 @@ window.hwOpt = (function () {
         <tr id="hw-fx-row-par"><td>Participating forward<span class="hw-sub" id="hw-fx-par-terms">buy call 1.1000; sell put 1.1000 on 61.8%</span></td><td><b id="hw-fx-par-prem">0.0000</b></td><td><b id="hw-fx-par-lo">1.0618</b></td><td><b id="hw-fx-par-hi">1.1000</b></td></tr>
         <tr id="hw-fx-row-sea"><td>Seagull<span class="hw-sub" id="hw-fx-sea-terms">buy call 1.1000, sell call 1.1400, sell put 1.0576</span></td><td><b id="hw-fx-sea-prem">0.0000</b></td><td><b id="hw-fx-sea-lo">1.0576</b></td><td><b id="hw-fx-sea-hi">1.1600</b></td></tr>
     </table></div>
-    <div class="tl-hint">S = 1.0800, six months, r_d = 4.5%, r_f = 3.0%, flat volatility. "Pays" is dollars per euro if EURUSD ends at that rate. The seagull's second call is always 0.04 above the first. The forward is 1.0881 at any volatility, because it comes from interest rates alone. Raise the strike and the vanilla call gets cheaper but its worst case gets worse; raise the volatility and every option leg gets dearer.</div>
+    <div class="tl-hint">
+    S = 1.0800, six months, r_d = 4.5%, r_f = 3.0%, the same volatility for every strike. The seagull's second call is always 0.04 above the first. Raise the strike: the vanilla call gets cheaper but its worst case gets worse. Raise the volatility: every option gets dearer, but the forward stays at 1.0881, because it depends only on interest rates.
+  </div>
     <div class="tl-chart-caption">
-      Read each line against the dashed diagonal. Where the line sits below the diagonal, the structure is saving you money
-      relative to going unhedged; where it sits above, it is costing you. The forward is a flat line: no surprise in either
-      direction. The collar and the participating forward cap the bad outcome and keep part of the good one. The seagull is
-      the only line that comes back up to meet the diagonal: that is the hole.
-    </div>
+    Below the dashed diagonal, the structure saves you money against going unhedged; above it, it costs you. The forward is flat. The vanilla call, the collar and the participating forward cap the bad outcome. The seagull starts climbing again when the euro is very high: that is the hole.
+  </div>
   </div>
   <script>
 
@@ -954,7 +899,9 @@ window.hwOpt = (function () {
     <div class="tl-icon-badge purple">🧮</div>
     <div class="tl-box-label">Worked example</div>
     <h3>The same €10m, five structures, four possible rates</h3>
-    <p>Dollars paid per euro at payment, for the default strikes above (call bought at 1.10, seagull's second call at 1.14):</p>
+    <p>
+    Dollars paid per euro, for the strikes above (call bought at 1.10, seagull's second call at 1.14):
+  </p>
     <div class="hw-wrap"><table class="hw-table">
 <tr><th>EURUSD at payment</th><th>1.00</th><th>1.08</th><th>1.12</th><th>1.20</th></tr>
 <tr><td>Unhedged</td><td>1.0000</td><td>1.0800</td><td>1.1200</td><td>1.2000</td></tr>
@@ -965,17 +912,11 @@ window.hwOpt = (function () {
 <tr><td>Seagull</td><td>1.0576</td><td>1.0800</td><td>1.1000</td><td>1.1600</td></tr>
 </table></div>
     <p style="margin-top:12px">
-      Multiply by €10m for the bill. At 1.20 the unhedged importer pays $12.000m, the forward $10.881m, the vanilla call $11.188m, the collar and the
-      participating forward $11.000m, and the seagull $11.600m. At 1.00 the unhedged importer pays $10.000m and the
-      forward $10.881m, so the forward's price for certainty is $0.881m in that world and a saving of $1.119m in the other.
-    </p>
+    Multiply by €10m for the bill. At 1.20 the unhedged importer pays $12.000m and the forward $10.881m, a saving of $1.119m. At 1.00 the unhedged importer pays $10.000m and the forward still $10.881m, so certainty cost $0.881m.
+  </p>
     <p style="margin-bottom:0">
-      <strong>How much to hedge.</strong> The table is per euro, so it scales with the notional. Firms often hedge only part of a
-      forecast cash flow. A sale that may not close, or a payment that may be revised, is not a certain exposure, and a
-      hedge on money that never arrives is a speculative position. A common answer is to hedge a share of the forecast
-      and add to it in tranches as the date approaches. Accounting rules for hedges (IFRS 9, or ASC 815 in the US) also shape
-      which structures a finance team prefers, so the finance team should be in the conversation, not told afterwards.
-    </p>
+    <strong>How much to hedge.</strong> Firms often hedge only part of a forecast payment and add more as the date approaches. The deal may not close, and a hedge on money that never arrives is a speculative position. Accounting rules (IFRS 9, or ASC 815 in the US) also affect the choice, so involve the finance team early.
+  </p>
   </div>
 
   <div class="tl-solid red">
@@ -985,11 +926,7 @@ window.hwOpt = (function () {
   </div>
 
   <p>
-    Real currency quotes make collars and seagulls less symmetric than this flat-volatility example. Currency options are quoted
-    by delta and by the market's risk reversal and butterfly, and the risk reversal is the premium one side of the market
-    pays over the other. If euro calls are in demand, they trade at a higher volatility than the matching puts, and a "zero
-    cost" collar needs a tighter floor or a small net payment. <a href="fx-options-quoting-rr-bf.html">FX Options Quoting</a>
-    shows how that skew is quoted and read.
+    Real currency options have skew too. If euro calls are in demand, they trade at a higher volatility than the matching puts, which changes the terms of a "zero cost" collar. See <a href="fx-options-quoting-rr-bf.html">FX Options Quoting</a>.
   </p>
 
   <!-- WB:hedging_with_options:START -->
@@ -1001,37 +938,24 @@ window.hwOpt = (function () {
   <div class="tl-section-mark"><span>Section 05</span></div>
   <h2>It actually happened: the same insurance at two prices, 2020</h2>
   <p>
-    The cleanest demonstration that a hedge's price moves with fear is the spring of 2020. Nothing about the insurance
-    changed between February and March except what the market thought it was insuring against.
+    Spring 2020 shows how the price of a hedge moves with fear.
   </p>
 
   <div class="tl-story" id="story-1">
     <div class="tl-story-label">It actually happened</div>
     <h3>Cheap in February, dearest ever in March</h3>
     <p>
-      On 19 February 2020 the S&amp;P 500 closed at a record 3,386.15 and the VIX, the market's gauge of 30-day
-      implied volatility on the index, closed at 14.38. Protection was cheap and, with the index at a record, few
-      people wanted it.
-    </p>
+    On 19 February 2020 the S&amp;P 500 closed at a record 3,386.15. The VIX, the market's gauge of 30-day implied volatility on the index, closed at 14.38. Protection was cheap and few people wanted it.
+  </p>
     <p>
-      Then the coronavirus shock hit markets. By 16 March the index had closed at 2,386.13, 29.5% below that
-      peak, and the VIX closed at 82.69, the highest close in the series, which runs back to 1990 (the previous
-      record was 80.86 on 20 November 2008). The index kept falling to a closing low of 2,237.40 on 23 March, 33.9% below
-      its February peak.
-    </p>
+    Then the coronavirus shock hit. By 16 March the index had closed at 2,386.13, down 29.5%, and the VIX closed at 82.69, the highest close in a series that starts in 1990 (the previous record was 80.86 on 20 November 2008). The index reached its closing low of 2,237.40 on 23 March, 33.9% below its February peak.
+  </p>
     <p>
-      Now price the same three-month put, struck 10% below the index, in each world, with Black-Scholes, a flat volatility
-      and no interest. At 15%, close to the February VIX, it costs 0.26% of the portfolio. At 60% it costs 7.01%, about 27
-      times as much. The 60% is a deliberately round illustration: the VIX measures 30-day volatility, and longer-dated
-      longer-dated options were priced at lower volatilities because the volatility curve was inverted (Cboe's three-month index, VIX3M, closed at 67.70 that day against the VIX's 82.69), so 60% is a round figure for three months, not 82.69.
-    </p>
+    Now price a three-month put struck 10% below the index, with Black-Scholes, one volatility and no interest. At 15%, close to the February VIX, it costs 0.26% of the portfolio. At 60% it costs 7.01%. The 60% is a round illustration: longer-dated options were priced at lower volatilities than the 30-day VIX (the three-month version, VIX3M, closed at 67.70 that day).
+  </p>
     <p style="margin-bottom:0">
-      Whoever bought that protection on 16 March paid close to the highest price on record for it. Three months later, on 16 June,
-      the index closed at 3,124.74, 31.0% above the 16 March close, and it set a new record close of 3,389.78 on 18 August. A put
-      bought at the panic price would have expired worthless against a recovery. That does not show that hedging in February
-      was wise: in most months a hedge costs money and no crash comes. It shows that the price of cover moves with fear, and
-      that you cannot buy it at the quiet price once the fear has arrived.
-    </p>
+    Three months later, on 16 June, the index closed at 3,124.74, up 31.0% from 16 March. It set a new record close of 3,389.78 on 18 August. A three-month put bought at the panic price would have expired worthless. That does not prove hedging in February was wise: in most months a hedge costs money and no crash comes. It shows you cannot buy cover at the quiet price once the fear has arrived.
+  </p>
   </div>
 
   <div class="tl-box example">
@@ -1039,14 +963,11 @@ window.hwOpt = (function () {
     <div class="tl-box-label">Worked example (illustrative prices, three months, no interest)</div>
     <h3>What a 90% put costs at two volatilities</h3>
     <p>
-      For a spot of 100, strike 90, \(T = 0.25\), \(r = 0\), the Black-Scholes put is \(0.26\) at \(\sigma = 15\%\) and \(7.01\)
-      at \(\sigma = 60\%\). The ratio is \(7.01 / 0.26 \approx 27\). Volatility rose four times, and the price of this particular put rose
-      twenty-seven times, because a strike 10% out is a bet on a big move and a big move had just become likely.
-    </p>
+    For a spot of 100, strike 90, \(T = 0.25\) and \(r = 0\), the put costs \(0.26\) at \(\sigma = 15\%\) and \(7.01\) at \(\sigma = 60\%\). The ratio is \(7.01 / 0.26 \approx 27\). Volatility rose four times but the price rose twenty-seven times, because a 10% fall had become far more likely.
+  </p>
     <p style="margin-bottom:0">
-      The flip side is useful. The 120 call you could sell against it cost \(5.44\) at 60%, so a collar of the 90 put and the 120 call
-      costs only \(1.57\) in net premium. When volatility is dear, the leg you sell pays well too.
-    </p>
+    The other side helps. At 60% volatility you could sell a 120 call for \(5.44\), so a collar of the two costs only \(1.57\). When volatility is dear, the option you sell pays well too.
+  </p>
   </div>
 
   <div class="tl-chain">
@@ -1060,64 +981,68 @@ window.hwOpt = (function () {
     <div class="tl-chain-arrow">→</div>
     <div class="tl-chain-link end"><b>Outcome</b>Index +31.0% by 16 June: the late puts expire unused</div>
   </div>
-  <p>
-    The starred link is the lesson's point: the premium is not a fixed fee, it is the market's price for volatility on the day
-    you buy.
-  </p>
 
   <div class="tl-box pitfall">
     <div class="tl-icon-badge red">⚠️</div>
     <div class="tl-box-label">Where the textbook version breaks</div>
     <h3>The model gives you a price, not a good time to buy</h3>
     <p style="margin-bottom:0">
-      Black-Scholes will price the put at any volatility you feed it, and it will not tell you the volatility is
-      extreme. In stress, bid-ask spreads typically widen too, so the price you pay is above the model. The cheap moment is the
-      moment nobody feels a need, which is why hedge programmes are set as policy, with a budget decided in calm, not as a
-      reaction. The opposite error is as common: a hedger who stopped paying in the third quiet year and was unprotected in
-      the fourth.
-    </p>
+    Black-Scholes prices the put at any volatility you feed it. It will not warn you that the volatility is extreme. So hedge programmes are set as policy, with a budget decided in calm. The opposite error is as common: a hedger stops paying in the third quiet year and is unprotected in the fourth.
+  </p>
   </div>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Umbrellas cost a pound in the sunshine and ten pounds the minute it starts pouring, and the seller knows it. If you wait until you are wet to buy one, you pay the rain price. Most people only think about umbrellas once the rain starts, so they pay the most for them.</p>
+    <p>
+    Umbrellas cost a pound in the sunshine and ten pounds the minute it starts pouring. If you wait until you are wet to buy one, you pay the rain price.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 06</span></div>
   <h2>How practitioners actually use this, and when it is poor value</h2>
   <p>
-    Corporate treasurers hedge currency payments mainly with forwards, and use options where the exposure itself is uncertain,
-    such as a bid that may not be won, because an option lets you walk away for the cost of the premium. Fund managers use
-    put spreads and collars to cap a drawdown for a known window, such as around an event or a reporting date. Private
-    investors with one large holding use collars, because the capped upside is a price they can see and accept. Dealers sit on
-    the other side and price all of it off the same volatility surface.
+    Company treasurers hedge currency payments mainly with forwards. They use options where the payment itself is uncertain, such as a bid that may not be won. Fund managers use put spreads and collars to limit losses over a known window. Investors with one large holding use collars, accepting the cap.
   </p>
   <p>
-    <strong>A hedge is a position with Greeks.</strong> A long put is long gamma and long vega and pays theta. So it earns
-    on mark-to-market when volatility jumps and bleeds when markets are calm. That is the behaviour you bought, and it is
-    why a hedge looks like a drag for years. A collar nets some of it: the short call gives back part of the vega and
-    theta. A seagull and a put spread each leave a short option somewhere, so each has a tail where they behave like the
-    thing you were hedging. Always list the legs you are short.
+    <strong>A hedge changes value before expiry too.</strong> A put you own gains when volatility jumps (long vega), gains from big moves (long gamma) and loses a little each day (it pays theta). That is why it looks like a drag for years. A collar offsets some of this.
   </p>
 
   <div class="tl-compare">
     <div class="tl-compare-card green">
       <h4>Options are good value when</h4>
       <ul>
-        <li>The exposure is uncertain or contingent, so you want the right but not the obligation.</li>
-        <li>You need a hard worst case for a fixed window, with a premium budget set in advance.</li>
-        <li>Volatility is low relative to its recent range, so protection is cheap.</li>
-        <li>You can sell something you do not mind giving up (a cap, a far-out leg) to pay for it.</li>
+        <li>
+    The exposure is uncertain, so you want the right but not the obligation.
+  </li>
+        <li>
+    You need a hard worst case for a fixed window, with the budget set in advance.
+  </li>
+        <li>
+    Volatility is low against its recent range, so protection is cheap.
+  </li>
+        <li>
+    You can sell something you do not mind giving up, such as a cap, to pay for it.
+  </li>
       </ul>
     </div>
     <div class="tl-compare-card amber">
       <h4>Options are poor value when</h4>
       <ul>
-        <li>Volatility has just spiked: you pay the panic price. Consider a smaller size, a spread or a collar instead.</li>
-        <li>The exposure is certain and a forward gives the certainty for no premium.</li>
-        <li>You roll short-dated at-the-money puts all year: the cost can be most of the return you hold the asset for.</li>
-        <li>The hedge is the wrong instrument (a big basis gap), so you pay for cover that may not pay.</li>
-        <li>The position is small enough that selling a part of it does the same job without premium or spread.</li>
+        <li>
+    Volatility has just spiked. Consider a smaller size, a spread or a collar instead.
+  </li>
+        <li>
+    The exposure is certain, and a forward fixes it for no premium.
+  </li>
+        <li>
+    You roll short-dated at-the-money puts all year: the cost can take most of the asset's return.
+  </li>
+        <li>
+    The hedge is on the wrong instrument, so it may not pay when you need it.
+  </li>
+        <li>
+    The position is small enough that selling part of it does the same job.
+  </li>
       </ul>
     </div>
   </div>
@@ -1137,28 +1062,20 @@ window.hwOpt = (function () {
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where hedges quietly go wrong</h3>
     <p>
-      <strong>Calling an unused hedge a waste.</strong> The premium bought a worst case for six months. Judge the hedge on
-      what it insured and what it cost, not on whether the bad outcome happened. The honest question is whether the price
-      was fair for the protection, and a fair price still loses money on average, which is what insurance is.
-    </p>
+    <strong>Calling an unused hedge a waste.</strong> The premium bought a better worst case for six months. Judge it on what it insured and whether the price was fair. Even a fair price loses money on average.
+  </p>
     <p>
-      <strong>Hedging a different date or instrument from the exposure.</strong> A one-month put against a six-month
-      exposure leaves five months open. A stock hedged with an index leaves basis risk. A currency payment hedged with
-      the wrong pair leaves cross-rate risk.
-    </p>
+    <strong>Hedging a different date or instrument.</strong> A one-month put against a six-month exposure leaves five months open. An index put on a single stock leaves basis risk. The wrong currency pair leaves cross-rate risk.
+  </p>
     <p>
-      <strong>Pricing a collar at flat volatility.</strong> Real puts and calls have different volatilities, so the "free"
-      collar on the screen usually costs something or needs a lower cap. The flat-volatility toy in this lesson flatters it.
-    </p>
+    <strong>Pricing a collar at one volatility.</strong> Real puts and calls have different volatilities, so the "free" collar usually costs something or needs a lower cap.
+  </p>
     <p>
-      <strong>Hedging more than you have.</strong> If the exposure shrinks (the sale falls through, the share is sold) the
-      hedge stays. An over-hedged position is a bet in the other direction.
-    </p>
+    <strong>Hedging more than you have.</strong> If the sale falls through or the share is sold, the hedge stays. It is now a bet in the other direction.
+  </p>
     <p style="margin-bottom:0">
-      <strong>Treating the strike as the loss limit.</strong> The floor is the strike minus the premium, not the strike. And
-      with a put spread the floor stops at the lower strike. The limit you can promise is the worst case of the whole
-      structure, including the legs you sold.
-    </p>
+    <strong>Treating the strike as the loss limit.</strong> The floor is the strike minus the premium, and in a put spread it ends at the lower strike. Use the worst case of the whole structure.
+  </p>
   </div>
 
   <div class="tl-drill" data-date="2020-03-16">
@@ -1177,13 +1094,27 @@ window.hwOpt = (function () {
   <div class="tl-section-mark"><span>Section 07</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>A hedge buys a better worst case for a certain cost.</strong> The protective put's floor is \(K - S_0 - P\), set the day you buy, whatever the market does next. On average the hedge costs money. That is what insurance is.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Every cheaper hedge is a different shape.</strong> A put spread loses its cover below the lower strike; a collar gives up gains above the cap. Judge a structure by its worst case, not its premium.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Size by exposure.</strong> Contracts = beta × value ÷ (index × multiplier). A beta hedge removes only \(\rho^2\) of the variance, and the rest is basis risk.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Forward for certainty, option for contingency.</strong> A forward fixes the rate with no premium and gives up the benefit. Its points are the interest gap, not a fee. An option keeps the benefit and costs a premium, and an out-of-the-money option's worst case is worse than the forward's.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Set the budget in calm, not in panic.</strong> A rolled 95% put costs roughly 4% to 6.4% of the position a year at 20% volatility if nothing happens, and the same put cost about 27 times as much after the March 2020 spike on illustrative prices.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Know which legs you are short.</strong> A collar, a put spread and a seagull each carry a short option. Each has a tail where it behaves like the exposure you were hedging.</span></div>
-    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>A seagull is not tail protection.</strong> Above its second call strike, and below its short put, it stops protecting and starts adding exposure. "Zero cost" means the premium was paid in something else.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>A hedge buys a better worst case for a certain cost.</strong> The protective put's floor is \(K - S_0 - P\), set the day you buy. On average the hedge costs money.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Every cheaper hedge has a different shape.</strong> A put spread loses its cover below the lower strike; a collar gives up gains above the cap.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Size by exposure.</strong> Contracts = beta × value ÷ (index × multiplier). A beta hedge removes only \(\rho^2\) of the variance. The rest is basis risk.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Forward for certainty, option for uncertain payments.</strong> A forward fixes the rate with no premium and gives up the benefit. An option keeps the benefit and costs a premium.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Set the budget in calm, not in panic.</strong> A rolled 95% put costs roughly 4% to 6.4% a year at 20% volatility if nothing happens. A three-month 90% put cost about 27 times as much after the March 2020 spike, on illustrative prices.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Know which legs you are short.</strong> A collar, a put spread and a seagull each contain an option you have sold, so each has a cap or a hole.</span>
+  </div>
+    <div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>A seagull is not tail protection.</strong> Above its second call strike it stops protecting. "Zero cost" means you paid in something else.</span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 08</span></div>
@@ -1191,51 +1122,67 @@ window.hwOpt = (function () {
   <details class="tl-quiz">
     <summary>Q1. You own a share at 100 and buy a 90 put for 3. What is the most you can lose, and where do you break even?</summary>
     <div class="tl-answer">
-      The put pays \(90 - S_T\) below 90, so below 90 the share loss and the put payoff cancel and the profit is stuck at \(90 - 100 - 3 = -13\). The worst case is a loss of 13, not 10: the premium sits on top of the gap to the strike. You break even where the share has risen enough to pay for the put, at \(100 + 3 = 103\).
-    </div>
+    Below 90 the put pays \(90 - S_T\), which cancels any further loss on the share. Your profit is stuck at \(90 - 100 - 3 = -13\). So the most you can lose is 13, not 10: the premium comes on top of the gap to the strike. You break even at \(100 + 3 = 103\).
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. A collar is advertised as "zero cost". What has been paid instead?</summary>
     <div class="tl-answer">
-      Gains above the cap. The call you sold returns its premium today but takes back every point above the call strike, so the profit is capped at the call strike minus the starting price, less the net premium. The premium has not vanished; it has been swapped for the upside. With skew the swap is worse still: puts trade at a higher volatility than calls, so the call funds less of the put than a flat-volatility model suggests, and a real collar needs a lower cap or a small net payment.
-    </div>
+    The gains above the cap. The call you sold brings in a premium today but takes back every point above its strike. With skew the swap is worse: puts trade at a higher volatility than calls, so the call pays for less of the put, and a real collar needs a lower cap or a small payment.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. A $3m portfolio has beta 0.9. The index is at 4,000 and the multiplier is 100. How many put contracts size the hedge, and what is left unhedged even if you size it exactly?</summary>
     <div class="tl-answer">
-      \(N = 0.9 \times 3{,}000{,}000 / (4{,}000 \times 100) = 2{,}700{,}000 / 400{,}000 = 6.75\), so 7 contracts, a small over-hedge. What is left is basis risk: if the correlation between the portfolio and the index is \(\rho\), the best a perfectly sized hedge can remove is \(\rho^2\) of the variance, and a beta estimated on a past window may not hold in the next fall.
-    </div>
+    \(N = 0.9 \times 3{,}000{,}000 / (4{,}000 \times 100) = 2{,}700{,}000 / 400{,}000 = 6.75\), so 7 contracts, a small over-hedge. What is left is basis risk. If the correlation with the index is \(\rho\), even a perfectly sized hedge removes only \(\rho^2\) of the variance. And a beta estimated on the past may not hold in the next fall.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. Why does a US company buying euros six months forward pay more than today's spot, when it does not expect the euro to rise?</summary>
     <div class="tl-answer">
-      The forward rate is \(F = S e^{(r_d - r_f)T}\), set by the interest gap, not by a forecast. Dollar rates are above euro rates here (4.5% against 3.0%), so the euro trades at a forward premium: about 81 pips over six months on a spot of 1.08. The points compensate for the fact that holding dollars earns more than holding euros. It is the interest difference, not a fee, and no expectation about the exchange rate is involved.
-    </div>
+    The forward rate is \(F = S e^{(r_d - r_f)T}\), set by the interest gap, not by a forecast. Dollar rates are above euro rates here (4.5% against 3.0%), so the forward is about 81 pips higher than a spot of 1.08. The points make up for the extra interest you would earn by staying in dollars.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. Where does a seagull stop protecting, and why might that matter more than its zero premium?</summary>
     <div class="tl-answer">
-      It protects between the bought call's strike and the sold call's strike (1.10 to 1.14 in the example). Above the higher strike, each extra cent costs the buyer again, so at 1.20 the importer pays 1.16 rather than 1.10. Below the sold put's strike the buyer pays that strike regardless of how cheap the euro becomes. The scenarios that worry a treasurer, a very large move in the hedged direction, sit exactly in the region where it stops working.
-    </div>
+    It protects only between the two call strikes, 1.10 to 1.14 in the example. Above 1.14 each extra cent costs the buyer again, so at 1.20 the importer pays 1.16 rather than 1.10. A very large rise is what worries a treasurer most, and that is where the cover stops working.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q6. A treasurer says: "The option hedge cost us $188,000 and expired unused, so it was a waste." How would you reply?</summary>
     <div class="tl-answer">
-      The premium bought a defined worst case for six months, and the euro not rising is the outcome the hedge was designed to be wasted in. Judge it by two questions: what did it insure against, and was the price fair for that protection? Check the cost against the alternatives: a forward would have cost nothing upfront but given up the benefit, and a collar would have cost less but capped the gain. If the company needed a ceiling on the cost of the payment, the hedge did its job. A fair price still loses money on average. That is the nature of insurance.
-    </div>
+    The premium bought a known worst case for six months. The euro not rising is simply the outcome where insurance is not needed. Ask what it insured against and whether the price was fair. A forward would have cost nothing upfront but given up the benefit; a collar would have cost less but limited it. If the company needed a ceiling on the payment, the hedge did its job.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>John C. Hull, <em>Options, Futures, and Other Derivatives</em>, Pearson (many editions): the chapters on trading strategies involving options (protective puts, spreads, collars) and on the Greeks are the standard textbook treatment of everything built here.</li>
-    <li>Sheldon Natenberg, <em>Option Volatility and Pricing</em>, 2nd edition, McGraw-Hill, 2014: a practitioner's book on how volatility sets option prices and how traders think about the legs of a structure.</li>
-    <li>Mark B. Garman and Steven W. Kohlhagen, "Foreign Currency Option Values", <em>Journal of International Money and Finance</em>, 2(3), 1983: the Black-Scholes extension for currency options used in Section 04.</li>
-    <li>Fischer Black and Myron Scholes, "The Pricing of Options and Corporate Liabilities", <em>Journal of Political Economy</em>, 81(3), 1973: the pricing model behind every premium on this page.</li>
-    <li>Oleg Bondarenko, "Why Are Put Options So Expensive?", <em>Quarterly Journal of Finance</em>, 4(3), 2014: shows that S&amp;P 500 index puts have earned large negative average returns over decades, which is the cost side of every put hedge.</li>
-    <li>Joshua D. Coval and Tyler Shumway, "Expected Option Returns", <em>Journal of Finance</em>, 56(3), 2001: examines the average returns earned by buying S&amp;P 500 index options, a starting point for the question of whether option insurance is fairly priced.</li>
-    <li>Gordon M. Bodnar, Gregory S. Hayt and Richard C. Marston, "1998 Wharton Survey of Financial Risk Management by US Non-Financial Firms", <em>Financial Management</em>, 27(4), 1998: a survey of how non-financial companies use derivatives for hedging.</li>
-    <li>Cboe VIX index history and S&amp;P Dow Jones Indices S&amp;P 500 history, as redistributed by the Federal Reserve Bank of St. Louis (FRED series VIXCLS and SP500): the daily closes quoted in the 2020 episode.</li>
+    <li>
+    John C. Hull, <em>Options, Futures, and Other Derivatives</em>, Pearson (many editions): the standard textbook, with chapters on protective puts, spreads, collars and the Greeks.
+  </li>
+    <li>
+    Sheldon Natenberg, <em>Option Volatility and Pricing</em>, 2nd edition, McGraw-Hill, 2014: a practitioner's book on how volatility sets option prices.
+  </li>
+    <li>
+    Mark B. Garman and Steven W. Kohlhagen, "Foreign Currency Option Values", <em>Journal of International Money and Finance</em>, 2(3), 1983: the currency option formula in Section 04.
+  </li>
+    <li>
+    Fischer Black and Myron Scholes, "The Pricing of Options and Corporate Liabilities", <em>Journal of Political Economy</em>, 81(3), 1973: the model behind the premiums on this page.
+  </li>
+    <li>
+    Oleg Bondarenko, "Why Are Put Options So Expensive?", <em>Quarterly Journal of Finance</em>, 4(3), 2014: S&amp;P 500 index puts have earned large negative average returns over decades.
+  </li>
+    <li>
+    Joshua D. Coval and Tyler Shumway, "Expected Option Returns", <em>Journal of Finance</em>, 56(3), 2001: the average returns from buying S&amp;P 500 index options.
+  </li>
+    <li>
+    Gordon M. Bodnar, Gregory S. Hayt and Richard C. Marston, "1998 Wharton Survey of Financial Risk Management by US Non-Financial Firms", <em>Financial Management</em>, 27(4), 1998: how non-financial companies hedge with derivatives.
+  </li>
+    <li>
+    Cboe VIX index history and S&amp;P Dow Jones Indices S&amp;P 500 history, via the Federal Reserve Bank of St. Louis (FRED series VIXCLS and SP500): the daily closes in the 2020 episode.
+  </li>
   </ul>
   </details>
 

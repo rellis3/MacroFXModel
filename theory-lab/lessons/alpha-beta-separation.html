@@ -17,13 +17,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Advanced Portfolio &amp; Market Structure · Lesson 4 of 5</div>
   <h1 class="tl-title">Alpha vs. Beta Separation</h1>
-  <p class="tl-dek">Every return stream is secretly two things added together — a bet on the market (beta) and everything left over after that bet is removed (alpha). Telling them apart is what lets you size, hedge, and judge a strategy honestly.</p>
+  <p class="tl-dek">
+    Every return is two things added together: a bet on the market (beta) and whatever is left when that bet is removed (alpha). Separating them lets you size, hedge and judge a strategy honestly.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT<!-- DESK:START --> — not yet computed for any strategy in this repo<!-- DESK:END --></span>
-    <span>~21 min read</span>
+    <span>~17 min read</span>
     <span>Prereqs: Correlation &amp; Linear Regression primer, Markowitz &amp; Black-Litterman</span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -38,12 +39,24 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>Any return stream can be decomposed as \(r_i - r_f = \alpha + \beta(r_m - r_f) + \varepsilon\) — a regression of excess returns on a market/factor's excess returns. \(\beta\) is the slope (how much of the move is just riding the market); \(\alpha\) is the intercept (what's left after removing that ride).</li>
-      <li>Beta is a bet you can buy for almost nothing (an index future, an ETF). Alpha is the part that's actually hard to get — and the part an allocator is really paying a manager for.</li>
-      <li>"Alpha-beta separation" (portable alpha) means hedging OUT the beta — shorting an index/futures position sized to the estimated \(\beta\) — so what's left is a purer alpha stream that can be transported onto any other beta exposure you actually want.</li>
-      <li>Worked example: a strategy regressed against the S&amp;P shows \(\beta=1.2\), \(\alpha\approx2\%\)/yr. Hedging away the 1.2 beta leaves roughly that 2%/yr, before hedging costs — not more, not a new source of return.</li>
-      <li>This is a repackaging technique, not a source of edge — it only works once a genuine, statistically real alpha already exists (the same dependency the Kelly Criterion lesson has on an already-proven edge).</li>
-      <li><strong>Real-world episode:</strong> in 2008, portable alpha programmes lost on the futures beta leg and on the hedge-fund and credit "alpha" leg at the same time, while daily margin calls had to be paid from money that could not be redeemed quickly. The residual had hidden betas to credit and liquidity.</li>
+      <li>
+    Regress a strategy's excess returns on the market's: \(r_i - r_f = \alpha + \beta(r_m - r_f) + \varepsilon\). The slope \(\beta\) is how much it rides the market. The intercept \(\alpha\) is what is left.
+  </li>
+      <li>
+    You can buy beta for almost nothing with an index future or an ETF. Alpha is the hard part, and the part a fee is really for.
+  </li>
+      <li>
+    "Portable alpha" means hedging out the beta, by shorting an index position sized to \(\beta\), so the alpha can be placed on top of any market exposure you want.
+  </li>
+      <li>
+    Worked example: with \(\beta=1.2\) and \(\alpha\approx2\%\) a year, hedging the beta leaves roughly that 2% a year, before hedging costs.
+  </li>
+      <li>
+    This repackages an edge. It does not create one. It only helps if the alpha is real to begin with.
+  </li>
+      <li>
+    <strong>Real-world episode:</strong> in 2008, portable alpha programmes lost on the futures leg and on the "alpha" leg at the same time, while margin calls came daily. The alpha had hidden betas to credit and liquidity.
+  </li>
     </ul>
   </div>
 
@@ -104,24 +117,10 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    Ask a trader "how did you do this year?" and the honest answer is almost
-    never a single number worth judging. A long-only equity strategy that
-    returned 18% in a year the market itself returned 16% didn't necessarily
-    show any skill — it may have just held a slightly more aggressive version
-    of "the market," and the market happened to go up. A macro strategy that
-    lost money in a risk-off quarter didn't necessarily fail — it may have
-    simply been carrying the same directional exposure every other risk asset
-    was carrying that quarter. Neither number, on its own, tells you whether
-    there is a real, transportable edge underneath.
+    A long-only equity strategy returned 18% in a year when the market returned 16%. Was that skill? Perhaps not. It may just have held a slightly more aggressive version of the market, and the market went up. A macro strategy that lost money in a bad quarter did not necessarily fail either. It may have carried the same exposure as every other risky asset.
   </p>
   <p>
-    Alpha-beta separation is the discipline of asking that question properly:
-    strip out the part of a return stream that's just "exposure to something
-    you could have bought directly and cheaply" (beta), and see what's left
-    (alpha). It's the single most important lens for judging whether a
-    strategy is doing anything a passive position couldn't, and — once you
-    trust the alpha is real — for repackaging it so it can sit on top of
-    <em>any</em> beta exposure you actually want, or none at all.
+    Alpha-beta separation asks the question properly. Take away the part you could have bought directly and cheaply (beta) and look at what remains (alpha). That shows whether a strategy does anything a passive position could not. If you trust the alpha, you can then combine it with <em>any</em> beta you like, or none.
   </p>
 
   <div class="tl-box intuition">
@@ -129,14 +128,8 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>The rising-tide test</h3>
     <p>
-      "A rising tide lifts all boats" — if the tide (the market) rises 10%
-      and your boat (your strategy) rises 12%, was that your rowing, or just
-      a slightly leakier boat sitting a bit higher on the same tide? Beta is
-      the tide's contribution — measurable, and available to literally
-      anyone who buys the tide directly. Alpha is whatever's left after you
-      honestly subtract the tide's effect: the actual rowing. Most of what
-      looks like skill in a rising market is beta wearing a costume.
-    </p>
+    "A rising tide lifts all boats." If the tide (the market) rises 10% and your boat (your strategy) rises 12%, how much was your rowing? Beta is the tide's part, and anyone can buy the tide. Alpha is what is left after you subtract it: the rowing. Much of what looks like skill in a rising market is beta.
+  </p>
   </div>
 
   <div class="tl-solid blue">
@@ -169,36 +162,10 @@
     </div>
   </div>
   <p>
-    Start from the single-index / market model — the same linear-regression
-    machinery from the Correlation &amp; Linear Regression primer, just
-    applied to excess returns (return minus the risk-free rate, so both
-    sides are measuring compensation for risk, not raw return):
+    This is the straight-line regression from the Correlation &amp; Linear Regression primer. It uses excess returns (return minus the risk-free rate), so both sides measure the reward for taking risk:
   </p>
   <div class="tl-math">\[ r_{i,t} - r_f = \alpha_i + \beta_i (r_{m,t} - r_f) + \varepsilon_t \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>rᵢ,ₜ − r_f</code><span>the strategy's excess return, period t</span></div>
-    <div class="tl-eq-chip c2"><code>βᵢ</code><span>market exposure — the slope</span></div>
-    <div class="tl-eq-chip c4"><code>rₘ,ₜ − r_f</code><span>the market/factor's excess return</span></div>
-    <div class="tl-eq-chip c3"><code>αᵢ</code><span>what's left after β is removed — the intercept</span></div>
-  </div>
 
-  <div class="tl-formula-parts">
-    <div class="tl-fp green">
-      <div class="tl-fp-term">αᵢ</div>
-      <div class="tl-fp-name">Alpha</div>
-      <div class="tl-fp-desc">The intercept — genuine skill, what's left after the market's contribution is removed</div>
-    </div>
-    <div class="tl-fp blue">
-      <div class="tl-fp-term">βᵢ</div>
-      <div class="tl-fp-name">Beta</div>
-      <div class="tl-fp-desc">The slope — market/systematic exposure, cheap to buy directly</div>
-    </div>
-    <div class="tl-fp amber">
-      <div class="tl-fp-term">εₜ</div>
-      <div class="tl-fp-name">Residual noise</div>
-      <div class="tl-fp-desc">Whatever the market factor alone doesn't explain, period to period</div>
-    </div>
-  </div>
   <div class="tl-symbols">
     <table>
       <tr><td>\(r_{i,t}\)</td><td>The strategy/asset's return in period \(t\).</td></tr>
@@ -211,40 +178,18 @@
   </div>
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>This regression is just a formal version of "how much of your grade came from the curve, and how much came from you actually knowing the material?" The slope (β) says how tightly your score tracks the class average — a high β means you basically move with everyone else. The leftover (α) is whatever your score does that the class average alone can't explain — the part that's genuinely, individually yours.</p>
+    <p>
+    Think of a test score. The slope (β) says how closely your score moves with the class average. The leftover (α) is the part the class average cannot explain: the part that is yours.
+  </p>
   </div>
 
   <p>
-    Two things fall out of this immediately. First, <strong>beta is cheap</strong>:
-    once you know \(\beta_i\), you can replicate that entire component of the
-    return with a position of size \(\beta_i\) in the market itself (an index
-    future, a cheap ETF) — no skill required, no manager fee justified.
-    Second, <strong>beta is hedgeable</strong>: if you're long the strategy and
-    short \(\beta_i\) units of the market, the two \(\beta(r_m-r_f)\) terms
-    cancel and what remains, in expectation, is \(\alpha_i\) plus noise — a
-    "market-neutral" version of the exact same strategy.
+    Two things follow. First, <strong>beta is cheap</strong>. You can copy that part of the return by holding \(\beta_i\) units of the market yourself, with no skill and no manager's fee. Second, <strong>beta can be hedged</strong>. Hold the strategy and short \(\beta_i\) units of the market. The two market terms cancel, and on average what remains is \(\alpha_i\) plus noise. That is a "market-neutral" version of the same strategy.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>If you know exactly how much of your test score came from "riding the class curve," you can subtract exactly that much and see your true, curve-free performance — that's what shorting β units of the market does to a return stream. Once you've subtracted the curve's effect, what's left is a clean measurement of your own skill, untangled from whatever the rest of the class happened to do.</p>
-  </div>
 
   <p>
-    This is precisely the idea behind <strong>portable alpha</strong>: once a
-    genuine alpha stream has been isolated (hedged market-neutral), it no
-    longer has to sit on top of the original market's beta. You can leave it
-    beta-neutral, or overlay a completely different beta on top of it (e.g.
-    keep the isolated alpha stream and separately buy whatever beta exposure
-    you actually want — bonds, a different equity index, cash) — the alpha is
-    "portable" precisely because hedging severed it from any one specific
-    market.
+    This is the idea behind <strong>portable alpha</strong>. Once hedged, the alpha is no longer tied to the market it came from. You can leave it market-neutral, or separately buy the exposure you do want, such as bonds or a different equity index.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Once your "true skill" score is separated from the class curve, you can attach it to a totally different curve if you want — swap into a harder class, an easier class, or no class average at all. The skill itself didn't change; it's just no longer glued to the one specific setting it was originally measured in. That's what makes alpha "portable" once beta has been honestly removed.</p>
-  </div>
 
   <div class="tl-chart interactive">
     <div class="tl-chart-label">Hedging out beta to isolate alpha</div>
@@ -281,13 +226,17 @@
       <div class="tl-control">
         <div class="tl-control-head"><span>Hedge fraction of β</span><span class="tl-live" id="ab-hedge-val">0%</span></div>
         <input type="range" id="ab-hedge-slider" min="0" max="100" step="5" value="0">
-        <div class="tl-hint">0% = fully exposed to the market's beta. 100% = beta fully hedged, only the alpha stream (and noise) remains.</div>
+        <div class="tl-hint">
+    0% = fully exposed to the market. 100% = beta fully hedged, so only alpha and noise remain.
+  </div>
       </div>
     </div>
     <div class="tl-readout">
       Net portfolio β = <b id="ab-netbeta-val">1.20</b> · isolated α retained ≈ <b id="ab-alpha-val">2.0</b>%/yr
     </div>
-    <div class="tl-chart-caption">Illustrative, not real data. The dots are (market return, strategy return) pairs; the red line is the fitted regression. Slide the hedge fraction toward 100% and picture shorting more and more index exposure against the position — the strategy's realized returns would increasingly reflect only the vertical gap above/below the line (α), not the line's slope (β).</div>
+    <div class="tl-chart-caption">
+    Illustrative, not real data. Each dot pairs a market return with a strategy return. The red line starts as the fitted regression. Slide towards 100% to short more of the index: the line flattens, and its height at a market return of zero (α) is what stays. The alpha reading slips slightly because the chart takes off an illustrative hedging cost.
+  </div>
   </div>
 
   <div class="tl-box example">
@@ -295,26 +244,11 @@
     <div class="tl-box-label">Worked example</div>
     <h3>A long-only strategy, decomposed</h3>
     <p>
-      A manager's strategy returned 20% over a year in which the S&amp;P 500
-      returned 15%, with the risk-free rate at 4%. Regressing the strategy's
-      monthly excess returns against the S&amp;P's monthly excess returns
-      gives \(\hat\beta = 1.2\) and \(\hat\alpha \approx 2\%\) annualized
-      (the regression's intercept, scaled to a yearly figure). Sanity-check
-      the beta-only piece: \(1.2 \times (15\%-4\%) = 13.2\%\) of excess
-      return explained purely by carrying 1.2x the market's risk; add back
-      the risk-free rate and the alpha and you get roughly \(4\% + 13.2\% +
-      2\% = 19.2\%\), close to the observed 20% (the gap is residual noise,
-      \(\varepsilon\), for that specific year). The manager's genuine,
-      hard-won contribution was the 2%, not the 20%.
-    </p>
+    A manager's strategy returned 20% in a year when the S&amp;P 500 returned 15% and the risk-free rate was 4%. Regressing its monthly excess returns on the S&amp;P's gives \(\hat\beta = 1.2\) and \(\hat\alpha \approx 2\%\) a year. (The hats mean "estimated".) Carrying 1.2 times the market's risk explains \(1.2 \times (15\%-4\%) = 13.2\%\). Add the risk-free rate and the alpha: \(4\% + 13.2\% + 2\% = 19.2\%\). That is close to the actual 20%, and the 0.8% gap is that year's noise, \(\varepsilon\). The manager's own contribution was the 2%, not the 20%.
+  </p>
     <p>
-      To isolate it: short S&amp;P futures notional equal to \(1.2\times\)
-      the position size. The combined position's expected beta is now
-      \(1.2 - 1.2 = 0\); what's left, in expectation, is the \(\approx2\%\)
-      alpha stream (before financing/borrow costs on the short) — a
-      market-neutral version of the same skill, that can now be paired with
-      any other beta exposure the allocator actually wants.
-    </p>
+    To isolate it, short S&amp;P futures worth \(1.2\times\) the position. Expected beta is now \(1.2 - 1.2 = 0\), and on average the \(\approx2\%\) alpha is left, before the costs of the short. It can now be paired with any market exposure you choose.
+  </p>
   </div>
 
   <div class="tl-fade">
@@ -339,11 +273,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>The same decomposition, live — change any input below</h3>
     <p>
-      Starts on the worked example's exact numbers. Edit any field and the
-      beta-explained slice, the reconstructed total return, the leftover
-      residual, and the short notional needed to fully hedge \(\beta\) to
-      zero all recalculate instantly.
-    </p>
+    Starts on the worked example's numbers. Change any field and the beta slice, the reconstructed return, the residual and the size of the short all update.
+  </p>
 
     <div class="tl-predict" data-answer="25.2" data-tol="1.5" data-unit="%">
       <div class="tl-predict-q"><strong>Predict first.</strong> Same strategy, same 20% return, same \(\hat\beta = 1.2\) and 4% risk-free rate. But suppose the market had returned 25% that year, not 15%. How big is the beta slice, \(\beta \times (R_m - r_f)\)? Lock in a guess, then type 25 into the market-return field below.</div>
@@ -386,94 +317,71 @@
     <div class="tl-box-label">Real-world trading scenario</div>
     <h3>A discretionary FX macro trader, decomposed</h3>
     <p>
-      A discretionary trader's EUR/USD book returned strongly over a
-      volatile, broadly risk-off quarter — but so did a simple "short
-      risk-on currencies, long the dollar" factor over the same window (the
-      kind of dominant common factor a PCA/Random Matrix Theory read on a
-      cross-pair basket would surface as PC1). Regressing the trader's
-      period returns against that risk factor reveals a large beta to it and
-      only a small alpha on top. That's the honest read an allocator needs:
-      most of the quarter's "great performance" was exposure to a factor
-      anyone could have bought directly and cheaply with a basket trade — not
-      unique skill. The small alpha residual is the part actually worth
-      paying for, and the part that should be judged (and sized) on its own,
-      hedged against the dominant factor rather than left riding on top of it.
-    </p>
+    A trader's EUR/USD book did very well in a volatile quarter when investors were cutting risk. So did a simple basket: short the riskier currencies, long the dollar. Regress the trader's returns on that basket and you find a large beta to it and only a small alpha. Most of the "great quarter" was an exposure anyone could have bought cheaply. The small alpha is the part worth paying for. It should be judged and sized on its own, with the common factor hedged out.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>It actually happened: portable alpha in 2008</h2>
   <p>
-    Portable alpha is the cleanest real-world use of this lesson's regression: buy the beta cheaply with futures or
-    swaps, put the cash to work in something that is supposed to be pure \(\alpha\), and add the two together. In 2008
-    the institutions running it found out what happens when the "\(\varepsilon\) is independent of the market"
-    assumption and the "hedging is frictionless" assumption fail in the same month.
+    Portable alpha puts this regression to work. Buy the beta cheaply with futures or swaps, put the cash into something that is supposed to be pure \(\alpha\), and add the two together. It assumes that \(\varepsilon\) is unrelated to the market and that hedging is frictionless. In 2008 both assumptions failed at once.
   </p>
 
   <div class="tl-story" id="story-1">
     <div class="tl-story-label">It actually happened</div>
     <h3>Two legs that were supposed to be separate, losing together</h3>
     <p>
-      Through the mid-2000s, portable alpha became a popular structure for US pension plans and other long-term
-      institutions. The typical version held the plan's equity <em>beta</em> synthetically, through equity index futures
-      or total-return swaps, which needs only a slice of the money as margin. The rest of the cash was put into an
-      <em>alpha</em> source: hedge funds, funds of hedge funds, or "enhanced cash" and fixed-income strategies that aimed
-      to earn a little more than the financing cost of the futures. On paper this is exactly the lesson's equation run
-      in reverse: pick the \(\beta\) you want, attach an \(\alpha\) found somewhere else.
-    </p>
+    In the mid-2000s portable alpha became popular with US pension plans and other long-term institutions. A typical plan held its equity <em>beta</em> through index futures or total-return swaps, which need only a slice of the money as margin. The rest of the cash went into an <em>alpha</em> source: hedge funds, funds of hedge funds, or "enhanced cash" and fixed-income strategies meant to earn a little more than the futures cost to finance.
+  </p>
     <p>
-      In 2008 the S&amp;P 500 fell by more than a third. The beta leg did what beta does and lost roughly what the index
-      lost. That part was expected. Two things were not. First, futures and swaps settle in cash as they go, so the
-      falling market produced <strong>margin calls that had to be paid immediately</strong>, while the money that was
-      supposed to cover them sat in hedge funds with monthly or quarterly redemption terms, some of which imposed gates,
-      or in credit and mortgage-linked securities that could only be sold at depressed prices. Second, the alpha leg was
-      <strong>not independent of the market</strong>. Hedge fund indices had one of their worst years on record, and
-      enhanced-cash portfolios holding structured credit lost money too. So plans lost on the beta leg <em>and</em> on
-      the alpha leg at the same time, and some had to sell other assets at bad prices to meet the collateral calls.
-    </p>
+    In 2008 the S&amp;P 500 fell by more than a third, and the beta leg lost roughly what the index lost. That was expected. Two things were not. First, futures and swaps settle in cash as they go, so there were <strong>margin calls to pay immediately</strong>. The money meant to cover them sat in hedge funds that paid out monthly or quarterly, some of which blocked withdrawals, or in credit and mortgage-linked securities that could only be sold at depressed prices. Second, the alpha leg was <strong>not independent of the market</strong>. Hedge fund indices had one of their worst years on record, and enhanced-cash portfolios holding structured credit lost money too. Some plans had to sell other assets at bad prices to meet the calls.
+  </p>
     <p style="margin-bottom:0">
-      After 2008 many institutions scaled back or wound down these programmes. The structure was not wrong in
-      principle. It had been built on an \(\hat\alpha\) and an \(\varepsilon\) estimated in calm years, and the
-      "alpha" turned out to carry hidden betas to credit and to liquidity that the single-index regression never
-      measured.
-    </p>
+    After 2008 many institutions cut back or closed these programmes. The structure was not wrong in principle. But its \(\hat\alpha\) and \(\varepsilon\) had been estimated in calm years, and the "alpha" carried hidden betas to credit and liquidity that a one-index regression never measured.
+  </p>
   </div>
 
   <div class="tl-chain">
-    <div class="tl-chain-link shock"><b>Shock · 2008</b>Equities fall by more than a third; credit and liquidity dry up</div>
+    <div class="tl-chain-link shock">
+    <b>Shock · 2008</b>Equities fall by more than a third; credit and liquidity dry up
+  </div>
     <div class="tl-chain-arrow">→</div>
-    <div class="tl-chain-link"><b>Beta leg (futures/swaps)</b>Marks to market daily, so the plan is forced to post cash for margin now</div>
+    <div class="tl-chain-link">
+    <b>Beta leg (futures/swaps)</b>Settles daily, so the plan must post cash now
+  </div>
     <div class="tl-chain-arrow">→</div>
-    <div class="tl-chain-link concept"><b>★ This lesson · alpha vs beta</b>The "alpha" leg had hidden beta to credit and liquidity: it lost in the same crisis and could not be redeemed quickly</div>
+    <div class="tl-chain-link concept">
+    <b>★ This lesson · alpha vs beta</b>The "alpha" leg had hidden beta to credit and liquidity: it lost too, and could not be cashed quickly
+  </div>
     <div class="tl-chain-arrow">→</div>
-    <div class="tl-chain-link"><b>Pension plans</b>Forced to raise collateral by selling other assets into a falling market</div>
+    <div class="tl-chain-link">
+    <b>Pension plans</b>Forced to sell other assets into a falling market to raise collateral
+  </div>
     <div class="tl-chain-arrow">→</div>
-    <div class="tl-chain-link end"><b>Outcome</b>Losses on both legs; many programmes scaled back after 2008</div>
+    <div class="tl-chain-link end">
+    <b>Outcome</b>Losses on both legs; many programmes scaled back after 2008
+  </div>
   </div>
   <p>
-    The link marked ★ is this lesson's concept. Separating alpha from beta only works if what is left after hedging the
-    market is genuinely unrelated to the market. Here the residual of a one-factor regression still contained a second
-    and third factor, credit and liquidity, which all moved against the plan at once.
+    The link marked ★ is this lesson's idea. Separating alpha from beta only works if what is left after the hedge really is unrelated to the market. Here the residual still held two more factors, credit and liquidity.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>You rented a car (the beta) and paid a small deposit, then lent the rest of your money to a friend who promised to pay you a bit extra (the alpha). Then the car got dented and the rental shop wanted cash right now. But your friend had lost money in the same storm and couldn't pay you back yet. The two deals were supposed to be separate, and in the storm they weren't.</p>
+    <p>
+    You rented a car (the beta) and paid a small deposit. You lent the rest of your money to a friend who promised to pay back a bit extra (the alpha). Then a storm dented the car, and the rental shop wanted cash right now. Your friend had lost money in the same storm and couldn't pay you yet. The two deals were supposed to be separate, and in the storm they weren't.
+  </p>
   </div>
 
   <h3>Where the textbook version breaks</h3>
   <p>
-    The market model treats \(\varepsilon\) as noise unrelated to \(r_m\), and treats the hedge or overlay as
-    frictionless. 2008 broke both. The residual was correlated with the market in the tail, through credit and liquidity
-    exposures that a single market factor cannot see, and the two legs had different liquidity: the beta leg settled in
-    cash daily, while the alpha leg could take months to turn into cash. A regression estimated on calm data reports a
-    clean \(\beta\) and a clean \(\alpha\) and says nothing about either problem.
+    The market model treats \(\varepsilon\) as noise unrelated to \(r_m\), and treats the hedge as free of friction. In 2008 the residual moved with the market when it mattered, through credit and liquidity. The two legs also turned into cash at different speeds: daily for the beta leg, possibly months for the alpha leg. A regression on calm data reports a clean \(\beta\) and a clean \(\alpha\), and says nothing about either problem.
   </p>
 
   <!-- DESK:START -->
   <div class="tl-verdict context" data-evidence="spread-sleeve-factor-audit" data-evidence-date="2026-09-22">
     <span class="tl-verdict-tag">Desk data: base rate</span>
-    <span><strong>Hedging out the shared currency factors on the desk's spread sleeves.</strong> The desk regressed its 2Y/10Y yield-spread FX sleeves on the factors all six USD pairs share and hedged them out. On the original backtest, neutralising raised out-of-sample Sharpe (2Y 1.02→1.33, 10Y 0.58→1.01, combined 0.98→1.36) and cut OOS vol by 60-65%; about 55% of the raw book's risk was factor risk that did not pay. The caveats came with it: in-sample is weak for every version, the OOS strength sits in the 2022-24 rate-divergence cycle, and the factor-only hedge can leave net USD in the book, so "relative value, not a dollar bet" is unconfirmed. <strong>Correction, 2026-10-17:</strong> the audit hedged the 2-year and 10-year sleeves' return streams, and the 2-year stream does not hold on point-in-time data (net Sharpe 0.09, not 1.1). The Sharpe figures below therefore inherit that problem, and the audit has not been re-run on honest data. The ledger files it as context.</span>
+    <span><strong>Hedging out the shared currency factors on the desk's spread sleeves.</strong> The desk regressed its 2Y/10Y yield-spread FX sleeves on the factors all six USD pairs share and hedged them out. On the original backtest, neutralising raised out-of-sample Sharpe (2Y 1.02→1.33, 10Y 0.58→1.01, combined 0.98→1.36) and cut OOS vol by 60-65%; about 55% of the raw book's risk was factor risk that did not pay. The caveats came with it: in-sample is weak for every version, the OOS strength sits in the 2022-24 rate-divergence cycle, and the factor-only hedge can leave net USD in the book, so "relative value, not a dollar bet" is unconfirmed. <strong>Correction, 2026-10-17:</strong> the audit hedged the 2-year and 10-year sleeves' return streams, and the 2-year stream does not hold on point-in-time data (net Sharpe 0.09, not 1.1). The Sharpe figures above therefore inherit that problem, and the audit has not been re-run on honest data. The ledger files it as context.</span>
   </div>
   <!-- DESK:END -->
 <!-- DESK:START --><div class="tl-desktool">🛠 On the desk: <a href="../../correlations.html">Correlation Lab</a> has a Factor Betas tab with each pair's beta to the dollar index, VIX and rates: the exposures to strip out before calling what is left alpha.</div><!-- DESK:END -->
@@ -487,18 +395,7 @@
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-    Institutional allocators run exactly this regression on every manager in
-    a portfolio before deciding how much to pay for what — a manager whose
-    "outperformance" is mostly beta in disguise is, in effect, an expensive
-    way to buy an index. Portable alpha overlays (isolating a proven alpha
-    stream and layering a separately-chosen beta on top, often via cheap
-    futures/swaps for the beta leg) let an allocator hold, say, bond-market
-    beta while still capturing an equity manager's genuine stock-picking
-    alpha, instead of being forced to accept the equity manager's equity
-    beta as a package deal. None of this works, though, unless the estimated
-    \(\alpha\) is a real, statistically defensible number and not an
-    accident of a lucky sample — which is exactly what the next section is
-    about.
+    Institutions run this regression on the managers they hire before deciding what to pay. A manager whose "outperformance" is mostly beta is an expensive way to buy an index. A portable alpha overlay lets an investor hold, say, bond-market beta and still use an equity manager's stock-picking alpha, instead of having to take the equity beta with it. None of this works unless the estimated \(\alpha\) is statistically real and not a lucky sample.
   </p>
 
   <div class="tl-box pitfall">
@@ -506,25 +403,18 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where alpha-beta separation goes wrong</h3>
     <ul>
-      <li><strong>Treating a noisy intercept as proven skill.</strong> A
-      positive \(\hat\alpha\) with a wide standard error (short sample, high
-      residual volatility) can easily be indistinguishable from zero — check
-      it the same way the Regression Diagnostics lesson insists on, before
-      believing it's real, and remember the Multiple Testing lesson's
-      warning if you screened many managers/strategies to find this one.</li>
-      <li><strong>Beta instability.</strong> The \(\hat\beta\) estimated over
-      the last two years may not be today's true exposure — markets and
-      strategies both drift. A hedge sized to a stale beta under- or
-      over-hedges; the Kalman Filter lesson's adaptive-estimate idea is the
-      principled fix, not re-running the same fixed-window regression forever.</li>
-      <li><strong>Survivorship/backtest inflation.</strong> A strategy's
-      historical "alpha" measured only over its own backtest, on the data it
-      was built on, is exactly the in-sample-vs-OOS trap this whole site's
-      house discipline exists to catch.</li>
-      <li><strong>Hedging isn't free.</strong> Shorting the beta leg carries
-      real financing/borrow costs and slippage — the "pure alpha" stream
-      that's actually deliverable is the theoretical alpha minus those
-      costs, not the raw regression intercept.</li>
+      <li>
+    <strong>Treating a noisy intercept as proven skill.</strong> With a short or bumpy record, a positive \(\hat\alpha\) can be indistinguishable from zero. Check its standard error, as in the Regression Diagnostics lesson. If you screened many managers to find this one, read the Multiple Testing lesson too.
+  </li>
+      <li>
+    <strong>Assuming beta stays put.</strong> The \(\hat\beta\) of the last two years may not be today's. A hedge sized to an old beta is too big or too small. The Kalman Filter lesson shows an estimate that adapts.
+  </li>
+      <li>
+    <strong>Believing backtest alpha.</strong> "Alpha" measured on the same data the strategy was built on is usually flattering. Judge it on data the strategy has not seen.
+  </li>
+      <li>
+    <strong>Forgetting that hedging costs money.</strong> The short has financing costs, borrow costs and slippage. The alpha you can actually collect is the regression intercept minus those costs.
+  </li>
     </ul>
   </div>
 
@@ -544,31 +434,65 @@
   <div class="tl-section-mark"><span>Section 05</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Every return stream is beta plus alpha.</strong> \(r_i - r_f = \alpha_i + \beta_i(r_m - r_f) + \varepsilon\) — regress excess returns on the market's excess returns to split the two apart.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Beta is cheap; alpha is what's worth paying for.</strong> Beta can be bought directly with an index future or ETF — no skill required. Alpha is the residual left over after that's subtracted.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Beta is hedgeable.</strong> Short the market/factor sized to the estimated β and the β terms cancel, leaving (in expectation) just α plus noise — a market-neutral version of the same strategy.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>"Portable alpha" means alpha severed from any one beta.</strong> Once hedged market-neutral, the isolated alpha stream can sit on top of any beta exposure you actually want — or none at all.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>This is a repackaging technique, not a source of edge.</strong> It only works once a genuine, statistically real alpha already exists — check the intercept's standard error before trusting it.</span></div>
-    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>The residual can hide betas the regression never saw (2008).</strong> Portable alpha programmes lost on the futures beta leg and on the "alpha" leg at once, because the alpha carried credit and liquidity risk and could not be cashed while margin calls came daily.<!-- DESK:START --> On this desk, hedging out shared currency factors raised the spread sleeves' OOS Sharpe (combined 0.98→1.36), but a pending correction keeps "relative value, not a dollar bet" unconfirmed, and the 2-year stream it hedged did not hold on point-in-time data.<!-- DESK:END --></span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Hedging isn't free.</strong> Shorting the beta leg carries real financing/borrow costs and slippage, and a hedge sized to a stale, drifted β under- or over-hedges the true current exposure.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Every return is beta plus alpha, plus noise.</strong> \(r_i - r_f = \alpha_i + \beta_i(r_m - r_f) + \varepsilon\). A regression splits them.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Beta is cheap; alpha is what is worth paying for.</strong> An index future gives you beta with no skill.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Beta can be hedged.</strong> Short β units of the market and, on average, only alpha plus noise is left.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>"Portable" alpha is not tied to one market.</strong> Once hedged, it can sit on top of any exposure, or none.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>This repackages an edge; it does not create one.</strong> Check the alpha's standard error before you trust it.</span>
+  </div>
+    <div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>The residual can hide betas the regression never saw.</strong> In 2008 the "alpha" carried credit and liquidity risk, lost alongside the futures leg, and could not be cashed while margin calls came daily.<!-- DESK:START --> On this desk, hedging out shared currency factors raised the spread sleeves' OOS Sharpe (combined 0.98→1.36), but a pending correction keeps "relative value, not a dollar bet" unconfirmed, and the 2-year stream it hedged did not hold on point-in-time data.<!-- DESK:END --></span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Hedging is not free, and beta drifts.</strong> Allow for costs, and do not size the hedge to an old β.</span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 06</span></div>
   <h2>Self-test</h2>
-  <details class="tl-quiz"><summary>Q1. Why is beta described as "cheap" and alpha as "the part worth paying for"?</summary><div class="tl-answer">Beta is exposure to something you could buy directly yourself, at low cost, with an index future or ETF — no manager skill required to obtain it. Alpha is the residual return left over after that easily-purchased exposure has been subtracted out; if it's real, it represents something a passive position couldn't have given you, which is what a fee is actually paying for.</div></details>
-  <details class="tl-quiz"><summary>Q2. In the market-model regression, what does the slope represent and what does the intercept represent?</summary><div class="tl-answer">The slope (β) represents systematic/market exposure — how many units of the market's risk one unit of the strategy carries. The intercept (α) represents the average return left over after that market exposure's contribution has been subtracted out period by period — the "Jensen's alpha."</div></details>
-  <details class="tl-quiz"><summary>Q3. How would you actually hedge out a strategy's beta in practice?</summary><div class="tl-answer">Take a short position in the market/factor (e.g. an index future) sized to the estimated β times the strategy's notional. If β=1.2, short 1.2 units of market notional per unit of the strategy — the two β(r_m − r_f) terms cancel in expectation, leaving roughly the alpha plus noise.</div></details>
-  <details class="tl-quiz"><summary>Q4. Why does the worked example's 20% return NOT mean the manager showed 20% worth of skill?</summary><div class="tl-answer">Because 13.2 percentage points of that return are explained purely by carrying 1.2x the market's own excess return (β × market excess return) — exposure anyone could buy directly and cheaply. Only the roughly 2% left over after removing that market contribution (and the risk-free rate) is the manager's own, harder-to-replicate contribution.</div></details>
-  <details class="tl-quiz"><summary>Q5. What makes portable alpha "portable"?</summary><div class="tl-answer">Once a genuine alpha stream is hedged market-neutral (its beta removed), it is no longer tied to any one specific market's exposure — it can be paired with a completely different, separately-chosen beta exposure (or none at all), which is what "portable" means here.</div></details>
-  <details class="tl-quiz"><summary>Q6. Why is beta instability a real practical problem, not just a theoretical footnote?</summary><div class="tl-answer">A hedge is sized using an estimated β from historical data, but the true exposure can drift over time as markets or the strategy itself change. If the hedge is sized to a stale β, the position ends up under- or over-hedged relative to its actual current market exposure, reintroducing exactly the beta risk the hedge was meant to remove.</div></details>
+  <details class="tl-quiz"><summary>Q1. Why is beta described as "cheap" and alpha as "the part worth paying for"?</summary><div class="tl-answer">
+    Beta is exposure you could buy yourself, at low cost, with an index future or ETF. No skill is needed. Alpha is the return left after that is subtracted. If it is real, a passive position could not have given it to you, and that is what a fee should pay for.
+  </div></details>
+  <details class="tl-quiz"><summary>Q2. In the market-model regression, what does the slope represent and what does the intercept represent?</summary><div class="tl-answer">
+    The slope (β) is market exposure: how many units of the market's risk one unit of the strategy carries. The intercept (α) is the average return left after the market's part is subtracted. It is often called "Jensen's alpha".
+  </div></details>
+  <details class="tl-quiz"><summary>Q3. How would you actually hedge out a strategy's beta in practice?</summary><div class="tl-answer">
+    Short the market, for example with an index future, in a size of β times the strategy's position. If β=1.2, short 1.2 units of market per unit of strategy. The two β(r_m − r_f) terms cancel on average, leaving roughly alpha plus noise.
+  </div></details>
+  <details class="tl-quiz"><summary>Q4. Why does the worked example's 20% return NOT mean the manager showed 20% worth of skill?</summary><div class="tl-answer">
+    Because 13.2 percentage points came from carrying 1.2 times the market's excess return, which anyone could buy cheaply, and another 4 points were the risk-free rate. Only roughly 2% is the manager's own contribution. The last 0.8% was that year's noise.
+  </div></details>
+  <details class="tl-quiz"><summary>Q5. What makes portable alpha "portable"?</summary><div class="tl-answer">
+    Once the beta is hedged out, the alpha is no longer tied to the market it was earned in. You can combine it with a different beta that you choose separately, or with none at all.
+  </div></details>
+  <details class="tl-quiz"><summary>Q6. Why is beta instability a real practical problem, not just a theoretical footnote?</summary><div class="tl-answer">
+    The hedge is sized with a β estimated from the past, and the true β can drift as the market or the strategy changes. A hedge based on an old β is too big or too small, so some of the market risk you meant to remove comes back.
+  </div></details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>William F. Sharpe "Capital Asset Prices: A Theory of Market Equilibrium under Conditions of Risk" (1964) — the CAPM, the theoretical foundation for the market-model regression used throughout this lesson.</li>
-    <li>Michael C. Jensen "The Performance of Mutual Funds in the Period 1945-1964" (1968, <em>Journal of Finance</em>) — the paper that introduced the regression-intercept measure now universally called "Jensen's alpha."</li>
-    <li>Eugene Fama &amp; Kenneth French's multi-factor extensions of the single-index model (size, value, and later factors) — a natural next step once a single market factor isn't enough to explain a strategy's beta exposure; not covered in depth here, but the same regression logic generalizes directly to a multiple-regression factor model, as in the Regression Analysis Course Notes' Lesson 05.</li>
-    <li>Portable alpha as an institutional overlay technique is widely documented in practitioner asset-allocation literature; treat any specific implementation's track record with the same OOS skepticism this whole site applies to everything else.</li>
+    <li>
+    William F. Sharpe "Capital Asset Prices: A Theory of Market Equilibrium under Conditions of Risk" (1964): the CAPM, the theory behind the market-model regression.
+  </li>
+    <li>
+    Michael C. Jensen "The Performance of Mutual Funds in the Period 1945-1964" (1968, <em>Journal of Finance</em>): introduced the regression intercept now called "Jensen's alpha".
+  </li>
+    <li>
+    Eugene Fama &amp; Kenneth French's multi-factor extensions of the single-index model (size, value, and later factors): the next step when one market factor is not enough. The same regression with more factors is in the Regression Analysis Course Notes' Lesson 05.
+  </li>
+    <li>
+    Portable alpha as an institutional overlay is widely documented in practitioner asset-allocation literature. Treat any one programme's track record with care unless it is out of sample.
+  </li>
   </ul>
   </details>
 

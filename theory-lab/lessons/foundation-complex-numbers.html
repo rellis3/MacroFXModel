@@ -17,13 +17,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Foundation Mathematics · Lesson 3 of 5</div>
   <h1 class="tl-title">Complex Numbers</h1>
-  <p class="tl-dek">\(i=\sqrt{-1}\), the complex plane, and Euler's formula — the number system that quietly powers Fourier analysis and characteristic-function option pricing later in this curriculum.</p>
+  <p class="tl-dek">
+    A number whose square is \(-1\), the plane it lives on, and Euler's formula. You will need all three for Fourier analysis and for some kinds of option pricing.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT<!-- DESK:START --> — not built or tested in this repo<!-- DESK:END --></span>
-    <span>~19 min read</span>
+    <span>~15 min read</span>
     <span>Prereqs: Trigonometry, Logarithms &amp; Exponentials</span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -40,13 +41,25 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>\(i\) is defined as a number satisfying \(i^2=-1\) — nothing more mysterious than extending the number system so that "the square root of a negative number" has an answer.</li>
-      <li>A complex number \(z=a+bi\) has a <strong>real part</strong> \(a\) and an <strong>imaginary part</strong> \(b\) (both ordinary real numbers) and can be plotted as a point \((a,b)\) on the <strong>complex plane</strong> — horizontal axis real, vertical axis imaginary.</li>
-      <li>The <strong>modulus</strong> \(|z|=\sqrt{a^2+b^2}\) is the point's distance from the origin (just Pythagoras); the <strong>argument</strong> \(\theta\) is the angle that point makes with the positive real axis — exactly the polar coordinates from the previous lesson's unit circle.</li>
-      <li><strong>Euler's formula</strong>, \(e^{i\theta}=\cos\theta+i\sin\theta\), fuses the natural exponential with sine and cosine into one identity — it can be motivated by plugging \(i\theta\) into the (infinite-series) definition of \(e^x\) and watching it split cleanly into the separate series for \(\cos\theta\) and \(\sin\theta\).</li>
-      <li>Setting \(\theta=\pi\) gives <strong>Euler's identity</strong>, \(e^{i\pi}+1=0\) — routinely called the most beautiful equation in mathematics for linking five fundamental constants (\(0,1,e,i,\pi\)) in one line.</li>
-      <li>Complex numbers matter in quantitative finance chiefly through <strong>characteristic functions</strong> (used in Fourier-based option pricing) and the <strong>Fourier Transform</strong> itself, both covered properly in later lessons this one sets up.</li>
-      <li><strong>How it reached trading:</strong> through the characteristic function, which let Heston (1993) price options under stochastic volatility and Carr and Madan (1999) price a whole strike grid at once with the fast Fourier transform.</li>
+      <li>
+    \(i\) is a number with \(i^2=-1\). It gives "the square root of a negative number" an answer.
+  </li>
+      <li>
+    A complex number \(z=a+bi\) has a <strong>real part</strong> \(a\) and an <strong>imaginary part</strong> \(b\), both ordinary numbers. Plot it as the point \((a,b)\) on the <strong>complex plane</strong>.
+  </li>
+      <li>
+    The <strong>modulus</strong>, \(|z|=\sqrt{a^2+b^2}\), is the point's distance from the origin. The <strong>argument</strong>, \(\theta\), is its angle from the positive real axis.
+  </li>
+      <li>
+    <strong>Euler's formula</strong>, \(e^{i\theta}=\cos\theta+i\sin\theta\), joins the exponential to sine and cosine: it describes a point going round a circle.
+  </li>
+      <li>
+    Put in \(\theta=\pi\) and you get <strong>Euler's identity</strong>, \(e^{i\pi}+1=0\).
+  </li>
+      
+      <li>
+    <strong>In trading:</strong> complex numbers arrive through the characteristic function. It let Heston (1993) price options when volatility itself moves, and let Carr and Madan (1999) price a whole grid of strikes at once.
+  </li>
     </ul>
   </div>
 
@@ -113,41 +126,37 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    Complex numbers can look like a detour — a made-up number whose square is
-    negative, introduced for no obvious reason. The honest reason to learn
-    them here is entirely forward-looking: several genuinely important tools
-    later in this curriculum are built directly on top of the machinery this
-    page introduces. Characteristic-function methods for pricing options
-    (a major alternative to solving a pricing formula directly) work by
-    transforming a probability distribution into a complex-valued function and
-    manipulating that instead — a technique that is opaque without this page's
-    vocabulary. The Fourier Transform, covered properly in a later Signal
-    Processing lesson, decomposes a signal into a sum of oscillations using
-    exactly the sine/cosine-and-exponential fusion this page derives. Neither
-    of those tools makes sense read cold; both make sense immediately once
-    \(i\), the complex plane, and Euler's formula are already comfortable.
+    Complex numbers can look like a detour. You learn them here because two later tools are built on them. One prices options using a complex-valued version of a probability distribution. The other, the Fourier Transform, splits a signal into waves. Both are hard to follow cold, and much easier once \(i\), the complex plane and Euler's formula feel familiar.
   </p>
 
   <div class="tl-icard-grid">
     <div class="tl-icard">
       <div class="tl-icon-badge blue">📡</div>
       <h4>The Fourier Transform, later in this curriculum</h4>
-      <p>Decomposes a signal into oscillating components using \(e^{i\theta}\) directly — this page's Euler's formula is the notation that makes that decomposition compact.</p>
+      <p>
+    Splits a signal into waves. Each wave is written with \(e^{i\theta}\), so Euler's formula keeps the notation short.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">💹</div>
       <h4>Characteristic-function option pricing</h4>
-      <p>A major family of option-pricing techniques transforms a return distribution into a complex-valued "characteristic function" and prices options by manipulating that function instead of the distribution directly.</p>
+      <p>
+    Turns a distribution of returns into a complex-valued "characteristic function", and prices options from that instead.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">〰️</div>
       <h4>The previous lesson's unit circle</h4>
-      <p>The complex plane's polar form, \(re^{i\theta}\), is literally the unit-circle picture from the previous lesson, generalized to any radius \(r\), not just 1.</p>
+      <p>
+    The previous lesson's circle had radius 1. The polar form \(re^{i\theta}\) is the same picture with any radius \(r\).
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge amber">➗</div>
       <h4>Taylor series, covered in Calculus for Finance</h4>
-      <p>Euler's formula is properly derived by substituting \(i\theta\) into the Taylor series for \(e^x\) — this curriculum's Calculus for Finance lesson (Deeper Foundations) builds that machinery from scratch; this page previews the destination.</p>
+      <p>
+    Euler's formula comes from a series for \(e^x\). The Calculus for Finance lesson builds that series from scratch; this page is a preview.
+  </p>
     </div>
   </div>
 
@@ -156,39 +165,26 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>A number system extended so that every equation has an answer</h3>
     <p>
-      Ordinary ("real") numbers can't answer the question "what number, squared,
-      gives \(-1\)?" — every real number squared is zero or positive, no
-      exceptions. Rather than declaring the question unanswerable and moving
-      on, mathematicians did what's done throughout the history of number
-      systems whenever an operation has no answer within the current system:
-      invent a new kind of number that has one, and check that the new system
-      still behaves sensibly. Negative numbers were invented so subtraction
-      always has an answer (\(3-5\) needed one); fractions were invented so
-      division always has an answer. \(i\), defined by \(i^2=-1\), is the same
-      move applied to square roots of negative numbers.
-    </p>
+    What number, squared, gives \(-1\)? No ordinary ("real") number does, because every real square is zero or positive. Mathematicians have met this kind of gap before. Negative numbers were invented so that \(3-5\) has an answer. Fractions were invented so that division has one. \(i\) does the same job for square roots of negative numbers.
+  </p>
     <p>
-      Once \(i\) exists, a whole new family of numbers exists alongside it:
-      combinations like \(3+4i\), with an ordinary ("real") part and an "\(i\)"
-      ("imaginary") part. These aren't abstract nonsense with no
-      representation — they plot perfectly naturally as points on a
-      two-dimensional plane, the real part along one axis and the imaginary
-      part along the other, the exact same way an ordered pair \((x,y)\)
-      plots on an ordinary graph. "Imaginary" is a historical label, not a
-      judgment that these numbers are less real or less useful than the
-      numbers you already knew — they turn out to be exactly the right tool
-      for describing rotation, oscillation, and waves, which is precisely why
-      they show up in Fourier analysis and option pricing later on.
-    </p>
+    With \(i\) you can build numbers such as \(3+4i\), with an ordinary part and an "\(i\)" part. They plot as points on a flat plane, just as \((x,y)\) does on a graph. "Imaginary" is only an old label. These numbers are the right tool for describing rotation and waves, which is why they turn up in Fourier analysis and option pricing.
+  </p>
   </div>
 
   <div class="tl-origin">
     <div class="tl-origin-label">How it reached trading</div>
     <h3>Pricing an option when the model has no formula</h3>
     <div class="tl-origin-who">Characteristic functions · Heston, 1993 — Carr &amp; Madan, 1999</div>
-    <p>Black–Scholes has a closed-form price because its model has a simple, known distribution of returns. Models closer to real markets, with volatility that moves or prices that jump, usually have no usable density, so pricing them meant slow Monte Carlo simulation or numerical PDE solvers: too slow to fit a model to a whole volatility surface every time the market moved.</p>
-    <p>Steven Heston's 1993 stochastic-volatility model sidestepped this. Its characteristic function, \(E[e^{iuX}]\), is known in closed form even though the density is not, and Heston recovered option prices from it by Fourier inversion. In 1999 Peter Carr and Dilip Madan showed how to use the fast Fourier transform to price a whole grid of strikes in one pass.</p>
-    <p>Characteristic-function pricing is now the standard way stochastic-volatility and jump models (Heston, Bates, variance gamma) are calibrated to a quoted surface. The arithmetic is complex in the middle and the price comes out real, the pattern Bombelli first used in 1572 when complex numbers appeared in solving cubic equations.</p>
+    <p>
+    Black–Scholes gives option prices from a formula, because its model has a simple, known distribution of returns. In models closer to real markets, volatility moves or prices jump, and there is usually no usable formula for the distribution. Pricing them meant slow simulation or slow numerical methods: too slow to refit a model every time the market moved.
+  </p>
+    <p>
+    Steven Heston's 1993 model, where volatility moves at random, found a way round. Its characteristic function, \(E[e^{iuX}]\), has a known formula even though its distribution does not. Heston got option prices back from it with a Fourier inversion. In 1999 Peter Carr and Dilip Madan used the fast Fourier transform to price a whole grid of strikes in one pass.
+  </p>
+    <p>
+    This is now the standard way to fit moving-volatility and jump models (Heston, Bates, variance gamma) to quoted option prices. The working is complex in the middle and the price comes out real. Bombelli first used that pattern in 1572, on cubic equations.
+  </p>
     <div class="tl-role">
       <div class="tl-role-stages">
         <span class="tl-role-stage">Data</span><span class="tl-role-stage on">Model</span><span class="tl-role-stage">Signal</span><span class="tl-role-stage">Test</span><span class="tl-role-stage">Size &amp; risk</span><span class="tl-role-stage">Execute</span>
@@ -236,31 +232,20 @@
     \[ i^2 = -1 \qquad\text{equivalently}\qquad i = \sqrt{-1} \]
   </div>
   <p>
-    A <strong>complex number</strong> \(z\) is written \(z = a + bi\), where
-    \(a\) and \(b\) are ordinary real numbers. \(a\) is called the <strong>real
-    part</strong> of \(z\), written \(\text{Re}(z)\); \(b\) is the
-    <strong>imaginary part</strong>, written \(\text{Im}(z)\) — note \(b\)
-    itself is a real number; it's the coefficient multiplying \(i\), not "an
-    imaginary number" in its own right.
+    A <strong>complex number</strong> is written \(z = a + bi\). \(a\) is the <strong>real part</strong>, \(\text{Re}(z)\). \(b\) is the <strong>imaginary part</strong>, \(\text{Im}(z)\). Both are ordinary real numbers. In \(3+4i\) the imaginary part is 4, not \(4i\).
   </p>
-  <div class="tl-math">
-    \[ z = a + bi \qquad \text{Re}(z) = a \qquad \text{Im}(z) = b \]
-  </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>a</code><span>the real part — an ordinary real number</span></div>
-    <div class="tl-eq-chip c2"><code>b</code><span>the imaginary part — also an ordinary real number, multiplying \(i\)</span></div>
-    <div class="tl-eq-chip c3"><code>i</code><span>the imaginary unit, satisfying \(i^2=-1\)</span></div>
-  </div>
+
   <p>
-    Complex numbers add and multiply like ordinary algebraic expressions, with
-    one extra rule: whenever \(i^2\) appears, replace it with \(-1\).
+    Add and multiply them as in ordinary algebra, with one extra rule: wherever \(i^2\) appears, write \(-1\).
   </p>
   <div class="tl-steps">
     <div class="tl-step">
       <div class="tl-step-num">1</div>
       <div class="tl-step-body">
         <h4>Addition</h4>
-        <p>Add real parts together and imaginary parts together, separately:</p>
+        <p>
+    Add the real parts, then add the imaginary parts:
+  </p>
         <div class="tl-math">\[ (a+bi) + (c+di) = (a+c) + (b+d)i \]</div>
       </div>
     </div>
@@ -268,44 +253,25 @@
       <div class="tl-step-num">2</div>
       <div class="tl-step-body">
         <h4>Multiplication</h4>
-        <p>Expand like any two brackets, then simplify \(i^2\) to \(-1\):</p>
+        <p>
+    Expand the brackets, then replace \(i^2\) with \(-1\):
+  </p>
         <div class="tl-math">\[ (a+bi)(c+di) = ac + adi + bci + bdi^2 = (ac-bd) + (ad+bc)i \]</div>
       </div>
     </div>
   </div>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Think of \(i\) as a special ingredient: it's the answer to a question every regular number fails — "what number, times itself, makes negative one?" A complex number like \(3+4i\) is just two numbers glued together, a regular part and an \(i\) part, kept separate like apples and oranges — you add apples to apples and oranges to oranges.</p>
-  </div>
-
   <h3>The complex plane, modulus, and argument</h3>
   <p>
-    Plot a complex number \(z=a+bi\) as the point \((a,b)\) on a
-    two-dimensional plane — the horizontal axis is the real part, the vertical
-    axis is the imaginary part. This is the <strong>complex plane</strong> (or
-    Argand plane). Two natural quantities describe that point using the same
-    polar-coordinate idea as the unit circle in the previous lesson:
+    Plot \(z=a+bi\) as the point \((a,b)\): real part across, imaginary part up. This is the <strong>complex plane</strong>. You can then describe the point by its distance from the origin and its direction, measured anticlockwise from the positive real axis:
   </p>
   <div class="tl-formula-parts">
     <div class="tl-fp blue"><div class="tl-fp-term">|z| = √(a²+b²)</div><div class="tl-fp-name">Modulus</div><div class="tl-fp-desc">The point's straight-line distance from the origin — Pythagoras' theorem</div></div>
     <div class="tl-fp amber"><div class="tl-fp-term">θ = arg(z)</div><div class="tl-fp-name">Argument</div><div class="tl-fp-desc">The angle the point makes with the positive real axis, measured counterclockwise</div></div>
   </div>
-  <div class="tl-math">
-    \[ |z| = \sqrt{a^2+b^2} \qquad\qquad \theta = \arg(z) = \tan^{-1}\!\left(\frac{b}{a}\right)\ \text{(adjusted for the correct quadrant)} \]
-  </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>|z|</code><span>modulus — always a non-negative real number, the "size" of \(z\)</span></div>
-    <div class="tl-eq-chip c2"><code>θ</code><span>argument — an angle, usually in radians, describing \(z\)'s direction from the origin</span></div>
-    <div class="tl-eq-chip c4"><code>tan⁻¹</code><span>the inverse tangent — needs a quadrant check since \(\tan\) repeats every \(\pi\), not \(2\pi\)</span></div>
-  </div>
+
   <p>
-    This gives two equivalent ways to describe the same complex number:
-    <strong>rectangular form</strong> \(a+bi\) (real and imaginary parts), or
-    <strong>polar form</strong>, describing the same point by its distance
-    \(|z|\) and direction \(\theta\) from the origin instead. Converting
-    between them uses exactly the unit-circle relationship from the previous
-    lesson, scaled by the modulus:
+    To get the angle, use the inverse tangent, \(\tan^{-1}(b/a)\), then check which quarter of the plane the point is in. The inverse tangent only knows the ratio \(b/a\), so it cannot tell a point from the one directly opposite. If \(a\) is negative, add or subtract 180° (\(\pi\) radians). So every complex number has a <strong>rectangular form</strong>, \(a+bi\), and a <strong>polar form</strong>, distance plus angle. To go back from polar to rectangular:
   </p>
   <div class="tl-math">
     \[ a = |z|\cos\theta \qquad\qquad b = |z|\sin\theta \]
@@ -313,62 +279,35 @@
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>If you drop a pin on a map, you can describe where it landed two ways: "go 3 blocks east and 4 blocks north" (that's the real and imaginary parts), or "walk 5 blocks in this exact direction" (that's the modulus and the angle). Both describe the very same spot — they're just two different sets of directions to get there.</p>
+    <p>
+    Drop a pin on a map. You can say "3 blocks east and 4 blocks north" (the real and imaginary parts) or "walk 5 blocks in this direction" (the modulus and the angle). Both lead to the same spot.
+  </p>
   </div>
 
   <h3>Euler's formula</h3>
   <p>
-    <strong>Euler's formula</strong> states that raising \(e\) to an imaginary
-    power produces exactly a point on a circle:
+    <strong>Euler's formula</strong> says that \(e\) raised to an imaginary power is a point on a circle of radius 1, at angle \(\theta\):
   </p>
   <div class="tl-math">
     \[ e^{i\theta} = \cos\theta + i\sin\theta \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>e^{iθ}</code><span>\(e\) raised to a purely imaginary power \(i\theta\)</span></div>
-    <div class="tl-eq-chip c2"><code>cos θ + i sin θ</code><span>a complex number of modulus exactly 1, at angle \(\theta\) — a point on the unit circle</span></div>
-  </div>
+  
   <p>
-    This is a genuinely surprising fusion: the left side is built from the
-    natural exponential (continuous growth, from the previous lesson); the
-    right side is built from sine and cosine (rotation around a circle, also
-    from the previous lesson). Euler's formula says these are, in a precise
-    sense, the same object.
+    This is surprising. In the previous lesson \(e^x\) meant steady growth, while sine and cosine meant going round a circle. Euler's formula ties the two together. A complex number at distance \(|z|\) and angle \(\theta\) can now be written in one short piece: \(|z|\,e^{i\theta}\).
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Euler's formula is like finding out that two toys you thought were completely different — a toy car that just drives straight ahead, always growing faster (that's \(e^x\)), and a spinning top that goes round and round in a circle (that's cosine and sine) — are secretly built from the exact same gears underneath.</p>
-  </div>
 
   <div class="tl-box intuition">
     <div class="tl-icon-badge blue">💡</div>
     <div class="tl-box-label">Where it comes from — the Taylor-series sketch</div>
     <p>
-      A fuller treatment lives in this curriculum's Calculus for Finance
-      lesson (Deeper Foundations), but the shape of the argument is worth previewing now. \(e^x\),
-      \(\cos\theta\), and \(\sin\theta\) can each be written as an infinite sum
-      of powers of their input (a <strong>Taylor series</strong> — a way of
-      building an analytic function, such as \(e^x\), \(\sin\) or \(\cos\),
-      out of nothing but additions, multiplications, and powers):
-    </p>
+    The build-up above shows the argument; the Calculus for Finance lesson (Deeper Foundations) does it in full. \(e^x\), \(\cos\theta\) and \(\sin\theta\) can each be written as an endless sum of powers, called a <strong>Taylor series</strong>. For \(e^x\) it is:
+  </p>
     <div class="tl-math">
       \[ e^x = 1 + x + \frac{x^2}{2!} + \frac{x^3}{3!} + \frac{x^4}{4!} + \cdots \]
     </div>
     <p>
-      Substitute \(x = i\theta\) into that series. Because \(i^2=-1\),
-      \(i^3=-i\), \(i^4=1\), and then the pattern repeats every four powers,
-      every <em>even</em>-numbered term in the resulting series comes out real
-      (no leftover \(i\)), and every <em>odd</em>-numbered term comes out
-      purely imaginary (one leftover factor of \(i\)). Collecting the real
-      terms reproduces, term for term, the Taylor series for \(\cos\theta\);
-      collecting the imaginary terms (after factoring out the shared \(i\))
-      reproduces, term for term, the Taylor series for \(\sin\theta\). That
-      split is exactly Euler's formula, \(e^{i\theta} =
-      \cos\theta+i\sin\theta\) — not an arbitrary coincidence, but a direct
-      consequence of what happens when \(i\)'s repeating powers are substituted
-      into the same series that defines \(e^x\) for ordinary real inputs.
-    </p>
+    Put in \(x = i\theta\). The powers of \(i\) repeat every four steps: \(i\), \(-1\), \(-i\), \(1\). So the <em>even</em> powers come out real, and the <em>odd</em> powers each keep one \(i\). The real terms add up to the series for \(\cos\theta\). The \(i\) terms add up to \(i\) times the series for \(\sin\theta\). That is Euler's formula.
+  </p>
   </div>
 
   <h3>Euler's identity</h3>
@@ -379,29 +318,18 @@
   <div class="tl-math">
     \[ e^{i\pi} = \cos\pi + i\sin\pi = -1 + i(0) = -1 \]
   </div>
-  <p>Rearranged by adding 1 to both sides, this becomes <strong>Euler's identity</strong>:</p>
+  <p>
+    Add 1 to both sides for <strong>Euler's identity</strong>:
+  </p>
   <div class="tl-math">
     \[ e^{i\pi} + 1 = 0 \]
-  </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>e</code><span>Euler's number ≈ 2.71828 — from continuous growth</span></div>
-    <div class="tl-eq-chip c2"><code>i</code><span>the imaginary unit, \(i^2=-1\)</span></div>
-    <div class="tl-eq-chip c3"><code>π</code><span>pi ≈ 3.14159 — from circles and rotation</span></div>
-    <div class="tl-eq-chip c4"><code>1, 0</code><span>the multiplicative and additive identities of ordinary arithmetic</span></div>
-  </div>
-  <div class="tl-solid blue">
-    Five of the most important constants in mathematics — \(0\), \(1\), \(e\),
-    \(i\), and \(\pi\) — each arising from a completely separate area (counting,
-    growth, imaginary numbers, circles) appear together in one short, exact
-    equation. That's the entire reason it's so often singled out as
-    remarkable: not that it's useful on its own for this curriculum's purposes,
-    but that it's a genuine, surprising confirmation that these apparently
-    unrelated ideas are deeply connected underneath.
   </div>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Mathematicians love \(e^{i\pi}+1=0\) because it's like discovering that five of your favorite, totally different toys — one from the growing shelf, one from the circle shelf, one from the counting shelf — all snap together perfectly into one tiny box, with nothing left over and nothing missing.</p>
+    <p>
+    Five famous numbers fit into one short line. \(e\) comes from growth, \(\pi\) from circles, \(i\) from the square root of \(-1\), and 0 and 1 from counting. It is like finding that five toys from different shelves snap together into one box, with nothing left over.
+  </p>
   </div>
 
   <div class="tl-symbols"><table>
@@ -436,18 +364,24 @@
       <div class="tl-control">
         <div class="tl-control-head"><span>Argument θ</span><span class="tl-live" id="cn-theta-val">θ = 0.00 rad (0°)</span></div>
         <input type="range" id="cn-theta-slider" min="0" max="628" step="1" value="0">
-        <div class="tl-hint">Drag to rotate the point around the circle. Modulus stays fixed at \(|z|=1.2\) (scaled for the chart); the real part (purple, cosine) and imaginary part (amber, sine) trace out exactly the unit-circle relationship from the previous lesson.</div>
+        <div class="tl-hint">
+    Drag to move the point round the circle. Its distance stays at \(|z|=1.2\). The real part (purple) follows cosine and the imaginary part (amber) follows sine.
+  </div>
       </div>
     </div>
     <div class="tl-readout">Rectangular: <b id="cn-rect-val">a + bi = 1.20 + 0.00i</b> · Polar: <b id="cn-polar-val">1.20 · e^(i·0.00)</b></div>
-    <div class="tl-chart-caption">The blue radius is the modulus \(|z|\) (fixed length here); the green arc is the argument \(\theta\); the purple dashed segment is the real part \(a=|z|\cos\theta\); the amber dashed segment is the imaginary part \(b=|z|\sin\theta\). Every point on this circle is \(|z|\,e^{i\theta}\) for some \(\theta\) — polar form made visible.</div>
+    <div class="tl-chart-caption">
+    The blue line is the modulus \(|z|\) and the green arc is the argument \(\theta\). The purple dashes are the real part, \(a=|z|\cos\theta\). The amber dashes are the imaginary part, \(b=|z|\sin\theta\). Every point on this circle is \(|z|\,e^{i\theta}\) for some \(\theta\).
+  </div>
   </div>
 
   <div class="tl-box example">
     <div class="tl-icon-badge purple">🧮</div>
     <div class="tl-box-label">Worked example</div>
     <h3>Converting between rectangular and polar form, and evaluating \(e^{i\pi}\)</h3>
-    <p><strong>Part 1 — rectangular to polar.</strong> Convert \(z = 3+4i\) to polar form.</p>
+    <p>
+    <strong>Part 1: rectangular to polar.</strong> Convert \(z = 3+4i\).
+  </p>
     <div class="tl-steps">
       <div class="tl-step">
         <div class="tl-step-num">1</div>
@@ -461,7 +395,9 @@
         <div class="tl-step-body">
           <h4>Compute the argument</h4>
           <div class="tl-math">\[ \theta = \tan^{-1}\!\left(\frac{4}{3}\right) \approx 0.9273\text{ rad} \approx 53.13° \]</div>
-          <p>(Both \(a=3\) and \(b=4\) are positive, so the point sits in the first quadrant and no adjustment to the raw \(\tan^{-1}\) result is needed.)</p>
+          <p>
+    Both parts are positive, so the point is in the first quadrant and the angle needs no adjustment.
+  </p>
         </div>
       </div>
       <div class="tl-step">
@@ -469,19 +405,21 @@
         <div class="tl-step-body">
           <h4>Write the polar form</h4>
           <div class="tl-math">\[ z = 5\,e^{i\cdot0.9273} = 5(\cos 53.13° + i\sin 53.13°) \]</div>
-          <p>Check: \(5\cos(53.13°)\approx5(0.6)=3\) and \(5\sin(53.13°)\approx5(0.8)=4\) — recovers the original \(3+4i\).</p>
+          <p>
+    Check: \(5\cos(53.13°)\approx5(0.6)=3\) and \(5\sin(53.13°)\approx5(0.8)=4\). That gives back \(3+4i\).
+  </p>
         </div>
       </div>
     </div>
-    <p><strong>Part 2 — evaluating \(e^{i\pi}\).</strong> Apply Euler's formula directly with \(\theta=\pi\):</p>
+    <p>
+    <strong>Part 2: evaluate \(e^{i\pi}\).</strong> Put \(\theta=\pi\) into Euler's formula:
+  </p>
     <div class="tl-math">
       \[ e^{i\pi} = \cos\pi + i\sin\pi = (-1) + i(0) = -1 \]
     </div>
     <p>
-      Adding 1 to both sides gives Euler's identity, \(e^{i\pi}+1=0\) — the
-      same result derived in Section 2, now reached by direct substitution
-      rather than by rearranging.
-    </p>
+    On the plane, that is half a turn round the circle, from \(1\) to \(-1\).
+  </p>
   </div>
 
   <div class="tl-fade">
@@ -506,11 +444,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>Rectangular to polar, live — change the real or imaginary part</h3>
     <p>
-      Starts on the worked example's exact numbers, \(z=3+4i\). Edit either
-      part and the modulus \(|z|\) and argument \(\theta\) recalculate
-      instantly (using a two-argument arctangent under the hood, so the
-      quadrant is always handled correctly — see the pitfall named below).
-    </p>
+    Starts on the worked example, \(z=3+4i\). Change either part and the modulus and argument update. The quadrant is handled for you.
+  </p>
     <div class="tl-predict" data-answer="10" data-tol="0.5" data-unit="">
       <div class="tl-predict-q"><strong>Predict first.</strong> \(3 + 4i\) sits at distance 5 from the origin. What is the distance for \(6 + 8i\), with both parts doubled? And does the angle change? Lock in a guess for the distance, then type 6 and 8 into the boxes below to check.</div>
       <div class="tl-predict-reveal"><p><strong>10, and the angle stays 53.13°.</strong> \(\sqrt{6^2 + 8^2} = \sqrt{36 + 64} = \sqrt{100} = 10\). Doubling both parts walks twice as far in exactly the same direction. Now try \(-3\) and \(-4\): the distance is still 5, but the angle jumps to the opposite side of the circle.</p></div>
@@ -544,30 +479,10 @@
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-    In quantitative finance, complex numbers show up almost entirely through
-    two connected tools. The first is the <strong>characteristic function</strong>
-    of a probability distribution — essentially, a Fourier-transform-style
-    encoding of a distribution using \(E[e^{i\theta X}]\) for a random variable
-    \(X\) — which some pricing models (particularly those with distributions
-    that don't have a simple closed-form density, like several stochastic
-    volatility models) find far easier to work with than the raw probability
-    density itself. A model's characteristic function can often be written
-    down explicitly even when its density can't, and prices can then be
-    recovered from the characteristic function via a numerical Fourier
-    inversion — a technique real quant desks use specifically because it turns
-    an otherwise-intractable pricing integral into a fast, well-understood
-    numerical routine.
+    Finance uses complex numbers mostly through two linked tools. The first is the <strong>characteristic function</strong>, \(E[e^{i\theta X}]\): the average of \(e^{i\theta X}\) over every value a random quantity \(X\) can take. It holds the same information as the distribution, in a different form. In some models, including several where volatility moves, you can write it down even when you cannot write down the distribution itself. A numerical Fourier inversion then turns it back into option prices quickly.
   </p>
   <p>
-    The second is the <strong>Fourier Transform</strong> itself, used across
-    quantitative finance and signal processing generally to decompose a time
-    series into its constituent cycles (a later Signal Processing lesson in
-    this curriculum covers this properly) — under the hood, every frequency
-    component in a Fourier decomposition is represented using \(e^{i\theta}\),
-    precisely because Euler's formula lets a single rotating complex number
-    stand in for a paired cosine-and-sine oscillation, which is far more
-    compact algebraically than carrying the two real trigonometric functions
-    around separately.
+    The second is the <strong>Fourier Transform</strong>, which splits a time series into its cycles. A later Signal Processing lesson covers it. Each cycle is written with \(e^{i\theta}\), because one rotating complex number does the work of a cosine and a sine together.
   </p>
 
   <div class="tl-box pitfall">
@@ -575,39 +490,17 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where this goes wrong in practice</h3>
     <p>
-      <strong>Forgetting the quadrant when computing the argument.</strong>
-      \(\tan^{-1}(b/a)\) alone can't distinguish a point in the first quadrant
-      from one in the third (both give the same ratio \(b/a\) when both signs
-      flip) — always check the actual signs of \(a\) and \(b\) to place the
-      angle in the correct quadrant, or use a two-argument arctangent function
-      (commonly \(\text{atan2}\) in most programming languages) that handles
-      this automatically.
-    </p>
+    <strong>Forgetting the quadrant.</strong> \(\tan^{-1}(b/a)\) gives the same answer for a point in the first quadrant and the opposite point in the third, because flipping both signs leaves \(b/a\) unchanged. Check the signs of \(a\) and \(b\), or use \(\text{atan2}\), which most programming languages have and which handles this for you.
+  </p>
     <p>
-      <strong>Treating "imaginary" as "not real/not useful."</strong> The name
-      is a historical accident from when these numbers were first treated with
-      suspicion; imaginary and complex numbers are exactly as rigorously
-      defined as real numbers and are the natural, standard tool for
-      describing rotation and oscillation — nothing about a pricing model or a
-      Fourier decomposition that uses them is any less legitimate than one
-      that doesn't.
-    </p>
+    <strong>Thinking "imaginary" means "not real, so not useful".</strong> The name dates from when people distrusted these numbers. They are as carefully defined as any others, and they are the standard tool for rotation and waves.
+  </p>
     <p>
-      <strong>Confusing the argument's units.</strong> \(\theta\) in Euler's
-      formula must be in radians, not degrees — exactly the same radians-only
-      requirement flagged in the previous lesson for \(\sin\) and \(\cos\),
-      since Euler's formula is built directly from them.
-    </p>
+    <strong>Using degrees in Euler's formula.</strong> \(\theta\) must be in radians, as it was for \(\sin\) and \(\cos\) in the previous lesson.
+  </p>
     <p>
-      <strong>Assuming every complex-valued intermediate result is a modeling
-      error.</strong> Seeing an imaginary part appear partway through a
-      characteristic-function calculation is expected and correct for these
-      methods — the final priced quantity typically ends up real once the
-      calculation is complete (e.g. after a Fourier inversion integral), so
-      panicking at an intermediate complex number, rather than checking
-      whether the final output is real as it should be, is a common early
-      mistake.
-    </p>
+    <strong>Panicking at a complex number halfway through.</strong> In a characteristic-function calculation an imaginary part in the middle is normal. The final price should come out real, so check that instead.
+  </p>
   </div>
 
   <div class="tl-drill">
@@ -626,13 +519,27 @@
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>\(i\) is defined by \(i^2=-1\).</strong> A complex number \(a+bi\) has a real part \(a\) and an imaginary part \(b\), both ordinary real numbers.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The complex plane plots \(z=a+bi\) as the point \((a,b)\).</strong> Modulus \(|z|=\sqrt{a^2+b^2}\) is distance from the origin; argument \(\theta\) is the angle from the positive real axis.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Euler's formula fuses \(e^x\) with sine and cosine.</strong> \(e^{i\theta}=\cos\theta+i\sin\theta\) — motivated by substituting \(i\theta\) into \(e^x\)'s Taylor series and watching it split into the cosine and sine series.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Euler's identity, \(e^{i\pi}+1=0\), links five fundamental constants.</strong> A direct consequence of Euler's formula at \(\theta=\pi\), not a separate result.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Complex numbers appear in finance through characteristic functions and the Fourier Transform.</strong> Both are covered properly in later lessons this one exists to prepare for.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>An intermediate complex number isn't automatically an error.</strong> Many legitimate pricing calculations pass through complex-valued intermediate steps and arrive at a real final answer — check the final output, not every intermediate one.</span></div>
-    <div class="tl-takeaway blue"><span class="tl-takeaway-icon">ℹ</span><span><strong>Complex numbers price the options that have no formula.</strong> Heston (1993) and Carr–Madan (1999) price from the characteristic function: complex in the middle, real at the end, fast enough to calibrate to a whole surface.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>\(i^2=-1\).</strong> A complex number \(a+bi\) has a real part \(a\) and an imaginary part \(b\), both ordinary numbers.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>\(z=a+bi\) is the point \((a,b)\).</strong> The modulus \(\sqrt{a^2+b^2}\) is its distance from the origin; the argument \(\theta\) is its angle.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Euler's formula: \(e^{i\theta}=\cos\theta+i\sin\theta\).</strong> Put \(i\theta\) into the series for \(e^x\) and it splits into the cosine and sine series.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Euler's identity, \(e^{i\pi}+1=0\), is that formula at \(\theta=\pi\).</strong></span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>In finance they appear through characteristic functions and the Fourier Transform.</strong> Later lessons cover both.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>A complex number in the middle is not automatically an error.</strong> Check that the final answer is real.</span>
+  </div>
+    <div class="tl-takeaway blue">
+    <span class="tl-takeaway-icon">ℹ</span><span><strong>Complex numbers price options that have no formula.</strong> Heston (1993) and Carr–Madan (1999) work from the characteristic function, fast enough to fit a whole surface of quoted options.</span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 05</span></div>
@@ -640,67 +547,46 @@
   <details class="tl-quiz">
     <summary>Q1. Compute \((2+3i)(1-i)\).</summary>
     <div class="tl-answer">
-      Expand like any two brackets: \(2(1) + 2(-i) + 3i(1) + 3i(-i) = 2 - 2i +
-      3i - 3i^2\). Since \(i^2=-1\), the last term \(-3i^2 = -3(-1) = 3\). Combine:
-      \(2 + 3 + (-2i+3i) = 5 + i\).
-    </div>
+    Expand the brackets: \(2 - 2i + 3i - 3i^2\). Since \(i^2=-1\), the last term is \(+3\). Combine: \(2 + 3 + (-2i+3i) = 5 + i\).
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. Find the modulus and argument of \(z = -1 + i\).</summary>
     <div class="tl-answer">
-      Modulus: \(|z| = \sqrt{(-1)^2+1^2} = \sqrt{2} \approx 1.414\). For the
-      argument, note \(a=-1\) and \(b=1\) put the point in the second quadrant
-      (negative real, positive imaginary) — the raw \(\tan^{-1}(1/-1)\)
-      calculation needs a quadrant adjustment. The correct argument is
-      \(\theta = 135° = 3\pi/4\) radians, which can be checked directly:
-      \(\sqrt{2}\cos(135°) = \sqrt{2}\times(-\frac{\sqrt2}{2}) = -1\) and
-      \(\sqrt{2}\sin(135°) = \sqrt{2}\times\frac{\sqrt2}{2} = 1\) — matches.
-    </div>
+    The modulus is \(\sqrt{(-1)^2+1^2} = \sqrt{2} \approx 1.414\). The real part is negative and the imaginary part positive, so the point is in the second quadrant and the raw \(\tan^{-1}(1/-1)\) needs adjusting. The argument is \(135° = 3\pi/4\) radians. Check: \(\sqrt{2}\cos(135°) = -1\) and \(\sqrt{2}\sin(135°) = 1\).
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. Using Euler's formula, evaluate \(e^{i\pi/2}\) and identify which complex number it equals.</summary>
     <div class="tl-answer">
-      \(e^{i\pi/2} = \cos(\pi/2) + i\sin(\pi/2) = 0 + i(1) = i\). So
-      \(e^{i\pi/2} = i\) exactly — raising \(e\) to this particular imaginary
-      power lands precisely on the imaginary unit itself, a quarter-turn
-      around the complex plane's unit circle from \(1\).
-    </div>
+    \(e^{i\pi/2} = \cos(\pi/2) + i\sin(\pi/2) = 0 + i(1) = i\). It is a quarter turn round the unit circle, from \(1\) to \(i\).
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. Why does substituting \(i\theta\) into the Taylor series for \(e^x\) split cleanly into separate real and imaginary series matching \(\cos\theta\) and \(\sin\theta\)?</summary>
     <div class="tl-answer">
-      Because the powers of \(i\) cycle with period 4: \(i^1=i\), \(i^2=-1\),
-      \(i^3=-i\), \(i^4=1\), then repeat. Substituting \(x=i\theta\) into
-      \(e^x=1+x+x^2/2!+x^3/3!+\cdots\) means every term's power of \(i\) falls
-      into one of those four cases. The even-numbered terms (powers 0, 2, 4,
-      …) always come out as real numbers (since \(i^2, i^4,\dots\) are real),
-      and collecting them reproduces \(\cos\theta\)'s own Taylor series exactly.
-      The odd-numbered terms always carry exactly one leftover factor of \(i\)
-      (since \(i^1, i^3,\dots\) are pure imaginary), and collecting them,
-      after factoring out that shared \(i\), reproduces \(\sin\theta\)'s
-      Taylor series exactly. The full derivation is covered in this curriculum's Calculus for
-      Finance lesson (Deeper Foundations).
-    </div>
+    The powers of \(i\) repeat every four steps: \(i\), \(-1\), \(-i\), \(1\). So the even-numbered terms (powers 0, 2, 4, …) come out real, and they add up to the series for \(\cos\theta\). Each odd-numbered term keeps one factor of \(i\). Take that \(i\) outside, and what is left adds up to the series for \(\sin\theta\).
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. Is \(e^{i\pi}\) a real number or a complex number? Explain, given that it "looks" complex.</summary>
     <div class="tl-answer">
-      \(e^{i\pi} = \cos\pi + i\sin\pi = -1 + i(0) = -1\), which is a real
-      number (its imaginary part is exactly zero, not merely small). This is
-      exactly the pitfall named above: an expression built from \(i\) can
-      still evaluate to a genuinely real result — the presence of \(i\) in the
-      input notation doesn't guarantee a complex-valued output, and checking
-      the actual imaginary part (here, zero) is what settles the question, not
-      how the expression looks before evaluating it.
-    </div>
+    It is \(\cos\pi + i\sin\pi = -1 + i(0) = -1\), a real number: its imaginary part is exactly zero. (Real numbers are the complex numbers with imaginary part zero.) An \(i\) in the expression does not mean the answer has one. Work it out and look at the imaginary part.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Paul J. Nahin, <em>An Imaginary Tale: The Story of \(\sqrt{-1}\)</em>, Princeton University Press, 1998 — a well-regarded, historically grounded account of how complex numbers came to be accepted, aimed at readers who want the "why" behind the notation, not just the mechanics.</li>
-    <li>Tristan Needham, <em>Visual Complex Analysis</em>, Oxford University Press, 1997 — builds complex numbers and Euler's formula geometrically, with an emphasis on seeing rotation and the complex plane rather than only manipulating symbols; widely cited as the standard "intuition-first" complex analysis reference.</li>
-    <li>Richard Feynman, <em>The Feynman Lectures on Physics</em>, Vol. I, Chapter 22 ("Algebra"), Addison-Wesley, 1963 — Feynman's own well-known walkthrough of Euler's formula and identity, praised for its plain-language motivation of exactly the Taylor-series argument previewed on this page.</li>
+    <li>
+    Paul J. Nahin, <em>An Imaginary Tale: The Story of \(\sqrt{-1}\)</em>, Princeton University Press, 1998: how complex numbers came to be accepted, for readers who want the "why".
+  </li>
+    <li>
+    Tristan Needham, <em>Visual Complex Analysis</em>, Oxford University Press, 1997: complex numbers and Euler's formula built from pictures and rotation.
+  </li>
+    <li>
+    Richard Feynman, <em>The Feynman Lectures on Physics</em>, Vol. I, Chapter 22 ("Algebra"), Addison-Wesley, 1963: a well-known plain-language walk through Euler's formula and identity, close to the Taylor-series argument on this page.
+  </li>
   </ul>
   </details>
 

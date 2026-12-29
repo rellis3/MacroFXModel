@@ -17,10 +17,12 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Options in Practice · Lesson 2 of 8</div>
   <h1 class="tl-title">Five Ways to Trade Options, and How Each One Fails</h1>
-  <p class="tl-dek">Buying direction, selling premium, trading volatility, hedging and relative value: what each one is really a bet on, how often it wins, and the way it usually goes wrong.</p>
+  <p class="tl-dek">
+    Buying direction, selling premium, trading volatility, hedging and relative value: what each one bets on, how often it wins, and how it usually goes wrong.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT — a map of the styles and their maths, not a recommendation</span>
-    <span>~31 min read</span>
+    <span>~25 min read</span>
     <span>Prereqs: <a href="options-four-positions.html">The Four Option Positions</a></span>
   </div>
 
@@ -41,12 +43,24 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>People use options in five different ways: <strong>buying direction, selling premium, trading volatility, hedging and relative value</strong>. They share a contract but not a bet. Each has its own win rate, its own payoff shape and its own way of failing.</li>
-      <li>Win rate and payoff shape are one fact seen twice. Take a stock at 100 with 30-day implied volatility of 20%. The 105 call wins 15.8% of the time and, when it wins, pays 4.5 times its average loss. The 95 put wins 82.9% of the time and, when it loses, loses 6.1 times its average win. At fair prices both average zero before costs.</li>
-      <li>Averaging zero means <strong>edge is the whole game</strong>. Your edge is what the position is worth on your forecast, minus what you pay, minus costs: \(\text{edge} = V_{you} - P - c\). In the style lab, costs of 10 cents a leg make every style average a loss when implied and realised volatility match.</li>
-      <li>How each one fails: buyers need size and timing as well as direction, and bleed time value. Sellers hide one large loss behind many small wins. Volatility traders are right and still lose because the move was priced in. Hedgers pay for protection and drop it just before they need it. Relative-value traders watch a spread widen before it closes.</li>
-      <li>Evidence: studies of retail option traders in the Netherlands (Bauer, Cosemans and Eichholtz, 2009) and the United States (Bryzgalova, Pavlova and Sikorskaya, 2023) both find that they lose money on average. The first points to timing errors and trading costs. The second reports an average bid-ask spread of 12.6% on the weekly options retail traders prefer.</li>
-      <li><strong>Real-world episode:</strong> by the end of 2008 Berkshire Hathaway had sold $37.1 billion of 15 and 20 year equity index puts and collected $4.9 billion. It marked them at a $10 billion liability, a $5.1 billion paper loss, and was not forced out because the contracts could not be settled early and only a small share needed collateral. A retail seller has neither protection.</li>
+      <li>
+    There are five styles: <strong>buying direction, selling premium, trading volatility, hedging and relative value</strong>. Each has its own win rate, payoff shape and way of failing.
+  </li>
+      <li>
+    A high win rate goes with large losses. With a stock at 100, 30 days and 20% volatility, the 95 put sold wins 82.9% of the time but loses 6.1 times its average win when it fails. The 105 call bought wins 15.8% of the time and pays 4.5 times its average loss.
+  </li>
+      <li>
+    At fair prices every style averages zero, minus costs. Your edge is what the position is worth on your forecast, minus the price, minus costs: \(\text{edge} = V_{you} - P - c\).
+  </li>
+      <li>
+    Direction alone does not choose the style. Size, timing and what you can afford to lose do.
+  </li>
+      <li>
+    Studies of retail option traders in the Netherlands (2009) and the United States (2023) both find that they lose money on average.
+  </li>
+      <li>
+    <strong>Real-world episode:</strong> by the end of 2008 Berkshire Hathaway had a $5.1 billion paper loss on index puts it had sold. It was not forced out, because the contracts could not be settled early and few needed collateral. A retail seller has neither protection.
+  </li>
     </ul>
   </div>
 
@@ -139,13 +153,13 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    "I trade options" describes almost nothing. One person is paying a few pounds for a lottery ticket on a takeover. Another is a dealer quoting both sides of a thousand strikes and hedging the result. A third is a company protecting next year's euro receipts. They hold the same four positions you met in <a href="options-four-positions.html">The Four Option Positions</a>, and they are making completely different bets.
+    "I trade options" tells you almost nothing. One person buys a lottery ticket on a takeover. A dealer quotes both sides of a thousand strikes and hedges the result. A company protects next year's euro receipts. They all use <a href="options-four-positions.html">The Four Option Positions</a>, but their bets are completely different.
   </p>
   <p>
-    The difference matters because the style decides how you lose. A buyer loses slowly and often. A seller loses rarely and heavily. A hedger "loses" the premium on purpose. If you hear that someone made money from options, or lost everything, it tells you little until you know which style they ran, how big they ran it, and who funded the risk.
+    The style decides how you lose. A buyer loses slowly and often. A seller loses rarely and heavily. A hedger "loses" the premium on purpose.
   </p>
   <p>
-    This lesson is the practical layer above the contract and the Greeks. For each style it asks four questions: what are you really betting on, how often does it win and by how much, what edge would you need, and how does it typically fail. Later in this series the same ground is covered in more detail: contract mechanics, spreads and structures, trade selection, the variance risk premium, delta hedging, the risk of short premium and hedging with options.
+    For each style this lesson asks four questions. What are you betting on? How often does it win, and by how much? What edge would you need? How does it usually fail?
   </p>
 
   <div class="tl-box intuition">
@@ -153,60 +167,104 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>An insurance shop, and which side of the counter you stand on</h3>
     <p>
-      Picture an insurance shop. Customers buy cover and the shop sells it. The price list is set so that, if the shop's guess about the risk is right, neither side makes money on average. Everyone who walks in is standing on one side of the counter for a reason.
-    </p>
+    Picture an insurance shop. Customers buy cover and the shop sells it. If the shop has guessed the risk correctly, its prices leave neither side ahead on average.
+  </p>
     <p>
-      The customer who wants to win big on a rare event is buying a lottery ticket (style 1). The customer who owns a house and wants cover is hedging (style 4). The shop itself is selling premium (style 2). A customer who thinks the weather will be wilder than the shop assumes is trading volatility (style 3). Someone who buys cover at one shop and sells a near-identical policy at another is trading relative value (style 5). The prices are fair on average, so the only ways to win are to know something the price does not, to be paid for carrying a risk you can really carry, or to need the cover. The rest of the lesson makes that precise.
-    </p>
+    Someone hoping to win big on a rare event buys a lottery ticket (style 1). The shop sells premium (style 2). A customer who expects wilder weather than the shop does is trading volatility (style 3). A homeowner who wants cover is hedging (style 4). Someone who buys cover at one shop and sells a near-identical policy at another trades relative value (style 5). With fair prices there are three good reasons to take part: you know something the price does not, you are paid for a risk you can really carry, or you need the cover.
+  </p>
   </div>
 
   <h3>The five bets</h3>
-  <p>The figures below come from the style lab in Section 02: a stock at 100, 30 days to expiry, implied volatility 20%, costs of 10 cents per option leg, and realised volatility equal to implied. Win rates and averages include those costs.</p>
+  <p>
+    The figures come from the style lab in Section 02: stock at 100, 30 days to expiry, 20% implied volatility (what the price assumes), 20% realised volatility (what happens) and costs of 10 cents per option leg, already included.
+  </p>
   <div class="tl-icard-grid">
     <div class="tl-icard">
       <div class="tl-icon-badge blue">🎯</div>
       <h4>1. Buy direction</h4>
-      <p><strong>Betting on:</strong> direction, size and timing, all at once. A long 105 call needs the price above the strike plus the premium before it runs out.</p>
-      <p><strong>Shape:</strong> it wins 15.8% of the time, and the average win is 4.5 times the average loss.</p>
-      <p><strong>Edge needed:</strong> a forecast that a large move is likelier than the option price assumes.</p>
-      <p><strong>Typical failure:</strong> right about direction, wrong about size or time. Event buyers also lose when implied volatility drops after the news.</p>
+      <p>
+    <strong>Betting on:</strong> direction, size and timing together. A long 105 call needs the price above strike plus premium before time runs out.
+  </p>
+      <p>
+    <strong>Shape:</strong> wins 15.8% of the time. The average win is 4.5 times the average loss.
+  </p>
+      <p>
+    <strong>Edge needed:</strong> a big move is likelier than the price assumes.
+  </p>
+      <p>
+    <strong>Typical failure:</strong> right direction, wrong size or time. Event buyers also lose when implied volatility drops after the news.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge amber">🧾</div>
       <h4>2. Sell premium</h4>
-      <p><strong>Betting on:</strong> a quieter market than the price implies. You are the insurer.</p>
-      <p><strong>Shape:</strong> the 95 put wins 82.9% of the time. The average win is $0.46 and the average loss is $2.82, so one loss is worth 6.1 wins.</p>
-      <p><strong>Edge needed:</strong> implied volatility that runs above what is realised by more than the tail losses and costs, plus a size you can survive.</p>
-      <p><strong>Typical failure:</strong> one loss undoes many wins, and a long winning run invites bigger size.</p>
+      <p>
+    <strong>Betting on:</strong> a quieter market than the price implies. You are the insurer.
+  </p>
+      <p>
+    <strong>Shape:</strong> the 95 put wins 82.9% of the time. The average win is $0.46 and the average loss $2.82, so one loss costs 6.1 wins.
+  </p>
+      <p>
+    <strong>Edge needed:</strong> implied volatility far enough above realised to cover the big losses and costs, at a size you can survive.
+  </p>
+      <p>
+    <strong>Typical failure:</strong> one loss undoes many wins, often after a winning run tempted you to size up.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">🌊</div>
       <h4>3. Trade volatility</h4>
-      <p><strong>Betting on:</strong> how far the price travels, not which way. A long straddle profits from a big move either way.</p>
-      <p><strong>Shape:</strong> the unhedged 100 straddle wins 40.5% of the time, with an average win of $3.21 against an average loss of $2.52. Professionals usually delta-hedge so that direction drops out.</p>
-      <p><strong>Edge needed:</strong> a better forecast of realised volatility than the market's implied number.</p>
-      <p><strong>Typical failure:</strong> the move comes but is already priced in. Long volatility also pays time decay every day.</p>
+      <p>
+    <strong>Betting on:</strong> how far the price travels, not which way. A long straddle (a call plus a put) gains from a big move either way.
+  </p>
+      <p>
+    <strong>Shape:</strong> the unhedged 100 straddle wins 40.5% of the time, with an average win of $3.21 and an average loss of $2.52. Professionals usually delta-hedge, which takes direction out.
+  </p>
+      <p>
+    <strong>Edge needed:</strong> a better forecast of realised volatility than the market's implied number.
+  </p>
+      <p>
+    <strong>Typical failure:</strong> the move comes but was already priced in. Time decay costs you every day.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">🛡️</div>
       <h4>4. Hedge</h4>
-      <p><strong>Betting on:</strong> nothing. You already own a risk and pay to cap it. Success is a bad outcome that hurt less.</p>
-      <p><strong>Shape:</strong> the option usually expires unused, so win rate is the wrong measure. Own 100 shares plus the 95 put and your worst case is a loss of $5.67 a share, for a premium of $0.57.</p>
-      <p><strong>Edge needed:</strong> not a forecast but a reason: a mandate, a limit, a budget or a business exposure, and a fair price.</p>
-      <p><strong>Typical failure:</strong> hedging the wrong exposure, buying protection after the shock at peak prices, or dropping it after a long bleed.</p>
+      <p>
+    <strong>Betting on:</strong> nothing. You already own a risk and pay to cap it.
+  </p>
+      <p>
+    <strong>Shape:</strong> the option usually expires unused, so win rate is the wrong measure. Own the stock plus the 95 put and your worst case is a loss of $5.67 a share, for a premium of $0.57.
+  </p>
+      <p>
+    <strong>Edge needed:</strong> not a forecast but a reason, a budget and a fair price.
+  </p>
+      <p>
+    <strong>Typical failure:</strong> hedging the wrong exposure, buying cover after the shock at peak prices, or dropping it after a long run of paying for nothing.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge red">⚖️</div>
       <h4>5. Relative value</h4>
-      <p><strong>Betting on:</strong> one option being rich or cheap against another, with direction mostly hedged out: term structure, skew, strike against strike, index against members.</p>
-      <p><strong>Shape:</strong> selling the 30-day and buying the 90-day call at 100 wins 42.7% of the time. The best case is $1.36 and the worst case is $1.87.</p>
-      <p><strong>Edge needed:</strong> a view of fair value, tight execution on every leg and the funding to wait.</p>
-      <p><strong>Typical failure:</strong> the gap widens before it closes, the hedge is imperfect, liquidity vanishes in stress. See the convergence trades in <a href="kelly-criterion.html">The Kelly Criterion &amp; Position Sizing</a>.</p>
+      <p>
+    <strong>Betting on:</strong> one option being rich or cheap against another, with direction mostly hedged out.
+  </p>
+      <p>
+    <strong>Shape:</strong> a calendar spread, selling the 30-day and buying the 90-day call at 100, wins 42.7% of the time. The best case is $1.36 and the worst is a loss of $1.87.
+  </p>
+      <p>
+    <strong>Edge needed:</strong> a view of fair value, tight execution on every leg and the funding to wait.
+  </p>
+      <p>
+    <strong>Typical failure:</strong> the gap widens before it closes, or nobody will trade in a crisis. See the convergence trades in <a href="kelly-criterion.html">The Kelly Criterion &amp; Position Sizing</a>.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge blue">🔀</div>
       <h4>Real positions blend them</h4>
-      <p>A covered call is a hedge-like income trade and also sells premium. A collar sells upside to pay for downside cover. A calendar mixes volatility and relative value. Name the main bet, then name the second bet you did not mean to take. Spreads and structures are built later in this series.</p>
+      <p>
+    A covered call earns income on a holding and also sells premium. A collar sells upside to pay for downside cover. A calendar mixes volatility and relative value. Name your main bet, then name the second bet you did not mean to take.
+  </p>
     </div>
   </div>
 
@@ -242,37 +300,12 @@
   </div>
 
   <p>
-    <strong>Win rate and shape are one number.</strong> When the market prices an option fairly, its average payoff equals its price, so \(p\,W = (1-p)\,L\) before costs. A trade that wins nine times in ten must lose about nine times as much when it loses. A trade that wins one time in five must win about four times as much when it wins. Quoting a win rate without the average win and the average loss is quoting half a fact.
+    <strong>Win rate and shape go together.</strong> At a fair price \(p\,W = (1-p)\,L\) before costs. So a trade that wins nine times in ten must lose about nine times as much when it loses. One that wins one time in five must win about four times as much when it wins. A win rate quoted without the average win and loss is half a fact.
   </p>
-  <div class="tl-math">\[ \text{edge} = p\,W - (1-p)\,L - c = V_{you} - P - c \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>p</code><span>how often the trade finishes in profit</span></div>
-    <div class="tl-eq-chip c2"><code>W</code><span>average profit on the winning trades, before costs</span></div>
-    <div class="tl-eq-chip c3"><code>L</code><span>average loss on the losing trades, before costs, as a positive number</span></div>
-    <div class="tl-eq-chip c4"><code>c</code><span>costs for the whole trade: every leg, in and out</span></div>
-  </div>
-
-  <div class="tl-formula-parts">
-    <div class="tl-fp blue">
-      <div class="tl-fp-term">V<sub>you</sub></div>
-      <div class="tl-fp-name">Your forecast</div>
-      <div class="tl-fp-desc">What the position is worth on average if you are right about drift and volatility. Without a forecast of your own you have no \(V_{you}\).</div>
-    </div>
-    <div class="tl-fp amber">
-      <div class="tl-fp-term">P</div>
-      <div class="tl-fp-name">The market's price</div>
-      <div class="tl-fp-desc">What you pay, or minus what you collect. The market's forecast of the same payoff, already folded in.</div>
-    </div>
-    <div class="tl-fp purple">
-      <div class="tl-fp-term">c</div>
-      <div class="tl-fp-name">The toll</div>
-      <div class="tl-fp-desc">Spread and commission on every leg. Small per trade, certain on every trade.</div>
-    </div>
-  </div>
 
   <div class="tl-symbols">
     <table>
-      <tr><td>\(p\)</td><td>Win rate: the share of trades that finish in profit after costs.</td></tr>
+      <tr><td>\(p\)</td><td>Win rate: the share of trades that finish in profit, before costs. Costs come off separately.</td></tr>
       <tr><td>\(W,\ L\)</td><td>Average win and average loss, as dollars per share, before costs. \(L\) is written as a positive number.</td></tr>
       <tr><td>\(c\)</td><td>Costs for the whole trade, in dollars per share: the half-spread and commission on every leg, in and out.</td></tr>
       <tr><td>\(V_{you}\)</td><td>The average value of the position at the end, under your own forecast of drift and volatility.</td></tr>
@@ -285,7 +318,9 @@
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Imagine a game where the shop sets the prices so nobody wins on average. You can pick a game that pays a little almost every time and sometimes takes a lot, or one that pays a lot rarely and takes a little most times. Both games are fair, so on average you walk out with nothing, minus the small fee at the door. The only way to win is to know something the shop does not.</p>
+    <p>
+    Imagine a game where the shop sets prices so nobody wins on average. One game pays a little almost every time and sometimes takes a lot. Another pays a lot rarely and takes a little most times. Both are fair, so on average you leave with nothing, minus the small fee at the door. To win, you must know something the shop does not.
+  </p>
   </div>
 
   <div class="tl-solid red">
@@ -335,8 +370,8 @@
     </div>
     <button type="button" class="tl-scratch-reset-btn" id="ots-reset">Reset to the worked-example inputs</button>
     <div class="tl-chart-caption">
-      Stock at 100, option expiry 30 days, rates and dividends zero, prices from Black-Scholes at the implied volatility, outcomes from a lognormal price with zero drift at the realised volatility. Results are at the 30-day mark; the calendar's far option is valued with the Black-Scholes formula at that date at its original volatility. The straddle is not delta-hedged, and the hedge row includes the 100 shares you already own. <strong>Try this:</strong> leave implied and realised equal and watch every row sit at minus the cost. Then pull realised volatility to 15%, then to 25%, and see who is paid in each case.
-    </div>
+    Stock at 100, 30 days, no interest or dividends, Black-Scholes prices, and no drift in the stock. The far option in the calendar is revalued at day 30 at its original volatility. The straddle is not delta-hedged, and the hedge row includes the stock you own. <strong>Try this:</strong> leave implied and realised equal, and every row averages minus its cost. Then set realised to 15%, then 25%, and see who gets paid.
+  </div>
   </div>
   <script>
   (function(){
@@ -558,26 +593,26 @@
     <div class="tl-box-label">Worked example</div>
     <h3>The same fair month, a buyer and a seller</h3>
     <p>
-      A stock is at 100, implied volatility is 20%, and the option expires in 30 days. One implied expected move is \(100 \times 0.20 \times \sqrt{30/365} = 5.73\). Costs are 10 cents per leg. Realised volatility turns out to be exactly 20%.
-    </p>
-    <p><strong>The buyer</strong> pays $0.64 for the 105 call. Before costs it wins 16.2% of the time, the average win is $3.28 and the average loss is $0.63:</p>
-    <div class="tl-math">\[ p\,W - (1-p)\,L = 0.162 \times 3.28 - 0.838 \times 0.63 \approx 0.00 \]</div>
-    <div class="tl-eq-break">
-      <div class="tl-eq-chip c1"><code>0.162</code><span>win rate before costs</span></div>
-      <div class="tl-eq-chip c2"><code>$3.28</code><span>average win</span></div>
-      <div class="tl-eq-chip c3"><code>$0.63</code><span>average loss</span></div>
-    </div>
+    A stock is at 100, implied volatility is 20% and the option expires in 30 days. One implied expected move is \(100 \times 0.20 \times \sqrt{30/365} = 5.73\). Costs are 10 cents a leg, and realised volatility turns out to be exactly 20%.
+  </p>
     <p>
-      Fair price, so zero. Now take off the 10 cent cost: the edge is \(0.00 - 0.10 = -0.10\) per share. With the cost included, the win rate falls to 15.8% and the average loss rises to $0.73, but the average result is still \(-\$0.10\).
-    </p>
-    <p><strong>The seller</strong> of the 95 put collects $0.57. Before costs it wins 83.4% of the time, the average win is $0.56 and the average loss is $2.81:</p>
+    <strong>The buyer</strong> pays $0.64 for the 105 call. Before costs it wins 16.2% of the time, with an average win of $3.28 and an average loss of $0.63:
+  </p>
+    <div class="tl-math">\[ p\,W - (1-p)\,L = 0.162 \times 3.28 - 0.838 \times 0.63 \approx 0.00 \]</div>
+    
+    <p>
+    That is zero, as a fair price should give. The 10 cent cost makes it \(0.00 - 0.10 = -0.10\) per share. (With the cost counted, the win rate is 15.8% and the average loss $0.73.)
+  </p>
+    <p>
+    <strong>The seller</strong> of the 95 put collects $0.57. Before costs it wins 83.4% of the time, with an average win of $0.56 and an average loss of $2.81:
+  </p>
     <div class="tl-math">\[ 0.834 \times 0.56 - 0.166 \times 2.81 \approx 0.00 \]</div>
     <p>
-      The same zero, wearing a completely different face: a win rate five times higher, an average win more than five times smaller, and an average loss more than four times bigger than the buyer's. After the same 10 cents the seller's edge is also \(-0.10\).
-    </p>
+    Zero again, from the opposite shape: about five times the win rate, but much smaller wins and much bigger losses. After the 10 cents the seller's edge is also \(-0.10\).
+  </p>
     <p style="margin-bottom:0">
-      <strong>Now give someone an edge.</strong> If realised volatility is 25% while the options were priced at 20%, the straddle's value rises by about \(\nu \times 5\) points. The straddle's vega is \(\nu = $0.2287\) per volatility point, so \(0.2287 \times 5 = 1.14\), which matches the full repricing, $1.143. After the 20 cents of costs on its two legs, the straddle buyer averages +$0.94 a share, the call buyer +$0.34 and the put seller −$0.50. At 15% realised volatility the picture flips: the put seller averages +$0.23, the call buyer −$0.46 and the straddle buyer −$1.34. Volatility, not the style, decides who gets paid.
-    </p>
+    <strong>Now give someone an edge.</strong> Suppose realised volatility is 25% but the options were priced at 20%. The straddle's vega, \(\nu\), is $0.2287 per volatility point, so its value rises by about \(0.2287 \times 5 = 1.14\). After 20 cents of costs on two legs, the straddle buyer averages +$0.94 a share, the call buyer +$0.34 and the put seller −$0.50. At 15% realised it flips: the put seller averages +$0.23, the call buyer −$0.46 and the straddle buyer −$1.34. Volatility, not the style, decides who gets paid.
+  </p>
   </div>
 
   <div class="tl-box example">
@@ -585,8 +620,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>The edge calculator: does this win rate pay for this payoff shape?</h3>
     <p>
-      Starts on the short put's numbers from the worked example: it wins 83.4% of the time, wins $0.56 on average and loses $2.81 on average, before a 10 cent cost. Edit any field and the average result per trade, the break-even win rate and the payoff ratio recalculate.
-    </p>
+    Starts on the short put above, before its 10 cent cost. Change any field and the average result, the break-even win rate and the payoff ratio update.
+  </p>
     <div class="tl-predict" data-answer="0.05" data-tol="0.02">
       <div class="tl-predict-q"><strong>Predict first.</strong> A different seller wins 90% of the time, wins $0.50 on average and loses $4.00 on average. What is the average result per trade before costs, in dollars? Lock in a guess, then type 90, 0.50, 4.00 and 0.10 into the four fields below to check it, and read off the result after costs too.</div>
       <div class="tl-predict-reveal"><p><strong>+$0.05.</strong> \(0.90 \times 0.50 = 0.45\) and \(0.10 \times 4.00 = 0.40\), so the average result before costs is +$0.05. A 10 cent cost then turns it into −$0.05. A 90% win rate looked safe, and it barely pays for a loss eight times the win. Now try cutting the average loss to $3.00 and watch how the break-even win rate moves.</p></div>
@@ -672,8 +707,8 @@
     <div class="tl-box-label">Real-world trading scenario</div>
     <h3>Same view, different style, different result</h3>
     <p>
-      You think a stock at 100 will rise to about 108 over the next month. The 30-day options are priced at 20% implied volatility, costs are 10 cents a leg, and you hold them to expiry. Two styles that both "express bullishness":
-    </p>
+    You think a stock at 100 will rise to about 108 in a month. The 30-day options are priced at 20% implied volatility, costs are 10 cents a leg, and you hold to expiry. Here are two bullish styles:
+  </p>
     <div class="tl-symbols">
       <table>
         <thead><tr><td>Stock at expiry</td><td>Long 105 call</td><td>Short 95 put</td></tr></thead>
@@ -683,8 +718,8 @@
       </table>
     </div>
     <p style="margin-bottom:0">
-      If the view is exactly right, the call turns a $0.64 premium into a profit of $2.26 after costs, and the put earns only its credit however far the stock rises. If the stock rises 3%, you were right about direction and the call still loses its whole premium. If you were wrong, the call loses $0.74 and the put loses $4.53. A view about direction does not choose the style. What you want to be paid for, how big a move you expect and how much you can afford to lose does.
-    </p>
+    If you are exactly right, the call makes $2.26 while the put earns only its credit. If the stock rises 3%, you were right about direction and the call still loses everything. If you are wrong, the call loses $0.74 and the put loses $4.53. So choose the style by how big a move you expect, what you want to be paid for and how much you can afford to lose.
+  </p>
   </div>
 
   <!-- DESK:START --><div class="tl-desktool">🛠 On the desk: <a href="../../expected-moves.html">Expected moves</a> shows the desk's own forecast range for each pair; setting it beside an option's implied move is the "your forecast against the price" comparison that every style here turns on.</div><!-- DESK:END -->
@@ -698,21 +733,21 @@
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>It actually happened: Berkshire Hathaway's index puts, 2008</h2>
   <p>
-    The trap above says a seller's win rate hides a large tail. A well-documented large-scale example of someone selling that tail, and of why the same style can survive when the funding is different, is in Berkshire Hathaway's 2008 shareholder letter.
+    A seller's risk is a rare, heavy loss. Berkshire Hathaway took on that risk on a large scale. Its 2008 shareholder letter shows why the same style can survive when the funding is different.
   </p>
 
   <div class="tl-story" id="story-1">
     <div class="tl-story-label">It actually happened</div>
     <h3>Selling long-dated index puts, with no margin calls</h3>
     <p>
-      Berkshire Hathaway sold put options on four stock indices: the S&amp;P 500, the FTSE 100, the Euro Stoxx 50 and the Nikkei 225. In his letter for 2008 Warren Buffett reports contracts that expire after 15 or 20 years, with the first coming due on 9 September 2019 and the last on 24 January 2028. The contracts pay out only if the index is below its starting level on the final day. The total the company could be asked to pay, if every index went to zero, was $37.1 billion. Berkshire had been paid $4.9 billion up front for taking that risk.
-    </p>
+    Berkshire sold puts on four stock indices: the S&amp;P 500, the FTSE 100, the Euro Stoxx 50 and the Nikkei 225. The contracts ran for 15 or 20 years, with the first due on 9 September 2019 and the last on 24 January 2028. They paid out only if the index was below its starting level on the final day. If every index went to zero, Berkshire would owe $37.1 billion. It was paid $4.9 billion up front.
+  </p>
     <p>
-      The letter says that neither side can settle early: "it's only the price on the final day that counts." It also says that only a small percentage of Berkshire's derivative contracts called for posting collateral when markets moved against it, and that even in the chaotic fourth quarter of 2008 it had to post less than 1% of its securities portfolio. At the end of 2008 Berkshire valued the puts at a $10 billion liability using Black-Scholes, against the $4.9 billion received. That is a reported mark-to-market loss of $5.1 billion, with nothing yet paid. Buffett's own example: if all four indices fell 25% from their starting levels, the company would owe about $9 billion, spread between 2019 and 2028. He also argued that Black-Scholes, applied to contracts this long, overstates the liability.
-    </p>
+    Neither side could settle early: "it's only the price on the final day that counts." Only a small percentage of Berkshire's derivative contracts called for collateral. Even in the fourth quarter of 2008 it posted less than 1% of its securities portfolio. At the end of 2008 it valued the puts at a $10 billion liability, a paper loss of $5.1 billion, with nothing yet paid. Buffett's own example: if all four indices fell 25% from their starting levels, the company would owe about $9 billion, spread between 2019 and 2028. He also argued that Black-Scholes overstates the liability on contracts this long.
+  </p>
     <p style="margin-bottom:0">
-      This is style 2 at industrial scale: take a premium now, carry a large tail payment later. The 2008 marks show what it looks like in a crisis, deeply under water on paper. What kept it from being forced out was not skill in picking the month. It was the structure: a fixed final settlement date, little collateral to post, and 15 to 20 years in which to be wrong.
-    </p>
+    This is style 2 on a huge scale: take a premium now, carry a large possible payment later. What kept Berkshire from being forced out in 2008 was not good timing. It was the structure: a fixed final date, little collateral, and 15 to 20 years to wait.
+  </p>
   </div>
 
   <div class="tl-box example">
@@ -720,16 +755,13 @@
     <div class="tl-box-label">Worked example (the letter's figures against the style lab's)</div>
     <h3>How big is the cushion?</h3>
     <p>
-      Berkshire's maximum payment was $37.1 billion against $4.9 billion of premium received:
-    </p>
+    Berkshire's largest possible payment was $37.1 billion, against $4.9 billion received:
+  </p>
     <div class="tl-math">\[ \frac{37.1}{4.9} = 7.6\times, \qquad \frac{4.9}{37.1} = 13.2\% \text{ of the amount at risk} \]</div>
-    <div class="tl-eq-break">
-      <div class="tl-eq-chip c1"><code>37.1</code><span>worst-case payment, $ billion</span></div>
-      <div class="tl-eq-chip c2"><code>4.9</code><span>premium received, $ billion</span></div>
-    </div>
+    
     <p style="margin-bottom:0">
-      A long-dated option collects a lot of time value, so the cushion is thick. The lab's 30-day 95 put collected $0.57 against a worst case of $94.43 a share, a ratio of about 167 to 1, with a cushion of only 0.60% of the strike. The two are different instruments and different strikes, so this is a scale comparison, not a like-for-like. The point is that the long-dated seller was paid far more per unit of tail risk, tied up the risk for far longer, and could not be asked for the money early.
-    </p>
+    The lab's 30-day 95 put collected $0.57 against a worst case of $94.43 a share. That is about 167 to 1, a cushion of only 0.60% of the strike. These are different instruments and strikes, so compare the scale only. Berkshire was paid far more per unit of worst-case risk, tied it up for far longer, and could not be asked for the money early.
+  </p>
   </div>
 
   <div class="tl-chain">
@@ -744,7 +776,7 @@
     <div class="tl-chain-link end"><b>Outcome</b>A $5.1bn paper loss in the 2008 accounts, no forced selling</div>
   </div>
   <p>
-    The starred link is the style. The links after it are the funding. A retail seller who has to post margin as the price falls can be made to close the position at the worst moment, which is the pattern in the LTCM story of <a href="kelly-criterion.html">The Kelly Criterion &amp; Position Sizing</a>.
+    A retail seller has to post margin as the price falls and can be forced to close at the worst moment. That is the pattern in the LTCM story of <a href="kelly-criterion.html">The Kelly Criterion &amp; Position Sizing</a>.
   </p>
 
   <div class="tl-box pitfall">
@@ -752,57 +784,68 @@
     <div class="tl-box-label">Where the textbook version breaks</div>
     <h3>"Sell premium and wait" assumes you are allowed to wait</h3>
     <p style="margin-bottom:0">
-      The maths of style 2 assumes you keep the position to the end. A broker's margin system does not. It reprices your account every day and can close you out when your equity falls below its requirement, which turns an unrealised loss into a realised one. Berkshire's contracts were arranged so that this could not happen. Yours almost certainly were not. The same logic applies to every style: the maths gives you the average, and funding decides whether you are still there to collect it.
-    </p>
-  </div>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Berkshire sold a lot of very long-term insurance and took the money first. In 2008 the books said it would probably owe a lot, but it did not have to pay for years, and nobody could make it hand over cash early. A small trader who sells the same sort of insurance can be told to pay up at once when prices fall, so the same game can be safe for a giant and dangerous for you.</p>
+    The maths of style 2 assumes you hold to the end. A broker reprices your account every day and can close you out when your equity falls below its requirement. That turns a paper loss into a real one. This applies to every style: the maths gives you the average, and funding decides whether you are still there to collect it.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>How practitioners actually use this</h2>
 
   <h3>Who tends to use which</h3>
-  <p>These are tendencies, not rules. Most participants use more than one style.</p>
+  <p>
+    These are tendencies, not rules. Most people use more than one style.
+  </p>
   <div class="tl-icard-grid">
     <div class="tl-icard">
       <div class="tl-icon-badge blue">🙋</div>
       <h4>Retail traders</h4>
-      <p>Mostly style 1 (buying calls and puts) and style 2 (covered calls, cash-secured puts, simple credit spreads). The US data in Bryzgalova, Pavlova and Sikorskaya show retail preferring cheap, short-dated weekly options.</p>
+      <p>
+    Mostly style 1 (buying calls and puts) and style 2 (covered calls, cash-secured puts, simple credit spreads). US data show a preference for cheap weekly options.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge amber">🏦</div>
       <h4>Dealers and market makers</h4>
-      <p>They quote both sides and earn the spread, then hedge the delta and vega they are left with. Their book is the other side of everyone else's trade, which is why dealer hedging shows up in <a href="gamma-exposure-dealer-hedging.html">Gamma Exposure &amp; Dealer Hedging Flows</a>. Much of their work is managing the book: hedging delta and vega, and trading the gaps between options.</p>
+      <p>
+    They quote both sides, earn the spread and hedge the delta and vega they are left with. That is why their hedging shows up in <a href="gamma-exposure-dealer-hedging.html">Gamma Exposure &amp; Dealer Hedging Flows</a>.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">📈</div>
       <h4>Funds</h4>
-      <p>Volatility and relative-value funds run styles 3 and 5, usually delta-hedged and sized by a risk model. Macro and equity funds also buy options for convex payoffs (style 1) and sell them for income (style 2).</p>
+      <p>
+    Volatility and relative-value funds run styles 3 and 5, usually delta-hedged. Macro and equity funds also buy options for large payoffs (style 1) and sell them for income (style 2).
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">🏭</div>
       <h4>Corporates, asset managers, insurers</h4>
-      <p>Mostly style 4. A company hedges a currency or commodity exposure; a fund buys puts or collars on holdings. Asset managers also sell calls against holdings for income, which blends styles 2 and 4. See <a href="fx-options-quoting-rr-bf.html">FX Options Quoting</a> for how currency options are quoted.</p>
+      <p>
+    Mostly style 4: hedging a currency, a commodity or a share portfolio. Asset managers also sell calls on holdings for income, which mixes styles 2 and 4. See <a href="fx-options-quoting-rr-bf.html">FX Options Quoting</a> for currency options.
+  </p>
     </div>
   </div>
 
   <h3>What the retail data say</h3>
   <p>
-    Two peer-reviewed studies are the most cited evidence on how individual traders fare. Neither says that every retail trader loses, or that nobody can make money from options. Both describe averages in particular samples.
+    Two peer-reviewed studies are the most cited. Both describe averages in particular samples. Neither says that every retail trader loses.
   </p>
   <ul>
-    <li><strong>Bauer, Cosemans and Eichholtz (2009)</strong>, <em>Journal of Banking &amp; Finance</em>, studied individual investors' option trading. Most investors lost substantially on their option positions, losses much larger than on their equity trading. The authors attribute this to poor timing, driven by overreaction to past stock returns, with high trading costs adding to it. Gambling and entertainment appeared to be the most important motives, with hedging only a minor one, and there was strong evidence that performance persisted from one period to the next.</li>
-    <li><strong>Bryzgalova, Pavlova and Sikorskaya (2023)</strong>, <em>Journal of Finance</em>, studied retail options trading in the United States after the rise of payment for order flow. Retail investors favoured cheaper, weekly options, with an average bid-ask spread of 12.6%, and lost money on average.</li>
+    <li>
+    <strong>Bauer, Cosemans and Eichholtz (2009)</strong>, <em>Journal of Banking &amp; Finance</em>: most of the individual investors studied lost substantially on options, much more than on shares. The authors blame poor timing, from overreacting to past stock returns, plus high trading costs. Gambling and entertainment seemed to be the main motives. Performance persisted from one period to the next.
+  </li>
+    <li>
+    <strong>Bryzgalova, Pavlova and Sikorskaya (2023)</strong>, <em>Journal of Finance</em>: US retail investors favoured cheap weekly options, with an average bid-ask spread of 12.6%, and lost money on average.
+  </li>
   </ul>
   <p>
-    For scale: a 12.6% spread on the lab's $0.64 call is about 8 cents wide. Buying at the ask and selling at the bid costs that whole width in a round trip, before commission, so the lab's 10 cents per leg is realistic for options like this, not pessimistic. It is paid on every trade, and on a cheap option it is a large share of the price.
+    On the lab's $0.64 call, a 12.6% spread is about 8 cents. You pay that whole width to buy and later sell, before commission. So the lab's 10 cents a leg is realistic for options like this.
   </p>
 
   <h3>Which style fits your edge</h3>
-  <p>Start from what you can actually forecast, then pick the style that pays for that forecast and nothing else.</p>
+  <p>
+    Start from what you can actually forecast, then pick the style that pays for it.
+  </p>
   <div class="tl-symbols">
     <table>
       <thead><tr><td>Your edge</td><td>Style</td><td>Check first</td></tr></thead>
@@ -814,43 +857,69 @@
       <tr><td>Nothing</td><td>None of the five</td><td>Average is minus your costs</td></tr>
     </table>
   </div>
-  <p>The same table in full, with what you must be able to say and what must also be true:</p>
+  <p>
+    The same table in full:
+  </p>
   <div class="tl-icard-grid">
     <div class="tl-icard">
       <div class="tl-icon-badge blue">🎯</div>
       <h4>Your edge is direction: Buy direction</h4>
-      <p><strong>You must be able to say:</strong> "I expect a move of this size, in this window, and the option price implies a smaller one."</p>
-      <p><strong>What must also be true:</strong> You beat the break-even and the time decay. Size it so losing the whole premium is acceptable.</p>
+      <p>
+    <strong>You can say:</strong> "I expect a move of this size, in this window, and the price implies a smaller one."
+  </p>
+      <p>
+    <strong>Also needed:</strong> you beat the break-even and time decay, and can afford to lose the whole premium.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge amber">🧾</div>
       <h4>Your edge is rich volatility: Sell premium, defined risk first</h4>
-      <p><strong>You must be able to say:</strong> "Implied volatility is usually above what gets realised here, and I can survive the worst month."</p>
-      <p><strong>What must also be true:</strong> The worst case is capped. Size by the worst case, not the margin. Expect rare large losses.</p>
+      <p>
+    <strong>You can say:</strong> "Implied volatility is usually above what gets realised here, and I can survive the worst month."
+  </p>
+      <p>
+    <strong>Also needed:</strong> the worst case is capped, and you size by it, not by the margin.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">🌊</div>
       <h4>Your edge is move size: Trade volatility, delta-hedged</h4>
-      <p><strong>You must be able to say:</strong> "I forecast how far this will travel better than the implied number, and I have no view on direction."</p>
-      <p><strong>What must also be true:</strong> The forecast beats implied out of sample, and execution is tight.</p>
+      <p>
+    <strong>You can say:</strong> "I forecast how far this will travel better than the implied number, and I have no view on direction."
+  </p>
+      <p>
+    <strong>Also needed:</strong> the forecast beats implied on new data, and execution is tight.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">🛡️</div>
       <h4>Your edge is an existing risk: Hedge</h4>
-      <p><strong>You must be able to say:</strong> "I already own this exposure and a loss beyond a level would hurt."</p>
-      <p><strong>What must also be true:</strong> There is a reason and a budget, and the price is fair. Judge it by what it protects, not by the premium lost.</p>
+      <p>
+    <strong>You can say:</strong> "I already own this exposure and a loss beyond a level would hurt."
+  </p>
+      <p>
+    <strong>Also needed:</strong> a budget and a fair price. Judge it by what it protects.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge red">⚖️</div>
       <h4>Your edge is a mispricing: Relative value</h4>
-      <p><strong>You must be able to say:</strong> "This option is rich against that one, and here is why."</p>
-      <p><strong>What must also be true:</strong> Tight spreads on every leg, funding to wait, and a view of fair value.</p>
+      <p>
+    <strong>You can say:</strong> "This option is rich against that one, and here is why."
+  </p>
+      <p>
+    <strong>Also needed:</strong> tight spreads on every leg, and funding to wait.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge blue">∅</div>
       <h4>You have no edge: None of the five</h4>
-      <p><strong>You must be able to say:</strong> You cannot finish the sentence "I get paid because...".</p>
-      <p><strong>What must also be true:</strong> Not trading is a position. Without an edge, every style averages minus its costs.</p>
+      <p>
+    <strong>You cannot finish:</strong> "I get paid because...".
+  </p>
+      <p>
+    <strong>So:</strong> not trading is a position. Without an edge, every style averages minus its costs.
+  </p>
     </div>
   </div>
 
@@ -859,23 +928,23 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where each style quietly goes wrong</h3>
     <p>
-      <strong>Reading a win rate as skill.</strong> A seller's high win rate comes from the shape of the bet, and a long run of wins is exactly what the shape predicts. It says nothing about whether the tail is paid for.
-    </p>
+    <strong>Reading a win rate as skill.</strong> A seller's long run of wins is what the shape predicts. It does not show that the rare big loss is paid for.
+  </p>
     <p>
-      <strong>Choosing the style from the view, not from the price.</strong> "I am bullish, so I buy a call" skips the questions that matter: how big a move, by when, and what the market already assumes. In the scenario above the right direction still lost money.
-    </p>
+    <strong>Choosing the style from the view, not the price.</strong> "I am bullish, so I buy a call" skips how big a move, by when, and what the market already assumes.
+  </p>
     <p>
-      <strong>Mistaking defined risk for small risk.</strong> A spread that caps the loss at $500 can still lose $500 on every trade you take. Defined risk limits the worst case. It does not make a bad edge good.
-    </p>
+    <strong>Mistaking defined risk for small risk.</strong> A spread that caps the loss at $500 can still lose $500 on every trade.
+  </p>
     <p>
-      <strong>Ignoring costs.</strong> Costs are certain and an edge is not. With a spread of a few percent on the option price and a few legs per trade, costs can exceed a small edge.
-    </p>
+    <strong>Ignoring costs.</strong> Costs are certain and an edge is not. Several legs at a few percent each can use up a small edge.
+  </p>
     <p>
-      <strong>Style drift.</strong> A buyer who starts selling "to fund the buying", or a hedger who starts adding to the hedge when it feels right, has changed styles without changing risk limits. Write down which bet you are making before the trade and check afterwards that it is the bet you actually took.
-    </p>
+    <strong>Style drift.</strong> A buyer who starts selling "to fund the buying" has changed bets without changing risk limits. Write down the bet before the trade and check it afterwards.
+  </p>
     <p style="margin-bottom:0">
-      <strong>Sizing from margin.</strong> The broker's margin requirement is a funding number, not a risk number. Short options can lose several times the margin held against them. Size by the worst case you can name.
-    </p>
+    <strong>Sizing from margin.</strong> Margin is a funding number, not a risk number. Short options can lose several times the margin held against them. Size by the worst case.
+  </p>
   </div>
 
   <div class="tl-drill">
@@ -894,14 +963,30 @@
   <div class="tl-section-mark"><span>Section 05</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>There are five styles, and each is a different bet.</strong> Buy direction, sell premium, trade volatility, hedge and relative value share contracts but not risks. Name which one you are making before you trade.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Win rate and payoff shape are one fact.</strong> At fair prices \(pW = (1-p)L\). A high win rate means a large average loss, and a low win rate means a large average win.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Edge is your forecast against the price, minus costs.</strong> \(\text{edge} = V_{you} - P - c\). If you cannot say where your forecast differs from the price, you have no edge, and every style averages minus its costs.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>For a volatility view, edge is vega times the gap in volatility.</strong> Realised above implied pays long options and costs short ones, whichever style you called it.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>A hedge is judged by the floor it buys.</strong> Its option usually expires unused, so win rate is the wrong measure and the price relative to the protection is the right one.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>The same style can be safe or fatal depending on funding.</strong> Berkshire's index puts could not be settled early and only a small share needed collateral. A retail seller faces daily margin and can be closed out at the worst moment.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Direction alone does not choose the style.</strong> A right view on direction still lost money on the long call when the move was smaller than the break-even. Size, timing and what you want to be paid for decide.</span></div>
-    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>The average retail option trader has lost money.</strong> Two peer-reviewed studies, in the Netherlands and the United States, find large average losses, with timing and costs among the reasons. Treat a high win rate and a tight spread as things to check, not to assume.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>There are five styles, and each is a different bet.</strong> Name yours before you trade.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Win rate and payoff shape go together.</strong> At fair prices \(pW = (1-p)L\), so a high win rate means a large average loss.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Edge is your forecast against the price, minus costs.</strong> \(\text{edge} = V_{you} - P - c\). With no forecast of your own, every style averages minus its costs.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>For a volatility view, edge is about vega times the gap in volatility.</strong> Realised above implied pays long options and costs short ones.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Judge a hedge by the worst case it buys and its price.</strong> Win rate is the wrong measure.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Funding can make the same style safe or fatal.</strong> Berkshire could wait. A retail seller faces daily margin.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Direction alone does not choose the style.</strong> A right view still lost money on the long call when the move was too small.</span>
+  </div>
+    <div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>The average retail option trader in two peer-reviewed studies lost money.</strong> Timing and costs were among the reasons.</span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 06</span></div>
@@ -909,50 +994,64 @@
   <details class="tl-quiz">
     <summary>Q1. A short put wins 83% of the time and still averages a loss. How?</summary>
     <div class="tl-answer">
-      Its average win is small and its average loss is large. In the lab the 95 put wins $0.46 on average and loses $2.82 on average, so \(0.829 \times 0.46 - 0.171 \times 2.82 = -0.10\) after costs. At a fair price the win rate and the loss-to-win ratio are two sides of one fact, \(pW = (1-p)L\), and the 10 cent cost pushes the result below zero. A high win rate is not an edge.
-    </div>
+    Its wins are small and its losses are large. In the lab the 95 put wins $0.46 on average and loses $2.82, so \(0.829 \times 0.46 - 0.171 \times 2.82 = -0.10\) after costs. At a fair price \(pW = (1-p)L\), and the 10 cent cost pushes the result below zero.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. The long 105 call wins only 16% of the time. Does that make it a bad trade?</summary>
     <div class="tl-answer">
-      No. A low win rate is the other half of a high payoff ratio: the average win is about 4.5 times the average loss. Whether it is a good trade depends on edge, not win rate: whether your forecast of a large move is better than the price and large enough to beat costs and time decay. With implied equal to realised, it averages minus the cost like every other style.
-    </div>
+    No. A low win rate comes with a high payoff: the average win is about 4.5 times the average loss. What matters is whether your forecast of a large move beats the price by enough to cover costs. With implied equal to realised, it averages minus the cost, like every other style.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. If implied volatility equals realised volatility, what does each style average before costs, and what do costs do?</summary>
     <div class="tl-answer">
-      Zero. When an option is priced at the volatility that is later realised, its average payoff equals its price, so every style averages zero before costs. Costs are then subtracted on every leg of every trade, so every style averages minus its costs: 10 cents a leg in the lab, which makes the straddle and calendar (two legs) average −$0.20 and the single-leg styles −$0.10.
-    </div>
+    Zero, because the average payoff equals the price. Costs are then taken off every leg. At 10 cents a leg, the single-leg styles average −$0.10 and the straddle and calendar, with two legs, average −$0.20.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. Why is win rate the wrong way to judge a hedge?</summary>
     <div class="tl-answer">
-      A hedge is bought to cap a risk you already hold, so in most months the option expires unused and the premium is "lost" by design. The measures that matter are the worst case it buys and what the protection costs. In the lab, 100 shares plus the 95 put cap the loss at $5.67 a share for a premium of $0.57. A hedge that never paid out can still have been good value.
-    </div>
+    A hedge caps a risk you already hold. In most months the option expires unused and the premium is "lost" by design. Judge it by the worst case it buys and what that costs. In the lab, the stock plus the 95 put caps the loss at $5.67 a share for a premium of $0.57.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. What kept Berkshire's short index puts from forcing it out, and what does a retail seller lack?</summary>
     <div class="tl-answer">
-      The contracts expired in 15 and 20 years, neither side could settle early, and only a small percentage of its derivative contracts called for collateral. Even with a $5.1 billion paper loss at the end of 2008, nobody could force it to close. A retail seller faces daily margin, can be closed out by the broker as the price falls, and so may turn an unrealised loss into a realised one before expiry.
-    </div>
+    The contracts ran for 15 and 20 years, neither side could settle early, and only a small percentage of its derivative contracts called for collateral. So a $5.1 billion paper loss did not force it to close. A retail seller faces daily margin and can be closed out as the price falls, before expiry.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q6. A calendar spread sells a 30-day call and buys a 90-day call at the same strike. What is it a bet on, and how does it fail?</summary>
     <div class="tl-answer">
-      It is a relative-value and volatility bet: that the near option is rich compared with the far one, so a quiet month earns the difference. Profit is capped near the strike. It fails when the price moves far from the strike (the lab's worst case is the whole debit, $1.87 after costs), or when the far option's volatility falls more than the near one's. It also needs tight spreads on both legs, because each leg pays costs.
-    </div>
+    It is a relative-value and volatility bet that the near option is rich compared with the far one, so a quiet month earns the difference. The most you can make comes near the strike. It fails when the price moves far away (the lab's worst case is a $1.87 loss, the whole cost of the spread) or when the far option's volatility falls more than the near one's. Both legs also pay costs.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Rob Bauer, Mathijs Cosemans and Piet Eichholtz, <em>"Option trading and individual investor performance"</em>, Journal of Banking &amp; Finance, 33(4), 731-746, 2009 — the study of individual investors' option trading discussed in Section 04.</li>
-    <li>Svetlana Bryzgalova, Anna Pavlova and Taisiya Sikorskaya, <em>"Retail Trading in Options and the Rise of the Big Three Wholesalers"</em>, Journal of Finance, 78(6), 3465-3514, 2023 — retail options trading in the United States, with the 12.6% spread figure.</li>
-    <li>Joshua D. Coval and Tyler Shumway, <em>"Expected Option Returns"</em>, Journal of Finance, 56(3), 983-1009, 2001 — average returns of S&amp;P 500 index option positions, which were lower than a simple risk model would predict. A first read on why buying index options has historically been costly on average.</li>
-    <li>Gurdip Bakshi and Nikunj Kapadia, <em>"Delta-Hedged Gains and the Negative Market Volatility Risk Premium"</em>, Review of Financial Studies, 16(2), 527-566, 2003 — evidence that delta-hedged long option positions lost on average, consistent with implied volatility running above realised on average.</li>
-    <li>Berkshire Hathaway, <em>Chairman's Letter for 2008</em>, <a href="https://www.berkshirehathaway.com/letters/2008ltr.pdf">berkshirehathaway.com/letters/2008ltr.pdf</a> — the primary source for the index put contracts in Section 03: notional, premiums, the 15 and 20 year terms, the collateral terms and the year-end liability.</li>
-    <li>Sheldon Natenberg, <em>Option Volatility and Pricing</em>, 2nd ed., McGraw-Hill, 2014 — the standard practitioner text on volatility trading and trade selection.</li>
-    <li>Euan Sinclair, <em>Volatility Trading</em>, 2nd ed., Wiley, 2013 — a sober guide to the volatility styles, forecasting realised against implied volatility, and why edges are small.</li>
+    <li>
+    Rob Bauer, Mathijs Cosemans and Piet Eichholtz, <em>"Option trading and individual investor performance"</em>, Journal of Banking &amp; Finance, 33(4), 731-746, 2009: the first study in Section 04.
+  </li>
+    <li>
+    Svetlana Bryzgalova, Anna Pavlova and Taisiya Sikorskaya, <em>"Retail Trading in Options and the Rise of the Big Three Wholesalers"</em>, Journal of Finance, 78(6), 3465-3514, 2023: the source of the 12.6% spread figure.
+  </li>
+    <li>
+    Joshua D. Coval and Tyler Shumway, <em>"Expected Option Returns"</em>, Journal of Finance, 56(3), 983-1009, 2001: S&amp;P 500 index options returned less on average than a simple risk model would predict.
+  </li>
+    <li>
+    Gurdip Bakshi and Nikunj Kapadia, <em>"Delta-Hedged Gains and the Negative Market Volatility Risk Premium"</em>, Review of Financial Studies, 16(2), 527-566, 2003: delta-hedged long options lost on average.
+  </li>
+    <li>
+    Berkshire Hathaway, <em>Chairman's Letter for 2008</em>, <a href="https://www.berkshirehathaway.com/letters/2008ltr.pdf">berkshirehathaway.com/letters/2008ltr.pdf</a>: the primary source for Section 03.
+  </li>
+    <li>
+    Sheldon Natenberg, <em>Option Volatility and Pricing</em>, 2nd ed., McGraw-Hill, 2014: the standard practitioner text.
+  </li>
+    <li>
+    Euan Sinclair, <em>Volatility Trading</em>, 2nd ed., Wiley, 2013: a sober guide to forecasting volatility, and why edges are small.
+  </li>
   </ul>
   </details>
 

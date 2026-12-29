@@ -17,13 +17,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Signal Processing · Lesson 2 of 3</div>
   <h1 class="tl-title">Wavelets &amp; Time-Frequency Analysis</h1>
-  <p class="tl-dek">The Fourier transform can tell you which cycles a series contains — but not when they happened. Wavelets trade a single global spectrum for a picture of frequency content changing over time, which is exactly what a non-stationary series needs.</p>
+  <p class="tl-dek">
+    The Fourier transform tells you which cycles a series contains, but not when they happened. Wavelets give you a map of how the cycles change over time.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT<!-- DESK:START --> — a classical signal-processing tool, explained here as background knowledge, not built or tested anywhere in this repo<!-- DESK:END --></span>
-    <span>~23 min read</span>
+    <span>~16 min read</span>
     <span>Prereqs: <a href="fourier-analysis-frequency-domain.html">Fourier Analysis &amp; the Frequency Domain</a>, <a href="stationarity-acf-pacf.html">Stationarity, ACF &amp; PACF</a></span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -38,13 +39,25 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>A plain Fourier transform answers "which frequencies are present across the whole series" but throws away all information about <em>when</em> — two series with an identical set of frequencies but in a different order over time can produce the same periodogram.</li>
-      <li>The continuous wavelet transform \(W(a,b) = \frac{1}{\sqrt{a}}\int x(t)\,\psi^*\!\left(\frac{t-b}{a}\right)dt\) fixes this by using a localized, scalable "mother wavelet" \(\psi(t)\) instead of an infinite sine wave — \(a\) (scale, roughly inverse frequency) and \(b\) (time-shift) together produce a time-frequency map called a <strong>scalogram</strong>.</li>
-      <li>This matters most exactly where stationarity (see the prerequisite lesson) breaks down: a regime where the dominant cycle length itself changes over time is precisely what a scalogram shows and a single periodogram cannot, because a periodogram implicitly averages frequency content over the entire sample.</li>
-      <li>A worked example below hand-computes a one-level Haar wavelet transform on an 8-point series with a single embedded shock, showing the transform pinpoint <em>exactly when</em> the shock occurred — something no Fourier-domain view of the same 8 points would localize in time.</li>
-      <li>Common named wavelet families — Morlet (smooth, good frequency resolution) and Haar (simple, good at localizing sharp jumps) — trade off time resolution against frequency resolution differently; neither is "the" correct choice, and picking one is itself a modeling decision.</li>
-      <li>Explaining wavelets is not a claim that a scalogram produces trading edge — it is background for reading a time-frequency plot correctly, and for knowing when it is the right tool over a plain periodogram.</li>
-      <li><strong>How it reached trading:</strong> economists took wavelets from 1980s signal processing in the 1990s (Ramsey &amp; Lampart, 1998) and finance followed (Gençay, Selçuk &amp; Whitcher, 2002) to measure how correlations and betas differ by horizon and shift over time.</li>
+      <li>
+    A Fourier transform says which frequencies are in the whole series, but not <em>when</em>. Two series with the same cycles in a different order can give the same periodogram.
+  </li>
+      <li>
+    A wavelet is a short ripple \(\psi(t)\) instead of an endless sine wave. You slide it along the series (time-shift \(b\)) and stretch it (scale \(a\)). The result, \(W(a,b)\), plots as a time-frequency map called a <strong>scalogram</strong>.
+  </li>
+      <li>
+    This helps most when a series is not stationary: when the main cycle length itself changes over time, a scalogram shows it and a single periodogram cannot.
+  </li>
+      <li>
+    In the worked example, a Haar transform on 8 points finds <em>exactly which pair</em> of time steps holds a shock.
+  </li>
+      <li>
+    Haar is good at pinning down sudden jumps. Morlet is good at telling nearby frequencies apart. Neither is "the" correct choice.
+  </li>
+      <li>
+    A scalogram describes. It is not a claim of trading edge.
+  </li>
+      
     </ul>
   </div>
 
@@ -113,17 +126,7 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    The previous lesson built the Fourier transform and its practical estimator, the periodogram — and closed with an
-    honest limitation that goes beyond the statistical caveat covered there: a periodogram is computed once, over the
-    <em>entire</em> sample, and reports one number per frequency describing the whole series. It cannot say "this
-    cycle was present in the first half of the sample and gone by the second half," because by construction it mixes
-    every time point together before ever looking at frequency content. That is a serious blind spot for financial
-    time series, which are rarely stationary in the way <a href="stationarity-acf-pacf.html">Stationarity, ACF &amp;
-    PACF</a> defines it — volatility regimes shift, a dominant cycle length can lengthen or shorten, a market
-    structure change (a new venue, a new tick size, a central bank regime shift) can alter a series' periodic
-    behavior partway through the sample. Wavelets exist specifically to answer "which frequencies, and roughly
-    <em>when</em>" instead of just "which frequencies, averaged over everything." That is the single sentence this
-    entire lesson exists to unpack.
+    The previous lesson ended with the periodogram, which gives one number per frequency for the <em>entire</em> sample. It cannot say "this cycle was there in the first half and gone by the second". That matters in markets, which are rarely stationary (see <a href="stationarity-acf-pacf.html">Stationarity, ACF &amp; PACF</a>): volatility regimes shift, cycles lengthen or shorten, and market rules change partway through. Wavelets ask "which frequencies, and roughly <em>when</em>?"
   </p>
 
   <div class="tl-box intuition">
@@ -131,27 +134,23 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>A sheet-music score vs. a list of every note in the song</h3>
     <p>
-      Imagine being handed two descriptions of the same three-minute song. The first is a Fourier-style description:
-      a list of every note that appears anywhere in the song, and how loud each one is on average — "this song
-      contains a C, an E, a G, mostly loud, and an F#, mostly quiet." That's genuinely useful information, but it
-      tells you nothing about the song's actual structure — you can't tell the verse from the chorus, or which note
-      opens the bridge. The second description is sheet music: the same notes, but now placed in time, showing
-      exactly when each one plays and for how long. A wavelet-based, time-frequency analysis of a signal is much
-      closer to that second description — instead of one global list of "which frequencies exist," it produces a
-      picture with time along one axis and frequency (or its inverse, scale) along the other, showing where in the
-      series each frequency component actually shows up. The tool trades away some of the Fourier transform's very
-      precise frequency resolution to get that timing information back — there is no free lunch here, only a
-      different, often more useful, trade-off.
-    </p>
+    Take two descriptions of the same song. The first lists every note in it and how loud each one is on average. That is the Fourier view: useful, but you cannot tell the verse from the chorus. The second is sheet music: the same notes, placed in time. A wavelet analysis is closer to sheet music. It draws a picture with time on one axis and scale (the inverse of frequency) on the other. The price is that you know each frequency less exactly.
+  </p>
   </div>
 
   <div class="tl-origin">
     <div class="tl-origin-label">How it reached trading</div>
     <h3>The same two markets, related differently at each horizon</h3>
     <div class="tl-origin-who">Wavelets · Ramsey &amp; Lampart, 1998; Gençay, Selçuk &amp; Whitcher, 2002</div>
-    <p>A day trader and a pension allocator can look at the same two series and see different relationships, yet a single correlation or beta, or a Fourier spectrum over the whole sample, averages every horizon and every period together. Developed in 1980s signal processing, wavelets reached economics in the 1990s as a way to split a relationship by timescale.</p>
-    <p>James Ramsey and Camille Lampart (1998) decomposed the money–income and consumption–income relationships by timescale and found they differ markedly across horizons. Gençay, Selçuk &amp; Whitcher's 2002 book brought the toolkit to finance, and their later work estimated betas scale by scale, finding systematic risk that depends on the horizon. Wavelet coherence became a common way to show co-movement between markets switching on and off across both time and frequency.</p>
-    <p>On a desk: multi-horizon views of correlation and beta, denoising a series before estimation, and estimating long memory one scale at a time.</p>
+    <p>
+    A day trader and a pension allocator can look at the same two markets and see different relationships. A single correlation or beta averages every horizon and every period together. Wavelets, developed in 1980s signal processing, reached economics in the 1990s as a way to split a relationship by timescale.
+  </p>
+    <p>
+    James Ramsey and Camille Lampart (1998) split the money–income and consumption–income relationships by timescale and found they differ markedly across horizons. Gençay, Selçuk &amp; Whitcher's 2002 book brought the tools to finance. Their later work estimated betas scale by scale and found that systematic risk depends on the horizon. Wavelet coherence became a common way to show two markets moving together at some times and horizons and not at others.
+  </p>
+    <p>
+    On a desk: correlation and beta at several horizons, cleaning noise out of a series before estimating, and estimating long memory one scale at a time.
+  </p>
     <div class="tl-role">
       <div class="tl-role-stages"><span class="tl-role-stage on">Data</span><span class="tl-role-stage">Model</span><span class="tl-role-stage on">Signal</span><span class="tl-role-stage">Test</span><span class="tl-role-stage">Size &amp; risk</span><span class="tl-role-stage">Execute</span></div>
       <dl>
@@ -189,100 +188,42 @@
     </div>
   </div>
   <p>
-    Three pieces: (1) the core idea of a localized, scalable wavelet in place of an infinite sine wave; (2) the
-    continuous wavelet transform itself and what its two parameters mean; (3) the resolution trade-off this all rests
-    on, and the two named wavelet families worth knowing conceptually.
+    The build-up above gives the whole formula. The three parts below explain the ripple, how to read the result, and the trade-off you cannot avoid.
   </p>
 
   <h3>1. From an infinite sine wave to a localized "mother wavelet"</h3>
   <p>
-    The complex sinusoid \(e^{-i2\pi ft}\) at the heart of the Fourier transform (previous lesson) is defined for
-    <em>all</em> time — it never turns on or off, never localizes to a particular stretch of the series. A
-    <strong>wavelet</strong> \(\psi(t)\) is deliberately built the opposite way: a small, oscillating waveform that is
-    concentrated in a short span of time and decays to (near) zero outside it — hence "wave" (it oscillates) plus
-    "-let" (it's a small, localized piece, not an infinite sine wave). Call \(\psi(t)\) the <strong>mother
-    wavelet</strong>. The trick that makes it a genuine time-<em>frequency</em> tool, not just a time-localized filter,
-    is that the mother wavelet gets both <strong>shifted</strong> in time and <strong>stretched or compressed</strong>
-    in scale to produce an entire family of related wavelets, each one a scaled, shifted copy of the same basic
-    shape.
+    The sine wave in the Fourier transform, \(e^{-i2\pi ft}\), runs for <em>all</em> time. It cannot tell you about one stretch of the series. A <strong>wavelet</strong> \(\psi(t)\) is a small ripple that is active for a short span and fades to (near) zero outside it. The basic shape is called the <strong>mother wavelet</strong>. <strong>Shift</strong> it in time and <strong>stretch or squeeze</strong> it, and you get a whole family of ripples of the same shape.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>A plain sine wave never stops — it goes on forever in both directions, humming the same note eternally. A wavelet is more like a single short "boing" — a small ripple that rises and falls and then dies back down to nothing. Because it's short and localized, you can slide it along a signal and stretch or squeeze it, checking "does a ripple like this, at this size, show up right around here?" — a question a never-ending sine wave simply can't ask.</p>
+    <p>
+    A sine wave hums the same note for ever. A wavelet is a single short "boing". Because it is short, you can slide it along and ask: "does a ripple this size show up right here?"
+  </p>
   </div>
 
   <h3>2. The continuous wavelet transform</h3>
-  <div class="tl-math">
-    \[ W(a,b) \;=\; \frac{1}{\sqrt{a}} \int_{-\infty}^{\infty} x(t)\, \psi^*\!\left(\frac{t-b}{a}\right) dt \]
-  </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>x(t)</code><span>the series being analyzed</span></div>
-    <div class="tl-eq-chip c2"><code>ψ*((t−b)/a)</code><span>the mother wavelet, shifted by b and stretched by scale a (complex conjugated)</span></div>
-    <div class="tl-eq-chip c3"><code>1/√a</code><span>normalizes energy so wavelets at every scale are compared fairly</span></div>
-    <div class="tl-eq-chip c4"><code>W(a,b)</code><span>how strongly that particular scale/location pattern matches the series</span></div>
-  </div>
+
   <p>
-    Reading the two parameters is the whole point: \(b\) is a <strong>time shift</strong> — it slides the wavelet
-    along the series, the same way \(f\) indexed frequency for the Fourier transform, except here it indexes
-    <em>where in time</em> the wavelet is centered. \(a\) is a <strong>scale</strong> — stretching the mother wavelet
-    (large \(a\)) makes it oscillate slowly and match long, low-frequency patterns; compressing it (small \(a\)) makes
-    it oscillate quickly and match short, high-frequency patterns. Scale is the wavelet world's stand-in for
-    frequency, and the two are inversely related: large scale roughly corresponds to low frequency, small scale to
-    high frequency. \(W(a,b)\) itself is computed exactly the way \(X(f)\) was in the previous lesson — slide the
-    (now scaled) wavelet across the series, multiply pointwise, and integrate — except now the answer depends on
-    <em>two</em> things, scale and location, rather than frequency alone. Squaring the result, \(|W(a,b)|^2\), and
-    plotting it as a 2-D image with time (\(b\)) on one axis and scale (\(a\), often flipped so frequency reads
-    top-to-bottom) on the other produces the <strong>scalogram</strong> — the direct visual analogue of the
-    periodogram, except now it shows how the frequency content itself evolves over the sample instead of collapsing
-    it into one static plot.
+    \(b\) is the <strong>time shift</strong>: where along the series the wavelet sits. \(a\) is the <strong>scale</strong>: a large \(a\) gives a slow ripple that matches long, low-frequency patterns, and a small \(a\) gives a fast ripple that matches short, high-frequency ones. \(W(a,b)\) says how strongly the series matches that ripple at that place. Square its size, \(|W(a,b)|^2\), and plot it with time on one axis and scale on the other. That is the <strong>scalogram</strong>. It is like a periodogram that shows how the cycles change through the sample.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Think of scale as "how zoomed out you are" — a big, stretched-out wavelet catches slow, sweeping patterns, while a small, squeezed one catches fast, jittery ones. Time-shift is just "where along the series you're currently looking." Sliding a wavelet of a chosen size across the whole series and recording how well it matches at every point produces a map — the scalogram — showing which sizes of pattern showed up, and exactly when.</p>
-  </div>
-
-  <div class="tl-formula-parts">
-    <div class="tl-fp blue"><div class="tl-fp-term">a</div><div class="tl-fp-name">Scale</div><div class="tl-fp-desc">Inverse frequency — how stretched the wavelet is; large a = slow oscillation</div></div>
-    <div class="tl-fp amber"><div class="tl-fp-term">b</div><div class="tl-fp-name">Time-shift</div><div class="tl-fp-desc">Where the wavelet is centered along the series</div></div>
-    <div class="tl-fp purple"><div class="tl-fp-term">W(a,b)</div><div class="tl-fp-name">The scalogram entry</div><div class="tl-fp-desc">How strongly this scale/location combination matches the series — a 2-D map, not a 1-D spectrum</div></div>
-  </div>
 
   <h3>3. The resolution trade-off, and two named wavelet families</h3>
   <p>
-    Nothing here escapes a basic trade-off closely related to the Heisenberg uncertainty principle in physics: a
-    wavelet that is very narrow in time (good at pinpointing exactly <em>when</em> something happened) is necessarily
-    spread out across many frequencies (poor at saying exactly <em>which</em> frequency), and vice versa — a wavelet
-    stretched out to resolve a very precise, narrow frequency band is necessarily spread out over a long stretch of
-    time. A pure sine wave (the Fourier basis) sits at one extreme of this trade-off: perfect frequency resolution,
-    zero time resolution. Wavelets sit somewhere in between, and different <strong>mother wavelet</strong> choices sit
-    at different points along that trade-off:
+    You cannot have perfect timing and perfect frequency at once. A ripple that is very short pins down <em>when</em> something happened, but is vague about <em>which</em> frequency it was. A long ripple is the reverse. (The Heisenberg uncertainty principle in physics is closely related.) A pure sine wave is one extreme: exact frequency, no timing. Wavelets sit in between, and different mother wavelets sit at different points:
   </p>
   <ul>
-    <li><strong>The Haar wavelet</strong> — the simplest and historically the first (Alfréd Haar, 1909) — is built
-      from flat, rectangular steps: +1 over the first half of its span, −1 over the second half, zero everywhere
-      else. It is extremely good at localizing sharp discontinuities and jumps precisely in time (its abrupt,
-      step-like shape is a natural match for an abrupt, step-like feature in the data), at the cost of poor frequency
-      resolution — it doesn't distinguish nearby frequencies well.</li>
-    <li><strong>The Morlet wavelet</strong> — a complex sinusoid multiplied by a smooth Gaussian envelope — looks much
-      more like a short burst of a genuine oscillation, tapering smoothly to zero at both ends rather than cutting
-      off sharply. It gives much better frequency resolution than Haar (it can distinguish nearby frequencies more
-      cleanly) at some cost to how sharply it can pin down an abrupt, instantaneous event in time. This is the far
-      more common choice in economic and financial applications of wavelet analysis, precisely because financial
-      cycles (a business cycle, a volatility regime) are smoother, more oscillatory phenomena than sharp,
-      instantaneous jumps.</li>
+    <li>
+    <strong>The Haar wavelet</strong> (Alfréd Haar, 1909) is the simplest and the first: +1 over the first half of its span, −1 over the second, zero elsewhere. Its sharp step is a good match for sudden jumps, so it times them well. It is poor at telling nearby frequencies apart.
+  </li>
+    <li>
+    <strong>The Morlet wavelet</strong> is a wave that fades smoothly to zero at both ends (a complex sinusoid inside a bell-shaped, Gaussian envelope). It separates nearby frequencies better than Haar but blurs the exact moment of a jump. It is the more common choice in economics and finance, where cycles tend to be smooth.
+  </li>
   </ul>
   <p>
-    Neither family is "the correct one" in the abstract — choosing a mother wavelet is itself a modeling decision that
-    trades time resolution against frequency resolution in a way suited (or not) to the specific feature being
-    hunted for, exactly the kind of honest, stated trade-off this lesson's pitfalls section returns to below.
+    So choosing a mother wavelet is a modelling decision. Pick the one that suits the feature you are looking for.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>You can't have a wavelet that's both perfectly good at saying "exactly this instant" and perfectly good at saying "exactly this frequency" — pinning down one blurs the other, the same trade-off behind the Heisenberg uncertainty principle in physics. A wavelet shaped like a sharp step (Haar) is great at catching the precise moment something jumps; a wavelet shaped like a smooth, tapering wiggle (Morlet) is great at telling nearby frequencies apart. Picking one is picking which kind of blurriness you're willing to accept.</p>
-  </div>
 
   <div class="tl-solid blue">
     <strong>The one-sentence version:</strong> Fourier asks "which frequencies, averaged over the whole series" and
@@ -331,18 +272,8 @@
       <text x="380" y="230" font-size="9" fill="var(--green)">✓ shows the dominant cycle length changing partway through the sample</text>
     </svg>
     <div class="tl-chart-caption">
-      Schematic, not a fit to real data. Both panels describe the same underlying series: a short cycle dominates
-      the first half, a longer cycle dominates the second half. The periodogram (left) reports both cycles as
-      present, with no way to tell they occurred at different times — a series where both cycles ran the whole time
-      would produce an almost identical periodogram. The scalogram (right) makes the actual regime change directly
-      visible as a shift in <em>where</em> the energy sits along the time axis, exactly the information a
-      non-stationary series needs and a single periodogram cannot supply.
-    </div>
+    Schematic, not real data. Both panels describe the same series: a short cycle dominates the first half and a longer one the second half. The periodogram (left) shows both cycles but not that they came at different times. It would look almost identical if both had run throughout. The scalogram (right) shows the change, because the energy sits in a <em>different place</em> along the time axis.
   </div>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Imagine reading a room's temperature every hour for a day and one single hour spiked far above every other reading. A Fourier transform of that day would tell you "there was some unusual high-frequency energy somewhere" but not when. A wavelet transform, built to compare each pair of neighboring hours, flags exactly the one pair where the numbers suddenly stopped matching — pinpointing precisely which hour the spike happened in.</p>
   </div>
 
   <div class="tl-box example">
@@ -350,23 +281,18 @@
     <div class="tl-box-label">Worked example</div>
     <h3>Localizing a single shock with a one-level Haar transform, by hand</h3>
     <p>
-      Take 8 toy daily returns (in percent), mostly small, with one large shock in the middle representing a surprise
-      news event:
-    </p>
+    Take 8 toy daily returns, in percent, numbered from step 0 to step 7. One is a large shock, standing in for a surprise news event:
+  </p>
     <p style="font-family:'DM Mono',monospace;font-size:13px;color:var(--text2)">
       x = [0.10, −0.10, 0.05, −0.05, 3.00, −0.05, 0.05, −0.10]
     </p>
     <p>
-      A one-level discrete Haar transform pairs up consecutive points and, for each pair, computes an
-      <strong>average</strong> (the smooth, "approximation" part) and a <strong>half-difference</strong> (the
-      "detail" part — how much the pair disagrees with its own average). Using the simple average/difference form for
-      clarity (a fully orthonormal Haar transform scales by \(1/\sqrt2\) instead of \(1/2\); the localization pattern
-      below is identical either way):
-    </p>
-    <div class="tl-math">
-      \[ a_i = \frac{x_{2i} + x_{2i+1}}{2}, \qquad d_i = \frac{x_{2i} - x_{2i+1}}{2} \]
-    </div>
-    <p>Applying this to the four pairs:</p>
+    A one-level Haar transform pairs up neighbouring points. For each pair it takes the <strong>average</strong>, \(a_i\) (an average here, not the scale \(a\)), and <strong>half the difference</strong>, \(d_i\), called the detail: how far the two points disagree. (A full orthonormal Haar transform multiplies by \(1/\sqrt2\) instead of \(1/2\). The pattern below is the same either way.)
+  </p>
+    
+    <p>
+    The four pairs give:
+  </p>
     <p style="font-family:'DM Mono',monospace;font-size:13px;color:var(--text2)">
       pair 1 (0.10, −0.10): a₁ = 0.000, d₁ = 0.100<br>
       pair 2 (0.05, −0.05): a₂ = 0.000, d₂ = 0.050<br>
@@ -374,15 +300,8 @@
       pair 4 (0.05, −0.10): a₄ = −0.025, d₄ = 0.075
     </p>
     <p>
-      The detail coefficients are \([0.100,\ 0.050,\ 1.525,\ 0.075]\) — one of them, \(d_3\), is more than ten times
-      larger than any of the others, and it corresponds exactly to pair 3, i.e. time steps 4 and 5, exactly where the
-      shock sits in the original series. That's the payoff this lesson is built around: the transform doesn't just
-      say "there is unusually large energy somewhere in this series" the way a periodogram computed on the same 8
-      points would (which would spread that energy across many frequency bins, since a sudden jump is broadband —
-      it contains a little of every frequency at once, per the previous lesson's pitfalls) — it says <em>where</em>,
-      down to which pair of time steps. That time-localization is exactly what a plain Fourier transform of the
-      same 8 numbers cannot deliver.
-    </p>
+    The details are \([0.100,\ 0.050,\ 1.525,\ 0.075]\). The third, \(d_3\), is more than ten times larger than any other. It belongs to pair 3, steps 4 and 5, exactly where the shock is. A periodogram of the same 8 points would spread the shock across many frequencies, because a sudden jump contains a little of every frequency. It could not say <em>where</em> the jump was.
+  </p>
   </div>
 
   <div class="tl-box example">
@@ -390,12 +309,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>Recompute pair 3's Haar coefficients, live</h3>
     <p>
-      Starts on the worked example's exact shock pair, \(x_4=3.00\),
-      \(x_5=-0.05\). Edit either value and the pair's average \(a_3\),
-      detail \(d_3\), and how many multiples larger \(|d_3|\) is than the
-      quietest baseline detail elsewhere in the series (\(d_1=0.100\), fixed
-      from the untouched first pair) recalculate instantly.
-    </p>
+    Starts on the shock pair, \(x_4=3.00\), \(x_5=-0.05\). Edit either value to update the average \(a_3\), the detail \(d_3\), and how many times larger \(|d_3|\) is than the detail of the quiet first pair (\(d_1=0.100\)).
+  </p>
     <div class="tl-predict" data-answer="7.75" data-tol="0.3" data-unit="×">
       <div class="tl-predict-q"><strong>Predict first.</strong> With the 3.00% shock, \(|d_3|\) is 15.25 times the baseline detail. Halve the shock to \(x_4 = 1.50\), leaving \(x_5 = -0.05\). How many times the baseline will \(|d_3|\) be now? Lock in a guess, then type 1.50 into the first field below to check it.</div>
       <div class="tl-predict-reveal"><p><strong>7.75 times.</strong> \(d_3 = (1.50 - (-0.05))/2 = 0.775\), and \(0.775 / 0.100 = 7.75\). Halving the shock roughly halves the detail coefficient: the Haar detail is linear in the jump. Even a 1.5% move still stands far above the quiet pairs, so the transform still points at steps 4 and 5. Now try \(x_4 = -0.05\), equal to \(x_5\), and watch the detail vanish.</p></div>
@@ -422,7 +337,7 @@
 
   <div class="tl-fade">
     <div class="tl-fade-label">✎ Your turn · the same calculation, less help each round</div>
-    <p>Run a one-level Haar transform on new returns (in percent): for each pair, \(a_i = (x_{2i}+x_{2i+1})/2\) and \(d_i = (x_{2i}-x_{2i+1})/2\). Then find which pair holds the shock.</p>
+    <p>Run a one-level Haar transform on new returns (in percent): for each pair, \(a_i = (x_{2i-1}+x_{2i})/2\) and \(d_i = (x_{2i-1}-x_{2i})/2\). Then find which pair holds the shock.</p>
     <div class="tl-fade-round">
       <h4>Round 1 · one value left to you</h4>
       <p>x = [0.20, −0.20, 0.10, −0.10, 0.40, −0.40, 0.15, −0.15]. Pair 1: \(d_1 = 0.200\). Pair 2: \(d_2 = 0.100\). Pair 3: \(d_3 =\) <span class="tl-blank" data-answer="0.4" data-tol="0.005"></span>. Pair 4: \(d_4 = 0.150\). No pair stands out: the largest detail is only 2.7 times the smallest, so there is no shock to localise.</p>
@@ -442,19 +357,8 @@
     <div class="tl-box-label">Real-world trading scenario</div>
     <h3>Watching EURUSD 5-minute volatility around an ECB press conference</h3>
     <p>
-      A researcher wants to characterize how EURUSD's intraday volatility cycle behaves around a scheduled ECB press
-      conference — does the market's dominant oscillation length shorten (faster, choppier back-and-forth) in the
-      minutes immediately following the announcement, and if so, for how long before it reverts to its pre-event
-      character? A single periodogram computed over the whole session would report whichever cycle lengths were
-      present <em>somewhere</em> that day, with no way to say whether the shorter cycle was active for the whole
-      session or concentrated in a 20-minute window right after the release. A scalogram of the same 5-minute return
-      series makes that distinction directly visible, showing scale (cycle length) against time-of-day, and would
-      show the shortening (if it exists) as a visible narrow band right at the announcement time, fading back to the
-      pre-event pattern afterward. That is a genuinely useful <em>descriptive</em> picture of market behavior around
-      a known event — turning "the scalogram shows a pattern around news events" into an actual tradeable rule would
-      still require the same honest out-of-sample validation bar as any other signal in this curriculum; the
-      scalogram itself only describes what happened, it doesn't license a trade.
-    </p>
+    Does EURUSD swing back and forth faster in the minutes after an ECB press conference, and for how long? A periodogram of the whole session would report a short cycle <em>somewhere</em> that day. It could not say whether it ran all session or only for 20 minutes after the release. A scalogram of the 5-minute returns would show it, if it exists, as a narrow band at the announcement that then fades. That is a useful <em>description</em>. Turning it into a trading rule would still need an honest out-of-sample test.
+  </p>
   </div>
 
   <!-- DESK:START --><div class="tl-desktool">🛠 On the desk: <a href="../../event-response.html">Event Response</a> shows, per scheduled release, how many times a normal half-hour's range the market typically spikes; that is the "how big, how soon" that a scalogram around the same event would draw as a band.</div><!-- DESK:END -->
@@ -468,17 +372,7 @@
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-    Wavelet analysis has real, long-standing use outside finance — geophysics (its original driving application,
-    analyzing seismic signals, is where the Morlet wavelet itself was first developed by Jean Morlet in the early
-    1980s working on oil-exploration seismograms), medical signal processing (EEG, ECG), and image compression (the
-    Haar and related wavelets underpin parts of the JPEG2000 standard). In economics and finance, wavelet methods have
-    been applied to business-cycle analysis (decomposing a macro series into short-run and long-run cyclical
-    components without assuming, the way the next lesson's filters do, that the cycle length is fixed), to studying
-    how the relationship between two markets' return co-movement changes across different time horizons
-    simultaneously, and to volatility research looking for time-varying periodicity of the kind the ECB scenario
-    above describes. As with the previous lesson, none of this amounts to a trading signal by itself — it is a
-    descriptive, exploratory lens for understanding how a series' cyclical behavior evolves, which is a genuinely
-    different (and often prior) question to whether that behavior can be turned into an edge.
+    Jean Morlet developed his wavelet in the early 1980s to read seismic signals for oil exploration. Wavelets are also used on brain and heart recordings (EEG, ECG) and in image compression (the JPEG2000 standard uses wavelets). Economists use them to split a series into short-run and long-run cycles without assuming a fixed cycle length, to see how two markets move together at different horizons, and to look for changing cycles in volatility. In all of these the tool describes. It does not give a trading signal by itself.
   </p>
 
   <div class="tl-box pitfall">
@@ -486,30 +380,21 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where a scalogram misleads</h3>
     <ul>
-      <li><strong>Edge effects — the "cone of influence."</strong> Near the very start and end of a finite sample, a
-        wavelet centered there is partly hanging off the edge of the available data, so the transform's estimate at
-        those points is contaminated by whatever padding or edge-handling assumption was used, not a genuine feature
-        of the series. Any scalogram reading inside this "cone of influence" near the two edges should be trusted far
-        less than a reading safely in the middle of the sample.</li>
-      <li><strong>Mother wavelet choice is a real, consequential decision, not a neutral default.</strong> Per the
-        Haar-vs-Morlet trade-off above, a wavelet good at localizing sharp jumps is not the same one that's good at
-        resolving nearby frequencies cleanly — the choice should match the feature actually being hunted for, and a
-        different choice can produce a visibly different-looking scalogram from identical data.</li>
-      <li><strong>Over-interpreting scalogram "hot spots" as confirmed cycles.</strong> A scalogram has many
-        time-scale cells, and scanning across all of them for a bright patch is structurally the same
-        multiple-comparisons problem this Theory Lab's <a href="multiple-testing.html">Multiple Testing &amp; the
-        Look-Elsewhere Effect</a> lesson covers for scanning many lags or many strategies — some cells will look
-        "significant" by chance alone, and a real significance framework (not eyeballing brightness) is needed before
-        trusting an isolated hot spot.</li>
-      <li><strong>The time-frequency resolution trade-off is fundamental, not a limitation of a particular
-        implementation.</strong> No choice of wavelet, scale range, or software package escapes the basic trade-off
-        described above — sharper timing always costs some frequency precision, and vice versa. Reading a scalogram
-        as if it had unlimited precision in both dimensions simultaneously is a category error, not a fixable
-        implementation detail.</li>
-      <li><strong>A descriptive time-frequency picture is not a validated trading signal.</strong> Same discipline as
-        every other tool in this curriculum: a scalogram showing an interesting pattern around some historical event
-        is an observation, not evidence of a repeatable, tradeable edge until it clears an honest out-of-sample
-        test.</li>
+      <li>
+    <strong>Edge effects: the "cone of influence".</strong> Near the start and end of the sample, part of the wavelet hangs off the data. The answer there depends on how the gap was filled in, not on the series. Trust those readings far less than ones in the middle.
+  </li>
+      <li>
+    <strong>Treating the mother wavelet as a neutral default.</strong> Haar and Morlet can give visibly different scalograms from the same data. Match the choice to the feature you are looking for.
+  </li>
+      <li>
+    <strong>Reading every bright patch as a cycle.</strong> A scalogram has many cells, so some will look bright by chance. This is the problem in <a href="multiple-testing.html">Multiple Testing &amp; the Look-Elsewhere Effect</a>. Use a proper significance test, not your eye.
+  </li>
+      <li>
+    <strong>Expecting exact timing and exact frequency together.</strong> No wavelet, setting or software avoids the trade-off.
+  </li>
+      <li>
+    <strong>Treating a picture as a signal.</strong> An interesting pattern around one past event is an observation. It is not evidence of an edge until it passes an honest out-of-sample test.
+  </li>
     </ul>
   </div>
 
@@ -529,13 +414,27 @@
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Fourier shows which frequencies, wavelets show which frequencies and roughly when.</strong> A plain periodogram averages frequency content over the whole sample; a scalogram maps it against time as well.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The continuous wavelet transform has two parameters, not one.</strong> Scale \(a\) (inverse frequency) and time-shift \(b\) together produce \(W(a,b)\), a 2-D time-frequency map instead of a 1-D spectrum.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The worked example localizes a shock exactly.</strong> A one-level Haar transform on an 8-point series pinpoints the exact pair of time steps a large shock sits in — something a Fourier view of the same points cannot do.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Time resolution and frequency resolution trade off against each other, always.</strong> No wavelet choice escapes this — Haar favors sharp timing, Morlet favors clean frequency separation.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Edge effects (the cone of influence) and multiple-comparisons risk are real.</strong> Scalogram readings near the sample's edges, or an isolated "hot spot" scanned out of many cells, both need extra scrutiny before being trusted.</span></div>
-    <div class="tl-takeaway blue"><span class="tl-takeaway-icon">ℹ</span><span><strong>This lesson explains a technique, not a claim of edge.</strong> A scalogram is a descriptive lens for how cyclical behavior evolves over time — turning that into a trading rule still needs the same honest OOS bar as anything else.</span></div>
-    <div class="tl-takeaway blue"><span class="tl-takeaway-icon">ℹ</span><span><strong>In markets, wavelets answer "at which horizon?"</strong> A relationship can be strong at monthly scales, absent at daily ones, and switch on and off over time; wavelets measure it scale by scale instead of averaging everything into one number.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Fourier shows which frequencies. Wavelets show which, and roughly when.</strong></span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>A wavelet transform has two settings.</strong> Scale \(a\) (inverse frequency) and time-shift \(b\) give \(W(a,b)\), a map instead of a single spectrum.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>The worked example finds the shock.</strong> One large Haar detail points to the exact pair of time steps.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Timing and frequency always trade off.</strong> Haar favours sharp timing; Morlet favours separating frequencies.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Be wary of the edges and of lone bright spots.</strong> The cone of influence distorts the first, and chance can produce the second.</span>
+  </div>
+    <div class="tl-takeaway blue">
+    <span class="tl-takeaway-icon">ℹ</span><span><strong>This explains a technique; it does not claim an edge.</strong> A trading rule still needs an honest out-of-sample test.</span>
+  </div>
+    <div class="tl-takeaway blue">
+    <span class="tl-takeaway-icon">ℹ</span><span><strong>In markets, wavelets answer "at which horizon?"</strong> A relationship can be strong at monthly scales and absent at daily ones, and it can switch on and off.</span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 05</span></div>
@@ -543,81 +442,49 @@
   <details class="tl-quiz">
     <summary>Q1. Why can two series with identical periodogram spectra look completely different when viewed through a scalogram?</summary>
     <div class="tl-answer">
-      A periodogram is computed once over the entire sample and reports total energy at each frequency, collapsing
-      away any information about timing. Two series can contain exactly the same set of frequencies at exactly the
-      same overall strengths — one with a short cycle active the whole time and a long cycle active the whole time
-      (running simultaneously), the other with the short cycle active only in the first half and the long cycle only
-      in the second half — and produce nearly identical periodograms, because the periodogram cannot distinguish
-      "always present" from "present somewhere." A scalogram, by mapping energy against both scale and time, makes
-      that distinction directly visible as a difference in where the bright regions sit along the time axis.
-    </div>
+    A periodogram adds up the energy at each frequency over the whole sample and drops the timing. One series can run a short and a long cycle together throughout. Another can run the short one first and the long one second. Their periodograms can be nearly identical. A scalogram also shows time, so the bright regions sit in different places.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. In the continuous wavelet transform formula, what do the parameters a and b each control, and how do they map onto the Fourier transform's single parameter f?</summary>
     <div class="tl-answer">
-      \(a\) is scale — how stretched or compressed the mother wavelet is, playing the same conceptual role as
-      frequency \(f\) did in the Fourier transform (inversely: large \(a\) means slow oscillation, roughly low
-      frequency; small \(a\) means fast oscillation, roughly high frequency). \(b\) is a genuinely new parameter with
-      no Fourier-transform analogue: it's the time-location the wavelet is centered at. The Fourier transform only
-      ever asked "how much of frequency \(f\)," a one-dimensional question; the wavelet transform asks "how much of
-      scale \(a\), centered at time \(b\)," a two-dimensional question, which is exactly why its output is a 2-D map
-      (the scalogram) rather than a 1-D spectrum.
-    </div>
+    \(a\) is scale, how stretched the wavelet is. It plays the role of \(f\), but inversely: large \(a\) means low frequency, small \(a\) means high frequency. \(b\) is where in time the wavelet sits, and the Fourier transform has nothing like it. Two settings instead of one is why the result is a map and not a single spectrum.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. Why does the worked example's Haar transform produce one detail coefficient far larger than the rest, and what would happen to that same shock in a plain Fourier transform of the same 8 points?</summary>
     <div class="tl-answer">
-      The Haar detail coefficient for a pair is a half-difference between the two values in that pair; every pair
-      except the one containing the shock has two similarly-sized small values, so their difference (and hence
-      detail coefficient) is small. The shock pair (3.00, −0.05) has an enormous difference between its two values,
-      producing a detail coefficient roughly 15-30 times larger than any other pair's — and that large coefficient's
-      position in the list directly identifies which pair of time steps the shock occurred in. A plain Fourier
-      transform of the same 8 points would still register the shock (a sudden jump is broadband — it contributes
-      energy across essentially every frequency, not one clean spike), but that energy would be spread across many
-      frequency bins with no indication of which of the 8 time steps it came from — exactly the kind of timing
-      information a wavelet transform preserves and a Fourier transform discards.
-    </div>
+    Each detail is half the difference between two neighbours. Quiet pairs hold two small values, so their details are small. The shock pair (3.00, −0.05) differs a lot, so its detail is roughly 15 to 30 times larger, and its position tells you when the shock came. A Fourier transform would also register the shock, but spread across nearly every frequency, with no sign of which of the 8 steps it came from.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. What is the "cone of influence," and why does it specifically threaten a scalogram's readings near the start and end of a sample rather than in the middle?</summary>
     <div class="tl-answer">
-      A wavelet centered near the very start or end of a finite sample partly extends past the edge of the data that
-      actually exists — there is no real data there to multiply against, so the transform has to rely on some
-      edge-handling assumption (padding with zeros, reflecting the series, wrapping around) to compute an answer at
-      all. That assumption contaminates the result near the edges specifically, because a wavelet centered safely in
-      the middle of a long sample never runs into this problem — its full extent is covered by real data on both
-      sides. The "cone of influence" is the region (typically widening toward the very edges, and wider for larger
-      scales, since a large-scale wavelet is physically wider) where scalogram readings should be discounted for
-      exactly this reason.
-    </div>
+    It is the region where a scalogram is distorted because the wavelet hangs off the end of the data. The missing part has to be filled in somehow (zeros, a mirror image, wrapping around), and that guess affects the answer. In the middle of a long sample the wavelet sits fully on real data. The region is wider at large scales, because those wavelets are longer.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. Why is choosing between a Haar and a Morlet mother wavelet described as "a real, consequential decision" rather than a neutral default setting?</summary>
     <div class="tl-answer">
-      The two wavelets sit at different points on the fundamental time-resolution/frequency-resolution trade-off:
-      Haar's sharp, step-like shape is well matched to pinpointing abrupt jumps precisely in time but poorly
-      distinguishes nearby frequencies, while Morlet's smooth, Gaussian-tapered oscillation distinguishes nearby
-      frequencies much more cleanly but blurs exactly when an abrupt event happened. Applying Haar to a series whose
-      interesting structure is a smoothly evolving cycle length (rather than sharp jumps) would under-resolve the
-      frequency detail that actually matters; applying Morlet to a series where the interesting structure is a single
-      sharp discontinuity would smear its timing. The right choice depends on what feature is being hunted for, which
-      is exactly why it's a modeling decision and not a one-size-fits-all default.
-    </div>
+    They sit at different points on the trade-off. Haar times sudden jumps well but blurs nearby frequencies. Morlet separates frequencies but blurs the moment of a jump. Use Haar on a smoothly changing cycle and you lose the frequency detail that matters. Use Morlet on a single jump and you smear its timing.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Ingrid Daubechies, <em>Ten Lectures on Wavelets,</em> SIAM, 1992 — the standard rigorous mathematical
-      treatment of wavelet theory, including orthonormal wavelet families beyond Haar and Morlet.</li>
-    <li>P. Goupillaud, A. Grossmann &amp; J. Morlet, <em>"Cycle-Octave and Related Transforms in Seismic Signal
-      Analysis,"</em> Geoexploration, 1984 — the original development of the continuous wavelet transform out of
-      Jean Morlet's seismic (oil-exploration) signal work, the origin of the Morlet wavelet's name.</li>
-    <li>James B. Ramsey, <em>"The Contribution of Wavelets to the Analysis of Economic and Financial Data,"</em>
-      Philosophical Transactions of the Royal Society A, 1999 — an accessible early survey of wavelet applications
-      specifically in economics and finance.</li>
-    <li>Patrick M. Crowley, <em>"A Guide to Wavelets for Economists,"</em> Journal of Economic Surveys, 2007 — a
-      practitioner-oriented survey covering wavelet use in business-cycle and macroeconomic time-series analysis.</li>
+    <li>
+    Ingrid Daubechies, <em>Ten Lectures on Wavelets,</em> SIAM, 1992: the standard rigorous treatment, including families beyond Haar and Morlet.
+  </li>
+    <li>
+    P. Goupillaud, A. Grossmann &amp; J. Morlet, <em>"Cycle-Octave and Related Transforms in Seismic Signal Analysis,"</em> Geoexploration, 1984: the original work on the continuous wavelet transform, from oil exploration.
+  </li>
+    <li>
+    James B. Ramsey, <em>"The Contribution of Wavelets to the Analysis of Economic and Financial Data,"</em> Philosophical Transactions of the Royal Society A, 1999: a readable early survey for economics and finance.
+  </li>
+    <li>
+    Patrick M. Crowley, <em>"A Guide to Wavelets for Economists,"</em> Journal of Economic Surveys, 2007: a practical survey covering business cycles and macro data.
+  </li>
   </ul>
   </details>
 

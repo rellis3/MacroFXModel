@@ -17,10 +17,12 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Options &amp; Derivatives · FX options</div>
   <h1 class="tl-title">FX Options Quoting: Delta, Risk Reversals &amp; Butterflies</h1>
-  <p class="tl-dek">Why an FX options screen shows volatilities instead of prices and deltas instead of strikes, how three numbers per expiry rebuild a whole smile, and how to read a risk reversal as the market paying up for one side.</p>
+  <p class="tl-dek">
+    Why an FX options screen shows volatilities and deltas instead of prices and strikes, how three numbers rebuild a whole smile, and how to read a risk reversal.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT · how the market quotes FX options, not a trading signal</span>
-    <span>~32 min read</span>
+    <span>~24 min read</span>
     <span>Prereqs: <a href="black-scholes.html">Black-Scholes-Merton</a>, <a href="interest-rate-parity.html">Interest Rate Parity</a></span>
   </div>
 
@@ -39,12 +41,24 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>FX options trade in <strong>implied volatility</strong>, not money. Both sides agree a vol, then the Garman–Kohlhagen formula (Black-Scholes with two interest rates) turns it into a premium. A vol quote survives a moving spot rate; a price does not.</li>
-      <li>Strikes are named by <strong>delta</strong>. A "25-delta call" is the strike whose delta is 0.25. At the money usually means the <strong>delta-neutral straddle</strong> (DNS) strike, where a call and a put have equal and opposite deltas, not spot or the forward.</li>
-      <li>Each expiry is quoted as three numbers: the ATM vol (level), the 25-delta <strong>risk reversal</strong> (call vol minus put vol: the tilt) and the 25-delta <strong>butterfly</strong> (how far the wings sit above ATM: the curvature). Then \(\sigma_{25C} \approx \sigma_{ATM} + \sigma_{BF} + \tfrac12\sigma_{RR}\) and \(\sigma_{25P} \approx \sigma_{ATM} + \sigma_{BF} - \tfrac12\sigma_{RR}\). The same holds at 10 delta.</li>
-      <li>That formula is exact only for the smile's own strangle. The quoted butterfly is a "market strangle" priced at one vol, and the two drift apart when the risk reversal is large: in a published USD/JPY example (January 2009, RR −5.3) the quoted fly was 0.184 vol but the smile's own was 0.419.</li>
-      <li>Delta itself depends on the pair: spot or forward delta, and premium-included ("premium-adjusted") when the premium is paid in the base currency, as in USD/JPY and EUR/JPY but not EUR/USD or GBP/USD. Use the wrong one and every strike lands in the wrong place.</li>
-      <li><strong>Real-world episode:</strong> before the June 2016 Brexit vote, the GBP/USD one-month 25-delta risk reversal went from about −1.3 on 25 May to −5.4 on 26 May, the day the one-month expiry first covered the vote, and to −7.9 by 10 June. On 24 June sterling fell from 1.4877 to 1.3622 against the dollar, about 8.4%.</li>
+      <li>
+    FX options are quoted in <strong>implied volatility</strong>, not money. Both sides agree a vol, then the Garman–Kohlhagen formula (Black-Scholes with two interest rates) turns it into a premium.
+  </li>
+      <li>
+    Strikes are named by <strong>delta</strong>. At the money (ATM) usually means the <strong>delta-neutral straddle</strong> (DNS) strike, not spot or the forward.
+  </li>
+      <li>
+    Each expiry has three main quotes: the ATM vol (level), the 25-delta <strong>risk reversal</strong> (call vol minus put vol: the tilt) and the 25-delta <strong>butterfly</strong> (how far the wings sit above ATM). They give \(\sigma_{25C} \approx \sigma_{ATM} + \sigma_{BF} + \tfrac12\sigma_{RR}\) and \(\sigma_{25P} \approx \sigma_{ATM} + \sigma_{BF} - \tfrac12\sigma_{RR}\).
+  </li>
+      <li>
+    That shortcut drifts when the risk reversal is large, because the quoted butterfly is a "market strangle" priced at one vol. In a published USD/JPY example (January 2009, RR −5.3) the quoted fly was 0.184 but the smile's own was 0.419.
+  </li>
+      <li>
+    Which delta you use depends on the pair. Use the wrong one and every strike is wrong.
+  </li>
+      <li>
+    <strong>Real-world episode:</strong> before the June 2016 Brexit vote, the GBP/USD one-month 25-delta risk reversal went from about −1.3 on 25 May to −5.4 on 26 May, the day that expiry first covered the vote. On 24 June sterling fell about 8.4%.
+  </li>
     </ul>
   </div>
 
@@ -106,27 +120,10 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    Open an FX options broker screen and you will not find a single premium. You will find rows of tenors (overnight,
-    one week, one month, three months, a year) and, for each, a handful of numbers that look like percentages: an
-    at-the-money volatility, a 25-delta risk reversal, a 25-delta butterfly, often the same pair at 10 delta. A
-    client asking for "a one-month 25-delta EUR put" is also not naming a strike. Every one of those numbers is a
-    coordinate in a quoting system that the foreign-exchange options market built so that thousands of quotes can
-    stay valid while spot moves underneath them.
+    Open an FX options screen and you will not find a single premium. For each expiry (called a <em>tenor</em>: one week, one month, a year) you find an at-the-money volatility, a 25-delta risk reversal and a 25-delta butterfly, often the last two again at 10 delta. A client who asks for "a one-month 25-delta EUR put" has not named a strike either. The market quotes this way so that quotes stay valid while spot moves.
   </p>
   <p>
-    If you trade spot or forwards, this screen is still useful to you. The risk reversal is the cleanest public
-    measure of which way the market is scared: how much more it pays for protection against a fall than for upside.
-    The ATM term structure shows when the market expects trouble, tenor by tenor. Strategists quote both every day.
-    But reading them correctly needs the conventions: which delta, which "at the money", which currency the premium
-    is paid in, and what the butterfly quote actually means. Get those wrong and a perfectly good number gives you a
-    wrong strike or a wrong vol.
-  </p>
-  <p>
-    This lesson builds the quoting system from the ground up: why vol, why delta, how ATM is defined, how risk
-    reversals and butterflies rebuild a smile, where the standard shortcut is only approximate, which conventions
-    apply to which pairs, and how to read a risk reversal and a term structure. It ends with a live calculator that
-    turns three quotes into strikes under Garman–Kohlhagen, and the Brexit vote of 2016, when the sterling risk
-    reversal told the story weeks in advance.
+    The screen is useful even if you only trade spot. The risk reversal shows which way the market is scared, and the ATM vols show when it expects trouble. To read them you need the conventions.
   </p>
 
   <div class="tl-box intuition">
@@ -134,22 +131,14 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>Quoting the recipe, not the cake</h3>
     <p>
-      Bond traders quote yields, not prices, because a yield means the same thing for every bond and changes slowly,
-      while prices jump around and depend on each bond's details. FX options traders do the same thing with
-      volatility. An option's premium depends on spot, two interest rates, the strike and time, all of which move.
-      Implied volatility is the one ingredient that is genuinely up for negotiation. So they agree the vol and let a
-      standard formula bake the premium when the deal is done.
-    </p>
+    Bond traders quote yields, not prices, because yields are easier to compare. FX options traders do the same with volatility. A premium depends on spot, two interest rates, the strike, time and vol. Everyone can see the rest; only the vol is a matter of opinion. So they agree the vol and let a standard formula bake the premium.
+  </p>
     <p>
-      Delta does the same job for strikes. "The 1.3677 strike" means something different every time spot moves.
-      "The 25-delta call" always means "the out-of-the-money call whose value moves about a quarter as much as the
-      currency", wherever spot is. So the market quotes a grid of vols against deltas, and anyone can turn it back
-      into strikes and premiums with the same formula.
-    </p>
+    Delta does the same job for strikes. "The 1.3677 strike" means something different each time spot moves. "The 25-delta call" always means the out-of-the-money call whose value moves about a quarter as much as the currency.
+  </p>
     <p style="margin-bottom:0">
-      And the three headline numbers? Think of the smile as a cheap rope held at three points. ATM sets the height
-      of the middle. The butterfly lifts both ends together. The risk reversal tips it, one end up, the other down.
-    </p>
+    The three numbers describe a <strong>smile</strong>: the curve of implied vol across strikes. Picture a rope held at three points. ATM sets the height of the middle. The butterfly lifts both ends together. The risk reversal tips it, one end up and the other down.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 02</span></div>
@@ -176,10 +165,7 @@
   </div>
 
   <p>
-    <strong>Step 1: the premium is a formula of the vol.</strong> A European FX option gives the right to buy (call)
-    or sell (put) one unit of the <em>base</em> currency (the first in the pair, "foreign") for \(K\) units of the
-    <em>terms</em> currency (the second, "domestic") at expiry. Garman and Kohlhagen (1983) showed it is priced
-    exactly like Black-Scholes on a stock that pays a continuous dividend equal to the foreign interest rate:
+    <strong>Step 1: the premium is a formula of the vol.</strong> An FX option gives the right to buy (call) or sell (put) one unit of the <em>base</em> currency, the first in the pair, for \(K\) units of the <em>terms</em> currency, the second. Garman and Kohlhagen (1983) priced it like a Black-Scholes option on a stock whose dividend is the base currency's interest rate:
   </p>
   <div class="tl-math">\[ v = \phi\left[S\,e^{-r_f\tau}N(\phi d_+) - K\,e^{-r_d\tau}N(\phi d_-)\right],\qquad d_\pm = \frac{\ln(F/K) \pm \tfrac12\sigma^2\tau}{\sigma\sqrt{\tau}} \]</div>
   <div class="tl-eq-break">
@@ -190,32 +176,16 @@
     <div class="tl-eq-chip c1"><code>σ, τ</code><span>implied vol, and time to expiry in years</span></div>
   </div>
   <p>
-    Every input but \(\sigma\) is observable: spot is on the screen, the two deposit rates are on another screen,
-    the strike and expiry are in the contract. The only thing left to negotiate is \(\sigma\), so that is what gets
-    quoted. The forward \(F = S e^{(r_d-r_f)\tau}\) is covered interest parity, the subject of the
-    <a href="interest-rate-parity.html">Interest Rate Parity</a> lesson: the high-yielding currency trades at a
-    forward discount, and the option formula inherits that through \(F\).
+    Everything except \(\sigma\) is on a screen or in the contract, so \(\sigma\) is what gets quoted. The forward \(F\) comes from covered interest parity: see <a href="interest-rate-parity.html">Interest Rate Parity</a>.
   </p>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>An option's price is like a cake made from five ingredients. Four of them (the exchange rate, two interest rates and the time left) everyone can see on a screen. Only one, how jumpy people think the exchange rate will be, is a matter of opinion. So traders argue about that one ingredient and let the recipe make the cake.</p>
-  </div>
-
   <p>
-    <strong>Step 2: delta names the strike.</strong> Delta is how much the option's value moves per unit move in the
-    exchange rate, in units of the base-currency notional. FX uses two versions. <em>Spot delta</em> is the hedge in
-    the spot market; <em>forward delta</em> is the hedge in the forward market:
+    <strong>Step 2: delta names the strike.</strong> Delta is how much the option's value moves per unit move in the exchange rate. <em>Spot delta</em> is the hedge done in the spot market; <em>forward delta</em> is the hedge done in the forward market:
   </p>
   <div class="tl-math">\[ \Delta_S = \phi\,e^{-r_f\tau}N(\phi d_+), \qquad \Delta_F = \phi\,N(\phi d_+) \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>Δ_S</code><span>spot delta: base-currency units to trade in spot per unit notional</span></div>
-    <div class="tl-eq-chip c2"><code>Δ_F</code><span>forward delta: the same hedge done in the forward</span></div>
-    <div class="tl-eq-chip c3"><code>e^(−r_f τ)</code><span>discounts the base currency you would receive at expiry</span></div>
-  </div>
+  
   <p>
-    Because \(N\) is invertible, a delta and a vol together pin down exactly one strike. Solve the spot-delta
-    expression for \(d_+\), then for \(K\):
+    A delta and a vol together pin down exactly one strike. Solve for \(K\):
   </p>
   <div class="tl-math">\[ K = F\exp\!\left(-\phi\,N^{-1}\!\left(\phi\,e^{r_f\tau}\Delta_S\right)\sigma\sqrt{\tau} + \tfrac12\sigma^2\tau\right) \]</div>
   <div class="tl-eq-break">
@@ -224,16 +194,10 @@
     <div class="tl-eq-chip c4"><code>K</code><span>the strike that has this delta at this vol</span></div>
   </div>
   <p>
-    For a forward delta drop the \(e^{r_f\tau}\). Notice that the vol appears in the strike formula. A "25-delta"
-    strike at 22% vol is further from the forward than a 25-delta strike at 10%, because a jumpier currency needs a
-    strike further away before the option moves only a quarter as much. That is why you cannot convert deltas to
-    strikes until you know the vol at that delta, and why the smile is quoted in delta space in the first place.
+    For a forward delta, drop the \(e^{r_f\tau}\). Notice the vol inside the formula. A 25-delta strike at 22% vol sits further from the forward than one at 10%, because a jumpier currency needs a more distant strike to have the same delta. So you need the vol at that delta before you can find the strike.
   </p>
   <p>
-    Delta also carries the sign of the side: a 25-delta call has \(\Delta = +0.25\), a 25-delta put has
-    \(\Delta = -0.25\). With forward deltas, a call and a put at the same strike always differ by exactly 1, so a
-    25-delta put is the same strike as a 75-delta call. That symmetry is why smile tables are often drawn on a
-    forward-delta axis.
+    Puts have negative deltas: a 25-delta put has \(\Delta = -0.25\). With forward deltas, a call and a put at the same strike differ by exactly 1, so a 25-delta put is the same strike as a 75-delta call. Smile charts often use that axis.
   </p>
 
   <div class="tl-eli5">
@@ -242,72 +206,29 @@
   </div>
 
   <p>
-    <strong>Step 3: what "at the money" means.</strong> Spot? The forward? In FX, for short-dated options, it is
-    usually neither. The default is the <strong>delta-neutral straddle</strong> (DNS): the strike at which a call and
-    a put have equal and opposite deltas, so a straddle (long both) has zero delta and is a pure bet on volatility.
-    Setting \(N(d_+) = \tfrac12\) gives \(d_+ = 0\), so:
+    <strong>Step 3: what "at the money" means.</strong> For short-dated FX options it is usually neither spot nor the forward. It is the <strong>delta-neutral straddle</strong> (DNS) strike. A straddle is a call plus a put at one strike. Here their deltas cancel, so holding both is a pure bet on volatility. That needs \(d_+ = 0\) with regular deltas, which gives:
   </p>
   <div class="tl-math">\[ K_{ATM}^{DNS} = F\,e^{\frac12\sigma_{ATM}^2\tau} \qquad\text{(regular delta)},\qquad K_{ATM}^{DNS} = F\,e^{-\frac12\sigma_{ATM}^2\tau}\qquad\text{(premium-adjusted delta)} \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>K_ATM</code><span>the ATM strike under the delta-neutral straddle convention</span></div>
-    <div class="tl-eq-chip c2"><code>e^(±σ²τ/2)</code><span>a small shift off the forward, a few pips at one month</span></div>
-    <div class="tl-eq-chip c3"><code>σ_ATM</code><span>the quoted ATM vol, used to find its own strike</span></div>
-  </div>
+  
   <p>
-    The shift is tiny at short tenors (at one month and 21.6% vol it moves the EUR/USD ATM strike about 26 pips
-    above a forward of 1.3070) but grows with \(\sigma^2\tau\). Some markets quote ATM at the forward instead
-    (\(K = F\), "ATMF"), which Reiswich and Wystup describe as very common for long maturities and for pairs with a
-    large interest-rate differential, such as many emerging-market pairs.
+    The shift is tiny for short tenors: at one month and 21.6% vol, the EUR/USD ATM strike is about 26 pips above a forward of 1.3070. (Premium-adjusted deltas come in Section 03.) Some markets use the forward itself, \(K = F\), called "ATMF". That is very common for long maturities and for pairs with a large interest-rate gap, such as many emerging-market pairs.
   </p>
 
   <p>
-    <strong>Step 4: the risk reversal and the butterfly.</strong> Fix an expiry. Let \(\sigma_{25C}\) be the vol of
-    the 25-delta call and \(\sigma_{25P}\) the vol of the 25-delta put (delta −0.25). The two non-ATM quotes are:
+    <strong>Step 4: the risk reversal and the butterfly.</strong> Let \(\sigma_{25C}\) be the vol of the 25-delta call and \(\sigma_{25P}\) the vol of the 25-delta put. The two other quotes are:
   </p>
   <div class="tl-math">\[ \sigma_{RR} = \sigma_{25C} - \sigma_{25P}, \qquad \sigma_{BF} = \frac{\sigma_{25C} + \sigma_{25P}}{2} - \sigma_{ATM} \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>σ_RR</code><span>risk reversal: call vol minus put vol, the smile's tilt (skew)</span></div>
-    <div class="tl-eq-chip c2"><code>σ_BF</code><span>butterfly (strangle): average wing vol over ATM, the curvature</span></div>
-    <div class="tl-eq-chip c3"><code>σ_25C, σ_25P</code><span>vols of the 25-delta call and the −25-delta put</span></div>
-  </div>
+  
   <p>
-    Two equations, two unknowns. Add and subtract them and the wing vols fall straight out:
+    Add and subtract them and the two wing vols fall out:
   </p>
   <div class="tl-math">\[ \sigma_{25C} = \sigma_{ATM} + \sigma_{BF} + \tfrac12\sigma_{RR}, \qquad \sigma_{25P} = \sigma_{ATM} + \sigma_{BF} - \tfrac12\sigma_{RR} \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>σ_ATM</code><span>the level of the smile</span></div>
-    <div class="tl-eq-chip c2"><code>+ σ_BF</code><span>lifts both wings equally</span></div>
-    <div class="tl-eq-chip c3"><code>± ½σ_RR</code><span>tilts them: call side up by half, put side down by half (or the reverse)</span></div>
-  </div>
-
-  <div class="tl-formula-parts">
-    <div class="tl-fp blue">
-      <div class="tl-fp-term">σ_ATM</div>
-      <div class="tl-fp-name">The level</div>
-      <div class="tl-fp-desc">How much movement the market expects overall, at the delta-neutral strike</div>
-    </div>
-    <div class="tl-fp purple">
-      <div class="tl-fp-term">σ_RR</div>
-      <div class="tl-fp-name">The tilt</div>
-      <div class="tl-fp-desc">Which side the market pays up for. Negative: base-currency puts are dearer</div>
-    </div>
-    <div class="tl-fp amber">
-      <div class="tl-fp-term">σ_BF</div>
-      <div class="tl-fp-name">The curvature</div>
-      <div class="tl-fp-desc">How much extra both tails cost over the middle: the price of big moves either way</div>
-    </div>
-  </div>
 
   <p>
-    The same structure repeats at 10 delta: \(\sigma_{10C} = \sigma_{ATM} + \sigma_{10BF} + \tfrac12\sigma_{10RR}\)
-    and \(\sigma_{10P} = \sigma_{ATM} + \sigma_{10BF} - \tfrac12\sigma_{10RR}\). The 10-delta quotes describe the
-    far wings, where crash protection lives, and they are quoted separately because the shape near the middle does
-    not tell you the shape far out. Five quotes per expiry (ATM, two RRs, two flies) give five anchor points.
+    The 10-delta quotes work the same way: \(\sigma_{10C} = \sigma_{ATM} + \sigma_{10BF} + \tfrac12\sigma_{10RR}\), and minus the half for the put. They describe the far wings, where crash protection lives, and are quoted separately because the middle of the smile does not tell you the shape far out.
   </p>
   <p>
-    <strong>Sign convention.</strong> A positive risk reversal means calls on the base currency trade at a higher vol
-    than puts. Desks say a risk reversal is "in favour of" a side: "GBP/USD one-month 25-delta at 7.9 GBP puts" is
-    a risk reversal of −7.9. In USD/JPY a negative number means yen calls (dollar puts) are bid.
+    <strong>Sign convention.</strong> A positive risk reversal means calls on the base currency have a higher vol than puts. Desks also name the side: "GBP/USD one-month 25-delta at 7.9 GBP puts" is a risk reversal of −7.9. In USD/JPY a negative number means yen calls (dollar puts) are dearer.
   </p>
 
   <div class="tl-symbols">
@@ -327,24 +248,11 @@
     </table>
   </div>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Picture a seesaw with a spring under each end. The ATM vol is how high the middle sits. The butterfly pushes both springs up the same amount. The risk reversal tips the seesaw, one end up and one end down. Tell me those three numbers and I can tell you where both ends are.</p>
-  </div>
-
   <p>
-    <strong>Step 5: the honest caveat about the butterfly.</strong> The formula above is exact for the
-    <em>smile strangle</em>, which is what \(\sigma_{BF}\) means in the definition: the average of the smile's two
-    25-delta vols minus ATM. But the butterfly a broker quotes is a <em>market strangle</em> (also called the broker
-    or quoted strangle). It is defined by a trade: take the single vol \(\sigma_{ATM} + \sigma_{BF}^{quoted}\), find
-    the 25-delta call and put strikes <em>at that one vol</em>, and price both options at that one vol. The quote
-    says a correct smile must reprice that strangle to the same total premium, whatever vols it assigns to those two
-    strikes.
+    <strong>Step 5: the catch in the butterfly.</strong> The shortcut is exact for the <em>smile strangle</em>: the average of the smile's own two 25-delta vols, minus ATM. A broker's butterfly is a <em>market strangle</em>. It is defined by a trade: a 25-delta call plus a 25-delta put, with both strikes found and both options priced at the single vol \(\sigma_{ATM} + \sigma_{BF}^{quoted}\). A correct smile must give that pair the same total premium, whatever vols it assigns to the two strikes.
   </p>
   <p>
-    When the risk reversal is near zero, the two definitions agree, and the shortcut is exact. When the risk reversal
-    is large they drift apart, and a desk solves for the smile numerically (Reiswich and Wystup 2009; Clark 2011).
-    Their published one-month example from 20 January 2009 shows how far apart they can be:
+    With a risk reversal near zero the two agree. With a large one they drift apart, and a desk solves for the smile numerically (Reiswich and Wystup 2009; Clark 2011). Their published example shows how far:
   </p>
 
   <div class="tl-solid red">
@@ -395,13 +303,12 @@
     <div class="tl-readout">
       25Δ put = <b id="fxq-sm-out-p">11.50%</b> · ATM = <b id="fxq-sm-out-a">10.00%</b> · 25Δ call = <b id="fxq-sm-out-c">9.50%</b>
     </div>
-    <div class="tl-hint">Set the risk reversal to zero: the smile becomes symmetric and both wings sit exactly at ATM + BF. Set the butterfly to zero with a big risk reversal: the wings straddle the ATM line, one above and one below.</div>
+    <div class="tl-hint">
+    Set the risk reversal to zero: the smile is symmetric and both wings sit at ATM + BF. Set the butterfly to zero with a big risk reversal: one wing is above the ATM line and one below.
+  </div>
     <div class="tl-chart-caption">
-      The curve is Malz's (1997) parabola in forward delta, \(\sigma(\Delta) = \sigma_{ATM} - 2\sigma_{RR}(\Delta - 0.5) + 16\sigma_{BF}(\Delta - 0.5)^2\),
-      where \(\Delta\) is the call forward delta (a 25-delta put sits at call delta 0.75). It passes exactly through the three
-      quoted points and is a standard way to <strong>picture</strong> them. Out at 10 delta it is only the parabola's guess: real
-      10-delta quotes are separate numbers, and Reiswich and Wystup note the parabola can even turn negative for extreme inputs.
-    </div>
+    The curve is Malz's (1997) parabola, \(\sigma(\Delta) = \sigma_{ATM} - 2\sigma_{RR}(\Delta - 0.5) + 16\sigma_{BF}(\Delta - 0.5)^2\), where \(\Delta\) is the call forward delta (a 25-delta put sits at 0.75). It passes exactly through the three quotes and is a standard way to <strong>picture</strong> them. At 10 delta it is only a guess: real 10-delta quotes are separate numbers, and the parabola can even turn negative for extreme inputs.
+  </div>
   </div>
   <script>
   (function(){
@@ -464,62 +371,32 @@
     </p>
     <div class="tl-math">\[ \sigma_{25C} = 10.0 + 0.5 + \tfrac12(-2.0) = 9.5\%, \qquad \sigma_{25P} = 10.0 + 0.5 - \tfrac12(-2.0) = 11.5\% \]</div>
     <div class="tl-math">\[ \sigma_{10C} = 10.0 + 1.6 + \tfrac12(-3.8) = 9.7\%, \qquad \sigma_{10P} = 10.0 + 1.6 - \tfrac12(-3.8) = 13.5\% \]</div>
-    <div class="tl-eq-break">
-      <div class="tl-eq-chip c2"><code>11.5 − 9.5 = 2.0</code><span>the 25-delta wings differ by the risk reversal</span></div>
-      <div class="tl-eq-chip c3"><code>(11.5 + 9.5)/2 − 10 = 0.5</code><span>their average sits a butterfly above ATM</span></div>
-    </div>
+    
     <p>
-      Five vols on a delta axis: 13.5, 11.5, 10.0, 9.5, 9.7 from the 10-delta put to the 10-delta call. A smile that
-      is steep on the put side and nearly flat on the call side: the shape of a currency the market fears will fall.
-    </p>
+    From the 10-delta put to the 10-delta call the five vols are 13.5, 11.5, 10.0, 9.5, 9.7. The smile is steep on the put side and nearly flat on the call side: the shape of a currency the market fears will fall.
+  </p>
     <p>
-      <strong>Part 2, strikes (real published quotes).</strong> EUR/USD one month, 20 January 2009, from Reiswich and
-      Wystup: spot 1.3088, USD rate \(r_d = 0.3525\%\), EUR rate \(r_f = 2.0113\%\), 31 days, ATM 21.6215%, RR −0.5,
-      BF 0.7375, regular spot delta. Rounded to two decimals: \(\sigma_{25C} = 21.62 + 0.74 - 0.25 = 22.11\%\) and
-      \(\sigma_{25P} = 21.62 + 0.74 + 0.25 = 22.61\%\). The forward is
-      \(F = 1.3070\), from \(1.3088\,e^{(r_d - r_f)\tau}\) with \(\tau = 31/365\). For the call, \(e^{r_f\tau}\Delta_S =
-      1.0017 \times 0.25 = 0.2504\), so \(d_+ = N^{-1}(0.2504) = -0.6732\), and
-    </p>
+    <strong>Part 2, strikes (real published quotes).</strong> EUR/USD one month, 20 January 2009, from Reiswich and Wystup: spot 1.3088, USD rate \(r_d = 0.3525\%\), EUR rate \(r_f = 2.0113\%\), 31 days, ATM 21.6215%, RR −0.5, BF 0.7375, regular spot delta.<br><br>To two decimals, \(\sigma_{25C} = 21.62 + 0.74 - 0.25 = 22.11\%\) and \(\sigma_{25P} = 21.62 + 0.74 + 0.25 = 22.61\%\). The forward is \(F = 1.3088\,e^{(r_d - r_f)\tau} = 1.3070\) with \(\tau = 31/365\). For the call, \(e^{r_f\tau}\Delta_S = 1.0017 \times 0.25 = 0.2504\), so \(d_+ = N^{-1}(0.2504) = -0.6732\), and
+  </p>
     <div class="tl-math">\[ K_{25C} = 1.3070\,\exp\!\left(0.6732 \times 0.2211\sqrt{31/365} + \tfrac12 (0.2211)^2\, \tfrac{31}{365}\right) = 1.3677 \]</div>
-    <div class="tl-eq-break">
-      <div class="tl-eq-chip c1"><code>0.6732</code><span>how many standard deviations out a 25-delta call sits</span></div>
-      <div class="tl-eq-chip c2"><code>0.2211√(31/365)</code><span>one standard deviation of log-spot to expiry, about 6.4%</span></div>
-      <div class="tl-eq-chip c4"><code>1.3677</code><span>the 25-delta EUR call strike</span></div>
-    </div>
+    
     <p style="margin-bottom:0">
-      The same steps for the put at 22.61% give \(K_{25P} = 1.2530\), and the ATM DNS strike is
-      \(1.3070\,e^{\frac12(0.2162)^2(31/365)} = 1.3096\). These match the strikes published in the paper (1.3677,
-      1.2530 and 1.3096). The smile is now three points in strike space: 22.61% at 1.2530, 21.62% at 1.3096,
-      22.11% at 1.3677. The calculator below does all of this live, for any pair and convention.
-    </p>
+    The same steps give \(K_{25P} = 1.2530\) for the put at 22.61%, and the ATM strike is \(1.3070\,e^{\frac12(0.2162)^2(31/365)} = 1.3096\). All three match the strikes published in the paper. The smile is now three points in strikes: 22.61% at 1.2530, 21.62% at 1.3096 and 22.11% at 1.3677.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>Which delta? Spot, forward and premium-included conventions</h2>
   <p>
-    So far delta has been the textbook kind: how many units of base currency to trade to hedge. FX adds one more
-    wrinkle. The premium is a sum of money, and in some pairs it is paid in the <em>base</em> currency. Reiswich and
-    Wystup give a clean example. A EUR/USD call on €1,000,000 with spot 1.3900, strike 1.3500 and value 0.1024 USD
-    per EUR costs $102,400, which is €73,669. If its delta is 60%, a dealer who sold it would buy €600,000 to hedge.
-    But if the client paid the premium in euros, the dealer already received €73,669 and needs to buy only €526,331:
-    a <strong>premium-adjusted delta</strong> of 52.63%.
+    So far, delta has been the amount of base currency you trade to hedge. In some pairs the premium is paid in the <em>base</em> currency too, and that changes the hedge. Reiswich and Wystup's example: a EUR/USD call on €1,000,000, spot 1.3900, strike 1.3500, costs $102,400, which is €73,669. With a 60% delta, the dealer who sold it buys €600,000 to hedge. If the client paid in euros, the dealer already holds €73,669 and needs only €526,331: a <strong>premium-adjusted delta</strong> of 52.63%.
   </p>
   <p>
-    In formulas, the premium-adjusted delta is the ordinary delta minus the premium measured in base currency,
-    \(v/S\). For a call and a put this simplifies to:
+    In general, it is the ordinary delta minus the premium measured in base currency, \(v/S\). That simplifies to (pa means premium-adjusted):
   </p>
   <div class="tl-math">\[ \Delta_{S,pa} = \phi\,e^{-r_f\tau}\,\frac{K}{F}\,N(\phi d_-), \qquad \Delta_{F,pa} = \phi\,\frac{K}{F}\,N(\phi d_-) \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>K/F · N(φd₋)</code><span>the delta once the premium you already hold is netted off</span></div>
-    <div class="tl-eq-chip c2"><code>d₋</code><span>uses d₋ (= d₊ − σ√τ) instead of d₊</span></div>
-    <div class="tl-eq-chip c3"><code>pa</code><span>"premium-adjusted", also called premium-included</span></div>
-  </div>
+  
   <p>
-    Two consequences. First, a premium-adjusted delta is always smaller (for calls) or more negative (for puts) than
-    the regular one, so the "25-delta" strike moves: closer to ATM for calls, further out for puts. Second, the
-    premium-adjusted call delta is not monotonic in the strike. It rises, peaks, then falls, so a given call delta can
-    match two strikes. Desks take the one on the out-of-the-money side of the peak. The ATM delta-neutral strike
-    moves too, to \(F e^{-\frac12\sigma^2\tau}\), just below the forward instead of just above it.
+    This does three things. The 25-delta strike moves closer to ATM for calls and further out for puts. The ATM strike moves to \(F e^{-\frac12\sigma^2\tau}\), just below the forward instead of just above. And the call delta rises, peaks, then falls as the strike changes, so one delta can match two strikes; desks take the one on the out-of-the-money side of the peak.
   </p>
 
   <div class="tl-compare">
@@ -541,81 +418,46 @@
     </div>
   </div>
   <p>
-    The rule of thumb behind that table (Reiswich and Wystup, following Clark): the premium is usually paid in the
-    more commonly traded currency of the pair. Almost every USD pair is premium-paid in USD; pairs with EUR but no
-    USD are paid in EUR; JPY is never the premium currency. Whenever that premium currency is the base currency,
-    deltas are premium-adjusted by default. Exceptions exist, so always check the broker's convention.
+    The rule of thumb: the premium is usually paid in the more commonly traded currency of the pair. That is USD in almost every USD pair, and EUR in pairs with EUR but no USD. JPY is never the premium currency. If the premium currency is the base currency, deltas are premium-adjusted by default. There are exceptions, so check the broker's convention.
   </p>
   <p>
-    <strong>Spot or forward?</strong> For pairs of OECD currencies (USD, EUR, JPY, GBP, AUD, NZD, CAD, CHF, NOK, SEK,
-    DKK), the default is spot delta out to and including one year and forward delta beyond. For pairs that include
-    an emerging-market currency, forward delta is the default at every tenor. Forward deltas are popular for smile
-    tables because a 25-delta put and a 75-delta call are then exactly the same strike.
+    <strong>Spot or forward?</strong> For pairs of OECD currencies (USD, EUR, JPY, GBP, AUD, NZD, CAD, CHF, NOK, SEK, DKK) the default is spot delta up to and including one year, and forward delta beyond. If the pair includes an emerging-market currency, the default is forward delta at every tenor.
   </p>
   <p>
-    <strong>How much does it matter?</strong> Take the USD/JPY one-month quote from Section 02 (spot 90.68, 31 days,
-    JPY rate 0.42875%, USD rate 0.3525%). At the smile's 25-delta call vol of 18.77%, the premium-adjusted spot-delta
-    strike is 94.10; read the same vol as a regular spot delta and you get 94.23. For the put at 24.07% it is 86.51
-    against 86.71, and the ATM DNS strike is 90.52 against 90.86. Thirteen to thirty-four yen pips of misplacement,
-    with nothing wrong except the convention.
+    <strong>How much does it matter?</strong> Take the USD/JPY one-month quote from Section 02 (spot 90.68, 31 days, JPY rate 0.42875%, USD rate 0.3525%). At the call vol of 18.77%, the premium-adjusted strike is 94.10; treated as a regular delta it comes out at 94.23. For the put at 24.07% it is 86.51 against 86.71, and for ATM 90.52 against 90.86. The strikes are 13 to 34 yen pips out, purely from the convention.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>If someone pays you for a promise using the very thing you might have to hand over later, you already hold some of it. So you need to go and get a bit less. Premium-adjusted delta is just "how much more do I need, now that I have been paid partly in the thing itself?"</p>
-  </div>
 
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>Reading a risk reversal, and the term structure</h2>
   <p>
-    A risk reversal is a price, and like any price it reflects supply and demand. A deeply negative 25-delta risk
-    reversal means people are paying several vols more for options that pay off if the base currency falls than for
-    options that pay off if it rises by a similar amount in delta terms. Three overlapping reasons, which the number
-    alone cannot separate:
+    A risk reversal is a price, set by supply and demand. If it is deeply negative, people pay several vols more for options that gain when the base currency falls than for matching options that gain when it rises. Three reasons overlap, and the number alone cannot separate them:
   </p>
   <div class="tl-steps">
-    <div class="tl-step"><div class="tl-step-num">1</div><div class="tl-step-body"><h4>Crash risk</h4><p>The market thinks a big move one way is more likely, or would be faster and gappier, than the same move the other way. Moves that come with jumps in volatility (a currency dropping in a panic) make those options worth more.</p></div></div>
-    <div class="tl-step"><div class="tl-step-num">2</div><div class="tl-step-body"><h4>Hedging demand and positioning</h4><p>Someone with real exposure is buying protection: importers, investors with unhedged foreign assets, or traders long a carry position who want insurance. Dealers who sell it charge for carrying that risk.</p></div></div>
-    <div class="tl-step"><div class="tl-step-num">3</div><div class="tl-step-body"><h4>Spot–vol correlation</h4><p>If implied vol tends to rise when spot falls, a put gains twice in a sell-off: from spot and from vol. The market prices that in. In equity indices this is persistent; in FX it changes sign with the pair and the regime.</p></div></div>
+    <div class="tl-step"><div class="tl-step-num">1</div><div class="tl-step-body"><h4>Crash risk</h4><p>
+    The market thinks a big move one way is more likely, or would be faster, than the same move the other way.
+  </p></div></div>
+    <div class="tl-step"><div class="tl-step-num">2</div><div class="tl-step-body"><h4>Hedging demand and positioning</h4><p>
+    People with real exposure are buying protection: importers, investors in foreign assets, or carry traders who want insurance. Dealers charge for carrying that risk.
+  </p></div></div>
+    <div class="tl-step"><div class="tl-step-num">3</div><div class="tl-step-body"><h4>Spot–vol correlation</h4><p>
+    If implied vol tends to rise when spot falls, a put gains twice in a sell-off: from spot and from vol. In equity indices this pattern is persistent; in FX it changes sign with the pair and the regime.
+  </p></div></div>
   </div>
   <p>
-    What the risk reversal is <em>not</em> is a forecast of direction. It says the downside is expensive to insure,
-    not that it will happen. Before the 2016 Brexit vote the sterling risk reversal was deeply negative while spot was
-    actually rising (1.4390 on 10 June to 1.4877 by the close on polling day) as polls drifted towards Remain. Both
-    readings were right: the market thought Remain more likely <em>and</em> paid heavily for protection in case it
-    was wrong.
-  </p>
-  <p>
-    Because the risk reversal is quoted in vol, its money value depends on vega. In the EUR/USD example, a one-month
-    25-delta option on €10 million has a vega of about $12,100 per vol point (identical for the call and the put,
-    since both are 25-delta with the same tenor). A risk reversal of −0.5 means the put costs roughly $6,000 more in
-    vol terms than a call of the same delta; a risk reversal of −5 would mean about $60,000.
+    A risk reversal is <em>not</em> a forecast of direction. It says the downside is expensive to insure, not that it will happen.
   </p>
 
   <h3>The term structure: one smile per expiry</h3>
   <p>
-    Every tenor on the screen has its own ATM, risk reversal and butterfly. Read across the ATM column and you get the
-    volatility term structure. In calm markets it usually slopes up (longer tenors a little higher); in a crisis it
-    inverts, with near-dated vol above far-dated, the same pattern described for the VIX in
-    <a href="vega-volatility-surface.html">Vega &amp; the Volatility Surface</a>. Scheduled events leave fingerprints:
-    an expiry that spans a central-bank meeting, an election or a referendum carries that day's extra variance, and
-    the first tenor to cover the event jumps.
+    Read across the ATM column and you get the volatility term structure. In calm markets it usually slopes up, with longer tenors a little higher. In a crisis it inverts, as described for the VIX in <a href="vega-volatility-surface.html">Vega &amp; the Volatility Surface</a>. An expiry that spans a central-bank meeting, an election or a referendum carries that day's extra variance, so the first tenor to cover the event jumps.
   </p>
   <p>
-    Variances add over time, so two adjacent tenors imply the vol <em>between</em> them, the forward vol:
+    Variances add over time, so two tenors (expiries \(T_1\) and \(T_2\), ATM vols \(\sigma_1\) and \(\sigma_2\)) imply a vol for the stretch <em>between</em> them, the forward vol:
   </p>
   <div class="tl-math">\[ \sigma_{1\to 2} = \sqrt{\frac{\sigma_2^2\,T_2 - \sigma_1^2\,T_1}{T_2 - T_1}} \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>σ₁, σ₂</code><span>ATM vols for the shorter and longer expiry</span></div>
-    <div class="tl-eq-chip c2"><code>T₁, T₂</code><span>their times to expiry in years</span></div>
-    <div class="tl-eq-chip c3"><code>σ₁→₂</code><span>the implied vol for the stretch between the two expiries</span></div>
-  </div>
+  
   <p>
-    With one-month vol at 10% and two-month at 12%, treating the months as equal,
-    \(\sigma_{1\to2} = \sqrt{0.0288 - 0.0100} = 13.71\%\): the market is pricing the second
-    month as much rougher than the first. If an election falls in that second month, that is where its premium
-    lives. Risk reversals show the same footprint: the tenor whose expiry first covers an event usually moves most,
-    which is exactly what happened in 2016.
+    With one-month vol at 10% and two-month at 12%, and equal months, \(\sigma_{1\to2} = \sqrt{0.0288 - 0.0100} = 13.71\%\). The market prices the second month as much rougher than the first. If an election falls in that month, this is where its premium sits.
   </p>
 
   <div class="tl-section-mark"><span>Section 05</span></div>
@@ -626,11 +468,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>ATM, risk reversal and butterfly in; vols, strikes and a smile out</h3>
     <p>
-      Starts on the real EUR/USD one-month quote of 20 January 2009 used in the worked example. Change any input and
-      the calculator rebuilds the wing vols with the standard formula, then converts each delta to a strike under
-      Garman–Kohlhagen for your chosen delta and ATM conventions, and checks the round trip by recomputing each
-      strike's delta. The 10-delta fields are optional: fill both to add the far wings.
-    </p>
+    Starts on the EUR/USD quote from the worked example. Change any input and it rebuilds the wing vols, converts each delta to a strike for your chosen conventions, then checks the answer by recomputing each strike's delta. Fill both 10-delta fields to add the far wings.
+  </p>
     <div class="tl-predict" data-answer="22.61" data-tol="0.02" data-unit="%">
       <div class="tl-predict-q"><strong>Predict first.</strong> With ATM 21.62%, a 25-delta risk reversal of −0.50 and a butterfly of 0.74, what is the 25-delta put vol? Lock in a guess, then read the "25Δ put" row of the table below.</div>
       <div class="tl-predict-reveal"><p><strong>22.61%.</strong> \(21.62 + 0.74 - \tfrac12(-0.50) = 21.62 + 0.74 + 0.25 = 22.61\). The call is \(21.62 + 0.74 - 0.25 = 22.11\). Now press the USD/JPY preset: a risk reversal of −5.3 tilts the wings ten times harder, and the note under the table tells you where the shortcut stops being exact.</p></div>
@@ -681,22 +520,14 @@
     <div class="tl-box-label">Real-world trading scenario</div>
     <h3>A client wants a one-month 25-delta EUR put on €10 million (illustrative trade on real quotes)</h3>
     <p>
-      It is 20 January 2009 and the screen shows the EUR/USD quote above: ATM 21.62, 25-delta RR −0.5, BF 0.74. A
-      corporate client asks for a one-month 25-delta EUR put (USD call) on €10 million, premium in USD.
-    </p>
+    It is 20 January 2009. A corporate client asks for a one-month 25-delta EUR put (USD call) on €10 million, premium in USD. The screen shows ATM 21.62, 25-delta RR −0.5, BF 0.74.
+  </p>
     <p>
-      <strong>Step 1, convention.</strong> EUR/USD under one year: regular spot delta, ATM delta-neutral, premium in
-      USD. <strong>Step 2, vol.</strong> \(21.62 + 0.74 + 0.25 = 22.61\%\). <strong>Step 3, strike.</strong> At
-      22.61% the −25% spot-delta strike is 1.2530. <strong>Step 4, premium.</strong> Garman–Kohlhagen at 1.2530 and
-      22.61% gives about 0.01331 USD per EUR, so roughly $133,000 on €10 million, about 1.02% of the EUR notional.
-    </p>
+    <strong>Step 1, convention.</strong> EUR/USD under one year: regular spot delta, ATM delta-neutral. <strong>Step 2, vol.</strong> \(21.62 + 0.74 + 0.25 = 22.61\%\). <strong>Step 3, strike.</strong> At 22.61% the 25-delta put strike is 1.2530. <strong>Step 4, premium.</strong> Garman–Kohlhagen gives about 0.01331 USD per EUR, so roughly $133,000 on €10 million, about 1.02% of the EUR amount.
+  </p>
     <p style="margin-bottom:0">
-      <strong>What the risk reversal costs the client.</strong> The option's vega is about $12,100 per vol point, so
-      the skew adds about 0.25 × $12,100 ≈ $3,000 over pricing it at ATM + BF, and the full half-point gap to the
-      equivalent call is worth about $6,000. Small here. With a −5 risk reversal, as USD/JPY had that same day, the
-      put-side premium over the middle of the smile would be ten times larger, and the convention questions of
-      Section 03 would be worth far more than a few pips.
-    </p>
+    <strong>What the risk reversal costs the client.</strong> The option's <em>vega</em>, its change in value per vol point, is about $12,100. So the skew adds about 0.25 × $12,100 ≈ $3,000 over pricing at ATM + BF, and the full half-point gap to the matching call is worth about $6,000. That is small. With a risk reversal of about −5, as USD/JPY had that day, it would be ten times larger.
+  </p>
   </div>
 
   <!-- WB:fx_options_quoting_rr_bf:START -->
@@ -708,35 +539,21 @@
   <div class="tl-section-mark"><span>Section 06</span></div>
   <h2>It actually happened: the sterling risk reversal before Brexit, 2016</h2>
   <p>
-    The cleanest public example of a risk reversal telling a story in advance is sterling before the referendum on
-    leaving the European Union. Iain Clark and Saeed Amen tracked the GBP/USD smile through the first half of 2016
-    and published the numbers (working paper June 2016; <em>Risks</em>, 2017).
+    The clearest public example is sterling before the 2016 referendum on leaving the European Union. Iain Clark and Saeed Amen tracked the GBP/USD smile through the first half of the year and published the numbers (working paper June 2016; <em>Risks</em>, 2017).
   </p>
 
   <div class="tl-story" id="story-1">
     <div class="tl-story-label">It actually happened</div>
     <h3>Each tenor flinched on the day its expiry first covered the vote</h3>
     <p>
-      On 20 February 2016 the government set the referendum for 23 June. Until then, short-dated GBP/USD 25-delta
-      risk reversals had sat in a band of roughly −0.5 to −1.5: sterling puts a little dearer than calls, as usual for
-      a currency the market saw as vulnerable. From then on, each tenor moved sharply on the day its expiry first
-      reached past 23 June. The two-month risk reversal moved dramatically between 25 and 26 April. The one-month
-      went from −1.3 on 25 May to −5.4 on 26 May: an option dealt on 25 May expired just before the result, one dealt
-      on 26 May just after it.
-    </p>
+    On 20 February 2016 the government set the referendum for 23 June. Until then, short-dated GBP/USD 25-delta risk reversals had sat between roughly −0.5 and −1.5: sterling puts a little dearer than calls. From then on, each tenor jumped on the day its expiry first reached past the vote. The two-month moved between 25 and 26 April. The one-month went from −1.3 on 25 May to −5.4 on 26 May: an option dealt on 25 May expired just before the result, one dealt on 26 May just after it.
+  </p>
     <p>
-      It did not stop there. By 10 June, with spot near 1.4390, the one-month risk reversal had reached −7.9: the
-      market was paying about eight vols more for 25-delta sterling puts than for 25-delta sterling calls. Clark and
-      Amen used the whole smile to back out what the market expected. Their reading on 13 June was that a Leave vote
-      could take GBP/USD into a 1.10 to 1.30 range; their two-scenario model, fitted to data from 24 February to
-      22 June, put the Leave outcome near 1.37.
-    </p>
+    By 10 June, with spot near 1.4390, the one-month had reached −7.9: 25-delta sterling puts cost about eight vols more than calls. Clark and Amen used the whole smile to work out what the market expected. On 13 June they read it as saying a Leave vote could take GBP/USD into a 1.10 to 1.30 range; their two-scenario model later put the Leave outcome near 1.37.
+  </p>
     <p style="margin-bottom:0">
-      Meanwhile spot rallied as polls drifted towards Remain, to 1.4877 by the close on polling day. The result came
-      through the night of 23 to 24 June: Leave. GBP/USD closed 24 June at 1.3622, down about 8.4%, after trading
-      briefly around 1.32 to 1.33 overnight, its weakest since 1985. The options market had not predicted the
-      result. It had priced, for weeks and in public, how expensive the wrong side would be.
-    </p>
+    Meanwhile spot rose as polls drifted towards Remain, to 1.4877 by the close on polling day. Overnight the result came through: Leave. GBP/USD closed 24 June at 1.3622, down about 8.4%, after trading briefly around 1.32 to 1.33, its weakest since 1985. The options market had not predicted the result. It had shown for weeks how expensive the wrong side would be.
+  </p>
   </div>
 
   <div class="tl-chain">
@@ -750,52 +567,33 @@
     <div class="tl-chain-arrow">→</div>
     <div class="tl-chain-link end"><b>Outcome</b>24 June: Leave; GBP/USD to 1.3622, about −8.4% close to close</div>
   </div>
-  <p>
-    The starred link is this lesson's quote doing its job: not forecasting the vote, but showing in one number how
-    lopsided the risk was, and in which tenor the market expected it.
-  </p>
 
   <div class="tl-box pitfall">
     <div class="tl-icon-badge red">⚠️</div>
     <div class="tl-box-label">Where the textbook version breaks</div>
     <h3>Three numbers are not a distribution</h3>
     <p style="margin-bottom:0">
-      Before Brexit the true distribution was two-humped: one outcome near 1.47, another far below. A smile built from
-      ATM, a risk reversal and a butterfly, interpolated with a smooth curve, cannot show two humps. It can only say
-      "wide, and lopsided". That is why Clark and Amen fitted a mixture of two scenarios instead of a single smile
-      model. The quotes are honest; the shortcut from three quotes to a full distribution is where the information
-      gets lost.
-    </p>
+    Before Brexit the likely outcomes had two humps: one near 1.47, another far below. A smooth smile drawn through three quotes cannot show two humps. It can only say "wide, and lopsided". That is why Clark and Amen fitted a mixture of two scenarios. The quotes were fine; turning three of them into a full distribution is where information gets lost.
+  </p>
   </div>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Before a big storm, umbrella shops raise their prices. The price of umbrellas doesn't tell you it will rain, but it tells you lots of people are worried it might. In June 2016 the "umbrella" against the pound falling got very expensive, right on the day the umbrellas started to cover the big vote.</p>
+    <p>
+    Before a big storm, umbrella shops raise their prices. That doesn't tell you it will rain, but it tells you lots of people are worried it might. In May 2016 the "umbrella" against the pound falling got very expensive, right on the day the umbrellas started to cover the big vote.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 07</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-    <strong>Dealers and brokers</strong> quote and trade the three building blocks directly. A risk reversal trades as
-    a package (long a 25-delta call, short a 25-delta put, or the reverse), usually delta-hedged, and is quoted as the
-    vol difference. A butterfly trades as a strangle against an ATM straddle. The screen therefore shows real, tradable
-    prices for level, skew and curvature at each tenor, and everything else (a 1.3500 strike, a 17-day expiry) is
-    interpolated from them. Desks fill the smile with a model: Malz's parabola for a quick picture, the
-    <strong>vanna-volga</strong> method of Castagna and Mercurio (2007) which prices off the three liquid points,
-    <a href="sabr-model.html">SABR</a> fitted to the quotes, or Reiswich and Wystup's parabolic method.
+    <strong>Dealers and brokers</strong> trade the three building blocks directly. A risk reversal is long a 25-delta call and short a 25-delta put, or the reverse, usually delta-hedged. A butterfly is a strangle traded against an ATM straddle. Other strikes and dates are filled in with a model: Malz's parabola for a quick picture, the <strong>vanna-volga</strong> method of Castagna and Mercurio (2007), <a href="sabr-model.html">SABR</a>, or Reiswich and Wystup's parabolic method.
   </p>
   <p>
-    <strong>Spot traders and strategists</strong> read risk reversals as a gauge of how lopsided the market's fear is.
-    A risk reversal moving towards one side, especially when spot is not moving, says demand for protection is
-    building. Comparing tenors shows when it is expected. Changes matter more than levels: some pairs carry a
-    persistent skew (the yen has long tended to rally in sell-offs, so USD/JPY risk reversals have for long stretches
-    favoured yen calls), and a "normal" level for one pair is extreme for another.
+    <strong>Spot traders and strategists</strong> read the risk reversal as a gauge of lopsided fear. Changes matter more than levels: USD/JPY has for long stretches favoured yen calls, because the yen has long tended to rally in sell-offs, so "normal" for one pair is extreme for another.
   </p>
   <p>
-    <strong>Hedgers</strong> use the same screen to choose instruments. When puts are expensive relative to calls,
-    a forward hedge (which has no vol in it at all) or a structure that sells the expensive side can be cheaper ways
-    to protect, at the cost of giving up some upside. Understanding the quote is what lets a treasurer see that the
-    "cheap" zero-premium collar is in fact selling them a call at a low vol and buying a put at a high one.
+    <strong>Hedgers</strong> use it to choose instruments. When puts are dear, a forward hedge (no vol in it at all) or a structure that sells the expensive side can be cheaper, at the cost of some upside.
   </p>
 
   <div class="tl-box pitfall">
@@ -803,29 +601,18 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where reading an FX vol screen quietly goes wrong</h3>
     <p>
-      <strong>Using the wrong delta convention.</strong> A USD/JPY 25-delta strike is premium-adjusted; a EUR/USD one is
-      not. One month out, the difference was 13 to 34 yen pips in the example above, and it grows with vol and tenor.
-      Beyond one year, OECD pairs switch from spot to forward delta. Check before converting.
-    </p>
+    <strong>Using the wrong delta convention.</strong> A USD/JPY 25-delta strike is premium-adjusted; a EUR/USD one is not. The difference was 13 to 34 yen pips at one month, and it grows with vol and tenor. Beyond one year, OECD pairs switch from spot to forward delta.
+  </p>
+    
     <p>
-      <strong>Taking "ATM" to mean spot or the forward.</strong> For most short-dated quotes it is the delta-neutral
-      straddle strike, slightly above the forward with regular deltas and slightly below it with premium-adjusted
-      ones. Some long-dated and emerging-market quotes use the forward instead.
-    </p>
+    <strong>Using the shortcut when the skew is large.</strong> With RR −5.3 the USD/JPY wings came out about 0.24 vol too low. Fine for a quick read; not for pricing a strangle.
+  </p>
     <p>
-      <strong>Plugging the quoted butterfly into the shortcut when the skew is large.</strong> With RR −5.3 the USD/JPY
-      wings came out about 0.24 vol too low. Fine for a quick read; not fine for pricing a strangle.
-    </p>
-    <p>
-      <strong>Reading the risk reversal as a forecast.</strong> It is the price of protection. In June 2016 it was
-      deeply negative while spot rose for two weeks. It tells you how expensive being wrong is, not which way the
-      market will go.
-    </p>
+    <strong>Reading the risk reversal as a forecast.</strong> In June 2016 it was deeply negative while spot rose for two weeks. It is the price of protection, not a view on direction.
+  </p>
     <p style="margin-bottom:0">
-      <strong>Comparing tenors without checking the calendar.</strong> A one-month risk reversal that jumps overnight with
-      no news may simply have rolled over an event. Look at which expiry first covers the election or meeting before
-      reading the move as new information.
-    </p>
+    <strong>Forgetting the calendar.</strong> A one-month risk reversal that jumps overnight with no news may simply have rolled over an event. Check which expiry first covers the election or meeting.
+  </p>
   </div>
 
   <div class="tl-drill" data-date="2016-06-10">
@@ -844,13 +631,25 @@
   <div class="tl-section-mark"><span>Section 08</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>FX options are quoted in vol and delta.</strong> Vol is the only negotiable input to Garman–Kohlhagen, and delta names a strike in a way that survives spot moving. Turn a delta and a vol back into a strike with \(K = F\exp(-\phi N^{-1}(\phi e^{r_f\tau}\Delta_S)\sigma\sqrt\tau + \tfrac12\sigma^2\tau)\).</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Three quotes per expiry rebuild the smile.</strong> ATM is the level, the risk reversal the tilt, the butterfly the curvature: \(\sigma_{25C,25P} \approx \sigma_{ATM} + \sigma_{BF} \pm \tfrac12\sigma_{RR}\). The 10-delta pair does the same for the far wings.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>ATM usually means the delta-neutral straddle.</strong> \(F e^{+\frac12\sigma^2\tau}\) with regular deltas, \(F e^{-\frac12\sigma^2\tau}\) with premium-adjusted ones; at the forward for many long-dated and emerging-market quotes.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>A risk reversal is the market paying up for one side.</strong> It mixes crash risk, hedging demand and spot–vol correlation, and its jumps are timed by which expiry first covers an event, as sterling's one-month did on 26 May 2016.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Check the conventions before you convert.</strong> Premium-adjusted for USD/JPY, EUR/JPY, USD/CHF and EUR/GBP; regular for EUR/USD, GBP/USD, AUD/USD; spot delta to one year then forward for OECD pairs; forward delta throughout for emerging-market pairs.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>The shortcut is exact only for the smile strangle.</strong> The quoted butterfly is a market strangle; with a large risk reversal the two differ (USD/JPY, January 2009: 0.184 quoted against 0.419 in the smile).</span></div>
-    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>A risk reversal is not a forecast.</strong> Sterling's one-month risk reversal was near −7.9 while spot rallied for two weeks; it priced how costly the wrong side would be, not which side would win.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>FX options are quoted in vol and delta.</strong> Vol is the only input left to negotiate, and a delta names a strike in a way that survives spot moving.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Three quotes rebuild the smile.</strong> Level, tilt and curvature: \(\sigma_{25C,25P} \approx \sigma_{ATM} + \sigma_{BF} \pm \tfrac12\sigma_{RR}\).</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>ATM usually means the delta-neutral straddle strike</strong>, though many long-dated and emerging-market quotes use the forward.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>A risk reversal is the market paying up for one side.</strong> It mixes crash risk, hedging demand and spot–vol correlation, and it jumps when an expiry first covers an event.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Check the conventions before you convert.</strong> Premium-adjusted for USD/JPY, EUR/JPY, USD/CHF and EUR/GBP; regular for EUR/USD, GBP/USD and AUD/USD.</span>
+  </div>
+    
+    <div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>A risk reversal is not a forecast.</strong> Sterling's was near −7.9 while spot rallied for two weeks.</span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 09</span></div>
@@ -858,69 +657,64 @@
   <details class="tl-quiz">
     <summary>Q1. A one-month quote shows ATM 8.0%, 25-delta risk reversal +1.0, 25-delta butterfly 0.30. What are the 25-delta call and put vols, and which side is the market paying up for?</summary>
     <div class="tl-answer">
-      \(\sigma_{25C} = 8.0 + 0.30 + 0.5 = 8.8\%\) and \(\sigma_{25P} = 8.0 + 0.30 - 0.5 = 7.8\%\). Their difference is the
-      risk reversal (+1.0) and their average minus ATM is the butterfly (0.30). A positive risk reversal means calls on
-      the base currency are dearer: the market pays up for protection against the base currency <em>rising</em>.
-    </div>
+    \(\sigma_{25C} = 8.0 + 0.30 + 0.5 = 8.8\%\) and \(\sigma_{25P} = 8.0 + 0.30 - 0.5 = 7.8\%\). The risk reversal is positive, so calls on the base currency are dearer: the market pays up for protection against the base currency <em>rising</em>.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. Why is ATM in FX usually defined as the delta-neutral straddle rather than spot or the forward?</summary>
     <div class="tl-answer">
-      A straddle struck where the call and put deltas are equal and opposite has zero delta, so buying or selling it
-      is a pure volatility trade with no spot exposure to hedge. That is what an ATM vol quote is meant to price. With
-      regular deltas the strike is \(F e^{\frac12\sigma^2\tau}\), slightly above the forward; with premium-adjusted
-      deltas it is \(F e^{-\frac12\sigma^2\tau}\), slightly below. Some long-dated and emerging-market quotes use the
-      forward itself.
-    </div>
+    At that strike the call and put deltas cancel, so the straddle is a pure volatility trade with no spot exposure to hedge. That is what an ATM vol quote is meant to price. The strike is \(F e^{\frac12\sigma^2\tau}\) with regular deltas and \(F e^{-\frac12\sigma^2\tau}\) with premium-adjusted ones.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. Why are USD/JPY deltas premium-adjusted while EUR/USD deltas are not?</summary>
     <div class="tl-answer">
-      In both pairs the premium is normally paid in USD. In EUR/USD the dollar is the terms currency, so the premium is
-      not part of the hedge quantity, which is measured in euros. In USD/JPY the dollar is the base currency: a dealer
-      who sells a USD call and receives the premium in dollars already holds some of the dollars needed to hedge, so
-      the hedge (and the delta that names the strike) is reduced by the premium. That shifts every 25-delta strike and
-      the ATM strike.
-    </div>
+    Both premiums are normally paid in USD. In EUR/USD the hedge is measured in euros, so the dollar premium does not change it. In USD/JPY the dollar is the base currency: a dealer who receives dollars already holds part of the hedge, so the delta is reduced by the premium. That shifts every strike.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. A one-month risk reversal jumps from −1.3 to −5.4 overnight with no news. What is the most likely mechanical reason?</summary>
     <div class="tl-answer">
-      The one-month expiry has just rolled over a scheduled event. An option dealt the day before expired before the
-      event; one dealt today expires after it, so it now carries the event's risk. This is what happened to GBP/USD
-      between 25 and 26 May 2016, a month before the 23 June referendum. Read moves in a given tenor against the
-      calendar before treating them as new information.
-    </div>
+    The one-month expiry has just rolled over a scheduled event. An option dealt the day before expired before the event; one dealt today expires after it and carries its risk. This is what happened to GBP/USD between 25 and 26 May 2016.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. Why can \(\sigma_{25C,25P} = \sigma_{ATM} + \sigma_{BF} \pm \tfrac12\sigma_{RR}\) give the wrong wing vols when the risk reversal is large?</summary>
     <div class="tl-answer">
-      The formula is exact for the smile strangle (the smile's own average 25-delta vol minus ATM). The broker's
-      butterfly is a market strangle: both strikes found and priced at the single vol ATM + BF. A correct smile only has
-      to reprice that strangle's total premium, and when the smile is strongly tilted its 25-delta strikes differ from
-      the market-strangle strikes, so the two strangle numbers diverge. In the USD/JPY example of 20 January 2009
-      (RR −5.3) the quoted 0.184 corresponded to a smile strangle of 0.419, putting both wings about 0.24 vol higher.
-    </div>
+    The formula is exact for the smile strangle. The broker's butterfly is a market strangle, with both strikes found and priced at the single vol ATM + BF. A correct smile only has to match that strangle's total premium, and when it is strongly tilted the two numbers differ. For USD/JPY on 20 January 2009 (RR −5.3), 0.184 quoted meant 0.419 in the smile, so both wings were about 0.24 vol higher.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q6. One-month ATM vol is 10% and two-month is 12%. What is the implied vol for the second month alone, and what might explain it?</summary>
     <div class="tl-answer">
-      Variances add, so \(\sigma_{1\to2} = \sqrt{0.12^2 \times 2 - 0.10^2} = 13.71\%\) (treating the
-      two months as equal length). The market is pricing the second month as much rougher than the first, which is what
-      you would see if a scheduled event (an election, a referendum, a central-bank meeting) falls inside it.
-    </div>
+    Variances add, so \(\sigma_{1\to2} = \sqrt{0.12^2 \times 2 - 0.10^2} = 13.71\%\), treating the months as equal. The second month is priced as much rougher, which is what you would see if a scheduled event, such as an election or a central-bank meeting, falls inside it.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Mark B. Garman and Steven W. Kohlhagen, <em>"Foreign Currency Option Values"</em>, Journal of International Money and Finance, 2(3), 231–237, 1983. The Black-Scholes formula adapted for two interest rates: the pricing engine behind every FX vol quote.</li>
-    <li>Dimitri Reiswich and Uwe Wystup, <em>"FX Volatility Smile Construction"</em>, CPQF Working Paper No. 20, Frankfurt School of Finance &amp; Management, 2009. Delta and ATM conventions by pair, market strangle versus smile strangle, and the EUR/USD and USD/JPY examples used in this lesson.</li>
-    <li>Iain J. Clark, <em>Foreign Exchange Option Pricing: A Practitioner's Guide</em>, Wiley, 2011. The standard reference for FX market conventions, premium currencies and smile construction.</li>
-    <li>Uwe Wystup, <em>FX Options and Structured Products</em>, Wiley, 2006 (2nd edition 2017). Vanilla and exotic FX options, Greeks and quoting conventions from a desk's perspective.</li>
-    <li>Antonio Castagna and Fabio Mercurio, <em>"The Vanna-Volga Method for Implied Volatilities"</em>, Risk, January 2007. How desks build a full smile from the three liquid quotes.</li>
-    <li>Allan M. Malz, <em>"Option-Implied Probability Distributions and Currency Excess Returns"</em>, Federal Reserve Bank of New York Staff Reports, No. 32, 1997. The parabola in delta used in this lesson's chart, and reading risk reversals as market expectations.</li>
-    <li>Iain J. Clark and Saeed Amen, <em>"Implied Distributions from GBPUSD Risk-Reversals and Implication for Brexit Scenarios"</em>, Risks, 5(3), 35, 2017. The source of the 2016 risk-reversal figures and the mixture-model reading of the Leave scenario.</li>
+    <li>
+    Mark B. Garman and Steven W. Kohlhagen, <em>"Foreign Currency Option Values"</em>, Journal of International Money and Finance, 2(3), 231–237, 1983: Black-Scholes with two interest rates.
+  </li>
+    <li>
+    Dimitri Reiswich and Uwe Wystup, <em>"FX Volatility Smile Construction"</em>, CPQF Working Paper No. 20, Frankfurt School of Finance &amp; Management, 2009: conventions by pair, the two strangles, and this lesson's EUR/USD and USD/JPY examples.
+  </li>
+    <li>
+    Iain J. Clark, <em>Foreign Exchange Option Pricing: A Practitioner's Guide</em>, Wiley, 2011: the standard reference for conventions.
+  </li>
+    <li>
+    Uwe Wystup, <em>FX Options and Structured Products</em>, Wiley, 2006 (2nd edition 2017): options, Greeks and quoting from a desk's view.
+  </li>
+    <li>
+    Antonio Castagna and Fabio Mercurio, <em>"The Vanna-Volga Method for Implied Volatilities"</em>, Risk, January 2007: a full smile from three quotes.
+  </li>
+    <li>
+    Allan M. Malz, <em>"Option-Implied Probability Distributions and Currency Excess Returns"</em>, Federal Reserve Bank of New York Staff Reports, No. 32, 1997: the parabola used in this lesson's chart.
+  </li>
+    <li>
+    Iain J. Clark and Saeed Amen, <em>"Implied Distributions from GBPUSD Risk-Reversals and Implication for Brexit Scenarios"</em>, Risks, 5(3), 35, 2017: the source of the 2016 figures.
+  </li>
   </ul>
   </details>
 

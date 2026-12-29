@@ -17,13 +17,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Options &amp; Derivatives · Lesson 11 of 14</div>
   <h1 class="tl-title">Black-Scholes-Merton Option Pricing</h1>
-  <p class="tl-dek">A single replication argument turns "what should this option cost?" into an equation that needs no forecast of where price is going — and the same equation, differentiated a second time, is the reason dealer hedging around big open-interest strikes behaves the way it does.</p>
+  <p class="tl-dek">
+    One argument, copying an option with stock and cash, tells you what the option should cost without any forecast of where the price is going. The same formula explains why dealers' hedging can move markets.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT — foundational reading for the OI/gamma material</span>
-    <span>~37 min read</span>
+    <span>~26 min read</span>
     <span>Prereqs: GARCH &amp; Volatility Clustering</span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -40,13 +41,25 @@
 <div class="tl-tldr">
   <div class="tl-tldr-label">TL;DR</div>
   <ul>
-    <li>A no-arbitrage replication argument — a continuously rebalanced portfolio of the underlying plus a risk-free bond that exactly clones the option's payoff — pins down the option's price without any forecast of which way the underlying is going; only volatility \(\sigma\) matters, not the expected return \(\mu\).</li>
-    <li>The closed-form result is \(C = S_0N(d_1) - Ke^{-rT}N(d_2)\), with \(d_1 = [\ln(S_0/K) + (r+\sigma^2/2)T]/(\sigma\sqrt{T})\) and \(d_2 = d_1 - \sigma\sqrt{T}\).</li>
-    <li>The Greeks are just this formula's partial derivatives: delta \(=N(d_1)\) is the hedge ratio, gamma is how fast that hedge goes stale, theta is time decay, vega is sensitivity to \(\sigma\), and rho is sensitivity to \(r\).</li>
-    <li>The worked example (\(S_0=K=100\), \(r=2\%\), \(\sigma=20\%\), \(T=1\) year) prices the at-the-money call at roughly <strong>$8.92</strong>, all of it time value since intrinsic value is zero.</li>
-    <li>Two distinctions people blur: delta \(N(d_1)\) is a hedge ratio, not the probability of finishing in the money (that is \(N(d_2)\), and always smaller); and every premium splits into intrinsic value plus extrinsic (time) value.</li>
-    <li>The page's interactive chart loads with sliders at \(\sigma=20\%\) and \(T=1.00\)y by default — the same inputs as the worked example — so it starts by reproducing that same $8.92 price before you drag either slider.</li>
-    <li><strong>Real-world episode:</strong> on 19 October 1987 "portfolio insurers", running this lesson's replication argument to manufacture puts, were forced by their own deltas to sell index futures into a falling market. Prices gapped, the hedge could not be done at the model's prices, and index options have carried a skew ever since.<!-- DESK:START --> The desk's test of "implied far above realised means calm ahead" found the opposite: realised caught up (<code>iv-over-rv-wider</code>, VALIDATED).<!-- DESK:END --></li>
+    <li>
+    You can copy an option's payoff with a constantly adjusted mix of the underlying and cash. The copy and the option must cost the same. So the price depends on volatility \(\sigma\), not on the expected return \(\mu\).
+  </li>
+    <li>
+    The call price is \(C = S_0N(d_1) - Ke^{-rT}N(d_2)\), with \(d_1 = [\ln(S_0/K) + (r+\sigma^2/2)T]/(\sigma\sqrt{T})\) and \(d_2 = d_1 - \sigma\sqrt{T}\).
+  </li>
+    <li>
+    The Greeks say how the price reacts to each input. Delta is the hedge ratio, gamma is how fast that hedge goes out of date, theta is time decay, vega is volatility, rho is the interest rate.
+  </li>
+    <li>
+    Worked example: a one-year at-the-money call (\(S_0=K=100\), \(r=2\%\), \(\sigma=20\%\)) is worth about <strong>$8.92</strong>, all of it time value.
+  </li>
+    <li>
+    Delta, \(N(d_1)\), is not the probability of finishing in the money. In the model that is \(N(d_2)\), which is always smaller.
+  </li>
+    
+    <li>
+    <strong>Real-world episode:</strong> on 19 October 1987 "portfolio insurers", who copied puts by trading futures, had to sell into a falling market. Prices gapped and the hedge failed. Index options have carried a skew ever since.<!-- DESK:START --> The desk's test of "implied far above realised means calm ahead" found the opposite: realised caught up (<code>iv-over-rv-wider</code>, VALIDATED).<!-- DESK:END -->
+  </li>
   </ul>
 </div>
 
@@ -107,36 +120,11 @@
   <h2>Why this matters</h2>
   <!-- DESK:START -->
   <p>
-    Two things in this repo already talk about options without deriving where
-    their behavior comes from. This project's own prior research notes
-    teach, as an empirical/operational fact, that dealers who are short gamma
-    must buy as price rises and sell as it falls, and that this mechanical
-    hedging is what makes high-open-interest strikes act like magnets and walls.
-    This project's own stress-testing tooling asks whether a portfolio's claimed
-    diversification survives a liquidity contraction — a question that, for any
-    book holding options, is inseparable from how those options' hedge ratios
-    change as markets move. Neither page derives <em>why</em> an option's
-    hedge ratio changes with price at all, or what "gamma" formally is beyond a
-    word for "the hedge needs constant adjusting."
+    <strong>For the desk:</strong> this project's notes teach that dealers who are short gamma must buy as price rises and sell as it falls. This lesson shows why.
   </p>
   <!-- DESK:END -->
   <p>
-    Black-Scholes-Merton is where the word “gamma” comes from. It is a 1973 pricing
-    model built on a genuinely elegant argument: you don't need to know which
-    way a stock is going to price an option on it, because you can build a
-    portfolio of the stock and a bond that behaves <em>exactly</em> like the
-    option, and if two things behave identically they must cost the same or
-    an arbitrageur eats a free lunch. That argument is worth understanding on
-    its own terms, independent of whether the model's assumptions hold
-    perfectly in real FX/equity markets (they don't — the next lesson,
-    Merton's own jump-diffusion extension, exists precisely because they
-    don't). It is also the direct mathematical ancestor of every "gamma wall,"
-    "dealer hedging," and "0DTE pinning" concept in the OI course notes:
-    delta and gamma are not empirical folklore, they are literally the first
-    and second partial derivatives of this formula with respect to the
-    underlying's price. Understanding Black-Scholes is what turns "dealers
-    have to rehedge, apparently" into "here is exactly why, and here is the
-    equation that tells you how much."
+    Black-Scholes-Merton is a 1973 pricing model, and it is where the words "delta" and "gamma" in market talk come from. Both are read straight off its formula. So when people say "dealers have to rehedge", the model tells you why, and how much. Its assumptions do not hold perfectly in real markets. The next lesson, Merton's jump-diffusion model, exists because of that. But the argument behind it is still worth knowing.
   </p>
 
   <div class="tl-box intuition">
@@ -144,36 +132,11 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>Cloning the option out of stock and cash</h3>
     <p>
-      Imagine you've sold someone a call option — you've promised to sell them
-      100 shares of a stock at $100 any time over the next year, no matter how
-      high the stock goes. That sounds like an open-ended risk: if the stock
-      rockets to $200, you're on the hook to deliver $100 shares for $100
-      each, a $100-per-share loss. How much should you have charged for that
-      promise?
-    </p>
+    You sell someone a call: a promise to sell them a stock at $100 any time over the next year. If it rockets to $200, you lose $100 a share. How much should you charge for that promise?
+  </p>
     <p>
-      The Black-Scholes insight is that you don't have to just guess and hope,
-      or forecast where the stock is going. Instead, you can <strong>build
-      your own copy of the option's payoff</strong> using only the stock
-      itself and a risk-free bond (cash earning interest), and continuously
-      adjust how much stock you hold as the price moves. Hold more stock when
-      the option is deep in-the-money (behaving almost exactly like owning
-      100 shares outright), hold less — down toward zero — when it's deep
-      out-of-the-money (behaving like it's worthless). If you rebalance this
-      stock/cash mix constantly and correctly, at expiration your homemade
-      portfolio's value matches the option's payoff in <em>every</em> possible
-      future — whether the stock went to $50 or $500. Two things that produce
-      an identical payoff in every scenario must have the same price today, or
-      anyone could buy the cheap one and sell the expensive one for a riskless
-      profit. That "replicating portfolio" is what pins down a single fair
-      price for the option — and building it requires knowing only how
-      <em>volatile</em> the stock is, never which direction you expect it to
-      go. That absence of "which direction" is the single most surprising and
-      most important fact about the model, and it's worth sitting with before
-      moving to the algebra: your personal opinion about whether EUR/USD is
-      going up or down next year has, formally, zero effect on the fair price
-      of an option on it. Only how <em>much</em> it moves around matters.
-    </p>
+    You do not have to guess where the stock is going. You can <strong>build a copy of the option</strong> from the stock and cash. Hold nearly a full share when the option is deep in the money, almost none when it is far out of the money, and keep adjusting as the price moves. In the model, the copy ends up worth the same as the option in <em>every</em> possible future. Two things that always pay the same must cost the same today, or someone could buy the cheap one, sell the dear one and pocket free money. Building the copy only requires knowing how much the stock <em>moves</em>, never which way. Your view on whether EUR/USD will rise has no effect on the fair price of an option on it.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 02</span></div>
@@ -199,27 +162,17 @@
     </div>
   </div>
   <p>
-    The model has three layers: (1) an assumption about how the underlying's
-    price moves, (2) the replication/no-arbitrage argument that turns that
-    assumption into a pricing equation, and (3) the closed-form solution to
-    that equation for a European call or put. Take them in order.
+    The model has three parts: how the price is assumed to move, the copying argument, and the formula that comes out of it.
   </p>
 
   <h3>1. Geometric Brownian motion — the assumed model of the underlying</h3>
   <p>
-    Black-Scholes-Merton assumes the underlying's price \(S_t\) (its value at
-    time \(t\)) follows <strong>geometric Brownian motion</strong> (GBM), a
-    stochastic differential equation — an equation describing how a random
-    quantity changes over an infinitesimally small instant of time \(dt\):
+    The model assumes the underlying's price \(S_t\) follows <strong>geometric Brownian motion</strong> (GBM). Over a tiny instant \(dt\), the price change is a steady drift plus a random shock:
   </p>
   <div class="tl-math">
     \[ dS_t = \mu S_t\,dt + \sigma S_t\,dW_t \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>dSₜ</code><span>the next instant's price change</span></div>
-    <div class="tl-eq-chip c2"><code>μSₜdt</code><span>drift — the predictable part</span></div>
-    <div class="tl-eq-chip c4"><code>σSₜdWₜ</code><span>diffusion — the random shock</span></div>
-  </div>
+  
   <div class="tl-symbols"><table>
     <tr><td>\(S_t\)</td><td>The underlying's price at time \(t\) — the spot FX rate, the stock price, the index level. This is the quantity the whole model is built around.</td></tr>
     <tr><td>\(dS_t\)</td><td>The infinitesimal change in \(S_t\) over the next tiny instant of time — "how much the price moves in the next tick."</td></tr>
@@ -230,64 +183,20 @@
     <tr><td>\(\sigma S_t\,dW_t\)</td><td>The <strong>diffusion term</strong>: the random shock, also scaled by the current price, so volatility is expressed as a <em>percentage</em> of price rather than a fixed dollar amount.</td></tr>
   </table></div>
   <p>
-    Solving this SDE (a standard but non-trivial step using Itô's Lemma,
-    which is outside this lesson's scope) shows that \(\ln S_t\) — the
-    <em>log</em> of the price — is normally distributed. Equivalently,
-    \(S_t\) itself is <strong>lognormally</strong> distributed: it can never
-    go negative (a crucial, realistic property for a stock or FX price),
-    its log returns are normally distributed, and large percentage
-    moves compound multiplicatively rather than adding linearly. This is the
-    concrete content of "GBM": constant percentage volatility, a
-    log-normal price distribution, no jumps, no fat tails beyond what a
-    normal distribution of log-returns produces. Every one of those
-    properties is a simplification worth remembering as you read empirical
-    option-pricing critiques — real FX and equity returns have fatter tails
-    and time-varying volatility (see the GARCH lesson) than constant-\(\sigma\)
-    GBM predicts.
+    Both parts are a percentage of the current price: a 1% wobble is 10 cents on a $10 stock and $10 on a $1,000 stock. So the price can never go below zero, and returns compound. The log of the price follows a normal curve (the price itself is "lognormal"). There are no jumps, and volatility never changes. Real returns have fatter tails and volatility that varies (see the GARCH lesson).
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>GBM is just a rule for how the model assumes prices bounce around: a steady average drift, plus random wobbles that are always sized as a percentage of the current price rather than a fixed dollar amount — a 1% wobble on a $10 stock is 10 cents, on a $1000 stock it's $10. That percentage-based wobbling is why prices in this model can never go negative and why big moves compound rather than just add up.</p>
-  </div>
 
   <h3>2. The replication argument and the no-arbitrage PDE</h3>
   <p>
-    Here is the core insight from the intuition box, stated precisely.
-    Suppose you hold a portfolio consisting of a short position in one option
-    (you sold it) plus a carefully chosen number of shares of the underlying,
-    \(\Delta\) shares, financed partly by borrowing or lending at the
-    risk-free rate \(r\). Black, Scholes, and Merton showed that if
-    \(\Delta\) is set equal to the option's own sensitivity to the
-    underlying's price (formally \(\Delta = \partial C/\partial S\), the
-    option's price change per $1 move — you'll meet this again below as "the
-    Greek delta") and continuously rebalanced as \(S\) and \(t\) change, the
-    combined portfolio's value becomes momentarily <strong>insensitive to the
-    random term \(dW_t\)</strong> — the random shock in the stock cancels
-    against the random shock in the option, because the option's own price
-    change is (to first order) exactly \(\Delta\) times the stock's price
-    change. What's left over is a portfolio whose value changes only
-    predictably, deterministically, instant by instant.
+    Suppose you sell one call and hold \(\Delta\) shares against it. Choose \(\Delta\) to equal how much the option's price moves per $1 move in the stock (written \(\partial C/\partial S\)), and keep adjusting it. Then the random shock in the shares cancels the random shock in the option. At each instant, no randomness is left.
   </p>
   <p>
-    A portfolio with a certain (riskless) return, under the assumption that
-    markets don't allow risk-free arbitrage profit, must earn exactly the
-    risk-free rate \(r\) — otherwise anyone could borrow at \(r\) to buy it
-    (if it earned more) or short it and lend the proceeds (if it earned
-    less), for free money. Setting "this hedged portfolio's return" equal to
-    "the risk-free rate" and working through the calculus produces the
-    <strong>Black-Scholes partial differential equation (PDE)</strong> —
-    conceptually, an equation that any correctly-priced option's value
-    \(V(S,t)\) must satisfy at every instant:
+    A position with no risk must earn exactly the risk-free rate \(r\). If it earned more or less, there would be free money. Writing that down gives the <strong>Black-Scholes equation</strong>, which any correctly priced option value \(V(S,t)\) must satisfy at every instant:
   </p>
   <div class="tl-math">
     \[ \frac{\partial V}{\partial t} + rS\frac{\partial V}{\partial S} + \tfrac{1}{2}\sigma^2 S^2\frac{\partial^2 V}{\partial S^2} - rV = 0 \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>∂V/∂S</code><span>delta — named directly in this PDE's terms</span></div>
-    <div class="tl-eq-chip c2"><code>∂²V/∂S²</code><span>gamma — the curvature term</span></div>
-    <div class="tl-eq-chip c4"><code>∂V/∂t</code><span>theta — time decay</span></div>
-  </div>
+  
   <div class="tl-solid blue">
     <strong>The single most important fact:</strong> \(\mu\), the underlying's
     real-world expected return, does not appear anywhere in this equation —
@@ -295,71 +204,21 @@
     volatility, not a forecast of direction.
   </div>
   <p>
-    You do not need to be able to derive or solve this PDE to use the model —
-    it's included here because it is the precise mathematical statement of
-    "no free lunch given continuous rebalancing," and because its terms are
-    literally named after the Greeks introduced below (\(\partial V/\partial
-    S\) is delta, \(\partial^2 V/\partial S^2\) is gamma, \(\partial V/
-    \partial t\) is theta). The single most important fact to take
-    from it: <strong>\(\mu\), the underlying's real-world expected return,
-    does not appear anywhere in this equation.</strong> It canceled out
-    during the hedging step, because the replicating portfolio's return
-    depends only on how the option's value moves relative to the stock's
-    move (governed by \(\sigma\), through the shape of the payoff), not on
-    which direction the stock is expected to drift. This is the formal
-    version of the intuition-box claim: <strong>pricing an option requires
-    knowing volatility, not a forecast.</strong> The risk-free rate \(r\)
-    takes over the role \(\mu\) would otherwise have played — this is often
-    described as "pricing under the risk-neutral measure": for the purpose
-    of pricing (never for the purpose of predicting what will actually
-    happen), it is mathematically consistent to price as if every asset
-    drifted at the risk-free rate, because that's the drift rate implied by
-    the no-arbitrage replication argument itself.
+    You do not need to solve this equation to use the model. Each \(\partial\) term is one of the Greeks below: \(\partial V/\partial t\) is theta, \(\partial V/\partial S\) is delta and \(\partial^2 V/\partial S^2\) is gamma. Where you might expect \(\mu\), you find the risk-free rate \(r\). So the model prices options <em>as if</em> everything grew at the risk-free rate. This is called <strong>risk-neutral</strong> pricing. It is a pricing method, not a prediction.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Build a stock-plus-cash mix that perfectly copies the option's payoff no matter what happens, and two things that always pay off identically have to cost the same today — otherwise someone could buy the cheap one, sell the expensive one, and pocket free money with zero risk. Following that logic through the math is what makes your opinion about which way the stock is headed completely vanish from the price — the copying trick never needed to know that.</p>
-  </div>
 
   <h3>3. The closed-form solution — the Black-Scholes formula</h3>
   <p>
-    Solving that PDE, subject to the boundary condition that at expiration
-    a call is worth \(\max(S_T - K, 0)\) (its payoff — the stock price minus
-    the strike, or zero if that's negative), gives the famous closed-form
-    price for a European call option (one that can only be exercised exactly
-    at expiration, not early):
+    A European call can only be exercised at expiry, when it is worth \(\max(S_T - K, 0)\): the price minus the strike, or zero. Solving the equation for that payoff gives:
   </p>
   <div class="tl-math">
     \[ C = S_0 N(d_1) - Ke^{-rT}N(d_2) \]
   </div>
 
-  <div class="tl-formula-parts">
-    <div class="tl-fp blue">
-      <div class="tl-fp-term">S₀N(d₁)</div>
-      <div class="tl-fp-name">What you'd receive</div>
-      <div class="tl-fp-desc">Expected value if the option finishes in the money</div>
-    </div>
-    <div class="tl-fp amber">
-      <div class="tl-fp-term">Ke⁻ʳᵀN(d₂)</div>
-      <div class="tl-fp-name">What you'd pay</div>
-      <div class="tl-fp-desc">Discounted strike, weighted by the risk-neutral probability of exercise</div>
-    </div>
-    <div class="tl-fp purple">
-      <div class="tl-fp-term">C</div>
-      <div class="tl-fp-name">The call's fair value</div>
-      <div class="tl-fp-desc">The difference — receive minus pay, both probability-weighted</div>
-    </div>
-  </div>
-
   <div class="tl-math">
     \[ d_1 = \frac{\ln(S_0/K) + \left(r + \frac{\sigma^2}{2}\right)T}{\sigma\sqrt{T}}, \qquad d_2 = d_1 - \sigma\sqrt{T} \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>ln(S₀/K)</code><span>how far in/out of the money, on a log scale</span></div>
-    <div class="tl-eq-chip c2"><code>σ√T</code><span>volatility scaled to the option's time horizon</span></div>
-    <div class="tl-eq-chip c3"><code>N(d₁), N(d₂)</code><span>feed into the standard normal CDF</span></div>
-  </div>
+  
   <div class="tl-symbols"><table>
     <tr><td>\(C\)</td><td>The fair price of a European call option today — the number the whole derivation has been aiming at.</td></tr>
     <tr><td>\(S_0\)</td><td>The underlying's price right now (time zero) — e.g. today's spot EUR/USD rate.</td></tr>
@@ -373,148 +232,42 @@
     <tr><td>\(Ke^{-rT}\)</td><td>The strike price discounted back to today at the risk-free rate — "what \(K\) dollars paid at expiration is worth today." \(e^{-rT}\) is the continuous-compounding discount factor (the inverse of continuous compound growth \(e^{rT}\)).</td></tr>
   </table></div>
   <p>
-    The formula has a clean economic reading once you know what \(N(d_1)\)
-    and \(N(d_2)\) represent. <strong>\(N(d_2)\) is (under the risk-neutral
-    pricing measure introduced above) the probability that the option
-    finishes in-the-money</strong> — that \(S_T > K\) at expiration. So the
-    second term, \(Ke^{-rT}N(d_2)\), is "the strike price, discounted to
-    today, weighted by the probability you'll actually have to pay it" — the
-    expected cost of exercising, discounted. <strong>\(N(d_1)\)</strong> plays
-    a closely related role, weighting the expected value you'd receive
-    conditional on the option finishing in the money (it also happens to
-    equal the option's delta, met again below). The whole formula can be read
-    as: <em>the call's value is what you'd expect to receive if it finishes
-    in the money, minus what you'd expect to pay to exercise it, each
-    correctly probability-weighted and discounted back to today under the
-    risk-neutral measure.</em> Note this is <strong>not</strong> the
-    real-world probability of finishing in the money — it's the probability
-    implied by pricing everything as if it drifted at the risk-free rate, the
-    same substitution that fell out of the replication argument. The
-    corresponding formula for a European put, derivable either by the same
-    PDE argument or via the shortcut "put-call parity" (a no-arbitrage
-    relationship between a call and put on the same strike/expiry, not
-    derived here), is:
+    \(N(\cdot)\) is the area under the standard normal curve up to that point. Read the formula as "what you expect to receive, minus what you expect to pay". <strong>\(N(d_2)\) is the risk-neutral probability that the call finishes in the money</strong>, so \(Ke^{-rT}N(d_2)\) is the strike, discounted to today, times the chance you pay it. \(S_0N(d_1)\) is today's value of the stock you would receive in those cases, and <strong>\(N(d_1)\)</strong> is also the call's delta. For a European put the formula is:
   </p>
   <div class="tl-math">
     \[ P = Ke^{-rT}N(-d_2) - S_0N(-d_1) \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c4"><code>N(−d₂)</code><span>risk-neutral probability the put finishes in the money</span></div>
-  </div>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>The whole formula boils down to "what you'd expect to get, minus what you'd expect to have to pay, if the option ends up worth something" — each piece weighted by how likely that outcome is. But it's a slightly fictional kind of "likely": for the sake of getting a clean, fair price, the math pretends every investment grows at the same safe, boring rate, not at whatever rate you personally expect it to grow.</p>
-  </div>
 
   <h3>The Greeks — the formula's sensitivities</h3>
   <p>
-    A "Greek" is simply a partial derivative of the option price with respect
-    to one of the formula's inputs — how much the price changes per unit
-    change in that input, everything else held fixed. They matter because a
-    dealer who has sold an option is not exposed to "the option price" in the
-    abstract; they're exposed to <em>how</em> that price will move as the
-    world moves, and the Greeks are the precise, formula-derived answer.
+    A "Greek" says how much the option's price changes when one input changes a little and the rest stay the same. A dealer who has sold an option uses them to see what could hurt.
   </p>
   <p>
-    <strong>Delta (\(\Delta = \partial C/\partial S\)), equal to \(N(d_1)\)
-    for a call:</strong> how much the option's value changes per $1 move in
-    the underlying. A delta of 0.50 means the option behaves, for small
-    moves, like holding 50 shares of stock (per 100-share contract, in
-    equity-option convention). Delta is also, loosely, the option's "moneyness
-    gauge" — near 0 for deep out-of-the-money options, near 1.0 (calls) or
-    −1.0 (puts) for deep in-the-money ones, near 0.5/−0.5 for at-the-money
-    ones — and it is exactly the hedge ratio \(\Delta\) the replication
-    argument constructed above: a dealer who sold a call and wants to be
-    hedged against small price moves buys \(\Delta\) shares of the
-    underlying.
+    <strong>Delta (\(\Delta = \partial C/\partial S\)), equal to \(N(d_1)\) for a call:</strong> the price change per $1 move in the underlying. A delta of 0.50 behaves, for small moves, like half a share. It runs from near 0 (far out of the money) to near 1 (deep in the money) for calls, and from 0 to −1 for puts. It is also the hedge: a dealer who sold the call buys \(\Delta\) shares.
   </p>
   <p>
-    <strong>Gamma (\(\Gamma = \partial^2 C/\partial S^2 = \partial\Delta/
-    \partial S\)):</strong> how fast delta itself changes per $1 move in the
-    underlying — the second derivative, or "the curvature" of the option's
-    value with respect to price. This is the Greek the OI course notes lean
-    on most heavily. High gamma means delta swings a lot for a small price
-    move, which means a dealer's hedge ratio is constantly, urgently out of
-    date and must be rebalanced often. Gamma is highest for at-the-money
-    options close to expiration — exactly matching the course notes'
-    observation that gamma effects "intensify" as DTE shrinks and peak in the
-    final 48 hours before expiry. A trader cares about gamma because it
-    measures how much <em>rehedging activity</em> — and therefore how much
-    mechanical, price-insensitive buying or selling pressure — a given option
-    position will generate as the market moves.
+    <strong>Gamma (\(\Gamma = \partial^2 C/\partial S^2\)):</strong> how fast delta changes per $1 move. High gamma means the hedge goes out of date quickly and must be adjusted often. It is highest for at-the-money options close to expiry. It matters because it measures how much <em>rehedging</em>, and so how much mechanical buying or selling, a position creates as the market moves.
   </p>
   <p>
-    <strong>Theta (\(\Theta = \partial C/\partial t\)):</strong> how much the
-    option's value changes per unit of time passing, all else held fixed —
-    "time decay." An option is a wasting asset: holding everything else
-    constant, an option loses value simply because less time remains for it
-    to move into the money. A trader who is <em>long</em> options bleeds
-    theta every day they're wrong about timing (even if eventually right
-    about direction); a trader who is <em>short</em> options collects it, in
-    exchange for taking on the gamma risk described above — this
-    gamma-versus-theta trade-off is the central tension of options
-    market-making.
+    <strong>Theta (\(\Theta = \partial C/\partial t\)):</strong> the change as time passes, known as time decay. All else equal, an option loses value as its time runs out. The buyer pays theta every day. The seller collects it, in exchange for carrying the gamma risk.
   </p>
   <p>
-    <strong>Vega (\(\mathcal{V} = \partial C/\partial \sigma\), not actually
-    a Greek letter, but the market's name for it anyway):</strong> how much
-    the option's value changes per unit change in implied volatility. Because
-    \(\sigma\) is the one input to the formula nobody directly observes (it
-    has to be inferred or forecast), an option position's vega exposure is a
-    bet on volatility itself rising or falling, independent of which
-    direction the underlying moves — this is the sense in which options let
-    you trade "volatility as an asset," which is exactly the connective
-    tissue back to <!-- DESK:START -->this repo's <!-- DESK:END -->GARCH/vol-forecasting material: a good
-    \(\sigma\) forecast is directly a view on vega-exposed positions'
-    expected value.
+    <strong>Vega (\(\mathcal{V} = \partial C/\partial \sigma\), not really a Greek letter):</strong> the change when volatility changes. \(\sigma\) is the one input nobody can observe directly. It has to be forecast, or worked back from market prices, which is called <strong>implied volatility</strong>. So an option position is partly a position in volatility itself, which is the link to <!-- DESK:START -->this repo's <!-- DESK:END -->GARCH and volatility forecasting.
   </p>
   <p>
-    <strong>Rho (\(\rho = \partial C/\partial r\)):</strong> how much the
-    option's value changes per unit change in the risk-free rate. Usually the
-    least important Greek for short-dated equity/index options, but far from
-    negligible for FX options specifically, since — as noted above — the
-    relevant "rate" for an FX option is really an interest-rate
-    <em>differential</em> between two currencies, and that differential can
-    move meaningfully and is a first-order input to carry-sensitive FX
-    option pricing.
+    <strong>Rho (\(\rho = \partial C/\partial r\)):</strong> the change when the interest rate changes. It is usually the smallest for short-dated equity options. For FX options the relevant rate is the <em>difference</em> between two countries' rates, which can matter a lot.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>The Greeks are just answers to "how much does the option's price wiggle if one thing changes a little?" Delta: how much it moves if the stock moves a dollar. Gamma: how fast delta itself needs updating. Theta: how much value quietly leaks away just from a day passing, like an ice cube melting. Vega: how much it moves if the market's fear level (volatility) changes. Rho: how much it moves if interest rates change. Each one isolates a single knob and asks "how sensitive is the price to just this?"</p>
-  </div>
 
   <h3>Delta is not the probability of finishing in the money</h3>
   <p>
-    A widely repeated shortcut says "a 0.30-delta call has about a 30% chance
-    of finishing in the money." It is a handy rule of thumb for short-dated,
-    low-volatility options, and it is <strong>not an identity</strong>. The
-    formula above already contains both numbers, and they are different
-    lookups into the same bell curve:
+    People often say "a 0.30-delta call has about a 30% chance of finishing in the money". That is a rough guide for short-dated, low-volatility options. It is <strong>not exact</strong>. They are two different numbers from the same bell curve:
   </p>
   <div class="tl-math">
     \[ \Delta_{\text{call}} = N(d_1), \qquad \Pr\nolimits^{\mathbb{Q}}(S_T > K) = N(d_2), \qquad d_1 = d_2 + \sigma\sqrt{T} \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>N(d₁)</code><span>delta — the hedge ratio, shares per option</span></div>
-    <div class="tl-eq-chip c2"><code>N(d₂)</code><span>risk-neutral probability the call finishes in the money</span></div>
-    <div class="tl-eq-chip c4"><code>σ√T</code><span>the gap between them — grows with volatility and time</span></div>
-  </div>
+  
   <p>
-    Because \(d_1\) always sits exactly \(\sigma\sqrt{T}\) above \(d_2\), a
-    call's delta is <strong>always larger</strong> than its risk-neutral
-    probability of finishing in the money (for any \(\sigma, T &gt; 0\)). The
-    gap is small when \(\sigma\sqrt{T}\) is small — a one-week option at 15%
-    vol — and large when it isn't. Delta answers a different question: "how
-    many shares do I hold to hedge this?" That hedge has to account not only
-    for <em>whether</em> the call pays off but for <em>how much</em> it pays
-    in the states where it does, and the big-payoff states (far above the
-    strike) pull the hedge ratio up beyond the bare odds. (Formally,
-    \(N(d_1)\) is also a probability of finishing in the money, but under a
-    different measure — one that uses the stock itself as the unit of
-    account — which is a precise way of saying "weighted by how big the
-    payoff is.")
+    (\(\mathbb{Q}\) marks a risk-neutral probability.) Since \(d_1\) is always \(\sigma\sqrt{T}\) above \(d_2\), a call's delta is <strong>always larger</strong> than its risk-neutral probability of finishing in the money. The gap grows with volatility and time. Delta tells you how many shares to hold, so it must allow for <em>how much</em> the call pays, not only <em>whether</em> it pays. The few very large payoffs push it above the plain odds.
   </p>
 
   <div class="tl-box example">
@@ -528,29 +281,11 @@
       <div class="tl-stat purple"><div class="tl-stat-num">0.681 vs 0.353</div><div class="tl-stat-label">K=100, σ=60%, T=2y</div><div class="tl-stat-sub">d₁≈0.471, d₂≈−0.377</div></div>
     </div>
     <p>
-      Each tile reads <em>delta vs. risk-neutral P(ITM)</em>. Take the middle
-      one, step by step: \(d_1 = [0 + (0.02 + 0.40^2/2)(1)]/0.40 = 0.10/0.40 =
-      0.25\), so \(\Delta = N(0.25) \approx 0.599\). Then \(d_2 = 0.25 - 0.40 =
-      -0.15\), so \(N(d_2) = N(-0.15) \approx 0.440\). Delta says "about 60";
-      the pricing model's own probability of finishing in the money is
-      <strong>below a coin flip</strong>, about 44%. Read the delta as a
-      probability and you would be off by 16 percentage points — and on the
-      wrong side of 50%. In the long-dated, high-vol third case the delta
-      (0.68) is nearly double the probability (0.35).
-    </p>
+    Each tile shows <em>delta vs. the risk-neutral probability of finishing in the money</em>. Take the middle one. \(d_1 = [0 + (0.02 + 0.40^2/2)(1)]/0.40 = 0.10/0.40 = 0.25\), so \(\Delta = N(0.25) \approx 0.599\). Then \(d_2 = 0.25 - 0.40 = -0.15\), so \(N(d_2) \approx 0.440\). Delta says "about 60", but the model's own probability is about 44%, <strong>below a coin flip</strong>. In the third case delta (0.68) is nearly double the probability (0.35).
+  </p>
     <p style="margin-bottom:0">
-      And remember both numbers here are <em>risk-neutral</em>: the
-      real-world probability differs again by the risk premium (see the
-      pitfall below). So "delta ≈ chance of expiring in the money" stacks two
-      approximations — \(N(d_1) \approx N(d_2)\), then risk-neutral ≈ real
-      world — and is only safe as a quick gauge when \(\sigma\sqrt{T}\) is
-      small.
-    </p>
-  </div>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Delta is "how many shares do I need to hold to copy this option," not "how likely is it to pay." Imagine a raffle where you win either $1 or $1,000 depending on how high the stock goes. The chance of winning anything might be under half, but because some wins are huge, you still need a lot of shares to copy it. That is why delta comes out bigger than the odds — and the more the stock can swing, the bigger the gap.</p>
+    Both numbers are still <em>risk-neutral</em>. The real-world probability differs again, as the pitfalls explain. So use delta as a rough probability only when \(\sigma\sqrt{T}\) is small.
+  </p>
   </div>
 
   <div class="tl-box example">
@@ -558,82 +293,46 @@
     <div class="tl-box-label">Worked example</div>
     <h3>Pricing a one-year at-the-money call by hand</h3>
     <p>
-      Take round numbers: spot \(S_0 = 100\), strike \(K = 100\) (so the
-      option is exactly at-the-money — struck at today's price), risk-free
-      rate \(r = 0.02\) (2%), volatility \(\sigma = 0.20\) (20% annualized),
-      and time to expiry \(T = 1\) year.
-    </p>
-    <p>Step 1 — compute \(d_1\):</p>
+    The option is struck at today's price: spot \(S_0 = 100\), strike \(K = 100\). The risk-free rate is \(r = 0.02\) (2%), volatility is \(\sigma = 0.20\) (20% a year) and time to expiry is \(T = 1\) year.
+  </p>
+    <p>
+    Step 1. Find \(d_1\). Spot equals strike, so \(\ln(100/100) = 0\):
+  </p>
     <div class="tl-math">
       \[ d_1 = \frac{\ln(100/100) + (0.02 + 0.20^2/2)(1)}{0.20\sqrt{1}} = \frac{0 + (0.02 + 0.02)}{0.20} = \frac{0.04}{0.20} = 0.20 \]
     </div>
-    <div class="tl-eq-break">
-      <div class="tl-eq-chip c1"><code>d₁ = 0.20</code><span>at-the-money, so ln(S₀/K) drops out entirely</span></div>
-    </div>
+
     <p>
-      Walking through the arithmetic: \(\ln(100/100) = \ln(1) = 0\), since
-      spot exactly equals strike (that's what "at-the-money" means here).
-      \(\sigma^2/2 = 0.20^2/2 = 0.04/2 = 0.02\). Add the rate: \(r + \sigma^2/2
-      = 0.02 + 0.02 = 0.04\). Multiply by \(T=1\): still \(0.04\). The
-      denominator \(\sigma\sqrt{T} = 0.20 \times \sqrt{1} = 0.20\). Dividing,
-      \(d_1 = 0.04 / 0.20 = 0.20\).
-    </p>
-    <p>Step 2 — compute \(d_2\):</p>
+    Step 2. Find \(d_2\). It comes out at exactly zero only because of these round numbers:
+  </p>
     <div class="tl-math">
       \[ d_2 = d_1 - \sigma\sqrt{T} = 0.20 - 0.20 = 0.00 \]
     </div>
-    <div class="tl-eq-break">
-      <div class="tl-eq-chip c2"><code>d₂ = 0.00</code><span>coincidence of these particular round numbers, not general</span></div>
-    </div>
-    <p>Step 3 — look up \(N(d_1)\) and \(N(d_2)\) (standard normal CDF values, e.g. from a z-table):</p>
+    
+    <p>
+    Step 3. Look up both in a standard normal table:
+  </p>
     <div class="tl-math">
       \[ N(0.20) \approx 0.5793, \qquad N(0.00) = 0.5000 \]
     </div>
-    <div class="tl-eq-break">
-      <div class="tl-eq-chip c3"><code>N(0.00)=0.5</code><span>exact, by symmetry of the standard normal around zero</span></div>
-    </div>
+
     <p>
-      \(N(0.00) = 0.5\) exactly, because the standard normal distribution is
-      symmetric around zero — half its probability mass lies below the mean.
-      \(N(0.20) \approx 0.5793\) is a standard, table-lookupable value
-      slightly above 0.5, consistent with 0.20 being a small positive number
-      (a bit of extra probability mass between 0 and 0.20 above the mean).
-    </p>
-    <p>Step 4 — assemble the call price:</p>
+    Step 4. Put it together, using \(e^{-0.02} \approx 0.9802\) (a dollar in a year is worth about 98 cents today):
+  </p>
     <div class="tl-math">
       \[ C = S_0N(d_1) - Ke^{-rT}N(d_2) = 100(0.5793) - 100\,e^{-0.02}(0.5000) \]
     </div>
-    <div class="tl-eq-break">
-      <div class="tl-eq-chip c4"><code>e⁻⁰·⁰²≈0.9802</code><span>the one-year discount factor at 2%</span></div>
-    </div>
+    
     <p>
-      \(e^{-0.02} \approx 0.9802\) (the one-year discount factor at a 2% rate
-      — a dollar received in a year is worth about 98 cents today). So the
-      second term is \(100 \times 0.9802 \times 0.5000 \approx 49.01\), and
-      the first term is \(100 \times 0.5793 = 57.93\). Subtracting:
-    </p>
+    The first term is \(57.93\). The second is \(100 \times 0.9802 \times 0.5000 \approx 49.01\). Subtract:
+  </p>
     <div class="tl-math">
       \[ C \approx 57.93 - 49.01 = 8.92 \]
     </div>
-    <div class="tl-eq-break">
-      <div class="tl-eq-chip c3"><code>$8.92</code><span>all time value — intrinsic value is zero at S₀=K</span></div>
-    </div>
+    
     <p>
-      A one-year, at-the-money call on a $100 underlying with 20% annual
-      volatility and a 2% risk-free rate is worth roughly <strong>$8.92</strong>
-      — about 8.9% of spot. Sanity check the direction of that number: it's
-      well above the option's intrinsic value (zero, since \(S_0 = K\)
-      exactly) purely because of <strong>time value</strong> — over the next
-      year, with 20% annualized volatility, there's substantial chance the
-      stock ends up meaningfully above 100, and the payoff is capped at zero
-      loss on the downside, so the asymmetric payoff has real value even
-      though today's expected outcome (under real-world drift, not even
-      considered here) is unknown. This example deliberately used
-      "textbook-clean" \(N(\cdot)\) values consistent with a standard normal
-      table rather than deriving them from scratch — that derivation (the
-      normal CDF has no closed form and is computed numerically) is outside
-      this lesson's scope.
-    </p>
+    The call is worth roughly <strong>$8.92</strong>, about 8.9% of the stock price. Exercising it now would give nothing, because \(S_0 = K\). All of the $8.92 is <strong>time value</strong>: over the next year the stock could end well above 100, while the most the buyer can lose is the premium.
+  </p>
   </div>
 
   <div class="tl-fade">
@@ -664,11 +363,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>The same calculation, live — change any input below</h3>
     <p>
-      Starts on the worked example's exact numbers. Edit any field and every
-      downstream quantity — \(d_1\), \(d_2\), both \(N(\cdot)\) values, and
-      the final price — recalculates instantly, so you can feel which inputs
-      the price is most sensitive to without re-deriving anything by hand.
-    </p>
+    Starts on the worked example. Change any field and \(d_1\), \(d_2\), both \(N(\cdot)\) values and the price update, so you can see which inputs matter most.
+  </p>
     <div class="tl-predict" data-answer="16.70" data-tol="0.5" data-unit="">
       <div class="tl-predict-q"><strong>Predict first.</strong> At 20% volatility the one-year at-the-money call is worth $8.92. Double the volatility to 40% and keep everything else the same. What is the call worth now, in dollars? Lock in a guess, then type 40 into the Vol field below to check it.</div>
       <div class="tl-predict-reveal"><p><strong>About $16.70.</strong> Now \(d_1 = (0.02 + 0.08)/0.40 = 0.25\) and \(d_2 = -0.15\), so \(C = 100 \times 0.5987 - 98.02 \times 0.4404 \approx 16.70\). Doubling volatility nearly doubled the price: at the money, value is close to proportional to \(\sigma\sqrt{T}\). Now set the volatility back to 20% and the time to 0.25 years: a quarter of the time costs about half the price, not a quarter.</p></div>
@@ -734,39 +430,20 @@
       <span><i style="background:var(--blue)"></i>Current value (includes time value)</span>
     </div>
     <div class="tl-chart-caption">
-      The grey "hockey stick" is only what the call is worth on its actual
-      expiry date: nothing below the strike \(K\), dollar-for-dollar above it.
-      <strong>Before</strong> expiry the option is always worth more than
-      that — the blue curve sitting above it — because there's still time
-      left for the underlying to move further in the money. That extra
-      cushion, largest right around \(K\) where the outcome is least certain,
-      is <strong>time value</strong>, and it's exactly what the \(N(d_1)\),
-      \(N(d_2)\) formula above prices.
-    </div>
+    The grey "hockey stick" is what the call is worth on its expiry day: nothing below the strike \(K\), and a dollar more for every dollar above it. <strong>Before</strong> expiry the call is worth more, shown by the blue curve, because there is still time for the price to rise. The gap is widest around \(K\). It is called <strong>time value</strong>.
+  </div>
   </div>
 
   <h3>Premium = intrinsic value + extrinsic value (time value)</h3>
   <p>
-    The gap between the grey hockey stick and the blue curve has a name, and
-    it splits every option premium into two pieces that behave very
-    differently:
+    So every premium splits into two parts:
   </p>
   <div class="tl-math">
     \[ \text{Premium} = \underbrace{\max(S - K,\,0)}_{\text{intrinsic (call)}} + \underbrace{\text{extrinsic}}_{\text{time value}}, \qquad \text{put intrinsic} = \max(K - S,\,0) \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>intrinsic</code><span>what exercising right now would be worth — never negative</span></div>
-    <div class="tl-eq-chip c3"><code>extrinsic</code><span>everything else: the price of the chance things improve before expiry</span></div>
-  </div>
+  
   <p>
-    <strong>Intrinsic value</strong> is mechanical: how far in the money the
-    option is today, and zero if it is out of the money. <strong>Extrinsic
-    value</strong> (time value) is the rest of the premium — the part that
-    depends on \(\sigma\) and \(T\), the part theta eats away day by day, and
-    the part that is zero on the expiry date itself, when the blue curve
-    collapses onto the hockey stick. It is largest at the money, where the
-    outcome is least certain, and shrinks toward zero deep in or deep out of
-    the money.
+    <strong>Intrinsic value</strong> is what you would get by exercising now, and never less than zero. <strong>Extrinsic value</strong>, or time value, is everything else. It depends on \(\sigma\) and \(T\), theta wears it away, and it is zero at expiry. It is largest at the money and shrinks deep in or far out of the money.
   </p>
   <div class="tl-box example">
     <div class="tl-icon-badge purple">🧮</div>
@@ -775,28 +452,20 @@
     <div class="tl-compare">
       <div class="tl-compare-card blue">
         <h4>ATM call — the worked example above</h4>
-        <p>\(S=K=100\), \(\sigma=20\%\), \(T=1\)y, \(r=2\%\): premium \(\approx \$8.92\). Intrinsic \(=\max(100-100,0)=0\), so <strong>all $8.92 is extrinsic</strong>.</p>
+        <p>
+    \(S=K=100\), \(\sigma=20\%\), \(T=1\)y, \(r=2\%\): premium \(\approx \$8.92\). Intrinsic \(=0\), so <strong>all $8.92 is extrinsic</strong>.
+  </p>
       </div>
       <div class="tl-compare-card purple">
         <h4>In-the-money call, three months</h4>
-        <p>\(S=110\), \(K=100\), \(\sigma=20\%\), \(T=0.25\)y, \(r=2\%\): premium \(\approx \$11.36\). Intrinsic \(=110-100=\$10.00\); extrinsic \(\approx \$1.36\).</p>
+        <p>
+    \(S=110\), \(K=100\), \(\sigma=20\%\), \(T=0.25\)y, \(r=2\%\): premium \(\approx \$11.36\). Intrinsic \(=110-100=\$10.00\); extrinsic \(\approx \$1.36\).
+  </p>
       </div>
     </div>
     <p style="margin-bottom:0">
-      The <strong>put</strong> on that same \(K=100\) strike with \(S=110\) is
-      worth about \(\$0.87\) — intrinsic \(\max(100-110,0)=0\), so all
-      extrinsic. Notice the in-the-money call carries more total premium than
-      the at-the-money one would at the same three-month horizon, yet only a
-      small slice of it is time value: most of what you pay for an in-the-money
-      option is simply the money it is already worth. When a trader says an
-      option is "mostly time value," they mean it is at or out of the money and
-      will lose that value to theta unless the underlying moves.
-    </p>
-  </div>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>An option's price is two things glued together. One part is "what's it worth if I cash it in this second?" — that's intrinsic, and it can't go below zero. The other part is "what's the chance it gets better before time runs out?" — that's extrinsic, or time value. On the very last day there's no time left, so the second part melts to nothing and only the first part is left.</p>
+    The <strong>put</strong> with the same \(K=100\), \(S=110\) and three months is worth about \(\$0.87\). Its intrinsic value is \(\max(100-110,0)=0\), so it is all extrinsic. Most of what you pay for an in-the-money option is money it is already worth. An option that is "mostly time value" loses that value to theta unless the market moves.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 03</span></div>
@@ -806,55 +475,47 @@
     <div class="tl-story-label">It actually happened</div>
     <h3>The replicating portfolio, run in size, on the worst day on record</h3>
     <p>
-      In the mid-1980s a product called <strong>portfolio insurance</strong> became popular with US pension
-      funds and other large institutions. It was the replication argument from this lesson put to work. Instead
-      of buying a put on the index, the insurer <em>manufactured</em> one: hold stocks and cash, and keep
-      adjusting the mix to match the put's delta. In practice the adjusting was done by selling S&amp;P 500
-      index futures as the market fell and buying them back as it rose. To clone a <em>long</em> put, you have
-      to trade exactly like a hedger who is <em>short</em> gamma: sell into declines, buy into rallies.
-    </p>
+    In the mid-1980s <strong>portfolio insurance</strong> became popular with US pension funds and other large institutions. It was this lesson's copying argument put to work. Instead of buying a put on the index, the insurer <em>made</em> one: hold stocks and cash, and keep adjusting to match the put's delta. In practice that meant selling S&amp;P 500 futures as the market fell and buying them back as it rose. That is how a hedger who is <em>short</em> gamma trades.
+  </p>
     <p>
-      The market was already sliding in the week before; on Friday 16 October the Dow Jones Industrial Average
-      fell about 4.6%. On Monday 19 October the Dow fell <strong>22.6%</strong>, still its largest one-day
-      percentage fall of the modern era, and the S&amp;P 500 fell about 20%. The presidential task force that studied the crash
-      (the Brady Commission) found that portfolio insurers' futures selling, together with other mechanical
-      selling, was a significant source of the day's pressure. Futures traded far below the stocks they were
-      supposed to track, and the stock exchange's order handling was overwhelmed, with many stocks opening late.
-    </p>
+    On Friday 16 October the Dow Jones Industrial Average fell about 4.6%. On Monday 19 October it fell <strong>22.6%</strong>, still its largest one-day percentage fall of the modern era, and the S&amp;P 500 fell about 20%. The presidential task force on the crash (the Brady Commission) found that portfolio insurers' futures selling, with other mechanical selling, was a significant source of the pressure. Futures traded far below the stocks they were meant to track, and many stocks opened late.
+  </p>
     <p>
-      The model said the hedge could be adjusted a little at a time, at prices close to the last one. On the
-      day, the deltas told the insurers to sell more as prices fell, the selling pushed prices further, and the
-      fills came in far below the prices the model had assumed. The puts they had manufactured cost much more to
-      deliver than the formula said they would, and clients got less protection than they had been promised.
-    </p>
+    The model assumed the hedge could be adjusted a little at a time, close to the last price. On the day, falling prices told the insurers to sell more, their selling pushed prices further, and their orders were filled far below the prices the model had assumed. The home-made puts cost much more than the formula said, and clients got less protection than promised.
+  </p>
     <p style="margin-bottom:0">
-      The aftermath is the smile flagged in the pitfalls below. Before 1987, implied volatility on US index options
-      was close to flat across strikes. Since then, out-of-the-money index puts have traded at persistently higher
-      implied volatility than at-the-money options, a pattern documented in the academic literature that followed
-      (Rubinstein's 1994 work on implied trees is the standard reference). The market started charging for a crash
-      that a constant-\(\sigma\), continuous-path model says can essentially never happen.
-    </p>
+    Before 1987, implied volatility on US index options was close to flat across strikes. Since then, out-of-the-money index puts have traded at persistently higher implied volatility than at-the-money options (Rubinstein's 1994 work is the standard reference). That pattern is the <strong>skew</strong>. The market now charges for a crash that the model says can essentially never happen.
+  </p>
   </div>
 
-  <p>The causal chain, link by link. The starred link is this lesson's concept.</p>
+  <p>
+    The chain, link by link. The star marks this lesson's idea.
+  </p>
   <div class="tl-chain">
-    <div class="tl-chain-link shock"><b>Shock</b>The market is already falling: Dow down about 4.6% on Friday 16 October</div>
+    <div class="tl-chain-link shock">
+    <b>Shock</b>Dow down about 4.6% on Friday 16 October
+  </div>
     <div class="tl-chain-arrow">→</div>
-    <div class="tl-chain-link concept"><b>★ Portfolio insurers · replication</b>Synthetic-put deltas rise as prices fall, so their rules force them to sell more futures</div>
+    <div class="tl-chain-link concept">
+    <b>★ Portfolio insurers · replication</b>Falling prices increase their hedge, so their rules force them to sell more futures
+  </div>
     <div class="tl-chain-arrow">→</div>
-    <div class="tl-chain-link"><b>Futures market</b>Absorbs the selling; futures trade far below the stocks they track</div>
+    <div class="tl-chain-link">
+    <b>Futures market</b>Trades far below the stocks it tracks
+  </div>
     <div class="tl-chain-arrow">→</div>
-    <div class="tl-chain-link"><b>Stock exchange</b>Arbitrage and other sellers carry the pressure across; order handling is overwhelmed, many stocks open late</div>
+    <div class="tl-chain-link">
+    <b>Stock exchange</b>Arbitrage carries the pressure across; many stocks open late
+  </div>
     <div class="tl-chain-arrow">→</div>
-    <div class="tl-chain-link end"><b>Outcome</b>Dow −22.6% in one session; index options carry a skew ever after</div>
+    <div class="tl-chain-link end">
+    <b>Outcome</b>Dow −22.6% in one session; index options carry a skew ever after
+  </div>
   </div>
 
   <h3>Where the textbook version breaks</h3>
   <p>
-    The replication argument assumes prices move continuously and that the hedger is a price-taker, able to
-    trade at the model price without moving it. In October 1987 prices gapped, and the hedgers were big enough
-    that their hedging <em>was</em> the price move: a feedback loop the formula has no term for. The constant-\(\sigma\)
-    assumption failed too, visibly and permanently, in the skew that has been on index options ever since.
+    The copying argument assumes that prices move smoothly and that the hedger is too small to move them. In October 1987 prices gapped, and the hedgers were so big that their hedging <em>was</em> part of the move. The formula has no term for that feedback.
   </p>
 
   <!-- DESK:START -->
@@ -872,44 +533,43 @@
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Some big investors bought a "safety plan" that said: every time prices drop a little, sell a little. That works if prices drop slowly. In 1987 everyone with the plan started selling at once, which made prices drop faster, which made the plan say "sell more." The safety plan turned into a push down the hill. Ever since, people pay extra for crash protection, because they learned the hill can be steeper than the maths said.</p>
+    <p>
+    Some big investors had a "safety plan": every time prices drop a little, sell a little. That works if prices drop slowly. In 1987 everyone with the plan sold at once, so prices dropped faster, so the plan said "sell more". The safety plan became a push down the hill.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-    Almost nobody at a real options desk uses the raw Black-Scholes formula
-    to decide whether an option is "cheap" or "expensive" in the sense of
-    predicting future stock moves — that's not what it's for, and the
-    section above should make clear why: \(\mu\) isn't in the formula, so
-    there's no view of direction to disagree with. What the formula
-    <em>is</em> used for, constantly, industry-wide:
+    Options desks do not use the formula to predict where a stock is going. With no \(\mu\) in it, it has no view on direction. They use it for these jobs:
   </p>
 
   <div class="tl-icard-grid">
     <div class="tl-icard">
       <div class="tl-icon-badge blue">🏷️</div>
       <h4>Quoting convention</h4>
-      <p>Market makers quote and think in "implied volatility" rather than dollar premiums, because it's comparable across strikes, expiries, and underlyings.</p>
+      <p>
+    Market makers quote implied volatility instead of dollars, because it can be compared across strikes, expiries and markets.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">⚙️</div>
       <h4>Hedging engine</h4>
-      <p>The Greeks tell a market maker exactly how much underlying to buy or sell to stay delta-neutral, and how fast that hedge will need to change.</p>
+      <p>
+    The Greeks say how much underlying to trade to stay hedged, and how fast that will change.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">📚</div>
       <h4>Common language &amp; starting point</h4>
-      <p>Every more sophisticated model (local vol, Heston, jump-diffusion) is built as a correction to Black-Scholes, not a replacement of its logic.</p>
+      <p>
+    More advanced models (local vol, Heston, jump-diffusion) correct Black-Scholes; they keep its logic.
+  </p>
     </div>
   </div>
 
   <p>
-    The famous "volatility smile" — implied vol varying systematically by
-    strike, something plain Black-Scholes (constant \(\sigma\)) cannot
-    produce — is itself evidence, visible in every live options market, that
-    the model's constant-volatility assumption is wrong; the market prices
-    around that known flaw rather than pretending it isn't there.
+    Plot implied volatility by strike and you get a curve, the "volatility smile" or skew. Plain Black-Scholes, with one \(\sigma\), would give a flat line. The curve shows the market pricing around the model's known flaw.
   </p>
 
   <div class="tl-box pitfall">
@@ -917,62 +577,20 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where the model is misused or over-trusted</h3>
     <p>
-      <strong>Treating the formula's output as a market forecast.</strong>
-      Because \(\mu\) isn't in the formula, a Black-Scholes price says
-      nothing about whether the underlying will go up or down — it says what
-      the option is worth <em>given</em> a volatility assumption, under
-      no-arbitrage logic. Reading a rising call price as "the market thinks
-      the stock will go up" confuses a hedging-consistent valuation with a
-      directional prediction; the correct reading is closer to "the market's
-      current volatility expectation, run through this formula, implies this
-      price."
-    </p>
+    <strong>Reading the price as a forecast.</strong> A higher call price does not mean "the market thinks the stock will go up". The formula says what the option is worth <em>given</em> a volatility, and nothing about direction.
+  </p>
     <p>
-      <strong>Forgetting \(\sigma\) is constant in this model but not in
-      reality.</strong> The volatility smile/skew observed in every real
-      options market — implied vol differing by strike and by expiry — is
-      direct evidence against the model's core assumption. Practitioners
-      handle this by quoting a different implied \(\sigma\) per strike
-      (effectively patching the model empirically) rather than by taking the
-      formula literally as a description of how volatility behaves. Treating
-      a single flat \(\sigma\) as truth rather than a convenient
-      approximation is the most common beginner mistake.
-    </p>
+    <strong>Treating \(\sigma\) as one true number.</strong> In real markets implied volatility differs by strike and expiry. Traders use a different \(\sigma\) for each strike.
+  </p>
     <p>
-      <strong>Ignoring that continuous rebalancing is an idealization.</strong>
-      The replication argument requires <em>continuous, frictionless</em>
-      rehedging with no transaction costs and infinitely divisible trade
-      sizes. Real dealers rehedge in discrete steps, pay spread and
-      commission on every rebalance, and face position limits — which is
-      exactly why real dealer hedging flows create visible, laggy price
-      pressure (the "walls" and "squeezes" of the OI course) rather than the
-      perfectly smooth, invisible hedging the theoretical derivation assumes.
-      The gap between the idealized model and discrete real-world rehedging
-      is itself a source of the very market structure the OI course studies.
-    </p>
+    <strong>Forgetting that hedging is not smooth or free.</strong> The argument needs constant, costless adjusting. Real dealers adjust in steps, pay the spread each time and face limits. That is why their hedging can push prices in ways you can see.
+  </p>
     <p>
-      <strong>Confusing risk-neutral probability with real-world
-      probability.</strong> \(N(d_2)\) is <em>not</em> "the market's actual
-      probability that the stock ends above the strike." It's the probability
-      under the mathematically convenient risk-neutral measure that falls out
-      of the no-arbitrage replication argument, which prices as if every
-      asset drifted at the risk-free rate. Real-world probabilities (what
-      you'd actually bet on) differ from risk-neutral ones by a risk
-      premium — conflating the two is a classic source of "the option looks
-      mispriced" claims that are really just this confusion.
-    </p>
+    <strong>Confusing risk-neutral with real-world odds.</strong> \(N(d_2)\) is calculated as if everything grew at the risk-free rate. The real-world probability differs by a risk premium. Many "this option is mispriced" claims are really this mix-up.
+  </p>
     <p>
-      <strong>American vs. European exercise.</strong> The closed-form
-      formula above prices a <em>European</em> option — exercisable only at
-      expiry. Most US single-stock and ETF options are
-      <em>American</em> — exercisable any time up to expiry (cash-settled index options such as SPX are European) — which can be
-      worth more (an early-exercise premium exists, particularly for puts, or
-      for calls on dividend-paying stocks around ex-dividend dates) and
-      generally has no simple closed-form solution; American options are
-      priced with numerical methods (binomial trees, finite differences) that
-      build on the same replication logic but don't reduce to the tidy
-      \(N(d_1), N(d_2)\) formula.
-    </p>
+    <strong>Using it for American options.</strong> The formula prices <em>European</em> options, exercised only at expiry. Most US single-stock and ETF options are <em>American</em> and can be exercised early (cash-settled index options such as SPX are European). That right can be worth extra, and there is generally no simple formula. They are priced with numerical methods such as binomial trees.
+  </p>
   </div>
 
   <div class="tl-drill" data-date="1987-10-16">
@@ -991,26 +609,52 @@
   <div class="tl-section-mark"><span>Section 05</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>A replication argument prices the option, no forecast needed.</strong> A continuously rebalanced stock/bond portfolio that clones the option's payoff pins down its price using no-arbitrage logic alone.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Only volatility σ matters — the expected return μ cancels out entirely.</strong> Pricing an option requires an estimate of how much the underlying moves, never a directional forecast of where it's going.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The Greeks are just this formula's partial derivatives.</strong> Delta = N(d₁) is the hedge ratio, gamma is how fast that hedge goes stale, theta is time decay, vega is sensitivity to σ.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Gamma is why dealer hedging creates market structure.</strong> Rebalancing a short-gamma book means buying into rallies and selling into declines — a mechanical, price-agnostic flow, not a directional bet.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Constant volatility is the model's biggest simplification — and it's false in every real market.</strong> The volatility smile/skew is direct evidence; the next lesson's jump-diffusion extension (jumps on top of a constant \(\sigma\)) is one way to reproduce it.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>N(d₂) is a risk-neutral probability, not a real-world one.</strong> It's computed as if every asset drifted at the risk-free rate — conflating the two is a classic source of "mispriced option" claims that are really just this confusion.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Premium = intrinsic + extrinsic.</strong> Intrinsic is what exercising now is worth (never negative); extrinsic is time value — the part σ and T set, theta eats, and expiry erases.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Delta is not the probability of finishing in the money.</strong> Δ = N(d₁) always exceeds the risk-neutral P(ITM) = N(d₂), by a gap that grows with σ√T — at σ=40%, T=1y, ATM: delta 0.60 vs. probability 0.44.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Continuous, frictionless rebalancing is an idealization.</strong> Real dealers rehedge in discrete steps and pay costs — the gap between the model and real rehedging is itself a source of the walls and squeezes the OI course studies.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Replication fails when the hedgers are the market.</strong> In October 1987 portfolio insurers' delta-driven futures selling fed the fall it was hedging; prices gapped and the hedge could not be done at model prices. The index skew has been there ever since.<!-- DESK:START --> On this desk's data, implied far above realised was followed by wider ranges, not calm (<code>iv-over-rv-wider</code>, VALIDATED).<!-- DESK:END --></span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Copy the option and you have its price.</strong> A stock and cash mix with the same payoff must cost the same.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Volatility matters; the expected return does not.</strong> μ cancels out in the hedge.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>The Greeks are the formula's sensitivities.</strong> Delta is the hedge, gamma how fast it goes out of date, theta time decay, vega volatility.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Gamma is why dealer hedging moves markets.</strong> A short-gamma dealer must buy rallies and sell declines, whatever their view.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Constant volatility is false in real markets.</strong> The smile and skew show it. Jump-diffusion, next, is one way to reproduce them.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>N(d₂) is a risk-neutral probability, not a real-world one.</strong></span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Premium = intrinsic + extrinsic.</strong> What it is worth if exercised now, plus time value, which is gone at expiry.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Delta is not the probability of finishing in the money.</strong> At σ=40%, T=1y, at the money: delta 0.60, probability 0.44.</span>
+  </div>
+    
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Copying fails when the hedgers are the market.</strong> In October 1987 their selling fed the fall they were hedging against.<!-- DESK:START --> On this desk's data, implied far above realised was followed by wider ranges, not calm (<code>iv-over-rv-wider</code>, VALIDATED).<!-- DESK:END --></span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 06</span></div>
   <h2 id="where-it-breaks">Where it breaks</h2>
   <div class="tl-breaks">
-    <p>Black-Scholes is exact inside its assumptions. These are the ones markets break, and how each break shows up in prices. Knowing a result is the first step. Knowing where it fails is what mastery looks like.</p>
+    <p>
+    Black-Scholes is exact inside its assumptions. These are the ones real markets break.
+  </p>
     <ul class="tl-breaks-list">
-      <li><span class="tl-breaks-assume">Assumes: Volatility is one constant number.</span><span class="tl-breaks-real">In practice: Before October 1987 S&amp;P index options were priced with a nearly flat implied volatility across strikes. After the crash a permanent skew appeared, with downside puts priced at much higher implied vol (Rubinstein, 1994).</span><span class="tl-breaks-so">So: Read the smile as the market's correction to the model. Price and hedge with the implied vol at that strike and expiry, not one σ.</span></li>
-      <li><span class="tl-breaks-assume">Assumes: You can rehedge continuously, at prices close to the last one.</span><span class="tl-breaks-real">In practice: On 19 October 1987 portfolio insurers' deltas told them to keep selling as prices fell. The Dow dropped 22.6% and their sell orders were filled far below the prices the model assumed (Brady Report, 1988).</span><span class="tl-breaks-so">So: Size short-gamma positions for gaps, not only for the daily standard deviation.</span></li>
-      <li><span class="tl-breaks-assume">Assumes: Prices move continuously, with no jumps.</span><span class="tl-breaks-real">In practice: On 15 January 2015 the Swiss National Bank dropped its 1.20 floor on EUR/CHF, and the pair traded below 0.90 within minutes. No delta hedge could be rebalanced across that gap.</span><span class="tl-breaks-so">So: Know which of your positions depend on a policy or a level holding. Jump-diffusion models such as Merton's put a price on this risk.</span></li>
+      <li>
+    <span class="tl-breaks-assume">Assumes: Volatility is one constant number.</span><span class="tl-breaks-real">In practice: Before October 1987 S&amp;P index options had nearly flat implied volatility across strikes. Afterwards a lasting skew appeared, with downside puts much dearer (Rubinstein, 1994).</span><span class="tl-breaks-so">So: Price and hedge with the implied vol at that strike and expiry, not one σ.</span>
+  </li>
+      <li>
+    <span class="tl-breaks-assume">Assumes: You can rehedge all the time, close to the last price.</span><span class="tl-breaks-real">In practice: On 19 October 1987 the Dow dropped 22.6% and portfolio insurers' orders were filled far below the prices the model assumed (Brady Report, 1988).</span><span class="tl-breaks-so">So: Size short-gamma positions for gaps, not only for the daily standard deviation.</span>
+  </li>
+      <li>
+    <span class="tl-breaks-assume">Assumes: Prices never jump.</span><span class="tl-breaks-real">In practice: On 15 January 2015 the Swiss National Bank dropped its 1.20 floor on EUR/CHF, and the pair traded below 0.90 within minutes. No delta hedge could be adjusted across that gap.</span><span class="tl-breaks-so">So: Know which positions depend on a policy or a level holding. Jump-diffusion models such as Merton's put a price on this risk.</span>
+  </li>
     </ul>
     <p class="tl-breaks-src">Sources: Rubinstein (1994), "Implied Binomial Trees", <em>Journal of Finance</em>; Report of the Presidential Task Force on Market Mechanisms (Brady Report, 1988).</p>
   </div>
@@ -1019,138 +663,58 @@
   <details class="tl-quiz">
     <summary>Q1. Why doesn't the underlying's real-world expected return \(\mu\) appear anywhere in the Black-Scholes formula, even though it's part of the assumed GBM model of the underlying?</summary>
     <div class="tl-answer">
-      \(\mu\) cancels out during the replication/hedging derivation. The
-      argument constructs a portfolio (short the option, long \(\Delta\)
-      shares of the underlying) whose random component exactly cancels
-      instant by instant, leaving a riskless portfolio that, by no-arbitrage,
-      must earn exactly the risk-free rate \(r\). That condition pins down
-      the option's price using only how the option's value co-moves with the
-      stock's random shocks (governed by \(\sigma\)) — the stock's own
-      expected drift \(\mu\) never enters the hedging condition, because the
-      hedge is rebalanced continuously and locally, not held as a static
-      directional bet. Practically: pricing an option this way requires an
-      estimate of volatility, never a forecast of direction.
-    </div>
+    \(\mu\) cancels in the hedge. Sell the option, hold \(\Delta\) shares, and the random parts offset each other, leaving a position with no risk. That must earn the risk-free rate \(r\). This condition fixes the price using only \(\sigma\) and \(r\). So you need an estimate of volatility, not a view on direction.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. What does it mean, precisely, that \(N(d_2)\) is "the risk-neutral probability the option finishes in the money" — and why is that different from the real-world probability?</summary>
     <div class="tl-answer">
-      \(N(d_2)\) is the probability, computed under the mathematically
-      convenient risk-neutral measure, that the underlying ends up above the
-      strike at expiration. "Risk-neutral" means the probability is computed
-      as if every asset in the economy drifted at the risk-free rate \(r\)
-      rather than at its true expected return \(\mu\) — a substitution that
-      falls directly out of the no-arbitrage replication argument, not out of
-      any belief about what will actually happen. The real-world probability
-      of finishing in the money depends on the stock's actual expected return
-      \(\mu\) (which is generally higher than \(r\) for a risky asset, since
-      investors demand a risk premium) and is therefore higher than the
-      risk-neutral probability for typical assets. The two coincide only in
-      the special case \(\mu = r\).
-    </div>
+    It is the probability that the price ends above the strike, calculated as if everything grew at the risk-free rate \(r\). That comes from the no-arbitrage argument, not from a belief about the future. The real-world probability uses the actual expected return \(\mu\). For a risky asset \(\mu\) is usually higher than \(r\), so the real-world chance of a call finishing in the money is usually higher. The two match only if \(\mu = r\).
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. Why is a dealer who is short gamma forced to buy as price rises and sell as price falls — and why is that described as "destabilizing"?</summary>
     <div class="tl-answer">
-      A dealer who sold options is short gamma: as the underlying's price
-      rises, the calls they sold gain delta (move closer to behaving like the
-      stock itself), so to stay hedged the dealer must buy more of the
-      underlying — buying into a rally. As price falls, delta on those calls
-      shrinks (or, for puts sold, delta magnitude grows on the downside),
-      forcing the dealer to sell into the decline. This is "buy high, sell
-      low" by construction, not by choice — it is a mechanical consequence of
-      maintaining a delta-neutral hedge on a short-gamma book. It's
-      destabilizing because it adds directional, momentum-following flow to
-      the market precisely when price is already moving: the hedging itself
-      amplifies the move rather than dampening it, in contrast to a
-      long-gamma dealer, whose hedging (sell into rallies, buy into dips) is
-      stabilizing.
-    </div>
+    When price rises, the delta of the calls they sold rises, so they must buy more of the underlying to stay hedged. When price falls, the hedge shrinks (or, for puts they sold, grows on the short side), so they must sell. This is forced by the hedge, not by a view. It is called destabilising because it adds buying to rallies and selling to declines. A long-gamma dealer does the opposite and dampens moves.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. In the worked example (\(S_0=K=100\), \(r=0.02\), \(\sigma=0.20\), \(T=1\)), why is \(d_2\) exactly zero, and what would happen to \(d_1\) and \(d_2\) if \(\sigma\) were doubled to 0.40 with everything else unchanged?</summary>
     <div class="tl-answer">
-      \(d_2 = d_1 - \sigma\sqrt{T}\), and in the example \(d_1\) happened to
-      equal \(\sigma\sqrt{T} = 0.20\), so \(d_2 = 0.20 - 0.20 = 0\) — a
-      coincidence of the chosen round numbers (specifically that \(\ln(S_0/K)
-      = 0\) and \(r = \sigma^2/2\)), not a general property. If \(\sigma\)
-      doubled to 0.40 with \(S_0, K, r, T\) unchanged: the numerator of
-      \(d_1\) becomes \(0 + (0.02 + 0.40^2/2)(1) = 0.02 + 0.08 = 0.10\), and
-      the denominator becomes \(0.40\sqrt{1} = 0.40\), giving \(d_1 = 0.10 /
-      0.40 = 0.25\). Then \(d_2 = 0.25 - 0.40 = -0.15\), so \(N(d_2)\) falls
-      from \(0.50\) to roughly \(0.44\) — the risk-neutral probability of
-      finishing in the money actually goes <em>down</em> as volatility rises,
-      because \(d_2\)'s numerator contains \(-\sigma^2/2\), which drags the
-      risk-neutral drift of \(\ln S_T\) lower as \(\sigma\) grows (higher
-      variance pulls the median of a lognormal distribution down even when
-      its mean is held fixed). That looks paradoxical next to "higher
-      volatility makes the call more valuable," but it isn't: the call's
-      value depends on the whole probability-weighted payoff, including the
-      fatter right tail that higher \(\sigma\) creates, not on the bare
-      probability of finishing above the strike. This is exactly why vega
-      (sensitivity to \(\sigma\)) is always positive for a plain call or put
-      even though \(N(d_2)\) alone can move either way.
-    </div>
+    \(d_2 = d_1 - \sigma\sqrt{T}\), and here \(d_1\) happens to equal \(\sigma\sqrt{T} = 0.20\), because \(\ln(S_0/K) = 0\) and \(r = \sigma^2/2\). With \(\sigma = 0.40\), \(d_1 = (0.02 + 0.08)/0.40 = 0.25\) and \(d_2 = 0.25 - 0.40 = -0.15\). So \(N(d_2)\) falls from \(0.50\) to roughly \(0.44\): the call becomes <em>less</em> likely to finish in the money, yet it is worth more. That is not a contradiction. Higher volatility makes the big payoffs bigger, and the price counts how much the call pays, not only how often.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. What is the practical difference between what delta tells you and what gamma tells you, and why do options market makers care more about gamma near expiration specifically?</summary>
     <div class="tl-answer">
-      Delta tells you the hedge you need <em>right now</em> — how many shares
-      of the underlying offset the option's current price sensitivity. Gamma
-      tells you how fast that hedge requirement itself is changing — how
-      urgently and how often the hedge needs to be revisited as price moves.
-      A position can have a modest delta but a large gamma, meaning the
-      current hedge looks fine but will be stale again after a small price
-      move. Gamma for at-the-money options rises as time to expiration
-      shrinks (mathematically, gamma is inversely related to
-      \(\sigma\sqrt{T}\) in a way that blows up as \(T \to 0\) for
-      near-the-money strikes), so near expiry a market maker's hedge can go
-      stale within minutes rather than days, forcing far more frequent
-      rehedging — exactly the mechanism the OI course notes point to when
-      explaining why gamma-wall and pinning effects intensify in the final
-      48 hours before expiry.
-    </div>
+    Delta is the hedge you need <em>now</em>: how many shares offset the option's price moves. Gamma is how fast that hedge goes out of date. For at-the-money options, gamma rises sharply as expiry approaches. A hedge that lasted days can then go stale within minutes, so market makers must adjust far more often.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q6. The model assumes constant volatility \(\sigma\) and a lognormal price distribution with no jumps. Name one piece of real-market evidence that contradicts each assumption, and why that matters for anyone using the formula in practice.</summary>
     <div class="tl-answer">
-      Against constant volatility: the volatility smile/skew — implied
-      volatility (the \(\sigma\) that makes the formula match observed
-      prices) systematically differs across strikes and expiries for the
-      same underlying on the same day, which plain Black-Scholes (one flat
-      \(\sigma\)) cannot produce; the market is effectively pricing in a
-      richer volatility structure than the model assumes. Against no jumps /
-      lognormal returns: real asset prices exhibit sudden discontinuous
-      moves (earnings surprises, central bank announcements, flash crashes)
-      that produce fatter tails in the realized return distribution than a
-      lognormal model predicts — exactly the gap the next lesson's
-      jump-diffusion model is built to address. Practically, this means
-      Black-Scholes prices (with a single flat \(\sigma\)) are a useful
-      first-order approximation and a common quoting language, but a trader
-      relying on it without adjustment will systematically misprice
-      far-out-of-the-money options and underestimate tail risk.
-    </div>
+    Against constant volatility: the smile or skew. On the same day, options on the same underlying have different implied volatilities at different strikes and expiries. Against no jumps: prices do gap, for example on earnings, central bank announcements or flash crashes, which gives fatter tails than the model allows. In practice, one flat \(\sigma\) is a useful first approximation, but it misprices far out-of-the-money options and understates tail risk.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q7. A one-year at-the-money call on a 40%-vol stock has a delta of about 0.60. A colleague says "so it has a 60% chance of paying off." What's wrong, and roughly what is the model's own probability?</summary>
     <div class="tl-answer">
-      Delta is \(N(d_1)\), the hedge ratio; the risk-neutral probability of
-      finishing in the money is \(N(d_2)\), and \(d_2 = d_1 - \sigma\sqrt{T}\).
-      With \(S=K=100\), \(r=2\%\), \(\sigma=40\%\), \(T=1\): \(d_1 = 0.25\),
-      \(d_2 = -0.15\), so the probability is \(N(-0.15)\approx 0.44\) — below
-      a coin flip, not 60%. Delta is larger because it weights the
-      in-the-money states by how big their payoff is. And 0.44 is still a
-      risk-neutral number; the real-world probability differs again by the
-      risk premium.
-    </div>
+    Delta is \(N(d_1)\), the hedge ratio. The model's probability of finishing in the money is \(N(d_2)\). With \(S=K=100\), \(r=2\%\), \(\sigma=40\%\), \(T=1\): \(d_1 = 0.25\) and \(d_2 = -0.15\), so it is \(N(-0.15)\approx 0.44\), below a coin flip. Delta is larger because it also counts how big the payoffs are. And 0.44 is a risk-neutral number; the real-world probability differs again.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Fischer Black &amp; Myron Scholes, "The Pricing of Options and Corporate Liabilities," <em>Journal of Political Economy</em>, 1973 — the original paper.</li>
-    <li>Robert C. Merton, "Theory of Rational Option Pricing," <em>Bell Journal of Economics and Management Science</em>, 1973 — the contemporaneous, more rigorous derivation (including the continuous-time replication argument in its modern form) that is why the model is properly credited as Black-Scholes-<strong>Merton</strong>; Merton and Scholes received the 1997 Nobel Memorial Prize in Economic Sciences for this work, Black having died in 1995 and thus been ineligible (the Nobel is not awarded posthumously).</li>
-    <li>John C. Hull, <em>Options, Futures, and Other Derivatives</em>, Pearson — the standard textbook treatment of the derivation, the Greeks, and their extensions; the reference most quant/trading desks point newcomers to first.</li>
+    <li>
+    Fischer Black &amp; Myron Scholes, "The Pricing of Options and Corporate Liabilities," <em>Journal of Political Economy</em>, 1973: the original paper.
+  </li>
+    <li>
+    Robert C. Merton, "Theory of Rational Option Pricing," <em>Bell Journal of Economics and Management Science</em>, 1973: the more rigorous version published the same year. Merton and Scholes received the 1997 Nobel Memorial Prize in Economic Sciences; Black had died in 1995.
+  </li>
+    <li>
+    John C. Hull, <em>Options, Futures, and Other Derivatives</em>, Pearson: the standard textbook.
+  </li>
   </ul>
   </details>
 

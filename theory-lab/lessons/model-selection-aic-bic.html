@@ -17,13 +17,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Applied Statistics &amp; Validation · Lesson 2 of 7</div>
   <h1 class="tl-title">Model Selection: AIC &amp; BIC</h1>
-  <p class="tl-dek">Adding another free parameter to a model can never make its in-sample fit worse — which means raw fit alone will always vote for the most complicated model you're willing to build. AIC and BIC are the two standard tools for penalizing that complexity honestly, and they don't always agree on the answer.</p>
+  <p class="tl-dek">
+    Adding a parameter can never make a model fit its own data worse. So if you judge by fit alone, the most complicated model always wins. AIC and BIC are the two standard ways to charge for that complexity, and they don't always agree.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT — how to penalize complexity honestly</span>
-    <span>~27 min read</span>
+    <span>~18 min read</span>
     <span>Prereqs: Regression Diagnostics</span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -40,11 +41,21 @@
 <div class="tl-tldr">
   <div class="tl-tldr-label">TL;DR</div>
   <ul>
-    <li>Adding a free parameter to a model can never make its in-sample fit (log-likelihood, \(R^2\)) worse — a larger model always nests and can at least match a smaller one — so raw in-sample fit alone always favors the most complex candidate, whether or not the extra parameters describe anything real.</li>
-    <li>AIC \(= 2k - 2\ln\hat L\) charges a flat penalty of 2 per parameter and is oriented toward out-of-sample prediction (asymptotically equivalent to leave-one-out cross-validation); BIC \(= k\ln(n) - 2\ln\hat L\) charges \(\ln(n)\) per parameter — stricter than AIC once \(n>e^2\approx7.4\) — and is oriented toward finding the true, most-parsimonious model (it's model-selection consistent as \(n\to\infty\), AIC is not).</li>
-    <li>The file's worked example (\(n=100\)): a 2-parameter Model A (\(-2\ln\hat L=100\)) and a 5-parameter Model B (\(-2\ln\hat L=94\)) tie exactly on AIC at 104 each, but BIC prefers Model A by about 7.8 points (109.21 vs. 117.03) — the same three extra parameters and the same 6-point deviance improvement read as "a dead heat" under AIC and "a clear win for the simpler model" under BIC.</li>
-    <li>Neither criterion is a substitute for a genuine out-of-sample check — they're a cheap, principled first filter<!-- DESK:START --> (Lego Principle 5 still applies), and this repo currently has no coded AIC/BIC step in any engine<!-- DESK:END -->.</li>
-    <li>How it reached trading: AIC (1973–74) and BIC (1978) became the standard way to choose lag lengths in ARIMA, VAR and GARCH forecasting models, and Pesaran &amp; Timmermann (1995) used them to pick return-forecasting models in real time.</li>
+    <li>
+    A bigger model that contains a smaller one can always match its fit. So fit on past data alone always favours the most complex model, even if the extra parameters mean nothing.
+  </li>
+    <li>
+    AIC \(= 2k - 2\ln\hat L\) charges 2 points per parameter and aims at good prediction on new data. BIC \(= k\ln(n) - 2\ln\hat L\) charges \(\ln(n)\) per parameter, which is stricter once \(n&gt;e^2\approx7.4\), and aims at finding the true, simplest model.
+  </li>
+    <li>
+    Worked example (\(n=100\)): Model B has three more parameters than Model A and fits 6 points better. AIC calls it a tie, 104 each. BIC prefers the simpler Model A by about 7.8 points (109.21 vs. 117.03).
+  </li>
+    <li>
+    Both are cheap first filters. Neither replaces a real out-of-sample check<!-- DESK:START --> (Lego Principle 5 still applies), and this repo currently has no coded AIC/BIC step in any engine<!-- DESK:END -->.
+  </li>
+    <li>
+    In trading, AIC (1973–74) and BIC (1978) became the standard way to choose how many lags to use in forecasting models such as ARIMA, VAR and GARCH.
+  </li>
   </ul>
 </div>
 
@@ -114,55 +125,32 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-  Every model-fitting procedure you'll use here — OLS regression, an ARIMA order, a GARCH
-  variance equation, a hidden Markov model's number of states — has a knob for complexity: how
-  many parameters it's allowed to estimate. Give a model more knobs and its in-sample fit can
-  only get better, or at worst stay exactly the same. It can never get worse, because a model
-  with more free parameters always contains every simpler model as a special case (just set the
-  extra parameters to whatever value reproduces the simpler model), so the more complex model's
-  best achievable fit is a lower bound on nothing except itself. That single fact is the entire
-  root of overfitting: if you judge candidate models purely by in-sample goodness-of-fit — raw
-  likelihood, raw \(R^2\), raw sum of squared residuals — the fanciest, most parameter-hungry
-  model in your candidate set wins by construction, every time, whether or not its extra
-  parameters describe anything real.
+    Every model you fit has a knob for complexity: how many predictors, how many lags, how many regimes. Turn it up and the fit on past data gets better, or at worst stays the same. The bigger model contains the smaller one as a special case, so it can always copy it. This is where overfitting comes from. Choose by fit alone, using \(R^2\) for example, and the model with the most parameters wins every time, whether or not they describe anything real.
   </p>
   <p>
-  This is exactly the mechanism already flagged in this Theory Lab's
-  <a href="primer-correlation-regression.html">Correlation &amp; Regression primer</a>, in its
-  pitfall box on why "\(R^2\) can never go down when you add another predictor, even a useless
-  one" — OLS is free to set a new predictor's coefficient to zero if it adds nothing, so the fit
-  can only stay flat or improve. AIC and BIC are the formal answer to that pitfall: instead of
-  asking "does adding this parameter help the fit?" (the answer is always "yes, weakly"), they ask
-  "does adding this parameter help the fit by <em>more</em> than the going rate for a free
-  parameter?" That reframing is what turns "always improves" into a real, decidable choice between
-  competing models of different sizes.
+    The <a href="primer-correlation-regression.html">Correlation &amp; Regression primer</a> warned about this: \(R^2\) can never go down when you add a predictor, even a useless one. AIC and BIC are the formal answer. They don't ask whether a parameter improves the fit, because it nearly always does. They ask whether it improves the fit by <em>more</em> than it costs.
   </p>
 
   <div class="tl-box intuition"><div class="tl-icon-badge blue">💡</div><div class="tl-box-label">Plain-English intuition</div>
     <h3>Connect-the-dots with enough dots</h3>
     <p>
-    Give a curve enough free parameters and it will pass through every single data point exactly —
-    a polynomial of degree \(n-1\) fit to \(n\) data points achieves a perfect \(R^2=1\), zero
-    residual error, regardless of whether the underlying relationship is a straight line with
-    noise or genuinely wiggly. That "perfect fit" is not evidence the curve found real structure;
-    it is a mechanical consequence of having as many knobs as data points to turn. A ruler-straight
-    line through the same noisy data will have a worse in-sample fit and will almost always
-    generalize better to a new data point the curve has never seen, because the wiggly curve spent
-    its extra parameters chasing this particular sample's noise, not the underlying relationship.
-    AIC and BIC are the two standard ways of putting a number on "how many dots is too many" — a
-    formal penalty that grows with the number of free parameters, so that a model only wins by
-    having more parameters if those parameters earn their keep by more than the penalty charges for
-    them.
-    </p>
+    With \(n\) data points, a wiggly enough curve (a polynomial of degree \(n-1\)) passes through every one of them. It gets a perfect \(R^2=1\), even if the truth is a straight line plus noise. That proves nothing: the curve simply has as many knobs as there are points. A straight line fits those points worse but will almost always predict the next one better, because the curve spent its knobs chasing noise. AIC and BIC put a price on each knob, so a bigger model wins only if its extra knobs earn their keep.
+  </p>
   </div>
 
   <div class="tl-origin">
   <div class="tl-origin-label">How it reached trading</div>
   <h3>How many lags before you're fitting noise?</h3>
   <div class="tl-origin-who">AIC (Akaike, 1973–74) · BIC (Schwarz, 1978) · standard for lag choice in econometric forecasting by the 1980s</div>
-  <p>Every forecasting model on a desk has a dial: how many lags of the rate differential, how many factors, how many regimes. Adding one always improves the in-sample fit, so in-sample fit alone cannot set the dial — and a model with too many parameters forecasts worse out of sample.</p>
-  <p>Akaike's criterion, developed in the early 1970s for choosing the order of autoregressive models in engineering control, and Schwarz's Bayesian criterion of 1978 gave a penalised answer. By the 1980s they were the default way to choose lag lengths in ARIMA, VAR and GARCH work, built into econometric software. Pesaran and Timmermann (1995) used AIC, BIC and related criteria to re-select stock-return forecasting models month by month, as a real-time investor would have had to.</p>
-  <p>On a desk today, AIC and BIC are the quick first screen on a model's size: AIC when the goal is forecast accuracy, BIC when you want the smallest model the data support — with walk-forward testing as the final judge.</p>
+  <p>
+    Every forecasting model on a desk has a dial: how many lags, how many factors, how many regimes. Turning it up always improves the past fit, so past fit cannot tell you where to stop. A model with too many parameters forecasts worse on new data.
+  </p>
+  <p>
+    Akaike developed his criterion in the early 1970s, for engineering control. Schwarz's Bayesian version came in 1978. By the 1980s they were the default way to choose lag lengths in ARIMA, VAR and GARCH work, built into econometric software. Pesaran and Timmermann (1995) used AIC, BIC and related criteria to re-choose stock-return forecasting models month by month, as a real-time investor would have had to.
+  </p>
+  <p>
+    On a desk today they are the quick first screen on a model's size: AIC when you want accurate forecasts, BIC when you want the smallest model the data support. Walk-forward testing is the final judge.
+  </p>
   <div class="tl-role">
     <div class="tl-role-stages">
       <span class="tl-role-stage">Data</span><span class="tl-role-stage on">Model</span><span class="tl-role-stage">Signal</span><span class="tl-role-stage on">Test</span><span class="tl-role-stage">Size &amp; risk</span><span class="tl-role-stage">Execute</span>
@@ -203,43 +191,22 @@
   </div>
 
   <p>
-  Start with the <strong>likelihood</strong> of a fitted model: given the model's estimated
-  parameters, the likelihood \(L\) is the probability (density) of observing the data you actually
-  observed. Fitting a model by maximum likelihood means choosing the parameters that make \(L\) as
-  large as possible; call that maximized value \(\hat L\), and its natural log \(\ln \hat L\) the
-  <strong>maximized log-likelihood</strong>. A higher \(\ln \hat L\) means the fitted model assigns
-  higher probability to the data actually seen — a purely in-sample notion of "fits well."
+    Start with the <strong>likelihood</strong> \(L\): how probable the data you saw would be, if the model were true. Fitting by maximum likelihood means choosing the parameters that make \(L\) as large as possible. Call that largest value \(\hat L\) and its natural log \(\ln \hat L\), the <strong>maximised log-likelihood</strong>. Higher means a better fit to the data you already have.
   </p>
   <p>
-  Now suppose Model B contains Model A as a special case — for instance, Model B is Model A plus
-  three extra lag terms, and setting those three extra coefficients to zero recovers Model A
-  exactly. Model B's maximum-likelihood search happens over a strictly larger parameter space that
-  includes every point Model A could reach. So whatever log-likelihood Model A achieves, Model B
-  can always match it (by setting the extra parameters to zero) and, generically, can do at least
-  slightly better by nudging them away from zero to chase whatever pattern — real or noise —
-  happens to exist in this particular sample:
+    Now suppose Model B is Model A plus three extra lags. Set those three to zero and B becomes A, so we say B <em>nests</em> A. B can always match A's fit. It can usually do slightly better, by moving the extra lags to follow whatever pattern this sample happens to have, real or noise:
   </p>
   <div class="tl-math">\[ \ln \hat L_{B} \ \ge\ \ln \hat L_{A} \quad \text{whenever B nests A} \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>ln L̂_B, ln L̂_A</code><span>the two models' maximized log-likelihoods</span></div>
-    <div class="tl-eq-chip c4"><code>≥</code><span>B can always match A's fit, and generically beats it, purely by having more parameters</span></div>
-  </div>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Give someone a 3-piece jigsaw puzzle and a picture, and they might match it roughly. Give them a 300-piece version of the same picture and they can trace every tiny detail — but that's not because they understand the picture better, it's just because more pieces let you match anything more closely, including random smudges on the original photo that were never really part of the picture. A bigger model can always match a smaller one's fit, and usually beat it slightly, purely because it has more pieces to work with — not because it found something truer.</p>
+    <p>
+    Give someone 3 jigsaw pieces and they can copy a picture roughly. Give them 300 and they can copy every detail, including the smudges. They don't understand the picture better. They just have more pieces.
+  </p>
   </div>
 
   <p>
-  This is the log-likelihood analogue of the \(R^2\) fact from the regression primer, and it is
-  exactly why raw log-likelihood (or raw \(R^2\), or raw sum-of-squared-residuals) is not a valid
-  way to choose between models of different sizes — it will always point toward the largest model
-  in the candidate set, regardless of whether the extra parameters represent anything real. AIC and
-  BIC both fix this the same conceptual way: <strong>goodness of fit minus a complexity
-  penalty</strong>, so that extra parameters have to buy enough of an improvement in fit to be
-  worth their cost. Both are scaled so that <strong>lower is better</strong> — this lesson uses
-  \(-2\ln\hat L\) (a quantity called the <strong>deviance</strong>) as the "badness of fit" term
-  that both criteria then add a penalty to.
+    So fit alone cannot choose between models of different sizes. AIC and BIC both add <strong>a penalty for complexity</strong>. They start from the <strong>deviance</strong>, \(-2\ln\hat L\), which measures how badly the model fits, and add a charge for each parameter. For both, <strong>lower is better</strong>.
   </p>
 
   <div class="tl-symbols"><table>
@@ -255,155 +222,49 @@
 
   <h3>Deriving AIC: an out-of-sample-oriented penalty</h3>
   <p>
-  Akaike's (1974) argument starts from a different question than "which model fits my sample
-  best?" — it asks "which model will predict <em>new</em> data, drawn from the same true but
-  unknown process, best?" Formally, the target is the expected
-  <strong>Kullback-Leibler divergence</strong> between the fitted model and the true
-  data-generating process — a measure of how much information is lost by using the fitted model
-  as an approximation to reality. Akaike showed that the raw in-sample log-likelihood
-  \(\ln\hat L\) is an <em>optimistic</em> estimate of that out-of-sample quantity — it looks better
-  than the model will actually perform on new data — and that the size of that optimism bias is,
-  asymptotically, approximately equal to \(k\), the number of fitted parameters. Correcting for
-  that bias by adding \(k\) back (doubled, by convention, so it lines up with the \(-2\ln\hat L\)
-  scale used for likelihood-ratio tests) gives:
+    Akaike (1974) asked which model will best predict <em>new</em> data from the same unknown process. He measured this by the expected <strong>Kullback-Leibler divergence</strong>: how much information you lose by using the model in place of the truth. The log-likelihood on your own data is too flattering a guide to that. Akaike showed that, for large samples, it is too flattering by about \(k\), the number of fitted parameters. Correct for that, double it to match the deviance scale, and you get:
   </p>
   <div class="tl-math">\[ \text{AIC} = 2k - 2\ln\hat L \]</div>
 
-  <div class="tl-formula-parts">
-    <div class="tl-fp amber">
-      <div class="tl-fp-term">2k</div>
-      <div class="tl-fp-name">The complexity penalty</div>
-      <div class="tl-fp-desc">A flat charge of 2 points per free parameter, regardless of sample size</div>
-    </div>
-    <div class="tl-fp blue">
-      <div class="tl-fp-term">−2ln L̂</div>
-      <div class="tl-fp-name">The deviance</div>
-      <div class="tl-fp-desc">In-sample badness-of-fit — can only fall (or stay flat) as k grows</div>
-    </div>
-    <div class="tl-fp purple">
-      <div class="tl-fp-term">AIC</div>
-      <div class="tl-fp-name">The score</div>
-      <div class="tl-fp-desc">Lower is better — an estimate of expected out-of-sample badness-of-fit</div>
-    </div>
-  </div>
-
   <p>
-  Read AIC as "twice the number of parameters, plus the deviance" — the deviance is the in-sample
-  badness-of-fit, and \(2k\) is the estimated correction needed to make that number a fair estimate
-  of expected out-of-sample badness-of-fit rather than an in-sample-flattering one. A model that
-  adds a parameter for pure noise will typically improve \(-2\ln\hat L\) by less than 2 (in
-  expectation, under the null that the parameter is truly zero, the improvement in \(-2\ln\hat L\)
-  from one extra parameter follows a \(\chi^2_1\) distribution with mean 1, i.e. it improves
-  \(-2\ln\hat L\) by about 1 on average) — smaller than the 2-point penalty it costs — so on
-  average AIC is not fooled by a genuinely useless parameter, even though it can still be fooled
-  on any <em>particular</em> noisy sample.
+    The \(2k\) turns a flattering score into a fairer one. Take a useless parameter. By chance alone it improves the deviance by about 1 point on average (its improvement follows a \(\chi^2_1\) distribution, which has mean 1). It costs 2. So on average AIC is not fooled by it, though it can still be fooled in any <em>particular</em> noisy sample.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>AIC is basically asking: "if I tried this model on a fresh, never-before-seen batch of data, how well would it actually do?" It knows that a model always looks a bit better on the exact data it was trained on than it will on new data, so it deliberately docks two points for every extra knob the model has, as a rough correction for that "grading on your own homework" effect.</p>
-  </div>
 
   <h3>Deriving BIC: a Bayesian-consistency penalty</h3>
   <p>
-  Schwarz's (1978) argument starts from Bayesian model comparison: given a set of candidate
-  models, each with its own prior probability, Bayes' rule says you should compare their
-  <strong>marginal likelihoods</strong> — the probability of the data averaged (integrated) over
-  each model's own prior on its parameters, not just evaluated at the single best-fitting point.
-  That integral is generally intractable in closed form, but Schwarz showed that, for large
-  \(n\), a Laplace approximation to the log marginal likelihood reduces to the maximized
-  log-likelihood minus a penalty of \(\tfrac{k}{2}\ln(n)\) plus terms that vanish as \(n\) grows.
-  Doubling that (again, to match the \(-2\ln\hat L\) convention) gives:
+    Schwarz (1978) started from Bayesian statistics. There you compare models by their <strong>marginal likelihood</strong>: the probability of the data averaged over all the parameter values a model allows, not just at the best-fitting ones. That average is usually too hard to compute exactly. Schwarz showed that, for large \(n\), its log is roughly the maximised log-likelihood minus \(\tfrac{k}{2}\ln(n)\). Multiply by \(-2\) to match the deviance scale and you get:
   </p>
   <div class="tl-math">\[ \text{BIC} = k\ln(n) - 2\ln\hat L \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c2"><code>k ln(n)</code><span>the penalty — grows with sample size, unlike AIC's flat 2 per parameter</span></div>
-    <div class="tl-eq-chip c1"><code>−2ln L̂</code><span>the same deviance term AIC uses</span></div>
-    <div class="tl-eq-chip c3"><code>BIC</code><span>lower is better; asymptotically picks the true model if it's in the candidate set</span></div>
-  </div>
+  
   <p>
-  Read BIC as "the deviance, plus a penalty of \(\ln(n)\) per parameter" rather than AIC's flat 2
-  per parameter. Because it approximates a Bayesian posterior-probability comparison under
-  (implicitly) equal priors on the candidate models, BIC has a property AIC does not: it is
-  <strong>model-selection consistent</strong> — if the true data-generating model is actually one
-  of the candidates, the probability that BIC picks it approaches 1 as \(n\to\infty\). AIC has no
-  such guarantee; even with infinite data, AIC retains a fixed, nonzero probability of preferring
-  an overly complex model, because it is optimizing a different target (expected prediction error,
-  not "recover the exact true model").
+    BIC has a property that AIC lacks. If the true model is one of your candidates, the chance that BIC picks it approaches 1 as \(n\to\infty\). This is called being <strong>model-selection consistent</strong>. AIC always keeps some chance of choosing a model that is too big, even with endless data, because it aims at good prediction, not at finding the true model.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>BIC asks a slightly different question than AIC: not "which model predicts best," but "which model is most likely to be the actual, true, correct one." Because it's hunting for the genuinely right answer rather than just a good-enough forecaster, it demands more proof before it'll accept an extra parameter — and the more data you collect, the pickier it gets, on the logic that with lots of evidence, a truly useless parameter has nowhere left to hide.</p>
-  </div>
 
   <h3>Why they disagree: the penalty each parameter has to clear</h3>
   <p>
-  Both formulas are "deviance plus a per-parameter penalty" — they differ only in how big that
-  penalty is. AIC charges a flat \(2\) per parameter, no matter how much data you have. BIC
-  charges \(\ln(n)\) per parameter, which <em>grows</em> with sample size. The two penalties are
-  equal exactly when \(\ln(n) = 2\), i.e. \(n = e^2 \approx 7.39\) — so for essentially any
-  dataset with more than about 8 observations, \(\ln(n) > 2\) and BIC's per-parameter penalty is
-  already stricter than AIC's, and the gap widens (logarithmically) as \(n\) grows further. With
-  \(n=100\) observations, for example, BIC charges \(\ln(100)\approx4.605\) per parameter — more
-  than double AIC's flat charge of 2. This is the entire mechanical reason BIC systematically
-  favors simpler (more parsimonious) models than AIC, especially in larger samples: it is not a
-  different philosophy about what makes a good model so much as a stricter, sample-size-aware
-  price tag on every additional parameter.
+    The two formulas differ only in the price per parameter. AIC always charges \(2\). BIC charges \(\ln(n)\), which <em>grows</em> with the sample. The prices are equal at \(n = e^2 \approx 7.39\), so with 8 or more observations BIC is stricter. At \(n=100\) it charges \(\ln(100)\approx4.605\) per parameter, more than double AIC's 2. That is why BIC tends to pick simpler models, especially in large samples.
   </p>
   <p>
-  The practical consequence is a genuine, well-known split in emphasis, not just arithmetic
-  trivia: <strong>AIC is oriented toward good out-of-sample predictive performance</strong> — it
-  is asymptotically equivalent to leave-one-out cross-validation (a result due to Stone, 1977),
-  making it a reasonable default when the goal is forecasting accuracy and you don't believe any
-  candidate model is the literal, exactly-true process. <strong>BIC is oriented toward finding the
-  most probable / most parsimonious model</strong> given the data, under the assumption that a
-  "true," comparatively simple model exists among your candidates — which is why it is the more
-  common default in fields that care about parsimony and interpretability (economics, some of
-  time-series order selection) and tends to pick smaller models than AIC once samples get large.
-  Neither is "the correct one" in an absolute sense; they answer subtly different questions, and
-  reporting both — and noting when they disagree — is more honest than picking whichever one
-  happens to endorse the model you already wanted.
+    <strong>AIC suits forecasting.</strong> In large samples it is equivalent to leave-one-out cross-validation (Stone, 1977), and it does not need any candidate to be exactly true. <strong>BIC suits finding the most probable, simplest model</strong>, assuming a fairly simple true model is among your candidates. It is common in economics and in choosing time-series lags. Neither is "the correct one". Reporting both, and saying when they disagree, is more honest than quoting the one that backs the model you already wanted.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Think of AIC and BIC as two different judges scoring the same complexity, with BIC simply charging a steeper "cover charge" per extra parameter once you have more than about 8 data points, and that cover charge keeps climbing the more data you collect. That's the entire reason they can disagree — same underlying idea (fit minus a penalty), just a different, and increasingly different, price tag on complexity.</p>
-  </div>
 
   <div class="tl-box example"><div class="tl-icon-badge purple">🧮</div><div class="tl-box-label">Worked example</div>
     <h3>A genuine tie on AIC, a clear preference on BIC</h3>
     <p>
-    Suppose you have two candidate models fit to the same \(n=100\) observations. Model A has
-    \(k=2\) parameters and achieves a deviance of \(-2\ln\hat L_A = 100\) (equivalently
-    \(\ln\hat L_A = -50\)). Model B has \(k=5\) parameters — three more than A — and, exactly as
-    the nesting argument above predicts, fits slightly better in-sample:
-    \(-2\ln\hat L_B = 94\) (equivalently \(\ln\hat L_B = -47\)). Model B's extra three parameters
-    bought it a 6-point improvement in deviance. Is that worth it?
-    </p>
+    Two models are fitted to the same \(n=100\) observations. Model A has \(k=2\) parameters and a deviance of \(-2\ln\hat L_A = 100\) (so \(\ln\hat L_A = -50\)). Model B has \(k=5\) and, as expected, fits a little better: \(-2\ln\hat L_B = 94\) (so \(\ln\hat L_B = -47\)). Three extra parameters bought 6 points of deviance. Is that worth it?
+  </p>
     <p><strong>AIC:</strong></p>
     <div class="tl-math">\[ \text{AIC}_A = 2(2) + 100 = 4 + 100 = 104 \]</div>
     <div class="tl-math">\[ \text{AIC}_B = 2(5) + 94 = 10 + 94 = 104 \]</div>
     <p>
-    A genuine tie: \(\text{AIC}_A = \text{AIC}_B = 104\). Model B's 6-point deviance improvement
-    was worth exactly its 6-point AIC penalty increase (\(2\times3\) extra parameters) — no more,
-    no less. AIC is indifferent between them; neither model has "won." That a model with three
-    extra free parameters and a genuinely better maximized likelihood still only manages a tie is
-    the complexity penalty doing precisely its job.
-    </p>
+    An exact tie. Model B's fit improved by 6 points and its three extra parameters cost \(2\times3 = 6\). AIC has no preference.
+  </p>
     <p><strong>BIC</strong> (with \(n=100\), so \(\ln(100)\approx4.605\)):</p>
     <div class="tl-math">\[ \text{BIC}_A = 2\ln(100) + 100 \approx 2(4.605) + 100 = 9.21 + 100 = 109.21 \]</div>
     <div class="tl-math">\[ \text{BIC}_B = 5\ln(100) + 94 \approx 5(4.605) + 94 = 23.03 + 94 = 117.03 \]</div>
     <p>
-    BIC prefers Model A by roughly \(117.03 - 109.21 \approx 7.8\) points — a clear, non-trivial
-    margin, not a tie. The same 6-point in-sample improvement that exactly offset AIC's penalty is
-    nowhere near enough to offset BIC's steeper, sample-size-scaled charge for those same three
-    extra parameters (\(3 \times \ln(100) \approx 13.8\) points of penalty, versus AIC's flat
-    \(3\times2=6\)). This is the worked arithmetic behind the earlier claim: the same pair of
-    models, the same data, and AIC calls it a dead heat while BIC calls it a clear win for the
-    simpler model — because BIC's penalty for those three extra parameters is more than double
-    AIC's at this sample size.
-    </p>
+    BIC prefers Model A by \(117.03 - 109.21 \approx 7.8\) points. The three extra parameters still bought 6 points, but BIC charges \(3 \times \ln(100) \approx 13.8\) for them, not \(3\times2=6\). Same models, same data, different price, different verdict.
+  </p>
   </div>
 
   <div class="tl-box example">
@@ -411,9 +272,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>Recompute AIC and BIC for both models, live</h3>
     <p>
-      Starts on the worked example's exact numbers. Edit any field and both
-      criteria — and which model each one prefers — recalculate instantly.
-    </p>
+    Starts on the worked example. Change any field and both criteria update, along with the model each one prefers.
+  </p>
     <div class="tl-predict" data-answer="14.7" data-tol="1" data-unit=" points">
       <div class="tl-predict-q"><strong>Predict first.</strong> At \(n = 100\), BIC prefers Model A by about 7.8 points. Keep both fits exactly as they are, but suppose you had 1,000 observations. By how many points would BIC now prefer Model A? Lock in a guess, then type 1000 into the sample-size field below to check it.</div>
       <div class="tl-predict-reveal"><p><strong>About 14.7 points.</strong> \(\text{BIC}_A = 2\ln(1000) + 100 \approx 113.82\) and \(\text{BIC}_B = 5\ln(1000) + 94 \approx 128.54\). The three extra parameters now cost \(3 \times 6.91 \approx 20.7\) points against the same 6 points of fit. AIC still calls it a tie at 104, because its price never changes with \(n\). Now try \(n = 7\): \(\ln 7\) is just under 2, so BIC is briefly softer than AIC and tips to Model B.</p></div>
@@ -466,16 +326,9 @@
     </div>
   </div>
 
-  <div class="tl-solid amber">
-    <strong>The takeaway:</strong> the same data, the same two models, and the same 6-point
-    deviance improvement read as "a dead heat" under AIC and "a clear win for the simpler model"
-    under BIC — the two criteria aren't reporting the same thing, they're pricing complexity
-    differently.
-  </div>
-
   <div class="tl-chart">
     <div class="tl-chart-label">In-sample fit always improves with complexity; AIC/BIC don't</div>
-    <svg viewBox="0 0 640 280" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Line chart with number of parameters on the x-axis. A gray curve for in-sample log-likelihood improvement rises smoothly and monotonically, flattening at higher parameter counts but never turning down. A blue curve for AIC/BIC falls at first, reaches a minimum around 4 parameters marked as optimal complexity, then rises again as parameter count keeps increasing.">
+    <svg viewBox="0 0 640 280" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Line chart with number of parameters on the x-axis. A gray curve for in-sample log-likelihood improvement rises smoothly and monotonically, flattening at higher parameter counts but never turning down. A blue curve for fit minus the AIC/BIC penalty rises at first, peaks around 4 parameters, marked as optimal complexity, then falls as the parameter count keeps increasing.">
       <line x1="60" y1="20" x2="60" y2="200" style="stroke:var(--border);stroke-width:1"/>
       <line x1="60" y1="200" x2="620" y2="200" style="stroke:var(--border);stroke-width:1"/>
       <line x1="246" y1="200" x2="246" y2="20" style="stroke:var(--amber);stroke-dasharray:3,3"/>
@@ -494,18 +347,8 @@
       <text x="340" y="234" text-anchor="middle" style="fill:var(--text3);font-family:'DM Mono',monospace;font-size:10px">number of parameters (k)</text>
     </svg>
     <div class="tl-chart-caption">
-    The gray curve is in-sample fit (log-likelihood) as parameters are added: it rises
-    monotonically — <strong>it never turns down</strong>, exactly per the nesting argument above —
-    but with steadily diminishing returns, each extra parameter buying less improvement than the
-    last. The blue curve is AIC/BIC, plotted here on the same "up is better" schematic axis
-    (equivalent to \(-\)AIC or \(-\)BIC): it improves alongside the fit curve at first, because
-    early parameters are buying more fit-improvement than they cost in penalty, but past the marked
-    minimum the penalty overtakes the (now-flattening) fit gains and the criterion gets worse even
-    though the raw fit keeps technically improving. That minimum is the model the criterion
-    recommends — not the model with the best in-sample fit, which by construction is always the
-    rightmost, most complex one on the chart. This chart is illustrative/schematic, built to show
-    the qualitative shape, not fit to real data.
-    </div>
+    The gray curve is the fit on past data. As parameters are added it keeps rising and <strong>never turns down</strong>, though each one adds less than the last. The blue curve is AIC or BIC, flipped so that up is better. It rises at first, while each parameter improves the fit by more than it costs. It peaks at the marked point, then falls as the penalty takes over. That peak is the model the criterion recommends (in normal units, the lowest AIC or BIC). This chart is an illustration, not real data.
+  </div>
   </div>
 
   <!-- WB:model_selection_aic_bic:START -->
@@ -517,13 +360,7 @@
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-  In applied work, AIC and BIC are computed for every model in a candidate set (e.g. every ARIMA
-  order up to some maximum, every number of hidden Markov states, every lag length for a
-  regression), and the model with the <em>lowest</em> value is preferred. A common refinement,
-  from Burnham &amp; Anderson's model-selection literature, is to look at the gap
-  \(\Delta_i = \text{AIC}_i - \text{AIC}_{\min}\) for every model rather than just crowning the
-  single winner — the same "don't over-read one number" discipline as reading a p-value
-  without its context:
+    In practice you compute AIC or BIC for every candidate, such as every lag length up to some maximum, and prefer the <em>lowest</em>. Burnham &amp; Anderson advise looking at the gaps too, not just the winner. For each model, take \(\Delta_i = \text{AIC}_i - \text{AIC}_{\min}\), its distance from the best:
   </p>
 
   <div class="tl-stat-row">
@@ -544,99 +381,43 @@
     </div>
   </div>
 
-  <p>Two further practical caveats matter as much as the formula itself:</p>
   <p>
-  <strong>AIC/BIC only rank a candidate set against each other — they say nothing about whether
-  any of them fit well in an absolute sense.</strong> The best model in a set of five bad models is
-  still the best of five bad models; a low AIC is a relative, not absolute, statement. And
-  <strong>the comparison is only valid across models fit on the identical response variable and
-  identical usable sample</strong> — you cannot compare AIC across a model fit on levels versus one
-  fit on differences, or (a subtlety specific to time series and directly relevant to the trading
-  scenario below) across an AR(1) and an AR(5) fit carelessly, because the AR(5) model consumes 5
-  initial observations as lagged inputs rather than as fitted data points, effectively shrinking its
-  usable \(n\) relative to the AR(1) model unless both are re-fit on the same trimmed, aligned
-  sample. For small samples relative to \(k\) (a common rule of thumb: \(n/k < 40\)), the standard
-  refinement is the corrected \(\text{AIC}_c = \text{AIC} + \frac{2k(k+1)}{n-k-1}\), which adds a
-  further, sharper penalty that matters more when data is scarce relative to the number of
-  parameters being estimated.
+    Two warnings matter as much as the formulas.
+  </p>
+  <p>
+    <strong>The scores only rank models against each other.</strong> The best of five bad models is still bad. <strong>And the models must be fitted to exactly the same data.</strong> You cannot compare a model of levels with a model of differences. You also cannot carelessly compare an AR(1) with an AR(5) (autoregressive models using 1 and 5 past values). The AR(5) uses up its first 5 observations as inputs, so refit both on the same trimmed sample. When data is scarce (a common rule is \(n/k &lt; 40\)), use the corrected version, \(\text{AIC}_c = \text{AIC} + \frac{2k(k+1)}{n-k-1}\), which charges more.
   </p>
 
   <div class="tl-box scenario"><div class="tl-icon-badge amber">🎯</div><div class="tl-box-label">Real-world trading scenario</div>
     <h3>Choosing a mean-reversion spread's lag length</h3>
     <p>
-    A researcher is deciding how many lags to use in an autoregressive model of a mean-reversion
-    spread — say, a demeaned FX cross-pair spread believed to revert toward zero. Two candidates are
-    on the table, fit on the same \(n=100\) days of the (already demeaned, so no separate intercept
-    is needed) spread: <strong>Model 1</strong>, a 1-lag AR model with \(k=2\) free parameters (the
-    lag-1 mean-reversion coefficient, plus the residual variance the Gaussian likelihood also
-    estimates), and <strong>Model 2</strong>, a 5-lag AR model with \(k=5\) free parameters (five
-    lag coefficients spanning the last week; for simplicity, and to keep this example directly
-    comparable to the one worked through above, the residual-variance parameter is rolled into that
-    same \(k=5\) count rather than treated as a separate 6th parameter — a common simplification,
-    though careful software will report it separately). Reusing the worked example's exact deviance
-    numbers for a direct, checkable comparison: \(-2\ln\hat L_1 = 100\) and \(-2\ln\hat L_2 = 94\).
-    </p>
+    A researcher models a mean-reversion spread: an FX cross-pair spread, with its average removed, that is believed to return to zero. There are two candidates, fitted to the same \(n=100\) days. <strong>Model 1</strong> uses 1 lag and has \(k=2\) parameters: the lag coefficient and the variance of the leftovers. <strong>Model 2</strong> uses 5 lags and is counted here as \(k=5\). (Careful software would count the variance as a 6th. We leave it out so the numbers match the worked example.) The deviances are the same as before: \(-2\ln\hat L_1 = 100\) and \(-2\ln\hat L_2 = 94\).
+  </p>
     <p>
-    Model 2's extra lags give it a better in-sample deviance, exactly as the nesting argument
-    guarantees they must: \(-2\ln\hat L_1 = 100\) versus \(-2\ln\hat L_2 = 94\). Read naively — "the
-    5-lag model explains the data better" — that sounds like a reason to prefer it. But running the
-    same AIC/BIC arithmetic as the worked example: AIC ties the two models exactly at 104, and BIC
-    prefers the 1-lag model by roughly 7.8 points. Both criteria say the same thing here: the extra
-    four lags improved the in-sample fit by <em>less</em> than the going rate for four more free
-    parameters — AIC says "no better than a coin flip between them," and BIC, with its steeper,
-    sample-size-scaled penalty, says "meaningfully prefer the simpler model." Neither criterion
-    finds evidence that lags 2 through 5 are pulling their weight.
-    </p>
+    "The 5-lag model explains the data better" sounds like a reason to use it. But it had to fit better, because it contains the 1-lag model. AIC ties the two at 104. BIC prefers the 1-lag model by roughly 7.8 points. The extra lags improved the fit by no more than AIC's price for them, and by much less than BIC's. Neither criterion finds evidence that lags 2 to 5 earn their keep.
+  </p>
     <p>
-    The trading interpretation is direct: those four extra lag coefficients were very likely fitting
-    sampling noise in this particular 100-day window, not real, persistent mean-reversion structure
-    in the spread. A model that spent its extra parameters on noise will typically fit that specific
-    noise's shape and nothing that recurs in a new sample — so choosing the 1-lag model here is not
-    "settling for less"; it is choosing the model more likely to have the same coefficients still
-    describe the spread on data the researcher hasn't seen yet, which is the entire point of the
-    exercise. This is the<!-- DESK:START --> same<!-- DESK:END --> trade-off<!-- DESK:START --> Lego Principle 5 requires everywhere else in this repo<!-- DESK:END -->: a
-    model selection criterion is a cheap, honest first filter for exactly this question, standing in
-    for — not replacing — a genuine out-of-sample check before either model is trusted with real
-    risk.
-    </p>
+    The likely reading is that the extra lags were fitting noise in this 100-day window. Noise does not repeat, so the 1-lag model is more likely to still describe the spread on new data. This is the<!-- DESK:START --> same<!-- DESK:END --> trade-off<!-- DESK:START --> Lego Principle 5 requires everywhere else in this repo<!-- DESK:END -->: AIC and BIC are an honest first filter. They come before a real out-of-sample check, not in place of it.
+  </p>
   </div>
 
   <div class="tl-box pitfall"><div class="tl-icon-badge red">⚠️</div><div class="tl-box-label">Common pitfalls</div>
     <h3>Where this goes wrong in practice</h3>
     <p>
-    <strong>Treating AIC/BIC as an absolute goodness-of-fit measure.</strong> A low AIC only means
-    "best among the candidates you actually compared" — it says nothing about whether any of them
-    describe the data well in an absolute sense. A set of five badly-specified models still has a
-    "winner" by AIC; that win doesn't make it a good model.
-    </p>
+    <strong>Reading a low score as "good model".</strong> It means "best of the ones you compared". Five badly built models still have a winner.
+  </p>
     <p>
-    <strong>Comparing models fit on different effective sample sizes.</strong> An AR(1) and an
-    AR(5) fit to "the same" time series do not automatically share the same usable \(n\) — the
-    AR(5) model loses its first 5 observations to lagged inputs unless both models are re-fit on
-    the same trimmed, aligned window. Comparing their raw AIC/BIC values without aligning \(n\)
-    first silently compares apples to a slightly different set of apples.
-    </p>
+    <strong>Comparing models fitted to different samples.</strong> An AR(5) loses its first 5 observations. Unless you trim both models to the same window, you are comparing scores from different data.
+  </p>
     <p>
-    <strong>Comparing non-nested models, or models on different response variables, as if the
-    comparison were automatically valid.</strong> AIC/BIC assume the likelihoods being compared are
-    computed on the identical data and response (e.g. you cannot validly compare an AIC computed on
-    levels against one computed on first differences, or two models built on different link
-    functions, without adjusting for the change of variables in the likelihood).
-    </p>
+    <strong>Comparing models of different things.</strong> The likelihoods must be for the same data and the same target. An AIC for levels and an AIC for first differences cannot be compared without adjusting the likelihood for the change of variable.
+  </p>
     <p>
-    <strong>Over-interpreting a small gap as decisive.</strong> A \(\Delta\)AIC or \(\Delta\)BIC of
-    1 or 2 is not meaningfully different from a tie (as the worked example's exact AIC tie shows
-    directly) — treat small gaps as "roughly indistinguishable," not as a confident preference for
-    whichever model happened to land a fraction of a point lower.
-    </p>
+    <strong>Reading too much into a small gap.</strong> A \(\Delta\)AIC or \(\Delta\)BIC of 1 or 2 is close to a tie. Don't treat it as a clear win.
+  </p>
     <p>
-    <strong>Letting AIC/BIC substitute for a genuine out-of-sample check.</strong> Both criteria are
-    principled, cheap, in-sample-computable estimates of an out-of-sample-oriented quantity — they
-    are not the same thing as actually holding out data and checking. A model
-    that "wins" on AIC/BIC still has to prove itself<!-- DESK:START --> (per Lego Principle 5)<!-- DESK:END --> on a true in-sample/out-of-sample split with
-    realistic costs before it earns any trust; the criteria narrow the candidate set honestly, they
-    don't replace validating the survivor.
-    </p>
+    <strong>Skipping the out-of-sample check.</strong> Both scores are computed from past data. The winner still has to prove itself<!-- DESK:START --> (per Lego Principle 5)<!-- DESK:END --> on data it has not seen, with realistic costs, before it earns any trust.
+  </p>
   </div>
 
   <div class="tl-drill">
@@ -655,44 +436,80 @@
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Raw fit always favors the bigger model.</strong> A nesting model can match or beat a smaller one's log-likelihood by construction — raw likelihood or \(R^2\) alone can never validly choose between models of different sizes.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>AIC and BIC both do "fit minus a complexity penalty," they just price it differently.</strong> AIC charges a flat \(2\) per parameter; BIC charges \(\ln(n)\) per parameter — stricter than AIC for any \(n>e^2\approx7.4\).</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>AIC and BIC optimize different targets.</strong> AIC is tuned for out-of-sample predictive accuracy (≈ leave-one-out CV); BIC is tuned for recovering the true, most-parsimonious model and is consistent as \(n\to\infty\), which AIC is not.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The worked example shows they can disagree outright.</strong> A tie on AIC (104 vs. 104) becomes a clear ~7.8-point BIC win for the simpler model — same data, same fit improvement, different verdict.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>AIC/BIC only rank a candidate set against itself.</strong> A low AIC is a relative statement — the best of five bad models still "wins," which doesn't make it a good model.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Comparisons require identical usable data.</strong> An AR(1) vs. AR(5) comparison is invalid unless both are re-fit on the same trimmed, aligned sample — the AR(5) model otherwise silently loses observations to lagged inputs.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Neither criterion replaces a genuine OOS check.</strong> A model that "wins" on AIC/BIC still has to prove itself<!-- DESK:START --> (per Lego Principle 5)<!-- DESK:END --> on a true in-sample/out-of-sample split with real costs before it earns any trust<!-- DESK:START --> — and this repo has no coded AIC/BIC step yet<!-- DESK:END -->.</span></div>
-    <div class="tl-takeaway blue"><span class="tl-takeaway-icon">ℹ</span><span><strong>How it reached trading: setting the lag dial.</strong> By the 1980s AIC and BIC were the default for choosing lags in forecasting models; AIC for prediction, BIC for parsimony, walk-forward tests as the final judge.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Fit alone always favours the bigger model.</strong> It can copy the smaller one and usually beat it slightly.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>AIC and BIC both add a charge per parameter.</strong> AIC charges \(2\). BIC charges \(\ln(n)\), which is stricter for any \(n&gt;e^2\approx7.4\).</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>They aim at different things.</strong> AIC aims at good prediction. BIC aims at finding the true, simplest model, and does so with near certainty as \(n\to\infty\) if that model is a candidate.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>They can disagree.</strong> In the worked example AIC ties at 104, while BIC prefers the simpler model by about 7.8 points.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>The scores are relative.</strong> The best of five bad models still "wins".</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Compare only on identical data.</strong> Refit an AR(1) and an AR(5) on the same trimmed sample first.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Neither replaces an out-of-sample test.</strong> The winner still has to prove itself<!-- DESK:START --> (per Lego Principle 5)<!-- DESK:END --> on unseen data with real costs<!-- DESK:START --> — and this repo has no coded AIC/BIC step yet<!-- DESK:END -->.</span>
+  </div>
+    <div class="tl-takeaway blue">
+    <span class="tl-takeaway-icon">ℹ</span><span><strong>In trading they set the lag dial.</strong> AIC for prediction, BIC for simplicity, and walk-forward tests as the final judge.</span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 05</span></div>
   <h2>Self-test</h2>
   <details class="tl-quiz"><summary>Q1. Why does raw log-likelihood (or raw \(R^2\)) always weakly favor a model with more parameters, even parameters that describe nothing real?</summary>
-    <div class="tl-answer">Whenever one model nests another (the larger model reduces to the smaller one by setting some parameters to a fixed value, typically zero), the larger model's maximum-likelihood search happens over a strictly larger parameter space that includes every point the smaller model could reach. It can therefore always match the smaller model's fit exactly and, generically, do at least marginally better by moving the extra parameters away from zero to track whatever pattern — real or pure sampling noise — exists in that specific sample. This is a mechanical consequence of optimizing over a bigger space, not evidence the extra parameters are meaningful; it's the same reason OLS \(R^2\) can never fall when a predictor is added.</div>
+    <div class="tl-answer">
+    Because the bigger model contains the smaller one: set the extra parameters to zero and you have it back. So it can always match the smaller model's fit, and it can usually do slightly better by following patterns in that sample, real or noise. This is automatic, so it is no evidence that the extra parameters mean anything. \(R^2\) never falls when you add a predictor for the same reason.
+  </div>
   </details>
   <details class="tl-quiz"><summary>Q2. Write down the AIC and BIC formulas and explain, in one sentence, why lower values are preferred for both.</summary>
-    <div class="tl-answer">\(\text{AIC} = 2k - 2\ln\hat L\) and \(\text{BIC} = k\ln(n) - 2\ln\hat L\). Lower is better for both because each is "badness of fit" (\(-2\ln\hat L\), which falls as fit improves) plus a complexity penalty that rises with \(k\) — so a lower total means a model achieved good fit without spending too many parameters to get there, while a higher total means either a poor fit, an over-parameterized model, or both.</div>
+    <div class="tl-answer">
+    \(\text{AIC} = 2k - 2\ln\hat L\) and \(\text{BIC} = k\ln(n) - 2\ln\hat L\). Lower is better because each adds a charge for parameters to a measure of bad fit (\(-2\ln\hat L\)), so a low total means a good fit without spending too many parameters.
+  </div>
   </details>
   <details class="tl-quiz"><summary>Q3. Why does BIC penalize complexity more harshly than AIC as sample size \(n\) grows, and at roughly what sample size does BIC's per-parameter penalty first exceed AIC's?</summary>
-    <div class="tl-answer">AIC charges a flat 2 points per parameter regardless of sample size, while BIC charges \(\ln(n)\) per parameter — a penalty that grows (albeit slowly, logarithmically) as more data is collected. The two penalties are equal exactly when \(\ln(n)=2\), i.e. \(n=e^2\approx7.39\); for essentially any dataset with more than about 8 observations, \(\ln(n)>2\) and BIC is already the stricter of the two, with the gap widening as \(n\) increases further (e.g. at \(n=100\), BIC's per-parameter charge of \(\ln(100)\approx4.6\) is more than double AIC's flat 2).</div>
+    <div class="tl-answer">
+    AIC charges 2 per parameter whatever the sample size. BIC charges \(\ln(n)\), which grows slowly as data is added. They are equal at \(n=e^2\approx7.39\), so BIC is stricter from about 8 observations on. At \(n=100\) it charges \(\ln(100)\approx4.6\), more than double.
+  </div>
   </details>
   <details class="tl-quiz"><summary>Q4. In the worked example, Model A (\(k=2\)) and Model B (\(k=5\)) tie exactly on AIC at 104 each, but BIC prefers Model A by about 7.8 points. Why did the same three extra parameters "buy" so much less under BIC?</summary>
-    <div class="tl-answer">The three extra parameters improved the deviance by 6 points (from 100 to 94). Under AIC, three extra parameters cost \(3\times2=6\) points of penalty — an exact wash, hence the tie. Under BIC at \(n=100\), three extra parameters cost \(3\times\ln(100)\approx13.8\) points of penalty — more than double the 6-point improvement they bought, leaving Model B clearly worse off net. The improvement in fit was identical in both cases; only the price tag for the parameters that produced it changed, because BIC's per-parameter charge (\(\ln n\)) is larger than AIC's (2) once \(n>e^2\).</div>
+    <div class="tl-answer">
+    The three parameters improved the deviance by 6 points, from 100 to 94. AIC charges \(3\times2=6\) for them, so it is a tie. BIC at \(n=100\) charges \(3\times\ln(100)\approx13.8\), more than double what they bought. The fit is the same in both cases. Only the price changed.
+  </div>
   </details>
   <details class="tl-quiz"><summary>Q5. In what sense is AIC "oriented toward out-of-sample predictive performance" while BIC is oriented toward "finding the true model"? Are these the same goal?</summary>
-    <div class="tl-answer">They are related but distinct goals. AIC is derived to approximately minimize expected Kullback-Leibler divergence between the fitted model and the true (possibly infinitely complex, never exactly capturable) data-generating process, and is asymptotically equivalent to leave-one-out cross-validation — it is tuned for good prediction on new data, without assuming any candidate model is exactly correct. BIC is derived from a Bayesian model-comparison argument and is model-selection consistent: if the true model actually is among the candidates, BIC's probability of selecting it approaches 1 as \(n\to\infty\). AIC has no such consistency guarantee — even with infinite data it retains a fixed, nonzero chance of preferring an overly complex model, because "predicts best" and "is exactly the true model" are not the same target once the true model's exact form isn't assumed to be in the candidate set.</div>
+    <div class="tl-answer">
+    No, the goals are related but different. AIC tries to pick the model that loses the least information about new data (the lowest expected Kullback-Leibler divergence), and it does not assume any candidate is exactly true. BIC comes from a Bayesian comparison and is consistent: if the true model is a candidate, the chance of picking it approaches 1 as \(n\to\infty\). AIC always keeps some chance of choosing too big a model, because "predicts best" and "is the true model" are different targets.
+  </div>
   </details>
   <details class="tl-quiz"><summary>Q6. In the AR(1) vs. AR(5) mean-reversion spread scenario, why does the 5-lag model's better in-sample log-likelihood not mean it is the better model to actually trade?</summary>
-    <div class="tl-answer">The 5-lag model is mechanically guaranteed to fit at least as well in-sample as the 1-lag model it nests, whether or not lags 2 through 5 describe any real, persistent structure in the spread. Both AIC (an exact tie) and BIC (a clear preference for the simpler model) show that the improvement those four extra lags bought was no better than — and by BIC's stricter accounting, considerably worse than — the going rate for four more free parameters, meaning the improvement is plausibly explained by the model fitting this specific sample's noise rather than real mean-reversion dynamics. A model that fit noise in-sample has no reason to keep fitting a *different* sample's noise out-of-sample, so the simpler model is the one more likely to still work on data the researcher hasn't seen — which is what the researcher actually needs before risking capital on it.</div>
+    <div class="tl-answer">
+    It was guaranteed to fit at least as well, because it contains the 1-lag model. The gain was no more than AIC's price for the extra parameters (an exact tie) and well below BIC's. So the improvement could easily be noise from this one sample. Noise does not repeat, so the simpler model is more likely to hold up on new data, which is what matters before risking money.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Hirotugu Akaike (1974), "A New Look at the Statistical Model Identification," <em>IEEE Transactions on Automatic Control</em> — the original AIC paper.</li>
-    <li>Gideon Schwarz (1978), "Estimating the Dimension of a Model," <em>Annals of Statistics</em> — the original BIC (Schwarz Criterion) paper.</li>
-    <li>Kenneth P. Burnham &amp; David R. Anderson, <em>Model Selection and Multimodel Inference: A Practical Information-Theoretic Approach</em> (2nd ed., Springer, 2002) — the standard applied reference for AIC-based model selection, the \(\Delta_i\) rule-of-thumb tables, and AICc.</li>
-    <li>James D. Hamilton, <em>Time Series Analysis</em> (Princeton University Press, 1994) — standard econometrics textbook coverage of AIC/BIC in the specific context of choosing ARMA/VAR lag order.</li>
+    <li>
+    Hirotugu Akaike (1974), "A New Look at the Statistical Model Identification," <em>IEEE Transactions on Automatic Control</em>: the original AIC paper.
+  </li>
+    <li>
+    Gideon Schwarz (1978), "Estimating the Dimension of a Model," <em>Annals of Statistics</em>: the original BIC (Schwarz Criterion) paper.
+  </li>
+    <li>
+    Kenneth P. Burnham &amp; David R. Anderson, <em>Model Selection and Multimodel Inference: A Practical Information-Theoretic Approach</em> (2nd ed., Springer, 2002): the standard applied reference, including the \(\Delta_i\) rules of thumb and AICc.
+  </li>
+    <li>
+    James D. Hamilton, <em>Time Series Analysis</em> (Princeton University Press, 1994): textbook coverage of AIC and BIC for choosing lag lengths.
+  </li>
   </ul>
   </details>
 

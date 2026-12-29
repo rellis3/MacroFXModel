@@ -17,13 +17,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Advanced Stochastic Calculus &amp; Derivatives · Lesson 2 of 4</div>
   <h1 class="tl-title">Girsanov's Theorem &amp; the Risk-Neutral Measure</h1>
-  <p class="tl-dek">The Black-Scholes lesson called \(N(d_2)\) "the risk-neutral probability the option finishes in the money" and moved on. This lesson is about that phrase specifically — what a "risk-neutral probability" formally is, why it's legitimate to price with it instead of your actual view of the market, and the 1960 theorem that makes the substitution rigorous rather than a hand-wave.</p>
+  <p class="tl-dek">
+    The Black-Scholes lesson called \(N(d_2)\) "the risk-neutral probability the option finishes in the money" and moved on. This lesson explains that phrase, and why options are priced with those odds instead of your own view of the market.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT — the theorem behind Black-Scholes' "risk-neutral probability" claim</span>
-    <span>~26 min read</span>
+    <span>~17 min read</span>
     <span>Prereqs: Itô's Lemma, Black-Scholes-Merton Option Pricing</span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -38,12 +39,22 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>An option's no-arbitrage price is a discounted expectation under the <strong>risk-neutral measure \(\mathbb{Q}\)</strong>, not the real-world measure \(\mathbb{P}\) — so the underlying's true expected return \(\mu\) never enters the formula, only the risk-free rate \(r\).</li>
-      <li><strong>Girsanov's theorem</strong> (1960) is what makes that substitution rigorous: it says you can shift a Brownian motion's drift by \(\theta = (\mu-r)/\sigma\) and still have a valid Brownian motion, just under a different, equivalent probability measure \(\mathbb{Q}\) that assigns the same possible paths different likelihoods.</li>
-      <li>\(\theta=(\mu-r)/\sigma\) is the unique shift that makes the <em>discounted</em> price \(\tilde S_t=e^{-rt}S_t\) a martingale under \(\mathbb{Q}\) — that martingale property, not convenience, is why pricing "ignores" \(\mu\).</li>
-      <li>That discounted-price martingale under \(\mathbb{Q}\) is the exact same object as the EMH lesson's "fair game" martingale under \(\mathbb{P}\) — here it holds by construction rather than as an empirical, testable claim.</li>
-      <li>\(N(d_2)\) is a real, well-defined probability (\(\mathbb{Q}(S_T>K)\)) — it's the <em>measure</em> it's computed under that's a deliberate pricing device, not a real-world forecast, which is why a bullish real-world view is a separate bet, not a reason to reprice the option.</li>
-      <li>How it reached trading: Harrison, Kreps and Pliska (1979–81) showed that no-arbitrage pricing means averaging under a risk-neutral measure, and Girsanov's theorem is how that measure is built, which is why every Monte Carlo pricer simulates with drift r.</li>
+      <li>
+    An option's price is a discounted average payoff under the <strong>risk-neutral measure \(\mathbb{Q}\)</strong>, not the real-world one \(\mathbb{P}\). So the stock's true expected return \(\mu\) never appears, only the risk-free rate \(r\).
+  </li>
+      <li>
+    <strong>Girsanov's theorem</strong> (1960) is what allows the swap. Shift the drift by \(\theta = (\mu-r)/\sigma\) and you still have a valid random walk, with the same possible paths but different odds on each.
+  </li>
+      <li>
+    That shift is the only one that makes the discounted price \(\tilde S_t=e^{-rt}S_t\) a <strong>martingale</strong>, a fair game with no built-in lean.
+  </li>
+      
+      <li>
+    \(N(d_2)\) is a real probability, \(\mathbb{Q}(S_T>K)\), but computed with pricing odds. It is not a forecast. A bullish view is a separate bet, not a reason to reprice the option.
+  </li>
+      <li>
+    Harrison, Kreps and Pliska (1979–81) showed that no-arbitrage pricing means averaging under such a measure. That is why every Monte Carlo pricer simulates with drift r.
+  </li>
     </ul>
   </div>
 
@@ -111,32 +122,10 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    The Black-Scholes lesson derived the no-arbitrage PDE and, in passing,
-    made a fairly remarkable claim: the underlying's true expected return
-    \(\mu\) — the number every market forecaster argues about — cancels out
-    of the option-pricing formula entirely, replaced by the risk-free rate
-    \(r\). That lesson called this "pricing under the risk-neutral measure"
-    and explained the mechanical reason it happens (the replication argument
-    only needs the hedge to cancel randomness, not to bet on direction), but
-    it deliberately left one thing unexplained: <em>what is a "measure,"
-    formally, and what licenses you to swap one out for another and still
-    call the result a legitimate price rather than a convenient fiction?</em>
+    The Black-Scholes lesson made a surprising claim. The stock's true expected return \(\mu\), the number every forecaster argues about, drops out of the option price and the risk-free rate \(r\) takes its place. This was called "pricing under the risk-neutral measure". It left two questions open: what is a "measure", and why are you allowed to swap one for another?
   </p>
   <p>
-    That question has a precise answer, and it is not a trick. <strong>Girsanov's
-    theorem</strong> (1960) is the mathematical result that makes "price as if
-    everything grew at the risk-free rate" rigorous rather than a plausible-sounding
-    shortcut. It says you can take the exact same underlying random process —
-    same volatility, same source of randomness, same set of possible future
-    paths — and legally re-describe it under a different probability
-    weighting in which its drift is whatever you need it to be, provided you
-    reweight consistently. Applied to option pricing, the theorem is what
-    turns "assume everything drifts at \(r\)" from a suspicious sleight of
-    hand into a specific, correct answer to a specific, well-posed
-    mathematical question. This lesson derives that answer and connects it to
-    a concept already built in this Theory Lab: the martingale property from
-    the Efficient Market Hypothesis lesson, which turns out to be exactly what
-    the risk-neutral measure is engineered to produce.
+    <strong>Girsanov's theorem</strong> (1960) answers the second. Take the same stock, with the same volatility and the same possible paths. You may describe it with different odds, chosen so that its drift is whatever you need, as long as you reweight every path consistently. For option pricing, the drift you need is \(r\).
   </p>
 
   <div class="tl-box intuition">
@@ -144,49 +133,26 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>Same coin, different odds you're allowed to use</h3>
     <p>
-      A <strong>probability measure</strong>, informally, is nothing more than
-      a specific weighting of how likely you consider each possible future
-      outcome to be. For a stock's price path over the next year, the
-      <strong>real-world measure</strong> (mathematicians write it
-      \(\mathbb{P}\)) is whatever weighting reflects what investors actually,
-      truly expect — a genuinely risky stock has some expected return above
-      the risk-free rate, because investors demand compensation (a risk
-      premium) for bearing uncertainty they can't diversify away. That
-      expected-return-above-\(r\) is the \(\mu\) from the Black-Scholes SDE,
-      and it is a fact (or at least a belief) about the real economy.
-    </p>
+    A <strong>probability measure</strong> is just a set of odds on every possible outcome. The <strong>real-world measure</strong>, written \(\mathbb{P}\), holds the odds investors truly believe. Under it a risky stock is expected to grow faster than cash, because people want to be paid for taking risk. That expected growth is \(\mu\).
+  </p>
     <p>
-      Girsanov's theorem says something that sounds almost too convenient at
-      first: you can take that exact same stock — same volatility, same
-      randomness, same possible paths from here to expiry — and describe it
-      under a <em>different</em> weighting, one under which its expected
-      return is exactly \(r\) instead of \(\mu\). Critically, this new
-      weighting isn't a different stock, or a fantasy stock, or an
-      approximation. It assigns different <em>probabilities</em> to the same
-      paths (paths that end up far above where \(\mu\)-drift would put them
-      become less likely; paths that end up lower become more likely), but it
-      never invents a new path that couldn't happen under the real-world
-      measure, and never rules out a path that could. That's the technical
-      meaning of "equivalent" measures: \(\mathbb{P}\) and \(\mathbb{Q}\)
-      agree on which outcomes are possible at all — probability zero stays
-      probability zero both ways — they only disagree on how likely the
-      possible ones are. Think of it as the same set of racehorses and the
-      same race, but a bookmaker's odds sheet redrawn so that, mathematically,
-      "average return" comes out to exactly the risk-free rate. Nobody is
-      claiming that's what will actually happen. It's a deliberately
-      constructed accounting device — and the next section shows precisely
-      why that particular device, and no other, is the one a no-arbitrage
-      price needs.
-    </p>
+    Now keep the stock and all its paths, and change only the odds until the expected return is exactly \(r\). Paths that end high become less likely; paths that end low become more likely. No path is added and none is removed. Mathematicians call two such measures <strong>equivalent</strong>: they agree on what is possible and disagree only on how likely it is. This second set of odds is \(\mathbb{Q}\).<br><br>Think of the same horses in the same race, with a bookmaker's odds sheet redrawn so that the average return is the risk-free rate. Nobody claims it describes what will happen. It is a pricing tool.
+  </p>
   </div>
 
   <div class="tl-origin">
     <div class="tl-origin-label">How it reached trading</div>
     <h3>One pricing rule for every derivative</h3>
     <div class="tl-origin-who">Change of measure · Harrison &amp; Kreps, 1979; Harrison &amp; Pliska, 1981</div>
-    <p>Black-Scholes priced one product by building one hedge and solving one PDE. Every new payoff needed a new argument, and the answer looked as if it ought to depend on investors' expected returns even though it did not. Cox and Ross (1976) noticed that options could be priced "as if" investors were risk-neutral, but not why that always works.</p>
-    <p>Harrison and Kreps (1979) and Harrison and Pliska (1981) gave the reason: no arbitrage means there is a probability measure under which discounted prices are martingales, and any derivative's price is its discounted expectation under that measure. In a Brownian model, Girsanov's theorem (a 1960 probability result) is the tool that builds the measure, by swapping the drift \(\mu\) for the risk-free rate.</p>
-    <p>That turned pricing into simulation: a desk can price any payoff by simulating under \(\mathbb{Q}\) and averaging. Change of numeraire (Geman, El Karoui &amp; Rochet, 1995) carried it into rates and FX, where forward-measure and quanto adjustments are Girsanov drift changes. The lesson every desk learns with it: a risk-neutral distribution prices, it does not forecast.</p>
+    <p>
+    Black-Scholes priced one product by building one hedge. Every new payoff needed a new argument. Cox and Ross (1976) noticed that options could be priced "as if" investors did not care about risk, but not why that always works.
+  </p>
+    <p>
+    Harrison and Kreps (1979) and Harrison and Pliska (1981) gave the reason. If there is no arbitrage (no free money), there is a set of odds under which discounted prices are martingales, and any derivative's price is its discounted average payoff under those odds. In a Brownian model, Girsanov's theorem builds that measure by swapping the drift \(\mu\) for the risk-free rate.
+  </p>
+    <p>
+    So a desk can price any payoff by simulating under \(\mathbb{Q}\) and averaging. Geman, El Karoui &amp; Rochet (1995) extended the idea to rates and FX, where forward-measure and quanto adjustments are Girsanov drift changes. The rule every desk learns with it: a risk-neutral distribution prices, it does not forecast.
+  </p>
     <div class="tl-role">
       <div class="tl-role-stages"><span class="tl-role-stage">Data</span><span class="tl-role-stage on">Model</span><span class="tl-role-stage">Signal</span><span class="tl-role-stage">Test</span><span class="tl-role-stage">Size &amp; risk</span><span class="tl-role-stage">Execute</span></div>
       <dl>
@@ -224,42 +190,25 @@
       <p>No arbitrage makes every derivative's discounted price a martingale too, so its price is the discounted average payoff under \(\mathbb{Q}\). \(\mu\) appears nowhere.</p>
     </div>
   </div>
-  <p>
-    Three pieces, in order: (1) the same SDE written under two different
-    drifts, (2) Girsanov's theorem, which says the shift between them is a
-    legitimate change of measure, and (3) the payoff — why the specific shift
-    to drift \(r\) makes the discounted price process a martingale, which is
-    the entire reason risk-neutral pricing works.
-  </p>
 
   <h3>1. Same process, two measures</h3>
   <p>
-    Recall the underlying's real-world dynamics from the Black-Scholes lesson,
-    written here with an explicit \(\mathbb{P}\) superscript on the Brownian
-    motion to flag which measure it lives under:
+    In the real world the stock drifts at \(\mu\) and wobbles with volatility \(\sigma\). \(W_t^{\mathbb{P}}\) is the random part, a <strong>Brownian motion</strong> (a continuous random walk with no drift):
   </p>
   <div class="tl-math">
     \[ dS_t = \mu S_t\,dt + \sigma S_t\,dW_t^{\mathbb{P}} \]
   </div>
   <p>
-    Girsanov's theorem lets you construct an equivalent measure
-    \(\mathbb{Q}\) under which the <strong>same</strong> underlying — same
-    \(\sigma\), same source of randomness — instead satisfies:
+    Under \(\mathbb{Q}\) the <strong>same</strong> stock, with the same \(\sigma\), follows:
   </p>
   <div class="tl-math">
     \[ dS_t = r S_t\,dt + \sigma S_t\,dW_t^{\mathbb{Q}} \]
   </div>
   <p>
-    The relationship between the two driving Brownian motions is a simple
-    shift:
+    The two random parts differ by a simple shift:
   </p>
   <div class="tl-math">
     \[ W_t^{\mathbb{Q}} = W_t^{\mathbb{P}} + \theta t, \qquad \theta = \frac{\mu - r}{\sigma} \]
-  </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>W^ℚ</code><span>the shifted process — a valid Brownian motion under ℚ</span></div>
-    <div class="tl-eq-chip c2"><code>θt</code><span>the deterministic drift shift applied to W^ℙ</span></div>
-    <div class="tl-eq-chip c3"><code>θ</code><span>market price of risk — excess return per unit of vol</span></div>
   </div>
 
   <div class="tl-formula-parts">
@@ -288,218 +237,76 @@
     <tr><td>\(\sigma\)</td><td>Volatility — identical in both SDEs. This is the concrete content of "same randomness": the diffusion term \(\sigma S_t\,dW_t\) is untouched by the change of measure. Only the drift term changes; the model's uncertainty about how <em>much</em> the price moves around is not up for renegotiation, only its center.</td></tr>
   </table></div>
   <p>
-    Notice what did <em>not</em> change: \(\sigma\) is identical in both
-    equations, and the set of possible future paths for \(S_t\) is identical
-    (a Brownian motion shifted by a deterministic drift traces out the same
-    family of continuous paths either way — only which paths get more or less
-    probability weight differs). Only the drift term moved, from \(\mu\) to
-    \(r\). That is the precise sense in which risk-neutral pricing "ignores
-    the real-world expected return" — it isn't ignoring information by
-    accident or by approximation, it is deliberately re-describing the same
-    randomness under a measure where drift has been relabeled to \(r\), and
-    the next section explains exactly why that relabeling is the economically
-    correct one for pricing.
+    Only the drift moved, from \(\mu\) to \(r\). The volatility and the set of possible paths are identical. The size of the shift, \(\theta\), is the extra return you expect over cash for each unit of volatility. In the picture at the top it is \((8\% - 4\%)/20\% = 0.2\).
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Imagine reweighting a bet — not changing what could happen, just changing how likely you're pretending each outcome is — so that the math for "what's a fair price" becomes simple. That's all a change of measure is: the same coin, the same set of possible flips, just different odds written on the betting sheet. Nothing about the coin changed; only which odds you're allowed to use for pricing purposes did.</p>
-  </div>
 
   <h3>2. Girsanov's theorem — why the shift is a legitimate change of measure</h3>
   <p>
-    Girsanov's theorem (Igor Girsanov, 1960) is the general result that
-    licenses the move above. Stated informally but precisely enough to use:
-    given a Brownian motion \(W_t^{\mathbb{P}}\) under a measure
-    \(\mathbb{P}\), and a reasonably well-behaved process \(\theta_t\) (in the
-    Black-Scholes setting, a constant, but the theorem allows it to vary),
-    there exists an <strong>equivalent</strong> probability measure
-    \(\mathbb{Q}\) under which
+    The theorem in general form: take a Brownian motion \(W_t^{\mathbb{P}}\) and a reasonably well-behaved shift \(\theta_t\) (a constant in Black-Scholes, but it may vary). Then there is an <strong>equivalent</strong> measure \(\mathbb{Q}\) under which
   </p>
   <div class="tl-math">
     \[ W_t^{\mathbb{Q}} \;=\; W_t^{\mathbb{P}} + \int_0^t \theta_s\,ds \]
   </div>
   <p>
-    is itself a standard Brownian motion. "Equivalent" is doing precise work
-    here: \(\mathbb{P}\) and \(\mathbb{Q}\) assign different probabilities to
-    most events, but they agree exactly on which events have probability zero
-    — nothing \(\mathbb{P}\) rules out becomes possible under \(\mathbb{Q}\),
-    and nothing \(\mathbb{Q}\) rules out was possible under \(\mathbb{P}\).
-    The object that formally carries out the reweighting between the two
-    measures — the precise multiplicative factor you'd apply to a
-    \(\mathbb{P}\)-probability of any given path to get its \(\mathbb{Q}\)-probability
-    — is called the <strong>Radon-Nikodym derivative</strong>, written
-    \(d\mathbb{Q}/d\mathbb{P}\). In this setting it takes the explicit form
+    is itself a standard Brownian motion. To turn the \(\mathbb{P}\)-odds of a path into its \(\mathbb{Q}\)-odds, you multiply by a factor called the <strong>Radon-Nikodym derivative</strong>, written \(d\mathbb{Q}/d\mathbb{P}\). With a constant shift it is
   </p>
   <div class="tl-math">
     \[ \left.\frac{d\mathbb{Q}}{d\mathbb{P}}\right|_{\mathcal{F}_T} = \exp\!\left(-\theta W_T^{\mathbb{P}} - \tfrac{1}{2}\theta^2 T\right) \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>dℚ/dℙ</code><span>Radon-Nikodym derivative — the reweighting factor itself</span></div>
-    <div class="tl-eq-chip c4"><code>ℱ_T</code><span>everything observable up to time T</span></div>
-  </div>
+  
   <p>
-    Deriving that this exponential is exactly the right reweighting factor —
-    and proving it's a well-defined probability change at all — is a genuine
-    stochastic-calculus result (it relies on the Radon-Nikodym derivative
-    itself being a \(\mathbb{P}\)-martingale, plus a technical integrability
-    condition called Novikov's condition, ensuring the reweighting doesn't
-    "leak" probability); that full derivation is outside this lesson's scope.
-    The operational fact worth taking away is narrower and more useful: this
-    object <strong>exists</strong>, is unique for a given \(\theta\), and its
-    existence is exactly what makes "shift the drift, keep everything else"
-    a legitimate mathematical operation rather than a plausible-looking
-    substitution. \(\mathcal{F}_T\) here denotes the information available up
-    to time \(T\) — the same filtration notation the EMH lesson uses for "everything
-    observable so far."
+    \(\mathcal{F}_T\) means everything known up to time \(T\). If \(\theta\) is positive, the factor is small for paths where \(W_T^{\mathbb{P}}\) ended high and large where it ended low, which is the reweighting described above. The full proof is beyond this lesson. What matters is that this factor <strong>exists</strong>, given a technical condition (Novikov's condition) that stops probability from leaking away. That makes "shift the drift, keep everything else" a legal step.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>The Radon-Nikodym derivative is basically an exchange rate between two ways of weighting the same set of outcomes — the exact number you'd multiply an old-measure probability by to get the new-measure probability, for any outcome you care to ask about. Girsanov's theorem is the guarantee that this exchange rate exists and behaves itself (never inventing possibilities out of nowhere, never destroying real ones) whenever you shift a Brownian motion's drift by a constant amount.</p>
+    <p>
+    The Radon-Nikodym derivative is an exchange rate between two odds sheets. Multiply the old odds of an outcome by it and you get the new odds. Girsanov's theorem guarantees that the exchange rate exists and never creates or destroys an outcome.
+  </p>
   </div>
 
   <h3>3. Why this particular shift — the discounted price becomes a martingale</h3>
   <p>
-    Girsanov's theorem says <em>a</em> drift shift by any \(\theta\) produces
-    <em>some</em> equivalent measure. It does not, by itself, say which
-    \(\theta\) you should use for pricing. That choice — \(\theta = (\mu-r)/\sigma\),
-    landing the underlying's drift exactly on \(r\) — is pinned down by a
-    single requirement: it is the unique shift that makes the underlying's
-    <strong>discounted</strong> price process a martingale under the new
-    measure. Define the discounted price \(\tilde{S}_t = e^{-rt}S_t\) — today's
-    dollars, stripping out the pure time-value-of-money growth every asset
-    earns regardless of risk. Applying the product rule (no stochastic
-    correction needed here, since \(e^{-rt}\) is deterministic) to
-    \(\tilde{S}_t\) under the \(\mathbb{Q}\)-dynamics from step 1:
+    Any \(\theta\) gives <em>some</em> equivalent measure. Why choose \((\mu-r)/\sigma\)? Because it is the only shift that makes the stock's <strong>discounted</strong> price a fair game. Discounting, \(\tilde{S}_t = e^{-rt}S_t\), removes the growth cash would earn anyway. Work out how it moves under \(\mathbb{Q}\):
   </p>
   <div class="tl-math">
     \[ d\tilde{S}_t = -re^{-rt}S_t\,dt + e^{-rt}\,dS_t = -r\tilde{S}_t\,dt + e^{-rt}\big(rS_t\,dt + \sigma S_t\,dW_t^{\mathbb{Q}}\big) = \sigma\tilde{S}_t\,dW_t^{\mathbb{Q}} \]
   </div>
   <p>
-    The two \(r\tilde{S}_t\,dt\) drift terms — one from differentiating the
-    discount factor, one from the underlying's own \(\mathbb{Q}\)-drift —
-    cancel <em>exactly</em>. What's left has no drift term at all: the
-    discounted price moves purely on the random shock \(\sigma\tilde{S}_t\,dW_t^{\mathbb{Q}}\),
-    with expected instantaneous change of zero. A process with zero drift is,
-    by definition, a martingale:
+    The two \(r\tilde{S}_t\,dt\) terms cancel <em>exactly</em>, and only the random part is left. With no drift, the best guess of the future discounted price is today's:
   </p>
   <div class="tl-math">
     \[ \mathbb{E}^{\mathbb{Q}}\big[\tilde{S}_T \mid \mathcal{F}_t\big] = \tilde{S}_t \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>S̃_t</code><span>discounted price, e⁻ʳᵗS_t — today's dollars</span></div>
-    <div class="tl-eq-chip c2"><code>𝔼^ℚ[·|ℱ_t]</code><span>expectation under ℚ given everything known at t</span></div>
-    <div class="tl-eq-chip c4"><code>= S̃_t</code><span>no predictable drift left — the martingale property</span></div>
-  </div>
+  
   <p>
-    This is the direct callback promised at the top of the lesson: it is
-    <em>exactly</em> the martingale property from the Efficient Market
-    Hypothesis lesson (\(\mathbb{E}[P_t \mid \mathcal{F}_{t-1}] = P_{t-1}\)),
-    applied to the discounted price under \(\mathbb{Q}\). The EMH lesson
-    treated "prices are a martingale" as an empirical, testable claim about
-    real markets under \(\mathbb{P}\) (and one that mostly, if imperfectly,
-    holds up — see that lesson's autocorrelation tests). Here, the martingale
-    property under \(\mathbb{Q}\) is not an empirical claim at all — it is
-    <strong>true by construction</strong>, the entire reason \(\mathbb{Q}\)
-    was built the way it was. Girsanov's theorem supplies the "you're allowed
-    to do this" license; choosing \(\theta = (\mu-r)/\sigma\) specifically is
-    what cashes that license in for a discounted price process that is a
-    fair game, under \(\mathbb{Q}\), for every tradeable asset simultaneously
-    (the same construction applies to any asset in the same economy, since
-    they all share the same risk-free discounting).
+    That is a <strong>martingale</strong>: a fair game with no predictable lean. (\(\mathbb{E}^{\mathbb{Q}}\) means the average under \(\mathbb{Q}\), given what is known at \(t\).) The Efficient Market Hypothesis lesson uses the same property, but there it is a claim about real markets under \(\mathbb{P}\) that you can test. Here it is <strong>true by construction</strong>: \(\mathbb{Q}\) was built to make it so.
   </p>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>A martingale is just a fair game — knowing everything that's happened so far gives you no edge in predicting whether the next move is up or down. Once you strip a price down to "today's dollars" (discounting away the guaranteed time-value-of-money growth every asset gets for free), what's left, under the risk-neutral measure, is exactly that kind of fair game: no built-in lean in either direction, by design rather than by luck.</p>
-  </div>
-
   <p>
-    The payoff is now direct. If a derivative's own discounted price must
-    also be a martingale under \(\mathbb{Q}\) — which the fundamental theorem
-    of asset pricing (Harrison &amp; Kreps, 1979; not derived here) shows is
-    forced by no-arbitrage, since the derivative and its hedge portfolio must
-    move together — then a derivative paying \(V_T\) at time \(T\) has today's
-    price given by a discounted <strong>conditional expectation</strong>,
-    computed under \(\mathbb{Q}\):
+    No arbitrage forces every derivative's discounted price to be a martingale under \(\mathbb{Q}\) as well (Harrison &amp; Kreps, 1979; not derived here), because the derivative and its hedge must move together. So a derivative that pays \(V_T\) at time \(T\) is worth, today:
   </p>
   <div class="tl-math">
     \[ V_0 = e^{-rT}\,\mathbb{E}^{\mathbb{Q}}\big[V_T\big] \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>V_0</code><span>the derivative's no-arbitrage price today</span></div>
-    <div class="tl-eq-chip c2"><code>e⁻ʳᵀ</code><span>discounting back to today's dollars at the risk-free rate</span></div>
-    <div class="tl-eq-chip c3"><code>𝔼^ℚ[V_T]</code><span>expected payoff at T, computed under ℚ — never 𝔼^ℙ</span></div>
-  </div>
+  
   <p>
-    Nowhere in that formula does \(\mu\) — the real-world expected return —
-    appear. It has been replaced entirely by \(r\), not as an approximation
-    or a simplifying assumption of convenience, but because \(r\) is
-    precisely the drift that makes the discounted price process a martingale,
-    which is precisely the property no-arbitrage pricing requires. This is
-    the rigorous version of what the Black-Scholes lesson stated as a fact
-    about the PDE: pricing an option needs a volatility estimate, never a
-    directional forecast, because the entire pricing framework is built on
-    a measure engineered so that direction, by construction, doesn't matter.
+    That is the discounted average payoff under \(\mathbb{Q}\). \(\mu\) appears nowhere. To price an option you need a volatility estimate, never a forecast of direction.
   </p>
   <p>
-    It also completes the earlier lesson's unfinished sentence about
-    \(N(d_2)\). Under \(\mathbb{Q}\), \(\ln S_T\) is normally distributed with
-    mean \(\ln S_0 + (r - \sigma^2/2)T\) — the same lognormal shape as under
-    \(\mathbb{P}\), but centered on \(r\) instead of \(\mu\). \(N(d_2)\) is
-    literally \(\mathbb{Q}(S_T > K)\): the actual, well-defined probability,
-    under the actual, well-defined measure \(\mathbb{Q}\), that the option
-    finishes in the money. There is nothing fictitious about the number
-    \(N(d_2)\) — what's fictitious (deliberately, usefully so) is the
-    <em>measure</em> it's computed under.
+    Now \(N(d_2)\) makes sense. Under \(\mathbb{Q}\), \(\ln S_T\) is normally distributed with mean \(\ln S_0 + (r - \sigma^2/2)T\): the same shape as under \(\mathbb{P}\), but built on \(r\) instead of \(\mu\). \(N(d_2)\) is \(\mathbb{Q}(S_T > K)\), the probability under those odds that the price ends above the strike \(K\). The number is real. The odds sheet behind it is a pricing tool.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>\(N(d_2)\) is a genuinely real number, computed by genuinely real math — it's not a made-up placeholder. What's "fake" is only the odds sheet it was computed from: like reading off a probability from a rigged casino game deliberately set so every bet is fair, then being careful to remember that number describes the rigged game, not what will actually happen on the street outside.</p>
-  </div>
 
   <div class="tl-box scenario">
     <div class="tl-icon-badge amber">🎯</div>
     <div class="tl-box-label">Real-world trading scenario</div>
     <h3>A bullish EUR/USD view is a separate bet, not a pricing input</h3>
     <p>
-      Suppose a trader has a genuinely bullish real-world view on EUR/USD —
-      they believe, based on their own macro read, that the pair will
-      appreciate more over the next six months than the two currencies'
-      interest-rate differential implies. That view is a statement about
-      \(\mu\) under \(\mathbb{P}\): a real, arguable, potentially valuable
-      opinion about the real world.
-    </p>
+    A trader believes EUR/USD will rise over the next six months by more than the interest-rate gap between the two currencies implies. That is a view about \(\mu\) under \(\mathbb{P}\), and it may be a valuable one.
+  </p>
     <p>
-      It is <strong>not</strong>, however, a reason to price or hedge a EUR/USD
-      option any differently. The option's no-arbitrage price and its hedge
-      ratios (delta, gamma, from the Black-Scholes lesson) are computed under
-      \(\mathbb{Q}\), where by construction EUR/USD drifts at the
-      interest-rate differential (the FX risk-free rate, as that lesson
-      noted) regardless of the trader's bullish view. If the trader instead
-      prices the option using their own higher \(\mu\) — effectively
-      substituting their view for \(r\) in the pricing formula — they will
-      compute a call price that is too high relative to what the market (and
-      any correctly-hedged counterparty) will actually pay, and a hedge ratio
-      that is systematically wrong, since \(N(d_1)\) computed under the
-      "wrong" measure no longer matches the delta a replicating portfolio
-      actually needs. Their bullish view doesn't disappear — it's a real,
-      separate directional bet, correctly expressed by simply <em>buying
-      EUR/USD</em>, or buying a call and <em>not</em> delta-hedging it (an
-      intentionally directional options position). What the theorem rules
-      out is doing both at once inside a single mispriced number: using a
-      real-world view to justify a different price for the derivative itself,
-      rather than layering the view on top of a correctly no-arbitrage-priced
-      instrument. Conflating "my view on the market" with "the no-arbitrage
-      price of this derivative" is exactly the mistake Girsanov's theorem, and
-      the whole risk-neutral pricing apparatus built on it, exists to make
-      precise and avoidable — and it is a genuinely costly mistake in
-      practice: a desk that lets a directional house view leak into its
-      pricing models will misprice consistently in the direction of that
-      view, and get picked off by counterparties who hedge correctly.
-    </p>
+    It is <strong>not</strong> a reason to price or hedge a EUR/USD option differently. The option is priced under \(\mathbb{Q}\), where the pair drifts at the interest-rate gap whatever the trader thinks.<br><br>If the trader puts their own higher \(\mu\) into the formula, the call price comes out too high and the hedge ratio is wrong. A desk that does this misprices in the direction of its view every time, and counterparties who hedge correctly pick it off. The view belongs in a separate position: <em>buy EUR/USD</em>, or buy a call and <em>do not</em> delta-hedge it.
+  </p>
   </div>
 
   <div class="tl-chart">
@@ -531,17 +338,8 @@
       <span><i style="background:var(--red)"></i>Risk-neutral measure &#x211A; — drift r (risk-free rate only)</span>
     </div>
     <div class="tl-chart-caption">
-      Same underlying, same volatility \(\sigma\) (both curves have identical
-      width and shape), same set of possible future prices. The only
-      difference is <strong>where the probability mass is centered</strong>:
-      the real-world curve sits further right because \(\mu > r\) for a
-      genuinely risky asset (investors demand a risk premium), while the
-      risk-neutral curve is centered exactly at the risk-free forward price.
-      Girsanov's theorem is the statement that you're allowed to relabel one
-      curve's probabilities into the other's without changing the underlying
-      randomness at all — nothing about \(\sigma\) or the shape moves, only
-      the center.
-    </div>
+    Both curves are the same stock with the same volatility \(\sigma\). Only <strong>the centre</strong> differs. The real-world curve sits further right because investors expect a reward for risk (\(\mu > r\)). The risk-neutral curve is centred on the risk-free forward price.
+  </div>
   </div>
 
   <div class="tl-fade">
@@ -570,39 +368,39 @@
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-    No trading desk sits down and derives the Radon-Nikodym derivative before
-    pricing a swap. Girsanov's theorem is infrastructure, not a daily
-    calculation — but the practices it justifies are used constantly and
-    industry-wide:
+    Nobody works out a Radon-Nikodym derivative before pricing a swap. But the habits it justifies are used all day:
   </p>
 
   <div class="tl-icard-grid">
     <div class="tl-icard">
       <div class="tl-icon-badge blue">💰</div>
       <h4>Risk-neutral valuation is the default</h4>
-      <p>Every derivatives pricing model, from plain Black-Scholes through local-volatility and stochastic-volatility models, computes a discounted expectation under some \(\mathbb{Q}\)-measure, never under \(\mathbb{P}\).</p>
+      <p>
+    Every derivatives model, from Black-Scholes to stochastic volatility, computes a discounted average under some \(\mathbb{Q}\), never under \(\mathbb{P}\).
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">🎲</div>
       <h4>Monte Carlo engines simulate under ℚ</h4>
-      <p>Pricing a path-dependent exotic by averaging a discounted payoff over simulated paths uses drift \(r\) (or the FX rate differential) in every path — never \(\mathbb{P}\)'s \(\mu\).</p>
+      <p>
+    Simulated paths use drift \(r\) (or the interest-rate gap in FX), never the real-world \(\mu\).
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">🔄</div>
       <h4>Calibration works "backwards" through ℚ</h4>
-      <p>Backing out implied volatility from a traded price infers a parameter of \(\mathbb{Q}\), not \(\mathbb{P}\) — why implied and realized volatility are related but distinct objects.</p>
+      <p>
+    An implied volatility read from a traded price describes \(\mathbb{Q}\), not \(\mathbb{P}\). That is why implied and realised volatility are related but different.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge amber">📉</div>
       <h4>Risk management switches back to ℙ</h4>
-      <p>VaR, stress tests, and real-world scenario probabilities are computed under the actual historical/estimated measure — "how bad could this get" is a \(\mathbb{P}\)-question.</p>
+      <p>
+    VaR and stress tests use real-world odds. "How bad could this get?" is a \(\mathbb{P}\)-question.
+  </p>
     </div>
   </div>
-  <p>
-    A single derivatives book routinely uses both measures for different jobs
-    in the same day: \(\mathbb{Q}\) to price and hedge, \(\mathbb{P}\) to ask
-    "how bad could this actually get."
-  </p>
 
   <div class="tl-box pitfall">
     <div class="tl-icon-badge red">⚠️</div>
@@ -614,51 +412,17 @@
       psychology) is the single most common misreading in this lesson — see below.
     </div>
     <p>
-      <strong>Treating \(\mathbb{Q}\)-probabilities as forecasts.</strong>
-      \(N(d_2)\), or any risk-neutral probability computed from a pricing
-      model, is not a statement about what will actually happen. It's the
-      probability under a measure specifically constructed so that
-      discounted prices are martingales — a pricing device, not a forecast.
-      Reading a rising risk-neutral probability of some event as "the market
-      thinks this is getting more likely" conflates \(\mathbb{Q}\) with
-      \(\mathbb{P}\); it can be directionally suggestive in practice (the two
-      aren't wholly unrelated — a genuine shift in real-world odds often does
-      move option-implied probabilities too) but it is not the same claim,
-      and the gap between them is exactly the risk premium \(\theta\sigma =
-      \mu - r\).
-    </p>
+    <strong>Treating \(\mathbb{Q}\)-probabilities as forecasts.</strong> A rising risk-neutral probability is not the same as "the market thinks this is more likely". The two often move together, but the drifts behind them differ by the risk premium, \(\theta\sigma = \mu - r\).
+  </p>
     <p>
-      <strong>Believing "risk-neutral" means investors are risk-neutral.</strong>
-      The name is a description of the measure's mathematical property (every
-      asset drifts at \(r\) under it), not a claim about actual investor
-      psychology. Real investors are risk-averse — that's precisely why
-      \(\mu > r\) under \(\mathbb{P}\) in the first place, and precisely why
-      a nontrivial shift \(\theta\) is needed to get from \(\mathbb{P}\) to
-      \(\mathbb{Q}\) at all. If investors really were risk-neutral, \(\mu\)
-      would already equal \(r\) and the two measures would coincide.
-    </p>
+    <strong>Thinking "risk-neutral" describes investors.</strong> It describes the measure, where everything drifts at \(r\). Real investors dislike risk, which is why \(\mu > r\) under \(\mathbb{P}\). If they did not, \(\mu\) would equal \(r\) and the two measures would be the same.
+  </p>
     <p>
-      <strong>Assuming any drift can be shifted away for free.</strong> Girsanov's
-      theorem requires a technical condition (Novikov's condition, or a
-      weaker sufficient variant) on the process \(\theta_t\) for the
-      change-of-measure exponential to be a genuine, "no probability
-      leakage" martingale. It isn't automatic for arbitrary, badly-behaved
-      drift processes. In the constant-\(\theta\) Black-Scholes setting this
-      is a non-issue, but the condition becomes a real constraint in more
-      exotic models (certain stochastic-volatility or interest-rate models)
-      where it can fail — flagged here as a reason "just apply Girsanov"
-      isn't always as free as the constant-drift case makes it look.
-    </p>
+    <strong>Assuming any drift can be shifted.</strong> The theorem needs a technical condition on \(\theta_t\) (Novikov's, or a weaker one). With a constant \(\theta\), as in Black-Scholes, it always holds. In some stochastic-volatility and interest-rate models it can fail.
+  </p>
     <p>
-      <strong>Layering a directional view into the pricing model instead of
-      on top of it.</strong> As the trading scenario above shows, the
-      failure mode isn't abstract — it's a specific, repeatable trading
-      mistake: substituting a personal or house view of \(\mu\) into a
-      pricing or hedging calculation that is supposed to run under
-      \(\mathbb{Q}\). The correct place for a directional view is a separate,
-      explicit position (spot, forwards, an undelta-hedged option), never a
-      silent adjustment to the assumed drift inside a pricing model.
-    </p>
+    <strong>Putting a view inside the pricing model.</strong> As in the EUR/USD example, a view on direction goes in a separate position, never in the drift of the model.
+  </p>
   </div>
 
   <div class="tl-drill">
@@ -677,14 +441,30 @@
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Girsanov's theorem licenses shifting a Brownian motion's drift</strong> by \(\theta=(\mu-r)/\sigma\) and still have a valid Brownian motion — just under a different, equivalent measure \(\mathbb{Q}\).</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The specific shift matters, not just any shift.</strong> \(\theta=(\mu-r)/\sigma\) is the unique choice that makes the discounted price \(\tilde S_t=e^{-rt}S_t\) a martingale under \(\mathbb{Q}\) — that martingale property is why pricing "ignores" \(\mu\).</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>\(\mathbb{P}\) and \(\mathbb{Q}\) are equivalent, not different worlds.</strong> They agree on which outcomes are possible at all — probability zero stays probability zero both ways — they only reweight how likely the possible ones are.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>\(N(d_2)\) is a real probability, \(\mathbb{Q}(S_T>K)\).</strong> What's a deliberate pricing device is the measure it's computed under, not the number itself.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The same martingale property reappears under \(\mathbb{Q}\)</strong> that the EMH lesson treats as an empirical, testable claim under \(\mathbb{P}\) — here it holds by construction, not by observation.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>"Risk-neutral" describes the measure, not investor psychology.</strong> Real investors are risk-averse — that's exactly why \(\mu>r\) under \(\mathbb{P}\) and a nontrivial shift is needed at all.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>A real-world view is a separate bet, never a pricing input.</strong> Substituting a personal \(\mu\) into a pricing/hedging calculation produces a systematically mispriced option and a wrong hedge ratio.</span></div>
-    <div class="tl-takeaway blue"><span class="tl-takeaway-icon">ℹ</span><span><strong>It made "price = discounted expectation" a desk rule.</strong> Harrison, Kreps &amp; Pliska (1979–81) tied no-arbitrage to a martingale measure and Girsanov's theorem builds it. Risk-neutral Monte Carlo, forward-measure and quanto adjustments rest on it, and none of it is a forecast.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Girsanov's theorem lets you shift the drift.</strong> Move it by \(\theta=(\mu-r)/\sigma\) and you still have a valid Brownian motion, under an equivalent measure \(\mathbb{Q}\).</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Only that shift works for pricing.</strong> It makes the discounted price \(\tilde S_t=e^{-rt}S_t\) a martingale, which is why \(\mu\) drops out.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>\(\mathbb{P}\) and \(\mathbb{Q}\) agree on what is possible.</strong> They differ only on how likely each outcome is.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>\(N(d_2)\) is a real probability, \(\mathbb{Q}(S_T>K)\)</strong>, computed with pricing odds.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Under \(\mathbb{Q}\) the fair game holds by construction.</strong> Under \(\mathbb{P}\) it is a claim you have to test.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>"Risk-neutral" describes the measure, not investors.</strong> Real investors want to be paid for risk.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>A view is a separate bet, never a pricing input.</strong> Put your own \(\mu\) in the model and both the price and the hedge are wrong.</span>
+  </div>
+    <div class="tl-takeaway blue">
+    <span class="tl-takeaway-icon">ℹ</span><span><strong>Price = discounted average payoff under \(\mathbb{Q}\).</strong> Harrison, Kreps &amp; Pliska (1979–81) made it a rule; Girsanov's theorem builds the measure.</span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 05</span></div>
@@ -692,110 +472,61 @@
   <details class="tl-quiz">
     <summary>Q1. Why doesn't an option's real-world expected-return view belong in its no-arbitrage price?</summary>
     <div class="tl-answer">
-      Because the no-arbitrage price is defined as a discounted expectation
-      under the risk-neutral measure \(\mathbb{Q}\), and \(\mathbb{Q}\) is
-      constructed — via Girsanov's theorem, choosing \(\theta = (\mu-r)/\sigma\)
-      — specifically so that every tradeable asset's discounted price is a
-      martingale under it. That construction replaces \(\mu\) with \(r\) by
-      design; it isn't that the real-world view is irrelevant to the world,
-      it's that the no-arbitrage price is answering a different question
-      ("what price makes replication/hedging arguments consistent") than "what
-      do I expect this asset to do." The real-world \(\mu\) still matters
-      enormously for risk management and for directional trading — just not
-      for this specific price.
-    </div>
+    The price is a discounted average under \(\mathbb{Q}\), and \(\mathbb{Q}\) is built so that every traded asset drifts at \(r\). So \(\mu\) is replaced by design. The price answers "what does it cost to copy this payoff?", not "what do I expect to happen?". \(\mu\) still matters for risk management and for directional trading.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. What does it mean, precisely, for the discounted price process to be a martingale under the risk-neutral measure?</summary>
     <div class="tl-answer">
-      Defining \(\tilde{S}_t = e^{-rt}S_t\) (the underlying's price expressed
-      in today's dollars, stripping out risk-free growth), the martingale
-      property is \(\mathbb{E}^{\mathbb{Q}}[\tilde{S}_T \mid \mathcal{F}_t] =
-      \tilde{S}_t\): given everything observable up to time \(t\), the best
-      \(\mathbb{Q}\)-expected value of the discounted price at any future
-      time \(T\) is simply today's discounted price — no predictable drift
-      left after discounting. This is the exact same mathematical property
-      the EMH lesson defines for real-world prices (a "fair game"), except
-      here it holds for the discounted process under \(\mathbb{Q}\) by
-      mathematical construction, not as an empirical claim about real markets
-      that needs testing.
-    </div>
+    Let \(\tilde{S}_t = e^{-rt}S_t\) be the price in today's money. The martingale property is \(\mathbb{E}^{\mathbb{Q}}[\tilde{S}_T \mid \mathcal{F}_t] = \tilde{S}_t\): given everything known at \(t\), the best guess of the later discounted price is today's. Under \(\mathbb{Q}\) this holds by construction; for real-world prices it is a claim that needs testing.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. What is the market price of risk \(\theta\), and what specific role does it play in moving from \(\mathbb{P}\) to \(\mathbb{Q}\)?</summary>
     <div class="tl-answer">
-      \(\theta = (\mu - r)/\sigma\) is the asset's excess expected return
-      (over the risk-free rate) per unit of volatility — its Sharpe ratio in
-      these units. It is exactly the size of the deterministic shift applied
-      to the real-world Brownian motion (\(W_t^{\mathbb{Q}} = W_t^{\mathbb{P}}
-      + \theta t\)) to construct the risk-neutral measure. Girsanov's theorem
-      guarantees that this shifted process is itself a valid Brownian motion
-      under the new measure \(\mathbb{Q}\); the specific choice of \(\theta\)
-      (rather than some other shift) is what makes the underlying's drift
-      under \(\mathbb{Q}\) land exactly on \(r\), which in turn is what makes
-      the discounted price a martingale.
-    </div>
+    \(\theta = (\mu - r)/\sigma\) is the expected return above cash per unit of volatility, the asset's Sharpe ratio. It is the size of the shift: \(W_t^{\mathbb{Q}} = W_t^{\mathbb{P}} + \theta t\). This choice puts the drift exactly on \(r\), which makes the discounted price a martingale.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. What does Girsanov's theorem actually assert, and what role does the Radon-Nikodym derivative play?</summary>
     <div class="tl-answer">
-      Girsanov's theorem asserts that given a Brownian motion under a measure
-      \(\mathbb{P}\) and a suitably well-behaved drift-shift process
-      \(\theta_t\), there exists an equivalent measure \(\mathbb{Q}\) — one
-      agreeing with \(\mathbb{P}\) on which outcomes are possible at all —
-      under which the shifted process \(W_t^{\mathbb{P}} + \int_0^t\theta_s\,ds\)
-      is itself a standard Brownian motion. The Radon-Nikodym derivative
-      \(d\mathbb{Q}/d\mathbb{P}\) is the specific object that formally
-      reweights probabilities between the two measures — the exact
-      multiplicative factor converting a \(\mathbb{P}\)-probability into the
-      corresponding \(\mathbb{Q}\)-probability for any event. Its existence
-      (subject to a technical integrability condition) is what makes the
-      change of measure a rigorous mathematical operation rather than an
-      informal relabeling.
-    </div>
+    Shift a Brownian motion by a well-behaved \(\theta_t\), and there is an equivalent measure \(\mathbb{Q}\) under which \(W_t^{\mathbb{P}} + \int_0^t\theta_s\,ds\) is again a standard Brownian motion. The Radon-Nikodym derivative \(d\mathbb{Q}/d\mathbb{P}\) is the factor that turns \(\mathbb{P}\)-odds into \(\mathbb{Q}\)-odds. It exists as long as a technical condition holds.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. Why is \(N(d_2)\) not the real-world probability that an option finishes in the money?</summary>
     <div class="tl-answer">
-      \(N(d_2)\) is \(\mathbb{Q}(S_T > K)\) — a probability computed from
-      \(\ln S_T\)'s distribution under the risk-neutral measure, which has
-      mean \(\ln S_0 + (r - \sigma^2/2)T\), using \(r\) rather than \(\mu\).
-      The real-world probability of finishing in the money would instead use
-      \(\ln S_T\)'s distribution under \(\mathbb{P}\), with mean
-      \(\ln S_0 + (\mu - \sigma^2/2)T\). Since \(\mu \geq r\) for a typical
-      risky asset (a positive risk premium), the real-world probability of
-      finishing in the money is generally higher than \(N(d_2)\); the two
-      coincide only in the special case \(\mu = r\), i.e. \(\theta = 0\), no
-      measure change needed at all.
-    </div>
+    \(N(d_2)\) uses a distribution of \(\ln S_T\) with mean \(\ln S_0 + (r - \sigma^2/2)T\). The real-world one has \(\mu\) in place of \(r\). A typical risky asset has \(\mu\) above \(r\), so its real-world chance of ending in the money is generally higher than \(N(d_2)\). They match only when \(\mu = r\).
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q6. In the EUR/USD trading scenario, what specific mistake does the theorem prevent, and what should the trader do instead?</summary>
     <div class="tl-answer">
-      The mistake is substituting a personal bullish view (a higher \(\mu\))
-      into the pricing or hedging of the option itself — effectively pricing
-      as if the real-world measure, not the risk-neutral measure, governed
-      the no-arbitrage relationship. That produces a systematically
-      mispriced option and a wrong hedge ratio, since delta/gamma computed
-      off the "wrong" drift no longer match what a genuine replicating
-      portfolio needs. The correct approach is to price and hedge the option
-      under \(\mathbb{Q}\) exactly as the no-arbitrage argument requires, and
-      to express the bullish view as a separate position — outright spot or
-      forward exposure, or a deliberately un-hedged (or partially hedged)
-      option position — rather than folding the view into the pricing model
-      where it silently corrupts the "fair value" the desk is quoting.
-    </div>
+    The mistake is putting a bullish \(\mu\) into the option's price or hedge. The price comes out wrong, and so does the hedge ratio. Price and hedge under \(\mathbb{Q}\), then hold the view as a separate position: spot, a forward, or an option you choose not to hedge fully.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Igor V. Girsanov, "On Transforming a Certain Class of Stochastic Processes by Absolutely Continuous Substitution of Measures," <em>Theory of Probability &amp; Its Applications</em>, 1960 — the original theorem.</li>
-    <li>Steven Shreve, <em>Stochastic Calculus for Finance II: Continuous-Time Models</em>, Springer — the standard, rigorous treatment (Chapter 5 covers Girsanov's theorem and risk-neutral pricing directly); the same reference this Theory Lab's Itô's Lemma lesson points to.</li>
-    <li>J. Michael Harrison &amp; David M. Kreps, "Martingales and Arbitrage in Multiperiod Securities Markets," <em>Journal of Economic Theory</em>, 1979 — the fundamental theorem of asset pricing connecting no-arbitrage to the existence of an equivalent martingale measure, referenced above.</li>
-    <li>John C. Hull, <em>Options, Futures, and Other Derivatives</em>, Pearson — the "Risk-Neutral Valuation" chapter gives the standard practitioner-level treatment, less formal than Shreve but the reference most trading desks point newcomers to first.</li>
-    <li><code>theory-lab/lessons/emh.html</code><!-- DESK:START --> in this repo<!-- DESK:END --> — the martingale definition this lesson shows re-appearing, by construction, under the risk-neutral measure.</li>
-    <li><code>theory-lab/lessons/black-scholes.html</code><!-- DESK:START --> in this repo<!-- DESK:END --> — the lesson whose "risk-neutral probability" claim about \(N(d_2)\) this lesson exists to justify.</li>
+    <li>
+    Igor V. Girsanov, "On Transforming a Certain Class of Stochastic Processes by Absolutely Continuous Substitution of Measures," <em>Theory of Probability &amp; Its Applications</em>, 1960: the original theorem.
+  </li>
+    <li>
+    Steven Shreve, <em>Stochastic Calculus for Finance II: Continuous-Time Models</em>, Springer: the standard rigorous treatment (Chapter 5).
+  </li>
+    <li>
+    J. Michael Harrison &amp; David M. Kreps, "Martingales and Arbitrage in Multiperiod Securities Markets," <em>Journal of Economic Theory</em>, 1979: links no-arbitrage to a martingale measure.
+  </li>
+    <li>
+    John C. Hull, <em>Options, Futures, and Other Derivatives</em>, Pearson: the "Risk-Neutral Valuation" chapter is a gentler start than Shreve.
+  </li>
+    <li>
+    <code>theory-lab/lessons/emh.html</code><!-- DESK:START --> in this repo<!-- DESK:END -->: martingales as a claim about real markets.
+  </li>
+    <li>
+    <code>theory-lab/lessons/black-scholes.html</code><!-- DESK:START --> in this repo<!-- DESK:END -->: where the "risk-neutral probability" \(N(d_2)\) comes from.
+  </li>
   </ul>
   </details>
 

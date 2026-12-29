@@ -17,10 +17,12 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Options in Practice · Lesson 1 of 8</div>
   <h1 class="tl-title">Options Contract Mechanics: What You Actually Trade</h1>
-  <p class="tl-dek">Strike, expiry, multiplier, premium, exercise and settlement: what is printed on the contract, what it costs to get in and out, and how it ends. Most options losses that are not about the view start here.</p>
+  <p class="tl-dek">
+    What is printed on an option contract, what it costs to get in and out, and how it ends. Most options losses that are not about the view start here.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT — how the contract works, not a trading signal</span>
-    <span>~32 min read</span>
+    <span>~25 min read</span>
     <span>Prereqs: <a href="options-four-positions.html">The Four Option Positions</a></span>
   </div>
 
@@ -41,12 +43,24 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>An option is a <strong>standardised contract</strong>: a right (if you bought it) or an obligation (if you sold it) to trade a fixed amount of an underlying at a fixed <em>strike</em>, on or before a fixed <em>expiry</em>. The buyer pays the <em>premium</em> up front.</li>
-      <li>Quotes are per share, trades are per contract. A US stock or ETF option covers <strong>100 shares</strong>, so a quote of 1.15 costs $115 a contract. An SPX option pays $100 per index point. FX options are sized by notional, with no multiplier.</li>
-      <li>Premium = intrinsic value + time value. In this lesson's example (stock at 100, 105 call, 30 days, 25% volatility) the call is worth about 1.13 and <em>all</em> of it is time value: the stock must rise 5% just to reach the strike.</li>
-      <li>How a contract ends depends on where it trades. US equity and ETF options are American-style and settle in shares. SPX options are European-style and settle in cash. FX options are over-the-counter, mostly European, expire at 10:00 New York time and deliver two business days later.</li>
-      <li>Liquidity is a cost, not a detail. You buy at the ask and sell at the bid. On a busy contract (bid 1.10, ask 1.15) five contracts cost $32 round trip, 5.5% of the outlay. On a thin one (0.90 / 1.30) the same trade costs $207, 31.7%, before the stock has moved.</li>
-      <li><strong>Real-world episode:</strong> on 26 April 1973 the Chicago Board Options Exchange opened with standardised strikes, expiries and contract size, and a clearing house between buyer and seller. On day one 911 contracts traded across 16 listings. Standardising the contract is what made it tradable.</li>
+      <li>
+    An option is a <strong>standardised contract</strong>. The buyer pays a <em>premium</em> for a right: to trade a fixed amount of something at a fixed price (the <em>strike</em>), on or before a fixed date (the <em>expiry</em>). The seller takes on the obligation.
+  </li>
+      <li>
+    Quotes are per share, trades are per contract. A US stock or ETF option covers <strong>100 shares</strong>, so a quote of 1.15 costs $115. An SPX option pays $100 per index point. FX options are sized by the amount of currency.
+  </li>
+      <li>
+    Premium = intrinsic value + time value. In the example (stock at 100, 105 call, 30 days, 25% volatility) the call is worth about 1.13, and <em>all</em> of it is time value.
+  </li>
+      <li>
+    The ending depends on the market. US stock and ETF options settle in shares and can be exercised early. SPX options settle in cash, only at expiry. FX options are mostly European, expire at 10:00 New York time and deliver two business days later.
+  </li>
+      <li>
+    You buy at the ask and sell at the bid. On a busy contract, getting in and out of five contracts costs $32, or 5.5% of the outlay. On a thin one it costs $207, or 31.7%, before the stock has moved.
+  </li>
+      <li>
+    <strong>Real-world episode:</strong> on 26 April 1973 the Chicago Board Options Exchange opened with standard strikes, expiries and contract size, and a clearing house in the middle. On day one 911 contracts traded across 16 listings.
+  </li>
     </ul>
   </div>
 
@@ -110,19 +124,10 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    Most options teaching starts with the Greeks and the payoff diagrams. Those matter, and earlier lessons in this
-    series cover them. But before any of that, a trader has to be sure what is actually being bought or sold. The
-    contract terms decide how big the position really is, when it ends, what you receive at the end, who can force
-    an action on you and when, and what it costs to get in and out. A surprising share of options pain has nothing to
-    do with having the wrong view. It comes from reading 1.15 as $1.15, from being handed shares on a Monday morning,
-    from an early assignment nobody warned the seller about, or from paying a third of the premium in spread.
+    Before the Greeks and the payoff diagrams, you need to know what you are buying or selling. The contract terms decide how big the position is, when it ends, what you receive, who can force an action on you, and what it costs to get in and out. Many options losses have nothing to do with a wrong view. They come from reading 1.15 as $1.15, being handed shares on a Monday morning, or paying a third of the premium in spread.
   </p>
   <p>
-    This is lesson 1 of an eight-lesson series on how options are actually traded. Later lessons cover the five ways
-    people use options, spreads and structures, choosing a trade, the variance risk premium, delta hedging, the risk of
-    selling premium and hedging with options. Every one of them assumes the plumbing in this lesson. Each lesson also
-    says what goes wrong and why, because options punish casual use. A position that is fine on a screen can be too big,
-    too illiquid or about to be settled in a way you did not expect.
+    This is lesson 1 of eight on how options are actually traded. The other seven all assume what is on this page.
   </p>
 
   <div class="tl-box intuition">
@@ -130,20 +135,16 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>An option is a voucher with the terms printed on it</h3>
     <p>
-      Picture a voucher: "good for 100 shares of XYZ at $105 each, any time until the 17th". It has a price, the
-      premium. Whoever sold you the voucher must honour it. You may use it, sell it on, or let it expire. If the share
-      price never gets above $105, the voucher is worthless on the 17th and the money you paid for it is gone.
-    </p>
+    Picture a voucher: "good for 100 shares of XYZ at $105 each, any time until the 17th". You pay for it, and whoever sold it must honour it. You may use it, sell it on, or let it expire. If the share price never gets above $105, it is worthless on the 17th and your money is gone.
+  </p>
     <p>
-      Everything on the voucher is a "term": what it covers (the underlying and the number of shares), the price at
-      which it can be used (the strike), the last day (the expiry), whether it can be used early (the style) and what
-      you get when it is used (the settlement). A listed option is a voucher where every one of those terms is
-      standardised, so that thousands of strangers can trade the same piece of paper. An over-the-counter option is a
-      voucher written to order between two parties.
-    </p>
+    A <strong>listed</strong> option is a voucher with standard terms, so thousands of strangers can trade the same one. An <strong>over-the-counter</strong> (OTC) option is written to order between two parties.
+  </p>
   </div>
 
-  <p>The terms, with the example used through this lesson (a made-up stock, XYZ, trading at 100):</p>
+  <p>
+    The terms, using this lesson's example (a made-up stock, XYZ, trading at 100):
+  </p>
   <div class="tl-symbols">
     <table>
       <tr><td>Underlying</td><td>The thing the option is on: a stock, an ETF, an index, a currency pair.</td><td>XYZ shares</td></tr>
@@ -185,8 +186,7 @@
   </div>
 
   <p>
-    <strong>Premium splits into two pieces.</strong> Before expiry, an option is worth more than what exercising it
-    would pay today. The two pieces are:
+    <strong>Premium has two parts.</strong> Intrinsic value is what exercising now would pay. Time value is the rest:
   </p>
   <div class="tl-math">\[ \text{premium} = \underbrace{\max(S-K,\,0)}_{\text{intrinsic (call)}} + \text{time value}, \qquad \text{put intrinsic} = \max(K-S,\,0) \]</div>
   <div class="tl-eq-break">
@@ -194,43 +194,26 @@
     <div class="tl-eq-chip c2"><code>time value</code><span>everything else: the price of the chance that the option ends up worth more, which falls to zero at expiry</span></div>
   </div>
   <p>
-    <strong>Moneyness</strong> is where the stock sits relative to the strike. A call is <em>in the money</em> (ITM) when
-    \(S &gt; K\), <em>at the money</em> (ATM) when \(S \approx K\) and <em>out of the money</em> (OTM) when \(S &lt; K\). A
-    put is the mirror image. Only ITM options have intrinsic value. A dollar gap means different things for a quiet stock
-    and a wild one, so traders also measure it in standard deviations of the move expected before expiry:
+    <strong>Moneyness</strong> is where the stock sits against the strike. A call is <em>in the money</em> (ITM) when \(S &gt; K\), <em>at the money</em> (ATM) when \(S \approx K\) and <em>out of the money</em> (OTM) when \(S &lt; K\). A put is the mirror image. Only ITM options have intrinsic value. A $5 gap is large for a quiet stock and small for a wild one, so traders also divide the gap, \(\ln(S/K)\), by the typical move before expiry, \(\sigma\sqrt{T}\) (yearly volatility times the square root of the time left in years):
   </p>
   <div class="tl-math">\[ \text{moneyness in } \sigma\text{-units} = \frac{\ln(S/K)}{\sigma\sqrt{T}} \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>ln(S/K)</code><span>the gap between stock and strike as a log return</span></div>
-    <div class="tl-eq-chip c2"><code>σ√T</code><span>the typical size of the move over the option's life, from annual volatility σ and time T in years</span></div>
-    <div class="tl-eq-chip c3"><code>result</code><span>how many typical moves away the strike is; negative means the call's strike is above the stock</span></div>
-  </div>
+  
   <p>
-    For the example: \(\ln(100/105) = -0.0488\) and \(\sigma\sqrt{T} = 0.25\sqrt{30/365} = 0.0717\), so the strike is
-    \(-0.68\) of a typical move away. The call is OTM, and the market is pricing about a one-in-four chance of ending
-    in the money (a risk-neutral number, not a forecast; see <a href="black-scholes.html">Black-Scholes-Merton Option Pricing</a>).
+    In the example, \(\ln(100/105) = -0.0488\) and \(\sigma\sqrt{T} = 0.25\sqrt{30/365} = 0.0717\), so the gap is \(-0.68\) of a typical move: the strike is above the stock. The market is pricing about a one-in-four chance that the call ends in the money. That is a pricing number, not a forecast (see <a href="black-scholes.html">Black-Scholes-Merton Option Pricing</a>).
   </p>
 
   <p>
-    <strong>What the spread costs.</strong> Buy at the ask \(a\) and immediately sell at the bid \(b\), and you lose the
-    gap, whatever the stock did, plus fees on both sides:
+    <strong>What the spread costs.</strong> Buy \(n\) contracts at the ask \(a\), sell straight back at the bid \(b\), and you lose the gap on every share plus the fee \(c\) both ways, even if the stock has not moved:
   </p>
   <div class="tl-math">\[ \text{round-trip cost} = (a - b)\, m\, n \;+\; 2\,c\,n \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>a − b</code><span>the bid-ask spread per share</span></div>
-    <div class="tl-eq-chip c2"><code>m n</code><span>shares covered: multiplier times contracts</span></div>
-    <div class="tl-eq-chip c3"><code>2 c n</code><span>fees on the way in and on the way out</span></div>
-  </div>
-  <p>Two ways to feel its size. First, how far the stock has to move just to pay it back, using delta \(\Delta\), the option's sensitivity to the stock:</p>
-  <div class="tl-math">\[ \text{move to recoup} \approx \frac{\text{round-trip cost per share}}{\Delta}, \qquad \text{time cost in days} = \frac{a-b}{|\theta|} \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>Δ</code><span>dollars the option gains per $1 move in the stock (about 0.27 for the example)</span></div>
-    <div class="tl-eq-chip c2"><code>θ</code><span>dollars the option loses per day from time passing (about 0.041 a day for the example)</span></div>
-    <div class="tl-eq-chip c3"><code>(a−b)/|θ|</code><span>the spread, expressed as days of time decay you pay on day one</span></div>
-  </div>
+  
   <p>
-    And the break-even if you hold to expiry and never sell: the stock must finish at \(K + a + c/m\), the strike plus the
-    premium plus the opening fee per share. For the example that is \(105 + 1.15 + 0.007 = 106.157\).
+    To feel its size, ask how far the stock must move to pay it back, and how many days of time decay it equals. Delta \(\Delta\) is how much the option gains per $1 in the stock, and theta \(\theta\) is how much it loses per day:
+  </p>
+  <div class="tl-math">\[ \text{move to recoup} \approx \frac{\text{round-trip cost per share}}{\Delta}, \qquad \text{time cost in days} = \frac{a-b}{|\theta|} \]</div>
+  
+  <p>
+    If you hold to expiry, you break even at \(K + a + c/m\): the strike plus the premium plus the opening fee per share. Here that is \(105 + 1.15 + 0.007 = 106.157\).
   </p>
 
   <div class="tl-symbols">
@@ -247,19 +230,13 @@
     </table>
   </div>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>An option is a ticket that lets you buy something later at a price fixed today. The ticket costs money, and you never get that money back. The ticket price is shown per item, but the ticket covers a whole box of 100 items, so you multiply the shown price by 100. If you want to sell the ticket back, the shop pays you a bit less than it charges, and that gap is a cost you pay every time.</p>
-  </div>
-
   <div class="tl-box example">
     <div class="tl-icon-badge purple">🧮</div>
     <div class="tl-box-label">Moneyness at a glance</div>
     <h3>One stock, five strikes: where the premium is intrinsic and where it is time</h3>
     <p>
-      XYZ at 100, 30 days to expiry, 25% volatility, \(r = 2\%\), \(q = 0\), Black-Scholes mid prices. The
-      "time" column is premium minus intrinsic.
-    </p>
+    XYZ at 100, 30 days to expiry, 25% volatility, interest rate \(r = 2\%\), dividend yield \(q = 0\), Black-Scholes mid prices.
+  </p>
     <div class="tl-symbols">
       <table>
         <tr><td>Call strike</td><td>Status</td><td>Premium</td><td>Intrinsic</td><td>Time value</td><td>Delta</td></tr>
@@ -271,14 +248,14 @@
       </table>
     </div>
     <p style="margin-bottom:0">
-      Three things to read off. Time value is largest at the money and fades both ways. A deep in-the-money call is
-      almost pure stock exposure and ties up $1,035 a contract. An out-of-the-money call is cheap in dollars but
-      <em>all</em> time value, so it is the kind that most often ends at zero.
-    </p>
+    Time value is largest at the money and fades both ways. A deep in-the-money call behaves almost like the stock and ties up $1,035 a contract. An out-of-the-money call is cheap but <em>all</em> time value, so it is the kind that most often ends at zero.
+  </p>
   </div>
 
   <div class="tl-chart interactive">
-    <div class="tl-chart-label">Intrinsic value, time value and moneyness: move the stock, the days and the volatility</div>
+    <div class="tl-chart-label">
+    Intrinsic value and time value: move the stock, the days and the volatility
+  </div>
     <svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Chart of option value per share against the stock price for a strike of 105. A grey line shows intrinsic value, the payoff if exercised now, and a blue curve shows the Black-Scholes value today. The shaded gap between them is time value. A dot marks the current stock price and a dashed line marks the strike.">
       <line x1="70" y1="30" x2="70" y2="258" style="stroke:var(--border)"/>
       <line x1="70" y1="258" x2="610" y2="258" style="stroke:var(--border)"/>
@@ -317,10 +294,12 @@
     <div class="tl-readout">
       This option is <b id="ocm-money">out of the money</b> by <b id="ocm-dist">5.00</b> · strike is <b id="ocm-sd">−0.68</b> typical moves from the stock
     </div>
-    <div class="tl-hint">Drag the stock up to 105 and beyond and watch time value peak at the strike. Then pull the days down: the amber gap closes, and by expiry the blue curve lies on the grey one. Switch to the put and the picture mirrors.</div>
+    <div class="tl-hint">
+    Drag the stock to 105 and beyond: time value (amber) peaks at the strike. Then pull the days down and watch it vanish. Switch to the put and the picture mirrors.
+  </div>
     <div class="tl-chart-caption">
-      Black-Scholes with \(r = 2\%\) and \(q = 0\). Time value is largest at the money, grows with volatility and with time, and falls to zero at expiry. At or after expiry only intrinsic value is left.
-    </div>
+    Black-Scholes with \(r = 2\%\) and \(q = 0\). Time value grows with volatility and with time, and is zero at expiry.
+  </div>
   </div>
   <script>
   (function(){
@@ -381,16 +360,13 @@
     <div class="tl-box-label">Worked example</div>
     <h3>The all-in cost of buying five calls on a busy contract</h3>
     <p>
-      XYZ trades at 100. The 30-day 105 call is quoted <strong>bid 1.10, ask 1.15</strong>, so the model mid of 1.125 sits
-      exactly between them. You buy \(n = 5\) contracts. Assume fees of \(c = \$0.70\) per contract each way. Black-Scholes
-      at 25% volatility gives \(\Delta = 0.267\) and \(\theta = -0.0407\) a day.
-    </p>
+    The 30-day 105 call on XYZ is quoted <strong>bid 1.10, ask 1.15</strong>. You buy \(n = 5\) contracts. Fees are \(c = \$0.70\) per contract each way. At 25% volatility, \(\Delta = 0.267\) and \(\theta = -0.0407\) a day.
+  </p>
     <div class="tl-math">\[ \text{cash out} = a\,m\,n + c\,n = 1.15 \times 100 \times 5 + 0.70 \times 5 = 575.00 + 3.50 = \$578.50 \]</div>
-    <div class="tl-eq-break">
-      <div class="tl-eq-chip c1"><code>575.00</code><span>premium paid at the ask: 1.15 × 100 shares × 5 contracts</span></div>
-      <div class="tl-eq-chip c2"><code>3.50</code><span>opening fees: $0.70 × 5 contracts</span></div>
-    </div>
-    <p>Now suppose you change your mind a moment later and sell all five at the bid, with the stock unchanged:</p>
+    
+    <p>
+    You change your mind a moment later and sell all five at the bid, with the stock unchanged:
+  </p>
     <div class="tl-math">\[ \text{round-trip cost} = (1.15 - 1.10) \times 100 \times 5 + 2 \times 0.70 \times 5 = 25.00 + 7.00 = \$32.00 \]</div>
     <div class="tl-eq-break">
       <div class="tl-eq-chip c1"><code>25.00</code><span>spread cost: 5 cents × 100 × 5</span></div>
@@ -398,15 +374,9 @@
       <div class="tl-eq-chip c3"><code>5.53%</code><span>of the $578.50 laid out</span></div>
     </div>
     <p>
-      Three ways to see what $32 means. The spread alone is 4.44% of the mid price. The stock would need to rise about
-      \(0.064/0.267 = \$0.24\) just to pay it back. And the 5-cent spread equals \(0.05/0.0407 = 1.23\) days of
-      time decay, paid on day one. If you hold to expiry instead, the break-even stock price is
-      \(105 + 1.15 + 0.007 = 106.157\), about 6.2% above today's price, and the most you can lose is the full $578.50.
-    </p>
-    <p style="margin-bottom:0">
-      The point is not that $32 is a lot. It is that the cost is set by the contract's liquidity before any view has been
-      tested, and it scales with size.
-    </p>
+    Three ways to see that $32. The spread alone is 4.44% of the mid price (halfway between bid and ask). The stock must rise about \(0.064/0.267 = \$0.24\) to pay the $32 back. And the 5-cent spread equals \(0.05/0.0407 = 1.23\) days of time decay, paid on day one. If you hold to expiry instead, you break even at 106.157, about 6.2% above today's price, and the most you can lose is the full $578.50.
+  </p>
+    
   </div>
 
   <div class="tl-box scenario">
@@ -414,10 +384,8 @@
     <div class="tl-box-label">Real-world trading scenario (hypothetical)</div>
     <h3>Same view, same size, a very different bill</h3>
     <p>
-      Two traders hold the same view and each buys five 30-day calls with a similar delta of about 0.27, one on a heavily
-      traded name and one on a thinly traded name. The busy one is quoted 1.10 / 1.15. The thin one is quoted
-      <strong>0.90 / 1.30</strong>: a 40-cent spread on a 1.10 mid, 36% of the price. Fees are $0.70 a contract each way.
-    </p>
+    Two traders hold the same view. Each buys five 30-day calls with a delta of about 0.27. The busy contract is quoted 1.10 / 1.15. The thin one is quoted <strong>0.90 / 1.30</strong>: a 40-cent spread on a 1.10 mid, or 36% of the price. Fees are the same.
+  </p>
     <div class="tl-math">\[ \text{thin round trip} = (1.30 - 0.90) \times 100 \times 5 + 7.00 = 200.00 + 7.00 = \$207.00 \]</div>
     <div class="tl-eq-break">
       <div class="tl-eq-chip c1"><code>$207</code><span>versus $32 on the busy contract</span></div>
@@ -425,10 +393,8 @@
       <div class="tl-eq-chip c3"><code>9.8 days</code><span>of theta: 0.40 divided by 0.0407</span></div>
     </div>
     <p style="margin-bottom:0">
-      With a delta near 0.27, the stock would need to rise about \(\$1.55\) just to get back to even if the thin option were
-      sold at its bid. The thin trader is not paying for a worse view. They are paying for a worse market. Wide spreads also
-      mean the quoted prices are a rough guide to value: the "mid" may not be a price at which anyone would trade.
-    </p>
+    The stock must rise about \(\$1.55\) just to get the thin trader back to even. The view was no worse; the market was. With a spread that wide, the "mid" may not be a price at which anyone would trade.
+  </p>
   </div>
 
   <div class="tl-box example">
@@ -436,9 +402,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>Price a round trip: spread, fees, break-even and the move you need</h3>
     <p>
-      Starts on the worked example's numbers (bid 1.10, ask 1.15, five contracts, $0.70 fees, strike 105). Edit any field
-      and every cost recalculates. Then paste in the thin market's 0.90 and 1.30.
-    </p>
+    Starts on the worked example (bid 1.10, ask 1.15, five contracts, $0.70 fees, strike 105). Change any field. Then try the thin market's 0.90 and 1.30.
+  </p>
     <div class="tl-predict" data-answer="32" data-tol="1" data-unit="$">
       <div class="tl-predict-q"><strong>Predict first.</strong> With bid 1.10 and ask 1.15, five contracts and fees of $0.70 per contract each way, what does buying and then immediately selling back cost in dollars? Lock in a guess, then read the "round-trip cost" line below.</div>
       <div class="tl-predict-reveal"><p><strong>$32.</strong> The spread is 0.05 × 100 shares × 5 contracts = $25. Fees are $0.70 × 5 × 2 = $7. Total $32, or 5.53% of the cash laid out. Now type 0.90 into bid and 1.30 into ask and watch it jump to $207.</p></div>
@@ -543,30 +508,21 @@
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>How the contract ends: exercise, assignment and settlement</h2>
   <p>
-    Almost everything above is about getting in. This section is about the end of the contract, where the terms
-    printed on the voucher matter most. There are three questions: who can act and when (style), what changes hands
-    (settlement) and what happens to the seller (assignment).
+    The rest of the contract is about its ending. Three questions: who can act and when (style), what changes hands (settlement), and what happens to the seller (assignment).
   </p>
 
   <p>
-    <strong>American versus European.</strong> An American-style option can be exercised at any time up to expiry. A
-    European-style option can only be exercised at expiry. The names say nothing about geography. US-listed
-    stock and ETF options are American-style. SPX index options are European-style. Most FX options are European. Early
-    exercise matters, because it is the one way a seller can be forced into a position before expiry.
+    <strong>American versus European.</strong> American-style options can be exercised any time up to expiry; European-style only at expiry. The names have nothing to do with geography. Early exercise matters most to sellers, because it can force them into a position before expiry.
   </p>
   <p>
-    <strong>Should the buyer ever exercise early?</strong> Usually not, because exercising throws away the time value.
-    With XYZ at 108, the 105 call (30 days, 25% volatility) is worth about 4.89, of which only 3.00 is intrinsic. Exercise
-    and you collect 3.00 a share. Sell the option and you collect about 4.89. The 1.89 difference, $189 a contract, is
-    the time value you would have given away. The classic exceptions are a call whose remaining time value is smaller than
-    an imminent dividend (the holder exercises just before the ex-dividend date to own the stock for the payout), and a deep
-    in-the-money put, where the interest earned on the strike can outweigh the time value. Robert Merton showed in 1973
-    that, with no dividends, an American call is never worth exercising early.
+    <strong>Should a buyer ever exercise early?</strong> Usually not, because it throws away the time value. With XYZ at 108 and 30 days left, the 105 call is worth about 4.89, of which only 3.00 is intrinsic. Exercise and you collect 3.00 a share; sell it and you collect about 4.89. The 1.89 difference is $189 a contract. There are two classic exceptions: a call just before a dividend larger than its remaining time value, and a deep in-the-money put, where interest earned on the strike can outweigh the time value. Robert Merton showed in 1973 that, with no dividends, an American call is never worth exercising early.
   </p>
 
   <div class="tl-chart interactive">
     <div class="tl-chart-label">The same 3% move, three different settlements</div>
-    <p style="margin:0 0 10px;font-size:13.5px;color:var(--text2)">One call in each market. Drag the slider to move each final price against its strike: it starts at 3% above, so each call is in the money.</p>
+    <p style="margin:0 0 10px;font-size:13.5px;color:var(--text2)">
+    One call in each market. Drag the slider to move each final price against its strike. It starts 3% above, so each call is in the money.
+  </p>
     <div class="tl-controls">
       <div class="tl-control">
         <div class="tl-control-head"><span>Final price versus strike</span><span class="tl-live" id="ocm-st-val">+3%</span></div>
@@ -583,8 +539,8 @@
       <strong>EUR/USD call</strong>, EUR 1,000,000, strike 1.0800: <span id="ocm-st-fx">The 10:00 New York cut is 1.1124. The right to buy EUR 1,000,000 at 1.0800 is worth USD 32,400.00; the currencies are delivered two business days later.</span>
     </div>
     <div class="tl-chart-caption">
-      Same percentage move, different mechanics: shares you now own (and must fund), cash credited to the account, or currency delivered under a bilateral contract. These are intrinsic amounts at expiry; they ignore the premium paid and fees.
-    </div>
+    Same percentage move, three endings: shares you must pay for, cash in the account, or currency delivered. These are intrinsic amounts at expiry, before the premium and fees.
+  </div>
   </div>
   <script>
   (function(){
@@ -613,13 +569,7 @@
   </script>
 
   <p>
-    <strong>Physical versus cash settlement.</strong> A physically settled option ends with the underlying changing
-    hands. Exercise a US stock call and 100 shares per contract arrive in your account against payment of the strike,
-    settling on the standard stock cycle (one business day, since the US moved to T+1 on 28 May 2024). You need the cash
-    or margin to hold them. A cash-settled option ends with a payment of the intrinsic value and nothing else.
-    This is why index options are cash-settled: nobody can deliver 500 stocks. FX options are a third case. They are
-    usually physically delivered, so exercise means swapping currencies at the strike, with delivery two business days
-    after expiry, although counterparties can agree to net the difference in cash.
+    <strong>Physical versus cash settlement.</strong> Exercise a US stock call and 100 shares per contract arrive in return for the strike, one business day later (since the US moved to T+1 on 28 May 2024). A cash-settled option just pays the intrinsic value, which suits an index, because nobody can deliver 500 stocks. FX options usually deliver the currencies, though the two sides can agree to settle the difference in cash.
   </p>
 
   <p><strong>The three markets side by side.</strong></p>
@@ -636,77 +586,37 @@
   </div>
 
   <p>
-    <strong>Listed versus over the counter.</strong> A listed option has fixed strikes and expiry dates, a visible order
-    book, and a clearing house standing between buyer and seller. In the US that is the Options Clearing Corporation
-    (OCC), so you carry no credit risk to whoever is on the other side of your trade. In exchange you accept
-    standard terms. An OTC option, typically FX, is written to order: any strike, any expiry, any notional. It is traded
-    with a dealer under an ISDA master agreement, and you carry that dealer's credit risk unless collateral is posted. There is
-    no central order book. Prices come from dealer quotes, and the spread depends on your dealer and your size.
+    <strong>Listed versus over the counter.</strong> A listed option has a visible order book and a clearing house between buyer and seller. In the US that is the Options Clearing Corporation (OCC), so you carry no credit risk to the other trader. An OTC option, typically FX, can have any strike, expiry or size. You trade it with a dealer, at the dealer's quote, and carry that dealer's credit risk unless collateral is posted.
   </p>
 
   <p>
-    <strong>The FX conventions that surprise people.</strong> A vanilla FX option normally expires at the <em>New York cut</em>:
-    10:00 a.m. New York time. Whether it is in the money is judged on the spot rate at that moment, as set out in the
-    confirmation. Delivery of the currencies is two business days after expiry, so expiry and delivery are different days.
-    Some pairs, especially Asian ones, are also traded to a Tokyo cut. Premium is paid in a stated currency, usually on the
-    spot date, and the same price can be stated several ways. A premium of USD 9,720 on EUR 1,000,000 at a spot of
-    1.0800 is also EUR 9,000, or 0.90% of the EUR notional, or 97.2 USD pips per euro. The convention depends on the pair
-    and the dealer, so agree the quote basis and the premium currency before dealing. The delta you hedge with also depends
-    on those conventions, as covered in <a href="fx-options-quoting-rr-bf.html">FX Options Quoting: Delta, Risk Reversals &amp; Butterflies</a>.
+    <strong>FX conventions.</strong> A plain FX option normally expires at the <em>New York cut</em>, 10:00 a.m. New York time, and the spot rate at that moment decides whether it is in the money. Some pairs, especially Asian ones, also trade to a Tokyo cut. The same premium can be stated several ways: USD 9,720 on EUR 1,000,000 at a spot of 1.0800 is also EUR 9,000, or 0.90% of the EUR amount, or 97.2 USD pips per euro. Agree which one before dealing. Delta depends on the convention too: see <a href="fx-options-quoting-rr-bf.html">FX Options Quoting: Delta, Risk Reversals &amp; Butterflies</a>.
   </p>
 
   <p>
-    <strong>SPX has a settlement trap of its own.</strong> The standard monthly SPX option expires on the third Friday, but
-    its last trading day is the Thursday before, and it settles on a value computed from the <em>opening</em> prices of the
-    index's stocks on Friday. For a day you hold a position you can no longer trade, while the final settlement price is
-    still unknown. The weekly and daily SPXW options settle on the Friday close instead. Always check the contract
-    specification for the exact series; Cboe publishes it. Cash settlement also means there is no early assignment risk on SPX.
+    <strong>SPX has a settlement trap.</strong> The standard monthly option expires on the third Friday but last trades on the Thursday before. It settles on Friday's <em>opening</em> prices, so overnight you hold something you cannot trade. The weekly and daily SPXW options settle on the close instead. Check the specification for your exact series. SPX has no early assignment risk.
   </p>
 
   <p>
-    <strong>What happens on expiry day (US stock and ETF options).</strong> Trading in the standard monthly stock options stops
-    at the close, 4:00 p.m. New York time, on the third Friday (a few minutes later for some ETF options). The OCC then exercises automatically every expiring
-    option that is in the money by $0.01 or more, unless the holder has given contrary instructions. Holders have until
-    about 5:30 p.m. New York time to decide, and brokers usually set an earlier deadline. Sellers are told who has been assigned
-    only after that. Assignments are chosen by a random process at the OCC, which passes them to clearing firms, and
-    your broker then allocates them to customers. A short call that is assigned leaves you short 100 shares a contract; a
-    short put leaves you long 100 shares. The shares settle in the following days.
+    <strong>Expiry day for US stock and ETF options.</strong> Trading in the standard monthly options stops at 4:00 p.m. New York time on the third Friday (a few minutes later for some ETF options). The OCC then exercises every option that is $0.01 or more in the money, unless the holder says otherwise. Holders have until about 5:30 p.m., and brokers usually set an earlier deadline. Only then do sellers learn who has been <strong>assigned</strong>, meaning told to honour the contract. The choice is random. Assignment on a short call leaves you short 100 shares a contract; on a short put it leaves you long 100.
   </p>
   <p>
-    That sequence creates <strong>pin risk</strong>. If the stock closes within pennies of the strike, a seller cannot know
-    whether the option will be exercised, because holders can decide after the close, with after-hours prices in
-    front of them. Hedge as if it will be exercised and you may be wrong; do not hedge and you may hold an
-    unexpected position through the weekend. The simplest defence is not to be short a contract that is close to the strike
-    when trading ends.
+    This creates <strong>pin risk</strong>. If the stock closes within pennies of the strike, a seller cannot know whether the option will be exercised. Hedge and you may be wrong; don't hedge and you may hold shares you did not expect all weekend. The simplest defence is not to be short a contract near the strike when trading ends.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>When the ticket runs out, one of three things happens. For shares, the box of 100 items really arrives at your door and you pay the fixed price. For an index, nothing arrives; the shop just hands you the difference in cash. For currencies, two people swap money. And if you sold the ticket, someone picks your name out of a hat to honour it, and sometimes they do it before the last day.</p>
+    <p>
+    When the voucher runs out, one of three things happens. For shares, the box of 100 really arrives and you pay the fixed price. For an index, the shop just hands you the difference in cash. For currencies, two people swap money. And if you sold the voucher, your name can be picked out of a hat to honour it, sometimes before the last day.
+  </p>
   </div>
 
   <p>
-    <strong>Margin basics.</strong> A long option is paid for in full and there is nothing more to deposit: the most you
-    can lose is the premium, and there are no margin calls on it. A short option is different. You hold an obligation,
-    so the broker asks for a deposit, the margin. For a <em>defined-risk</em> position the margin is normally the worst
-    case. Sell the 105 call and buy the 110 call (a call spread) for a credit of about 0.79 on the model mids, and the most
-    you can lose is the strike gap less the credit: \((5.00 - 0.79) \times 100 \approx \$421\) a contract. For a
-    <em>naked</em> short option the broker uses a formula tied to the underlying's value, and it can raise the requirement
-    when markets move. Two things to keep apart: margin is a lender's minimum, not a measure of your loss, and the biggest losses
-    on short options arrive when margin requirements are rising. Sizing short premium by what the broker will allow is
-    a recipe for trouble, and a later lesson in this series takes it apart.
+    <strong>Margin.</strong> A long option is paid for in full, so the most you can lose is the premium and there are no margin calls. A short option is an obligation, so the broker asks for a deposit. If the loss is capped, the deposit is normally the worst case. For example, sell the 105 call and buy the 110 call for a credit of about 0.79, and the most you can lose is \((5.00 - 0.79) \times 100 \approx \$421\) a contract. For a <em>naked</em> short option, one with no cap, the broker uses a formula and can raise it when markets move. Margin is the lender's minimum. It is not a measure of what you can lose.
   </p>
 
   <p>
-    <strong>Bid, ask and why liquidity matters.</strong> The bid is the highest price someone will pay now and the ask the
-    lowest at which someone will sell. A market order buys at the ask and sells at the bid. Options spreads are often
-    wider than the underlying's, in percentage terms, for three reasons. There are many contracts (every strike and every
-    expiry is a separate market), so liquidity is spread thin. Market makers who quote them must hedge each position and
-    charge for the risk. And low-priced options have a minimum price increment that is large relative to their value. Spreads
-    tend to be tighter for heavily traded underlyings, near the money and at shorter expiries, and wider in thin names, far
-    from the money and in stressed markets. Before trading, look at the spread as a percentage of the mid price, the
-    volume and the open interest (contracts outstanding), and use limit orders rather than market orders.
-    A wide spread is an invitation to be filled badly.
+    <strong>Why option spreads are wide.</strong> Every strike and expiry is a separate market, so trading is spread thin, and market makers charge for hedging and risk. Spreads tend to be tighter in heavily traded names, near the money and at shorter expiries, and wider in thin names, far from the money and in stressed markets. Before trading, check the spread as a percentage of the mid, the volume and the open interest (contracts outstanding). Use limit orders, not market orders.
   </p>
 
   <div class="tl-box pitfall">
@@ -714,17 +624,11 @@
     <div class="tl-box-label">Where the textbook version breaks</div>
     <h3>Contracts that are not quite the textbook contract</h3>
     <p>
-      The payoff diagram assumes a clean contract: 100 shares, a known strike, one expiry price. Real contracts get
-      <strong>adjusted</strong>. When a stock splits, merges or pays a special dividend, the OCC changes the strike and the
-      deliverable, so an adjusted contract can deliver a different number of shares, or shares plus cash, rather than
-      exactly 100 shares. A standard-looking quote on an adjusted series can hide that. Check the deliverable before
-      trading any option the screen marks as adjusted or non-standard.
-    </p>
+    The textbook contract is 100 shares at a known strike. Real ones get <strong>adjusted</strong>. When a stock splits, merges or pays a special dividend, the OCC changes the strike and what is delivered, which may no longer be exactly 100 shares. Check any option the screen marks as adjusted or non-standard.
+  </p>
     <p style="margin-bottom:0">
-      The other break is that "the stock closed above the strike" is not always a profit. A call exercised on the last
-      day settles in shares you must pay for. If the account cannot fund 100 shares a contract, the broker may close the
-      position, and Monday's open can differ from Friday's close.
-    </p>
+    Finishing above the strike is also not always a profit. Exercise means paying for 100 shares a contract. If the account cannot fund them, the broker may close the position, and Monday's open can differ from Friday's close.
+  </p>
   </div>
 
   <!-- WB:options_contract_mechanics:START -->
@@ -736,29 +640,21 @@
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>It actually happened: Cboe, April 1973</h2>
   <p>
-    The standard contract in this lesson is not a law of nature. It was designed, and the date it appeared is known.
+    The standard contract was designed, and we know the date it appeared.
   </p>
 
   <div class="tl-story" id="story-1">
     <div class="tl-story-label">It actually happened</div>
     <h3>The day options became a standard product</h3>
     <p>
-      Before 1973, options in the US were mostly written over the counter. Each one was negotiated individually, with its
-      own strike and expiry, and there was no easy way to sell one before it ended. Buying an option meant finding a
-      writer; getting out meant finding another party willing to take the other side.
-    </p>
+    Before 1973, options in the US were mostly private deals. Each had its own strike and expiry. To buy one you had to find a writer; to get out early you had to find someone else to take your side.
+  </p>
     <p>
-      On 26 April 1973 the Chicago Board Options Exchange opened. It listed calls with fixed strike prices and fixed expiry
-      dates, set the contract size, and cleared its trades through a central clearing house, so that any buyer and any seller could
-      be matched without knowing or trusting each other. According to Cboe, 911 contracts traded on 16 listings that first day.
-      Only calls traded; puts followed in 1977. The Black-Scholes pricing formula was published in the <em>Journal of Political
-      Economy</em> the same year.
-    </p>
+    On 26 April 1973 the Chicago Board Options Exchange opened. It fixed the strikes, the expiry dates and the contract size, and cleared trades through a central clearing house, so buyers and sellers did not have to know or trust each other. According to Cboe, 911 contracts traded on 16 listings that first day. Only calls traded; puts followed in 1977. The Black-Scholes formula was published in the <em>Journal of Political Economy</em> the same year.
+  </p>
     <p style="margin-bottom:0">
-      The standardised voucher is why a retail account can now buy an option in seconds and sell it back the same afternoon.
-      It also explains the plumbing in this lesson: fixed terms, one multiplier, a clearing house that assigns
-      sellers at random, and auto-exercise rules that apply to everyone the same way.
-    </p>
+    It is also where this lesson's rules come from: fixed terms, one multiplier, random assignment and automatic exercise.
+  </p>
   </div>
 
   <div class="tl-chain">
@@ -771,26 +667,13 @@
     <div class="tl-chain-link end"><b>Outcome</b>A tradable market with a visible bid and ask, and a cost to cross it</div>
   </div>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Before 1973 every option was a one-off note between two people, like a hand-written IOU. Nobody else wanted to buy your IOU because they had to read all the small print. Then an exchange made one standard form, with the same box size and the same last days for everyone, and a referee who made sure everyone paid. Once the form was the same, people could swap them easily.</p>
-  </div>
-
   <div class="tl-section-mark"><span>Section 05</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-    Professionals treat contract terms as a checklist before any idea about the view. Before dealing they confirm the
-    underlying, the strike, the expiry <em>and</em> the exact expiry time and settlement series, the multiplier or notional,
-    the style, the settlement type, the quote basis and the premium currency. They look at the spread against the mid, at
-    open interest and at the size shown on the bid and the offer. Market makers earn the spread for taking the other side
-    and for carrying the risk, so a retail trader should assume they will pay about half of it each way.
+    Professionals treat the terms as a checklist before any view: underlying, strike, exact expiry time and series, multiplier, style, settlement and premium currency. Then they look at the spread against the mid, the open interest and the size on offer. Assume you will pay about half the spread each way.
   </p>
   <p>
-    Dealers in FX quote in volatility and convert to a premium for the client's exact conventions. Corporates who
-    hedge with options usually cannot take physical delivery in a hurry, so they choose the cut and the
-    delivery date to match the cash flow. Index traders choose between AM-settled and PM-settled series on purpose, because
-    the extra hours matter. Funds and desks check early-assignment and dividend dates on every short American-style
-    position, and close or roll shorts that are near the money before expiry rather than wait for assignment.
+    Companies that hedge choose the cut and delivery date to match their cash flow. Desks check dividend dates on short American-style options, and close or move shorts near the money before expiry.
   </p>
 
   <div class="tl-box pitfall">
@@ -798,34 +681,23 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where contract mechanics quietly cost money</h3>
     <p>
-      <strong>Reading the quote as the cash cost.</strong> A quote of 2.40 is $240 a contract, not $2.40. Position size is
-      \(p \times m \times n\), and a mistake in \(m\) or \(n\) is a mistake by a factor of 100 or more. The same goes for
-      index options: SPX at 5,000 with a $100 multiplier is a $500,000 notional per contract.
-    </p>
+    <strong>Reading the quote as the cash cost.</strong> A quote of 2.40 is $240 a contract, not $2.40. Position size is \(p \times m \times n\), so a mistake in the multiplier is a mistake by a factor of 100. SPX at 5,000 with a $100 multiplier is $500,000 of index per contract.
+  </p>
     <p>
-      <strong>Buying the cheapest strike because it is cheap.</strong> A low premium does not mean low cost. An option
-      quoted 0.05 / 0.15 has a spread of 100% of its 0.10 mid: buy it and sell it back at the bid, and two thirds of the money is gone.
-      Far out-of-the-money options are almost entirely time value and expire worthless most of the time. Cheap in dollars, expensive in percentage terms.
-    </p>
+    <strong>Buying the cheapest strike because it is cheap.</strong> An option quoted 0.05 / 0.15 has a spread of 100% of its 0.10 mid. Buy it, sell it straight back, and two thirds of the money is gone. Far out-of-the-money options also expire worthless most of the time.
+  </p>
     <p>
-      <strong>Using market orders.</strong> In a thin option a market order fills at the ask, or worse if the ask size is small.
-      Spreads also widen at the open, at the close and when markets are stressed, which is exactly when many people
-      want to trade.
-    </p>
+    <strong>Using market orders.</strong> In a thin option you fill at the ask, or worse. Spreads also widen at the open, at the close and in stressed markets, just when many people want to trade.
+  </p>
     <p>
-      <strong>Exercising early to "capture" intrinsic value.</strong> Exercising a call that still has time value throws the time value away
-      (1.89 a share, $189 a contract, in the example above). Selling the option is usually better.
-    </p>
+    <strong>Exercising early to "capture" intrinsic value.</strong> This throws away the time value ($189 a contract in the example above). Selling the option is usually better.
+  </p>
     <p>
-      <strong>Forgetting the short side can be forced.</strong> Shorts can be assigned early, particularly before dividends and
-      on deep in-the-money options, and at expiry without notice. A short position that is a bit in the money at
-      the close on expiry day can turn into a stock position over the weekend.
-    </p>
+    <strong>Forgetting that a seller can be forced.</strong> You can be assigned early, particularly before dividends and on deep in-the-money options. A short option slightly in the money at the last close can become a stock position over the weekend.
+  </p>
     <p style="margin-bottom:0">
-      <strong>Assuming "listed" means "liquid".</strong> Listed means standardised and cleared, not actively traded. Many listed
-      strikes and expiries trade rarely, and the quote on the screen may be a market maker's wide protective price rather than a
-      price at which size can trade.
-    </p>
+    <strong>Assuming "listed" means "liquid".</strong> Listed means standard and cleared. Many strikes trade rarely, and the quote on the screen may be a wide protective price.
+  </p>
   </div>
 
   <div class="tl-drill">
@@ -844,13 +716,27 @@
   <div class="tl-section-mark"><span>Section 06</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Quotes are per share; trades are per contract.</strong> Multiply by the multiplier (100 for US stock and ETF options, $100 per point for SPX) and by the number of contracts before you decide whether a trade is big.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Premium is intrinsic value plus time value.</strong> Only the time value decays. An out-of-the-money option is all time value, so it needs a move to be worth more than you paid.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Know how it ends before you buy it.</strong> American or European, shares or cash, listed or over the counter, which cut and which series. The settlement terms decide what you hold on Monday.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Get the cost of getting in and out in dollars.</strong> The round trip is the full spread plus fees both ways. Express it as a percentage of the premium and as days of time decay.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Exercise is rarely the way to realise value.</strong> Exercising early discards time value. Selling the option usually pays more, except around dividends or deep in the money.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Margin is not risk.</strong> A broker's requirement for a short option is a lender's minimum. Defined-risk structures have a known worst case; naked shorts do not, and the requirement rises when markets move against you.</span></div>
-    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>Short options can be assigned, early and at expiry.</strong> Pin risk, early assignment before dividends and unexpected shares over a weekend are properties of the contract, not bad luck. Do not hold near-the-money shorts through the close without a plan.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Quotes are per share; trades are per contract.</strong> Multiply by 100 for US stock and ETF options, or $100 per point for SPX, and by the number of contracts.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Premium is intrinsic value plus time value.</strong> Only time value decays, and an out-of-the-money option is all time value.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Know how it ends before you buy it.</strong> American or European, shares or cash, which cut, which series.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Work out the cost of getting in and out in dollars.</strong> It is the full spread plus fees both ways.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Selling usually beats exercising early.</strong> The exceptions are around dividends and deep in the money.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Margin is not risk.</strong> It is a lender's minimum. A naked short has no known worst case, and its margin can rise as the market moves against you.</span>
+  </div>
+    <div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>Short options can be assigned, early and at expiry.</strong> Do not hold near-the-money shorts through the close without a plan.</span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 07</span></div>
@@ -858,67 +744,67 @@
   <details class="tl-quiz">
     <summary>Q1. A US stock option is quoted at 2.40. You buy 3 contracts. How much cash do you pay before fees, and what does the 2.40 refer to?</summary>
     <div class="tl-answer">
-      The 2.40 is the premium per share. Each contract covers 100 shares, so one contract costs 2.40 × 100 = $240 and
-      three cost $720. Forgetting the multiplier is the most common sizing mistake, and it is a mistake by a factor of 100.
-    </div>
+    The 2.40 is the premium per share. Each contract covers 100 shares, so one costs 2.40 × 100 = $240 and three cost $720. Forgetting the multiplier is the most common sizing mistake.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. The stock is at 100 and you own a 105 call with 30 days left. What are its intrinsic value and its time value, and what happens to the time value as expiry approaches?</summary>
     <div class="tl-answer">
-      The call is out of the money, so its intrinsic value is max(100 − 105, 0) = 0. Its whole premium (about 1.13 on the lesson's
-      inputs) is time value. Time value falls to zero at expiry, so unless the stock rises, the option decays towards
-      worthless. If the stock finishes at or below 105 the call expires worthless and the premium is lost.
-    </div>
+    The call is out of the money, so its intrinsic value is max(100 − 105, 0) = 0. Its whole premium (about 1.13 here) is time value, which falls to zero at expiry. If the stock finishes at or below 105, the call expires worthless.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. Your 105 call is worth about 4.89 with the stock at 108 and 30 days left. Should you exercise it to take the 3.00 of intrinsic value?</summary>
     <div class="tl-answer">
-      Usually not. Exercising gives you 3.00 a share of intrinsic value, but selling the option gives about 4.89, because
-      the sale also pays for the time value. Exercising early throws away about 1.89 a share, $189 a contract. The exceptions are
-      an imminent dividend larger than the remaining time value (for calls) and deep in-the-money puts where interest on the
-      strike outweighs time value.
-    </div>
+    Usually not. Exercising gives you 3.00 a share, but selling gives about 4.89, because the buyer also pays for the time value. Exercising throws away about 1.89 a share, or $189 a contract. The exceptions are a call just before a dividend larger than its remaining time value, and some deep in-the-money puts.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. How do a US stock call, an SPX call and a EUR/USD call differ in how they end?</summary>
     <div class="tl-answer">
-      The US stock call is American-style and physically settled: exercise delivers 100 shares per contract against payment
-      of the strike, and a seller can be assigned early. The SPX call is European-style and cash-settled: at expiry you
-      receive (settlement value − strike) × $100, no shares move, and there is no early assignment. The EUR/USD call is
-      over the counter, usually European, expires at the 10:00 New York cut and delivers the currencies two business days
-      later (unless the parties agree to net-settle in cash).
-    </div>
+    The US stock call is American-style and settles in shares, 100 per contract, and a seller can be assigned early. The SPX call is European-style and settles in cash, (settlement value − strike) × $100, with no early assignment. The EUR/USD call is over the counter and usually European. It expires at the 10:00 New York cut and delivers the currencies two business days later, unless both sides agree to settle in cash.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. An option is quoted 0.90 / 1.30 on a 1.10 mid. What does buying one contract and selling it straight back cost before fees, and why is that a more serious problem than it looks?</summary>
     <div class="tl-answer">
-      The spread is 0.40, so one contract costs 0.40 × 100 = $40 to round-trip before fees, which is 36% of the mid
-      price. At a delta of about 0.27 the stock would have to rise about $1.55 for you to get back to even, and the
-      0.40 is about 9.8 days of time decay on a theta of 0.0407. The problem is that the cost is paid before any view has had a chance
-      to be right, and it recurs every time you enter and exit.
-    </div>
+    The spread is 0.40, so one contract costs 0.40 × 100 = $40, or 36% of the mid. That is about 9.8 days of time decay on the lesson's theta of 0.0407. With fees, at a delta of about 0.27, the stock would have to rise about $1.55 to get you back to even. You pay this before your view has had a chance to be right, and again on every trade.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q6. You are short a US stock call that finishes expiry day $0.05 in the money. What happens, and why is "I'll just see what happens" a poor plan?</summary>
     <div class="tl-answer">
-      The OCC automatically exercises options in the money by $0.01 or more unless the holder gives contrary instructions,
-      and holders can decide until about 5:30 p.m. New York time, after the close, with after-hours prices in front of them. You will not
-      know whether you have been assigned until after the market has shut. If assigned, you are short 100 shares per contract
-      over the weekend. That unhedgeable uncertainty is pin risk. Buying the contract back before the close removes it.
-    </div>
+    The OCC exercises it automatically unless the holder says otherwise, and the holder can decide until about 5:30 p.m. New York time, after the close. So you will not know whether you have been assigned until the market has shut. If you have, you are short 100 shares per contract over the weekend. This is pin risk, and buying the contract back before the close removes it.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Options Clearing Corporation, <em>Characteristics and Risks of Standardized Options</em> — the disclosure document US brokers must give option customers; it sets out contract terms, exercise and assignment, and the risks of buying and selling options.</li>
-    <li>Cboe, <a href="https://ww2.cboe.com/tradable_products/sp_500/spx_options/specifications">SPX Options Product Specification</a> — the official contract terms for SPX and SPXW, including the multiplier, European style, cash settlement and the difference between AM and PM settlement.</li>
-    <li>Cboe, <a href="https://ir.cboe.com/news/news-details/2013/CBOE-Releases-40th-Anniversary-Video-04-19-2013/default.aspx">"CBOE Releases 40th Anniversary Video"</a>, 19 April 2013 — the 26 April 1973 opening-day figure of 911 contracts on 16 listings.</li>
-    <li>Fischer Black and Myron Scholes, <em>"The Pricing of Options and Corporate Liabilities"</em>, Journal of Political Economy 81(3), 1973 — the pricing formula behind the model values used here.</li>
-    <li>Robert C. Merton, <em>"Theory of Rational Option Pricing"</em>, Bell Journal of Economics and Management Science 4(1), 1973 — including the result that an American call on a non-dividend-paying stock should not be exercised early.</li>
-    <li>John C. Hull, <em>Options, Futures, and Other Derivatives</em>, Pearson, many editions — the standard textbook treatment of option terms, early exercise and margin.</li>
-    <li>Sheldon Natenberg, <em>Option Volatility and Pricing</em>, McGraw-Hill, 2nd ed. 2014 — a practitioner's guide to how options are quoted and traded.</li>
-    <li>Uwe Wystup, <em>FX Options and Structured Products</em>, Wiley, 2nd ed. 2017 — FX option conventions: premium styles, delta types, expiry cuts and delivery.</li>
+    <li>
+    Options Clearing Corporation, <em>Characteristics and Risks of Standardized Options</em>: the disclosure document US brokers must give option customers.
+  </li>
+    <li>
+    Cboe, <a href="https://ww2.cboe.com/tradable_products/sp_500/spx_options/specifications">SPX Options Product Specification</a>: the official terms for SPX and SPXW, including AM and PM settlement.
+  </li>
+    <li>
+    Cboe, <a href="https://ir.cboe.com/news/news-details/2013/CBOE-Releases-40th-Anniversary-Video-04-19-2013/default.aspx">"CBOE Releases 40th Anniversary Video"</a>, 19 April 2013: the opening-day figure of 911 contracts on 16 listings.
+  </li>
+    <li>
+    Fischer Black and Myron Scholes, <em>"The Pricing of Options and Corporate Liabilities"</em>, Journal of Political Economy 81(3), 1973: the formula behind the model values here.
+  </li>
+    <li>
+    Robert C. Merton, <em>"Theory of Rational Option Pricing"</em>, Bell Journal of Economics and Management Science 4(1), 1973: includes the early-exercise result.
+  </li>
+    <li>
+    John C. Hull, <em>Options, Futures, and Other Derivatives</em>, Pearson, many editions: the standard textbook.
+  </li>
+    <li>
+    Sheldon Natenberg, <em>Option Volatility and Pricing</em>, McGraw-Hill, 2nd ed. 2014: how options are quoted and traded in practice.
+  </li>
+    <li>
+    Uwe Wystup, <em>FX Options and Structured Products</em>, Wiley, 2nd ed. 2017: FX option conventions.
+  </li>
   </ul>
   </details>
 

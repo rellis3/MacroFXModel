@@ -17,13 +17,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Graph Theory &amp; Networks 2 of 3</div>
   <h1 class="tl-title">Correlation Networks &amp; Minimum Spanning Trees</h1>
-  <p class="tl-dek">A correlation matrix for even a modest basket is a wall of numbers nobody can eyeball. Turn it into a distance graph and prune it down to its minimum spanning tree, and the basket's clustering structure — who's really close to whom — becomes a picture instead of a table.</p>
+  <p class="tl-dek">
+    A correlation table for even a small basket is a wall of numbers. Turn it into distances, keep only the links you need, and you get a simple picture of who is close to whom.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT — background theory<!-- DESK:START -->; desk verdicts quoted where tested<!-- DESK:END --></span>
-    <span>~24 min read</span>
+    <span>~18 min read</span>
     <span>Prereqs: Graph Theory Fundamentals &amp; Centrality Measures</span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -38,13 +39,25 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>A correlation coefficient isn't a distance — high correlation should mean "close," but correlation runs the wrong way for that (1 = identical, -1 = opposite), so it needs a transform before it can be used as an edge weight in a network.</li>
-      <li>Mantegna's (1999) transform \(d_{ij}=\sqrt{2(1-\rho_{ij})}\) fixes this: perfectly correlated pairs get distance 0, uncorrelated pairs get distance \(\sqrt{2}\), perfectly anti-correlated pairs get the maximum distance 2.</li>
-      <li>The Minimum Spanning Tree (MST) is the subgraph that connects every node using the least total edge weight, with no cycles — built conceptually via Kruskal's algorithm (sort edges by distance, add the shortest one that doesn't close a loop, repeat) or Prim's (grow one connected tree outward, always adding the nearest unconnected node).</li>
-      <li>A worked 5-node example computes all 10 pairwise distances from a plausible correlation matrix, runs Kruskal's algorithm by hand, and produces a 4-edge backbone tree that reveals a hub-and-outlier structure a raw correlation table doesn't show at a glance.</li>
-      <li>Mantegna's original 1999 application was a basket of Dow Jones equities; applying the same transform to FX/cross-asset baskets is a natural extension<!-- DESK:START -->, not one this repo has tested or validated — that's stated plainly throughout this lesson<!-- DESK:END -->.</li>
-      <li>PCA and the MST are different lenses on the exact same correlation matrix: PCA collapses it into a handful of ranked, orthogonal factors; the MST keeps every pairwise relationship intact as a sparse graph — the two aren't competitors, they show different things.</li>
-      <li><strong>Real-world episode:</strong> in March 2020's dash for cash, investors sold even Treasuries and gold, correlations converged, and every distance in the tree shrank at once.<!-- DESK:START --> On this desk, a day when every index falls is followed by a wider week (<code>breadth-all-down</code>, VALIDATED, range only), not by a predictable direction.<!-- DESK:END --></li>
+      <li>
+    Correlation is not a distance. It runs the wrong way: 1 means identical and -1 means opposite.
+  </li>
+      <li>
+    Mantegna's (1999) formula \(d_{ij}=\sqrt{2(1-\rho_{ij})}\) fixes that. Identical pairs get 0, unrelated pairs \(\sqrt{2}\), and perfect opposites 2, the maximum.
+  </li>
+      <li>
+    The <strong>Minimum Spanning Tree (MST)</strong> joins every instrument with the least total distance and no loops. Kruskal's and Prim's algorithms both build it.
+  </li>
+      <li>
+    In the worked example, 5 currencies and 10 distances shrink to 4 links. EUR is the hub and JPY is the outlier.
+  </li>
+      <li>
+    Mantegna tested this on Dow Jones stocks. Using it on currencies is a natural extension<!-- DESK:START -->, not something this repo has tested or validated<!-- DESK:END -->.
+  </li>
+      
+      <li>
+    <strong>Real-world episode:</strong> in March 2020's dash for cash, investors sold even Treasuries and gold, correlations rose, and every distance shrank at once.<!-- DESK:START --> On this desk, a day when every index falls is followed by a wider week (<code>breadth-all-down</code>, VALIDATED, range only), not by a predictable direction.<!-- DESK:END -->
+  </li>
     </ul>
   </div>
 
@@ -124,28 +137,10 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    The <a href="pca-factors.html">PCA lesson</a> in this curriculum
-    summarizes a whole correlation matrix at once — one number,
-    \(\text{EVR}_1\), for "how much of the basket is really one trade." The
-    <a href="cointegration.html">cointegration lesson</a> tests exactly one
-    pair at a time for whether their spread has an actual equilibrium.
-    Between those two — "the whole basket" and "one specific pair" — sits a
-    genuinely useful third view: the whole basket's <em>pairwise structure</em>,
-    all at once, but kept as individual relationships rather than compressed
-    into factors. A correlation heatmap technically contains this
-    information already, but a table of \(N(N-1)/2\) numbers is not
-    something a human reads and immediately understands. Turning that same
-    matrix into a graph — and then pruning the graph down to its essential
-    backbone — is the standard fix, and it's exactly what this lesson builds.
+    The <a href="pca-factors.html">PCA lesson</a> sums up a whole correlation matrix in a few factors. The <a href="cointegration.html">cointegration lesson</a> tests one pair at a time. This lesson sits between them: it shows how all the pairs in a basket fit together. The table already holds that information, but \(N\) instruments give \(N(N-1)/2\) numbers, and nobody can read a pattern in that. A graph with only the key links is something you can see.
   </p>
   <p>
-    This is the second of three lessons in this new category. The previous
-    lesson, <a href="graph-theory-centrality.html">Graph Theory Fundamentals
-    &amp; Centrality Measures</a>, built the vocabulary (graphs, adjacency
-    matrices, "which node matters") this lesson needs. This lesson applies
-    that vocabulary to a correlation matrix specifically, and needs one new
-    idea on top: how to turn a correlation (a similarity) into a distance,
-    and how to extract a graph's "skeleton" — the Minimum Spanning Tree.
+    The previous lesson, <a href="graph-theory-centrality.html">Graph Theory Fundamentals &amp; Centrality Measures</a>, covered nodes (the points), edges (the links between them) and hubs. Here we need two new steps: turn a correlation into a distance, then find the graph's skeleton.
   </p>
 
   <div class="tl-box intuition">
@@ -153,29 +148,11 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>Building the cheapest road network that still reaches every town</h3>
     <p>
-      Imagine a country planner given a map of towns and the cost of
-      building a road directly between any two of them, and told: connect
-      every town to the network, somehow, for the least total construction
-      cost. You don't need every possible road — that would be enormously
-      wasteful, most towns only need to reach the network once, not by every
-      possible route. What you actually want is the cheapest possible set of
-      roads that still lets you get from any town to any other (possibly via
-      a few hops), with absolutely no redundant loops, since any loop is, by
-      definition, at least one road too many. That specific object — the
-      lowest-total-weight way to connect every node with no cycles — is a
-      <strong>Minimum Spanning Tree</strong>.
-    </p>
+    A planner has a map of towns and the cost of a road between any two. The job is to connect every town as cheaply as possible. You don't need every road. You need the cheapest set that still lets you get from any town to any other, perhaps through others on the way. There should be no loops, because a loop always contains one road too many. That cheapest set is a <strong>Minimum Spanning Tree</strong>.
+  </p>
     <p>
-      Now replace "towns" with financial instruments and "road cost" with
-      "how far apart two instruments' price behavior is" (built from their
-      correlation), and the same construction answers a market-structure
-      question: which pairs are the tightest, most direct links in the whole
-      basket, and how do smaller clusters connect to the rest of the basket
-      through the fewest, cheapest bridges? The MST doesn't throw away
-      information carelessly — it keeps exactly the \(N-1\) edges (for
-      \(N\) instruments) that are individually most essential, in the sense
-      that no cheaper way exists to keep the whole basket connected.
-    </p>
+    Now swap towns for instruments, and road cost for how differently two instruments move. The tree shows the tightest links in the basket and how the clusters join up. For \(N\) instruments it keeps exactly \(N-1\) links.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 02</span></div>
@@ -204,115 +181,52 @@
 
   <h3>Step 1 — turning a correlation into a distance</h3>
   <p>
-    A correlation coefficient \(\rho_{ij} \in [-1, 1]\) measures similarity,
-    not distance — and it runs backwards from what a graph edge weight
-    needs. In a graph, a small edge weight should mean "close" or "strongly
-    linked"; but the most similar pair (perfectly correlated, \(\rho=1\))
-    has the <em>largest</em> possible correlation value, and the least
-    similar, most oppositely-behaving pair (\(\rho=-1\)) has the smallest.
-    Using raw correlation directly as a graph distance would have highly
-    correlated pairs registering as "far apart" — backwards.
+    A correlation \(\rho_{ij}\) measures how alike instruments \(i\) and \(j\) are. In a graph, a small number on a link should mean "close". But the most alike pair has the <em>largest</em> correlation. Used directly, close pairs would look far apart.
   </p>
   <p>
-    Rosario Mantegna's widely used fix (1999), developed for a basket of
-    equities, is a specific transform turning correlation into a proper
-    metric distance:
+    Rosario Mantegna's 1999 formula, first used on stocks, fixes the direction:
   </p>
   <div class="tl-math">\[ d_{ij} = \sqrt{2(1-\rho_{ij})} \]</div>
-  <div class="tl-formula-parts">
-    <div class="tl-fp blue">
-      <div class="tl-fp-term">ρ_ij</div>
-      <div class="tl-fp-name">Correlation</div>
-      <div class="tl-fp-desc">How similarly instruments i and j move, from -1 to 1</div>
-    </div>
-    <div class="tl-fp amber">
-      <div class="tl-fp-term">1 − ρ_ij</div>
-      <div class="tl-fp-name">Dissimilarity</div>
-      <div class="tl-fp-desc">Flips the direction — 0 when perfectly correlated, 2 when perfectly anti-correlated</div>
-    </div>
-    <div class="tl-fp purple">
-      <div class="tl-fp-term">d_ij</div>
-      <div class="tl-fp-name">The distance</div>
-      <div class="tl-fp-desc">A proper metric: 0 (identical) to 2 (perfectly opposite), √2 when uncorrelated</div>
-    </div>
-  </div>
+  
   <p>
-    Read this in three checkpoints. When \(\rho_{ij}=1\) (perfectly
-    correlated), \(d_{ij}=\sqrt{2(1-1)}=0\) — identical behavior means zero
-    distance, exactly as a distance metric should behave. When
-    \(\rho_{ij}=0\) (uncorrelated), \(d_{ij}=\sqrt{2}\approx1.414\) — the
-    natural "neutral" distance. When \(\rho_{ij}=-1\) (perfectly
-    anti-correlated), \(d_{ij}=\sqrt{2(1-(-1))}=\sqrt{4}=2\) — the maximum
-    possible distance, since moving in perfect opposition is, in this
-    metric, as "far apart" as two series can be. The \(\sqrt{2(1-\rho)}\)
-    form specifically is a proper metric (it satisfies the triangle
-    inequality, unlike some simpler transforms such as \(1-\rho\) alone) —
-    a technical requirement for the shortest-path and spanning-tree
-    machinery below to behave the way graph theory expects.
+    Check three points. Perfect correlation (\(\rho_{ij}=1\)) gives \(d_{ij}=0\). No correlation (\(\rho_{ij}=0\)) gives \(\sqrt{2}\approx1.414\). Perfect opposites (\(\rho_{ij}=-1\)) give \(\sqrt{4}=2\), the furthest apart two series can be. The square root makes it a proper distance: going from A to B directly is never longer than going through C (the "triangle inequality"). Plain \(1-\rho\) does not always obey that.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Correlation says "how alike," but a distance needs to say "how far apart" — and those point in opposite directions. Two instruments moving in perfect lockstep should be zero distance apart, not the maximum. Mantegna's formula just flips the direction: identical behavior becomes distance zero, and the more oppositely two things move, the further apart the formula puts them.</p>
-  </div>
 
   <h3>Step 2 — the distance matrix becomes a complete graph</h3>
   <p>
-    Compute \(d_{ij}\) for every pair of \(N\) instruments and the result is
-    a complete graph: every node connects to every other node (there's
-    always some distance between any two correlations), with \(N(N-1)/2\)
-    total edges. This is the same adjacency-matrix idea from the previous
-    lesson, just built from distances instead of raw connection strengths —
-    a fully-connected graph on which "closeness" is well-defined but which is
-    still too dense, at this point, to read as a picture. A 20-instrument
-    basket has 190 edges; nobody looks at that and sees a clean clustering
-    structure. The next step's job is pruning it down to what actually
-    matters.
+    Work out \(d_{ij}\) for every pair and you have a <strong>complete graph</strong>: everything is linked to everything. Twenty instruments give 190 links. That is a map with every possible road drawn on it, and nobody can read it. The next step cuts it down.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Once you've computed how far apart every single pair is, you technically have a map connecting everyone to everyone — but a map with every possible road drawn on it is just a mess of crossed lines, not something a person can actually read. The next step is figuring out which handful of roads you truly need.</p>
-  </div>
 
   <h3>Step 3 — the Minimum Spanning Tree</h3>
   <p>
-    A <strong>spanning tree</strong> of a connected graph with \(N\) nodes is
-    any subgraph that (a) touches every node, (b) contains no cycles, and
-    (c) is therefore built from exactly \(N-1\) edges — the minimum number
-    that can still connect \(N\) nodes at all. Many different spanning trees
-    exist for a given graph (many different choices of which \(N-1\) edges
-    to keep); the <strong>Minimum Spanning Tree</strong> is specifically the
-    one whose edges sum to the lowest total weight.
+    A <strong>spanning tree</strong> touches every node and has no loops, so it has exactly \(N-1\) edges. There are many ways to choose them. The <strong>Minimum Spanning Tree</strong> is the choice with the smallest total distance.
   </p>
   <p>
-    Two classical algorithms build it, both provably optimal, differing only
-    in how they search:
+    Two classic methods find it.
   </p>
   <div class="tl-compare">
     <div class="tl-compare-card blue">
       <h4>Kruskal's algorithm</h4>
-      <p>Sort every edge in the graph by weight, ascending. Walk down the sorted list and add each edge to the growing tree <em>unless</em> it would close a cycle (i.e., unless both its endpoints are already connected to each other through edges already added) — in which case skip it and move to the next. Stop once \(N-1\) edges have been added. Simple to run by hand on a small graph, and the algorithm this lesson's worked example uses.</p>
+      <p>
+    List every link from shortest to longest. Go down the list and add each one, <em>unless</em> it would close a loop, meaning its two ends are already connected. In that case skip it. Stop when you have \(N-1\) links. This is easy to do by hand, and the worked example uses it.
+  </p>
     </div>
     <div class="tl-compare-card purple">
       <h4>Prim's algorithm</h4>
-      <p>Start from any single node as a one-node "tree." Repeatedly find the shortest edge connecting a node already in the tree to any node not yet in it, and add that node and edge. Stop once every node has joined. Grows outward from a single seed rather than sorting the whole edge list up front — often preferred computationally for dense graphs.</p>
+      <p>
+    Start from any one node. Find the shortest link from your tree to a node not yet in it, and add it. Repeat until every node has joined. This often runs faster when a graph has very many links.
+  </p>
     </div>
   </div>
   <p>
-    Both are <strong>greedy algorithms</strong> — at each step they make the
-    locally cheapest choice available, never revisiting or reconsidering a
-    prior choice — and both are mathematically guaranteed to find the true
-    global minimum-weight spanning tree, not merely a good one. That
-    guarantee (formalized by the "cut property" of matroid theory) is what
-    makes MST construction one of the cleanest results in combinatorial
-    optimization: unlike most greedy heuristics, greedy is provably optimal
-    here.
+    Both are <strong>greedy</strong>: they take the cheapest option at each step and never go back. Greedy methods often miss the best answer. Here they are proven to find it.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>A minimum spanning tree is the cheapest possible set of roads that still lets you drive from any town to any other, with zero wasted loops. Kruskal's way of building it is simple: always grab the cheapest road left on the list, unless it would just create a loop between towns you can already reach each other from — in which case skip it and move to the next cheapest.</p>
+    <p>
+    You want the cheapest roads that still join every town. Keep taking the cheapest road left on the list. If it only joins towns that can already reach each other, skip it. Stop when every town is connected.
+  </p>
   </div>
 
   <div class="tl-symbols"><table>
@@ -330,9 +244,8 @@
     <div class="tl-box-label">Worked example</div>
     <h3>Five FX pairs, ten distances, one 4-edge backbone</h3>
     <p>
-      Take five instruments — EUR, GBP, CHF, JPY, AUD — with a plausible
-      (not measured from live data) pairwise correlation matrix:
-    </p>
+    Take EUR, GBP, CHF, JPY and AUD, with these correlations. They are plausible, not measured from live data:
+  </p>
     <div class="tl-math">
       \[
       \begin{array}{c|ccccc}
@@ -346,10 +259,8 @@
       \]
     </div>
     <p>
-      Applying \(d_{ij}=\sqrt{2(1-\rho_{ij})}\) to each off-diagonal entry
-      gives the ten pairwise distances, sorted ascending for Kruskal's
-      algorithm:
-    </p>
+    Apply \(d_{ij}=\sqrt{2(1-\rho_{ij})}\) to each pair and sort the ten distances from shortest to longest:
+  </p>
     <div class="tl-math">
       \[
       \begin{array}{lc}
@@ -367,30 +278,11 @@
       \]
     </div>
     <p>
-      Running Kruskal's algorithm: add <strong>EUR–GBP (0.63)</strong> — the
-      shortest edge, no cycle risk yet. Add <strong>EUR–CHF (0.77)</strong> —
-      next shortest, connects CHF into the growing {EUR, GBP} component.
-      <strong>GBP–CHF (0.89)</strong> is next in sorted order but both
-      endpoints are already in the same component (adding it would close the
-      EUR-GBP-CHF triangle into a cycle) — skip it. Add
-      <strong>EUR–AUD (1.00)</strong> — connects AUD into the main component.
-      <strong>GBP–AUD (1.05)</strong> is skipped for the same reason as
-      GBP–CHF (cycle). Add <strong>JPY–AUD (1.10)</strong> — connects the
-      last remaining node, JPY, into the tree. That's 4 edges for 5 nodes —
-      done.
-    </p>
+    Now run Kruskal's algorithm down the list. Add <strong>EUR–GBP (0.63)</strong>. Add <strong>EUR–CHF (0.77)</strong>. Skip <strong>GBP–CHF (0.89)</strong>: both already connect through EUR, so it would close a loop. Add <strong>EUR–AUD (1.00)</strong>. Skip <strong>GBP–AUD (1.05)</strong> for the same reason. Add <strong>JPY–AUD (1.10)</strong>. All five nodes are joined by 4 links, so stop.
+  </p>
     <p>
-      The resulting MST: EUR–GBP, EUR–CHF, EUR–AUD, and JPY–AUD, total
-      weight \(0.63+0.77+1.00+1.10=3.50\). Read as a picture rather than a
-      list, this says something the correlation table alone didn't make
-      obvious at a glance: EUR is the structural hub of this basket (three
-      of the four MST edges touch it), and JPY — the instrument correlated
-      most weakly with everything else — doesn't connect to the hub
-      directly at all; it attaches through its single closest relationship,
-      AUD, which happens to be its least-weak link into the rest of the
-      basket. The backbone reveals a hub-and-outlier shape that a same-sized
-      table of ten numbers doesn't visually deliver on its own.
-    </p>
+    The total distance is \(0.63+0.77+1.00+1.10=3.50\). The picture shows something the table hid. EUR is the hub: three of the four links touch it. JPY, weakly correlated with everything, does not reach the hub directly. It hangs off AUD, its closest relationship, so it is the outlier.
+  </p>
   </div>
 
   <div class="tl-box example">
@@ -398,12 +290,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>Recompute two of the MST's edge distances, live</h3>
     <p>
-      Starts on the worked example's EUR&ndash;GBP and EUR&ndash;CHF
-      correlations. Change either \(\rho\) and its distance
-      \(d=\sqrt{2(1-\rho)}\) recalculates instantly, so you can see how much
-      a correlation has to move before Kruskal's algorithm would pick the
-      other edge first.
-    </p>
+    It starts on the worked example's EUR&ndash;GBP and EUR&ndash;CHF correlations. Change either \(\rho\) and its distance updates, along with which link Kruskal's algorithm would take first.
+  </p>
     <div class="tl-predict" data-answer="1.10" data-tol="0.05" data-unit="">
       <div class="tl-predict-q"><strong>Predict first.</strong> The EUR&ndash;GBP correlation is 0.80 and its distance is 0.63. If that correlation halved to 0.40, would the distance double to about 1.26? Write down the distance you expect, then type 0.40 into the first field below to check it.</div>
       <div class="tl-predict-reveal"><p><strong>1.10, not 1.26.</strong> \(d=\sqrt{2(1-0.40)}=\sqrt{1.2}\approx1.10\). Halving the correlation tripled \(1-\rho\), from 0.2 to 0.6, but the square root turns that into a rise of about 1.73 times in distance. The transform is curved, not straight. Now try 0.90: the distance falls to 0.45, which is what forced selling did to every edge in March 2020.</p></div>
@@ -446,7 +334,9 @@
   </div>
 
   <div class="tl-chart">
-    <div class="tl-chart-label">The full distance graph (faint) with its 4-edge minimum spanning tree (bold green) highlighted</div>
+    <div class="tl-chart-label">
+    The full distance graph (faint) with its 4-edge minimum spanning tree (bold green)
+  </div>
     <svg viewBox="0 0 640 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Five nodes — EUR, GBP, CHF, JPY, AUD — with all ten pairwise distance edges drawn faintly, and the four minimum spanning tree edges (EUR-GBP, EUR-CHF, EUR-AUD, JPY-AUD) highlighted in bold green with their distances labeled, showing EUR as a structural hub and JPY attached only through AUD">
       <line x1="320" y1="60" x2="130" y2="330" style="stroke:var(--text3);stroke-width:1.5;opacity:.35"/>
       <line x1="150" y1="150" x2="490" y2="150" style="stroke:var(--text3);stroke-width:1.5;opacity:.35"/>
@@ -486,35 +376,17 @@
       <span><i style="background:var(--amber)"></i>JPY — the outlier, reached only through AUD</span>
     </div>
     <div class="tl-chart-caption">
-      All 10 pairwise distances exist (faint gray lines) since this started
-      as a complete graph, but only 4 of them — the green tree — are needed
-      to connect all five nodes at minimum total distance. EUR sits at the
-      hub of three of the four tree edges; JPY, weakly correlated with
-      everything, connects to the tree through its single least-bad
-      relationship (AUD) rather than joining the hub directly.
-    </div>
+    All 10 distances are drawn as faint grey lines. Only the 4 green ones are needed to join all five currencies at the smallest total distance. EUR is the hub, on three of the four. JPY joins only through AUD.
+  </div>
   </div>
 
   <div class="tl-box scenario">
     <div class="tl-icon-badge amber">🎯</div>
     <div class="tl-box-label">A named scenario</div>
-    <h3>Spotting redundant risk before adding a sixth pair</h3>
+    <h3>Spotting redundant risk before adding another currency</h3>
     <p>
-      Suppose a discretionary desk already holds positions sized around
-      EUR, GBP, CHF, and AUD, and is considering adding JPY as a fifth,
-      "diversifying" instrument. The MST gives a fast, honest read: JPY's
-      only path into this basket's backbone is a single, comparatively long
-      edge through AUD (distance 1.10 — the longest edge kept in the
-      whole tree) — meaning JPY is indeed the basket's most genuinely
-      distinct instrument, its closest relationship to anything else in the
-      book is still fairly weak. That's a legitimate diversification
-      argument, and exactly the kind of structural read an MST is built to
-      surface quickly. It is <em>not</em>, on its own, evidence that adding
-      JPY improves risk-adjusted returns — that still requires testing the
-      actual combined book's performance, with costs, the same as any other
-      change to a strategy in this curriculum's house discipline. A backbone
-      picture tells you about structure; it does not replace a backtest.
-    </p>
+    A desk already holds EUR, GBP, CHF and AUD and wants to add JPY to diversify. The tree gives a quick read: JPY joins through a single link of 1.10, the longest in the tree. So it is the most distinct instrument here, and that is a fair argument for diversification. It is <em>not</em> evidence that adding JPY improves risk-adjusted returns. For that you still have to test the combined book, with costs. A picture of structure does not replace a backtest.
+  </p>
   </div>
 
   <!-- WB:correlation_networks_mst:START -->
@@ -530,25 +402,14 @@
     <div class="tl-story-label">It actually happened</div>
     <h3>When every distance in the tree shrank at once</h3>
     <p>
-      As COVID-19 spread in late February and March 2020, the outlook for earnings, credit and funding collapsed at
-      the same time. The S&amp;P 500 fell about a third from its February peak to its low on 23 March, and the VIX
-      closed at a record 82.69 on 16 March. Up to that point it looked like an ordinary, if violent, risk-off move.
-    </p>
+    As COVID-19 spread in late February and March 2020, the outlook for earnings, credit and funding collapsed together. The S&amp;P 500 fell about a third from its February peak to its low on 23 March, and the VIX closed at a record 82.69 on 16 March. At first it looked like an ordinary, if violent, flight from risk.
+  </p>
     <p>
-      Then the selling spread to the assets meant to hedge it. Leveraged funds faced margin calls and investors pulled
-      money out, and both needed cash, preferably dollars, immediately. So they sold what could still be sold, and that
-      included US Treasuries and gold. For several days in mid-March, long Treasury yields <em>rose</em> while equities
-      fell, gold fell alongside stocks, and the dollar surged. The Federal Reserve cut rates to zero on 15 March, bought
-      Treasuries in very large amounts, widened its dollar swap lines with other central banks, and on 23 March made its
-      asset purchases open-ended. Only after that did the old relationships start to come back.
-    </p>
+    Then the selling spread to the assets meant to protect people. Leveraged funds faced margin calls and investors pulled money out. Everyone needed cash, preferably dollars, so they sold what could still be sold, including US Treasuries and gold. For several days in mid-March long Treasury yields <em>rose</em> while equities fell, gold fell with stocks, and the dollar surged. The Federal Reserve cut rates to zero on 15 March, bought Treasuries in very large amounts, widened its dollar swap lines, and on 23 March made its purchases open-ended. Only then did the old relationships start to return.
+  </p>
     <p style="margin-bottom:0">
-      Put that through Step 1. As pairwise \(\rho_{ij}\) climbs toward 1, every
-      \(d_{ij}=\sqrt{2(1-\rho_{ij})}\) shrinks toward 0. Take the worked example's five currencies: if every correlation
-      had gone to 0.9, every distance would be \(\sqrt{0.2}\approx0.45\), shorter than the tightest calm-market edge,
-      EUR–GBP at 0.63. The hub-and-outlier shape would be gone. The nodes a calm tree kept far away, the diversifiers,
-      are the ones that moved in, at exactly the moment the book needed them to stay away.
-    </p>
+    Put that through the formula. As every \(\rho_{ij}\) climbs towards 1, every \(d_{ij}\) shrinks towards 0. If every correlation in the worked example went to 0.9, every distance would be \(\sqrt{0.2}\approx0.45\), shorter than EUR–GBP's 0.63, the tightest link in the calm tree. The hub and the outlier would be gone. The diversifiers moved in exactly when the book needed them to stay away.
+  </p>
   </div>
 
   <div class="tl-chain">
@@ -563,17 +424,12 @@
     <div class="tl-chain-link end"><b>Federal Reserve</b>Forced to cut to zero, buy Treasuries and open dollar swap lines before relationships return</div>
   </div>
   <p>
-    The link marked ★ is this lesson's concept: the distance transform and the tree built on it, which in a forced-sale
-    regime report one cluster where the calm-window tree showed a hub, branches and an outlier.
+    The ★ link is this lesson. In forced selling the tree shows one cluster, where the calm tree showed a hub, branches and an outlier.
   </p>
 
   <h3>Where the textbook version breaks</h3>
   <p>
-    The MST is built from one correlation matrix estimated over a trailing window, so it quietly assumes those
-    correlations hold until the window rolls on. In March 2020 the co-movement came from a common need, cash, that
-    hit every asset in the same week. That is a regime change faster than any window can track. A tree built on
-    January's data described a market that no longer existed by mid-March. This is the "treating the MST as fixed"
-    pitfall in Section 04, shown at full size.
+    The tree is built from correlations over a past window, so it assumes they still hold. In March 2020 everyone needed the same thing, cash, in the same week. No window can keep up with a change that fast. A tree built on January's data described a market that no longer existed by mid-March. This is the "treating the tree as fixed" pitfall in Section 04, at full size.
   </p>
 
   <!-- DESK:START -->
@@ -603,44 +459,36 @@
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>How practitioners actually use this — and where it comes from</h2>
   <p>
-    Mantegna introduced this exact distance transform and MST construction
-    in 1999, applied to a basket of stocks in the Dow Jones Industrial
-    Average, to show that the resulting tree recovers economically sensible
-    industry clusters (technology stocks clustering together, financials
-    clustering together) purely from price-correlation structure, with no
-    industry labels fed in as input — the tree "discovers" sector structure.
-    That result, and the broader "econophysics" literature that followed it,
-    is specifically an <strong>equities</strong> result. Applying the same
-    machinery to an FX or cross-asset basket — as this lesson's worked
-    example does — is a natural, structurally sound extension (currencies
-    correlate, correlation can be turned into a distance, a distance graph
-    can be pruned to an MST regardless of asset class), but it is a
-    <strong>different application than the one Mantegna tested</strong><!-- DESK:START -->, and
-    this repo has not validated whether an FX/cross-asset MST recovers
-    anything as clean or as tradeable as the equity-sector result<!-- DESK:END -->. Treat the
-    FX framing here as a plausible hypothesis worth building carefully, not
-    as a proven technique simply because the underlying math is sound.
+    In 1999 Mantegna built this tree from stocks in the Dow Jones Industrial Average. Technology stocks grouped together and so did financials, although the method was never told which industry a stock was in. That is an <strong>equities</strong> result. The maths works on any correlations, so using it on currencies is a natural extension, but it is <strong>not what Mantegna tested</strong><!-- DESK:START -->, and this repo has not validated whether an FX or cross-asset tree shows anything as clean or as tradeable<!-- DESK:END -->. Treat the FX version as a hypothesis, not a proven technique.
   </p>
   <div class="tl-icard-grid">
     <div class="tl-icard">
       <div class="tl-icon-badge blue">🌳</div>
       <h4>Hierarchical clustering visualization</h4>
-      <p>The MST is often drawn alongside a dendrogram — repeatedly merging the closest clusters gives the same backbone structure from a different algorithmic angle.</p>
+      <p>
+    The tree is often drawn beside a dendrogram, a diagram that keeps merging the closest clusters. It shows the same backbone in another way.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">📊</div>
       <h4>Portfolio construction sanity checks</h4>
-      <p>A basket whose MST is one long chain (each instrument barely connected to the next) looks structurally different from one with a dense hub — a fast qualitative diversification read before running any optimizer.</p>
+      <p>
+    A tree that is one long chain describes a different basket from one with a busy hub. It is a quick first look at diversification.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge amber">🔗</div>
       <h4>Network stability monitoring</h4>
-      <p>Some studies track how MST topology itself changes across market regimes (the tree "flattens" toward one dominant hub in stressed markets) as a structural, not just numerical, crisis indicator.</p>
+      <p>
+    Some studies track how the tree changes shape. In stressed markets it can flatten towards one dominant hub.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">🧮</div>
       <h4>PCA vs. MST — different lenses, same matrix</h4>
-      <p>PCA (previous category lesson) collapses the whole correlation matrix into a handful of ranked, mutually orthogonal factors — good for "how many independent bets do I really have." The MST keeps every individual pairwise relationship intact as a sparse graph — good for "which specific pairs are closest, and how does the whole basket connect together." Neither replaces the other; a full cross-asset structure read typically uses both.</p>
+      <p>
+    PCA turns the matrix into a few ranked factors: "how many separate bets do I really have?" The tree keeps the key links between individual pairs: "which pairs are closest, and how does the basket join up?" They answer different questions, and many people use both.
+  </p>
     </div>
   </div>
 
@@ -649,40 +497,17 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where correlation-network analysis goes wrong in practice</h3>
     <p>
-      <strong>Treating the MST as fixed.</strong> Exactly like the
-      correlation matrix it's built from, an MST is estimated over a
-      specific historical window and can change shape — sometimes
-      substantially — as correlations shift across regimes. A tree built on
-      calm-market data and one built on crisis data can genuinely disagree
-      about which instrument is the hub.
-    </p>
+    <strong>Treating the tree as fixed.</strong> It comes from one window of data. A tree from calm markets and one from a crisis can disagree about which instrument is the hub.
+  </p>
     <p>
-      <strong>Confusing "a natural extension" with "a validated one."</strong>
-      As stated plainly above, Mantegna's original demonstration is an
-      equities result; extending the same transform to FX/cross-asset data
-      is mathematically valid but has not been tested for whether it
-      produces anything economically meaningful or tradeable in that
-      setting — that's a separate empirical question from whether the
-      algorithm runs correctly.
-    </p>
+    <strong>Confusing "it runs" with "it works".</strong> The maths runs on FX data. Whether the FX tree means anything economically, or can be traded, is a separate question that this lesson does not answer.
+  </p>
     <p>
-      <strong>Reading tree distance as literal "how many hops away."</strong>
-      An instrument two edges away from the hub in the tree isn't
-      necessarily "half as correlated" as one directly connected to it —
-      the MST discards every non-tree edge's exact value, keeping only
-      which edges survived the pruning. For the precise pairwise number,
-      go back to the correlation matrix; use the tree for structure, not
-      for reading off exact distances between non-adjacent nodes.
-    </p>
+    <strong>Reading steps on the tree as exact distances.</strong> Two links away does not mean "half as correlated". The tree throws away the value of every link it drops. Use it for structure, and go back to the correlation table for the number between two instruments.
+  </p>
     <p>
-      <strong>Small-basket instability.</strong> Just as with PCA's
-      eigenvectors on a small \(N\), an MST built from only a handful of
-      instruments and a short history can be sensitive to which exact days
-      are included — two very close distances (like GBP–CHF at 0.89 versus
-      EUR–AUD at 1.00 in the worked example) can swap which one the tree
-      keeps with only modest changes to the underlying correlation
-      estimate.
-    </p>
+    <strong>Trusting a small basket.</strong> With few instruments and a short history, small changes can redraw the tree. In the example EUR–AUD (1.00) and GBP–AUD (1.05) are so close that a modest change in correlation could swap which one is kept.
+  </p>
   </div>
 
   <div class="tl-drill" data-date="2020-03-16">
@@ -701,13 +526,27 @@
   <div class="tl-section-mark"><span>Section 05</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Correlation needs a transform before it's a distance.</strong> Mantegna's \(d_{ij}=\sqrt{2(1-\rho_{ij})}\) turns "1 = identical" into "0 = zero distance," fixing correlation's backwards direction and satisfying the triangle inequality a proper metric needs.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The MST is the cheapest way to connect every node with no cycles.</strong> Built via Kruskal's (sort edges, add if no cycle) or Prim's (grow outward, always nearest) — both greedy, both provably optimal.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The worked example's backbone revealed a hub-and-outlier shape</strong> — EUR as the structural hub, JPY reached only through its single closest relationship — that the raw ten-number correlation table didn't show at a glance.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>PCA and the MST are complementary, not competing.</strong> PCA collapses a correlation matrix into ranked factors; the MST keeps every pairwise relationship as a sparse graph — different questions, same underlying matrix.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Mantegna's original result is an equities result.</strong> The FX/cross-asset framing in this lesson is a natural, structurally sound extension<!-- DESK:START --> — it is not a technique this repo has tested or validated in that setting<!-- DESK:END -->.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>A backbone picture is not a backtest.</strong> Seeing which instrument is structurally the outlier is a genuine diversification read, but it says nothing on its own about whether adding that instrument improves risk-adjusted returns.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>The calm tree is not the crisis tree.</strong> In March 2020 forced selling pushed correlations toward 1 and the diversifiers moved in.<!-- DESK:START --> Everything-down days precede a wider week here (SPX500 +0.31 ATR [+0.17, +0.45], <code>breadth-all-down</code>), with direction at the ordinary drift. Range, not a call.<!-- DESK:END --></span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Turn correlation into a distance first.</strong> \(d_{ij}=\sqrt{2(1-\rho_{ij})}\) makes identical pairs 0 apart and gives a proper distance.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>The MST is the cheapest way to join every node with no loops.</strong> Kruskal's and Prim's methods both provably find it.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>In the example, EUR is the hub and JPY the outlier.</strong> Ten numbers in a table did not show that at a glance.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>PCA and the MST answer different questions.</strong> PCA finds the main factors; the tree shows which pairs hold the basket together.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Mantegna's result is about equities.</strong> The FX version here is a natural extension<!-- DESK:START -->, not something this repo has tested or validated<!-- DESK:END -->.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>A picture is not a backtest.</strong> Being the outlier does not show that an instrument improves risk-adjusted returns.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>The calm tree is not the crisis tree.</strong> In March 2020 forced selling pushed correlations towards 1 and the diversifiers moved in.<!-- DESK:START --> Everything-down days precede a wider week here (SPX500 +0.31 ATR [+0.17, +0.45], <code>breadth-all-down</code>), with direction at the ordinary drift. Range, not a call.<!-- DESK:END --></span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 06</span></div>
@@ -715,87 +554,52 @@
   <details class="tl-quiz">
     <summary>Q1. Why can't a raw correlation coefficient be used directly as a graph edge weight representing "distance" or "closeness"?</summary>
     <div class="tl-answer">
-      Because correlation measures similarity, and its scale runs in the
-      opposite direction a distance needs: the most similar pair
-      (\(\rho=1\)) has the <em>largest</em> correlation value, while a
-      distance should be <em>smallest</em> for the closest pair. Using raw
-      correlation directly would make highly correlated (truly close) pairs
-      register as far apart in the graph. A transform like Mantegna's
-      \(d=\sqrt{2(1-\rho)}\) is needed to flip the direction and produce a
-      proper distance, where 0 means identical and larger values mean
-      further apart.
-    </div>
+    It runs the wrong way. The most alike pair (\(\rho=1\)) has the largest correlation, but the closest pair should have the smallest distance. Used directly, close pairs would look far apart. Mantegna's \(d=\sqrt{2(1-\rho)}\) flips it, so 0 means identical and bigger means further apart.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. In the worked example, why was the edge GBP–CHF (distance 0.89) skipped by Kruskal's algorithm even though it's shorter than several edges that were kept?</summary>
     <div class="tl-answer">
-      By the time Kruskal's algorithm reached GBP–CHF in the sorted edge
-      list, both GBP and CHF were already connected to each other indirectly
-      through the two edges added just before it (EUR–GBP and EUR–CHF) —
-      they were already in the same connected component. Adding GBP–CHF on
-      top would have closed a cycle (the EUR-GBP-CHF triangle) without
-      connecting any new node to the tree, which Kruskal's algorithm always
-      rejects regardless of how short the edge is. Being shorter than a
-      later edge doesn't matter if the edge would be redundant.
-    </div>
+    GBP and CHF were already connected through EUR, because EUR–GBP and EUR–CHF had both been added. GBP–CHF would have closed the EUR-GBP-CHF triangle into a loop without bringing in a new node. Kruskal's algorithm always skips such a link, however short it is.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. What specific reason does Mantegna's \(d_{ij}=\sqrt{2(1-\rho_{ij})}\) transform have for its exact functional form, rather than something simpler like \(1-\rho_{ij}\)?</summary>
     <div class="tl-answer">
-      The \(\sqrt{2(1-\rho)}\) form is chosen specifically because it
-      satisfies the triangle inequality (a requirement for a proper metric:
-      the direct distance between two points can never exceed the sum of
-      distances through a third point), which a simpler transform like
-      \(1-\rho\) alone does not reliably satisfy for correlation matrices in
-      general. Since shortest-path algorithms and spanning-tree construction
-      rely on distances behaving like genuine metric distances, using a
-      transform that isn't guaranteed to satisfy the triangle inequality can
-      produce a graph where the usual intuitions about "shortest path" and
-      "closest neighbor" break down.
-    </div>
+    It obeys the triangle inequality: the direct distance between two points is never longer than a route through a third. A proper distance has to do that. Plain \(1-\rho_{ij}\) does not always, so "closest" and "shortest path" could stop meaning what you expect.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. What does the MST in the worked example reveal about JPY that the raw correlation matrix doesn't make immediately obvious?</summary>
     <div class="tl-answer">
-      The correlation matrix shows JPY has the lowest correlation with every
-      other instrument in the basket (0.20–0.40, versus 0.35–0.80 among the
-      other four), but that fact is buried among ten numbers and isn't
-      visually obvious. The MST makes it structural and immediate: JPY isn't
-      connected to the hub (EUR) directly at all — it only joins the tree
-      through its single least-weak relationship, to AUD, and that edge
-      (1.10) is the longest kept in the whole tree. The tree turns
-      "JPY has uniformly weak correlations" into a visible shape — an
-      outlier hanging off the main cluster by one thin thread — rather than
-      a pattern a reader has to notice by scanning a row of numbers.
-    </div>
+    JPY is the outlier. Its correlations with the others are the weakest in the basket (0.20–0.40), but that is buried among ten numbers. On the tree you see it at once: JPY does not touch the hub, and it hangs off AUD by the longest link kept (1.10).
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. Why is Mantegna's original 1999 result specifically an equities result, and what should that caution you about applying the same MST construction to an FX basket?</summary>
     <div class="tl-answer">
-      Mantegna built and validated the transform-and-MST approach on a
-      basket of Dow Jones equities, where the resulting tree was shown to
-      recover recognizable industry clusters purely from price correlation.
-      That empirical validation — "this specific technique produces
-      economically sensible, useful structure" — was done for stocks, not
-      currencies. Running the identical math on FX pairs is algorithmically
-      valid (correlation-to-distance and MST construction don't care what
-      asset class the data comes from), but whether the resulting FX tree
-      is similarly meaningful or useful for anything practical is a
-      separate empirical question<!-- DESK:START --> this repo has not tested<!-- DESK:END -->. The caution is
-      to treat the FX application as a reasonable hypothesis to test
-      carefully, not as something already proven simply because the
-      original equities version was.
-    </div>
+    Mantegna used Dow Jones stocks, and the tree recovered sensible industry groups. That evidence is about stocks. The same maths runs on currencies, but whether the FX tree is just as meaningful is a separate question<!-- DESK:START --> this repo has not tested<!-- DESK:END -->. Treat it as a hypothesis to test, not a proven tool.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Rosario N. Mantegna, <em>"Hierarchical Structure in Financial Markets,"</em> The European Physical Journal B, 1999 — the original paper introducing the \(\sqrt{2(1-\rho)}\) distance transform and MST construction, applied to Dow Jones equities.</li>
-    <li>Joseph B. Kruskal, <em>"On the Shortest Spanning Subtree of a Graph and the Traveling Salesman Problem,"</em> Proceedings of the American Mathematical Society, 1956 — the original Kruskal's algorithm paper.</li>
-    <li>Robert C. Prim, <em>"Shortest Connection Networks and Some Generalizations,"</em> Bell System Technical Journal, 1957 — the original Prim's algorithm paper.</li>
-    <li>Rosario N. Mantegna and H. Eugene Stanley, <em>An Introduction to Econophysics: Correlations and Complexity in Finance,</em> Cambridge University Press, 1999 — the standard textbook treatment situating the MST approach within the broader econophysics literature.</li>
-    <li>Gustavo Peron Tumminello, Fabrizio Lillo, and Rosario N. Mantegna, <em>"Correlation, Hierarchies, and Networks in Financial Markets,"</em> Journal of Economic Behavior &amp; Organization, 2010 — a later survey covering extensions and robustness of the original MST approach.</li>
+    <li>
+    Rosario N. Mantegna, <em>"Hierarchical Structure in Financial Markets,"</em> The European Physical Journal B, 1999: the original paper, on Dow Jones stocks.
+  </li>
+    <li>
+    Joseph B. Kruskal, <em>"On the Shortest Spanning Subtree of a Graph and the Traveling Salesman Problem,"</em> Proceedings of the American Mathematical Society, 1956: the original Kruskal's algorithm.
+  </li>
+    <li>
+    Robert C. Prim, <em>"Shortest Connection Networks and Some Generalizations,"</em> Bell System Technical Journal, 1957: the original Prim's algorithm.
+  </li>
+    <li>
+    Rosario N. Mantegna and H. Eugene Stanley, <em>An Introduction to Econophysics: Correlations and Complexity in Finance,</em> Cambridge University Press, 1999: the standard textbook.
+  </li>
+    <li>
+    Michele Tumminello, Fabrizio Lillo, and Rosario N. Mantegna, <em>"Correlation, Hierarchies, and Networks in Financial Markets,"</em> Journal of Economic Behavior &amp; Organization, 2010: a later survey of the method and its extensions.
+  </li>
   </ul>
   </details>
 

@@ -35,10 +35,12 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">From Analysis to Action · Lesson 1 of 8</div>
   <h1 class="tl-title">From a View to a Trade Plan</h1>
-  <p class="tl-dek">"EUR/USD looks cheap" is a view. A trade needs five numbers you write down before you click: entry, invalidation, stop, target and size. This lesson shows where each number comes from, and why the most important one, invalidation, comes from your analysis and not from how much loss you can stand.</p>
+  <p class="tl-dek">
+    "EUR/USD looks cheap" is a view. A trade needs five numbers, written down before you click: entry, invalidation, stop, target and size. This lesson shows where each one comes from.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT — explained here; desk verdicts quoted where tested</span>
-    <span>~20 min read</span>
+    <span>~22 min read</span>
     <span>Prereqs: none; <a href="research-pipeline-hypothesis-to-backtest.html">Research Pipeline</a> helpful</span>
   </div>
 
@@ -55,12 +57,24 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li><strong>A view is not a trade.</strong> A trade plan is five numbers written <em>before</em> entry: entry, invalidation, stop, target, size. A time limit makes a sixth.</li>
-      <li><strong>Invalidation comes from the analysis.</strong> It is the price at which the reason for the trade is wrong. "I don't want to lose more than 20 pips" is not a reason. It is a pain limit, and the market does not know about it.</li>
-      <li><strong>The stop sits just beyond invalidation,</strong> with a buffer scaled to ordinary noise (a fraction of ATR). If the stop is inside a normal day's wiggle, it will be hit by noise.</li>
-      <li><strong>Size comes last:</strong> lots = money you will risk ÷ (stop distance × value per pip). You choose how much to lose; the stop distance decides how big the position is.</li>
-      <li><strong>Reward-to-risk sets the bar.</strong> With target 1.74× the stop distance, you break even (before costs) if you win 36.4% of the time.</li>
-      <li><strong>The desk's verdicts:</strong> a zone strategy with an 8-pip stop against ~46-pip structure tripled its stop-outs (and had no edge anyway); a validated range study says aim for the 75th-percentile band rather than the median; "writing the plan first improves results" is not tested here.</li>
+      <li>
+    <strong>A view is not a trade.</strong> A trade plan is five numbers written <em>before</em> entry: entry, invalidation, stop, target, size. A time limit makes a sixth.
+  </li>
+      <li>
+    <strong>Invalidation comes from the analysis.</strong> It is the price at which the reason for the trade is wrong. "I don't want to lose more than 20 pips" is a pain limit, not a reason.
+  </li>
+      <li>
+    <strong>The stop sits just beyond invalidation,</strong> with a buffer for ordinary noise (a fraction of the average daily range, ATR).
+  </li>
+      <li>
+    <strong>Size comes last:</strong> lots = money you will risk ÷ (stop distance × value per pip).
+  </li>
+      <li>
+    <strong>Reward-to-risk sets the bar.</strong> With a target 1.74× the stop distance, you break even (before costs) if you win 36.4% of the time.
+  </li>
+      <li>
+    <strong>The desk's verdicts:</strong> an 8-pip stop against ~46-pip structure tripled stop-outs, in a zone strategy that had no edge anyway. A validated range study says aim for the 75th-percentile band, not the median. "Writing the plan first improves results" is not tested here.
+  </li>
     </ul>
   </div>
 
@@ -118,21 +132,10 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    Most of this curriculum teaches you to <em>analyse</em>: to forecast volatility with
-    <a href="garch-volatility.html">GARCH</a>, test a spread for
-    <a href="cointegration.html">cointegration</a>, track a hedge ratio with a
-    <a href="kalman-filter.html">Kalman filter</a>, and backtest honestly. At the end of all that you
-    have a <em>view</em>: "the 2-year spread says EUR/USD is too low", or "gold looks stretched".
-    A view has a direction and maybe a reason. It doesn't have a price where you get in, a price
-    where you admit you were wrong, a price where you take the money, or a size.
+    Most of this curriculum teaches you to <em>analyse</em>: forecast volatility with <a href="garch-volatility.html">GARCH</a>, test a spread for <a href="cointegration.html">cointegration</a>, track a hedge ratio with a <a href="kalman-filter.html">Kalman filter</a>. At the end you have a <em>view</em>, such as "the 2-year spread says EUR/USD is too low". It has a direction and maybe a reason. It has no entry price, no price where you admit you were wrong, no price where you take the money, and no size.
   </p>
   <p>
-    Those missing numbers aren't details. They decide what the trade actually does to your account.
-    Two traders with the same correct view can get opposite results: one has a stop inside the
-    noise and is shaken out before the move, the other has a stop placed where the thesis breaks
-    and holds on. This is the first lesson in the <em>From Analysis to Action</em> series. Each
-    lesson takes a finished analysis and turns it into something you can act on. Here, the output
-    is a filled-in trade plan card.
+    Those missing numbers decide what the trade does to your account. Two traders with the same correct view can get opposite results. One has a stop inside the noise and is shaken out before the move. The other has a stop where the thesis breaks, and holds on. By the end of this lesson you will have a filled-in trade plan card.
   </p>
   <div class="tl-icard-grid">
     <div class="tl-icard">
@@ -162,16 +165,11 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>Decide what "wrong" looks like while you are still calm</h3>
     <p>
-      Before a long drive you check the route, decide where you'll stop for fuel, and decide
-      what would make you turn back, such as a road closure or a storm warning. You don't
-      decide those things at 90 mph in the rain. A trade plan is the same idea. Every number in it is
-      easy to choose before the trade and hard to choose once money is moving.
-    </p>
+    Before a long drive you check the route and decide what would make you turn back, such as a road closure or a storm warning. You don't decide that at 90 mph in the rain. A trade plan is the same. Every number is easy to choose before the trade and hard to choose once money is moving.
+  </p>
     <p style="margin-bottom:0">
-      The key number is the "turn back" point. It shouldn't be "when I feel scared". It should
-      be "when the road I planned on is actually closed". In trading terms: the price at which the
-      reason for the trade has stopped being true.
-    </p>
+    The key number is the "turn back" point. It isn't "when I feel scared". It is "when the road is closed": the price at which the reason for the trade is no longer true.
+  </p>
   </div>
 
   <div class="tl-origin">
@@ -179,20 +177,11 @@
     <h3>From floor-trader rules of thumb to written rules</h3>
     <div class="tl-origin-who">Trading practice · the Turtle experiment (1983–84); R-multiples (Van Tharp, 1990s); triple-barrier labels (López de Prado, 2018)</div>
     <p>
-      Stops, targets and position size are as old as speculation. They became a <em>written,
-      complete plan</em> through trading practice rather than theory. In 1983 Richard Dennis and William
-      Eckhardt trained a group of novices, the "Turtles", on a fully specified rule set: where to enter,
-      where the stop goes (a multiple of a volatility measure they called N, an average true range),
-      and how many contracts to trade so each position risked a fixed slice of the account. The point
-      of the experiment was that the rules could be written down and followed.
-    </p>
+    Stops, targets and position size are as old as speculation. In 1983 Richard Dennis and William Eckhardt trained a group of novices, the "Turtles", on a <em>complete written plan</em>: where to enter, where the stop goes (a multiple of N, an average true range), and how many contracts to trade so each position risked a fixed slice of the account. The point was that the rules could be written down and followed.
+  </p>
     <p>
-      In the 1990s Van K. Tharp popularised measuring every trade in <em>R</em>, multiples of the
-      amount risked. That makes "what was my stop?" the unit of every result. More recently, Marcos López de
-      Prado's triple-barrier method labels research data the same way a plan exits a trade: an upper
-      barrier (target), a lower barrier (stop) and a vertical barrier (time limit). See
-      <a href="institutional-triple-barrier-labeling.html">Triple-Barrier Labeling</a>.
-    </p>
+    In the 1990s Van K. Tharp popularised measuring every trade in <em>R</em>, multiples of the amount risked. More recently, Marcos López de Prado's triple-barrier method labelled research data the way a plan exits a trade: a target, a stop and a time limit. See <a href="institutional-triple-barrier-labeling.html">Triple-Barrier Labeling</a>.
+  </p>
     <div class="tl-role">
       <div class="tl-role-stages">
         <span class="tl-role-stage">Data</span><span class="tl-role-stage">Model</span>
@@ -236,9 +225,7 @@
 
   <h3>1. Invalidation: where the reason stops being true</h3>
   <p>
-    Start with the reason, not the price. Write your thesis in one sentence and ask: <em>what price
-    action would prove this sentence wrong?</em> That price is your invalidation level, \(P_{\text{inv}}\).
-    Some examples:
+    Write your thesis in one sentence and ask: <em>what price action would prove this wrong?</em> That price is your invalidation level, \(P_{\text{inv}}\). Some examples:
   </p>
   <div class="tl-compare">
     <div class="tl-compare-card green">
@@ -249,100 +236,56 @@
     <div class="tl-compare-card red">
       <h4>"Invalidation" from pain</h4>
       <p>"I'll risk 20 pips because that's what I'm comfortable losing."</p>
-      <p style="margin-bottom:0">"I'll put the stop at 1% of the account away from entry." This mixes up <em>how much to lose</em>, which is a sizing question, with <em>where the idea is wrong</em>, which is a price question.</p>
+      <p style="margin-bottom:0">
+    "I'll put the stop at 1% of the account away from entry." That mixes up <em>how much to lose</em> (a size question) with <em>where the idea is wrong</em> (a price question).
+  </p>
     </div>
   </div>
   <p>
-    Pain is a legitimate input, but it belongs in <strong>size</strong> (step 5), not in the stop. If
-    the honest invalidation is far away and that scares you, trade smaller. Don't move the
-    stop closer. A stop closer than the invalidation level gets you out while your thesis is still
-    true.
+    Pain matters, but it belongs in <strong>size</strong> (step 5), not in the stop. If the honest invalidation is far away and that scares you, trade smaller. A stop closer than invalidation gets you out while your thesis is still true.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>You bet a friend it will be sunny at the picnic. You lose the bet if it rains. You don't lose it because a cloud floats past. Invalidation is "it rained". A stop set by pain is giving up because of one cloud.</p>
+    <p>
+    You bet a friend it will be sunny at the picnic. You lose the bet if it rains, not because a cloud floats past. Invalidation is "it rained". A stop set by pain is giving up because of one cloud.
+  </p>
   </div>
 
   <h3>2. The stop: invalidation plus a noise buffer</h3>
   <p>
-    Markets wiggle. Price often pokes a little beyond an obvious level before turning, and many
-    other traders' stops sit exactly at the obvious level. So the stop goes <em>beyond</em>
-    invalidation by a buffer scaled to ordinary noise. A common yardstick is the
-    <strong>average true range</strong> (ATR), the average daily high-to-low distance, including gaps:
+    Price often pokes a little beyond an obvious level before turning, and many other traders' stops sit exactly there. So put the stop <em>beyond</em> invalidation, with a buffer scaled to ordinary noise. The usual yardstick is the <strong>average true range</strong> (ATR), the average daily high-to-low distance, including gaps. As in the build-up above, the buffer is \(b\) times ATR, with \(b\) often 0.1–0.5. It goes below invalidation for a long and above it for a short. The gap from entry to stop is the stop distance, \(D\).
   </p>
-  <div class="tl-math">
-    \[ P_{\text{stop}} = P_{\text{inv}} - s\cdot b\cdot \text{ATR}, \qquad D = \lvert P_{\text{entry}} - P_{\text{stop}} \rvert \]
-  </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>P_inv</code><span>invalidation level: where the reason fails</span></div>
-    <div class="tl-eq-chip c2"><code>s</code><span>+1 for a long (stop below), −1 for a short (stop above)</span></div>
-    <div class="tl-eq-chip c3"><code>b</code><span>buffer as a fraction of ATR, often 0.1–0.5</span></div>
-    <div class="tl-eq-chip c4"><code>D</code><span>stop distance from entry, in price or pips</span></div>
-  </div>
+
   <p>
-    Then run one sanity check: <strong>stop distance in ATRs</strong>, \(D/\text{ATR}\). An ordinary day
-    travels about one ATR from high to low. A stop at 0.3 ATR from entry can be hit by a quiet
-    morning, so its stop-outs are mostly noise. If the stop distance comes out well under half an
-    ATR, your entry is too far from the invalidation level, or your timeframe is wrong. The answer
-    is a better entry (wait for price to come closer to invalidation), not a tighter stop.
+    Then check the <strong>stop distance in ATRs</strong>, \(D/\text{ATR}\). An ordinary day travels about one ATR from high to low, so a stop 0.3 ATR from entry can be hit by a quiet morning. If yours comes out well under half an ATR, rethink the entry or the timeframe. Don't tighten the stop.
   </p>
 
   <h3>3. The target: what the analysis says is reachable</h3>
   <p>
-    A target should also come from the analysis. Examples: where the model says fair value is,
-    a distance the volatility forecast says is reachable within your holding period, or a
-    measured range level. It's "where my reason says price is going", not "how much would make me
-    happy". Many plans use two targets: take part of the position off at the first, then let the rest run
-    with the stop moved to entry.
+    The target also comes from the analysis: the model's fair value, a distance the volatility forecast says is reachable while you hold, or a measured range level. It is "where my reason says price is going", not "how much would make me happy". Many plans use two: take part of the position off at the first, then move the stop to entry and let the rest run.
   </p>
 
   <h3>4. Reward-to-risk and the break-even hit rate</h3>
   <p>
-    With entry, stop and target fixed, the trade's shape is set. Measure the reward in units of the
-    risk (Tharp's <em>R-multiple</em>):
+    Measure the reward in units of the risk (Tharp's <em>R-multiple</em>). That also tells you \(p^{*}\), the win rate you need to break even:
   </p>
   <div class="tl-math">
     \[ R = \frac{\lvert P_{\text{target}} - P_{\text{entry}} \rvert}{D}, \qquad p^{*} = \frac{1}{1+R} \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>R</code><span>reward-to-risk: how many stop-distances the target is worth</span></div>
-    <div class="tl-eq-chip c2"><code>p*</code><span>break-even win rate, before costs, if every trade ends at stop or target</span></div>
-  </div>
+  
   <p>
-    Where \(p^{*}\) comes from: if a win pays \(R\) and a loss costs 1, the expected result is
-    \(pR - (1-p)\). Set that to zero and \(p = 1/(1+R)\). A 2R target breaks even at 33.3%. A 1R
-    target needs 50%, and a 0.5R target needs 66.7%. Whether <em>your</em> analysis wins often enough
-    is the subject of the <a href="action-expected-value.html">next lesson</a>. Costs move \(p^{*}\) up, and
-    <a href="action-edge-after-costs.html">lesson 4</a> shows by how much.
+    Why \(1/(1+R)\)? A win pays \(R\) and a loss costs 1, so the average result is \(pR - (1-p)\). Set that to zero and solve for \(p\). A 2R target breaks even at 33.3%, a 1R target at 50%, a 0.5R target at 66.7%. This is before costs, and assumes every trade ends at the stop or the target. The <a href="action-expected-value.html">next lesson</a> asks whether <em>your</em> analysis wins often enough, and <a href="action-edge-after-costs.html">lesson 4</a> shows how far costs raise the bar.
   </p>
 
   <h3>5. Size: the last number, set by the stop</h3>
   <p>
-    Only now do you decide how big the position is. Pick the money you are willing to lose if the
-    stop is hit: a fraction \(r\) of equity \(E\), typically 0.25–1%. Then:
-  </p>
-  <div class="tl-math">
-    \[ \text{lots} = \frac{r \cdot E}{D_{\text{pips}} \times v_{\text{pip}}} \]
-  </div>
-  <div class="tl-formula-parts">
-    <div class="tl-fp blue"><div class="tl-fp-term">r · E</div><div class="tl-fp-name">Money at risk</div><div class="tl-fp-desc">Chosen first: e.g. 0.5% of $100,000 = $500</div></div>
-    <div class="tl-fp amber"><div class="tl-fp-term">D</div><div class="tl-fp-name">Stop distance</div><div class="tl-fp-desc">Set by the analysis in steps 1–2, not by the size you want</div></div>
-    <div class="tl-fp green"><div class="tl-fp-term">v_pip</div><div class="tl-fp-name">Value per pip per lot</div><div class="tl-fp-desc">$10 for a standard lot of EUR/USD in a USD account</div></div>
-    <div class="tl-fp purple"><div class="tl-fp-term">lots</div><div class="tl-fp-name">The result</div><div class="tl-fp-desc">Round <em>down</em>, so the actual risk never exceeds the plan</div></div>
-  </div>
-  <p>
-    This is the line that keeps pain out of the stop. A wide, honest stop just means fewer lots. The
-    loss if you're wrong stays the same dollar amount. How much to risk per trade (\(r\)) is its own
-    question, covered by <a href="kelly-criterion.html">Kelly</a> and
-    <a href="drawdowns-risk-of-ruin.html">risk of ruin</a>. How a volatility forecast becomes the stop
-    distance is <a href="action-vol-to-size.html">lesson 5</a>.
+    Only now decide how big the position is. Pick the money you will lose if the stop is hit: a fraction \(r\) of equity \(E\), typically 0.25–1%. For example, 0.5% of $100,000 is $500. Divide it by what the stop costs per lot, \(D_{\text{pips}} \times v_{\text{pip}}\). For a standard lot of EUR/USD in a USD account, \(v_{\text{pip}}\) is $10 a pip. Round <em>down</em>.
   </p>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>You have 10 sweets you're allowed to lose. If the game is risky and you might lose a long way, you bet with fewer sweets each step. If it's a short, safe step, you can bet more each step. Either way, the most you can lose is the same 10.</p>
-  </div>
+  <p>
+    So a wide, honest stop just means fewer lots; the planned loss stays the same. How much to risk is covered by <a href="kelly-criterion.html">Kelly</a> and <a href="drawdowns-risk-of-ruin.html">risk of ruin</a>. Turning a volatility forecast into a stop distance is <a href="action-vol-to-size.html">lesson 5</a>.
+  </p>
 
   <div class="tl-symbols"><table>
     <tr><td>\(P_{\text{entry}}\)</td><td>Entry price.</td></tr>
@@ -412,7 +355,9 @@
       <button type="button" class="tl-btn" id="tp-reset">Reset to the worked example</button>
       <span class="tl-hint" id="tp-copied"></span>
     </div>
-    <div class="tl-chart-caption">Direction is read from the levels: invalidation below entry means long, above means short. Lots are rounded <em>down</em> to 0.01, so the money at risk never exceeds your plan. USD/JPY's pip value is set to 1,000 ÷ price (a 100,000-dollar lot in a USD account); for other account currencies, type your broker's pip value. Costs and gaps are not included. A stop can fill worse than its level (see the story below).</div>
+    <div class="tl-chart-caption">
+    Invalidation below entry means long; above means short. Lots are rounded <em>down</em> to 0.01, so the money at risk never exceeds your plan. USD/JPY's pip value is set to 1,000 ÷ price (a 100,000-dollar lot in a USD account); for other account currencies, type your broker's pip value. Costs and gaps are not included.
+  </div>
   </div>
 
   <div class="tl-box example">
@@ -422,15 +367,21 @@
     <div class="tl-steps">
       <div class="tl-step"><div class="tl-step-num">1</div><div class="tl-step-body">
         <h4>The view</h4>
-        <p>Your spread analysis says EUR/USD is too low relative to the 2-year yield gap and should recover toward 1.1000 over about three weeks. Price is 1.0850. Daily ATR is 65 pips. Account $100,000. You risk 0.5% per trade.</p>
+        <p>
+    Your spread analysis says EUR/USD is too low relative to the 2-year yield gap and should recover toward 1.1000 over about three weeks. Price is 1.0850. Daily ATR is 65 pips. The account is $100,000 and you risk 0.5% per trade.
+  </p>
       </div></div>
       <div class="tl-step"><div class="tl-step-num">2</div><div class="tl-step-body">
         <h4>Invalidation, from the analysis</h4>
-        <p>The March low at 1.0780 held even when the spread was at its most extreme. If EUR/USD closes below it, the market is pricing something the spread model doesn't see. \(P_{\text{inv}} = 1.0780\).</p>
+        <p>
+    The March low at 1.0780 held even when the spread was at its most extreme. A close below it means the market is pricing something the model doesn't see. \(P_{\text{inv}} = 1.0780\).
+  </p>
       </div></div>
       <div class="tl-step"><div class="tl-step-num">3</div><div class="tl-step-body">
         <h4>Stop</h4>
-        <p>Buffer \(0.25 \times 65 = 16.25\), rounded to 16 pips. Stop \(= 1.0780 - 0.0016 = 1.0764\). Stop distance \(D = 1.0850 - 1.0764 = 86\) pips, which is \(86/65 = 1.32\) ATR. That's outside an ordinary day's noise.</p>
+        <p>
+    Buffer \(0.25 \times 65 = 16.25\), rounded to 16 pips. Stop \(= 1.0780 - 0.0016 = 1.0764\). Stop distance \(D = 1.0850 - 1.0764 = 86\) pips, or \(86/65 = 1.32\) ATR. That is outside an ordinary day's noise.
+  </p>
       </div></div>
       <div class="tl-step"><div class="tl-step-num">4</div><div class="tl-step-body">
         <h4>Target and R</h4>
@@ -442,10 +393,14 @@
       </div></div>
       <div class="tl-step"><div class="tl-step-num">6</div><div class="tl-step-body">
         <h4>Time stop and the gap note</h4>
-        <p>The thesis is about three weeks, so exit after 15 sessions if neither level has been hit. The gap check: if a weekend gap opened at 1.0700, the stop would fill there, not at 1.0764. The loss would be \(0.58 \times 150 \times 10 = \$870\), 1.74× the plan. If that number is unacceptable, cut size before the weekend.</p>
+        <p>
+    The thesis is about three weeks, so exit after 15 sessions if neither level has been hit. Now the gap check. If a weekend gap opened at 1.0700, the stop would fill there, not at 1.0764. The loss would be \(0.58 \times 150 \times 10 = \$870\), 1.74× the plan. If that is too much, cut size before the weekend.
+  </p>
       </div></div>
     </div>
-    <p style="margin-bottom:0">The calculator above opens with exactly these inputs. Press "Copy plan card" and you have the written plan.</p>
+    <p style="margin-bottom:0">
+    The calculator above opens with these inputs. Press "Copy plan card" to get the written plan.
+  </p>
   </div>
 
   <div class="tl-fade">
@@ -470,19 +425,20 @@
     <div class="tl-box-label">Same view, two stops</div>
     <h3>What the 20-pip "comfortable" stop does to the same trade</h3>
     <p>
-      A trader with the same view says "I only want to risk 20 pips" and puts the stop at 1.0830.
-      That's 20/65 = 0.31 ATR from entry, well inside an ordinary day's range. Nothing about the
-      thesis has changed at 1.0830. The spread model is just as right or wrong there as at 1.0850. The trade will often be
-      stopped out by a normal morning and then go on to do exactly what the analysis said.
-    </p>
+    A trader with the same view says "I only want to risk 20 pips" and puts the stop at 1.0830. Nothing about the thesis changes at 1.0830. The trade will often be stopped out by a normal morning and then do what the analysis said.
+  </p>
     <div class="tl-compare">
       <div class="tl-compare-card red">
         <h4>Pain stop: 1.0830</h4>
-        <p style="margin-bottom:0">0.31 ATR. Inside the noise. Stop-outs say nothing about the thesis. R looks great on paper (150/20 = 7.5) but the true hit rate collapses, because many "losses" are the market breathing.</p>
+        <p style="margin-bottom:0">
+    20/65 = 0.31 ATR, inside the noise. Stop-outs say nothing about the thesis. R looks great on paper (150/20 = 7.5), but the true hit rate collapses.
+  </p>
       </div>
       <div class="tl-compare-card green">
         <h4>Analysis stop: 1.0764</h4>
-        <p style="margin-bottom:0">1.32 ATR, just past the level where the thesis fails. A stop-out <em>means something</em>: the reason was wrong. Size shrinks to 0.58 lots so the loss is still $500.</p>
+        <p style="margin-bottom:0">
+    1.32 ATR, just past the level where the thesis fails. A stop-out <em>means something</em>: the reason was wrong. Size shrinks to 0.58 lots so the loss is still about $500.
+  </p>
       </div>
     </div>
   </div>
@@ -500,26 +456,14 @@
     <div class="tl-story-label">It actually happened</div>
     <h3>15 January 2015: the Swiss franc floor goes</h3>
     <p>
-      In September 2011 the Swiss National Bank set a minimum exchange rate of 1.20 francs per euro
-      and promised to defend it with unlimited currency purchases. For more than three years EUR/CHF
-      sat just above 1.20. Many traders treated the floor as an obvious invalidation level: long
-      EUR/CHF near 1.20, stop a little below it. On their analysis the floor could not break, so the stop
-      was cheap insurance.
-    </p>
+    In September 2011 the Swiss National Bank set a minimum exchange rate of 1.20 francs per euro and promised unlimited currency purchases to defend it. For more than three years EUR/CHF sat just above 1.20. Many traders treated the floor as an obvious invalidation level: long near 1.20, stop a little below.
+  </p>
     <p>
-      On the morning of 15 January 2015 the SNB abandoned the floor without warning. The franc
-      jumped in minutes and EUR/CHF briefly traded well below parity. There was almost no market in
-      between, so stop orders placed just under 1.20 were filled far lower, wherever the next real
-      price was. Losses were many times what the plans had allowed. Some retail clients ended
-      with negative balances. The UK arm of the broker Alpari went into insolvency, and FXCM, then
-      one of the largest US retail FX brokers, needed an emergency rescue loan.
-    </p>
+    On the morning of 15 January 2015 the SNB abandoned the floor without warning. EUR/CHF fell in minutes and briefly traded well below parity. There was almost no market in between, so stops just under 1.20 were filled far lower. Losses were many times what the plans had allowed, and some retail clients ended with negative balances. The UK arm of the broker Alpari went into insolvency, and FXCM, then one of the largest US retail FX brokers, needed an emergency rescue loan.
+  </p>
     <p style="margin-bottom:0">
-      The lesson for a trade plan isn't "never use stops". The invalidation level was right: below
-      1.20, the thesis was dead. What failed was the assumption that the stop would fill near it.
-      A stop is an order, not a guarantee. When the thesis depends on a policy, a peg, a weekend or a
-      scheduled event, the plan needs a <em>gap line</em>: the loss if price jumps past the stop, and a size small enough to survive it.
-    </p>
+    The invalidation level was right: below 1.20, the thesis was dead. What failed was the assumption that the stop would fill near it. A stop is an order, not a guarantee. When a trade depends on a policy, a peg, a weekend or a scheduled event, the plan needs a <em>gap line</em>: the loss if price jumps past the stop, and a size small enough to survive it.
+  </p>
   </div>
 
   <div class="tl-chain">
@@ -534,11 +478,6 @@
     <div class="tl-chain-link end"><b>Outcome</b>Losses are the size you chose; stop-outs carry information</div>
   </div>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>You put a fence at the edge of a cliff so you'll stop there. But one day the ground in front of the fence falls away all at once, and you land far below it. A fence only works if the ground holds. So for really risky cliffs you carry less with you, in case you fall further than the fence.</p>
-  </div>
-
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>What this desk found when it tested the claims</h2>
 
@@ -549,7 +488,7 @@
 
   <div class="tl-verdict null" data-evidence="zone-engine" data-evidence-date="2026-09-01">
     <span class="tl-verdict-tag">Desk test: nothing found</span>
-    <span><strong>Confluence zones as entries, and the stop that didn't fit the structure.</strong> The desk tested stacked zones (Fibonacci, support/resistance, pivots, volatility levels) as entries. "M30: negative on 83k trades, both halves. H4: a coin flip." The detail that matters for this lesson: "the 8-pip stop tripled stop-outs against a ~46-pip structure". A stop chosen without reference to the structure it was protecting was mostly hit by noise. The zones had no edge either way. The desk's conclusion was not to revive them with a different stop.</span>
+    <span><strong>Confluence zones as entries, and the stop that didn't fit the structure.</strong> The desk tested stacked zones (Fibonacci, support/resistance, pivots, volatility levels) as entries. "M30: negative on 83k trades, both halves. H4: a coin flip." The detail that matters for this lesson: "the 8-pip stop tripled stop-outs against a ~46-pip structure". A stop chosen without reference to the structure it was protecting was mostly hit by noise. The zones had no edge either way. The desk's conclusion was not to revive them with a different stop. <em>A code audit on 2026-10-31 reopened this test, so treat the result as not settled.</em></span>
   </div>
 
   <div class="tl-verdict validated" data-evidence="band-reach-from-here" data-evidence-date="2026-09-18">
@@ -559,35 +498,36 @@
 
 <!-- DESK:START --><div class="tl-desktool">🛠 On the desk: <a href="../../position-sizer.html">Position sizer</a> does step 5 for every pair at once: the stop sits outside the forecast range's noise, and the size is set so a stop-out loses the same money on each trade.</div><!-- DESK:END -->
 
-  <div class="tl-solid red">
-    <strong>The trap:</strong> a tight stop <em>feels</em> like discipline, and it makes the reward-to-risk
-    ratio look spectacular. But a stop inside the noise changes the trade's win rate, not just its
-    risk, so the impressive R is fiction. The discipline is putting the stop where the thesis
-    breaks and then trading small enough to accept that distance.
-  </div>
-
   <div class="tl-section-mark"><span>Section 05</span></div>
   <h2>How practitioners actually use this</h2>
   <div class="tl-icard-grid">
     <div class="tl-icard">
       <div class="tl-icon-badge blue">📝</div>
       <h4>Orders in before the trade</h4>
-      <p>The stop (and often the target) goes in as a resting order at entry, or as a bracket order, so the plan executes without a fresh decision under stress.</p>
+      <p>
+    The stop (and often the target) goes in as a resting order at entry, so the plan runs without a fresh decision under stress.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">📏</div>
       <h4>Everything in R</h4>
-      <p>Results are journalled as R-multiples (+1.7R, −1R), so trades of different sizes compare directly, and a −2.4R loss flags a stop that wasn't honoured or a gap.</p>
+      <p>
+    Results are logged as R-multiples (+1.7R, −1R), so trades of different sizes compare directly. A −2.4R loss flags a gap or a stop that wasn't honoured.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge amber">⏳</div>
       <h4>Time stops</h4>
-      <p>A thesis about the next three weeks is no longer being tested after six. Many desks exit at the horizon whatever the P&amp;L, and the triple-barrier method builds this into research labels.</p>
+      <p>
+    A thesis about the next three weeks is no longer being tested after six. Many desks exit at the horizon whatever the P&amp;L.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge red">📅</div>
       <h4>Event and gap lines</h4>
-      <p>Before a central-bank meeting, a data release or a weekend, risk managers ask: "what is the loss if price opens beyond the stop?" They size to that number, not to the stop.</p>
+      <p>
+    Before a central-bank meeting, a data release or a weekend, risk managers ask: "what is the loss if price opens beyond the stop?" They size to that number.
+  </p>
     </div>
   </div>
 
@@ -595,14 +535,24 @@
     <div class="tl-icon-badge purple">🧮</div>
     <div class="tl-box-label">Template: copy this</div>
     <h3>The trade plan card</h3>
-    <p>Fill this in before every trade, or copy the calculator's version. If you can't fill in a line, you don't have a trade yet.</p>
+    <p>
+    Fill this in before every trade. If you can't fill in a line, you don't have a trade yet.
+  </p>
     <div class="tl-steps">
       <div class="tl-step"><div class="tl-step-num">1</div><div class="tl-step-body"><h4>Thesis, in one sentence</h4><p>Instrument, direction, reason, horizon. "EUR/USD long: 2Y spread extreme, recovery toward 1.1000 within three weeks."</p></div></div>
-      <div class="tl-step"><div class="tl-step-num">2</div><div class="tl-step-body"><h4>Invalidation level, and why</h4><p>The price that proves the sentence wrong, and the reason it does. If the only reason is "that's what I can afford", go back to step 1.</p></div></div>
-      <div class="tl-step"><div class="tl-step-num">3</div><div class="tl-step-body"><h4>Stop and its distance in ATR</h4><p>Invalidation plus buffer. Check \(D/\text{ATR}\): well under 0.5 means you're inside the noise, so wait for a better entry.</p></div></div>
-      <div class="tl-step"><div class="tl-step-num">4</div><div class="tl-step-body"><h4>Target(s) and time stop</h4><p>From the analysis: fair value, a measured range, a volatility-scaled distance. Plus the date or session count when the thesis expires.</p></div></div>
+      <div class="tl-step"><div class="tl-step-num">2</div><div class="tl-step-body"><h4>Invalidation level, and why</h4><p>
+    The price that proves the sentence wrong, and why. If the only reason is "that's what I can afford", go back to step 1.
+  </p></div></div>
+      <div class="tl-step"><div class="tl-step-num">3</div><div class="tl-step-body"><h4>Stop and its distance in ATR</h4><p>
+    Invalidation plus buffer. If \(D/\text{ATR}\) is well under 0.5 you're inside the noise, so rethink the entry.
+  </p></div></div>
+      <div class="tl-step"><div class="tl-step-num">4</div><div class="tl-step-body"><h4>Target(s) and time stop</h4><p>
+    Fair value, a measured range or a volatility-scaled distance. Plus the date when the thesis expires.
+  </p></div></div>
       <div class="tl-step"><div class="tl-step-num">5</div><div class="tl-step-body"><h4>R and break-even hit rate</h4><p>\(R\) and \(p^{*} = 1/(1+R)\). Is your realistic hit rate comfortably above \(p^{*}\) after costs? (Lessons <a href="action-expected-value.html">2</a> and <a href="action-edge-after-costs.html">4</a>.)</p></div></div>
-      <div class="tl-step"><div class="tl-step-num">6</div><div class="tl-step-body"><h4>Size and the gap line</h4><p>Risk % → lots, rounded down. Then the loss if price gaps through the stop over the next event or weekend, and whether you accept it.</p></div></div>
+      <div class="tl-step"><div class="tl-step-num">6</div><div class="tl-step-body"><h4>Size and the gap line</h4><p>
+    Risk % → lots, rounded down. Then the loss if price gaps through the stop, and whether you accept it.
+  </p></div></div>
       <div class="tl-step"><div class="tl-step-num">7</div><div class="tl-step-body"><h4>Timestamp</h4><p>Written at [time], before entry. Later the <a href="process-vs-outcome-decision-journals.html">decision journal</a> grades this card, not the P&amp;L.</p></div></div>
     </div>
   </div>
@@ -611,12 +561,24 @@
     <div class="tl-icon-badge red">⚠️</div>
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where trade plans go wrong</h3>
-    <p><strong>Stop from pain, size from hope.</strong> This is the order reversed: choosing lots first, then fitting a stop that keeps the loss "comfortable". The stop ends up in the noise.</p>
-    <p><strong>Stop exactly at the obvious level.</strong> Round numbers and prior lows attract stops and brief overshoots. Put the stop beyond invalidation with a buffer, not on it.</p>
-    <p><strong>Moving the stop away once in the trade.</strong> That gives you a new, unplanned trade with a bigger loss. You may move a stop only toward profit, and only by a rule written in the plan.</p>
-    <p><strong>A target from wishful thinking.</strong> A 5R target the analysis can't justify gives a tiny break-even rate that will never actually be hit.</p>
-    <p><strong>Ignoring costs in R.</strong> The spread is paid on every trade. On a 20-pip stop a 1.5-pip spread is 7.5% of R. On an 86-pip stop it's under 2%.</p>
-    <p style="margin-bottom:0"><strong>Treating the stop as a guaranteed exit.</strong> Gaps, pegs and illiquid moments fill stops far beyond their level. Size for the gap when one is possible.</p>
+    <p>
+    <strong>Choosing lots first.</strong> If you then fit a stop that keeps the loss "comfortable", the stop ends up in the noise.
+  </p>
+    <p>
+    <strong>Stop exactly at the obvious level.</strong> Round numbers and prior lows attract stops and brief overshoots. Add a buffer.
+  </p>
+    <p>
+    <strong>Moving the stop away once in the trade.</strong> That is a new, unplanned trade with a bigger loss. Move a stop only toward profit, by a rule written in the plan.
+  </p>
+    <p>
+    <strong>A target from wishful thinking.</strong> A 5R target looks as if it needs few wins, but if the analysis can't justify it, it will hardly ever be hit.
+  </p>
+    <p>
+    <strong>Ignoring costs in R.</strong> A 1.5-pip spread is 7.5% of R on a 20-pip stop. On an 86-pip stop it's under 2%.
+  </p>
+    <p style="margin-bottom:0">
+    <strong>Treating the stop as a guaranteed exit.</strong> Gaps, pegs and illiquid moments can fill stops far beyond their level.
+  </p>
   </div>
 
   <div class="tl-drill" data-date="2015-01-14">
@@ -636,19 +598,27 @@
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
     <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>A plan is five numbers, written first:</strong> entry, invalidation, stop, target, size. Add a time stop.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Invalidation comes from the reason for the trade,</strong> the price where the thesis is wrong. Pain belongs in the size, never in the stop.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Stop = invalidation + a noise buffer.</strong> Check the distance in ATRs; well under half an ATR is inside ordinary noise.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Invalidation comes from the reason for the trade.</strong> Pain belongs in the size, never in the stop.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Stop = invalidation + a noise buffer.</strong> Well under half an ATR from entry is inside ordinary noise.</span>
+  </div>
     <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Size last:</strong> lots = (r × equity) ÷ (stop pips × pip value), rounded down. In the example: $500 ÷ (86 × $10) → 0.58 lots.</span></div>
     <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>R sets the bar:</strong> break-even hit rate = 1/(1+R). 1.74R needs 36.4% before costs.</span></div>
     <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>A stop is an order, not a guarantee.</strong> Around pegs, events and weekends, size for the gap (SNB, January 2015).</span></div>
-    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>Desk test, nothing found: confluence zones as entries.</strong> Its 8-pip stop against ~46-pip structure tripled stop-outs. A stop that ignores the structure measures noise.</span></div>
+    <div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>Desk test, nothing found: confluence zones as entries.</strong> The 8-pip stop against ~46-pip structure tripled stop-outs.</span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 07</span></div>
   <h2>Self-test</h2>
   <details class="tl-quiz">
     <summary>Q1. What is the difference between an invalidation level and a pain limit?</summary>
-    <div class="tl-answer">Invalidation is a <em>price</em> at which the reason for the trade is shown to be wrong, so it comes from the analysis. A pain limit is an <em>amount of money</em> you are willing to lose. The first sets the stop; the second sets the size. Using the pain limit as the stop puts the stop wherever your comfort ends, which has nothing to do with whether the thesis is right.</div>
+    <div class="tl-answer">
+    Invalidation is a <em>price</em> at which the reason for the trade is wrong, so it comes from the analysis. A pain limit is an <em>amount of money</em> you are willing to lose. The first sets the stop; the second sets the size.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. Long gold at 2,400.0. Invalidation 2,370.0, ATR $28, buffer 0.25 ATR. Where is the stop, and how far is it in ATRs?</summary>
@@ -656,7 +626,9 @@
   </details>
   <details class="tl-quiz">
     <summary>Q3. Continue Q2: equity $100,000, risk 0.5%, one lot = 100 oz (a $1 move = $100 per lot). How many lots?</summary>
-    <div class="tl-answer">Money at risk $500. Per lot, a $37 stop costs \(37 \times 100 = \$3{,}700\). Lots \(= 500/3{,}700 = 0.135\), rounded down to 0.13 lots (risk \(0.13 \times 3{,}700 = \$481\)). In "pips" of $0.10 worth $10 per lot, the same sum is \(500/(370 \times 10)\).</div>
+    <div class="tl-answer">
+    Money at risk is $500. Per lot, a $37 stop costs \(37 \times 100 = \$3{,}700\). Lots \(= 500/3{,}700 = 0.135\), rounded down to 0.13 lots (risk \(0.13 \times 3{,}700 = \$481\)).
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. A plan has a stop 40 pips away and a target 60 pips away. What hit rate does it need to break even before costs? With a 2-pip round-trip cost?</summary>
@@ -664,22 +636,38 @@
   </details>
   <details class="tl-quiz">
     <summary>Q5. Your honest invalidation is 150 pips away and the loss scares you. What do you change?</summary>
-    <div class="tl-answer">The size, not the stop. Cut lots (or the risk fraction) so 150 pips costs an amount you accept. Or wait for an entry closer to the invalidation level, which shortens the distance honestly. Pulling the stop in to 50 pips just gets you out while the thesis is still alive.</div>
+    <div class="tl-answer">
+    The size, not the stop. Cut lots so 150 pips costs an amount you accept. Or wait for an entry closer to the invalidation level, which shortens the distance honestly. Pulling the stop in to 50 pips gets you out while the thesis is still alive.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q6. Why did stops just below 1.20 on EUR/CHF fail in January 2015, even though the invalidation level was correct?</summary>
-    <div class="tl-answer">When the SNB removed the floor, price jumped far below 1.20 with almost no trading in between. A stop order fills at the next available price, not at its level. The invalidation was right but the exit assumption wasn't. Plans around pegs, events and weekends need a gap line and a size small enough to survive it.</div>
+    <div class="tl-answer">
+    When the SNB removed the floor, price jumped far below 1.20 with almost no trading in between. A stop fills at the next available price, not at its level. Plans around pegs, events and weekends need a gap line and a size small enough to survive it.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Van K. Tharp, <em>Trade Your Way to Financial Freedom</em>, McGraw-Hill, 1999. R-multiples, position sizing, and the case for setting the stop before the size.</li>
-    <li>Curtis M. Faith, <em>Way of the Turtle</em>, McGraw-Hill, 2007. A Turtle's own account of the complete written rule set: volatility-based stops and unit sizing.</li>
-    <li>Marcos López de Prado, <em>Advances in Financial Machine Learning</em>, Wiley, 2018. The triple-barrier method: target, stop and time limit as the definition of a trade's outcome.</li>
-    <li>Ralph Vince, <em>The Mathematics of Money Management</em>, Wiley, 1992. Fixed-fractional sizing and why the size decision is separate from the entry and exit decisions.</li>
-    <li>Atul Gawande, <em>The Checklist Manifesto</em>, Metropolitan Books, 2009. Why written checklists work under pressure, in surgery and aviation, and by extension at a trading screen.</li>
-    <li><a href="action-expected-value.html">Thinking in Expected Value</a>, <a href="action-vol-to-size.html">From a Volatility Forecast to a Position Size</a> and <a href="process-vs-outcome-decision-journals.html">Judge the Decision, Not the Result</a>: where this plan's numbers go next.</li>
+    <li>
+    Van K. Tharp, <em>Trade Your Way to Financial Freedom</em>, McGraw-Hill, 1999. R-multiples and position sizing.
+  </li>
+    <li>
+    Curtis M. Faith, <em>Way of the Turtle</em>, McGraw-Hill, 2007. A Turtle's own account of the rules.
+  </li>
+    <li>
+    Marcos López de Prado, <em>Advances in Financial Machine Learning</em>, Wiley, 2018. The triple-barrier method.
+  </li>
+    <li>
+    Ralph Vince, <em>The Mathematics of Money Management</em>, Wiley, 1992. Fixed-fractional sizing.
+  </li>
+    <li>
+    Atul Gawande, <em>The Checklist Manifesto</em>, Metropolitan Books, 2009. Why written checklists work under pressure.
+  </li>
+    <li>
+    <a href="action-expected-value.html">Thinking in Expected Value</a>, <a href="action-vol-to-size.html">From a Volatility Forecast to a Position Size</a> and <a href="process-vs-outcome-decision-journals.html">Judge the Decision, Not the Result</a>: where this plan's numbers go next.
+  </li>
   </ul>
   </details>
 
@@ -765,7 +753,7 @@
       '<br>Size <b>' + lots.toFixed(2) + ' lots</b> · risk <b>' + money(actual) + '</b> (' + (actual / eq * 100).toFixed(2) + '% of equity)' + (T > 0 ? ' · at target <b>+' + money(reward) + '</b>' : '');
     var msgs = [];
     if (T <= 0) msgs.push(['bad', 'The target is on the same side as the stop. For a ' + dir.toLowerCase() + ', the target must be ' + (s > 0 ? 'above' : 'below') + ' entry.']);
-    if (dATR < 0.5) msgs.push(['bad', 'Stop is ' + dATR.toFixed(2) + ' ATR from entry, inside an ordinary day\'s noise. Stop-outs here will mostly be noise. Wait for an entry nearer invalidation rather than tightening.']);
+    if (dATR < 0.5) msgs.push(['bad', 'Stop is ' + dATR.toFixed(2) + ' ATR from entry, inside an ordinary day\'s noise. Stop-outs here will mostly be noise. Rethink the entry or the timeframe. Do not tighten the stop.']);
     else if (dATR > 3) msgs.push(['meh', 'Stop is ' + dATR.toFixed(1) + ' ATR away. Fine if the thesis really needs that room, but check the timeframe and the time stop agree.']);
     if (T > 0 && R < 1) msgs.push(['meh', 'Target is under 1R. You need to win more than ' + (be * 100).toFixed(0) + '% of the time before costs.']);
     if (lots < 0.01) msgs.push(['bad', 'At this risk the position rounds to zero lots. Use a smaller unit size or accept a larger risk per trade.']);

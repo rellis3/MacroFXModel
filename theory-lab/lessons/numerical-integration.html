@@ -17,13 +17,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Numerical Methods · Lesson 4 of 5</div>
   <h1 class="tl-title">Numerical Integration</h1>
-  <p class="tl-dek">When a price is genuinely an area under a curve that can't be found in closed form — the deterministic grid methods that nail it in one or two dimensions, and the reframe that reveals Monte Carlo was secretly doing the same job all along.</p>
+  <p class="tl-dek">
+    Many prices are an area under a curve that no formula gives you. You can measure it by slicing it into strips, or by sampling it at random. Both do the same job, and the number of dimensions decides which one works.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT<!-- DESK:START --> — not built or tested in this repo<!-- DESK:END --></span>
-    <span>~24 min read</span>
+    <span>~17 min read</span>
     <span>Prereqs: Linear &amp; Quadratic Programming (loosely — mainly needs calculus prerequisites)</span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -38,13 +39,25 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>Many prices and expectations that matter in finance are, mathematically, an area under a curve — and plenty of those curves have no closed-form antiderivative, so the area has to be estimated numerically instead of solved for algebraically.</li>
-      <li>The <strong>trapezoidal rule</strong> approximates the area as a sum of trapezoids under straight-line segments; its error shrinks with the <em>square</em> of the step size, \(O(h^2)\).</li>
-      <li><strong>Simpson's rule</strong> fits a parabola through every three consecutive points instead of a straight line — for smooth functions, its error shrinks with the step size's <em>fourth</em> power, \(O(h^4)\), a dramatically better rate for the same number of points.</li>
-      <li><strong>Monte Carlo integration</strong> is a genuine reframe, not a different idea: instead of a deterministic grid, sample points randomly and average the function's value at them — it estimates the same area under the same curve, just by a different route.</li>
-      <li>Deterministic quadrature (trapezoidal, Simpson's) is far more accurate in 1-2 dimensions, but its cost explodes exponentially as dimensions are added — the "curse of dimensionality." Monte Carlo's error shrinks at a fixed \(1/\sqrt{N}\) rate <em>regardless</em> of dimension, which is exactly why high-dimensional option pricing uses simulation, not a grid.</li>
-      <li>The worked example integrates the standard normal PDF from 0 to 1 with the trapezoidal rule using only 4 intervals, and checks the answer against the exact value \(\Phi(1)-\Phi(0)\approx0.3413\).</li>
-      <li>How it reached trading: Boyle (1977) priced options by Monte Carlo, quasi-Monte Carlo followed for high-dimensional products (Paskov &amp; Traub, 1995), Gauss quadrature became standard for Heston-type integrals, and expected shortfall under FRTB (2016) made tail integration a capital number.</li>
+      <li>
+    Many prices and probabilities are an area under a curve (an <strong>integral</strong>). When there is no formula for the area, you estimate it.
+  </li>
+      <li>
+    The <strong>trapezoidal rule</strong> slices the area into strips with straight tops. Halve the strip width and the error falls to about a quarter, written \(O(h^2)\).
+  </li>
+      <li>
+    <strong>Simpson's rule</strong> uses curved tops (parabolas). On smooth functions, halving the width cuts the error to about a sixteenth, \(O(h^4)\).
+  </li>
+      <li>
+    <strong>Monte Carlo integration</strong> does the same job with random points: sample, read the height of the curve, average. Its error falls like \(1/\sqrt{N}\) in <em>any</em> number of dimensions.
+  </li>
+      <li>
+    Slicing wins in one or two dimensions. Its cost explodes as dimensions are added, so prices that depend on many things are simulated.
+  </li>
+      <li>
+    Worked example: the area under the normal curve from 0 to 1. Four strips land within 0.4% of the exact \(\Phi(1)-\Phi(0)\approx0.3413\).
+  </li>
+      
     </ul>
   </div>
 
@@ -114,41 +127,30 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    A price, a probability, or an expected value is very often, underneath the
-    finance vocabulary, exactly the same calculus object: the area under some
-    curve, or equivalently an integral. "What's the probability this variable
-    lands between two values" is the area under its density curve between
-    those two points. "What's the fair value of this option" is, in the
-    risk-neutral pricing framework, an expectation — an integral of the payoff
-    against a probability density. When that density or that payoff is a
-    well-behaved standard shape (lognormal, and a vanilla European option
-    payoff), calculus gives a closed-form answer directly, which is exactly
-    why the Black-Scholes formula, elsewhere in this curriculum, is a clean
-    algebraic expression rather than a number a computer has to grind out.
-    The moment either piece stops being that simple — a genuinely exotic
-    payoff, a distribution with no closed-form CDF — the integral has no
-    algebraic shortcut left, and has to be estimated numerically instead. This
-    lesson covers the two families of tool that do that: deterministic
-    quadrature, which lays down a fixed grid and adds up the pieces, and
-    Monte Carlo, which samples randomly instead — and are, on inspection, both
-    answering the exact same kind of question.
+    The chance that a variable lands between two values is the area under its probability curve between them. The fair value of an option, in risk-neutral pricing, is an average payoff: also an area, with each payoff weighted by how likely it is. For simple cases calculus gives a formula, which is why Black-Scholes is one. Change the payoff or the distribution and there is often no formula left, so the area has to be estimated. There are two ways: <strong>quadrature</strong>, which adds up slices on a fixed grid, and <strong>Monte Carlo</strong>, which samples at random.
   </p>
 
   <div class="tl-icard-grid">
     <div class="tl-icard">
       <div class="tl-icon-badge blue">🎲</div>
       <h4>Bootstrapping &amp; Monte Carlo (elsewhere in this curriculum)</h4>
-      <p>That lesson covers Monte Carlo as a resampling and simulation tool; this lesson reframes the exact same random-sampling machinery as a way of computing an integral — the same tool, one layer more fundamental.</p>
+      <p>
+    That lesson uses Monte Carlo to resample and simulate. Here the same random sampling is used to measure an area.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">📈</div>
       <h4>Any non-lognormal or exotic payoff</h4>
-      <p>The instant a model's distribution or a derivative's payoff stops being the textbook simple case, its fair value stops having a closed-form formula and becomes a numerical integration problem instead.</p>
+      <p>
+    Once the distribution or the payoff stops being the textbook case, there is often no formula for fair value. It becomes an area to estimate.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">🧮</div>
       <h4>Convex Optimization &amp; Linear/Quadratic Programming (previous lessons)</h4>
-      <p>Interior-point solvers, calibration routines, and likelihood-based model fitting all sometimes need to evaluate an integral (a normalizing constant, an expected loss) as a sub-step — this lesson is the tool for that sub-step.</p>
+      <p>
+    Solvers and model-fitting routines sometimes need an area as one of their steps, such as an expected loss. These are the tools for that step.
+  </p>
     </div>
   </div>
 
@@ -157,45 +159,26 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>Slicing the area under a curve into shapes you already know how to measure</h3>
     <p>
-      An integral — the area under a curve between two points — is easy for a
-      shape with straight edges (a rectangle, a triangle, a trapezoid) and
-      genuinely hard for a curve with no algebraic shortcut. The oldest trick
-      in numerical integration is to stop trying to measure the curved area
-      directly and instead <strong>chop it into thin vertical strips</strong>,
-      each one narrow enough that the curve barely bends within it — narrow
-      enough that a straight line (or, better, a gentle parabola) drawn across
-      the top of each strip is a very good stand-in for the true curve there.
-      Measuring the area of a strip with a straight or parabolic top is
-      ordinary geometry; add up all the strips' areas and you have a very good
-      approximation to the true area under the whole curve — provably better
-      the narrower the strips get. That's the entire idea behind the
-      trapezoidal rule and Simpson's rule: replace one hard problem (the exact
-      curved area) with many easy ones (lots of straight-edged or
-      parabola-topped pieces) and add them up.
-    </p>
+    Shapes with straight edges are easy to measure. Curved ones are not. So <strong>chop the area into thin vertical strips</strong>, thin enough that the curve hardly bends inside each one. Put a straight line across the top of a strip and it becomes a trapezoid, which is easy. Add up the strips. The thinner they are, the closer you get. That is the trapezoidal rule; Simpson's rule puts a gentle curve across the top instead.
+  </p>
     <p>
-      Monte Carlo integration throws out the grid of strips entirely and
-      replaces it with something that sounds, at first, like a completely
-      different idea: throw random darts at the region under the curve (or,
-      more precisely, sample random points along the horizontal axis and
-      measure the curve's height at each one), and average what you get. It
-      turns out this is mathematically doing exactly the same job — estimating
-      an average height, then multiplying by a width, is precisely what an
-      integral <em>is</em> — just replacing an evenly-spaced, deterministic
-      set of sample points with a randomly-chosen one. The payoff for that
-      randomness, covered below, is that its accuracy doesn't care how many
-      dimensions the problem has — a genuinely different, and often decisive,
-      practical advantage over a fixed grid.
-    </p>
+    Monte Carlo drops the strips. It picks points at random along the axis, reads the height of the curve at each, and averages. Average height times width is the area, so it is doing the same job. The gain is that its accuracy does not depend on how many dimensions the problem has.
+  </p>
   </div>
 
   <div class="tl-origin">
     <div class="tl-origin-label">How it reached trading</div>
     <h3>Option prices and tail risk are integrals</h3>
     <div class="tl-origin-who">Quadrature &amp; Monte Carlo in finance · Boyle, 1977; Paskov &amp; Traub, 1995</div>
-    <p>An option price is an expected payoff, and expected shortfall is an average over the loss tail: both are integrals. Outside the few cases with closed forms, a desk has to compute them numerically, and the method chosen sets both the speed and the error.</p>
-    <p>Phelim Boyle (1977) brought Monte Carlo to option pricing. Paskov and Traub (1995) showed that low-discrepancy (quasi-Monte Carlo) points priced a 360-dimensional mortgage-backed security supplied by Goldman Sachs far faster than ordinary random draws. For one-dimensional pricing integrals such as Heston's, Gauss quadrature, a rule dating from 1814, became the usual choice.</p>
-    <p>The same choice now runs through risk: the Basel market-risk rules (FRTB, 2016) replaced 99% VaR with 97.5% expected shortfall, an integral over the tail, so how the tail is integrated, by scenarios, quadrature or simulation, feeds directly into capital.</p>
+    <p>
+    An option price is an expected payoff, and expected shortfall is an average over the worst losses. Both are integrals. Outside a few cases with formulas, a desk has to compute them numerically, and the method sets both the speed and the error.
+  </p>
+    <p>
+    Phelim Boyle (1977) brought Monte Carlo to option pricing. Paskov and Traub (1995) used evenly spread "quasi-random" points to price a 360-dimensional mortgage-backed security supplied by Goldman Sachs, far faster than with ordinary random draws. For one-dimensional pricing integrals such as Heston's, Gauss quadrature, a rule dating from 1814, became the usual choice.
+  </p>
+    <p>
+    Risk uses it too. The Basel market-risk rules (FRTB, 2016) replaced 99% VaR with 97.5% expected shortfall, an integral over the tail. How that tail is measured feeds directly into bank capital.
+  </p>
     <div class="tl-role">
       <div class="tl-role-stages"><span class="tl-role-stage">Data</span><span class="tl-role-stage on">Model</span><span class="tl-role-stage">Signal</span><span class="tl-role-stage">Test</span><span class="tl-role-stage on">Size &amp; risk</span><span class="tl-role-stage">Execute</span></div>
       <dl>
@@ -232,52 +215,16 @@
 
   <h3>The trapezoidal rule</h3>
   <p>
-    To approximate \(\int_a^b f(x)\,dx\), split \([a,b]\) into \(n\) equal
-    strips of width \(h = (b-a)/n\), at points \(x_0=a, x_1, \dots, x_n=b\).
-    Within each strip, replace the true curve with the straight line
-    connecting \((x_i, f(x_i))\) to \((x_{i+1}, f(x_{i+1}))\) — the area of
-    that strip is then exactly the area of a trapezoid, average height times
-    width:
-  </p>
-  <div class="tl-math">
-    \[ \text{Area}_i \approx \frac{f(x_i) + f(x_{i+1})}{2} \cdot h \]
-  </div>
-  <p>Summing every strip and noting each interior point is shared by two adjacent trapezoids (so it's counted twice, while the two endpoints are counted once) gives the composite trapezoidal rule:</p>
-  <div class="tl-math">
-    \[ \int_a^b f(x)\,dx \;\approx\; \frac{h}{2}\Big[f(x_0) + 2f(x_1) + 2f(x_2) + \cdots + 2f(x_{n-1}) + f(x_n)\Big] \]
-  </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>h=(b−a)/n</code><span>the step size — narrower strips, smaller h, better approximation</span></div>
-    <div class="tl-eq-chip c2"><code>f(x₀), f(xₙ)</code><span>the two endpoints — counted once, not doubled</span></div>
-    <div class="tl-eq-chip c3"><code>2f(xᵢ)</code><span>every interior point — shared by two neighboring trapezoids, so doubled</span></div>
-  </div>
-  <p>
-    The trapezoidal rule's error — how far the approximation sits from the
-    true integral — shrinks proportionally to \(h^2\) (equivalently,
-    proportionally to \(1/n^2\)): halving the step size, i.e. doubling the
-    number of strips, cuts the error to roughly a quarter of what it was. This
-    follows from how well a straight line approximates a smooth curve over a
-    short interval — the same tangent-line-approximation logic used for
-    Newton-Raphson's quadratic convergence in an earlier lesson in this
-    category, applied here to an interval instead of a single point.
+    The build-up above is the whole rule. Split the range from \(a\) to \(b\) into \(n\) equal strips of width \(h=(b-a)/n\), at points \(x_0, x_1, \dots, x_n\). Treat each strip as a trapezoid and add them up. The two end heights are counted once. Every height in between is counted twice, because two strips share it.
   </p>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Finding the exact area under a curvy line can be hard, but finding the area of a bunch of thin trapezoid-shaped slices is easy, ordinary geometry. The trapezoidal rule just slices the area into narrow strips, pretends the top of each strip is a straight line instead of the true curve, and adds up all the slices — the thinner the slices, the closer the answer gets to the truth.</p>
-  </div>
+  <p>
+    The error shrinks in proportion to \(h^2\). Twice as many strips means half the width, and roughly a quarter of the error.
+  </p>
 
   <h3>Simpson's rule — fitting parabolas instead of straight lines</h3>
   <p>
-    A straight line is the simplest possible curve to fit through two points.
-    <strong>Simpson's rule</strong> uses one more point per piece and fits a
-    parabola through every three consecutive points instead — since a
-    parabola can bend to match a genuinely curving function far better than a
-    straight line can, this typically gives a dramatically more accurate
-    approximation for the same number of evaluation points, at essentially no
-    extra conceptual cost. Requiring an even number of strips \(n\) (so points
-    can be grouped in consecutive pairs, each pair plus the shared endpoint
-    forming one parabola-fitted panel), the composite rule is:
+    A straight line cannot bend, so it cuts the corner on a curve. <strong>Simpson's rule</strong> takes three points at a time and draws a parabola through them, which follows the curve much more closely. Points are used in pairs of strips, so \(n\) must be even. Its formula is:
   </p>
   <div class="tl-math">
     \[ \int_a^b f(x)\,dx \;\approx\; \frac{h}{3}\Big[f(x_0) + 4f(x_1) + 2f(x_2) + 4f(x_3) + \cdots + 4f(x_{n-1}) + f(x_n)\Big] \]
@@ -288,16 +235,7 @@
     <div class="tl-eq-chip c3"><code>2f(x_even)</code><span>interior points at even-numbered positions get weight 2</span></div>
   </div>
   <p>
-    The alternating 4-2-4-2…-4 weighting pattern (with the two endpoints
-    weighted 1) is exactly what falls out of fitting and integrating a
-    parabola through each successive triple of points; it isn't an arbitrary
-    convention. The payoff for the extra structure is a much better error
-    rate: Simpson's rule's error shrinks proportionally to \(h^4\) — halving
-    the step size cuts the error to roughly a sixteenth of what it was, a
-    dramatically faster improvement than the trapezoidal rule's \(h^2\) rate
-    for smooth, well-behaved functions (a function with a kink or a
-    discontinuity inside the interval loses much of this advantage, since the
-    parabola fit assumes local smoothness that a kink violates).
+    The 4-2-4 pattern is what you get when you work out the area under each parabola. The gain is a much better error rate, in proportion to \(h^4\): halve the strip width and the error falls to roughly a sixteenth. This needs a smooth function. A kink or a jump inside the range loses much of the gain.
   </p>
 
   <div class="tl-compare">
@@ -312,7 +250,9 @@
         <circle cx="200" cy="55" r="3" style="fill:var(--blue)"/>
         <circle cx="240" cy="90" r="3" style="fill:var(--blue)"/>
       </svg>
-      <p>Straight lines between consecutive points — error shrinks with h² as the strips narrow.</p>
+      <p>
+    Straight lines between neighbouring points. The error shrinks with h².
+  </p>
     </div>
     <div class="tl-compare-card green">
       <h4>Simpson's rule</h4>
@@ -325,31 +265,21 @@
         <circle cx="200" cy="55" r="3" style="fill:var(--green)"/>
         <circle cx="240" cy="90" r="3" style="fill:var(--green)"/>
       </svg>
-      <p>Parabolas fitted through each triple of points hug the true curve far more closely — error shrinks with h⁴ for smooth functions.</p>
+      <p>
+    A parabola through each three points hugs the curve more closely. The error shrinks with h⁴ for smooth functions.
+  </p>
     </div>
-  </div>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Simpson's rule does the same slicing trick as the trapezoidal rule, but instead of a straight line across the top of each slice, it fits a gently curved arc through three points at a time. A curved arc hugs a real curvy line much more closely than a straight edge can, so for the same number of slices, Simpson's rule usually gets you a noticeably more accurate answer.</p>
   </div>
 
   <h3>Monte Carlo integration — the same job, sampled instead of gridded</h3>
   <p>
-    Recall that an <strong>expectation</strong> of a function \(g\) of a
-    random variable \(X\) with density \(p(x)\) is itself an integral:
+    An <strong>expectation</strong>, or probability-weighted average, is itself an integral. For a function \(g\) of a random variable \(X\) with density \(p(x)\):
   </p>
   <div class="tl-math">
     \[ E[g(X)] = \int g(x)\, p(x)\, dx \]
   </div>
   <p>
-    The <strong>law of large numbers</strong> (from the Probability &amp;
-    Random Variables primer elsewhere in this curriculum) says that averaging
-    many independent draws of \(g(X)\) converges to this same expectation as
-    the number of draws grows. That gives an entirely different-looking
-    recipe for estimating the same integral: draw \(N\) independent samples
-    \(x_1, \dots, x_N\) from the distribution \(p\), evaluate \(g\) at each,
-    and average:
+    The <strong>law of large numbers</strong> (see the Probability &amp; Random Variables primer) says the average of many independent draws settles on the expectation. So draw \(N\) random values from \(p\), work out \(g\) for each, and average:
   </p>
   <div class="tl-math">
     \[ \int g(x)\,p(x)\,dx \;\approx\; \frac{1}{N}\sum_{i=1}^{N} g(x_i) \]
@@ -360,68 +290,33 @@
     <div class="tl-eq-chip c3"><code>(1/N)Σg(xᵢ)</code><span>the sample average — the Monte Carlo estimate of the true integral</span></div>
   </div>
   <p>
-    This is the exact same machinery as the Monte Carlo simulation covered in
-    the Bootstrapping &amp; Monte Carlo lesson elsewhere in this curriculum —
-    generate many synthetic draws and average a quantity of interest across
-    them — reframed here as a general-purpose numerical integration method in
-    its own right, not tied to any particular financial simulation. Whether
-    you call it "simulating an option's expected discounted payoff" or
-    "Monte Carlo integrating the payoff against the risk-neutral density" is
-    purely a matter of vocabulary; the arithmetic is identical.
+    This is the simulation from the Bootstrapping &amp; Monte Carlo lesson, seen as a way to measure an area. "Simulating an option's expected payoff" and "integrating the payoff" are two names for the same arithmetic.
   </p>
   <p>
-    The error of a Monte Carlo estimate — by the Central Limit Theorem, again
-    from the Probability primer — shrinks proportionally to \(1/\sqrt{N}\),
-    <strong>regardless of the dimension of \(x\)</strong>. That single fact is
-    the crux of the whole comparison with deterministic quadrature, developed
-    fully next.
+    The error shrinks in proportion to \(1/\sqrt{N}\), <strong>however many dimensions \(x\) has</strong>. To halve it you need four times as many draws.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Instead of slicing the area into neat, evenly-spaced strips, Monte Carlo throws random darts across the region and averages how high the curve is wherever they land. It sounds like a totally different approach, but it's secretly answering the exact same question — "what's the average height, times the width" — just using random sampling instead of a tidy grid.</p>
-  </div>
 
   <h3>The curse of dimensionality</h3>
   <p>
-    Trapezoidal and Simpson's rule, as derived above, are one-dimensional
-    recipes: lay down \(n\) points along a single axis. Extending either
-    method to \(d\) dimensions (needed the moment a payoff depends on more
-    than one underlying) means laying down a <em>grid</em> — roughly \(n\)
-    points along <em>every</em> dimension, for a total of \(n^d\) function
-    evaluations to cover the whole space. That exponential blow-up in the
-    exponent \(d\) is the <strong>curse of dimensionality</strong>:
+    The strips above run along one axis. If a payoff depends on \(d\) things, you need a grid with \(n\) points along <em>every</em> axis, which is \(n^d\) points in all. This explosion is the <strong>curse of dimensionality</strong>. With 10 points per axis:
   </p>
   <div class="tl-stat-row">
     <div class="tl-stat blue"><div class="tl-stat-num">10</div><div class="tl-stat-label">1 dimension</div><div class="tl-stat-sub">10 grid points, trivial</div></div>
     <div class="tl-stat green"><div class="tl-stat-num">100</div><div class="tl-stat-label">2 dimensions</div><div class="tl-stat-sub">10² grid points, still easy</div></div>
     <div class="tl-stat amber"><div class="tl-stat-num">1,000</div><div class="tl-stat-label">3 dimensions</div><div class="tl-stat-sub">10³, getting heavier</div></div>
-    <div class="tl-stat purple"><div class="tl-stat-num">10,000,000,000</div><div class="tl-stat-label">10 dimensions</div><div class="tl-stat-sub">10¹⁰ — a basket of just 10 underlyings, already infeasible</div></div>
+    <div class="tl-stat purple"><div class="tl-stat-num">10,000,000,000</div><div class="tl-stat-label">10 dimensions</div><div class="tl-stat-sub">
+    10¹⁰: a basket of just 10 underlyings, already infeasible
+  </div></div>
   </div>
   <p>
-    A basket option on ten correlated underlyings, or a portfolio-level
-    risk calculation across ten risk factors, is a genuinely
-    ten-dimensional integral — and a grid fine enough to be useful in one
-    dimension (10 points) becomes ten billion evaluations in ten dimensions,
-    utterly infeasible to compute. Monte Carlo's \(1/\sqrt{N}\) error rate, by
-    contrast, does not carry a hidden dependence on \(d\) at all — drawing
-    \(N\) random points in ten dimensions costs exactly the same \(N\)
-    function evaluations as drawing \(N\) random points in one dimension (the
-    points themselves simply have more coordinates; generating and evaluating
-    them isn't intrinsically harder). This is precisely why every
-    high-dimensional pricing problem in practice — basket options,
-    multi-asset portfolio risk, path-dependent payoffs sampled at many time
-    steps (each time step effectively adding a dimension) — is priced with
-    Monte Carlo simulation, never a deterministic grid, while genuinely
-    low-dimensional problems (pricing a single vanilla option under a
-    nonstandard 1D distribution, say) are usually better served by
-    quadrature, which is both more accurate and far cheaper per unit of
-    accuracy in that regime.
+    Monte Carlo has no such problem. A random point in ten dimensions has more coordinates, but \(N\) draws are still only \(N\) evaluations. That is why basket options, portfolio risk and path-dependent payoffs (where each time step adds a dimension) are priced by simulation. With one or two dimensions the answer flips: quadrature is usually both more accurate and cheaper.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>A grid that needs 10 points to cover one dimension needs 10×10 for two dimensions, 10×10×10 for three, and so on — the cost multiplies out of control as you add more dimensions, until it's simply impossible to compute. Random sampling doesn't have that problem: throwing a million random darts costs the same whether they're landing in 1 dimension or 10, which is exactly why anything with lots of moving parts gets priced with random sampling instead of a grid.</p>
+    <p>
+    Imagine checking a field for the average height of the grass. A row of 10 checks covers a line, but a square field needs 10×10, and a cube of space needs 10×10×10. It soon gets out of hand. Throwing a million darts costs the same however many directions there are.
+  </p>
   </div>
 
   <div class="tl-symbols"><table>
@@ -439,7 +334,9 @@
   </table></div>
 
   <div class="tl-chart interactive">
-    <div class="tl-chart-label">Trapezoidal rule approximating Φ(1)−Φ(0) — drag the number of strips</div>
+    <div class="tl-chart-label">
+    Trapezoidal rule for Φ(1)−Φ(0): drag the number of strips
+  </div>
     <svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The standard normal density curve between 0 and 1, with trapezoid shapes drawn underneath approximating the area, updating as the number of strips changes">
       <line x1="30" y1="230" x2="610" y2="230" style="stroke:var(--border);stroke-width:1"/>
       <line x1="151.3" y1="20" x2="151.3" y2="240" style="stroke:var(--border);stroke-width:1;stroke-dasharray:3,3"/>
@@ -453,11 +350,15 @@
       <div class="tl-control">
         <div class="tl-control-head"><span>Number of strips (n)</span><span class="tl-live" id="ni-n-val">n = 4</span></div>
         <input type="range" id="ni-n-slider" min="1" max="20" step="1" value="4">
-        <div class="tl-hint">Each trapezoid's area is (φ(zᵢ)+φ(zᵢ₊₁))/2 × h, computed from the real standard normal PDF. Watch the estimate close in on the true value as n grows.</div>
+        <div class="tl-hint">
+    Each strip's area is (φ(zᵢ)+φ(zᵢ₊₁))/2 × h, using the real normal curve φ. Watch the estimate close in on the true value as n grows.
+  </div>
       </div>
     </div>
     <div class="tl-readout" id="ni-readout">Trapezoidal estimate (n=4): 0.34008 — True Φ(1)−Φ(0): 0.34134 — error: -0.00126</div>
-    <div class="tl-chart-caption">The shaded trapezoids are the actual composite trapezoidal-rule panels for the given n, computed from φ(z)=e^(−z²/2)/√(2π). Because the curve is only mildly concave over [0,1], even a handful of strips gets within a fraction of a percent of the true area.</div>
+    <div class="tl-chart-caption">
+    The shaded shapes are the actual strips for your n, under the curve φ(z)=e^(−z²/2)/√(2π). The curve bends only gently between 0 and 1, so even a handful of strips lands within a fraction of a percent. The straight tops sit just below the curve, so the estimate is slightly low.
+  </div>
   </div>
 
   <div class="tl-box example">
@@ -465,10 +366,8 @@
     <div class="tl-box-label">Worked example</div>
     <h3>Integrating the standard normal PDF from 0 to 1 by hand, with 4 strips</h3>
     <p>
-      Estimate \(\int_0^1 \varphi(z)\,dz = \Phi(1)-\Phi(0)\), where
-      \(\varphi(z) = \frac{1}{\sqrt{2\pi}}e^{-z^2/2}\), using the trapezoidal
-      rule with \(n=4\) strips, so \(h = (1-0)/4 = 0.25\).
-    </p>
+    Estimate \(\int_0^1 \varphi(z)\,dz = \Phi(1)-\Phi(0)\), the chance that a standard normal variable lands between 0 and 1. The curve is \(\varphi(z) = \frac{1}{\sqrt{2\pi}}e^{-z^2/2}\), and \(\Phi(z)\) is the total area to the left of \(z\). Use \(n=4\) strips, so \(h = (1-0)/4 = 0.25\).
+  </p>
     <div class="tl-steps">
       <div class="tl-step">
         <div class="tl-step-num">1</div>
@@ -504,16 +403,8 @@
         <div class="tl-step-body">
           <h4>Compare to the true value</h4>
           <p>
-            The known true value is \(\Phi(1)-\Phi(0) \approx 0.84134 - 0.50000
-            = 0.34134\). The 4-strip trapezoidal estimate, \(0.34008\), is off
-            by only about \(0.00126\) — a relative error under 0.4%, from just
-            5 function evaluations and no calculus beyond arithmetic. Per the
-            \(O(h^2)\) error rate, doubling to 8 strips (halving \(h\) to
-            0.125) would be expected to cut this error to roughly a quarter of
-            its current size, to well under 0.001 — exactly the behavior the
-            interactive chart above lets you confirm directly by dragging the
-            slider.
-          </p>
+    The true value is \(\Phi(1)-\Phi(0) \approx 0.84134 - 0.50000 = 0.34134\). The estimate, \(0.34008\), is off by about \(0.00126\). That is under 0.4%, from five heights and simple arithmetic. With 8 strips (\(h=0.125\)) you would expect about a quarter of that error. Drag the slider on the chart above to check.
+  </p>
         </div>
       </div>
     </div>
@@ -541,12 +432,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>The same trapezoidal estimate, live — change the bounds or the strip count</h3>
     <p>
-      Starts on the worked example's exact numbers: \(a=0\), \(b=1\),
-      \(n=4\) strips on \(\varphi(z)\). Edit any field and the composite
-      trapezoidal estimate, the true value \(\Phi(b)-\Phi(a)\), and the error
-      between them recompute instantly, using the same erf-based normal CDF
-      as the interactive chart above.
-    </p>
+    Starts on the worked example: \(a=0\), \(b=1\), \(n=4\) strips on \(\varphi(z)\). Change any field to see the estimate, the true value \(\Phi(b)-\Phi(a)\) and the error.
+  </p>
     <div class="tl-predict" data-answer="4" data-tol="0.5" data-unit="×">
       <div class="tl-predict-q"><strong>Predict first.</strong> With 4 strips the error is −0.00126. Double the strips to 8, halving \(h\). How many times smaller will the error be? Lock in a guess, then type 8 into the strips field below and divide the two errors to check it.</div>
       <div class="tl-predict-reveal"><p><strong>About 4×.</strong> The error goes from −0.00126 to −0.00032, a ratio of about 3.9. The trapezoidal rule's error shrinks with \(h^2\): halve \(h\) and the error is roughly a quarter. Now try 16 strips: the error falls to −0.00008, a quarter again.</p></div>
@@ -580,34 +467,11 @@
     <div class="tl-box-label">Real-world trading scenario</div>
     <h3>Pricing a 7-underlying basket option — why the desk reaches for simulation, not a grid</h3>
     <p>
-      A structuring desk needs to price a basket call option whose payoff
-      depends on the weighted average of 7 correlated equity underlyings at
-      expiry — a genuinely 7-dimensional pricing integral (the expectation of
-      the payoff against the joint risk-neutral density of all 7 assets'
-      terminal prices). A junior quant, having just learned Simpson's rule,
-      suggests laying down a grid of even 15 points per dimension for high
-      accuracy: \(15^7\), about 171 million evaluations for a single price.
-      That is already 171 times the Monte Carlo budget below, a risk run
-      repeats it for every bump of every input, and each extra underlying
-      multiplies it by 15 again: ten underlyings would need \(15^{10}\),
-      about 577 billion. The grid's cost explodes with dimension, which is
-      why it stops being a workable tool long before a basket gets large.
-    </p>
+    A desk prices a call option on a basket of 7 correlated stocks. The payoff depends on their weighted average at expiry, so the price is a 7-dimensional integral. A junior quant who has just learned Simpson's rule suggests a grid with 15 points per axis. That is \(15^7\), about 171 million evaluations for one price, and a risk run repeats it for every small change to every input. Each extra stock multiplies it by 15 again: ten stocks would need \(15^{10}\), about 577 billion.
+  </p>
     <p>
-      Monte Carlo sidesteps the exponential blow-up entirely: draw, say, 1
-      million joint samples of the 7 underlyings' terminal prices (from a
-      correlated multivariate model, calibrated the same way any of this
-      curriculum's covariance-matrix machinery would build one), evaluate the
-      basket payoff on each of the 1 million draws, and average. The cost is
-      exactly 1 million evaluations regardless of the fact that there are 7
-      dimensions involved — order-of-magnitude cheaper than any deterministic
-      grid could ever be at that dimension, at the cost of a
-      \(1/\sqrt{N}\) convergence rate rather than quadrature's much faster
-      per-point convergence in low dimensions. Halving the Monte Carlo
-      error requires quadrupling \(N\) (from 1 million to 4 million draws) —
-      a real, known cost, but a polynomial one, utterly unlike the grid
-      method's exponential wall.
-    </p>
+    Monte Carlo draws, say, 1 million joint outcomes for the 7 stocks from a model of how they move together. It works out the payoff for each and averages. That is 1 million evaluations, and it would still be 1 million with ten stocks. The price you pay is slow improvement: halving the error takes 4 million draws. That is a real cost, but it does not explode with the number of stocks.
+  </p>
   </div>
 
   <!-- WB:numerical_integration:START -->
@@ -619,54 +483,33 @@
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-    Quant researchers reach for deterministic quadrature constantly in
-    contexts that are easy to overlook precisely because they aren't the
-    headline "pricing an option" calculation: computing a normalizing
-    constant for a likelihood function during model calibration, evaluating a
-    characteristic-function-based pricing formula (the Fourier-transform
-    approach used by models like Heston, elsewhere in this curriculum, reduces
-    option pricing to a one-dimensional integral of a characteristic function
-    — routinely evaluated with Simpson's rule or a specialized quadrature rule
-    like Gauss-Legendre, never with Monte Carlo, precisely because it's
-    low-dimensional and quadrature is both faster and more accurate there),
-    or computing a risk metric that's a 1D or 2D integral of a fitted density.
-    Any time a problem is genuinely one- or two-dimensional and the integrand
-    is reasonably smooth, quadrature is the default, unglamorous, highly
-    accurate workhorse — reaching for Monte Carlo there would be strictly
-    worse on both speed and accuracy.
+    For one- or two-dimensional problems with a reasonably smooth curve, quadrature is the default. A good example is Heston-type pricing, which boils down to a one-dimensional integral. It is routinely done with Simpson's rule or Gauss-Legendre quadrature. Monte Carlo would be slower and less accurate there.
   </p>
   <p>
-    Monte Carlo takes over decisively the moment genuine high dimensionality
-    enters: pricing path-dependent derivatives (each monitoring date along the
-    path effectively adds a dimension), multi-asset basket and rainbow
-    options, and portfolio-level risk measures (Value-at-Risk, Expected
-    Shortfall) computed jointly across many risk factors are all standard
-    Monte Carlo territory in practice, for exactly the curse-of-dimensionality
-    reason developed above. In between the extremes, quasi-Monte Carlo
-    methods (using deterministic, carefully-structured low-discrepancy point
-    sequences — Sobol or Halton sequences — instead of genuinely random
-    draws) are a real, widely used middle ground: they retain Monte Carlo's
-    dimension-independent cost structure while often converging faster than
-    \(1/\sqrt{N}\) in practice for moderately high-dimensional, reasonably
-    smooth integrands, at the cost of losing the clean probabilistic
-    error bars a true random Monte Carlo estimate comes with.
+    With many dimensions, Monte Carlo takes over: path-dependent options, multi-asset baskets, and Value-at-Risk or Expected Shortfall across many risk factors. <strong>Quasi-Monte Carlo</strong> sits in between. It uses carefully spread points (Sobol or Halton sequences) instead of random ones. For smooth problems with a moderately high number of dimensions it often converges faster than \(1/\sqrt{N}\), but you lose the simple error bar that random draws give you.
   </p>
 
   <div class="tl-icard-grid">
     <div class="tl-icard">
       <div class="tl-icon-badge blue">📐</div>
       <h4>Characteristic-function option pricing</h4>
-      <p>Heston- and SABR-style models price options via a 1D Fourier integral of a characteristic function — routinely evaluated with Simpson's rule or Gauss-Legendre quadrature, not simulation.</p>
+      <p>
+    Heston-style models price options through a one-dimensional Fourier integral, usually done by quadrature, not simulation.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">🎲</div>
       <h4>Path-dependent &amp; basket derivatives</h4>
-      <p>Every monitoring date or additional underlying effectively adds a dimension — Monte Carlo's dimension-independent cost is what makes these tractable at all.</p>
+      <p>
+    Every monitoring date or extra underlying adds a dimension. Monte Carlo's cost does not grow exponentially with dimension, which makes these workable.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">🧭</div>
       <h4>Quasi-Monte Carlo</h4>
-      <p>Low-discrepancy sequences (Sobol, Halton) replace true randomness with structured points, often converging faster in practice for moderately high-dimensional, smooth problems.</p>
+      <p>
+    Evenly spread points replace random ones, and often converge faster on smooth problems.
+  </p>
     </div>
   </div>
 
@@ -675,47 +518,17 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where this goes wrong in practice</h3>
     <p>
-      <strong>Applying Simpson's rule to a function with a kink or a
-      discontinuity inside the interval.</strong> Both quadrature rules assume
-      the integrand is smooth enough for a local straight-line or parabolic
-      fit to be a good approximation. A payoff with a kink (a digital or
-      barrier feature, say) sitting inside one of the fitted panels breaks
-      that assumption, and the impressive \(O(h^4)\) Simpson's-rule error rate
-      can silently degrade back toward — or worse than — the plain
-      trapezoidal rate. Splitting the integration range at any known kink is
-      the standard fix.
-    </p>
+    <strong>Using Simpson's rule across a kink or a jump.</strong> Both rules assume the curve is smooth inside each strip. A payoff with a kink or a jump, such as a digital or barrier option, breaks that, and Simpson's \(O(h^4)\) advantage can quietly disappear. The usual fix is to split the range at the kink.
+  </p>
     <p>
-      <strong>Underestimating the curse of dimensionality until it's too
-      late.</strong> A grid method that works comfortably in 1 or 2
-      dimensions can look like it should "just scale up" to 3 or 4 — the
-      exponential cost only becomes obviously infeasible once someone tries
-      to actually run it, by which point real development time may already
-      be sunk into a deterministic-quadrature implementation that has to be
-      thrown out in favor of simulation.
-    </p>
+    <strong>Noticing the curse of dimensionality too late.</strong> A grid that works in 1 or 2 dimensions looks as if it should stretch to 3 or 4. The cost only becomes obvious when someone runs it, after the time has been spent building it.
+  </p>
     <p>
-      <strong>Treating a Monte Carlo estimate's standard error as the whole
-      story.</strong> The \(1/\sqrt{N}\) rate is an average-case statement
-      about repeated sampling — a single Monte Carlo run, for a fixed finite
-      \(N\), still has genuine sampling noise, and reporting a point estimate
-      without its standard error (or without enough paths to make that
-      standard error small relative to the quantity being estimated) can
-      overstate precision. This connects directly to the Bootstrapping &amp;
-      Monte Carlo lesson's own house discipline: Monte Carlo's convergence is
-      about repeated resampling from a fixed, already-specified model, and
-      says nothing about whether that model itself is correctly specified.
-    </p>
+    <strong>Quoting a Monte Carlo price without its standard error.</strong> A single run still has random noise in it, so a bare number looks more precise than it is. And the standard error covers only that noise. It does not tell you whether the model itself is right.
+  </p>
     <p>
-      <strong>Confusing "more accurate per point" with "cheaper overall."</strong>
-      Simpson's rule is more accurate than the trapezoidal rule <em>per
-      function evaluation</em> in low dimensions — but in a genuinely
-      high-dimensional setting, that per-point accuracy advantage is
-      irrelevant next to the sheer number of points a grid needs, which is
-      the entire point of the dimensionality comparison above. Picking the
-      "better" quadrature rule is the wrong optimization once dimensionality,
-      not per-point accuracy, is the binding constraint.
-    </p>
+    <strong>Confusing "more accurate per point" with "cheaper overall".</strong> Simpson's rule gets more from each point than the trapezoidal rule. With many dimensions that hardly matters, because the number of points explodes either way.
+  </p>
   </div>
 
   <div class="tl-drill">
@@ -734,13 +547,27 @@
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The trapezoidal rule sums trapezoid-shaped strips under straight-line fits.</strong> Its error shrinks with the square of the step size, O(h²).</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Simpson's rule fits parabolas through triples of points instead.</strong> A much better O(h⁴) error rate for smooth functions, at essentially no extra conceptual cost.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Monte Carlo integration is the same job, sampled instead of gridded.</strong> Averaging random draws of a function is mathematically estimating the same integral as a deterministic quadrature rule.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Deterministic quadrature's cost explodes exponentially with dimension.</strong> The curse of dimensionality — roughly nᵈ evaluations for a d-dimensional grid — makes it infeasible past 2-3 dimensions.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Monte Carlo's 1/√N error rate doesn't depend on dimension at all.</strong> The exact reason high-dimensional option pricing (baskets, path-dependent payoffs) always uses simulation, never a grid.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Neither method validates the model being integrated against.</strong> Quadrature and Monte Carlo both faithfully compute the integral of whatever density or payoff they're given — garbage in, precisely-computed garbage out.</span></div>
-    <div class="tl-takeaway blue"><span class="tl-takeaway-icon">ℹ</span><span><strong>Prices and expected shortfall are integrals, so the integrator is a risk choice.</strong> Monte Carlo (Boyle, 1977), quasi-Monte Carlo (Paskov &amp; Traub, 1995) and Gauss quadrature price options; since FRTB (2016) the tail integral sets market-risk capital.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>The trapezoidal rule adds up strips with straight tops.</strong> Halve the width and the error falls to about a quarter, O(h²).</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Simpson's rule fits parabolas instead.</strong> For smooth functions its error falls much faster, O(h⁴).</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Monte Carlo does the same job with random points.</strong> Averaging the draws estimates the same area.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>A grid's cost explodes with dimension.</strong> It needs roughly nᵈ evaluations, so it soon stops being workable past 2 or 3 dimensions.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Monte Carlo's 1/√N error rate is the same in any dimension.</strong> That is why baskets and path-dependent payoffs are simulated.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Neither method checks the model.</strong> Both measure the area under whatever curve you give them, right or wrong.</span>
+  </div>
+    <div class="tl-takeaway blue">
+    <span class="tl-takeaway-icon">ℹ</span><span><strong>How you integrate is a risk choice.</strong> Prices and expected shortfall are integrals, and since FRTB (2016) the tail integral sets market-risk capital.</span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 05</span></div>
@@ -748,87 +575,49 @@
   <details class="tl-quiz">
     <summary>Q1. Why does Simpson's rule generally beat the trapezoidal rule's accuracy for the same number of evaluation points, on a smooth function?</summary>
     <div class="tl-answer">
-      The trapezoidal rule approximates the curve locally with a straight
-      line, which cannot bend to match any actual curvature in the function —
-      its error comes entirely from that mismatch, and shrinks proportionally
-      to h². Simpson's rule fits a parabola through each set of three
-      consecutive points instead, which can match a smooth function's local
-      curvature far more closely than a straight line can, leaving a much
-      smaller residual error that shrinks proportionally to h⁴ — a much
-      faster improvement as the step size shrinks, for the same underlying
-      grid of points, as long as the function is smooth enough for the local
-      parabolic fit to be accurate (a kink or discontinuity breaks this
-      advantage).
-    </div>
+    The trapezoidal rule joins points with straight lines, which cannot bend with the curve. Simpson's rule fits a parabola through every three points, so it follows a smooth curve much more closely. Its error shrinks like h⁴ instead of h². A kink or a jump breaks this advantage.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. In what precise sense is Monte Carlo integration "the same thing" as the trapezoidal rule or Simpson's rule, rather than a fundamentally different technique?</summary>
     <div class="tl-answer">
-      All three are estimating the same object — the area under a curve, or
-      equivalently an expectation, which is exactly what an integral is. The
-      trapezoidal rule and Simpson's rule do this with an evenly-spaced,
-      deterministic set of sample points and a specific weighting scheme
-      derived from fitting straight lines or parabolas. Monte Carlo does it
-      by drawing points randomly instead of on a fixed grid and taking a
-      simple average — a different sampling scheme for choosing where to
-      evaluate the function, but mechanically still "evaluate the function at
-      a set of points, combine those values into a single number that
-      estimates the area/expectation."
-    </div>
+    All of them estimate the same area: they work out the function at a set of points and combine the values into one number. The trapezoidal rule and Simpson's rule use evenly spaced points with set weights. Monte Carlo uses random points and a simple average.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. Why does a 7-dimensional basket-option pricing problem make deterministic quadrature infeasible but leave Monte Carlo's cost basically unaffected?</summary>
     <div class="tl-answer">
-      A deterministic grid needs roughly n evaluation points per dimension,
-      so covering d dimensions costs on the order of n^d total evaluations —
-      exponential in the number of dimensions. At 7 dimensions, even a modest
-      per-dimension grid density becomes tens or hundreds of billions of
-      evaluations, computationally infeasible. Monte Carlo instead draws N
-      joint samples (each one a full 7-dimensional point) and evaluates the
-      function once per sample — the cost is simply N evaluations, with no
-      exponential dependence on d baked in at all; drawing a 7-dimensional
-      random point costs essentially the same as drawing a 1-dimensional one.
-      This is exactly why Monte Carlo, not a grid, is the standard tool for
-      genuinely high-dimensional pricing problems.
-    </div>
+    A grid needs n points along every dimension, so n^d in total. With 7 dimensions, 15 points per axis is already about 171 million evaluations for one price, and every extra dimension multiplies that by 15. Monte Carlo draws N joint samples and evaluates the payoff once for each. The cost is N, whether there are 7 dimensions or one.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. A Monte Carlo estimate uses 1 million paths. Roughly how many paths would be needed to cut its standard error in half, and why?</summary>
     <div class="tl-answer">
-      Monte Carlo's error shrinks proportionally to 1/√N. To cut the error in
-      half, N needs to increase by a factor of 4 (since √4 = 2) — so roughly
-      4 million paths, not 2 million. This quartic-in-accuracy relationship
-      (each halving of error costs 4× the computation) is a real, genuine
-      cost of Monte Carlo, but it's a fixed, dimension-independent
-      relationship — unlike deterministic quadrature, where the cost of
-      improving accuracy can interact with dimensionality in a much less
-      forgiving, exponential way.
-    </div>
+    About 4 million. The error shrinks like 1/√N, and √4 = 2, so halving it takes four times as many paths. That is a real cost, but it is the same in any number of dimensions.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. Why would a quant researcher choose Simpson's rule over Monte Carlo simulation to price a vanilla option under a nonstandard, but still one-dimensional, terminal distribution?</summary>
     <div class="tl-answer">
-      For a genuinely one-dimensional integral (a single underlying's
-      terminal-price distribution), deterministic quadrature like Simpson's
-      rule converges far faster and more accurately than Monte Carlo for a
-      given amount of computation — its O(h⁴) error rate for a smooth
-      integrand beats Monte Carlo's fixed 1/√N rate decisively at low
-      dimension, and it requires no random-number generation or repeated
-      resampling to reduce noise. Monte Carlo's real advantage — a cost that
-      doesn't explode with dimension — is irrelevant here, since there's only
-      one dimension to begin with; reaching for Monte Carlo in this case would
-      be strictly slower and less accurate than the deterministic alternative
-      for no compensating benefit.
-    </div>
+    With one dimension, quadrature is far more accurate for the same amount of work: O(h⁴) on a smooth function against 1/√N. It also has no random noise. Monte Carlo's advantage is that its cost does not explode with dimension, and here there is only one.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Thomas Simpson, <em>Mathematical Dissertations on a Variety of Physical and Analytical Subjects</em>, 1743 — the historical source of the rule bearing Simpson's name, though the underlying parabolic-interpolation idea was known earlier to Johannes Kepler and others.</li>
-    <li>Philip J. Davis &amp; Philip Rabinowitz, <em>Methods of Numerical Integration</em>, 2nd ed., Academic Press, 1984 — the standard, comprehensive reference on quadrature methods, including error analysis and higher-order rules.</li>
-    <li>Paul Glasserman, <em>Monte Carlo Methods in Financial Engineering</em>, Springer, 2003 — the standard quantitative-finance reference on Monte Carlo methods for derivatives pricing, including variance reduction and quasi-Monte Carlo techniques.</li>
-    <li>Russel E. Caflisch, "Monte Carlo and Quasi-Monte Carlo Methods," <em>Acta Numerica</em>, 1998 — a widely cited survey directly addressing the curse of dimensionality and quasi-Monte Carlo's role as a middle ground between deterministic quadrature and pure Monte Carlo.</li>
+    <li>
+    Thomas Simpson, <em>Mathematical Dissertations on a Variety of Physical and Analytical Subjects</em>, 1743: where the rule gets its name, though Johannes Kepler and others knew the idea earlier.
+  </li>
+    <li>
+    Philip J. Davis &amp; Philip Rabinowitz, <em>Methods of Numerical Integration</em>, 2nd ed., Academic Press, 1984: the standard reference on quadrature.
+  </li>
+    <li>
+    Paul Glasserman, <em>Monte Carlo Methods in Financial Engineering</em>, Springer, 2003: the standard finance reference on Monte Carlo pricing.
+  </li>
+    <li>
+    Russel E. Caflisch, "Monte Carlo and Quasi-Monte Carlo Methods," <em>Acta Numerica</em>, 1998: a survey covering the curse of dimensionality and quasi-Monte Carlo.
+  </li>
   </ul>
   </details>
 

@@ -17,18 +17,19 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Market Microstructure · Lesson 5 of 7</div>
   <h1 class="tl-title">Execution Algorithms: TWAP, VWAP, POV, IS</h1>
-  <p class="tl-dek">Once you accept that a big order moves the price against you the more of it you dump at once, "how do I actually place it" stops being an afterthought and becomes its own decision — four standard schedules, and the honest cost accounting (Perold's Implementation Shortfall) that tells you which one you actually needed.</p>
+  <p class="tl-dek">
+    A big order moves the price against you if you send it all at once. Here are three standard ways to spread it out, and an honest way to add up what it cost.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT<!-- DESK:START -->; desk verdicts quoted where tested<!-- DESK:END --></span>
-    <span>~29 min read</span>
+    <span>~20 min read</span>
     <span>Prereqs: market-impact-almgren-chriss.html (Market Impact Models &amp; Almgren-Chriss)</span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
   <div class="tl-callout">
-    <strong>Prefer pictures to prose?</strong> Try the <a href="execution-algorithms-micro.html">Visual Guide</a> — the same ground covered here, broken into short interactive slides.
+    <strong>Prefer pictures to prose?</strong> Try the <a href="execution-algorithms-micro.html">Visual Guide</a>: the same ground in short interactive slides.
   </div>
   <!-- CLASS:START -->
   <div class="tl-callout tl-class-callout">
@@ -38,13 +39,25 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>TWAP spreads an order evenly across time — simple and predictable, but blind to the fact that trading volume itself is never evenly spread through the day.</li>
-      <li>VWAP instead matches the order's schedule to the historical intraday <em>volume</em> profile, trading more during the heavy open/close and less during the thin midday lull, so the order participates roughly in proportion to how much everyone else is trading.</li>
-      <li>POV (Percentage of Volume) drops the pre-set schedule entirely and instead trades at a fixed percentage of <em>real-time observed</em> volume, so it naturally speeds up when the market gets busy and slows down when it goes quiet.</li>
-      <li>Implementation Shortfall (Perold, 1988) is the honest scorecard: the gap between the "paper" decision price and what you actually paid, split into delay cost (drift before you started), market impact cost (the Almgren-Chriss-style concession from your own trading), and opportunity cost (the price of leaving part of the order unfilled).</li>
-      <li>Algorithm choice is a real tradeoff, not a preference: urgency (fear of the price drifting away before you're done) pulls toward POV/aggressive execution; impact concern (fear of moving the price yourself) pulls toward a slower VWAP-style schedule — the same risk-aversion tradeoff the Almgren-Chriss lesson formalizes with a single parameter \(\lambda\).</li>
-      <li>The worked example computes a 4-bucket VWAP-matching share schedule for a 40,000-share order, then separately walks a small trade through all three Implementation Shortfall components in dollars: \$450 delay + \$750 impact + \$300 opportunity = \$1,500 total, on a \$500,000 order.</li>
-      <li><strong>Real-world episode:</strong> the 6 May 2010 Flash Crash began with a POV algorithm. It sold 75,000 E-mini contracts at 9% of the previous minute's volume, with no price or time limit. Intermediaries passing contracts back and forth inflated the volume, so the algorithm sold faster, and an order that had taken more than five hours before was done in about 20 minutes.<!-- DESK:START --> On this desk, the cost no schedule can remove, the spread, was banked as decisive but is unverified (<code>execution-gate</code>: above spread/ATR 0.15, zero of 30 strategy × timeframe cells were profitable; a code audit on 2026-10-31 could not reproduce it).<!-- DESK:END --></li>
+      <li>
+    <strong>TWAP</strong> spreads an order evenly over time. It is simple, but trading volume is never even through the day.
+  </li>
+      <li>
+    <strong>VWAP</strong> follows the usual volume pattern: more at the busy open and close, less at midday.
+  </li>
+      <li>
+    <strong>POV</strong> trades a fixed percentage of whatever volume happens, live. It speeds up when the market is busy and slows down when it is quiet.
+  </li>
+      <li>
+    <strong>Implementation Shortfall</strong> is the scorecard. It compares what you paid with the price when you decided, and splits the cost into delay, market impact and opportunity cost (the part never filled).
+  </li>
+      
+      <li>
+    Worked example: on a \$500,000 order, \$450 of delay, \$750 of impact and \$300 of opportunity cost add up to \$1,500.
+  </li>
+      <li>
+    <strong>Real-world episode:</strong> the 6 May 2010 Flash Crash began with a POV algorithm. It sold 75,000 E-mini contracts at 9% of the previous minute's volume, with no price or time limit, and was done in about 20 minutes. A similar order before had taken more than five hours.<!-- DESK:START --> On this desk, the cost no schedule can remove, the spread, was banked as decisive but is unverified (<code>execution-gate</code>: above spread/ATR 0.15, zero of 30 strategy × timeframe cells were profitable; a code audit on 2026-10-31 could not reproduce it).<!-- DESK:END -->
+  </li>
     </ul>
   </div>
 
@@ -111,46 +124,40 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    The Market Impact Models &amp; Almgren-Chriss lesson in this series establishes
-    <em>why</em> a large order should be broken up over time in the first
-    place: trading it all at once pays a large, avoidable temporary-impact
-    cost, while spreading it out too slowly leaves it exposed to price risk
-    for longer. That lesson solves for the theoretically optimal trading
-    trajectory given a risk-aversion parameter. This lesson is about what
-    happens next — the concrete, named schedules real desks actually type
-    into an order-management system, and the accounting framework used to
-    judge, after the fact, whether a given execution was actually any good.
+    The Almgren-Chriss lesson explains <em>why</em> you split up a large order. Trade it all at once and you push the price against yourself. Trade too slowly and the price may drift away first. This lesson covers what happens next: the named schedules that desks use, and how they judge the result.
   </p>
   <p>
-    Four names come up constantly in any conversation about how an order was
-    actually worked: TWAP, VWAP, POV, and Implementation Shortfall. The first
-    three are <em>execution styles</em> — different rules for pacing the same
-    total order over time. The fourth, Implementation Shortfall, is not a
-    pacing style at all — it is the <em>measurement framework</em> used to
-    score any of the other three (or any other execution approach) against
-    what the trade decision was actually worth before execution began.
+    Four names come up all the time. TWAP, VWAP and POV are <em>schedules</em>: rules for pacing an order. Implementation Shortfall is a <em>measurement</em>. It scores any of them against the price at the moment of the decision.
   </p>
 
   <div class="tl-icard-grid">
     <div class="tl-icard">
       <div class="tl-icon-badge blue">📉</div>
       <h4>Builds directly on Almgren-Chriss</h4>
-      <p>The market-impact cost term in Implementation Shortfall below is exactly the cost the Almgren-Chriss optimal-execution model is built to minimize — same idea, now given a name and a dollar figure after the fact.</p>
+      <p>
+    The market impact cost in Implementation Shortfall is the cost that the Almgren-Chriss model tries to keep small.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">🕰️</div>
       <h4>A volume clock, again</h4>
-      <p>VWAP's core idea — schedule by how much volume typically trades, not by the plain clock — is the same instinct behind the volume-bucketing approach in the VPIN lesson, applied here to pacing an order instead of measuring toxicity.</p>
+      <p>
+    VWAP paces an order by volume, not by the clock. The VPIN lesson uses the same idea to measure toxic order flow.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">🎯</div>
       <h4>Ties back to Kyle's Lambda</h4>
-      <p>Every one of these schedules exists to manage the same \(\Delta p=\lambda Q\) relationship from the Market Microstructure lesson — slicing an order over time is a direct, practical response to price impact scaling with size.</p>
+      <p>
+    Bigger orders move the price more: \(\Delta p=\lambda Q\), from the Market Microstructure lesson. \(Q\) is the size and \(\lambda\) is how far each unit moves the price. Slicing is the practical answer.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge amber">🧾</div>
       <h4>The closing scorecard</h4>
-      <p>Implementation Shortfall is how a desk answers "did that execution actually go well," in dollars, decomposed into pieces that point at different root causes rather than one opaque number.</p>
+      <p>
+    Implementation Shortfall says in dollars how an execution went, split by cause.
+  </p>
     </div>
   </div>
 
@@ -159,37 +166,11 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>You've decided to buy 40,000 shares. Now what?</h3>
     <p>
-      Suppose a portfolio manager decides, at 9:30am, to buy 40,000 shares of
-      a stock. Nothing about that decision says <em>how</em> to actually place
-      the order. Dump it all in at once as a single market order, and — per
-      the Kyle's Lambda logic from earlier in this series — you push the
-      price against yourself immediately and pay a large, unnecessary impact
-      cost on top of whatever the shares were "really" worth at 9:30am. Spread
-      it out, and you avoid that self-inflicted cost, but now you're exposed
-      to a new risk: the price might simply drift away from you — up, if
-      you're buying — before you finish, for reasons that have nothing to do
-      with your own trading at all.
-    </p>
+    At 9:30am a portfolio manager decides to buy 40,000 shares. That says nothing about <em>how</em> to buy them. Send one big order and you push the price up against yourself. Spread it out and you face a new risk: the price may rise before you finish, for reasons that have nothing to do with you.
+  </p>
     <p>
-      The simplest possible answer to "how do I spread it out" is: evenly, by
-      the clock. Trade 1/8th of the order every half hour across a 4-hour
-      window. That's <strong>TWAP</strong> — Time-Weighted Average Price — and
-      it's a completely reasonable first idea. Its flaw is equally simple:
-      real markets don't trade the same amount every half hour. Volume is
-      almost always heaviest right at the open and right at the close, and
-      thinnest around midday. An evenly-spread TWAP order is, without meaning
-      to, trading a disproportionately large share of its size during the
-      thin midday lull relative to how much natural liquidity is actually
-      available then — exactly the condition that (as the earlier Market
-      Microstructure lesson's Kyle's Lambda scenario showed) makes the same
-      order size cost more in impact. <strong>VWAP</strong> fixes this by
-      matching the order's pace to the market's own historical volume
-      pattern instead of the plain clock, and <strong>POV</strong> goes one
-      step further and reacts to volume as it happens in real time, rather
-      than trusting a historical pattern at all. All three are just different
-      answers to the same one question: given that you must spread the order
-      out somehow, exactly what should "somehow" mean?
-    </p>
+    The simplest plan is to trade evenly by the clock, say 1/8th of the order every half hour for 4 hours. That is <strong>TWAP</strong> (time-weighted average price). Its flaw is that markets are busy at the open and close and quiet around midday. At midday your even slice is a big part of a thin market, so it moves the price more. <strong>VWAP</strong> (volume-weighted average price) follows the usual volume pattern instead. <strong>POV</strong> (percentage of volume) goes further and follows the volume as it happens.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 02</span></div>
@@ -219,169 +200,93 @@
     </div>
   </div>
   <p>
-    Three scheduling rules first, in increasing order of sophistication, then
-    the Implementation Shortfall accounting framework used to judge any of
-    them after the fact.
+    First the three schedules, from simplest to most responsive. Then the scorecard that judges them.
   </p>
 
   <h3>1. TWAP — Time-Weighted Average Price</h3>
   <p>
-    Split the total order \(X\) into \(K\) equal time intervals and trade an
-    equal fraction in each:
+    Split the total order \(X\) into \(K\) equal time slots and trade the same amount, \(x_k\), in each:
   </p>
   <div class="tl-math">
     \[ x_k = \frac{X}{K} \quad \text{for every interval } k=1,\dots,K \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>X</code><span>total order size to execute</span></div>
-    <div class="tl-eq-chip c2"><code>K</code><span>number of equal time intervals the execution window is chopped into</span></div>
-    <div class="tl-eq-chip c3"><code>x_k</code><span>shares traded in interval k — identical for every interval, by construction</span></div>
-  </div>
+  
   <p>
-    TWAP's entire appeal is its simplicity and predictability — a
-    counterparty (or a compliance reviewer) can verify exactly what should
-    have traded in any given interval with nothing more than a calculator.
-    Its weakness is exactly what the intuition above described: it implicitly
-    assumes trading volume is uniform through the day, which is essentially
-    never true. TWAP trades too large a fraction of its order, relative to
-    natural liquidity, during quiet periods, and too small a fraction during
-    the heaviest, most liquidity-rich windows.
+    Anyone can check it with a calculator. But it treats volume as if it were even through the day. So it trades too much in quiet periods and too little in busy ones, when there are plenty of people to trade with.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>TWAP is like deciding to drink exactly one eighth of a bottle of water every half hour no matter what — simple to plan, but it ignores that you're actually much thirstier right after waking up and right before bed than in the middle of the day. It's an easy rule, just not a smart one about when demand is naturally higher or lower.</p>
-  </div>
 
   <h3>2. VWAP — Volume-Weighted Average Price</h3>
   <p>
-    VWAP fixes exactly that blind spot by scheduling participation
-    proportional to a <em>historical intraday volume profile</em> — the
-    empirically typical fraction of a full day's volume that trades in each
-    interval, estimated from recent past sessions in the same name:
+    VWAP uses the stock's <em>usual volume pattern</em>, estimated from recent days. If a slot normally sees a share \(w_k\) of the day's volume, it gets the same share of your order:
   </p>
   <div class="tl-math">
     \[ x_k = X \cdot w_k, \qquad \sum_{k=1}^{K} w_k = 1 \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>w_k</code><span>the historical share of total daily volume that typically trades in interval k</span></div>
-    <div class="tl-eq-chip c4"><code>Σw_k = 1</code><span>the weights across all K intervals must sum to exactly the whole order</span></div>
-  </div>
+  
   <p>
-    Interval \(k\)'s weight \(w_k\) is not fixed at \(1/K\) like TWAP — it is
-    read off (or forecast from) that name's own historical volume curve,
-    which in most liquid equity markets is famously "U-shaped": heavy at the
-    open, heavy again at the close, and lighter through the middle of the
-    day. Trading in proportion to \(w_k\) means the order participates at
-    roughly the same <em>rate</em> as the rest of the market throughout the
-    day — heavier when the market is naturally heavier, lighter when it's
-    naturally lighter — which, by the same Kyle's-Lambda logic as before,
-    tends to produce less impact per share than TWAP's flat schedule, because
-    the order is never forced to represent an outsized fraction of a thin
-    period's volume.
+    In most liquid stock markets the pattern is U-shaped: heavy at the open, light at midday, heavy at the close. By following it, your order is never an outsized part of a quiet period. That tends to mean less impact per share than TWAP.
   </p>
   <p>
-    The benchmark this schedule targets, the actual VWAP price for the day,
-    is itself just the volume-weighted average traded price across the whole
-    session:
+    VWAP is also the name of a benchmark: the average price of everything traded that day, weighted by volume. With \(P_k\) the price and \(\text{Vol}_k\) the market's volume in slot \(k\):
   </p>
   <div class="tl-math">
     \[ \text{VWAP} = \frac{\sum_{k} P_k \cdot \text{Vol}_k}{\sum_{k} \text{Vol}_k} \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c2"><code>P_k</code><span>the traded price in interval k</span></div>
-    <div class="tl-eq-chip c3"><code>Vol_k</code><span>the total market volume traded in interval k</span></div>
-  </div>
+  
   <p>
-    An order executed exactly along the historical weights \(w_k\), at each
-    interval's prevailing price, will tend to land close to this VWAP
-    benchmark — which is precisely why "VWAP" is used both as the name of the
-    scheduling algorithm and as the name of the performance benchmark that
-    algorithm (and, informally, almost any execution) gets measured against.
+    An order that follows the weights \(w_k\) tends to land close to this benchmark. That is why one name covers both the schedule and the yardstick.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>VWAP is the same water-drinking idea as TWAP, but smarter: drink more of the bottle during the times you're actually thirstiest (morning and night) and less during the quiet middle stretch, matching your pace to real demand instead of the plain clock.</p>
-  </div>
 
   <h3>3. POV — Percentage of Volume</h3>
   <p>
-    TWAP and VWAP both commit, in advance, to a fixed schedule — \(x_k\) is
-    decided before the trading day even starts. POV drops that commitment
-    entirely and instead targets a fixed <em>participation rate</em>,
-    \(p\), against whatever volume is <em>actually</em> observed in real time:
+    TWAP and VWAP fix the schedule in advance. POV does not. It picks a <em>participation rate</em>, \(p\), and applies it to the volume <em>actually</em> seen:
   </p>
   <div class="tl-math">
     \[ x_k = p \cdot \text{Vol}_k^{\text{observed}} \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>p</code><span>the target participation rate — e.g. 10% means "trade 10% of whatever volume actually happens"</span></div>
-    <div class="tl-eq-chip c2"><code>Vol_k^observed</code><span>the real, live volume that traded in interval k — not a historical forecast</span></div>
-  </div>
+  
   <p>
-    Because \(p\) is applied to <em>observed</em> volume rather than a
-    pre-committed historical weight, POV automatically speeds up when the
-    market is unexpectedly busy (a news headline, a large print from someone
-    else) and automatically slows down when it's unexpectedly quiet — it
-    adapts to the actual session as it unfolds, rather than to what a typical
-    session usually looks like. The tradeoff: a POV order's total completion
-    time is not known in advance the way TWAP's or VWAP's is, since it
-    depends on how much total volume actually materializes; an unexpectedly
-    quiet day can leave a POV order still unfinished well past when a TWAP or
-    VWAP schedule would already be done, which is exactly the "opportunity
-    cost of an unfilled remainder" component of Implementation Shortfall
-    covered next.
+    With \(p\) at 10%, you trade 10% of whatever happens. A news headline speeds you up; a quiet spell slows you down. The catch is that you don't know when you will finish. On a very quiet day part of the order may never fill, which is the opportunity cost described below.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>POV throws out the pre-planned drinking schedule entirely and says "drink 10% of however much water everyone else in the room is drinking, whenever they drink it." If the room suddenly gets thirsty, you speed up automatically; if it goes quiet, you slow down automatically. The catch: you no longer know exactly when you'll finish your own bottle, because that now depends on everyone else's pace, not just yours.</p>
+    <p>
+    Think of drinking a bottle of water. TWAP drinks an eighth every half hour. VWAP drinks more when you are usually thirsty. POV drinks 10% of whatever everyone else in the room is drinking. If the room gets thirsty you speed up, and you can't say when your bottle will be empty.
+  </p>
   </div>
 
   <div class="tl-compare">
     <div class="tl-compare-card blue">
       <h4>TWAP — evenly by the clock</h4>
-      <p>Simple, fully predictable in advance. Ignores that volume isn't uniform, so it over-trades thin periods and under-trades heavy ones relative to natural liquidity.</p>
+      <p>
+    Simple and predictable. Trades too much in thin periods and too little in busy ones.
+  </p>
     </div>
     <div class="tl-compare-card green">
       <h4>VWAP — by the historical volume shape</h4>
-      <p>Matches a pre-committed schedule to the typical U-shaped intraday volume curve. Still a fixed, pre-set schedule — vulnerable if today's actual volume pattern doesn't match history.</p>
+      <p>
+    Follows the usual U-shaped volume. Still fixed in advance, so it suffers if today is unusual.
+  </p>
     </div>
     <div class="tl-compare-card purple">
       <h4>POV — a fixed % of live volume</h4>
-      <p>Reactive rather than pre-committed — speeds up and slows down with real trading activity as it happens. Completion time is uncertain, since it depends on how much volume actually shows up.</p>
+      <p>
+    Reacts to real activity. The finish time is uncertain.
+  </p>
     </div>
   </div>
 
   <h3>4. Implementation Shortfall — Perold's honest scorecard</h3>
   <p>
-    André Perold's 1988 framework starts from a single, sharp idea: the
-    <strong>real</strong> cost of a trade decision is not just the commission
-    and spread paid on the shares that got filled. It is the total gap
-    between the "paper" world — where the entire order executes instantly, at
-    the price that prevailed the moment the decision was made, with zero
-    cost — and the real world, where execution takes time, moves the price,
-    and sometimes doesn't fully complete at all:
+    André Perold's 1988 idea is simple. Imagine a "paper" trade in which the whole order filled at once, at the price when you decided, at no cost. The <strong>real</strong> cost of trading is the gap between that and what actually happened:
   </p>
   <div class="tl-math">
     \[ \text{IS} = (\bar{P}_{\text{exec}} - P_{\text{decision}})\cdot X_{\text{filled}} \;+\; (P_{\text{cancel}} - P_{\text{decision}})\cdot X_{\text{unfilled}} \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>P_decision</code><span>the "paper" price at the exact moment the trade decision was made</span></div>
-    <div class="tl-eq-chip c2"><code>P̄_exec</code><span>the actual average price achieved on the shares that did get filled</span></div>
-    <div class="tl-eq-chip c3"><code>X_filled / X_unfilled</code><span>how many shares of the original order were, and weren't, executed</span></div>
-    <div class="tl-eq-chip c4"><code>P_cancel</code><span>the price used to value the unfilled remainder — e.g. the price when the order was cancelled or the session's close</span></div>
-  </div>
+  
   <p>
-    Read in words: Implementation Shortfall is what you actually paid for the
-    shares you got, above the paper decision price, plus a charge for the
-    shares you never got at all, valued at whatever the price was by the time
-    you gave up on them. This one number is the honest, all-in cost of the
-    entire decision-to-execution process — but a single total dollar figure
-    doesn't say <em>why</em> it was expensive. The framework's real value, in
-    Perold's paper and the practitioner versions built on it (the separate delay-cost term
-    was added later, notably by Wayne Wagner), is splitting that total into causally distinct pieces:
+    The first part is what you overpaid on the shares you got. The second is what you missed on the shares you never got, valued at \(P_\text{cancel}\), the price when you gave up. One total doesn't say <em>why</em> it was expensive, so it is split by cause. (The separate delay term was added later, notably by Wayne Wagner.)
   </p>
 
   <div class="tl-steps">
@@ -389,7 +294,9 @@
       <div class="tl-step-num">1</div>
       <div class="tl-step-body">
         <h4>Delay cost</h4>
-        <p>Price drift between the decision and the moment trading actually begins — time spent getting the order to a desk, choosing an algorithm, or simply waiting for a chosen entry point, during which the price can move for reasons having nothing to do with your own trading yet:</p>
+        <p>
+    The price drifts between the decision and your first trade, while the order reaches a desk or waits for a good moment. This is not your trading's doing:
+  </p>
         <div class="tl-math">\[ \text{Delay} = (P_{\text{start}} - P_{\text{decision}}) \cdot X_{\text{filled}} \]</div>
       </div>
     </div>
@@ -397,7 +304,9 @@
       <div class="tl-step-num">2</div>
       <div class="tl-step-body">
         <h4>Market impact cost</h4>
-        <p>The price concession that comes specifically from your own trading pushing the price as you execute — the Kyle's-Lambda / Almgren-Chriss cost, measured from when trading actually began to the average price you achieved:</p>
+        <p>
+    Your own trading pushes the price. Measure it from the price when you started to the average price you got:
+  </p>
         <div class="tl-math">\[ \text{Impact} = (\bar{P}_{\text{exec}} - P_{\text{start}}) \cdot X_{\text{filled}} \]</div>
       </div>
     </div>
@@ -405,44 +314,17 @@
       <div class="tl-step-num">3</div>
       <div class="tl-step-body">
         <h4>Opportunity cost</h4>
-        <p>The cost attached to any portion of the order left unfilled — valued against the decision price, since an incomplete order means the portfolio manager's original decision was never fully carried out at all:</p>
+        <p>
+    Some shares never filled. Compare where the price ended with the decision price:
+  </p>
         <div class="tl-math">\[ \text{Opportunity} = (P_{\text{cancel}} - P_{\text{decision}}) \cdot X_{\text{unfilled}} \]</div>
       </div>
     </div>
   </div>
 
-  <div class="tl-formula-parts">
-    <div class="tl-fp blue">
-      <div class="tl-fp-term">Delay</div>
-      <div class="tl-fp-name">Cost of hesitation</div>
-      <div class="tl-fp-desc">Drift before your own trading even began — not caused by you</div>
-    </div>
-    <div class="tl-fp amber">
-      <div class="tl-fp-term">Impact</div>
-      <div class="tl-fp-name">Cost of your own footprint</div>
-      <div class="tl-fp-desc">The concession from your own trading — this is the Almgren-Chriss term</div>
-    </div>
-    <div class="tl-fp purple">
-      <div class="tl-fp-term">Opportunity</div>
-      <div class="tl-fp-name">Cost of giving up</div>
-      <div class="tl-fp-desc">What the unfilled portion of the order "should have" cost, valued at the decision price</div>
-    </div>
-  </div>
   <p>
-    Because delay and impact are both measured against the shares that
-    actually filled (\(X_\text{filled}\)), and opportunity cost is measured
-    against exactly the shares that didn't (\(X_\text{unfilled}\)), the three
-    components add up cleanly back to the total: Delay + Impact for the
-    filled shares reduces to \((\bar P_\text{exec}-P_\text{decision})\cdot
-    X_\text{filled}\), and adding the Opportunity cost term for the unfilled
-    shares reproduces the full Implementation Shortfall formula above exactly
-    — nothing is double-counted, and nothing is left out.
+    Delay and impact are charged on the filled shares, opportunity cost on the unfilled ones. So nothing is counted twice, and the three add up to the full formula above.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Implementation Shortfall answers "what did it really cost me to actually get this done, start to finish?" not just "what price did I pay for the shares I got." It breaks that real cost into three honest buckets: how much the price drifted before you even started (not your fault), how much your own buying pushed the price up while you traded (your footprint), and how much it cost you to simply never finish the order at all (the price of giving up).</p>
-  </div>
 
   <div class="tl-symbols"><table>
     <tr><td>\(X\)</td><td>Total order size the decision called for.</td></tr>
@@ -494,7 +376,9 @@
       <span><i style="background:var(--blue)"></i>Historical volume share \(w_k\) (the market)</span>
       <span><i style="background:var(--amber)"></i>VWAP order schedule (matches the same shape)</span>
     </div>
-    <div class="tl-chart-caption">Illustrative, a stylized "U-shape" typical of many liquid equity markets — real profiles vary by name and by market. A VWAP schedule's bars (amber) are proportional to the historical volume bars (blue) in every bucket: heavier at the open and close, lighter through the middle of the day. A TWAP schedule, by contrast, would draw four bars of exactly equal height regardless of this shape.</div>
+    <div class="tl-chart-caption">
+    Illustrative: a U-shape typical of many liquid stock markets. In each bucket the amber VWAP bar follows the blue volume bar. TWAP would draw four bars of equal height.
+  </div>
   </div>
 
   <div class="tl-box example">
@@ -502,12 +386,8 @@
     <div class="tl-box-label">Worked example</div>
     <h3>Part 1 — building a VWAP schedule; Part 2 — computing Implementation Shortfall</h3>
     <p>
-      <strong>Part 1.</strong> A desk needs to buy \(X=40{,}000\) shares and
-      wants to match the historical intraday volume profile shown in the
-      chart above: Open 35%, Midday 1 15%, Midday 2 15%, Close 35%
-      (\(\sum w_k = 1.00\)). The VWAP schedule is simply \(x_k = X\cdot w_k\)
-      in each bucket:
-    </p>
+    <strong>Part 1.</strong> A desk must buy \(X=40{,}000\) shares and follows the volume pattern in the chart above: 35%, 15%, 15%, 35%. Multiply the order by each weight, \(x_k = X\cdot w_k\):
+  </p>
     <div class="tl-math">
       \[
       \begin{aligned}
@@ -518,17 +398,13 @@
       \end{aligned}
       \]
     </div>
-    <p>Check: \(14{,}000+6{,}000+6{,}000+14{,}000 = 40{,}000\) — the full order, allocated in exactly the same proportions as the market's own historical volume shape. A TWAP schedule on the same order would instead trade a flat 10,000 shares in every one of the four buckets.</p>
+    <p>
+    They add up to 40,000. TWAP would trade a flat 10,000 in every bucket.
+  </p>
 
     <p style="margin-top:16px">
-      <strong>Part 2.</strong> A separate, small trade: a portfolio manager
-      decides at 9:30am to buy 10,000 shares at a decision price
-      \(P_\text{decision}=\$50.00\). By the time the desk actually starts
-      trading, the price has drifted to \(P_\text{start}=\$50.05\). The order
-      fills in two clips — 6,000 shares at \$50.10 and 3,000 shares at
-      \$50.20 — leaving 1,000 shares unfilled at the end of the day, valued at
-      the closing price \(P_\text{cancel}=\$50.30\).
-    </p>
+    <strong>Part 2.</strong> A separate, smaller trade. A manager decides at 9:30am to buy 10,000 shares at \(P_\text{decision}=\$50.00\). When the desk starts, the price is \(P_\text{start}=\$50.05\). It buys 6,000 shares at \$50.10 and 3,000 at \$50.20. The last 1,000 never fill, and the stock closes at \(P_\text{cancel}=\$50.30\).
+  </p>
 
     <div class="tl-steps">
       <div class="tl-step">
@@ -547,7 +423,9 @@
           <div class="tl-math">
             \[ \text{Delay} = (50.05 - 50.00)\times 9{,}000 = 0.05 \times 9{,}000 = \$450 \]
           </div>
-          <p>Measured over the 9,000 shares that ultimately got filled — the unfilled 1,000 shares are accounted for separately, in the opportunity cost term, so no shares get charged for delay twice.</p>
+          <p>
+    This covers the 9,000 filled shares only. The other 1,000 are dealt with in step 4.
+  </p>
         </div>
       </div>
       <div class="tl-step">
@@ -576,15 +454,8 @@
             \[ \text{IS} = \$450 + \$750 + \$300 = \$1{,}500 \]
           </div>
           <p>
-            On a \(10{,}000\)-share order at a \$50.00 decision price
-            (\$500,000 of notional), \$1,500 of total shortfall is 30 basis
-            points — and the breakdown says exactly where it came from: half
-            of it (\$750) is genuine market impact from the order's own
-            trading, \$450 is drift that happened before a single share
-            traded, and \$300 is the price of never finishing the order at
-            all. A single "\$1,500, or 30bps" headline number would hide all
-            three of those very different root causes.
-          </p>
+    On a \$500,000 order, \$1,500 is 30 basis points (0.30%). Half of it is the order's own impact, \$450 is drift before a single share traded, and \$300 is the cost of not finishing. The total alone would hide those three causes.
+  </p>
         </div>
       </div>
     </div>
@@ -612,11 +483,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>Recompute Implementation Shortfall, live</h3>
     <p>
-      Starts on the worked example's exact prices for the 10,000-share order
-      (9,000 shares filled, 1,000 left unfilled at the close). Edit any price
-      and the delay, impact, opportunity, and total shortfall recalculate
-      instantly.
-    </p>
+    Starts on the worked example: 9,000 shares filled, 1,000 unfilled. Change any price and all four costs update.
+  </p>
     <div class="tl-predict">
       <div class="tl-predict-q"><strong>Predict first.</strong> The worked order lost \$450 to delay because the price drifted from \$50.00 to \$50.05 before trading began. Suppose the desk had started at \$50.00 instead, with the same fill prices and the same close. What happens to the total shortfall? Pick one, then type 50.00 into the start price below to check.</div>
       <ul class="tl-predict-options">
@@ -680,7 +548,9 @@
       <text x="475" y="195" text-anchor="middle" font-size="14" font-family="'DM Mono',monospace" font-weight="600" fill="var(--red)">Aggressive IS</text>
       <text x="475" y="215" text-anchor="middle" font-size="10" font-family="'DM Sans',sans-serif" fill="var(--text3)">finish fast, pay the impact</text>
     </svg>
-    <div class="tl-chart-caption">Illustrative positioning, not a precise optimization. High urgency (fear the price runs away before you finish) with low impact concern favors trading fast and aggressive, closer to Almgren-Chriss's high-risk-aversion (front-loaded) end. High impact concern with low urgency favors a patient, footprint-minimizing VWAP-style schedule, closer to Almgren-Chriss's low-risk-aversion (near-even) end. POV sits in between as a genuinely adaptive middle path, and plain TWAP is the simple default when neither concern is pressing enough to justify anything more sophisticated.</div>
+    <div class="tl-chart-caption">
+    Illustrative, not a precise rule. Low urgency and high impact concern (top left) suits a patient VWAP schedule. High urgency with high impact concern (top right) suits POV, which adapts. High urgency with low impact concern (bottom right) suits fast, aggressive trading. When neither matters much (bottom left), plain TWAP will do.
+  </div>
   </div>
 
   <!-- WB:execution_algorithms:START -->
@@ -696,30 +566,14 @@
     <div class="tl-story-label">It actually happened</div>
     <h3>Nine percent of the volume, at any price</h3>
     <p>
-      On the afternoon of 6 May 2010, with US markets already falling on European debt worries, a large mutual fund
-      complex decided to hedge an equity position by selling <strong>75,000 E-mini S&amp;P 500 futures contracts</strong>,
-      about $4.1 billion. According to the joint SEC/CFTC staff report, it handed the order to an automated sell
-      algorithm set to trade <strong>9% of the volume traded in the previous minute</strong>, "without regard to price or
-      time." In this lesson's notation, that is POV with \(p = 0.09\): \(x_k = 0.09\cdot\text{Vol}_{k-1}^{\text{observed}}\),
-      with no price limit and no deadline.
-    </p>
+    On the afternoon of 6 May 2010 US markets were already falling on European debt worries. A large mutual fund complex decided to hedge by selling <strong>75,000 E-mini S&amp;P 500 futures contracts</strong>, about $4.1 billion. According to the joint SEC/CFTC staff report, its algorithm was set to trade <strong>9% of the volume traded in the previous minute</strong>, "without regard to price or time." In this lesson's terms that is POV with \(p = 0.09\): \(x_k = 0.09\cdot\text{Vol}_{k-1}^{\text{observed}}\).
+  </p>
     <p>
-      The same trader had sold orders of the same size before. On one of those occasions, the report says, it used a
-      mix of manual and automated execution that took price, time and volume into account, and the sale took more than
-      five hours. This time the algorithm watched only volume, and volume exploded. High-frequency traders and other
-      intermediaries bought the first contracts, then sold them on, increasingly to each other. In one 14-second stretch
-      they traded more than 27,000 contracts while their net position changed by only about 200. Every contract passed
-      around counted as volume, so the algorithm sold faster, which pushed more contracts into the "hot potato", which
-      raised volume again. The 75,000 contracts went through in about <strong>20 minutes</strong>. E-mini buy-side depth
-      fell to less than 1% of its morning level, the contract fell more than 5% in about four and a half minutes, and an
-      automatic five-second trading pause gave buyers the chance to come back.
-    </p>
+    The same trader had sold orders of this size before. One of them, worked with price, time and volume in mind, took more than five hours. This time the algorithm watched only volume, and volume exploded. High-frequency traders and other intermediaries bought the first contracts, then passed them on, increasingly to each other. In one 14-second stretch they traded more than 27,000 contracts while their net position changed by only about 200. All of that counted as volume, so the algorithm sold faster, which created more volume. The 75,000 contracts went through in about <strong>20 minutes</strong>. Buy orders waiting in the E-mini book fell to less than 1% of their morning level. The contract fell more than 5% in about four and a half minutes, until an automatic five-second pause gave buyers the chance to come back.
+  </p>
     <p style="margin-bottom:0">
-      Score it with the lesson's own framework. On the urgency-versus-impact chart above, a $4.1 billion hedge in a
-      falling, nervous market sits squarely in "high impact concern." That is where a patient, footprint-minimizing
-      schedule belongs. A POV rule with no price limit is not patient. It is exactly as fast as the market's volume, and
-      that afternoon the market's volume was partly the order itself.
-    </p>
+    On the chart above, a $4.1 billion hedge in a nervous market belongs in "high impact concern", where a patient schedule fits. A POV rule with no price limit is not patient. It is as fast as the market's volume, and that afternoon the volume was partly the order itself.
+  </p>
   </div>
 
   <div class="tl-chain">
@@ -736,16 +590,14 @@
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Remember POV's rule from earlier: "drink 10% of however much water everyone else is drinking." Now imagine the "everyone else" is mostly a few kids passing your own spilled water back and forth. The more they pass it around, the more it looks like everyone is drinking, so you drink faster, and spill more. That's what happened to the selling robot in 2010.</p>
+    <p>
+    Remember "drink 10% of whatever everyone else is drinking"? Now imagine everyone else is a few kids passing your own spilled water back and forth. It looks like everyone is drinking, so you drink faster and spill more. That's what happened to the selling robot in 2010.
+  </p>
   </div>
 
   <h3>Where the textbook version breaks</h3>
   <p>
-    POV's appeal is that observed volume stands in for available liquidity: trade a small share of what everyone else
-    is doing and your order hides inside it. That assumes the volume is <strong>independent of your order</strong>. On 6
-    May 2010 it was not. Much of the volume was the algorithm's own selling, recycled through intermediaries, so the
-    rule that was meant to slow down in thin markets sped up instead. Volume is not liquidity: depth was collapsing
-    while volume soared. This is why practitioners attach a price limit, and often a cap on participation, to a POV order.
+    POV treats volume as a sign that plenty of people are ready to trade. That only works if the volume is <strong>independent of your order</strong>. On 6 May 2010 much of it was the algorithm's own selling, passed around by intermediaries. A rule meant to slow down in thin markets sped up instead. Volume is not liquidity. This is why practitioners add a price limit, and often a cap on participation, to a POV order.
   </p>
 
   <!-- DESK:START -->
@@ -756,7 +608,7 @@
     nothing about the spread, and this desk sends single small orders where the spread is most of the cost. On its data,
     when the spread is above <strong>0.15 of the day's range (spread/ATR)</strong>, <strong>zero of 30 strategy ×
     timeframe cells were profitable</strong>. Cost outruns edge as the timeframe speeds up, and the crossover is the same
-    across strategies. Check spread/ATR before any new intraday idea. Above 0.15, no execution schedule will save it.</span>
+    across strategies. Check spread/ATR before any new intraday idea. Above 0.15, no execution schedule will save it. <em>A code audit on 2026-10-31 did not confirm this result, so treat it as unverified.</em></span>
   </div>
   <!-- DESK:END -->
   <!-- DESK:START --><div class="tl-desktool">🛠 On the desk: <a href="../../today.html">Daily Trading Brief</a> shows the live dealing spread on each setup, as a share of the expected day range and of the distance to the nearest level, and flags setups past the 0.15 cost gate in the box above.</div><!-- DESK:END -->
@@ -764,39 +616,33 @@
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-    Algorithm selection on a real execution desk is a genuine decision, made
-    trade by trade, that comes down to weighing two competing fears against
-    each other — exactly the risk-aversion tradeoff the Almgren-Chriss lesson
-    formalizes with a single parameter, now applied as a practical choice
-    between named, off-the-shelf schedules:
+    Desks choose a schedule trade by trade, by weighing two fears against each other. Almgren-Chriss puts the same tradeoff into a single risk-aversion number.
   </p>
   <div class="tl-icard-grid">
     <div class="tl-icard">
       <div class="tl-icon-badge blue">⏳</div>
       <h4>Urgency — fear of the price drifting away</h4>
-      <p>High conviction, a fast-moving name, or information that could leak or become stale pushes toward finishing quickly — accepting more impact cost in exchange for less exposure to adverse price drift while the order is still open.</p>
+      <p>
+    You have a strong view, or the stock is moving fast, or your information could go stale. So you finish quickly and accept more impact.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge amber">🌊</div>
       <h4>Impact concern — fear of moving the price yourself</h4>
-      <p>A large order relative to typical daily volume, or a thinly-traded name, pushes toward a patient, low-footprint schedule — accepting more price-drift risk in exchange for a smaller self-inflicted impact cost.</p>
+      <p>
+    The order is large compared with daily volume, or the stock is thinly traded. So you trade patiently and accept more risk of drift.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">🧭</div>
       <h4>The practical resolution</h4>
-      <p>Low urgency and high impact concern favors VWAP; high urgency with real impact concern favors POV's adaptive pacing; genuinely low stakes on both fronts favors plain TWAP for its simplicity; high urgency with low impact concern favors an aggressive, fast-completing schedule that accepts impact cost as the price of certainty.</p>
+      <p>
+    Worried about impact but not in a hurry: VWAP. Both: POV. Neither: TWAP, for its simplicity. In a hurry but not worried about impact: trade fast and pay the impact.
+  </p>
     </div>
   </div>
   <p>
-    Implementation Shortfall is the after-the-fact discipline that keeps this
-    honest: a desk that always claims "we chose the schedule the situation
-    called for" should be able to show, trade after trade, that its delay,
-    impact, and opportunity costs actually land where that logic predicts —
-    low impact cost on patient VWAP trades, low delay/opportunity cost on
-    urgent aggressive trades — rather than simply asserting it. Transaction
-    cost analysis (TCA) desks exist specifically to run this Implementation
-    Shortfall decomposition on every trade, systematically, rather than
-    trusting a single blended average cost number.
+    Implementation Shortfall checks whether the choice worked. A patient VWAP trade should show low impact. An urgent trade should show low delay and opportunity cost. Transaction cost analysis (TCA) desks run this breakdown on every trade.
   </p>
 
   <div class="tl-box pitfall">
@@ -804,48 +650,20 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where execution-algorithm reasoning goes wrong</h3>
     <p>
-      <strong>Treating "VWAP" as automatically synonymous with "good execution."</strong>
-      Matching the VWAP benchmark only means you traded in proportion to how
-      the whole market traded that day — if the price trended strongly against
-      you throughout the session, a perfectly-executed VWAP schedule still
-      pays that trend in full. VWAP is a participation schedule and a
-      benchmark, not a guarantee of a good price.
-    </p>
+    <strong>Thinking "VWAP" means "good price".</strong> It only means you traded in step with the market. If the price rose all day while you were buying, a perfect VWAP order still paid for that rise in full.
+  </p>
     <p>
-      <strong>Ignoring that VWAP's schedule is built on a historical, not a
-      guaranteed, volume profile.</strong> If the actual day's volume shape
-      differs meaningfully from history (an unscheduled news event
-      concentrates volume somewhere the historical profile didn't expect), a
-      pre-committed VWAP schedule can end up badly out of step with real
-      liquidity, exactly where POV's live-volume adaptivity would have done
-      better.
-    </p>
+    <strong>Forgetting that VWAP uses past volume.</strong> If news moves today's volume somewhere unusual, a fixed schedule is out of step. POV would have adapted.
+  </p>
     <p>
-      <strong>Treating Implementation Shortfall's "decision price" as
-      arbitrary or movable after the fact.</strong> The whole framework's
-      honesty depends on fixing \(P_\text{decision}\) at the true moment the
-      decision was made, before any information about how execution actually
-      went. Quietly redefining the decision price to a more favorable moment
-      after seeing the results turns an honest cost-accounting tool into a
-      way to flatter a bad execution.
-    </p>
+    <strong>Moving the decision price afterwards.</strong> \(P_\text{decision}\) must be fixed at the moment of the decision. Picking a kinder moment later only flatters a bad execution.
+  </p>
     <p>
-      <strong>Comparing Implementation Shortfall totals across trades of
-      very different urgency without the decomposition.</strong> A low total
-      IS on a low-urgency VWAP trade and a low total IS on a high-urgency
-      aggressive trade do not represent the same quality of execution
-      decision-making — the components behind an equal headline number can
-      look completely different, which is exactly why the breakdown, not
-      just the total, is the useful output.
-    </p>
+    <strong>Comparing totals without the breakdown.</strong> A patient trade and an urgent one can cost the same for very different reasons.
+  </p>
     <p>
-      <strong>Forgetting the opportunity cost term entirely.</strong> An
-      execution that never finishes the order can look artificially cheap if
-      only the cost on the filled shares is reported — Perold's framework
-      exists specifically because a merely "good average price on the
-      shares that traded" can hide a decision that was never actually
-      carried out in full.
-    </p>
+    <strong>Leaving out opportunity cost.</strong> An order that never finished can look cheap if you only report the filled shares.
+  </p>
   </div>
 
   <div class="tl-drill" data-date="2010-05-06">
@@ -864,13 +682,27 @@
   <div class="tl-section-mark"><span>Section 05</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>TWAP is the simple baseline, not the sophisticated choice.</strong> Equal shares in equal time intervals is predictable but ignores that real trading volume is never uniform through the day.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>VWAP schedules by the historical volume shape.</strong> \(x_k = X\cdot w_k\) matches participation to a typically U-shaped intraday volume curve — heavier at the open/close, lighter at midday.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>POV reacts to real, live volume instead of a historical forecast.</strong> \(x_k = p\cdot\text{Vol}_k^\text{observed}\) speeds up and slows down with actual market activity, at the cost of an uncertain completion time.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Implementation Shortfall is the honest, all-in scorecard.</strong> It splits the gap between decision price and actual cost into delay, market impact, and opportunity cost — three different root causes, not one opaque number.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Algorithm choice is a real tradeoff, not a habit.</strong> Urgency (fear of drift) pulls toward faster, more aggressive execution; impact concern (fear of your own footprint) pulls toward a slower, VWAP-style schedule — the same risk-aversion axis Almgren-Chriss formalizes mathematically.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Matching the VWAP benchmark is not the same as a good price.</strong> A perfectly on-schedule VWAP execution still pays in full for any adverse trend that ran through the whole session — the benchmark measures participation quality, not price quality.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Volume is not liquidity, and POV can feed on itself.</strong> On 6 May 2010 a POV algorithm sold 75,000 E-mini contracts at 9% of volume with no price or time limit. Intermediaries recycling contracts inflated the volume, so it sold faster: about 20 minutes, against more than five hours for a similar order before.<!-- DESK:START --> And no schedule removes the spread: above spread/ATR 0.15, 0 of 30 cells were profitable here (<code>execution-gate</code>, banked validated; unverified: a code audit could not reproduce it).<!-- DESK:END --></span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>TWAP is the simple baseline.</strong> Equal amounts in equal time slots, ignoring that volume is uneven.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>VWAP follows the usual volume pattern.</strong> \(x_k = X\cdot w_k\): more at the open and close, less at midday.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>POV follows live volume.</strong> \(x_k = p\cdot\text{Vol}_k^\text{observed}\). It adapts, but you don't know when it will finish.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Implementation Shortfall is the full scorecard.</strong> It splits the cost into delay, market impact and opportunity cost.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Choosing a schedule is a tradeoff.</strong> Urgency pushes you to trade faster. Fear of moving the price pushes you to go slower.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Matching VWAP is not the same as a good price.</strong> If the market moves against you all day, you still pay for it.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Volume is not liquidity, and POV can feed on itself.</strong> On 6 May 2010 a POV order chased volume that was partly its own, and sold 75,000 contracts in about 20 minutes.<!-- DESK:START --> And no schedule removes the spread: above spread/ATR 0.15, 0 of 30 cells were profitable here (<code>execution-gate</code>, banked validated; unverified: a code audit could not reproduce it).<!-- DESK:END --></span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 06</span></div>
@@ -878,98 +710,55 @@
   <details class="tl-quiz">
     <summary>Q1. What specific blind spot does VWAP fix relative to TWAP?</summary>
     <div class="tl-answer">
-      TWAP assumes trading volume is uniform across the execution window and
-      splits the order into equal-sized clips per time interval regardless.
-      Real intraday volume is essentially never uniform — it is typically
-      heaviest at the open and close and lightest around midday. TWAP
-      therefore ends up trading a disproportionately large share of its order,
-      relative to natural liquidity, during thin periods (worse impact, by
-      Kyle's-Lambda logic) and a disproportionately small share during heavy
-      periods. VWAP fixes this by weighting each interval's order size to the
-      historical fraction of a typical day's volume that trades then, so the
-      order participates roughly in proportion to actual market activity.
-    </div>
+    TWAP assumes volume is even through the day. It isn't: the open and close are busy and midday is quiet. So TWAP trades too much, compared with everyone else, in thin periods, where the same size moves the price more. VWAP weights each slot by its usual share of the day's volume, so the order stays in proportion.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. Why can a POV order's total completion time not be known in advance, unlike TWAP or VWAP?</summary>
     <div class="tl-answer">
-      TWAP and VWAP both pre-commit to a fixed schedule over a fixed time
-      window before trading starts, so their duration is known up front. POV
-      instead targets a fixed percentage \(p\) of whatever volume actually
-      trades in real time, \(x_k = p\cdot\text{Vol}_k^\text{observed}\) — the
-      total time to complete the order therefore depends on how much real
-      volume actually shows up, which is not known in advance. An
-      unexpectedly quiet session can leave a POV order unfinished well past
-      when a TWAP or VWAP schedule targeting the same size would already be
-      done.
-    </div>
+    TWAP and VWAP run over a fixed window chosen in advance. POV trades a percentage \(p\) of whatever volume appears, \(x_k = p\cdot\text{Vol}_k^\text{observed}\). How long that takes depends on how much volume there is, and nobody knows that beforehand. On a quiet day it may not finish at all.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. In Perold's Implementation Shortfall framework, why is delay cost measured against \(X_\text{filled}\) rather than the full original order size?</summary>
     <div class="tl-answer">
-      Because the unfilled portion of the order already has its own,
-      separate cost term — opportunity cost, \((P_\text{cancel}-P_\text{decision})\times
-      X_\text{unfilled}\) — measured against the decision price directly.
-      Charging delay cost against the full original order size (filled plus
-      unfilled) would double-count the drift on the unfilled shares once
-      inside delay cost and again inside opportunity cost. Measuring delay
-      only against the shares that were ultimately filled keeps the three
-      components (delay, impact, opportunity) summing back exactly to the
-      total shortfall with no shares counted twice.
-    </div>
+    The unfilled shares already have their own cost, \((P_\text{cancel}-P_\text{decision})\times X_\text{unfilled}\), measured all the way from the decision price. If delay were charged on them too, that early drift would be counted twice. Charging delay only on filled shares makes the three parts add up to the total.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. A 20,000-share buy order has a decision price of \$100.00. Trading begins at \$100.02 and fills completely at an average price of \$100.10. Nothing is left unfilled. What is the delay cost, the market impact cost, and the total Implementation Shortfall?</summary>
     <div class="tl-answer">
-      Delay cost \(= (100.02-100.00)\times 20{,}000 = 0.02\times20{,}000 =
-      \$400\). Market impact cost \(= (100.10-100.02)\times 20{,}000 =
-      0.08\times20{,}000 = \$1{,}600\). There is no unfilled quantity, so
-      opportunity cost is \$0. Total Implementation Shortfall \(=
-      \$400+\$1{,}600+\$0 = \$2{,}000\), which also equals the direct check
-      \((100.10-100.00)\times20{,}000=\$2{,}000\) — consistent, since with
-      zero unfilled shares the whole shortfall is just the filled-shares term.
-    </div>
+    Delay \(= (100.02-100.00)\times 20{,}000 = \$400\). Market impact \(= (100.10-100.02)\times 20{,}000 = \$1{,}600\). Nothing is unfilled, so opportunity cost is \$0. The total is \(\$400+\$1{,}600 = \$2{,}000\). As a check, \((100.10-100.00)\times20{,}000=\$2{,}000\).
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. Why does high "impact concern" push a desk toward VWAP or a similarly patient schedule, while high "urgency" pushes toward a fast, aggressive execution?</summary>
     <div class="tl-answer">
-      Impact concern is the fear that your own trading will move the price
-      against you — by \(\Delta p=\lambda Q\), spreading the same size out
-      over more time and matching it to natural liquidity (VWAP's approach)
-      reduces how much of a footprint you leave per unit of time, lowering
-      total impact cost. Urgency is the opposite fear — that the price will
-      drift away from you, for reasons unrelated to your own trading, the
-      longer the order stays open. A fast, aggressive execution minimizes
-      that exposure window at the cost of accepting more impact. These pull
-      in opposite directions on the exact same underlying risk-aversion axis
-      the Almgren-Chriss framework formalizes: patience trades lower expected
-      impact cost for more price-drift risk, and speed trades the reverse.
-    </div>
+    Impact concern is the fear of moving the price yourself. By \(\Delta p=\lambda Q\), smaller slices spread over busy periods leave a smaller footprint, so you go slowly. Urgency is the fear that the price drifts away while you wait, so you go fast and accept more impact. Each choice lowers one cost and raises the other.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q6. Why is it considered dishonest, in the Implementation Shortfall framework, to redefine the "decision price" after seeing how an execution turned out?</summary>
     <div class="tl-answer">
-      The entire framework's value comes from anchoring the benchmark to a
-      fixed, objective moment — the instant the trade decision was actually
-      made — that is chosen independently of, and before, anything about how
-      the subsequent execution goes. If the decision price could be shifted
-      after the fact to whatever moment happens to make the resulting
-      shortfall look smaller, the "cost" reported would no longer reflect the
-      real gap between the decision and its execution; it would just be
-      cherry-picked to flatter the result. This is the same discipline as
-      fixing a backtest's in-sample/out-of-sample split before looking at
-      results — the benchmark has to be pinned down before you know the
-      answer, or it stops measuring anything honest.
-    </div>
+    The benchmark must be fixed before you know how the trade went. If you can move it later, you will pick the moment that makes the cost look small, and the number no longer measures anything. It is the same reason you fix the out-of-sample split of a backtest before looking at the results.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>André F. Perold, "The Implementation Shortfall: Paper Versus Reality," <em>Journal of Portfolio Management</em>, 1988 — the original paper defining Implementation Shortfall as the gap between paper and real portfolios.</li>
-    <li>Robert Kissell, <em>The Science of Algorithmic Trading and Portfolio Management</em>, Academic Press, 2013 — a standard practitioner-level reference covering TWAP, VWAP, POV, and Implementation Shortfall cost decomposition in depth.</li>
-    <li>Robert Almgren &amp; Neil Chriss, "Optimal Execution of Portfolio Transactions," <em>Journal of Risk</em>, 2001 — the optimal-execution model this lesson's market-impact cost term connects directly back to; covered in the prior lesson in this series.</li>
-    <li>Ian Domowitz &amp; Henry Yegerman, "The Cost of Algorithmic Trading: A First Look at Comparative Performance," <em>Journal of Trading</em>, 2006 — an empirical comparison of algorithmic execution styles and their realized transaction costs.</li>
+    <li>
+    André F. Perold, "The Implementation Shortfall: Paper Versus Reality," <em>Journal of Portfolio Management</em>, 1988: the original paper.
+  </li>
+    <li>
+    Robert Kissell, <em>The Science of Algorithmic Trading and Portfolio Management</em>, Academic Press, 2013: a standard practitioner's reference for all four ideas.
+  </li>
+    <li>
+    Robert Almgren &amp; Neil Chriss, "Optimal Execution of Portfolio Transactions," <em>Journal of Risk</em>, 2001: the model behind the market impact cost, covered in the prior lesson.
+  </li>
+    <li>
+    Ian Domowitz &amp; Henry Yegerman, "The Cost of Algorithmic Trading: A First Look at Comparative Performance," <em>Journal of Trading</em>, 2006: a comparison of what different algorithms cost in practice.
+  </li>
   </ul>
   </details>
 

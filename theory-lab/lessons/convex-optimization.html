@@ -17,13 +17,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Numerical Methods · Lesson 2 of 4</div>
   <h1 class="tl-title">Convex Optimization</h1>
-  <p class="tl-dek">The one shape-property of a problem that turns "found a good answer" into "found the best possible answer, guaranteed" — and exactly what breaks the guarantee the moment a real-world constraint gets in the way.</p>
+  <p class="tl-dek">
+    Some problems are shaped like a bowl, so the first bottom you find is the best answer there is. This lesson shows how to tell, and how one ordinary-looking rule can take that guarantee away.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT<!-- DESK:START --> — not built or tested in this repo<!-- DESK:END --></span>
-    <span>~28 min read</span>
+    <span>~19 min read</span>
     <span>Prereqs: Newton-Raphson &amp; Gradient Descent</span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -38,13 +39,25 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>A function is <strong>convex</strong> if the line segment ("chord") joining any two points on its graph never dips below the graph itself: \(f(\theta x + (1-\theta)y) \le \theta f(x) + (1-\theta) f(y)\). Informally: bowl-shaped, never saddle-shaped or wavy.</li>
-      <li>The single most important practical consequence: on a convex function, <strong>any local minimum is automatically the global minimum</strong> — there's no hidden better answer lurking somewhere else in the search space.</li>
-      <li>A twice-differentiable function is convex exactly when its Hessian (second-derivative matrix) is <strong>positive semi-definite</strong> everywhere — never curving downward in any direction.</li>
-      <li>Markowitz portfolio variance, \(w^\top \Sigma w\), is a convex quadratic function because a valid covariance matrix \(\Sigma\) is always positive semi-definite — which is exactly why mean-variance optimization is a well-posed, reliably solvable problem in the first place.</li>
-      <li>The <strong>Lagrangian</strong> converts a constrained problem into an unconstrained one; the <strong>KKT conditions</strong> (stationarity, primal feasibility, dual feasibility, complementary slackness) are the necessary conditions a convex problem's true optimum must satisfy.</li>
-      <li>Adding a realistic-sounding constraint — "hold at most 10 names" (a cardinality constraint) — can destroy convexity entirely, turning a cleanly solvable problem into a combinatorial one that needs heuristics rather than a guaranteed-optimal solve.</li>
-      <li>How it reached trading: Markowitz (1952–56) posed and solved portfolio choice as a constrained convex problem, and the KKT conditions certify the answer; every long-only or capped optimiser on a desk is checking them.</li>
+      <li>
+    A function is <strong>convex</strong> if a straight line joining any two points on its graph never dips below the graph: \(f(\theta x + (1-\theta)y) \le \theta f(x) + (1-\theta) f(y)\). Think of a bowl.
+  </li>
+      <li>
+    On a convex function, <strong>any local minimum is the global minimum</strong>. No better answer is hiding elsewhere.
+  </li>
+      <li>
+    The calculus test: the <strong>Hessian</strong> (the grid of second derivatives) must be <strong>positive semi-definite</strong> everywhere. In plain words, the function never curves downward in any direction.
+  </li>
+      <li>
+    Portfolio variance, \(w^\top \Sigma w\), always passes that test. That is why Markowitz's problem can be solved reliably.
+  </li>
+      <li>
+    The <strong>KKT conditions</strong> are a checklist for the best answer when there are rules to obey, such as "no shorting".
+  </li>
+      <li>
+    A rule like "hold at most 10 names" breaks convexity. The problem becomes a search, with no quick guarantee of the best answer.
+  </li>
+      
     </ul>
   </div>
 
@@ -108,36 +121,30 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    The previous lesson in this category showed gradient descent and Newton's
-    method reliably finding a point where the gradient is zero, and then
-    flagged the same open question at the end: is that point actually the
-    <em>best</em> answer, or just a locally comfortable one with a better
-    answer sitting elsewhere in the search space? Convexity is the property
-    that answers that question with a flat, provable "yes, it's the best" —
-    and its absence is the property that turns optimization from "solve it"
-    into "search for it, with no guarantee you found the best." This single
-    shape-property is the dividing line between the reliably solvable
-    optimization problems finance leans on constantly (Markowitz portfolio
-    construction, the quadratic-programming lesson that follows this one) and
-    the much harder combinatorial problems that show up the moment a
-    realistic trading constraint gets added.
+    The previous lesson showed how gradient descent and Newton's method find a point where the slope is zero. It left one question open: is that the <em>best</em> point, or only the best one nearby? If the problem is convex, it is the best, and you can prove it. If it is not, you are searching with no guarantee. Many realistic trading rules move you from the first case to the second.
   </p>
 
   <div class="tl-icard-grid">
     <div class="tl-icard">
       <div class="tl-icon-badge blue">📊</div>
       <h4>Markowitz mean-variance optimization</h4>
-      <p>Portfolio variance is a convex quadratic function because a covariance matrix is always positive semi-definite — the reason this optimization problem is reliably solvable at all, covered elsewhere in this curriculum's Markowitz &amp; Black-Litterman lesson.</p>
+      <p>
+    Portfolio variance is convex, so the lowest-risk portfolio can be found reliably.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">📐</div>
       <h4>Linear &amp; Quadratic Programming</h4>
-      <p>The next lesson in this category is entirely about a specific, extremely well-studied family of convex problems — this lesson is what makes that family's guarantees possible.</p>
+      <p>
+    The next lesson covers one very well-studied family of convex problems.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">🎯</div>
       <h4>Model calibration</h4>
-      <p>Fitting a model to minimize a loss function only comes with a "found the true best fit" guarantee if that loss function is convex in its parameters — otherwise gradient descent or Newton's method can converge to a misleadingly comfortable local answer.</p>
+      <p>
+    Fitting a model gives you the true best fit only if the loss is convex in its parameters. Otherwise the solver can stop at a poor local answer.
+  </p>
     </div>
   </div>
 
@@ -146,44 +153,26 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>A bowl has exactly one bottom; an egg carton has many</h3>
     <p>
-      Picture a mixing bowl sitting on a table. However you look at it, it
-      curves upward in every direction from its single lowest point — there's
-      no second dip anywhere in the bowl that could trick a marble rolling
-      around inside it into settling somewhere other than the true bottom. Now
-      picture an egg carton instead: a landscape with many separate dips, each
-      one a local low point, but only one of them is the deepest. A marble
-      dropped into any one dip will happily settle there and stop — even
-      though a much lower dip might be sitting right next to it. If you can
-      only feel the local slope under the marble (exactly what gradient
-      descent and Newton's method do), you have no way to tell, from inside
-      one dip, whether you're in the bowl or in one cell of the egg carton.
-      <strong>Convexity is the mathematical statement "this landscape is a
-      bowl, not an egg carton"</strong> — and it's the only thing that turns
-      "the marble stopped rolling" into "the marble found the lowest point
-      there is."
-    </p>
+    Put a marble in a mixing bowl. It rolls to the bottom, and there is only one bottom. Now put it in an egg carton. It settles in whichever dip it lands in, even if a deeper one is next door. Solvers like gradient descent only feel the slope under the marble. From inside a dip they cannot tell a bowl from an egg carton. <strong>Convex means the landscape is a bowl</strong>, so "the marble stopped" means "the marble found the lowest point".
+  </p>
     <p>
-      The same shape idea applies to the <em>set</em> of allowed answers, not
-      just the function being minimized. A <strong>convex set</strong> is one
-      where, if two points are both allowed, every point on the straight line
-      between them is allowed too — a solid disk, a solid rectangle, a solid
-      triangle. A set with a hole in the middle, or two separate blobs, is not
-      convex — there exist pairs of allowed points whose connecting line
-      passes through forbidden territory. Both halves matter for a full
-      guarantee: a convex <em>function</em> minimized over a convex
-      <em>set</em> of allowed points is the textbook definition of a
-      convex optimization problem, and it's precisely this combination that
-      makes "local optimum = global optimum" hold.
-    </p>
+    The <em>set</em> of allowed answers needs the right shape too. A <strong>convex set</strong> is one where the straight line between any two allowed points stays inside the set, like a solid disk or rectangle. A ring with a hole, or two separate blobs, fails. The guarantee needs both: a convex function over a convex set.
+  </p>
   </div>
 
   <div class="tl-origin">
     <div class="tl-origin-label">How it reached trading</div>
     <h3>The best portfolio that still obeys the rules</h3>
     <div class="tl-origin-who">Constrained optimisation · Markowitz, 1952–56; KKT conditions, 1951</div>
-    <p>An unconstrained mean-variance optimiser has a closed form, and it is unusable: it shorts heavily, levers up and swings wildly with small changes in its inputs. Real mandates add no-short rules, position caps, sector limits and turnover budgets, and once inequality constraints appear there is no formula.</p>
-    <p>Markowitz's 1952 paper posed portfolio choice as exactly this kind of constrained convex problem, and in 1956 he published the critical-line algorithm to solve it with inequality constraints. The Karush–Kuhn–Tucker conditions, worked out in operations research around 1950, are what certify that a solution is optimal. Jagannathan and Ma (2003) showed the constraints also help statistically: a long-only cap acts like shrinkage on a noisy covariance matrix.</p>
-    <p>On a desk, convex solvers run portfolio construction, risk-budgeted and risk-parity allocation, and cost-aware rebalancing. Convexity is what guarantees the optimiser's answer is the global best, not a local accident.</p>
+    <p>
+    With no rules, the best mean-variance portfolio has a formula, but it is unusable. It shorts heavily, borrows a lot and swings wildly when the inputs change a little. Real mandates ban shorting, cap positions and limit turnover. Once rules like "at least" and "at most" appear, there is no formula.
+  </p>
+    <p>
+    Markowitz posed this constrained problem in 1952, and in 1956 published the critical-line algorithm to solve it. The Karush–Kuhn–Tucker conditions, worked out in operations research around 1950, certify that an answer is the best one. Jagannathan and Ma (2003) showed that a no-short rule also helps in another way: it calms a noisy covariance matrix, as shrinkage does.
+  </p>
+    <p>
+    Desks use convex solvers to build portfolios, share out risk and rebalance with costs in mind.
+  </p>
     <div class="tl-role">
       <div class="tl-role-stages"><span class="tl-role-stage">Data</span><span class="tl-role-stage">Model</span><span class="tl-role-stage">Signal</span><span class="tl-role-stage">Test</span><span class="tl-role-stage on">Size &amp; risk</span><span class="tl-role-stage">Execute</span></div>
       <dl>
@@ -217,187 +206,62 @@
       <p>Check it on the chart's curve \(f(x) = 0.15x^2\), with \(x = 1\), \(y = 8\) and \(\theta = 0.5\). The curve sits well under the chord.</p>
     </div>
     <div class="tl-eqbuild-step">
-      <div class="tl-math">\[ f(\theta x^\* + (1-\theta)y) \le \theta f(x^\*) + (1-\theta) f(y) \color{#10b981}{< f(x^\*)} \]</div>
-      <p>Now the payoff. If some \(y\) were lower than a local bottom \(x^\*\), the chord towards it would dip below \(f(x^\*)\) right next to \(x^\*\). So \(x^\*\) was not a bottom after all. No lower \(y\) can exist: in a convex problem, every local minimum is the global minimum.</p>
+      <div class="tl-math">\[ f(\theta x^* + (1-\theta)y) \le \theta f(x^*) + (1-\theta) f(y) \color{#10b981}{< f(x^*)} \]</div>
+      <p>Now the payoff. If some \(y\) were lower than a local bottom \(x^*\), the chord towards it would dip below \(f(x^*)\) right next to \(x^*\). So \(x^*\) was not a bottom after all. No lower \(y\) can exist: in a convex problem, every local minimum is the global minimum.</p>
     </div>
   </div>
 
   <h3>Defining a convex function</h3>
   <p>
-    Formally, a function \(f\) is <strong>convex</strong> on some set if, for
-    any two points \(x\) and \(y\) in that set and any weight
-    \(\theta \in [0,1]\):
+    The build-up above is the full definition. Take any two points \(x\) and \(y\) and any weight \(\theta\) from 0 to 1. The curve between them must sit <em>at or below</em> the straight line (the "chord") that joins them. The chart below lets you check this by sliding \(\theta\). If the curve is always strictly below the chord, the function is <strong>strictly</strong> convex, and it has at most one lowest point.
   </p>
-  <div class="tl-math">
-    \[ f(\theta x + (1-\theta) y) \;\le\; \theta f(x) + (1-\theta) f(y) \]
-  </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>θx + (1−θ)y</code><span>a point on the straight-line segment between x and y</span></div>
-    <div class="tl-eq-chip c2"><code>f(θx+(1−θ)y)</code><span>the curve's actual value there — the left-hand side</span></div>
-    <div class="tl-eq-chip c3"><code>θf(x)+(1−θ)f(y)</code><span>the value of the straight chord connecting (x,f(x)) and (y,f(y)) at that same point</span></div>
-    <div class="tl-eq-chip c4"><code>≤</code><span>the curve never lies above its own chord — this is the entire definition</span></div>
-  </div>
-  <p>
-    Read the two sides directly against a picture: the right-hand side,
-    \(\theta f(x) + (1-\theta) f(y)\), is exactly the height of the straight
-    line ("chord") connecting the two points \((x, f(x))\) and \((y, f(y))\) on
-    the graph, evaluated at the same horizontal position as the left-hand
-    side. The inequality says the actual curve, at every point between \(x\)
-    and \(y\), sits <em>at or below</em> that chord — the curve never bulges
-    upward above the straight line joining any two of its own points. That is
-    the entire, complete definition of convexity; the interactive chart below
-    lets you verify this inequality on real numbers by sliding \(\theta\)
-    between 0 and 1 for a specific function. (If the inequality is strict,
-    \(<\), for all \(\theta\) in \((0,1)\) and \(x\ne y\), the function is
-    <strong>strictly</strong> convex — it has no flat stretches, and its
-    minimizer, if one exists, is unique.)
-  </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Pick any two points on the curve and draw a straight line connecting them. A convex function's actual curve never pokes up above that straight line anywhere in between — it always stays at or below it. That's the entire definition, dressed up in symbols: a bowl shape never bulges above its own chords.</p>
-  </div>
 
   <h3>The Hessian test — checking convexity with calculus</h3>
   <p>
-    Checking the chord inequality directly for every pair of points is
-    impractical. For a twice-differentiable function, there's a much more
-    usable equivalent test using the second derivative — in one dimension:
+    You cannot check every pair of points. For a smooth function there is a shortcut, the second derivative:
   </p>
   <div class="tl-math">
     \[ f \text{ is convex} \quad\Longleftrightarrow\quad f''(x) \ge 0 \ \text{ for every } x \]
   </div>
   <p>
-    In words: the function's curvature never bends downward anywhere — it's
-    either curving upward (like a genuine bowl) or momentarily flat, never
-    curving the "wrong" way. In many dimensions, the second derivative becomes
-    the <strong>Hessian</strong> matrix \(H\) (every second partial
-    derivative, arranged in a grid), and the equivalent condition is that
-    \(H\) is <strong>positive semi-definite</strong> everywhere:
-  </p>
-  <div class="tl-math">
-    \[ f \text{ is convex} \quad\Longleftrightarrow\quad v^\top H v \ge 0 \ \text{ for every vector } v, \text{ at every point} \]
-  </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>H</code><span>the Hessian — the many-dimensional generalization of f''(x)</span></div>
-    <div class="tl-eq-chip c2"><code>v</code><span>an arbitrary direction vector — "no matter which way you look"</span></div>
-    <div class="tl-eq-chip c3"><code>v^T H v ≥ 0</code><span>curvature is never negative in any direction — positive semi-definite (PSD)</span></div>
-  </div>
-  <p>
-    "Positive semi-definite" is exactly the same property this curriculum's
-    Linear Algebra &amp; Matrices lesson uses to characterize a valid
-    covariance matrix — no coincidence, since a Hessian and a covariance
-    matrix are both symmetric matrices being asked the same structural
-    question: "is there any direction in which this matrix produces a
-    negative number?" A practical shortcut for checking PSD-ness on a small
-    matrix by hand (used in the worked example below) is <strong>Sylvester's
-    criterion</strong>: a symmetric matrix is positive semi-definite if every
-    one of its leading principal minors (the determinant of the top-left
-    \(1\times1\), then \(2\times2\), then \(3\times3\)… sub-block) is
-    non-negative — for a strictly positive-definite check (the stronger,
-    more common case in practice), each of those minors should be strictly
-    positive.
+    The function may curve upward or be flat, but never curve downward. With many variables, the second derivative becomes the <strong>Hessian</strong> \(H\), a grid of every second partial derivative. The test is the same in every direction \(v\): \(v^\top H v \ge 0\). A matrix that passes is called <strong>positive semi-definite (PSD)</strong>.
   </p>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Checking whether a curve bulges above every possible chord you could draw would take forever. The Hessian test is a shortcut: just check whether the function is curving upward (or staying flat) in every direction, at every point. If it never curves the wrong way anywhere, it's guaranteed to be a bowl, not an egg carton.</p>
-  </div>
+  <p>
+    Covariance matrices have this same property. For a small matrix you can check the stronger version, positive <em>definite</em>, by hand with <strong>Sylvester's criterion</strong>. Take the determinants of the top-left \(1\times1\) block, then the \(2\times2\), and so on (the "leading principal minors"). If all are above zero, the matrix is positive definite.
+  </p>
 
   <h3>Why convexity guarantees local optimum = global optimum</h3>
   <p>
-    Here is the single most important practical fact in this lesson, and the
-    reasoning behind it in full. Suppose \(x^\*\) is a <strong>local</strong>
-    minimum of a convex function \(f\) — meaning \(f(x^\*) \le f(x)\) for
-    every \(x\) in some small neighborhood around \(x^\*\), but not
-    necessarily compared to points far away. Suppose, for contradiction, some
-    other point \(y\) elsewhere gives a strictly smaller value,
-    \(f(y) < f(x^\*)\). Convexity says that for any \(\theta\) close to 1, the
-    point \(\theta x^\* + (1-\theta) y\) — which sits just slightly toward
-    \(y\) from \(x^\*\), and so lies inside \(x^\*\)'s small neighborhood for
-    \(\theta\) close enough to 1 — must satisfy:
+    Suppose you are at a local minimum \(x^*\), the lowest point in its neighbourhood. Could some far-away point \(y\) be lower? Draw the chord from \(x^*\) to \(y\). It slopes down from the first step. The curve must stay at or below the chord, so points right next to \(x^*\) would also be lower than \(x^*\).
   </p>
-  <div class="tl-math">
-    \[ f(\theta x^\* + (1-\theta)y) \le \theta f(x^\*) + (1-\theta) f(y) < \theta f(x^\*) + (1-\theta) f(x^\*) = f(x^\*) \]
-  </div>
+  
   <p>
-    (the middle strict inequality holds because \(f(y) < f(x^\*)\) and
-    \((1-\theta) > 0\)). But that point is inside \(x^\*\)'s neighborhood, and
-    it has a strictly smaller value than \(f(x^\*)\) — directly contradicting
-    the assumption that \(x^\*\) was a local minimum in the first place. The
-    contradiction means the assumption was false: no such \(y\) with a
-    strictly smaller value can exist anywhere. <strong>Every local minimum of
-    a convex function is therefore automatically a global minimum</strong> —
-    not because you searched everywhere and confirmed it by exhaustion, but
-    because the shape of the function itself makes a hidden better answer
-    logically impossible.
+    That contradicts \(x^*\) being lowest in its neighbourhood, so no such \(y\) exists. <strong>Every local minimum of a convex function is a global minimum.</strong> You did not have to search everywhere. The shape rules a better answer out.
   </p>
-  <div class="tl-solid green">
-    <strong>The payoff:</strong> for a convex problem, gradient descent or
-    Newton's method finding <em>a</em> point with zero gradient is enough to
-    conclude it found <em>the</em> best point, full stop — no separate search
-    over the rest of the space is needed. This is exactly the guarantee that
-    was missing at the end of the previous lesson.
-  </div>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>In a real bowl, there's only ever one bottom — so the moment a marble stops rolling, you know it's found the true lowest point, no need to go check anywhere else. That's exactly what convexity guarantees mathematically: find any spot where the slope is zero, and you've automatically found the best possible answer, not just a locally comfortable one.</p>
+    <p>
+    In a real bowl there is one bottom. When the marble stops rolling, it has found the lowest point, and you don't need to check anywhere else.
+  </p>
   </div>
 
   <h3>Markowitz mean-variance is a convex quadratic program</h3>
   <p>
-    Portfolio variance, from the Markowitz framework covered elsewhere in this
-    curriculum, is \(w^\top \Sigma w\) — a <strong>quadratic form</strong> in
-    the weight vector \(w\). Its Hessian (the matrix of second derivatives
-    with respect to the weights) is a constant, \(2\Sigma\), independent of
-    \(w\) itself. A valid covariance matrix \(\Sigma\) is always positive
-    semi-definite by construction (it's built from actual variances and
-    covariances of real random variables, and a variance can never be
-    negative) — so the Hessian \(2\Sigma\) is PSD everywhere, and portfolio
-    variance is a convex function of the weights, full stop, for any real
-    covariance matrix. Combined with the fact that the constraints
-    (weights summing to 1, hitting a target expected return, and — as the
-    worked example below adds — no-shorting box constraints \(w_i \ge 0\))
-    are all <strong>linear</strong>, and a linear constraint always describes
-    a convex set, the whole Markowitz minimum-variance problem is a
-    <strong>convex quadratic program</strong>: a convex quadratic objective
-    minimized over a convex (in fact, polyhedral) feasible set. That is
-    precisely why mean-variance optimization is reliably, provably solvable —
-    any solver that finds a point satisfying the optimality conditions below
-    has found the genuine global minimum-variance portfolio, not a merely
-    locally comfortable one.
+    Portfolio variance is \(w^\top \Sigma w\), where \(w\) is the list of weights and \(\Sigma\) the covariance matrix. Its Hessian is \(2\Sigma\), whatever the weights are. A valid covariance matrix is always PSD, because no mix of assets can have negative variance. So portfolio variance is always convex. The usual rules (weights add up to 1, hit a target return, no shorting) are all linear, and linear rules always give a convex set. Bowl plus convex set makes a <strong>convex quadratic program</strong> (QP): any solver that finds an optimum has found the lowest-risk portfolio.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>A portfolio's risk (variance) is always shaped like a bowl, never an egg carton, because variance itself can never be negative in any combination of assets — a basic fact of how risk is measured, not an assumption someone had to add. That's why finding the lowest-risk portfolio is a reliable, always-solvable calculation, not a hopeful search.</p>
-  </div>
 
   <h3>The Lagrangian and the KKT conditions</h3>
   <p>
-    A constrained optimization problem — minimize \(f(x)\) subject to
-    inequality constraints \(g_i(x) \le 0\) and equality constraints
-    \(h_j(x) = 0\) — is converted into a single unconstrained expression by
-    the <strong>Lagrangian</strong>, which folds every constraint into the
-    objective using one multiplier per constraint:
+    Now add rules. Minimise \(f(x)\) subject to limits \(g_i(x) \le 0\) and equalities \(h_j(x) = 0\). The <strong>Lagrangian</strong> folds the rules into one expression, with one multiplier (a kind of price) per rule: \(\lambda_i\) for each limit and \(\nu_j\) for each equality.
   </p>
   <div class="tl-math">
     \[ \mathcal{L}(x, \lambda, \nu) = f(x) + \sum_i \lambda_i\, g_i(x) + \sum_j \nu_j\, h_j(x) \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>f(x)</code><span>the original objective being minimized</span></div>
-    <div class="tl-eq-chip c2"><code>λᵢ, gᵢ(x)</code><span>a Lagrange multiplier and its matching inequality constraint</span></div>
-    <div class="tl-eq-chip c3"><code>νⱼ, hⱼ(x)</code><span>a Lagrange multiplier and its matching equality constraint</span></div>
-  </div>
+  
   <p>
-    For a <em>convex</em> problem (convex \(f\) and \(g_i\), affine — linear
-    plus a constant — \(h_j\)), the following four conditions, together known
-    as the <strong>Karush-Kuhn-Tucker (KKT) conditions</strong>, are both
-    necessary <em>and</em> sufficient for a point \(x^\*\) (with matching
-    multipliers \(\lambda^\*, \nu^\*\)) to be the true global optimum — this
-    sufficiency, not just necessity, is itself a special benefit of convexity
-    that does not hold in general for non-convex problems:
+    For a <em>convex</em> problem with linear equalities, a point \(x^*\) that meets these four <strong>Karush-Kuhn-Tucker (KKT) conditions</strong> is the global best. Without convexity, passing them does not prove that.
   </p>
 
   <div class="tl-formula-parts">
@@ -424,69 +288,13 @@
   </div>
 
   <p>
-    <strong>Stationarity</strong>, \(\nabla_x \mathcal{L} = 0\), is the direct
-    generalization of "the gradient is zero" from the unconstrained case in
-    the previous lesson — except now it's the gradient of the whole
-    Lagrangian, which already accounts for the constraints' pull on the
-    solution. <strong>Primal feasibility</strong> just restates that the
-    candidate answer must actually satisfy the original problem's constraints
-    — a mathematically convenient \(x\) that violates a constraint is not a
-    valid answer. <strong>Dual feasibility</strong>, \(\lambda_i \ge 0\), only
-    applies to inequality constraints (not equality constraints, whose
-    multipliers \(\nu_j\) can be any sign) — a negative multiplier would mean
-    the constraint is somehow being rewarded for being violated, which
-    contradicts it being an upper-bound-type constraint in the first place.
-    <strong>Complementary slackness</strong>, \(\lambda_i g_i(x) = 0\), is the
-    subtlest and most useful condition in practice: for each inequality
-    constraint, either the constraint is exactly <strong>binding</strong>
-    (\(g_i(x)=0\), sitting right on its boundary) with a possibly nonzero
-    multiplier, or it has slack (\(g_i(x) < 0\), strictly inside the feasible
-    region) and its multiplier must be exactly zero — a constraint that isn't
-    actually limiting the solution contributes nothing to the optimum. This is
-    exactly how a solver (and a human checking its output by hand) identifies
-    <em>which</em> constraints are the ones actually shaping the answer.
+    <strong>Stationarity</strong> is "the slope is zero" again, now counting the pull of the rules. <strong>Primal feasibility</strong> means the answer obeys the rules. <strong>Dual feasibility</strong> means a limit can only push you back inside, so its multiplier is never negative (an equality's can have either sign). <strong>Complementary slackness</strong>, \(\lambda_i g_i(x) = 0\), is the most useful. Either a limit is <strong>binding</strong> (you are right up against it, \(g_i(x)=0\)), or it has room to spare and its multiplier is exactly zero. So it shows which rules are shaping the answer.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>The KKT conditions are just a checklist for confirming a candidate answer is really the best one: does it actually satisfy every rule (feasibility)? Is nothing being rewarded for breaking a rule (dual feasibility)? And for each rule, is it either being pushed right up against its limit, or not mattering at all (complementary slackness)? If every box on the checklist ticks, for a convex problem, you've found the true best answer — guaranteed.</p>
-  </div>
 
   <h3>Where convexity breaks — the cardinality constraint</h3>
   <p>
-    Real portfolio construction very often wants a rule like "hold at most 10
-    names" — a <strong>cardinality constraint</strong>, limiting the number of
-    nonzero weights rather than their size. This sounds like a small, natural
-    addition to the clean convex problem above. It is not: cardinality is a
-    constraint on <em>how many</em> weights are nonzero, which is fundamentally
-    a discrete, combinatorial condition (choose which 10 of \(N\) assets), not
-    a smooth geometric one. The set of vectors satisfying "at most 10 nonzero
-    entries" is <strong>not convex</strong> — it's a union of many separate
-    flat pieces (one for each possible choice of which 10 assets), and the
-    straight line between a point in one piece and a point in a different
-    piece typically passes through vectors with <em>more</em> than 10 nonzero
-    entries, which are outside the allowed set entirely. The moment that
-    constraint is added, the clean guarantees above are gone: there is no
-    longer a guarantee that a local optimum is global, and the problem becomes
-    combinatorially hard (technically NP-hard) — checking every one of the
-    \(\binom{N}{10}\) possible subsets of assets exactly is computationally
-    infeasible for any realistic \(N\).
+    Portfolio managers often want a rule like "hold at most 10 names", called a <strong>cardinality constraint</strong>. It limits <em>how many</em> weights are above zero, not how big they are. Take two portfolios of 10 different names each. Both are allowed. Mix them half and half and you hold 20 names, which is not. So the allowed set is <strong>not convex</strong>: it is many separate patches, one for each choice of 10. A local best may no longer be the global best, and checking all \(\binom{N}{10}\) choices from \(N\) assets takes far too long for any realistic \(N\) (technically, the problem is NP-hard).
   </p>
-  <div class="tl-solid red">
-    <strong>The practical fallout:</strong> a cardinality-constrained
-    portfolio problem is not solved with the same convex-QP solver used for
-    Markowitz — practitioners instead use heuristics (greedy forward/backward
-    selection), relaxations (replacing the hard cardinality constraint with an
-    \(\ell_1\)-penalty that encourages, but doesn't force, sparsity — the same
-    idea behind LASSO regression), or mixed-integer programming solvers that
-    can handle the discreteness directly but scale far worse and offer weaker
-    optimality guarantees than a convex QP solver ever needs.
-  </div>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Telling a portfolio "hold at most 10 names" sounds like a small, harmless rule, but it secretly breaks the nice bowl shape the whole problem relied on. Now the allowed answers live in a bunch of separate little patches (one patch per possible group of 10 names) rather than one smooth connected shape, so there's no longer a guarantee that the best-looking local answer is actually the best one overall.</p>
-  </div>
 
   <div class="tl-symbols"><table>
     <tr><td>\(f(x)\)</td><td>The function being tested for convexity, or minimized.</td></tr>
@@ -520,11 +328,15 @@
       <div class="tl-control">
         <div class="tl-control-head"><span>θ (weight on x=1)</span><span class="tl-live" id="cvx-theta-val">θ = 0.50</span></div>
         <input type="range" id="cvx-theta-slider" min="0" max="100" step="1" value="50">
-        <div class="tl-hint">f(x) = 0.15x² on x, y = 1, 8. Blue dot is the curve's real value at P = θ·1 + (1−θ)·8; purple dot is the chord's value at the same point. Drag θ across its full range — the blue dot never rises above the purple one.</div>
+        <div class="tl-hint">
+    f(x) = 0.15x² between x = 1 and y = 8. P = θ·1 + (1−θ)·8. The blue dot is the curve at P. The purple dot is the chord at P. Drag θ all the way across: the blue dot never rises above the purple one.
+  </div>
       </div>
     </div>
     <div class="tl-readout" id="cvx-readout">P = 4.50 — curve f(P) ≈ 3.04, chord value ≈ 4.88 — curve ≤ chord ✓</div>
-    <div class="tl-chart-caption">Every convex function satisfies f(θx+(1−θ)y) ≤ θf(x)+(1−θ)f(y) for every θ∈[0,1] — the graph never bulges above the straight chord joining any two of its own points. This is the literal, numerical definition of convexity, not just an illustration of it.</div>
+    <div class="tl-chart-caption">
+    The gap between the dots is the inequality f(θx+(1−θ)y) ≤ θf(x)+(1−θ)f(y). It holds here for every θ from 0 to 1.
+  </div>
   </div>
 
   <div class="tl-compare">
@@ -535,7 +347,9 @@
         <circle cx="130" cy="78" r="5" style="fill:var(--green)"/>
         <text x="130" y="100" text-anchor="middle" style="fill:var(--text2);font-size:11px">the one minimum</text>
       </svg>
-      <p>Any local minimum found here — by gradient descent, Newton's method, or a KKT-satisfying solver — is guaranteed to be the global minimum. There is nowhere else lower to look.</p>
+      <p>
+    Any local minimum a solver finds here is the global minimum. There is nowhere lower to look.
+  </p>
     </div>
     <div class="tl-compare-card red">
       <h4>Non-convex — an egg carton</h4>
@@ -546,7 +360,9 @@
         <text x="100" y="102" text-anchor="middle" style="fill:var(--text2);font-size:10px">local (not global)</text>
         <text x="190" y="26" text-anchor="middle" style="fill:var(--text2);font-size:10px">true global minimum</text>
       </svg>
-      <p>A solver that starts near the left dip can converge cleanly and confidently to the shallower local minimum — with zero gradient, every appearance of success — and never discover the deeper, true minimum sitting elsewhere on the curve.</p>
+      <p>
+    A solver that starts near the left dip can settle in the shallower one. The slope is zero and everything looks fine, but the deeper dip is never found.
+  </p>
     </div>
   </div>
 
@@ -555,15 +371,14 @@
     <div class="tl-box-label">Worked example</div>
     <h3>Verifying a 2-asset covariance matrix is PSD, then writing the full KKT conditions</h3>
     <p>
-      <strong>Part 1 — is this Σ actually PSD?</strong> Take a concrete 2-asset
-      covariance matrix, with asset 1's volatility 20% and asset 2's
-      volatility 30%, correlated at \(\rho = 0.2\) (so the covariance is
-      \(0.2 \times 0.20 \times 0.30 = 0.012\)):
-    </p>
+    <strong>Part 1: is this Σ positive definite?</strong> Asset 1 has 20% volatility, asset 2 has 30%, and their correlation is \(\rho = 0.2\). The covariance is \(0.2 \times 0.20 \times 0.30 = 0.012\):
+  </p>
     <div class="tl-math">
       \[ \Sigma = \begin{pmatrix} 0.0400 & 0.0120 \\ 0.0120 & 0.0900 \end{pmatrix} \]
     </div>
-    <p>Apply Sylvester's criterion — check the leading principal minors:</p>
+    <p>
+    Now use Sylvester's criterion:
+  </p>
     <div class="tl-steps">
       <div class="tl-step">
         <div class="tl-step-num">1</div>
@@ -583,61 +398,50 @@
         <div class="tl-step-num">3</div>
         <div class="tl-step-body">
           <h4>Conclusion</h4>
-          <p>Both leading minors are strictly positive, so \(\Sigma\) is positive <em>definite</em> (a stronger condition than merely semi-definite) — confirmed by its eigenvalues, which work out to \(\lambda_1 \approx 0.0927\) and \(\lambda_2 \approx 0.0373\), both positive. Portfolio variance \(w^\top\Sigma w\) built from this matrix is therefore strictly convex, and any point satisfying the KKT conditions below is the unique global minimum-variance solution.</p>
+          <p>
+    Both are above zero, so \(\Sigma\) is positive <em>definite</em>. Its two eigenvalues (its curvature along its main directions) agree: \(\lambda_1 \approx 0.0927\) and \(\lambda_2 \approx 0.0373\), both positive. So portfolio variance here is strictly convex, and there is only one lowest-risk answer.
+  </p>
         </div>
       </div>
     </div>
 
     <p style="margin-top:16px">
-      <strong>Part 2 — the full KKT conditions for the 2-asset minimum-variance
-      problem, with no shorting allowed.</strong> Minimize portfolio variance,
-      subject to hitting a target return \(R^\*\), the weights summing to 1,
-      and a no-shorting box constraint on each weight:
-    </p>
+    <strong>Part 2: the KKT conditions with no shorting.</strong> Minimise the variance, hit a target return \(R^*\) (the assets' expected returns are \(\mu_1\) and \(\mu_2\)), make the weights add up to 1, and keep both weights at zero or above:
+  </p>
     <div class="tl-math">
       \[
       \begin{aligned}
       \text{minimize} \quad & w^\top \Sigma w \\
       \text{subject to} \quad & w_1 + w_2 = 1 \\
-      & w_1 \mu_1 + w_2 \mu_2 = R^\* \\
+      & w_1 \mu_1 + w_2 \mu_2 = R^* \\
       & -w_1 \le 0, \quad -w_2 \le 0
       \end{aligned}
       \]
     </div>
     <p>
-      Build the Lagrangian with \(\nu_1\) on the budget constraint,
-      \(\nu_2\) on the return target, and \(\lambda_1,\lambda_2 \ge 0\) on the
-      two no-shorting constraints (written as \(-w_i \le 0\)):
-    </p>
+    Give each rule a multiplier: \(\nu_1\) for the weights adding to 1, \(\nu_2\) for the target return, and \(\lambda_1,\lambda_2\) for the two no-short rules. (These \(\lambda\)s are multipliers, not the eigenvalues from Part 1.)
+  </p>
     <div class="tl-math">
-      \[ \mathcal{L} = w^\top\Sigma w + \nu_1(1 - w_1 - w_2) + \nu_2(R^\* - w_1\mu_1 - w_2\mu_2) - \lambda_1 w_1 - \lambda_2 w_2 \]
+      \[ \mathcal{L} = w^\top\Sigma w + \nu_1(1 - w_1 - w_2) + \nu_2(R^* - w_1\mu_1 - w_2\mu_2) - \lambda_1 w_1 - \lambda_2 w_2 \]
     </div>
-    <p>The full KKT system for this problem, written out in every piece:</p>
+    <p>
+    The four conditions then read:
+  </p>
     <div class="tl-math">
       \[
       \begin{aligned}
       \textbf{Stationarity:} \quad & 2(\Sigma_{11}w_1 + \Sigma_{12}w_2) - \nu_1 - \nu_2\mu_1 - \lambda_1 = 0 \\
       & 2(\Sigma_{21}w_1 + \Sigma_{22}w_2) - \nu_1 - \nu_2\mu_2 - \lambda_2 = 0 \\[4pt]
-      \textbf{Primal feasibility:} \quad & w_1+w_2=1, \quad w_1\mu_1+w_2\mu_2=R^\*, \quad w_1\ge0, \quad w_2\ge0 \\[4pt]
+      \textbf{Primal feasibility:} \quad & w_1+w_2=1, \quad w_1\mu_1+w_2\mu_2=R^*, \quad w_1\ge0, \quad w_2\ge0 \\[4pt]
       \textbf{Dual feasibility:} \quad & \lambda_1 \ge 0, \quad \lambda_2 \ge 0 \\[4pt]
       \textbf{Complementary slackness:} \quad & \lambda_1 w_1 = 0, \quad \lambda_2 w_2 = 0
       \end{aligned}
       \]
     </div>
-    <div class="tl-eq-break">
-      <div class="tl-eq-chip c1"><code>λ₁w₁=0, λ₂w₂=0</code><span>the practically useful line: if the optimum wants to short (would need wᵢ<0), λᵢ becomes positive and pins wᵢ to exactly 0 instead</span></div>
-    </div>
+    
     <p>
-      Read the complementary-slackness line as the whole point of adding the
-      constraint in the first place: if the <em>unconstrained</em>
-      minimum-variance solution would want a negative weight on asset \(i\),
-      the no-shorting constraint becomes binding (\(w_i=0\) exactly) and its
-      multiplier \(\lambda_i\) turns positive, absorbing exactly the pull that
-      would otherwise have pushed \(w_i\) negative. If the unconstrained
-      solution already has \(w_i>0\), the constraint was never actually in the
-      way, and \(\lambda_i=0\) — the constraint contributes nothing, exactly
-      as complementary slackness says it must.
-    </p>
+    Look at the last line. If the best answer without the rule would short asset \(i\), the rule binds: \(w_i\) is held at exactly 0 and \(\lambda_i\) can be positive. If asset \(i\) already has a positive weight, the rule was never in the way and \(\lambda_i=0\).
+  </p>
   </div>
 
   <div class="tl-box example">
@@ -645,12 +449,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>Check any 2-asset Σ for positive-definiteness, live</h3>
     <p>
-      Starts on Part 1's exact numbers: \(\sigma_1=20\%\), \(\sigma_2=30\%\),
-      \(\rho=0.2\). Edit any field and the covariance entries, both leading
-      principal minors (the diagonal entry and the determinant), and the two
-      eigenvalues recompute instantly — push \(\rho\) toward \(\pm1\) to watch
-      the determinant, and the smaller eigenvalue, collapse toward zero.
-    </p>
+    It starts on Part 1's numbers. Change any field and the covariance matrix, its determinant and both eigenvalues update. Push \(\rho\) towards \(\pm1\) and the determinant and the smaller eigenvalue shrink to zero.
+  </p>
     <div class="tl-predict" data-answer="0" data-tol="0.002" data-unit="">
       <div class="tl-predict-q"><strong>Predict first.</strong> At \(\rho = 0.2\) the smaller eigenvalue \(\lambda_2\) is 0.0373, comfortably positive. Keep the vols at 20% and 30% and set the correlation to exactly 1. What does \(\lambda_2\) become? Lock in a guess, then type 1 into the correlation field below to check it.</div>
       <div class="tl-predict-reveal"><p><strong>0.</strong> The covariance becomes \(1 \times 0.20 \times 0.30 = 0.0600\), so \(\det(\Sigma) = 0.0400 \times 0.0900 - 0.0600^2 = 0.0036 - 0.0036 = 0\). A zero determinant means one eigenvalue is zero: \(\Sigma\) is only positive <em>semi</em>-definite. The bowl now has a flat direction, so the minimum is no longer unique. Try 0.9 next and watch \(\lambda_2\) shrink towards zero before it gets there.</p></div>
@@ -699,34 +499,13 @@
   <div class="tl-box scenario">
     <div class="tl-icon-badge amber">🎯</div>
     <div class="tl-box-label">Real-world trading scenario</div>
-    <h3>"Just add a max-10-names rule" turns a five-second solve into an overnight heuristic run</h3>
+    <h3>"Just add a max-10-names rule" turns a split-second solve into an overnight heuristic run</h3>
     <p>
-      A quant researcher has a clean, working minimum-variance optimizer
-      across a 60-name universe — a convex QP, solved to guaranteed
-      optimality in well under a second every time it's re-run. A portfolio
-      manager asks for one seemingly small addition: "the fund's mandate says
-      we can only hold 10 positions at once — can you just add that as a
-      constraint?"
-    </p>
+    A researcher has a minimum-variance optimiser for 60 names. It is a convex QP and finds the guaranteed best answer in well under a second. The portfolio manager asks for one small change: "the mandate says we can only hold 10 positions, can you just add that?"
+  </p>
     <p>
-      Adding \(w_i \ge 0\) or \(w_i \le 0.1\) (position caps) to the existing
-      solver is trivial — both are linear, and the problem stays a convex QP,
-      solved just as fast as before. "At most 10 nonzero weights," though,
-      is not a linear or convex constraint at all — it's a statement about
-      which <em>subset</em> of the 60 names get used, a combinatorial choice
-      among \(\binom{60}{10}\) (many billions) of possible subsets. The
-      existing convex solver has no way to express that constraint directly;
-      it either needs to be reformulated as a much harder mixed-integer
-      quadratic program (solvable, but potentially minutes or hours instead of
-      milliseconds, with weaker guarantees of finding the true optimum within
-      a practical time budget), or approximated with a heuristic — for
-      instance, solve the unconstrained problem, keep the 10 largest-magnitude
-      weights, rescale, and accept that the result is a good candidate, not a
-      provably optimal one. The manager's request looked like "add one more
-      line to the constraint list"; underneath, it's a switch from a
-      polynomial-time, guaranteed-optimal problem to an NP-hard one — a fact
-      worth stating plainly before promising a quick turnaround.
-    </p>
+    No-short rules and position caps such as \(w_i \le 0.1\) are linear, so they are easy to add. "At most 10 names" is different: there are \(\binom{60}{10}\), many billions, possible sets of 10. One option is a mixed-integer solver, which could take minutes or hours. The other is a shortcut: solve without the rule, keep the 10 largest weights and rescale. That gives a good candidate, not a proven best. Say so before promising a quick turnaround.
+  </p>
   </div>
 
   <!-- WB:convex_optimization:START -->
@@ -738,33 +517,10 @@
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-    Quant researchers lean on convexity constantly, often implicitly: choosing
-    to formulate a calibration or portfolio problem so that it stays convex
-    is, in practice, one of the most valuable design decisions a researcher
-    makes, precisely because it converts "search heuristically and hope" into
-    "hand the problem to an off-the-shelf solver and trust the answer." Modern
-    convex solvers (interior-point methods, covered at a conceptual level in
-    the next lesson in this category) routinely solve problems with thousands
-    of variables and constraints to high precision in a fraction of a second
-    — a speed and reliability gap from non-convex, heuristic-driven
-    optimization that is hard to overstate.
+    Researchers try hard to set up a problem so that it stays convex, because then they can hand it to a standard solver and trust the answer. Modern solvers handle thousands of variables and rules in a fraction of a second.
   </p>
   <p>
-    When a real business requirement (cardinality, minimum-lot-size trading
-    constraints, all-or-nothing position rules) genuinely breaks convexity,
-    the standard practitioner move is not to abandon the convex core — it's
-    to keep the convex problem as the workhorse and layer a heuristic or
-    relaxation on top: greedy asset selection followed by a convex re-solve on
-    the selected subset, an \(\ell_1\)-penalty relaxation that nudges toward
-    sparsity without forcing it exactly (the same convexity-preserving trick
-    LASSO regression uses), or accepting a mixed-integer solver's slower,
-    weaker-guarantee answer specifically because the discreteness is
-    unavoidable for that particular rule. Knowing precisely which constraints
-    in a given mandate are "free" (linear, convexity-preserving) versus
-    "expensive" (combinatorial, convexity-breaking) is itself a genuinely
-    valuable, non-obvious skill — many realistic-sounding portfolio rules turn
-    out to be the free kind, and it's worth checking before assuming a
-    heuristic is required.
+    When a rule does break convexity (a name limit, minimum lot sizes, all-or-nothing positions), they usually keep the convex problem and add something on top. They might pick the names first and then re-solve for the weights. They might swap the name limit for an \(\ell_1\) penalty, a charge on the total size of the weights that pushes many of them to zero and keeps the problem convex; LASSO regression uses the same trick. Or they accept a slower mixed-integer solver. It pays to check which kind of rule you have first, because many realistic rules are linear and cost nothing.
   </p>
 
   <div class="tl-box pitfall">
@@ -772,41 +528,17 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where this goes wrong in practice</h3>
     <p>
-      <strong>Assuming "the solver converged" means "found the global optimum,"
-      without checking convexity first.</strong> This is only guaranteed for a
-      genuinely convex problem. Running a general-purpose optimizer on a
-      non-convex objective (a common situation once a model has enough
-      nonlinear structure) and reporting the result as "the optimal solution"
-      is a routine, easy-to-miss overstatement — the honest claim is "a
-      solution the solver found, from this starting point," full stop.
-    </p>
+    <strong>Thinking "it converged" means "it is the best".</strong> That holds only for a convex problem. Otherwise the honest claim is "a solution found from this starting point".
+  </p>
     <p>
-      <strong>Forgetting that convexity of the objective isn't enough on its
-      own — the feasible set matters too.</strong> A perfectly convex
-      objective minimized over a non-convex feasible set (exactly what a
-      cardinality constraint produces) does not carry the local-equals-global
-      guarantee. Both halves — convex function, convex set — are required.
-    </p>
+    <strong>Checking the function but not the set.</strong> A convex function over a non-convex set of allowed answers, which is what a name limit creates, has no guarantee.
+  </p>
     <p>
-      <strong>Treating a small nonlinear tweak as harmless.</strong> Adding a
-      seemingly minor nonlinear term to an otherwise convex objective (a small
-      transaction-cost penalty with a kink, say, or a threshold-based rule) can
-      break convexity entirely, even though the added term looks numerically
-      small next to the rest of the objective. Convexity is a global,
-      structural property — it doesn't degrade gracefully with a "slightly
-      non-convex" version; either the guarantee holds everywhere or it doesn't
-      hold at all.
-    </p>
+    <strong>Treating a small change as harmless.</strong> A small extra term, such as a threshold-based cost, can break convexity even when its numbers look tiny. A problem is convex or it is not; "slightly non-convex" carries no guarantee.
+  </p>
     <p>
-      <strong>Misreading a non-binding constraint's multiplier.</strong> By
-      complementary slackness, a constraint with slack (not exactly on its
-      boundary) must have a multiplier of exactly zero at the true optimum. A
-      solver reporting a small but nonzero multiplier on a supposedly
-      non-binding constraint is a signal of numerical imprecision or an
-      incomplete solve, not a meaningful economic result — the multiplier
-      itself is only interpretable once you've confirmed the corresponding
-      constraint is actually binding.
-    </p>
+    <strong>Reading meaning into a tiny multiplier.</strong> A rule with room to spare must have a multiplier of exactly zero. If the solver shows a small non-zero number there, it is rounding or an unfinished solve, not economics.
+  </p>
   </div>
 
   <div class="tl-drill">
@@ -825,13 +557,27 @@
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Convexity means the curve never bulges above its own chord.</strong> \(f(\theta x+(1-\theta)y)\le\theta f(x)+(1-\theta)f(y)\) — bowl-shaped, not egg-carton-shaped.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>On a convex problem, local optimum = global optimum, provably.</strong> The single most practically important fact in this lesson — no hidden better answer can exist elsewhere.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The Hessian test makes convexity checkable with calculus.</strong> Positive semi-definite everywhere (\(v^\top Hv\ge0\) for every direction \(v\)) is equivalent to convexity for a twice-differentiable function.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Markowitz portfolio variance is always convex.</strong> A valid covariance matrix is always PSD, so \(w^\top\Sigma w\) is a convex quadratic — the reason mean-variance optimization is reliably solvable.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The KKT conditions (stationarity, primal/dual feasibility, complementary slackness) are necessary and sufficient for a convex problem's true optimum.</strong> Complementary slackness in particular identifies exactly which constraints are binding.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>A realistic-sounding constraint can destroy convexity entirely.</strong> Cardinality constraints ("at most 10 names") turn a clean, fast convex QP into a much harder combinatorial problem needing heuristics or mixed-integer solvers, with weaker guarantees.</span></div>
-    <div class="tl-takeaway blue"><span class="tl-takeaway-icon">ℹ</span><span><strong>Constraints are where portfolio optimisation becomes convex optimisation.</strong> Markowitz's 1956 critical-line algorithm handled no-short and cap constraints, KKT certifies the optimum, and Jagannathan &amp; Ma (2003) showed the constraints also tame estimation noise.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Convex means the curve never rises above its own chord.</strong> It is a bowl, not an egg carton.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>In a convex problem, a local best is the global best.</strong> This is provable, not a hope.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>The Hessian test checks it with calculus.</strong> For a smooth function, convex is the same as \(v^\top Hv\ge0\) in every direction \(v\), everywhere.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Portfolio variance is always convex.</strong> A valid covariance matrix is always PSD, so Markowitz's problem can be solved reliably.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>For a convex problem, the KKT conditions certify the best answer.</strong> Complementary slackness shows which rules are binding.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>One ordinary rule can break convexity.</strong> "At most 10 names" turns a fast QP into a hard search with weaker guarantees.</span>
+  </div>
+    <div class="tl-takeaway blue">
+    <span class="tl-takeaway-icon">ℹ</span><span><strong>Real portfolio rules are why desks need this.</strong> Markowitz's 1956 algorithm handled no-short and cap rules, and Jagannathan &amp; Ma (2003) showed such rules also tame noisy estimates.</span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 05</span></div>
@@ -839,84 +585,49 @@
   <details class="tl-quiz">
     <summary>Q1. In plain English, what does the convexity inequality f(θx+(1−θ)y) ≤ θf(x)+(1−θ)f(y) actually say about the graph of f?</summary>
     <div class="tl-answer">
-      It says the graph of the function, evaluated at any point between x and
-      y, never sits above the straight line ("chord") connecting the two
-      points (x,f(x)) and (y,f(y)) on the graph. Equivalently, the curve
-      always lies at or below its own chords — the visual definition of
-      "bowl-shaped": it never bulges upward between any two of its own
-      points, which rules out wavy or saddle-shaped functions with multiple
-      separate dips.
-    </div>
+    Pick any two points on the graph and join them with a straight line. Between those points, the curve is never above the line. That is what "bowl-shaped" means, and it rules out a wavy curve with several separate dips.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. Why does a positive semi-definite Hessian everywhere guarantee a function is convex?</summary>
     <div class="tl-answer">
-      The Hessian describes the function's curvature in every direction at
-      every point. A positive semi-definite Hessian means that in whichever
-      direction you look, from wherever you're standing, the function is
-      curving upward or is momentarily flat — never curving downward. A
-      function that never curves the "wrong way" anywhere can never develop a
-      second dip or a saddle shape, which is exactly the informal "bowl, not
-      egg carton" picture of convexity made precise with calculus — the
-      Hessian test and the chord-inequality definition are two equivalent
-      ways of stating the same underlying shape property.
-    </div>
+    The Hessian describes the curvature in every direction. If it is positive semi-definite everywhere, the function curves upward or is flat whichever way you look, and never downward. So it can never rise over a hump into a second, separate dip. For a smooth function this test and the chord rule say the same thing.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. Why is portfolio variance, w^TΣw, guaranteed to be convex for any valid covariance matrix Σ, with no extra assumptions needed?</summary>
     <div class="tl-answer">
-      Portfolio variance's Hessian (its matrix of second derivatives with
-      respect to the weights) works out to a constant, 2Σ, regardless of the
-      weights themselves. A valid covariance matrix is always positive
-      semi-definite by construction — it is literally built from variances
-      and covariances of real random variables, and a variance can never be
-      negative in any direction of combination. Since the Hessian 2Σ is PSD
-      everywhere, portfolio variance is convex everywhere, for any real
-      covariance matrix, with no additional assumptions required — this is
-      exactly why Markowitz mean-variance optimization is a reliably solvable
-      problem rather than a heuristic search.
-    </div>
+    The Hessian of \(w^\top\Sigma w\) is 2Σ, whatever the weights are. A valid covariance matrix is always positive semi-definite, because no combination of assets can have a negative variance. So the Hessian passes the test everywhere, and the variance is convex with nothing extra assumed.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. In the KKT conditions, what does complementary slackness (λᵢgᵢ(x)=0) tell you about a constraint that turns out NOT to be binding at the optimum?</summary>
     <div class="tl-answer">
-      If a constraint is not binding — meaning it has slack, gᵢ(x) &lt; 0,
-      the candidate point sits strictly inside that constraint's boundary —
-      then complementary slackness forces its multiplier λᵢ to be exactly
-      zero. In other words, a constraint that isn't actually limiting the
-      solution contributes nothing to the stationarity condition or to the
-      final answer; only constraints that are exactly binding (sitting right
-      on their boundary, gᵢ(x)=0) can carry a nonzero multiplier. This is
-      precisely how complementary slackness identifies which constraints in a
-      larger problem are the ones actually shaping the optimum.
-    </div>
+    Its multiplier λᵢ must be exactly zero. A rule with room to spare (gᵢ(x) &lt; 0) is not limiting the answer, so it adds nothing to the solution. Only a binding rule (gᵢ(x) = 0) can have a multiplier above zero. That is how you see which rules shaped the result.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. Why does adding a cardinality constraint ("hold at most 10 names") break the guarantees that hold for the ordinary Markowitz problem?</summary>
     <div class="tl-answer">
-      The ordinary Markowitz problem's guarantees rest on both the objective
-      (portfolio variance, always convex) and the feasible set (defined by
-      linear equality/inequality constraints, always convex) being convex. A
-      cardinality constraint restricts which subset of assets can be nonzero
-      — a discrete, combinatorial condition, not a smooth geometric one. The
-      set of weight vectors satisfying "at most 10 nonzero entries" is a
-      union of many separate flat pieces (one per possible subset of 10
-      assets), and the straight line between a point in one piece and a point
-      in another typically passes through vectors with more than 10 nonzero
-      entries — outside the allowed set. Because the feasible set is no
-      longer convex, the local-optimum-equals-global-optimum guarantee no
-      longer applies, and the problem becomes combinatorially hard rather than
-      a smoothly solvable convex QP.
-    </div>
+    The guarantee needs a convex function and a convex set of allowed answers. Variance is still convex, but the set is not. Two different 10-name portfolios are both allowed, yet a mix of them usually holds more than 10 names and is not. The allowed set is many separate patches, one per choice of names, so a local best need not be the global best and the problem becomes a hard search.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Stephen Boyd &amp; Lieven Vandenberghe, <em>Convex Optimization</em>, Cambridge University Press, 2004 — the standard, freely available reference text; covers convex sets and functions, Lagrangian duality, and the KKT conditions in full rigor.</li>
-    <li>William Karush, "Minima of Functions of Several Variables with Inequality Constraints as Side Conditions," M.S. thesis, University of Chicago, 1939, and Harold W. Kuhn &amp; Albert W. Tucker, "Nonlinear Programming," <em>Proceedings of the Second Berkeley Symposium</em>, 1951 — the original derivations that give the KKT conditions their name; Karush's thesis result was independently rediscovered by Kuhn and Tucker over a decade later.</li>
-    <li>Dimitri P. Bertsekas, <em>Nonlinear Programming</em>, 2nd ed., Athena Scientific, 1999 — a rigorous, widely used graduate treatment of constrained optimization, Lagrangian duality, and the interplay between convexity and optimality conditions.</li>
-    <li>Robert Tibshirani, "Regression Shrinkage and Selection via the Lasso," <em>Journal of the Royal Statistical Society, Series B</em>, 1996 — the original LASSO paper; a direct example of using an ℓ₁-penalty as a convex, tractable relaxation of a combinatorial cardinality/sparsity goal, exactly the trick referenced in the practitioner section above.</li>
+    <li>
+    Stephen Boyd &amp; Lieven Vandenberghe, <em>Convex Optimization</em>, Cambridge University Press, 2004: the standard, freely available reference.
+  </li>
+    <li>
+    William Karush, "Minima of Functions of Several Variables with Inequality Constraints as Side Conditions," M.S. thesis, University of Chicago, 1939, and Harold W. Kuhn &amp; Albert W. Tucker, "Nonlinear Programming," <em>Proceedings of the Second Berkeley Symposium</em>, 1951: the original KKT conditions. Kuhn and Tucker found Karush's result again, independently, over a decade later.
+  </li>
+    <li>
+    Dimitri P. Bertsekas, <em>Nonlinear Programming</em>, 2nd ed., Athena Scientific, 1999: a rigorous graduate treatment.
+  </li>
+    <li>
+    Robert Tibshirani, "Regression Shrinkage and Selection via the Lasso," <em>Journal of the Royal Statistical Society, Series B</em>, 1996: the original LASSO paper, and the source of the \(\ell_1\) trick above.
+  </li>
   </ul>
   </details>
 

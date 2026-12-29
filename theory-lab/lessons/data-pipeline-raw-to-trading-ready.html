@@ -17,13 +17,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Institutional Data Engineering 1 of 5</div>
   <h1 class="tl-title">The Data Pipeline: Raw Feeds to Trading-Ready Data</h1>
-  <p class="tl-dek">A raw vendor feed and a backtest-ready dataset are not the same object — this is the map of every stage a tick has to pass through in between, and why the most common bar-construction choice is quietly the statistically weakest one.</p>
+  <p class="tl-dek">
+    A raw price feed is not ready to test a strategy on. This lesson maps the six stages in between, and explains why the most common way of building bars is also the weakest statistically.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT — explains real industry practice<!-- DESK:START -->, not a claim about this repo's own data pipeline<!-- DESK:END --></span>
-    <span>~23 min read</span>
+    <span>~18 min read</span>
     <span>Prereqs: none — this is the entry lesson for the category</span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -38,12 +39,22 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>A raw feed goes through six stages before it's fit to build or backtest a strategy on: <strong>ingestion → validation → cleaning → normalization → storage → point-in-time serving</strong>. Skipping or collapsing a stage is how a "clean-looking" dataset still hides a corruption.</li>
-      <li>This lesson is the <strong>map</strong> — each stage gets its own deep-dive lesson later in this category: cleaning in <a href="data-cleaning-outliers-missing-data.html">Data Cleaning</a>, normalization in <a href="corporate-actions-series-continuity.html">Corporate Actions &amp; Series Continuity</a>, serving in <a href="point-in-time-data-survivorship-bias.html">Point-in-Time Data</a>, storage in <a href="data-architecture-storage-versioning.html">Data Architecture</a>.</li>
-      <li><strong>Bar construction</strong> is a separate, foundational choice inside "ingestion": how raw ticks get grouped into the bars a strategy actually sees. Time bars, tick bars, volume bars, and dollar bars are the four standard sampling clocks (Marcos López de Prado, <em>Advances in Financial Machine Learning</em>, Wiley 2018, Chapter 2).</li>
-      <li><strong>Time bars — the default almost everyone starts with — have a known statistical weakness:</strong> sampling at a fixed wall-clock interval oversamples quiet periods and undersamples bursts of activity, producing returns that are further from IID/Gaussian than volume- or dollar-bar sampling.</li>
-      <li>This category covers the <em>data layer underneath a feature</em> — ingesting, cleaning, and architecting the raw series itself, before any feature gets computed from it. <a href="feature-engineering-leakage-reproducibility.html">Feature Engineering, Leakage &amp; Reproducibility</a> covers the layer built <em>on top</em> of clean data — this lesson and its category are what has to be true first.</li>
-      <li><strong>Real-world episode:</strong> in the 6 May 2010 Flash Crash, firms' own data-integrity checks paused their trading, Accenture printed at one cent, and after the close the venues cancelled over 20,000 trades more than 60% from the 2:40 p.m. price. The "raw" record changed after capture.<!-- DESK:START --> Whether this desk's historical bars match what its live feed showed is untested.<!-- DESK:END --></li>
+      <li>
+    A raw feed goes through six stages: <strong>ingestion → validation → cleaning → normalization → storage → point-in-time serving</strong>. Skip one and a dataset can look clean while hiding an error.
+  </li>
+      <li>
+    This lesson is the <strong>map</strong>. Four stages have their own lessons: <a href="data-cleaning-outliers-missing-data.html">Data Cleaning</a>, <a href="corporate-actions-series-continuity.html">Corporate Actions &amp; Series Continuity</a> (normalization), <a href="data-architecture-storage-versioning.html">Data Architecture</a> (storage) and <a href="point-in-time-data-survivorship-bias.html">Point-in-Time Data</a> (serving).
+  </li>
+      <li>
+    <strong>Bars</strong> are how raw trades are grouped into the prices a strategy sees. There are four standard ways: time, tick, volume and dollar bars.
+  </li>
+      <li>
+    <strong>Time bars, the usual default, have a known weakness.</strong> They take too many samples when the market is quiet and too few when it is busy.
+  </li>
+      
+      <li>
+    <strong>Real-world episode:</strong> in the 6 May 2010 Flash Crash, firms' own data checks paused their trading and Accenture printed at one cent. After the close the venues cancelled over 20,000 trades more than 60% from the 2:40 p.m. price. The "raw" record changed after it was captured.<!-- DESK:START --> Whether this desk's historical bars match what its live feed showed is untested.<!-- DESK:END -->
+  </li>
     </ul>
   </div>
 
@@ -223,20 +234,10 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-  Every lesson elsewhere in this Theory Lab that talks about a feature, a signal, or a backtest quietly
-  assumes something upstream: that the price series feeding it is complete, correctly timestamped, free
-  of corporate-action jumps, and dated to when the information was actually knowable. <a href="feature-engineering-leakage-reproducibility.html">Feature
-  Engineering, Leakage &amp; Reproducibility</a> is explicit about this boundary — it covers what it
-  takes to build a <em>feature</em> honestly from data that is already clean. This category is the layer
-  underneath that: what it takes to get from a raw vendor feed to a dataset that is even eligible to have
-  a feature built on it in the first place. Get this layer wrong and no amount of discipline at the
-  feature stage rescues the result — a leak, a gap, or a stale value baked into the raw series propagates
-  into every feature and every backtest built downstream of it, silently.
+    Every signal or backtest assumes its price series is complete, correctly timed, free of fake jumps, and dated to when the information was known. <a href="feature-engineering-leakage-reproducibility.html">Feature Engineering, Leakage &amp; Reproducibility</a> starts from data that is already clean. This group of lessons is the layer underneath: how to get it clean. An error at this level passes silently into everything built on top.
   </p>
   <p>
-  This lesson is the map of the whole pipeline. Each stage after ingestion gets its own dedicated lesson
-  later in this category, so treat this one as the table of contents: read it end to end once, then come
-  back to the specific stage lesson when that's the problem in front of you.
+    Read this page once as a table of contents. Come back to a stage's own lesson when that stage is your problem.
   </p>
 
   <div class="tl-box intuition">
@@ -244,25 +245,14 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>A kitchen line, not a vending machine</h3>
     <p>
-    A raw market data feed is closer to a delivery of unwashed vegetables and uncut meat than to a
-    finished meal. Nobody eats straight off the delivery truck. Between "raw ingredients arrive" and
-    "plated dish goes to the table," a real kitchen has a sequence of stations: check the delivery
-    against the order and reject anything spoiled (validation), wash and trim (cleaning), portion and
-    standardize cuts so every dish uses the same units (normalization), store what isn't used
-    immediately at the right temperature (storage), and only pull from what's actually ready when an
-    order comes in — never serve today's dish using an ingredient substitution decided next week
-    (point-in-time serving). A trading data pipeline has the exact same shape, and skipping a station
-    doesn't make the meal arrive faster — it makes a customer sick two stages later, usually somewhere
-    much harder to trace back to the missed step.
-    </p>
+    A raw feed is like a delivery of unwashed vegetables, not a finished meal. A kitchen works through stations. Write down what arrived. Check it and reject anything spoiled. Wash and trim it. Cut it to standard sizes. Store it properly. Then serve only what was in the fridge when the order came in. A data pipeline has the same shape. Skip a station and someone gets sick two stages later, where the cause is hard to trace.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 02</span></div>
   <h2>The six pipeline stages, in order</h2>
   <p>
-  A raw feed passes through six stages before it is "trading-ready" — usable to build a feature, run a
-  backtest, or drive a live signal. Each stage exists to close a specific way the previous ones can still
-  leave the data unfit to use.
+    Each stage closes a gap the earlier ones leave open.
   </p>
 
   <div class="tl-steps">
@@ -271,13 +261,8 @@
       <div class="tl-step-body">
         <h4>Ingestion — raw ticks, quotes, and trades land as-is</h4>
         <p>
-        The exchange or vendor feed delivers raw ticks (individual trade prints), quotes (bid/ask
-        updates), or both, exactly as transmitted, with no correction applied yet. This stage's only
-        job is capture: get every message that arrived, in the order and with the timestamp it arrived,
-        onto durable storage. Nothing gets fixed here — fixing anything before it's captured risks
-        losing the original record of what the feed actually said, which is the only ground truth a
-        later validation or cleaning step can be checked against.
-        </p>
+    The feed delivers trades and quotes (bid and offer updates). Save every message exactly as it arrived, in order, with its timestamp. Fix nothing yet. This record is the only proof of what the feed really said, and later fixes are checked against it.
+  </p>
       </div>
     </div>
     <div class="tl-step">
@@ -285,13 +270,8 @@
       <div class="tl-step-body">
         <h4>Validation — schema checks, gap detection, sanity bounds</h4>
         <p>
-        Before anything is trusted, it's checked structurally: does every record have the fields it's
-        supposed to (a schema check), are there suspicious gaps in the timestamp sequence (a session
-        that should have continuous quotes but goes quiet for an hour), and does every price fall inside
-        a plausible bound for that instrument (a sanity check that catches a feed error before it's ever
-        treated as a real price). Validation doesn't try to fix anything — it flags what looks wrong so
-        the next stage knows what needs attention.
-        </p>
+    Check the data's structure. Does every record have the right fields? Are there suspicious gaps, such as an hour of silence in a busy session? Is every price plausible for that instrument? Validation does not fix anything. It flags what looks wrong.
+  </p>
       </div>
     </div>
     <div class="tl-step">
@@ -299,11 +279,8 @@
       <div class="tl-step-body">
         <h4>Cleaning — fixing what validation flagged</h4>
         <p>
-        Bad ticks, stale quotes, halts, duplicate or out-of-order timestamps, and missing values all get
-        handled here, using a specific, defensible method for each failure mode — never a blanket rule.
-        This stage is large enough, and easy enough to get subtly wrong, that it has its own lesson:
-        <a href="data-cleaning-outliers-missing-data.html">Data Cleaning: Outliers, Bad Ticks &amp; Missing Data</a>.
-        </p>
+    Bad ticks, stale quotes, halts, duplicate timestamps and missing values are handled here, each with its own method. This stage is easy to get subtly wrong, so it has its own lesson: <a href="data-cleaning-outliers-missing-data.html">Data Cleaning: Outliers, Bad Ticks &amp; Missing Data</a>.
+  </p>
       </div>
     </div>
     <div class="tl-step">
@@ -311,12 +288,8 @@
       <div class="tl-step-body">
         <h4>Normalization — adjusting for corporate actions and contract rolls</h4>
         <p>
-        A raw price series is not directly comparable across a stock split, a dividend, or (for futures)
-        a contract roll — each of those events puts a fake, non-tradeable jump in the raw series that a
-        naive backtest would misread as a real return. Normalization is the step that produces a
-        continuous, tradeable-return series across those events. This is its own lesson too:
-        <a href="corporate-actions-series-continuity.html">Corporate Actions &amp; Series Continuity</a>.
-        </p>
+    A stock split, a dividend or a futures contract roll puts a fake jump in the raw price that nobody could have traded. A naive backtest would read it as a real return. Normalization removes these jumps. See <a href="corporate-actions-series-continuity.html">Corporate Actions &amp; Series Continuity</a>.
+  </p>
       </div>
     </div>
     <div class="tl-step">
@@ -324,12 +297,8 @@
       <div class="tl-step-body">
         <h4>Storage — where the cleaned, normalized series actually lives</h4>
         <p>
-        Cleaned, normalized data needs a storage format and architecture that keeps a single, versioned
-        source of truth — not five teams independently recomputing "the adjusted close" and slowly
-        drifting apart. Storage format choices (time-series-oriented vs. general columnar), lineage, and
-        schema versioning are covered in <a href="data-architecture-storage-versioning.html">Data
-        Architecture for Systematic Trading</a>.
-        </p>
+    The finished series needs one versioned home. Otherwise five teams each recompute "the adjusted close" and slowly drift apart. See <a href="data-architecture-storage-versioning.html">Data Architecture for Systematic Trading</a>.
+  </p>
       </div>
     </div>
     <div class="tl-step">
@@ -337,20 +306,10 @@
       <div class="tl-step-body">
         <h4>Point-in-time serving — only handing out what was actually knowable then</h4>
         <p>
-        The final stage answers a question that's easy to get wrong even with perfectly clean, correctly
-        normalized data sitting in a well-architected store: for a query "as of date X," does the answer
-        reflect only what was actually known on date X, or does it quietly include a later revision, a
-        later restatement, or an instrument that only exists in today's universe because it survived?
-        This is the deepest and most commonly mishandled stage, covered fully in <a href="point-in-time-data-survivorship-bias.html">Point-in-Time
-        Data &amp; Survivorship Bias</a>.
-        </p>
+    If you ask for data "as of date X", do you get only what was known on date X? Or does it quietly include a later revision, or only the companies that survived until today? This is the stage most often mishandled. See <a href="point-in-time-data-survivorship-bias.html">Point-in-Time Data &amp; Survivorship Bias</a>.
+  </p>
       </div>
     </div>
-  </div>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Think of a raw data feed like a delivery of groceries dumped straight off the truck. First you write down exactly what arrived, unopened (ingestion). Then you check nothing's obviously wrong — no torn bags, no missing items (validation). Then you actually wash, trim, and fix anything bad (cleaning). Then you cut everything into the same standard sizes so recipes work the same way every time (normalization). Then you put it away somewhere organized, not just piled on the counter (storage). And finally, when someone asks "what did we have in the fridge on Tuesday," you answer using only what was actually in the fridge on Tuesday — not something you bought yesterday (point-in-time serving).</p>
   </div>
 
   <div class="tl-chart">
@@ -406,10 +365,8 @@
       <text x="320" y="270" text-anchor="middle" style="fill:var(--text3);font-family:'DM Mono',monospace;font-size:10.5px;font-style:italic">Only trading-ready data — having passed all six stages — is fit to build a feature on.</text>
     </svg>
     <div class="tl-chart-caption">
-    Six stages, left to right then wrapping. Cleaning, normalization, storage, and point-in-time serving
-    each get a dedicated deep-dive lesson later in this category — this page is the map, not the full
-    treatment of any one stage.
-    </div>
+    The six stages in order. Cleaning, normalization, storage and point-in-time serving each have their own lesson later in this group.
+  </div>
   </div>
 
   <!-- WB:data_pipeline_raw_to_trading_ready:START -->
@@ -446,64 +403,49 @@
   </div>
 
   <p>
-  Alongside ingestion sits one foundational choice (the bars themselves are best built from ticks that have
-  already been validated and cleaned, so a bad print never lands in a bar's high or low): how are
-  individual ticks grouped into the discrete "bars" (open/high/low/close observations) that everything
-  downstream — a chart, a feature, a backtest — actually operates on? Marcos López de Prado's
-  <em>Advances in Financial Machine Learning</em> (Wiley, 2018), Chapter 2, lays out four standard
-  sampling clocks for this, each grouping ticks by a different criterion reaching a threshold:
+    A <strong>bar</strong> is one summary of trading: open, high, low and close. Charts, features and backtests all run on bars. So what decides when one bar ends and the next begins? Marcos López de Prado's <em>Advances in Financial Machine Learning</em> (Wiley, 2018), Chapter 2, sets out four standard clocks. Whichever you choose, build bars from cleaned ticks, so that a bad print never becomes a bar's high or low.
   </p>
 
   <div class="tl-icard-grid">
     <div class="tl-icard">
       <div class="tl-icon-badge blue">🕒</div>
       <h4>Time bars</h4>
-      <p>Close a bar every fixed wall-clock interval (every minute, every hour) regardless of how much trading happened inside it.</p>
+      <p>
+    Close a bar after a fixed time (a minute, an hour), however much traded.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">🔢</div>
       <h4>Tick bars</h4>
-      <p>Close a bar after a fixed number of individual trade prints, however long or short that takes in wall-clock time.</p>
+      <p>
+    Close a bar after a fixed number of trades, however long that takes.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">📦</div>
       <h4>Volume bars</h4>
-      <p>Close a bar once a fixed number of shares/contracts/units has traded, so a bar represents a constant amount of activity.</p>
+      <p>
+    Close a bar once a fixed number of shares, contracts or units has traded.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge amber">💵</div>
       <h4>Dollar bars</h4>
-      <p>Close a bar once a fixed notional value has traded (price × volume), which stays comparable even as an instrument's price level itself drifts over years.</p>
+      <p>
+    Close a bar once a fixed value has traded (price × volume). This stays comparable even as the price level drifts over years.
+  </p>
     </div>
   </div>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>A "bar" is just one snapshot of price activity — like one photo in a flipbook. The question is what triggers the camera to click. Time bars click the shutter every fixed number of minutes, no matter what's happening. Tick bars click after a fixed number of trades occur. Volume bars click once a fixed amount of stuff has traded. Dollar bars click once a fixed amount of money has traded. Same underlying action, four different rules for when to take the next picture.</p>
-  </div>
-
   <p>
-  <strong>Time bars are the default almost everyone starts with</strong> — they're the most intuitive
-  and the easiest to build from a raw feed. They also have a specific, well-documented statistical
-  weakness. Trading activity is not smooth across a session: it clusters around the open, the close, and
-  news releases, and thins out during quiet stretches. A fixed wall-clock sampling interval doesn't know
-  this — it samples the same way regardless. The result is that a time bar during a quiet period is built
-  from very few underlying ticks (oversampling a period with little genuine information turnover), while
-  a time bar during a burst of activity is built from a huge number of ticks compressed into the same
-  fixed window (undersampling a period where a great deal actually happened). Volume bars and dollar bars
-  sample by activity itself rather than by the clock, so each bar represents a comparable amount of
-  genuine information turnover — which is why López de Prado's Chapter 2 argues, citing earlier empirical work such as Ané &amp; Geman (2000), that returns built from
-  volume/dollar bars sit closer to independent and identically distributed (IID) and closer to
-  Gaussian than returns built from time bars sampled at a comparable average frequency. This matters
-  directly for anything built downstream: many statistical tools (a lot of the parametric machinery
-  covered elsewhere in this Theory Lab) assume something close to IID, roughly-normal returns, and
-  feeding them time-bar returns is quietly handing them a worse-behaved input than the same underlying
-  data would have produced sampled a different way.
+    <strong>Time bars are the default almost everyone starts with</strong>, because they are easy to build and read. But trading is not even. It bunches around the open, the close and news, and thins out in between. A time bar in a quiet spell holds very few trades (oversampling). A time bar in a busy spell squeezes a huge number into the same window (undersampling). Volume and dollar bars follow the activity instead, so each bar holds a similar amount of trading. López de Prado, citing earlier work such as Ané &amp; Geman (2000), argues that their returns sit closer to IID (independent, with the same distribution each time) and to a normal curve than time-bar returns do. That matters because many statistical tools assume something close to both.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Imagine counting how many people walk into a store by checking the door every 5 minutes, no matter what. On a slow Tuesday morning, those 5-minute checks are basically fine. But during a Black Friday doorbuster rush, hundreds of people might pile through in those same 5 minutes — your once-every-5-minutes counting method can't tell the difference between "quiet" and "mobbed," because it's watching the clock instead of watching the door. Volume and dollar bars watch the door instead — they take a new snapshot every time a fixed amount of actual activity has happened, so a rush gets counted properly as a rush.</p>
+    <p>
+    You count shoppers by checking the door every 5 minutes. On a slow Tuesday that works. In a Black Friday rush, hundreds pile through between checks, and your method cannot tell quiet from mobbed. Volume and dollar bars watch the door instead of the clock: they take a new snapshot each time a fixed amount of activity has happened.
+  </p>
   </div>
 
   <div class="tl-solid amber">
@@ -533,30 +475,17 @@
       <div class="tl-predict-reveal"><p><strong>About 89%.</strong> \(4{,}000 / 4{,}500 \approx 0.89\). Yet a one-minute clock gives those minutes 5 of its 60 bars, about 8%. Read on to see how a volume clock hands the same burst 50 to 55 bars instead.</p></div>
     </div>
     <p>
-    Consider one trading hour in a liquid FX pair that includes a scheduled data release 20 minutes in.
-    Suppose the raw tick feed shows roughly 200 ticks in the 15 minutes before the release, a burst of
-    roughly 4,000 ticks in the 5 minutes around the release itself, and roughly 300 ticks in the
-    remaining 40 minutes — a realistic activity-clustering pattern.
-    </p>
+    Take one hour in a busy FX pair, with a data release 20 minutes in. Suppose there are roughly 200 ticks in the 15 minutes before the release, roughly 4,000 in the 5 minutes around it, and roughly 300 in the remaining 40 minutes. That is about 4,500 in all.
+  </p>
     <p>
-    <strong>Time bars, 1-minute clock.</strong> This produces exactly 60 bars for the hour, no matter
-    what. The 5 minutes around the release get exactly 5 bars — the same number of observations as any
-    other 5 quiet minutes — even though those 5 minutes contained roughly 4,000 of the hour's
-    approximately 4,500 total ticks (about 89% of the hour's entire information content compressed into
-    5 of 60 bars, or about 8% of the bar count).
-    </p>
+    <strong>Time bars, 1-minute clock.</strong> You get exactly 60 bars. The 5 minutes around the release get 5 of them, about 8% of the bars, yet they hold about 89% of the hour's ticks.
+  </p>
     <p>
-    <strong>Volume bars, sized to produce roughly 60 bars/hour on average.</strong> Using a threshold
-    tuned so a typical hour produces about 60 bars, the pre-release lull (200 ticks in 15 minutes) might
-    only close 2-3 bars, while the release burst (4,000 ticks in 5 minutes) closes roughly 50-55 bars (assuming volume roughly tracks tick count) —
-    the sampling clock speeds up exactly when genuine activity speeds up, so each bar keeps representing
-    a comparable slice of actual information turnover instead of a comparable slice of the clock.
-    </p>
+    <strong>Volume bars, sized for about 60 bars an hour.</strong> The quiet 15 minutes might close only 2-3 bars. The 5-minute burst closes roughly 50-55 (assuming volume roughly tracks tick count). The clock speeds up when trading does.
+  </p>
     <p>
-    The time-bar version has quietly under-represented the single most informative 5 minutes of the
-    hour, and over-represented the quiet stretches either side of it — exactly the oversampling/undersampling
-    pattern this section describes, made concrete with tick counts.
-    </p>
+    So time bars under-represent the most informative 5 minutes of the hour and over-represent the quiet stretches on either side.
+  </p>
   </div>
 
   <div class="tl-fade">
@@ -581,56 +510,29 @@
     <div class="tl-box-label">A real-world trading scenario</div>
     <h3>The volatility-clustering model that "worked" better once the bars changed, not the model</h3>
     <p>
-    A research team builds a short-horizon volatility model on 5-minute time bars for a currency pair.
-    The residuals from the model come back visibly fat-tailed and autocorrelated in a way that doesn't
-    match what the model's assumptions expect, and several rounds of re-specifying the model (adding
-    lags, trying a different volatility estimator) only partially help. Eventually the team reruns the
-    exact same model specification, unchanged, on dollar bars sized to produce a comparable average bar
-    count per session. The residual diagnostics improve meaningfully — not because the model got better,
-    but because the input return series is now closer to the well-behaved, activity-normalized series the
-    model's assumptions were implicitly built for. The lesson isn't "dollar bars fix everything" — it's
-    that a model's poor fit can sometimes be a data-representation problem hiding as a model-specification
-    problem, and bar choice is one of the first places to check before adding more complexity to the model
-    itself.
-    </p>
+    A research team builds a short-term volatility model on 5-minute time bars. The model's errors come out with too many extremes and are linked from one bar to the next, which its assumptions do not allow. Changing the model helps only a little. Then they run the same model, unchanged, on dollar bars with a similar number of bars per session. The errors behave noticeably better. The model did not improve; its input now fits its assumptions. Dollar bars do not fix everything. But a poor fit can come from how the data was cut, so check that before adding complexity.
+  </p>
 
-    <div class="tl-eli5">
-      <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-      <p>The team kept trying to fix their model, but the model wasn't actually broken — the ruler they were measuring with was. Once they switched to a ruler (dollar bars) that stretched and shrank with how busy the market actually was, instead of a ruler that just marked off equal chunks of time, the same model suddenly measured things much more sensibly. Sometimes the fix isn't a smarter model — it's a fairer way of chopping up the data you feed it.</p>
-    </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>It actually happened: the afternoon the official tape changed after the close</h2>
   <p>
-    The six-stage map treats the raw record as fixed the moment it is captured, and validation as a quiet back-office
-    step that flags problems for later. On one afternoon in 2010 validation was a live market actor, and the
-    authoritative record of what traded was rewritten hours after the fact.
+    The six-stage map treats the raw record as fixed once captured. One afternoon in 2010, the official record of what traded was rewritten hours later.
   </p>
 
   <div class="tl-story" id="story-1">
     <div class="tl-story-label">It actually happened</div>
     <h3>6 May 2010: the Flash Crash</h3>
     <p>
-      The afternoon was already nervous, with European debt worries in the headlines. According to the joint SEC–CFTC
-      staff report published that September, a large fund began selling <strong>75,000 E-mini S&amp;P 500 futures
-      contracts</strong>, worth about $4.1 billion, through an algorithm that targeted a share of trading volume
-      without regard to price or time. Liquidity thinned, and within minutes the Dow Jones Industrial Average fell
-      close to 1,000 points, about 9%, before recovering most of the drop in roughly half an hour.
-    </p>
+    Markets were already nervous about European debt. According to the joint SEC–CFTC staff report published that September, a large fund began selling <strong>75,000 E-mini S&amp;P 500 futures contracts</strong>, worth about $4.1 billion. Its algorithm aimed for a share of trading volume and ignored price and time. Within minutes the Dow Jones Industrial Average fell close to 1,000 points, about 9%, then recovered most of it in roughly half an hour.
+  </p>
     <p>
-      The report also described what happened inside trading firms' own pipelines. Many liquidity providers ran
-      automated integrity checks on the data they were receiving; when prices and feeds stopped looking consistent,
-      those checks paused their trading, and their quotes left the market. With real bids gone, market orders reached
-      placeholder "stub" quotes far from any sensible price. Accenture, a large and liquid stock, traded at one cent.
-    </p>
+    Many trading firms ran automated checks on the data they were receiving. When prices and feeds stopped looking consistent, those checks paused their trading and their quotes left the market. Orders then hit "stub" quotes: placeholder prices far from anything sensible. Accenture, a large and liquid stock, traded at one cent.
+  </p>
     <p style="margin-bottom:0">
-      After the close the exchanges and FINRA cancelled trades executed more than 60% away from each stock's price at
-      2:40 p.m.: over 20,000 trades in more than 300 securities. So two versions of 6 May exist: the raw tape as it was
-      printed, and the corrected tape with those trades removed. Single-stock circuit breakers and a ban on stub quotes
-      followed later that year. Which version of the afternoon a dataset holds today depends on when it was built and
-      whether its pipeline applied the cancellations as a separate, dated step.
-    </p>
+    After the close the exchanges and FINRA (the US brokers' regulator) cancelled over 20,000 trades in more than 300 securities, all more than 60% away from the stock's price at 2:40 p.m. So two versions of 6 May exist: the tape as printed, and the tape with those trades removed. Which one a dataset holds depends on when it was built and whether the cancellations were applied. Single-stock circuit breakers and a ban on stub quotes followed later that year.
+  </p>
   </div>
 
   <div class="tl-chain">
@@ -645,19 +547,12 @@
     <div class="tl-chain-link end"><b>Outcome</b>Two records of the same afternoon; datasets disagree depending on when and how they were built</div>
   </div>
   <p>
-    The link marked ★ is this lesson's concept. "Ingestion should capture, not correct" is what makes the afternoon
-    recoverable: a pipeline that kept the raw prints and applied the venues' cancellations as a logged step can serve
-    either version, and say which one a backtest used.
+    The link marked ★ is this lesson's point: capture first, correct later. A pipeline that kept the raw prints and applied the cancellations as a logged step can serve either version, and can say which one a backtest used.
   </p>
 
   <h3>Where the textbook version breaks</h3>
   <p>
-    The map assumes the stages are passive and in order: capture fixes the truth, and validation and cleaning
-    only ever look backwards at it. On 6 May both assumptions failed. Firms' validation stages were part of the
-    market, and their pauses helped remove the liquidity whose absence made the prints extreme. And the cleaning
-    stage needed information, the venues' cancellation decisions, that arrived after the close, so "clean as of the
-    close" and "clean as of the next morning" are different datasets. A one-minute time bar built from the raw tape
-    for that afternoon contains a range no one could have traded at the size a backtest assumes.
+    The map assumes the stages are passive and run in order. On 6 May neither held. Firms' own validation checks helped remove the liquidity, and that made the prints extreme. And the cancellations arrived after the close, so "clean as of the close" and "clean as of the next morning" are different datasets. A one-minute bar built from the raw tape that afternoon contains a range no one could have traded at the size a backtest assumes.
   </p>
 
   <!-- DESK:START -->
@@ -671,14 +566,7 @@
   <div class="tl-section-mark"><span>Section 05</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-  Institutional data-engineering teams treat the pipeline in this lesson as infrastructure, not a
-  one-time script: ingestion runs continuously and append-only, validation alerts are monitored like any
-  other production system health check, and the choice of bar construction is usually made once, deliberately,
-  per research use case, rather than re-decided ad hoc for every new study. Many desks maintain time bars
-  as the default "human-readable" view for charts and monitoring while maintaining volume- or dollar-bar
-  series in parallel specifically for statistical modeling work, precisely because the two serve different
-  purposes — a person scanning a chart wants a fixed, familiar time axis; a model consuming returns wants
-  the better-behaved statistical properties. Neither is fully correct or fully wrong in isolation.
+    Data teams run this pipeline as permanent infrastructure, not a one-off script. Ingestion runs all the time and only ever adds records. Validation alerts are watched like any other system alarm. Many desks keep time bars for charts, because people want a steady time axis, and volume or dollar bars alongside for statistical models.
   </p>
 
   <div class="tl-box pitfall">
@@ -686,11 +574,21 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where a pipeline quietly breaks down</h3>
     <ul>
-      <li><strong>Treating "I have a chart" as "I have trading-ready data."</strong> A chart tolerates far more sloppiness than a backtest — a chart renderer silently interpolates over gaps and rarely flags a stale quote, so a series that looks fine on a chart can still fail every later stage in this pipeline.</li>
-      <li><strong>Fixing problems at the ingestion stage instead of just capturing them.</strong> Correcting a suspicious tick before it's durably stored destroys the original record needed to audit that correction later — capture first, fix in a separate, logged stage.</li>
-      <li><strong>Assuming time bars are statistically neutral because they're the most common choice.</strong> Popularity isn't evidence of statistical soundness — the oversampling/undersampling effect is real and documented, not a matter of opinion.</li>
-      <li><strong>Never revisiting the bar-construction choice once made.</strong> A bar scheme picked for one research question (a slow macro-driven strategy) may be a poor fit for a different one (a short-horizon microstructure study) built later on the same infrastructure.</li>
-      <li><strong>Skipping straight to modeling without confirming each pipeline stage actually ran.</strong> A dataset that "looks clean" by eye has not necessarily passed explicit validation, cleaning, and normalization steps — verify the stages happened, don't assume it from the data's appearance.</li>
+      <li>
+    <strong>Treating "I have a chart" as "I have trading-ready data."</strong> A chart draws smoothly over gaps and rarely shows a stale quote. A backtest is far less forgiving.
+  </li>
+      <li>
+    <strong>Fixing problems at ingestion.</strong> Correct a tick before saving it and you lose the original. Capture first, fix later, log the fix.
+  </li>
+      <li>
+    <strong>Assuming time bars are neutral because everyone uses them.</strong> The oversampling effect is real and documented.
+  </li>
+      <li>
+    <strong>Never revisiting the bar choice.</strong> Bars that suit a slow macro strategy may not suit a very short-term study.
+  </li>
+      <li>
+    <strong>Assuming the stages ran.</strong> Data that looks clean by eye may never have been validated, cleaned or normalized. Check.
+  </li>
     </ul>
   </div>
 
@@ -710,13 +608,22 @@
   <div class="tl-section-mark"><span>Section 06</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Six stages, in order: ingestion → validation → cleaning → normalization → storage → point-in-time serving.</strong> Each closes a specific way the earlier stages leave the data still unfit to build a strategy on.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Ingestion should capture, not correct.</strong> Fixing a suspicious record before it's durably stored destroys the ground truth a later audit needs.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Bar construction is a foundational choice made inside ingestion.</strong> Time, tick, volume, and dollar bars are the four standard sampling clocks (López de Prado, <em>AFML</em>, Ch. 2).</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Time bars oversample quiet periods and undersample bursts.</strong> This is a documented statistical weakness, not a stylistic preference — it pushes returns further from IID/Gaussian than volume- or dollar-bar sampling would.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>This category is the layer beneath feature engineering.</strong> <a href="feature-engineering-leakage-reproducibility.html">Feature Engineering, Leakage &amp; Reproducibility</a> assumes the data is already clean — this category is what makes that assumption true.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>This is a map, not a deep-dive.</strong> Cleaning, normalization, point-in-time serving, and storage each get their own full lesson next in this category.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>The official record can change after you captured it.</strong> On 6 May 2010 the venues cancelled over 20,000 trades after the close. Capture the raw prints, apply corrections as a separate, dated step, and record which version a backtest used.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Six stages, in order:</strong> ingestion → validation → cleaning → normalization → storage → point-in-time serving.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Ingestion should capture, not correct.</strong> Fix a record before saving it and you lose the original you would need to check the fix.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>How you build bars is a basic choice.</strong> Time, tick, volume and dollar bars are the four standard clocks (López de Prado, <em>AFML</em>, Ch. 2).</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Time bars oversample quiet periods and undersample busy ones.</strong> Their returns sit further from IID and from a normal curve than volume- or dollar-bar returns.</span>
+  </div>
+
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>The official record can change after you captured it.</strong> On 6 May 2010 over 20,000 trades were cancelled after the close. Keep the raw prints, apply corrections as a separate, dated step, and record which version a backtest used.</span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 07</span></div>
@@ -724,67 +631,46 @@
   <details class="tl-quiz">
     <summary>Q1. Name the six pipeline stages in order and state, in one sentence each, what each stage is responsible for.</summary>
     <div class="tl-answer">
-    Ingestion captures raw ticks/quotes/trades exactly as transmitted. Validation runs structural checks
-    — schema, gap detection, sanity bounds — flagging but not fixing problems. Cleaning fixes what
-    validation flagged (bad ticks, stale quotes, halts, duplicates, missing data), using a defensible
-    method per failure mode. Normalization adjusts for corporate actions and futures rolls so the series
-    becomes continuous and tradeable-return-consistent. Storage keeps the cleaned, normalized data in a
-    versioned, single-source-of-truth architecture. Point-in-time serving answers "as of date X" queries
-    using only what was genuinely knowable at that date, with no later revision or survivorship creeping
-    in.
-    </div>
+    Ingestion saves raw data exactly as it arrived. Validation flags missing fields, gaps and implausible prices, but fixes nothing. Cleaning fixes what was flagged. Normalization removes fake jumps from corporate actions and futures rolls. Storage keeps one versioned source of truth. Point-in-time serving hands out only what was known on the date you ask about.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. Why is fixing a suspicious record during ingestion itself considered a mistake, even if the fix is correct?</summary>
     <div class="tl-answer">
-    Ingestion's only job is to durably capture what the feed actually said. If a correction is applied
-    before that capture happens, the original record — the only ground truth a later validation or
-    cleaning step could be audited against — is lost. Even a technically correct fix applied at this
-    stage removes the ability to later verify what was actually flagged, why, and whether the fix itself
-    was reasonable; cleaning belongs in its own separate, logged stage precisely so that audit trail
-    survives.
-    </div>
+    Ingestion's only job is to save what the feed actually said. If you correct a record first, the original is gone, and nobody can later check what was wrong or whether the fix was reasonable. Cleaning belongs in its own logged stage.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. What are the four standard bar-construction sampling clocks, and what does each one hold fixed while a bar is being built?</summary>
     <div class="tl-answer">
-    Time bars hold a fixed wall-clock interval fixed (close a bar every minute/hour regardless of
-    activity). Tick bars hold a fixed count of trade prints fixed. Volume bars hold a fixed traded
-    quantity (shares/contracts) fixed. Dollar bars hold a fixed traded notional value (price × volume)
-    fixed, staying comparable even as an instrument's price level drifts over long periods.
-    </div>
+    Time bars fix the length of time. Tick bars fix the number of trades. Volume bars fix the quantity traded. Dollar bars fix the value traded (price × volume), which stays comparable as the price level drifts.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. Explain, without using the word "IID," why a fixed-clock sampling scheme produces a statistically worse-behaved return series than an activity-based one.</summary>
     <div class="tl-answer">
-    Trading activity clusters unevenly through a session — bursts around news and the open/close, lulls
-    in between. A fixed wall-clock interval samples at the same rate regardless of how much genuine
-    activity is happening inside it, so a quiet period gets the same number of observations as a very
-    active one, while an active period's huge amount of real information gets compressed into the same
-    small number of bars a quiet period would produce. An activity-based clock (volume or dollar bars)
-    speeds up exactly when genuine activity speeds up, so each bar keeps representing a comparable amount
-    of real information turnover — which is why its returns behave more consistently from bar to bar than
-    a fixed-clock scheme's returns do.
-    </div>
+    Trading comes in bursts around news, the open and the close, with lulls in between. A fixed clock gives a quiet period as many bars as a busy one, so some bars hold almost nothing and others hold a great deal. An activity-based clock speeds up when trading does. Each bar then holds a similar amount, and the returns behave more consistently from bar to bar.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. In the worked example, why did the 1-minute time-bar hour under-represent the release burst even though it used the same total ticks?</summary>
     <div class="tl-answer">
-    The time-bar scheme allocates a fixed number of bars per fixed time (5 bars for any 5 minutes),
-    regardless of how many ticks arrive in that window. The release burst packed roughly 89% of the
-    hour's total tick count into the same 5 bars a quiet 5-minute stretch would also receive, so those 5
-    bars had to compress vastly more information into the same observation count as any other 5 bars in
-    the hour — the opposite of what an activity-based clock like volume bars would do, where a burst
-    simply produces far more bars in the same wall-clock span.
-    </div>
+    The clock gives any 5 minutes exactly 5 bars, however much happens. The burst held roughly 89% of the hour's ticks but still got only 5 of the 60 bars. A volume clock would have closed far more bars in the same 5 minutes.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Marcos López de Prado, <em>Advances in Financial Machine Learning</em> (Wiley, 2018) — Chapter 2, "Financial Data Structures," is the primary source for the time/tick/volume/dollar bar taxonomy and the argument for why activity-based bars produce statistically better-behaved returns than time bars.</li>
-    <li>David Easley, Marcos López de Prado &amp; Maureen O'Hara, "The Volume Clock: Insights into the High-Frequency Paradigm," <em>Journal of Portfolio Management</em>, 39(1), 2012 — the original applied argument for sampling by volume/activity rather than by wall-clock time in high-frequency microstructure research.</li>
-    <li>Robert F. Engle &amp; Jeffrey R. Russell, "Autoregressive Conditional Duration: A New Model for Irregularly Spaced Transaction Data," <em>Econometrica</em>, 66(5), 1998 — foundational work on modeling the irregular, clustered timing of transactions directly, the statistical phenomenon that motivates activity-based bar sampling in the first place.</li>
+    <li>
+    Marcos López de Prado, <em>Advances in Financial Machine Learning</em> (Wiley, 2018), Chapter 2, "Financial Data Structures": the main source for the four bar types and the case for activity-based bars.
+  </li>
+    <li>
+    David Easley, Marcos López de Prado &amp; Maureen O'Hara, "The Volume Clock: Insights into the High-Frequency Paradigm," <em>Journal of Portfolio Management</em>, 39(1), 2012: the case for sampling by volume rather than by time.
+  </li>
+    <li>
+    Robert F. Engle &amp; Jeffrey R. Russell, "Autoregressive Conditional Duration: A New Model for Irregularly Spaced Transaction Data," <em>Econometrica</em>, 66(5), 1998: early work on modelling the uneven timing of trades.
+  </li>
   </ul>
   </details>
 

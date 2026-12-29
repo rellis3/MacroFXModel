@@ -17,13 +17,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Fixed Income Mathematics · Lesson 5 of 5</div>
   <h1 class="tl-title">Swap Curves &amp; OIS Discounting</h1>
-  <p class="tl-dek">Government bond yields carry the idiosyncratic scars of whoever happens to be issuing and repo-ing that specific bond. A swap is a pure, unbundled bet on interest rates — which is exactly why swap curves, and increasingly OIS curves, replaced government bond curves as the market's working definition of "risk-free," and why the 2008 crisis forced the industry to split one curve into two.</p>
+  <p class="tl-dek">
+    A swap is a pure bet on interest rates, with no bond attached. This lesson shows how to price one, and why the 2008 crisis forced the market to split one curve into two.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT<!-- DESK:START -->; desk verdicts quoted where tested<!-- DESK:END --></span>
-    <span>~29 min read</span>
+    <span>~22 min read</span>
     <span>Prereqs: Curve Fitting: Nelson-Siegel &amp; Svensson</span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -38,13 +39,25 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>An interest rate swap exchanges a fixed rate for a floating rate on a notional principal that is never itself exchanged — only the net cashflow difference changes hands each period.</li>
-      <li>The <strong>swap rate</strong> is the par rate: the fixed rate \(K\) that makes the swap worth exactly zero at inception, given today's discount curve.</li>
-      <li>Swap curves — and increasingly OIS curves — replaced government bond curves as the market's standard "risk-free" discounting curve because government bond yields carry idiosyncratic supply, issuance and repo-specialness effects that have nothing to do with the pure time value of money, while a swap is two parties expressing a pure interest-rate view with no bond to borrow or own.</li>
-      <li>Post-2008, the industry moved from LIBOR discounting to <strong>OIS discounting</strong> for collateralized derivatives because LIBOR (an unsecured interbank lending rate) embeds bank credit risk, while an overnight OIS rate (nearly risk-free; SOFR is also secured) essentially doesn't — the gap between the two blew out from a few basis points to well over 100bp during the crisis.</li>
-      <li>The <strong>multi-curve framework</strong> formalizes the split: one curve (OIS) discounts cashflows to present value, a separate curve forecasts the floating leg's future resets (LIBOR then; a term index such as EURIBOR today) — pre-2008 these were, in practice, the same curve; post-2008 they are not, except where the floating index is itself the collateral rate (a SOFR swap under SOFR collateral).</li>
-      <li>The worked example prices a 2-year annual-pay swap off a flat 3% OIS curve: the par rate comes out to ≈3.00%, and marking an off-market swap actually trading at a fixed rate of 3.2% gives a value to the fixed-rate payer of about <strong>−$38,269</strong> on a $10,000,000 notional — close to zero at the fair rate, meaningfully negative when locked into paying above it.</li>
-      <li><strong>Real-world episode:</strong> LIBOR in the crisis and after. In 2007–08 some panel banks submitted artificially low rates to look healthy, and traders had long asked for favourable fixes; Barclays (about $450m, June 2012) and UBS (about $1.5bn) settled, and a transaction-based SOFR replaced the survey.<!-- DESK:START --> The SOFR-era version of "the funding spread is a stress gauge" was re-run here on 2026-12-27 and is <strong>too small to tell</strong> (<code>funding-stress</code>): SOFR over the floor did not come before a wider week on 37 episodes, and there have been only 11 real draws on the repo backstop.<!-- DESK:END --></li>
+      <li>
+    An interest rate swap trades a fixed rate for a floating rate on an amount called the notional. The notional itself never moves; only the net difference is paid.
+  </li>
+      <li>
+    The <strong>swap rate</strong>, or par rate, is the fixed rate \(K\) that makes the swap worth zero on day one.
+  </li>
+      <li>
+    Swap curves replaced government bond curves as the standard "risk-free" curve, because bond yields also move with supply, auctions and borrowing demand for each bond.
+  </li>
+      <li>
+    After 2008, collateralised swaps moved from LIBOR to <strong>OIS discounting</strong>. LIBOR included the risk of a bank failing; an overnight rate has almost none. The gap between them went from a few basis points to well over 100bp.
+  </li>
+      <li>
+    The <strong>multi-curve framework</strong>: one curve (OIS) discounts, another forecasts what the floating side will pay. If the floating rate is also the collateral rate, as in a SOFR swap under SOFR collateral, one curve does both jobs.
+  </li>
+      
+      <li>
+    <strong>Real-world episode:</strong> LIBOR in the crisis and after. In 2007–08 some banks submitted artificially low rates to look healthy, and traders had long asked for favourable fixes. Barclays (about $450m, June 2012) and UBS (about $1.5bn) settled, and SOFR, based on real transactions, replaced the survey.<!-- DESK:START --> The SOFR-era version of "the funding spread is a stress gauge" was re-run here on 2026-12-27 and is <strong>too small to tell</strong> (<code>funding-stress</code>): SOFR over the floor did not come before a wider week on 37 episodes, and there have been only 11 real draws on the repo backstop.<!-- DESK:END -->
+  </li>
     </ul>
   </div>
 
@@ -111,28 +124,10 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    For decades, "the risk-free rate" meant the government bond curve — Treasuries
-    in the U.S., Gilts in the U.K., Bunds in Germany. That made intuitive sense:
-    a government (in its own currency) is about as close to a riskless
-    borrower as exists. But government bond yields are never <em>purely</em>
-    about the time value of money. A specific bond's yield is also a function
-    of how much of it is outstanding, whether it's the current on-the-run
-    benchmark or an older off-the-run issue, how expensive or cheap it is to
-    borrow in the repo market, and temporary supply/demand imbalances around
-    auctions and index rebalancing — idiosyncratic, bond-specific noise
-    layered on top of the genuine interest-rate signal.
+    For decades "the risk-free rate" meant government bonds: Treasuries, Gilts or Bunds. A government borrowing in its own currency is about as safe as borrowers get. But a bond's yield is not only about interest rates. It also depends on how much of that bond exists, whether it is the newest issue, how costly it is to borrow in the repo market (where bonds are lent for cash), and temporary gluts around auctions.
   </p>
   <p>
-    A swap has none of that baggage. Two counterparties agree to exchange a
-    fixed rate for a floating rate on a notional amount, with nothing to
-    issue, own, borrow, or repo. The swap rate is, in a real sense, a cleaner,
-    more direct expression of "what does the market think interest rates will
-    average out to over this horizon" than any single bond's yield — which is
-    exactly why trading desks gradually adopted the swap curve, rather than
-    the government bond curve, as their working definition of the risk-free
-    discounting curve, and why — after the 2008 financial crisis exposed a
-    real credit-risk component hiding inside the specific rate (LIBOR) swap
-    curves had been built on — the industry pushed one step further, to OIS.
+    A swap has none of that baggage: there is nothing to issue, own or borrow. So desks came to use the swap curve as their risk-free curve. Then 2008 showed that LIBOR, the rate swap curves were built on, had bank credit risk inside it. The market took one more step, to OIS.
   </p>
 
   <div class="tl-box intuition">
@@ -140,26 +135,11 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>A swap is a bet on interest rates with nothing else attached</h3>
     <p>
-      Imagine two companies: one has borrowed at a floating rate and would
-      rather have the certainty of a fixed payment; the other has borrowed
-      fixed and thinks rates are going to fall, so it would rather pay
-      floating. Instead of either company refinancing its actual loan (with
-      all the paperwork, fees, and balance-sheet consequences that involves),
-      they can simply agree with each other: "you pay me a fixed rate on
-      $10 million for two years, I'll pay you whatever the floating rate
-      turns out to be on that same $10 million, and we'll never actually hand
-      each other the $10 million itself — just the net difference each year."
-      That's a swap. Nobody's actual loan changes hands. Nobody has to buy or
-      sell a bond. It's a pure side bet on the path of interest rates,
-      stripped of every other complication a real bond carries.
-    </p>
+    One company has a floating-rate loan and wants a fixed payment. Another has a fixed loan and expects rates to fall. Instead of refinancing, they agree: "you pay me a fixed rate on $10 million for two years, I pay you whatever the floating rate turns out to be, and we only hand over the difference each year." That is a swap. Nobody's loan changes hands.
+  </p>
     <p>
-      Because it's stripped of those complications, the rate at which that
-      side bet is agreed to be fair — the swap rate — is a cleaner read on
-      "where the market thinks rates are" than a specific government bond's
-      yield, which is also quietly being pushed around by how scarce that
-      particular bond happens to be this month.
-    </p>
+    The fixed rate that makes this side bet fair is the swap rate. It is a cleaner reading of interest rates than one bond's yield, which may just reflect that the bond is scarce this month.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 02</span></div>
@@ -189,45 +169,20 @@
     </div>
   </div>
   <p>
-    Consider the simplest case: a plain vanilla, fixed-for-floating interest
-    rate swap with notional \(N\), maturity \(T_n\) (in years), and annual
-    payments at times \(t_1,t_2,\dots,t_n\) (so \(t_i=i\) years and
-    \(t_n=T_n\)). One party pays a fixed rate \(K\) on \(N\) each year; the
-    other pays whatever the floating reference rate resets to for that year,
-    also on \(N\). Only the <em>net</em> difference is actually exchanged each
-    period, and \(N\) itself is never paid or received by either side.
+    Take a plain swap with notional \(N\), lasting \(T_n\) years, with yearly payments at times \(t_1,t_2,\dots,t_n\). One side pays a fixed rate \(K\) on \(N\) each year. The other pays that year's floating rate on \(N\). Only the <em>net</em> difference is paid.
   </p>
 
   <h3>Valuing the fixed leg</h3>
   <p>
-    The fixed leg is the easy half: it's just a known, certain stream of
-    payments \(K\!\cdot\!N\) at each \(t_i\), discounted back to today using
-    the discount factor \(DF(t_i)\) implied by today's discount curve (for
-    now, take that curve as given — the OIS-vs-LIBOR question of
-    <em>which</em> curve to use is exactly the subject of this lesson):
+    This side is easy: the payments, \(K\!\cdot\!N\) a year, are known. Multiply each by its discount factor \(DF(t_i)\), today's value of 1 paid at time \(t_i\), and add up. (Which curve to use comes later.)
   </p>
   <div class="tl-math">
     \[ PV_{\text{fixed}} = K\cdot N \sum_{i=1}^{n} DF(t_i) \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>K·N</code><span>the known fixed cashflow paid each period</span></div>
-    <div class="tl-eq-chip c2"><code>DF(tᵢ)</code><span>today's discount factor for the payment at time tᵢ</span></div>
-    <div class="tl-eq-chip c3"><code>Σ DF(tᵢ)</code><span>often called the swap's "annuity factor" or "PV01 basis" — the sum of all discount factors</span></div>
-  </div>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>A swap is like two people betting on interest rates without ever touching the underlying pot of money. One agrees to pay a fixed amount each year, the other pays whatever the floating rate happens to be that year, and they only ever hand each other the difference. Valuing the fixed side is easy — it's just adding up a bunch of known future payments, each one shrunk down to today's value, exactly like pricing a bond's coupons.</p>
-  </div>
 
   <h3>Valuing the floating leg — a telescoping argument</h3>
   <p>
-    The floating leg looks harder — its future cashflows aren't known yet,
-    they depend on where the floating reference rate actually resets each
-    period. But in the simplest case, where <strong>the same curve is used
-    both to discount cashflows and to project the floating rate's future
-    resets</strong>, a classical bond-math argument collapses the entire
-    floating leg to a strikingly simple closed form.
+    This side looks harder, because the future payments are unknown. But if <strong>the same curve is used to discount the payments and to forecast the floating rate</strong>, it reduces to one short formula.
   </p>
   <div class="tl-steps">
     <div class="tl-step">
@@ -235,16 +190,8 @@
       <div class="tl-step-body">
         <h4>A floating-rate note prices at par on its own curve</h4>
         <p>
-          Consider a floating-rate note (FRN) that pays the reference rate
-          observed at the start of each period on notional \(N\), and repays
-          \(N\) itself at maturity. A standard result in bond math is that
-          such a note is worth exactly its par value \(N\) on every reset
-          date, <em>provided</em> it's discounted using the same curve the
-          floating rate resets off of — each period's coupon is precisely the
-          fair compensation for lending \(N\) forward one more period on that
-          curve, so the whole note telescopes back to being worth \(N\)
-          today.
-        </p>
+    A floating-rate note pays the going rate each period and returns \(N\) at the end. Discounted on the curve its rate comes from, it is worth exactly \(N\) on every reset date. Each coupon is just the fair price for lending \(N\) for one more period.
+  </p>
       </div>
     </div>
     <div class="tl-step">
@@ -252,11 +199,8 @@
       <div class="tl-step-body">
         <h4>The swap's floating leg = that FRN, minus the principal repayment</h4>
         <p>
-          The swap's floating leg is economically identical to that FRN,
-          except the notional \(N\) is never actually repaid at maturity
-          (swaps don't exchange notional). So its value is the FRN's value
-          minus the present value of receiving \(N\) back at \(T_n\):
-        </p>
+    The swap's floating leg is that note, except that \(N\) is never paid back. So take away today's value of receiving \(N\) at \(T_n\):
+  </p>
         <div class="tl-math">
           \[ PV_{\text{float}} = \underbrace{N}_{\text{FRN value}} - \underbrace{N\cdot DF(T_n)}_{\text{principal repayment, removed}} = N\big(1-DF(T_n)\big) \]
         </div>
@@ -267,147 +211,69 @@
       <div class="tl-step-body">
         <h4>Only the final discount factor survives</h4>
         <p>
-          Notice what disappeared: every individual period's forward rate
-          cancelled out of the sum, leaving only \(DF(T_n)\), the discount
-          factor to the swap's <em>final</em> maturity. That's the telescoping
-          result — and it depends entirely on the assumption in the box
-          above, that one curve is doing double duty as both the discounting
-          curve and the rate the floating leg resets against. That single
-          assumption is exactly what stopped holding after 2008, which is
-          where the multi-curve framework below picks up.
-        </p>
+    All the forward rates in between have cancelled out. This only works if one curve does both jobs, and after 2008 that stopped being true.
+  </p>
       </div>
     </div>
   </div>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>The floating side of a swap turns out to have a surprisingly simple value once you do the math: it behaves just like lending someone your money and getting it back at the end, except you never actually get the principal back since a swap never exchanges the underlying amount. That leaves just one clean number — a stripped-down way of saying "the value of not getting your principal back."</p>
-  </div>
-
   <h3>The par swap rate</h3>
   <p>
-    The swap rate quoted in the market is the <strong>par rate</strong> — the
-    value of \(K\) that makes the swap worth exactly zero to both sides at
-    inception, i.e. \(PV_{\text{fixed}} = PV_{\text{float}}\):
+    The market quotes the <strong>par rate</strong>: the \(K\) that makes the two legs equal, so the swap is worth zero to both sides on day one.
   </p>
   <div class="tl-math">
     \[ K_{\text{par}} = \frac{1-DF(T_n)}{\displaystyle\sum_{i=1}^{n} DF(t_i)} \]
   </div>
-  <div class="tl-formula-parts">
-    <div class="tl-fp blue">
-      <div class="tl-fp-term">1 − DF(Tₙ)</div>
-      <div class="tl-fp-name">Floating leg's value per unit notional</div>
-      <div class="tl-fp-desc">From the telescoping result above</div>
-    </div>
-    <div class="tl-fp green">
-      <div class="tl-fp-term">Σ DF(tᵢ)</div>
-      <div class="tl-fp-name">The annuity factor</div>
-      <div class="tl-fp-desc">Sum of discount factors at each fixed payment date</div>
-    </div>
-    <div class="tl-fp amber">
-      <div class="tl-fp-term">K_par</div>
-      <div class="tl-fp-name">The quoted swap rate</div>
-      <div class="tl-fp-desc">The fixed rate that zeroes out the swap's value today</div>
-    </div>
-  </div>
+  
   <p>
-    Once a swap has been dealt at some rate \(K\) — whether that's today's
-    par rate or a rate agreed further in the past, now off-market as rates
-    have moved — its mark-to-market value to the party paying fixed is simply
-    the floating leg minus the fixed leg:
+    The sum on the bottom is called the annuity factor. Once a swap has been agreed at some rate \(K\), its value to the side paying fixed is the floating leg minus the fixed leg. If \(K\) is above the par rate, that is negative:
   </p>
   <div class="tl-math">
     \[ V_{\text{payer}} = PV_{\text{float}} - PV_{\text{fixed}} = N\big(1-DF(T_n)\big) - K\cdot N\sum_{i=1}^{n} DF(t_i) \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c4"><code>K &gt; K_par</code><span>fixed payer is locked into paying above the fair rate — negative value to the payer</span></div>
-  </div>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>The par swap rate is the "fair price" of the bet — the fixed rate where neither side has an edge on day one. If you're stuck paying a fixed rate higher than what's currently fair, your side of the deal is worth less than zero, because you agreed to pay more than the going rate for something the other side would now happily give you cheaper.</p>
-  </div>
 
   <h3>Why OIS, not LIBOR: the discounting revolution</h3>
   <p>
-    None of the derivation above cared <em>which</em> curve \(DF(\cdot)\)
-    comes from — only that one curve is used consistently. For decades, that
-    curve was built from LIBOR (the London Interbank Offered Rate) — the rate
-    at which large banks reported they could borrow unsecured from each other.
-    LIBOR is not risk-free: it embeds the credit risk of lending to a bank
-    without collateral, which is normally small and stable, but is exactly
-    the kind of risk that stops being small and stable in a banking crisis.
+    Which curve should \(DF(\cdot)\) come from? For decades it was built from LIBOR (the London Interbank Offered Rate), the rate at which large banks said they could borrow from each other without collateral. That includes the risk of the bank failing. The risk is usually small and steady, but not in a banking crisis.
   </p>
   <div class="tl-compare">
     <div class="tl-compare-card amber">
       <h4>LIBOR — unsecured, embeds bank credit risk</h4>
-      <p>An interbank <em>unsecured</em> lending rate. A lender to another bank at LIBOR is taking on that bank's credit risk for the loan's term — normally a few basis points of spread over a genuinely risk-free rate, but that spread is exactly what widens sharply when banks start doubting each other's solvency.</p>
+      <p>
+    Lending to a bank with no collateral. The lender carries the bank's credit risk, normally worth a few basis points over a near risk-free rate. That gap widens sharply when banks start to doubt each other.
+  </p>
     </div>
     <div class="tl-compare-card green">
       <h4>OIS / SOFR — overnight (SOFR also secured), near risk-free</h4>
-      <p>An Overnight Indexed Swap references an overnight rate (in the U.S., increasingly SOFR — the Secured Overnight Financing Rate, collateralized by Treasury repo) compounded over the period. Overnight and (for SOFR) secured by collateral, it carries essentially none of LIBOR's embedded bank credit risk.</p>
+      <p>
+    An Overnight Indexed Swap (OIS) pays an overnight rate, compounded over the period. In the US that is increasingly SOFR, the Secured Overnight Financing Rate, which is backed by Treasury collateral. It carries almost none of LIBOR's bank credit risk.
+  </p>
     </div>
   </div>
   <p>
-    Through 2007–2008, the gap between LIBOR and OIS (the "LIBOR-OIS spread")
-    — normally a handful of basis points — widened dramatically as banks grew
-    reluctant to lend to each other unsecured at any price they trusted,
-    making the spread itself a widely watched real-time gauge of banking-system
-    stress (see the chart below). That episode made unmistakably concrete
-    what had previously been a modeling footnote: LIBOR-discounted derivative
-    valuations were quietly baking a bank credit-risk premium into supposedly
-    "risk-free" discounting, for trades that were fully collateralized (cash
-    posted daily against mark-to-market moves) and therefore carried
-    essentially none of that credit risk in reality. The industry response —
-    what's often called the <strong>OIS discounting revolution</strong> — was
-    to discount collateralized derivatives at the rate actually earned on
-    posted cash collateral, which for most major currencies is an
-    OIS-family rate, not LIBOR.
+    In 2007–2008 the gap between LIBOR and OIS, usually a handful of basis points, widened dramatically (see the chart below). That exposed a problem. Many swaps were fully collateralised: cash was posted every day against gains and losses, so they had almost no credit risk. Yet they were being discounted at a rate that included a bank credit premium. The fix was to discount them at the rate actually earned on the posted cash, which for most major currencies is an OIS-type rate. This is the <strong>OIS discounting revolution</strong>.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>LIBOR is like asking your neighbor for an unsecured personal loan — there's a small chance they never pay it back, so the rate quietly includes some "trust tax." OIS/SOFR is like a loan backed by collateral you could seize if they didn't pay — much safer, so the rate is cleaner and closer to the true, riskless cost of money. After 2008 revealed how much that "trust tax" could suddenly balloon, the industry switched to pricing safe, collateral-backed trades off the cleaner rate.</p>
+    <p>
+    LIBOR is like lending to a neighbour with nothing but a promise: the rate includes a small "trust tax". OIS and SOFR are much closer to a loan where you hold something you could sell if they didn't pay. In 2008 the trust tax ballooned, so safe, collateral-backed trades moved to the cleaner rate.
+  </p>
   </div>
 
   <h3>The multi-curve framework</h3>
   <p>
-    Pre-2008, the LIBOR curve did double duty exactly as the single-curve
-    derivation above assumed: it discounted cashflows <em>and</em> it
-    forecast the floating leg's future resets, because LIBOR was both the
-    reference index paid on the floating leg and (for an uncollateralized or
-    loosely collateralized world) a reasonable stand-in for the discount rate.
-    Once collateralized trades started being discounted at OIS instead, that
-    convenient coincidence broke: the curve used to discount (OIS) and the
-    curve used to forecast the floating leg's resets (LIBOR at the
-    time; today, wherever a term index survives, such as EURIBOR, that index's
-    own forward curve) are genuinely different objects, built from different
-    instruments, and they no longer move in lockstep. (Where the floating index
-    <em>is</em> the collateral rate, as for a USD SOFR swap collateralised in
-    cash earning SOFR, one curve does both jobs again.)
+    Before 2008, LIBOR did both jobs: it discounted the payments and forecast the floating leg. Once collateralised trades were discounted at OIS, the two jobs needed two curves, built from different instruments and no longer moving together. OIS discounts. The floating index's own curve forecasts (LIBOR then; an index such as EURIBOR today). The floating leg now has to be added up period by period, with \(\tau_i\) the length of period \(i\) in years and \(F_i\) its forecast rate:
   </p>
   <div class="tl-math">
     \[ PV_{\text{float}}^{\text{multi-curve}} = N\sum_{i=1}^{n} DF_{\text{OIS}}(t_i)\cdot \tau_i \cdot F_i^{\text{forecast}} \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>DF_OIS(tᵢ)</code><span>discount factor from the OIS curve — used only to bring cashflows to present value</span></div>
-    <div class="tl-eq-chip c3"><code>F_i^forecast</code><span>the forward rate for period i, read off a separate forecast curve (e.g. EURIBOR-, formerly LIBOR-derived)</span></div>
-    <div class="tl-eq-chip c2"><code>τᵢ</code><span>the accrual fraction (year fraction) for period i, from its day-count convention</span></div>
-  </div>
-  <div class="tl-solid amber">
-    <strong>The one-sentence version:</strong> pre-2008, one curve discounted
-    cashflows <em>and</em> forecast floating resets. Post-2008, those are two
-    separate curves — OIS discounts, a forward curve forecasts — and the neat
-    single-curve telescoping shortcut above (\(PV_{\text{float}}=N(1-DF(T_n))\))
-    stops being exactly correct once the two curves genuinely diverge; each
-    period's forward rate has to be estimated from the forecast curve
-    explicitly, then discounted at the OIS rate.
-  </div>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Before 2008, one single ruler measured both "how much is this future payment worth today" and "what rate will the floating payment actually pay." After 2008 those turned out to need two separate rulers — one for discounting money back to today, a different one for guessing what the floating rate will actually reset to — because the two jobs are no longer reliably answered by the same number.</p>
+    <p>
+    The short formula \(PV_{\text{float}}=N(1-DF(T_n))\) is then no longer exactly right. Two rulers are needed: one for what a payment is worth today, one for how big it will be. The exception is a dollar SOFR swap with cash collateral earning SOFR, where one curve does both jobs again.
+  </p>
   </div>
 
   <div class="tl-symbols"><table>
@@ -425,7 +291,9 @@
   </table></div>
 
   <div class="tl-chart">
-    <div class="tl-chart-label">Worked example, visualized — PV of each leg, at par vs. at the actual traded rate</div>
+    <div class="tl-chart-label">
+    The worked example: value of each leg, at the par rate and at 3.2%
+  </div>
     <svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bar chart comparing the present value of the floating leg and the fixed leg of a 2-year swap, first at the par rate where the two are equal, then at the actual traded rate of 3.2 percent where the fixed leg is worth more than the floating leg">
       <line x1="50" y1="250" x2="610" y2="250" style="stroke:var(--border);stroke-width:1"/>
       <line x1="50" y1="30" x2="50" y2="250" style="stroke:var(--border);stroke-width:1"/>
@@ -453,7 +321,9 @@
       <span><i style="background:var(--green)"></i>PV fixed leg at the par rate</span>
       <span><i style="background:var(--amber)"></i>PV fixed leg at the traded 3.2% rate</span>
     </div>
-    <div class="tl-chart-caption">The floating leg's value never depends on \(K\) — only the fixed leg does. At the par rate the two bars match exactly (swap value ≈ $0). At the actual traded rate of 3.2%, above the ≈3.00% par rate, the fixed leg is worth noticeably more than the floating leg — a bad deal, worth about −$38,269, for whoever is locked into paying that fixed rate.</div>
+    <div class="tl-chart-caption">
+    The floating leg does not depend on \(K\); only the fixed leg does. At the par rate the two bars match and the swap is worth about $0. At 3.2%, above the ≈3.00% par rate, the fixed leg is worth more, so the swap is worth about −$38,269 to whoever pays it.
+  </div>
   </div>
 
   <div class="tl-chart">
@@ -487,7 +357,9 @@
       <text x="465" y="238" text-anchor="middle" style="fill:var(--text3);font-size:10px">Jul '08</text>
       <text x="600" y="238" text-anchor="middle" style="fill:var(--text3);font-size:10px">Jan '09</text>
     </svg>
-    <div class="tl-chart-caption">Illustrative shape, not a plotted historical data series — the LIBOR-OIS spread sat around 8-10bp through early 2007, jumped when BNP Paribas froze redemptions on three funds citing subprime exposure (Aug 2007), jumped again around Bear Stearns' collapse (Mar 2008), then spiked hardest after Lehman Brothers failed (Sep 2008) — the real, widely documented 3-month USD LIBOR-OIS spread peaked at roughly 364bp in October 2008, far higher than this stylized chart shows for readability. That spike is a direct market read on interbank credit risk widening in real time — precisely the risk OIS/SOFR discounting is built to exclude.</div>
+    <div class="tl-chart-caption">
+    An illustrative shape, not real data. The spread sat around 8-10bp through early 2007. It jumped when BNP Paribas froze three funds with subprime exposure (Aug 2007), again around Bear Stearns' collapse (Mar 2008), and most after Lehman Brothers failed (Sep 2008). The real 3-month USD spread peaked at roughly 364bp in October 2008, far higher than drawn here.
+  </div>
   </div>
 
   <div class="tl-box example">
@@ -495,13 +367,8 @@
     <div class="tl-box-label">Worked example</div>
     <h3>Pricing a 2-year annual-pay swap off a flat 3% OIS curve</h3>
     <p>
-      Take a flat OIS discount curve at \(r=3\%\) per annum (annual
-      compounding, matching the swap's annual payment frequency), notional
-      \(N=\$10{,}000{,}000\), and a 2-year annual-pay swap. This is a
-      simplification — a real curve isn't flat and a real desk discounts
-      each collateral currency off its own OIS curve — but it isolates the
-      mechanics cleanly.
-    </p>
+    Take a flat OIS curve at \(r=3\%\) a year (compounded yearly), notional \(N=\$10{,}000{,}000\), and a 2-year swap with yearly payments. Real curves are not flat, but this shows the mechanics.
+  </p>
     <div class="tl-steps">
       <div class="tl-step">
         <div class="tl-step-num">1</div>
@@ -523,7 +390,9 @@
         <div class="tl-step-body">
           <h4>The par swap rate</h4>
           <div class="tl-math">\[ K_{\text{par}} = \frac{1-DF(2)}{\sum DF(t_i)} = \frac{0.057404}{1.913470} = 3.0000\% \]</div>
-          <p>Notice this comes out exactly equal to the flat curve's own 3% rate — expected, since on a flat curve with the same compounding and payment frequency as the swap, the par swap rate equals the curve's own level.</p>
+          <p>
+    The par rate equals the curve's own 3%. That is expected when the curve is flat and the swap pays and compounds on the same schedule.
+  </p>
         </div>
       </div>
       <div class="tl-step">
@@ -539,14 +408,8 @@
           <h4>Mark-to-market value to the fixed-rate payer</h4>
           <div class="tl-math">\[ V_{\text{payer}} = PV_{\text{float}} - PV_{\text{fixed}} = 574{,}041 - 612{,}310 = -\$38{,}269 \]</div>
           <p>
-            At the par rate (3.0000%), \(PV_{\text{fixed}}\) would equal
-            \(PV_{\text{float}}\) almost exactly, and the swap's value would
-            be close to $0 (the small residual is only rounding) — confirming
-            the par rate is indeed the fair rate. Locked into paying 3.2%
-            instead — 20bp above par — the fixed-rate payer is stuck paying
-            more than the market currently requires, and the swap is worth
-            about −$38,269 to them, or roughly −0.38% of notional.
-          </p>
+    At the par rate the two legs would match and the swap would be worth about $0. Paying 3.2%, which is 20bp above par, makes it worth about −$38,269 to the payer, roughly −0.38% of notional.
+  </p>
         </div>
       </div>
     </div>
@@ -557,11 +420,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>Revalue the swap, live — change any input below</h3>
     <p>
-      Starts on the worked example's exact numbers: a flat 3% OIS curve,
-      \(N=\$10{,}000{,}000\), a 2-year annual-pay swap, and a fixed rate of
-      \(K=3.2\%\). Change any field and the annuity factor, the par rate,
-      and both legs' present values recalculate instantly.
-    </p>
+    Starts on the worked example. Change any field and the annuity factor, the par rate and both legs update.
+  </p>
     <div class="tl-predict" data-answer="56991" data-tol="5000" data-unit=" dollars">
       <div class="tl-predict-q"><strong>Predict first.</strong> You pay 3.2% fixed on $10m for two years, and at a flat 3% OIS curve the swap is worth −$38,269 to you. Now rates rise and the whole curve moves to 3.5%. What is your swap worth now? Lock in a guess, then type 3.5 into the OIS rate field below to check it.</div>
       <div class="tl-predict-reveal"><p><strong>About +$56,991.</strong> The par rate is now 3.5%, and you are locked in at 3.2%, 30bp below it. The floating leg rises to about $664,893 while your fixed leg falls slightly to $607,902, because each payment is discounted harder. A fixed payer gains when rates rise: that is why paying fixed is the standard hedge for someone who owes floating. Now set the fixed rate equal to the OIS rate and watch the value go to zero.</p></div>
@@ -616,41 +476,14 @@
     <div class="tl-box-label">Real-world trading scenario</div>
     <h3>The LIBOR-to-SOFR transition</h3>
     <p>
-      LIBOR's fall from being the default reference rate underlying trillions
-      of dollars of swaps, loans, and mortgages is one of the most concrete,
-      well-documented events in modern rates markets. Two separate problems
-      converged on it. First, the 2008 crisis exposed the discounting issue
-      covered above: LIBOR embeds bank credit risk, which is exactly the
-      wrong thing to be baked into the discount rate for a fully
-      collateralized derivative. Second, and independently, a 2012 scandal
-      revealed that panel banks had been manipulating their LIBOR submissions
-      — LIBOR was set from a small panel of banks self-reporting an estimate
-      of their own borrowing cost, with too little actual transaction volume
-      behind it to police reliably, and regulators concluded the whole
-      benchmark needed replacing rather than patching.
-    </p>
+    LIBOR once sat under trillions of dollars of swaps, loans and mortgages. Two problems ended it. First, it carried bank credit risk, the wrong thing to have in the discount rate for a fully collateralised trade. Second, a 2012 scandal showed that banks had been manipulating their submissions. Too few real transactions stood behind the number to police it. Regulators decided to replace it, not patch it.
+  </p>
     <p>
-      Regulators and industry bodies (in the U.S., the Alternative Reference
-      Rates Committee, convened by the Federal Reserve) settled on SOFR — the
-      Secured Overnight Financing Rate, derived from actual, large-volume
-      overnight Treasury repo transactions, first published by the New York
-      Fed in April 2018 — as LIBOR's replacement. The transition took years:
-      new swaps and loans gradually moved to referencing SOFR through the
-      early 2020s, ISDA published a standardized fallback protocol so that
-      existing LIBOR-referencing contracts would convert cleanly once LIBOR
-      stopped. All GBP, EUR, CHF and JPY settings and two USD tenors ceased at
-      end-2021; the main USD panel tenors ran until 30 June 2023, after which
-      1-, 3- and 6-month USD LIBOR continued in a "synthetic," non-panel form
-      only for legacy contracts until final cessation on 30 September 2024.
-    </p>
+    In the US the Alternative Reference Rates Committee, convened by the Federal Reserve, chose SOFR. It comes from large volumes of real overnight Treasury repo trades and was first published by the New York Fed in April 2018. New trades moved over in the early 2020s, and ISDA published a standard fallback for old contracts. The bank panels behind all GBP, EUR, CHF and JPY settings and two USD tenors stopped at end-2021 (a few sterling and yen settings lived on for a while in a calculated, "synthetic" form). The main USD panel ran until 30 June 2023. After that 1-, 3- and 6-month USD LIBOR continued in the same synthetic form, only for old contracts, until 30 September 2024.
+  </p>
     <p>
-      For a rates desk, the transition meant maintaining two curve worlds in
-      parallel for years — legacy LIBOR-referencing trades needing the old
-      curve until they matured or converted, new SOFR-referencing trades
-      needing the new one — on top of the OIS-vs-forecast-curve split this
-      lesson already covers, and repricing every existing LIBOR-linked
-      contract's fallback terms once LIBOR actually stopped publishing.
-    </p>
+    For a rates desk this meant running two sets of curves side by side for years: one for old LIBOR trades and one for new SOFR trades.
+  </p>
   </div>
 
   <!-- WB:swap_curves_ois:START -->
@@ -662,38 +495,21 @@
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>It actually happened: LIBOR, the rate that was an estimate</h2>
   <p>
-    Section 02 tells the LIBOR-OIS blowout, and the scenario above tells how LIBOR was replaced. Between the
-    two sits the part that made replacement unavoidable: during the crisis, the number itself could not be
-    trusted.
+    Section 02 covered the LIBOR-OIS blowout and LIBOR's replacement. This part explains why replacement was unavoidable: during the crisis, the number itself could not be trusted.
   </p>
 
   <div class="tl-story" id="story-1">
     <div class="tl-story-label">It actually happened</div>
     <h3>2007–2012: lowballing, then the settlements</h3>
     <p>
-      LIBOR was not a traded price. Each morning a panel of banks answered a question, roughly "at what rate
-      could you borrow funds" unsecured from other banks at each tenor, and a trimmed average of the answers
-      was published. In calm markets those answers were backed by plenty of real interbank lending. From August
-      2007, as banks stopped trusting each other, unsecured term lending between banks dried up. The answers
-      became estimates with few transactions behind them, and a bank that reported a high borrowing cost was
-      telling the market it was in trouble.
-    </p>
+    LIBOR was not a traded price. Each morning a panel of banks answered a question, roughly "at what rate could you borrow funds" from other banks without collateral, and a trimmed average was published. In calm markets plenty of real lending stood behind the answers. From August 2007 banks stopped trusting each other and that lending dried up. The answers became estimates, and a bank that reported a high borrowing cost was telling the market it was in trouble.
+  </p>
     <p>
-      Some banks answered low. Investigations later found two kinds of misconduct: traders asking submitters,
-      over years, to nudge the rate to suit their derivative positions, and, during the crisis, banks
-      submitting artificially low rates to look healthier. So the record LIBOR-OIS spread in Section 02's
-      chart, roughly 364bp in October 2008, was if anything flattering. In June 2012 Barclays agreed to pay
-      about <strong>$450 million</strong> to US and UK authorities, and its chief executive resigned days
-      later. UBS followed in December 2012 with about <strong>$1.5 billion</strong>. Other banks and brokers
-      settled over the following years.
-    </p>
+    Some banks answered low. Investigations later found two kinds of misconduct. Over years, traders had asked submitters to nudge the rate to suit their positions. During the crisis, banks submitted artificially low rates to look healthier. So the record spread of roughly 364bp in October 2008 was, if anything, flattering. In June 2012 Barclays agreed to pay about <strong>$450 million</strong> to US and UK authorities, and its chief executive resigned days later. UBS followed in December 2012 with about <strong>$1.5 billion</strong>. Other banks and brokers settled over the following years.
+  </p>
     <p style="margin-bottom:0">
-      LIBOR's administration moved to a new administrator in 2014. In July 2017 the UK's Financial Conduct
-      Authority said it would stop compelling banks to submit after 2021, which set the SOFR transition above in
-      motion. By then derivatives desks had already split their curves: collateralised trades discounted at OIS,
-      with LIBOR kept only as the index the floating leg paid. The multi-curve framework in this lesson is that
-      split, written down.
-    </p>
+    A new administrator took over LIBOR in 2014. In July 2017 the UK's Financial Conduct Authority said it would stop compelling banks to submit after 2021, which set off the move to SOFR. By then derivatives desks had already split their curves, discounting collateralised trades at OIS and keeping LIBOR only as the rate the floating leg paid.
+  </p>
   </div>
 
   <div class="tl-chain">
@@ -711,19 +527,11 @@
   </div>
 
   <p>
-    <strong>Where the textbook version breaks.</strong> The single-curve telescoping result,
-    \(PV_{\text{float}}=N(1-DF(T_n))\), assumes the floating index is a rate you can actually lend and borrow at,
-    close to risk-free, and that it is a market price. LIBOR was neither. It carried bank credit risk, and it was
-    a survey, with the fewest real trades behind it exactly when it mattered most. SOFR fixes both by
-    construction, but a secured overnight rate has its own failure mode, which is plumbing: on September 17,
-    2019, SOFR printed 5.25% against a 2.00–2.25% target range (see
-    <a href="fed-corridor-iorb-srf-discount-window.html">The Fed's Corridor</a>).
+    <strong>Where the textbook version breaks.</strong> The formula \(PV_{\text{float}}=N(1-DF(T_n))\) assumes the floating rate is a market price you can really lend and borrow at, close to risk-free. LIBOR was neither. SOFR fixes both, but it can jump when cash runs short in the repo market: on September 17, 2019, SOFR printed 5.25% against a 2.00–2.25% target range (see <a href="fed-corridor-iorb-srf-discount-window.html">The Fed's Corridor</a>).
   </p>
 
   <p>
-    The tempting claim this lesson leaves behind is in Section 02: the funding spread is a real-time stress
-    gauge. LIBOR-OIS no longer exists, so the SOFR-era version is the one a trader would reach for: SOFR trading
-    above the Fed's floor, or the Standing Repo Facility being drawn.<!-- DESK:START --> This desk pre-registered that test.<!-- DESK:END -->
+    It is tempting to conclude that the funding spread is a live stress gauge. LIBOR-OIS no longer exists, so today's version would be SOFR trading above the Fed's floor, or banks drawing on the Standing Repo Facility (SRF), the Fed's repo backstop.<!-- DESK:START --> This desk pre-registered that test.<!-- DESK:END -->
   </p>
 
   <!-- DESK:START -->
@@ -743,48 +551,22 @@
   <div class="tl-desktool">🛠 On the desk: <a href="../../rates.html">Rates &amp; Policy</a> shows SOFR against the Fed's floor (IORB), the 99th-percentile repo trade and the repo backstop in use, the SOFR-era gauge this verdict tested.</div>
   <!-- DESK:END -->
 <!-- DESK:START -->  <p>
-    What this does not test: a credit spread like LIBOR-OIS, which measured whether banks trusted each other.
-    That gauge went with LIBOR, and the desk's sample starts in 2018 and contains no banking crisis of the 2008
-    kind.
+    This does not test a credit spread like LIBOR-OIS, which measured whether banks trusted each other. That gauge went with LIBOR, and the desk's sample starts in 2018 and contains no banking crisis of the 2008 kind.
   </p><!-- DESK:END -->
 
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-    <strong>CSA discounting.</strong> A collateralized derivative trade is
-    governed by a Credit Support Annex (CSA) specifying what collateral gets
-    posted against mark-to-market moves and in what currency. Standard
-    practice is to discount that trade's cashflows at the rate actually
-    earned on the posted collateral — for cash collateral, that's an
-    overnight rate (SOFR in USD, €STR in the euro area, SONIA in the U.K.) —
-    which is precisely the OIS-discounting principle above, applied trade by
-    trade according to each CSA's specific collateral terms.
+    <strong>CSA discounting.</strong> A Credit Support Annex (CSA) is the contract that says what collateral is posted and in which currency. The usual practice is to discount at the rate that collateral earns. For cash that is an overnight rate: SOFR in USD, €STR in the euro area, SONIA in the UK.
   </p>
   <p>
-    <strong>Building the forecast curve separately from the discount curve.</strong>
-    A rates desk builds its OIS/discount curve from OIS-family instruments,
-    and, wherever the floating index differs from the collateral rate, builds a
-    separate forecast curve (in euros, a EURIBOR forward curve bootstrapped
-    from EURIBOR futures, FRAs and swaps, beside the €STR discount curve)
-    purely to project future floating-rate resets — two distinct
-    curve-construction exercises feeding into the same trade. (A USD SOFR swap
-    under SOFR collateral is the exception: one SOFR curve does both.)
+    <strong>Building two curves.</strong> Where the floating rate differs from the collateral rate, a desk builds a separate forecast curve. In euros that is a EURIBOR curve, built from EURIBOR futures, forward rate agreements (FRAs) and swaps, beside the €STR discount curve.
   </p>
   <p>
-    <strong>Swap spreads as a market signal.</strong> The gap between a swap
-    rate and the yield on a government bond of the same maturity (the "swap
-    spread") is itself a widely watched indicator — it moves with balance
-    sheet costs, repo market conditions, and relative supply/demand for
-    government paper versus swaps, separate from the pure interest-rate view
-    either curve is meant to express.
+    <strong>Swap spreads as a signal.</strong> The gap between a swap rate and the government yield of the same maturity is widely watched. It moves with banks' costs, repo conditions, and supply and demand for government debt.
   </p>
   <p>
-    <strong>Pricing credit off swaps, not government bonds.</strong> Corporate
-    bonds, loans, and mortgages are very often quoted and priced at a spread
-    over the swap curve rather than over government bonds, particularly
-    outside the U.S. — precisely because the swap curve is viewed as the
-    cleaner, more purely interest-rate-driven benchmark to spread a credit
-    instrument against.
+    <strong>Pricing credit off swaps.</strong> Corporate bonds, loans and mortgages are often quoted as a spread over the swap curve, particularly outside the US, because it is seen as the cleaner benchmark.
   </p>
 
   <div class="tl-box pitfall">
@@ -792,38 +574,17 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where swap valuation goes wrong in practice</h3>
     <p>
-      <strong>Discounting a collateralized trade at LIBOR (or any credit-risky
-      rate) after 2008.</strong> Doing so systematically mis-marks the trade
-      relative to how it's actually collateralized — the quantified size of
-      this exact error, once the industry recognized it, is what drove the
-      OIS-discounting migration in the first place.
-    </p>
+    <strong>Discounting a collateralised trade at LIBOR, or any rate with credit risk in it.</strong> The value will be consistently wrong, because the collateral does not earn that rate. This error is what drove the move to OIS.
+  </p>
     <p>
-      <strong>Using one curve to both discount and forecast, once they've
-      genuinely diverged.</strong> The clean telescoping shortcut
-      \(PV_{\text{float}}=N(1-DF(T_n))\) only holds when the discounting and
-      forecasting curves are the same curve. Applying it in a genuine
-      multi-curve setting (e.g. €STR discounting, EURIBOR forecasting) without
-      separating the two curves produces a subtly wrong valuation, not merely
-      an imprecise one.
-    </p>
+    <strong>Using one curve for both jobs when there are really two.</strong> The shortcut \(PV_{\text{float}}=N(1-DF(T_n))\) only holds when the discount and forecast curves are the same. Use it with €STR discounting and a EURIBOR floating leg and the value is wrong.
+  </p>
     <p>
-      <strong>Treating "swap curve" as literally risk-free.</strong> A swap
-      curve — and even an OIS curve — is a practical approximation to
-      risk-free, not a literal one. It still carries its own basis effects:
-      different collateral currencies imply different effective discount
-      rates for the same USD cashflow (cross-currency basis), and even OIS
-      rates in different jurisdictions embed that market's own repo and
-      collateral dynamics.
-    </p>
+    <strong>Treating a swap curve as truly risk-free.</strong> It is a practical approximation, and so is OIS. The same dollar payment is discounted differently depending on the currency of the collateral (the cross-currency basis), and each country's overnight rate reflects its own repo market.
+  </p>
     <p>
-      <strong>Day-count and compounding mismatches.</strong> Mixing annual
-      vs. semi-annual payment frequencies, or actual/360 vs. 30/360 vs.
-      actual/365 day-count conventions, when comparing swap rates quoted in
-      different markets is one of the most common real errors — a rate that
-      looks like a clean arbitrage across two markets often just reflects an
-      uncorrected convention mismatch, not a genuine mispricing.
-    </p>
+    <strong>Mixing conventions.</strong> Markets differ in payment frequency (yearly or half-yearly) and in how they count days (actual/360, 30/360, actual/365). An apparent arbitrage between two markets is often just a mismatch in these.
+  </p>
   </div>
 
   <div class="tl-drill" data-date="2008-09-15">
@@ -843,13 +604,27 @@
   <div class="tl-section-mark"><span>Section 05</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>A swap exchanges fixed for floating with no notional exchange.</strong> The swap rate is the par rate — the fixed rate that zeroes out the swap's value at inception.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Swap curves replaced government bond curves as the standard "risk-free" curve</strong> because bond yields carry idiosyncratic supply/repo effects a pure interest-rate swap doesn't.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Post-2008, OIS replaced LIBOR for discounting collateralized derivatives</strong> because LIBOR embeds bank credit risk that an overnight OIS rate (SOFR also secured) essentially doesn't.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The multi-curve framework splits discounting from forecasting</strong> — one curve (OIS) discounts, a separate curve (formerly LIBOR, today e.g. EURIBOR) forecasts floating resets; pre-2008 these were, in effect, one curve, and for a SOFR swap under SOFR collateral they are one again.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>"Risk-free" is a practical approximation, not a literal one.</strong> Swap and OIS curves still carry their own collateral-currency and cross-currency basis effects.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>The worked example is a deliberate simplification.</strong> A flat curve, single currency, and single CSA/collateral type — real desks maintain separate discount and forecast curves per collateral currency, not one flat number.</span></div>
-    <!-- DESK:START --><div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>The SOFR-era stress gauge is too small to tell on this desk (funding-stress, re-run 2026-12-27).</strong> SOFR over the floor away from month-end did not come before a wider week on 37 episodes, and 11 real SRF draws are too few to judge; a 2008-style bank credit spread like LIBOR-OIS is not what was tested.</span></div><!-- DESK:END -->
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>A swap trades fixed for floating, and the notional never moves.</strong> The par rate is the fixed rate that makes it worth zero on day one.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Swap curves replaced government curves as the standard "risk-free" curve,</strong> because bond yields also move with supply and repo effects.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>After 2008, OIS replaced LIBOR for discounting collateralised trades.</strong> LIBOR includes bank credit risk; an overnight rate has almost none.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>One curve discounts, another forecasts.</strong> The exception is a swap whose floating rate is also its collateral rate, such as SOFR under SOFR collateral.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>"Risk-free" is an approximation.</strong> Swap and OIS curves still depend on the collateral currency.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>The worked example is simplified.</strong> It uses one flat curve, one currency and one kind of collateral.</span>
+  </div>
+    <!-- DESK:START --><div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>The SOFR-era stress gauge is too small to tell on this desk (funding-stress, re-run 2026-12-27).</strong> SOFR over the floor away from month-end did not come before a wider week on 37 episodes, and 11 real SRF draws are too few to judge. A 2008-style bank credit spread like LIBOR-OIS was not tested.</span>
+  </div><!-- DESK:END -->
   </div>
 
   <div class="tl-section-mark"><span>Section 06</span></div>
@@ -857,89 +632,52 @@
   <details class="tl-quiz">
     <summary>Q1. Why is no notional exchanged in an interest rate swap, and what does that mean for counterparty risk relative to holding a bond of the same notional?</summary>
     <div class="tl-answer">
-      A swap is purely an exchange of interest-rate cashflows — each side
-      already effectively "has" the notional (it's a reference amount used to
-      size the fixed and floating payments, not principal being lent). Since
-      the principal itself never changes hands, there's no principal at risk
-      if a counterparty defaults — only the net difference of the remaining
-      cashflows is exposed, which is a much smaller amount than the full
-      notional a bondholder would have at risk if the bond's issuer
-      defaulted. This is a large part of why swaps could grow to such
-      enormous notional volumes without being nearly as risky, position for
-      position, as holding bonds of the same face amount.
-    </div>
+    The notional is only a reference number for working out the payments; it is not a loan. If the other side defaults, you lose at most the value of the remaining net payments, usually far less than the notional. A bondholder has lent the full amount and has all of it at risk. That is partly why swap notionals could grow so large.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. What makes a swap rate the "par rate," and how do you solve for it?</summary>
     <div class="tl-answer">
-      The par rate is the fixed rate \(K\) at which the swap's value is
-      exactly zero to both parties at inception — neither side pays anything
-      up front to enter the trade. Algebraically, set the fixed leg's PV
-      equal to the floating leg's PV, \(K\cdot N\sum DF(t_i) = N(1-DF(T_n))\),
-      and solve for \(K\): \(K_{\text{par}} = (1-DF(T_n))/\sum DF(t_i)\), the
-      floating leg's per-unit-notional value divided by the annuity factor.
-    </div>
+    It is the fixed rate that makes the swap worth zero to both sides on day one, so nobody pays anything up front. Set the legs equal, \(K\cdot N\sum DF(t_i) = N(1-DF(T_n))\), and solve: \(K_{\text{par}} = (1-DF(T_n))/\sum DF(t_i)\).
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. Why did the industry move from LIBOR discounting to OIS discounting for collateralized derivatives after 2008?</summary>
     <div class="tl-answer">
-      LIBOR is an unsecured interbank lending rate, so it embeds the credit
-      risk of lending to a bank without collateral — a risk that widened
-      sharply and visibly during the 2008 crisis (the LIBOR-OIS spread spike).
-      A fully collateralized derivative trade, by contrast, carries close to
-      no counterparty credit risk, because collateral is posted daily against
-      mark-to-market moves. Discounting that trade's cashflows at LIBOR was
-      therefore quietly baking in a credit-risk premium that didn't belong in
-      the valuation of a trade that was, in practice, secured. An overnight OIS rate —
-      essentially free of bank credit risk (and, for SOFR, secured) — matches the
-      actual risk (or lack of it) in a collateralized trade far more
-      accurately, which is why the industry moved the discounting convention
-      to it.
-    </div>
+    LIBOR is a rate for lending to banks without collateral, so it includes the risk of a bank failing, and that risk premium jumped in 2008. A fully collateralised trade has almost no such risk, because cash is posted every day. Discounting it at LIBOR built in a premium that did not belong there. An overnight OIS rate matches what the posted cash actually earns.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. What is the multi-curve framework, and why weren't the discount curve and the forecast curve always different?</summary>
     <div class="tl-answer">
-      The multi-curve framework separates the curve used to discount
-      cashflows to present value (OIS) from the curve used to forecast the
-      floating leg's future rate resets (historically LIBOR-derived; today,
-      e.g., EURIBOR-derived — for a SOFR swap under SOFR collateral the two
-      curves coincide again). Pre-2008, LIBOR effectively did both
-      jobs at once — it was both the reference index paid on the floating
-      leg and, in a world without widespread OIS-based collateral
-      discounting, a reasonable proxy for the discount rate too — so the
-      single-curve simplification (one curve discounts and forecasts) held
-      well enough in practice. Once collateralized trades started being
-      discounted at OIS specifically, that coincidence broke: OIS and the
-      floating-rate-forecast curve are built from different instruments and
-      no longer move together, so they have to be treated, and constructed,
-      as two separate curves.
-    </div>
+    One curve (OIS) discounts the payments and another forecasts the floating rate. Before 2008 LIBOR did both: it was the rate the floating leg paid and a reasonable stand-in for the discount rate. Once collateralised trades were discounted at OIS, the two curves came from different instruments and stopped moving together. For a SOFR swap under SOFR collateral they are the same curve again.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. In the worked example, why is the swap's value close to zero at the par rate but meaningfully negative to the fixed-rate payer at 3.2%?</summary>
     <div class="tl-answer">
-      The floating leg's present value, \(N(1-DF(T_n))\), doesn't depend on
-      the fixed rate \(K\) at all — it's fixed once the discount curve is
-      fixed. The fixed leg's present value, \(K\cdot N\sum DF(t_i)\), scales
-      directly with \(K\). At the par rate (3.0000% here), the fixed leg's
-      PV is constructed, by definition, to exactly equal the floating leg's
-      PV — that's what "par" means. At 3.2%, a higher fixed rate than par,
-      the fixed leg's PV is larger than the floating leg's PV, so the party
-      paying that fixed rate is paying more, in present-value terms, than
-      they're receiving on the floating side — a swap worth negative to them,
-      by exactly that gap (about −$38,269 in the worked example).
-    </div>
+    The floating leg, \(N(1-DF(T_n))\), does not depend on \(K\). The fixed leg, \(K\cdot N\sum DF(t_i)\), grows with it. At the par rate, 3.0000% here, the two are equal by definition. At 3.2% the payer hands over more, in today's money, than comes back, and the gap is about −$38,269.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>John Hull and Alan White, <em>"LIBOR vs. OIS: The Derivatives Discounting Dilemma,"</em> Journal of Investment Management, 2013 — a direct, practitioner-oriented treatment of exactly the discounting question covered above.</li>
-    <li>John C. Hull, <em>Options, Futures, and Other Derivatives</em>, Pearson — the standard derivatives textbook's treatment of swap valuation, OIS discounting, and the multi-curve framework.</li>
-    <li>Dubravko Filipović and Anders B. Trolle, <em>"The Term Structure of Interbank Risk,"</em> Journal of Financial Economics, 2013 — an empirical decomposition of the LIBOR-OIS spread into credit-risk and liquidity components during the 2008 crisis.</li>
-    <li>Alternative Reference Rates Committee (ARRC), publications on the SOFR transition and the LIBOR fallback protocol — the primary industry-body record of the LIBOR-to-SOFR transition referenced in the scenario above.</li>
-    <li>Federal Reserve Bank of New York, background materials on the Secured Overnight Financing Rate (SOFR) — the official description of how SOFR is constructed from Treasury repo transactions.</li>
+    <li>
+    John Hull and Alan White, <em>"LIBOR vs. OIS: The Derivatives Discounting Dilemma,"</em> Journal of Investment Management, 2013: the discounting question in this lesson.
+  </li>
+    <li>
+    John C. Hull, <em>Options, Futures, and Other Derivatives</em>, Pearson: the standard textbook on swaps.
+  </li>
+    <li>
+    Damir Filipović and Anders B. Trolle, <em>"The Term Structure of Interbank Risk,"</em> Journal of Financial Economics, 2013: splits the LIBOR-OIS spread into credit and liquidity parts.
+  </li>
+    <li>
+    Alternative Reference Rates Committee (ARRC), publications on the SOFR transition and the LIBOR fallback protocol.
+  </li>
+    <li>
+    Federal Reserve Bank of New York, background materials on the Secured Overnight Financing Rate (SOFR).
+  </li>
   </ul>
   </details>
 

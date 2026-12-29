@@ -17,13 +17,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Time Series &amp; Regimes · Lesson 6 of 14</div>
   <h1 class="tl-title">GARCH &amp; Volatility Clustering</h1>
-  <p class="tl-dek">Big moves cluster together even though the direction of the next move stays unpredictable — GARCH is the model that turns "volatility has memory" into a number you can forecast one day ahead.</p>
+  <p class="tl-dek">
+    Big moves cluster together, even though the direction of the next one stays unpredictable. GARCH turns that memory into a volatility forecast for tomorrow.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT<!-- DESK:START --> — one of the volatility estimators used across this project's research<!-- DESK:END --></span>
-    <span>~28 min read</span>
+    <span>~21 min read</span>
     <span>Prereqs: Ornstein-Uhlenbeck &amp; Mean Reversion</span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -40,11 +41,21 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>Volatility clusters — big moves (of either sign) follow big moves, and calm follows calm — even though the direction of the next move stays close to unpredictable.</li>
-      <li>GARCH(1,1) forecasts tomorrow's variance as \(\sigma_t^2 = \omega + \alpha\epsilon_{t-1}^2 + \beta\sigma_{t-1}^2\): a floor, a reaction to yesterday's squared shock, and inertia from yesterday's own variance level.</li>
-      <li>\(\alpha+\beta\) is the persistence — how slowly a spike decays. This lesson's worked example uses \(\alpha=0.08,\ \beta=0.90\) (persistence 0.98, half-life ≈ 34 days)<!-- DESK:START -->; this project's live index forecaster (<code>js/volForecast.js</code>) uses \(\alpha=0.06\) with an interim \(\beta=0.87\) since 2026-06-19 (persistence 0.93, half-life ≈ 9.5 days), keeping \(\beta=0.91\) (persistence 0.97, half-life ≈ 23 days) as a legacy comparison column<!-- DESK:END -->.</li>
-      <!-- DESK:START --><li>GARCH is one of the sigma estimators this project runs: the index asset class (NQ) uses it, while commodity (gold, switched from HV20 on 2026-06-30) and FX use Yang-Zhang — it isn't a claim that GARCH beats the others OOS, just the estimator this project runs there.</li><!-- DESK:END -->
-      <li><strong>Real-world episode:</strong> March 2020. A record-high, low-VIX February gave way to a cluster of huge days of both signs: S&amp;P 500 −9.5% on 12 March, +9.3% on 13 March, −12% on 16 March, and a record VIX close of 82.69. GARCH reacts once the storm starts, but cannot see it coming from returns alone.<!-- DESK:START --> On this desk's data the pace of the tape persists hour to hour, the same clustering at intraday scale (<code>tape-speed-persistence</code>, banked VALIDATED; a code audit did not trace its code, so unverified).<!-- DESK:END --></li>
+      <li>
+    Big moves of either sign follow big moves, and calm follows calm. The direction stays close to unpredictable.
+  </li>
+      <li>
+    GARCH(1,1) forecasts tomorrow's variance as \(\sigma_t^2 = \omega + \alpha\epsilon_{t-1}^2 + \beta\sigma_{t-1}^2\): a floor, a reaction to yesterday's squared shock, and inertia from yesterday's forecast.
+  </li>
+      <li>
+    \(\alpha+\beta\) is the persistence: how slowly a spike fades. The worked example uses \(\alpha=0.08,\ \beta=0.90\) (persistence 0.98, half-life ≈ 34 days)<!-- DESK:START -->; this project's live index forecaster (<code>js/volForecast.js</code>) uses \(\alpha=0.06\) with an interim \(\beta=0.87\) since 2026-06-19 (persistence 0.93, half-life ≈ 9.5 days), keeping \(\beta=0.91\) (persistence 0.97, half-life ≈ 23 days) as a legacy comparison column<!-- DESK:END -->.
+  </li>
+      <!-- DESK:START --><li>
+    This project uses GARCH for the index asset class (NQ) and Yang-Zhang for commodity (gold, switched from HV20 on 2026-06-30) and FX. That is a choice of estimator, not a claim that GARCH beats the others OOS.
+  </li><!-- DESK:END -->
+      <li>
+    <strong>Real-world episode:</strong> in March 2020 the S&amp;P 500 moved −9.5% on 12 March, +9.3% on 13 March and −12% on 16 March, after a calm, record-high February. GARCH reacts once the storm starts but cannot see it coming.<!-- DESK:START --> On this desk's data the pace of the tape persists hour to hour, the same clustering at intraday scale (<code>tape-speed-persistence</code>, banked VALIDATED; a code audit did not trace its code, so unverified).<!-- DESK:END -->
+  </li>
     </ul>
   </div>
 
@@ -106,54 +117,22 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    Stare at almost any daily return chart for a currency pair, an index, or a commodity and one pattern jumps
-    out even before you compute anything: calm stretches and turbulent stretches come in runs. A 2% daily move
-    doesn't show up in isolation surrounded by 0.2% days — it shows up next to other 1–3% days, clustered around
-    a news shock, a central bank surprise, or a liquidity event. Then, days or weeks later, the market goes quiet
-    again. This is called <strong>volatility clustering</strong>, and it is one of the most robust empirical
-    regularities in financial time series — documented across essentially every liquid asset class, going back
-    to Mandelbrot's observation in 1963 that "large changes tend to be followed by large changes, of either sign,
-    and small changes tend to be followed by small changes."
+    Look at almost any daily return chart and you see calm stretches and wild stretches. A 2% day rarely sits alone among 0.2% days; it comes with other 1–3% days, around a news shock or a central bank surprise. Then the market goes quiet again. This is <strong>volatility clustering</strong>, one of the most reliable patterns in finance. Mandelbrot described it in 1963: "large changes tend to be followed by large changes, of either sign, and small changes tend to be followed by small changes."
   </p>
   <p>
-    That last clause — <em>of either sign</em> — is the key thing that makes this a statement about volatility and
-    not about direction. A big up day and a big down day both raise the odds that tomorrow is also a big day,
-    regardless of which way it goes. So the <em>returns</em> themselves are close to unpredictable from their own
-    past (this is the efficient-markets / random-walk-ish behavior you may already associate with prices), but the
-    <em>size</em> of the returns — the volatility — is highly predictable from its own recent past. That distinction
-    is the whole reason GARCH exists: it is a model of the second moment (variance) built on top of a process whose
-    first moment (mean/direction) is assumed to be roughly unforecastable.
+    The key words are <em>of either sign</em>. A big up day and a big down day both make another big day more likely. So the <em>direction</em> of returns is close to unpredictable from the past, but their <em>size</em> is much easier to predict. GARCH forecasts only the size.
   </p>
   <p>
-    <!-- DESK:START -->Why does a builder working on this repo need to care? Because every strategy here that expresses a level as
-    "price ± some multiple of σ" — the daily/weekly/20-day forecast bands, the entry-zone confidence engine, the
-    regime classifier's day-type score — is only as good as the σ estimate feeding it. <!-- DESK:END -->If σ is estimated as a flat
-    trailing average that doesn't know volatility clusters, it will be systematically <em>too narrow</em> right
-    after a shock (when the market is actually still hot) and <em>too wide</em> long after a shock has faded (when
-    the old big day is still sitting in the trailing window, artificially inflating the estimate). GARCH exists to
-    fix exactly this lag.
+    <!-- DESK:START -->Every strategy here that draws a level as "price ± some multiple of σ" (the forecast bands, the entry-zone confidence engine, the regime classifier) is only as good as its σ. <!-- DESK:END -->A flat trailing average of past volatility is <em>too low</em> just after a shock, when the market is still hot. It is <em>too high</em> long after, while the old big day is still in the window. GARCH is built to fix that lag.
   </p>
-
-  <div class="tl-solid blue">
-    <strong>The whole idea in one line:</strong> returns themselves stay close to unpredictable from their own
-    past, but the <em>size</em> of returns — volatility — is highly predictable from its own recent past. GARCH
-    models that second moment, on top of a first moment (direction) assumed to be roughly unforecastable.
-  </div>
 
   <div class="tl-box intuition">
     <div class="tl-icon-badge blue">💡</div>
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>Volatility has momentum; returns (mostly) don't</h3>
     <p>
-      Think of market volatility like weather rather than like a coin flip. A coin flip has no memory — knowing
-      today's flip was heads tells you nothing about tomorrow's. But "how stormy is it" absolutely has memory: a
-      stormy day is followed by an elevated chance of another stormy day, and a long calm spell tends to stay calm
-      for a while. Nobody can predict tomorrow's wind <em>direction</em> from today's, but the <em>intensity</em> of
-      the weather is forecastable in a way that compounds day to day. GARCH treats volatility exactly like that
-      storminess variable: it doesn't try to predict which way price goes tomorrow, only how large the swing is
-      likely to be, and it lets today's storminess directly inform tomorrow's forecast — the way a meteorologist
-      updates a forecast the instant a new storm forms rather than waiting for a 20-day average to catch up.
-    </p>
+    Volatility is like the weather, not like a coin flip. A coin has no memory. But a stormy day makes another stormy day more likely, and a calm spell tends to last. Nobody can tell tomorrow's wind <em>direction</em> from today's, but you can forecast how <em>strong</em> it will be. GARCH treats markets the same way, and updates its forecast as soon as a storm arrives.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 02</span></div>
@@ -179,10 +158,7 @@
     </div>
   </div>
   <p>
-    We need a bit of notation before writing any model down. Let \(P_t\) be the closing price on day \(t\), and
-    define the daily log return \(r_t = \ln(P_t / P_{t-1})\) — the day's percentage move, expressed in
-    log form because log returns are additive across time and (approximately) symmetric for small moves. We split
-    the return into a mean part and a shock part:
+    Start with the day's return, \(r_t\), measured from close to close as a log return (almost the same as the percentage move). Split it into an average and a surprise:
   </p>
   <div class="tl-math">\[ r_t = \mu + \epsilon_t \]</div>
   <div class="tl-eq-break">
@@ -190,100 +166,40 @@
     <div class="tl-eq-chip c4"><code>ε_t</code><span>the day's unpredictable shock — the part GARCH models</span></div>
   </div>
   <p>
-    \(\mu\) is the (usually assumed-small, sometimes assumed-zero) average daily drift, and \(\epsilon_t\) is the
-    day's unpredictable shock — the residual, the part of the return not explained by a constant drift. For a
-    return series that's close to a random walk, \(\mu\) is small enough that people often just treat
-    \(\epsilon_t \approx r_t\) directly. The entire question GARCH answers is: <em>how large do we expect
-    \(\epsilon_t\) to be today, given everything we know up to yesterday?</em> We formalize "how large" as a
-    <strong>conditional variance</strong>:
+    The average \(\mu\) is so small day to day that people often treat the shock \(\epsilon_t\) as the whole return. GARCH asks how large \(\epsilon_t\) is likely to be today, given everything known up to yesterday. That is a <strong>conditional variance</strong>, the variance given what we know:
   </p>
   <div class="tl-math">\[ \sigma_t^2 = \mathrm{Var}(\epsilon_t \mid \mathcal{F}_{t-1}) \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c2"><code>σ_t²</code><span>today's conditional variance — a forecast, not a historical average</span></div>
-    <div class="tl-eq-chip c3"><code>F_{t-1}</code><span>everything observable through yesterday's close</span></div>
-  </div>
+  
   <p>
-    Read this as: "\(\sigma_t^2\) is the variance of today's shock, conditional on \(\mathcal{F}_{t-1}\)" — where
-    \(\mathcal{F}_{t-1}\) (a standard notation in time-series stats, the "filtration" or information set) just means
-    "everything observable up through the close of day \(t-1\)." The word <em>conditional</em> is doing all the
-    work here: this is not "the variance of returns over history," it's "the best variance forecast given what
-    happened right up to now" — a number that is allowed to change every single day as new information arrives.
-    Contrast that with a flat historical-volatility window (e.g. an HV20 estimate):
+    \(\mathcal{F}_{t-1}\) is just shorthand for "everything known by yesterday's close". Variance is volatility squared, so \(\sigma_t\) is the volatility forecast, and it can change every day. Compare it with HV20, the flat average of the last 20 days:
   </p>
   <div class="tl-math">\[ \hat\sigma_{HV20}^2 = \frac{1}{20}\sum_{i=1}^{20} \epsilon_{t-i}^2 \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>1/20</code><span>equal weight on every one of the last 20 days</span></div>
-    <div class="tl-eq-chip c4"><code>Σ</code><span>no concept of "conditional on what just happened"</span></div>
-  </div>
+  
   <p>
-    HV20 gives the last 20 days <strong>equal weight</strong> — day \(t{-}1\) counts exactly as much as day
-    \(t{-}20\) — and it has no concept of "conditional on what just happened." It also has a well-known
-    artifact: when a big shock day rolls out of the 20-day window (21 days later), the estimate drops abruptly even
-    though nothing new happened in the market that day — it's purely an artifact of the rolling window's edge. This
-    is sometimes called the "ghosting" effect. GARCH replaces the flat window with a model that (a) reacts to new
-    shocks immediately and (b) decays their influence smoothly over time instead of dropping them off a cliff.
+    HV20 gives all 20 days <strong>equal weight</strong>, so yesterday counts no more than a day a month ago. It also has a well-known flaw: when a shock day drops out of the window 21 days later, the estimate falls suddenly though nothing happened that day. This is called "ghosting". GARCH reacts to a shock at once and then lets it fade smoothly.
   </p>
 
   <h3>Step 1 — ARCH(1): let variance react to the last shock</h3>
   <p>
-    Robert Engle's original 1982 ARCH model (AutoRegressive Conditional Heteroskedasticity — "heteroskedasticity"
-    just means "non-constant variance") proposed the simplest possible version of this idea: make today's variance
-    a function of yesterday's <em>squared</em> shock.
+    Robert Engle's 1982 ARCH model (AutoRegressive Conditional Heteroskedasticity; the last word just means "changing variance") was the first version. Today's variance depends on yesterday's <em>squared</em> shock:
   </p>
   <div class="tl-math">\[ \sigma_t^2 = \omega + \alpha\,\epsilon_{t-1}^2 \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>ω</code><span>the floor — variance never falls below a quiet-market baseline</span></div>
-    <div class="tl-eq-chip c4"><code>α·ε_{t-1}²</code><span>how strongly one big day pushes tomorrow's forecast up</span></div>
-  </div>
+  
   <p>
-    Squaring is not cosmetic — it's the load-bearing idea. A raw shock \(\epsilon_{t-1}\) can be positive or
-    negative, but "how much variance should this generate" doesn't care about sign: a −2% day and a +2% day should
-    both raise tomorrow's expected variance by the same amount, since both are evidence of an active, turbulent
-    market. Squaring converts "a shock of either sign" into "a magnitude," which is exactly the quantity a variance
-    (itself always non-negative) should respond to. If you didn't square it, a small positive and small negative
-    shock could cancel out and the model would learn nothing about the market's actual turbulence.
+    \(\omega\) is the floor: the forecast can never fall below it. \(\alpha\) is how strongly one big day pushes the forecast up. The shock is squared so that −2% and +2% count the same: both are evidence of a lively market, and without squaring they would cancel out.
   </p>
   <p>
-    For this recursion to always produce a valid (non-negative) variance, the parameters must satisfy
-    \(\omega > 0\) and \(\alpha \ge 0\). \(\omega\) sets a floor — the variance never falls below what a
-    quiet, shock-free market would produce — and \(\alpha\) controls how strongly one big day pushes tomorrow's
-    forecast up.
+    For the variance to stay valid (never negative) you need \(\omega > 0\) and \(\alpha \ge 0\).
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>ARCH says: "how big was yesterday's move, no matter which direction? Add a chunk of that to my baseline nervousness, and that's my forecast for how big today's move will be." Squaring the shock is just a trick to make "big up day" and "big down day" count the same, since both are equally good evidence the market got jumpy.</p>
-  </div>
 
   <h3>Step 2 — GARCH(1,1): let variance also carry its own momentum</h3>
   <p>
-    ARCH(1) has a limitation: it only remembers <em>yesterday's</em> shock, and it forgets everything about how
-    elevated variance itself has already been running. Tim Bollerslev's 1986 generalization (the "G" in GARCH)
-    fixes this by adding a second input — <em>yesterday's own variance forecast</em> — so the model has memory of
-    its own recent level, not just of the last shock:
+    ARCH(1) remembers only <em>yesterday's</em> shock. It forgets how high volatility was already running. Tim Bollerslev's 1986 version, the "G" in GARCH, adds <em>yesterday's own forecast</em>:
   </p>
   <div class="tl-math">\[ \sigma_t^2 = \omega + \alpha\,\epsilon_{t-1}^2 + \beta\,\sigma_{t-1}^2 \]</div>
-  <div class="tl-formula-parts">
-    <div class="tl-fp blue">
-      <div class="tl-fp-term">ω</div>
-      <div class="tl-fp-name">The floor</div>
-      <div class="tl-fp-desc">Baseline variance, anchors the long-run level</div>
-    </div>
-    <div class="tl-fp amber">
-      <div class="tl-fp-term">α·ε_{t-1}²</div>
-      <div class="tl-fp-name">The reaction</div>
-      <div class="tl-fp-desc">How sharply the model responds to yesterday's fresh shock</div>
-    </div>
-    <div class="tl-fp purple">
-      <div class="tl-fp-term">β·σ_{t-1}²</div>
-      <div class="tl-fp-name">The inertia</div>
-      <div class="tl-fp-desc">Momentum carried over from wherever variance already was</div>
-    </div>
-  </div>
+  
   <p>
-    This is <strong>GARCH(1,1)</strong> — "(1,1)" meaning one lag of the squared shock and one lag of the variance
-    itself; higher-order GARCH(p,q) variants exist but (1,1) is by far the most widely used in practice<!-- DESK:START --> and is
-    what this repo implements<!-- DESK:END -->. Every symbol, defined explicitly:
+    "(1,1)" means one lag of the squared shock and one lag of the variance. Longer versions exist, but this is by far the most used<!-- DESK:START --> and is what this repo implements<!-- DESK:END -->.
   </p>
   <div class="tl-symbols"><table>
     <tr><td>\(\sigma_t^2\)</td><td>Today's <strong>conditional variance</strong> — the model's forecast of how large today's squared shock is expected to be, made using only information available through yesterday's close. \(\sigma_t = \sqrt{\sigma_t^2}\) is the corresponding volatility (in the same units as returns).</td></tr>
@@ -294,138 +210,72 @@
     <tr><td>\(\beta\)</td><td>The <strong>GARCH coefficient</strong> — how much weight carries over from yesterday's variance level itself. Larger \(\beta\) means an elevated-volatility regime is stickier and decays more slowly. Typical estimated values are roughly 0.85–0.95 — usually much larger than \(\alpha\), meaning most of today's forecast is inherited persistence, with the newest shock only nudging it.</td></tr>
     <tr><td>\(\alpha+\beta\)</td><td>The <strong>persistence</strong> of the process — see below. It governs how quickly a volatility spike decays back toward normal.</td></tr>
   </table></div>
-  <p>
-    Read the recursion as three additive pieces: a baseline floor (\(\omega\)), a reaction to the newest piece of
-    evidence (\(\alpha \epsilon_{t-1}^2\)), and inertia from wherever variance already was
-    (\(\beta \sigma_{t-1}^2\)). That third term is precisely what a flat trailing-window average like HV20 does not
-    have: HV20 re-derives its estimate from scratch out of the raw window every day, with no explicit sense of "the
-    variance process itself has momentum." GARCH's \(\beta\) term encodes that momentum directly into the model.
-  </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>GARCH(1,1) is just ARCH with a memory upgrade: instead of only asking "how big was yesterday's move," it also asks "how nervous was I already feeling yesterday," and blends both into today's forecast. That second question is what makes an already-elevated volatility regime stay elevated for a while, rather than the forecast resetting from scratch every single day.</p>
+    <p>
+    ARCH asks "how big was yesterday's move?" GARCH also asks "how nervous was I already feeling yesterday?" and blends the two. That second question keeps a nervous market nervous for a while, instead of starting fresh every day.
+  </p>
   </div>
 
   <h3>Stationarity: \(\alpha + \beta < 1\)</h3>
   <p>
-    For this recursion to describe a <em>mean-reverting</em> variance process — one that, absent new shocks, settles
-    down toward a stable long-run level rather than wandering off to infinity or zero — the parameters must satisfy
+    For variance to settle back to a stable long-run level when no new shocks arrive, the two weights must add up to less than one:
   </p>
   <div class="tl-math">\[ \alpha + \beta < 1 \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c2"><code>α+β &lt; 1</code><span>required for variance to mean-revert instead of exploding</span></div>
-  </div>
+  
   <p>
-    Intuitively: each day, a fraction \(\alpha+\beta\) of "how far variance currently is from its long-run
-    average" carries forward into tomorrow (proof of that exact statement is the persistence derivation two
-    paragraphs down). If \(\alpha+\beta \ge 1\), that fraction never shrinks — a variance shock either persists
-    forever (the borderline \(\alpha+\beta=1\) case, called <strong>IGARCH</strong>, integrated GARCH) or compounds
-    explosively (\(\alpha+\beta>1\), which is not covariance-stationary: there is no finite long-run variance and variance forecasts blow up). Any legitimate
-    GARCH(1,1) fit on real return data needs \(\alpha+\beta<1\), and it's a sanity check worth running on any fitted
-    or hand-set parameters before trusting them.
+    Each day, a fraction \(\alpha+\beta\) of the gap between today's variance and normal carries over to tomorrow. Below 1, the gap shrinks. At exactly 1 (called <strong>IGARCH</strong>) a shock never fades. Above 1 it grows, there is no finite long-run variance and the forecast blows up. Check this first on any set of parameters.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Think of α+β as "how much of today's extra nervousness sticks around tomorrow." If it's less than 1, some of it always fades, so calm eventually returns — the forecast has a home to settle back into. If it were 1 or more, none of it (or more than all of it) ever fades, and the model's forecast would just keep climbing forever, which isn't how real markets behave.</p>
-  </div>
 
   <h3>The unconditional (long-run) variance</h3>
   <p>
-    Given stationarity holds, the recursion has a well-defined long-run average variance — the level the forecast
-    reverts to when there's been no unusual news for a long time. We can derive it directly from the recursion.
-    Take expectations of both sides of \(\sigma_t^2 = \omega + \alpha \epsilon_{t-1}^2 + \beta \sigma_{t-1}^2\).
-    Because \(\epsilon_t = \sigma_t z_t\) for a standardized shock \(z_t\) with \(E[z_t^2]=1\), we have
-    \(E[\epsilon_{t-1}^2] = E[\sigma_{t-1}^2]\) — the average squared shock equals the average variance. In a
-    stationary process, \(E[\sigma_t^2]\) and \(E[\sigma_{t-1}^2]\) both equal the same constant, call it
-    \(\bar\sigma^2\):
+    What level does it settle at? In a steady state the average variance is the same every day; call it \(\bar\sigma^2\). The average squared shock equals the average variance, so both terms on the right become \(\bar\sigma^2\) too:
   </p>
   <div class="tl-math">\[ \bar\sigma^2 = \omega + \alpha\bar\sigma^2 + \beta\bar\sigma^2 \;\;\Longrightarrow\;\; \bar\sigma^2(1-\alpha-\beta) = \omega \;\;\Longrightarrow\;\; \bar\sigma^2 = \frac{\omega}{1-\alpha-\beta} \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c3"><code>σ̄²</code><span>the long-run variance — what the model reverts to with no new shocks</span></div>
-  </div>
+  
   <p>
-    This is the number the model would forecast on an infinitely quiet day with no recent shocks to react to — the
-    steady-state variance. Every GARCH(1,1) forecast can be read as "the long-run variance, nudged up or down by
-    however far the most recent shock and the most recent variance level were from that long-run value."
+    This is the model's idea of "normal": the level it returns to when nothing happens.
   </p>
 
   <h3>Persistence and the volatility "half-life"</h3>
   <p>
-    Subtract \(\bar\sigma^2\) from both sides of the recursion and use \(\omega = \bar\sigma^2(1-\alpha-\beta)\) to
-    substitute out \(\omega\); a few lines of algebra collapse to:
+    Now write the recursion as distances from that normal level:
   </p>
   <div class="tl-math">\[ \sigma_t^2 - \bar\sigma^2 \;=\; \alpha\big(\epsilon_{t-1}^2-\bar\sigma^2\big) + \beta\big(\sigma_{t-1}^2 - \bar\sigma^2\big) \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c4"><code>σ_t² − σ̄²</code><span>the excess over the long-run level, decaying at rate α+β</span></div>
-  </div>
+  
   <p>
-    Taking expectations forward (using \(E[\epsilon_{t-1}^2]=E[\sigma_{t-1}^2]\) again) shows that the
-    <em>expected deviation from the long-run level decays geometrically, at rate \(\alpha+\beta\) per day</em>:
-    a deviation today implies an expected deviation of \((\alpha+\beta)\) times as large tomorrow, \((\alpha+\beta)^2\)
-    times as large in two days, and so on. That's why \(\alpha+\beta\) is called the <strong>persistence</strong>
-    of the process — it's literally the day-over-day decay rate of a volatility shock's excess over normal. From a
-    geometric decay rate, the standard half-life formula falls straight out — the number of days for a shock's
-    excess variance to fall to half its initial size:
+    On average the shock term behaves like the variance term, so the <em>expected gap from normal shrinks by a factor of \(\alpha+\beta\) each day</em>. That is why \(\alpha+\beta\) is called the <strong>persistence</strong>. It gives a <strong>half-life</strong>, the number of days for half of the extra variance to fade:
   </p>
   <div class="tl-math">\[ n_{1/2} = \frac{\ln(0.5)}{\ln(\alpha+\beta)} \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>n₁/₂</code><span>days for a shock's excess variance to fall to half its size</span></div>
-  </div>
+  
   <p>
-    When \(\alpha+\beta\) is close to 1 (say 0.97–0.99, common for daily equity/index data), the half-life stretches
-    to weeks — a volatility spike from a single event lingers in the forecast for a long time. When \(\alpha+\beta\)
-    is more moderate (say 0.85–0.90), the half-life shrinks to a handful of days — the model "forgets" a shock
-    quickly. This single number, \(\alpha+\beta\), is usually the first thing worth checking when someone hands you
-    a fitted GARCH model: it tells you, at a glance, how sticky the volatility regime the model is describing
-    actually is.
+    With \(\alpha+\beta\) at 0.97–0.99, common for daily equity and index data, the half-life is weeks. At 0.85–0.90 it is a handful of days.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Volatility "remembers being scared." Persistence (α+β) is basically how good that memory is — close to 1 means it takes weeks to calm back down after a scare, like a jumpy dog that stays on edge long after the loud noise stopped; further from 1 means it settles down again within a few days. Half-life just converts that memory into a number of days: how long until half the extra fear has worn off.</p>
-  </div>
 
   <div class="tl-box example">
     <div class="tl-icon-badge purple">🧮</div>
     <div class="tl-box-label">Worked example</div>
     <h3>Forecasting tomorrow's σ after a shock day, then watching it decay</h3>
     <p>
-      Take illustrative parameters: \(\alpha = 0.08\), \(\beta = 0.90\), so persistence
-      \(\alpha+\beta = 0.98\), and set \(\omega = 1.0\times10^{-6}\) (variance units, i.e. \((\text{daily
-      return})^2\)). First, the long-run daily volatility this implies:
-    </p>
+    Take \(\alpha = 0.08\) and \(\beta = 0.90\), so persistence is 0.98, and \(\omega = 1.0\times10^{-6}\) in squared daily returns. First, the normal level:
+  </p>
     <div class="tl-math">\[ \bar\sigma^2 = \frac{\omega}{1-\alpha-\beta} = \frac{1.0\times10^{-6}}{0.02} = 5.0\times10^{-5} \quad\Rightarrow\quad \bar\sigma = \sqrt{5.0\times10^{-5}} \approx 0.00707 \approx 0.71\% \]</div>
     <p>
-      So on a quiet day with no recent shocks, this model expects roughly a 0.71% daily move — a plausible order
-      of magnitude for a major FX pair. Now suppose yesterday's variance forecast was sitting right at that
-      long-run level, \(\sigma_{t-1}^2 = 5.0\times10^{-5}\), but yesterday's <em>realized</em> shock was a large
-      2.5% move: \(\epsilon_{t-1} = 0.025 \Rightarrow \epsilon_{t-1}^2 = 0.000625\). Plug into the GARCH(1,1)
-      recursion to get today's forecast:
-    </p>
+    So in quiet times the model expects a daily move of about 0.71%, plausible for a major FX pair. Suppose yesterday's forecast was at that level, \(\sigma_{t-1}^2 = 5.0\times10^{-5}\), but the market moved 2.5%: \(\epsilon_{t-1}^2 = 0.025^2 = 0.000625\). Put both into the recursion:
+  </p>
     <div class="tl-math">\[ \sigma_t^2 = \omega + \alpha\epsilon_{t-1}^2 + \beta\sigma_{t-1}^2 = 1.0\times10^{-6} + 0.08(0.000625) + 0.90(5.0\times10^{-5}) \]</div>
     <div class="tl-math">\[ \sigma_t^2 = 0.000001 + 0.00005 + 0.000045 = 0.000096 \quad\Rightarrow\quad \sigma_t \approx 0.0098 \approx 0.98\% \]</div>
     <p>
-      One 2.5% shock day pushed the next-day forecast from 0.71% up to 0.98% — roughly 38% higher than the
-      long-run level. A flat HV20 estimate, by contrast, moves less: one 2.5% day in a 20-day equal-weighted
-      window whose other days sit at the long-run level lifts it only to about 0.89%, and it would keep contributing that same
-      fixed weight for the next twenty days regardless of what happens next, then vanish abruptly on day 21. GARCH
-      reacted more on day one (weight \(\alpha=0.08\) against HV20's 1/20) and then lets the shock fade smoothly.
-    </p>
+    One 2.5% day lifts the forecast from 0.71% to 0.98%, roughly 38% higher. HV20, with its other days at the normal level, rises only to about 0.89%, stays there for 20 days, then drops on day 21. GARCH moved more because its weight on the shock is 0.08 against HV20's 1/20.
+  </p>
     <p>
-      Now trace the decay. With no further shocks, the excess over the long-run variance
-      (\(0.000096 - 0.00005 = 0.000046\)) shrinks by a factor of \(\alpha+\beta = 0.98\) every day. Ten trading
-      days later:
-    </p>
+    Now let it fade. With no more shocks, the extra variance (\(0.000096 - 0.00005 = 0.000046\)) shrinks by a factor of 0.98 a day. Ten trading days later:
+  </p>
     <div class="tl-math">\[ \sigma^2_{t+10} \approx \bar\sigma^2 + 0.000046 \times (0.98)^{10} \approx 5.0\times10^{-5} + 0.0000376 = 0.0000876 \;\Rightarrow\; \sigma_{t+10}\approx 0.94\% \]</div>
     <p>
-      Still visibly elevated after two trading weeks. The half-life here is
-      \(n_{1/2} = \ln(0.5)/\ln(0.98) \approx 34\) trading days — about a month and a half — before the excess
-      from that single shock has decayed by half. That's the practical meaning of a persistence near 0.98: one
-      sharp news day leaves a slowly-fading fingerprint on the volatility forecast for a long time, which is
-      exactly the "big moves cluster" stylized fact translated into a number.
-    </p>
+    Still raised after two weeks. The half-life is \(\ln(0.5)/\ln(0.98) \approx 34\) trading days, about a month and a half. One sharp day leaves a mark on the forecast that fades slowly. That is clustering, turned into a number.
+  </p>
   </div>
 
   <!-- WB:garch:START -->
@@ -439,12 +289,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>Recompute the GARCH(1,1) recursion, live</h3>
     <p>
-      Starts on the worked example's exact numbers, re-expressed in %&sup2; so
-      \(\omega=1.0\times10^{-6}\) becomes \(\omega=0.01\)%&sup2; and
-      \(\sigma_{t-1}^2=5.0\times10^{-5}\) becomes \(0.50\)%&sup2;. Edit any
-      field and today's forecast, the persistence, the half-life, and the
-      long-run level all recalculate instantly from the formulas above.
-    </p>
+    Starts on the worked example, written in %²: \(\omega=1.0\times10^{-6}\) becomes \(0.01\)%² and \(\sigma_{t-1}^2=5.0\times10^{-5}\) becomes \(0.50\)%². Change any field and the rest updates.
+  </p>
     <div class="tl-predict" data-answer="1.57" data-tol="0.05" data-unit="%">
       <div class="tl-predict-q"><strong>Predict first.</strong> A 2.5% shock lifts tomorrow's forecast to about 0.98%. Keep every other input as it is and make yesterday's shock 5% instead: twice as big. What is tomorrow's \(\sigma_t\)? Lock in a guess, then type 5 into the shock field below to check it.</div>
       <div class="tl-predict-reveal"><p><strong>About 1.57%.</strong> In %² units: \(0.01 + 0.08 \times 5^2 + 0.90 \times 0.50 = 0.01 + 2.00 + 0.45 = 2.46\), and \(\sqrt{2.46} \approx 1.57\). Doubling the shock quadruples the reaction term, from 0.50 to 2.00, because the shock is squared. Now type −5: the answer does not change, since the sign is squared away.</p></div>
@@ -556,7 +402,9 @@
           <span class="tl-live" id="garch-alpha-val">0.08</span>
         </div>
         <input type="range" id="garch-alpha-slider" min="1" max="30" step="1" value="8">
-        <div class="tl-hint">Weight on yesterday's squared shock — higher α means a bigger initial spike in σₜ.</div>
+        <div class="tl-hint">
+    Weight on yesterday's squared shock. Higher α means a bigger first jump in σₜ.
+  </div>
       </div>
       <div class="tl-control">
         <div class="tl-control-head">
@@ -564,19 +412,15 @@
           <span class="tl-live" id="garch-beta-val">0.90</span>
         </div>
         <input type="range" id="garch-beta-slider" min="50" max="97" step="1" value="90">
-        <div class="tl-hint">Weight carried over from yesterday's variance — higher β means a slower decay back to the long-run level.</div>
+        <div class="tl-hint">
+    Weight on yesterday's variance. Higher β means a slower return to the long-run level.
+  </div>
       </div>
     </div>
     <div class="tl-readout">α+β = <b id="garch-persist-val">0.98</b> · half-life ≈ <b id="garch-halflife-val">34</b> days</div>
     <div class="tl-chart-caption">
-      The bottom panel's σ<sub>t</sub> estimate reacts immediately to the cluster of large returns in the top
-      panel, then decays gradually — not instantly — back toward the dashed long-run level rather than
-      snapping back the moment the market goes quiet. That gradual, slower-than-a-cliff decay <em>is</em> the
-      persistence (\(\alpha+\beta\) close to 1) the math above describes, and it's exactly the shape a flat
-      trailing HV20 average can't replicate: HV20 moves less on the shock day (whenever \(\alpha\) exceeds 1/20) and then only fully
-      "forget" it once the shock rolls off the window 20 days later, not smoothly in between. Drag the sliders
-      above to see how α and β each reshape the post-shock curve.
-    </div>
+    The bottom line jumps as soon as the cluster of big returns starts in the top panel. When the market goes quiet it drifts back towards the dashed long-run level instead of snapping back. That slow fade <em>is</em> the persistence, \(\alpha+\beta\).
+  </div>
   </div>
 
   <script>
@@ -732,27 +576,16 @@
     <div class="tl-story-label">It actually happened</div>
     <h3>From a record-high February to a cluster of ±10% days</h3>
     <p>
-      On 19 February 2020 the S&amp;P 500 closed at a record high and the VIX was in the mid-teens. Any GARCH
-      model fitted to the preceding months would have forecast a quiet March: small recent shocks, low
-      \(\sigma_{t-1}^2\), nothing for \(\alpha\epsilon_{t-1}^2\) to react to. Within days, news of the coronavirus
-      spreading outside China set off a sell-off, and by 23 March the index was about 34% below its peak.
-    </p>
+    On 19 February 2020 the S&amp;P 500 closed at a record high, with the VIX in the mid-teens. A GARCH model fitted to those months would have forecast a quiet March. Within days, news of the coronavirus spreading outside China set off a sell-off. By 23 March the index was about 34% below its peak.
+  </p>
     <p>
-      How it fell is this lesson's stylized fact at full strength. Big days came in clumps, and in
-      <strong>both</strong> directions. The S&amp;P 500 fell about 7.6% on 9 March, 9.5% on 12 March, rose 9.3% on
-      13 March, fell about 12% on 16 March, and rose more than 9% on 24 March. US market-wide circuit breakers, which
-      halt trading after a 7% fall, were triggered on four days in two weeks (9, 12, 16 and 18 March). On 16 March the
-      VIX closed at <strong>82.69</strong>, above its 2008 closing high.
-    </p>
+    Big days came in clumps, in <strong>both</strong> directions. The S&amp;P 500 fell about 7.6% on 9 March and 9.5% on 12 March, rose 9.3% on 13 March, fell about 12% on 16 March, and rose more than 9% on 24 March. Circuit breakers, which halt US trading after a 7% fall, were triggered on four days in two weeks (9, 12, 16 and 18 March). On 16 March the VIX closed at <strong>82.69</strong>, above its 2008 closing high.
+  </p>
     <p style="margin-bottom:0">
-      Then came the slow part. After large Federal Reserve interventions in mid and late March the worst of it passed,
-      but volatility did not snap back to February's level. It stayed elevated for months, the slowly fading tail that a
-      persistence \(\alpha+\beta\) close to 1 describes. Note what the up-days did: a +9.3% day enters the recursion as
-      \(\epsilon^2\), exactly like a −9.3% day, and pushes the next forecast up just as hard.
-    </p>
+    Large Federal Reserve interventions in mid and late March ended the worst of it, but volatility stayed raised for months: the slow fade of a persistence close to 1. Notice the up days too. A +9.3% day enters the model as \(\epsilon^2\), just like a −9.3% day, and raises the next forecast as much.
+  </p>
   </div>
 
-  <p>The causal chain, link by link. The starred link is this lesson's concept.</p>
   <div class="tl-chain">
     <div class="tl-chain-link shock"><b>Shock</b>The virus spreads outside China; growth is repriced in days</div>
     <div class="tl-chain-arrow">→</div>
@@ -767,11 +600,7 @@
 
   <h3>Where the textbook version breaks</h3>
   <p>
-    GARCH learns only from past returns, so it cannot anticipate the first shock. The move from calm to storm in late
-    February came from news outside the price series, and the model only caught up once the big days had already
-    printed. Plain GARCH(1,1) is also symmetric and usually paired with normal shocks: the March days were too large
-    to be normal draws even around an already-raised \(\sigma\), which is why practitioners fit fat-tailed shocks
-    (Student-t) or asymmetric variants (GJR, EGARCH). The model describes how a storm persists, not when one starts.
+    GARCH learns only from past returns, so it cannot see the first shock coming. It caught up once the big days had already happened. Plain GARCH(1,1) also treats up and down days the same and is usually paired with normal (bell-curve) shocks, and the March days were too large for that even with a raised \(\sigma\). So practitioners use fat-tailed shocks (Student-t) or lopsided versions (GJR, EGARCH). The model says how a storm lasts, not when one starts.
   </p>
 
   <!-- DESK:START -->
@@ -781,55 +610,48 @@
     claim that volatility clusters was tested at the 15-minute-to-next-hour scale: a slow approach is followed by a slow
     hour, a fast one by a fast hour. Next-hour dwell was <strong>monotonic in 68 of 68 cells across 17 pairs</strong>, and
     the effect is the same at random non-level prices, so it is a property of the tape, not of levels. That is GARCH's
-    idea at a shorter clock. It says how fast the next hour runs, never which way.</span>
+    idea at a shorter clock. It says how fast the next hour runs, never which way. <em>A code audit on 2026-10-31 did not confirm this result, so treat it as unverified.</em></span>
   </div>
   <!-- DESK:END -->
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>In February 2020 the market was like a calm lake. Then a storm hit, and for a few weeks there were giant waves almost every day, some up and some down. The weather model in this lesson is good at saying "there were big waves yesterday, so expect big waves today." It is not good at saying "a storm is coming tomorrow" when the lake is still flat.</p>
-  </div>
 
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-    GARCH(1,1) and its many variants are estimated in practice by maximum likelihood — choosing
-    \(\omega,\alpha,\beta\) to make the observed sequence of returns as probable as possible under the model's
-    implied variance path, typically on a rolling or expanding window of historical daily returns, re-fit
-    periodically as new data arrives. A model that reacts to a shock the same day (rather than 20 days later, on a
-    lag, the way a flat trailing window does) is the entire point when a downstream use needs to be honest the day
-    after a surprise, not three weeks after.
+    The parameters \(\omega,\alpha,\beta\) are fitted by <strong>maximum likelihood</strong>: choose the values that make the returns you actually saw as likely as possible. Desks refit them from time to time as new data arrives. The forecast is then used in four main ways:
   </p>
 
   <div class="tl-icard-grid">
     <div class="tl-icard">
       <div class="tl-icon-badge blue">📏</div>
       <h4>Vol targeting</h4>
-      <p>Scale position size inversely to expected volatility, so a fixed-dollar-risk position shrinks automatically when the market gets choppier.</p>
+      <p>
+    Hold less when expected volatility is high, so the money at risk stays about the same.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">🛑</div>
       <h4>Stop distances &amp; option fair value</h4>
-      <p>Set stop distances and compare against option-implied volatility using the same forecast.</p>
+      <p>
+    Set stop distances, and compare the forecast with the volatility implied by options.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge amber">📊</div>
       <h4>Value-at-Risk</h4>
-      <p>Feed the day's conditional variance forecast directly into a VaR calculation.</p>
+      <p>
+    Put the day's variance forecast straight into a VaR calculation, an estimate of a bad day's loss.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">📐</div>
       <h4>Probabilistic price bands</h4>
-      <p>Set the width of a forecast band around a level<!-- DESK:START --> — the use case most directly relevant to this repo<!-- DESK:END -->.</p>
+      <p>
+    Set the width of a forecast band around a level<!-- DESK:START --> — the use case most directly relevant to this repo<!-- DESK:END -->.
+  </p>
     </div>
   </div>
   <p>
-    In practice GARCH(1,1) is rarely the last word — desks commonly extend it to
-    <strong>asymmetric</strong> variants (EGARCH, GJR-GARCH) that let a negative shock raise volatility more than a
-    positive shock of the same size (the empirical "leverage effect": bad news tends to spook markets more than
-    equally-sized good news calms them), or swap in range-based estimators (built from the day's High, Low, Open,
-    Close rather than just the close-to-close return) that use more of the day's actual information.<!-- DESK:START --> This repo
-    already runs one such range-based alternative side by side with GARCH — see below.<!-- DESK:END -->
+    Two common upgrades. <strong>Asymmetric</strong> versions (EGARCH, GJR-GARCH) let bad news raise volatility more than equally big good news, which is what markets usually do (the "leverage effect"). Range-based estimators use the day's high, low, open and close instead of only the close.<!-- DESK:START --> This repo already runs one range-based alternative side by side with GARCH — see below.<!-- DESK:END -->
   </p>
   <!-- DESK:START --><div class="tl-desktool">🛠 On the desk: <a href="../../vol-horse-race.html">Vol Horse Race</a> scores GARCH (the index σ) against HV, Yang-Zhang and HAR-RV, instrument by instrument, out of sample; check which one actually wins before you trust this lesson's recursion on a new market.</div><!-- DESK:END -->
 
@@ -838,36 +660,20 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where GARCH gets misread or misused</h3>
     <p>
-      <strong>Treating one spike as a permanent regime change.</strong> A single large \(\sigma_t\) jump after a
-      shock is exactly what the model is supposed to do — it does not mean the market has permanently repriced;
-      check the persistence \(\alpha+\beta\) to see how fast that spike is expected to fade before reacting to it
-      as a structural shift.
-    </p>
+    <strong>Treating one spike as a permanent change.</strong> A jump in \(\sigma_t\) after a shock is what the model is meant to do. Check \(\alpha+\beta\) to see how fast it should fade.
+  </p>
     <p>
-      <strong>Confusing the conditional forecast with realized truth.</strong> \(\sigma_t^2\) is a forecast made
-      with data through \(t{-}1\); it should be evaluated out-of-sample against what actually happened on day
-      \(t\) (e.g. via a proper scoring rule like QLIKE), never treated as ground truth just because it came out of
-      a formula.
-    </p>
+    <strong>Confusing the forecast with the truth.</strong> \(\sigma_t^2\) uses data up to \(t{-}1\). Test it out of sample against what then happened, with a proper score such as QLIKE.
+  </p>
     <p>
-      <strong>Ignoring the stationarity condition when hand-setting or re-parameterizing.</strong> If
-      \(\alpha+\beta \ge 1\) slips in (easy to do if parameters are tuned loosely rather than properly estimated),
-      the variance forecast stops mean-reverting and can compound toward absurd values; always sanity-check
-      \(\alpha+\beta<1\) on any parameter set before trusting it.
-    </p>
+    <strong>Letting \(\alpha+\beta\) reach 1.</strong> This is easy to do when you set parameters by hand. The forecast then stops returning to normal and can grow to absurd values.
+  </p>
     <p>
-      <strong>Small-sample instability.</strong> Maximum-likelihood GARCH fits need a reasonably long, ideally
-      regime-varied history to pin down \(\omega,\alpha,\beta\) reliably; fitting on a short or unusually calm/wild
-      window can produce parameters that look fine in-sample and generalize poorly<!-- DESK:START -->, the same overfitting risk this
-      repo's OOS-split discipline exists to catch generally<!-- DESK:END -->.
-    </p>
+    <strong>Fitting on too little data.</strong> You need a long history with calm and wild periods. A short or unusual one gives parameters that look fine in sample and forecast badly<!-- DESK:START -->, the overfitting risk this repo's OOS splits exist to catch<!-- DESK:END -->.
+  </p>
     <p>
-      <strong>Basic GARCH(1,1) is symmetric.</strong> It responds identically to a same-sized up shock and down
-      shock, even though real markets often show a leverage effect (down moves raise volatility more). That's a
-      known simplification, not a bug — just don't assume the base model captures every empirical asymmetry it
-      could; asymmetric variants exist specifically to address this and were left out of the derivation above for
-      clarity.
-    </p>
+    <strong>Forgetting that the basic model is symmetric.</strong> Real markets often become more volatile after falls than after rises. GARCH(1,1) does not capture that.
+  </p>
   </div>
 
   <div class="tl-drill" data-date="2020-03-12">
@@ -886,24 +692,44 @@
   <div class="tl-section-mark"><span>Section 05</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Volatility clusters.</strong> Big moves of either sign follow big moves, and calm follows calm — even though the direction of the next move stays close to unpredictable.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>GARCH(1,1) has three additive pieces.</strong> A floor (ω), a reaction to yesterday's squared shock (α), and inertia from yesterday's own variance level (β).</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>α+β is the persistence.</strong> It's the day-over-day decay rate of a volatility shock's excess over normal, and the half-life falls straight out of it: \(n_{1/2}=\ln(0.5)/\ln(\alpha+\beta)\).</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Stationarity requires α+β &lt; 1.</strong> At exactly 1 (IGARCH) a shock never decays; above 1 it isn't covariance-stationary (no finite long-run variance) — always sanity-check this on any parameter set.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Volatility clusters.</strong> You can forecast the size of moves far better than their direction.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>GARCH(1,1) has three pieces.</strong> A floor (ω), a reaction to yesterday's squared shock (α) and inertia from yesterday's variance (β).</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>α+β is the persistence.</strong> It gives the half-life: \(n_{1/2}=\ln(0.5)/\ln(\alpha+\beta)\).</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>α+β must be below 1.</strong> At 1 a shock never fades; above 1 the forecast blows up.</span>
+  </div>
     <!-- DESK:START --><div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>This project already runs GARCH(1,1) in production.</strong> For the index asset class it uses \(\alpha=0.06\) with an interim \(\beta=0.87\) since 2026-06-19 (persistence 0.93, half-life ≈ 9.5 days); \(\beta=0.91\) (half-life ≈ 23 days) is kept as a legacy comparison column. Commodity and FX use Yang-Zhang.</span></div><!-- DESK:END -->
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Plain GARCH(1,1) is symmetric.</strong> It can't capture the leverage effect (down moves raising volatility more than equal-sized up moves) — EGARCH/GJR-GARCH exist specifically to address that.</span></div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Plain GARCH(1,1) is symmetric.</strong> EGARCH and GJR-GARCH let falls count for more.</span>
+  </div>
     <!-- DESK:START --><div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>This isn't a claim GARCH beats the alternatives OOS.</strong> It's one of the estimators (alongside HV20 and Yang-Zhang) compared under the same walk-forward harness — which wins is an empirical question, not assumed from the math.</span></div><!-- DESK:END -->
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>GARCH sees a storm only once it has started.</strong> March 2020 showed clustering at full strength, with ±9–12% S&amp;P days back to back, but a model fitted to February's calm forecast a quiet March.<!-- DESK:START --> On this desk's data the pace of the tape persists intraday, 68 of 68 cells (<code>tape-speed-persistence</code>, banked VALIDATED, unverified by a code audit), as a statement about pace, not direction.<!-- DESK:END --></span></div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>GARCH sees a storm only once it has started.</strong> A model fitted to February 2020 forecast a quiet March.<!-- DESK:START --> On this desk's data the pace of the tape persists intraday, 68 of 68 cells (<code>tape-speed-persistence</code>, banked VALIDATED, unverified by a code audit), as a statement about pace, not direction.<!-- DESK:END --></span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 06</span></div>
   <h2 id="where-it-breaks">Where it breaks</h2>
   <div class="tl-breaks">
-    <p>GARCH captures volatility clustering well. These are the ways it misleads. Knowing a result is the first step. Knowing where it fails is what mastery looks like.</p>
+    <p>
+    GARCH captures clustering well. These are the ways it misleads.
+  </p>
     <ul class="tl-breaks-list">
-      <li><span class="tl-breaks-assume">Assumes: The parameters stay fixed over the whole sample.</span><span class="tl-breaks-real">In practice: Fit GARCH across a period with a structural break in the level of volatility and the estimated persistence α + β is pushed towards 1. The model mistakes a one-off shift for very long memory (Lamoureux &amp; Lastrapes, 1990).</span><span class="tl-breaks-so">So: Refit on rolling windows and compare. If persistence is near 1, check for breaks before believing it.</span></li>
-      <li><span class="tl-breaks-assume">Assumes: Tomorrow's variance comes smoothly from today's shock.</span><span class="tl-breaks-real">In practice: On 5 February 2018 the VIX closed at 37.32, up from 17.31, a 116% jump in one day. A GARCH forecast reacts only after the shock has happened, and then decays at its fitted speed.</span><span class="tl-breaks-so">So: Treat a GARCH forecast as the base case. For scheduled events and regime shifts, add implied vol or event information.</span></li>
-      <li><span class="tl-breaks-assume">Assumes: Standardised shocks are normal.</span><span class="tl-breaks-real">In practice: Even after GARCH removes the clustering, daily return shocks usually have fatter tails than the normal.</span><span class="tl-breaks-so">So: Use Student-t or skewed-t innovations for tail-sensitive work, and check the residuals.</span></li>
+      <li>
+    <span class="tl-breaks-assume">Assumes: The parameters stay fixed over the whole sample.</span><span class="tl-breaks-real">In practice: If the normal level of volatility shifts partway through, the fitted persistence α + β is pushed towards 1. The model mistakes a one-off shift for very long memory (Lamoureux &amp; Lastrapes, 1990).</span><span class="tl-breaks-so">So: Refit on rolling windows and compare. If persistence is near 1, look for a shift before believing it.</span>
+  </li>
+      <li>
+    <span class="tl-breaks-assume">Assumes: Tomorrow's variance follows smoothly from today's shock.</span><span class="tl-breaks-real">In practice: On 5 February 2018 the VIX closed at 37.32, up from 17.31, a 116% jump in one day. GARCH reacts only after such a shock.</span><span class="tl-breaks-so">So: Use the forecast as a base case. For scheduled events, add implied vol or event information.</span>
+  </li>
+      <li>
+    <span class="tl-breaks-assume">Assumes: Shocks, once scaled by σ, are normal.</span><span class="tl-breaks-real">In practice: They usually still have fatter tails than the normal.</span><span class="tl-breaks-so">So: Use Student-t or skewed-t shocks when the extremes matter, and check what is left over.</span>
+  </li>
     </ul>
     <p class="tl-breaks-src">Sources: Lamoureux &amp; Lastrapes (1990), "Persistence in Variance, Structural Change, and the GARCH Model", <em>Journal of Business &amp; Economic Statistics</em>; Cboe VIX daily history.</p>
   </div>
@@ -912,75 +738,55 @@
   <details class="tl-quiz">
     <summary>Q1. Why does ARCH square the shock, \(\epsilon_{t-1}^2\), instead of just using \(\epsilon_{t-1}\) directly?</summary>
     <div class="tl-answer">
-      Because variance measures magnitude of dispersion, not direction, and it must always be non-negative. A raw
-      shock can be positive or negative; using it unsquared would let a big up-day and a big down-day partially
-      cancel in the running average, which is exactly backwards — both should raise the volatility forecast by a
-      similar amount. Squaring converts sign-carrying shocks into a pure magnitude measure that a variance term can
-      sensibly respond to, and guarantees the contribution to \(\sigma_t^2\) is always \(\ge 0\).
-    </div>
+    Variance measures size, not direction, and can never be negative. Without squaring, a big up day and a big down day would partly cancel, when both should raise the forecast by a similar amount. Squaring removes the sign.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. What does \(\alpha+\beta\) being close to 1 (e.g. 0.97–0.99) imply, and what happens if it reaches or exceeds 1?</summary>
     <div class="tl-answer">
-      \(\alpha+\beta\) is the day-over-day decay rate of a volatility shock's excess over the long-run level — the
-      persistence. Close to 1 means a spike decays very slowly (a long half-life, weeks to months), i.e. volatility
-      regimes are sticky. At exactly 1 (IGARCH) a shock never decays — it permanently shifts the variance level.
-      Above 1 the recursion is no longer mean-reverting at all and variance forecasts can grow without bound; this
-      is not a valid stationary GARCH model and signals a parameter or estimation problem.
-    </div>
+    \(\alpha+\beta\) is the share of the extra variance that survives each day. Close to 1, a spike fades over weeks or months. At exactly 1 (IGARCH) it never fades. Above 1 the forecast grows without limit, which points to a parameter or fitting problem.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. Why can a GARCH forecast for tomorrow diverge sharply from a simple trailing HV20 average right after a big news day?</summary>
     <div class="tl-answer">
-      GARCH reacts to yesterday's shock immediately — the \(\alpha\epsilon_{t-1}^2\) term injects the new
-      squared shock, weighted by \(\alpha\), into the very next forecast. HV20 gives that same shock a fixed
-      1/20th of the weight in an equal-weighted average, so with a typical \(\alpha\) above 0.05 the visible
-      move in the trailing average is smaller on day one, then that
-      1/20th weight sits unchanged for 20 days before disappearing abruptly (the "ghosting" effect) regardless of
-      what the market does next. Right after a shock, GARCH has usually moved more; HV20 has moved less and
-      won't fully reflect that day's impact (or stop reflecting it) until its rolling window catches up.
-    </div>
+    GARCH gives the new squared shock a weight of \(\alpha\) straight away. HV20 gives it 1/20, so with \(\alpha\) above 0.05 GARCH moves more on day one. HV20 then holds that same weight for 20 days and drops it suddenly (the "ghosting" effect), while GARCH lets it fade smoothly.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. Derive (in words) why the unconditional variance is \(\omega/(1-\alpha-\beta)\).</summary>
     <div class="tl-answer">
-      In a stationary process, the expected variance today equals the expected variance yesterday — call it
-      \(\bar\sigma^2\). Because the average squared shock equals the average variance
-      (\(E[\epsilon_{t-1}^2]=E[\sigma_{t-1}^2]\)), taking expectations of the recursion gives
-      \(\bar\sigma^2 = \omega + \alpha\bar\sigma^2 + \beta\bar\sigma^2\). Collecting the \(\bar\sigma^2\) terms:
-      \(\bar\sigma^2(1-\alpha-\beta)=\omega\), so \(\bar\sigma^2 = \omega/(1-\alpha-\beta)\) — which is only
-      well-defined (positive and finite) when \(\alpha+\beta<1\), the same stationarity condition from Q2.
-    </div>
+    In a steady state the average variance is the same today as yesterday; call it \(\bar\sigma^2\). The average squared shock also equals \(\bar\sigma^2\). So \(\bar\sigma^2 = \omega + \alpha\bar\sigma^2 + \beta\bar\sigma^2\). Collect terms and \(\bar\sigma^2 = \omega/(1-\alpha-\beta)\). It is positive and finite only when \(\alpha+\beta&lt;1\).
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. Basic GARCH(1,1) responds the same way to a +2% day as to a −2% day. Is that realistic, and what's the usual fix?</summary>
     <div class="tl-answer">
-      Not fully — empirically, negative shocks (bad news, risk-off moves) tend to raise subsequent volatility more
-      than equally-sized positive shocks, sometimes called the leverage effect. Plain GARCH(1,1) is symmetric in
-      \(\epsilon_{t-1}^2\) and can't capture that asymmetry. Practitioners address it with asymmetric extensions
-      like EGARCH or GJR-GARCH, which add a term that activates specifically when the prior shock was negative.<!-- DESK:START -->
-      This repo's engine uses plain GARCH(1,1); that's a known simplification, not an oversight to "fix" without a
-      reason to.<!-- DESK:END -->
-    </div>
+    Not fully. Falls tend to raise later volatility more than equal rises, the leverage effect. Plain GARCH(1,1) cannot show this. EGARCH and GJR-GARCH add a term that treats negative shocks differently.<!-- DESK:START --> This repo's engine uses plain GARCH(1,1); that's a known simplification, not an oversight to "fix" without a reason to.<!-- DESK:END -->
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q6. In a typical GARCH(1,1) sigma-series implementation, the first two entries of the output series are set to \(\sqrt{\omega/(1-\alpha-\beta)}\) rather than to zero or to the first observed return. Why?</summary>
     <div class="tl-answer">
-      Because the recursion needs a starting value for \(\sigma_{t-1}^2\) before there is any prior GARCH output to
-      recurse on, and starting at zero (or at one noisy single-day return) would bias the earliest forecasts. The
-      unconditional/long-run variance \(\omega/(1-\alpha-\beta)\) is the model's own best "no information yet"
-      guess — exactly the steady-state level derived in the lesson — so initializing there gives the walk-forward
-      series a sensible, bias-free starting point rather than an arbitrary one.
-    </div>
+    The formula needs a value for \(\sigma_{t-1}^2\) before any forecast exists. Zero, or one noisy day's return, would distort the first forecasts. The long-run variance \(\omega/(1-\alpha-\beta)\) is the model's best guess when it knows nothing yet.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Robert F. Engle, "Autoregressive Conditional Heteroskedasticity with Estimates of the Variance of United Kingdom Inflation," <em>Econometrica</em>, 1982 — the original ARCH paper; part of the body of work cited in Engle's 2003 Nobel Memorial Prize in Economic Sciences.</li>
-    <li>Tim Bollerslev, "Generalized Autoregressive Conditional Heteroskedasticity," <em>Journal of Econometrics</em>, 1986 — introduces the GARCH generalization (the \(\beta\sigma_{t-1}^2\) term) used throughout this lesson.</li>
-    <li>John C. Hull, <em>Options, Futures, and Other Derivatives</em> — the chapter on estimating volatility (EWMA and GARCH(1,1)) is a standard, widely-used practitioner-level treatment with worked numerical examples similar in spirit to the one above.</li>
-    <li>Dan Yang &amp; Qiang Zhang, "Drift-Independent Volatility Estimation Based on High, Low, Open, and Close Prices," <em>Journal of Business</em>, 2000 — <!-- DESK:START -->the range-based estimator this repo runs for commodity and FX (Yang-Zhang), <!-- DESK:END -->an OHLC-range alternative to close-to-close GARCH/HV.</li>
+    <li>
+    Robert F. Engle, "Autoregressive Conditional Heteroskedasticity with Estimates of the Variance of United Kingdom Inflation," <em>Econometrica</em>, 1982: the original ARCH paper, part of the work behind Engle's 2003 Nobel Memorial Prize.
+  </li>
+    <li>
+    Tim Bollerslev, "Generalized Autoregressive Conditional Heteroskedasticity," <em>Journal of Econometrics</em>, 1986: adds the \(\beta\sigma_{t-1}^2\) term.
+  </li>
+    <li>
+    John C. Hull, <em>Options, Futures, and Other Derivatives</em>: the chapter on estimating volatility has more worked examples.
+  </li>
+    <li>
+    Dan Yang &amp; Qiang Zhang, "Drift-Independent Volatility Estimation Based on High, Low, Open, and Close Prices," <em>Journal of Business</em>, 2000: <!-- DESK:START -->the range-based estimator this repo runs for commodity and FX (Yang-Zhang), <!-- DESK:END -->an alternative that uses the day's whole range.
+  </li>
   </ul>
   </details>
 

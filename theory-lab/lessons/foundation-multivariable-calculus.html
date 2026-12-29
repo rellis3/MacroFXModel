@@ -17,13 +17,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Foundation Mathematics · Lesson 4 of 5</div>
   <h1 class="tl-title">Partial Derivatives &amp; Multivariable Calculus</h1>
-  <p class="tl-dek">What happens to ordinary calculus once a function depends on more than one thing at once — and the exact vocabulary behind every option "Greek" you've ever seen quoted.</p>
+  <p class="tl-dek">
+    Calculus for a function with more than one input. It is also what every option "Greek" is made of.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT<!-- DESK:START --> — not built or tested in this repo<!-- DESK:END --></span>
-    <span>~25 min read</span>
+    <span>~17 min read</span>
     <span>Prereqs: Complex Numbers; Calculus for Finance (Deeper Foundations) for Taylor series</span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -40,12 +41,24 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>A <strong>partial derivative</strong> of a multivariable function is an ordinary derivative taken with respect to one variable while every other variable is held fixed, written \(\partial f/\partial x\).</li>
-      <li>The <strong>gradient</strong> stacks every partial derivative of a function into one vector, \(\nabla f\), which points in the direction the function increases fastest — the direction gradient descent (a later Numerical Methods lesson) walks in reverse to find a minimum.</li>
-      <li>The <strong>Hessian</strong> stacks every <em>second</em> partial derivative into a matrix — the multivariable version of curvature, used to check whether a stationary point is a genuine minimum, a maximum, or a saddle.</li>
-      <li>An option's Delta, Gamma, Theta, and Vega are not four separate special concepts — they are literally the partial derivatives of the option-value function \(V(S,t,\sigma,\dots)\) with respect to the underlying, time, and volatility, respectively.</li>
-      <li>Worked example: for \(V(S,t) = S e^{-\delta t}\) (a dividend-paying asset's prepaid forward value), \(\partial V/\partial S = e^{-\delta t}\) and \(\partial V/\partial t = -\delta S e^{-\delta t}\) — two different partial derivatives of the exact same function, holding the other variable fixed each time.</li>
-      <li><strong>How it reached trading:</strong> the Black–Scholes–Merton model (1973) is a partial differential equation whose hedge is a partial derivative, and options books have been run by these partials, the Greeks, ever since.</li>
+      <li>
+    A <strong>partial derivative</strong>, \(\partial f/\partial x\), is an ordinary slope: change one input and hold every other input still.
+  </li>
+      <li>
+    The <strong>gradient</strong>, \(\nabla f\), is the list of all the partial derivatives. It points in the direction the function rises fastest. Gradient descent walks the opposite way to find a minimum.
+  </li>
+      <li>
+    The <strong>Hessian</strong> is the grid of all the <em>second</em> partial derivatives. It measures curvature, and tells you whether a flat spot is a minimum, a maximum or a saddle.
+  </li>
+      <li>
+    Delta, Theta and Vega are the partial derivatives of an option's value with respect to price, time and volatility. Gamma is a second partial derivative.
+  </li>
+      <li>
+    Worked example: from the one function \(V(S,t) = S e^{-\delta t}\) you get two slopes, \(\partial V/\partial S = e^{-\delta t}\) and \(\partial V/\partial t = -\delta S e^{-\delta t}\).
+  </li>
+      <li>
+    <strong>In trading:</strong> the Black–Scholes–Merton model (1973) hedges an option with a partial derivative. Options books have been run by these numbers, the Greeks, ever since.
+  </li>
     </ul>
   </div>
 
@@ -111,41 +124,37 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    Every function studied so far in this curriculum's foundation depended on
-    exactly one input variable: \(f(x)\). But almost nothing in real finance
-    is that simple. An option's value depends on the underlying price
-    <em>and</em> time remaining <em>and</em> volatility <em>and</em> the
-    interest rate, all at once. A portfolio's value depends on every
-    position's size at once. A bond's price depends on both yield and time to
-    maturity. The moment a function depends on more than one thing, a plain
-    question like "the derivative of \(f\)" stops being well-defined — the
-    derivative <em>with respect to what</em>, holding <em>what else</em>
-    fixed? Multivariable calculus is the small, precise set of tools that
-    answers exactly that question, and it turns out to already be hiding in
-    plain sight in a piece of vocabulary you may already have seen quoted on a
-    trading screen: the option "Greeks."
+    So far every function here had one input, \(f(x)\). Real finance is rarely that simple. An option's value depends on the underlying price <em>and</em> the time left <em>and</em> volatility <em>and</em> interest rates. A bond's price depends on yield and time to maturity. Now "the derivative of \(f\)" is not a full question. The derivative with respect to <em>which</em> input, holding <em>what else</em> still? This page gives you the tools to answer.
   </p>
 
   <div class="tl-icard-grid">
     <div class="tl-icard">
       <div class="tl-icon-badge blue">🇬🇷</div>
       <h4>The option Greeks</h4>
-      <p>Delta, Gamma, Theta, Vega — the existing Black-Scholes lesson in this curriculum quotes all four without pausing to say what they structurally are: partial derivatives of one function, taken with respect to different variables.</p>
+      <p>
+    Delta, Gamma, Theta and Vega all come from one function. Each is a partial derivative of the option's value.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">⛰️</div>
       <h4>Gradient descent</h4>
-      <p>A later Numerical Methods lesson walks "downhill" to minimize a loss function — that walking direction is exactly the negative of the gradient vector built on this page.</p>
+      <p>
+    A later Numerical Methods lesson walks "downhill" to make an error as small as possible. The gradient shows the way.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">🔍</div>
       <h4>Convex optimization</h4>
-      <p>Checking whether a fitted model's optimum is genuinely a minimum (not a saddle point) is a Hessian-matrix question — this page builds the Hessian; a later lesson uses it to certify convexity.</p>
+      <p>
+    Is a fitted model's best point really a minimum? The Hessian answers that. A later lesson takes it further.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge amber">📐</div>
       <h4>The chain rule, multivariable version</h4>
-      <p>Itô's Lemma (built from the Taylor series covered in this curriculum's Calculus for Finance lesson) and portfolio-level risk aggregation both lean on the multivariable chain rule built here.</p>
+      <p>
+    Itô's Lemma and portfolio risk totals both use the chain rule for several inputs.
+  </p>
     </div>
   </div>
 
@@ -154,43 +163,26 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>The temperature in a room depends on where you stand — and on which direction you're asking about</h3>
     <p>
-      Picture a room where the temperature isn't the same everywhere — warmer
-      near the radiator, cooler near the window, and it also changes over the
-      course of the day. Temperature here is a function of more than one
-      thing at once: your position in the room (two coordinates, say east-west
-      and north-south) and the time of day. Ask "how fast is the temperature
-      changing?" and the honest answer is: it depends which direction you
-      mean. If you walk directly toward the radiator, it's rising quickly. If
-      you walk parallel to the wall, at the same distance from the radiator
-      the whole way, it might not change much at all. If you stand
-      completely still and just wait an hour, it might rise slowly as the
-      heating warms the whole room.
-    </p>
+    Picture a room that is warm near the radiator and cool near the window, and that changes through the day. How fast is the temperature changing? It depends what you do. Walk towards the radiator and it rises quickly. Walk along the wall, keeping the same distance from the radiator, and it may hardly change. Stand still for an hour and it may rise slowly as the heating works.
+  </p>
     <p>
-      A <strong>partial derivative</strong> answers one very specific version
-      of that question: "if I only let <em>one</em> of these variables
-      change — say, my east-west position — and freeze everything else
-      exactly where it is, how fast does the temperature change?" You get a
-      different answer for each variable you could have picked (east-west,
-      north-south, time-of-day), and each one is computed by the exact same
-      ordinary single-variable derivative rules already built in this
-      curriculum's calculus lesson — you're just temporarily treating every
-      other variable as if it were a fixed constant, not a variable at all.
-      The <strong>gradient</strong>, covered below, is what you get if you
-      stop asking about one direction at a time and instead ask "which single
-      direction, out of every possible direction I could walk, makes the
-      temperature rise the fastest?" — it turns out that question has one
-      clean answer, built directly from the partial derivatives.
-    </p>
+    A <strong>partial derivative</strong> answers one version of that question: if only <em>one</em> thing changes, say my east-west position, and everything else is frozen, how fast does the temperature change? You get a separate answer for each thing you could change. The <strong>gradient</strong> puts those answers together. It tells you which way to walk to make the temperature rise fastest.
+  </p>
   </div>
 
   <div class="tl-origin">
     <div class="tl-origin-label">How it reached trading</div>
     <h3>One price, many risks</h3>
     <div class="tl-origin-who">Partial derivatives as the Greeks · Black, Scholes &amp; Merton, 1973</div>
-    <p>An option's value depends on the underlying price, time, volatility and rates all at once. Before 1973 traders had no consistent way to say how much of a position's risk came from each source, or how to hedge one without disturbing the others.</p>
-    <p>The Black–Scholes–Merton model of 1973 is a partial differential equation, and its hedging argument holds the partial derivative with respect to the stock price, the delta, in shares against each option. As listed options grew from the Chicago Board Options Exchange's opening that year, options books came to be hedged and reported by these partials: delta, gamma, theta and vega, the "Greeks".</p>
-    <p>Today a risk report is a vector of partial derivatives (Greeks, DV01s by tenor, factor betas), and P&amp;L is explained by adding up their contributions. Model calibration and machine-learning training use the same object, the gradient, stepping parameters downhill on the error, a method first described by Cauchy in 1847.</p>
+    <p>
+    An option's value depends on price, time, volatility and rates all at once. Before 1973 traders had no consistent way to say how much of their risk came from each one, or how to hedge one without disturbing the others.
+  </p>
+    <p>
+    The Black–Scholes–Merton model of 1973 is an equation built from partial derivatives. To hedge, you hold shares against each option, and the number of shares is the partial derivative with respect to the stock price: the delta. The Chicago Board Options Exchange opened the same year. As listed options grew, options books came to be hedged and reported by these numbers: delta, gamma, theta and vega, the "Greeks".
+  </p>
+    <p>
+    Today a risk report is a list of partial derivatives, and daily profit and loss is explained by adding up what each one contributed. Fitting models and training machine-learning systems use the gradient too, stepping downhill on the error. Cauchy first described that method in 1847.
+  </p>
     <div class="tl-role">
       <div class="tl-role-stages">
         <span class="tl-role-stage">Data</span><span class="tl-role-stage on">Model</span><span class="tl-role-stage">Signal</span><span class="tl-role-stage">Test</span><span class="tl-role-stage on">Size &amp; risk</span><span class="tl-role-stage">Execute</span>
@@ -228,243 +220,108 @@
 
   <h3>Functions of several variables</h3>
   <p>
-    A function of several variables simply takes more than one input and
-    produces one output — written \(f(x, y)\) for two variables, or
-    \(f(x_1, x_2, \dots, x_n)\) for \(n\) of them. In finance, an option's
-    value is a function of the underlying price \(S\), time to expiry \(t\),
-    volatility \(\sigma\), and the interest rate \(r\), all at once:
-    \(V(S, t, \sigma, r)\). Nothing about the idea of "a function" changes —
-    it still just maps inputs to a single output — but the geometric picture
-    changes: instead of a curve in a flat 2-D plane, a two-variable function
-    is a <em>surface</em> in 3-D space (imagine the temperature example
-    above as a bumpy landscape, with height representing temperature).
+    A function of several variables takes more than one input and gives one output, such as \(f(x, y)\). An option's value is \(V(S, t, \sigma, r)\): underlying price \(S\), time \(t\), volatility \(\sigma\) and interest rate \(r\). With one input the graph is a curve. With two it is a <em>surface</em>, like a hilly landscape where the height is the output.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Imagine rating a dish not just on how sweet it is, but on sweet AND salty AND crunchy all at once — you need more than one number to describe it fully. A function of several variables is just a rule that looks at several things at the same time and gives back one answer, like a judge scoring a dish on every category together.</p>
-  </div>
 
   <h3>Partial derivatives — one variable at a time, everything else frozen</h3>
   <p>
-    The <strong>partial derivative</strong> of \(f(x, y)\) with respect to
-    \(x\), written \(\partial f/\partial x\), is defined exactly like the
-    ordinary single-variable derivative from the calculus lesson, except
-    \(y\) is held completely fixed while \(x\) is nudged:
+    The <strong>partial derivative</strong> of \(f(x, y)\) with respect to \(x\) is written \(\partial f/\partial x\). Nudge \(x\) by a tiny amount \(h\), keep \(y\) still, and see how much \(f\) changes for each unit of nudge. (\(\lim_{h \to 0}\) means "as the nudge shrinks towards zero".)
   </p>
   <div class="tl-math">
     \[ \frac{\partial f}{\partial x} = \lim_{h \to 0} \frac{f(x+h,\, y) - f(x,\, y)}{h} \qquad \text{(} y \text{ held fixed)} \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>∂f/∂x</code><span>"partial f, partial x" — the derivative with respect to x alone</span></div>
-    <div class="tl-eq-chip c2"><code>y held fixed</code><span>the entire trick — every other variable is temporarily treated as a constant</span></div>
-    <div class="tl-eq-chip c3"><code>lim h→0</code><span>the identical limit machinery from ordinary single-variable calculus</span></div>
-  </div>
+  
   <p>
-    Practically, this means: to compute \(\partial f/\partial x\), apply the
-    ordinary single-variable differentiation rules from the calculus lesson
-    to \(x\), treating every other letter in the expression (\(y\), \(t\),
-    \(\sigma\), whatever else appears) exactly as if it were a plain number
-    like 5 or \(\pi\) — because for the purposes of this one partial
-    derivative, it is being held constant. To get \(\partial f/\partial y\)
-    instead, do the same thing in reverse: differentiate with respect to
-    \(y\), and now treat \(x\) as the fixed constant. Nothing new needs to be
-    learned about differentiation itself — the entire new idea is
-    "differentiate one variable, freeze the rest."
+    In practice, use the ordinary rules from the calculus lesson on \(x\) and treat every other letter as a plain number, like 5. For \(\partial f/\partial y\), swap roles: \(y\) moves and \(x\) is the fixed number. The only new idea is the freezing.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Imagine baking cookies where both the oven temperature and the baking time change how done they get. A partial derivative answers one question at a time: "if I only turn up the temperature dial and leave the timer exactly where it is, how much more done do the cookies get?" You freeze everything except the one dial you're curious about.</p>
+    <p>
+    You are baking cookies. Both the oven temperature and the time change how done they get. A partial derivative asks about one dial at a time: "if I turn up the temperature and leave the timer alone, how much more done do they get?"
+  </p>
   </div>
 
   <h3>A first, deliberately simple example</h3>
   <p>
-    Take a two-asset portfolio whose value is a weighted sum of two asset
-    prices, \(V(S_1, S_2) = w_1 S_1 + w_2 S_2\), with fixed weights \(w_1\)
-    and \(w_2\). Differentiating with respect to \(S_1\), treating \(S_2\)
-    (and the constants \(w_1, w_2\)) as fixed:
+    A portfolio holds two assets with fixed weights: \(V(S_1, S_2) = w_1 S_1 + w_2 S_2\). Move only one price at a time:
   </p>
   <div class="tl-math">
     \[ \frac{\partial V}{\partial S_1} = w_1 \qquad \frac{\partial V}{\partial S_2} = w_2 \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c2"><code>∂V/∂S₁ = w₁</code><span>the w₂S₂ term vanishes entirely — it doesn't depend on S₁ at all</span></div>
-    <div class="tl-eq-chip c4"><code>∂V/∂S₂ = w₂</code><span>symmetric — the w₁S₁ term vanishes when differentiating with respect to S₂</span></div>
-  </div>
+  
   <p>
-    This is deliberately the simplest possible case: because \(V\) is
-    linear, the partial derivative with respect to each asset price is just
-    that asset's own weight, and the mechanics amount to noticing that the
-    <em>other</em> term in the sum doesn't involve the variable being
-    differentiated at all, so it contributes exactly zero. The point of
-    starting here is to see the "hold the other variable fixed" rule applied
-    in its most transparent form before moving to a case where the two
-    variables interact.
+    When only \(S_1\) moves, the term \(w_2 S_2\) does not change, so it adds nothing to the slope. All that is left is the weight \(w_1\).
   </p>
 
   <h3>A richer example: a dividend-paying asset's forward value</h3>
   <p>
-    Now take a function where the two variables genuinely interact:
-    \(V(S, t) = S\, e^{-\delta t}\) — the prepaid forward value (what you
-    pay today to receive one unit at time \(t\)) of an asset currently worth
-    \(S\), paying a continuous dividend yield \(\delta\): the dividends paid
-    before delivery are lost to you, so the longer the horizon \(t\), the
-    lower the value. Differentiate with respect to \(S\) first, holding
-    \(t\) (and the constant \(\delta\)) fixed — since \(e^{-\delta t}\)
-    doesn't involve \(S\) at all, it's just a fixed multiplying constant from
-    \(S\)'s point of view:
+    Now a case where the two inputs affect each other: \(V(S, t) = S\, e^{-\delta t}\). This is a prepaid forward: what you pay today to receive, at time \(t\), an asset now worth \(S\). The asset pays a steady dividend yield \(\delta\). You miss the dividends paid before delivery, so the longer the wait \(t\), the less you pay. The build-up above works out both slopes. Freeze \(t\), and \(e^{-\delta t}\) is a fixed number multiplying \(S\):
   </p>
   <div class="tl-math">
     \[ \frac{\partial V}{\partial S} = e^{-\delta t} \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>∂V/∂S</code><span>treats e^(−δt) as a fixed constant multiplying S</span></div>
-    <div class="tl-eq-chip c3"><code>e^(−δt)</code><span>the discount factor for lost dividends — a plain number once t is frozen</span></div>
-  </div>
+  
   <p>
-    Now differentiate with respect to \(t\) instead, holding \(S\) fixed —
-    here \(S\) is the fixed constant multiplying a function of \(t\), and the
-    ordinary chain rule for \(e^{-\delta t}\) (derivative of \(e^{ku}\) with
-    respect to \(u\) is \(k e^{ku}\), with \(k=-\delta\) here) applies:
+    Freeze \(S\) instead, and use the ordinary rule for an exponential (the slope of \(e^{ku}\) is \(k e^{ku}\), here with \(k=-\delta\)):
   </p>
   <div class="tl-math">
     \[ \frac{\partial V}{\partial t} = S \cdot (-\delta) e^{-\delta t} = -\delta S e^{-\delta t} \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c2"><code>∂V/∂t</code><span>treats S as a fixed constant multiplying a function of t</span></div>
-    <div class="tl-eq-chip c4"><code>−δSe^(−δt)</code><span>negative — the forward value falls as the horizon lengthens and more dividends are given up</span></div>
-  </div>
+  
   <p>
-    Two genuinely different numbers come out of differentiating the exact
-    same function — one measures sensitivity to the spot price, the other to
-    the passage of time — and each is computed by the identical mechanical
-    rule: differentiate with respect to the variable named, freeze
-    everything else. This is precisely the structure behind an option's
-    Delta (\(\partial V/\partial S\)) and Theta (\(\partial V/\partial t\)),
-    covered explicitly below.
+    One function, two different answers. The first says how the value responds to the spot price, the second how it responds to time. An option's Delta and Theta are the same two questions.
   </p>
 
   <h3>The gradient — every partial derivative, stacked into one vector</h3>
   <p>
-    For a function of several variables, stacking <em>all</em> of its
-    partial derivatives into a single vector gives the <strong>gradient</strong>,
-    written \(\nabla f\) (the symbol is called "nabla" or "del"):
+    Put <em>all</em> the partial derivatives in one list and you have the <strong>gradient</strong>, written \(\nabla f\) and read "grad f". With inputs \(x_1\) to \(x_n\):
   </p>
   <div class="tl-math">
     \[ \nabla f = \left( \frac{\partial f}{\partial x_1},\ \frac{\partial f}{\partial x_2},\ \dots,\ \frac{\partial f}{\partial x_n} \right) \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>∇f</code><span>"grad f" — the vector of every partial derivative</span></div>
-    <div class="tl-eq-chip c3"><code>(∂f/∂x₁, …, ∂f/∂xₙ)</code><span>one entry per input variable, each computed by freezing all the others</span></div>
-  </div>
+  
   <p>
-    The gradient is more than bookkeeping — it has a genuine geometric
-    meaning, directly answering the "which direction rises fastest?" question
-    from the temperature intuition above: <strong>the gradient vector points
-    in the direction the function increases fastest</strong>, and its length
-    (magnitude) tells you exactly how fast the function is increasing in that
-    best direction. Walking in the exact opposite direction, \(-\nabla f\),
-    is the direction the function <em>decreases</em> fastest — which is
-    precisely the "downhill" direction that gradient descent, a later
-    Numerical Methods lesson's core optimization algorithm, repeatedly steps
-    in to hunt for a minimum.
+    This list is also a direction. <strong>The gradient points the way the function rises fastest</strong>, and its length tells you how steep that climb is. The opposite direction, \(-\nabla f\), is the fastest way down. Gradient descent takes repeated steps that way to look for a minimum.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>If you're standing on a hill in the dark and want to find the fastest way to the top, the gradient is like a magic compass that always points in exactly the steepest uphill direction. Walk the opposite way it points, and you're headed downhill as fast as possible instead.</p>
-  </div>
-
-  <div class="tl-formula-parts">
-    <div class="tl-fp blue">
-      <div class="tl-fp-term">∂f/∂xᵢ</div>
-      <div class="tl-fp-name">One partial derivative</div>
-      <div class="tl-fp-desc">Sensitivity to variable i alone, every other variable frozen</div>
-    </div>
-    <div class="tl-fp green">
-      <div class="tl-fp-term">∇f</div>
-      <div class="tl-fp-name">The gradient</div>
-      <div class="tl-fp-desc">All partials stacked — points in the direction of steepest increase</div>
-    </div>
-    <div class="tl-fp amber">
-      <div class="tl-fp-term">−∇f</div>
-      <div class="tl-fp-name">Steepest descent</div>
-      <div class="tl-fp-desc">The opposite direction — what gradient descent walks along</div>
-    </div>
+    <p>
+    You are on a hill in the dark. The gradient is a compass that always points straight up the steepest slope. Turn round and you are heading down as fast as possible.
+  </p>
   </div>
 
   <h3>The Hessian — second partial derivatives, and checking convexity</h3>
   <p>
-    Just as the second derivative \(f''(x)\) of a single-variable function
-    measured curvature (the central idea of this curriculum's Calculus for Finance lesson), a
-    multivariable function has a whole grid of second partial derivatives —
-    one for every pair of variables, including differentiating with respect
-    to the same variable twice. Stacking all of them into a matrix gives the
-    <strong>Hessian</strong>, \(H\):
+    For one input, the second derivative \(f''(x)\) measures how much a curve bends. With several inputs there is a second derivative for every pair of variables. Put them in a grid and you have the <strong>Hessian</strong>, \(H\):
   </p>
   <div class="tl-math">
     \[ H = \begin{pmatrix} \dfrac{\partial^2 f}{\partial x^2} & \dfrac{\partial^2 f}{\partial x \partial y} \\[8pt] \dfrac{\partial^2 f}{\partial y \partial x} & \dfrac{\partial^2 f}{\partial y^2} \end{pmatrix} \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>∂²f/∂x²</code><span>curvature in the pure-x direction, y frozen throughout</span></div>
-    <div class="tl-eq-chip c2"><code>∂²f/∂x∂y</code><span>a "mixed" partial — how ∂f/∂x itself changes as y moves</span></div>
-    <div class="tl-eq-chip c4"><code>H</code><span>the Hessian — every second partial derivative, in one matrix</span></div>
-  </div>
+  
   <p>
-    Under mild smoothness conditions the two mixed partials are always equal
-    (\(\partial^2 f/\partial x\partial y = \partial^2 f/\partial y\partial x\)),
-    which is why the Hessian above is symmetric — the exact same property the
-    Deeper Foundations linear algebra lesson proved guarantees real
-    eigenvalues and perpendicular eigenvectors. That connection is not
-    decorative: the Hessian's eigenvalues are precisely what a later
-    Numerical Methods lesson's convex-optimization material checks to
-    certify whether a stationary point (where the gradient is zero) is a
-    genuine minimum, a maximum, or a saddle point — all-positive eigenvalues
-    mean every direction curves upward (a minimum), all-negative means every
-    direction curves downward (a maximum), and mixed signs mean a saddle:
-    curving up in some directions and down in others. If any eigenvalue is
-    exactly zero (and none has the opposite sign), this second-order test is
-    inconclusive and higher-order terms decide.
+    The top-left entry is the bend along \(x\), the bottom-right the bend along \(y\). The other two are "mixed": how the slope along one input changes as the other moves. For smooth functions the two mixed entries are equal, so the grid is symmetric. <br><br>The Hessian's main job is to check a flat spot, a point where the gradient is zero. You look at its <em>eigenvalues</em>, numbers that say how much the surface bends in its main directions. All positive: it curves up every way, so it is a minimum. All negative: a maximum. Mixed signs: a saddle, up in some directions and down in others. If one is exactly zero and none has the opposite sign to the rest, this test cannot decide.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>The Hessian is like checking a bowl from every angle to make sure it's really a bowl, and not secretly shaped like a horse saddle that dips down one way but curves up another. Just because a spot feels flat doesn't mean it's the bottom of a bowl — the Hessian is the tool that checks the shape all around it.</p>
+    <p>
+    A flat spot is not always the bottom of a bowl. It could be the middle of a horse saddle, which curves up one way and down the other. The Hessian checks the shape all the way round.
+  </p>
   </div>
 
   <h3>The multivariable chain rule</h3>
   <p>
-    The ordinary chain rule from the calculus lesson (differentiating a
-    function of a function) has a multivariable version needed whenever
-    several variables all depend, in turn, on some other underlying
-    variable — for instance, an option's value \(V(S, t)\) where \(S\) itself
-    might be modeled as changing with \(t\). If \(f\) depends on \(x\) and
-    \(y\), and both \(x\) and \(y\) depend on some variable \(u\), the total
-    rate of change of \(f\) with respect to \(u\) sums the contribution
-    through <em>each</em> path:
+    Sometimes one thing moves several inputs at once. Say \(f\) depends on \(x\) and \(y\), and both of those depend on \(u\). Turn the \(u\) dial and \(f\) changes through both. Add up the two effects:
   </p>
   <div class="tl-math">
     \[ \frac{df}{du} = \frac{\partial f}{\partial x}\frac{dx}{du} + \frac{\partial f}{\partial y}\frac{dy}{du} \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>(∂f/∂x)(dx/du)</code><span>the part of f's change coming through x</span></div>
-    <div class="tl-eq-chip c2"><code>(∂f/∂y)(dy/du)</code><span>the part of f's change coming through y</span></div>
-    <div class="tl-eq-chip c3"><code>sum both</code><span>every path a change can travel through gets added, not chosen between</span></div>
-  </div>
+  
   <p>
-    Read this as: if \(u\) nudges both \(x\) and \(y\), the total effect on
-    \(f\) is the sum of the effect flowing through the \(x\) channel and the
-    effect flowing through the \(y\) channel — you don't pick one path, you
-    add up every path's contribution. This exact rule, extended to a
-    randomly-moving \(x\), is the multivariable machinery Itô's Lemma (built
-    from the Taylor series covered in Calculus for Finance) builds on.
+    The first term is the part that comes through \(x\), the second the part that comes through \(y\). You add every path, never pick one. Itô's Lemma extends this rule to an \(x\) that moves at random.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Imagine turning one dial that's wired up to two different machines at once, and each machine changes your final score a bit. The total change in your score is just the change from machine one added to the change from machine two — you add up every path the wiggle traveled through, instead of picking just one.</p>
-  </div>
 
   <div class="tl-symbols"><table>
     <tr><td>\(f(x,y)\)</td><td>A function of two (or more) variables — an option value, a portfolio value, anything depending on more than one input.</td></tr>
@@ -496,7 +353,9 @@
       <circle cx="330" cy="176" r="5" style="fill:var(--text)"/>
       <text x="316" y="200" style="fill:var(--text);font-size:11px">(x₀,y₀)</text>
     </svg>
-    <div class="tl-chart-caption">The grid represents a surface \(f(x,y)\) — height is the function's value. Freezing \(y\) at some fixed value and only moving along \(x\) traces the amber slice curve; its ordinary slope at the marked point is \(\partial f/\partial x\). Freezing \(x\) instead and moving along \(y\) traces the green slice curve, with slope \(\partial f/\partial y\). Each partial derivative is nothing more exotic than an ordinary single-variable slope, read off one slice of the full surface.</div>
+    <div class="tl-chart-caption">
+    The height of the grid is the value of \(f(x,y)\). Freeze \(y\) and move along \(x\), and you trace the amber curve; its slope at the marked point is \(\partial f/\partial x\). Freeze \(x\) and move along \(y\), and you trace the green curve, with slope \(\partial f/\partial y\).
+  </div>
   </div>
 
   <div class="tl-box example">
@@ -508,18 +367,24 @@
         <div class="tl-step-num">1</div>
         <div class="tl-step-body">
           <h4>The trivial case — a linear two-asset portfolio</h4>
-          <p>\(V(S_1, S_2) = w_1 S_1 + w_2 S_2\), with weights \(w_1 = 0.6\), \(w_2 = 0.4\):</p>
+          <p>
+    \(V(S_1, S_2) = w_1 S_1 + w_2 S_2\), with \(w_1 = 0.6\) and \(w_2 = 0.4\):
+  </p>
           <div class="tl-math">
             \[ \frac{\partial V}{\partial S_1} = 0.6 \qquad \frac{\partial V}{\partial S_2} = 0.4 \]
           </div>
-          <p>Each partial derivative is simply that asset's fixed weight — a $1 move in \(S_1\) alone moves the portfolio by exactly \$0.60, regardless of \(S_2\)'s value, because the two terms don't interact at all in a linear sum.</p>
+          <p>
+    A $1 move in \(S_1\) alone moves the portfolio by \$0.60, whatever \(S_2\) is.
+  </p>
         </div>
       </div>
       <div class="tl-step">
         <div class="tl-step-num">2</div>
         <div class="tl-step-body">
           <h4>The richer case — a dividend-paying forward value</h4>
-          <p>\(V(S,t) = S e^{-\delta t}\), with \(S = \$100\), \(\delta = 0.03\) (a 3% continuous dividend yield), \(t = 2\) years:</p>
+          <p>
+    \(V(S,t) = S e^{-\delta t}\), with \(S = \$100\), a 3% dividend yield (\(\delta = 0.03\)) and \(t = 2\) years:
+  </p>
           <div class="tl-math">
             \[ \frac{\partial V}{\partial S} = e^{-\delta t} = e^{-0.03 \times 2} = e^{-0.06} \approx 0.9418 \]
           </div>
@@ -527,16 +392,8 @@
             \[ \frac{\partial V}{\partial t} = -\delta S e^{-\delta t} = -0.03 \times 100 \times 0.9418 \approx -2.825 \]
           </div>
           <p>
-            Read plainly: at \(S=100\), \(t=2\), a \$1 rise in the spot price
-            raises the forward value by about \$0.9418 (slightly less than
-            dollar-for-dollar, because two more years of dividends are still
-            being given up); holding the spot price fixed, each additional
-            year of horizon lowers the forward value by about \$2.825, as
-            one more year of dividends is foregone. Two completely different
-            numbers, from differentiating the exact same function with
-            respect to two different variables — the entire mechanical
-            content of this lesson, worked with real numbers.
-          </p>
+    A \$1 rise in the spot price raises the forward value by about \$0.94. It is a little less than \$1 because you miss two years of dividends. With the spot price held still, waiting longer lowers the value at a rate of about \$2.825 a year.
+  </p>
         </div>
       </div>
     </div>
@@ -564,12 +421,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>Both partial derivatives of \(V(S,t)=Se^{-\delta t}\), live</h3>
     <p>
-      Starts on the worked example's exact numbers, \(S=\$100\),
-      \(\delta=3\%\), \(t=2\) years. Edit any field and both partials —
-      \(\partial V/\partial S\) (spot's sensitivity, time frozen) and
-      \(\partial V/\partial t\) (time's sensitivity, spot frozen) —
-      recalculate instantly, alongside the forward value \(V\) itself.
-    </p>
+    Starts on the worked example. Change any box and the value \(V\) and both slopes update.
+  </p>
     <div class="tl-predict" data-answer="1" data-tol="0.02" data-unit="">
       <div class="tl-predict-q"><strong>Predict first.</strong> Shrink the horizon to nothing: set \(t = 0\), delivery today. What will \(\partial V/\partial S\) be? Lock in a guess, then type 0 into the time box below to check.</div>
       <div class="tl-predict-reveal"><p><strong>1.</strong> With \(t = 0\), \(e^{-\delta \times 0} = e^0 = 1\), so \(V = S\) and a \$1 rise in spot raises the value by exactly \$1: no dividends are given up. \(\partial V/\partial t\) becomes \(-0.03 \times 100 = -3.000\). Now set the dividend yield to 0 and watch \(\partial V/\partial t\) go to zero as well.</p></div>
@@ -603,45 +456,37 @@
     <div class="tl-box-label">Real-world trading scenario</div>
     <h3>The Greeks on a risk screen are partial derivatives, not four unrelated numbers</h3>
     <p>
-      An option's value is a function of several variables at once,
-      \(V(S, t, \sigma, r)\) — the underlying price, time to expiry,
-      volatility, and interest rate, in the notation the existing
-      Black-Scholes lesson in this curriculum already uses. Every "Greek"
-      quoted on a live option risk screen is, without exception, one partial
-      derivative of that single function, with respect to one of those
-      variables, everything else held fixed:
-    </p>
+    An option's value depends on several things at once: \(V(S, t, \sigma, r)\). Each "Greek" on a risk screen is a partial derivative of that one function, with everything else held still:
+  </p>
     <div class="tl-compare">
       <div class="tl-compare-card blue">
         <h4>Delta, \(\Delta = \partial V/\partial S\)</h4>
-        <p>Sensitivity to the underlying price alone — time, volatility, and rates frozen. Exactly the same partial-derivative mechanics as \(\partial V/\partial S\) in the dividend-forward worked example above.</p>
+        <p>
+    How much the value changes when only the underlying price moves. The same step as \(\partial V/\partial S\) in the worked example.
+  </p>
       </div>
       <div class="tl-compare-card green">
         <h4>Theta, \(\Theta = \partial V/\partial t\)</h4>
-        <p>Sensitivity to the passage of time alone — the spot price, volatility, and rates frozen. The exact same partial-derivative mechanics as \(\partial V/\partial t\) above, just applied to an option's value function instead of a forward value. (This sign convention takes \(t\) as calendar time; if \(t\) is time remaining to expiry, \(\Theta = -\partial V/\partial t\).)</p>
+        <p>
+    How much the value changes when only time passes. The same step as \(\partial V/\partial t\) above. (Here \(t\) is calendar time. If \(t\) means time left to expiry, \(\Theta = -\partial V/\partial t\).)
+  </p>
       </div>
       <div class="tl-compare-card amber">
         <h4>Vega, \(\text{Vega} = \partial V/\partial \sigma\)</h4>
-        <p>Sensitivity to volatility alone — spot, time, and rates frozen. Not usually written with a Greek letter (vega isn't actually one), but structurally identical: one more partial derivative of the same \(V\).</p>
+        <p>
+    How much the value changes when only volatility moves. Vega is not a real Greek letter, but it is the same kind of number.
+  </p>
       </div>
       <div class="tl-compare-card purple">
         <h4>Gamma, \(\Gamma = \partial^2 V/\partial S^2\)</h4>
-        <p>The curvature of \(V\) with respect to \(S\) — a second partial derivative, one diagonal entry of \(V\)'s Hessian with respect to its variables, exactly the second-order Taylor correction term covered in Calculus for Finance.</p>
+        <p>
+    How much the value curves as \(S\) moves: a <em>second</em> partial derivative, and one entry on the diagonal of the Hessian. It is the second-order Taylor term from Calculus for Finance.
+  </p>
       </div>
     </div>
     <p>
-      A trader reading "Delta 0.60, Gamma 0.04, Theta −0.03, Vega 0.12" off a
-      screen is reading four entries from the same gradient-and-Hessian
-      structure built on this page, evaluated at today's spot, today's time
-      remaining, and today's volatility — not four independent facts about
-      the option that happen to share a Greek-letter naming convention. This
-      is exactly why a full risk report can combine them into a single
-      multivariable Taylor approximation for how the option's value would
-      move under a joint shock to spot, time, and volatility at once — sum
-      each variable's own partial-derivative contribution, precisely the
-      structure the multivariable chain rule above describes for several
-      inputs moving together.
-    </p>
+    So "Delta 0.60, Gamma 0.04, Theta −0.03, Vega 0.12" is not four separate facts. It is four slopes and bends of one function, measured at today's price, time and volatility. That is why a risk report can combine them. To estimate what a move in price, time and volatility together does to the option, add up what each one contributes.
+  </p>
   </div>
 
   <!-- WB:foundation_multivariable_calculus:START -->
@@ -653,41 +498,40 @@
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-    Multivariable calculus is the load-bearing vocabulary behind three
-    distinct, common desk-level activities, each of which reuses the exact
-    same partial-derivative/gradient/Hessian machinery built above:
+    Trading desks use these tools in four common ways:
   </p>
   <div class="tl-icard-grid">
     <div class="tl-icard">
       <div class="tl-icon-badge blue">🇬🇷</div>
       <h4>Risk decomposition via the Greeks</h4>
-      <p>A derivatives book's total risk is reported as a set of partial derivatives (Delta, Gamma, Theta, Vega, Rho) with respect to each market input, precisely so a desk can see which single input is driving P&amp;L without repricing the whole book for every scenario.</p>
+      <p>
+    A desk reports its risk as Delta, Gamma, Theta, Vega and Rho (interest rates). It can then see which input is driving profit and loss without repricing the whole book.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">⛰️</div>
       <h4>Model fitting via gradient descent</h4>
-      <p>Fitting almost any statistical or machine-learning model reduces to minimizing some error function of many parameters at once — gradient descent repeatedly steps in the direction \(-\nabla f\) (built above) until the gradient is (near) zero.</p>
+      <p>
+    Fitting most statistical or machine-learning models means making an error as small as possible. Gradient descent keeps stepping along \(-\nabla f\) until the gradient is close to zero.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">🔍</div>
       <h4>Certifying a genuine optimum</h4>
-      <p>Once an optimizer reports a stationary point (gradient ≈ 0), checking the Hessian's eigenvalues there is standard practice to confirm it's actually a minimum, not a saddle point a naive gradient-only check would miss.</p>
+      <p>
+    When a fitting program stops at a flat spot, check the Hessian's eigenvalues there. They show whether it is a minimum or a saddle.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge amber">📊</div>
       <h4>Scenario and stress-testing grids</h4>
-      <p>A "what happens if spot moves 2% <em>and</em> volatility jumps 5 points" question is a multivariable question by construction — answered with the multivariable chain rule/Taylor structure, summing each input's own partial contribution.</p>
+      <p>
+    "What if spot moves 2% <em>and</em> volatility jumps 5 points?" involves two inputs, so you add up each one's contribution.
+  </p>
     </div>
   </div>
   <p>
-    The habit worth internalizing from real practice: whenever a model or a
-    risk report has more than one input, the honest first question is
-    "sensitivity with respect to <em>which</em> variable, holding <em>what</em>
-    else fixed?" — a single unqualified word like "sensitivity" or "risk" is
-    ambiguous the moment more than one variable is in play, and a partial
-    derivative is precisely the tool that removes that ambiguity by making
-    the "holding what else fixed" part of the question explicit rather than
-    implied.
+    A useful habit: when someone says "sensitivity", ask "to <em>which</em> input, holding <em>what</em> else still?" With more than one input, the word is unclear until you know both.
   </p>
 
   <div class="tl-box pitfall">
@@ -695,45 +539,17 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where this goes wrong in practice</h3>
     <p>
-      <strong>Treating one Greek in isolation when the market moves several
-      things at once.</strong> Delta alone describes a move in spot with time
-      and volatility held perfectly still — but a real market move almost
-      never holds those other variables still. A large spot move is often
-      accompanied by a volatility move too (in either direction, depending on
-      the market), and reading Delta alone as "the" answer to "what will this
-      option do" quietly assumes an all-else-equal condition that may not
-      hold at all.
-    </p>
+    <strong>Reading one Greek alone when several things move.</strong> Delta describes a move in spot with time and volatility held still. In real markets a big move in spot often comes with a move in volatility too, so Delta alone may not tell you what the option will do.
+  </p>
     <p>
-      <strong>Forgetting that a stationary gradient doesn't guarantee a
-      minimum.</strong> \(\nabla f = 0\) only says the function is flat in
-      every direction at that point — it could be a genuine minimum, a
-      maximum, or a saddle point (curving up in some directions, down in
-      others). The Hessian's eigenvalues are what actually distinguish these
-      cases; stopping an optimizer the moment the gradient is small, without
-      checking the Hessian, can silently report a saddle point as if it were
-      a solved minimum.
-    </p>
+    <strong>Thinking a zero gradient means a minimum.</strong> \(\nabla f = 0\) only says the function is flat at that point. It could be a minimum, a maximum or a saddle. If you skip the Hessian check, you may report a saddle as the answer.
+  </p>
     <p>
-      <strong>Mixing up which variables are held fixed.</strong> The entire
-      meaning of a partial derivative depends on exactly which other
-      variables are frozen — \(\partial V/\partial S\) computed with
-      volatility held constant is a genuinely different number from a
-      "sensitivity to spot" computed while also letting an implied-volatility
-      surface shift with spot (a real, common practitioner adjustment called
-      a "sticky" convention). Quoting a partial derivative without being
-      explicit about what's held fixed is a common source of confusion when
-      comparing numbers from two different models or desks.
-    </p>
+    <strong>Not saying what is held still.</strong> \(\partial V/\partial S\) with volatility frozen is not the same number as a sensitivity that lets implied volatility shift with spot (a common adjustment, called a "sticky" convention). This often causes confusion when two desks or models compare numbers.
+  </p>
     <p>
-      <strong>Confusing a mixed partial derivative's symmetry with a claim
-      about causation.</strong> \(\partial^2 f/\partial x \partial y =
-      \partial^2 f/\partial y \partial x\) is a mathematical fact about how a
-      smooth function's curvature works, not a statement that changes in
-      \(x\) and \(y\) cause each other symmetrically in the real world — it's
-      purely a property of the function \(f\) being differentiated, not of
-      whatever real-world quantities \(x\) and \(y\) happen to represent.
-    </p>
+    <strong>Reading cause into a mixed partial.</strong> \(\partial^2 f/\partial x \partial y = \partial^2 f/\partial y \partial x\) is a fact about smooth functions. It does not say that \(x\) and \(y\) cause each other to move in the real world.
+  </p>
   </div>
 
   <div class="tl-drill">
@@ -752,13 +568,27 @@
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>A partial derivative is an ordinary derivative with everything else frozen.</strong> \(\partial f/\partial x\) applies the exact same single-variable rules from the calculus lesson, treating every other variable as a fixed constant.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The gradient stacks every partial derivative into one vector.</strong> \(\nabla f\) points in the direction the function increases fastest — the negative of that direction is what gradient descent walks along.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The Hessian is the multivariable version of curvature.</strong> Its eigenvalues distinguish a genuine minimum from a maximum or a saddle point at a stationary point — a direct forward-pointer to convex optimization.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The option Greeks are literally partial derivatives.</strong> Delta, Theta, and Vega are first partial derivatives of the option value with respect to spot, time, and volatility; Gamma is a second partial derivative — not four separate special ideas.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The worked forward-value example shows two different partials of one function.</strong> \(\partial V/\partial S \approx 0.9418\) and \(\partial V/\partial t \approx -2.825\) for the same \(V(S,t)=Se^{-\delta t}\) — the mechanics only ever differ in which variable is frozen.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>A stationary gradient alone doesn't certify a minimum.</strong> \(\nabla f = 0\) is consistent with a minimum, a maximum, or a saddle point — the Hessian is what tells them apart.</span></div>
-    <div class="tl-takeaway blue"><span class="tl-takeaway-icon">ℹ</span><span><strong>The Greeks are partial derivatives.</strong> Since Black–Scholes–Merton (1973), options books are hedged and reported by delta, gamma, theta and vega: one sensitivity per input, from one value function.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>A partial derivative is an ordinary slope with everything else frozen.</strong> The rules are the ones you already know.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>The gradient lists all the partial derivatives.</strong> \(\nabla f\) points the way the function rises fastest; gradient descent goes the other way.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>The Hessian measures curvature.</strong> At a flat spot, its eigenvalues separate a minimum from a maximum or a saddle.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>The Greeks are partial derivatives of one function.</strong> Delta, Theta and Vega are first derivatives; Gamma is a second.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>One function, two slopes.</strong> For \(V=Se^{-\delta t}\) the worked example gave \(0.9418\) for spot and \(-2.825\) for time.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>A zero gradient does not prove a minimum.</strong> Check the Hessian.</span>
+  </div>
+    <div class="tl-takeaway blue">
+    <span class="tl-takeaway-icon">ℹ</span><span><strong>Options books are run by the Greeks.</strong> Since Black–Scholes–Merton (1973), each input has had its own sensitivity, all from one value function.</span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 05</span></div>
@@ -766,84 +596,49 @@
   <details class="tl-quiz">
     <summary>Q1. In plain language, what is the difference between an ordinary derivative \(f'(x)\) and a partial derivative \(\partial f/\partial x\)?</summary>
     <div class="tl-answer">
-      An ordinary derivative applies to a function of a single variable — there is
-      nothing else to hold fixed, because there is nothing else. A partial
-      derivative applies to a function of several variables, and the entire
-      extra idea is that every variable other than the one you're
-      differentiating with respect to is held completely constant while you
-      compute it. Mechanically, once the other variables are frozen, the
-      actual differentiation step uses the identical rules as ordinary,
-      single-variable calculus — the only new concept is the freezing.
-    </div>
+    An ordinary derivative is for a function with one input, so there is nothing else to hold still. A partial derivative is for a function with several inputs: you hold all the others constant and change one. Once they are frozen, the rules are the same.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. Why does the gradient \(\nabla f\) point in the direction of steepest increase, rather than, say, the direction of the largest single partial derivative?</summary>
     <div class="tl-answer">
-      The gradient combines every partial derivative into a single vector,
-      and it can be shown (via the multivariable chain rule applied along an
-      arbitrary direction) that the rate of increase of \(f\) along any given
-      direction equals the gradient's length times the cosine of the angle
-      between that direction and the gradient — which is maximized exactly
-      when the direction chosen lines up with the gradient itself (cosine of
-      zero degrees is 1, the largest possible value). No single partial
-      derivative alone captures this, because a partial derivative only
-      reports the rate of change along one specific coordinate axis, not
-      along every possible diagonal direction in between.
-    </div>
+    A partial derivative only tells you the slope along one axis, but you can also walk diagonally. The slope in any direction equals the gradient's length times the cosine of the angle between that direction and the gradient. A cosine is largest, at 1, when the angle is zero. So the steepest climb is along the gradient itself.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. For \(V(S,t) = Se^{-\delta t}\), why is \(\partial V/\partial t\) negative while \(\partial V/\partial S\) is positive?</summary>
     <div class="tl-answer">
-      \(\partial V/\partial S = e^{-\delta t}\) is always positive (it's an
-      exponential of a real number), meaning the forward value always rises
-      when the spot price rises, holding time fixed — an intuitive result,
-      since the forward value is directly proportional to the spot price.
-      \(\partial V/\partial t = -\delta S e^{-\delta t}\) carries a minus
-      sign because a longer horizon means more dividend payments are given up
-      before delivery, which continually erodes the forward value relative
-      to simply holding the spot price itself — holding \(S\) fixed, letting
-      \(t\) grow makes the discount factor \(e^{-\delta t}\) shrink, so the
-      forward value shrinks too.
-    </div>
+    \(\partial V/\partial S = e^{-\delta t}\) is always positive: if the spot price rises, so does the forward value. \(\partial V/\partial t = -\delta S e^{-\delta t}\) has a minus sign because a longer wait means more missed dividends. With \(S\) held still, that lowers the value.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. Why is it accurate to say an option's Gamma is "a second partial derivative" rather than just "a second derivative"?</summary>
     <div class="tl-answer">
-      Because the option's value function \(V(S,t,\sigma,r)\) depends on
-      several variables at once, and Gamma specifically measures curvature
-      with respect to just one of them — the underlying price \(S\) — while
-      time, volatility, and rates are all held fixed throughout. Calling it
-      simply "a second derivative" would drop that essential detail about
-      which variable is being varied and which are frozen; "partial" is the
-      word that carries exactly that information, distinguishing Gamma
-      (\(\partial^2V/\partial S^2\)) from, say, a hypothetical
-      volatility-curvature term (\(\partial^2V/\partial\sigma^2\)), which is
-      a different, less commonly quoted quantity entirely.
-    </div>
+    An option's value depends on several inputs, \(V(S,t,\sigma,r)\). Gamma, \(\partial^2V/\partial S^2\), measures the bend with respect to the price \(S\) only, with time, volatility and rates frozen. "Partial" is the word that tells you so. The bend with respect to volatility, \(\partial^2V/\partial\sigma^2\), is a different number.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. An optimizer reports that it found a point where the gradient of a loss function is (numerically) zero. Is this enough to conclude the point is a minimum? What else would you check?</summary>
     <div class="tl-answer">
-      No — a zero gradient only means the function is momentarily flat in
-      every direction at that point; it is equally consistent with a genuine
-      minimum, a maximum, or a saddle point (curving upward in some
-      directions and downward in others). To tell these apart, check the
-      Hessian matrix's eigenvalues at that point: all-positive eigenvalues
-      indicate a genuine minimum (every direction curves upward), all-negative
-      indicate a maximum, and a mix of signs indicates a saddle point; a zero eigenvalue
-      (with no opposite sign) leaves the test inconclusive —
-      exactly the check a later Numerical Methods lesson's convex-optimization
-      material formalizes.
-    </div>
+    No. A zero gradient only means the function is flat there. It could be a minimum, a maximum or a saddle. Check the Hessian's eigenvalues: all positive means a minimum, all negative a maximum, mixed signs a saddle. If one is zero and none has the opposite sign to the rest, the test cannot decide.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>James Stewart, <em>Multivariable Calculus</em>, Cengage Learning (any recent edition) — the standard textbook covering partial derivatives, gradients, and the Hessian in full generality and rigor, well beyond what this lesson needs.</li>
-    <li>Gilbert Strang, <em>Calculus</em> (freely available MIT OpenCourseWare materials) — includes an accessible treatment of the gradient as "direction of steepest ascent," built on the same geometric intuition used in this lesson.</li>
-    <li>John C. Hull, <em>Options, Futures, and Other Derivatives</em>, Pearson (any recent edition) — the standard derivatives-pricing textbook; its treatment of the Greeks as sensitivities is the direct financial application of the partial-derivative machinery built here.</li>
-    <li>Stephen Boyd &amp; Lieven Vandenberghe, <em>Convex Optimization</em>, Cambridge University Press, 2004 (freely available from the authors) — the standard reference for using the gradient and Hessian to characterize and solve optimization problems, the direct continuation of this lesson's forward-pointers.</li>
+    <li>
+    James Stewart, <em>Multivariable Calculus</em>, Cengage Learning (any recent edition): the standard textbook, going well beyond this lesson.
+  </li>
+    <li>
+    Gilbert Strang, <em>Calculus</em> (free from MIT OpenCourseWare): a readable account of the gradient as the steepest way up.
+  </li>
+    <li>
+    John C. Hull, <em>Options, Futures, and Other Derivatives</em>, Pearson (any recent edition): the standard derivatives textbook, with the Greeks explained as sensitivities.
+  </li>
+    <li>
+    Stephen Boyd &amp; Lieven Vandenberghe, <em>Convex Optimization</em>, Cambridge University Press, 2004 (free from the authors): how the gradient and Hessian are used to solve optimisation problems.
+  </li>
   </ul>
   </details>
 

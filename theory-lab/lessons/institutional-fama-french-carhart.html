@@ -17,18 +17,19 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Factor Models 2 of 5</div>
   <h1 class="tl-title">Fama-French &amp; Carhart: Beyond the Single Factor</h1>
-  <p class="tl-dek">CAPM's single market beta leaves two stubborn, replicated anomalies unexplained: small stocks outperform what their beta predicts, and so do cheap ("value") stocks. Fama and French's fix wasn't a better beta — it was two more zero-cost long-short portfolios added as regressors, and Carhart later bolted on a third for momentum.</p>
+  <p class="tl-dek">
+    CAPM's single beta leaves two well-known patterns unexplained: small stocks and cheap ("value") stocks both earn more than their beta predicts. Fama and French did not look for a better beta. They added two more factors, each one a long-short portfolio. Carhart later added a third, for momentum.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT<!-- DESK:START --> — no literal SMB/HML/UMD factor exists anywhere in this repo; the closest real analog, forge/xsect.py's cross-sectional FX momentum/reversion basket, is genuinely built and walk-forward tested, and its honest result is a null<!-- DESK:END --></span>
-    <span>~30 min read</span>
+    <span>~20 min read</span>
     <span>Prereqs: <a href="institutional-capm.html">CAPM: The Single-Factor Baseline</a>, <a href="interest-rate-parity.html">Interest Rate Parity — Covered vs. Uncovered</a></span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
   <div class="tl-callout">
-    <strong>Prefer pictures to prose?</strong> Try the <a href="institutional-fama-french-carhart-micro.html">Visual Guide</a> — the same ground covered here, broken into short interactive slides.
+    <strong>Prefer pictures to prose?</strong> Try the <a href="institutional-fama-french-carhart-micro.html">Visual Guide</a>: the same ground in short interactive slides.
   </div>
   <!-- CLASS:START -->
   <div class="tl-callout tl-class-callout">
@@ -38,13 +39,27 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>CAPM leaves two robust, decades-replicated anomalies on the table: small-cap stocks earn more than their market beta predicts (the <strong>size effect</strong>), and high book-to-market "value" stocks earn more than theirs (the <strong>value effect</strong>). Fama &amp; French (1993) respond not by fixing beta, but by adding two more explanatory regressors — <strong>SMB</strong> and <strong>HML</strong> — each one itself a zero-cost, long-short "factor-mimicking portfolio."</li>
-      <li>The three-factor model: \(R_i - R_f = \alpha + \beta_{MKT}(R_m-R_f) + \beta_{SMB}\,SMB + \beta_{HML}\,HML + \varepsilon\). SMB and HML aren't abstractions — they're built by a specific, mechanical double sort into six value-weighted portfolios, rebalanced annually with a deliberate lag against look-ahead bias.</li>
-      <li>Carhart (1997) adds a fourth factor, <strong>UMD/MOM</strong> — past-12-month winners minus losers, skipping the most recent month — because momentum is a genuinely different, persistent continuation anomaly that value and size don't capture, and is empirically <em>negatively</em> correlated with HML, making it a diversifying addition rather than a redundant one.</li>
-      <li>Fama &amp; French (2015) extend to five factors, adding <strong>RMW</strong> (profitability) and <strong>CMA</strong> (investment), motivated by a dividend-discount-model argument tying expected profitability and investment directly to expected returns. It's the modern academic standard, though 3- and 4-factor versions still get quoted constantly in practice.</li>
-      <li><strong>The FX carry trade, covered in this curriculum's own Interest Rate Parity lesson, is this same story wearing a currency-market costume</strong>: a systematic long-short bet (high-yield currencies vs. low-yield funding currencies) that has paid a persistent average premium, is compensated for a well-documented crash risk, and has direct, published academic analogs to HML, UMD, and even MKT itself in currency markets.</li>
-      <!-- DESK:START --><li>This repo has no literal Fama-French implementation — but <code>forge/xsect.py</code> builds and walk-forward tests a genuine cross-sectional long-short FX momentum/reversion basket. Its honest result: a null, OOS t = 0.44, that doesn't even clear its own shuffled-score noise floor.</li><!-- DESK:END -->
-      <li><strong>How it reached trading:</strong> Fama-French (1992–93) and Carhart (1997) turned size, value and momentum into tradable factors, and regressing returns on them is now the standard test of whether a manager or strategy has alpha.</li>
+      <li>
+    CAPM misses two patterns: the <strong>size effect</strong> and the <strong>value effect</strong>. Fama &amp; French (1993) add a factor for each, <strong>SMB</strong> (small minus big) and <strong>HML</strong> (high minus low book-to-market).
+  </li>
+      <li>
+    Both are real portfolios, built by sorting stocks into six groups and rebalancing once a year on data that was already public.
+  </li>
+      <li>
+    Carhart (1997) adds <strong>UMD</strong>, also called MOM: the past year's winners minus its losers, skipping the latest month. It has at times moved against HML, so it adds something new.
+  </li>
+      <li>
+    Fama &amp; French (2015) add profitability (<strong>RMW</strong>) and investment (<strong>CMA</strong>). The 3- and 4-factor versions are still widely used.
+  </li>
+      <li>
+    <strong>The FX carry trade is the same idea in currencies</strong>: long high-yield, short low-yield, with a persistent average premium and a well-documented crash risk.
+  </li>
+      <!-- DESK:START --><li>
+    This repo has no Fama-French model, but <code>forge/xsect.py</code> tests a long-short FX momentum/reversion basket. The result is a null: OOS t = 0.44, inside its own shuffled-score noise.
+  </li><!-- DESK:END -->
+      <li>
+    <strong>How it reached trading:</strong> regressing returns on these factors is now the standard test of whether a manager or strategy has alpha.
+  </li>
     </ul>
   </div>
 
@@ -108,39 +123,10 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    <a href="institutional-capm.html">CAPM: The Single-Factor Baseline</a>
-    makes one claim about what drives expected return: exposure to the
-    market, and nothing else. That claim is elegant, and it is
-    empirically incomplete in a specific, well-documented way. Sort stocks
-    by market capitalization and, decade after decade, in market after
-    market, the smallest stocks earn more than CAPM's own beta says they
-    should — a market-cap effect a single beta simply doesn't have room to
-    describe. Sort stocks instead by book value relative to market value
-    and the same thing happens again: stocks priced cheaply relative to
-    their book value ("value" stocks) outperform their CAPM-predicted
-    return, while richly priced "growth" stocks underperform theirs. Both
-    patterns survive controlling for beta. Both are far too large and far
-    too persistent to wave away as noise.
+    <a href="institutional-capm.html">CAPM</a> says one thing drives expected return: exposure to the market. The data shows more. Sort stocks by company size and the smallest have earned more than their beta says they should. Sort them by book value against market value and the same happens: cheap "value" stocks beat their CAPM prediction, and expensive "growth" stocks fall short of theirs. Both patterns remain after you allow for beta, across many decades and markets.
   </p>
   <p>
-    Fama and French's 1993 answer is worth sitting with because of what it
-    is <em>not</em>. It is not a claim that CAPM's logic is wrong, and it
-    is not an attempt to build a better estimate of market beta. It is an
-    admission that one factor is not enough to describe the cross-section
-    of expected returns, followed by the most direct fix imaginable:
-    measure the size effect and the value effect directly, as their own
-    zero-cost long-short portfolios, and add them to the regression as two
-    more explanatory variables sitting right next to the market factor.
-    Carhart (1997) later found a third pattern CAPM and the three-factor
-    model both still missed — price momentum — and bolted on a fourth
-    factor the same way. This lesson builds all of it: what SMB, HML, and
-    UMD actually are, exactly how they get constructed from real portfolio
-    sorts (not just symbolically defined), why momentum needed its own
-    factor rather than folding into value, and — the most distinctive
-    piece of this particular lesson — the explicit, well-documented mapping
-    between this entire equity-factor story and the FX carry trade this
-    curriculum's own <a href="interest-rate-parity.html">Interest Rate
-    Parity</a> lesson already walked through.
+    Fama and French's 1993 answer was direct. Measure the size effect and the value effect as portfolios, and add them to the regression next to the market. Carhart (1997) did the same for momentum. This lesson shows how those portfolios are built and why momentum needed its own. It then shows that the FX carry trade, from the <a href="interest-rate-parity.html">Interest Rate Parity</a> lesson, is a factor of the same kind.
   </p>
 
   <div class="tl-box intuition">
@@ -148,38 +134,26 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>A factor is just a strategy, measured, then handed to a regression</h3>
     <p>
-      CAPM's market factor, \(R_m - R_f\), is itself a strategy: buy the
-      whole market, fund it at the risk-free rate, and measure what that
-      round trip returns each period. SMB and HML are built exactly the
-      same way — they are strategies first, factors second. SMB is
-      literally the return of "go long a diversified basket of small
-      stocks, short a diversified basket of large stocks, every period."
-      HML is literally "go long cheap (high book-to-market) stocks, short
-      expensive (low book-to-market) stocks." Neither is an abstract
-      statistical construct dreamed up to make a regression fit better —
-      each is a real, tradeable, self-financing portfolio whose return
-      history is published monthly and has been since 1993.
-    </p>
+    CAPM's market factor, \(R_m - R_f\), is itself a strategy: buy the whole market with money borrowed at the risk-free rate, and record the return. SMB and HML work the same way. SMB is the return from holding a spread of small stocks and shorting a spread of large ones. HML is the return from holding cheap stocks and shorting expensive ones. They are portfolios with a published monthly return history, not statistical inventions.
+  </p>
     <p>
-      Once you have that return history, using it as a regressor is no
-      different from using the market factor as one: does this particular
-      stock's return move with the small-minus-big spread? With the
-      cheap-minus-expensive spread? A stock with a large positive loading
-      on SMB behaves, in part, like a small-cap stock — regardless of
-      whether it technically is one — and a large positive loading on HML
-      means it behaves, in part, like a value stock. The whole apparatus
-      is "build a portfolio that isolates one specific pattern, then ask
-      every other asset how much of that pattern it secretly contains."
-    </p>
+    Once you have that history, you can ask any stock: do you move with the small-minus-big spread? A stock with a large positive loading on SMB behaves partly like a small company, whether or not it is one. "Loading" just means how strongly it moves with the factor. A large positive loading on HML means it behaves partly like a value stock.
+  </p>
   </div>
 
   <div class="tl-origin">
     <div class="tl-origin-label">How it reached trading</div>
     <h3>Was it skill, or just small caps and value?</h3>
     <div class="tl-origin-who">Factor attribution · Fama &amp; French 1992–93, Carhart 1997 → the standard performance yardstick</div>
-    <p>Under CAPM, a fund that loaded up on small or cheap stocks showed a positive alpha and looked skilled, because beta alone missed the size and value premia. Investors had no agreed way to separate genuine stock-picking from simply holding a known style.</p>
-    <p>Fama &amp; French's 1992 paper showed beta explained little of the cross-section once size and book-to-market were included; their 1993 paper turned those into tradable long-short factors, SMB and HML. Carhart (1997) added momentum and found that most apparent persistence in mutual-fund performance came from the factors and costs, not skill. Dimensional Fund Advisors, which worked with Fama and French, built its funds around these premia, and Kenneth French publishes the factor returns free online.</p>
-    <p>Today regressing a fund or strategy on the three or four factors is the standard first check in manager selection and performance attribution, and the same factors are packaged as "smart beta" and factor ETFs.</p>
+    <p>
+    Under CAPM, a fund full of small or cheap stocks showed a positive alpha and looked skilled, because beta alone missed the size and value effects. Investors had no agreed way to tell stock-picking from a known style.
+  </p>
+    <p>
+    Fama &amp; French (1992) showed that beta explained little once size and book-to-market were included, and in 1993 they built SMB and HML. Carhart (1997) added momentum. He found that most of the apparent persistence in mutual-fund performance came from the factors and costs, not skill. Dimensional Fund Advisors, which worked with Fama and French, built its funds around these premia. Kenneth French publishes the factor returns free online.
+  </p>
+    <p>
+    Today this regression is the standard first check when choosing a manager. The same factors are sold as "smart beta" and factor ETFs.
+  </p>
     <div class="tl-role">
       <div class="tl-role-stages"><span class="tl-role-stage">Data</span><span class="tl-role-stage on">Model</span><span class="tl-role-stage">Signal</span><span class="tl-role-stage on">Test</span><span class="tl-role-stage">Size &amp; risk</span><span class="tl-role-stage">Execute</span></div>
       <dl>
@@ -213,114 +187,74 @@
     </div>
   </div>
   <p>
-    The Fama-French three-factor regression extends CAPM's single-factor
-    regression by adding exactly two more terms on the right-hand side:
+    The build-up above adds one term at a time. Each term is a loading (\(\beta\)) times that factor's return. Alpha, \(\alpha\), is whatever average return the factors do not explain, and \(\varepsilon\) is noise.
   </p>
-  <div class="tl-math">\[ R_i - R_f = \alpha + \beta_{MKT}(R_m - R_f) + \beta_{SMB}\,SMB + \beta_{HML}\,HML + \varepsilon \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>R_i − R_f</code><span>asset i's excess return over the risk-free rate — the thing being explained</span></div>
-    <div class="tl-eq-chip c2"><code>β_MKT(R_m−R_f)</code><span>the CAPM term, carried over unchanged — exposure to the broad market's excess return</span></div>
-    <div class="tl-eq-chip c3"><code>β_SMB·SMB</code><span>exposure to the size factor's own return, times how much of that pattern this asset carries</span></div>
-    <div class="tl-eq-chip c4"><code>β_HML·HML</code><span>exposure to the value factor's own return, likewise scaled by this asset's own loading</span></div>
-  </div>
-  <div class="tl-formula-parts">
-    <div class="tl-fp blue">
-      <div class="tl-fp-term">α</div>
-      <div class="tl-fp-name">Alpha</div>
-      <div class="tl-fp-desc">Return this asset earns that none of the three factors explain — the object of an active manager's entire pitch</div>
-    </div>
-    <div class="tl-fp green">
-      <div class="tl-fp-term">SMB</div>
-      <div class="tl-fp-name">Small Minus Big</div>
-      <div class="tl-fp-desc">Return of a small-cap portfolio minus a large-cap portfolio — the size factor's own realized return each period</div>
-    </div>
-    <div class="tl-fp amber">
-      <div class="tl-fp-term">HML</div>
-      <div class="tl-fp-name">High Minus Low</div>
-      <div class="tl-fp-desc">Return of a high book-to-market ("value") portfolio minus a low book-to-market ("growth") portfolio</div>
-    </div>
-  </div>
+
   <p>
-    Precisely: <strong>SMB</strong> (Small Minus Big) is the realized
-    return, each period, of a portfolio long small-market-capitalization
-    stocks and short large-market-capitalization stocks, sized so the
-    position is self-financing (a genuine zero-cost long-short spread, not
-    a directional long-only tilt). <strong>HML</strong> (High Minus Low) is
-    the realized return of a portfolio long stocks with a
-    <em>high</em> book-to-market ratio — book value of equity divided by
-    market value of equity, so a high ratio means the market is pricing
-    the company cheaply relative to its accounting book value, the classic
-    "value" signature — and short stocks with a <em>low</em> book-to-market
-    ratio, the "growth" stocks the market prices richly relative to book.
-    Both are month-by-month return series in their own right, published
-    and updated continuously, exactly like a market index's own return
-    series.
+    <strong>SMB</strong> (Small Minus Big) is long small companies and short large ones. <strong>HML</strong> (High Minus Low) is long stocks with a <em>high</em> book-to-market ratio and short those with a <em>low</em> one. Book-to-market is the company's accounting value divided by its market value, so a high ratio means the stock is cheap ("value") and a low one means it is expensive ("growth"). In both, the short side pays for the long side.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Imagine two extra thermometers next to the one CAPM already gives you. The first thermometer measures "how much better are small companies doing than big companies right now" — that's SMB. The second measures "how much better are cheap companies doing than expensive companies right now" — that's HML. Instead of guessing whether a specific stock is secretly small-company-flavored or cheap-company-flavored, you just check how much its own returns wiggle in sync with each thermometer. A stock that wiggles a lot with the "small" thermometer gets a big β_SMB, whether or not it's technically a small company.</p>
+    <p>
+    Imagine two extra thermometers beside CAPM's one. The first shows how much better small companies are doing than big ones. That is SMB. The second shows how much better cheap companies are doing than expensive ones. That is HML. A stock that moves a lot with the "small" thermometer gets a big β_SMB, even if it isn't a small company.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>How the factor portfolios are actually built</h2>
   <p>
-    It is easy to treat SMB and HML as if they were simply "the size
-    effect" and "the value effect" in the abstract. They are not
-    abstractions — they are the output of a specific, mechanical
-    construction procedure, and the details of that procedure matter
-    enough that skipping them is skipping the actual content of the model.
-    Fama and French's original recipe, still the standard:
+    SMB and HML come from a fixed recipe. This is Fama and French's original, still the standard:
   </p>
   <div class="tl-steps">
     <div class="tl-step">
       <div class="tl-step-num">1</div>
       <div class="tl-step-body">
         <h4>Independently sort on two dimensions</h4>
-        <p>Every stock in the universe gets sorted twice, independently: once into 2 <strong>size</strong> buckets by a simple median split (Small / Big), and once into 3 <strong>book-to-market</strong> buckets using a 30/40/30 split (Low / Neutral / High). "Independently" matters — a stock's size bucket has no influence on which B/M bucket it lands in, or vice versa.</p>
+        <p>
+    Sort every stock twice. Split by <strong>size</strong> at the median into Small and Big. Separately, split by <strong>book-to-market</strong> (B/M) 30/40/30 into Low, Neutral and High. The two sorts do not affect each other.
+  </p>
       </div>
     </div>
     <div class="tl-step">
       <div class="tl-step-num">2</div>
       <div class="tl-step-body">
         <h4>Intersect into six portfolios</h4>
-        <p>The two independent sorts intersect into 6 portfolios: Small/Low, Small/Neutral, Small/High, Big/Low, Big/Neutral, Big/High. Each is <strong>value-weighted</strong> internally (larger holdings within the bucket count for more), exactly like a standard market-cap-weighted index would weight its own constituents.</p>
+        <p>
+    Crossing the two sorts gives six portfolios: Small/Low, Small/Neutral, Small/High, Big/Low, Big/Neutral and Big/High. Each is <strong>value-weighted</strong>, so bigger companies count for more, as in a normal index.
+  </p>
       </div>
     </div>
     <div class="tl-step">
       <div class="tl-step-num">3</div>
       <div class="tl-step-body">
         <h4>SMB — average the three small, minus the average of the three big</h4>
-        <p>\(SMB = \tfrac{1}{3}(\text{Small/Low}+\text{Small/Neutral}+\text{Small/High}) - \tfrac{1}{3}(\text{Big/Low}+\text{Big/Neutral}+\text{Big/High})\) — averaging across all three B/M buckets on each side is what makes this a clean size spread, purged of any value/growth tilt riding along with it.</p>
+        <p>
+    \(SMB = \tfrac{1}{3}(\text{Small/Low}+\text{Small/Neutral}+\text{Small/High}) - \tfrac{1}{3}(\text{Big/Low}+\text{Big/Neutral}+\text{Big/High})\). Using all three B/M groups on each side keeps a value or growth tilt out of the size factor.
+  </p>
       </div>
     </div>
     <div class="tl-step">
       <div class="tl-step-num">4</div>
       <div class="tl-step-body">
         <h4>HML — average the two high, minus the average of the two low</h4>
-        <p>\(HML = \tfrac{1}{2}(\text{Small/High}+\text{Big/High}) - \tfrac{1}{2}(\text{Small/Low}+\text{Big/Low})\) — averaging across both size buckets on each side likewise purges any size tilt from what's meant to be a clean value spread. The middle "Neutral" B/M bucket is deliberately left out of HML entirely.</p>
+        <p>
+    \(HML = \tfrac{1}{2}(\text{Small/High}+\text{Big/High}) - \tfrac{1}{2}(\text{Small/Low}+\text{Big/Low})\). Using both size groups on each side keeps a size tilt out of the value factor. The Neutral group is left out.
+  </p>
       </div>
     </div>
     <div class="tl-step">
       <div class="tl-step-num">5</div>
       <div class="tl-step-body">
         <h4>Rebalance annually, with a deliberate lag</h4>
-        <p>Portfolios are rebalanced once a year (each June, in the original construction), using accounting book-value data with a built-in lag — book equity is taken from the prior fiscal year-end, not the most recent one — specifically so that no portfolio is ever formed using accounting information that would not genuinely have been public and knowable at the time.</p>
+        <p>
+    Portfolios are rebuilt once a year, each June in the original. Book value comes from the prior fiscal year-end, not the latest one, so no portfolio uses numbers that were not yet public.
+  </p>
       </div>
     </div>
   </div>
   <p>
-    That lag is not a minor implementation footnote; it is the exact same
-    discipline this curriculum's own
-    <a href="feature-engineering-leakage-reproducibility.html">Feature
-    Engineering, Leakage &amp; Reproducibility</a> lesson calls
-    point-in-time computability — a feature (here, "which B/M bucket does
-    this stock belong in") must be built only from information that had
-    genuinely already been published at the moment the portfolio is
-    formed. A B/M sort built using book value the market couldn't have
-    known yet is, structurally, the identical look-ahead-bias failure that
-    lesson names directly: a signal quietly reaching forward into
-    information from its own future.
+    That delay matters. A sort based on book values nobody could have seen yet would be look-ahead bias: a test that peeks at the future. The <a href="feature-engineering-leakage-reproducibility.html">Feature Engineering, Leakage &amp; Reproducibility</a> lesson covers this rule.
   </p>
 
   <div class="tl-chart">
@@ -371,13 +305,8 @@
       </defs>
     </svg>
     <div class="tl-chart-caption">
-      Two independent sorts (size, then book-to-market) intersect into six
-      value-weighted portfolios. SMB averages across book-to-market
-      (rows), so it isolates a clean size spread; HML averages across size
-      (columns, excluding Neutral), so it isolates a clean value spread —
-      each factor purged of the other dimension's tilt by construction,
-      not by regression.
-    </div>
+    Two separate sorts cross to make six value-weighted portfolios. SMB is the Small row's average minus the Big row's. HML is the High column's average minus the Low column's, with Neutral left out.
+  </div>
   </div>
 
   <div class="tl-box scenario">
@@ -385,23 +314,8 @@
     <div class="tl-box-label">Real-world trading scenario</div>
     <h3>A quant desk evaluates a "small-cap value" manager's alpha claim</h3>
     <p>
-      A fund manager pitches a track record of beating the S&amp;P 500 by
-      3 percentage points a year, framed as stock-picking skill. Running
-      the manager's monthly returns through a single-factor CAPM
-      regression against the market alone might well show a large,
-      statistically significant alpha — because CAPM has no other
-      variable available to absorb the fact that the fund happens to hold
-      small, cheap stocks as a structural, disclosed tilt, not a
-      security-by-security bet. Running the identical return series
-      through the three-factor regression instead often tells a very
-      different story: large, significant loadings on SMB and HML, and an
-      alpha that shrinks toward zero, or even turns negative, once those
-      two factors are given somewhere to go. The manager wasn't
-      necessarily picking better stocks — the fund was simply, structurally,
-      long the same size and value tilts SMB and HML already measure, and
-      any diversified investor could buy that same tilt directly and far
-      more cheaply than paying an active manager's fee for it.
-    </p>
+    A manager says they beat the S&amp;P 500 by 3 percentage points a year through stock-picking. A CAPM regression might well show a large alpha, because CAPM has nowhere else to put the fact that the fund holds small, cheap stocks. Run the three-factor regression and the story often changes: large loadings on SMB and HML, and an alpha that shrinks towards zero or even turns negative. The fund may simply hold the size and value tilts, which an investor could buy directly for a much lower fee.
+  </p>
   </div>
 
   <!-- WB:institutional_fama_french_carhart:START -->
@@ -413,183 +327,44 @@
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>Carhart's fourth factor — momentum earns its own line</h2>
   <p>
-    Carhart (1997), studying mutual fund performance persistence, found
-    that a fourth pattern survived even after controlling for market, size,
-    and value exposure: stocks that had performed well over the trailing
-    12 months kept performing well for a while longer, and stocks that had
-    performed poorly kept performing poorly — a continuation effect,
-    <strong>momentum</strong>, entirely distinct from the mean-reverting
-    logic value investing runs on. His fix follows the identical recipe as
-    Fama-French: build a fourth zero-cost long-short portfolio,
-    <strong>UMD</strong> (Up Minus Down, also written <strong>MOM</strong>),
-    and add it as a fourth regressor.
-  </p>
-  <div class="tl-math">\[ R_i - R_f = \alpha + \beta_{MKT}(R_m-R_f) + \beta_{SMB}\,SMB + \beta_{HML}\,HML + \beta_{UMD}\,UMD + \varepsilon \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c4"><code>β_UMD·UMD</code><span>the new term — exposure to a portfolio long past winners, short past losers</span></div>
-  </div>
-  <p>
-    <strong>UMD's own construction, precisely.</strong> Each period, rank
-    stocks by their return over the trailing 12 months — but
-    <em>skipping</em> the most recent month, i.e. using months \(t{-}12\)
-    through \(t{-}2\), not \(t{-}12\) through \(t{-}1\). That one-month
-    skip is deliberate, not an arbitrary implementation detail: it exists
-    specifically to avoid contaminating the momentum signal with
-    short-term reversal — a separate, well-documented pattern in which a
-    stock's return in the immediately preceding month tends to partially
-    reverse over the following month, for reasons unrelated to the
-    multi-month continuation momentum is trying to isolate. Go long the
-    winners (typically the top decile), short the losers (the bottom
-    decile), and UMD's realized return each period is exactly that
-    long-short spread.
-  </p>
-  <p>
-    <strong>Why this needed its own factor, and couldn't just fold into
-    HML.</strong> Momentum is not a slower or noisier version of the value
-    effect — it is a genuinely separate anomaly with its own distinct
-    behavioral or risk-based explanation (continuation from underreaction
-    to news, herding, or a slow diffusion of information, depending on
-    which literature is consulted), and empirically it moves largely
-    independently of, and at times directly <em>against</em>, value. In
-    some periods and some samples, value and momentum have shown a
-    <strong>negative</strong> correlation with each other — a stock
-    screening as attractively cheap (high HML exposure) has, in some
-    stretches, tended to be a recent loser (negative UMD exposure), and
-    vice versa. That negative correlation is not a flaw in either factor;
-    it is precisely what makes holding both together valuable from a
-    diversification standpoint — two factors that don't move in lockstep
-    combine into a smoother combined exposure than either alone, the same
-    logic that makes a two-asset portfolio's variance benefit from low or
-    negative covariance between its holdings.
+    Carhart (1997) was studying whether good mutual funds stay good. He found one more pattern after allowing for market, size and value. Stocks that had done well over the past 12 months tended to keep doing well for a while, and poor ones kept doing poorly. This is <strong>momentum</strong>. He used the same recipe: a long-short portfolio called <strong>UMD</strong> (Up Minus Down, also written <strong>MOM</strong>), added as a fourth factor.
   </p>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Value investing is "buy things that got cheap and wait for them to bounce back." Momentum is almost the opposite instinct: "buy things that are already going up, because they tend to keep going up for a while." Those are genuinely different bets, and sometimes they even disagree — a stock can look cheap (a value buy signal) while it's still falling (a momentum sell signal). Carhart's point was: don't force momentum to squeeze into the value factor's box. Give it its own line item, because it's telling you something value and size genuinely can't.</p>
-  </div>
+  <p>
+    <strong>How UMD is built.</strong> Rank stocks by their return over the past 12 months, <em>skipping</em> the latest one: months \(t{-}12\) to \(t{-}2\). The skip avoids short-term reversal, a separate pattern in which last month's move tends to partly undo itself. Then go long the winners (typically the top tenth) and short the losers (the bottom tenth).
+  </p>
+  <p>
+    <strong>Why it isn't just part of HML.</strong> Value buys what has become cheap. Momentum buys what has been rising. The usual explanations for momentum are different too, such as investors reacting slowly to news, or herding. In some periods the two have had a <strong>negative</strong> correlation: a cheap stock was often a recent loser. That makes them useful together, because two factors that don't move in step give a smoother combined return than either alone.
+  </p>
 
   <div class="tl-section-mark"><span>Section 05</span></div>
   <h2>The five-factor extension, briefly</h2>
   <p>
-    Fama &amp; French (2015) extended their own model again, adding two
-    more factors motivated by a dividend-discount-model argument rather
-    than a purely empirical anomaly hunt: if a stock's price is the
-    present value of its expected future cash flows, then — holding
-    everything else fixed — a firm expected to be more <em>profitable</em>
-    should command a higher expected return, and a firm expected to
-    <em>invest</em> more aggressively (all else equal) should command a
-    lower one, since aggressive investment today competes with cash that
-    would otherwise be paid out or compounded at the discount rate. That
-    logic motivates two more zero-cost long-short portfolios, built by the
-    same double-sort recipe as SMB and HML:
+    Fama &amp; French (2015) added two more factors, this time starting from theory. A stock's price is the value today of its expected future cash flows. So, all else equal, a more <em>profitable</em> firm should have a higher expected return. A firm that <em>invests</em> more heavily should have a lower one, because that cash could otherwise be paid out.
   </p>
-  <div class="tl-math">\[ R_i - R_f = \alpha + \beta_{MKT}(R_m-R_f) + \beta_{SMB}\,SMB + \beta_{HML}\,HML + \beta_{RMW}\,RMW + \beta_{CMA}\,CMA + \varepsilon \]</div>
-  <div class="tl-formula-parts">
-    <div class="tl-fp purple">
-      <div class="tl-fp-term">RMW</div>
-      <div class="tl-fp-name">Robust Minus Weak</div>
-      <div class="tl-fp-desc">Return of a portfolio long high-operating-profitability firms, short low-profitability firms</div>
-    </div>
-    <div class="tl-fp purple">
-      <div class="tl-fp-term">CMA</div>
-      <div class="tl-fp-name">Conservative Minus Aggressive</div>
-      <div class="tl-fp-desc">Return of a portfolio long low-investment ("conservative") firms, short high-investment ("aggressive") firms</div>
-    </div>
-  </div>
+
   <p>
-    The five-factor model is the modern academic standard, and momentum
-    (UMD) is notably <em>not</em> one of its five — Fama and French have
-    argued momentum sits somewhat apart methodologically from the other
-    four, which is part of why Carhart's four-factor model and Fama-French's
-    own three-factor model both remain in routine practical use alongside
-    the newer five-factor version, chosen based on context rather than one
-    being a strict, universally-agreed replacement for the others. This
-    lesson does not derive the five-factor model's own empirical
-    motivation in the same depth as the three- and four-factor cases above
-    — the mechanical recipe is the same double-sort logic already covered
-    in full, applied to two new characteristics.
+    This gives <strong>RMW</strong> (Robust Minus Weak: high-profitability firms minus low) and <strong>CMA</strong> (Conservative Minus Aggressive: low-investment firms minus high). Both are built with the same kind of double sort. The five-factor model is the modern academic standard. It leaves momentum out, since Fama and French see it as somewhat different from the others. The three- and four-factor models are still in routine use too.
   </p>
 
   <div class="tl-section-mark"><span>Section 06</span></div>
   <h2>The FX analogy: this curriculum already taught you a factor model</h2>
   <p>
-    This is the piece of this lesson worth reading twice. This
-    curriculum's own <a href="interest-rate-parity.html">Interest Rate
-    Parity — Covered vs. Uncovered</a> lesson spent an entire lesson on
-    the forward premium puzzle: uncovered interest rate parity predicts
-    that a higher-yielding currency should depreciate, on average, by
-    roughly its rate advantage — and Fama (1984) found the opposite sign,
-    repeatedly, across decades and currency pairs. The FX carry trade —
-    long high-yielding currencies, short low-yielding ("funding")
-    currencies — exists <em>because</em> that prediction fails. That is
-    not a vaguely similar story to Fama-French. It is the identical
-    structure: a real, published, longstanding academic finding that a
-    specific systematic long-short portfolio earns a persistent average
-    return that a simpler baseline model doesn't explain, formalized as
-    its own tradeable, zero-cost factor.
+    The <a href="interest-rate-parity.html">Interest Rate Parity</a> lesson covered a similar puzzle. Uncovered interest rate parity (UIP) says a higher-yielding currency should fall, on average, by about its rate advantage. Fama (1984) found the opposite sign. The carry trade, long high-yielding currencies and short low-yielding ones, exists <em>because</em> that prediction fails. The structure is the same as Fama-French: a long-short portfolio earns a persistent average return that a simple model does not explain, so researchers give it a name and treat it as a factor.
   </p>
   <div class="tl-compare">
     <div class="tl-compare-card blue">
       <h4>Equity factors → currency factors, mapped directly</h4>
       <p>
-        <strong>MKT → the "dollar factor."</strong> The average return
-        across a broad basket of currency pairs against the US dollar
-        plays a role structurally similar to the equity market factor —
-        a broad, common exposure every individual currency pair carries
-        some loading on. <strong>HML → the FX carry factor.</strong> Long
-        high-interest-rate currencies, short low-interest-rate currencies
-        — this is precisely HML's risk-premium logic transplanted:
-        compensation for bearing some form of risk (debated in the
-        literature between crash risk and consumption risk — see Lustig
-        &amp; Verdelhan (2007) on currency risk premia and consumption
-        growth risk), not a mispricing to be arbitraged away. <strong>UMD
-        → FX momentum, directly</strong>, not just by analogy: Menkhoff,
-        Sarno, Schmeling &amp; Schrimpf (2012) document a genuine,
-        published currency momentum factor built the same way UMD is —
-        rank currencies by trailing return, go long the winners, short the
-        losers. A separate, real-exchange-rate-based FX "value" factor is
-        documented too, completing the mapping.
-      </p>
+    <strong>MKT → the "dollar factor":</strong> the average return of a broad basket of currencies against the dollar. <strong>HML → carry:</strong> long high-rate currencies, short low-rate ones. Its premium is read as pay for risk, though researchers debate which risk: crashes, or consumption (Lustig &amp; Verdelhan, 2007). <strong>UMD → FX momentum:</strong> Menkhoff, Sarno, Schmeling &amp; Schrimpf (2012) document a currency momentum factor built the same way, by ranking on past return. An FX "value" factor, based on real exchange rates, is documented too.
+  </p>
     </div>
     <div class="tl-compare-card purple">
       <h4>Where the analogy is exact, and where it isn't</h4>
       <p>
-        The construction logic is identical: rank a universe on some
-        characteristic, go long one end and short the other, measure the
-        spread's own return, and treat that return series as a factor
-        other assets can be regressed against. What differs is the
-        underlying economic story for <em>why</em> each spread earns a
-        premium — HML's value premium is debated as distress risk or
-        behavioral mispricing of growth expectations; the FX carry
-        factor's premium is debated as compensation for crash risk (the
-        Interest Rate Parity lesson's own AUD/JPY unwind scenario is
-        exactly that crash risk realizing) or global consumption risk.
-        Different debates, same underlying methodological move: a
-        systematic long-short spread, formalized as a factor, is not the
-        same claim as "a free lunch."
-      </p>
+    The method is the same: rank, go long one end, short the other, and track the spread. The reason each one pays is different, and still debated. For HML the candidates are distress risk or investors misjudging growth. For carry they are crash risk, as in the AUD/JPY unwind in the Interest Rate Parity lesson, or global consumption risk. A named factor is not a free lunch.
+  </p>
     </div>
-  </div>
-
-  <div class="tl-solid amber">
-    <strong>A UIP "failure" and a Fama-French anomaly are the same kind of
-    finding, not a coincidence of vocabulary.</strong> Both are cases where
-    a simple baseline model (CAPM; UIP) makes a clean prediction, a
-    specific systematic long-short portfolio earns a return that
-    prediction doesn't explain, and the honest response in both literatures
-    has been to formalize that portfolio as its own priced factor rather
-    than either dismiss the anomaly or claim it's risk-free. The carry
-    trade being short a fat left tail (this curriculum's own
-    <a href="interest-rate-parity.html">Interest Rate Parity</a> lesson's
-    31 July 2024 AUD/JPY scenario) is the FX-market version of exactly the
-    same warning value investors have heard for decades: a persistent
-    factor premium is compensation for something, and "the model doesn't
-    explain it yet" is not the same claim as "it's free."
-  </div>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Stock-market researchers noticed that "buy cheap stocks, short expensive ones" made steady extra money that a simple model couldn't explain, so they named that strategy HML and started tracking it like its own asset. Currency researchers noticed the exact same thing happening with interest rates: "buy high-interest currencies, short low-interest currencies" made steady extra money a simple model (UIP) said shouldn't exist. Different market, same discovery, same fix: give the strategy a name, track its own return, and admit it's a real, separate ingredient in what drives returns — one that gets paid, in both cases, for a real risk that occasionally bites hard.</p>
   </div>
 
   <!-- DESK:START --><div class="tl-box pitfall">
@@ -597,37 +372,11 @@
     <div class="tl-box-label">What this repo's own factor construction actually shows</div>
     <h3>A real, walk-forward-tested FX cross-sectional factor attempt — and its honest null result</h3>
     <p>
-      This is not a hypothetical extension of the analogy above — this
-      repo genuinely contains the same methodological move, applied and
-      tested. <code>forge/xsect.py</code> builds a cross-sectional
-      long-short basket across a 26-instrument FX (and gold) universe:
-      rank every instrument by its own signed distance from that week's
-      opening price (in ATR units), go long one end of the ranking and
-      short the other, and — critically — the module offers
-      <strong>both a "momentum" sign (follow the leaders) and a
-      "reversion" sign (fade the extremes)</strong> as pre-registered,
-      walk-forward-selected alternatives, exactly the same non-overlapping,
-      cost-net, shuffled-null-tested discipline this curriculum's research
-      process demands. Separately, <code>forge/yield_basket.py</code>
-      builds a genuine interest-rate-differential cross-sectional basket
-      on top of the live YieldSpreadBot engine's own rate-differential
-      z-scores — a real, if not-yet-run (it is blocked on FRED API
-      access), rate-differential-based FX cross-sectional signal.
-    </p>
+    This repo has tried the same move. <code>forge/xsect.py</code> ranks 26 instruments (FX and gold) by their signed distance from the week's open, in ATR units. It goes long one end and short the other. It offers <strong>both a "momentum" sign and a "reversion" sign</strong> as pre-registered, walk-forward-selected alternatives, net of costs and tested against shuffled scores. Separately, <code>forge/yield_basket.py</code> builds a basket from the YieldSpreadBot's rate-differential z-scores. It has not been run, because it is blocked on FRED API access.
+  </p>
     <p>
-      The honest result, walk-forward tested across 6 folds over 10 years
-      and the full 26-instrument universe: <strong>OOS n = 987, mean
-      +0.0081, t = 0.44, hit rate 51.0%</strong> — and a shuffled-score
-      null test (permuting which instrument's score gets used to rank,
-      separately on each date) produced t-statistics ranging from −2.05 to
-      +1.68, a <em>wider</em> range than the real result. The real
-      strategy's t-stat does not clear its own null's noise floor. This is
-      exactly the discipline the FX analogy above is not license to skip:
-      a documented, published academic factor (FX momentum, FX carry)
-      existing in the broader literature is a completely different claim
-      from a specific signal, built and tested on this repo's own data,
-      clearing an honest out-of-sample bar. Here, it didn't.
-    </p>
+    The result, over 6 walk-forward folds, 10 years and all 26 instruments: <strong>OOS n = 987, mean +0.0081, t = 0.44, hit rate 51.0%</strong>. Shuffling which instrument got which score gave t-statistics from −2.05 to +1.68, a <em>wider</em> range than the real result. So it does not clear its own noise. A published factor existing in the literature is one claim. A specific signal passing an honest test on this repo's data is another. Here, it didn't.
+  </p>
   </div>
   <div class="tl-desktool">🛠 On the desk: <a href="../../system-fx-momentum.html">P5 · FX Cross-Sectional Momentum</a> backtests the FX cousin of UMD: rank seven USD pairs by N-day momentum, go long the top and short the bottom, and see what the factor portfolio itself earns.</div><!-- DESK:END -->
 
@@ -638,46 +387,20 @@
     <div class="tl-box-label">Worked example</div>
     <h3>The same stock, predicted by CAPM alone vs. by the four-factor model</h3>
     <p>
-      Consider a small-cap value stock, Stock Q, over one period in which
-      the market's excess return \((R_m - R_f)\) was 2.0%, SMB was 1.5%,
-      HML was 1.0%, and UMD was 0.5% — all illustrative, made-up figures
-      for one toy period, not fitted to real data.
-    </p>
+    Take a small value stock, Stock Q, over one period. The market's excess return \((R_m - R_f)\) was 2.0%, SMB 1.5%, HML 1.0% and UMD 0.5%. All the numbers are made up.
+  </p>
     <p>
-      <strong>What CAPM alone would predict.</strong> Suppose a
-      single-factor CAPM regression (the previous lesson's own method) on
-      Stock Q's return history estimates its market beta at
-      \(\beta_{CAPM} = 1.30\) — plausibly higher than its "true" multi-factor
-      market loading, since a single-factor regression has nowhere else to
-      put the part of Stock Q's return that actually comes from its size
-      and value tilts, and that omitted-variable effect tends to load onto
-      the only beta available. CAPM's predicted excess return is just:
-    </p>
+    <strong>CAPM alone.</strong> Suppose a CAPM regression gives Stock Q a beta of \(\beta_{CAPM} = 1.30\). That is plausibly too high. With no size or value term, part of those effects gets pushed into the only beta there is. The prediction is:
+  </p>
     <div class="tl-math">\[ \hat{R}_{CAPM} = \beta_{CAPM}\,(R_m-R_f) = 1.30 \times 2.0\% = 2.60\% \]</div>
     <p>
-      <strong>What the four-factor model predicts.</strong> Now suppose the
-      four-factor regression, with SMB and HML given somewhere to absorb
-      Stock Q's size and value tilt, estimates a smaller market loading
-      \(\beta_{MKT}=1.10\), alongside \(\beta_{SMB}=0.80\) (a meaningful
-      small-cap tilt), \(\beta_{HML}=0.60\) (a meaningful value tilt),
-      \(\beta_{UMD}=-0.10\) (a small negative momentum loading — consistent
-      with the value/momentum diversification discussed above), and a
-      small residual alpha \(\alpha = 0.30\%\):
-    </p>
+    <strong>The four-factor model.</strong> With SMB and HML in place, the market loading falls to \(\beta_{MKT}=1.10\). The others are \(\beta_{SMB}=0.80\) (a clear small-company tilt), \(\beta_{HML}=0.60\) (a clear value tilt) and \(\beta_{UMD}=-0.10\) (slightly against momentum), with \(\alpha = 0.30\%\):
+  </p>
     <div class="tl-math">\[ \hat{R}_{4F} = 0.30\% + 1.10(2.0\%) + 0.80(1.5\%) + 0.60(1.0\%) + (-0.10)(0.5\%) \]</div>
     <div class="tl-math">\[ = 0.30\% + 2.20\% + 1.20\% + 0.60\% - 0.05\% = 4.25\% \]</div>
     <p>
-      <strong>Compare both to what actually happened.</strong> Suppose
-      Stock Q's actual realized excess return that period was
-      <strong>4.10%</strong>. CAPM alone predicted 2.60% — an error of
-      1.50 percentage points, under-predicting badly. The four-factor
-      model predicted 4.25% — an error of just 0.15 percentage points.
-      Nothing here is a live fitted model; it is a constructed illustration
-      of the mechanism the whole lesson describes: the extra factors don't
-      change the underlying return that occurred, they change how much of
-      that return a model can actually explain rather than leave sitting
-      unexplained in a single, overloaded beta.
-    </p>
+    <strong>What happened.</strong> Stock Q's excess return was <strong>4.10%</strong>. CAPM predicted 2.60%, a miss of 1.50 points. The four-factor model predicted 4.25%, a miss of 0.15 points. The extra factors don't change what happened. They explain more of it.
+  </p>
   </div>
 
   <div class="tl-box example">
@@ -685,11 +408,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>Recompute the four-factor predicted return, live</h3>
     <p>
-      Starts on the worked example's exact numbers. Edit any loading or
-      any factor return and the predicted excess return recalculates
-      instantly from \(\hat{R} = \alpha + \beta_{MKT}\,MKT + \beta_{SMB}\,SMB
-      + \beta_{HML}\,HML + \beta_{UMD}\,UMD\).
-    </p>
+    Starts on the worked example. Edit any loading or factor return and the prediction \(\hat{R} = \alpha + \beta_{MKT}\,MKT + \beta_{SMB}\,SMB + \beta_{HML}\,HML + \beta_{UMD}\,UMD\) updates.
+  </p>
     <div class="tl-predict" data-answer="3.65" data-tol="0.05" data-unit="%">
       <div class="tl-predict-q"><strong>Predict first.</strong> The worked example predicts 4.25%. Suppose Stock Q had no value tilt at all: set \(\beta_{HML}\) to 0 and leave everything else alone. What is the predicted excess return now? Lock in a guess, then type 0 into the \(\beta_{HML}\) field below to check it.</div>
       <div class="tl-predict-reveal"><p><strong>3.65%.</strong> The value term was \(0.60 \times 1.0\% = 0.60\) points, so removing it gives \(4.25 - 0.60 = 3.65\%\). Every term is just loading times factor return, so each factor's contribution can be switched on and off on its own. Now try putting \(\beta_{HML}\) back to 0.60 and HML itself at −2.0, a bad month for value: the prediction drops to 2.45%.</p></div>
@@ -762,32 +482,10 @@
   <div class="tl-section-mark"><span>Section 08</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-    Multi-factor regressions are the standard tool for performance
-    attribution: given a manager's or a strategy's monthly return series,
-    regress it on MKT, SMB, HML (and UMD, and possibly RMW/CMA), and read
-    the resulting betas as a style profile — how much size tilt, value
-    tilt, and momentum tilt the strategy structurally carries — with
-    whatever alpha survives being the only part of the return actually
-    attributable to something the factors don't already explain. This is
-    exactly the mechanism the quant-desk scenario above walks through, and
-    it's routine due-diligence practice at allocators and fund-of-funds:
-    separating "this manager has genuine skill" from "this manager is
-    quietly just long a well-known, cheaply-replicable factor tilt" is one
-    of the most common uses of this entire model family in institutional
-    practice.
+    The main use is judging performance. Regress a manager's monthly returns on MKT, SMB, HML and usually UMD. The betas show the style: how much size, value and momentum the strategy carries. Whatever alpha is left is the only part the factors don't explain. Investors who choose funds do this routinely, to separate skill from a tilt that is cheap to copy.
   </p>
   <p>
-    Factor investing as a product category — "smart beta" ETFs targeting
-    value, size, quality, or momentum tilts directly and cheaply — is a
-    direct commercial descendant of this research: if SMB, HML, and UMD
-    are genuinely tradeable, persistent premia, a fund can be built to
-    harvest them systematically without claiming any stock-picking skill
-    at all, at a fraction of an active manager's fee. The FX-market
-    equivalent is exactly the systematic carry and momentum overlay
-    strategies described in the Interest Rate Parity lesson's own
-    "How practitioners actually use this" section — long-short baskets
-    across many currency pairs, explicitly built to harvest a documented
-    factor premium rather than to bet on any single pair's direction.
+    "Smart beta" ETFs come from the same research. They sell a value, size, quality or momentum tilt directly, at a fraction of an active fee and with no claim to stock-picking. The FX versions are carry and momentum overlays: long-short baskets across many currency pairs that aim to collect a factor premium, not to call one pair's direction.
   </p>
 
   <div class="tl-box pitfall">
@@ -795,52 +493,17 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where multi-factor models get misread</h3>
     <p>
-      <strong>Treating a factor premium as a free lunch.</strong> SMB, HML,
-      UMD, and the FX carry and momentum factors alike are all
-      <em>risk-based or behaviorally-based</em> explanations for a
-      persistent average return, not riskless arbitrage. Value stocks can
-      underperform for years at a stretch (as they conspicuously did
-      through much of the 2010s); the FX carry trade can give back years
-      of accumulated gain in two weeks, as the Interest Rate Parity
-      lesson's own AUD/JPY scenario shows in detail. A factor's long-run
-      average premium and its single-period realized return are not the
-      same promise.
-    </p>
+    <strong>Treating a premium as free money.</strong> These average returns are explained by risk or by investor behaviour. They are not riskless. Value lagged for years through much of the 2010s. Carry can give back years of gains in two weeks. The long-run average is no promise about the next period.
+  </p>
     <p>
-      <strong>Confusing "explained by known factors" with "no real skill."</strong>
-      A large alpha shrinking toward zero once SMB/HML/UMD are added
-      doesn't necessarily mean the manager did nothing useful — a manager
-      who correctly, deliberately, and persistently tilted toward small
-      value stocks over decades made a real, differentiated, structural
-      bet. What it does mean is that bet is now cheaply replicable, which
-      changes what fee it's reasonable to pay for accessing it — not
-      whether the historical return was real.
-    </p>
+    <strong>Reading "explained by factors" as "no skill".</strong> A manager who chose small value stocks on purpose for decades made a real bet. But that bet is now cheap to copy, so it changes what fee is reasonable. It does not mean the return was fake.
+  </p>
     <p>
-      <strong>Forgetting the look-ahead-bias discipline in the construction
-      itself.</strong> SMB and HML's annual rebalance with a deliberate
-      accounting lag exists for exactly the reason this curriculum's own
-      <a href="feature-engineering-leakage-reproducibility.html">Feature
-      Engineering, Leakage &amp; Reproducibility</a> lesson insists on
-      point-in-time computability: a factor built from book-value data the
-      market couldn't actually have known yet at formation time isn't
-      measuring a tradeable strategy at all — it's measuring an
-      unachievable, leakage-inflated one. The same discipline applies
-      identically to any FX cross-sectional signal<!-- DESK:START -->, this repo's own
-      <code>forge/xsect.py</code> included<!-- DESK:END -->.
-    </p>
+    <strong>Building factors with data nobody had yet.</strong> The yearly rebuild with delayed book values exists to stop this. A factor that uses unpublished numbers measures a strategy nobody could have traded. See <a href="feature-engineering-leakage-reproducibility.html">Feature Engineering, Leakage &amp; Reproducibility</a>. The same rule applies to any FX ranking signal<!-- DESK:START -->, this repo's <code>forge/xsect.py</code> included<!-- DESK:END -->.
+  </p>
     <p>
-      <strong>Treating a documented academic factor as validated on your
-      own data.</strong> The FX carry and momentum factors are
-      real, published, extensively replicated findings in the academic
-      literature (Lustig &amp; Verdelhan, 2007; Menkhoff, Sarno,
-      Schmeling &amp; Schrimpf, 2012). That is a categorically different
-      claim from "a specific factor construction, tested on your
-      own data with its own costs and its own walk-forward split, clears
-      an honest out-of-sample bar"<!-- DESK:START --> — <code>forge/xsect.py</code>'s own
-      null result above is the concrete, honest illustration of exactly
-      that gap<!-- DESK:END -->.
-    </p>
+    <strong>Assuming a published factor works on your data.</strong> FX carry and momentum are real, published findings (Lustig &amp; Verdelhan, 2007; Menkhoff, Sarno, Schmeling &amp; Schrimpf, 2012). That does not mean your own version, with your costs and your out-of-sample test, will pass<!-- DESK:START -->, as the <code>forge/xsect.py</code> null above shows<!-- DESK:END -->.
+  </p>
   </div>
 
   <div class="tl-symbols"><table>
@@ -871,13 +534,27 @@
   <div class="tl-section-mark"><span>Section 09</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>CAPM's single beta leaves the size and value effects unexplained.</strong> Fama &amp; French (1993) respond by adding SMB and HML — real, tradeable, zero-cost long-short portfolios — as two more regressors, not by re-estimating beta.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>SMB and HML have a precise, mechanical construction:</strong> independent 2×3 sorts on size (median) and book-to-market (30/40/30) into six value-weighted portfolios, rebalanced annually with a deliberate accounting lag against look-ahead bias.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Carhart (1997) adds UMD/MOM as a genuinely distinct fourth factor</strong> — a persistent continuation effect, empirically diversifying against (sometimes negatively correlated with) HML, not a redundant restatement of value or size.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Fama-French (2015) adds RMW and CMA</strong> via a dividend-discount-model argument; it's the modern academic standard, but 3- and 4-factor versions remain in routine practical use.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The FX carry trade is this same methodological move, in a currency-market costume</strong> — a systematic long-short spread compensated for real, debated risk, with direct published analogs for MKT (the dollar factor), HML (carry), UMD (FX momentum — Menkhoff et al. 2012), and a documented FX value factor too.</span></div>
-    <!-- DESK:START --><div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>None of this is a claim that a factor-based signal has validated edge on this repo's own data.</strong> This repo's own genuine attempt at an FX cross-sectional momentum/reversion basket (<code>forge/xsect.py</code>) came back a clean null — OOS t=0.44, inside its own shuffled-score noise floor.</span></div><!-- DESK:END -->
-    <div class="tl-takeaway blue"><span class="tl-takeaway-icon">ℹ</span><span><strong>On a desk it is the performance yardstick.</strong> Since Carhart (1997), alpha means return left over after market, size, value and momentum, so a strategy that only earns known factor premia does not count as skill.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>CAPM's beta misses the size and value effects.</strong> Fama &amp; French (1993) add SMB and HML, two long-short portfolios, to the regression.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>The recipe is fixed.</strong> Sort by size (median) and by book-to-market (30/40/30), form six value-weighted portfolios, and rebuild yearly on data that was already public.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Carhart (1997) adds momentum (UMD) as a separate factor.</strong> It has sometimes moved against HML, so the two diversify each other.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Fama &amp; French (2015) add profitability (RMW) and investment (CMA).</strong> It is the academic standard, but the 3- and 4-factor versions remain in use.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>FX carry is a factor of the same kind.</strong> Currencies have published versions of the market (the dollar factor), HML (carry), UMD (momentum) and value.</span>
+  </div>
+    <!-- DESK:START --><div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>None of this shows an edge on this repo's data.</strong> Its own FX basket (<code>forge/xsect.py</code>) was a null: OOS t=0.44, inside its shuffled-score noise.</span>
+  </div><!-- DESK:END -->
+    <div class="tl-takeaway blue">
+    <span class="tl-takeaway-icon">ℹ</span><span><strong>On a desk it is the performance yardstick.</strong> Alpha now means what is left after market, size, value and momentum.</span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 10</span></div>
@@ -885,102 +562,58 @@
   <details class="tl-quiz">
     <summary>Q1. What two empirical anomalies does CAPM's single market beta leave unexplained, and what was Fama &amp; French's (1993) core methodological response?</summary>
     <div class="tl-answer">
-      The size effect (small-cap stocks earn more than their CAPM beta
-      predicts) and the value effect (high book-to-market stocks earn more
-      than theirs). Rather than trying to fix or re-estimate beta itself,
-      Fama &amp; French measured each anomaly directly as its own zero-cost,
-      long-short "factor-mimicking portfolio" — SMB for size, HML for
-      value — and added both as additional explanatory regressors
-      alongside the market factor.
-    </div>
+    The size effect: small stocks earn more than their beta predicts. The value effect: high book-to-market stocks do too. Fama &amp; French did not re-estimate beta. They measured each pattern as its own long-short portfolio, SMB and HML, and added both to the regression next to the market.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. Precisely how are the six portfolios that produce SMB and HML actually formed, and how is SMB itself computed from them?</summary>
     <div class="tl-answer">
-      Two independent sorts: stocks are split into 2 size buckets by a
-      median split (Small/Big) and, separately, into 3 book-to-market
-      buckets using a 30/40/30 split (Low/Neutral/High). The two sorts
-      intersect into 6 value-weighted portfolios. SMB is the average
-      return of the 3 small portfolios (across all three B/M buckets)
-      minus the average return of the 3 big portfolios — averaging across
-      B/M on each side purges any value/growth tilt, isolating a clean
-      size spread.
-    </div>
+    Sort stocks by size at the median (Small/Big) and, separately, by book-to-market 30/40/30 (Low/Neutral/High). Crossing the two gives six value-weighted portfolios. SMB is the average return of the three Small ones minus the average of the three Big ones. Using all three B/M groups on each side keeps a value or growth tilt out.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. Why did Carhart (1997) give momentum its own fourth factor (UMD) instead of treating it as a variant of HML?</summary>
     <div class="tl-answer">
-      Momentum — the tendency of past 12-month winners (skipping the most
-      recent month, to avoid short-term reversal contamination) to keep
-      outperforming past losers — is a genuinely distinct, persistent
-      continuation anomaly, not a slower version of the value effect's
-      mean-reversion logic. Empirically, value and momentum have shown
-      periods of negative correlation with each other, making UMD a
-      diversifying addition to the model rather than a redundant one; a
-      stock can screen as cheap (high HML exposure) while still being a
-      recent loser (negative UMD exposure) at the same time.
-    </div>
+    Momentum is a separate pattern: the past 12 months' winners, skipping the latest month, tend to keep beating the losers. Value works the other way, buying what has become cheap. In some periods the two were negatively correlated, because a cheap stock was often a recent loser. So UMD adds new information and diversifies.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. What do RMW and CMA stand for in the Fama-French five-factor model, and what economic argument motivates adding them?</summary>
     <div class="tl-answer">
-      RMW is Robust Minus Weak (a profitability factor: high- minus
-      low-operating-profitability firms); CMA is Conservative Minus
-      Aggressive (an investment factor: low- minus high-investment firms).
-      Both are motivated by a dividend-discount-model argument: holding
-      price fixed, a firm expected to be more profitable should command a
-      higher expected return, and a firm investing more aggressively
-      (competing today's cash against future payouts) should command a
-      lower one. The five-factor model is the modern academic standard,
-      though 3- and 4-factor versions remain widely quoted in practice.
-    </div>
+    RMW is Robust Minus Weak: high-profitability firms minus low. CMA is Conservative Minus Aggressive: low-investment firms minus high. The argument is that a price is the value of expected future cash flows. All else equal, a more profitable firm should then have a higher expected return, and one that invests heavily should have a lower one.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. In what precise sense is the FX carry trade "the same story" as a Fama-French factor, rather than merely a loose analogy?</summary>
     <div class="tl-answer">
-      Both are cases where a specific, real, systematic long-short
-      portfolio — high-yield currencies minus low-yield funding currencies
-      for carry; small minus big, or high minus low book-to-market for
-      SMB/HML — earns a persistent average return that a simpler baseline
-      model (UIP; CAPM) predicts should not exist, and the honest response
-      in both literatures has been to formalize that spread as its own
-      tradeable, published factor rather than dismiss it or claim it's
-      risk-free. The construction method is identical (rank a universe,
-      go long one end and short the other, track the spread's own
-      return); currency markets even have published, direct analogs to
-      MKT (the dollar factor), HML (the carry factor), and UMD (FX
-      momentum, Menkhoff et al. 2012) specifically.
-    </div>
+    In both, a real long-short portfolio earns a persistent average return that a simple model (UIP for carry, CAPM for SMB and HML) says should not exist. Both fields responded by turning the spread into a published factor. The method is the same: rank, go long one end, short the other. Currencies even have direct versions of MKT (the dollar factor), HML (carry) and UMD (momentum, Menkhoff et al. 2012).
+  </div>
   </details>
   <!-- DESK:START --><details class="tl-quiz">
     <summary>Q6. Does this repo contain a literal Fama-French or Carhart factor implementation? What is the closest real analog, and what did it honestly find?</summary>
     <div class="tl-answer">
-      No — a repo-wide search finds no SMB, HML, UMD, or Fama/Carhart
-      factor construction anywhere in this codebase; this repo trades FX
-      and gold, not equities, so that absence is expected rather than a
-      gap. The closest real analog is <code>forge/xsect.py</code>, which
-      builds a genuine cross-sectional long-short FX/gold basket (26
-      instruments) with both a "momentum" and a "reversion" sign as
-      pre-registered, walk-forward-tested alternatives — the same
-      methodological move as UMD's construction, applied to a
-      distance-from-weekly-open score rather than trailing return. Its
-      honest result, walk-forward tested over 10 years and 6 folds: OOS
-      t=0.44, mean +0.0081, which does not clear its own shuffled-score
-      null's noise floor (−2.05 to +1.68) — a clean null, not a validated
-      edge. A second module, <code>forge/yield_basket.py</code>, builds a
-      genuine rate-differential-based FX cross-sectional basket but is
-      written and untested, currently blocked on FRED API access.
-    </div>
+    No. There is no SMB, HML, UMD or Carhart factor in this codebase, as expected for a repo that trades FX and gold. The closest is <code>forge/xsect.py</code>, a long-short basket of 26 FX and gold instruments, ranked by distance from the weekly open and tested with both a "momentum" and a "reversion" sign. Over 10 years and 6 folds it gave OOS t=0.44, mean +0.0081, inside its shuffled-score range (−2.05 to +1.68): a clean null. <code>forge/yield_basket.py</code>, a rate-differential basket, is written but untested, blocked on FRED API access.
+  </div>
   </details><!-- DESK:END -->
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Eugene F. Fama and Kenneth R. French, <em>"Common Risk Factors in the Returns on Stocks and Bonds,"</em> Journal of Financial Economics, 1993 — the original three-factor paper: the size and value anomalies, and the SMB/HML construction detailed above.</li>
-    <li>Mark M. Carhart, <em>"On Persistence in Mutual Fund Performance,"</em> Journal of Finance, 1997 — the four-factor extension adding UMD/momentum, developed in the context of explaining mutual fund return persistence.</li>
-    <li>Eugene F. Fama and Kenneth R. French, <em>"A Five-Factor Asset Pricing Model,"</em> Journal of Financial Economics, 2015 — adds RMW (profitability) and CMA (investment), motivated by the dividend-discount-model argument summarized above.</li>
-    <li>Lukas Menkhoff, Lucio Sarno, Maik Schmeling, and Andreas Schrimpf, <em>"Currency Momentum Strategies,"</em> Journal of Financial Economics, 2012 — the direct FX-market analog to UMD, cited throughout this lesson's FX analogy section.</li>
-    <li>Hanno Lustig and Adrien Verdelhan, <em>"The Cross Section of Foreign Currency Risk Premia and Consumption Growth Risk,"</em> American Economic Review, 2007 — the consumption-risk explanation for the FX carry factor's premium referenced above, the currency-market counterpart to the value-premium risk debate.</li>
+    <li>
+    Eugene F. Fama and Kenneth R. French, <em>"Common Risk Factors in the Returns on Stocks and Bonds,"</em> Journal of Financial Economics, 1993: the original three-factor paper.
+  </li>
+    <li>
+    Mark M. Carhart, <em>"On Persistence in Mutual Fund Performance,"</em> Journal of Finance, 1997: adds momentum as the fourth factor.
+  </li>
+    <li>
+    Eugene F. Fama and Kenneth R. French, <em>"A Five-Factor Asset Pricing Model,"</em> Journal of Financial Economics, 2015: adds RMW and CMA.
+  </li>
+    <li>
+    Lukas Menkhoff, Lucio Sarno, Maik Schmeling, and Andreas Schrimpf, <em>"Currency Momentum Strategies,"</em> Journal of Financial Economics, 2012: the FX version of UMD.
+  </li>
+    <li>
+    Hanno Lustig and Adrien Verdelhan, <em>"The Cross Section of Foreign Currency Risk Premia and Consumption Growth Risk,"</em> American Economic Review, 2007: the consumption-risk explanation of the carry premium.
+  </li>
   </ul>
   </details>
 

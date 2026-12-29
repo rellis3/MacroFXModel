@@ -17,13 +17,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Signal Processing · Lesson 3 of 3</div>
   <h1 class="tl-title">Trend/Cycle Filters: Hodrick-Prescott, Butterworth &amp; Baxter-King</h1>
-  <p class="tl-dek">Splitting a series into "the slow-moving trend" and "the cycle riding on top of it" is one of the most-used, and most-criticized, moves in applied macroeconomics — the Hodrick-Prescott filter is everywhere, has a documented, load-bearing flaw, and the band-pass alternatives exist specifically because of it.</p>
+  <p class="tl-dek">
+    Economists often split a series into a slow trend and a cycle riding on top of it. The usual tool is the Hodrick-Prescott filter. It has a well-documented flaw, and band-pass filters were designed partly in response.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT — classical macro/signal-processing filters, explained here as background knowledge<!-- DESK:START -->, not built or tested anywhere in this repo<!-- DESK:END --></span>
-    <span>~25 min read</span>
+    <span>~19 min read</span>
     <span>Prereqs: <a href="fourier-analysis-frequency-domain.html">Fourier Analysis &amp; the Frequency Domain</a></span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -38,12 +39,24 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>Any series can be thought of as trend + cycle (+ noise), \(y_t = \tau_t + c_t + \varepsilon_t\); a trend/cycle filter is a specific rule for splitting a single observed series back into those unobserved pieces.</li>
-      <li>The Hodrick-Prescott (HP) filter finds the trend \(\tau_t\) that minimizes \(\sum(y_t-\tau_t)^2 + \lambda\sum\big[(\tau_{t+1}-\tau_t)-(\tau_t-\tau_{t-1})\big]^2\) — a direct tradeoff between fitting the data closely and keeping the trend smooth, dialed by \(\lambda\). The standard convention is \(\lambda=1600\) for quarterly data; a common, real mistake is reusing that number unscaled at a different observation frequency.</li>
-      <li>James Hamilton's 2018 paper is a genuine, load-bearing caveat, not a footnote: the HP filter suffers a well-documented end-of-sample bias, and can manufacture spurious cyclical dynamics that aren't in the true data-generating process at all — serious enough that Hamilton titled the paper "Why You Should Never Use the Hodrick-Prescott Filter."</li>
-      <li>Butterworth and Baxter-King filters are band-pass alternatives, designed to isolate one specific cycle-length band (classically the 6-to-32-quarter "business cycle" band) while damping frequencies outside it — motivated in part by dissatisfaction with HP's known flaws.</li>
-      <li>Explaining these filters is not a claim that trend/cycle decomposition produces trading edge — it's a description of a widely used (and widely debated) modeling choice, with an honestly stated, citation-backed flaw front and center.</li>
-      <li><strong>Real-world episode:</strong> in the 1970s, real-time US output-gap estimates showed far more slack than later revised estimates did, and policy stayed loose while inflation rose (Orphanides, 2001). Orphanides &amp; van Norden (2002) found the revisions came mainly from the end of the sample, the HP filter included, not from revised data.</li>
+      <li>
+    Any series can be written as trend + cycle + noise, \(y_t = \tau_t + c_t + \varepsilon_t\). You only see the total. A filter is a rule for guessing the pieces.
+  </li>
+      <li>
+    The Hodrick-Prescott (HP) filter picks a trend that stays close to the data but is charged for bending. The dial \(\lambda\) sets the charge. The convention is \(\lambda=1600\) for quarterly data; using that number on monthly or annual data is a common mistake.
+  </li>
+      <li>
+    James Hamilton's 2018 paper is titled "Why You Should Never Use the Hodrick-Prescott Filter". Its two main points here: the newest trend readings are unreliable, and the filter can invent cycles that are not there.
+  </li>
+      <li>
+    Butterworth and Baxter-King are band-pass filters. They keep only cycles of a stated length, classically 6 to 32 quarters.
+  </li>
+      <li>
+    These filters describe a series. Nothing here claims they produce a trading edge.
+  </li>
+      <li>
+    <strong>Real-world episode:</strong> in the 1970s, real-time estimates showed far more slack in the US economy than later estimates did, and policy stayed loose while inflation rose (Orphanides, 2001). The revisions came mainly from the end of the sample, not from revised data (Orphanides &amp; van Norden, 2002).
+  </li>
     </ul>
   </div>
 
@@ -96,16 +109,7 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    A huge amount of applied macroeconomic and business-cycle work rests on a single, deceptively simple move: take one
-    observed series (GDP, industrial production, unemployment) and split it into a slow-moving "potential" or
-    "trend" component and a faster "cyclical" or "gap" component — the output gap, in central-bank language. That
-    split is never directly observed; it has to be estimated by some rule, and the rule chosen has real consequences,
-    because policy decisions (is the economy overheating? is there slack to fill?) get made off the cyclical
-    component's sign and size. This lesson covers the two families of rule used to do that splitting — a
-    time-domain penalized-smoothness approach (Hodrick-Prescott) and frequency-domain band-pass approaches
-    (Butterworth, Baxter-King) — building on the frequency-domain vocabulary from
-    <a href="fourier-analysis-frequency-domain.html">Fourier Analysis &amp; the Frequency Domain</a>, since a
-    band-pass filter is defined entirely in terms of which frequencies it lets through and which it damps.
+    Central banks want to know if the economy is running too hot or has room to grow. So they split a series such as GDP into a slow "potential" or "trend" part and a faster "cyclical" part. The cyclical part is called the <strong>output gap</strong>. Nobody can observe that split. It has to be estimated by a rule, and the rule affects policy. This lesson covers two kinds: the Hodrick-Prescott filter, which works on smoothness, and band-pass filters, which work on cycle length and use ideas from <a href="fourier-analysis-frequency-domain.html">Fourier Analysis &amp; the Frequency Domain</a>.
   </p>
 
   <div class="tl-box intuition">
@@ -113,17 +117,8 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>Separating the tide from the waves</h3>
     <p>
-      Watch the sea level at a pier over a full day and you'll see two things layered on top of each other: the tide
-      — a slow, smooth rise and fall over roughly twelve hours — and the waves, choppy up-and-down motion happening
-      every few seconds on top of the tide. If you squint and mentally draw a smooth line through the choppy
-      waves, tracking only their average height as it slowly rises and falls, you've just done, by eye, exactly what
-      a trend/cycle filter does mathematically: separated a slow, smooth "trend" (the tide) from a faster "cycle"
-      (the waves) riding on top of it. The hard part, and the part these filters formalize differently from each
-      other, is deciding <em>how smooth</em> "smooth" has to be before something counts as trend rather than cycle —
-      draw the line too wiggly and you've called some of the waves "tide"; draw it too flat and you've called some
-      of the tide's own rise and fall "waves." Every filter in this lesson is a different, precise rule for making
-      that call.
-    </p>
+    Watch the sea at a pier. The tide rises and falls slowly, over roughly twelve hours. The waves go up and down every few seconds on top of it. If you draw a smooth line through the waves by eye, you have split a slow trend (the tide) from a fast cycle (the waves). The hard part is deciding <em>how smooth</em> the line should be. Too wiggly, and you have called some waves "tide". Too flat, and you have called some of the tide "waves". Each filter here is a precise rule for making that choice.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 02</span></div>
@@ -148,109 +143,44 @@
       <p>The trend is whatever minimises the total, and the cycle, the "gap", is what is left. Every \(\hat\tau_t\) uses data on both sides of \(t\), which is why the newest one, with no data after it, is the least reliable.</p>
     </div>
   </div>
-  <p>
-    Four pieces: (1) the general trend+cycle decomposition problem; (2) the Hodrick-Prescott filter and its
-    \(\lambda\) parameter, including the frequency-rescaling rule; (3) Hamilton's documented critique; (4) Butterworth
-    and Baxter-King as band-pass alternatives.
-  </p>
 
   <h3>1. The general decomposition problem</h3>
-  <div class="tl-math">
-    \[ y_t \;=\; \tau_t \;+\; c_t \;+\; \varepsilon_t \]
-  </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>y_t</code><span>the observed series</span></div>
-    <div class="tl-eq-chip c2"><code>τ_t</code><span>the (unobserved) trend — the slow-moving component</span></div>
-    <div class="tl-eq-chip c3"><code>c_t</code><span>the (unobserved) cycle — the faster component riding on the trend</span></div>
-    <div class="tl-eq-chip c4"><code>ε_t</code><span>irreducible noise, belonging to neither</span></div>
-  </div>
-  <p>
-    None of \(\tau_t\), \(c_t\), \(\varepsilon_t\) is directly observed — only their sum, \(y_t\), is. Every filter
-    below is a specific, explicit rule for recovering an estimate of \(\tau_t\) (and, by subtraction,
-    \(c_t = y_t - \tau_t\)) from the one series that's actually available. Different rules embody different
-    assumptions about what "trend" means, and — this is the crucial, easy-to-forget point — <strong>none of them
-    recovers the "true" trend</strong>, because there is no ground truth to check against; each is a modeling choice,
-    not a measurement.
-  </p>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Only the total (the tide-plus-waves reading you actually see) is ever measured directly — nobody gets to see "just the tide" or "just the waves" on their own to check an answer against. Every trend/cycle filter is really just a rule for guessing how to split that one number back into two, and different rules guess differently — there's no scorecard for which guess was exactly right, because the true split was never observed in the first place.</p>
-  </div>
+  <p>
+    Write the series as \(y_t = \tau_t + c_t + \varepsilon_t\): the trend \(\tau_t\), the cycle \(c_t\) and noise \(\varepsilon_t\). You only ever see the total, \(y_t\). Each filter estimates the trend, and in practice calls everything left over the cycle: \(c_t = y_t - \tau_t\). <strong>No filter recovers the "true" trend</strong>, because there is nothing to check it against. The result is a modelling choice, not a measurement.
+  </p>
 
   <h3>2. The Hodrick-Prescott filter</h3>
   <p>
-    The HP filter (Hodrick &amp; Prescott, developed in a 1980 working paper, published 1997) defines the trend
-    \(\tau_t\) as whatever series minimizes this penalized objective:
+    The HP filter (Hodrick &amp; Prescott, a 1980 working paper published in 1997) chooses the trend that makes the total in the build-up above as small as possible.
   </p>
-  <div class="tl-math">
-    \[ \sum_{t=1}^{T} (y_t - \tau_t)^2 \;+\; \lambda \sum_{t=2}^{T-1} \big[(\tau_{t+1}-\tau_t) - (\tau_t-\tau_{t-1})\big]^2 \]
-  </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>Σ(y_t−τ_t)²</code><span>fidelity term — penalizes the trend for straying from the data</span></div>
-    <div class="tl-eq-chip c2"><code>(τ_{t+1}−τ_t)−(τ_t−τ_{t-1})</code><span>the trend's second difference — its curvature, or how much its own slope is changing</span></div>
-    <div class="tl-eq-chip c3"><code>λ</code><span>the dial — how heavily curvature gets penalized relative to data-fit</span></div>
-  </div>
-  <p>
-    The first term is a familiar least-squares fidelity term — it wants \(\tau_t\) to track \(y_t\) closely. The
-    second term penalizes the trend's <strong>curvature</strong>: the bracketed expression is the second difference
-    of \(\tau_t\), which is zero exactly when the trend is following a perfectly straight line (constant slope) and
-    grows whenever the trend's slope itself is changing — i.e. whenever the trend is bending. \(\lambda\) is the
-    single dial controlling the tradeoff between these two competing goals:
-  </p>
-  <div class="tl-formula-parts">
-    <div class="tl-fp blue"><div class="tl-fp-term">λ → 0</div><div class="tl-fp-name">No smoothing</div><div class="tl-fp-desc">The curvature penalty vanishes; the "trend" becomes the raw data itself, τ_t = y_t</div></div>
-    <div class="tl-fp amber"><div class="tl-fp-term">λ = 1600</div><div class="tl-fp-name">Standard quarterly convention</div><div class="tl-fp-desc">Hodrick &amp; Prescott's original choice, calibrated for quarterly U.S. business-cycle data</div></div>
-    <div class="tl-fp purple"><div class="tl-fp-term">λ → ∞</div><div class="tl-fp-name">Maximum smoothing</div><div class="tl-fp-desc">Curvature must be exactly zero everywhere; the trend collapses to a single straight line (linear trend)</div></div>
-  </div>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Think of λ as a dial on how stubbornly straight you insist the trend line has to be. Turn it all the way down and the "trend" just becomes the raw, wiggly data itself — no smoothing at all. Turn it all the way up and the trend gets forced into one perfectly straight line, ignoring every wiggle in the actual data. λ = 1600 is a specific, standard middle setting that's been the default for quarterly economic data for decades.</p>
-  </div>
 
   <p>
-    \(\lambda = 1600\) is the number virtually every textbook and paper quotes, and it is specific to
-    <strong>quarterly</strong> observations — it is not a universal constant. A common, real mistake is reusing
-    \(\lambda=1600\) unscaled on monthly or annual data, where it is simply the wrong smoothing strength for that
-    frequency. Ravn &amp; Uhlig (2002) proposed the standard rescaling rule: since higher-frequency data has more
-    observations per cycle, \(\lambda\) should scale with the <em>fourth power</em> of the ratio of observation
-    frequencies:
+    The first part of that total charges the trend for straying from the data. The second charges it for <strong>bending</strong>: it is zero on a straight line and grows whenever the slope changes. \(\lambda\) sets how much bending costs. At \(\lambda \to 0\) the "trend" is just the raw data. At \(\lambda \to \infty\) it is a straight line. \(\lambda = 1600\) is Hodrick and Prescott's choice for quarterly US data.
+  </p>
+
+  <p>
+    The number 1600 is only right for <strong>quarterly</strong> data. Monthly data has more points in every cycle, so it needs a much larger \(\lambda\) to get the same smoothness. Ravn &amp; Uhlig (2002) proposed the standard rule: scale \(\lambda\) by the <em>fourth power</em> of the ratio of frequencies:
   </p>
   <div class="tl-math">
     \[ \lambda_{\text{new}} \;=\; \lambda_{\text{quarterly}} \times s^{4} \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>λ_quarterly</code><span>the 1600 baseline, calibrated for quarterly data</span></div>
-    <div class="tl-eq-chip c2"><code>s</code><span>how many "new-frequency" periods fit in one quarter (e.g. 3 for monthly)</span></div>
-    <div class="tl-eq-chip c4"><code>λ_new</code><span>the rescaled penalty at the new observation frequency</span></div>
-  </div>
+  
   <p>
-    Concretely: monthly data has 3 months per quarter, so \(s=3\), giving
-    \(\lambda_{\text{monthly}} = 1600 \times 3^4 = 1600 \times 81 = 129{,}600\). Annual data has 4 quarters per year, so
-    \(\lambda_{\text{annual}} = 1600 \times (1/4)^4 = 1600/256 \approx 6.25\). Skipping this rescaling — using
-    \(\lambda=1600\) directly on monthly data, say — under-smooths the trend by roughly a factor of 81, letting far
-    more monthly noise leak into what's supposed to be the smooth trend component.
+    Here \(s\) is how many of the new periods fit in one quarter. For monthly data \(s=3\), so \(\lambda = 1600 \times 3^4 = 129{,}600\). Use 1600 on monthly data and the penalty is 81 times too small, so monthly noise leaks into the "trend".
   </p>
 
   <h3>3. Hamilton's critique — why this is a real, load-bearing caveat</h3>
   <p>
-    James Hamilton's 2018 paper in the <em>Review of Economics and Statistics</em>, bluntly titled "Why You Should
-    Never Use the Hodrick-Prescott Filter," documents two specific, serious problems, not a vague stylistic
-    objection:
+    James Hamilton's 2018 paper in the <em>Review of Economics and Statistics</em>, "Why You Should Never Use the Hodrick-Prescott Filter", documents two serious problems:
   </p>
   <ul>
-    <li><strong>End-of-sample (end-point) bias.</strong> The HP filter as defined above is two-sided — the trend
-      estimate at time \(t\) depends on data both before <em>and after</em> \(t\). Near the very end of a real,
-      finite sample there is no "after" data available, so the filter's effective behavior near the most recent
-      observations becomes far more one-sided than in the middle of the sample, producing a trend estimate that can
-      swing noticeably once new data arrives and gets appended — exactly the region (the most recent data) that
-      matters most for a real-time policy decision.</li>
-    <li><strong>Spurious cyclical dynamics.</strong> Hamilton shows that applying the HP filter can manufacture
-      cyclical-looking dynamics in the extracted \(c_t\) component even when applied to data that is, by
-      construction, a pure random walk with no genuine cyclical structure at all — meaning some of what gets read as
-      "the business cycle" in an HP-filtered series can be a mechanical artifact of the filter itself, not a feature
-      of the underlying economy.</li>
+    <li>
+    <strong>End-of-sample bias.</strong> The trend at time \(t\) uses data from before <em>and after</em> \(t\). At the newest point there is no "after" yet, so the filter works with half its usual information. The estimate can move a lot once new data arrive. Yet the newest point is the one a policy decision depends on.
+  </li>
+    <li>
+    <strong>Invented cycles.</strong> Feed the filter a pure random walk, which has no cycle at all, and the leftover \(c_t\) can still look like one. So part of what gets called "the business cycle" in HP output may come from the filter, not the economy.
+  </li>
   </ul>
   <div class="tl-solid red">
     <strong>The load-bearing caveat:</strong> this is not a minor implementation detail — Hamilton (2018) argues the
@@ -261,44 +191,27 @@
     as ground truth about "the" output gap.
   </div>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>The HP filter looks both backward and forward in time to smooth out today's trend estimate. That works great in the middle of a long dataset, where there's plenty of "forward" data to look at — but right at the very newest data point, there's no future to look at yet, so the filter has to guess with only half the information it normally uses. That's exactly why the most recent reading is the least trustworthy one, and why it tends to get revised later once more data arrives.</p>
-  </div>
-
   <h3>4. Butterworth and Baxter-King — band-pass alternatives</h3>
   <p>
-    Both HP's flaws are part of the motivation for a different family of filter, defined directly in the frequency
-    domain (see <a href="fourier-analysis-frequency-domain.html">Fourier Analysis &amp; the Frequency Domain</a>): a
-    <strong>band-pass filter</strong> that explicitly targets one specific range of cycle lengths and damps
-    everything else, rather than implicitly defining "cycle" as "whatever the penalized-smoothness objective leaves
-    over."
+    A <strong>band-pass filter</strong> works differently. You state a range of cycle lengths. It keeps those and damps everything slower or faster. The cycle is defined openly, instead of being "whatever the smooth trend leaves over". There are two common types:
   </p>
   <ul>
-    <li><strong>The Butterworth filter</strong> is borrowed directly from electrical engineering (originally designed
-      for analog circuits), specified by an <strong>order</strong> (controlling how sharply it transitions from
-      passing to blocking frequencies — a higher order gives a steeper roll-off at the cost of more complexity) and a
-      <strong>cutoff frequency</strong> (or a pair of cutoffs, for a band-pass version) marking where that transition
-      happens. Its defining engineering property is being maximally flat within the passband — it doesn't ripple or
-      distort frequencies it's supposed to let through — while still rolling off outside it.</li>
-    <li><strong>The Baxter-King filter</strong> (Baxter &amp; King, 1999) is a finite moving-average filter
-      specifically designed to approximate an ideal band-pass filter — one that would pass a target cycle-length
-      band, classically <strong>6 to 32 quarters</strong> ("the business cycle" band in their and much subsequent
-      literature), essentially perfectly, and block everything outside it essentially completely. Because it's a
-      finite (truncated) moving average using \(K\) leads and \(K\) lags, it necessarily loses \(K\) observations at
-      each end of the sample — a straightforward data-loss tradeoff, not a bias — in exchange for a good approximation
-      to that ideal band-pass shape.</li>
+    <li>
+    <strong>The Butterworth filter</strong> comes from electrical engineering. You choose one or two <strong>cutoff frequencies</strong>, which mark what gets through, and an <strong>order</strong>, which sets how sharp the edge is. A higher order gives a sharper edge but a more complex filter. It is designed to be as flat as possible inside the band, so it does not distort what it keeps.
+  </li>
+    <li>
+    <strong>The Baxter-King filter</strong> (Baxter &amp; King, 1999) is a moving average built to come close to a perfect band-pass filter, classically keeping cycles of <strong>6 to 32 quarters</strong>. It averages over \(K\) points before and \(K\) points after each date, so it gives no value for the first \(K\) and last \(K\) observations.
+  </li>
   </ul>
   <p>
-    Both trade the HP filter's implicit, smoothness-based notion of trend for an explicit statement of exactly which
-    cycle lengths count as "the cycle" — a real conceptual clarity gain, purchased at the cost of having to state that
-    band's boundaries as an assumption up front, and (for Baxter-King specifically) losing usable observations at the
-    edges of the sample instead of Hamilton's end-point bias.
+    So the trade is clear. You must state the band as an assumption, and with Baxter-King you lose the ends of the sample. HP does give you an answer at the end, but an unreliable one.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Instead of separating "smooth" from "wiggly" the way HP does, a band-pass filter is more like a radio tuner: you tell it exactly which range of cycle lengths counts as "the cycle" — say, patterns that repeat every 6 to 32 quarters — and it keeps only that range, filtering out anything faster or slower, the same way tuning a radio keeps one station and mutes the static around it.</p>
+    <p>
+    A band-pass filter is like a radio tuner. You choose which range to keep, say patterns that repeat every 6 to 32 quarters. It keeps that station and mutes everything faster or slower.
+  </p>
   </div>
 
   <div class="tl-symbols">
@@ -333,16 +246,14 @@
       <div class="tl-control">
         <div class="tl-control-head"><span>Smoothness penalty λ</span><span class="tl-live" id="hp-lambda-val">λ = 1,585 (near the λ≈1600 quarterly convention)</span></div>
         <input type="range" id="hp-lambda-slider" min="0" max="500" step="1" value="320">
-        <div class="tl-hint">Drag toward the left for λ → 0 (trend hugs the noisy data exactly) or toward the right for λ → ∞ (trend collapses toward a straight line). The slider is centered near λ ≈ 1600, the standard quarterly convention.</div>
+        <div class="tl-hint">
+    Drag left (λ → 0) and the trend hugs the noisy data. Drag right (λ → ∞) and it flattens towards a straight line. The slider starts near λ ≈ 1600, the quarterly convention.
+  </div>
       </div>
     </div>
     <div class="tl-chart-caption">
-      This trend line is computed live from the actual HP objective — minimizing \(\sum(y_t-\tau_t)^2 +
-      \lambda\sum[\text{second difference of }\tau]^2\) by solving the resulting linear system directly, not a
-      cosmetic animation. On a short, 24-quarter toy sample like this one, even the "standard" \(\lambda=1600\)
-      already smooths most of the cyclical wiggle away — a reminder that how much smoothing \(\lambda=1600\)
-      actually buys depends on the sample, not just the number itself.
-    </div>
+    The trend is recomputed live from the real HP formula. On this short, 24-quarter made-up sample, even the "standard" \(\lambda=1600\) smooths away most of the wiggle. How much a given \(\lambda\) smooths depends on the sample, not just the number.
+  </div>
   </div>
 
   <div class="tl-box example">
@@ -350,20 +261,15 @@
     <div class="tl-box-label">Worked example</div>
     <h3>Rescaling λ for monthly and annual data</h3>
     <p>
-      Using the Ravn-Uhlig fourth-power rule above, with \(\lambda_{\text{quarterly}}=1600\) as the baseline:
-    </p>
+    Use the Ravn-Uhlig fourth-power rule, starting from \(\lambda_{\text{quarterly}}=1600\):
+  </p>
     <p style="font-family:'DM Mono',monospace;font-size:13px;color:var(--text2)">
       Monthly (3 months per quarter, ratio = 3): λ_monthly = 1600 × 3⁴ = 1600 × 81 = <strong>129,600</strong><br>
       Annual (4 quarters per year, ratio = 1/4): λ_annual = 1600 × (1/4)⁴ = 1600 / 256 ≈ <strong>6.25</strong>
     </p>
     <p>
-      The size of that jump — nearly 130,000 for monthly data versus roughly 6 for annual data, an 80-fold-plus range
-      around the quarterly baseline of 1600 — is exactly why "just use 1600" is a real, easy-to-make mistake at any
-      frequency other than quarterly: reusing 1600 on monthly data would apply dramatically too little smoothing
-      (letting much more month-to-month noise leak into the "trend"), and reusing it on annual data would apply
-      dramatically too much (over-smoothing a series that already has fewer, lower-frequency observations to begin
-      with).
-    </p>
+    The monthly value is 81 times the quarterly one, and the annual value is 256 times smaller. So 1600 on monthly data smooths far too little, and month-to-month noise leaks into the "trend". On annual data it smooths far too much.
+  </p>
   </div>
 
   <div class="tl-box example">
@@ -371,11 +277,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>Rescale &lambda; for any frequency pair, live</h3>
     <p>
-      Starts on the worked example's monthly rescaling (base = quarterly, 4 periods/year; target =
-      monthly, 12 periods/year). Change any input and the Ravn-Uhlig fourth-power rescaling
-      recalculates instantly &mdash; try setting the target to 1 period/year to reproduce the annual
-      case above.
-    </p>
+    Starts on the monthly case (base = quarterly, 4 periods a year; target = monthly, 12). Change any field and the rule recalculates. Set the target to 1 to get the annual case above.
+  </p>
     <div class="tl-predict" data-answer="100" data-tol="5" data-unit="">
       <div class="tl-predict-q"><strong>Predict first.</strong> Quarterly data uses \(\lambda = 1600\), and monthly needs 129,600. What \(\lambda\) would half-yearly data need, two observations a year? Lock in a guess, then type 2 into the "Target periods/year" field below to check it.</div>
       <div class="tl-predict-reveal"><p><strong>100.</strong> The ratio is \(2/4 = 0.5\), and \(0.5^4 = 0.0625\), so \(\lambda = 1600 \times 0.0625 = 100\). Halving the observation frequency divides \(\lambda\) by 16, because it scales with the fourth power of the ratio. Now type 52 for weekly data and see how fast it grows the other way.</p></div>
@@ -426,18 +329,8 @@
     <div class="tl-box-label">Real-world trading scenario</div>
     <h3>A central bank's 2019 output-gap estimate, revised by data it didn't have yet</h3>
     <p>
-      A central bank's research desk estimates the HP-filtered output gap using quarterly GDP data through 2019 Q4,
-      concluding the economy is running close to potential — a real-time judgment that feeds directly into that
-      quarter's policy discussion. Two years later, with 2020's COVID-driven collapse and 2021's rebound now part of
-      the same dataset, the desk re-runs the identical HP filter over the extended sample and finds the trend
-      estimate <em>at 2019 Q4 itself</em> has shifted meaningfully from what was reported in real time — not because
-      the 2019 data changed, but because the two-sided filter's 2019 Q4 estimate was, at the time, being computed
-      without any of the "future" data (2020-2021) it would eventually have access to. This is Hamilton's end-of-sample
-      bias playing out exactly where it matters most: the reading a decision-maker actually had in hand at the moment
-      the decision was made was the least reliable part of the whole filtered series, and it revised substantially
-      once more data arrived — a genuine, documented reason real-time HP-based output-gap estimates get revised, not
-      a hypothetical concern.
-    </p>
+    Suppose a central bank's researchers run the HP filter on quarterly GDP up to 2019 Q4 and conclude that the economy is close to potential. Two years later they add 2020's COVID collapse and 2021's rebound, and run the same filter again. The trend <em>at 2019 Q4 itself</em> has moved. The 2019 data did not change. The first estimate simply had no later data to lean on. The reading the policymakers actually had was the least reliable part of the series.
+  </p>
   </div>
 
   <div class="tl-chart">
@@ -457,13 +350,8 @@
       <text x="20" y="20" font-size="9" fill="var(--text3)" transform="rotate(-90 20 20)">gain</text>
     </svg>
     <div class="tl-chart-caption">
-      Schematic, conceptual gain curve for a band-pass filter (Butterworth or Baxter-King), not a fitted filter design.
-      Frequencies corresponding to cycles longer than 32 quarters (the trend) and shorter than 6 quarters (noise) are
-      damped toward zero gain; frequencies in between — the classic "business cycle" band — pass through close to
-      unchanged. A higher Butterworth order sharpens the shoulders (a steeper transition); a longer Baxter-King
-      truncation length \(K\) more closely approximates this idealized shape, at the cost of losing more observations
-      at each end of the sample.
-    </div>
+    A sketch of the idea, not a fitted filter. Gain is the share of each cycle that gets through. Cycles longer than 32 quarters (the trend) and shorter than 6 quarters (noise) are damped towards zero. Those in between pass almost unchanged. A higher Butterworth order makes the edges steeper. A larger Baxter-King \(K\) gets closer to this shape, but loses more observations at each end.
+  </div>
   </div>
 
   <!-- WB:trend_cycle_filters:START -->
@@ -479,31 +367,17 @@
     <div class="tl-story-label">It actually happened</div>
     <h3>Policy set on the newest point of a trend, the least reliable one</h3>
     <p>
-      The scenario above is a hypothetical desk revising its 2019 gap after 2020. The best-documented real case is
-      fifty years older, and it shaped how economists think about this whole lesson.
-    </p>
+    The 2019 example is hypothetical. The best-documented real case is about fifty years older.
+  </p>
     <p>
-      In the 1970s US policymakers judged that the economy was running well below its potential: a large negative
-      output gap, meaning plenty of spare capacity. The estimates came from trend lines fitted to past output and
-      carried forward. But trend growth had slowed. Productivity growth fell from the late 1960s, and the 1973 oil
-      shock hit supply further. A trend fitted to the strong 1950s and 1960s, extended to the newest quarter,
-      sat too high, so the gap between that trend and actual output looked deeply negative. Policy that believes
-      there is lots of slack stays looser than it otherwise would. Inflation rose through the decade, into double
-      digits by its end.
-    </p>
+    In the 1970s US policymakers judged that the economy was running well below its potential, with plenty of spare capacity. Their estimates came from trend lines fitted to past output and carried forward. But trend growth had slowed: productivity growth fell from the late 1960s, and the 1973 oil shock hit supply. A trend fitted to the strong 1950s and 1960s now sat too high, so the gap looked deeply negative. Policymakers who believe there is lots of slack keep policy looser. Inflation rose through the decade, into double digits by its end.
+  </p>
     <p>
-      Athanasios Orphanides, then a Federal Reserve economist, rebuilt the numbers policymakers actually had at the
-      time ("Monetary Policy Rules Based on Real-Time Data", <em>American Economic Review</em>, 2001). The real-time
-      gaps were far more negative than the gaps economists estimate today for the same quarters. Much of the "slack"
-      had never existed.
-    </p>
+    Athanasios Orphanides, then a Federal Reserve economist, rebuilt the numbers policymakers had at the time ("Monetary Policy Rules Based on Real-Time Data", <em>American Economic Review</em>, 2001). Those real-time gaps were far more negative than today's estimates for the same quarters. Much of the "slack" had never existed.
+  </p>
     <p style="margin-bottom:0">
-      Then, with Simon van Norden ("The Unreliability of Output-Gap Estimates in Real Time", <em>Review of Economics
-      and Statistics</em>, 2002), he asked why. Across many detrending methods, the HP filter included, revisions to
-      the gap were about as large as the gap itself. The main culprit was not revised GDP data. It was the
-      <strong>end of the sample</strong>: the trend estimate at the newest observation changes as later data
-      arrive. That is Section 02's end-point problem, measured on the numbers policy was really set on.
-    </p>
+    He then asked why, with Simon van Norden ("The Unreliability of Output-Gap Estimates in Real Time", <em>Review of Economics and Statistics</em>, 2002). Across many methods, the HP filter included, the revisions were about as large as the gap itself. The main cause was not revised GDP data. It was the <strong>end of the sample</strong>: the trend at the newest point changes as later data arrive.
+  </p>
   </div>
 
   <div class="tl-chain">
@@ -518,21 +392,19 @@
     <div class="tl-chain-link end"><b>Outcome</b>Inflation rises through the 1970s; revised gaps later show far less slack than was believed</div>
   </div>
   <p>
-    The link marked ★ is this lesson's concept: the trend estimate \(\tau_T\) at the last observation, which every
-    two-sided filter computes with half its window missing.
+    The link marked ★ is this lesson's idea: \(\tau_T\), the trend at the last observation, is estimated with half the usual data missing.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>You guess how tall you "should" be by drawing a line through how fast you grew when you were little. But you've slowed down, as everyone does. The line says you should be much taller than you are, so you think you're way behind and eat extra to catch up. Years later, with the whole growth chart filled in, it's clear you were never behind at all.</p>
+    <p>
+    You guess how tall you "should" be by drawing a line through how fast you grew when you were little. But you have slowed down, as everyone does. The line says you should be much taller, so you think you are way behind and eat extra to catch up. Years later the full growth chart shows you were never behind at all.
+  </p>
   </div>
 
   <h3>Where the textbook version breaks</h3>
   <p>
-    The HP minimisation treats every \(\tau_t\) the same, but the newest one has data on only one side, and it is
-    the one decisions use. The textbook also assumes trend and cycle are separable, with the trend smooth. A slowdown
-    in trend growth (the 1970s) or a collapse like 2020's gets split between trend and cycle in a way only later data
-    can correct, so the real-time gap mixes a genuine cycle with a trend error of unknown size.
+    The formula treats every \(\tau_t\) the same, but the newest one has data on only one side, and it is the one decisions use. The textbook also assumes a smooth trend. When trend growth slows, as in the 1970s, or output collapses, as in 2020, the filter has to split the change between trend and cycle, and only later data can correct that split. So a real-time gap mixes a real cycle with a trend error of unknown size.
   </p>
 
   <!-- DESK:START -->
@@ -553,17 +425,7 @@
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-    The HP filter has been, for decades, the default tool for output-gap and potential-GDP estimation across central
-    banks and international institutions, precisely because it is simple, requires no assumption about which specific
-    cycle length matters, and produces a smooth, intuitive-looking trend line. That dominance is exactly why
-    Hamilton's 2018 critique landed as forcefully as it did in the academic literature — it wasn't attacking an
-    obscure tool, it was attacking the field's default. In practice today, many researchers report HP-filtered
-    results alongside a robustness check using Hamilton's suggested regression-based alternative, or a band-pass
-    filter, rather than relying on HP alone; Baxter-King and Christiano-Fitzgerald (a related, asymmetric band-pass
-    filter) remain the standard citation for an explicit "business cycle band" definition when a specific cycle-length
-    range, rather than an implicit smoothness tradeoff, is what the analysis actually needs. Butterworth filters see
-    more use in the signal-processing and engineering literature generally, and appear in economics mainly as one
-    specific way to implement a band-pass idea computationally.
+    For decades the HP filter has been the default way to estimate output gaps at central banks and international institutions. It is simple and gives a smooth trend. That is why Hamilton's 2018 critique mattered so much: it went after the field's default. Many researchers now report HP results next to a check, either Hamilton's own regression method or a band-pass filter. When a study needs a stated cycle length, Baxter-King and the related Christiano-Fitzgerald filter are the usual choices. Butterworth filters are more common in engineering.
   </p>
 
   <div class="tl-box pitfall">
@@ -571,26 +433,24 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where trend/cycle filters go wrong</h3>
     <ul>
-      <li><strong>Reusing λ=1600 at the wrong observation frequency.</strong> The single most common HP-filter
-        mistake — see the worked example above for exactly how far off an unscaled reuse can be (an 80-fold-plus
-        range between the correctly rescaled monthly and annual values).</li>
-      <li><strong>Trusting the HP filter's most recent observations.</strong> Per Hamilton (2018), the end-of-sample
-        bias hits hardest exactly at the newest data points — the ones most likely to matter for a live decision —
-        and those estimates should be expected to revise as more data arrives, not treated as settled.</li>
-      <li><strong>Mistaking HP-filtered cyclicality for genuine business-cycle dynamics.</strong> Hamilton (and
-        Cogley &amp; Nason before him) showed the filter can manufacture cycle-looking patterns even from a pure
-        random walk with no true cyclical structure at all — a smooth-looking extracted "cycle" is not, by itself,
-        proof that a real cycle exists in the underlying process.</li>
-      <li><strong>Treating the 6-32 quarter "business cycle" band as a law of nature.</strong> It's Baxter &amp;
-        King's chosen convention, motivated by prior macroeconomic research on typical U.S. cycle lengths — a
-        reasonable default, but a modeling assumption stated up front, not a universal physical constant that applies
-        unchanged to every economy or every series.</li>
-      <li><strong>Losing observations at the edges with Baxter-King and not accounting for it.</strong> A truncation
-        length \(K\) means the \(K\) most recent and \(K\) oldest observations in the sample have no filtered value
-        at all — a real, visible cost that needs to be planned around, not an oversight to be surprised by later.</li>
-      <li><strong>Treating any of these as a trading signal on their own.</strong> A trend/cycle decomposition is a
-        descriptive modeling choice about how to split one series into two unobserved pieces — it is not, by itself,
-        evidence of a tradeable edge until whatever rule is built on top of it clears an honest out-of-sample test.</li>
+      <li>
+    <strong>Using λ=1600 at the wrong frequency.</strong> The most common HP mistake. The right value is about 129,600 for monthly data and 6.25 for annual data.
+  </li>
+      <li>
+    <strong>Trusting the newest HP readings.</strong> They are the ones that matter for a live decision, and the ones most likely to be revised.
+  </li>
+      <li>
+    <strong>Mistaking an HP "cycle" for a real one.</strong> Hamilton, and Cogley &amp; Nason before him, showed the filter can produce cycle-like patterns from a pure random walk.
+  </li>
+      <li>
+    <strong>Treating 6 to 32 quarters as a law of nature.</strong> It is Baxter &amp; King's convention, based on research into typical US cycle lengths. Other economies and series may differ.
+  </li>
+      <li>
+    <strong>Forgetting the lost observations with Baxter-King.</strong> The newest \(K\) and oldest \(K\) points have no filtered value at all. Plan for that.
+  </li>
+      <li>
+    <strong>Treating a filter as a trading signal.</strong> Splitting a series is a way of describing it. A trading rule built on top still has to pass an honest out-of-sample test.
+  </li>
     </ul>
   </div>
 
@@ -611,13 +471,27 @@
   <div class="tl-section-mark"><span>Section 05</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Trend/cycle decomposition is y_t = τ_t + c_t + ε_t, estimated by a chosen rule.</strong> None of the three components is directly observed, and no filter recovers a "true" trend — each is a modeling choice.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>HP minimizes fit-vs-smoothness, dialed by λ.</strong> λ=1600 is the standard quarterly convention; rescale by the fourth power of the frequency ratio (Ravn-Uhlig) at any other frequency — monthly ≈129,600, annual ≈6.25.</span></div>
-    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>Hamilton (2018): the HP filter has real, documented flaws.</strong> End-of-sample bias hits the most recent (most decision-relevant) observations hardest, and the filter can manufacture spurious cyclicality even from a pure random walk.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Butterworth and Baxter-King isolate an explicit cycle-length band instead.</strong> Baxter-King's classic 6-32 quarter "business cycle" band trades HP's end-point bias for a stated, cleaner data-loss tradeoff (losing K observations at each end).</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>The "business cycle band" is a convention, not a law.</strong> 6-32 quarters is Baxter &amp; King's chosen default, not a universal constant true of every series or every economy.</span></div>
-    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>The newest gap estimate is the one that misleads (1970s).</strong> Real-time output gaps showed slack that revised data later erased; Orphanides &amp; van Norden (2002) traced most of the revision to the end of the sample, not to revised GDP.<!-- DESK:START --> Whether a gap reading predicts rates or FX is untested here.<!-- DESK:END --></span></div>
-    <div class="tl-takeaway blue"><span class="tl-takeaway-icon">ℹ</span><span><strong>This lesson explains modeling tools, not a claim of edge.</strong> A trend/cycle split is descriptive; turning it into a trading rule still needs the same honest out-of-sample bar as anything else in this curriculum.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>A trend is a modelling choice, not a measurement.</strong> You only see the total, so no filter can recover a "true" trend.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>HP trades closeness to the data against smoothness, set by λ.</strong> Use 1600 for quarterly data, about 129,600 for monthly and 6.25 for annual (Ravn-Uhlig).</span>
+  </div>
+    <div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>HP has documented flaws (Hamilton, 2018).</strong> Its newest readings are the least reliable, and it can invent cycles from a pure random walk.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Butterworth and Baxter-King keep a stated range of cycle lengths.</strong> Baxter-King gives no value for K observations at each end.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>The 6 to 32 quarter band is a convention, not a law.</strong></span>
+  </div>
+    <div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>The newest gap estimate is the one that misleads.</strong> In the 1970s it showed slack that later data erased, mostly because of the end of the sample, not revised GDP.<!-- DESK:START --> Whether a gap reading predicts rates or FX is untested here.<!-- DESK:END --></span>
+  </div>
+    <div class="tl-takeaway blue">
+    <span class="tl-takeaway-icon">ℹ</span><span><strong>These are tools for describing a series, not a claim of edge.</strong></span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 06</span></div>
@@ -625,95 +499,61 @@
   <details class="tl-quiz">
     <summary>Q1. What does the second-difference penalty term in the HP objective actually penalize, and what does λ→∞ do to the trend as a result?</summary>
     <div class="tl-answer">
-      The bracketed term \((\tau_{t+1}-\tau_t)-(\tau_t-\tau_{t-1})\) is the trend's second difference — how much its
-      own slope changes from one period to the next. It is exactly zero when the trend has constant slope (a
-      perfectly straight line) and grows whenever the trend bends. As \(\lambda \to \infty\), any nonzero curvature
-      becomes infinitely costly, forcing the optimal trend toward the one shape with zero curvature everywhere: a
-      single straight line, regardless of how the actual data wiggles around it.
-    </div>
+    It penalises bending. The second difference measures how much the trend's slope changes from one period to the next: zero on a straight line, larger the more it bends. As \(\lambda \to \infty\) any bend becomes too costly, so the trend becomes a single straight line whatever the data do.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. Why is λ=1600 specific to quarterly data, and what goes wrong if it's applied unscaled to monthly data?</summary>
     <div class="tl-answer">
-      λ=1600 was calibrated by Hodrick and Prescott for the smoothness/fit tradeoff appropriate to quarterly
-      observation spacing. Monthly data has three times as many observations per quarter, so a cycle of any given
-      real-world length spans three times as many data points — the same λ would be far too weak a smoothing penalty
-      relative to how "choppy" monthly data looks point-to-point. The Ravn-Uhlig rule fixes this by scaling λ with the
-      fourth power of the frequency ratio, giving λ≈129,600 for monthly data; using 1600 directly on monthly data
-      under-smooths by roughly a factor of 81, letting far more short-run monthly noise get labeled "trend" than the
-      quarterly convention ever intended.
-    </div>
+    Hodrick and Prescott chose 1600 for quarterly spacing. Monthly data has three times as many points in the same stretch of time, so the same λ smooths far too little. The Ravn-Uhlig rule multiplies by \(3^4 = 81\), giving λ≈129,600. With 1600 on monthly data, a lot of short-run noise ends up labelled "trend".
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. What specifically does Hamilton (2018) mean by "end-of-sample bias," and why does it matter more for policy than a bias in the middle of the sample would?</summary>
     <div class="tl-answer">
-      The HP filter's trend estimate at any point in the sample depends on data both before and after that point.
-      Near the very end of a real, finite sample, there is no "after" data yet, so the filter's effective behavior
-      there is much more asymmetric (closer to one-sided) than in the middle of a long sample where data exists on
-      both sides. That means the trend estimate for the most recent observations is systematically less reliable and
-      more likely to revise once new data arrives — and those most-recent observations are exactly the ones a
-      real-time policy decision (is the economy overheating right now?) actually depends on, unlike a historical
-      trend estimate from the middle of the sample which no live decision hinges on.
-    </div>
+    The HP trend at any date uses data from both sides. At the newest date there is no later data, so the estimate is less reliable and likely to be revised. A live policy decision depends on exactly that newest reading. No live decision hangs on a trend estimate from the middle of the sample.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. How can the HP filter produce a "spurious cycle" from data that has no genuine cyclical structure at all?</summary>
     <div class="tl-answer">
-      Hamilton (2018), building on Cogley &amp; Nason (1995), shows that applying the HP filter's smoothing/fitting
-      procedure to a series generated by a pure random walk — which by construction has no true cyclical component,
-      just an accumulating random drift — can still produce an extracted cyclical residual \(c_t = y_t - \tau_t\)
-      that displays cycle-like autocorrelation patterns. This happens because the filter's smoothing mechanism itself
-      imposes structure on the residual, independent of whether the underlying process actually has any genuine
-      periodic behavior; the resulting "cycle" is a mechanical artifact of the filtering procedure, not evidence of a
-      real economic cycle.
-    </div>
+    Hamilton (2018), building on Cogley &amp; Nason (1995), looked at what happens with a pure random walk, which drifts but has no cycle. The HP leftover, \(c_t = y_t - \tau_t\), can still show cycle-like patterns. They come from the filter's own smoothing, not from the data, so a neat-looking "cycle" does not prove a real one.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. What tradeoff does the Baxter-King filter accept in exchange for isolating a specific cycle-length band, and how is that tradeoff different in kind from Hamilton's HP critique?</summary>
     <div class="tl-answer">
-      Baxter-King is a finite (truncated) moving average using K leads and K lags, so it cannot produce a filtered
-      value for the K most recent and K oldest observations in the sample — a straightforward loss of usable
-      observations at each end. This is fundamentally different from Hamilton's HP critique: Baxter-King's cost is an
-      explicit, known, and fully anticipated <em>data loss</em> (you simply don't get an answer for those points),
-      whereas HP's end-of-sample problem is a <em>bias</em> — it still produces an answer for the most recent points,
-      but that answer is systematically less reliable and prone to revision, without necessarily being obvious that
-      it's unreliable at the time.
-    </div>
+    Baxter-King averages over K points on each side, so it gives no value for the first K and last K observations. That is a known loss of data: you can see there is no answer. HP does give an answer at the end, but one that is unreliable and prone to revision, and nothing in the output warns you.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q6. Why is the classic 6-to-32-quarter "business cycle" band described in this lesson as a convention rather than a fact?</summary>
     <div class="tl-answer">
-      Baxter &amp; King chose that specific band based on prior macroeconomic research characterizing typical U.S.
-      business-cycle lengths at the time — it's a reasonable, widely adopted default, but it's a modeling assumption
-      about which cycle lengths are "the" business cycle, stated up front as a choice, not a universal physical
-      constant. A different economy, a different historical period, or a different series entirely could plausibly
-      have its economically meaningful cyclical activity concentrated in a different frequency band, which is exactly
-      why the band should be treated as a stated assumption to be justified for the specific application, not applied
-      automatically everywhere.
-    </div>
+    Baxter &amp; King chose it from earlier research on typical US business-cycle lengths. It is a sensible default, but still an assumption about which cycles count. Another country, period or series could have its main cycles at other lengths, so the band should be justified each time.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Robert J. Hodrick &amp; Edward C. Prescott, <em>"Postwar U.S. Business Cycles: An Empirical
-      Investigation,"</em> Journal of Money, Credit and Banking, 1997 (originally circulated as a working paper in
-      1980) — the original HP filter paper.</li>
-    <li>James D. Hamilton, <em>"Why You Should Never Use the Hodrick-Prescott Filter,"</em> Review of Economics and
-      Statistics, 100(5), 2018, pp. 831-843 — the mandatory, load-bearing critique this lesson centers on: documented
-      end-of-sample bias and spurious cyclical dynamics.</li>
-    <li>Timothy Cogley &amp; James M. Nason, <em>"Effects of the Hodrick-Prescott Filter on Trend and Difference
-      Stationary Time Series,"</em> Journal of Economic Dynamics and Control, 19(1-2), 1995, pp. 253-278 — an earlier
-      demonstration of the HP filter's spurious-cyclicality problem.</li>
-    <li>Marianne Baxter &amp; Robert G. King, <em>"Measuring Business Cycles: Approximate Band-Pass Filters for
-      Economic Time Series,"</em> Review of Economics and Statistics, 81(4), 1999, pp. 575-593 — the Baxter-King
-      band-pass filter, including the classic 6-32 quarter business-cycle band.</li>
-    <li>Morten O. Ravn &amp; Harald Uhlig, <em>"On Adjusting the Hodrick-Prescott Filter for the Frequency of
-      Observations,"</em> Review of Economics and Statistics, 84(2), 2002, pp. 371-376 — the fourth-power λ-rescaling
-      rule used in the worked example above.</li>
-    <li>Lawrence J. Christiano &amp; Terry J. Fitzgerald, <em>"The Band Pass Filter,"</em> International Economic
-      Review, 44(2), 2003, pp. 435-465 — a related, widely cited asymmetric band-pass filter, mentioned as further
-      context on band-pass alternatives to HP.</li>
+    <li>
+    Robert J. Hodrick &amp; Edward C. Prescott, <em>"Postwar U.S. Business Cycles: An Empirical Investigation,"</em> Journal of Money, Credit and Banking, 1997 (working paper 1980): the original HP filter paper.
+  </li>
+    <li>
+    James D. Hamilton, <em>"Why You Should Never Use the Hodrick-Prescott Filter,"</em> Review of Economics and Statistics, 100(5), 2018, pp. 831-843: the critique at the centre of this lesson.
+  </li>
+    <li>
+    Timothy Cogley &amp; James M. Nason, <em>"Effects of the Hodrick-Prescott Filter on Trend and Difference Stationary Time Series,"</em> Journal of Economic Dynamics and Control, 19(1-2), 1995, pp. 253-278: an earlier demonstration of invented cycles.
+  </li>
+    <li>
+    Marianne Baxter &amp; Robert G. King, <em>"Measuring Business Cycles: Approximate Band-Pass Filters for Economic Time Series,"</em> Review of Economics and Statistics, 81(4), 1999, pp. 575-593: the Baxter-King filter and the 6 to 32 quarter band.
+  </li>
+    <li>
+    Morten O. Ravn &amp; Harald Uhlig, <em>"On Adjusting the Hodrick-Prescott Filter for the Frequency of Observations,"</em> Review of Economics and Statistics, 84(2), 2002, pp. 371-376: the fourth-power rule for λ.
+  </li>
+    <li>
+    Lawrence J. Christiano &amp; Terry J. Fitzgerald, <em>"The Band Pass Filter,"</em> International Economic Review, 44(2), 2003, pp. 435-465: a related band-pass filter.
+  </li>
   </ul>
   </details>
 

@@ -17,13 +17,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Bayesian Extensions 4 of 4</div>
   <h1 class="tl-title">Hamiltonian Monte Carlo &amp; NUTS</h1>
-  <p class="tl-dek">Plain Metropolis-Hastings explores a posterior by stumbling around blindly. Hamiltonian Monte Carlo gives the sampler momentum and a gradient to roll downhill with — and NUTS removes the one dial that made HMC itself hard to drive.</p>
+  <p class="tl-dek">
+    Plain Metropolis-Hastings explores a posterior by stumbling around blindly. Hamiltonian Monte Carlo gives the sampler a push and a slope to roll along. NUTS then removes the setting that made HMC hard to use.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT — explained here<!-- DESK:START -->, not a claim this repo has built or validated it<!-- DESK:END --></span>
-    <span>~25 min read</span>
+    <span>~18 min read</span>
     <span>Prereqs: MCMC: Metropolis-Hastings &amp; Gibbs Sampling</span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -38,12 +39,24 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li><strong>The problem:</strong> random-walk Metropolis (previous lesson) proposes moves with no information about the target's shape, so in high dimensions or with correlated parameters it mixes slowly — successive samples are highly autocorrelated, and it takes many more iterations to get the equivalent of a handful of truly independent draws.</li>
-      <li><strong>Hamiltonian Monte Carlo (HMC)</strong> augments the parameter \(\theta\) with an auxiliary momentum variable \(p\), defines a Hamiltonian \(H(\theta,p) = U(\theta) + \tfrac12 p^\top M^{-1}p\) (potential energy from the negative log-posterior, plus kinetic energy from the momentum), and simulates that physical system with the <strong>leapfrog integrator</strong> before accepting or rejecting the whole trajectory in one Metropolis step.</li>
-      <li>Because each proposal follows the gradient of the log-posterior instead of wandering blindly, HMC can propose a move far from the current point while still keeping a high acceptance rate — dramatically less autocorrelation per unit of computation than random-walk Metropolis.</li>
-      <li><strong>NUTS (No-U-Turn Sampler)</strong> removes HMC's own hardest tuning knob — the trajectory length \(L\) — by adaptively growing the simulated path via recursive doubling and stopping automatically the moment the trajectory starts to double back on itself (a "U-turn"). It is the default sampler in Stan and PyMC, not a niche technique.</li>
-      <li>The <a href="hierarchical-bayesian-models.html">Hierarchical Bayesian Models</a> lesson's correlated, funnel-shaped group/hyperparameter posteriors are exactly the geometry where plain Metropolis-Hastings and Gibbs sampling crawl — and exactly where HMC/NUTS's gradient-informed steps make fitting such models practical at real scale.</li>
-      <li>How it reached trading: NUTS (Hoffman &amp; Gelman, 2011–14) became the engine of Stan and PyMC, which is how quant researchers came to fit hierarchical and stochastic-volatility models that older samplers handled badly.</li>
+      <li>
+    <strong>The problem:</strong> random-walk Metropolis (the MCMC lesson) proposes moves without knowing the target's shape. With many or correlated parameters it moves slowly, and each sample is nearly a copy of the last.
+  </li>
+      <li>
+    <strong>Hamiltonian Monte Carlo (HMC)</strong> gives the parameter \(\theta\) a momentum \(p\) and an energy \(H(\theta,p) = U(\theta) + \tfrac12 p^\top M^{-1}p\). It simulates the roll with the <strong>leapfrog integrator</strong>, then accepts or rejects the whole path once.
+  </li>
+      <li>
+    Each proposal follows the slope of the log-posterior. So HMC can move far and still be accepted most of the time.
+  </li>
+      <li>
+    <strong>NUTS (No-U-Turn Sampler)</strong> chooses the path length \(L\) for you. It keeps doubling the path and stops when it starts to turn back. It is the default sampler in Stan and PyMC.
+  </li>
+      <li>
+    The funnel-shaped posteriors in <a href="hierarchical-bayesian-models.html">Hierarchical Bayesian Models</a> are where Metropolis and Gibbs crawl, and where HMC and NUTS help most.
+  </li>
+      <li>
+    <strong>How it reached trading:</strong> through Stan and PyMC, which let quant researchers fit hierarchical and stochastic-volatility models that older samplers handled badly.
+  </li>
     </ul>
   </div>
 
@@ -96,34 +109,10 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    The <a href="mcmc-metropolis-gibbs.html">MCMC: Metropolis-Hastings &amp;
-    Gibbs Sampling</a> lesson showed how to sample from a posterior that has
-    no closed form: propose a candidate move, accept it with a probability
-    built from the target's density ratio, repeat. That machinery works — the
-    worked example there walked five explicit steps of a random-walk chain by
-    hand — but it has a structural weakness baked into how the proposal
-    itself is generated. A random-walk proposal (a Normal jitter centered at
-    the current point) uses <em>zero</em> information about which direction
-    the target distribution actually extends in. It doesn't know the target
-    is a long, narrow ridge rather than a round blob; it doesn't know two
-    parameters are highly correlated so that only diagonal moves are
-    plausible at all. It just jitters, checks the ratio, and often rejects.
+    The <a href="mcmc-metropolis-gibbs.html">MCMC: Metropolis-Hastings &amp; Gibbs Sampling</a> lesson showed how to sample from a posterior with no closed form: propose a move, accept it with a probability built from the ratio of densities, repeat. It works, but a random-walk proposal uses <em>no</em> information about the target's shape. It cannot tell a long, narrow ridge from a round blob. It just jitters, checks the ratio, and often rejects.
   </p>
   <p>
-    In a single dimension with a roughly symmetric target, that blindness
-    barely matters — the double-well example in the previous lesson mixed
-    fine in five steps. But real posteriors are rarely one dimension. Once a
-    model has ten, fifty, or a hundred correlated parameters — exactly the
-    situation a <a href="hierarchical-bayesian-models.html">hierarchical
-    model</a>'s group means and hyperparameters create — a random walk has to
-    take a very short, cautious step in every direction at once to keep its
-    acceptance rate from collapsing to near zero, and short steps mean the
-    chain covers ground achingly slowly. <strong>Hamiltonian Monte Carlo</strong>
-    fixes this by using something random-walk Metropolis never touches: the
-    <em>gradient</em> of the log-posterior, which is available for free
-    whenever the log-posterior is differentiable. The gradient says, at every
-    point, exactly which direction is uphill and by how much — and HMC uses
-    it to propose long, efficient moves that still land somewhere plausible.
+    With one parameter that hardly matters. With ten, fifty or a hundred correlated ones, as in a <a href="hierarchical-bayesian-models.html">hierarchical model</a>, the walk must take tiny steps or almost everything is rejected, so it covers ground very slowly. <strong>Hamiltonian Monte Carlo</strong> uses something the random walk ignores: the <em>gradient</em> of the log-posterior, which says at every point which way is uphill and how steep it is. You can compute it whenever the log-posterior is differentiable. HMC uses it to make long moves that still land somewhere plausible.
   </p>
 
   <div class="tl-box intuition">
@@ -131,30 +120,23 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>A blind stumble versus a ball rolling downhill</h3>
     <p>
-      A random-walk sampler explores a landscape by stumbling around
-      blindly — propose a random nearby step, check if it's plausible, maybe
-      take it, maybe not, repeat thousands of times. It never looks before it
-      leaps. HMC explores the same landscape more like a ball given a push
-      and let roll, using the terrain's own slope (the gradient) to carry it
-      efficiently across long stretches of ground in a single, physically
-      simulated trajectory. Give the ball a random push (a random momentum
-      draw), let it roll for a while following the landscape's curvature, and
-      the point where it ends up is usually a genuinely new, plausible
-      location — not a half-step from where it started. The landscape here is
-      built upside-down on purpose: the posterior's <em>peaks</em> (high
-      probability) become the landscape's <em>valleys</em> (low potential
-      energy), so a ball naturally settles into and lingers around exactly
-      the regions a sampler should be spending most of its time in.
-    </p>
+    A random walk explores a landscape with its eyes shut: try a small step, check it, maybe keep it, repeat thousands of times. HMC is more like a ball. Give it a random push, let it roll along the slopes for a while, and it usually ends up somewhere new. The landscape is built upside down on purpose. The posterior's <em>peaks</em> (high probability) become <em>valleys</em> (low energy), so the ball spends most of its time in the regions a sampler should visit most.
+  </p>
   </div>
 
   <div class="tl-origin">
   <div class="tl-origin-label">How it reached trading</div>
   <h3>Bayesian models too big for Gibbs to walk</h3>
   <div class="tl-origin-who">HMC &amp; NUTS · Hoffman &amp; Gelman, 2011–14; into quant research through Stan (2012) and PyMC (2016 onward)</div>
-  <p>Once a desk's Bayesian models grew — a hierarchical model pooling dozens of instruments, a stochastic-volatility model with a hidden path as long as the data — random-walk Metropolis and Gibbs samplers slowed to a crawl, taking tiny correlated steps and sometimes looking converged when they were not.</p>
-  <p>HMC, invented for lattice physics in 1987, moves using the gradient of the posterior and so travels far in one step. It stayed an expert's tool until Hoffman and Gelman's No-U-Turn Sampler removed most of the tuning; NUTS became the default engine of Stan (2012) and of PyMC3 (2016). Those open-source tools are how it reached quant research — Quantopian's open-source pyfolio, for example, shipped a Bayesian tear sheet for strategy returns built on PyMC3.</p>
-  <p>On a desk today it is a research-stage tool: it fits hierarchical, stochastic-volatility and regime models fast enough to refit regularly, and its diagnostics (divergences, R-hat) say when a fit should not be trusted.</p>
+  <p>
+    As desks' Bayesian models grew, for example one model pooling dozens of instruments, or a stochastic-volatility model with a hidden path as long as the data, random-walk Metropolis and Gibbs slowed to a crawl. Sometimes they looked converged when they were not.
+  </p>
+  <p>
+    HMC was invented for lattice physics in 1987. It stayed an expert's tool until Hoffman and Gelman's No-U-Turn Sampler removed most of the tuning. NUTS became the default engine of Stan (2012) and PyMC3 (2016), and those free tools carried it into quant research. Quantopian's open-source pyfolio, for example, shipped a Bayesian tear sheet for strategy returns built on PyMC3.
+  </p>
+  <p>
+    On a desk today it is a research tool. It fits hierarchical, stochastic-volatility and regime models fast enough to refit regularly, and its diagnostics (divergences, R-hat) say when not to trust a fit.
+  </p>
   <div class="tl-role">
     <div class="tl-role-stages">
       <span class="tl-role-stage">Data</span><span class="tl-role-stage on">Model</span><span class="tl-role-stage">Signal</span><span class="tl-role-stage">Test</span><span class="tl-role-stage">Size &amp; risk</span><span class="tl-role-stage">Execute</span>
@@ -192,52 +174,24 @@
 
   <h3>Augmenting θ with momentum</h3>
   <p>
-    HMC starts by introducing an auxiliary variable \(p\) — a
-    <strong>momentum</strong> vector of the same dimension as \(\theta\),
-    with no meaning in the original problem; it exists purely as a
-    computational device. Define the negative log-posterior as a
-    <strong>potential energy</strong>, \(U(\theta) = -\log \pi(\theta)\)
-    (where \(\pi(\theta)\) is the target density, the same role
-    \(p(\theta)\) played in the previous lesson — high posterior probability
-    means <em>low</em> potential energy, the bottom of a valley). Give the
-    momentum a <strong>kinetic energy</strong> term, \(\tfrac12
-    p^\top M^{-1}p\), borrowed directly from classical mechanics, where
-    \(M\) is a symmetric positive-definite <strong>mass matrix</strong> — a
-    tuning parameter, often just a diagonal matrix of per-parameter scales.
-    Together they define the <strong>Hamiltonian</strong>:
+    HMC adds an extra variable \(p\), a <strong>momentum</strong> with one entry per parameter. It means nothing in the original problem; it is only there to make the point move. The target density \(\pi(\theta)\) (written \(p(\theta)\) in the MCMC lesson) becomes a <strong>potential energy</strong>, \(U(\theta) = -\log \pi(\theta)\), so high probability means low energy. The momentum has a <strong>kinetic energy</strong>, \(\tfrac12 p^\top M^{-1}p\). Here \(M\) is the <strong>mass matrix</strong>, a tuning setting that is often just one scale per parameter. Add the two and you have the <strong>Hamiltonian</strong>, the total energy:
   </p>
   <div class="tl-math">\[ H(\theta,p) = U(\theta) + \frac12\, p^\top M^{-1} p \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>U(θ) = −log π(θ)</code><span>potential energy — low where the posterior is high-probability, high where it's implausible</span></div>
-    <div class="tl-eq-chip c2"><code>½ pᵀM⁻¹p</code><span>kinetic energy — how much "speed" the momentum carries, scaled by the mass matrix M</span></div>
-  </div>
+  
   <p>
-    At the start of each HMC iteration, a fresh momentum is drawn
-    \(p \sim N(0, M)\) — independent of the current \(\theta\) — then the
-    pair \((\theta,p)\) is evolved forward in fictitious time by simulating
-    Hamilton's equations of motion, exactly as a physical system with this
-    energy function would evolve. Because total energy \(H\) is conserved
-    under exact Hamiltonian dynamics, a trajectory that starts in a
-    high-probability (low-\(U\)) region tends to stay in physically
-    reasonable territory throughout — it can trade potential energy for
-    kinetic energy and back, sweeping across the landscape rather than
-    inching along it.
+    Each HMC iteration draws a fresh momentum \(p \sim N(0, M)\), then lets \((\theta,p)\) move as a physical system with this energy would (Hamilton's equations). Exact motion keeps \(H\) constant. The point trades height for speed and back, so it can sweep across the landscape without straying into implausible places.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Picture a marble rolling around inside a bowl-shaped valley, where the valley's low point is the posterior's most plausible spot. Give the marble a random flick (that's the momentum), and it rolls off using its own speed plus the pull of the slope beneath it — trading height (potential energy) for speed (kinetic energy) back and forth as it goes, the same way a real marble would. Because it's actually rolling along the terrain instead of hopping randomly, it can sweep a long way across the bowl in one smooth motion instead of inching along one blind little hop at a time.</p>
+    <p>
+    Picture a marble in a bowl. The bottom of the bowl is the most likely answer. Flick the marble and it rolls: up one side, slowing down, then back, speeding up. Because it really rolls instead of hopping about at random, it can cross the bowl in one smooth motion.
+  </p>
   </div>
 
   <h3>Simulating the dynamics: the leapfrog integrator</h3>
   <p>
-    Hamilton's equations can't be solved exactly for anything but the
-    simplest targets, so HMC simulates them numerically with the
-    <strong>leapfrog integrator</strong> — a discretization chosen
-    specifically because it is <em>reversible</em> and <em>volume-preserving</em>,
-    two properties the accept/reject step below depends on. Given a step
-    size \(\varepsilon\), one leapfrog step from \((\theta_t,p_t)\) to
-    \((\theta_{t+\varepsilon},p_{t+\varepsilon})\) is three half/full updates:
+    Those equations can only be solved exactly for very simple targets, so HMC approximates them in small steps with the <strong>leapfrog integrator</strong>. It is chosen because it is <em>reversible</em> (run it backwards and you retrace the path) and <em>volume-preserving</em> (it does not squeeze or stretch the space). The accept step below needs both. With step size \(\varepsilon\), one leapfrog step is a half kick to the momentum, a full move, and another half kick:
   </p>
   <div class="tl-math">
     \[
@@ -254,52 +208,13 @@
     <div class="tl-eq-chip c2"><code>M⁻¹p</code><span>velocity — momentum converted to a rate of change in θ via the mass matrix</span></div>
   </div>
 
-  <div class="tl-formula-parts">
-    <div class="tl-fp blue">
-      <div class="tl-fp-term">p ← p − (ε/2)∇U(θ)</div>
-      <div class="tl-fp-name">Half-step momentum kick</div>
-      <div class="tl-fp-desc">Nudge momentum downhill using the gradient at the current position</div>
-    </div>
-    <div class="tl-fp amber">
-      <div class="tl-fp-term">θ ← θ + εM⁻¹p</div>
-      <div class="tl-fp-name">Full-step position move</div>
-      <div class="tl-fp-desc">Move the position using the half-updated momentum as velocity</div>
-    </div>
-    <div class="tl-fp purple">
-      <div class="tl-fp-term">p ← p − (ε/2)∇U(θ)</div>
-      <div class="tl-fp-name">Second half-step momentum kick</div>
-      <div class="tl-fp-desc">Nudge momentum again using the gradient at the new position</div>
-    </div>
-    <div class="tl-fp green">
-      <div class="tl-fp-term">(θ*, p*)</div>
-      <div class="tl-fp-name">Repeat L times</div>
-      <div class="tl-fp-desc">Chain L leapfrog steps together into one proposed trajectory endpoint</div>
-    </div>
-  </div>
-
   <p>
-    One leapfrog step alone is a small, cheap move; the actual HMC proposal
-    chains \(L\) of these steps together, so the momentum drawn at the start
-    carries the trajectory across a long, connected path through parameter
-    space before the final state \((\theta^*, p^*)\) is proposed. This is the
-    mechanical source of HMC's efficiency: a single proposal is not one small
-    jitter but the endpoint of a whole simulated journey shaped by the
-    posterior's own gradient the entire way.
+    One HMC proposal chains \(L\) of these steps. The proposed state \((\theta^*, p^*)\) is the end of a whole roll, steered by the slope all the way, not one small jitter.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>The leapfrog integrator is just a way of simulating that rolling marble in tiny, careful increments a computer can actually compute: nudge its speed a little based on the slope, move it forward using that speed, then nudge its speed again based on the new slope — over and over. Doing it in this particular back-and-forth "half nudge, move, half nudge" rhythm (rather than any simpler order) is what keeps the simulation well-behaved and reversible, like a flipbook where playing the pages backward retraces the exact same path forward.</p>
-  </div>
 
   <h3>The Metropolis correction</h3>
   <p>
-    Leapfrog is a numerical approximation, not an exact solution to
-    Hamilton's equations, so it doesn't conserve \(H\) perfectly — small
-    discretization error accumulates over \(L\) steps. HMC corrects for this
-    exactly the way the previous lesson's Metropolis-Hastings step corrects
-    an imperfect proposal: treat the whole leapfrog trajectory as one
-    proposal, and accept the endpoint with probability
+    Leapfrog is an approximation, so \(H\) drifts a little over the \(L\) steps. HMC corrects for that with one Metropolis step. Treat the whole path as a single proposal and accept its endpoint with probability
   </p>
   <div class="tl-math">\[ \alpha = \min\!\Big(1,\ \exp\big(H(\theta_t,p_t) - H(\theta^*,p^*)\big)\Big) \]</div>
   <div class="tl-eq-break">
@@ -307,40 +222,11 @@
     <div class="tl-eq-chip c1"><code>H(θ*,p*)</code><span>total energy at the trajectory's end, after L leapfrog steps</span></div>
   </div>
   <p>
-    If leapfrog conserved energy exactly, \(H(\theta_t,p_t)=H(\theta^*,p^*)\)
-    always and \(\alpha=1\) every time — every proposal would be accepted.
-    Because leapfrog only conserves \(H\) <em>approximately</em>, \(\alpha\)
-    sits close to but not always exactly at 1 in practice, and this single
-    Metropolis correction — leapfrog's reversibility and volume preservation
-    are exactly what make this correction valid at all — is what makes the
-    whole simulated trajectory a mathematically exact sample from the target
-    distribution regardless of any numerical integration error, in the same
-    detailed-balance sense the previous lesson derived for a simple proposal.
-    If accepted, the chain moves to \(\theta^*\) (the momentum \(p^*\) is then
-    discarded and redrawn fresh next iteration); if rejected, the chain stays
-    at \(\theta_t\), exactly as in plain Metropolis-Hastings.
+    If leapfrog kept energy exactly, \(\alpha\) would always be 1. In practice it is usually close to 1. This one check, together with leapfrog being reversible and volume-preserving, means the chain targets the right distribution despite the approximation. If accepted, the chain moves to \(\theta^*\); if rejected, it stays at \(\theta_t\), as in plain Metropolis-Hastings. Either way the momentum is thrown away and drawn afresh.
   </p>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Because the marble simulation is only approximate, not perfect physics, it can drift slightly off the energy it should have conserved — like a video game marble that loses or gains a tiny bit of extra "oomph" from rounding errors. So at the end of the whole rolling journey, HMC does one honesty check: compare the energy at the start to the energy at the end, and accept the marble's final resting spot with a probability that reflects how much energy leaked. A near-perfect roll gets accepted almost every time; a roll that leaked a lot of energy is more likely to be rejected and redone.</p>
-  </div>
-
   <p>
-    <strong>Why this beats a random walk.</strong> A random-walk Metropolis
-    proposal is one small, direction-blind jitter, so keeping the acceptance
-    rate reasonable in high dimensions forces the step size down until moves
-    are tiny — the chain covers little net distance per accepted proposal,
-    and successive samples stay highly correlated. HMC's proposal is instead
-    the endpoint of a whole gradient-informed trajectory: every leapfrog step
-    along the way is pulled by \(\nabla U\) toward higher posterior density
-    and away from implausible territory, so the trajectory can travel
-    <em>far</em> from its starting point while still landing somewhere the
-    Metropolis correction is likely to accept. More distance covered per
-    proposal, at a comparably high acceptance rate, means far less
-    autocorrelation between successive samples for the same computational
-    budget — which is precisely the failure mode Section 01 named as the
-    motivating problem.
+    <strong>Why this beats a random walk.</strong> A blind jitter must stay tiny to be accepted, so each sample is almost a copy of the last. HMC's path is pulled by \(\nabla U\) towards likely regions, so it can end <em>far</em> from where it began and still be accepted. More distance per proposal means far less autocorrelation for the same computing time.
   </p>
 
   <div class="tl-chart">
@@ -366,15 +252,8 @@
       <text x="330" y="118" fill="var(--text3)" font-size="10" text-anchor="middle">smooth, gradient-following, long single step</text>
     </svg>
     <div class="tl-chart-caption">
-      The random-walk chain (red) stumbles through a dozen tiny accept/reject
-      steps and barely leaves its starting corner of the ridge — direction
-      blind, it can't tell the density is elongated. The Hamiltonian
-      trajectory (blue) is <em>one single proposal</em>: a whole leapfrog
-      path that follows the ridge's own curvature, covering a comparable or
-      greater distance in one accept/reject decision. This is the concrete
-      shape of "gradient-informed" — the trajectory bends to follow the
-      target instead of ignoring it.
-    </div>
+    The random walk (red) takes a dozen tiny steps and barely leaves where it started. It cannot tell that the target is long and narrow. The Hamiltonian path (blue) is <em>one single proposal</em>: it follows the ridge and needs only one accept/reject decision.
+  </div>
   </div>
 
   <div class="tl-box example">
@@ -382,13 +261,8 @@
     <div class="tl-box-label">Worked example</div>
     <h3>One leapfrog trajectory on a 1-D standard Normal target, by hand</h3>
     <p>
-      Target: \(\pi(\theta) = N(0,1)\), so \(U(\theta) = -\log\pi(\theta) =
-      \tfrac12\theta^2 + \text{const}\) and \(\nabla U(\theta) = \theta\) — about
-      as simple a target as exists, chosen so every number below can be
-      checked by hand. Take mass \(M=1\) (so \(M^{-1}p=p\)), step size
-      \(\varepsilon=0.3\), and \(L=3\) leapfrog steps. Start at
-      \(\theta_0=1.0\) with a drawn momentum \(p_0=0.5\).
-    </p>
+    Target: \(\pi(\theta) = N(0,1)\), so \(U(\theta) = \tfrac12\theta^2 + \text{const}\) and the slope is \(\nabla U(\theta) = \theta\). The constant cancels, so we drop it. Take mass \(M=1\) (so \(M^{-1}p=p\)), step size \(\varepsilon=0.3\) and \(L=3\) leapfrog steps. Start at \(\theta_0=1.0\) with a drawn momentum \(p_0=0.5\).
+  </p>
     <div class="tl-steps">
       <div class="tl-step">
         <div class="tl-step-num">1</div>
@@ -405,13 +279,8 @@
         <div class="tl-step-body">
           <h4>Leapfrog step 1 of 3</h4>
           <p>
-            Position: \(\theta_1 = \theta_0 + \varepsilon\, p_{0.15} = 1.0 +
-            0.3(0.35) = 1.105\). Full momentum kick using the new position's
-            gradient: \(p_1 = p_{0.15} - \varepsilon\,\nabla U(\theta_1)
-            = 0.35 - 0.3(1.105) = 0.0185\) (this full kick folds the
-            trailing half-step of one iteration into the leading half-step of
-            the next).
-          </p>
+    Move: \(\theta_1 = \theta_0 + \varepsilon\, p_{0.15} = 1.0 + 0.3(0.35) = 1.105\). Full kick with the new slope: \(p_1 = p_{0.15} - \varepsilon\,\nabla U(\theta_1) = 0.35 - 0.3(1.105) = 0.0185\). (A full kick is the closing half kick of this step and the opening half kick of the next, done together.)
+  </p>
         </div>
       </div>
       <div class="tl-step">
@@ -419,12 +288,8 @@
         <div class="tl-step-body">
           <h4>Leapfrog step 2 of 3</h4>
           <p>
-            \(\theta_2 = 1.105 + 0.3(0.0185) = 1.1106\) (1.11055 unrounded),
-            the highest point of the roll. Full kick: \(p_2 = 0.0185 -
-            0.3(1.11055) = -0.3147\) (\(-0.314665\) unrounded) — the momentum has flipped sign, which is
-            exactly what "rolling up one side of a valley and starting to fall
-            back" looks like.
-          </p>
+    \(\theta_2 = 1.105 + 0.3(0.0185) = 1.1106\) (1.11055 unrounded), the highest point of the roll. Full kick: \(p_2 = 0.0185 - 0.3(1.11055) = -0.3147\) (\(-0.314665\) unrounded). The momentum has changed sign: the point has stopped climbing and starts to fall back.
+  </p>
         </div>
       </div>
       <div class="tl-step">
@@ -432,12 +297,8 @@
         <div class="tl-step-body">
           <h4>Leapfrog step 3 of 3, then final half-step</h4>
           <p>
-            \(\theta_3 = 1.11055 + 0.3(-0.314665) = 1.0162\). Final half-kick:
-            \(p_3 = -0.3147 - 0.15(1.0162) = -0.4671\). Proposal:
-            \((\theta^*,p^*) = (1.0162,\ -0.4671)\) — the point topped out near
-            1.11 and is now rolling back down through 1.02, picking up speed
-            toward the valley floor.
-          </p>
+    \(\theta_3 = 1.11055 + 0.3(-0.314665) = 1.0162\). Final half kick: \(p_3 = -0.3147 - 0.15(1.0162) = -0.4671\). Proposal: \((\theta^*,p^*) = (1.0162,\ -0.4671)\). The point topped out near 1.11 and is rolling back down through 1.02.
+  </p>
         </div>
       </div>
       <div class="tl-step">
@@ -445,20 +306,8 @@
         <div class="tl-step-body">
           <h4>Metropolis accept/reject on H</h4>
           <p>
-            \(H(\theta_0,p_0) = \tfrac12(1.0)^2+\tfrac12(0.5)^2 = 0.5+0.125 =
-            0.625\). \(H(\theta^*,p^*) = \tfrac12(1.0162)^2+\tfrac12(-0.4671)^2
-            = 0.5163+0.1091=0.6254\) (0.62537 unrounded).
-            \(\alpha=\min(1,\exp(0.625-0.62537)) =
-            \min(1,\exp(-0.00037))=\min(1,0.9996)=0.9996\) — the high acceptance
-            probability HMC is built to deliver. The net move is small here
-            (\(1.0\) to \(1.02\)) only because three steps is a short roll: the
-            point climbed to about \(1.11\), turned round and is already
-            heading back, which is the trajectory-length problem NUTS solves
-            below. The tiny gap between \(H\) at the start and end (0.625
-            vs. 0.6254) is exactly the leapfrog discretization error: leapfrog
-            conserves \(H\) only approximately, and the Metropolis step exists
-            to correct for it.
-          </p>
+    \(H(\theta_0,p_0) = \tfrac12(1.0)^2+\tfrac12(0.5)^2 = 0.5+0.125 = 0.625\). \(H(\theta^*,p^*) = \tfrac12(1.0162)^2+\tfrac12(-0.4671)^2 = 0.5163+0.1091=0.6254\) (0.62537 unrounded). \(\alpha=\min(1,\exp(0.625-0.62537)) = \min(1,\exp(-0.00037))=0.9996\).<br><br>The proposal is almost certain to be accepted. The tiny gap in \(H\) is the leapfrog error. The net move is small (\(1.0\) to \(1.02\)) only because the point climbed, turned round and was already on its way back after three steps. Choosing how long to roll is the problem NUTS solves below.
+  </p>
         </div>
       </div>
     </div>
@@ -469,12 +318,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>Run the same leapfrog trajectory, live</h3>
     <p>
-      Starts on the worked example's exact numbers, target still the fixed
-      \(N(0,1)\) potential (\(\nabla U(\theta)=\theta\)). Edit the starting
-      position, momentum, step size, or number of steps and the final
-      proposal, both Hamiltonians, and the Metropolis acceptance probability
-      all recalculate instantly.
-    </p>
+    It starts on the worked example's numbers, with the same \(N(0,1)\) target. Change the start, momentum, step size or number of steps, and the proposal, both energies and the acceptance probability update.
+  </p>
     <div class="tl-predict">
       <div class="tl-predict-q"><strong>Predict first.</strong> The worked example rolls for \(L = 3\) steps: the point tops out near 1.11, the momentum turns negative, and the proposal lands at \(\theta^* = 1.02\), rolling back down. Keep everything else the same but roll for \(L = 7\) steps. Where does the proposal land? Pick one, then type 7 into the steps field below to check it.</div>
       <ul class="tl-predict-options">
@@ -538,78 +383,33 @@
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>NUTS: removing HMC's hardest dial</h2>
   <p>
-    HMC as described above still has a real practical problem: someone has to
-    choose the trajectory length \(L\) (equivalently, \(L\varepsilon\), the
-    total simulated time). Get it wrong in either direction and HMC's
-    advantage partly evaporates:
+    Someone still has to choose the path length \(L\) (or \(L\varepsilon\), the total rolling time). A bad choice loses much of HMC's advantage:
   </p>
 
   <div class="tl-compare">
     <div class="tl-compare-card amber">
       <h4>L too short</h4>
       <p>
-        The trajectory barely gets going before the leapfrog loop ends — the
-        proposal ends up close to the starting point, which is exactly the
-        small-step, high-autocorrelation behavior HMC was supposed to fix.
-        Gradient information is available but wasted.
-      </p>
+    The path barely gets going and ends near where it began. That is the small-step, high-autocorrelation behaviour HMC was meant to fix.
+  </p>
     </div>
     <div class="tl-compare-card purple">
       <h4>L too long</h4>
       <p>
-        The trajectory can loop back on itself — like a ball that rolls up
-        one side of a bowl, back down, and up the other side — spending
-        leapfrog steps (each one a real gradient evaluation, real
-        computation) retracing ground it already effectively sampled,
-        without moving the proposal meaningfully farther from the start.
-      </p>
+    The path loops back on itself, like a ball rolling up one side of a bowl and back down. Every step costs a gradient calculation, and the extra ones retrace old ground.
+  </p>
     </div>
   </div>
 
   <p>
-    Worse, the "right" \(L\) isn't a fixed number — it depends on the local
-    curvature of the target, which can vary across the parameter space (the
-    <a href="hierarchical-bayesian-models.html">hierarchical model</a>
-    funnel geometry discussed below is a textbook case: a good \(L\) near the
-    funnel's narrow neck is wrong for its wide mouth). Hand-tuning a single,
-    fixed \(L\) that works everywhere is often impossible.
+    Worse, the right \(L\) can change from place to place. In the <a href="hierarchical-bayesian-models.html">hierarchical model</a> funnel described below, a good \(L\) for the narrow neck is wrong for the wide mouth. Often no single value works everywhere.
   </p>
   <p>
-    The <strong>No-U-Turn Sampler (NUTS)</strong> removes \(L\) as a
-    parameter to hand-tune at all. Instead of simulating a fixed number of
-    leapfrog steps, NUTS grows the trajectory adaptively: starting from the
-    current point, it extends the path outward — forward and backward in
-    simulated time — doubling its length repeatedly, building a tree of
-    candidate states. After each doubling, it checks a simple geometric
-    condition: has the trajectory started turning back toward where it began?
-    Concretely, this is detected by checking whether the momentum at the
-    trajectory's current endpoints still points <em>away</em> from the
-    trajectory's start, versus back toward it — a dot-product test between
-    the direction the path has traveled and its current momentum. The moment
-    that check flags a "U-turn," NUTS stops extending in that direction and
-    selects a proposal from among the states already generated along the
-    path (weighted so the overall procedure still samples exactly from the
-    target — this multinomial-selection detail is what the original NUTS
-    paper spends most of its length proving is correct; this lesson states
-    the stopping criterion conceptually rather than re-deriving that proof).
+    The <strong>No-U-Turn Sampler (NUTS)</strong> removes that choice. From the current point it extends the path, forwards or backwards in simulated time, and keeps <strong>doubling</strong> its length. After each doubling it checks whether the path has begun to turn back. The test is a dot product between the direction from one end of the path to the other and the momentum at the ends: does the momentum still point outwards, or back in? When it points back, that is a "U-turn", and NUTS stops. It then picks a proposal from the states already on the path, weighted so that the sampling stays exact. (The original paper proves that part; we only describe it here.)
   </p>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Instead of a human guessing "roll the marble for exactly 7 seconds" (too short wastes the roll, too long and it doubles back on itself), NUTS just lets the marble keep rolling, checking after every doubling of the distance: "is this thing starting to curl back toward where it began?" The instant it detects that curling-back motion — a U-turn — it stops right there and picks a good resting spot from the path already rolled. No one has to guess the right rolling time in advance; the marble's own path tells NUTS when to stop.</p>
-  </div>
-
   <p>
-    The practical result: NUTS runs roughly as long as it needs to and no
-    longer, in every direction and at every point in parameter space, without
-    a human ever choosing \(L\). A step size \(\varepsilon\) is still needed
-    (see the pitfalls below), but NUTS conventionally tunes even that
-    automatically during an initial adaptation phase, targeting a specified
-    acceptance rate. This combination — gradient-informed trajectories with
-    an automatically chosen length — is precisely why <strong>NUTS is the
-    default sampler in modern probabilistic programming languages, including
-    Stan and PyMC</strong>: it is a genuinely load-bearing, widely used
-    real-world default, not a niche research technique.
+    So NUTS runs about as long as it needs to at each point, and nobody chooses \(L\). It still needs a step size \(\varepsilon\), but that is normally tuned automatically too, during a warm-up phase that aims for a set acceptance rate. This is why <strong>NUTS is the default sampler in Stan and PyMC</strong>.
   </p>
 
   <div class="tl-symbols">
@@ -631,61 +431,43 @@
     <div class="tl-box-label">Real-world scenario</div>
     <h3>A researcher's hierarchical model that Gibbs sampling couldn't touch</h3>
     <p>
-      Recall the <a href="hierarchical-bayesian-models.html">Hierarchical
-      Bayesian Models</a> lesson's setup: several groups, each with its own
-      parameter \(\theta_j\), all drawn from a shared hyper-distribution
-      \(\theta_j \sim N(\mu,\tau^2)\). Suppose a researcher tries to fit this
-      with a Gibbs sampler, cycling through each \(\theta_j\)'s full
-      conditional and then \(\tau^2\)'s full conditional in turn. In practice,
-      this posterior often has a <strong>funnel shape</strong>: when \(\tau^2\)
-      (the between-group variance) is small, the plausible range for every
-      \(\theta_j\) is extremely narrow and tightly tied to \(\tau^2\)'s own
-      value; when \(\tau^2\) is larger, the \(\theta_j\)'s plausible range
-      widens out considerably. That's a strong, curved correlation between a
-      group-level parameter and its own hyperparameter — precisely the
-      geometry a coordinate-at-a-time sampler like Gibbs struggles with,
-      because updating \(\tau^2\) and \(\theta_j\) separately, one at a time,
-      can barely move through the funnel's narrow neck at all. The
-      researcher's chain sits for thousands of iterations, R̂ never settling
-      near 1, effective sample size crawling upward one digit at a time —
-      practically unusable for anything requiring real inference. Switching
-      to NUTS, which sees the same funnel through its gradient and can
-      propose trajectories that follow the neck's own curvature instead of
-      hitting it edge-on, reaches a usable effective sample size in a small
-      fraction of the iterations the Gibbs sampler needed. This describes the
-      mechanics of why NUTS is reached for on this class of problem, not a
-      claim that this specific hierarchical model has been built, fit, or
-      benchmarked<!-- DESK:START --> anywhere in this repo<!-- DESK:END -->.
-    </p>
+    Take the <a href="hierarchical-bayesian-models.html">Hierarchical Bayesian Models</a> setup: several groups, each with its own \(\theta_j\), all drawn from \(\theta_j \sim N(\mu,\tau^2)\). A researcher fits it with a Gibbs sampler, updating each \(\theta_j\) and then \(\tau^2\), one at a time.<br><br>This posterior often has a <strong>funnel shape</strong>. When \(\tau^2\) (the variance between groups) is small, every \(\theta_j\) is squeezed into a narrow range. When \(\tau^2\) is larger, the range opens out. Updating one parameter at a time can barely move through the narrow neck. The chain runs for thousands of iterations, R̂ never settles near 1, and the effective sample size creeps up.<br><br>NUTS sees the whole funnel through its gradient, so its paths can follow the neck's curve. It reaches a usable effective sample size in a small fraction of the iterations. This explains why people choose NUTS for such models. It does not claim that this particular model has been built, fitted or benchmarked<!-- DESK:START --> anywhere in this repo<!-- DESK:END -->.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-    In modern applied Bayesian workflows, HMC is rarely run "by hand" with a
-    fixed, manually chosen \(L\) — NUTS has effectively replaced that
-    variant. What practitioners actually tune and check:
+    Few people now run HMC with a hand-picked \(L\); NUTS has effectively replaced it. What they tune and check:
   </p>
   <div class="tl-icard-grid">
     <div class="tl-icard">
       <div class="tl-icon-badge blue">🎚️</div>
       <h4>Step size ε, via dual averaging</h4>
-      <p>Both Stan and PyMC run an automatic adaptation phase that adjusts ε to hit a target acceptance rate (commonly around 0.8) before the real sampling begins — a practitioner rarely sets ε by hand, but understanding what it's doing matters for diagnosing a slow or broken run.</p>
+      <p>
+    Stan and PyMC adjust ε during warm-up to hit a target acceptance rate, commonly around 0.8. You rarely set it yourself, but knowing what it does helps when a run is slow or broken.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">⚖️</div>
       <h4>Mass matrix M, adapted from early draws</h4>
-      <p>A diagonal (or full) mass matrix is typically estimated from the sample covariance of an initial adaptation window, so momentum "weighs" each parameter roughly in proportion to how that parameter's posterior is actually scaled and correlated.</p>
+      <p>
+    Usually estimated from the spread of the warm-up draws, so that each parameter is moved in proportion to its own scale.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge red">🚩</div>
       <h4>Divergent transitions</h4>
-      <p>When the leapfrog integrator's energy error blows up mid-trajectory (usually from a region of very sharp curvature, like a hierarchical funnel's neck), the sampler flags a "divergence" — a direct, per-iteration diagnostic that plain Metropolis-Hastings and Gibbs have no equivalent of.</p>
+      <p>
+    If the leapfrog energy error blows up part-way, usually where the curve is very sharp, like a funnel's neck, the sampler flags a "divergence". Plain Metropolis-Hastings and Gibbs have no such warning.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">📉</div>
       <h4>The same convergence checks still apply</h4>
-      <p>Trace plots, R̂, and effective sample size — all introduced in the previous lesson — are still exactly how a NUTS chain's output gets diagnosed; NUTS changes how proposals are generated, not what "trustworthy chain" means.</p>
+      <p>
+    Trace plots, R̂ and effective sample size, from the MCMC lesson, still apply. NUTS changes how proposals are made, not what makes a chain trustworthy.
+  </p>
     </div>
   </div>
 
@@ -694,43 +476,17 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where HMC and NUTS quietly go wrong</h3>
     <p>
-      <strong>Step size ε mistuned in either direction.</strong> Too small,
-      and each leapfrog step barely advances the trajectory — NUTS ends up
-      needing far more steps (and gradient evaluations) per doubling to reach
-      the same U-turn, wasting computation exactly the way a too-small
-      random-walk step wastes iterations. Too large, and the leapfrog
-      discretization error per step grows, energy is no longer even
-      approximately conserved, the Metropolis acceptance probability
-      collapses, and the sampler either rejects almost everything or — worse —
-      silently reports "divergent transitions," a sign the simulated
-      trajectory has become numerically unreliable rather than merely
-      inefficient.
-    </p>
+    <strong>A badly chosen step size ε.</strong> Too small, and NUTS needs many more steps, each with a gradient calculation, to reach the same U-turn. Too large, and the energy error grows, acceptance collapses, and you get many rejections or divergent transitions, a sign that the path itself is no longer reliable.
+  </p>
     <p>
-      <strong>The mass matrix needs rough calibration to the target's actual
-      curvature.</strong> A mass matrix that's badly mismatched to how the
-      posterior is actually scaled — treating a parameter that varies over
-      thousands of units the same as one that varies over hundredths — sends
-      the momentum "flying" disproportionately in the badly-scaled
-      dimension, degrading the trajectory quality even though the gradient
-      itself is exact. This is precisely why adaptive mass-matrix estimation
-      during warm-up exists, rather than leaving \(M\) fixed at the identity.
-    </p>
+    <strong>A mass matrix that does not match the scales.</strong> If one parameter varies over thousands of units and another over hundredths, treating them the same gives poor paths even though the gradient is exact. That is why \(M\) is estimated during warm-up and not simply left as the identity.
+  </p>
     <p>
-      <strong>Requiring a differentiable log-posterior.</strong> HMC and NUTS
-      both need \(\nabla U(\theta)\) to exist and be computable — a
-      discrete-parameter model, or a likelihood with a hard threshold/kink,
-      doesn't fit this machinery directly and needs a different sampler (or a
-      reformulation) instead. This is a real applicability boundary, not a
-      minor footnote.
-    </p>
+    <strong>Forgetting that it needs a gradient.</strong> HMC and NUTS need \(\nabla U(\theta)\). Models with discrete parameters, or a likelihood with a hard threshold or kink, need a different sampler or a rewritten model.
+  </p>
     <p>
-      <strong>Mistaking "NUTS ran without error" for "the posterior is
-      correct."</strong> Exactly the previous lesson's pitfall carries over
-      unchanged: divergences, R̂, and effective sample size are diagnostics
-      that reduce risk, not proof the model itself is well-specified or that
-      whatever the posterior is being used for has any predictive value.
-    </p>
+    <strong>Reading "NUTS ran without error" as "the posterior is correct".</strong> Divergences, R̂ and effective sample size lower the risk. They do not prove the model is right, or that it predicts anything.
+  </p>
   </div>
 
   <div class="tl-drill">
@@ -749,13 +505,25 @@
   <div class="tl-section-mark"><span>Section 05</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Random-walk Metropolis is blind to the target's shape.</strong> That's the precise reason it mixes slowly in high dimensions or under correlated parameters — high autocorrelation between successive samples, needing many more iterations for the same effective information.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>HMC uses the gradient of the log-posterior to propose long, informed trajectories</strong> via the leapfrog integrator, then corrects for the integrator's small energy error with one Metropolis accept/reject step on the whole trajectory — exactly the same accept/reject logic as plain Metropolis-Hastings, applied once per trajectory instead of once per tiny jitter.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>NUTS removes HMC's hardest tuning knob (trajectory length L)</strong> by growing the trajectory adaptively and stopping at a detected U-turn — this is why it, not plain fixed-L HMC, became the default in Stan and PyMC.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Hierarchical models' funnel-shaped, correlated posteriors are exactly where this matters most</strong> — the geometry plain Metropolis-Hastings/Gibbs sampling struggles with is the geometry HMC/NUTS's gradient-informed steps are built to handle.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Step size and the mass matrix are still real tuning surfaces,</strong> even though NUTS automates trajectory length — a mistuned ε or a badly scaled M degrades performance in concrete, diagnosable ways (divergences, low acceptance).</span></div>
-    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>This lesson explains a sampling algorithm, not a trading signal.</strong> HMC/NUTS is a way to draw from a posterior that's hard for simpler samplers to reach — whatever model it's applied to still has to earn its keep OOS, exactly like every other idea in this curriculum.</span></div>
-    <div class="tl-takeaway blue"><span class="tl-takeaway-icon">ℹ</span><span><strong>How it reached trading: through Stan and PyMC.</strong> NUTS made gradient-based sampling automatic; via open-source probabilistic-programming tools it became the practical way to fit the large Bayesian models quant research relies on.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Random-walk Metropolis is blind to the target's shape.</strong> With many or correlated parameters it moves slowly and its samples are highly autocorrelated.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>HMC uses the gradient to propose long moves.</strong> One Metropolis step on the whole path corrects the small leapfrog error.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>NUTS chooses the path length for you.</strong> It doubles the path and stops at a U-turn, which is why it became the default in Stan and PyMC.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Funnel-shaped hierarchical posteriors are where it matters most.</strong> Metropolis and Gibbs struggle there.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Step size and mass matrix still matter.</strong> Get them wrong and you see divergences or low acceptance.</span>
+  </div>
+    <div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>This is a sampling algorithm, not a trading signal.</strong> Whatever model you fit with it still has to prove itself out of sample.</span>
+  </div>
+    
   </div>
 
   <div class="tl-section-mark"><span>Section 06</span></div>
@@ -763,92 +531,55 @@
   <details class="tl-quiz">
     <summary>Q1. Why does random-walk Metropolis mix slowly in high dimensions, specifically?</summary>
     <div class="tl-answer">
-      Because its proposal distribution uses no information about the
-      target's shape — it jitters in a random direction regardless of how
-      the posterior is actually oriented or correlated. To keep the
-      acceptance rate from collapsing as dimensionality (or correlation
-      between parameters) grows, the step size has to shrink, so each
-      accepted move covers very little ground. The result is high
-      autocorrelation between successive samples: many iterations are needed
-      to obtain the equivalent of a handful of genuinely independent draws.
-    </div>
+    Its proposal ignores the target's shape and jitters in a random direction. To keep acceptance from collapsing as parameters are added or become more correlated, the step must shrink, so each accepted move covers little ground. Successive samples are then highly autocorrelated, and many iterations are worth only a few independent draws.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. What do the potential energy U(θ) and kinetic energy ½pᵀM⁻¹p represent in HMC, and why is a peak of the posterior a "valley" of U?</summary>
     <div class="tl-answer">
-      U(θ) = −log π(θ) is the potential energy: it is defined as the
-      negative log-posterior, so wherever the posterior density π(θ) is
-      high, log π(θ) is large and −log π(θ) is small — a posterior peak
-      becomes a low point (a valley) of U, the same way a ball naturally
-      settles into a valley. The kinetic energy ½pᵀM⁻¹p represents the
-      "speed" carried by the auxiliary momentum variable p, scaled by the
-      mass matrix M, exactly as kinetic energy works in physics.
-    </div>
+    U(θ) = −log π(θ) is the potential energy. Where the density π(θ) is high, −log π(θ) is low, so a peak of the posterior becomes a valley of U, and the ball tends to stay there. The kinetic energy ½pᵀM⁻¹p is the "speed" carried by the added momentum p, scaled by the mass matrix M.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. In the leapfrog integrator, why are the momentum updates "half-steps" but the position update a "full step"?</summary>
     <div class="tl-answer">
-      The half-step/full-step/half-step pattern is what makes leapfrog a
-      symmetric, time-reversible, volume-preserving discretization of
-      Hamilton's equations — properties the trajectory's Metropolis
-      correction depends on for the resulting samples to be exactly from the
-      target distribution. Splitting the momentum kick into two half-steps
-      (one using the gradient at the start position, one using the gradient
-      at the end position) around a single full position update is the
-      specific structure that achieves this, rather than an arbitrary choice.
-    </div>
+    Splitting the kick in two, one half with the slope at the start and one half with the slope at the end, makes the step symmetric. That makes leapfrog reversible and volume-preserving, and the Metropolis correction needs both for the samples to come from the right target.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. Why does HMC's Metropolis acceptance probability use exp(H(θₜ,pₜ) − H(θ*,p*)) instead of a posterior-density ratio like plain Metropolis-Hastings?</summary>
     <div class="tl-answer">
-      Because HMC's proposal is the whole (θ,p) pair after simulating the
-      Hamiltonian dynamics, and H already combines the negative
-      log-posterior with the momentum's kinetic energy into one quantity
-      that Hamiltonian dynamics approximately conserves. If leapfrog
-      conserved H exactly, the two H values would always be equal and every
-      proposal would be accepted; the exp(ΔH) term measures exactly how much
-      numerical (leapfrog discretization) error crept into that
-      conservation over the trajectory, and corrects for it — playing the
-      same structural role as the p(θ')/p(θ) ratio in plain
-      Metropolis-Hastings, just expressed in energy terms.
-    </div>
+    HMC proposes the whole (θ, p) pair, and H combines the negative log-posterior and the kinetic energy in one number. Exact motion would keep H constant, and every proposal would be accepted. The difference in H measures the error leapfrog made along the way, and the exp term corrects for it. It does the same job as the p(θ′)/p(θ) ratio in plain Metropolis-Hastings.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. What specific problem does NUTS solve that plain (fixed-L) HMC does not, and how does it detect when to stop growing a trajectory?</summary>
     <div class="tl-answer">
-      Plain HMC requires choosing the trajectory length L (or equivalently
-      Lε) by hand — too short wastes the gradient-informed advantage, too
-      long wastes computation looping back over ground already covered, and
-      the right value can vary across the parameter space. NUTS removes this
-      by growing the simulated trajectory adaptively via recursive doubling
-      and stopping the moment the trajectory's momentum starts pointing back
-      toward its own starting point — a "U-turn" — rather than requiring a
-      fixed number of steps to be chosen in advance.
-    </div>
+    Plain HMC needs L chosen by hand. Too short wastes the gradient, too long goes back over old ground, and the right value can vary from place to place. NUTS keeps doubling the path and stops when the momentum starts to point back along it: a "U-turn".
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q6. Why are hierarchical models' funnel-shaped posteriors specifically hard for Gibbs sampling, and specifically well-suited to HMC/NUTS?</summary>
     <div class="tl-answer">
-      A hierarchical model's between-group variance τ² and its group-level
-      parameters θⱼ are strongly, non-linearly correlated: when τ² is small
-      the plausible range of every θⱼ narrows sharply around it, and when τ²
-      is larger that range widens. Gibbs sampling updates one parameter at a
-      time holding the others fixed, which makes it very hard to move
-      through this narrow, curved "funnel" neck — each coordinate-wise
-      update is nearly stuck given the others' current values. HMC/NUTS
-      instead uses the gradient of the full joint log-posterior, so a single
-      trajectory can follow the funnel's curved geometry directly rather
-      than hitting its narrow neck edge-on one coordinate at a time.
-    </div>
+    When the between-group variance τ² is small, every θⱼ is squeezed into a narrow range; when it is larger, the range opens out. Gibbs changes one parameter at a time with the others held fixed, so in the narrow neck it can hardly move. HMC/NUTS uses the gradient of all the parameters together, so one path can follow the funnel's curve.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Radford M. Neal, <em>"MCMC Using Hamiltonian Dynamics"</em>, in the Handbook of Markov Chain Monte Carlo, Chapman &amp; Hall/CRC, 2011 — the standard, comprehensive reference for Hamiltonian Monte Carlo: the physical motivation, the leapfrog integrator, and why the Metropolis correction on the full trajectory is exact.</li>
-    <li>Matthew D. Hoffman &amp; Andrew Gelman, <em>"The No-U-Turn Sampler: Adaptively Setting Path Lengths in Hamiltonian Monte Carlo"</em>, Journal of Machine Learning Research, 2014 — introduces NUTS, the recursive-doubling trajectory-building procedure, the U-turn stopping criterion, and dual-averaging step-size adaptation.</li>
-    <li><a href="mcmc-metropolis-gibbs.html">MCMC: Metropolis-Hastings &amp; Gibbs Sampling</a> — this lesson's direct prerequisite: the random-walk proposal, the detailed-balance argument, and the convergence diagnostics (trace plots, burn-in, ESS, R̂) that still apply unchanged to an HMC/NUTS chain's output.</li>
-    <li><a href="hierarchical-bayesian-models.html">Hierarchical Bayesian Models &amp; Partial Pooling</a> — the funnel-shaped, correlated group/hyperparameter posteriors this lesson's scenario is built around, and the class of model HMC/NUTS makes practical to fit at real scale.</li>
+    <li>
+    Radford M. Neal, <em>"MCMC Using Hamiltonian Dynamics"</em>, in the Handbook of Markov Chain Monte Carlo, Chapman &amp; Hall/CRC, 2011: the standard reference for HMC.
+  </li>
+    <li>
+    Matthew D. Hoffman &amp; Andrew Gelman, <em>"The No-U-Turn Sampler: Adaptively Setting Path Lengths in Hamiltonian Monte Carlo"</em>, Journal of Machine Learning Research, 2014: introduces NUTS, the U-turn rule and automatic step-size tuning.
+  </li>
+    <li>
+    <a href="mcmc-metropolis-gibbs.html">MCMC: Metropolis-Hastings &amp; Gibbs Sampling</a>: the lesson to read first, with the random-walk proposal and the convergence checks.
+  </li>
+    <li>
+    <a href="hierarchical-bayesian-models.html">Hierarchical Bayesian Models &amp; Partial Pooling</a>: where the funnel-shaped posteriors come from.
+  </li>
   </ul>
   </details>
 

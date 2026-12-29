@@ -17,18 +17,19 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Options &amp; Vol-Surface Extensions 3 of 3</div>
   <h1 class="tl-title">Breeden-Litzenberger &amp; Variance Swaps</h1>
-  <p class="tl-dek">A continuum of European option prices secretly encodes two separate things at once: the market's entire risk-neutral probability distribution for the underlying, and a model-free fair price for realized variance itself — both pulled out of the same cross-section of quotes, without ever having to pick a volatility model first.</p>
+  <p class="tl-dek">
+    Option prices across many strikes hold two things at once: the market's whole probability distribution for the price at expiry, and a fair price for how much the market will move. You can read both without choosing a volatility model first.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT<!-- DESK:START --> — grepped every <code>.js</code>/<code>.py</code> file in this repo (case-insensitive) for "Breeden", "Litzenberger", "risk-neutral density", "variance swap", and "VIX": zero hits for Breeden, Litzenberger, or risk-neutral density anywhere. "variance swap" appears three times, all in <code>js/fxVolCarryEngine.js</code>, and only as an explicit disclaimer that its own backtest is <em>not</em> a variance-swap backtest ("no FX options or variance swaps are tradable through this platform (spot only)"). "VIX" appears 352 times across roughly 40 files, but every hit is a fetched macro data feed — e.g. <code>RegimeV2/macro_overlay.py</code>'s <code>VIXFetcher</code> pulling the <code>^VIX</code> spot ticker from Yahoo Finance as a regime-conditioning input — never a computed or replicated variance-swap-style quantity. Nothing in this repo extracts a risk-neutral density or replicates variance-swap pricing from an options strip. The sibling <code>institutional-bates-model.html</code> and <code>institutional-dupire-local-vol.html</code> lessons (1 and 2 of this category) were being built in parallel and landed on disk during the writing of this lesson; both are now cross-linked, and Dupire's own lesson independently states the identical Breeden-Litzenberger fact this lesson derives in full.<!-- DESK:END --></span>
-    <span>~29 min read</span>
+    <span>~20 min read</span>
     <span>Prereqs: <a href="black-scholes.html">Black-Scholes-Merton Option Pricing</a> (risk-neutral pricing, \(N(d_2)\) as a risk-neutral probability), <a href="vega-volatility-surface.html">Vega &amp; the Volatility Surface</a> (why a whole grid of strikes and expiries gets quoted at all)</span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
   <div class="tl-callout">
-    <strong>Prefer pictures to prose?</strong> Try the <a href="institutional-breeden-litzenberger-variance-swaps-micro.html">Visual Guide</a> — the same ground covered here, broken into short interactive slides with two live calculators and hand-drawn charts.
+    <strong>Prefer pictures to prose?</strong> Try the <a href="institutional-breeden-litzenberger-variance-swaps-micro.html">Visual Guide</a>: the same ground in short interactive slides, with two live calculators.
   </div>
   <!-- CLASS:START -->
   <div class="tl-callout tl-class-callout">
@@ -38,13 +39,23 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li><strong>Breeden-Litzenberger (1978):</strong> the risk-neutral probability density of the underlying's price at expiry is \(f_Q(K) = e^{rT}\,\partial^2 C/\partial K^2\) — the second derivative of the call price with respect to strike, evaluated at \(K\), discounted back to today. A call spread approximates a digital payout; a butterfly spread approximates a spike at the middle strike; shrinking the spacing to zero turns the discrete butterfly price into exactly this second derivative.</li>
-      <li><strong>Variance swaps:</strong> the risk-neutral expected realized variance of the underlying can be replicated by a "strip" of out-of-the-money puts and calls across every strike, each weighted by \(2/K^2\) — the famous log-contract result. You never need to forecast future volatility; today's entire strike-by-strike option prices already imply the answer.</li>
-      <li>Both results share one deep reason for their kinship: they both extract information that lives in the <em>entire cross-section</em> of option prices, without assuming any specific model for how volatility behaves — genuinely different in kind from the parametric machinery in the sibling <a href="institutional-bates-model.html">Bates Model</a> and <a href="institutional-dupire-local-vol.html">Dupire Local Volatility</a> lessons, both of which commit to a specific model structure before fitting it to the surface.</li>
-      <li>The exact same quantity, \(\partial^2 C/\partial K^2\), sits in the denominator of the Dupire local-volatility formula (sibling lesson) — not a coincidence: it's the arbitrage-free risk-neutral density, and any formula that needs "how much probability mass sits near this strike" needs this object.</li>
-      <li>Neither result survives contact with real markets without an honest caveat: both need a genuine continuum of strikes in theory, and both are computed in practice on a finite, truncated set of actual listed strikes — introducing interpolation risk (Breeden-Litzenberger) and truncation error (variance-swap replication) that this lesson quantifies with worked toy examples.</li>
-      <li>This is the actual theoretical basis for how the real-world <strong>VIX index</strong> is computed — CBOE's published methodology is a discretized version of exactly the variance-swap replication formula derived here.</li>
-      <li><strong>How it reached trading:</strong> Breeden &amp; Litzenberger (1978) gave the density; variance swaps followed in the late 1990s, and CBOE rebuilt the VIX on the same model-free strip in 2003.</li>
+      <li>
+    <strong>Breeden-Litzenberger (1978):</strong> the market's probability density at a strike is the curvature of the call-price curve there, \(f_Q(K) = e^{rT}\,\partial^2 C/\partial K^2\). A butterfly spread is the version you can compute from real quotes.
+  </li>
+      <li>
+    <strong>Variance swaps:</strong> expected realised variance can be built from out-of-the-money (OTM) puts and calls at every strike, each weighted by \(2/K^2\). No volatility forecast is needed.
+  </li>
+      <li>
+    Both read the <em>whole row</em> of option prices and assume no model of how volatility behaves. The <a href="institutional-bates-model.html">Bates</a> and <a href="institutional-dupire-local-vol.html">Dupire</a> lessons each commit to a model structure first.
+  </li>
+      
+      <li>
+    In theory both need every possible strike. Real markets list only some, so both carry an error, which the worked examples measure.
+  </li>
+      <li>
+    The <strong>VIX index</strong> is computed this way: CBOE's published method is a discrete version of the variance-swap formula, adopted in 2003.
+  </li>
+      
     </ul>
   </div>
 
@@ -113,32 +124,10 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    <a href="black-scholes.html">Black-Scholes-Merton</a> hands you \(N(d_2)\):
-    the risk-neutral probability that a single option, at a single strike,
-    finishes in the money. That's genuinely useful, but it's also a very
-    narrow slice of information — one number, about one strike. The market,
-    on any given day, is quoting calls and puts at dozens of strikes on the
-    same underlying and the same expiry simultaneously. A natural question
-    follows immediately: if one strike's option price encodes one
-    probability, does the <em>entire set</em> of prices across every strike
-    encode the entire probability distribution? The answer, due to Breeden
-    and Litzenberger in 1978, is yes — and it comes with an explicit formula,
-    not just a plausibility argument.
+    <a href="black-scholes.html">Black-Scholes-Merton</a> gives you \(N(d_2)\): the risk-neutral probability that one option, at one strike, finishes in the money. ("Risk-neutral" means the probability built into prices, not a forecast.) But the market quotes dozens of strikes at once. If one price holds one probability, does the whole set hold the whole distribution? Breeden and Litzenberger showed in 1978 that it does, and gave the formula.
   </p>
   <p>
-    A second, seemingly unrelated question turns out to have almost the
-    identical answer. A <strong>variance swap</strong> is a contract that
-    pays out based on how much the underlying actually moved around over
-    some period — its <em>realized variance</em> — rather than on its
-    direction. Pricing that contract sounds like it should require
-    forecasting future volatility, which nobody can do with confidence. It
-    doesn't. A classical replication result shows the risk-neutral
-    <em>expected</em> realized variance can be built today, exactly, from a
-    portfolio of options at every strike, weighted in a specific way — no
-    volatility forecast required, only today's already-observed prices. This
-    lesson covers both results together because the second is built on the
-    same idea as the first: an entire cross-section of option prices, not
-    any single price, is the thing that actually contains the information.
+    A second question has almost the same answer. A <strong>variance swap</strong> pays out on how much the price moved, its <em>realised variance</em>, not on which way it went. Pricing one sounds as if it needs a volatility forecast. It doesn't. The risk-neutral <em>expected</em> variance can be built today from options at every strike, weighted in a set way.
   </p>
 
   <div class="tl-box intuition">
@@ -146,37 +135,26 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>A call spread is a bet on "above"; a butterfly is a bet on "exactly here"</h3>
     <p>
-      A single call option pays off however far above its strike the
-      underlying ends up — an open-ended amount. A <strong>call spread</strong>
-      — long one call, short another at a slightly higher strike — caps that
-      payoff, and as the two strikes get closer together, the payoff starts
-      looking less like "a lot if we're way above" and more like "exactly $1
-      if we finish above this level, $0 otherwise": a digital, or binary,
-      bet. The price of that spread, divided by the strike gap, approximates
-      the market's probability of finishing above that level.
-    </p>
+    A call pays however far the price ends above its strike. A <strong>call spread</strong> (buy one call, sell another at a slightly higher strike) caps that. Bring the two strikes close together and, once scaled, it pays about $1 if the price ends above that level and $0 if not: a yes-or-no, or "digital", bet. So its price, divided by the strike gap, is roughly the market's discounted probability of finishing above that level.
+  </p>
     <p>
-      Push one step further: a <strong>butterfly spread</strong> — long a
-      call at a lower strike, short two calls at the middle strike, long one
-      more call at a higher strike, all evenly spaced — pays off only in a
-      narrow band around the middle strike, tapering to zero on both sides.
-      As the three strikes are squeezed together toward one point, that
-      tent-shaped payoff gets narrower and taller, converging toward an
-      idealized payout that fires only if the underlying lands <em>exactly</em>
-      at that one strike — a Dirac-delta-like payoff. The market price of that
-      shrinking butterfly, appropriately rescaled, converges to exactly the
-      risk-neutral probability density at that point. That limit, made
-      precise, <em>is</em> Breeden-Litzenberger's second derivative.
-    </p>
+    Now take a <strong>butterfly spread</strong>: buy a call below, sell two in the middle, buy one above, evenly spaced. It pays only if the price lands near the middle strike. Squeeze the strikes together and the tent-shaped payoff, rescaled, becomes a spike: a bet on landing <em>exactly</em> there (a "Dirac delta" on the chart below). The rescaled price of that shrinking butterfly becomes the probability density at that strike. That limit is Breeden-Litzenberger's second derivative.
+  </p>
   </div>
 
   <div class="tl-origin">
     <div class="tl-origin-label">How it reached trading</div>
     <h3>Reading the market's whole distribution, then trading variance itself</h3>
     <div class="tl-origin-who">Breeden–Litzenberger, 1978 · variance swaps late 1990s · VIX methodology, 2003</div>
-    <p>Implied volatility gives one number per strike; it does not say what probability the market puts on a 20% fall, and before variance swaps there was no clean way to bet on volatility itself without also carrying delta and path-dependent vega from an option position.</p>
-    <p>Douglas Breeden and Robert Litzenberger showed in 1978 (<em>Journal of Business</em>) that the second strike-derivative of call prices is the risk-neutral density. It became practical once liquid strike grids existed: Jackwerth &amp; Rubinstein (<em>Journal of Finance</em>, 1996) used it to show the S&amp;P 500's implied distribution turned sharply left-skewed after 1987, and central banks began publishing option-implied densities. The same strike-spanning logic, via Neuberger's log contract and Carr &amp; Madan, underpins variance swaps; Demeterfi, Derman, Kamal &amp; Zou's 1999 Goldman Sachs note set out the replication desks still use.</p>
-    <p>In September 2003 CBOE switched the VIX to this model-free variance-strip formula on S&amp;P 500 options. Today the same machinery prices variance swaps, VIX and its futures, and implied-density readings of event risk.</p>
+    <p>
+    Implied volatility gives one number per strike. It does not tell you what probability the market puts on a 20% fall. And before variance swaps, there was no clean way to bet on volatility itself without also carrying an option's other risks (its delta and a vega that changes with the path).
+  </p>
+    <p>
+    Douglas Breeden and Robert Litzenberger published the density result in 1978 (<em>Journal of Business</em>). It became practical once many strikes traded. Jackwerth &amp; Rubinstein (<em>Journal of Finance</em>, 1996) used it to show the S&amp;P 500's implied distribution turned sharply left-skewed after 1987, and central banks began publishing such densities. Variance swaps rest on the same logic, through Neuberger's log contract and Carr &amp; Madan. A 1999 Goldman Sachs note by Demeterfi, Derman, Kamal &amp; Zou set out the replication desks still use.
+  </p>
+    <p>
+    In September 2003 CBOE switched the VIX to this formula on S&amp;P 500 options. Today it prices variance swaps, the VIX and its futures, and is used to read event risk.
+  </p>
     <div class="tl-role">
       <div class="tl-role-stages"><span class="tl-role-stage">Data</span><span class="tl-role-stage on">Model</span><span class="tl-role-stage on">Signal</span><span class="tl-role-stage">Test</span><span class="tl-role-stage">Size &amp; risk</span><span class="tl-role-stage">Execute</span></div>
       <dl>
@@ -189,7 +167,9 @@
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Imagine you can't ask people directly "how likely do you think it is the temperature tomorrow is exactly 70 degrees?" — but you can watch what they're willing to pay for a bet that only wins in a very narrow band around 70. If you keep narrowing that band and watch how the bet's price scales, you can back out exactly how likely people think 70 degrees is, without ever asking the question directly. That's the whole trick: option prices are bets, and squeezing three nearby bets together (a butterfly) reveals a probability that was hiding inside the prices the whole time.</p>
+    <p>
+    You can't ask people "how likely is it to be exactly 70 degrees tomorrow?" But you can watch what they pay for a bet that wins only in a narrow band around 70. Keep narrowing the band, see how the price scales, and you can work out how likely they think 70 is. Option prices are those bets.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 02</span></div>
@@ -215,65 +195,19 @@
     </div>
   </div>
   <p>
-    Let \(C(K)\) denote the price today of a European call option struck at
-    \(K\), expiring at time \(T\), on an underlying with risk-neutral density
-    \(f_Q(\cdot)\) for its terminal price \(S_T\). Its price is the
-    discounted risk-neutral expectation of the payoff:
+    Write \(C(K)\) for today's price of a European call at strike \(K\), expiring at time \(T\). \(S_T\) is the price at expiry and \(f_Q\) its risk-neutral density, the unknown we want. The build-up above takes two steps in strike. The first slope gives the chance of finishing above \(K\), the same kind of number as \(N(d_2)\). The second gives the density itself.
   </p>
-  <div class="tl-math">\[ C(K) = e^{-rT}\,E^Q\big[(S_T-K)^+\big] = e^{-rT}\int_K^\infty (s-K)\,f_Q(s)\,ds \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>f_Q(s)</code><span>the risk-neutral probability density of S_T — the unknown object this whole section recovers</span></div>
-    <div class="tl-eq-chip c2"><code>(S_T-K)^+</code><span>the call's payoff — zero below the strike, S_T−K above it</span></div>
-    <div class="tl-eq-chip c4"><code>e^{-rT}</code><span>discounts the risk-neutral expected payoff back to today's price</span></div>
-  </div>
+
   <p>
-    Differentiate both sides with respect to \(K\) once (Leibniz's rule for
-    differentiating under the integral sign, since the lower limit of
-    integration itself depends on \(K\)):
-  </p>
-  <div class="tl-math">\[ \frac{\partial C}{\partial K} = -e^{-rT}\int_K^\infty f_Q(s)\,ds = -e^{-rT}\,P(S_T>K) \]</div>
-  <p>
-    This first derivative already has a clean reading: it's (minus, and
-    discounted) the risk-neutral probability of finishing above \(K\) — the
-    same flavor of object as Black-Scholes' \(N(d_2)\), just written as a
-    slope of the call-price curve instead of a closed form. Differentiate a
-    <em>second</em> time with respect to \(K\):
-  </p>
-  <div class="tl-math">\[ \frac{\partial^2 C}{\partial K^2} = e^{-rT}\,f_Q(K) \qquad\Longrightarrow\qquad \boxed{f_Q(K) = e^{rT}\,\frac{\partial^2 C}{\partial K^2}} \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>∂²C/∂K²</code><span>the curvature of the call-price curve at strike K, as a function of strike</span></div>
-    <div class="tl-eq-chip c3"><code>f_Q(K)</code><span>the Breeden-Litzenberger result: the risk-neutral density, recovered directly from observed call prices</span></div>
-  </div>
-  <p>
-    That boxed identity is the entire Breeden-Litzenberger (1978) result. It
-    requires no assumption about which model generated the call prices in
-    the first place — no Black-Scholes, no stochastic volatility, nothing.
-    It is a purely mechanical statement: <em>whatever</em> arbitrage-free
-    call-price curve the market actually quotes, its curvature in strike
-    <em>is</em> the risk-neutral density, up to the discount factor. This is
-    exactly what makes it "model-free" in the sense this lesson keeps coming
-    back to.
+    That is the whole result. It does not care which model, if any, produced the prices. If the call prices are free of arbitrage, their curvature in strike <em>is</em> the density, once you undo the discounting with \(e^{rT}\). That is what "model-free" means here.
   </p>
   <p>
-    <strong>Why a butterfly spread is the discrete version of this second
-    derivative.</strong> A butterfly centered at \(K\) with wing spacing
-    \(h\) — long one call at \(K-h\), short two calls at \(K\), long one
-    call at \(K+h\) — has price \(C(K-h)-2C(K)+C(K+h)\). Divide by \(h^2\)
-    and this is exactly the standard central finite-difference approximation
-    to the second derivative:
+    <strong>Why a butterfly does the job.</strong> A butterfly centred at \(K\) with wing spacing \(h\) costs \(C(K-h)-2C(K)+C(K+h)\). Divide by \(h^2\) and you have the standard approximation to a second derivative:
   </p>
   <div class="tl-math">\[ \frac{\partial^2 C}{\partial K^2}\bigg|_{K} \approx \frac{C(K-h)-2C(K)+C(K+h)}{h^2}, \qquad f_Q(K) \approx e^{rT}\,\frac{C(K-h)-2C(K)+C(K+h)}{h^2} \]</div>
   <p>
-    As \(h\to 0\) this converges to the exact second derivative; at any
-    finite \(h\) — the only case that ever exists in a real market, where
-    strikes are listed at fixed intervals — it's an approximation, and
-    Section 08 returns to exactly how that approximation can go wrong.
+    As \(h\) shrinks to 0 this becomes exact. Real strikes are listed at fixed gaps, so in practice it is always an approximation. Section 08 covers how it can go wrong.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>If you know the price of a butterfly bet centered at every possible strike, and you know that as the wings of the butterfly get pulled in tight it turns into a bet on "exactly this one number," then you already know how likely the market thinks every single outcome is — strike by strike, all the way across. That's the whole idea: derivatives (in the calculus sense) of the derivative-security (option) prices hand you the probabilities directly.</p>
-  </div>
 
   <div class="tl-symbols"><table>
     <tr><td>\(C(K)\)</td><td>Price today of a European call struck at \(K\), expiring at \(T\).</td></tr>
@@ -293,12 +227,8 @@
     <div class="tl-box-label">Worked example</div>
     <h3>Three call prices, five minutes of arithmetic, one probability density</h3>
     <p>
-      Underlying at \(S_0=100\), risk-free rate \(r=2\%\), \(T=0.5\) years.
-      Three call prices at strikes spaced \(h=5\) apart around \(K=100\)
-      (these are illustrative numbers, generated from a flat 20% Black-Scholes
-      volatility purely so the result can be checked against a known answer
-      below — Breeden-Litzenberger itself needs no such assumption):
-    </p>
+    The underlying is at \(S_0=100\), the risk-free rate is \(r=2\%\) and \(T=0.5\) years. We have three call prices, \(h=5\) apart around \(K=100\). They were generated from a flat 20% Black-Scholes volatility so that we can check the answer. The method itself needs no such assumption.
+  </p>
     <div class="tl-symbols"><table>
       <tr><td>\(C(95)\)</td><td>\(\$8.9470\)</td></tr>
       <tr><td>\(C(100)\)</td><td>\(\$6.1207\)</td></tr>
@@ -317,7 +247,7 @@
       <div class="tl-step">
         <div class="tl-step-num">2</div>
         <div class="tl-step-body">
-          <h4>Discount back to a density</h4>
+          <h4>Undo the discount to get a density</h4>
           <p>
             \(f_Q(100) \approx e^{rT}\times 0.027648 = e^{0.01}\times 0.027648 \approx \mathbf{0.027926}\)
           </p>
@@ -328,25 +258,14 @@
         <div class="tl-step-body">
           <h4>Sanity-check against the true density</h4>
           <p>
-            Because these three call prices were in fact generated from a
-            flat 20% Black-Scholes surface, \(S_T\) really is lognormal, and
-            its exact density at \(S_T=100\) can be computed directly from
-            the lognormal formula: \(\approx 0.028209\). The discrete
-            butterfly approximation (\(0.027926\)) is within about
-            <strong>1%</strong> of the true value — the residual gap is
-            purely finite-\(h\) discretization error, exactly as Section 02
-            predicted, and it would shrink further as \(h\to 0\).
-          </p>
+    These prices came from a flat 20% world, so the true density at \(S_T=100\) is known: \(\approx 0.028209\). The butterfly's \(0.027926\) is within about <strong>1%</strong>. The gap comes only from the strike spacing and would shrink as \(h\to 0\).
+  </p>
         </div>
       </div>
     </div>
     <p>
-      Note what this recovers: not "the probability the option finishes in
-      the money" (a single number, from a single strike, the way \(N(d_2)\)
-      works) but <em>the actual height of the probability curve</em> at
-      \(S_T=100\) — a genuinely richer object, extracted from three market
-      prices and nothing else.
-    </p>
+    This is not "the probability the option finishes in the money". It is <em>the height of the probability curve</em> at \(S_T=100\), read from three market prices.
+  </p>
   </div>
 
   <div class="tl-chart">
@@ -375,12 +294,8 @@
       <text x="380" y="30" fill="var(--green)" font-size="11" font-family="'DM Mono',monospace">limit: Dirac-delta payoff → f_Q(K)</text>
     </svg>
     <div class="tl-chart-caption">
-      Each curve is a butterfly spread's payoff (long-short-short-long calls),
-      centered on the same strike \(K\), with progressively smaller wing
-      spacing \(h\). As \(h\to 0\), the rescaled butterfly price converges to
-      the risk-neutral density at \(K\) — illustrative of the limiting
-      mechanism, not a plot of the worked example's specific numbers above.
-    </div>
+    Each curve is a butterfly's payoff centred on the same strike \(K\), with smaller and smaller wing spacing \(h\). As \(h\to 0\), the rescaled butterfly price becomes the risk-neutral density at \(K\). The picture shows the idea, not the worked example's numbers.
+  </div>
   </div>
 
   <div class="tl-box example">
@@ -388,13 +303,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>Feed in three of your own call prices — the density recomputes live</h3>
     <p>
-      Starts on the worked example's exact numbers. Assumes evenly-spaced
-      strikes (\(K-h,\,K,\,K+h\)) — the standard discrete Breeden-Litzenberger
-      setup. Non-numeric, blank, or non-positive spacing inputs show "—"
-      instead of breaking the formula; a <em>negative</em> computed density
-      is flagged explicitly, since a real probability density can never be
-      negative (Section 08 explains what that would actually mean).
-    </p>
+    Starts on the worked example, with evenly spaced strikes (\(K-h,\,K,\,K+h\)). Blank or invalid inputs show "—". A <em>negative</em> density is flagged, because a real density can never be negative (see Section 08).
+  </p>
     <div class="tl-predict">
       <div class="tl-predict-q"><strong>Predict first.</strong> Suppose a stale quote shows the middle call, C(K), at 6.50 instead of 6.1207, with the two wings unchanged. What does the butterfly formula give for the density at 100? Pick one, then type 6.50 into the C(K) field below to check it.</div>
       <ul class="tl-predict-options">
@@ -459,65 +369,25 @@
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>Part 2 — The math, step by step: variance swaps and the options strip</h2>
   <p>
-    A <strong>variance swap</strong> pays the buyer, at expiry, the
-    difference between the underlying's actual realized variance over the
-    contract's life and a fixed "strike" agreed at inception — so pricing
-    the swap fairly means finding the strike that makes the contract worth
-    zero today: the risk-neutral <em>expected</em> realized variance. The
-    genuinely surprising classical result (going back to work by Neuberger,
-    and formalized by Carr and Madan, and by Demeterfi, Derman, Kamal and
-    Zou) is that this expectation can be built <em>today</em>, exactly, from
-    a static portfolio of options — no path simulation, no volatility
-    forecast, just today's prices.
+    A <strong>variance swap</strong> pays the gap between the variance that actually happened and a fixed "strike" agreed at the start. The fair strike makes the contract worth zero today, so it equals the risk-neutral <em>expected</em> realised variance. The surprising result, from Neuberger, then Carr and Madan, and Demeterfi, Derman, Kamal and Zou, is that a fixed portfolio of options gives you that number from today's prices.
   </p>
   <p>
-    The key building block is the <strong>log contract</strong>: a claim
-    that pays \(-2\ln(S_T/F)\) at expiry, where \(F\) is the forward price.
-    Under standard continuous-diffusion assumptions (no jumps — Section 08
-    flags exactly where this matters), Itô's lemma applied to \(\ln S_t\)
-    shows that the risk-neutral expectation of this log-contract payoff
-    equals exactly the expected integrated variance over the contract's
-    life. In other words: <em>if</em> you can find a way to buy this exact
-    log payoff today, you've bought a variance swap.
+    The key piece is the <strong>log contract</strong>, a claim paying \(-2\ln(S_T/F)\) at expiry, where \(F\) is the forward price. If prices move smoothly, with no jumps, Itô's lemma shows that its expected payoff equals the expected total variance over the contract's life. So if you could buy that payoff today, you would have bought the variance.
   </p>
   <p>
-    You can't trade \(\ln(S_T)\) directly — no such instrument exists. But
-    any smooth payoff \(g(S_T)\) can be exactly spanned (replicated) by a
-    position in the forward plus a continuum of out-of-the-money puts and
-    calls, using the identity (a standard result in option-payoff
-    replication, sometimes called the Carr-Madan spanning formula):
+    Nobody sells a log contract, but you can build one. Any smooth payoff \(g(S_T)\) can be copied by a position in the forward plus out-of-the-money puts and calls at every strike. The amount held at each strike is the payoff's own curvature there, \(g''(K)\). This is often called the Carr-Madan spanning formula.
   </p>
-  <div class="tl-math">\[ g(S_T) = g(F) + g'(F)(S_T-F) + \int_0^F g''(K)(K-S_T)^+\,dK + \int_F^\infty g''(K)(S_T-K)^+\,dK \]</div>
+  
   <p>
-    Apply this to \(g(x) = -2\ln(x/F)\). Its second derivative is
-    \(g''(K) = 2/K^2\) — and that \(2/K^2\) weight is exactly the famous
-    weighting scheme for the option strip. Taking risk-neutral expectations
-    of both sides, discounting, and dividing by \(T\) to annualize gives the
-    model-free variance formula:
+    For the log contract, \(g(x) = -2\ln(x/F)\), and its curvature is \(g''(K) = 2/K^2\). That is where the famous weighting comes from.
   </p>
-  <div class="tl-math">\[ E^Q\!\left[\frac{1}{T}\int_0^T \sigma_t^2\,dt\right] \approx \frac{2}{T}\left[\int_0^{K_0} \frac{e^{rT}P(K)}{K^2}\,dK + \int_{K_0}^\infty \frac{e^{rT}C(K)}{K^2}\,dK\right] - \frac{1}{T}\left(\frac{F}{K_0}-1\right)^2 \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>P(K), C(K)</code><span>out-of-the-money put and call prices at every strike — puts below the reference strike K₀, calls above it</span></div>
-    <div class="tl-eq-chip c2"><code>1/K²</code><span>the log-contract's own weighting — a direct consequence of g''(K)=2/K² for g(x)=−2ln(x/F)</span></div>
-    <div class="tl-eq-chip c4"><code>(F/K₀−1)²</code><span>a small correction term for using a reference strike K₀ near, but not exactly at, the forward F</span></div>
-  </div>
+
   <p>
-    Because this is exactly the same "differentiate/reconstruct a payoff
-    from a strip of options" machinery as Part 1 — the second derivative of
-    a payoff function, weighted across every strike — it should feel like a
-    close cousin of Breeden-Litzenberger, not a coincidence. Section 06
-    makes that connection explicit. In practice, the integrals above become
-    a discrete sum over the actual listed strikes:
+    Divide by \(T\) to make it annual, and add up over the strikes that are actually listed:
   </p>
   <div class="tl-math">\[ \text{Var} \approx \frac{2}{T}\sum_i \frac{\Delta K_i}{K_i^2}\,e^{rT}\,Q(K_i) \;-\; \frac{1}{T}\left(\frac{F}{K_0}-1\right)^2 \]</div>
   <p>
-    where \(Q(K_i)\) is the out-of-the-money option price at strike
-    \(K_i\) (put below \(K_0\), call above, the average of both at \(K_0\)
-    itself) and \(\Delta K_i\) is the spacing around that strike (typically
-    the average distance to its two neighbors). This discretized form is
-    — not coincidentally — essentially identical in structure to the
-    published <strong>CBOE VIX methodology</strong>, which computes the VIX
-    index precisely this way from real S&amp;P 500 option quotes.
+    \(Q(K_i)\) is the out-of-the-money price at strike \(K_i\): a put below \(K_0\), a call above it, and the average of the two at \(K_0\). \(K_0\) is the reference strike, at or just below the forward. \(\Delta K_i\) is the spacing around each strike. The factor \(e^{rT}\) undoes the discounting. The last term is a small correction for \(K_0\) not being exactly at the forward. The published <strong>CBOE VIX methodology</strong> has essentially this structure, applied to real S&amp;P 500 option quotes.
   </p>
 
   <div class="tl-box intuition">
@@ -525,33 +395,15 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>You don't need to know the future — you need today's whole surface</h3>
     <p>
-      Forecasting future volatility is genuinely hard; nobody has a reliable
-      crystal ball for it. The variance-swap replication result sidesteps
-      that problem entirely by asking a different question: not "what will
-      volatility <em>be</em>," but "what does the <em>entire current market</em>
-      of option prices, across every strike, already imply the fair
-      break-even variance should be, right now." Buying the right strip of
-      options today — a lot of far out-of-the-money puts and calls weighted
-      down by \(1/K^2\), progressively fewer as strikes move away from the
-      current price — literally locks in that answer as a static, unchanging
-      position, with no forecast anywhere in the construction.
-    </p>
+    The method does not ask "what will volatility <em>be</em>?" It asks "what fair, break-even variance do today's option prices <em>already imply</em>?" Buy the right strip of options today, weighted by \(1/K^2\), and leave it unchanged. There is no forecast anywhere in it.
+  </p>
   </div>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Imagine wanting to bet on "how bumpy will the road be" without knowing which specific bumps are coming. Instead of guessing the bumps, you buy a big spread-out set of small side bets — a little bit on "it swerves left a lot," a little on "it swerves right a lot," smaller bets the further out those swerves get — and it turns out that if you buy exactly the right mix, today, the total payout of that mix automatically matches how bumpy the road actually turns out to be. You never had to predict the road. You just had to buy the right basket of side bets on it, all at once, today.</p>
-  </div>
-
-  <div class="tl-solid amber">
-    <strong>This is a real, well-known fact worth stating plainly: this
-    replication idea is the actual theoretical basis for how the CBOE
-    computes the VIX index.</strong> The VIX is not a survey of opinions
-    about future volatility — it is calculated directly from a snapshot of
-    real S&amp;P 500 option prices across a strip of strikes, using a
-    discretized version of the exact \(1/K^2\)-weighted formula derived
-    above (with CBOE's own specific strike-inclusion and truncation rules,
-    discussed honestly in Section 08).
+    <p>
+    Imagine betting on how bumpy a road will be without knowing where the bumps are. You buy a basket of small side bets: some that pay if the car swerves far left, some if it swerves far right. With exactly the right mix, the basket's payout matches how bumpy the road turns out to be. You never had to predict the road.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 05</span></div>
@@ -561,13 +413,8 @@
     <div class="tl-box-label">Worked example</div>
     <h3>Five strikes, a discretized strip, one approximate fair variance</h3>
     <p>
-      Same underlying as Part 1 — \(S_0=100\), \(r=2\%\), \(T=0.5\) — so the
-      forward is \(F = 100\,e^{0.01} \approx 101.005\). Five strikes,
-      \(\Delta K = 10\) apart, with the reference strike \(K_0=100\) (the
-      highest listed strike at or below \(F\)); OTM prices generated from
-      the same flat 20% Black-Scholes surface as Part 1, purely so the
-      result can again be checked against a known answer:
-    </p>
+    Same underlying as Part 1: \(S_0=100\), \(r=2\%\), \(T=0.5\), so the forward is \(F = 100\,e^{0.01} \approx 101.005\). There are five strikes, \(\Delta K = 10\) apart, with \(K_0=100\) (the highest listed strike at or below \(F\)). Prices again come from a flat 20% volatility, so we can check the answer:
+  </p>
     <div class="tl-symbols"><table>
       <tr><td>K=80 (put)</td><td>\(\$0.2601\)</td></tr>
       <tr><td>K=90 (put)</td><td>\(\$1.5584\)</td></tr>
@@ -579,7 +426,7 @@
       <div class="tl-step">
         <div class="tl-step-num">1</div>
         <div class="tl-step-body">
-          <h4>Weight each price by ΔK/K² and discount</h4>
+          <h4>Weight each price by ΔK/K² and undo the discount</h4>
           <p>
             Each strike's contribution is \(\frac{\Delta K}{K^2}e^{rT}Q(K)\):
             \(K{=}80\): \(0.000410\); \(K{=}90\): \(0.001943\);
@@ -604,28 +451,14 @@
         <div class="tl-step-body">
           <h4>Convert to an annualized volatility, and check against the truth</h4>
           <p>
-            \(\sqrt{0.042520} \approx \mathbf{20.62\%}\). Since the true flat
-            vol used to generate every price above was exactly 20%, this
-            five-strike, \(\Delta K{=}10\)-spaced approximation overstates
-            the true fair vol by about <strong>0.6 percentage points (a
-            ~3% relative error)</strong> — purely from having only five,
-            fairly widely-spaced strikes rather than a genuine continuum.
-            Re-running the identical formula on a much wider, finer strike
-            grid (strikes 40 to 160, spaced 5 apart) brings the estimate to
-            20.21% — visibly closer to the true 20%, confirming the error is
-            a discretization/truncation artifact, not a flaw in the
-            replication logic itself.
-          </p>
+    \(\sqrt{0.042520} \approx \mathbf{20.62\%}\). The true volatility was exactly 20%, so five strikes overstate it by about <strong>0.6 percentage points (a ~3% relative error)</strong>. Run the same formula on a wider, finer grid (strikes 40 to 160, spaced 5 apart) and you get 20.21%. The error comes from having too few strikes, not from the logic.
+  </p>
         </div>
       </div>
     </div>
     <p>
-      This is a simplified, hand-rolled illustration of the idea — not a
-      claim of the exact precision a real trading desk or CBOE's production
-      VIX calculation achieves. Treat the specific error size here as
-      illustrative of the mechanism (finite strikes ⇒ approximation error),
-      not as a general bound on how accurate this method is in real markets.
-    </p>
+    This is a simplified example. The size of the error here shows how the problem works. It is not a limit on how accurate the method is in real markets.
+  </p>
   </div>
 
   <div class="tl-chart">
@@ -653,13 +486,8 @@
       <text x="130" y="30" fill="var(--text3)" font-size="10" font-family="'DM Sans',sans-serif">bar height ∝ (ΔK/K²)·e^(rT)·Q(K) — each strike's contribution to the variance sum</text>
     </svg>
     <div class="tl-chart-caption">
-      Contribution per strike, from the worked example above — puts (blue)
-      below the forward, calls (green) above it, the largest single
-      contribution at the reference strike \(K_0=100\) (purple) nearest the
-      forward. Far-OTM strikes contribute progressively less, both because
-      \(1/K^2\) shrinks and because deep OTM option prices are themselves
-      small.
-    </div>
+    Contribution per strike in the worked example: puts (blue) below the forward, calls (green) above it, and the largest at the reference strike \(K_0=100\) (purple). Strikes far from the forward add less, mainly because those options are cheap.
+  </div>
   </div>
 
   <div class="tl-box example">
@@ -667,13 +495,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>Change any OTM price, rate, time, or forward — the strip recomputes live</h3>
     <p>
-      Starts on the worked example's exact numbers, with strikes fixed at
-      80/90/100/110/120 (\(\Delta K=10\) throughout, \(K_0=100\)) to keep the
-      calculator tractable. Enter the OTM price you'd actually observe at
-      each strike (a put below the forward, a call above it, the average of
-      both at \(K_0\)). Blank or negative prices, or a non-positive \(T\),
-      show "—" instead of breaking the formula.
-    </p>
+    Starts on the worked example, with strikes fixed at 80/90/100/110/120 and \(K_0=100\). Enter the price you see at each strike: a put below \(K_0\), a call above it, the average of both at \(K_0\). Blank or negative prices, or a non-positive \(T\), show "—".
+  </p>
     <div class="tl-controls">
       <div class="tl-control">
         <div class="tl-control-head"><span>Q(80) — put</span></div>
@@ -731,70 +554,24 @@
   <div class="tl-section-mark"><span>Section 06</span></div>
   <h2>Why these two results are actually connected</h2>
   <p>
-    It would be easy to teach Breeden-Litzenberger and variance-swap
-    replication as two unrelated party tricks that both happen to involve
-    second derivatives. They're not unrelated — they're the same underlying
-    idea, applied to two different target payoffs. Breeden-Litzenberger asks
-    "what payoff, spanned across a continuum of strikes, recovers the
-    probability density itself?" and the answer is the second derivative of
-    the call price. Variance-swap replication asks "what payoff, spanned
-    across a continuum of strikes, recovers expected realized variance?" and
-    the answer again comes from a second derivative — this time of the
-    log-contract payoff \(g(x)=-2\ln(x/F)\), which is exactly what produces
-    the \(2/K^2\) weighting. Both are instances of the identical spanning
-    principle: <em>any</em> smooth function of \(S_T\) can be rebuilt from a
-    continuum of options via its own second derivative, weighted across
-    strikes — Breeden-Litzenberger is that principle applied to the
-    indicator-like limit of a butterfly, variance-swap replication is the
-    same principle applied to the log payoff.
+    Both results use one principle: <em>any</em> smooth function of \(S_T\) can be rebuilt from options at every strike, weighted by its own second derivative. Breeden-Litzenberger applies it to a shrinking butterfly and gets the density. Variance-swap replication applies it to the log payoff and gets expected variance.
   </p>
   <p>
-    The exact quantity at the center of Part 1, \(\partial^2 C/\partial K^2\),
-    is not unique to this lesson — it is also, not coincidentally, the same
-    object that sits in the denominator of the <strong>Dupire local
-    volatility</strong> formula (covered in the sibling
-    <a href="institutional-dupire-local-vol.html">Dupire Local Volatility</a>
-    lesson in this category). That's a genuine, structural connection, not a
-    coincidence of notation: Dupire's formula needs "how much risk-neutral
-    probability mass sits near this strike" as an ingredient for turning an
-    entire implied-volatility surface into a single local-volatility
-    function, and that ingredient <em>is</em> the Breeden-Litzenberger
-    density. Both lessons ultimately depend on the same arbitrage-free
-    object; they just use it for different purposes once they have it.
+    The same \(\partial^2 C/\partial K^2\) also sits in the denominator of the <a href="institutional-dupire-local-vol.html">Dupire local volatility</a> formula. That is no coincidence. Dupire also needs to know how much probability sits near each strike, and that is the Breeden-Litzenberger density.
   </p>
   <div class="tl-compare">
     <div class="tl-compare-card blue">
       <h4>What this lesson's two results have in common</h4>
       <p>
-        Both extract a well-defined, model-independent quantity — a
-        probability density, or an expected variance — directly from the
-        observed cross-section of option prices. Neither requires committing
-        to a specific stochastic process for the underlying's volatility
-        first. If the observed prices are arbitrage-free, the extraction
-        works regardless of what "true" model, if any, generated them.
-      </p>
+    Both read a clearly defined quantity, a density or an expected variance, straight from option prices. Neither picks a process for volatility first.
+  </p>
     </div>
     <div class="tl-compare-card purple">
       <h4>What the sibling Bates and Dupire lessons do differently</h4>
       <p>
-        The <a href="institutional-bates-model.html">Bates Model</a> commits
-        to a specific parametric structure — stochastic volatility plus
-        price jumps, with a fixed number of parameters to calibrate — before
-        it can price anything. <a href="institutional-dupire-local-vol.html">
-        Dupire Local Volatility</a> is a genuine step toward "model-free" in
-        that it's consistent with any full implied-vol surface by
-        construction, but it still commits to a specific structural
-        assumption: that volatility is a deterministic function of price and
-        time alone (no separate stochastic-volatility factor). This lesson's
-        two results commit to neither kind of assumption — they only assume
-        the observed option prices themselves are arbitrage-free.
-      </p>
+    The <a href="institutional-bates-model.html">Bates Model</a> fixes a structure first: volatility that moves randomly, plus price jumps, with a set number of parameters to fit. <a href="institutional-dupire-local-vol.html">Dupire Local Volatility</a> fits any full implied-volatility surface, but still assumes volatility depends only on price and time.
+  </p>
     </div>
-  </div>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Some tools in this category are like building a specific machine first — decide exactly how it works inside, tune its knobs to match what you see, then use it to make predictions (that's Bates and Dupire). This lesson's two tools are different: they're more like a ruler you hold up directly against the market's own prices, and read the answer straight off — no machine to build first, just a very clever way of measuring what's already there.</p>
   </div>
 
   <div class="tl-section-mark"><span>Section 07</span></div>
@@ -803,22 +580,30 @@
     <div class="tl-icard">
       <div class="tl-icon-badge blue">📊</div>
       <h4>Extracting an implied distribution from the vol surface</h4>
-      <p>Rather than assuming a distributional shape up front, a desk can interpolate/smooth the observed strike-by-strike implied vols into a continuous call-price curve, then apply Breeden-Litzenberger to read off the market's own implied distribution — used to sanity-check tail pricing or to compare against a house view.</p>
+      <p>
+    A desk can smooth the implied volatilities across strikes into one call-price curve, then read off the market's implied distribution. It is used to check tail pricing, or to compare with the house view.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">🎯</div>
       <h4>Trading realized-vs-implied variance</h4>
-      <p>The fair variance-swap strike from the strip replication is, by construction, the market's break-even for realized variance. A desk with a view that realized variance will differ can take a position accordingly — the replication formula is what defines the fair line to trade against.</p>
+      <p>
+    The fair variance strike from the strip is the market's break-even for realised variance. A desk that expects a different figure can trade against that line.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">🧭</div>
       <h4>The VIX index itself</h4>
-      <p>CBOE publishes the exact strike-selection, weighting, and interpolation rules it uses to compute the VIX this way, in real time, from actual listed S&amp;P 500 option quotes — a real-world, continuously-running instance of the formula in Section 04.</p>
+      <p>
+    CBOE publishes the rules it uses to pick strikes, weight them and interpolate. The VIX is a live, running example of the formula in Section 04.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge amber">🩹</div>
       <h4>A model-free cross-check on parametric models</h4>
-      <p>Because Breeden-Litzenberger needs no model assumption, a density extracted this way can serve as an independent check on whatever a Bates or Dupire-style calibration produces — if the two disagree sharply, that's a flag to look harder at the parametric model's fit, not at this lesson's math.</p>
+      <p>
+    A density read this way can check a Bates or Dupire-style fit. If the two disagree sharply, look harder at the model's fit first.
+  </p>
     </div>
   </div>
 
@@ -827,19 +612,8 @@
     <div class="tl-box-label">Real-world trading scenario</div>
     <h3>A skew steepens overnight — what does the density say happened?</h3>
     <p>
-      Imagine an index's implied-vol skew steepens sharply overnight — OTM
-      puts get noticeably more expensive relative to OTM calls, with the
-      at-the-money vol barely moving. A Breeden-Litzenberger density
-      extraction, run before and after, makes the shift concrete rather than
-      qualitative: the left tail of the implied distribution visibly
-      thickens (more risk-neutral probability mass priced into a sharp
-      downside move), while the body of the distribution near the current
-      price is largely unchanged. That's a genuinely different, more
-      specific statement than "vol went up" — it says <em>where</em> the
-      market's fear actually concentrated, which is exactly the kind of
-      detail a single implied-vol number, or even the ATM vol alone, cannot
-      show.
-    </p>
+    Suppose an index's skew (how much dearer out-of-the-money puts are than calls) steepens overnight, while at-the-money volatility barely moves. Extract the density before and after. The left tail is thicker, so more probability is priced into a sharp fall, while the middle is largely unchanged. That says more than "vol went up". It shows <em>where</em> the fear is.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 08</span></div>
@@ -849,58 +623,17 @@
     <div class="tl-box-label">Where both results quietly need real-world caveats</div>
     <h3>A continuum of strikes never actually trades</h3>
     <p>
-      <strong>Breeden-Litzenberger needs a continuum of strikes; only a
-      finite, discrete set actually trades.</strong> Turning a handful of
-      listed strikes into the smooth call-price curve the second derivative
-      needs requires interpolation or smoothing across the gaps — and the
-      resulting density is only as good as that interpolation. This is
-      exactly the same numerical-stability concern the sibling
-      <a href="institutional-dupire-local-vol.html">Dupire Local
-      Volatility</a> lesson raises about its own use of \(\partial^2
-      C/\partial K^2\): both formulas amplify small wiggles or noise in the
-      input curve, since differentiating twice is inherently noise-sensitive
-      — a smooth-looking implied-vol curve can still produce a jagged,
-      unreliable second derivative if the underlying option quotes are
-      thinly traded or stale.
-    </p>
+    <strong>Only some strikes trade.</strong> To get a smooth call-price curve you must fill the gaps between listed strikes, and the density is only as good as that filling-in. Differentiating twice also magnifies noise, so a smooth-looking curve can still give a jagged density if quotes are thin or stale. The <a href="institutional-dupire-local-vol.html">Dupire Local Volatility</a> lesson meets the same problem.
+  </p>
     <p>
-      <strong>A negative "density" from real market quotes is a red flag
-      about the data, not a real negative probability.</strong> A genuine
-      probability density can never be negative. If a discrete
-      second-derivative calculation on real quoted prices produces a
-      negative number, that is a diagnostic signal that the input call
-      prices are internally inconsistent — noisy, stale, or genuinely
-      arbitrageable (violating the convexity-in-strike condition that
-      arbitrage-free call prices must satisfy) — not evidence that
-      probabilities can go negative. The fix is to clean or re-check the
-      input prices, never to report a negative density as a real result.
-    </p>
+    <strong>A negative "density" is a warning about the data.</strong> A real density is never negative. If the sum gives a negative number, the call prices are inconsistent: noisy, stale, or open to arbitrage (arbitrage-free call prices must curve upwards in strike). Check and clean the inputs. Never report the negative number as a result.
+  </p>
     <p>
-      <strong>Variance-swap replication has the identical continuum
-      problem, in a different guise: truncation.</strong> The theoretical
-      formula integrates over every strike from 0 to infinity; real markets
-      only list strikes out to some finite range before liquidity
-      disappears entirely. Cutting the sum off at the widest actually-traded
-      strikes, as this lesson's own worked example did at 80 and 120,
-      introduces a real approximation error — this lesson's own numbers
-      showed roughly a 3% relative vol error from using just five strikes,
-      shrinking to about 1% on a much wider, finer grid. CBOE's actual VIX
-      methodology has to handle this with explicit, published cutoff rules
-      (excluding strikes once two consecutive listed strikes have zero bids,
-      among others) — a real, engineering-level detail this lesson's toy
-      example simplifies away rather than reproduces exactly.
-    </p>
+    <strong>The variance strip gets cut off.</strong> The formula wants every strike from 0 to infinity, but listed strikes stop somewhere. That is called truncation. In our example five strikes gave roughly a 3% relative error, and a wider, finer grid about 1%. CBOE has published cut-off rules, such as dropping strikes once two in a row have zero bids. Our toy example leaves those out.
+  </p>
     <p>
-      <strong>The log-contract derivation assumes continuous price paths —
-      no jumps.</strong> The step connecting realized variance to the log
-      payoff via Itô's lemma relies on the underlying following a continuous
-      diffusion. Genuine price jumps (the exact phenomenon the sibling
-      <a href="institutional-bates-model.html">Bates Model</a> lesson exists
-      to handle) introduce a residual jump-variance term the pure
-      options-strip replication does not fully capture — a known, published
-      limitation of the model-free result, not an oversight unique to this
-      lesson.
-    </p>
+    <strong>The log contract assumes no jumps.</strong> The step from variance to the log payoff needs prices to move continuously. A real jump, which the <a href="institutional-bates-model.html">Bates Model</a> is built to handle, leaves a piece of variance the strip does not fully capture. This is a known, published limit.
+  </p>
   </div>
 
   <div class="tl-drill">
@@ -919,13 +652,27 @@
   <div class="tl-section-mark"><span>Section 09</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Breeden-Litzenberger: \(f_Q(K)=e^{rT}\partial^2C/\partial K^2\).</strong> A butterfly spread's price, in the limit of infinitesimal wing spacing, is exactly the risk-neutral density — a purely model-free consequence of arbitrage-free call prices.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Variance swaps can be replicated, model-free, by a strip of OTM options weighted by \(2/K^2\).</strong> The fair variance-swap strike needs no volatility forecast — only today's full cross-section of option prices, via the log-contract spanning result.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Both results are the same spanning principle, applied to two different target payoffs</strong> — a density-revealing limit for Part 1, a log-contract payoff for Part 2 — and both share the exact \(\partial^2C/\partial K^2\) object that also drives the sibling Dupire local-vol formula.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Real markets only ever supply a finite, discrete set of strikes.</strong> Breeden-Litzenberger needs interpolation/smoothing across the gaps; variance-swap replication needs a truncation cutoff at the widest listed strikes — both introduce real, quantifiable approximation error, illustrated with this lesson's own worked examples.</span></div>
-    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>A negative computed "density" from real quotes is a data-quality red flag, never a real negative probability.</strong> It signals noisy, stale, or arbitrageable input prices — the fix is to clean the inputs, not to report the negative number.</span></div>
-    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>The log-contract replication assumes continuous price paths.</strong> Genuine jumps leave a residual jump-variance term the pure options-strip result does not fully capture — a published, known limitation, not a lesson-specific oversight.</span></div>
-    <div class="tl-takeaway blue"><span class="tl-takeaway-icon">ℹ</span><span><strong>On a desk it is the engine behind variance swaps and the VIX.</strong> Breeden &amp; Litzenberger (1978) turned option prices into a risk-neutral density; the same strike strip prices variance swaps and, since CBOE's 2003 methodology change, the VIX itself.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Density: \(f_Q(K)=e^{rT}\partial^2C/\partial K^2\).</strong> A rescaled butterfly price becomes the risk-neutral density as its wings close in.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Variance: a strip of out-of-the-money options weighted by \(2/K^2\).</strong> It uses only today's prices, with no volatility forecast.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Both use the same principle.</strong> A payoff can be rebuilt from options at every strike, weighted by its own curvature.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Real markets list a limited set of strikes.</strong> The density needs gaps filled in, and the strip gets cut off at the ends. Both add error.</span>
+  </div>
+    <div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>A negative density means bad prices, never a negative probability.</strong> Clean the inputs.</span>
+  </div>
+    <div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>The strip assumes no jumps.</strong> A real jump leaves some variance it does not fully capture.</span>
+  </div>
+    <div class="tl-takeaway blue">
+    <span class="tl-takeaway-icon">ℹ</span><span><strong>On a desk it is the engine behind variance swaps and the VIX,</strong> which has used the strip since 2003.</span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 10</span></div>
@@ -933,86 +680,55 @@
   <details class="tl-quiz">
     <summary>Q1. State the Breeden-Litzenberger formula, and explain in one sentence why a butterfly spread is the natural discrete analogue of it.</summary>
     <div class="tl-answer">
-      \(f_Q(K) = e^{rT}\,\partial^2 C/\partial K^2\) — the risk-neutral
-      density at \(K\) is the discounted second derivative of the call price
-      with respect to strike. A butterfly spread's price,
-      \(C(K-h)-2C(K)+C(K+h)\), is exactly the standard central
-      finite-difference approximation to that second derivative, so its
-      price (divided by \(h^2\) and discounted) approximates the density,
-      converging to it exactly as the wing spacing \(h\to 0\).
-    </div>
+    \(f_Q(K) = e^{rT}\,\partial^2 C/\partial K^2\): the density at \(K\) is the second derivative of the call price in strike, with the discounting undone. A butterfly's price, \(C(K-h)-2C(K)+C(K+h)\), divided by \(h^2\), is the standard approximation to that second derivative, and it becomes exact as \(h\to 0\).
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. In the worked Breeden-Litzenberger example, the discrete butterfly approximation gave 0.027926 against a true density of 0.028209. What does that gap represent, and would it shrink if the strike spacing h were made smaller?</summary>
     <div class="tl-answer">
-      The gap (about 1%) is finite-difference discretization error — the
-      approximation \((C(K-h)-2C(K)+C(K+h))/h^2\) only converges to the true
-      second derivative as \(h\to 0\); at any positive \(h\) it carries
-      leading-order error proportional to \(h^2\). Yes, shrinking \(h\)
-      would reduce the gap, exactly the way it did going from the five-strike
-      variance example to the wider/finer grid in Section 05.
-    </div>
+    The gap, about 1%, is the error from using strikes a finite distance apart. Yes, it would shrink: the error falls roughly with \(h^2\). The five-strike variance example improved in the same way on a wider, finer grid.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. What payoff does the "log contract" pay, and why does its second derivative in strike produce the famous 1/K² weighting used in variance-swap replication?</summary>
     <div class="tl-answer">
-      The log contract pays \(-2\ln(S_T/F)\) at expiry, and its risk-neutral
-      expectation equals expected realized variance under continuous-path
-      assumptions (via Itô's lemma). Spanning this payoff with a continuum
-      of options requires \(g''(K)\) where \(g(x)=-2\ln(x/F)\); since
-      \(g'(x)=-2/x\) and \(g''(x)=2/x^2\), the spanning portfolio weights
-      each strike's OTM option by exactly \(2/K^2\) — the log payoff's own
-      curvature is literally what produces that weighting scheme.
-    </div>
+    It pays \(-2\ln(S_T/F)\) at expiry. If prices move without jumps, its expected payoff equals expected realised variance. To copy a payoff with options you hold each strike in proportion to the payoff's second derivative. With \(g(x)=-2\ln(x/F)\), \(g'(x)=-2/x\) and \(g''(x)=2/x^2\), so each strike gets a weight of \(2/K^2\).
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. Why are Breeden-Litzenberger and variance-swap replication described in this lesson as "the same underlying idea," rather than two unrelated results that happen to both use second derivatives?</summary>
     <div class="tl-answer">
-      Both are instances of the same general spanning principle: any smooth
-      function of \(S_T\) can be rebuilt from a continuum of options via its
-      own second derivative, weighted across strikes. Breeden-Litzenberger
-      applies this to the indicator-like limiting payoff of a shrinking
-      butterfly to recover the density itself; variance-swap replication
-      applies the identical spanning machinery to the log-contract payoff to
-      recover expected variance. Same mechanism, two different target
-      payoffs — not a coincidence of both involving "a second derivative."
-    </div>
+    Both use the same rule: any smooth function of \(S_T\) can be rebuilt from options at every strike, weighted by its own second derivative. Breeden-Litzenberger applies it to a shrinking butterfly and recovers the density. Variance-swap replication applies it to the log payoff and recovers expected variance.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. A discrete Breeden-Litzenberger calculation on real, quoted call prices returns a negative number for f_Q(K). What should you conclude?</summary>
     <div class="tl-answer">
-      Not that probabilities can be negative — a genuine risk-neutral
-      density is never negative. A negative result signals that the input
-      call prices are internally inconsistent: noisy, stale, thinly traded,
-      or genuinely arbitrageable (violating the convexity-in-strike
-      condition arbitrage-free call prices must satisfy). The correct
-      response is to investigate and clean the input data, not to report the
-      negative value as a real finding.
-    </div>
+    That the input prices are inconsistent, not that a probability is negative. The quotes are noisy, stale, thinly traded, or open to arbitrage. Investigate and clean them, and do not report the negative number as a finding.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q6. In what specific, structural sense do the two results in this lesson qualify as "model-free," in contrast to the sibling Bates and Dupire lessons in this same category?</summary>
     <div class="tl-answer">
-      Both results depend only on the observed option prices being
-      arbitrage-free — they require no assumption about the specific
-      stochastic process generating those prices. The Bates model commits to
-      a specific parametric structure (stochastic volatility plus jumps)
-      before it can price anything; Dupire local volatility, while
-      consistent with any given full implied-vol surface, still commits to
-      the structural assumption that volatility is a deterministic function
-      of price and time alone. Breeden-Litzenberger and variance-swap
-      replication make neither kind of commitment — they extract their
-      result directly from the prices themselves.
-    </div>
+    Both need only that option prices are free of arbitrage. They assume nothing about the process behind the prices. Bates commits to random volatility plus jumps. Dupire fits any full surface but still assumes volatility depends only on price and time.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Douglas T. Breeden and Robert H. Litzenberger, "Prices of State-Contingent Claims Implicit in Option Prices," <em>Journal of Business</em>, 51(4), 1978 — the seminal paper deriving the risk-neutral density as the second strike-derivative of the call price.</li>
-    <li>Peter Carr and Dilip Madan, "Towards a Theory of Volatility Trading," in <em>Volatility: New Estimation Techniques for Pricing Derivatives</em>, Risk Publications, 1998 — a standard reference for the options-spanning identity and log-contract variance replication used in Section 04.</li>
-    <li>Kresimir Demeterfi, Emanuel Derman, Michael Kamal, and Joseph Zou, "More Than You Ever Wanted to Know About Volatility Swaps," Goldman Sachs Quantitative Strategies Research Notes, 1999 — the well-known practitioner-oriented treatment of variance and volatility swap replication via a strip of options.</li>
-    <li>CBOE, <em>Cboe Volatility Index (VIX) White Paper</em>, Cboe Global Markets — the published, real-world methodology for computing the VIX index from listed S&amp;P 500 option quotes, including the exact strike-selection and truncation rules referenced in Section 08.</li>
+    <li>
+    Douglas T. Breeden and Robert H. Litzenberger, "Prices of State-Contingent Claims Implicit in Option Prices," <em>Journal of Business</em>, 51(4), 1978: the original density result.
+  </li>
+    <li>
+    Peter Carr and Dilip Madan, "Towards a Theory of Volatility Trading," in <em>Volatility: New Estimation Techniques for Pricing Derivatives</em>, Risk Publications, 1998: the spanning formula and log contract used in Section 04.
+  </li>
+    <li>
+    Kresimir Demeterfi, Emanuel Derman, Michael Kamal, and Joseph Zou, "More Than You Ever Wanted to Know About Volatility Swaps," Goldman Sachs Quantitative Strategies Research Notes, 1999: the practitioner's guide to replicating variance swaps.
+  </li>
+    <li>
+    CBOE, <em>Cboe Volatility Index (VIX) White Paper</em>, Cboe Global Markets: the published VIX method, including the strike cut-off rules mentioned in Section 08.
+  </li>
   </ul>
   </details>
 

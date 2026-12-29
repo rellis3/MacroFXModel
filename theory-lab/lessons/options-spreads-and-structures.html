@@ -43,10 +43,12 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Options in Practice · Lesson 3 of 8</div>
   <h1 class="tl-title">Option Spreads &amp; Structures</h1>
-  <p class="tl-dek">Verticals, straddles, butterflies, condors, calendars, collars and risk reversals are not new instruments. Each is the same four bricks combined to make a view cheaper, cap the loss, or get paid only for the exact move you expect.</p>
+  <p class="tl-dek">
+    Spreads, straddles, butterflies and condors are not new instruments. Each is the same four bricks, combined to make a view cheaper, cap the loss, or get paid only for the exact move you expect.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT — structures explained at Black-Scholes model prices; not a trade recommendation</span>
-    <span>~37 min read</span>
+    <span>~32 min read</span>
     <span>Prereqs: <a href="options-four-positions.html">The Four Option Positions</a>, <a href="payoff-shape-vs-greek-signs.html">Same Greeks, Different Risk</a></span>
   </div>
 
@@ -67,12 +69,24 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>Every spread, straddle, butterfly, condor, calendar, collar and risk reversal is the same <strong>four bricks</strong>: buy or sell, call or put, at chosen strikes and expiries. Add the legs' payoffs and you have the structure's payoff. Add their Greeks and you have its Greeks.</li>
-      <li>Structures exist for three reasons: to make a view <strong>cheaper</strong> by selling the part you do not need (a 100/105 bull call spread costs 2.01 where the 100 call alone costs 4.23), to <strong>cap the loss</strong>, or to be paid only for a <strong>precise move</strong>.</li>
-      <li>Nothing here is free. At model prices every leg is fair, so a structure changes <em>where</em> you win, not whether you have an edge. A short iron condor on 80/90/110/120 collects 1.49 for a worst case of 8.51: about a 75% model chance of profit, but a reward-to-risk of only 0.17 to 1.</li>
-      <li>A long 100 straddle costs 7.97. Spot must finish more than 7.97 points (about 8.0%) away from 100 in three months to profit. The at-the-money straddle is roughly \(0.8\,S\sigma\sqrt{T}\), the market's one-line "expected move".</li>
-      <li>Greeks add leg by leg. Straddles and strangles are long gamma and vega and pay theta. Condors, butterflies and credit spreads collect theta and are short gamma and vega. Before expiry a structure is worth far less than its expiry diagram: the 95/100/105 butterfly's best case is 4.03, but it is worth 0.38 halfway there with spot unchanged.</li>
-      <li><strong>Real-world episode:</strong> a Barings trader in Singapore built up a large book of short straddles on Nikkei 225 options through 1994, a structure with no wings. The Kobe earthquake hit on 17 January 1995. Losses on his unauthorised trading reached about £827 million by 27 February and Barings was in administration by 26 February.</li>
+      <li>
+    Every structure is built from <strong>four bricks</strong>: buy or sell, call or put. Add up the payoffs of the legs (each option in it) and you have the structure's payoff. Its Greeks add up the same way.
+  </li>
+      <li>
+    Structures exist to make a view <strong>cheaper</strong> (the 100 call costs 4.23, a 100/105 bull call spread 2.01), to <strong>cap the loss</strong>, or to be paid only for a <strong>precise move</strong>.
+  </li>
+      <li>
+    Nothing here is free. At model prices a structure changes <em>where</em> you win, not whether you have an edge. A short iron condor on 80/90/110/120 has about a 75% model chance of profit, but it risks 8.51 to make 1.49.
+  </li>
+      <li>
+    A long 100 straddle costs 7.97, so spot must finish more than 7.97 points from 100 to profit. Traders read that price as the market's "expected move".
+  </li>
+      <li>
+    Before expiry a structure can be worth far less than its expiry diagram shows. The 95/100/105 butterfly's best case is 4.03, but halfway there, with spot unchanged, it is worth 0.38.
+  </li>
+      <li>
+    <strong>Real-world episode:</strong> a Barings trader built up a large book of short straddles on the Nikkei 225 through 1994, with nothing to cap the loss. The Kobe earthquake hit on 17 January 1995. Losses on his unauthorised trading reached about £827 million by 27 February, and Barings was in administration by 26 February.
+  </li>
     </ul>
   </div>
 
@@ -147,22 +161,13 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    A single option is a blunt tool. A bought call pays for every point of upside, including points you do not expect, and
-    its price has to cover the chance of those points. A sold option collects a small premium for taking a loss that may be
-    far larger. Most of the practical craft of options trading is about <em>shaping</em> a payoff so that you pay for what
-    you believe and carry only the risk you chose.
+    A bought call pays for every point of upside, including points you do not expect, and you pay for all of them. A sold option collects a small premium for a loss that may be far larger. Combining options lets you <em>shape</em> the payoff: pay for what you believe, and carry only the risk you chose.
   </p>
   <p>
-    That shaping is done with combinations of two or more options, often with a position in the underlying. They have
-    names (vertical, straddle, butterfly, condor, calendar, collar, risk reversal), and the names make them sound like
-    separate products. They are not. Each name is a recipe. Once you can read a recipe, you can work out for yourself the
-    cost, the worst case, the break-even points and the Greek signs of any of them, and you can see what each one is
-    really betting on.
+    The combinations have names, which makes them sound like separate products. Each name is just a recipe. Once you can read one, you can work out its cost, worst case, break-evens and Greek signs yourself.
   </p>
   <p>
-    This lesson is also the honest place to meet the main trap. Defined risk, "zero cost" and "high probability of profit"
-    all sound safe, and each describes a real feature of a structure. None of them means the structure has an edge. We
-    will keep returning to one question: <strong>what did you sell to make this look attractive?</strong>
+    "Defined risk", "zero cost" and "high probability of profit" all sound safe. Each describes something real, but none of them means the structure has an edge. Keep asking: <strong>what did you sell to make this look attractive?</strong>
   </p>
 
   <div class="tl-box intuition">
@@ -170,17 +175,11 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>You are not choosing a product. You are choosing a shape.</h3>
     <p>
-      Think of the four positions from <a href="options-four-positions.html">the first lesson</a> as four bricks. A long call
-      is a ramp that rises to the right. A short call is a ramp that falls to the right. A long put and a short put are the
-      same two ramps on the left. Stacking bricks adds their heights at every price, so two ramps pointing in opposite
-      directions cancel into a flat shelf, and a ramp up on the left joined to a ramp up on the right makes a V.
-    </p>
+    Take the four positions from <a href="options-four-positions.html">the first lesson</a> as four bricks. A long call is a ramp that rises to the right. A short call is a ramp that falls to the right. A long put and a short put are the same two ramps on the left. Stack them and their heights add up at every price. Two opposite ramps cancel into a flat shelf. A ramp up on each side makes a V.
+  </p>
     <p>
-      The shelf is the key trick. A bull call spread is a long call (ramp up) whose climb is stopped by a short call at a
-      higher strike (ramp down). Above the higher strike the two cancel and the payoff goes flat. You have bought a
-      capped upside, and the sold call has refunded part of the price. What is refunded is exactly what the market charges
-      for the upside you gave away.
-    </p>
+    The shelf is the key trick. In a bull call spread, a long call climbs until a short call at a higher strike cancels it. Above that strike the payoff is flat. You gave up the upside there, and the sold call paid you for it.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 02</span></div>
@@ -211,11 +210,7 @@
   </div>
 
   <p>
-    <strong>The set-up.</strong> Every number in this lesson uses the same model inputs unless it says otherwise: spot
-    \(S_0 = 100\), a flat volatility of 20%, a 2% risk-free rate, no dividends, and three months to expiry
-    (\(T = 0.25\) years), with Black-Scholes prices. These are the inputs of
-    <a href="options-four-positions.html">the first lesson</a>, where the 100 call costs 4.23 and the 100 put 3.73.
-    Premiums used below, at those inputs:
+    <strong>The set-up.</strong> Unless stated otherwise, every number here uses spot \(S_0 = 100\), 20% volatility at every strike ("flat"), a 2% interest rate, no dividends and three months to expiry (\(T = 0.25\) years), at Black-Scholes prices. The premiums:
   </p>
   <div class="os3-scroll"><table class="os3-table">
     <tr><th>Strike</th><th class="n">80</th><th class="n">90</th><th class="n">95</th><th class="n">100</th><th class="n">105</th><th class="n">110</th><th class="n">120</th></tr>
@@ -224,9 +219,7 @@
   </table></div>
 
   <p>
-    <strong>Reading the rules off the shape.</strong> Because the payoff is a sum of straight-line pieces, the maximum gain,
-    maximum loss and break-evens follow from a few rules. Let \(W\) be the width between strikes, \(D\) a debit paid and
-    \(C\) a credit received.
+    <strong>Reading the rules off the shape.</strong> The payoff is made of straight lines, so a few rules give the best case, the worst case and the break-evens. \(W\) is the width between strikes, \(D\) is a debit (what you pay) and \(C\) is a credit (what you receive).
   </p>
   <div class="os3-scroll"><table class="os3-table">
     <tr><th>Structure</th><th>Max gain</th><th>Max loss</th><th>Break-even(s)</th></tr>
@@ -239,48 +232,18 @@
     <tr><td>Collar on shares bought at \(S_0\)</td><td>cap \(-\,S_0-V_0\)</td><td>\(S_0-\) floor \(+V_0\)</td><td>\(S_0+V_0\)</td></tr>
     <tr><td>Calendar</td><td colspan="3">no closed form: the long leg is still alive at the first expiry, so its value depends on the volatility you assume</td></tr>
   </table></div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>W</code><span>width between the strikes of a spread</span></div>
-    <div class="tl-eq-chip c2"><code>D</code><span>net debit paid at the start, \(V_0\gt 0\)</span></div>
-    <div class="tl-eq-chip c3"><code>C</code><span>net credit received, \(C=-V_0\gt 0\)</span></div>
-    <div class="tl-eq-chip c4"><code>W−D, W−C</code><span>the "other side" of the trade: the width is the most a vertical can pay out</span></div>
-  </div>
 
   <p>
-    <strong>The same bet in different clothes.</strong> Put-call parity (\(c-p=S-Ke^{-rT}\), from
-    <a href="options-four-positions.html">the first lesson</a>) says a call and a put at the same strike differ by a straight
-    line, which has no curvature. Subtract two such pairs at different strikes and the straight lines cancel to a constant.
-    So a debit call spread and a credit put spread on the same two strikes have payoffs that differ by a constant, and their
-    prices must add up to the discounted width:
+    <strong>Same bet, different clothes.</strong> You can build a spread from calls or from puts. Buying the \(K_1\) call and selling the \(K_2\) call has the same shape as selling the \(K_2\) put and buying the \(K_1\) put; the two payoffs differ only by a constant. This follows from put-call parity (\(c-p=S-Ke^{-rT}\)). So the debit on one plus the credit on the other must equal the width, discounted at the interest rate:
   </p>
   <div class="tl-math">\[ D_{\text{call spread}} + C_{\text{put spread}} = W\,e^{-rT} \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>D_call spread</code><span>cost of buying the \(K_1\) call and selling the \(K_2\) call</span></div>
-    <div class="tl-eq-chip c2"><code>C_put spread</code><span>credit for selling the \(K_2\) put and buying the \(K_1\) put</span></div>
-    <div class="tl-eq-chip c3"><code>W e^(−rT)</code><span>the width, discounted: 4.98 for \(W=5\) here</span></div>
-  </div>
+  
   <p>
-    On the 100/105 strikes the call spread costs 2.01 and the matching put spread pays 2.97,
-    which sum to 4.98, the discounted width. The same identity links the long call butterfly
-    (0.97) and the short iron butterfly (4.00): they add to 4.98. Whether you build it from calls
-    or puts is a choice about cash and margin, not about the bet. Likewise a collar is a bull call spread plus cash,
-    because shares plus a put equal a call plus cash:
+    On the 100/105 strikes, the call spread costs 2.01 and the matching put spread pays 2.97. They add to 4.98, which is 5 points discounted for three months. The long call butterfly (0.97) and the short iron butterfly (4.00) pair up the same way, apart from rounding. Calls or puts is a choice about cash and margin, not about the bet. A collar is another disguise: shares plus a put equal a call plus cash, so a collar is a bull call spread plus cash.
   </p>
-  <div class="tl-math">\[ S + \text{put}_{K_p} - \text{call}_{K_c} \;=\; \text{call}_{K_p} - \text{call}_{K_c} + K_p e^{-rT} \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>S + put</code><span>shares with a put: a protective put</span></div>
-    <div class="tl-eq-chip c2"><code>call_Kp + cash</code><span>by parity, the same thing as a call plus the strike in cash</span></div>
-    <div class="tl-eq-chip c3"><code>− call_Kc</code><span>selling the upside call is what turns the call into a spread</span></div>
-  </div>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Think of four kinds of Lego brick. Two of them make a ramp going up, two make a ramp going down. If you put an up-ramp and a down-ramp together, you can make a flat shelf, a V, or a roof. Every option "strategy" with a fancy name is just one of these builds. The only real question is what the build costs and how far you can fall off it.</p>
-  </div>
 
   <p>
-    <strong>Greeks add up too.</strong> Delta, gamma, theta and vega are all slopes of the structure's value, and slopes of a
-    sum are the sum of the slopes. So the Greeks of any structure are the quantity-weighted sums of its legs' Greeks:
+    <strong>Greeks add up too.</strong> For each leg, multiply its Greek by the quantity \(q_i\) (plus if bought, minus if sold), then add:
   </p>
   <div class="tl-math">\[ \Delta=\sum_i q_i\Delta_i,\qquad \Gamma=\sum_i q_i\Gamma_i,\qquad \Theta=\sum_i q_i\Theta_i,\qquad \nu=\sum_i q_i\nu_i \]</div>
   <div class="tl-eq-break">
@@ -289,9 +252,7 @@
     <div class="tl-eq-chip c3"><code>ν</code><span>change in value per volatility point (one point = 1% of vol)</span></div>
   </div>
   <p>
-    A shares leg adds \(q\) to delta and nothing to the others. The table below applies this to every structure in the
-    lesson at the start (spot 100, three months, 20% vol; near leg of the calendar one month). The signs are the
-    "signature": they tell you what the structure wants.
+    The table shows the result for every structure at the start (the calendar's near leg has one month). The signs are its signature: they tell you what it wants. A shares leg adds only to delta.
   </p>
   <div class="os3-scroll"><table class="os3-table">
     <tr><th>Structure (default strikes)</th><th class="n">Δ</th><th class="n">Γ</th><th class="n">Θ / day</th><th class="n">ν / vol pt</th><th>It wants</th></tr>
@@ -310,8 +271,7 @@
   </table></div>
 
   <p>
-    <strong>A quick way to size an at-the-money straddle.</strong> For an at-the-money option with a small rate, the call
-    value is close to \(S\sigma\sqrt{T}/\sqrt{2\pi}\). A straddle is a call plus a put, so:
+    <strong>Sizing an at-the-money straddle.</strong> A straddle is a call plus a put at the same strike. When the strike is at the current price and interest rates are low, there is a shortcut:
   </p>
   <div class="tl-math">\[ c + p \;\approx\; \frac{2\,S\sigma\sqrt{T}}{\sqrt{2\pi}} \;\approx\; 0.8\,S\,\sigma\sqrt{T} \]</div>
   <div class="tl-eq-break">
@@ -320,9 +280,7 @@
     <div class="tl-eq-chip c3"><code>c + p</code><span>the model gives 7.97; the shortcut gives 7.98</span></div>
   </div>
   <p>
-    So the straddle price is the market's own estimate of how far spot will travel by expiry, which is why traders read it
-    as the "expected move". It is also the break-even distance for the straddle buyer: the buyer needs a bigger move than
-    the market has priced.
+    That price is how far the market expects spot to travel by expiry, the "expected move". It is also the buyer's break-even distance, so the buyer needs a bigger move than the market has priced.
   </p>
 
   <div class="tl-symbols">
@@ -343,28 +301,21 @@
     <div class="tl-box-label">Worked example</div>
     <h3>The 100/105 bull call spread against the plain 100 call</h3>
     <p>
-      Spot 100, three months, 20% vol. Buy the 100 call at 4.23 and sell the 105 call at 2.22:
-    </p>
+    Buy the 100 call at 4.23 and sell the 105 call at 2.22:
+  </p>
     <div class="tl-math">\[ V_0 = 4.23 - 2.22 = 2.01 \qquad W = 105-100 = 5 \]</div>
-    <div class="tl-eq-break">
-      <div class="tl-eq-chip c1"><code>V₀ = 2.01</code><span>net debit: 47% of the outright call's price</span></div>
-      <div class="tl-eq-chip c2"><code>W = 5</code><span>the most the spread can pay at expiry</span></div>
-    </div>
+    
     <p>
-      From the rules: maximum loss is the debit, <strong>2.01</strong>; maximum gain is
-      \(5 - 2.01 =\) <strong>2.99</strong>; break-even is \(100 + 2.01 =\) <strong>102.01</strong>. The reward-to-risk is
-      1.49 to 1. The outright call breaks even at 104.23. Here is each position's profit and loss at expiry:
-    </p>
+    The most you can lose is the debit, <strong>2.01</strong>, which is 47% of the plain call's price. The most you can make is \(5 - 2.01 =\) <strong>2.99</strong>. You break even at \(100 + 2.01 =\) <strong>102.01</strong>; the plain call breaks even at 104.23. Reward to risk is 1.49 to 1. Profit and loss at expiry:
+  </p>
     <div class="os3-scroll"><table class="os3-table">
       <tr><th>Spot at expiry</th><th class="n">95</th><th class="n">100</th><th class="n">102</th><th class="n">105</th><th class="n">110</th><th class="n">120</th></tr>
       <tr><td>Buy the 100 call</td><td class="n">−4.23</td><td class="n">−4.23</td><td class="n">−2.23</td><td class="n">+0.77</td><td class="n">+5.77</td><td class="n">+15.77</td></tr>
       <tr class="hl"><td>100/105 bull call spread</td><td class="n">−2.01</td><td class="n">−2.01</td><td class="n">−0.01</td><td class="n">+2.99</td><td class="n">+2.99</td><td class="n">+2.99</td></tr>
     </table></div>
     <p style="margin-bottom:0">
-      The spread loses less when you are wrong and breaks even about two points sooner. In return it stops paying above 105.
-      If the stock rallies to 120 the plain call makes +15.77 and the spread still makes only +2.99. Which is
-      better depends entirely on how far you think the stock can go, which is the real content of the choice.
-    </p>
+    The spread loses less when you are wrong and breaks even about two points sooner. In return it stops paying above 105. At 120 the plain call makes +15.77 and the spread still makes +2.99. Which is better depends on how far you think the stock can go.
+  </p>
   </div>
 
   <div class="tl-fade">
@@ -385,7 +336,9 @@
   </div>
 
   <div class="tl-chart">
-    <div class="tl-chart-label">All twelve at a glance: profit and loss at expiry, each priced at the model inputs</div>
+    <div class="tl-chart-label">
+    All twelve structures: profit and loss at expiry
+  </div>
     <svg viewBox="0 0 640 956" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Twelve small profit and loss diagrams at expiry, one per structure, all with spot 100: Bull call spread; Bear put spread; Bull put spread; Bear call spread; Long straddle; Long strangle; Long call butterfly; Short iron condor; Short iron butterfly; Long calendar spread; Collar on 100 shares; Bullish risk reversal. Each panel shows the shape of the payoff, the net premium and the best and worst outcomes.">
       <rect class="tlp-box" x="8" y="8" width="306" height="150" rx="6"/>
       <text class="tlp-text" x="18" y="26" font-size="14" font-weight="700">Bull call spread</text>
@@ -448,7 +401,9 @@
       <text class="tlp-text2" x="336" y="920" font-size="12">pay 0.48 · best no limit</text>
       <text class="tlp-text2" x="336" y="938" font-size="13">worst −95.48 (price to 0)</text>
     </svg>
-    <div class="tl-chart-caption">Spot 100, three months, 20% vol, flat. "Pay" is a net debit, "get" a net credit; "best" and "worst" are the extreme profit and loss at expiry. The risk reversal's worst case is spot at zero; the collar and other share structures are measured against buying the shares at 100. Notice how the credit structures (spreads, condors, iron butterfly) have a small best case and a large worst case, and the debit structures the opposite.</div>
+    <div class="tl-chart-caption">
+    "Pay" is a net debit, "get" a net credit. "Best" and "worst" are the extremes at expiry. The risk reversal's worst case is spot at zero, and the collar is measured against buying the shares at 100. The credit spreads and the iron condor have a small best case and a larger worst case. The two butterflies are the other way round.
+  </div>
   </div>
 
   <div class="tl-chart">
@@ -494,19 +449,22 @@
       <text class="tlp-amber" x="336" y="243" font-size="13">+put 100 (paid 3.73)</text>
       <text class="tlp-green" x="336" y="260" font-size="13" font-weight="700">sum: long straddle (net paid 7.97)</text>
     </svg>
-    <div class="tl-chart-caption">Left: the long 100 call rises without limit; the short 105 call falls without limit; their sum is flat above 105. Right: a call and a put at the same strike add to a V. Each dashed line already includes its own premium, so the green line is the structure's true profit and loss.</div>
+    <div class="tl-chart-caption">
+    Left: the bought call rises, the sold call falls, and the sum is flat above 105. Right: a call and a put at the same strike add to a V. Each dashed line includes its own premium, so the green line is the true profit and loss.
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>The structures, one by one</h2>
   <p>
-    Each card gives the build, the computed extremes at the model inputs, the Greek signature, when it is used, and why it
-    exists. All figures are per share of the underlying, at the model inputs above.
+    Each card gives the recipe, the numbers, the Greeks, when it is used and why it exists. Figures are per share.
   </p>
 
   <div class="os3-card blue">
     <h3>1 · Vertical spread, debit: bull call spread and bear put spread</h3>
-    <p>Buy one option and sell another of the same type further out of the money. You pay to be right, with a ceiling.</p>
+    <p>
+    Buy one option and sell another of the same type further out. You pay to be right, with a ceiling.
+  </p>
     <dl>
       <dt>Build</dt><dd>Bull call: buy 100 call (4.23), sell 105 call (2.22). Bear put: buy 100 put (3.73), sell 95 put (1.74).</dd>
       <dt>Numbers</dt><dd>Bull call: debit <b>2.01</b>, max gain <b>2.99</b>, max loss <b>2.01</b>, break-even <b>102.01</b>. Bear put: debit 1.99, max gain 3.01, break-even 98.01.</dd>
@@ -518,7 +476,9 @@
 
   <div class="os3-card amber">
     <h3>2 · Vertical spread, credit: bull put spread and bear call spread</h3>
-    <p>Sell the option nearer the money and buy a cheaper one further out as protection. You are paid to be "not wrong", with a floor on the loss.</p>
+    <p>
+    Sell the option nearer the money and buy a cheaper one further out as protection. You are paid to be "not wrong", with a floor on the loss.
+  </p>
     <dl>
       <dt>Build</dt><dd>Bull put: sell 95 put (1.74), buy 90 put (0.64). Bear call: sell 105 call (2.22), buy 110 call (1.04).</dd>
       <dt>Numbers</dt><dd>Bull put: credit <b>1.10</b>, max gain <b>1.10</b>, max loss <b>3.90</b>, break-even <b>93.90</b>. Bear call: credit 1.18, max loss 3.82, break-even 106.18.</dd>
@@ -530,7 +490,9 @@
 
   <div class="os3-card purple">
     <h3>3 · Straddle and strangle</h3>
-    <p>Buy (or sell) a call and a put together. A straddle shares one strike; a strangle uses an out-of-the-money call and put.</p>
+    <p>
+    Buy (or sell) a call and a put together. A straddle uses one strike; a strangle uses two, both out of the money.
+  </p>
     <dl>
       <dt>Build</dt><dd>Long straddle: buy 100 call (4.23) and 100 put (3.73). Long strangle: buy 105 call (2.22) and 95 put (1.74).</dd>
       <dt>Numbers</dt><dd>Straddle: debit <b>7.97</b>, break-evens <b>92.03 and 107.97</b>, max loss 7.97 (at 100), gain on the upside without limit. Strangle: debit <b>3.96</b>, break-evens <b>91.04 and 108.96</b>. Selling either collects that premium and mirrors every number: the loss is then uncapped on the upside, and on the downside as large as the strike less the premium.</dd>
@@ -542,7 +504,9 @@
 
   <div class="os3-card green">
     <h3>4 · Butterfly (and its twin, the iron butterfly)</h3>
-    <p>A bet that price lands near one level. Buy the wings and sell twice the middle. The twin builds the same shape from puts and calls and is paid up front.</p>
+    <p>
+    A bet that price lands near one level. Buy the two outer strikes (the wings) and sell the middle one twice. The twin builds the same shape from puts and calls and pays you up front.
+  </p>
     <dl>
       <dt>Build</dt><dd>Long call butterfly: buy 95 call (7.21), sell two 100 calls (4.23 each), buy 105 call (2.22). Short iron butterfly: sell 100 call and put, buy 95 put and 105 call.</dd>
       <dt>Numbers</dt><dd>Butterfly: debit <b>0.97</b>, max gain <b>4.03</b> at exactly 100, max loss 0.97, break-evens 95.97 and 104.03. Iron butterfly: credit 4.00, max loss 1.00, same shape. Their prices add up to the discounted width.</dd>
@@ -554,7 +518,9 @@
 
   <div class="os3-card red">
     <h3>5 · Iron condor</h3>
-    <p>Sell a put spread below the market and a call spread above it. A short strangle with a long option beyond each short strike, so the loss is capped.</p>
+    <p>
+    Sell a put spread below the market and a call spread above it. The outer bought options (the wings) cap the loss.
+  </p>
     <dl>
       <dt>Build</dt><dd>Sell 90 put (0.64), buy 80 put (0.03), sell 110 call (1.04), buy 120 call (0.17). It is a bull put spread plus a bear call spread.</dd>
       <dt>Numbers</dt><dd>Credit <b>1.49</b> (also the max gain), max loss <b>8.51</b>, break-evens <b>88.51 and 111.49</b>. Reward to risk 0.17 to 1: the worst case is 5.72 times the best.</dd>
@@ -566,7 +532,9 @@
 
   <div class="os3-card blue">
     <h3>6 · Calendar spread</h3>
-    <p>Same strike, different expiries. Sell the near option, buy the far one. The only structure here whose legs live to different dates.</p>
+    <p>
+    Same strike, different expiries. Sell the near option, buy the far one.
+  </p>
     <dl>
       <dt>Build</dt><dd>Sell 1-month 100 call (2.39), buy 3-month 100 call (4.23).</dd>
       <dt>Numbers</dt><dd>Debit <b>1.85</b>. At the near expiry with spot at 100 the position is worth about <b>1.57</b> if vol is unchanged; break-evens about 96.47 and 104.27. If vol falls 5 points the best case drops to 0.76; if it rises 5 points it grows to 2.38. These depend on the vol assumption.</dd>
@@ -578,7 +546,9 @@
 
   <div class="os3-card green">
     <h3>7 · Collar</h3>
-    <p>Own the shares, buy a put below the market, sell a call above it. The sold call helps pay for the put.</p>
+    <p>
+    Own the shares, buy a put below the market, sell a call above it. The sold call helps pay for the put.
+  </p>
     <dl>
       <dt>Build</dt><dd>Hold 100 shares at 100, buy 95 put (1.74), sell 105 call (2.22).</dd>
       <dt>Numbers</dt><dd>At flat vol the options net a <b>credit of 0.48</b>. Loss is capped at <b>4.52</b> (the shares can fall to 95), gain at <b>5.48</b> (they can rise to 105), versus holding the shares alone. By parity this is a bull call spread plus cash.</dd>
@@ -590,7 +560,9 @@
 
   <div class="os3-card amber">
     <h3>8 · Risk reversal</h3>
-    <p>Buy an out-of-the-money call and sell an out-of-the-money put (the bullish version). A cheap directional position that behaves like a forward with a gap in the middle.</p>
+    <p>
+    Buy an out-of-the-money call and sell an out-of-the-money put (the bullish version). It behaves like a forward with a gap in the middle.
+  </p>
     <dl>
       <dt>Build</dt><dd>Buy 105 call (2.22), sell 95 put (1.74).</dd>
       <dt>Numbers</dt><dd>Debit <b>0.48</b> at flat vol, break-even <b>105.48</b>, gain without limit, loss as large as 95.48 if spot went to zero. With downside skew the put is dearer and the debit shrinks: 0.04 (a credit) at −3.</dd>
@@ -602,7 +574,9 @@
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>A spread is two tickets stapled together: one you buy, one you sell. The one you sell pays for part of the one you buy, but it also means you stop winning past a point. A condor is two spreads stapled together. A butterfly is a spread and a mirror-image spread sharing the middle. Always ask: what did I sell, and what happens to me if that goes wrong?</p>
+    <p>
+    A spread is two tickets stapled together: one you buy, one you sell. The one you sell helps pay for the other, but you stop winning past a point. A condor is two spreads stapled together. Always ask: what did I sell, and what happens to me if that goes wrong?
+  </p>
   </div>
 
   <h3>Which structure fits which view</h3>
@@ -626,12 +600,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>A payoff builder with real Black-Scholes maths</h3>
     <p>
-      Pick a structure, move the strikes, then slide time forward and shift volatility to see why the expiry picture is only
-      half the story. Entry is always at spot 100, three months, 20% vol, 2% rates (the calendar's near leg is one month).
-      After entry, every leg keeps its own vol plus your shift (the "sticky strike" assumption). The solid blue line is profit
-      and loss at the first expiry; the dashed amber line is the position's value after the chosen share of the time has
-      passed.
-    </p>
+    Pick a structure and move the strikes. Then slide time forward and shift volatility. The solid blue line is profit and loss at the first expiry; the dashed amber line is the position's value before then. You always enter at spot 100, 20% volatility, 2% rates and three months (the calendar's near leg is one month). "Skew" means giving each strike its own volatility.
+  </p>
     <div class="tl-predict" data-answer="7.97" data-tol="0.3" data-unit="points">
       <div class="tl-predict-q"><strong>Predict first.</strong> A long 100 straddle costs 7.97 with three months to run. How many points must spot finish away from 100, in either direction, for you to break even? Lock in a guess, then choose "Long straddle" below and read the break-evens.</div>
       <div class="tl-predict-reveal"><p><strong>7.97 points.</strong> Above 100 the call pays one for one and the put is worthless, so you recover your premium at \(100+7.97=107.97\). Below 100 the put does the same job at 92.03. The break-even distance is the price of the straddle, about 8.0% of spot here, close to \(0.8\,\sigma\sqrt{T}\). Now switch to "Short iron condor" and push the time slider to 90%: the position's value climbs towards the credit as time passes.</p></div>
@@ -698,7 +668,9 @@
       <div class="tl-readout">Greeks at the marker, for the whole structure: delta <b id="os3-delta">+0.191</b> · gamma <b id="os3-gamma">+0.0027</b> · theta per day <b id="os3-theta">−0.002</b> · vega per vol point <b id="os3-vega">+0.013</b></div>
       <div class="tl-hint" id="os3-warn"></div>
       <div class="tl-hint"><span id="os3-time-note">Move the time slider to see the value before expiry.</span> Things to try: (1) flip the long straddle and see where the unlimited loss sits; (2) set the short iron condor to 90% time and move the marker towards a short strike; (3) take the calendar to 100% time and shift vol by −5; (4) set the collar's skew to −3 and watch the credit vanish. Greeks are not shown at 100% time because an option at expiry has no meaningful Greeks.</div>
-      <div class="tl-chart-caption">Computed live with the same Black-Scholes formulas as the rest of the lesson. The maximum, minimum and break-evens are read from the expiry curve on a 0.05 grid from 0 to 300. Spot, vol and time are the only things that move; there are no dividends, no early exercise and no bid-offer spread.</div>
+      <div class="tl-chart-caption">
+    Live Black-Scholes values. The extremes and break-evens are read from the expiry curve between prices of 0 and 300. No dividends, no early exercise and no bid-offer spread.
+  </div>
     </div>
   </div>
 
@@ -707,21 +679,16 @@
     <div class="tl-box-label">Real-world trading scenario (illustrative)</div>
     <h3>Same view, three ways to express it</h3>
     <p>
-      You think a stock at 100 is more likely than not to be around 108 in three months, and you doubt it will run much
-      beyond 110. The 100 call costs 4.23. The 100/110 bull call spread (buy 100, sell the 110 call at 1.04) costs
-      3.19, with a maximum gain of 6.81 and a break-even of 103.19. Profit and loss at expiry:
-    </p>
+    You think a stock at 100 will be around 108 in three months, and you doubt it will run much beyond 110. The 100 call costs 4.23. The 100/110 bull call spread costs 3.19 (you sell the 110 call at 1.04), can make at most 6.81 and breaks even at 103.19. Profit and loss at expiry:
+  </p>
     <div class="os3-scroll"><table class="os3-table">
       <tr><th>Spot at expiry</th><th class="n">95</th><th class="n">100</th><th class="n">104</th><th class="n">108</th><th class="n">112</th><th class="n">120</th></tr>
       <tr><td>Buy the 100 call</td><td class="n">−4.23</td><td class="n">−4.23</td><td class="n">−0.23</td><td class="n">+3.77</td><td class="n">+7.77</td><td class="n">+15.77</td></tr>
       <tr class="hl"><td>100/110 bull call spread</td><td class="n">−3.19</td><td class="n">−3.19</td><td class="n">+0.81</td><td class="n">+4.81</td><td class="n">+6.81</td><td class="n">+6.81</td></tr>
     </table></div>
     <p style="margin-bottom:0">
-      If you are right about 108, the spread makes more than the call because it cost less. If you are wrong in your
-      favour and the stock runs to 120, the call makes more than twice the spread. You are not getting a better deal; you
-      are choosing which outcomes to be paid for. If your estimate of the target is the part you trust least, the cheaper
-      structure is the one that hurts less when that estimate is off.
-    </p>
+    If you are right about 108, the spread makes more because it cost less. If the stock runs to 120, the call makes more than twice as much. Neither is a better deal. You are choosing which outcomes to be paid for.
+  </p>
   </div>
 
   <!-- WB:options_spreads_and_structures:START -->
@@ -733,33 +700,20 @@
   <div class="tl-section-mark"><span>Section 05</span></div>
   <h2>It actually happened: Barings, 1995</h2>
   <p>
-    A structure with no wings has no limit on what it can lose, and the clearest historical illustration is a short
-    straddle. The facts below are as reported in the official inquiry and in later academic accounts of it.
+    A short straddle has no wings, so nothing caps its loss. The facts below come from the official inquiry and later academic accounts.
   </p>
   <div class="tl-story" id="story-1">
     <div class="tl-story-label">It actually happened</div>
     <h3>Selling straddles on the Nikkei, with nothing to stop the loss</h3>
     <p>
-      Barings was a London merchant bank. By 1995 one of its traders in Singapore, Nick Leeson, was running
-      large unauthorised positions on the Nikkei 225 index. From January 1994 he had built up a large series of short
-      straddles on Nikkei index options, that is, selling both a call and a put at the
-      same strike: in effect a bet that the Japanese market would not move much. That collects a premium and has no wings. (Some popular accounts date the trade to a single day, 16 January 1995; the inquiry-based record describes a position built over many months.) If
-      the index finishes near the strike you keep the premium. The further it moves in either direction, the more you lose.
-    </p>
+    Barings was a London merchant bank. By 1995 one of its traders in Singapore, Nick Leeson, was running large unauthorised positions on the Nikkei 225 index. From January 1994 he had built up a large series of short straddles: selling both a call and a put at the same strike, in effect a bet that the Japanese market would not move much. (Some popular accounts date the trade to a single day, 16 January 1995; the inquiry-based record describes many months.) If the index finishes near the strike you keep the premium. The further it moves either way, the more you lose.
+  </p>
     <p>
-      The Great Hanshin (Kobe) earthquake struck early on 17 January 1995. The Nikkei fell, and the short put side of the
-      straddle moved sharply against the position. Rather than reduce it, he added to his other positions in the hope that the
-      market would recover, which it did not. His losses were also hidden by wider failures of control at the bank, and
-      those are the larger part of the story. The options book had been worth about US$178 million at the end of 1994 and was about US$108 million
-      under water by the end of February, mainly because of the earthquake. By 27 February the unauthorised trading had lost
-      about £827 million (US$1.4 billion), well over twice the Group's recorded capital of about £350 million, and
-      administrators were appointed to the Barings Group parent company on 26 February 1995.
-    </p>
+    The Great Hanshin (Kobe) earthquake struck early on 17 January 1995. The Nikkei fell, and the sold puts moved sharply against him. He added to his other positions, hoping for a recovery that did not come. Wider failures of control at the bank hid his losses, and those are the larger part of the story. The options book went from about US$178 million at the end of 1994 to about US$108 million under water by the end of February, mainly because of the earthquake. By 27 February the unauthorised trading had lost about £827 million (US$1.4 billion), well over twice the Group's recorded capital of about £350 million. Administrators were appointed to the parent company on 26 February 1995.
+  </p>
     <p style="margin-bottom:0">
-      The point for this lesson is narrow and structural. A short straddle is the long straddle of the builder flipped
-      upside down. Buy a put and a call further out and the same short straddle becomes an iron butterfly: a smaller
-      premium, but a loss that cannot exceed the wing width less the credit.
-    </p>
+    The point here is narrow. Buy a put and a call further out and a short straddle becomes an iron butterfly: a smaller premium, but a loss that cannot exceed the wing width less the credit.
+  </p>
   </div>
 
   <div class="tl-chain">
@@ -774,7 +728,7 @@
     <div class="tl-chain-link end"><b>Outcome</b>About £827m lost; Barings in administration 26 Feb 1995</div>
   </div>
   <p>
-    The starred link is the structure. Every later link is the market delivering a move the premium had not paid for.
+    The starred link is the structure. The links after it are the market making a move the premium had not paid for.
   </p>
 
   <div class="tl-box pitfall">
@@ -782,44 +736,30 @@
     <div class="tl-box-label">Where the textbook version breaks</div>
     <h3>The diagram is the end of the road, and the prices are a model</h3>
     <p style="margin-bottom:0">
-      The payoff diagrams assume you hold to expiry, flat volatility, and prices at their fair model value. In practice you
-      mark the position to market long before expiry; volatility differs by strike (skew), and moves after you enter; and
-      each leg is quoted with a bid and an offer. Most of the ways these structures hurt are in the gap between the
-      neat expiry diagram and that daily reality.
-    </p>
+    The diagrams assume you hold to expiry, volatility is the same at every strike and stays put, and you trade at fair model prices. In practice the position is valued every day, volatility differs by strike (skew) and changes, and every leg has a bid and an offer. Most of the pain comes from that gap.
+  </p>
   </div>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Selling a straddle is like promising to pay anyone who guesses whether the weather will turn, whichever way it turns, in return for a small fee. If it stays calm you keep the fees. If a storm comes, you pay and pay with no upper limit. A "wing" is buying cheap insurance so your promise has a ceiling.</p>
+    <p>
+    Selling a straddle is like insuring people against the weather changing, in either direction, for a small fee. If it stays calm you keep the fees. If a storm comes you pay, with no upper limit. A "wing" is cheap insurance you buy yourself, so your promise has a ceiling.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 06</span></div>
   <h2>How practitioners actually use structures</h2>
   <p>
-    <strong>Retail and small accounts.</strong> Mostly defined-risk verticals and the occasional condor or butterfly. The
-    defined worst case matches how brokers set margin and which strategies they approve for an account. The risk is
-    treating a "high probability of profit" as an edge: the iron condor above has a 75% model chance of
-    profit, wins an average of 1.42 when it wins, and loses an average of 4.31 when it does not.
-    That is an expected value of −0.01, which is what a fair price looks like.
+    <strong>Retail and small accounts</strong> mostly use verticals, and the occasional condor or butterfly, because the worst case is known and fits how brokers set margin. The danger is taking a "high probability of profit" for an edge. The condor above has a 75% model chance of profit. It makes 1.42 on average when it wins and loses 4.31 when it does not. The expected value is −0.01, which is what a fair price looks like.
   </p>
   <p>
-    <strong>Dealers and funds.</strong> They trade packages rather than legs: listed exchanges offer complex-order books so a
-    multi-leg structure can be executed as one order at one net price, and over-the-counter markets quote standard
-    packages directly. Butterflies and risk reversals are used to buy and sell the shape of the volatility smile (see
-    <a href="implied-vol-smile-skew.html">The IV Smile &amp; Skew</a>); calendars to trade the term structure of vol around
-    events. The point is a view on <em>relative</em> volatility with directional exposure netted out.
+    <strong>Dealers and funds</strong> trade whole structures at one net price. They use butterflies and risk reversals to trade the shape of the volatility smile (see <a href="implied-vol-smile-skew.html">The IV Smile &amp; Skew</a>), and calendars to trade volatility around events.
   </p>
   <p>
-    <strong>Corporates and holders of concentrated positions.</strong> Collars and risk reversals are the standard way to put
-    a floor under a position or a currency exposure without paying full premium, and in FX the zero-cost versions of these are
-    a staple of corporate hedging. The trade-off is the same one as in the card: the floor is paid for with the upside.
+    <strong>Companies and holders of large positions</strong> use collars and risk reversals to put a floor under a holding or a currency exposure without paying the full premium. The floor is paid for with the upside.
   </p>
   <p>
-    <strong>What the pros check before they trade one.</strong> The net price against the sum of the legs' mid-prices
-    (the bid-offer cost of crossing four legs); the maximum loss as a share of the account, not of the margin; the Greek
-    signature, in particular gamma and vega; and what happens to the position on the day before and the day of each
-    event. A later lesson in this series, on choosing a trade, puts these checks to work.
+    <strong>What professionals check first:</strong> the net price against the legs' mid-prices, the maximum loss as a share of the account (not of the margin), the Greeks, especially gamma and vega, and what each coming event could do to the position.
   </p>
 
   <div class="tl-box pitfall">
@@ -827,37 +767,23 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where spreads and structures quietly go wrong</h3>
     <p>
-      <strong>Treating "defined risk" as "low risk".</strong> The condor's maximum loss is 5.72 times its
-      maximum gain. Defined means you know the worst case in advance; it does not make it small. Size by that worst case.
-    </p>
+    <strong>Treating "defined risk" as "low risk".</strong> The condor's maximum loss is 5.72 times its maximum gain. You know the worst case in advance; that does not make it small. Size by it.
+  </p>
     <p>
-      <strong>Forgetting what you sold.</strong> A cheap structure is cheap because you gave something up: the upside above
-      the short call, the downside below the short put, the tail beyond a wing. "Zero-cost" collars and risk reversals are
-      the clearest cases.
-    </p>
+    <strong>Forgetting what you sold.</strong> A cheap structure is cheap because you gave something up: the upside above a short call, the downside below a short put. "Zero-cost" collars and risk reversals are the clearest cases.
+  </p>
     <p>
-      <strong>Ignoring the cost of legs.</strong> Four legs pay four bid-offer spreads. If each leg costs just 0.05 to cross
-      on entry, the condor's credit falls from 1.49 to 1.29, a cut of 13% before
-      commissions. Check the net price, and prefer a single multi-leg order to legging in, which also removes the risk of
-      getting one leg filled and not the other.
-    </p>
+    <strong>Ignoring the cost of legs.</strong> Four legs pay four bid-offer spreads. If each costs just 0.05 to cross, the condor's credit falls from 1.49 to 1.29, a cut of 13%. Use one multi-leg order, so you are never left with only half the structure filled.
+  </p>
     <p>
-      <strong>Assignment and pin risk.</strong> On American-style options (most equity and ETF options) the short leg of a
-      spread can be exercised before expiry, most often when it is deep in the money or just before a dividend. The long leg
-      still caps your loss, but you can wake up with shares, a margin change and a leg to close. At expiry, with price close to
-      a short strike, you cannot be sure whether you will be assigned. Cash-settled European index options avoid early assignment and delivery.
-    </p>
+    <strong>Assignment and pin risk.</strong> The short leg of an American-style option (most stock and ETF options) can be exercised early, most often when it is deep in the money or just before a dividend. The long leg still caps your loss, but you can wake up holding or owing shares. At expiry, near a short strike, you cannot be sure whether you will be assigned. Cash-settled European index options avoid this.
+  </p>
     <p>
-      <strong>Reading the expiry diagram as today's value.</strong> The butterfly's 4.03 is for the very last day. Halfway
-      there, with spot at 100, it is worth 0.38. A long straddle waiting for its move bleeds to time: marked at
-      the halfway point with spot unchanged it is worth −2.33, while a 5-point rise in vol on day one would
-      be worth +1.98 straight away. Both are position values, not expiry values.
-    </p>
+    <strong>Reading the expiry diagram as today's value.</strong> The butterfly's 4.03 is for the very last day. A long straddle waiting for its move loses to time: at the halfway point with spot unchanged it is down 2.33. A 5-point rise in volatility on day one would put it up 1.98 straight away.
+  </p>
     <p style="margin-bottom:0">
-      <strong>Trusting flat vol.</strong> Real vol differs by strike. In the collar, the put is usually the dearer leg, which is
-      why a "free" collar often costs something. The calendar's value depends on a vol forecast for a date that has not
-      happened, so its maximum is an estimate, not a number you can bank.
-    </p>
+    <strong>Trusting flat volatility.</strong> In a collar the put is usually the dearer leg, which is why a "free" collar often costs something. A calendar's best case depends on a future volatility nobody knows, so it is only an estimate.
+  </p>
   </div>
 
   <div class="tl-drill" data-date="1995-01-16">
@@ -876,13 +802,27 @@
   <div class="tl-section-mark"><span>Section 07</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Every structure is four bricks added up.</strong> Payoff, net premium and Greeks are sums over the legs, so you can work out any structure's cost, worst case and break-evens yourself: bull call 100/105 is debit 2.01, max gain 2.99, max loss 2.01, break-even 102.01.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Structures buy you cheapness, a cap, or precision, and each is paid for.</strong> The sold leg pays for the bought one but takes away a part of the payoff.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Same bet, different clothes.</strong> A debit call spread and a credit put spread on the same strikes add to the discounted width; so do a butterfly and an iron butterfly. A collar is a bull call spread plus cash.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Read the Greek signature.</strong> Straddles and strangles are long gamma and vega and pay theta; condors, butterflies and credit spreads are the mirror image. That signature says what the structure needs from the market.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Defined risk is not low risk, and a high win rate is not an edge.</strong> The condor wins about 75% of the time in the model and still has an expected value near zero, because its average loss (4.31) is about three times its average win (1.42).</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>The expiry diagram is not today's value.</strong> The butterfly is worth 0.38, not 4.03, halfway through its life with spot at the middle. Costs multiply with the number of legs, and short American-style legs can be assigned early.</span></div>
-    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>A short structure with no wings has no ceiling on its loss.</strong> Barings' short straddles on the Nikkei, 1994 to early 1995, are the standing example: the structure alone cannot lose less than the market moves against it.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Every structure is four bricks added up.</strong> So you can work out the cost, worst case and break-evens yourself.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Structures give you a lower price, a cap or precision, and you pay for each.</strong> The leg you sell takes away part of the payoff.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Same bet, different clothes.</strong> A debit call spread and a credit put spread on the same strikes add to the discounted width.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Read the Greeks.</strong> Long straddles and strangles are long gamma and vega and pay theta. Short condors, long butterflies and credit spreads are the reverse.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Defined risk is not low risk, and a high win rate is not an edge.</strong> The condor wins about 75% of the time in the model, yet its expected value is near zero.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>The expiry diagram is not today's value.</strong> Halfway through its life the butterfly is worth 0.38, not 4.03, with spot at the middle.</span>
+  </div>
+    <div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>A short straddle with no wings has no ceiling on its loss.</strong> Barings, 1994 to early 1995, is the standing example.</span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 08</span></div>
@@ -890,49 +830,61 @@
   <details class="tl-quiz">
     <summary>Q1. A 100/105 bull call spread is built from a 100 call at 4.23 and a 105 call at 2.22. What are its maximum gain, maximum loss and break-even?</summary>
     <div class="tl-answer">
-      The net debit is \(4.23-2.22=2.01\) (more precisely 2.01 before rounding the legs). Maximum loss is the debit, 2.01, if spot finishes at or below 100. Maximum gain is the width minus the debit, \(5-2.01=2.99\), if spot finishes at or above 105. Break-even is \(100+2.01=102.01\).
-    </div>
+    The net debit is \(4.23-2.22=2.01\). That is the most you can lose, if spot finishes at or below 100. The most you can make is \(5-2.01=2.99\), at or above 105. Break-even is \(100+2.01=102.01\).
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. Why do a 100/105 debit call spread and a 100/105 credit put spread behave like the same bet?</summary>
     <div class="tl-answer">
-      By put-call parity, a call and a put at the same strike differ by a straight line (\(S-Ke^{-rT}\)). Subtract two strikes and the straight lines cancel to a constant, so the two payoffs differ only by a constant and their prices sum to the discounted width: 2.01 plus 2.97 is 4.98, which is \(5e^{-rT}\). You choose between them for cash, margin and who is on the other side, not for the bet.
-    </div>
+    Put-call parity says a call and a put at the same strike differ by a straight line (\(S-Ke^{-rT}\)). Take two strikes and the lines cancel to a constant, so the two spreads have the same shape. Their prices add to the discounted width: 2.01 plus 2.97 is 4.98, which is \(5e^{-rT}\). You choose between them for cash and margin, not for the bet.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. The short iron condor collects 1.49 with a worst case of 8.51, and the model says it makes money about 75% of the time. Is that an edge?</summary>
     <div class="tl-answer">
-      No. Under the model's own (risk-neutral) distribution, the wins average 1.42 and the losses average 4.31. \(0.75\times1.42-0.25\times4.31\approx-0.01\), which is the interest on the credit, so the expected value is about zero. A high win rate with a small average win is the shape of selling insurance. An edge would need the real world to pay less often than the model charges for, which is a claim about volatility, not about the structure.
-    </div>
+    No. In the model the wins average 1.42 and the losses average 4.31, so the expected value is \(0.75\times1.42-0.25\times4.31\approx-0.01\), about zero. Many small wins and a few large losses is the shape of selling insurance. An edge would need losses to come less often in the real world than the model charges for.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. A long 100 straddle costs 7.97. Where does it break even, and how can you estimate its price without a model?</summary>
     <div class="tl-answer">
-      It breaks even at \(100\pm7.97\), that is 92.03 and 107.97. For an at-the-money option, \(c+p\approx0.8\,S\sigma\sqrt{T}=0.8\times100\times0.20\times0.5=8.0\), close to the model's 7.97. The buyer needs the realised move to exceed what the market priced.
-    </div>
+    It breaks even at \(100\pm7.97\), that is 92.03 and 107.97. At the money, \(c+p\approx0.8\,S\sigma\sqrt{T}=0.8\times100\times0.20\times0.5=8.0\), close to the model's 7.97.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. Why is the 95/100/105 butterfly worth 0.38, and not its 4.03 best case, halfway to expiry with spot at 100?</summary>
     <div class="tl-answer">
-      The 4.03 is the value on the last day only. With spot at exactly 100 then, just the bought 95 call is alive, worth 5, so the profit is \(5-0.97\). Before that, every leg carries time value. The two sold at-the-money calls carry the most, which offsets nearly all of the bought wings' value, so the net is small until the final weeks. Time pays a butterfly, and it pays at the end.
-    </div>
+    The 4.03 needs spot at exactly 100 on the last day, when only the bought 95 call is worth anything: 5, less the 0.97 paid. Before that every leg still has time value. The two sold 100 calls have the most, and it offsets nearly all of what the bought calls are worth. Time pays a butterfly, but only near the end.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q6. Why is a "zero-cost" collar not free, and why can it cost money in a market with downside skew?</summary>
     <div class="tl-answer">
-      Selling the upside call finances the protective put, so the premium nets near zero, but you give up everything above the cap. With downside skew the put's vol is higher than the call's, so the put costs more than the call brings in. In the builder, at −3 skew the collar's credit of 0.48 becomes a debit of 0.04. Free in cash is not free in outcomes.
-    </div>
+    The sold call pays for the put, but you give up everything above the cap. With downside skew the put has the higher volatility, so it costs more and the call brings in less. In the builder, at −3 skew the collar's credit of 0.48 becomes a debit of 0.04.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>John C. Hull, <em>Options, Futures, and Other Derivatives</em>, Pearson (many editions) — the chapter "Trading Strategies Involving Options" covers spreads, combinations and payoff diagrams with worked numbers.</li>
-    <li>Sheldon Natenberg, <em>Option Volatility and Pricing: Advanced Trading Strategies and Techniques</em>, McGraw-Hill (2nd ed., 2014) — the standard practitioner text on spreads, volatility and risk; thorough on why structures are priced as they are.</li>
-    <li>Lawrence G. McMillan, <em>Options as a Strategic Investment</em>, Prentice Hall Press (5th ed., 2012) — a catalogue of strategies with margin, assignment and adjustment rules.</li>
-    <li>Options Clearing Corporation, <em>Characteristics and Risks of Standardized Options</em> — the options disclosure document, with plain-language descriptions of spreads, early exercise and assignment.</li>
-    <li>Fischer Black and Myron Scholes, <em>"The Pricing of Options and Corporate Liabilities"</em>, Journal of Political Economy, 1973 — the model behind every price on this page.</li>
-    <li>Nick Leeson, <em>Rogue Trader</em>, Little, Brown, 1996, and the Board of Banking Supervision's <em>Report of the Inquiry into the Circumstances of the Collapse of Barings</em>, HMSO, July 1995 — the first-person account and the official one.</li>
+    <li>
+    John C. Hull, <em>Options, Futures, and Other Derivatives</em>, Pearson (many editions): see the chapter "Trading Strategies Involving Options".
+  </li>
+    <li>
+    Sheldon Natenberg, <em>Option Volatility and Pricing: Advanced Trading Strategies and Techniques</em>, McGraw-Hill (2nd ed., 2014): the standard practitioner text on spreads and volatility.
+  </li>
+    <li>
+    Lawrence G. McMillan, <em>Options as a Strategic Investment</em>, Prentice Hall Press (5th ed., 2012): a catalogue of strategies.
+  </li>
+    <li>
+    Options Clearing Corporation, <em>Characteristics and Risks of Standardized Options</em>: the official disclosure document.
+  </li>
+    <li>
+    Fischer Black and Myron Scholes, <em>"The Pricing of Options and Corporate Liabilities"</em>, Journal of Political Economy, 1973: the model behind every price here.
+  </li>
+    <li>
+    Nick Leeson, <em>Rogue Trader</em>, Little, Brown, 1996, and the Board of Banking Supervision's <em>Report of the Inquiry into the Circumstances of the Collapse of Barings</em>, HMSO, July 1995: the first-person account and the official one.
+  </li>
   </ul>
   </details>
 

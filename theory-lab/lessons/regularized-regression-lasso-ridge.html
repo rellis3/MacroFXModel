@@ -17,10 +17,12 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Deep Learning &amp; Modern ML for Trading · 3 of 6</div>
   <h1 class="tl-title">Regularized Regression: LASSO &amp; Ridge</h1>
-  <p class="tl-dek">Plain OLS will happily fit noise if you hand it enough correlated or irrelevant predictors. Ridge and LASSO fix that by penalizing large coefficients — and the shape of the penalty, not just its size, decides whether a weak predictor gets quietly shrunk or deleted outright.</p>
+  <p class="tl-dek">
+    Give plain regression too many overlapping or useless predictors and it will fit the noise. Ridge and LASSO stop that by charging for large coefficients. The shape of the charge decides whether a weak predictor is shrunk or deleted.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT<!-- DESK:START --> — Ridge runs in this repo as a fixed-alpha stacking learner in AnalogML/ml_walkforward.py; LASSO is not used anywhere<!-- DESK:END --></span>
-    <span>~25 min read</span>
+    <span>~17 min read</span>
     <span>Prereqs: <a href="regression-diagnostics.html">Regression Diagnostics</a>, Correlation &amp; Linear Regression primer</span>
   </div>
 
@@ -38,13 +40,25 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>Plain OLS minimizes only \(\|y-X\beta\|^2\) — with many correlated or irrelevant predictors it can produce wildly unstable, overfit coefficients even while the in-sample fit looks great.</li>
-      <li><strong>Ridge</strong> (Hoerl &amp; Kennard, 1970) adds an L2 penalty \(\lambda\|\beta\|_2^2\): it shrinks every coefficient smoothly toward zero but essentially never sets one <em>exactly</em> to zero.</li>
-      <li><strong>LASSO</strong> (Tibshirani, 1996) adds an L1 penalty \(\lambda\|\beta\|_1\) instead: its diamond-shaped constraint region has corners sitting exactly on the axes, so the optimum regularly lands with one or more coefficients at <em>exactly</em> zero — automatic feature selection, not just shrinkage.</li>
-      <li>The difference is pure geometry: a circle (L2) almost never touches an elliptical loss contour at an axis point; a diamond (L1) very often does, because its corners <em>are</em> the axis points.</li>
-      <li><strong>Elastic Net</strong> (Zou &amp; Hastie, 2005) blends both penalties — LASSO's sparsity plus Ridge's stability when predictors are correlated in groups.</li>
-      <li>The worked example fits a toy 3-predictor regression with one real signal, one near-duplicate of it, and one pure noise column: OLS gives unstable, even sign-flipped coefficients; Ridge shrinks all three smoothly; LASSO zeroes the duplicate and the noise column exactly, keeping only the real signal.</li>
-      <li><strong>How it reached trading:</strong> Jorion (1986) and Ledoit &amp; Wolf (2003–04) brought shrinkage to portfolio and covariance estimates, and in the 2010s the LASSO became a standard way to pick from the "factor zoo".</li>
+      <li>
+    Ordinary least squares (OLS) cares only about fit. With many overlapping or irrelevant predictors, its coefficients can be wildly unstable even when the in-sample fit looks great.
+  </li>
+      <li>
+    <strong>Ridge</strong> (Hoerl &amp; Kennard, 1970) adds a charge on squared coefficients, \(\lambda\|\beta\|_2^2\). It shrinks every coefficient but essentially never sets one to <em>exactly</em> zero.
+  </li>
+      <li>
+    <strong>LASSO</strong> (Tibshirani, 1996) charges for absolute values instead, \(\lambda\|\beta\|_1\). It often sets coefficients to <em>exactly</em> zero, so it picks predictors as well as shrinking them.
+  </li>
+      <li>
+    The reason is geometry. Ridge's budget is a circle, which has no corners. LASSO's is a diamond whose corners sit on the axes, where a coefficient is zero. <strong>Elastic Net</strong> (Zou &amp; Hastie, 2005) blends the two.
+  </li>
+      
+      <li>
+    Worked example: one real signal, a near-duplicate and pure noise. OLS gives unstable coefficients, one with the wrong sign. Ridge shrinks all three. LASSO keeps the real signal and sets the other two to zero.
+  </li>
+      <li>
+    <strong>How it reached trading:</strong> Jorion (1986) and Ledoit &amp; Wolf (2003–04) brought shrinkage to portfolio and covariance estimates. In the 2010s the LASSO became a standard way to pick from the "factor zoo".
+  </li>
     </ul>
   </div>
 
@@ -119,36 +133,13 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    The <a href="regression-diagnostics.html">Regression Diagnostics</a> lesson in this
-    Theory Lab derives what can go wrong with the <em>inference</em> a regression
-    produces — the standard error, the t-statistic, the p-value — once the
-    residuals misbehave. This lesson is about a different failure mode,
-    sitting one step earlier: what goes wrong with the <em>coefficients
-    themselves</em> when a regression is handed more predictors than it can
-    cleanly separate, especially predictors that are correlated with each
-    other or simply irrelevant.
+    The <a href="regression-diagnostics.html">Regression Diagnostics</a> lesson covers what goes wrong with a regression's <em>p-values</em>. This one covers what goes wrong with the <em>coefficients</em> when you hand a regression more predictors than it can tell apart.
   </p>
   <p>
-    Plain ordinary least squares has no defense against this. Its only job is
-    to minimize \(\|y - X\beta\|^2\), the sum of squared residuals, and it will
-    do that job perfectly even when the "best" fit requires enormous,
-    canceling, unstable coefficients on two predictors that are 95% the same
-    signal — or a small but nonzero coefficient on a column that is pure
-    noise, because on this particular sample that noise happened to line up
-    with \(y\) a little. A model built this way often looks impressive
-    in-sample (a high \(R^2\), a tight fit) and then falls apart on new data,
-    because much of what it "learned" was the specific noise pattern of the
-    training sample rather than anything that will repeat.
+    OLS picks the coefficients that make the squared misses, \(\|y - X\beta\|^2\), as small as possible. It has no other aim. Given two predictors that are 95% the same signal, it may put a huge positive weight on one and a huge negative weight on the other. Given pure noise that happened to line up with \(y\) in this sample, it will use that too. Such a model looks good in-sample (a high \(R^2\)) and falls apart on new data.
   </p>
   <p>
-    Regularization is the fix: add a penalty term to the thing being minimized
-    that directly punishes large coefficients, trading a small amount of bias
-    (the fitted coefficients are no longer the unbiased OLS estimates) for a
-    large reduction in variance (how much the fitted coefficients would swing
-    if you re-ran the fit on a slightly different sample). That bias-variance
-    trade is the single idea underneath everything else in this lesson — and
-    the two classic ways of paying it, Ridge and LASSO, differ only in the
-    <em>shape</em> of the penalty, which turns out to matter enormously.
+    <strong>Regularization</strong> adds a penalty for large coefficients. The estimates become slightly biased, meaning a little too small on average. In return they have much less variance: they move far less when the sample changes. Ridge and LASSO both make that trade. They differ only in the <em>shape</em> of the penalty.
   </p>
 
   <div class="tl-box intuition">
@@ -156,29 +147,18 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>Two ways to rein in a model that's trying too hard</h3>
     <p>
-      Imagine a regression as a student writing an essay who's been told
-      "longer is better" and has taken that too literally — padding every
-      sentence, restating the same point three different ways, working in
-      details that don't actually support the argument. Regularization is an
-      editor stepping in with a rule: every sentence you keep costs you
-      something, so only keep the ones earning their place.
-    </p>
+    Think of a student who pads an essay because "longer is better". Regularization is an editor with a rule: every sentence you keep costs you something.
+  </p>
     <p>
-      A <strong>Ridge</strong> editor trims every sentence a little — tightens
-      the wording throughout the essay, leans on the strong parts less hard,
-      leans on the weak parts less hard too, but never actually deletes a
-      sentence outright. The essay gets uniformly leaner. A <strong>LASSO</strong>
-      editor is stricter: sentences that aren't pulling real weight get cut
-      entirely, not trimmed. The essay ends up shorter — fewer sentences,
-      full stop — and the ones that survive are the ones that were actually
-      doing something. Both editors improve the same underlying problem
-      (an essay padded with noise); they just make a different kind of edit.
-    </p>
+    A <strong>Ridge</strong> editor trims every sentence a little and deletes none. A <strong>LASSO</strong> editor cuts the sentences that do no work, and the essay ends up with fewer of them. Both fix the padding in different ways.
+  </p>
   </div>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>OLS is a kid packing a suitcase who's been told "bring anything that might be useful" — so they bring everything, including things that don't help at all, and the suitcase is a mess. Ridge is a parent who says "fine, bring it all, but everything gets squeezed smaller." LASSO is a parent who says "no — if it's not actually useful, it's not going in the bag at all."</p>
+    <p>
+    OLS is a kid told to pack "anything that might be useful", so everything goes in and the suitcase is a mess. Ridge is a parent who says "bring it all, but squeeze everything smaller". LASSO is a parent who says "if it isn't useful, it stays at home".
+  </p>
   </div>
 
   <div class="tl-origin">
@@ -186,28 +166,14 @@
     <h3>Hundreds of predictors, a few decades of returns</h3>
     <div class="tl-origin-who">Shrinkage · into portfolios with Jorion (1986) and Ledoit &amp; Wolf (2003–04); the LASSO meets the factor zoo in the 2010s</div>
     <p>
-    Return data is short and noisy, and the candidate predictors keep multiplying.
-    Ordinary least squares with many correlated predictors fits the noise. Goyal &amp;
-    Welch (2008) showed that the classic market-timing regressions mostly failed out of
-    sample, and mean-variance optimisers fed with raw estimates produced extreme, unstable
-    weights. Shrinkage, developed in engineering and statistics (ridge in 1970, the LASSO
-    in 1996), trades a little bias for much less variance.
-    </p>
+    Return data is short and noisy, and the list of possible predictors keeps growing, so ordinary least squares fits the noise. Goyal &amp; Welch (2008) showed that the classic market-timing regressions mostly failed out of sample. Portfolio optimisers fed with raw estimates gave extreme, unstable weights.
+  </p>
     <p>
-    Finance took up the idea in stages. Philippe Jorion (1986) shrank expected
-    returns toward a common mean for portfolio choice. Olivier Ledoit and Michael Wolf
-    (2003–04) shrank the sample covariance matrix toward a structured target, now a
-    standard input to risk models and optimisers. When John Cochrane (2011) called the
-    hundreds of published return predictors a "zoo", the LASSO became a way to tame it:
-    Feng, Giglio &amp; Xiu (2020) used LASSO-based selection to test which factors add
-    anything new, and Kozak, Nagel &amp; Santosh (2020) shrank the whole cross-section of
-    factor weights.
-    </p>
+    Finance took up shrinkage in stages. Philippe Jorion (1986) pulled expected returns towards a common mean. Olivier Ledoit and Michael Wolf (2003–04) pulled the sample covariance matrix towards a structured target, now a standard input to risk models. John Cochrane (2011) called the hundreds of published return predictors a "zoo", and the LASSO became one way to tame it. Feng, Giglio &amp; Xiu (2020) used LASSO-based selection to test which factors add anything new. Kozak, Nagel &amp; Santosh (2020) shrank the weights on the whole set of factors.
+  </p>
     <p>
-    On desks, ridge and the LASSO are the default when combining many signals into
-    one forecast, choosing among correlated predictors, or estimating betas and
-    covariances from too little data.
-    </p>
+    On desks, ridge and the LASSO are the default for combining many signals into one forecast, choosing among overlapping predictors, or estimating betas and covariances from too little data.
+  </p>
     <div class="tl-role">
       <div class="tl-role-stages"><span class="tl-role-stage">Data</span><span class="tl-role-stage on">Model</span><span class="tl-role-stage on">Signal</span><span class="tl-role-stage">Test</span><span class="tl-role-stage">Size &amp; risk</span><span class="tl-role-stage">Execute</span></div>
       <dl>
@@ -241,129 +207,37 @@
     </div>
     <div class="tl-eqbuild-step">
       <div class="tl-math">\[ \color{#10b981}{\hat\beta_{LASSO} = \text{sign}(\hat\beta_{OLS})\cdot\max\big(|\hat\beta_{OLS}| - \lambda,\ 0\big)} \]</div>
-      <p>For a single coefficient, LASSO subtracts instead of dividing: \(3.4 - 1 = 2.4\). Once \(\lambda\) reaches the coefficient's size it stops at exactly zero. That floor is the feature selection.</p>
+      <p>For a single coefficient, LASSO subtracts instead of dividing: \(3.4 - 1 = 2.4\). Once \(\lambda\) reaches the coefficient's size it stops at exactly zero. That floor is the feature selection. (These one-coefficient answers use the common version with a ½ in front of the squared error.)</p>
     </div>
   </div>
   <p>
-    Start from plain least squares. Given a design matrix \(X\) (rows are
-    observations, columns are predictors) and a target vector \(y\), OLS
-    finds:
-  </p>
-  <div class="tl-math">\[ \hat\beta_{OLS} = \arg\min_\beta \ \|y - X\beta\|^2 \]</div>
-  <p>
-    Both Ridge and LASSO keep this same loss term — fit the data — and simply
-    add a second term that penalizes the size of \(\beta\).
+    In the build-up above, \(X\) is the table of predictors (one row per observation, one column per predictor), \(y\) is what you want to predict, and \(\beta\) is the list of coefficients. Ridge and LASSO keep the least-squares term and add a penalty. The dial \(\lambda\) sets how strong the penalty is.
   </p>
 
   <h3>Ridge regression — the L2 penalty</h3>
   <p>
-    Ridge regression (Hoerl &amp; Kennard, 1970, writing specifically to
-    address "nonorthogonal problems" — the technical name for exactly the
-    correlated-predictor situation described above) minimizes:
-  </p>
-  <div class="tl-math">\[ \hat\beta_{Ridge} = \arg\min_\beta \ \|y - X\beta\|^2 + \lambda\|\beta\|_2^2, \qquad \|\beta\|_2^2 = \sum_j \beta_j^2 \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>‖y−Xβ‖²</code><span>the ordinary least-squares loss — how well the model fits the data</span></div>
-    <div class="tl-eq-chip c2"><code>λ</code><span>the regularization strength — a dial from 0 (plain OLS) to large (everything shrunk hard toward 0)</span></div>
-    <div class="tl-eq-chip c3"><code>‖β‖₂²</code><span>the sum of squared coefficients — the L2 penalty, punishing size quadratically</span></div>
-  </div>
-  <p>
-    Because the penalty is a sum of <em>squares</em>, it punishes a single
-    very large coefficient especially hard (squaring exaggerates large
-    values), so the optimizer's cheapest way to satisfy the penalty is
-    usually to spread a given amount of "explaining power" across several
-    correlated predictors rather than piling it all onto one — which is
-    exactly the fix for the wild, unstable, sign-flipped coefficients OLS can
-    produce when two predictors carry almost the same information. What
-    Ridge does <em>not</em> do is set a coefficient to exactly zero: shrinking
-    a squared term always leaves a diminishing-returns tail, so the optimal
-    \(\beta_j\) approaches zero as \(\lambda\) grows but essentially never
-    reaches it exactly. Ridge shrinks; it does not select.
+    Ridge charges for the sum of the <em>squared</em> coefficients, \(\|\beta\|_2^2 = \sum_j \beta_j^2\). Hoerl and Kennard designed it in 1970 for overlapping predictors.
   </p>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Ridge is like turning down the volume on every instrument in a band a little bit — the quiet ones get quieter, the loud ones get quieter too, but nobody's instrument gets muted completely. Everyone still plays, just softer.</p>
-  </div>
+  <p>
+    Squaring makes one very large coefficient expensive. So when two predictors carry the same information, the cheapest answer is to share the weight between them. That removes the wild, sign-flipped pairs that OLS can produce. But Ridge does <em>not</em> delete anything. As a coefficient gets smaller its squared cost almost vanishes, so there is no reason to go all the way to zero. Ridge shrinks; it does not select.
+  </p>
 
   <h3>LASSO — the L1 penalty</h3>
   <p>
-    LASSO (Tibshirani, 1996 — the name is itself an acronym, "Least Absolute
-    Shrinkage and Selection Operator," which describes exactly what it does)
-    swaps the penalty for the sum of <em>absolute values</em> instead of
-    squares:
-  </p>
-  <div class="tl-math">\[ \hat\beta_{LASSO} = \arg\min_\beta \ \|y - X\beta\|^2 + \lambda\|\beta\|_1, \qquad \|\beta\|_1 = \sum_j |\beta_j| \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>‖y−Xβ‖²</code><span>same OLS loss term as Ridge — no change here</span></div>
-    <div class="tl-eq-chip c4"><code>λ</code><span>same role — a dial for how hard to penalize coefficient size</span></div>
-    <div class="tl-eq-chip c3"><code>‖β‖₁</code><span>the sum of absolute coefficients — the L1 penalty</span></div>
-  </div>
-  <p>
-    That one change — squares to absolute values — sounds cosmetic and is
-    anything but. LASSO's solutions regularly land with one or more
-    coefficients at <em>exactly</em> zero, not just small. That is not a
-    numerical coincidence; it is a direct, provable consequence of the shape
-    of the L1 penalty, and it's worth working through the geometry precisely,
-    because "LASSO does feature selection" is a fact that's easy to memorize
-    and much more useful once you can see why it's true.
+    LASSO stands for "Least Absolute Shrinkage and Selection Operator". It charges for the sum of the <em>absolute</em> coefficients, \(\|\beta\|_1 = \sum_j |\beta_j|\).
   </p>
 
-  <div class="tl-formula-parts">
-    <div class="tl-fp blue">
-      <div class="tl-fp-term">‖y−Xβ‖² + λ‖β‖₂²</div>
-      <div class="tl-fp-name">Ridge</div>
-      <div class="tl-fp-desc">Circular constraint region — shrinks smoothly, rarely hits exactly zero</div>
-    </div>
-    <div class="tl-fp amber">
-      <div class="tl-fp-term">‖y−Xβ‖² + λ‖β‖₁</div>
-      <div class="tl-fp-name">LASSO</div>
-      <div class="tl-fp-desc">Diamond constraint region — corners on the axes make exact zeros common</div>
-    </div>
-    <div class="tl-fp green">
-      <div class="tl-fp-term">+ ρλ‖β‖₁ + (1−ρ)λ‖β‖₂²</div>
-      <div class="tl-fp-name">Elastic Net</div>
-      <div class="tl-fp-desc">Both penalties blended by ρ ∈ [0,1] — sparsity plus grouped stability</div>
-    </div>
-  </div>
+  <p>
+    That small change means coefficients often land on <em>exactly</em> zero, not just near it. The next part shows why.
+  </p>
 
   <h3>Why a diamond's corners create exact zeros and a circle's edge (almost) never does</h3>
   <p>
-    An equivalent way to write both problems (for a suitable \(t\) depending
-    on \(\lambda\)) is as a <em>constrained</em> minimization: minimize the
-    OLS loss \(\|y-X\beta\|^2\) subject to the penalty term staying inside a
-    budget, \(\|\beta\|_2^2 \le t\) for Ridge or \(\|\beta\|_1 \le t\) for
-    LASSO. Picture the two-coefficient case, \(\beta = (\beta_1, \beta_2)\).
-    The OLS loss, plotted as a function of \(\beta_1\) and \(\beta_2\), forms
-    a set of concentric elliptical contours — like a bowl viewed from above —
-    centered on the unconstrained OLS solution, with the loss growing the
-    further you move away from that center. The penalty budget carves out an
-    allowed <em>region</em> around the origin: for Ridge, \(\|\beta\|_2^2\le
-    t\) is a <strong>circle</strong> (or, in more than two dimensions, a
-    sphere); for LASSO, \(\|\beta\|_1 \le t\) is a <strong>diamond</strong>
-    (a square rotated 45°, with its corners sitting exactly on the \(\beta_1\)
-    and \(\beta_2\) axes).
+    Both methods can be written another way: make the least-squares loss as small as you can while the coefficients stay inside a budget \(t\). A bigger \(\lambda\) means a smaller budget. Take two coefficients, \(\beta_1\) and \(\beta_2\), and draw them as a map. The loss forms ellipses around the OLS answer, like height lines round the bottom of a bowl. The budget is a region around the origin. For Ridge, \(\|\beta\|_2^2 \le t\) is a <strong>circle</strong>. For LASSO, \(\|\beta\|_1 \le t\) is a <strong>diamond</strong> with its corners on the axes.
   </p>
   <p>
-    The regularized solution is whichever point inside the allowed region
-    touches the smallest (lowest-loss) elliptical contour — geometrically,
-    the point where the growing ellipse first "kisses" the boundary of the
-    circle or diamond as it expands outward from the OLS center. A circle is
-    smooth everywhere: its boundary has no special points, so the first
-    touch between an arbitrarily-oriented ellipse and a circle can land
-    anywhere along the circle's edge, and for a generic (tilted) ellipse it
-    almost always lands at some interior point of the edge — a point where
-    both \(\beta_1\) and \(\beta_2\) are nonzero. A diamond is different:
-    most of its boundary is flat edges, but it also has four sharp corners,
-    and each corner sits exactly on an axis (one coordinate is exactly
-    zero). Because a corner is a point where the boundary changes direction
-    abruptly, a whole <em>range</em> of possible ellipse orientations and
-    positions will first touch the diamond precisely at that corner, rather
-    than sliding past it onto a flat edge — the corner "catches" the ellipse
-    for a disproportionately large fraction of possible loss shapes. That
-    geometric fact — corners are much more likely tangent points than any
-    single point on a smooth curve is — is the entire reason LASSO tends to
-    zero coefficients out and Ridge does not.
+    Now let the ellipse grow outwards from the OLS answer until it first touches the budget. That point is the solution. A circle has no special points, so a tilted ellipse almost always touches it somewhere off the axes, where both coefficients are nonzero. A diamond has corners, and a corner sticks out, so many different ellipses touch it there first. Every corner lies on an axis, where one coefficient is exactly zero. That is why LASSO deletes predictors and Ridge does not.
   </p>
 
   <div class="tl-chart">
@@ -402,39 +276,26 @@
         <text x="150" y="288" fill="var(--text3)" font-size="10" text-anchor="middle">tangent point is a corner — β₂ = 0 exactly</text>
       </g>
     </svg>
-    <div class="tl-chart-caption">Illustrative geometry, not fitted data. Both panels show the identical OLS loss contours (grey/purple ellipses) around the same unconstrained estimate. Left: the circular L2 budget is tangent to the smallest reachable contour at a smooth point off both axes — the regularized solution keeps both coefficients nonzero, just smaller. Right: the diamond-shaped L1 budget of the same size is tangent at one of its corners, which sits exactly on the β₁ axis — the regularized solution has β₂ pinned to exactly zero.</div>
+    <div class="tl-chart-caption">
+    Illustrative geometry, not fitted data. Both panels show the same loss ellipses around the same OLS estimate. Left: the ellipse touches the circle off both axes, so both coefficients stay nonzero, only smaller. Right: the ellipse touches the diamond at a corner on the β₁ axis, so β₂ is exactly zero.
+  </div>
   </div>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>A circle has no corners, so wherever a balloon squeezed against it happens to touch, it touches — could be anywhere around the edge. A diamond has sharp corners sticking out, and those corners are much easier for a squeezed balloon to catch on than any other point on the diamond's flat sides. LASSO's "budget" is diamond-shaped, and its corners happen to sit exactly where one number is zero — so the balloon (the best-fit point) keeps landing right on a corner, and that number gets deleted, not just shrunk.</p>
+    <p>
+    Squeeze a balloon against a round plate and it can touch anywhere on the edge. Squeeze it against a diamond and it tends to catch on a corner. LASSO's corners sit exactly where one number is zero, so that number gets deleted.
+  </p>
   </div>
 
   <h3>Elastic Net — the honest middle ground</h3>
   <p>
-    LASSO's corner-seeking behavior has a known weak spot: when several
-    predictors are strongly correlated with each other, LASSO tends to pick
-    one of them somewhat arbitrarily and zero out the rest, even if they were
-    all genuinely informative together. Zou &amp; Hastie (2005) proposed
-    Elastic Net specifically to fix this — a penalty that blends both
-    terms:
+    LASSO has a weak spot. When several useful predictors overlap strongly, it tends to keep one, almost at random, and delete the rest. Zou &amp; Hastie (2005) proposed Elastic Net to fix this. It blends both penalties:
   </p>
   <div class="tl-math">\[ \hat\beta_{EN} = \arg\min_\beta \ \|y-X\beta\|^2 + \lambda\Big(\rho\|\beta\|_1 + (1-\rho)\|\beta\|_2^2\Big), \qquad \rho \in [0,1] \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>ρ</code><span>the mixing weight — ρ=1 is pure LASSO, ρ=0 is pure Ridge</span></div>
-    <div class="tl-eq-chip c4"><code>λ</code><span>overall regularization strength, same role as before</span></div>
-  </div>
+  
   <p>
-    With \(0 < \rho < 1\), the L1 piece still zeroes out genuinely useless
-    predictors, while the L2 piece discourages the arbitrary, all-or-nothing
-    choice among a correlated group — a set of correlated useful predictors
-    tends to survive together, shrunk, rather than one being kept at full
-    strength and the rest deleted essentially by coin flip. It is not a free
-    lunch — it adds a second tuning parameter (\(\rho\), on top of
-    \(\lambda\)) that has to be chosen too, usually by cross-validation
-    alongside \(\lambda\) — but it is the standard answer whenever the
-    practical concern is specifically "LASSO's selection is unstable because
-    my predictors come in correlated groups."
+    The mixing weight \(\rho\) runs from 0 (pure Ridge) to 1 (pure LASSO). In between, the LASSO part still deletes useless predictors, and the Ridge part helps an overlapping group survive together, shrunk. The cost is a second setting to choose: \(\rho\) as well as \(\lambda\), usually both by cross-validation.
   </p>
 
   <div class="tl-symbols"><table>
@@ -452,15 +313,18 @@
     <div class="tl-box-label">Worked example</div>
     <h3>Three predictors, one real signal, one near-duplicate, one pure noise</h3>
     <p>
-      Build a toy dataset with three standardized predictors and a target
-      \(y\) with a true underlying relationship \(y = 2.0\,x_1 + \varepsilon\)
-      (so the true coefficients are \(\beta_1=2.0\), \(\beta_2=0\),
-      \(\beta_3=0\)):
-    </p>
+    Take three standardized predictors and a target built as \(y = 2.0\,x_1 + \varepsilon\), where \(\varepsilon\) is random noise. So the true coefficients are \(\beta_1=2.0\), \(\beta_2=0\) and \(\beta_3=0\).
+  </p>
     <ul style="color:var(--text2);font-size:13.5px;padding-left:20px;margin:10px 0">
-      <li>\(x_1\) — the real driver of \(y\).</li>
-      <li>\(x_2\) — a near-duplicate of \(x_1\) (correlation \(\rho \approx 0.9\), e.g. a second, highly overlapping proxy for the same underlying factor).</li>
-      <li>\(x_3\) — pure noise, unrelated to \(x_1\), \(x_2\), or \(y\).</li>
+      <li>
+    \(x_1\): the real driver of \(y\).
+  </li>
+      <li>
+    \(x_2\): a near-duplicate of \(x_1\) (correlation about 0.9), such as a second measure of the same thing.
+  </li>
+      <li>
+    \(x_3\): pure noise, unrelated to \(x_1\), \(x_2\) or \(y\).
+  </li>
     </ul>
     <div class="tl-steps">
       <div class="tl-step">
@@ -468,18 +332,8 @@
         <div class="tl-step-body">
           <h4>Plain OLS — unstable, even sign-flipped</h4>
           <p>
-            Fitting OLS on this sample produces \(\hat\beta_{OLS} =
-            (3.4,\ -1.3,\ 0.4)\). Individually these numbers are close to
-            meaningless: \(x_1\) and \(x_2\) are so collinear that OLS can't
-            tell which one deserves credit for their shared signal, so it
-            assigns an inflated positive weight to one and a compensating
-            negative weight to the other — their <em>sum</em>,
-            \(3.4-1.3=2.1\), is close to the true \(\beta_1=2.0\), but no
-            single coefficient reflects that on its own. \(x_3\), pure noise,
-            still picks up a nonzero \(0.4\) simply because on this
-            particular sample it happened to correlate a little with the
-            residual variation.
-          </p>
+    OLS gives \(\hat\beta_{OLS} = (3.4,\ -1.3,\ 0.4)\). It can't tell which of \(x_1\) and \(x_2\) deserves the credit, so it gives one too much and the other a negative weight to cancel it. Their <em>sum</em>, \(3.4-1.3=2.1\), is close to the true 2.0, but neither number means much alone. The noise column \(x_3\) gets 0.4 because it happened to line up a little in this sample.
+  </p>
         </div>
       </div>
       <div class="tl-step">
@@ -487,19 +341,8 @@
         <div class="tl-step-body">
           <h4>Ridge — shrinks all three, exactly zero for none</h4>
           <p>
-            With \(\lambda\) chosen by cross-validation, Ridge gives
-            \(\hat\beta_{Ridge} = (2.2,\ -0.2,\ 0.36)\). All three
-            coefficients moved toward zero — \(x_1\)'s inflated weight came
-            down and \(x_2\)'s compensating negative weight shrank the most
-            (Ridge shrinks hardest along the poorly-determined direction, here
-            the offsetting difference between two near-duplicates, so the pair's
-            sum stays near 2.0 while the sign-flip almost disappears), and
-            \(x_3\)'s spurious weight shrank only a little (it is uncorrelated with
-            the others, so it gets only the plain \(1/(1+\lambda)\)-style shrink) —
-            but none of the three is exactly zero. Ridge doesn't
-            know \(x_3\) is useless; it only knows \(x_3\)'s coefficient is
-            small, and shrinks accordingly.
-          </p>
+    With \(\lambda\) chosen by cross-validation, Ridge gives \(\hat\beta_{Ridge} = (2.2,\ -0.2,\ 0.36)\). Ridge shrinks hardest where the data say least, here the split between the two near-duplicates. So the wrong sign almost disappears while the pair's sum stays near 2.0. The noise column shrinks only a little, because it overlaps with nothing. Ridge doesn't know \(x_3\) is useless, and none of the three is exactly zero.
+  </p>
         </div>
       </div>
       <div class="tl-step">
@@ -507,17 +350,8 @@
         <div class="tl-step-body">
           <h4>LASSO — zeroes the duplicate and the noise, exactly</h4>
           <p>
-            With its own cross-validated \(\lambda\), LASSO gives
-            \(\hat\beta_{LASSO} = (1.9,\ 0.0,\ 0.0)\). \(x_2\) (the
-            near-duplicate) and \(x_3\) (pure noise) are both set to exactly
-            zero, and the entire real signal is attributed to \(x_1\) alone,
-            close to the true \(\beta_1=2.0\). Which of \(x_1\)/\(x_2\)
-            specifically survives is itself somewhat arbitrary given how
-            correlated they are — rerun on a slightly different sample and
-            LASSO might keep \(x_2\) instead — but the <em>outcome</em>, a
-            sparse model with the noise column gone, is the defining LASSO
-            behavior.
-          </p>
+    With its own cross-validated \(\lambda\), LASSO gives \(\hat\beta_{LASSO} = (1.9,\ 0.0,\ 0.0)\). The duplicate and the noise are gone, and \(x_1\) carries the whole signal, close to the true 2.0. Which twin survives is partly luck: on a slightly different sample LASSO might keep \(x_2\) instead.
+  </p>
         </div>
       </div>
     </div>
@@ -528,16 +362,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>Shrink a single OLS coefficient, live</h3>
     <p>
-      Starts on the worked example's own OLS estimate for \(x_1\),
-      \(\hat\beta_{OLS}=3.4\). This uses the standard single-coefficient
-      (orthogonal-design) closed forms for each penalty, written for the common
-      scaling \(\tfrac12\|y-X\beta\|^2+\tfrac{\lambda}{2}\|\beta\|_2^2\) (Ridge) and
-      \(\tfrac12\|y-X\beta\|^2+\lambda\|\beta\|_1\) (LASSO) — a simplified
-      illustration of the shrinkage <em>mechanism</em>, not a reproduction
-      of the correlated, cross-validated 3-predictor fit above. Change
-      \(\hat\beta_{OLS}\) or \(\lambda\) and both penalties' shrunk
-      coefficients recalculate instantly.
-    </p>
+    Starts on \(\hat\beta_{OLS}=3.4\), the worked example's estimate for \(x_1\). It uses the simple formulas for a single coefficient, or for predictors that don't overlap, with the common scaling \(\tfrac12\|y-X\beta\|^2+\tfrac{\lambda}{2}\|\beta\|_2^2\) for Ridge and \(\tfrac12\|y-X\beta\|^2+\lambda\|\beta\|_1\) for LASSO. It shows how each penalty works. It does not reproduce the three-predictor fit above.
+  </p>
     <div class="tl-predict" data-answer="3.4" data-tol="0.1" data-unit="">
       <div class="tl-predict-q"><strong>Predict first.</strong> Keep \(\hat\beta_{OLS} = 3.4\). What is the smallest \(\lambda\) that makes the LASSO coefficient exactly zero? Lock in a guess, then type it into the \(\lambda\) field below to check it.</div>
       <div class="tl-predict-reveal"><p><strong>3.4.</strong> LASSO subtracts \(\lambda\) from the coefficient's size and stops at zero: \(\max(3.4 - 3.4,\ 0) = 0\). At the same \(\lambda\), Ridge gives \(3.4 / 4.4 \approx 0.77\), still clearly nonzero. Now try a bigger \(\lambda\), say 10: LASSO stays at zero, while Ridge only creeps down to about 0.31.</p></div>
@@ -608,20 +434,11 @@
       </g>
     </svg>
     <div class="tl-legend">
-      <span><i style="background:var(--blue)"></i>β₁ — the real signal</span>
-      <span><i style="background:var(--amber)"></i>β₂ — the near-duplicate</span>
-      <span><i style="background:var(--purple)"></i>β₃ — pure noise</span>
-    </div>
-    <div class="tl-chart-caption">Illustrative shrinkage paths built from the worked example's OLS, Ridge, and LASSO fits. Ridge's three curves all move toward the zero line without reaching it — fastest for the offsetting β₁/β₂ pair, barely at all for the uncorrelated β₃. LASSO's curves each hit the zero line at a different λ and go flat exactly on it — β₃ (weakest) first, then β₂ (redundant), while β₁ (the real signal) stays clearly above zero across the whole range shown.</div>
+    <span><i style="background:var(--blue)"></i>β₁: the real signal</span> <span><i style="background:var(--amber)"></i>β₂: the near-duplicate</span> <span><i style="background:var(--purple)"></i>β₃: pure noise</span>
   </div>
-
-  <div class="tl-solid amber">
-    <strong>The trade-off in one sentence:</strong> Ridge assumes most predictors
-    carry a little real signal and should all be kept, just tempered; LASSO
-    assumes most predictors are useless and should be actively removed. Which
-    assumption is closer to true for a given dataset is an empirical question,
-    not something either method can tell you on its own — it's why both exist,
-    and why Elastic Net exists to hedge between them.
+    <div class="tl-chart-caption">
+    Illustrative paths based on the worked example. Left, Ridge: all three curves move towards zero and none reaches it. The offsetting β₁/β₂ pair moves fastest and β₃ barely moves. Right, LASSO: β₃ hits zero first, then β₂, and each stays there. β₁, the real signal, stays above zero across the whole range shown.
+  </div>
   </div>
 
   <div class="tl-box scenario">
@@ -629,32 +446,11 @@
     <div class="tl-box-label">Real-world trading scenario</div>
     <h3>An FX macro model with fifteen candidate predictors</h3>
     <p>
-      A researcher builds a candidate model for a currency pair's monthly
-      return using fifteen macro predictors: yield-curve spreads at several
-      tenors (2y, 5y, 10y — several of which move almost in lockstep),
-      inflation surprises, a commodity index, an equity-volatility index, and
-      a handful of others thrown in "just in case they help." Several of
-      these are highly correlated with each other (the different tenor
-      spreads especially), and several are almost certainly irrelevant to
-      this specific pair's short-horizon moves.
-    </p>
+    A researcher models a currency pair's monthly return with fifteen macro predictors: yield spreads at several tenors (2y, 5y, 10y), inflation surprises, a commodity index, an equity-volatility index and a handful of others added "just in case". The tenor spreads move almost in lockstep, and several of the others are almost certainly irrelevant.
+  </p>
     <p>
-      Run through LASSO with \(\lambda\) chosen by cross-validation, roughly
-      nine of the fifteen predictors get zeroed out entirely, leaving a
-      compact, interpretable six-predictor model — easy to explain, easy to
-      monitor, and with far less risk of having fit fifteen predictors' worth
-      of in-sample noise. Run through Ridge instead, all fifteen predictors
-      remain in the model with smaller, more stable coefficients — a
-      reasonable choice if the researcher genuinely believes most of the
-      fifteen carry a little real information and doesn't want to gamble on
-      LASSO's somewhat arbitrary pick among the correlated tenor spreads.
-      Neither answer is "more correct" in the abstract; the choice depends on
-      whether the researcher's honest prior is "most of these matter a
-      little" (favoring Ridge) or "most of these are noise, a few really
-      matter" (favoring LASSO) — and on how much a shorter, more
-      interpretable model is worth relative to squeezing out a little extra
-      fit.
-    </p>
+    LASSO, with \(\lambda\) set by cross-validation, deletes roughly nine of the fifteen. That leaves six predictors, which are easy to explain and to monitor. Ridge keeps all fifteen with smaller, steadier coefficients. Neither is "right". Ridge suits the belief that most predictors matter a little. LASSO suits the belief that a few matter and the rest are noise.
+  </p>
   </div>
 
   <!-- WB:regularized_regression_lasso_ridge:START -->
@@ -666,37 +462,10 @@
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-    <strong>Choosing \(\lambda\) (and \(\rho\), for Elastic Net) is normally
-    done by cross-validation (occasionally an information criterion such as BIC), never by raw in-sample fit.</strong> The in-sample
-    loss is minimized at \(\lambda=0\) by construction — no regularization at
-    all always fits the training data at least as well as some regularization
-    does, so picking \(\lambda\) to maximize in-sample \(R^2\) would always
-    select "don't regularize," defeating the entire point. In practice
-    \(\lambda\) is swept over a grid and picked by whichever value minimizes
-    error on held-out folds, exactly the general cross-validation discipline
-    covered elsewhere in this curriculum, applied here to a single tuning
-    parameter instead of a whole model choice.
+    <strong>Choosing \(\lambda\).</strong> Use cross-validation: try a range of values and keep the one with the smallest error on data held out of the fit. (Some people use an information criterion such as BIC.) Never choose it on in-sample fit, which is always best at \(\lambda=0\), no penalty at all. The same goes for \(\rho\).
   </p>
   <p>
-    <strong>Regularization and tree-based methods are two different answers
-    to the same "too many predictors" problem.</strong> The
-    <a href="decision-trees-random-forests.html">Decision Trees &amp; Random
-    Forests</a> and <a href="gradient-boosting.html">Gradient Boosting</a>
-    lessons in this Theory Lab cover a structurally different route to
-    handling many candidate predictors: a tree only ever splits on the single
-    most useful predictor at each node, so predictors that never help a split
-    are implicitly ignored, and feature importance falls out of how often and
-    how impactfully each predictor gets used across the ensemble. That
-    mechanism handles nonlinearity and interactions between predictors
-    automatically, which LASSO and Ridge — both still fundamentally linear
-    models — do not. The trade-off runs the other way too: a tree-based
-    importance ranking doesn't give you a single clean coefficient per
-    predictor the way regularized regression does, and doesn't have LASSO's
-    precise, provable "exactly zero" sparsity guarantee. Practitioners
-    reach for regularized linear models when the underlying relationship is
-    plausibly linear (or close to it) and interpretable coefficients matter;
-    they reach for trees or boosting when the relationship is likely
-    nonlinear or involves real interaction effects between predictors.
+    <strong>Trees are another answer to the same problem.</strong> <a href="decision-trees-random-forests.html">Decision trees and random forests</a> and <a href="gradient-boosting.html">gradient boosting</a> pick the most useful predictor at each split, so useless ones are mostly ignored. They also handle curves and interactions, which Ridge and LASSO, being linear, do not. But they give no single coefficient per predictor and no exact zeros. Use a penalised linear model when the relationship is roughly linear and you want readable coefficients. Use trees when it is likely to bend or to depend on combinations.
   </p>
 
   <div class="tl-box pitfall">
@@ -704,45 +473,17 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where regularization gets misused in practice</h3>
     <p>
-      <strong>Forgetting to standardize predictors first.</strong> Both
-      penalties are computed directly on the coefficient values, and a
-      coefficient's raw magnitude depends entirely on the scale of its
-      predictor — a predictor measured in basis points will naturally get a
-      much smaller raw coefficient than one measured in decimal fractions,
-      for reasons that have nothing to do with which predictor matters more.
-      Standardizing every predictor to mean zero, unit variance before
-      fitting is not optional; skipping it means the penalty punishes
-      arbitrarily-scaled predictors unevenly, for reasons unrelated to their
-      actual importance.
-    </p>
+    <strong>Forgetting to standardize.</strong> The penalty looks only at the size of a coefficient, and that depends on the units. The same predictor gets a smaller coefficient in basis points than in decimals. Scale every predictor to mean zero and unit variance first, or the penalty hits some harder than others for no good reason.
+  </p>
     <p>
-      <strong>Treating "LASSO selected it" as statistical proof of
-      importance.</strong> Which predictor survives among a correlated group
-      can be genuinely unstable — as the worked example notes, a slightly
-      different sample can flip which of two near-duplicate predictors gets
-      kept. A single LASSO fit's selected-variable list is not, on its own,
-      a validated claim that the surviving predictors are the "true"
-      drivers; that instability is exactly what Elastic Net, or checking
-      selection stability across bootstrap resamples, is meant to address.
-    </p>
+    <strong>Treating "LASSO selected it" as proof.</strong> Among overlapping predictors, the survivor can change with a slightly different sample. Check how often each one is picked across bootstrap resamples (refits on data redrawn from your own sample), or use Elastic Net.
+  </p>
     <p>
-      <strong>Both methods stay linear models underneath the penalty.</strong>
-      Regularization changes how the coefficients are estimated; it does not
-      add any capacity to capture a genuinely nonlinear relationship or an
-      interaction between two predictors that a straight-line combination
-      can't represent. A LASSO model with a beautifully sparse, clean
-      coefficient list can still be the wrong functional form entirely if the
-      true relationship curves.
-    </p>
+    <strong>Forgetting the model is still linear.</strong> The penalty changes how coefficients are estimated, not what the model can express. A clean, short LASSO model is still wrong if the true relationship curves.
+  </p>
     <p>
-      <strong>Picking \(\lambda\) once and never revisiting it.</strong> The
-      right amount of regularization depends on the noise-to-signal ratio in
-      the current data, which can drift — a \(\lambda\) cross-validated on
-      one period's data is not guaranteed to still be the right choice on a
-      later period with a different correlation structure among predictors,
-      the same non-stationarity concern that shows up throughout this
-      project's other validation discipline.
-    </p>
+    <strong>Setting \(\lambda\) once and leaving it.</strong> The right strength depends on how noisy the data is and how the predictors overlap, and both can drift. Re-check it on later data.
+  </p>
   </div>
 
   <div class="tl-drill">
@@ -761,14 +502,30 @@
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Regularization trades a little bias for a lot less variance.</strong> Both Ridge and LASSO add a penalty on coefficient size to plain OLS's loss, shrinking coefficients that would otherwise be unstable.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Ridge (L2) shrinks smoothly, never hits exactly zero.</strong> Its circular constraint region has no corners, so the tangent point with the loss contours generically keeps every coefficient nonzero.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>LASSO (L1) zeroes coefficients out exactly — automatic feature selection.</strong> Its diamond constraint region's corners sit on the axes, and those corners disproportionately catch the tangent point.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Elastic Net blends both penalties.</strong> It keeps LASSO's sparsity while avoiding its arbitrary, unstable pick among a group of correlated predictors.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The worked example: OLS gave unstable, even sign-flipped coefficients under collinearity; Ridge shrank all three smoothly; LASSO zeroed the redundant and noise predictors exactly.</strong></span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Standardize predictors before regularizing, and choose λ only by cross-validation.</strong> Both penalties are scale-dependent, and in-sample fit always favors λ=0 by construction.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>LASSO's selected variables are not a validated causal claim.</strong> Which predictor survives among a correlated group can flip across resamples — treat the selection as informative, not definitive.</span></div>
-    <div class="tl-takeaway blue"><span class="tl-takeaway-icon">•</span><span><strong>In finance, shrinkage is what makes many-predictor models usable.</strong> It runs from Ledoit–Wolf covariance estimates to LASSO selection from the factor zoo (Feng, Giglio &amp; Xiu, 2020): a little bias in exchange for estimates that hold up out of sample.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Regularization trades a little bias for a lot less variance.</strong> Ridge and LASSO both add a charge on coefficient size to plain least squares.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Ridge (L2) shrinks but essentially never reaches zero.</strong> Its circular budget has no corners to catch on.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>LASSO (L1) sets coefficients to exactly zero.</strong> Its diamond budget has corners on the axes, so it also selects predictors.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Elastic Net blends both.</strong> It still deletes useless predictors but tends to keep an overlapping group together.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>In the worked example,</strong> OLS gave 3.4, −1.3 and 0.4; Ridge shrank all three; LASSO kept only the real signal, at 1.9.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Standardize first, and choose λ by cross-validation.</strong> In-sample fit always prefers λ = 0.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Being selected by LASSO proves nothing by itself.</strong> Among overlapping predictors, the survivor can flip from one sample to the next.</span>
+  </div>
+    <div class="tl-takeaway blue">
+    <span class="tl-takeaway-icon">•</span><span><strong>In finance, shrinkage makes many-predictor models usable.</strong> Examples run from Ledoit–Wolf covariance estimates to LASSO selection from the factor zoo (Feng, Giglio &amp; Xiu, 2020).</span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 05</span></div>
@@ -776,101 +533,55 @@
   <details class="tl-quiz">
     <summary>Q1. Geometrically, why does the L1 (LASSO) penalty tend to produce coefficients that are exactly zero, while the L2 (Ridge) penalty essentially never does?</summary>
     <div class="tl-answer">
-      The regularized solution is the point where the OLS loss's elliptical
-      contours first touch the penalty's constraint region as it expands
-      from the unconstrained OLS estimate. Ridge's L2 constraint region is a
-      circle (or sphere), which is smooth everywhere — there's no special
-      point on its boundary, so a generic tilted ellipse first touches it at
-      some ordinary point on the edge, where every coefficient is generally
-      nonzero. LASSO's L1 constraint region is a diamond, whose corners sit
-      exactly on the coordinate axes (where one coefficient is exactly
-      zero). Corners are sharp changes in the boundary's direction, and a
-      wide range of ellipse shapes and orientations will first touch the
-      diamond exactly at a corner rather than sliding onto a flat edge —
-      so the tangent point disproportionately lands on an axis, forcing a
-      coefficient to exactly zero.
-    </div>
+    The solution is where the growing loss ellipse first touches the penalty's budget. Ridge's budget is a circle with no corners, so a tilted ellipse almost always touches it where both coefficients are nonzero. LASSO's is a diamond with corners on the axes, and many different ellipses touch a corner first. At a corner, one coefficient is exactly zero.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. Write the Ridge and LASSO objective functions and identify what changes between them.</summary>
     <div class="tl-answer">
-      Ridge: \(\arg\min_\beta \|y-X\beta\|^2 + \lambda\|\beta\|_2^2\), where
-      \(\|\beta\|_2^2=\sum_j\beta_j^2\). LASSO:
-      \(\arg\min_\beta \|y-X\beta\|^2 + \lambda\|\beta\|_1\), where
-      \(\|\beta\|_1=\sum_j|\beta_j|\). The OLS loss term \(\|y-X\beta\|^2\)
-      and the role of \(\lambda\) as the regularization-strength dial are
-      identical in both; the only difference is whether the penalty sums
-      squared coefficients (L2) or absolute coefficients (L1) — and that
-      single change in penalty shape is what produces smooth shrinkage in
-      one case and exact sparsity in the other.
-    </div>
+    Ridge: \(\arg\min_\beta \|y-X\beta\|^2 + \lambda\|\beta\|_2^2\), where \(\|\beta\|_2^2=\sum_j\beta_j^2\). LASSO: \(\arg\min_\beta \|y-X\beta\|^2 + \lambda\|\beta\|_1\), where \(\|\beta\|_1=\sum_j|\beta_j|\). The least-squares term and the role of \(\lambda\) are the same. Only the penalty changes, from squares to absolute values, and that turns smooth shrinkage into exact zeros.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. In the worked example, why did plain OLS give β₂ = −1.3 (a negative coefficient) for a predictor (x₂) that has no true negative relationship with y at all?</summary>
     <div class="tl-answer">
-      Because x₁ and x₂ are highly correlated (near-duplicates of each
-      other, ρ≈0.9), OLS cannot cleanly identify which one deserves credit
-      for their shared signal — it has many combinations of β₁ and β₂ that
-      fit the training sample nearly as well, and it picked one where β₁ is
-      inflated well above the true 2.0 and β₂ compensates with a negative
-      value, so their sum (3.4 − 1.3 = 2.1) stays close to correct even
-      though neither individual coefficient is meaningful on its own. This
-      is the classic multicollinearity symptom: individually unstable,
-      even sign-flipped coefficients that still combine to a reasonable
-      joint prediction.
-    </div>
+    Because x₁ and x₂ are near-duplicates (correlation about 0.9), OLS cannot tell which one deserves the credit. Many pairs of coefficients fit almost equally well, and it picked one with β₁ too high and β₂ negative to cancel it. The sum, 3.4 − 1.3 = 2.1, is still close to the true 2.0. This is the usual sign of multicollinearity: overlapping predictors with unstable coefficients.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. What specific weakness of LASSO does Elastic Net address, and how?</summary>
     <div class="tl-answer">
-      LASSO tends to pick one predictor somewhat arbitrarily out of a group
-      of strongly correlated, genuinely useful predictors, and zero out the
-      rest — an unstable, close-to-coin-flip selection among the group.
-      Elastic Net addresses this by blending the L1 penalty with an L2
-      component: \(\lambda(\rho\|\beta\|_1 + (1-\rho)\|\beta\|_2^2)\). The L2
-      piece discourages that all-or-nothing choice within a correlated
-      group — the group tends to be kept together, shrunk, rather than one
-      member surviving at full strength while the rest are deleted — while
-      the L1 piece still zeroes out predictors that are genuinely
-      uninformative.
-    </div>
+    Among strongly overlapping predictors that are all useful, LASSO keeps one, almost at random, and deletes the rest. Elastic Net blends both penalties: \(\lambda(\rho\|\beta\|_1 + (1-\rho)\|\beta\|_2^2)\). The L2 part helps the group stay in together, shrunk. The L1 part still deletes predictors that tell you nothing.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. True or false: as λ increases in Ridge regression, a coefficient will eventually be pushed to exactly zero, just as it would under LASSO.</summary>
     <div class="tl-answer">
-      False. Ridge's L2 penalty punishes squared coefficient size, which
-      produces smooth, diminishing shrinkage — the optimal coefficient
-      approaches zero as λ grows but, except in degenerate edge cases,
-      never lands on it exactly, no matter how large λ gets. Only LASSO's L1
-      penalty has the corner-geometry property that regularly forces exact
-      zeros; this is the defining structural difference between the two
-      methods, not a matter of degree or how large λ is set.
-    </div>
+    False. The cost of a squared coefficient almost vanishes near zero, so Ridge keeps shrinking it but, apart from odd edge cases, never lands on zero, however large λ gets. Only LASSO's absolute-value penalty regularly forces exact zeros.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q6. Why must predictors be standardized (mean zero, unit variance) before fitting Ridge or LASSO, when it isn't strictly required for plain OLS?</summary>
     <div class="tl-answer">
-      Both penalties act directly on the numeric magnitude of each
-      coefficient, and a coefficient's raw magnitude is inversely tied to
-      its predictor's scale — a predictor measured in large units naturally
-      needs a small coefficient to produce the same effect on y, and vice
-      versa. Without standardizing, the penalty would shrink
-      large-magnitude-coefficient predictors harder purely because of their
-      arbitrary units, not because they're actually less important,
-      distorting which predictors get shrunk or zeroed for reasons that have
-      nothing to do with the underlying relationship. Plain OLS has no such
-      issue because it has no penalty term whose size depends on the
-      coefficients' scale.
-    </div>
+    The penalty acts on the size of each coefficient, and that depends on the predictor's units: big units need a small coefficient for the same effect. Without standardizing, some predictors would be shrunk harder just because of how they are measured. Plain OLS has no penalty, so units don't change its fit.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Arthur E. Hoerl &amp; Robert W. Kennard, <em>"Ridge Regression: Biased Estimation for Nonorthogonal Problems,"</em> Technometrics, 12(1), 55-67, 1970 — the original paper introducing the L2-penalized estimator described in this lesson, written specifically to address the correlated-predictor ("nonorthogonal") case.</li>
-    <li>Robert Tibshirani, <em>"Regression Shrinkage and Selection via the Lasso,"</em> Journal of the Royal Statistical Society, Series B, 58(1), 267-288, 1996 — the original LASSO paper, including the geometric constraint-region argument for why L1 regularization produces exact sparsity.</li>
-    <li>Hui Zou &amp; Trevor Hastie, <em>"Regularization and Variable Selection via the Elastic Net,"</em> Journal of the Royal Statistical Society, Series B, 67(2), 301-320, 2005 — the original Elastic Net paper, motivated directly by LASSO's instability under grouped, correlated predictors.</li>
-    <li>Trevor Hastie, Robert Tibshirani &amp; Jerome Friedman, <em>The Elements of Statistical Learning</em>, 2nd ed., Springer, 2009 — Chapter 3 gives the standard textbook treatment of Ridge, LASSO, and their geometry side by side, with the cross-validation practice for choosing λ referenced in this lesson's "How practitioners actually use this" section.</li>
+    <li>
+    Arthur E. Hoerl &amp; Robert W. Kennard, <em>"Ridge Regression: Biased Estimation for Nonorthogonal Problems,"</em> Technometrics, 12(1), 55-67, 1970: the original Ridge paper.
+  </li>
+    <li>
+    Robert Tibshirani, <em>"Regression Shrinkage and Selection via the Lasso,"</em> Journal of the Royal Statistical Society, Series B, 58(1), 267-288, 1996: the original LASSO paper, including the diamond argument.
+  </li>
+    <li>
+    Hui Zou &amp; Trevor Hastie, <em>"Regularization and Variable Selection via the Elastic Net,"</em> Journal of the Royal Statistical Society, Series B, 67(2), 301-320, 2005: the original Elastic Net paper.
+  </li>
+    <li>
+    Trevor Hastie, Robert Tibshirani &amp; Jerome Friedman, <em>The Elements of Statistical Learning</em>, 2nd ed., Springer, 2009: Chapter 3 is the standard textbook treatment of Ridge, LASSO and choosing λ.
+  </li>
   </ul>
   </details>
 

@@ -113,6 +113,7 @@ details.tl-section-collapse[open] summary{margin-bottom:10px}
 .tl-steps{display:flex;flex-direction:column;gap:14px;margin:18px 0}
 .tl-step{display:flex;gap:14px;align-items:flex-start}
 .tl-step-num{flex:none;width:28px;height:28px;border-radius:50%;background:var(--blue-bg);border:1px solid var(--blue-bd);color:var(--blue);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-weight:700;font-size:13px;margin-top:1px}
+.tl-step-body{min-width:0}
 .tl-step-body h4{font-size:14px;margin-bottom:3px;color:var(--text)}
 .tl-step-body p{margin-bottom:0;font-size:13.5px}
 
@@ -946,3 +947,15 @@ body.tl-wide #page{max-width:var(--tl-frame)}
 .tl-breaks-real{display:block;margin-top:2px}
 .tl-breaks-so{display:block;margin-top:4px;color:var(--green)}
 .tl-breaks-src{font-size:12px;color:var(--text3);margin:10px 0 0}
+
+/* phones: a long formula scrolls inside its own box instead of pushing the page sideways
+   (same rule topbar.js uses when a reader zooms in) */
+@media (max-width:640px){
+  #page mjx-container{max-width:100%;overflow-x:auto;overflow-y:hidden}
+  #page mjx-container:not([display]){display:inline-block;vertical-align:middle}
+  #page :where(.tl-icard,.tl-icard>div,.tl-step>div){min-width:0}
+}
+/* a long status badge wraps instead of running off the page */
+.tl-meta .tl-status{display:inline-block;white-space:normal;max-width:100%;overflow-wrap:anywhere}
+.tl-takeaway>span:last-child{min-width:0}
+@media (max-width:640px){ #page :where(p,li) code{overflow-wrap:anywhere} #page table.dd-table{display:block;max-width:100%;overflow-x:auto} }

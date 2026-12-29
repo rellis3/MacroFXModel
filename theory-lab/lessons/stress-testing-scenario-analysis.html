@@ -17,13 +17,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Risk Deep Dive 3 of 5</div>
   <h1 class="tl-title">Stress Testing, Scenario Analysis &amp; Reverse Stress Tests</h1>
-  <p class="tl-dek">Asking "what happens if X" only gets you scenarios you thought to ask about — asking "what would have to happen for me to lose $Y" can surface the concentration risk you didn't know to look for.</p>
+  <p class="tl-dek">
+    Asking "what happens to me if X?" only covers the dangers you thought of. Asking "what would it take to lose $Y?" can find the ones you didn't.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT — explains a risk-management framework<!-- DESK:START -->; this repo has a crisis-replay page but no reverse stress test<!-- DESK:END --></span>
-    <span>~24 min read</span>
+    <span>~19 min read</span>
     <span>Prereqs: <a href="coherent-risk-measures.html">Coherent Risk Measures</a> and <a href="extreme-value-theory.html">Extreme Value Theory</a> help but aren't required</span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -38,12 +39,24 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li><strong>Historical scenario replay</strong> applies a real past shock (e.g. a 2008-style quarter) to today's current portfolio weights — internally consistent, because the co-movements actually happened together.</li>
-      <li><strong>Hypothetical / Monte Carlo scenario stress</strong> simulates a shock from an assumed distribution or correlation regime (e.g. "what if every correlation goes to 1") — it can explore scenarios that have never actually occurred.</li>
-      <li><strong>Reverse stress testing</strong> flips the question: instead of "what's my loss under scenario X," it asks "what scenario would cause an unacceptable loss of $Y," solving backward from the loss threshold to the shock.</li>
-      <li>Reverse stress tests are especially good at surfacing hidden concentration — positions that look diversified on the surface (different asset classes, different desks) but load on the same underlying factor once you solve for what would actually break the portfolio.</li>
-      <li>Both forward-looking methods carry an honest limitation: historical scenarios are anchored to what already happened, and the next crisis rarely repeats the last one's exact shape; Monte Carlo scenarios are only as good as the correlation/distribution assumptions feeding them.</li>
-      <li><strong>Real-world episode:</strong> in September 2022 UK pension schemes' LDI funds held collateral buffers sized to past gilt moves. The mini-budget produced a bigger one, forced selling made it bigger still, and the Bank of England had to buy long gilts to stop the loop.<!-- DESK:START --> On this desk, reading history forward as a forecast tested null (<code>analogue-weeks</code>).<!-- DESK:END --></li>
+      <li>
+    <strong>Historical replay:</strong> apply a real past shock (say, a 2008-style quarter) to the portfolio you hold today. The moves really did happen together, so they fit together.
+  </li>
+      <li>
+    <strong>Hypothetical or Monte Carlo stress:</strong> simulate made-up shocks from an assumed rule, such as "every correlation goes to 1". It can explore crises that have never happened.
+  </li>
+      <li>
+    <strong>Reverse stress test:</strong> start from a loss of $Y you cannot accept and solve backward for the shock that causes it.
+  </li>
+      <li>
+    Reverse tests are good at finding hidden concentration: positions that look different but all depend on the same thing.
+  </li>
+      <li>
+    The limits: the next crisis rarely looks like the last one, and a simulation is only as good as the assumptions you feed it.
+  </li>
+      <li>
+    <strong>Real-world episode:</strong> in September 2022 UK pension schemes' LDI funds held collateral buffers sized to past gilt moves. The mini-budget caused a bigger move, forced selling made it bigger still, and the Bank of England had to buy long gilts to stop the loop.<!-- DESK:START --> On this desk, reading history forward as a forecast tested null (<code>analogue-weeks</code>).<!-- DESK:END -->
+  </li>
     </ul>
   </div>
 
@@ -123,15 +136,7 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-  A portfolio's day-to-day risk statistics — volatility, VaR, CVaR — are built from the ordinary,
-  everyday range of outcomes a return series has actually produced. Stress testing exists precisely
-  because the outcomes that matter most for survival are, almost by definition, the ones a routine
-  statistical summary is least equipped to describe: the specific, coordinated, often correlation-breaking
-  shock that doesn't look like an ordinary bad day, it looks like a different regime entirely. Three
-  complementary techniques have developed to address this, each answering a differently-shaped question,
-  and the third — reverse stress testing — asks the question in the direction that's easiest to overlook:
-  not "how would I do under this scenario," but "what scenario would actually break me," which is
-  frequently a more useful question precisely because nobody had to think of it first.
+    Everyday risk numbers such as volatility, VaR (a loss you should rarely exceed) and CVaR (the average loss beyond that point) describe the normal range of outcomes. The shocks that threaten survival are not normal. Many things fall at once, and assets that usually offset each other stop doing so. Stress testing looks at those directly. There are three methods, each asking a different question. The easiest to overlook is the third: not "how would I do in this scenario?" but "which scenario would break me?"
   </p>
 
   <div class="tl-box intuition">
@@ -139,20 +144,8 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>A homeowner checks the roof, then asks what it would actually take to bring the house down</h3>
     <p>
-    Most home risk assessment works forward: "what happens to this house in a Category 3 hurricane,"
-    "what happens in a magnitude-6 earthquake" — you pick a scenario, and evaluate the damage. That's
-    useful, but it only ever tells you about the scenarios you thought to ask about. A structural
-    engineer doing a genuinely thorough safety review asks the question the other way around: "what is
-    the <em>smallest</em> combination of failures that would actually bring this house down?" That
-    question sometimes reveals something a forward checklist never would — maybe it isn't the roof or the
-    foundation individually, but one specific load-bearing beam that, if compromised, cascades into
-    everything else failing at once, even under conditions milder than either the hurricane or the
-    earthquake scenario alone. Reverse stress testing is exactly that engineer's question applied to a
-    portfolio: instead of grading survivability against scenarios you already imagined, you solve
-    backward from "what's the smallest, most plausible thing that would cause the loss I truly cannot
-    tolerate," which routinely uncovers a single hidden point of failure that a list of pre-picked
-    scenarios would never have surfaced, because nobody thought to test for it directly.
-    </p>
+    Most home safety checks work forward: "what would a Category 3 hurricane do to this house?" You only learn about the dangers you list. A structural engineer asks it the other way round: "what is the <em>smallest</em> failure that would bring this house down?" The answer may be one beam that everything else rests on, and it might give way in conditions milder than the hurricane. A reverse stress test asks that question of a portfolio.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 02</span></div>
@@ -182,95 +175,45 @@
     </div>
   </div>
   <p>
-  We'll define each of the three approaches precisely, in the order a risk team typically layers them:
-  replay what actually happened, then explore what could hypothetically happen, then solve backward from
-  the loss level that would actually matter.
+    Risk teams usually layer the three methods in this order: replay what happened, explore what could happen, then solve backward from the loss that matters.
   </p>
 
   <h3>1. Historical scenario replay</h3>
   <p>
-  Let \(w\) be the vector of current portfolio weights (or dollar exposures) across \(n\) assets or risk
-  factors, and let \(r^{\text{hist}}\) be the vector of realized returns for those same factors observed
-  during some specific past stress episode (a particular week, month, or quarter). Historical scenario
-  replay computes:
+    Let \(w\) be what you hold today: your weights, or dollar amounts, in each of \(n\) assets or risk factors. Let \(r^{\text{hist}}\) be the returns those factors actually had in a past crisis. Multiply each holding by its return and add up:
   </p>
   <div class="tl-math">\[ \text{PnL}^{\text{hist}} = w^{\top} r^{\text{hist}} = \sum_{i=1}^{n} w_i \, r_i^{\text{hist}} \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>w</code><span>today's actual portfolio weights/exposures — not the weights held during the historical episode</span></div>
-    <div class="tl-eq-chip c2"><code>r^hist</code><span>the realized returns of each factor during the chosen past shock</span></div>
-    <div class="tl-eq-chip c3"><code>w⊤r^hist</code><span>today's portfolio, marked against yesterday's shock</span></div>
-  </div>
+  
   <p>
-  The key design choice is applying <em>today's</em> weights to a <em>past</em> shock — the point isn't
-  to ask "how did this portfolio actually do in 2008" (it may not have existed then, or held completely
-  different positions), it's to ask "if that exact historical shock happened again tomorrow, starting from
-  the book I actually hold right now, what would happen." Because \(r^{\text{hist}}\) is a real, jointly
-  observed set of returns, every correlation and co-movement between factors is automatically correct —
-  you don't need to separately model how equities, credit spreads, and currencies moved together, because
-  they already did, and the history captures the true joint behavior.
+    The key choice is <em>today's</em> holdings with a <em>past</em> shock. You are not asking how the portfolio did in 2008, when it may not have existed. You are asking what would happen if that shock hit tomorrow. Because those returns were all observed together, you don't have to model how shares, credit and currencies move with each other. The history already contains it.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Historical scenario replay is asking "if that exact storm from a few years ago hit again tomorrow, but landed on the house I actually live in right now, what would happen?" You don't have to guess how the wind, rain, and flooding interacted with each other, because they really did happen together, exactly that way, once already — you're just pointing the real storm at your current house instead of the old one.</p>
-  </div>
 
   <h3>2. Hypothetical / Monte Carlo scenario stress</h3>
   <p>
-  Rather than replaying an observed episode, this approach specifies a stress <em>distribution</em> —
-  typically a shocked covariance matrix \(\Sigma^{\text{stress}}\) reflecting an assumed crisis regime
-  (a common stylized assumption: correlations across risk factors move toward 1, since diversifying
-  assets have repeatedly been observed to move together far more than usual during real crises) — and
-  draws many simulated return vectors from it:
+    Here you write down the rule for a crisis and draw many random shocks from it. The rule needs an average shock, \(\mu^{\text{stress}}\), and a covariance matrix, \(\Sigma^{\text{stress}}\), which says how big the moves are and how closely factors move together. A common choice pushes correlations towards 1, because in real crises assets that usually diversify each other have repeatedly moved together. Then draw \(N\) shocks:
   </p>
   <div class="tl-math">\[ r^{(k)} \sim \mathcal{N}(\mu^{\text{stress}}, \Sigma^{\text{stress}}), \qquad k = 1, \ldots, N \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>Σ^stress</code><span>an assumed stress-regime covariance matrix — not necessarily the ordinary one</span></div>
-    <div class="tl-eq-chip c2"><code>μ^stress</code><span>the assumed mean shock vector under the stress regime</span></div>
-    <div class="tl-eq-chip c4"><code>N</code><span>the number of Monte Carlo draws — the more, the smoother the resulting loss distribution's estimate</span></div>
-  </div>
+  
   <p>
-  Each draw \(r^{(k)}\) is combined with today's weights, \(\text{PnL}^{(k)} = w^{\top} r^{(k)}\), producing
-  a full simulated distribution of stressed outcomes rather than a single number — from which a stressed
-  VaR, CVaR, or full distribution shape can be read off. The entire exercise is only as good as
-  \(\Sigma^{\text{stress}}\) and \(\mu^{\text{stress}}\): if the assumed correlation regime or shock size
-  doesn't resemble whatever a real future crisis actually looks like, the simulated loss distribution
-  won't either, no matter how many draws \(N\) you run.
+    Apply each draw to today's holdings, \(\text{PnL}^{(k)} = w^{\top} r^{(k)}\). You get a whole range of stressed results, from which you can read a stressed VaR or CVaR. But if \(\mu^{\text{stress}}\) or \(\Sigma^{\text{stress}}\) is wrong about what a crisis looks like, the answer is wrong too, however many draws you run.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Instead of replaying one real storm, Monte Carlo stress testing is imagining thousands of made-up storms based on a rule like "in a real disaster, wind and rain tend to get much worse together than usual" — and then running the house through all of them to see how bad it could get. It's more flexible than replaying just one real storm, but it's only as trustworthy as the made-up rule you fed it; a rule that quietly assumes calmer weather than reality gives will make the house look safer than it actually is.</p>
+    <p>
+    Imagine thousands of made-up storms, built from a rule like "in a real disaster, wind and rain get worse together", and run the house through all of them. If the rule quietly assumes mild weather, the house will look safer than it is.
+  </p>
   </div>
 
   <h3>3. Reverse stress testing — solving backward</h3>
   <p>
-  Both methods above start from a scenario and compute a loss. Reverse stress testing inverts the
-  direction: start from an unacceptable loss threshold \(Y^{*}\) (e.g. the loss that would trigger
-  insolvency, breach a regulatory capital floor, or simply be judged intolerable by the risk committee),
-  and solve for the scenario, or set of scenarios, that would produce it. In the simplest single-factor
-  case, if portfolio loss is modeled as a function of a shock size \(s\) along some risk factor,
-  \(\text{Loss}(s)\), reverse stress testing solves:
+    The first two methods go from a scenario to a loss. This one goes from a loss to a scenario. Pick a loss you cannot accept, \(Y^{*}\): one that would make you insolvent, break a regulatory limit, or that the risk committee calls intolerable. Then find what causes it. In the simplest case the loss depends on one shock of size \(s\), and you solve for the size that does it:
   </p>
   <div class="tl-math">\[ s^{*} : \text{Loss}(s^{*}) = Y^{*} \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>Y*</code><span>the unacceptable loss threshold you start from — chosen by the risk committee, not derived</span></div>
-    <div class="tl-eq-chip c2"><code>s*</code><span>the shock size that would produce exactly that loss — solved for, not assumed</span></div>
-  </div>
+  
   <p>
-  With multiple risk factors, this becomes a search over the space of possible shocks for the smallest,
-  most plausible combination that reaches \(Y^{*}\) — and the practically important output isn't just
-  the number \(s^{*}\), it's <em>which combination of factor moves</em> gets there. A portfolio whose only
-  route to the unacceptable loss threshold requires several independent, large, and implausible shocks to
-  occur together is structurally safer than one where a single, modest, entirely plausible shock along
-  one specific factor gets there on its own — and the latter is exactly the hidden-concentration finding
-  the worked example below illustrates.
+    With several risk factors you search for the smallest, most plausible mix of moves that reaches \(Y^{*}\). <em>Which</em> moves get you there matters as much as how big they are. If it takes several large, unrelated shocks at once, the portfolio is fairly safe. If one modest shock is enough, you have found a hidden concentration, as in the example below.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Instead of asking "what does this storm do to my house," reverse stress testing asks "how big would a storm actually have to be to knock my house down — and what would that storm need to hit exactly?" If it turns out only a fairly ordinary gust aimed at one specific weak spot is enough, that's a much scarier and more useful finding than knowing you'd survive a hypothetical monster hurricane you were never really at risk of anyway.</p>
-  </div>
 
   <div class="tl-symbols">
     <table>
@@ -289,42 +232,23 @@
     <div class="tl-box-label">Worked example</div>
     <h3>Solving backward reveals two "different" strategies share one real risk factor</h3>
     <p>
-    A $10,000,000 book holds two positions that look diversified on paper: $6,000,000 in a short-volatility
-    equity carry strategy (Strategy A) and $4,000,000 in a high-yield credit carry strategy (Strategy B) —
-    different asset classes, different desks, different instruments. Suppose both are actually driven by
-    the same underlying latent "risk-off" factor \(s\) (a broad collapse in risk appetite), with loss
-    sensitivities \(\beta_A = 30\%\) of notional per unit of \(s\) (Strategy A's short-vol convexity makes
-    it lose disproportionately) and \(\beta_B = 15\%\) of notional per unit of \(s\) (Strategy B's credit
-    spreads widen less sharply per unit of the same shock):
-    </p>
+    A $10,000,000 book holds $6,000,000 in a short-volatility equity carry strategy (Strategy A) and $4,000,000 in a high-yield credit carry strategy (Strategy B). Different desks, different assets: it looks diversified. Now suppose one hidden factor drives both, a broad collapse in risk appetite. Call the size of that shock \(s\). For each unit of \(s\), A loses \(\beta_A = 30\%\) of its holding and B loses \(\beta_B = 15\%\):
+  </p>
     <div class="tl-math">\[
     \text{Loss}(s) = \$6\text{M} \times 0.30 \times s + \$4\text{M} \times 0.15 \times s = \$2.4\text{M} \times s
     \]</div>
     <p>
-    <strong>Forward historical scenario (\(s=1\), "a 2008-style quarter"):</strong> Loss(1) = $2.4M, or 24%
-    of the book. Viewed desk by desk, Strategy A alone loses 30% of its $6M (a survivable, well-understood
-    equity-vol drawdown) and Strategy B alone loses 15% of its $4M (a survivable credit widening) — each
-    individually looks like a manageable, ordinary bad quarter for that specific desk.
-    </p>
+    <strong>Forward test (\(s=1\), "a 2008-style quarter"):</strong> the loss is $2.4M, or 24% of the book. Desk by desk, A loses 30% of its $6M and B loses 15% of its $4M. Each looks like a bad quarter that its desk can survive.
+  </p>
     <p>
-    <strong>Reverse stress test:</strong> the risk committee sets an unacceptable-loss threshold of $5M
-    (50% of the book). Solving \(\$2.4\text{M} \times s^{*} = \$5\text{M}\) gives \(s^{*} \approx 2.08\) —
-    a shock only about twice the size of an ordinary "2008-style quarter" along the <em>same single
-    factor</em> already identified above.
-    </p>
-    <div class="tl-solid red">
-    <strong>The concentration reveal:</strong> a forward-looking review that stress-tested "equity
-    volatility spike" and "credit spread widening" as two separate scenarios, each hitting only its own
-    desk, would have reported the book as diversified — each desk survives its own shock comfortably. The
-    reverse stress test shows the book actually has only <strong>one</strong> real risk factor, not two: a
-    single, moderate risk-off shock (roughly twice an ordinary bad quarter, not an exotic or extreme one)
-    hits both desks simultaneously and takes out half the book. What looked like diversification across
-    asset classes was, underneath, concentration in a single latent factor.
-    </div>
+    <strong>Reverse test:</strong> the risk committee says a loss of $5M, 50% of the book, is unacceptable. Solve \(\$2.4\text{M} \times s^{*} = \$5\text{M}\) to get \(s^{*} \approx 2.08\). That is a shock only about twice the size of the "2008-style quarter", along the <em>same single factor</em>.
+  </p>
 
     <div class="tl-eli5">
       <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-      <p>It's like two friends who seem totally independent — one drives to work, one bikes — until you realize they both cross the same one bridge every single day. Check each of them separately and everything looks fine and diversified. Ask instead "what's the single smallest thing that could stop both of them at once," and the answer turns out to be "that one bridge closes" — a much smaller, more ordinary event than it looked like two people needed two separate disasters.</p>
+      <p>
+    Two friends seem independent: one drives to work, one cycles. Then you notice both cross the same bridge every day. Ask what single event would stop both, and the answer is "the bridge closes". Here, testing an equity shock on one desk and a credit shock on the other would have called the book diversified. The reverse test shows one risk, not two.
+  </p>
     </div>
   </div>
 
@@ -333,11 +257,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>Recompute the loss function and the reverse stress test, live</h3>
     <p>
-      Starts on the worked example's exact numbers. Edit any position size,
-      sensitivity, or shock size, and the forward loss, its share of the
-      book, and the reverse-solved shock \(s^{*}\) needed to breach a $5M
-      loss threshold all recalculate instantly.
-    </p>
+    Starts on the worked example. Change any position, sensitivity or shock size, and the loss, its share of the book and the breaking shock \(s^{*}\) for a $5M loss all update.
+  </p>
     <div class="tl-predict" data-answer="3.33" data-tol="0.2" data-unit="×">
       <div class="tl-predict-q"><strong>Predict first.</strong> The worked example breaks at \(s^{*} \approx 2.08\). Halve the short-volatility leg: Notional A from $6M down to $3M, everything else unchanged. How big a shock now reaches the $5M threshold, in multiples of an ordinary bad quarter? Lock in a guess, then type 3 into "Notional A" below to check.</div>
       <div class="tl-predict-reveal"><p><strong>About 3.33×.</strong> The loss per unit of shock falls to \(\$3\text{M} \times 0.30 + \$4\text{M} \times 0.15 = \$0.9\text{M} + \$0.6\text{M} = \$1.5\text{M}\), so \(s^{*} = 5 / 1.5 \approx 3.33\). Cutting the leg with the biggest sensitivity moved the breaking point from about two bad quarters to more than three. Now also set \(\beta_B\) to 0, as if the credit book had no link to the factor: \(s^{*}\) jumps to about 5.56.</p></div>
@@ -392,7 +313,9 @@
   </div>
 
   <div class="tl-chart">
-    <div class="tl-chart-label">Forward stress testing vs. reverse stress testing on the same loss function</div>
+    <div class="tl-chart-label">
+    Forward and reverse stress tests on the same loss line
+  </div>
     <svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Line chart with shock size on the x axis in units of an ordinary bad quarter, from zero to three, and portfolio loss in millions of dollars on the y axis, from zero to seven point five. A straight rising line shows loss equals two point four million dollars times the shock size. A blue dot marks the historical scenario at a shock of one, corresponding to a loss of two point four million dollars. A shaded band around a shock of one shows the range explored by a hypothetical Monte Carlo stress. Dashed lines mark a five million dollar unacceptable loss threshold intersecting the line at a shock of about two point zero eight, the result of solving backward in a reverse stress test.">
       <line x1="60" y1="260" x2="620" y2="260" style="stroke:var(--border);stroke-width:1"></line>
       <line x1="60" y1="260" x2="60" y2="30" style="stroke:var(--border);stroke-width:1"></line>
@@ -418,11 +341,8 @@
       <span><i style="background:var(--red)"></i>Reverse stress test (solved backward)</span>
     </div>
     <div class="tl-chart-caption">
-    The forward approaches pick a shock size (a specific historical quarter, or a simulated range) and
-    read the loss off the line. The reverse stress test starts at the loss threshold that actually
-    matters ($5M) and reads the required shock size back off the same line (\(s^{*}\approx 2.08\)) — the
-    identical relationship, used in the opposite direction.
-    </div>
+    A forward test picks a shock size, one past quarter or a simulated range, and reads the loss off the line. A reverse test starts at the $5M loss and reads the shock back off the same line (\(s^{*}\approx 2.08\)).
+  </div>
   </div>
 
   <div class="tl-box scenario">
@@ -430,22 +350,8 @@
     <div class="tl-box-label">Real-world trading scenario</div>
     <h3>Stress-testing an EM local-rates carry book ahead of an FOMC decision</h3>
     <p>
-    A macro fund holds a book of emerging-market local-rates carry positions across several currencies,
-    funded in dollars, ahead of a Federal Reserve policy decision that markets consider a genuine
-    two-way risk event. The risk team layers all three techniques rather than picking just one. First, a
-    historical scenario replay applies the actual realized cross-asset return pattern from a well-known
-    past episode of sudden EM stress (a taper-tantrum-style repricing) to today's current book, producing
-    a concrete, internally consistent P&amp;L estimate built from real historical co-movements. Second, a
-    Monte Carlo overlay stresses the same book under a hypothetical "correlations go to 1" regime — since
-    the historical episode, however severe, is still only one specific realized path, and the team wants
-    to see the range of outcomes if the various EM currencies sell off in a more uniformly correlated way
-    than they did historically, capturing scenarios the single historical path might understate. Finally,
-    a reverse stress test asks the sharper question directly: what size of dollar-funding-cost shock,
-    combined with what size of EM currency move, would be required to breach the fund's actual capital
-    floor? Solving backward reveals whether the book's real vulnerability is the currency exposure everyone
-    is already watching, or the funding-cost sensitivity that's easy to overlook because it doesn't
-    show up as a headline "EM risk" line item on the standard risk report.
-    </p>
+    A macro fund holds carry positions in emerging-market (EM) local rates across several currencies, funded in dollars, going into a Federal Reserve decision that could go either way. The risk team uses all three methods. First, they replay a past episode of sudden EM stress, like the taper tantrum, on today's book. Second, because that is only one path, they simulate a "correlations go to 1" version in which all the EM currencies fall together more than they did then. Third, they ask what mix of higher dollar funding costs and EM currency losses would breach the fund's capital floor. The answer shows whether the real weak spot is the currency risk everyone is watching, or the funding cost that has no "EM risk" line on the standard report.
+  </p>
   </div>
 
   <!-- WB:stress_testing_scenario_analysis:START -->
@@ -461,34 +367,17 @@
     <div class="tl-story-label">It actually happened</div>
     <h3>A stress buffer sized to history meets a move that history hadn't produced</h3>
     <p>
-      Many UK defined-benefit pension schemes hedged their long-dated liabilities through
-      <strong>liability-driven investment (LDI)</strong> funds. Those funds held gilts and used leverage, through
-      gilt repo and interest-rate swaps, to get more hedge per pound of the scheme's money. The structure works as
-      long as yields drift. If long yields rise sharply, the hedges lose value and the funds have to post
-      collateral quickly. Each fund kept a <strong>collateral buffer</strong> for this, sized to cover a yield rise
-      of a chosen size.
-    </p>
+    Many UK defined-benefit pension schemes hedged their long-dated liabilities through <strong>liability-driven investment (LDI)</strong> funds. Those funds held gilts (UK government bonds) and used leverage, through gilt repo and interest-rate swaps, to get more hedge per pound. If long yields rise sharply, the hedges lose value and the funds must post collateral quickly. Each fund kept a <strong>collateral buffer</strong> for this, sized to cover a yield rise of a chosen size.
+  </p>
     <p>
-      On 23 September 2022 the UK government's "mini-budget" announced large tax cuts without saying how they
-      would be paid for. Investors demanded far more to hold long gilts, and long-dated yields rose over a few days
-      by more, and faster, than anything the funds' buffers had been set for. The Bank of England said afterwards
-      that the move went beyond what LDI funds had been prepared for. The collateral calls came in. To meet them,
-      funds and schemes sold gilts into a market with few buyers, which pushed yields up again and set off the next
-      round of calls.
-    </p>
+    On 23 September 2022 the UK government's "mini-budget" announced large tax cuts without saying how they would be paid for. Over a few days long-dated yields rose further and faster than anything the buffers had been set for. The Bank of England said afterwards that the move went beyond what LDI funds had been prepared for. To meet collateral calls, funds and schemes sold gilts into a market with few buyers. That pushed yields up again and set off the next round of calls.
+  </p>
     <p>
-      On 28 September the Bank of England stepped in with temporary purchases of long-dated gilts, explicitly to
-      protect financial stability rather than as monetary policy, and ended them on 14 October. Within weeks the
-      Chancellor had been replaced and the Prime Minister had resigned. UK authorities then set a higher minimum level
-      of resilience for LDI funds.
-    </p>
+    On 28 September the Bank of England stepped in with temporary purchases of long-dated gilts, to protect financial stability and not as monetary policy. It ended them on 14 October. Within weeks the Chancellor had been replaced and the Prime Minister had resigned. UK authorities then set a higher minimum level of resilience for LDI funds.
+  </p>
     <p style="margin-bottom:0">
-      In this lesson's terms, the buffer was a forward stress test. Pick a shock size \(s\) from the history of
-      gilt moves, check that \(\text{Loss}(s)\) fits inside the buffer, and stop. A reverse stress test asks the
-      question the other way round: what yield rise \(s^{*}\) uses up the buffer, and who else is forced to sell
-      gilts at the same moment? The answer would have been a move outside history. That is exactly the kind of
-      answer the last pitfall in Section 04 warns against dismissing as "too unlikely."
-    </p>
+    In this lesson's terms, the buffer was a forward stress test: pick a shock \(s\) from past gilt moves, check that \(\text{Loss}(s)\) fits inside the buffer, and stop. A reverse test would have asked what yield rise \(s^{*}\) uses up the buffer, and who else is forced to sell gilts at the same moment. The answer would have been a move outside history, exactly the kind that the last pitfall in Section 04 warns against dismissing as "too unlikely".
+  </p>
   </div>
 
   <div class="tl-chain">
@@ -503,18 +392,12 @@
     <div class="tl-chain-link end"><b>Bank of England</b>Forced to buy long gilts (28 Sept) to break the loop</div>
   </div>
   <p>
-    The link marked ★ is this lesson's concept. The buffer was set by choosing \(s\) from history and reading off
-    \(\text{Loss}(s)\). Solving backward for \(s^{*}\) is the reverse test that would have asked how close the edge
-    really was.
+    The link marked ★ is this lesson's concept.
   </p>
 
   <h3>Where the textbook version breaks</h3>
   <p>
-    The replay formula \(w^{\top} r^{\text{hist}}\) holds today's weights \(w\) fixed and treats the shock as
-    something that happens <em>to</em> the book from outside. In September 2022 neither held. The funds' forced
-    gilt sales were part of the yield move itself, so the shock fed on the positions being stressed, and
-    \(\text{Loss}(s)\) steepened as \(s\) grew instead of staying a straight line. The size of \(s\) had also been
-    anchored to the largest moves in the record, and the record was beaten.
+    The replay formula \(w^{\top} r^{\text{hist}}\) holds your positions fixed and treats the shock as something that happens <em>to</em> you from outside. In September 2022 neither was true. The funds' own forced selling was part of the yield move, so \(\text{Loss}(s)\) got steeper as \(s\) grew and was no longer a straight line. The size of \(s\) had also been tied to the largest moves on record, and the record was beaten.
   </p>
 
   <!-- DESK:START -->
@@ -534,34 +417,17 @@
   <h2>How practitioners actually use this</h2>
   <ul>
     <li>
-    <strong>Regulatory stress testing programs combine all three.</strong> Post-crisis supervisory
-    frameworks (the Basel Committee's stress-testing principles, and national programs like the Federal
-    Reserve's Comprehensive Capital Analysis and Review, CCAR) typically require both historical/
-    hypothetical scenario stress testing <em>and</em>, in some jurisdictions, an explicit reverse
-    stress-testing exercise — the UK's Financial Services Authority made reverse stress testing a formal
-    requirement for regulated firms starting in 2009, specifically because forward-only scenario testing
-    had repeatedly missed the actual channel that broke firms during the 2008 crisis.
-    </li>
+    <strong>Regulators ask for it.</strong> Frameworks such as the Basel Committee's principles and the Federal Reserve's Comprehensive Capital Analysis and Review (CCAR) typically require historical and hypothetical scenarios, and some countries add a reverse test. The UK's Financial Services Authority made reverse stress testing a formal requirement in 2009, because forward-only tests had missed what actually broke firms in the 2008 crisis.
+  </li>
     <li>
-    <strong>Reverse stress tests are run at the "business model survival" level, not just a trading
-    book.</strong> A full reverse stress test for a firm often asks a broader question than "what shock
-    breaks this specific portfolio" — it asks what combination of events would render the firm's entire
-    business model unviable, which can surface risks (funding withdrawal, reputational contagion) that a
-    single trading book's stress test would never capture.
-    </li>
+    <strong>Firms run it on the whole business.</strong> The question becomes which events would make the business model unworkable. That can surface risks, such as lenders pulling funding or damage to reputation, that no single trading book would show.
+  </li>
     <li>
-    <strong>Historical replay and Monte Carlo stress are triangulated against each other, not chosen
-    exclusively.</strong> A risk team that only runs historical replays is implicitly betting the next
-    crisis resembles a past one; a team that only runs Monte Carlo stress is implicitly betting its
-    assumed stress distribution is realistic. Serious practitioners report both, and treat a large gap
-    between them as itself informative about model uncertainty.
-    </li>
+    <strong>Replay and simulation are used together.</strong> Only replaying history bets that the next crisis looks like a past one. Only simulating bets that your assumptions are realistic. A large gap between the two tells you how unsure your models are.
+  </li>
     <li>
-    <strong>Reverse stress test results feed directly into risk-limit design.</strong> Once a reverse
-    stress test identifies the specific factor combination that produces an unacceptable loss, the most
-    direct action is often a position or concentration limit targeted at exactly that factor — a much
-    more surgical response than an across-the-board size reduction.
-    </li>
+    <strong>Results feed risk limits.</strong> Once you know which factor breaks the book, you can limit that factor instead of cutting everything.
+  </li>
   </ul>
 
   <div class="tl-box pitfall">
@@ -570,34 +436,17 @@
     <h3>Ways stress testing gets over-trusted or misapplied</h3>
     <ul>
       <li>
-      <strong>Treating historical replay as covering "the crash" in general.</strong> The honest caveat
-      stated plainly: historical scenarios are anchored to what already happened, and the next crisis
-      rarely repeats the last one's exact shape — a different set of assets, a different trigger, a
-      different correlation pattern. A portfolio that would have survived 2008 comfortably is not
-      thereby shown to survive whatever specific shape the next crisis actually takes.
-      </li>
+    <strong>Thinking a replay covers "the crash" in general.</strong> The next crisis will probably have a different trigger, different assets and different correlations. Surviving a replayed 2008 does not show you would survive it.
+  </li>
       <li>
-      <strong>Trusting a Monte Carlo stress result without interrogating its assumptions.</strong> A
-      simulated stress distribution is only as good as \(\Sigma^{\text{stress}}\) and
-      \(\mu^{\text{stress}}\) — if the assumed correlation regime understates how far correlations
-      actually move in a real crisis, or the assumed shock size is too small, the simulated loss
-      distribution will look reassuring for entirely the wrong reason: not because the portfolio is
-      genuinely safe, but because the stress wasn't stressed enough.
-      </li>
+    <strong>Trusting a simulation without checking its inputs.</strong> If \(\Sigma^{\text{stress}}\) understates how far correlations move, or \(\mu^{\text{stress}}\) is too small, the result looks reassuring only because the stress was too mild.
+  </li>
       <li>
-      <strong>Running a reverse stress test and stopping at the number, not the "how."</strong> The
-      valuable output of a reverse stress test isn't the shock size \(s^{*}\) alone — it's the specific
-      combination of factor moves that gets there, which is where hidden concentration risk actually
-      shows up. A report that states "a 2.1x shock breaches our capital floor" without identifying which
-      factor combination that shock corresponds to has skipped the useful half of the exercise.
-      </li>
+    <strong>Stopping at the number.</strong> "A 2.1x shock breaches our capital floor" is half an answer. The useful half is which combination of factor moves gets there, because that is where hidden concentration shows up.
+  </li>
       <li>
-      <strong>Assuming a plausible-sounding scenario is automatically a probable one, or vice versa.</strong>
-      Reverse stress testing deliberately asks for the smallest, most plausible route to a bad outcome —
-      but "smallest and most plausible" is a judgment call, not something the math alone determines.
-      A risk team that dismisses the identified scenario as "too unlikely to worry about" has, in effect,
-      talked itself out of the exact finding the exercise was designed to surface.
-      </li>
+    <strong>Dismissing the answer as "too unlikely".</strong> Which route to the loss is the most plausible is a judgement, not something the maths decides. A team that waves the scenario away has thrown out the very thing the test was built to find.
+  </li>
     </ul>
   </div>
 
@@ -618,13 +467,27 @@
   <div class="tl-section-mark"><span>Section 05</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Historical scenario replay is internally consistent.</strong> Because it uses a real jointly-observed shock, every correlation between factors is automatically correct — no separate modeling assumption needed.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Monte Carlo scenario stress explores what hasn't happened yet.</strong> A shocked covariance regime (e.g. "correlations go to 1") can cover scenarios no historical episode has actually produced.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Reverse stress testing solves backward from an unacceptable loss.</strong> It routinely surfaces hidden concentration — the worked example's two "different" strategies sharing one real risk factor is the textbook illustration.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Historical scenarios are anchored to the past, honestly.</strong> The next crisis rarely repeats the last one's exact shape — surviving a replayed 2008 is not evidence of surviving whatever comes next.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Monte Carlo stress is only as good as its assumptions.</strong> An understated stress correlation or shock size produces a reassuring number for the wrong reason.</span></div>
-    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>A buffer sized to history fails on the move history hasn't produced, and forced selling makes the shock feed on itself.</strong> UK LDI, September 2022.<!-- DESK:START --> Reading history forward does not help either: analogue weeks were right 75% of the time on the S&amp;P against an unconditional 76% (<code>analogue-weeks</code>, NULL).<!-- DESK:END --></span></div>
-    <!-- DESK:START --><div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>Only the replay is built in this repo.</strong> The Book Stress page replays crisis windows; no hypothetical or reverse stress test exists here, and none has been validated on this project's actual portfolios.</span></div><!-- DESK:END -->
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Historical replay uses moves that really happened together.</strong> You don't have to assume any correlations.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Monte Carlo stress explores what hasn't happened yet,</strong> for example "correlations go to 1".</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>A reverse stress test starts from the loss you cannot accept.</strong> In the example it showed that two "different" strategies were one risk.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Replays are tied to the past.</strong> Surviving 2008 again is not proof you would survive the next crisis.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>A simulation is only as good as its assumptions.</strong> Too mild a stress gives a reassuring number for the wrong reason.</span>
+  </div>
+    <div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>A buffer sized to history fails on a move history hasn't produced, and forced selling makes the shock feed on itself.</strong> UK LDI, September 2022.<!-- DESK:START --> Reading history forward does not help either: analogue weeks were right 75% of the time on the S&amp;P against an unconditional 76% (<code>analogue-weeks</code>, NULL).<!-- DESK:END --></span>
+  </div>
+    <!-- DESK:START --><div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>Only the replay is built in this repo.</strong> The Book Stress page replays crisis windows. No hypothetical or reverse stress test exists here, and none has been validated on this project's actual portfolios.</span>
+  </div><!-- DESK:END -->
   </div>
 
   <div class="tl-section-mark"><span>Section 06</span></div>
@@ -632,75 +495,55 @@
   <details class="tl-quiz">
     <summary>Q1. In a historical scenario replay, why do you apply today's portfolio weights to a past shock, rather than looking at how the portfolio actually performed back when the shock originally occurred?</summary>
     <div class="tl-answer">
-    The goal is to answer "if that exact historical shock happened again tomorrow, what would happen to
-    the book I actually hold right now" — not "how did some past version of the book do." The portfolio
-    you hold today may not have existed during the original episode, or may have held entirely different
-    positions; applying the historical returns to today's weights isolates the question of interest
-    (today's exposure to a real, jointly-observed shock pattern) from how the book happened to be
-    positioned at the time.
-    </div>
+    You want to know what that shock would do to the book you hold right now. Today's portfolio may not have existed back then, or may have held something quite different. Using today's weights tests your present exposure against a real set of moves that happened together.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. Why does "correlations go to 1" show up so often as an assumption in hypothetical/Monte Carlo stress scenarios?</summary>
     <div class="tl-answer">
-    It reflects a widely observed pattern in real crises: assets that normally diversify each other
-    (different asset classes, different geographies) have repeatedly been seen to move together far more
-    strongly than their ordinary-times correlation would suggest, once a broad enough risk-off shock hits.
-    Assuming correlations move toward 1 under stress is a way of building that empirically-motivated
-    pattern into a hypothetical scenario, rather than relying on ordinary-times correlations that likely
-    understate how a real crisis would actually behave.
-    </div>
+    In real crises, assets that normally diversify each other have repeatedly moved together far more than usual. Pushing correlations towards 1 builds that pattern into the scenario. Using calm-period correlations would probably make a crisis look milder than it is.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. What question does a reverse stress test ask that a forward scenario test does not?</summary>
     <div class="tl-answer">
-    A forward scenario test picks a scenario and asks "what's my loss under this." A reverse stress test
-    starts from an unacceptable loss threshold and asks "what scenario, or combination of factor moves,
-    would actually produce this loss" — solving backward from the outcome to the cause, rather than
-    forward from an assumed cause to its outcome.
-    </div>
+    A forward test picks a scenario and asks what you would lose. A reverse test picks the loss you cannot accept and asks which scenario, or mix of factor moves, would cause it.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. In the worked example, why did the two desks look diversified under forward scenario testing but not under the reverse stress test?</summary>
     <div class="tl-answer">
-    Forward testing evaluated each desk's own historical-style shock in isolation — equity volatility
-    hitting Strategy A, credit spreads widening for Strategy B — and each desk survived its own shock
-    comfortably, which looked like diversification. The reverse stress test instead solved for the
-    smallest shock along the single underlying risk-off factor that both strategies actually share, and
-    found that a moderate move in that one factor (not two separate large shocks) was enough to reach the
-    unacceptable loss threshold on both desks simultaneously — revealing that the apparent diversification
-    was actually concentration in one latent factor.
-    </div>
+    The forward tests hit each desk with its own shock, one at a time, and each desk survived. The reverse test looked for the smallest shock along the risk-off factor that both share. One moderate move in it, about 2.08 times the "2008-style quarter", was enough to lose $5M across both. The diversification was only on the surface.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. Why is it a mistake to stop a reverse stress test at the shock-size number \(s^{*}\) without reporting which factor combination produces it?</summary>
     <div class="tl-answer">
-    The number \(s^{*}\) alone only tells you "how big" a shock is required — the actionable insight is
-    "what kind" of shock it is, i.e. which specific factor or combination of factors gets there. That's
-    where hidden concentration risk is actually identified, and it's what a risk limit or hedge would
-    need to be targeted at. Reporting only the magnitude and skipping the composition discards the part
-    of the exercise that makes it useful.
-    </div>
+    The size only tells you how big the shock must be. The combination tells you what kind of shock it is, which is where hidden concentration shows up and what a limit or hedge should target.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q6. State the honest caveat that applies to both historical replay and Monte Carlo scenario stress, in your own words.</summary>
     <div class="tl-answer">
-    Historical replay is anchored to what has already happened — it can't capture a future crisis that
-    unfolds along a genuinely different path than any observed one, and the next crisis rarely repeats
-    the last one's exact shape. Monte Carlo scenario stress can explore hypothetical regimes never
-    directly observed, but its output is entirely dependent on the assumed correlation/distribution
-    inputs — if those assumptions understate how extreme or how correlated a real future shock could be,
-    the simulated result will look reassuring for the wrong reason.
-    </div>
+    A replay is tied to what has already happened, and the next crisis rarely has the same shape. A simulation can go beyond history, but its result depends on the correlations and shock sizes you assume. If those are too mild, the result looks safe for the wrong reason.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Basel Committee on Banking Supervision, "Principles for Sound Stress Testing Practices and Supervision," Bank for International Settlements, May 2009 — the post-crisis supervisory framework establishing stress testing as a core risk-management discipline, including guidance on scenario design.</li>
-    <li>UK Financial Services Authority, "Stress and Scenario Testing," Policy Statement PS09/20, December 2009 — introduced a formal reverse stress-testing requirement for UK-regulated firms, explicitly motivated by forward-only scenario testing having missed key failure channels in the 2008 crisis.</li>
-    <li>Board of Governors of the Federal Reserve System, Comprehensive Capital Analysis and Review (CCAR) program documentation — a real-world supervisory stress-testing regime combining historical and hypothetical scenario design for large US banks.</li>
-    <li>See also <a href="extreme-value-theory.html">Extreme Value Theory &amp; Tail Risk</a> for the tail-modeling machinery underlying how severe a hypothetical scenario's shock size should plausibly be assumed to be, and <a href="coherent-risk-measures.html">Coherent Risk Measures</a> for how the resulting stressed loss distribution should be summarized honestly.</li>
+    <li>
+    Basel Committee on Banking Supervision, "Principles for Sound Stress Testing Practices and Supervision," Bank for International Settlements, May 2009: the post-crisis framework for supervisors and banks.
+  </li>
+    <li>
+    UK Financial Services Authority, "Stress and Scenario Testing," Policy Statement PS09/20, December 2009: introduced the UK's formal reverse stress-testing requirement.
+  </li>
+    <li>
+    Board of Governors of the Federal Reserve System, Comprehensive Capital Analysis and Review (CCAR) program documentation: a working supervisory stress-testing regime for large US banks.
+  </li>
+    <li>
+    See also <a href="extreme-value-theory.html">Extreme Value Theory &amp; Tail Risk</a> for how severe a hypothetical shock should be, and <a href="coherent-risk-measures.html">Coherent Risk Measures</a> for how to summarise the stressed losses.
+  </li>
   </ul>
   </details>
 

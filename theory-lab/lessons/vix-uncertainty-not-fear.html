@@ -23,17 +23,19 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">How Markets Talk to Each Other · Lesson 3 of 5</div>
   <h1 class="tl-title">The VIX Is an Uncertainty Index, Not a Fear Gauge</h1>
-  <p class="tl-dek">The VIX is a price, not a mood. It's built from puts <em>and</em> calls, it measures how big the next month's moves are expected to be, and on its own it says nothing about which way they'll go. Read it as a size, convert it into points, and you'll stop being fooled by the nickname.</p>
+  <p class="tl-dek">
+    The VIX is a price, not a mood. It is built from puts <em>and</em> calls. It measures how big the next month's moves are expected to be, and on its own it says nothing about which way they will go.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT — explained here<!-- DESK:START -->; desk verdicts quoted where tested<!-- DESK:END --></span>
-    <span>~22 min read</span>
+    <span>~18 min read</span>
     <span>Prereqs: Vega &amp; the Volatility Surface (helpful, not required)</span>
   </div>
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
   <div class="tl-callout">
-    <strong>Prefer pictures to prose?</strong> Try the <a href="vix-uncertainty-not-fear-micro.html">Visual Guide</a> — the same ground covered here, broken into short interactive slides.
+    <strong>Prefer pictures?</strong> The <a href="vix-uncertainty-not-fear-micro.html">Visual Guide</a> covers the same ground in short interactive slides.
   </div>
   <!-- CLASS:START -->
   <div class="tl-callout tl-class-callout">
@@ -43,11 +45,21 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li><strong>What it is:</strong> the VIX is the 30-day implied volatility of the S&amp;P 500, computed from the prices of a whole strip of out-of-the-money puts <em>and</em> calls — a variance-swap-style number: the square root of the market's expected variance, times 100.</li>
-      <li><strong>How to read it:</strong> divide by \(\sqrt{12}\) for a one-month, one-standard-deviation move. A VIX of 20 ≈ ±5.8% over the next month; divide by about 16 for a day (≈ ±1.25%).</li>
-      <li><strong>Why "fear gauge" misleads:</strong> it prices uncertainty in <em>both</em> directions. It usually rises when stocks fall only because people pay up for crash protection — it can, and sometimes does, rise in a rally.</li>
-      <li><strong>The shape matters:</strong> normally the VIX sits below the 3-month VIX3M (contango). When the 30-day climbs above it (backwardation), near-term uncertainty is being priced above the longer horizon<!-- DESK:START --> — and this desk found the following week runs <em>wider</em><!-- DESK:END -->.</li>
-      <!-- DESK:START --><li><strong>The desk's verdicts are all about size:</strong> <code>vix-inversion</code> and <code>iv-over-rv-wider</code> are validated <em>range</em> findings; <code>mv-vixterm-range</code> was banked as one but is too small to tell on its 2026-11-28 re-run (SPX500 +0.337 [+0.001, +0.726] on 10 firings); <code>fear-gold</code> — "fear buys gold" — is <strong>underpowered</strong> after a 2026-11-28 re-run. Vol tells you about size, never sign.</li><!-- DESK:END -->
+      <li>
+    <strong>What it is:</strong> the 30-day implied volatility of the S&amp;P 500, taken from the prices of many out-of-the-money puts <em>and</em> calls.
+  </li>
+      <li>
+    <strong>How to read it:</strong> divide by \(\sqrt{12}\) for a one-month, one-standard-deviation move. A VIX of 20 means about ±5.8%. Divide by about 16 for a day (about ±1.25%).
+  </li>
+      <li>
+    <strong>Why "fear gauge" misleads:</strong> it prices moves in <em>both</em> directions. It usually rises when stocks fall because people pay up for crash protection, but it can rise in a rally too.
+  </li>
+      <li>
+    <strong>The shape matters:</strong> normally the VIX sits below the 3-month VIX3M (contango). When it climbs above (backwardation), the near term is priced as the more uncertain<!-- DESK:START -->, and this desk found the following week runs <em>wider</em><!-- DESK:END -->.
+  </li>
+      <!-- DESK:START --><li>
+    <strong>What our tests say:</strong> <code>vix-inversion</code> and <code>iv-over-rv-wider</code> are validated <em>range</em> findings. <code>mv-vixterm-range</code> and <code>fear-gold</code> ("fear buys gold") are too small to tell on their 2026-11-28 re-runs. None gives a direction.
+  </li><!-- DESK:END -->
     </ul>
   </div>
 
@@ -110,27 +122,10 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    The VIX is printed on almost every market screen, and nearly every
-    headline calls it "Wall Street's fear gauge". The nickname is old — it
-    comes from an academic paper literally titled <em>The Investor Fear
-    Gauge</em> — and it's stuck because the VIX usually jumps on days stocks
-    fall. But the nickname smuggles in a claim the number itself doesn't
-    make: that a high VIX tells you the market is about to go <em>down</em>.
+    Nearly every headline calls the VIX "Wall Street's fear gauge". The nickname comes from an academic paper titled <em>The Investor Fear Gauge</em>, and it stuck because the VIX usually jumps on days stocks fall. But it suggests something the number does not say: that a high VIX means the market is about to go <em>down</em>.
   </p>
   <p>
-    It doesn't. The VIX is a price for <em>movement</em>. It tells you how
-    large the market collectively expects the next 30 days of S&amp;P 500
-    moves to be, measured from what people are paying for options on both
-    sides. That makes it one of the most useful numbers on the board — a
-    direct read of expected <em>range</em> — as long as you read it as a
-    size and not a direction. This lesson is the third of five in
-    <strong>How Markets Talk to Each Other</strong>: lesson 1 traced how
-    <a href="domino-chain-cross-asset.html">one shock dominoes across the
-    board</a>, lesson 2 covered <a href="investor-mood-forced-selling.html">mood
-    and forced selling</a>, and here we take the options market's own
-    question — <em>how uncertain is everyone?</em> — and answer it properly.
-    The <a href="four-markets-four-questions.html">capstone</a> then puts all
-    four markets' questions side by side.
+    The VIX is a price for <em>movement</em>: how large the options market expects the next 30 days of S&amp;P 500 moves to be. This is the third of five lessons in <strong>How Markets Talk to Each Other</strong>. Lesson 1 traced how <a href="domino-chain-cross-asset.html">one shock dominoes across the board</a>, and lesson 2 covered <a href="investor-mood-forced-selling.html">mood and forced selling</a>. The <a href="four-markets-four-questions.html">capstone</a> puts all four markets' questions side by side.
   </p>
 
   <div class="tl-box intuition">
@@ -138,25 +133,18 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>A weather forecast for wind speed, not wind direction</h3>
     <p>
-      Think of the VIX as a forecast of how hard the wind will blow over the
-      next month — not which way. A storm warning tells you to tie things
-      down; it doesn't tell you whether the gusts will come from the north or
-      the south. Options buyers pay for protection against big moves, and the
-      more they pay, the stronger the wind the market is bracing for.
-    </p>
+    Think of the VIX as a forecast of how hard the wind will blow over the next month. A storm warning tells you to tie things down. It does not tell you whether the gusts will come from the north or the south.
+  </p>
     <p style="margin-bottom:0">
-      The reason it <em>usually</em> spikes on down days is human, not
-      mathematical: people are far more eager to insure against a crash than
-      against a melt-up, so the demand for downside protection is what
-      normally drives the price. But the forecast itself is symmetric. When
-      enough people want to bet on, or protect against, a big move
-      <em>up</em>, the VIX rises too.
-    </p>
+    It <em>usually</em> jumps on down days because people are far keener to insure against a crash than against a sharp rise. When enough people want to bet on, or protect against, a big move <em>up</em>, the VIX rises too.
+  </p>
   </div>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Imagine a bouncy-castle shop. When lots of people think tomorrow might be a really bumpy day, they all rush to buy bouncy castles and the price goes up. The VIX is just the price of bouncy castles. A high price tells you everyone expects a bumpy ride — it doesn't tell you whether they'll bounce up or fall down.</p>
+    <p>
+    Lots of people think tomorrow will be a bumpy day, so they all rush to buy bouncy castles and the price goes up. The VIX is the price of bouncy castles. A high price says everyone expects a bumpy ride. It doesn't say whether they will bounce up or fall down.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 02</span></div>
@@ -187,84 +175,38 @@
     </div>
   </div>
   <p>
-    Four steps: what the VIX actually computes, how to turn it into an
-    expected move, why it can rise in a rally, and how its term structure and
-    its gap to realised volatility add information the level alone doesn't.
+    The build-up above is the whole calculation. The rest of this section fills in where the variance comes from, how to use the number, and what else to compare it with.
   </p>
 
   <h3>1. What the VIX computes: expected variance, from a strip of options</h3>
   <p>
-    The VIX is not the implied volatility of one option. Since 2003 it has
-    been built "model-free" from the prices of a wide strip of out-of-the-money
-    S&amp;P 500 index options — puts below the forward price, calls above it —
-    at the two expiries that bracket 30 days, then interpolated to exactly 30
-    days. For each expiry the published formula is:
+    The VIX is not the implied volatility of one option. Since 2003 it has used a wide strip of out-of-the-money S&amp;P 500 index options: puts below the forward price and calls above it. It takes the two expiries either side of 30 days and blends them to exactly 30. For each expiry the published formula is:
   </p>
   <div class="tl-math">
     \[ \sigma^2 = \frac{2}{T}\sum_i \frac{\Delta K_i}{K_i^2}\, e^{RT}\, Q(K_i) \;-\; \frac{1}{T}\left(\frac{F}{K_0}-1\right)^2 \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>Q(Kᵢ)</code><span>the mid price of the out-of-the-money option at strike Kᵢ — a put below K₀, a call above it</span></div>
-    <div class="tl-eq-chip c2"><code>ΔKᵢ / Kᵢ²</code><span>each strike's weight: the strike spacing, divided by the strike squared — so low-strike puts count for more per dollar</span></div>
-    <div class="tl-eq-chip c3"><code>2/T · e^{RT}</code><span>scaling to an annual variance, and carrying the option prices forward at the risk-free rate</span></div>
-    <div class="tl-eq-chip c4"><code>(F/K₀ − 1)²/T</code><span>a small correction because K₀, the first strike below the forward F, isn't exactly at the forward</span></div>
-  </div>
+  
   <p>
-    Read the first term carefully. It is a weighted sum of option prices, and
-    every out-of-the-money option on <em>both sides</em> of the forward is in
-    it. This is the same replication behind a variance swap — the sum is the
-    price of a portfolio whose payoff tracks realised variance (see
-    <a href="institutional-breeden-litzenberger-variance-swaps.html">Breeden-Litzenberger
-    &amp; Variance Swaps</a> for the derivation). The two expiries' variances
-    are interpolated to 30 days, and then:
-  </p>
-  <div class="tl-math">
-    \[ \text{VIX} = 100 \times \sqrt{\sigma^2_{30\text{-day}}} \]
-  </div>
-  <div class="tl-formula-parts">
-    <div class="tl-fp blue"><div class="tl-fp-term">σ²₃₀</div><div class="tl-fp-name">Expected variance</div><div class="tl-fp-desc">The market's price for the next 30 days of squared moves, annualised</div></div>
-    <div class="tl-fp amber"><div class="tl-fp-term">√</div><div class="tl-fp-name">Back to volatility</div><div class="tl-fp-desc">Square root turns variance into a standard deviation</div></div>
-    <div class="tl-fp purple"><div class="tl-fp-term">× 100</div><div class="tl-fp-name">Quote in points</div><div class="tl-fp-desc">0.20 annual vol is printed as "VIX 20"</div></div>
-  </div>
-  <p>
-    Nothing in that construction knows which way the market will go. A
-    put is in the sum; so is a call. The VIX is the market's price for the
-    <em>size</em> of moves — squared, so up-moves and down-moves count the
-    same.
+    The first term adds up option prices \(Q(K_i)\) from <em>both sides</em> of the forward. Dividing by \(K_i^2\) gives low strikes more weight. The second term is a small correction because \(K_0\) is not exactly at the forward. The same sum prices a variance swap (see <a href="institutional-breeden-litzenberger-variance-swaps.html">Breeden-Litzenberger &amp; Variance Swaps</a> for the derivation).
   </p>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>To work out the VIX, you look at the price of lots of "insurance tickets" — some pay out if the market falls a lot, some pay out if it rises a lot. You add up what they all cost, and that total tells you how wild everyone thinks the next month will be. Both kinds of ticket go in the pile, so the answer can't tell you which way.</p>
-  </div>
+  <p>
+    Nothing here knows which way the market will go. Puts and calls are both in the sum, and the moves are squared, so up and down count the same.
+  </p>
 
   <h3>2. From a VIX number to an expected move</h3>
   <p>
-    Because the VIX is an annualised standard deviation in percent, you scale
-    it to any horizon with the square root of time (the same \(\sqrt{t}\) rule
-    that drives every random-walk model):
+    The VIX is an annual figure in percent. To scale it down, divide by \(\sqrt{12}\) for a month, \(\sqrt{52}\) for a week or \(\sqrt{252}\) for a trading day. As \(\sqrt{252}\) is about 16, traders call the last one the "rule of 16".
   </p>
-  <div class="tl-math">
-    \[ \sigma_{h} \approx \frac{\text{VIX}}{100}\times\sqrt{h} \qquad\Rightarrow\qquad \sigma_{\text{1m}}\approx\frac{\text{VIX}}{\sqrt{12}},\;\; \sigma_{\text{1w}}\approx\frac{\text{VIX}}{\sqrt{52}},\;\; \sigma_{\text{1d}}\approx\frac{\text{VIX}}{\sqrt{252}}\approx\frac{\text{VIX}}{16} \]
-  </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>σₕ</code><span>the one-standard-deviation move over horizon h, in % of the index</span></div>
-    <div class="tl-eq-chip c2"><code>h</code><span>the horizon as a fraction of a year — 1/12 for a month, 1/52 for a week, 1/252 for a trading day</span></div>
-    <div class="tl-eq-chip c3"><code>√252 ≈ 16</code><span>the trader's "rule of 16": divide the VIX by 16 for a one-day move</span></div>
-  </div>
+
   <p>
-    So a VIX of 20 means a one-month 1σ move of about 20/√12 ≈ <strong>5.8%</strong>.
-    Under a normal approximation, roughly two months in three should land
-    inside ±5.8%, and about one in twenty outside ±11.5%. Real returns are
-    fatter-tailed than a bell curve and the VIX is a <em>risk-neutral</em>
-    price that typically includes an insurance premium, so treat these as an
-    order-of-magnitude guide, not a probability promise. (The VIX itself is
-    defined on 30 <em>calendar</em> days; dividing by √12, √52 or √252 is the
-    standard trader shorthand, and the differences are small.)
+    So a VIX of 20 means a one-month 1σ move of about <strong>5.8%</strong>. If moves followed a bell curve, roughly two months in three would land inside ±5.8% and about one in twenty outside ±11.5%. Treat that as a rough guide. Real returns have fatter tails, and the VIX usually includes an insurance premium. (It is defined on 30 <em>calendar</em> days, so these divisors are standard shorthand; the differences are small.)
   </p>
 
   <div class="tl-chart interactive">
-    <div class="tl-chart-label">Turn a VIX reading into an expected move</div>
+    <div class="tl-chart-label">
+    Turn a VIX reading into an expected move
+  </div>
 
     <div class="tl-predict" data-answer="23.9" data-tol="1" data-unit="%">
       <div class="tl-predict-q"><strong>Predict first.</strong> The VIX closed at 82.69 on 16 March 2020. What one-month, one-sigma move does that imply, in percent? Lock in a guess, then click the "16 Mar 2020 close" preset below, with the horizon on 1 month, and read the line under the chart.</div>
@@ -289,7 +231,9 @@
       <div class="tl-control">
         <div class="tl-control-head"><span>VIX level</span><span class="tl-live" id="vx-val">VIX = 20.0</span></div>
         <input type="range" id="vx-slider" min="9" max="85" step="0.5" value="20">
-        <div class="tl-hint">Drag up and the bell gets wider and flatter. Notice it stays centred on zero: nothing about a higher VIX shifts the middle of the distribution.</div>
+        <div class="tl-hint">
+    Drag up and the bell gets wider and flatter, but it stays centred on zero.
+  </div>
       </div>
     </div>
     <div class="vx-row">
@@ -311,56 +255,35 @@
     </div>
     <div class="tl-readout" id="vx-readout">—</div>
     <div class="tl-chart-caption">
-      Computed live: horizon σ = VIX/100 × √h with h = 1/252, 1/52 or 1/12. The inner band is ±1σ (about 68% of outcomes if moves were normal), the outer band ±2σ (about 95%). The x-axis is fixed per horizon so you can see the bell widen; at very high VIX readings it runs off the edge — that's the point.
-    </div>
+    The inner band is ±1σ (about 68% of outcomes if moves were normal) and the outer band ±2σ (about 95%). The x-axis is fixed for each horizon so you can see the bell widen. At very high VIX readings it runs off the edge.
   </div>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Divide the VIX by 16 and that's roughly how much the market might wiggle in one normal day, in percent. VIX 16? About 1% a day. VIX 32? About 2% a day. The bigger the number, the bigger the wiggle — but a wiggle can go either way.</p>
   </div>
 
   <h3>3. Why it can rise in a rally</h3>
   <p>
-    Because calls are in the sum, a rush to buy upside — a squeeze, a
-    speculative frenzy in call options, or genuine two-sided uncertainty
-    before a binary event — lifts the VIX just as surely as a rush to buy
-    puts. It's less common only because of <strong>skew</strong>: S&amp;P
-    puts are almost always priced at higher implied vol than equally distant
-    calls, since institutions buy downside protection as a matter of routine
-    and few need upside protection. That asymmetry, plus the \(1/K^2\)
-    weighting that gives low strikes more say, is why the index is usually
-    <em>driven</em> by downside demand even though it <em>measures</em> both
-    sides. Stocks and the VIX moving the same way on a given day is the tell
-    that the uncertainty being priced isn't only about a fall.
+    Calls are in the sum, so a rush to buy them lifts the VIX just as a rush to buy puts does. That is less common because of <strong>skew</strong>: S&amp;P puts almost always carry higher implied volatility than equally distant calls, since institutions buy downside protection as routine. So downside demand usually <em>drives</em> the index, even though it <em>measures</em> both sides. If stocks and the VIX rise on the same day, the uncertainty being priced is not only about a fall.
   </p>
 
   <h3>4. Term structure and implied vs realised</h3>
   <p>
-    The VIX has siblings at other horizons; the most used is <strong>VIX3M</strong>,
-    the same calculation over three months. Comparing the two gives the
-    term structure:
+    <strong>VIX3M</strong> is the same calculation over three months. Comparing it with the VIX gives the term structure:
   </p>
   <div class="tl-compare">
     <div class="tl-compare-card green">
       <h4>Contango — VIX below VIX3M (the usual state)</h4>
-      <p>Near-term calm is priced below longer-term uncertainty: "nothing's happening now, but anything could happen over three months." Most days look like this.</p>
+      <p>
+    The near term is priced as calmer than the longer term. Most days look like this.
+  </p>
     </div>
     <div class="tl-compare-card amber">
       <h4>Backwardation — VIX above VIX3M (inversion)</h4>
-      <p>The next 30 days are priced as more uncertain than the next 90. Something is happening <em>now</em>.<!-- DESK:START --> On this desk's data such inversions are brief — the median lasts one session.<!-- DESK:END --></p>
+      <p>
+    The next 30 days are priced as more uncertain than the next three months. Something is happening <em>now</em>.<!-- DESK:START --> On this desk's data such inversions are brief: the median lasts one session.<!-- DESK:END -->
+  </p>
     </div>
   </div>
   <p>
-    The second comparison is <strong>implied vs realised</strong>. Implied
-    volatility (the VIX) is what the market is <em>paying for</em>; realised
-    volatility is what the index actually did, measured from its own
-    returns. On average implied sits above realised — option sellers earn an
-    insurance premium for bearing crash risk, the well-documented
-    <em>variance risk premium</em>. The folk extension is that when implied
-    is <em>very</em> far above realised, the market is "over-insured" and
-    will calm down.<!-- DESK:START --> This desk tested exactly that, and found the opposite
-    (Section 05).<!-- DESK:END -->
+    The second comparison is <strong>implied against realised</strong>. Implied volatility is what the market is <em>paying for</em>. Realised volatility is what the index then did. On average implied sits higher, because option sellers earn a premium for bearing crash risk (the <em>variance risk premium</em>). A popular belief goes further: when implied is <em>very</em> far above realised, the market is "over-insured" and will calm down.<!-- DESK:START --> This desk tested that and found the opposite (Section 05).<!-- DESK:END -->
   </p>
 
   <div class="tl-symbols"><table>
@@ -385,7 +308,9 @@
     <div class="tl-steps">
       <div class="tl-step"><div class="tl-step-num">1</div><div class="tl-step-body">
         <h4>One month</h4>
-        <p>\(20/\sqrt{12} = 5.77\%\). Of 5,000 that's about <strong>±289 points</strong> for a 1σ month; ±577 for 2σ.</p>
+        <p>
+    \(20/\sqrt{12} = 5.77\%\). On 5,000 that is about <strong>±289 points</strong> for 1σ, or ±577 for 2σ.
+  </p>
       </div></div>
       <div class="tl-step"><div class="tl-step-num">2</div><div class="tl-step-body">
         <h4>One week</h4>
@@ -397,7 +322,9 @@
       </div></div>
       <div class="tl-step"><div class="tl-step-num">4</div><div class="tl-step-body">
         <h4>Now double the VIX to 40</h4>
-        <p>Every number doubles: ±11.5% a month, ±2.5% a day. The centre of the bell has not moved an inch. The market is paying for twice the <em>size</em> — it has said nothing new about <em>direction</em>.</p>
+        <p>
+    Every number doubles: ±11.5% a month, ±2.5% a day. The centre of the bell has not moved. The market is paying for twice the <em>size</em> and has said nothing new about <em>direction</em>.
+  </p>
       </div></div>
     </div>
   </div>
@@ -428,68 +355,54 @@
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>The chain: who is forced to do what</h2>
   <p>
-    The VIX doesn't move by itself; it moves because specific actors are
-    forced to pay more, or charge more, for options. A typical spike runs:
+    The VIX moves because particular people have to pay more, or charge more, for options. A typical spike runs:
   </p>
   <div class="tl-chain">
-    <div class="tl-chain-link shock"><b>Shock</b>A surprise — a data print, a big gap, a funding scare — makes the next month's range genuinely harder to call</div>
+    <div class="tl-chain-link shock">
+    <b>Shock</b>A surprise, such as a data print or a funding scare, makes the next month's range harder to call
+  </div>
     <div class="tl-chain-arrow">→</div>
-    <div class="tl-chain-link"><b>Hedgers</b>Portfolio managers with mandates must protect: they buy puts (and some buy calls to cover shorts)</div>
+    <div class="tl-chain-link">
+    <b>Hedgers</b>Portfolio managers who must protect buy puts (and some buy calls to cover shorts)
+  </div>
     <div class="tl-chain-arrow">→</div>
-    <div class="tl-chain-link"><b>Market makers</b>Now short more options and more gamma, they must raise the implied vol they quote to be paid for that risk</div>
+    <div class="tl-chain-link">
+    <b>Market makers</b>Now short more options, they raise the implied volatility they quote to be paid for the risk
+  </div>
     <div class="tl-chain-arrow">→</div>
-    <div class="tl-chain-link"><b>The formula</b>Higher out-of-the-money option prices on the strip mechanically lift σ², so the VIX prints higher</div>
+    <div class="tl-chain-link">
+    <b>The formula</b>Higher option prices on the strip lift σ², so the VIX prints higher
+  </div>
     <div class="tl-chain-arrow">→</div>
-    <div class="tl-chain-link"><b>Short-vol sellers</b>Funds that sold vol for income are hit on mark-to-market and must buy it back — more demand, higher still</div>
+    <div class="tl-chain-link">
+    <b>Short-vol sellers</b>Funds that sold volatility for income take losses and must buy it back, pushing it higher still
+  </div>
     <div class="tl-chain-arrow">→</div>
-    <div class="tl-chain-link end"><b>Outcome</b>A wider expected range — priced in both directions. The chain says how big; it never says which way</div>
+    <div class="tl-chain-link end">
+    <b>Outcome</b>A wider expected range, in both directions
+  </div>
   </div>
 
   <div class="tl-story" id="story-1">
     <div class="tl-story-label">It actually happened</div>
     <h3>5 February 2018: "Volmageddon"</h3>
     <p>
-      Through 2017 the VIX spent long stretches at historically low levels,
-      and exchange-traded products that paid out when volatility stayed low —
-      "short-vol" or inverse-VIX notes — grew popular. These products
-      rebalanced daily, which meant that when VIX futures rose late in a
-      session, they had to <em>buy</em> VIX futures into the close to keep
-      their exposure on target. They were the "short-vol sellers" link of the
-      chain above, with the forced buying written into their rules.
-    </p>
+    Through 2017 the VIX spent long stretches at historically low levels, and products that paid out when volatility stayed low ("short-vol" or inverse-VIX notes) grew popular. They rebalanced daily. When VIX futures rose late in a session, their own rules made them <em>buy</em> VIX futures into the close.
+  </p>
     <p>
-      On Monday 5 February 2018 the S&amp;P 500 fell about 4% and the VIX
-      closed at 37.32, against 17.31 the previous Friday — <strong>more than
-      doubling in a single session</strong>. The rebalancing demand piled into
-      the move. Overnight, the largest inverse-VIX exchange-traded note lost
-      more than 90% of its indicative value, and its issuer announced it
-      would terminate the note. The forced buyers made the spike bigger; the
-      spike destroyed the forced buyers.
-    </p>
+    On Monday 5 February 2018 the S&amp;P 500 fell about 4% and the VIX closed at 37.32, against 17.31 the previous Friday: <strong>more than double in a single session</strong>. The forced buying made the spike bigger. Overnight the largest inverse-VIX note lost more than 90% of its indicative value, and its issuer announced it would terminate the note.
+  </p>
     <p style="margin-bottom:0">
-      Note what the VIX did and didn't tell anyone. The <em>size</em> of the
-      next few weeks was genuinely larger — the index stayed volatile into
-      the following week. But the VIX gave no signal about where the S&amp;P
-      would be a few months later; it had told people how hard to tie things
-      down, not which way the wind would blow.
-    </p>
+    The VIX was right about <em>size</em>: the index stayed volatile into the following week. It gave no signal about where the S&amp;P would be a few months later.
+  </p>
   </div>
 
   <div class="tl-story" id="story-2">
     <div class="tl-story-label">It actually happened</div>
     <h3>5 August 2024: an intraday print above 65</h3>
     <p style="margin-bottom:0">
-      During the global unwind of yen-funded carry trades, Japan's Nikkei
-      fell more than 12% on 5 August 2024. Before and just after the US open
-      the VIX printed above 65 <em>intraday</em> — one of its highest readings
-      on record — yet it closed the same day near 39, and was back near the
-      high teens within a couple of weeks. Part of the intraday spike came from
-      thin, wide quotes on the out-of-the-money options in the strip before
-      liquidity returned: because the VIX is computed from option mid-prices,
-      a gap in quotes can lift it even before anyone has traded much. The
-      lesson: an intraday VIX print is a price in a stressed market, not a
-      settled measurement — check the close, and check the term structure.
-    </p>
+    During the global unwind of yen-funded carry trades, Japan's Nikkei fell more than 12% on 5 August 2024. Around the US open the VIX printed above 65 <em>intraday</em>, one of its highest readings on record. It closed that day near 39 and was back near the high teens within a couple of weeks. Part of the spike came from thin, wide quotes on the options in the strip. The VIX uses the middle of each quote, so wide quotes can lift it even with little trading. Check the close and the term structure before reading much into an intraday print.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 04</span></div>
@@ -498,31 +411,37 @@
     <div class="tl-icard">
       <div class="tl-icon-badge blue">📏</div>
       <h4>Size positions and stops</h4>
-      <p>Convert the VIX to a daily or weekly 1σ move and size so that an ordinary move doesn't take you out. A higher VIX means smaller size for the same risk — not a different direction.</p>
+      <p>
+    Convert the VIX to a daily or weekly 1σ move, and size so that an ordinary move doesn't take you out. A higher VIX means a smaller size for the same risk, not a different direction.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge amber">📈</div>
       <h4>Watch the term structure</h4>
-      <p>VIX vs VIX3M is the cleanest "is something happening now?" flag. A first-day inversion is a range warning, not a bottom call or a crash call.</p>
+      <p>
+    VIX against VIX3M is the cleanest "is something happening now?" flag. A first-day inversion warns about range. It does not call a bottom or a crash.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">⚖️</div>
       <h4>Implied vs realised</h4>
-      <p>Option traders compare what they're paying (implied) with what they're getting (realised). The gap is the insurance premium<!-- DESK:START --> — but an extreme gap has, on this desk's data, preceded <em>wider</em> ranges, not calmer ones<!-- DESK:END -->.</p>
+      <p>
+    Option traders compare what they pay (implied) with what they get (realised). The gap is the insurance premium<!-- DESK:START -->, but on this desk's data an extreme gap has come before <em>wider</em> ranges, not calmer ones<!-- DESK:END -->.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">🔀</div>
       <h4>Read the skew separately</h4>
-      <p>How much more downside puts cost than upside calls is a different question from the overall level — it's where the "fear" actually lives. Cboe publishes a SKEW index for exactly this.</p>
+      <p>
+    How much more puts cost than calls is a separate question from the overall level, and it is where the "fear" actually shows. Cboe publishes a SKEW index for this.
+  </p>
     </div>
   </div>
 
 <!-- DESK:START -->  <div class="tl-section-mark"><span>Section 05</span></div>
   <h2>What this desk found when it tested it</h2>
   <p>
-    Four verdicts from the desk's ledger bear directly on the VIX. Three are
-    validated, and every one of them is a <em>range</em> finding. The fourth —
-    the one that treats the VIX as a fear signal with a direction — is null.
+    Four of the desk's tests bear directly on the VIX. Two are validated, and both are <em>range</em> findings. The other two are too small to tell.
   </p><!-- DESK:END -->
 
   <!-- DESK:START -->
@@ -535,7 +454,7 @@
   <!-- DESK:START -->
   <div class="tl-verdict underpowered" data-evidence="mv-vixterm-range" data-evidence-date="2026-11-28">
     <span class="tl-verdict-tag">Desk test: too small to tell</span>
-    <span><strong>mv-vixterm-range: an inverted VIX curve leans toward a wider month, but this harness can no longer show it.</strong> Re-run 2026-11-28 (was held up): 10 de-clustered firings. Next-20-session range ratio against control: SPX500 <strong>+0.337 [+0.001, +0.726]</strong>, NQ +0.070 [−0.258, +0.450]. Direction null: 80% up against a 78% control. For the range read, lean on vix-inversion (86 inversions, its own study); this is no longer an independent reproduction.</span>
+    <span><strong>mv-vixterm-range: an inverted VIX curve leans toward a wider month, but this harness can no longer show it.</strong> Re-run 2026-11-28 (was held up): 10 de-clustered firings. Next-20-session range ratio against control: SPX500 <strong>+0.337 [+0.001, +0.726]</strong>, NQ +0.070 [−0.258, +0.450]. Direction null: 80% up against a 78% control. For the range read, lean on vix-inversion (86 inversions, its own study); this is no longer an independent reproduction. <em>A code audit on 2026-10-31 reopened this test, so treat the result as not settled.</em></span>
   </div>
   <!-- DESK:END -->
 
@@ -553,17 +472,15 @@
   </div>
   <!-- DESK:END -->
 
-<!-- DESK:START -->  <div class="tl-solid blue">
-    <strong>The house rule these four verdicts add up to:</strong> volatility tells you about <em>size</em>, never about <em>sign</em>. Every validated VIX finding here widens the expected range; none of them says which way. The one test that read the VIX as a directional fear signal — fear buys gold — showed no fear bid, though it is too small to rule a modest one out.
-  </div><!-- DESK:END -->
+<!-- DESK:START -->  <!-- DESK:END -->
 
   <!-- DESK:START -->
   <div class="tl-box repo">
     <div class="tl-icon-badge green">🧩</div>
     <div class="tl-box-label">Where this connects to MacroFXModel</div>
     <p style="margin-bottom:0">
-      The four verdicts above are entries in <code>js/deskEvidence.js</code>, the ledger the board and briefs read before writing any prose about volatility. The VIX and VIX3M levels and their inversion flag are on the board today. Cboe's SKEW and VVIX series are pulled daily but are <strong>not yet tested</strong> or catalogued — so nothing on this page claims anything about them beyond their definition.
-    </p>
+    The four verdicts are entries in <code>js/deskEvidence.js</code>, the ledger the board and briefs read before writing about volatility. The VIX, VIX3M and their inversion flag are on the board today. Cboe's SKEW and VVIX are pulled daily but are <strong>not yet tested</strong>.
+  </p>
   </div>
   <div class="tl-desktool">🛠 On the desk: <a href="../../surface-lab.html">Surface Lab</a> draws the S&amp;P 500 vol term structure from 1 day to 6 months each night; an inversion shows up there as the short end rising above the long end.</div>
   <!-- DESK:END -->
@@ -572,14 +489,23 @@
     <div class="tl-icon-badge red">⚠️</div>
     <div class="tl-box-label">Common pitfalls</div>
     <ul>
-      <li><strong>"VIX is high, so stocks will fall."</strong> The VIX is priced from both sides. A high reading says moves will be bigger; it is silent on direction<!-- DESK:START -->, and this desk's own direction checks came back null<!-- DESK:END -->.</li>
-      <li><strong>Treating the 1σ move as a cap.</strong> About one month in three should land outside ±1σ even under a bell curve, and real returns have fatter tails than a bell curve.</li>
-      <li><strong>Quoting an intraday spike as "the VIX".</strong> Intraday prints in a thin market can be lifted by wide option quotes; check the close and VIX3M before reading anything into it.</li>
-      <li><strong>Buying "VIX" and expecting the index.</strong> You can't buy the index itself; VIX futures and the products built on them roll along the term structure, and in normal contango that roll is a steady cost.</li>
-      <!-- DESK:START --><li><strong>"Over-insured means it'll calm down."</strong> Tested here: an extreme implied-over-realised ratio preceded <em>wider</em> ranges.</li><!-- DESK:END -->
+      <li>
+    <strong>"VIX is high, so stocks will fall."</strong> A high reading says moves will be bigger. It is silent on direction<!-- DESK:START -->, and this desk's own direction checks came back null<!-- DESK:END -->.
+  </li>
+      <li>
+    <strong>Treating the 1σ move as a cap.</strong> Even under a bell curve, about one month in three lands outside ±1σ. Real returns have fatter tails.
+  </li>
+      <li>
+    <strong>Quoting an intraday spike as "the VIX".</strong> Wide option quotes in a thin market can lift it. Check the close and VIX3M first.
+  </li>
+      <li>
+    <strong>Buying "VIX" and expecting the index.</strong> You can't buy the index itself. VIX futures and products built on them roll along the term structure, and in normal contango that roll is a steady cost.
+  </li>
+      <!-- DESK:START --><li>
+    <strong>"Over-insured means it'll calm down."</strong> Tested here, an extreme implied-to-realised ratio came before <em>wider</em> ranges.
+  </li><!-- DESK:END -->
     </ul>
   </div>
-
 
   <div class="tl-drill" data-date="2018-02-05">
     <div class="tl-drill-label">Scenario drill · 5 February 2018</div>
@@ -598,50 +524,86 @@
   <div class="tl-section-mark"><span>Section 06</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The VIX is 30-day implied vol from a strip of puts and calls.</strong> It's the square root of the market's expected variance, times 100 — a price for size.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>VIX ÷ √12 is a one-month 1σ move.</strong> VIX 20 ≈ ±5.8% a month; VIX ÷ 16 ≈ the daily move.</span></div>
-    <!-- DESK:START --><div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>An inverted VIX curve means a wider coming week and month</strong> — validated twice here, from two harnesses. Range, not direction.</span></div><!-- DESK:END -->
-    <!-- DESK:START --><div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Implied far above realised preceded wider ranges, not calmer ones.</strong> Realised catches up to implied.</span></div><!-- DESK:END -->
-    <!-- DESK:START --><div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>"Fear buys gold" is too small to tell here.</strong> No fear bid shown, none ruled out. Do not read a VIX spike as a reason to buy gold.</span></div><!-- DESK:END -->
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>The bell curve is a guide, not a promise.</strong> Real returns are fat-tailed, the VIX includes an insurance premium, and intraday prints can mislead.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>The VIX is 30-day implied volatility from a strip of puts and calls.</strong> It is a price for size.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>VIX ÷ √12 is a one-month 1σ move.</strong> VIX 20 is about ±5.8% a month, and VIX ÷ 16 is roughly the daily move.</span>
+  </div>
+    <!-- DESK:START --><div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>The first day of an inverted VIX curve has meant a wider coming week.</strong> That is validated here. The month-long version is too small to tell.</span>
+  </div><!-- DESK:END -->
+    <!-- DESK:START --><div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Implied far above realised came before wider ranges, not calmer ones.</strong></span>
+  </div><!-- DESK:END -->
+    <!-- DESK:START --><div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>"Fear buys gold" is too small to tell here.</strong> Do not read a VIX spike as a reason to buy gold.</span>
+  </div><!-- DESK:END -->
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>The bell curve is a guide, not a promise.</strong> Real returns have fat tails, and the VIX includes an insurance premium.</span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 07</span></div>
   <h2>Self-test</h2>
   <details class="tl-quiz">
     <summary>Q1. Why is "fear gauge" a misleading name for the VIX?</summary>
-    <div class="tl-answer">Because the calculation uses out-of-the-money puts <em>and</em> calls and squares the moves it prices, so it measures the expected size of moves in either direction. It usually rises when stocks fall only because demand for downside protection dominates; it says nothing on its own about which way the market will go.</div>
+    <div class="tl-answer">
+    The calculation uses out-of-the-money puts <em>and</em> calls and squares the moves, so it measures expected size in either direction. It usually rises when stocks fall only because demand for downside protection dominates.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. The VIX is 30 and the S&amp;P is at 6,000. What is the approximate one-day and one-month 1σ move in points?</summary>
-    <div class="tl-answer">Daily: 30/√252 ≈ 1.89% → about ±113 points (rule of 16 gives 1.875%). Monthly: 30/√12 ≈ 8.66% → about ±520 points.</div>
+    <div class="tl-answer">
+    Daily: 30/√252 ≈ 1.89%, or about ±113 points (the rule of 16 gives 1.875%). Monthly: 30/√12 ≈ 8.66%, or about ±520 points.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. Stocks are up 1.5% today and the VIX is also up. Is that possible, and what might it mean?</summary>
-    <div class="tl-answer">Yes. Calls are part of the VIX strip; heavy demand for upside calls, or genuine two-sided uncertainty, lifts implied variance. It suggests the uncertainty being priced isn't only about a fall — the market is paying for bigger moves, possibly in the direction it's already going.</div>
+    <div class="tl-answer">
+    Yes. Calls are part of the strip, so heavy demand for them, or real two-sided uncertainty, lifts the VIX. It suggests the market is paying for bigger moves, and not only for a fall.
+  </div>
   </details>
 <!-- DESK:START -->  <details class="tl-quiz">
     <summary>Q4. What does "VIX above VIX3M" mean, and what did this desk find follows it?</summary>
-    <div class="tl-answer">Backwardation: the next 30 days are priced as more uncertain than the next 3 months — something is happening now. On the first day of an inversion, the next 5 sessions ran wider than matched controls (SPX500 +0.76 ATR, NAS100 +0.82, USD/JPY +0.44, XAU/USD +0.43; 86 entries since 2008). The finding is about range, not direction.</div>
+    <div class="tl-answer">
+    The next 30 days are priced as more uncertain than the next three months (backwardation). After the first day of an inversion, the next 5 sessions ran wider than matched controls: SPX500 +0.76 ATR, NAS100 +0.82, USD/JPY +0.44 and XAU/USD +0.43, over 86 entries since 2008. That is about range, not direction.
+  </div>
   </details><!-- DESK:END -->
 <!-- DESK:START -->  <details class="tl-quiz">
     <summary>Q5. A colleague says: "Implied vol is way above realised — everyone's over-hedged, so expect things to calm down." What does this desk's evidence say?</summary>
-    <div class="tl-answer">The opposite. With VIX ÷ 20-session realised SPX vol in the top decile (88 first days since 2010), the following 20 sessions ran wider: SPX500 +0.67 ATR [+0.13, +1.21], NAS100 +0.56. Realised volatility caught up to implied rather than implied falling back.</div>
+    <div class="tl-answer">
+    The opposite. When VIX ÷ 20-session realised volatility was in its top decile (88 first days since 2010), the next 20 sessions ran wider: SPX500 +0.67 ATR [+0.13, +1.21] and NAS100 +0.56. Realised volatility caught up to implied.
+  </div>
   </details><!-- DESK:END -->
   <details class="tl-quiz">
     <summary>Q6. Why did the February 2018 VIX spike feed on itself?</summary>
-    <div class="tl-answer">Short-vol exchange-traded products rebalanced daily, so when VIX futures rose they were forced to buy VIX futures to keep their exposure on target. That forced buying pushed volatility higher still, which hit their value further — until the largest inverse-VIX note lost more than 90% of its indicative value overnight and its issuer terminated it.</div>
+    <div class="tl-answer">
+    Short-vol products rebalanced daily, so when VIX futures rose they were forced to buy more of them. That buying pushed volatility higher and hit their own value further. The largest inverse-VIX note lost more than 90% of its indicative value overnight, and its issuer terminated it.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Cboe Global Markets, <em>Cboe Volatility Index (VIX) White Paper</em> — the official methodology, including the strip formula and the 30-day interpolation.</li>
-    <li>Robert E. Whaley, "The Investor Fear Gauge", <em>Journal of Portfolio Management</em>, 2000 — where the nickname comes from.</li>
-    <li>Robert E. Whaley, "Understanding the VIX", <em>Journal of Portfolio Management</em>, 2009 — the same author on what the index does and doesn't measure.</li>
-    <li>Kresimir Demeterfi, Emanuel Derman, Michael Kamal &amp; Joseph Zou, "More Than You Ever Wanted to Know About Volatility Swaps", Goldman Sachs Quantitative Strategies Research Notes, 1999 — the replication behind the model-free VIX.</li>
-    <li>Peter Carr &amp; Liuren Wu, "Variance Risk Premiums", <em>Review of Financial Studies</em>, 2009 — why implied usually sits above realised.</li>
-    <li><a href="vega-volatility-surface.html">Vega &amp; the Volatility Surface</a> · <a href="institutional-breeden-litzenberger-variance-swaps.html">Breeden-Litzenberger &amp; Variance Swaps</a> · <a href="tail-risk-hedging-convexity.html">Tail-Risk Hedging &amp; Convexity</a> · <a href="garch-volatility.html">GARCH Volatility</a> — related lessons in this lab.</li>
+    <li>
+    Cboe Global Markets, <em>Cboe Volatility Index (VIX) White Paper</em>: the official method.
+  </li>
+    <li>
+    Robert E. Whaley, "The Investor Fear Gauge", <em>Journal of Portfolio Management</em>, 2000: where the nickname comes from.
+  </li>
+    <li>
+    Robert E. Whaley, "Understanding the VIX", <em>Journal of Portfolio Management</em>, 2009: what the index does and doesn't measure.
+  </li>
+    <li>
+    Kresimir Demeterfi, Emanuel Derman, Michael Kamal &amp; Joseph Zou, "More Than You Ever Wanted to Know About Volatility Swaps", Goldman Sachs Quantitative Strategies Research Notes, 1999: the maths behind the strip.
+  </li>
+    <li>
+    Peter Carr &amp; Liuren Wu, "Variance Risk Premiums", <em>Review of Financial Studies</em>, 2009: why implied usually sits above realised.
+  </li>
+    <li>
+    <a href="vega-volatility-surface.html">Vega &amp; the Volatility Surface</a> · <a href="institutional-breeden-litzenberger-variance-swaps.html">Breeden-Litzenberger &amp; Variance Swaps</a> · <a href="tail-risk-hedging-convexity.html">Tail-Risk Hedging &amp; Convexity</a> · <a href="garch-volatility.html">GARCH Volatility</a>
+  </li>
   </ul>
   </details>
 

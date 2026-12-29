@@ -17,13 +17,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Stochastic Differential Equations · SDEs 4 of 7</div>
   <h1 class="tl-title">Short-Rate Models: Vasicek, CIR &amp; Hull-White</h1>
-  <p class="tl-dek">Three models of the instantaneous interest rate, each fixing a specific flaw in the one before it — and each one a direct, named application of the general SDE machinery this sequence has just built.</p>
+  <p class="tl-dek">
+    Three models of the short-term interest rate. CIR stops Vasicek's rate going below zero. Hull-White makes the model match today's market.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT — the standard textbook progression of one-factor interest-rate models</span>
-    <span>~24 min read</span>
+    <span>~17 min read</span>
     <span>Prereqs: Ornstein-Uhlenbeck &amp; Mean Reversion, Existence &amp; Uniqueness of SDE Solutions, Bootstrapping the Yield Curve, Curve Fitting: Nelson-Siegel &amp; Svensson</span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -38,13 +39,25 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li><strong>Vasicek</strong>: \(dr_t=a(b-r_t)dt+\sigma\,dW_t\) — an Ornstein-Uhlenbeck process applied directly to the short rate, mean-reverting to a long-run level \(b\) at speed \(a\). Its well-known flaw: \(r_t\) is Gaussian, so it can go negative with positive probability.</li>
-      <li>That "flaw" turned into a "feature" in the real world once policy rates in Europe and Japan actually went negative through much of the 2010s and into the 2020s.</li>
-      <li><strong>CIR</strong> fixes it with a square-root diffusion, \(dr_t=a(b-r_t)dt+\sigma\sqrt{r_t}\,dW_t\), whose volatility shrinks to zero as \(r_t\to0\) — under the <strong>Feller condition</strong> \(2ab\ge\sigma^2\), this keeps the process strictly positive.</li>
-      <li>That same \(\sigma\sqrt{r_t}\) term violates the Lipschitz condition from <code>sde-existence-uniqueness.html</code>, needing the more careful Yamada-Watanabe existence argument flagged there.</li>
-      <li><strong>Hull-White</strong> extends Vasicek with a time-dependent drift level, \(dr_t=[\theta(t)-a\,r_t]dt+\sigma\,dW_t\), calibrated so the model exactly reproduces today's observed yield curve — the standard fix for the fact that constant-parameter Vasicek/CIR generally cannot.</li>
-      <li>A real simulation in this lesson, using parameters where Vasicek visibly dips negative, confirms CIR stays strictly positive over the identical horizon under a Feller condition that is comfortably satisfied.</li>
-      <li><strong>Real-world episode:</strong> eight years below zero (2014–2022). Desks moved to normal-volatility quoting and hand-chosen "shifted" models because lognormal and CIR-style models cannot produce a negative rate. But rates found a soft floor around −0.75% that none of these models has, then the exit came fast.<!-- DESK:START --> Whether the short rate's mean reversion is tradeable is <em>untested</em> on this desk.<!-- DESK:END --></li>
+      <li>
+    <strong>Vasicek</strong>: the rate is pulled back to a long-run level \(b\) at speed \(a\), and shaken by random shocks of a constant size. It can go negative.
+  </li>
+      <li>
+    That looked like a flaw for decades. Then policy rates in Europe and Japan went below zero in the 2010s and stayed there into the 2020s.
+  </li>
+      <li>
+    <strong>CIR</strong>: the shocks shrink as the rate nears zero. If the <strong>Feller condition</strong> \(2ab\ge\sigma^2\) holds, the rate always stays above zero.
+  </li>
+      
+      <li>
+    <strong>Hull-White</strong>: Vasicek with a target that changes over time, \(\theta(t)\), set so the model matches today's yield curve exactly.
+  </li>
+      <li>
+    Given the same shocks in our simulation, Vasicek falls to −2.0% while CIR stays above zero.
+  </li>
+      <li>
+    <strong>Real-world episode:</strong> euro rates spent eight years below zero (2014–2022). Lognormal and CIR-style models cannot produce a negative rate, so desks had to change how they quoted volatility. Rates then found a soft floor around −0.75% that none of these models has.<!-- DESK:START --> Whether the short rate's mean reversion is tradeable is <em>untested</em> on this desk.<!-- DESK:END -->
+  </li>
     </ul>
   </div>
 
@@ -106,21 +119,7 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    This lesson is where the whole sequence's machinery lands on a genuinely
-    practical family of models. Vasicek is nothing more than
-    <code>ou-mean-reversion.html</code>'s Ornstein-Uhlenbeck process, applied
-    to the short-term interest rate instead of a generic mean-reverting price
-    series — the identical SDE, same math, different name because of what
-    it's used for. CIR is the first place in this curriculum a coefficient
-    genuinely fails the Lipschitz condition from
-    <code>sde-existence-uniqueness.html</code>, making that lesson's caveat
-    about the Yamada-Watanabe conditions concrete rather than abstract. And
-    Hull-White is the standard practitioner answer to a problem every
-    constant-parameter model in this lesson runs into: a rates desk needs a
-    model that is consistent with the yield curve observed <em>today</em>
-    (built in <code>yield-curve-construction.html</code> and
-    <code>nelson-siegel-svensson.html</code>), not just one with plausible
-    long-run dynamics.
+    The short rate is the interest rate on the shortest possible loan. Rates desks model it to price bonds and interest-rate options. Vasicek uses the mean-reverting process from <code>ou-mean-reversion.html</code>. CIR changes how the randomness works. Hull-White makes the model agree with the yield curve seen in the market <em>today</em> (built in <code>yield-curve-construction.html</code> and <code>nelson-siegel-svensson.html</code>).
   </p>
 
   <div class="tl-box intuition">
@@ -128,28 +127,11 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>Three fixes, in sequence, each one solving the last one's problem</h3>
     <p>
-      Vasicek says: the short rate wanders around a long-run average, pulled
-      back whenever it strays too far — exactly the mean-reversion story
-      <code>ou-mean-reversion.html</code> already tells for any price series.
-      The trouble is that nothing in the model stops the random wandering from
-      occasionally pushing the rate below zero — mathematically fine (a
-      Gaussian variable is just as happy being negative as positive), but for
-      decades treated as an obviously wrong prediction for an interest rate,
-      since nobody imagined being paid to borrow money.
-    </p>
+    Vasicek says the rate wanders around a long-run average and is pulled back when it strays. Nothing stops the wandering from taking it below zero. For decades that seemed plainly wrong, because nobody imagined being paid to borrow.
+  </p>
     <p>
-      CIR's fix is almost mechanical: make the size of the random wandering
-      itself shrink to nothing as the rate approaches zero, so there's never
-      enough of a random push left to send it negative — like a car whose
-      brakes get progressively stronger the closer it gets to a wall, never
-      quite able to hit it. Hull-White solves a completely different problem:
-      Vasicek and CIR, with fixed parameters, produce <em>some</em> particular
-      average shape for the yield curve, but real yield curves observed on any
-      given day rarely match that shape exactly — Hull-White allows the target
-      level \(b\) to change over time, giving the model enough extra knobs to
-      fit today's curve exactly, on top of whichever positivity or negativity
-      behaviour its diffusion term chooses to keep.
-    </p>
+    CIR fixes this by shrinking the random shocks as the rate nears zero, so there is little left to push it below. Hull-White solves a different problem. With fixed parameters, Vasicek and CIR each imply a particular shape for the yield curve, and real curves rarely match it. Hull-White lets the target change over time, so the model can fit today's curve exactly.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 02</span></div>
@@ -183,113 +165,39 @@
     </div>
   </div>
 
-
   <h3>1. Vasicek — Ornstein-Uhlenbeck, renamed and reapplied</h3>
   <div class="tl-math">
     \[ dr_t = a(b-r_t)\,dt + \sigma\,dW_t \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>a</code><span>speed of mean reversion — identical role to θ in ou-mean-reversion.html</span></div>
-    <div class="tl-eq-chip c3"><code>b</code><span>the long-run mean level the rate reverts to — identical role to μ in the OU lesson</span></div>
-    <div class="tl-eq-chip c4"><code>σ</code><span>constant volatility — the size of the random wandering, unaffected by the current rate level</span></div>
-  </div>
+  
   <p>
-    This equation is, term for term, <code>ou-mean-reversion.html</code>'s
-    \(dX_t=\theta(\mu-X_t)dt+\sigma\,dW_t\) with \(a\leftrightarrow\theta\),
-    \(b\leftrightarrow\mu\), and \(X_t\to r_t\) — Vasicek (1977) is that
-    lesson's OU process, applied specifically to the instantaneous interest
-    rate. Nothing about the derivation, the solution's Gaussian distribution,
-    or the half-life formula \(\ln(2)/a\) changes; only the interpretation of
-    the variable does. This lesson does not re-derive any of that math —
-    <code>ou-mean-reversion.html</code> already has it in full, including the
-    closed-form solution and its stationary variance.
+    This is the Ornstein-Uhlenbeck (OU) process from <code>ou-mean-reversion.html</code>, \(dX_t=\theta(\mu-X_t)dt+\sigma\,dW_t\), with new letters: \(a\) for \(\theta\) (the speed), \(b\) for \(\mu\) (the long-run level) and \(r_t\) for \(X_t\) (the rate). Vasicek proposed it for interest rates in 1977. All that lesson's results still hold, including the half-life \(\ln(2)/a\). The rate follows a bell curve, and a bell curve always has some chance of being below zero.
   </p>
-  <div class="tl-solid amber">
-    <strong>The well-known flaw, stated precisely:</strong> because the OU
-    process this lesson borrows is Gaussian at every fixed time \(t\), \(r_t\)
-    has positive probability of being negative, for <em>any</em> choice of
-    \(a\), \(b\), and \(\sigma>0\) — however small that probability is made by
-    picking a large \(b\) relative to \(\sigma\), it is never exactly zero.
-    For decades this was treated as an obvious modelling defect — a policy
-    rate at, say, \(-0.5\%\) looked like nonsense. Then, through the 2010s and
-    into the 2020s, the European Central Bank and the Bank of Japan actually
-    ran policy rates below zero for extended periods. Vasicek's "flaw" turned
-    out to already be a "feature" — it was the CIR- and lognormal-style models
-    (built to rule out negative rates entirely) that had to be patched or
-    abandoned in those regimes, while Vasicek needed no modification to
-    remain internally consistent. Say this plainly rather than picking a side:
-    which behaviour is "correct" depends entirely on which regime the model is
-    being used in, not on which one looks more mathematically elegant.
-  </div>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Vasicek says the interest rate is a ball on a string, always pulled back gently toward some average level, but the string doesn't stop random jostles from occasionally shoving the ball below zero. For decades that looked like an obvious flaw — how can borrowing money cost less than nothing? Then real-world rates actually did go negative for years, and the "flaw" turned out to just be an honest description of something that really happens.</p>
-  </div>
 
   <h3>2. CIR — a diffusion that shrinks to zero at the boundary</h3>
   <div class="tl-math">
     \[ dr_t = a(b-r_t)\,dt + \sigma\sqrt{r_t}\,dW_t \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c2"><code>σ√r_t</code><span>the diffusion coefficient — identical drift to Vasicek, but volatility now scales with √(current rate)</span></div>
-  </div>
+  
   <p>
-    The Cox-Ingersoll-Ross (1985) model keeps Vasicek's mean-reverting drift
-    exactly as is, changing only the diffusion term: volatility is no longer
-    a fixed constant \(\sigma\), but \(\sigma\sqrt{r_t}\) — proportional to the
-    square root of the <em>current</em> rate. As \(r_t\to 0^+\), this
-    diffusion term shrinks to zero, so the random wandering that could push
-    the rate negative gets progressively weaker exactly as the rate
-    approaches the boundary it isn't supposed to cross. Combined with a
-    positive drift pulling the rate back up (since \(a(b-r_t)>0\) whenever
-    \(r_t < b\)), this can — under one additional condition — keep the process
-    strictly positive for all time.
+    Cox, Ingersoll and Ross (1985) kept Vasicek's pull and changed only the shocks. Their size is now \(\sigma\sqrt{r_t}\), so it depends on the <em>current</em> rate. Near zero the shocks almost vanish, while the pull towards \(b\) still points up. Together these can keep the rate above zero for good, if one condition holds.
   </p>
   <p>
-    That condition is the <strong>Feller condition</strong>, and it needs to
-    be stated precisely rather than approximately:
+    That is the <strong>Feller condition</strong>:
   </p>
   <div class="tl-math">
     \[ 2ab \ge \sigma^2 \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c3"><code>2ab ≥ σ²</code><span>if satisfied, r_t never reaches exactly zero; if violated, the process can (and, over a long enough horizon, will) touch zero, though it's typically reflected back up rather than going negative</span></div>
-  </div>
+  
   <p>
-    Read this condition for what it says: the mean-reverting "pull" toward a
-    positive long-run level \(b\), scaled by twice the speed \(a\), has to
-    dominate the variance \(\sigma^2\) of the random shocks. Intuitively, if
-    volatility is large relative to how hard and how quickly the process is
-    pulled back toward a comfortably positive mean, the random shocks can
-    still overwhelm the shrinking-diffusion mechanism and touch the zero
-    boundary — the mechanism helps, but it isn't a free, parameter-independent
-    guarantee.
+    The pull towards \(b\) must be strong enough compared with the size of the shocks. If it is, the rate never reaches zero. If not, it can touch zero, and is typically pushed back up rather than going negative. There is also a technical point. The usual proof that an SDE has one well-defined solution, in <code>sde-existence-uniqueness.html</code>, needs the Lipschitz condition: no coefficient may become infinitely steep. The graph of \(\sqrt{r_t}\) does exactly that at zero. So CIR relies on a different result, the Yamada-Watanabe conditions.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>CIR is like a car whose brakes get stronger and stronger the closer it gets to a wall — as the rate nears zero, the random jostling shrinks toward nothing, so there's less and less shove available to actually push it through. The Feller condition is just the check that the brakes (the pull back toward a healthy positive average) are strong enough relative to how hard the jostling pushes — if they are, the car never quite touches the wall.</p>
-  </div>
-
-  <div class="tl-solid red">
-    <strong>Cross-link to lesson 1's honesty check:</strong> \(\sigma\sqrt{r_t}\)
-    is exactly the square-root diffusion flagged in
-    <code>sde-existence-uniqueness.html</code> as a Lipschitz-condition
-    failure at \(r_t=0\) (its local slope, \(\sigma/(2\sqrt{r_t})\), diverges
-    as \(r_t\to0\)) — the standard global Lipschitz + linear growth theorem
-    from that lesson simply does not apply to CIR. Existence and pathwise
-    uniqueness for CIR is instead established via the weaker Yamada-Watanabe
-    (1971) conditions, which are built to handle exactly this kind of
-    Hölder-continuous-but-not-Lipschitz square-root behaviour. This is not a
-    minor technicality being glossed over — it's the direct, concrete payoff
-    of that earlier lesson's caveat, landing on a model this lesson actually
-    uses.
-  </div>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>The Lipschitz condition from earlier in this sequence is a promise that a coefficient's slope never gets infinitely steep. CIR's \(\sqrt{r}\) term breaks that promise exactly at \(r=0\), where the graph goes nearly vertical — so CIR needs a separate, more forgiving theorem (Yamada-Watanabe) to guarantee it's still a well-defined, genuine process, rather than the standard one used everywhere else in this sequence.</p>
+    <p>
+    CIR is like a car approaching a wall while its engine gets weaker. The nearer the rate gets to zero, the smaller the random shoves. The Feller condition checks that the pull away from the wall is strong enough compared with the shoves. If it is, the car never touches the wall.
+  </p>
   </div>
 
   <div class="tl-symbols"><table>
@@ -305,38 +213,10 @@
   <div class="tl-math">
     \[ dr_t = \big[\theta(t) - a\,r_t\big]\,dt + \sigma\,dW_t \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c4"><code>θ(t)</code><span>a deterministic, time-varying function replacing Vasicek's constant term ab — the entire extension, in one substitution</span></div>
-  </div>
+  
   <p>
-    Hull-White (1990) is Vasicek with exactly one structural change: the
-    constant product \(a\,b\) (mean-reversion speed times long-run level) is
-    replaced by an arbitrary, time-dependent function \(\theta(t)\). Everything
-    else — constant \(a\), constant \(\sigma\), Gaussian dynamics, the same
-    potential-negativity behaviour Vasicek has — carries over unchanged. The
-    entire motivation for this one substitution is a practical limitation:
-    a Vasicek model with fixed \(a\), \(b\), \(\sigma\) produces one specific
-    theoretical shape for the yield curve implied by its dynamics, and that
-    shape generally will not match the actual curve bootstrapped from today's
-    market prices in <code>yield-curve-construction.html</code>, or the
-    smooth parametric fit <code>nelson-siegel-svensson.html</code> builds from
-    it. A rates desk pricing a new instrument off this model needs the model
-    to at least agree with the market on instruments that already trade — that
-    is a hard, non-negotiable calibration constraint, and \(\theta(t)\) is the
-    standard degree of freedom introduced specifically to satisfy it: choose
-    \(\theta(t)\) (in closed form, given the initial forward-rate curve
-    \(f(0,t)\) from the observed curve) so that the model's own theoretical
-    bond prices reproduce today's observed curve exactly, then let the
-    dynamics evolve forward from there. This is the standard practitioner fix
-    for the general fact that a constant-parameter one-factor model
-    essentially never fits an arbitrary observed initial term structure
-    exactly.
+    Hull-White (1990) is Vasicek with one change: the constant \(ab\) becomes a function of time, \(\theta(t)\). The rest is the same, including the chance of negative rates. Why bother? A desk pricing something new needs its model to agree with the market on what already trades. With fixed \(a\), \(b\) and \(\sigma\), Vasicek generally cannot match the yield curve seen in the market. So the desk works out \(\theta(t)\) from today's forward rates, so that the model's bond prices match today's curve exactly. The model then runs forward from there.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Vasicek and CIR each predict one fixed "natural" shape for the whole yield curve, and real curves almost never match that shape exactly on any given day. Hull-White's fix is to stop insisting on one fixed target level and instead let that target level change over time, dialed in precisely so the model's prediction lines up with today's actual market curve before letting the randomness take over from there.</p>
-  </div>
 
   <div class="tl-chart">
     <div class="tl-chart-label">Vasicek vs. CIR: one simulated short-rate path each, identical shocks and parameters</div>
@@ -354,20 +234,11 @@
       <polyline points="50.00,110.31 53.73,109.33 57.47,107.74 61.20,106.62 64.93,107.67 68.67,109.10 72.40,109.05 76.13,108.22 79.87,107.75 83.60,105.96 87.33,105.25 91.07,104.65 94.80,105.49 98.53,106.71 102.27,105.24 106.00,105.26 109.73,104.48 113.47,106.01 117.20,106.52 120.93,107.89 124.67,108.70 128.40,107.83 132.13,109.35 135.87,109.88 139.60,109.73 143.33,110.38 147.07,110.62 150.80,110.83 154.53,110.43 158.27,110.84 162.00,110.57 165.73,110.51 169.47,110.11 173.20,109.89 176.93,108.30 180.67,108.99 184.40,107.83 188.13,108.26 191.87,109.24 195.60,108.07 199.33,108.54 203.07,108.95 206.80,110.33 210.53,112.34 214.27,111.73 218.00,112.79 221.73,112.05 225.47,110.32 229.20,110.43 232.93,111.50 236.67,111.12 240.40,110.39 244.13,110.64 247.87,110.62 251.60,109.34 255.33,108.12 259.07,107.45 262.80,108.36 266.53,108.44 270.27,107.86 274.00,108.11 277.73,108.75 281.47,109.52 285.20,110.14 288.93,110.79 292.67,111.21 296.40,110.12 300.13,110.89 303.87,110.05 307.60,109.65 311.33,109.52 315.07,110.34 318.80,110.77 322.53,108.90 326.27,108.82 330.00,108.31 333.73,107.68 337.47,106.65 341.20,106.94 344.93,107.61 348.67,107.70 352.40,108.00 356.13,107.24 359.87,107.09 363.60,106.89 367.33,106.79 371.07,105.59 374.80,106.21 378.53,106.76 382.27,105.90 386.00,106.07 389.73,105.76 393.47,106.57 397.20,106.60 400.93,106.21 404.67,107.63 408.40,108.36 412.13,107.97 415.87,105.75 419.60,105.34 423.33,105.46 427.07,106.41 430.80,106.06 434.53,108.70 438.27,108.77 442.00,109.11 445.73,109.64 449.47,107.40 453.20,109.93 456.93,109.96 460.67,109.89 464.40,109.45 468.13,111.02 471.87,111.45 475.60,112.83 479.33,112.91 483.07,112.70 486.80,112.52 490.53,112.67 494.27,112.47 498.00,112.28 501.73,111.88 505.47,111.84 509.20,113.47 512.93,114.16 516.67,113.80 520.40,114.57 524.13,115.21 527.87,115.05 531.60,115.02 535.33,114.19 539.07,113.68 542.80,114.03 546.53,113.87 550.27,116.37 554.00,116.96 557.73,116.99 561.47,118.87 565.20,119.01 568.93,118.70 572.67,117.77 576.40,117.34 580.13,115.71 583.87,114.33 587.60,115.72 591.33,115.84 595.07,115.90 598.80,115.75 602.53,116.16 606.27,115.57 610.00,114.86" style="stroke:var(--green);stroke-width:2.25" fill="none"/>
     </svg>
     <div class="tl-legend">
-      <span><i style="background:var(--red)"></i>Vasicek — dips below 0%, rises above 2%</span>
-      <span><i style="background:var(--green)"></i>CIR — stays in a tight band, never negative</span>
-    </div>
+    <span><i style="background:var(--red)"></i>Vasicek: dips below 0%, rises to about 2%</span> <span><i style="background:var(--green)"></i>CIR: stays in a tight band, never negative</span>
+  </div>
     <div class="tl-chart-caption">
-      Both paths use identical parameters (a=0.20, b=0.5%, σ=1%, starting at
-      \(r_0=0.5\%\)) and the identical sequence of underlying random shocks —
-      the only difference is Vasicek's constant-σ diffusion vs. CIR's
-      \(\sigma\sqrt{r_t}\) diffusion. This particular Vasicek realization dips
-      to \(-2.0\%\) and rises as high as \(2.0\%\); the CIR path, built from
-      the same shocks, never leaves a band roughly between \(0.33\%\) and
-      \(0.61\%\) and never goes negative — exactly the shrinking-volatility
-      mechanism from step 2, shown as a direct empirical contrast rather than
-      only asserted.
-    </div>
+    Both lines use the same settings (a=0.20, b=0.5%, σ=1%, starting at \(r_0=0.5\%\)) and the same random shocks. Only the size of the shocks differs: constant \(\sigma\) for Vasicek, \(\sigma\sqrt{r_t}\) for CIR. Vasicek falls to \(-2.0\%\) and rises to \(2.0\%\). CIR stays roughly between \(0.33\%\) and \(0.61\%\).
+  </div>
   </div>
 
   <div class="tl-box example">
@@ -375,26 +246,14 @@
     <div class="tl-box-label">Worked example</div>
     <h3>Checking the Feller condition for the parameters used in the chart above</h3>
     <p>
-      The simulation above uses \(a=0.20\), \(b=0.005\) (0.5%), \(\sigma=0.010\)
-      (1%). Check the Feller condition directly:
-    </p>
+    The chart uses \(a=0.20\), \(b=0.005\) (0.5%) and \(\sigma=0.010\) (1%). Check the Feller condition:
+  </p>
     <div class="tl-math">
       \[ 2ab = 2(0.20)(0.005) = 0.00200 \qquad \sigma^2 = (0.010)^2 = 0.00010 \]
     </div>
     <p>
-      \(0.00200 \ge 0.00010\) — the Feller condition is satisfied, comfortably
-      (by a factor of 20), which is exactly why the CIR path in the chart
-      above never touches zero despite the underlying random shocks being
-      strong enough to push the Vasicek path (using the identical \(\sigma\))
-      to \(-2\%\) at one point. It's worth being honest about what "comfortably
-      satisfied" is doing here: these particular parameters were chosen
-      specifically to produce a case where Vasicek visibly misbehaves while
-      CIR visibly does not — a real desk's actual short-rate parameters,
-      estimated from data rather than chosen for illustration, might sit much
-      closer to the Feller boundary, where the distinction between "CIR stays
-      positive" and "CIR occasionally touches zero" becomes a genuinely live,
-      parameter-sensitive question rather than a clean-cut demonstration.
-    </p>
+    \(0.00200 \ge 0.00010\), so the condition holds by a factor of 20. That is why the CIR line never touches zero, although the same shocks push Vasicek to \(-2\%\). We chose these numbers to make the difference easy to see. Parameters fitted to real data may sit much closer to the limit, where whether CIR touches zero is a real question.
+  </p>
   </div>
 
   <div class="tl-box example">
@@ -402,11 +261,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>Recheck the Feller condition for any CIR parameters, live</h3>
     <p>
-      Starts on the worked example's exact numbers, \(a=0.20\),
-      \(b=0.005\), \(\sigma=0.010\). Change any field and \(2ab\),
-      \(\sigma^2\), and whether the Feller condition holds all recalculate
-      instantly.
-    </p>
+    Starts on the worked example: \(a=0.20\), \(b=0.005\), \(\sigma=0.010\). Change any field and \(2ab\), \(\sigma^2\) and the result update.
+  </p>
     <div class="tl-predict" data-answer="4.47" data-tol="0.3" data-unit="%">
       <div class="tl-predict-q"><strong>Predict first.</strong> Keep \(a = 0.20\) and \(b = 0.005\). How large can the volatility \(\sigma\) get, in percent, before the Feller condition fails? Lock in a guess, then type 0.044 and then 0.045 into the \(\sigma\) field below to check it.</div>
       <div class="tl-predict-reveal"><p><strong>About 4.47%.</strong> Feller needs \(\sigma^2 \le 2ab = 0.002\), so \(\sigma \le \sqrt{0.002} \approx 0.0447\). At 0.044 the readout shows \(\sigma^2 = 0.00194\), satisfied; at 0.045 it shows 0.00203, violated. The lesson's \(\sigma = 1\%\) is 20 times inside in variance but only about 4.5 times inside in volatility. Now halve \(b\) to 0.0025 and watch the limit fall to about 3.2%.</p></div>
@@ -457,24 +313,8 @@
     <div class="tl-box-label">Real-world trading scenario</div>
     <h3>2015: negative Swiss and Eurozone policy rates break the "rates can't go negative" assumption</h3>
     <p>
-      In January 2015, the Swiss National Bank's policy rate fell to -0.75%,
-      and the European Central Bank's deposit rate had already gone negative
-      the previous year — both parts of a broader move into negative-rate
-      territory across several major central banks that persisted for the
-      rest of that decade. Any desk still marking short-rate risk off a model
-      that structurally assumed nonnegativity (a lognormal short-rate model,
-      or a naive CIR implementation without a careful boundary treatment) had
-      to either patch the model or abandon it for those currencies — while a
-      Vasicek-family model, built on the assumption that had looked like its
-      obvious weakness for decades, needed no structural change at all to
-      remain consistent with the observed data. This is the honest version of
-      the "flaw becomes feature" point from step 1: it isn't that Vasicek was
-      secretly right all along and CIR was wrong, it's that neither model's
-      boundary behaviour is universally "correct" — which one is appropriate
-      depends entirely on the rate regime actually being modeled, and 2015
-      is a real, dated instance where that choice mattered financially, not
-      just theoretically.
-    </p>
+    In January 2015 the Swiss National Bank's policy rate fell to -0.75%. The European Central Bank's deposit rate had gone negative the year before. Desks using models that ruled out negative rates, such as a lognormal model or a simple CIR, had to patch or drop them for those currencies. Vasicek-type models needed no change of structure. That does not make Vasicek right and CIR wrong. Which one fits depends on how rates are behaving at the time.
+  </p>
   </div>
 
   <!-- WB:short_rate_models_vasicek_cir_hull_white:START -->
@@ -486,36 +326,21 @@
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>It actually happened: eight years below zero, and the way out</h2>
   <p>
-    The scenario above is the moment rates crossed zero. What followed was longer and stranger: rates did not
-    just go negative, they stayed just below zero for years.
+    That was the moment rates crossed zero. What came next was stranger: they stayed just below it for years.
   </p>
 
   <div class="tl-story" id="story-1">
     <div class="tl-story-label">It actually happened</div>
     <h3>2014–2024: a floor that wasn't at zero</h3>
     <p>
-      The European Central Bank cut its deposit rate to −0.10% in June 2014, the first of the major central
-      banks to go below zero, and took it in steps to −0.50% by September 2019. Denmark had gone negative in
-      2012; Switzerland and Sweden followed in 2015; the Bank of Japan introduced −0.1% in 2016. Overnight
-      money-market rates and short swap rates in those currencies fixed below zero, and by 2019 Germany's
-      10-year government bond yielded less than nothing.
-    </p>
+    The European Central Bank cut its deposit rate to −0.10% in June 2014, the first of the major central banks to go below zero, and reached −0.50% by September 2019. Denmark had gone negative in 2012. Switzerland and Sweden followed in 2015, and the Bank of Japan went to −0.1% in 2016. By 2019 even Germany's 10-year government bond yielded less than nothing.
+  </p>
     <p>
-      For rates desks, the first casualty was the quoting convention. Swaptions and caps had long been quoted
-      in lognormal (Black) volatility, which assumes rates stay positive. A lognormal model has no answer for a
-      strike at −0.25%, and as rates approach zero its volatility numbers blow up. The market moved to quoting
-      <strong>normal</strong> (Bachelier, basis-point) volatility, which is the Gaussian view of rates that
-      Vasicek and Hull-White take. It also patched lognormal-style models with a fixed shift, so that a
-      "shifted" model allows rates down to minus the shift. The shift is a number someone chooses; it is not
-      estimated from anything.
-    </p>
+    The way desks quoted volatility broke first. Options on rates (swaptions and caps) had long been quoted in lognormal (Black) volatility, which assumes rates stay positive. It cannot handle a strike at −0.25%, and its numbers blow up near zero. The market moved to <strong>normal</strong> (Bachelier) volatility, measured in basis points. That is the bell-curve view that Vasicek and Hull-White take. Desks also "shifted" lognormal models to allow rates down to a chosen negative level. Someone picks that level; it is not estimated from data.
+  </p>
     <p style="margin-bottom:0">
-      What none of the models had was the shape the data actually showed. Rates went below zero, but not far
-      below: the deepest major policy rates were around −0.75%, because past some point savers and banks would
-      rather hold cash. And they sat there, barely moving, for years. Then the exit came quickly. The ECB raised
-      its deposit rate from −0.50% to zero in July 2022 and kept going, to 4.00% by September 2023. The Swiss
-      National Bank left negative rates in September 2022. The Bank of Japan, the last, ended them in March 2024.
-    </p>
+    None of the models had the shape the data showed. Rates went below zero, but not far: the deepest major policy rates were around −0.75%, because past some point people would rather hold cash. They barely moved for years. Then they left quickly. The ECB went from −0.50% to zero in July 2022 and to 4.00% by September 2023. The Swiss National Bank left negative rates in September 2022, and the Bank of Japan, the last, in March 2024.
+  </p>
   </div>
 
   <div class="tl-chain">
@@ -533,12 +358,7 @@
   </div>
 
   <p>
-    <strong>Where the textbook version breaks.</strong> Each model in this lesson builds its boundary into the
-    diffusion term. CIR's \(\sigma\sqrt{r_t}\) puts a hard wall at zero. Vasicek's constant \(\sigma\) puts no wall
-    anywhere, so it gives real probability to −3%. The data had a soft floor somewhere below zero, set by the
-    cost of holding cash, with volatility that collapsed near that floor and came back when policy moved.
-    Constant-parameter mean reversion toward a single \(b\) also fits badly when a rate sits pinned for eight
-    years and then rises 4.5 percentage points in fourteen months.
+    <strong>Where the textbook version breaks.</strong> CIR puts a hard wall at zero. Vasicek has no wall, so it gives real probability to −3%. The data had a soft floor just below zero, set by the cost of holding cash. Volatility almost vanished near that floor and came back when policy moved. A steady pull towards one level \(b\) also fits badly when a rate sits still for eight years and then rises 4.5 percentage points in fourteen months.
   </p>
 
   <!-- DESK:START -->
@@ -565,17 +385,23 @@
     <div class="tl-icard">
       <div class="tl-icon-badge blue">📐</div>
       <h4>Vasicek/CIR for intuition and risk-factor modelling</h4>
-      <p>Rarely used directly for pricing exotic rate derivatives on a modern desk, but still the standard teaching and stress-testing baseline for understanding mean-reverting rate dynamics and choosing between Gaussian and positivity-preserving assumptions.</p>
+      <p>
+    Rarely used on modern desks to price complex products, but still the standard starting point for learning and for stress tests.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">🎯</div>
       <h4>Hull-White for actual derivatives pricing</h4>
-      <p>Hull-White's exact fit to today's observed curve is what makes it (and its extensions) genuinely usable for pricing interest-rate derivatives — a model that already disagrees with today's market on plain vanilla instruments cannot be trusted on anything more exotic built on top of it.</p>
+      <p>
+    Its exact fit to today's curve makes it usable for pricing. A model that already disagrees with the market on simple products cannot be trusted on complex ones.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">🧮</div>
       <h4>The Feller condition as a parameter-admissibility check</h4>
-      <p>Whenever CIR (or CIR-type variance processes, like Heston's) are calibrated to data, checking 2ab≥σ² against the fitted parameters is standard due diligence — a fit that violates it is still usable, but the process's zero-touching behaviour then needs explicit handling rather than being assumed away.</p>
+      <p>
+    After fitting CIR (or a similar variance process, like Heston's) to data, check 2ab≥σ². If it fails, the model is still usable, but you must handle what happens when it touches zero.
+  </p>
     </div>
   </div>
 
@@ -584,42 +410,17 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where this gets misapplied</h3>
     <p>
-      <strong>Simulating CIR with a naive Euler-Maruyama scheme and no
-      boundary handling.</strong> A plain discretization of
-      \(\sigma\sqrt{r_t}\) can produce a negative \(r_n\) at some step purely
-      from discretization error, even when the Feller condition holds for the
-      true continuous-time process — the square root of a negative number is
-      undefined, crashing the simulation. Standard practical fixes (full
-      truncation, reflection at zero) are needed regardless of whether Feller
-      holds theoretically; this lesson's own CIR chart uses exactly a
-      full-truncation scheme for this reason.
-    </p>
+    <strong>Simulating CIR with no care at zero.</strong> A computer moves in steps, so a simulated rate can jump below zero even when the Feller condition holds. The square root then fails. The usual fixes are to treat negative values as zero inside the formula (full truncation) or to reflect them back up. Our chart uses full truncation.
+  </p>
     <p>
-      <strong>Assuming Hull-White's exact curve fit means the model is
-      "more correct" than Vasicek or CIR.</strong> Hull-White fits today's
-      curve exactly by construction, not because its underlying dynamics are
-      a better description of how rates actually evolve — the extra
-      \(\theta(t)\) flexibility is a calibration convenience, not evidence
-      about the true stochastic process generating rates.
-    </p>
+    <strong>Thinking Hull-White's exact fit makes it more correct.</strong> It fits today's curve because \(\theta(t)\) was chosen to make it fit. That says nothing about how rates will move.
+  </p>
     <p>
-      <strong>Treating the Feller condition as a strict pass/fail gate on
-      model validity.</strong> A CIR fit that mildly violates \(2ab\ge\sigma^2\)
-      is not automatically an invalid model — the process is still
-      well-defined (via Yamada-Watanabe existence), it simply touches zero
-      occasionally rather than never, which may or may not matter depending
-      on the application.
-    </p>
+    <strong>Treating the Feller condition as pass or fail for the whole model.</strong> If \(2ab\ge\sigma^2\) fails slightly, CIR is still well defined. The rate just touches zero now and then.
+  </p>
     <p>
-      <strong>Picking parameters (as this lesson's own chart does, honestly
-      flagged) to make one model look obviously better than another.</strong>
-      The chart above uses σ large enough, relative to b, to make Vasicek's
-      negativity visually dramatic — real fitted short-rate parameters are
-      often far closer to the boundary where the distinction is subtle, not
-      dramatic, and a demonstration chart should never be mistaken for a
-      general claim about how different these models look under realistic
-      calibration.
-    </p>
+    <strong>Reading too much into a demonstration chart.</strong> We chose σ to make Vasicek's negative rates obvious. With parameters fitted to real data, the difference between the models is often subtle.
+  </p>
   </div>
 
   <div class="tl-drill" data-date="2014-06-05">
@@ -639,13 +440,27 @@
   <div class="tl-section-mark"><span>Section 05</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Vasicek is Ornstein-Uhlenbeck applied to the short rate.</strong> Identical math to ou-mean-reversion.html — dr_t=a(b−r_t)dt+σdW_t, not re-derived here.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Vasicek's Gaussian rate can go negative — historically a flaw, but a real feature once rates actually went negative in the 2010s-2020s.</strong> Which behaviour is "correct" depends on the regime, not on mathematical elegance.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>CIR's σ√r_t diffusion shrinks to zero as r_t→0, keeping the process positive under the Feller condition 2ab≥σ².</strong> Confirmed by direct simulation in this lesson — identical shocks, Vasicek dips to −2%, CIR never leaves a tight positive band.</span></div>
-    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>CIR's σ√r_t violates the Lipschitz condition at r_t=0.</strong> The standard existence theorem from sde-existence-uniqueness.html does not cover it — CIR needs the separate Yamada-Watanabe conditions instead.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Hull-White's time-dependent θ(t) is the standard fix for fitting today's observed yield curve exactly.</strong> One substitution over Vasicek's constant ab — the rest of the model is unchanged.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>A naive CIR discretization can go negative even when Feller holds theoretically.</strong> Full-truncation or reflection schemes are standard practical fixes, needed regardless of the theoretical condition.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Real rates had a soft floor below zero, which none of these models has.</strong> The ECB deposit rate stayed below zero from 2014 to 2022, the deepest major policy rates reached about −0.75%, and the market moved to normal-vol quoting and hand-chosen shifts. CIR's wall at zero and Vasicek's unbounded tail were both wrong about the floor.<!-- DESK:START --> Mean reversion of the short rate as a trade is untested on this desk.<!-- DESK:END --></span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Vasicek is the OU process applied to the short rate.</strong> A pull towards a long-run level, plus shocks of constant size.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Vasicek's rate can go negative.</strong> That was seen as a flaw until real rates did the same. Which model fits depends on the times.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>CIR's shocks shrink near zero.</strong> Under the Feller condition 2ab≥σ² the rate stays positive. With the same shocks, Vasicek fell to −2% and CIR never went below zero.</span>
+  </div>
+    <div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>The standard existence proof does not cover CIR.</strong> σ√r_t breaks the Lipschitz condition at zero, so it needs the Yamada-Watanabe conditions instead.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Hull-White fits today's yield curve exactly.</strong> It replaces Vasicek's constant ab with θ(t) and keeps everything else.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>A simulated CIR rate can go negative even when Feller holds.</strong> Use full truncation or reflection.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Real rates had a soft floor below zero, which none of these models has.</strong> The deepest major policy rates reached about −0.75%. CIR's wall at zero and Vasicek's lack of any floor were both wrong.<!-- DESK:START --> Mean reversion of the short rate as a trade is untested on this desk.<!-- DESK:END --></span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 06</span></div>
@@ -653,44 +468,58 @@
   <details class="tl-quiz">
     <summary>Q1. How does the Vasicek short-rate model relate to the Ornstein-Uhlenbeck process covered elsewhere in this curriculum?</summary>
     <div class="tl-answer">
-      They are the identical SDE. Vasicek's dr_t=a(b−r_t)dt+σdW_t is ou-mean-reversion.html's dX_t=θ(μ−X_t)dt+σdW_t with a↔θ, b↔μ, and X_t renamed r_t. All of the OU lesson's derivations — the closed-form Gaussian solution, the half-life ln(2)/a, the stationary variance — carry over unchanged; Vasicek is simply that math applied specifically to the instantaneous interest rate.
-    </div>
+    They are the same equation. Vasicek's dr_t=a(b−r_t)dt+σdW_t is the OU process dX_t=θ(μ−X_t)dt+σdW_t with a for θ, b for μ and r_t for X_t. All the OU results carry over, including the bell-curve solution and the half-life ln(2)/a.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. State the Feller condition precisely, and explain in plain terms what it guarantees.</summary>
     <div class="tl-answer">
-      The Feller condition is 2ab≥σ², where a is CIR's mean-reversion speed, b its long-run mean level, and σ its volatility scale. When satisfied, it guarantees the CIR process r_t never reaches exactly zero — the mean-reverting pull toward a positive long-run level, scaled by twice the reversion speed, dominates the variance of the random shocks, so the shrinking-diffusion mechanism (volatility scaling with √r_t) is strong enough to keep the process strictly positive for all time.
-    </div>
+    The Feller condition is 2ab≥σ², where a is the speed of the pull, b the long-run level and σ the size of the shocks. When it holds, the CIR rate never reaches zero. The pull back up is strong enough compared with the shocks, which also shrink as the rate falls.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. Why does CIR's diffusion coefficient, σ√r_t, fail the global Lipschitz condition from the existence-and-uniqueness lesson, and what's the practical consequence?</summary>
     <div class="tl-answer">
-      Checking the ratio |σ√r_t)-σ√0|/|r_t-0| = σ/√r_t as r_t→0 diverges to infinity — no finite Lipschitz constant K can bound it near the origin. The practical consequence is that the standard global-Lipschitz-plus-linear-growth existence theorem simply doesn't apply to CIR; existence and pathwise uniqueness are instead established via the separate, weaker Yamada-Watanabe (1971) conditions, built specifically to handle this kind of Hölder-continuous (but not Lipschitz) square-root behaviour.
-    </div>
+    The slope of σ√r_t near zero is measured by σ/√r_t, which grows without limit as r_t→0. No finite constant can bound it, so the Lipschitz condition fails. The standard existence theorem therefore does not apply to CIR. The Yamada-Watanabe (1971) conditions, which are weaker and cover square roots, are used instead.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. What single substitution turns Vasicek into Hull-White, and what problem is that substitution solving?</summary>
     <div class="tl-answer">
-      Hull-White replaces Vasicek's constant drift term ab with a time-dependent function θ(t): dr_t=[θ(t)−a·r_t]dt+σdW_t. Everything else (constant a, constant σ, Gaussian dynamics) is unchanged. The substitution solves the calibration problem that a constant-parameter Vasicek generally cannot exactly reproduce an arbitrary observed initial yield curve — θ(t) gives the model exactly enough extra degrees of freedom, chosen from the observed forward-rate curve, to fit today's market prices exactly before letting the dynamics evolve forward.
-    </div>
+    Hull-White replaces Vasicek's constant ab with a function of time, θ(t): dr_t=[θ(t)−a·r_t]dt+σdW_t. A Vasicek model with fixed parameters generally cannot match the yield curve seen in the market. θ(t) is worked out from today's forward rates so that the model does.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. A CIR model is fit to short-rate data and the Feller condition comes out only mildly violated (2ab slightly less than σ²). Is the model unusable?</summary>
     <div class="tl-answer">
-      No. The process is still well-defined via the Yamada-Watanabe existence conditions even when Feller is violated — the practical consequence is only that the process can occasionally touch zero (typically reflected back up) rather than staying strictly positive for all time. Whether that matters depends on the application: it's a real behavioural difference worth being aware of and explicitly handling in simulation, not evidence the calibration or the model itself is broken.
-    </div>
+    No. The process is still well defined, thanks to the Yamada-Watanabe conditions. The rate can now touch zero from time to time, and is typically pushed back up, instead of always staying above it. Handle that in your simulation. It does not mean the model or the fit is broken.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Oldrich Vasicek, "An Equilibrium Characterization of the Term Structure," <em>Journal of Financial Economics</em>, Vol. 5, No. 2, 1977 — the original one-factor Gaussian short-rate model.</li>
-    <li>John C. Cox, Jonathan E. Ingersoll Jr. &amp; Stephen A. Ross, "A Theory of the Term Structure of Interest Rates," <em>Econometrica</em>, Vol. 53, No. 2, 1985 — the original CIR paper, including the Feller-condition boundary analysis.</li>
-    <li>William Feller, "Two Singular Diffusion Problems," <em>Annals of Mathematics</em>, Vol. 54, No. 1, 1951 — the classical boundary-classification analysis (the Feller condition, and Feller's broader boundary theory for one-dimensional diffusions) the CIR positivity result is built on.</li>
-    <li>John Hull &amp; Alan White, "Pricing Interest-Rate-Derivative Securities," <em>Review of Financial Studies</em>, Vol. 3, No. 4, 1990 — the original Hull-White extended-Vasicek model with time-dependent θ(t).</li>
-    <li><code>ou-mean-reversion.html</code> in this Theory Lab — the identical OU math Vasicek is built on, derived in full there rather than repeated here.</li>
-    <li><code>sde-existence-uniqueness.html</code> and Toshio Yamada &amp; Shinzo Watanabe (1971), cited there — the existence-and-uniqueness argument CIR's square-root diffusion actually requires.</li>
-    <li><code>yield-curve-construction.html</code> and <code>nelson-siegel-svensson.html</code> in this Theory Lab — the observed-curve machinery Hull-White's θ(t) is calibrated to match exactly.</li>
+    <li>
+    Oldrich Vasicek, "An Equilibrium Characterization of the Term Structure," <em>Journal of Financial Economics</em>, Vol. 5, No. 2, 1977: the original Vasicek model.
+  </li>
+    <li>
+    John C. Cox, Jonathan E. Ingersoll Jr. &amp; Stephen A. Ross, "A Theory of the Term Structure of Interest Rates," <em>Econometrica</em>, Vol. 53, No. 2, 1985: the original CIR paper.
+  </li>
+    <li>
+    William Feller, "Two Singular Diffusion Problems," <em>Annals of Mathematics</em>, Vol. 54, No. 1, 1951: the source of the Feller condition.
+  </li>
+    <li>
+    John Hull &amp; Alan White, "Pricing Interest-Rate-Derivative Securities," <em>Review of Financial Studies</em>, Vol. 3, No. 4, 1990: the original Hull-White model.
+  </li>
+    <li>
+    <code>ou-mean-reversion.html</code> in this Theory Lab: the maths behind Vasicek, in full.
+  </li>
+    <li>
+    <code>sde-existence-uniqueness.html</code> and Toshio Yamada &amp; Shinzo Watanabe (1971), cited there: the existence argument CIR needs.
+  </li>
+    <li>
+    <code>yield-curve-construction.html</code> and <code>nelson-siegel-svensson.html</code> in this Theory Lab: how today's curve, which θ(t) must match, is built.
+  </li>
   </ul>
   </details>
 

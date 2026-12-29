@@ -17,10 +17,12 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Risk &amp; Sizing · After the entry</div>
   <h1 class="tl-title">Managing the Trade: R-Multiples, Stops &amp; Exits</h1>
-  <p class="tl-dek">Once you are in, every decision is an exit decision. Measure trades in R, put stops where the idea is wrong rather than where it starts to hurt, and know what targets, trailing stops and partial exits really do to your expectancy.</p>
+  <p class="tl-dek">
+    Once you are in a trade, every decision is about how to get out. This lesson shows how to measure trades in R, where a stop belongs, and what targets, trailing stops and partial exits really do.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT — a framework for exits, not a tested strategy</span>
-    <span>~35 min read</span>
+    <span>~23 min read</span>
     <span>Prereqs: <a href="kelly-criterion.html">Kelly Criterion</a>, <a href="drawdowns-risk-of-ruin.html">Drawdowns</a></span>
   </div>
 
@@ -39,12 +41,24 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li><strong>Measure every trade in R</strong>, the amount you planned to lose: \(R = (\text{exit} - \text{entry})/(\text{entry} - \text{stop})\). Expectancy is \(E = p\,\bar W - (1-p)\,\bar L\). Win 40% of the time at +2R against −1R losers and \(E = +0.20R\) a trade; the break-even win rate is 33%.</li>
-      <li><strong>A stop is an invalidation point, not a pain threshold.</strong> Put it where the reason for the trade is wrong, and beyond ordinary noise. On a random walk a stop 0.4 daily standard deviations away is touched within a day 69% of the time; at 1.5 it is 13%. Scale stops with volatility, not with a fixed number of pips.</li>
-      <li><strong>Exits reshape outcomes; they do not create edge.</strong> On a random walk a +2R target is hit before a −1R stop one time in three, and \(E = \tfrac13(2) - \tfrac23(1) = 0\). Targets, trailing stops, time stops and partial exits only add value when the market has persistence or your idea has an edge. Partial exits and break-even stops smooth the ride (in this lesson's example the hit rate rises from 33% to 50%), but never lift expectancy above the better of the parts.</li>
-      <li><strong>Set stops and targets from evidence.</strong> Maximum adverse and favourable excursion (MAE, MFE) of past trades show how far winners usually went against you, and how far losers went for you before turning.</li>
-      <li><strong>Management leaks are expensive.</strong> Close half your winners at +1R instead of +2R and let 1 loser in 5 run to −3R, and the same entries fall from +0.20R to −0.24R a trade.</li>
-      <li><strong>Real-world episode:</strong> on 15 January 2015 the Swiss National Bank dropped its 1.20 floor under EUR/CHF without warning, and EUR/CHF fell below 0.90 within minutes. A stop is an order, not a guarantee: a 50-pip stop that fills 1,050 pips away is a 21R loss.</li>
+      <li>
+    <strong>Measure every trade in R</strong>, the amount you planned to lose. Win 40% of the time at +2R, lose 1R the rest, and you average +0.20R a trade. The break-even win rate is 33%.
+  </li>
+      <li>
+    <strong>A stop goes where the idea is wrong, not where it hurts</strong>, and outside ordinary noise. On a random walk, a stop 0.4 daily standard deviations away is touched within a day 69% of the time; at 1.5 it is 13%.
+  </li>
+      <li>
+    <strong>Exits reshape results; they do not create an edge.</strong> With no edge, a +2R target is hit before a −1R stop one time in three, which averages zero. Partial exits smooth the ride but never beat the better of their parts.
+  </li>
+      <li>
+    <strong>Set stops and targets from evidence:</strong> how far your past winners first went against you (MAE), and how far your losers went for you (MFE).
+  </li>
+      <li>
+    <strong>Bad habits are expensive.</strong> Close half your winners at +1R instead of +2R, let 1 loser in 5 run to −3R, and the same entries fall from +0.20R to −0.24R a trade.
+  </li>
+      <li>
+    <strong>Real-world episode:</strong> on 15 January 2015 the Swiss National Bank dropped its 1.20 floor under EUR/CHF without warning, and the price fell below 0.90 within minutes. A 50-pip stop that fills 1,050 pips away is a 21R loss.
+  </li>
     </ul>
   </div>
 
@@ -108,25 +122,14 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    Most trading education is about entries: what to buy, when, and why. But an entry is one decision. Everything that
-    happens afterwards, every adjustment to the stop, every early profit, every "let me give it until Friday", is an
-    exit decision, and there are many more of them. Two traders with identical entries can end up with opposite
-    results purely from how they manage the position. The picture above is not a stretch: the leaks in it are the
-    ones the behavioural finance literature has documented for decades.
+    Most trading education is about entries. But every change to the stop and every early profit is an exit decision, and there are many more of them. Two traders with identical entries can end up with opposite results.
   </p>
   <p>
-    This lesson gives you a language and a toolkit for the part after the click. The language is the
-    <strong>R-multiple</strong>: every result expressed as a multiple of the risk you planned. The toolkit is the set
-    of exits (stops, targets, trailing stops, time stops, partial exits) and the maths that says what each one does
-    to the distribution of your results. The most important single fact in it is a negative one. On a market with
-    no edge, no exit rule can create one. Exits redistribute: they trade hit rate for payoff, or smoothness for
-    upside. That is still worth a great deal, because a trader who can stick to a plan is worth more than one with
-    a better plan they abandon.
+    The most important fact here is a negative one: in a market where you have no edge, no exit rule can create one. Exits still matter, because a plan you can stick to beats a better one you abandon.
   </p>
   <!-- DESK:START -->
   <p>
-    The admin lesson <a href="action-trade-plan.html">From a View to a Trade Plan</a> covers the five numbers to
-    write down before entry (entry, invalidation, stop, target, size). This lesson picks up from there.
+    <a href="action-trade-plan.html">From a View to a Trade Plan</a> covers the numbers to write down before entry. This lesson starts from there.
   </p>
   <!-- DESK:END -->
 
@@ -135,23 +138,12 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>A stop is where the idea dies, not where it starts to hurt</h3>
     <p>
-      Every trade starts with a reason: "EUR/USD should rise because the rate gap has turned in its favour", or
-      "this range should hold". Somewhere on the chart there is a price at which that reason is plainly wrong. If the
-      range breaks, the range trade is over. That price is the <strong>invalidation point</strong>, and the stop
-      belongs just beyond it.
-    </p>
+    Every trade starts with a reason, such as "this range should hold". At some price that reason is plainly wrong: if the range breaks, the range trade is over. That price is the <strong>invalidation point</strong>, and the stop belongs just beyond it.
+  </p>
     <p>
-      A pain threshold is different: "I don't want to lose more than 20 pips." The market does not know about your
-      pain. If ordinary noise moves 50 pips a day, a 20-pip stop will be hit by noise most days, while your reason
-      for the trade is still intact. You will be right about the idea and still lose. The fix is not a tighter or
-      looser stop. It is to put the stop where the idea fails, and then choose the <em>position size</em> so that
-      hitting it costs an amount you can accept. Fear belongs in the size, never in the stop.
-    </p>
-    <p style="margin-bottom:0">
-      Once the stop is set, it defines 1R, your unit of risk. Every exit after that, a target, a trailing stop, a
-      half-off at +1R, is a choice about how to turn a stream of uncertain price paths into a stream of R results.
-      The maths below shows which of those choices can matter, and which ones only feel like they do.
-    </p>
+    "I don't want to lose more than 20 pips" is a pain threshold, and the market does not know about your pain. If noise moves the price 50 pips a day, a 20-pip stop is hit most days while your reason is still good. Put the stop where the idea fails, then choose a <em>position size</em> that makes the loss acceptable.
+  </p>
+    
   </div>
 
   <div class="tl-section-mark"><span>Section 02</span></div>
@@ -178,58 +170,20 @@
   </div>
 
   <p>
-    <strong>The R-multiple.</strong> Fix the stop before you enter. The distance from entry to stop is your planned
-    risk per unit, and it becomes the unit for everything that follows. For a long position:
+    <strong>The R-multiple.</strong> Fix the stop before you enter. The distance from entry to stop is your planned risk, 1R. For a long position:
   </p>
   <div class="tl-math">\[ R = \frac{\text{exit} - \text{entry}}{\text{entry} - \text{stop}} \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>R</code><span>the trade's result as a multiple of its planned risk</span></div>
-    <div class="tl-eq-chip c2"><code>exit − entry</code><span>what the trade actually made or lost per unit</span></div>
-    <div class="tl-eq-chip c3"><code>entry − stop</code><span>the planned risk per unit, fixed before entry (1R)</span></div>
-  </div>
+  
   <p>
-    For a short, flip both signs. A trade bought at 1.0850 with a stop at 1.0775 risks 75 pips; exiting at 1.1000
-    makes 150 pips, which is +2R. Stopped out at 1.0775, it is −1R. If the stop gaps and fills at 1.0700, it is
-    −150/75 = −2R. Because R divides out the position size and the instrument, a 50-pip trade in EUR/USD and a
-    300-point trade in an index can sit in the same journal and be compared directly. The idea was popularised by
-    Van Tharp, whose books made "R-multiples" and "expectancy" standard trading vocabulary.
+    For a short, flip both signs. Buy at 1.0850 with a stop at 1.0775 and you risk 75 pips. Exit at 1.1000 and you make 150 pips, or +2R. Get stopped out and it is −1R. If the price jumps past the stop and fills at 1.0700, it is −150/75 = −2R. Van Tharp's books made R popular.
   </p>
 
   <p>
-    <strong>Expectancy.</strong> Over many trades, the average result per trade is:
+    <strong>Expectancy</strong> is the average result per trade, in R. It is the formula built up above.
   </p>
-  <div class="tl-math">\[ E = p\,\bar W - (1-p)\,\bar L \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>E</code><span>expectancy: average result per trade, in R</span></div>
-    <div class="tl-eq-chip c2"><code>p</code><span>hit rate: share of trades that win</span></div>
-    <div class="tl-eq-chip c3"><code>W̄</code><span>average winner, in R</span></div>
-    <div class="tl-eq-chip c4"><code>L̄</code><span>average loser, in R (positive number; 1 if stops fill at their level)</span></div>
-  </div>
-
-  <div class="tl-formula-parts">
-    <div class="tl-fp green">
-      <div class="tl-fp-term">p·W̄</div>
-      <div class="tl-fp-name">What winners bring</div>
-      <div class="tl-fp-desc">How often you win, times how much. Cutting winners early shrinks W̄.</div>
-    </div>
-    <div class="tl-fp red">
-      <div class="tl-fp-term">(1−p)·L̄</div>
-      <div class="tl-fp-name">What losers cost</div>
-      <div class="tl-fp-desc">How often you lose, times how much. Moved stops and gaps push L̄ above 1.</div>
-    </div>
-    <div class="tl-fp purple">
-      <div class="tl-fp-term">E</div>
-      <div class="tl-fp-name">The edge per trade</div>
-      <div class="tl-fp-desc">In R. Multiply by your risk per trade to get account growth per trade.</div>
-    </div>
-  </div>
 
   <p>
-    With \(p = 0.40\), \(\bar W = 2\) and \(\bar L = 1\): \(E = 0.40 \times 2 - 0.60 \times 1 = +0.20R\). If you
-    risk 0.5% of the account per trade, that is +0.10% of the account per trade on average. Notice what the formula
-    does <em>not</em> contain: the hit rate alone. A 70% hit rate with +0.4R winners and −1R losers has
-    \(E = 0.28 - 0.30 = -0.02R\). A 30% hit rate with +3R winners has \(E = 0.90 - 0.70 = +0.20R\). Hit rate is
-    what feels good; expectancy is what pays.
+    With \(p = 0.40\), \(\bar W = 2\), \(\bar L = 1\) and no costs: \(E = 0.40 \times 2 - 0.60 \times 1 = +0.20R\). Risk 0.5% of the account per trade and that is +0.10% per trade on average. The hit rate alone tells you little: winning 70% of the time at +0.4R gives \(E = 0.28 - 0.30 = -0.02R\).
   </p>
 
   <div class="tl-symbols">
@@ -251,54 +205,30 @@
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Before each game you decide you could lose one sweet. That one sweet is "1R". If you win two sweets, that's +2R. If you win two sweets 4 games out of 10 and lose one sweet the other 6, after 10 games you have 8 − 6 = 2 extra sweets: a fifth of a sweet per game. You lose more often than you win, and you still come out ahead, because your wins are bigger.</p>
+    <p>
+    Before each game you decide you could lose one sweet: "1R". You win two sweets in 4 games out of 10 and lose one in the other 6. After 10 games you have 8 − 6 = 2 extra sweets. You lose more often than you win and still come out ahead, because your wins are bigger.
+  </p>
   </div>
 
   <p>
-    <strong>How noisy is an expectancy?</strong> A single trade's result swings far more than its average. For the
-    two-outcome case (win \(\bar W\), lose \(\bar L\)) the variance per trade is:
+    <strong>How noisy is an expectancy?</strong> One trade's result swings far more than the average. If you either win \(\bar W\) or lose \(\bar L\), the variance per trade is:
   </p>
   <div class="tl-math">\[ \sigma_R^2 = p\,\bar W^2 + (1-p)\,\bar L^2 - E^2 \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>σ_R²</code><span>variance of one trade's result, in R²</span></div>
-    <div class="tl-eq-chip c2"><code>pW̄² + (1−p)L̄²</code><span>average squared result</span></div>
-    <div class="tl-eq-chip c4"><code>− E²</code><span>minus the squared average</span></div>
-  </div>
+  
   <p>
-    For the 40%, +2R, −1R system: \(0.4 \times 4 + 0.6 \times 1 - 0.04 = 2.16\), so \(\sigma_R = 1.47R\). The
-    average is 0.20R; the typical swing is seven times bigger. Over 200 trades the expected total is +40R with a
-    standard deviation of \(1.47\sqrt{200} = 20.8R\), so about 1 run in 37 (2.7%) still finishes below zero. To see the
-    edge two standard errors clear of zero you need roughly \(n = (2\sigma_R/E)^2 = (2 \times 1.47/0.20)^2 \approx 216\)
-    trades. That is why judging an exit rule on the last twenty trades tells you almost nothing.
+    For the 40%, +2R, −1R system that is \(0.4 \times 4 + 0.6 \times 1 - 0.04 = 2.16\), so \(\sigma_R = 1.47R\): seven times the 0.20R average. To see the edge two standard errors above zero you need about \((2 \times 1.47/0.20)^2 \approx 216\) trades.
   </p>
 
   <p>
-    <strong>Stops: noise, volatility and the reflection principle.</strong> How often does pure noise touch a stop?
-    Treat price over a few days as a random walk with daily standard deviation \(\sigma\) and no drift. The
-    reflection principle (the classic result for Brownian motion) gives the chance that the price touches a level
-    \(d\) below entry at some point within \(T\) days:
+    <strong>How often does pure noise touch a stop?</strong> Treat the price as a random walk with daily standard deviation \(\sigma\) and no drift (no average direction). The reflection principle gives the chance of touching a level \(d\) below entry within \(T\) days:
   </p>
   <div class="tl-math">\[ P(\text{touch within } T) = 2\,\Phi\!\left(-\frac{d}{\sigma\sqrt{T}}\right) \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>d</code><span>stop distance from entry, in pips</span></div>
-    <div class="tl-eq-chip c2"><code>σ√T</code><span>how far noise typically wanders in T days</span></div>
-    <div class="tl-eq-chip c3"><code>2Φ(−·)</code><span>twice the one-sided normal tail: paths that touch and come back count too</span></div>
-  </div>
+  
   <p>
-    The ratio \(d/\sigma\) is all that matters. With a daily \(\sigma\) of 50 pips, a 20-pip stop
-    (\(d/\sigma = 0.4\)) is touched within one day 69% of the time. A 75-pip stop (\(1.5\sigma\)) is touched within a
-    day 13% of the time, and within five days 50% of the time. If volatility doubles to 100 pips a day, the same
-    20-pip stop is touched within a day 84% of the time, while a stop that doubles with it (150 pips) is still at 13%.
-    A <strong>volatility-based stop</strong>, a fixed multiple of \(\sigma\) or of the average true range (ATR), keeps
-    the stop's <em>meaning</em> constant as markets calm down and heat up. A fixed-pip stop does not: it is wide in a
-    quiet market and a coin toss in a busy one.
+    Say \(\sigma\) is 50 pips. A 20-pip stop (\(0.4\sigma\)) is touched within a day 69% of the time. A 75-pip stop (\(1.5\sigma\)) is touched within a day 13% of the time, and within five days 50%. If volatility doubles, the 20-pip stop is touched 84% of the time in a day, while a stop that doubles too stays at 13%. So use a <strong>volatility-based stop</strong>, a fixed multiple of \(\sigma\) or of ATR.
   </p>
   <p>
-    ATR, introduced by J. Welles Wilder in 1978, is the average of each day's true range (high to low, stretched to
-    include any gap from the previous close). For a random walk the expected daily high-to-low range is
-    \(\sqrt{8/\pi}\,\sigma \approx 1.6\sigma\), so as a rough guide an ATR of 80 pips goes with a daily \(\sigma\) of
-    about 50. Real markets have fat tails and gaps, so ATR runs a little differently, but the scaling holds: stops in
-    ATR or \(\sigma\) multiples move with the market.
+    ATR, the average true range (J. Welles Wilder, 1978), averages each day's high-to-low range, including any gap from the previous close. On a random walk an ATR of 80 pips goes with a daily \(\sigma\) of about 50.
   </p>
 
   <div class="tl-chart interactive">
@@ -334,19 +264,16 @@
       </div>
     </div>
     <div class="tl-readout">Stop = <b id="tme-nratio">0.40σ</b> · touched by noise within 1 day: <b id="tme-np1">68.9%</b> · within 5 days: <b id="tme-np5">85.8%</b></div>
-    <div class="tl-hint">Slide the market's σ up while holding the stop fixed: the same stop means something very different in a busy market. Then set the stop to 1.5 × σ and change σ: the chances do not move.</div>
-    <div class="tl-chart-caption">Driftless random walk, reflection principle: \(P = 2\Phi(-d/(\sigma\sqrt{T}))\). Real prices have fat tails and some trend, so treat these as base rates for "noise alone", not forecasts.</div>
+    <div class="tl-hint">
+    Raise the market's σ with the stop fixed: it is touched far more often. Then keep the stop at 1.5 × σ as you change σ: the chances stay put.
   </div>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Imagine a puppy on a long walk, wandering left and right. If you draw a line just one step to its left, it will cross it almost straight away, even if it is heading forwards. Draw the line five steps away and it only crosses if it really turns around. A stop is that line. A bouncy puppy (a busy market) needs the line further away.</p>
+    <div class="tl-chart-caption">
+    A random walk with no drift. Real prices have more extreme days and some trend, so these are rates for "noise alone", not forecasts.
+  </div>
   </div>
 
   <p>
-    <strong>Costs scale with tightness too.</strong> A round-trip cost of 2 pips is \(c = 2/10 = 0.20R\) on a 10-pip
-    stop, \(0.10R\) on a 20-pip stop and \(0.027R\) on a 75-pip stop. A tight stop pays the spread on a bigger
-    position, so the same pips of cost take a much bigger bite out of every trade's expectancy.
+    <strong>Tight stops also cost more.</strong> A 2-pip round-trip cost is \(0.10R\) on a 20-pip stop but only \(0.027R\) on a 75-pip stop.
   </p>
 
   <div class="tl-solid red">
@@ -357,80 +284,33 @@
   </div>
 
   <p>
-    <strong>Why exits cannot create an edge from noise.</strong> Put a stop \(a\) below entry and a target \(b\) above
-    it on a driftless random walk. The chance of reaching the target first is the gambler's-ruin result:
+    <strong>Why exits cannot turn noise into an edge.</strong> On a random walk with no drift, put a stop \(a\) below entry and a target \(b\) above it. The chance of reaching the target first is:
   </p>
   <div class="tl-math">\[ P(\text{target first}) = \frac{a}{a+b} \quad\Rightarrow\quad E = \frac{a}{a+b}\cdot b - \frac{b}{a+b}\cdot a = 0 \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>a</code><span>distance down to the stop</span></div>
-    <div class="tl-eq-chip c2"><code>b</code><span>distance up to the target</span></div>
-    <div class="tl-eq-chip c3"><code>a/(a+b)</code><span>chance the target is hit first, with no drift</span></div>
-    <div class="tl-eq-chip c4"><code>E = 0</code><span>whatever a and b you choose</span></div>
-  </div>
+  
   <p>
-    With a 1R stop and a 2R target, \(P = 1/3\) and \(E = \tfrac13 \times 2 - \tfrac23 \times 1 = 0\). With a 1R stop
-    and a 0.5R target, \(P = 2/3\) and \(E = \tfrac23 \times 0.5 - \tfrac13 \times 1 = 0\). The hit rate moves from 33%
-    to 67%; the expectancy does not move at all. The general statement is <strong>Wald's identity</strong> (the
-    optional stopping theorem): if price drifts by \(\mu\) a day while you hold it, then for any exit rule that does
-    not see the future,
+    With a 1R stop and a 2R target the hit rate is 1/3, and \(E = \tfrac13 \times 2 - \tfrac23 \times 1 = 0\). With a 0.5R target you win 2/3 of the time, and \(E = \tfrac23 \times 0.5 - \tfrac13 \times 1 = 0\) again. The general rule is <strong>Wald's identity</strong>. If the price drifts by \(\mu\) a day while you hold it, then for any exit rule that cannot see the future:
   </p>
   <div class="tl-math">\[ E[\text{profit per trade}] = \mu \cdot E[\tau] \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>μ</code><span>drift: the expected move per day in your favour while you hold</span></div>
-    <div class="tl-eq-chip c2"><code>E[τ]</code><span>average holding time under your exit rule</span></div>
-    <div class="tl-eq-chip c4"><code>μ·E[τ]</code><span>no drift, no profit, whatever the exit</span></div>
-  </div>
+  
   <p>
-    So with no drift, every stop, target, trail or time rule has zero expectancy before costs, and negative after.
-    With a real, constant drift, an exit rule only changes how long you are exposed to it. Exits matter in three
-    situations: when the drift is not constant (an edge that fades, so a <strong>time stop</strong> ends exposure
-    once it is gone), when price action carries information about whether the idea is right (adverse moves mean
-    "probably wrong", so a stop cuts the wrong ideas early while right ones run), and when the path has
-    persistence or reversal (trends reward letting winners run; ranges reward taking profits). Kaminski and Lo (2014)
-    make the stop-loss version of this precise: under a random walk a stop-loss rule always lowers expected return,
-    while with momentum in returns it can add value.
-  </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>If a game is pure luck, you can't win by choosing when to stop playing. Stopping when you're two sweets up only happens one time in three; the other two times you hit "one sweet down" first. It always evens out. Stopping rules only help when the game isn't pure luck.</p>
-  </div>
-
-  <p>
-    <strong>Targets, letting winners run, and the cost of a trailing stop.</strong> A profit target caps the winner
-    at \(b\): high hit rate, capped payoff. "Letting winners run" means no fixed target, usually with a
-    <strong>trailing stop</strong> that follows the best price at a distance \(d\). A trailing stop always exits
-    \(d\) below the best price reached (ignoring gaps), so every trade gives back exactly \(d\) from its peak. On a
-    driftless walk the best price reached before a pullback of \(d\) averages exactly \(d\) above entry (it is
-    exponentially distributed with mean \(d\); see Lehoczky, 1977), so the trail's expectancy is again
-    zero. With an upward drift \(\mu\) the peak averages \(\frac{\sigma^2}{2\mu}\left(e^{2\mu d/\sigma^2} - 1\right)\),
-    a little more than \(d\), and the trail earns the difference. Two costs follow. A tight trail is stopped by noise
-    long before a trend can develop (the reflection numbers above apply to every pullback). A wide trail hands back
-    a lot at the end of each good trade. Which wins depends on whether your market trends after your entries: that
-    is an empirical question, not a matter of taste.
-  </p>
-  <p>
-    <strong>Time stops.</strong> Most edges have a lifetime: a reaction to news, a mean reversion that should play out
-    within days, a seasonal flow. Once that window has passed, the drift is gone, and by Wald's identity each extra
-    day in the trade adds variance (about \(\sigma^2\) per day) and no expected profit. A time stop, "exit after
-    \(N\) days if neither stop nor target has been hit", ends exposure when the reason has expired. It also frees the
-    risk budget for the next trade.
+    \(E[\tau]\) is your average holding time. No drift means no profit before costs, whatever the exit. Exits help only when the edge fades, when a move against you is a sign the idea is wrong, or when prices trend or reverse. Kaminski and Lo (2014) show this for stops: under a random walk a stop-loss rule always lowers expected return, while with momentum it can add value.
   </p>
 
   <p>
-    <strong>Partial exits and scaling.</strong> Scaling out, say half the position at +1R and the rest at a further
-    target, is a blend of two exit rules. Expectancy is linear in position size, so the blend's expectancy is the
-    weighted average of the parts:
+    <strong>Targets and trailing stops.</strong> A target caps the win but is hit more often. A <strong>trailing stop</strong> follows the best price at a distance \(d\), so, ignoring gaps, it always gives back \(d\) from the peak. With no drift the peak averages exactly \(d\) above entry (Lehoczky, 1977), so the trail averages zero too. Which exit is better depends on whether your market trends after your entries.
+  </p>
+  <p>
+    <strong>Time stops.</strong> Most edges have a lifetime, such as a reaction to news. After that each extra day adds risk but no expected profit. A time stop exits after \(N\) days if neither stop nor target has been hit.
+  </p>
+
+  <p>
+    <strong>Partial exits.</strong> Selling half at +1R and the rest at a further target is a blend of two exit rules. Its expectancy is the weighted average of the two, where \(w\) is the share of the position closed by rule 1:
   </p>
   <div class="tl-math">\[ E_{\text{blend}} = w\,E_1 + (1-w)\,E_2 \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>w</code><span>share of the position closed by rule 1</span></div>
-    <div class="tl-eq-chip c2"><code>E₁, E₂</code><span>expectancy of each exit rule on its own</span></div>
-    <div class="tl-eq-chip c4"><code>E_blend</code><span>can never beat the better of E₁ and E₂</span></div>
-  </div>
+  
   <p>
-    What scaling out does change is the shape. Take a driftless walk, a −1R stop and three plans, worked out with the
-    \(a/(a+b)\) rule above:
+    So a blend can never beat the better of its parts. Only the shape changes. Here are three plans with no drift and a −1R stop, worked out with the \(a/(a+b)\) rule:
   </p>
   <div class="tl-symbols">
     <table>
@@ -441,23 +321,11 @@
     </table>
   </div>
   <p>
-    The last plan wins half the time instead of a third, and its swings are a fifth smaller, but its expectancy is
-    still exactly zero. On a market where your entries do have an edge, the same arithmetic says partials and
-    break-even stops trade some expectancy for smoothness. That can be a good trade, if smoothness is what keeps
-    you following the plan, but it is a trade, not a free improvement. <strong>Scaling in</strong> (adding to a
-    winner) is the mirror image: it raises size after a favourable move, which pays only if moves persist, and it
-    changes your total risk. After adding, recompute where the combined position's stop is and what hitting it
-    would cost; it is often more than the original 1R.
+    The last plan wins half the time instead of a third, and its swings are a fifth smaller, but it still averages zero. If your entries do have an edge, partials and break-even stops usually give some of it up. <strong>Scaling in</strong> (adding to a winner) pays only if moves persist, and it often raises your risk above the original 1R.
   </p>
 
   <p>
-    <strong>MAE and MFE: set stops and targets from evidence.</strong> For every closed trade, record two more numbers
-    in R or in \(\sigma\): the <strong>maximum adverse excursion</strong> (how far it went against you at worst) and
-    the <strong>maximum favourable excursion</strong> (how far it went for you at best). John Sweeney's 1996 book
-    made this the standard way to tune exits. The test is simple. If eventual winners rarely went more than about
-    1σ against you, a stop at 1σ costs you few winners and cuts losers early. If many losers were at +1R at some point
-    before turning, a partial exit or a trail would have banked some of that. The chart below runs this study on a
-    simulated set of trades so you can see how it reads.
+    <strong>MAE and MFE.</strong> For every closed trade, record the <strong>maximum adverse excursion</strong> (how far it went against you at worst) and the <strong>maximum favourable excursion</strong> (how far it went for you at best), as John Sweeney's 1996 book suggests. If winners rarely went more than about 1σ against you, a 1σ stop costs few winners. If many losers were at +1R before turning, a partial exit or a trail would have banked some of that.
   </p>
 
   <div class="tl-chart interactive">
@@ -482,26 +350,21 @@
       </div>
     </div>
     <div class="tl-readout">Eventual winners this stop would have killed: <b id="tme-mae-w">22.9%</b> · eventual losers it would have cut: <b id="tme-mae-l">88.9%</b></div>
-    <div class="tl-hint">Slide the stop in to 0.5σ: it kills over half the eventual winners. Slide it out to 2σ: winners are safe, but the stop now catches far fewer losers. The useful zone is where the green has mostly run out.</div>
-    <div class="tl-chart-caption">Simulated, illustrative: 20,000 trades, each idea right 55% of the time (drift +0.3σ a day) or wrong (−0.3σ a day), held 3 days with no stop; seed 2015. "Winner" means it finished above entry. In this toy, 22.7% of eventual losers had been at least +1σ in profit along the way (the MFE side of the study). Your own MAE study should use your own closed trades, tuned on one sample and checked on another.</div>
+    <div class="tl-hint">
+    At 0.5σ the stop kills over half the eventual winners. At 2σ the winners are safe, but it catches far fewer losers. The useful zone is where the green has mostly run out.
+  </div>
+    <div class="tl-chart-caption">
+    Simulated: 20,000 trades, each idea right 55% of the time (drift +0.3σ a day) or wrong (−0.3σ a day), held 3 days with no stop; seed 2015. "Winner" means it finished above entry. Of the eventual losers, 22.7% had been at least +1σ in profit along the way.
+  </div>
   </div>
 
   <p>
-    <strong>Gap risk.</strong> All the maths above assumes the price passes through your stop, so the stop fills at
-    its level. Markets do not always oblige. Over a weekend, through a central bank announcement or in a sudden
-    liquidity hole, price can jump past the stop, and a stop order then fills at the next available price. If a share
-    \(g\) of losers fill at \(G\) R instead of 1R:
+    <strong>Gap risk.</strong> The maths so far assumes your stop fills at its level. Over a weekend, or on a central bank surprise, the price can jump past it, and you fill at the next available price. If a share \(g\) of losers fill at a loss of \(G\) R instead of 1R:
   </p>
   <div class="tl-math">\[ \bar L = (1-g)\cdot 1 + g\cdot G \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>g</code><span>share of losing trades that gap through the stop</span></div>
-    <div class="tl-eq-chip c2"><code>G</code><span>size of a gapped loss, in R</span></div>
-    <div class="tl-eq-chip c4"><code>L̄</code><span>average loser, now above 1R</span></div>
-  </div>
+  
   <p>
-    With 5% of losers gapping to −3R, \(\bar L = 0.95 + 0.15 = 1.10\) and the 0.20R system drops to
-    \(0.80 - 0.60 \times 1.10 = 0.14R\). The rare, very large gap is a sizing problem rather than an expectancy problem:
-    if one trade can fill at −20R, the risk per trade has to be small enough that −20R is survivable.
+    With 5% of losers at −3R, \(\bar L = 0.95 + 0.15 = 1.10\), and the 0.20R system drops to \(0.80 - 0.60 \times 1.10 = 0.14R\). If one trade can fill at −20R, your risk per trade must be small enough to survive it.
   </p>
 
   <div class="tl-chart interactive">
@@ -587,7 +450,9 @@
     </div>
     <div class="tl-readout" id="tme-s-theory">…</div>
     <div class="tl-hint" id="tme-s-hint">"Win rate &amp; payoff" draws each trade as a win of W̄ or a loss of 1R (or −3R if it blows through). "Price paths &amp; exit rules" simulates each trade's price path and applies your stop and exit rule to it.</div>
-    <div class="tl-chart-caption">Real Monte Carlo, run in your browser with a seeded generator (mulberry32), so the same seed always gives the same trades. Price-path mode: each idea is right or wrong at the rate you set and trends ±μ a day; noise is one σ a day; stops and targets fill at their level; each round trip costs 0.04σ (about 2 pips when a day's σ is 50). R = the stop distance. This is a teaching toy: a right idea keeps trending for as long as you hold it, which real edges do not.</div>
+    <div class="tl-chart-caption">
+    In price-path mode each idea trends ±μ a day, noise is one σ a day, stops and targets fill at their level, and each round trip costs 0.04σ (about 2 pips when σ is 50). R is the stop distance. It is a teaching toy: a right idea keeps trending for as long as you hold it, which real edges do not.
+  </div>
   </div>
 
   <div class="tl-box example">
@@ -595,50 +460,24 @@
     <div class="tl-box-label">Worked example</div>
     <h3>One EUR/USD plan, in R, with a volatility stop</h3>
     <p>
-      Illustrative numbers. EUR/USD is at 1.0850 and you are long. The analysis says the idea is wrong below about
-      1.0790. A day's \(\sigma\) is about 50 pips (an ATR of about 80). You place the stop at 1.0775,
-      \(1.5\sigma = 75\) pips away, just beyond the invalidation level, and a target at 1.1000, 150 pips away. Costs
-      are 2 pips a round trip.
-    </p>
+    Illustrative numbers. You are long EUR/USD at 1.0850. The idea is wrong below about 1.0790. A day's \(\sigma\) is about 50 pips. You put the stop at 1.0775, \(1.5\sigma = 75\) pips away and just beyond the invalidation level. The target is 1.1000, 150 pips away. Costs are 2 pips a round trip.
+  </p>
     <div class="tl-math">\[ 1R = 75 \text{ pips}, \qquad \text{target} = \frac{150}{75} = 2R, \qquad c = \frac{2}{75} = 0.027R \]</div>
-    <div class="tl-eq-break">
-      <div class="tl-eq-chip c1"><code>1R = 75 pips</code><span>the stop distance, 1.5 daily σ</span></div>
-      <div class="tl-eq-chip c2"><code>2R</code><span>the target in units of risk</span></div>
-      <div class="tl-eq-chip c3"><code>c = 0.027R</code><span>2 pips of cost on a 75-pip risk unit</span></div>
-    </div>
+    
     <p>
-      Suppose past trades like this won 40% of the time. Expectancy and break-even:
-    </p>
+    Suppose past trades like this won 40% of the time. Expectancy and break-even win rate:
+  </p>
     <div class="tl-math">\[ E = 0.40(2) - 0.60(1) - 0.027 = +0.173R, \qquad p^* = \frac{1 + 0.027}{2 + 1} = 34.2\% \]</div>
-    <div class="tl-eq-break">
-      <div class="tl-eq-chip c1"><code>E = +0.173R</code><span>about 13 pips a trade on average</span></div>
-      <div class="tl-eq-chip c4"><code>p* = 34.2%</code><span>the hit rate below which the plan loses</span></div>
-    </div>
+    
     <p>
-      Risking 0.5% of the account per trade, that is \(0.173 \times 0.5\% = 0.087\%\) of the account per trade. On noise
-      alone the stop is touched within a day 13% of the time and within five days about half the time, so a
-      multi-day idea will often need its full stop distance. Now compare a "safe" 20-pip stop with the same 150-pip
-      target. The target is 7.5R, but noise touches the stop within a day 69% of the time, and costs are
-      \(2/20 = 0.10R\) a trade. The tight stop did not reduce risk. It changed what the trade is: a lottery ticket on
-      an immediate move, instead of a bet on the idea.
-    </p>
+    At 0.5% risk per trade, that is \(0.173 \times 0.5\% = 0.087\%\) of the account per trade. Now try a "safe" 20-pip stop with the same target. The target becomes 7.5R, but noise touches the stop within a day 69% of the time instead of 13%, and costs rise to \(2/20 = 0.10R\). The tight stop did not reduce risk. It made the trade a bet on an immediate move.
+  </p>
     <p style="margin-bottom:0">
-      <strong>What the simulator shows.</strong> Set "Win rate &amp; payoff" to 40% and 2.0R with seed 42 (the
-      defaults). That run wins 41.5% of its 200 trades, earns +0.245R a trade (+49R in total) and has a worst
-      drawdown of 10.0R. The theory says +0.20R: one run of 200 trades is noisy. Across 1,000 runs the median worst
-      drawdown is 13R and 1 run in 20 sees 23R or more, from a system with a genuine edge. Now set "Losers that blow
-      through" to 20%. Theory drops to −0.04R a trade, the same seed's run still happens to end +17R, and the median
-      worst drawdown jumps to 31R. Small, invisible leaks; large, very visible drawdowns.
-    </p>
+    <strong>What the simulator shows.</strong> The defaults (40%, 2.0R, seed 42) earn +0.245R a trade. Theory says +0.20R: one run is noisy. Across 1,000 runs the median worst drawdown is 13R, even with a real edge. Set "Losers that blow through" to 20% and theory drops to −0.04R a trade, with a median worst drawdown of 31R.
+  </p>
   </div>
   <p>
-    <strong>Exit rules in the simulator.</strong> Switch to "Price paths &amp; exit rules", keep seed 42, set the trend
-    to 0 (pure noise) and pick "Trailing stop". This seed's 200 trades make +19.2R, +0.096R a trade, and look like a
-    strategy. The long-run line underneath says −0.057R ± 0.026: on noise, every exit rule earns minus its costs.
-    Now set the trend back to 0.15. In the long run the 2R target earns +0.051R, the trailing stop +0.047R and
-    "let it run" to the 10-day time stop +0.145R, each give or take 0.03 to 0.05. In this toy, where a right idea
-    keeps trending, letting winners run pays best; yet seed 42's 200-trade runs for the target and "let it run"
-    rules both finish slightly negative. Exit choices are real but small next to the noise of a few hundred trades.
+    <strong>Exit rules in the simulator.</strong> Switch to "Price paths &amp; exit rules", set the trend to 0 (pure noise) and pick "Trailing stop". Seed 42 makes +0.096R a trade and looks like a strategy. The long-run line says −0.057R ± 0.026: on noise, every exit rule just loses its costs. With the trend back at 0.15, "let it run" earns most in the long run.
   </p>
 
   <div class="tl-box example">
@@ -646,9 +485,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>Expectancy, break-even and how many trades you need</h3>
     <p>
-      Starts on the worked example's numbers without costs: 40% wins, +2R winners, −1R losers. Change any field and
-      everything recalculates.
-    </p>
+    Starts on the worked example without costs. Change any field and everything updates.
+  </p>
     <div class="tl-predict" data-answer="-0.04" data-tol="0.01" data-unit="R">
       <div class="tl-predict-q"><strong>Predict first.</strong> Same entries, but you move the stop on 1 loser in 5 and those losers end at −3R. The average loser becomes 0.8 × 1 + 0.2 × 3 = 1.4R. What is the expectancy per trade now? Lock in a guess, then type 1.4 into "Average loser" below to check.</div>
       <div class="tl-predict-reveal"><p><strong>−0.04R.</strong> \(E = 0.40 \times 2 - 0.60 \times 1.4 = 0.80 - 0.84 = -0.04R\). Moving the stop on just one loser in five turned a +0.20R system into a losing one, with the same hit rate and the same winners. Now put the average loser back to 1 and set the average winner to 1.5 (closing half your winners at +1R): expectancy falls to exactly zero.</p></div>
@@ -690,26 +528,14 @@
     <div class="tl-box-label">Real-world trading scenario</div>
     <h3>Up 1.5R the day before a central bank meeting</h3>
     <p>
-      Illustrative. You are long EUR/USD from the worked example, entry 1.0850, stop 1.0775 (1R = 75 pips), target
-      1.1000. Four days in, it trades at 1.0960: +1.47R. Tomorrow the ECB announces its decision. Three instincts
-      arrive at once: "move the stop to break-even so this can't become a loser", "take half off", and "it's going my
-      way, let it run".
-    </p>
+    Illustrative. You are long EUR/USD from the worked example. Four days in it trades at 1.0960, or +1.47R. Tomorrow the ECB announces its decision. Three instincts arrive: "move the stop to break-even", "take half off", and "let it run".
+  </p>
     <p>
-      Run each through the lesson. A break-even stop is an exit rule like any other: on noise it raises the hit rate
-      and lowers expectancy by exactly nothing, and with a real edge it gives some up, because a normal pullback of
-      1.47R (about 2.2 daily σ, not rare over several days) now ends a trade whose reason is still intact. Taking half off
-      is a blend: smoother, never better than the better half. Neither question is the right first question. The
-      right first question is <em>is the reason still valid, and what happens over the event?</em> A central bank
-      decision is a scheduled gap risk. If the plan's gap line says a 150-pip jump through the stop is possible, the
-      position is sized for 1R but exposed to 3R.
-    </p>
+    With a real edge a break-even stop has a cost: a normal pullback of 1.47R (about 2.2 daily σ) now ends a trade whose reason is still good. Taking half off is smoother, but never better than the better half. Ask first: <em>is the reason still valid, and what happens over the event?</em> If the price could jump 150 pips past your stop, you are sized for 1R but exposed to 3R.
+  </p>
     <p style="margin-bottom:0">
-      A disciplined answer: if the trade was never meant to hold through the decision, a time or event rule closes
-      or cuts it today, whatever the open profit. If it was, keep the stop at invalidation (not at a feel-good level)
-      and cut the size to what you can lose on a gap. Either way, the decision comes from the plan, not from the open
-      P&amp;L, which is exactly the anchor the disposition effect pulls on.
-    </p>
+    If the trade was never meant to be held through the decision, close it or cut it today. If it was, keep the stop at the invalidation point and cut the size to what you can afford to lose in a gap. Either way the plan decides, not the open profit.
+  </p>
   </div>
 
   <!-- WB:trade_management_exits:START -->
@@ -721,33 +547,21 @@
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>It actually happened: the Swiss franc, 15 January 2015</h2>
   <p>
-    Every formula above assumes a stop fills at its level. The clearest modern case of that assumption failing, at
-    scale and in a major currency, is the day the Swiss National Bank abandoned its floor under EUR/CHF.
+    The clearest modern case of stops not filling at their level, in a major currency, is the day the Swiss National Bank (SNB) dropped its floor under EUR/CHF.
   </p>
 
   <div class="tl-story" id="story-1">
     <div class="tl-story-label">It actually happened</div>
     <h3>The floor that "could not break"</h3>
     <p>
-      On 6 September 2011, with money pouring into the franc as a safe haven, the Swiss National Bank set a
-      <strong>minimum exchange rate of 1.20 francs per euro</strong> and said it was prepared to buy foreign currency
-      in unlimited quantities to defend it. For more than three years EUR/CHF sat just above 1.20. To many traders
-      the floor looked like the perfect invalidation level: buy EUR/CHF near 1.20, put a stop a little below, risk a
-      few dozen pips against a central bank's promise.
-    </p>
+    On 6 September 2011, with money pouring into the franc as a safe haven, the SNB set a <strong>minimum exchange rate of 1.20 francs per euro</strong> and said it would defend it without limit. For more than three years EUR/CHF sat just above 1.20. To many traders it looked like the perfect place for a stop: buy near 1.20 and risk a few dozen pips.
+  </p>
     <p>
-      On the morning of 15 January 2015 the SNB announced it was discontinuing the minimum exchange rate and cut its
-      deposit rate to −0.75%. There was no warning. EUR/CHF fell from 1.20 to below 0.90 within minutes, with almost
-      no trading in between, before recovering part of the way. Stop orders just below 1.20 were triggered and then
-      filled wherever the next real price was, far below their levels. Some retail clients ended the day owing their
-      brokers money. FXCM, one of the largest US retail FX brokers, was left with client balances below zero and
-      needed a $300 million rescue loan; Alpari UK went into insolvency.
-    </p>
+    On the morning of 15 January 2015 the SNB scrapped the floor without warning. EUR/CHF fell from 1.20 to below 0.90 within minutes, with almost no trading in between, before recovering part of the way. Stops just below 1.20 filled far below their levels. The broker FXCM needed a $300 million rescue loan; Alpari UK went into insolvency.
+  </p>
     <p style="margin-bottom:0">
-      The invalidation logic was right: below 1.20, the trade's reason was dead. What failed was the assumption that
-      the exit would happen near the invalidation level. A stop is an order to trade at the next available price,
-      not a promise of a price.
-    </p>
+    The invalidation level was right. What failed was the assumption that you could get out near it. A stop is an order to trade at the next available price, not a promise of a price.
+  </p>
   </div>
 
   <div class="tl-box example">
@@ -755,20 +569,13 @@
     <div class="tl-box-label">Worked example (illustrative fills, not any broker's records)</div>
     <h3>What a gap does to an R-multiple</h3>
     <p>
-      Long EUR/CHF at 1.2050 with a stop at 1.2000: 1R = 50 pips. Actual fills on the day varied widely by broker.
-      Suppose the stop filled at 1.1000:
-    </p>
+    Long EUR/CHF at 1.2050 with a stop at 1.2000, so 1R = 50 pips. Actual fills varied widely by broker. Suppose the stop filled at 1.1000:
+  </p>
     <div class="tl-math">\[ R = \frac{1.1000 - 1.2050}{1.2050 - 1.2000} = \frac{-1050}{50} = -21R \]</div>
-    <div class="tl-eq-break">
-      <div class="tl-eq-chip c1"><code>−1,050 pips</code><span>the actual loss per unit</span></div>
-      <div class="tl-eq-chip c2"><code>50 pips</code><span>the planned risk per unit</span></div>
-      <div class="tl-eq-chip c4"><code>−21R</code><span>one trade, twenty-one planned losses</span></div>
-    </div>
+    
     <p style="margin-bottom:0">
-      A fill at 1.0000 would be −41R. At 1% risk per trade, −21R is 21% of the account and −41R is 41%, in one trade
-      whose plan said 1%. At 2% risk per trade, −41R is 82% of the account. No exit rule can fix this after the fact.
-      Only the size, chosen beforehand with a gap in mind, could.
-    </p>
+    A fill at 1.0000 would be −41R. At 1% risk per trade, −21R is 21% of the account and −41R is 41%. Only a smaller size, chosen beforehand, could fix that.
+  </p>
   </div>
 
   <div class="tl-chain">
@@ -782,101 +589,50 @@
     <div class="tl-chain-arrow">→</div>
     <div class="tl-chain-link end"><b>Outcome</b>Losses of many R; negative client balances; FXCM rescued, Alpari UK insolvent</div>
   </div>
-  <p>
-    The starred link is where the lesson's maths quietly assumed a continuous price. Everything after it is what
-    happens when the price jumps instead.
-  </p>
 
   <div class="tl-box pitfall">
     <div class="tl-icon-badge red">⚠️</div>
     <div class="tl-box-label">Where the textbook version breaks</div>
     <h3>Continuous prices, fills at the level, and a stop that is always there</h3>
     <p style="margin-bottom:0">
-      The reflection principle, the \(a/(a+b)\) rule and the trailing-stop results all assume price moves
-      continuously, so it must pass through your stop and you fill there. Real prices jump: at weekends, at scheduled
-      announcements, at unscheduled policy changes, and whenever liquidity disappears. Your fill is the next real
-      trade, which can be many R away. Pegs and floors are the extreme case, because they suppress volatility right up
-      until the moment they release it all at once, so a volatility-based stop measured during the peg is far too
-      small. The defences are outside the exit rule: a smaller size wherever a gap is plausible, a written "gap line"
-      for each event, and, where the cost is worth it, protection that does not depend on liquidity, such as a bought
-      option or a broker's guaranteed stop (which some brokers sell for a premium).
-    </p>
-  </div>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>You tell a friend: "If the price of sweets drops below 10p, sell mine." Then one morning the shop shuts, and when it opens again sweets cost 7p. Your friend can't sell at 10p, because nobody is buying at 10p any more. They sell at 7p. A stop is your friend's instruction, not a magic floor.</p>
+    Real prices jump: at weekends, at announcements, and whenever buyers and sellers disappear. Pegs hold volatility down and then release it all at once, so a stop based on volatility measured during the peg is far too small. The defences are a smaller size, a written "gap line" for each event (what you would lose if the price jumped past your stop), and sometimes a bought option or a broker's guaranteed stop.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-    <strong>Journal in R.</strong> Professionals who manage discretionary trades typically log every trade's planned
-    risk, result in R, MAE and MFE. Summary statistics (hit rate, average win and loss, expectancy, the distribution
-    of R) then describe the trading itself, independent of position sizes that changed over time. A loss larger than
-    −1R is flagged automatically: either a gap, or a stop that was not honoured.
+    <strong>Journal in R.</strong> Professionals typically log each trade's planned risk, result in R, MAE and MFE. Any loss bigger than −1R stands out.
   </p>
   <p>
-    <strong>Volatility-scaled stops and exits.</strong> Systematic traders almost always set stops in units of
-    volatility. The best-known published example is the Turtle traders' rules from the 1980s, documented by Curtis
-    Faith: position size set from N (a 20-day average true range), stops at 2N from entry, and exits on a breakout
-    in the other direction (a 10- or 20-day low for longs), which acts as a trailing exit. The "chandelier exit",
-    associated with Chuck LeBeau, trails a stop a multiple of ATR below the highest high since entry. Both keep the
-    stop's meaning constant across calm and busy markets.
+    <strong>Scale stops with volatility.</strong> The Turtle traders of the 1980s sized positions from N (a 20-day average true range) and put stops 2N from entry. The "chandelier exit", associated with Chuck LeBeau, trails a stop a multiple of ATR below the highest high since entry.
   </p>
   <p>
-    <strong>Exits are tested like entries.</strong> A serious exit study holds the entries fixed and replays each
-    trade's actual price path under alternative exits (fixed targets, trailing stops, break-even moves, time stops),
-    scored in R on the same trades, with costs, on one sample, and then checks the winner on a second. Unless the
-    entries have a real edge, expect the differences between sensible exits to be small relative to the noise: that
-    is what Wald's identity predicts.
+    <strong>Test exits like entries.</strong> Replay the same entries under different exits, scored in R with costs. Pick on one sample and check the winner on a second. Unless the entries have a real edge, expect only small differences between sensible exits.
   </p>
   <!-- DESK:START -->
   <p>
-    On the desk, <code>backtest-exit-study.html</code> does this for the bot's trades: it replays each trade's M1
-    path under fixed 1R to 3R targets, two trailing rules, a break-even move at +1R and 4-hour and 8-hour time stops,
-    scores every rule in R against the actual exit, and labels itself exploratory (one window of a few hundred
-    trades), a candidate to validate out of sample rather than a change to ship.
+    On the desk, <code>backtest-exit-study.html</code> does this for the bot's trades under fixed targets, trailing rules, a break-even move and time stops. It labels itself exploratory (one window of a few hundred trades), not a change to ship.
   </p>
   <!-- DESK:END -->
-  <p>
-    <strong>Gap risk is handled in the size.</strong> Around weekends, central bank decisions and elections, and in
-    currencies with a peg or band, risk managers size for the plausible gap rather than for the stop, use options
-    where a jump is the main risk, and accept that a stop's only job is to define 1R in normal conditions.
-  </p>
 
   <div class="tl-box pitfall">
     <div class="tl-icon-badge red">⚠️</div>
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where trade management quietly goes wrong</h3>
     <p>
-      <strong>Moving stops away, and cutting winners early.</strong> These are the disposition effect acted out
-      inside a single trade: selling winners too early and riding losers too long (Shefrin and Statman, 1985;
-      Odean, 1998). The cure is mechanical: write the stop and the exit rule before entry, and allow stops to move
-      only in the direction that reduces risk.
-    </p>
+    <strong>Moving stops away, and cutting winners early.</strong> This is the <strong>disposition effect</strong>: selling winners too early and holding losers too long (Shefrin and Statman, 1985; Odean, 1998). Write down the exit rule before entry, and only move a stop in the direction that reduces risk.
+  </p>
     <p>
-      <strong>The automatic break-even stop.</strong> Moving the stop to entry "once it's working" feels free. It is an
-      exit rule with zero effect on noise and a cost with an edge: it turns ordinary pullbacks into scratched trades.
-      Use it if your own MAE data say winners rarely come back to entry, not by reflex.
-    </p>
+    <strong>The automatic break-even stop.</strong> It feels free, but with an edge it closes good trades on ordinary pullbacks. Use it only if your own MAE data say winners rarely come back to entry.
+  </p>
     <p>
-      <strong>Comparing exits without costs, or across stop widths.</strong> Tight stops look wonderful in a costless
-      backtest because R shrinks while spread does not. Always include spread and slippage, measured in R.
-    </p>
+    <strong>Comparing exits without costs.</strong> Tight stops look wonderful without costs, because R shrinks while the spread does not.
+  </p>
     <p>
-      <strong>Tuning stops and targets on the same trades you judge them on.</strong> MAE and MFE studies overfit easily.
-      Choose the rule on one period and test it on another, and prefer round, volatility-scaled numbers to a
-      precisely optimised 1.37 ATR.
-    </p>
-    <p>
-      <strong>Judging an exit rule on 20 or 30 trades.</strong> With a per-trade swing of 1.5R, the standard error of
-      the average after 30 trades is about 0.27R, bigger than most real edges.
-    </p>
-    <p style="margin-bottom:0">
-      <strong>Treating a stop as a guaranteed exit.</strong> Gaps, pegs and thin markets fill stops far beyond their
-      level. Size for the gap when one is possible.
-    </p>
+    <strong>Tuning and judging on the same trades.</strong> MAE and MFE studies easily fit noise. Choose the rule on one period and test it on another.
+  </p>
+
   </div>
 
   <div class="tl-drill" data-date="2016-06-23">
@@ -895,54 +651,98 @@
   <div class="tl-section-mark"><span>Section 05</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Count every trade in R.</strong> \(R = (\text{exit} - \text{entry})/(\text{entry} - \text{stop})\) makes trades of any size and instrument comparable, and turns a journal into evidence.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Expectancy, not hit rate, pays.</strong> \(E = p\bar W - (1-p)\bar L - c\). 40% winners at +2R earn +0.20R a trade; break-even is \(p^* = (\bar L + c)/(\bar W + \bar L)\).</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Stops go at invalidation, outside the noise, scaled by volatility.</strong> On a random walk a 0.4σ stop is touched within a day 69% of the time; a 1.5σ stop, 13%. Fear belongs in the size, not the stop.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Set exits from your own MAE and MFE</strong>, chosen on one sample and checked on another.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Exits reshape; they do not create edge.</strong> With no drift, every stop, target, trail and time rule has zero expectancy before costs (\(E = \mu E[\tau]\)). Partial exits raise the hit rate and lower variance but cannot beat the better part.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Judging exit rules needs hundreds of trades.</strong> A 1.47R swing per trade means about 216 trades to see a 0.20R edge two standard errors clear of zero.</span></div>
-    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>Moving stops and cutting winners are expensive.</strong> Both together take the same entries from +0.20R to −0.24R a trade.</span></div>
-    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>A stop is an order, not a guarantee.</strong> On 15 January 2015 EUR/CHF fell from 1.20 to below 0.90 in minutes; a 50-pip stop filled at 1.10 is −21R. Size for the gap.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Count every trade in R.</strong> \(R = (\text{exit} - \text{entry})/(\text{entry} - \text{stop})\) for a long. It makes trades of any size and market comparable.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Expectancy pays, not hit rate.</strong> \(E = p\bar W - (1-p)\bar L - c\). Winning 40% at +2R earns +0.20R a trade before costs.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Put stops where the idea is wrong, outside the noise, scaled by volatility.</strong> On a random walk a 0.4σ stop is touched within a day 69% of the time; a 1.5σ stop, 13%.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Set exits from your own MAE and MFE</strong>, chosen on one sample and checked on another.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Exits reshape; they do not create an edge.</strong> With no drift, every exit rule averages zero before costs. Partial exits cannot beat the better part.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Judging exit rules takes hundreds of trades.</strong> You need about 216 to see a 0.20R edge two standard errors clear of zero.</span>
+  </div>
+    <div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>Moving stops and cutting winners are expensive.</strong> Together they take the same entries from +0.20R to −0.24R a trade.</span>
+  </div>
+    <div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>A stop is an order, not a guarantee.</strong> In January 2015 a 50-pip EUR/CHF stop filled at 1.10 was −21R. Size for the gap.</span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 06</span></div>
   <h2>Self-test</h2>
   <details class="tl-quiz">
     <summary>Q1. A system wins 30% of the time. Winners average +2.5R and losers −1R, with costs of 0.05R a trade. Is it profitable, and what is its break-even win rate?</summary>
-    <div class="tl-answer">\(E = 0.30 \times 2.5 - 0.70 \times 1 - 0.05 = 0.75 - 0.70 - 0.05 = 0.00R\): exactly break-even. The break-even win rate is \(p^* = (1 + 0.05)/(2.5 + 1) = 30\%\). A low hit rate is fine with big enough winners, but here costs eat the whole edge. Widening the stop (so the same pips of cost are a smaller share of R) or improving the entry would be the levers, not a target change made without evidence.</div>
+    <div class="tl-answer">
+    It breaks even exactly: \(E = 0.30 \times 2.5 - 0.70 \times 1 - 0.05 = 0.00R\). The break-even win rate is \(p^* = (1 + 0.05)/(2.5 + 1) = 30\%\). A low hit rate is fine when winners are big enough, but here costs eat the whole edge.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. Why is "I don't want to lose more than 20 pips" a poor way to set a stop on a pair whose daily σ is about 50 pips?</summary>
-    <div class="tl-answer">Because the stop is set by your pain, not by where the idea fails, and it sits inside ordinary noise. On a random walk a stop 0.4σ away is touched within a day about 69% of the time (\(2\Phi(-0.4)\)), so you are stopped out of trades whose reason is still intact, and 2 pips of cost are already 0.10R. Put the stop beyond the invalidation level and control the money at risk through position size instead.</div>
+    <div class="tl-answer">
+    It is set by your pain, not by where the idea fails, and it sits inside ordinary noise. On a random walk a stop 0.4σ away is touched within a day about 69% of the time, so you lose trades whose reason is still good. Put the stop beyond the invalidation level and control the money with position size.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. On a driftless random walk, you exit at a +2R target or a −1R stop. What is the hit rate and the expectancy? What changes if the target is +0.5R?</summary>
-    <div class="tl-answer">The chance of hitting the target first is \(a/(a+b) = 1/3\), so the hit rate is 33% and \(E = \tfrac13 \times 2 - \tfrac23 \times 1 = 0\). With a +0.5R target the hit rate rises to \(1/1.5 = 67\%\) and \(E = \tfrac23 \times 0.5 - \tfrac13 \times 1 = 0\). The hit rate moved; the expectancy did not. Exits only redistribute outcomes; with no drift, no exit rule creates an edge (Wald's identity, \(E = \mu E[\tau] = 0\)).</div>
+    <div class="tl-answer">
+    The target is hit first \(a/(a+b) = 1/3\) of the time, so the hit rate is 33% and \(E = \tfrac13 \times 2 - \tfrac23 \times 1 = 0\). With a +0.5R target the hit rate rises to \(1/1.5 = 67\%\), but \(E = \tfrac23 \times 0.5 - \tfrac13 \times 1 = 0\) again. With no drift, no exit rule creates an edge.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. A trader takes half off at +1R on every trade "to lock in profits". What does this do to expectancy, hit rate and variance?</summary>
-    <div class="tl-answer">Expectancy is the weighted average of the two halves' expectancies, so it can never exceed the better of them; if the trader's edge comes from letting trades run, the half-off gives some of it up. The variance falls, and the share of trades that bank something rises: on a driftless walk with a −1R stop, half at +1R and half at +3R wins 25% outright with another quarter scratching to zero (σ 1.22R against 1.41R for all-out at +2R), and adding a break-even stop after the first half lifts the hit rate to 50% and cuts σ to 1.12R, all at an expectancy of exactly zero. It is a trade of upside for smoothness, worth making only if the smoothness keeps you on the plan.</div>
+    <div class="tl-answer">
+    Expectancy becomes the average of the two halves, so it can never beat the better one. The swings shrink. On a random walk, half at +1R and half at +3R has σ of 1.22R, against 1.41R for all out at +2R, but wins only 25% of the time. Adding a break-even stop lifts the hit rate to 50% and cuts σ to 1.12R. Expectancy is zero throughout.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. Your MAE study shows that 90% of your eventual winners never went more than 0.8 ATR against you, but your stop sits at 2 ATR. What might you change, and how should you check it?</summary>
-    <div class="tl-answer">A stop nearer 0.8 to 1 ATR would cost few winners and cut most losers at a smaller loss, and because 1R shrinks, the same risk budget buys a bigger position. But choose the new level on one period of trades and test it on a separate period, include costs (a tighter stop makes each pip of cost a bigger share of R), and check the stop still sits beyond a sensible invalidation point. An MAE threshold tuned and judged on the same trades will look better than it is.</div>
+    <div class="tl-answer">
+    A stop nearer 0.8 to 1 ATR would lose few winners and cut most losers for less. Choose the level on one period and test it on another, because a level tuned and judged on the same trades looks better than it is. Include costs, and keep the stop beyond a sensible invalidation point.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q6. You were long EUR/CHF at 1.2050 with a stop at 1.2000 on 15 January 2015. Why did the stop fail to limit the loss to 1R, and what should the plan have done differently?</summary>
-    <div class="tl-answer">When the SNB scrapped the 1.20 floor, the price jumped far below 1.20 with almost no trading in between. A stop is an order that fills at the next available price, so it filled far below its level: a fill at 1.1000 is −1,050 pips, or −21R on a 50-pip stop. The invalidation level was right; the assumption of a continuous exit was wrong. The plan needed a gap line, the loss if the floor broke, and a position size small enough to survive it, or protection that does not rely on liquidity, such as an option.</div>
+    <div class="tl-answer">
+    The price jumped far below 1.20 with almost no trading in between. A stop fills at the next available price: a fill at 1.1000 is −1,050 pips, or −21R on a 50-pip stop. The plan needed a gap line (the loss if the floor broke) and a size small enough to survive it, or protection such as an option.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Van K. Tharp, <em>Trade Your Way to Financial Freedom</em>, McGraw-Hill, 1999 (2nd ed. 2007): the book that made R-multiples and expectancy the standard language for discretionary trade results.</li>
-    <li>John Sweeney, <em>Maximum Adverse Excursion: Analyzing Price Fluctuations for Trading Management</em>, Wiley, 1996: the original treatment of MAE and MFE as tools for setting stops and targets from your own trades.</li>
-    <li>J. Welles Wilder Jr., <em>New Concepts in Technical Trading Systems</em>, Trend Research, 1978: the source of the average true range (ATR), and of the Parabolic SAR, an early trailing-stop rule.</li>
-    <li>Kathryn M. Kaminski and Andrew W. Lo, "When do stop-loss rules stop losses?", <em>Journal of Financial Markets</em> 18, 2014: shows that under a random walk a stop-loss rule always lowers expected return, and that with momentum it can add value.</li>
-    <li>John P. Lehoczky, "Formulas for stopped diffusion processes with stopping times based on the maximum", <em>Annals of Probability</em> 5(4), 1977: the maths of exits triggered by a fall from the running maximum, that is, trailing stops.</li>
-    <li>Hersh Shefrin and Meir Statman, "The disposition to sell winners too early and ride losers too long: theory and evidence", <em>Journal of Finance</em> 40(3), 1985; and Terrance Odean, "Are investors reluctant to realize their losses?", <em>Journal of Finance</em> 53(5), 1998: the behavioural evidence behind cutting winners and holding losers.</li>
-    <li>Curtis M. Faith, <em>Way of the Turtle</em>, McGraw-Hill, 2007: the Turtle traders' rules, including volatility-unit (N) sizing, 2N stops and breakout exits, as a worked example of systematic trade management.</li>
-    <li>Swiss National Bank, press release of 15 January 2015, "Swiss National Bank discontinues minimum exchange rate and lowers interest rate to −0.75%": the announcement behind this lesson's episode.</li>
+    <li>
+    Van K. Tharp, <em>Trade Your Way to Financial Freedom</em>, McGraw-Hill, 1999 (2nd ed. 2007): the book that popularised R-multiples and expectancy.
+  </li>
+    <li>
+    John Sweeney, <em>Maximum Adverse Excursion: Analyzing Price Fluctuations for Trading Management</em>, Wiley, 1996: the original treatment of MAE and MFE.
+  </li>
+    <li>
+    J. Welles Wilder Jr., <em>New Concepts in Technical Trading Systems</em>, Trend Research, 1978: the source of the average true range (ATR).
+  </li>
+    <li>
+    Kathryn M. Kaminski and Andrew W. Lo, "When do stop-loss rules stop losses?", <em>Journal of Financial Markets</em> 18, 2014: when a stop lowers expected return and when it can add value.
+  </li>
+    <li>
+    John P. Lehoczky, "Formulas for stopped diffusion processes with stopping times based on the maximum", <em>Annals of Probability</em> 5(4), 1977: the maths of trailing stops.
+  </li>
+    <li>
+    Hersh Shefrin and Meir Statman, "The disposition to sell winners too early and ride losers too long: theory and evidence", <em>Journal of Finance</em> 40(3), 1985; and Terrance Odean, "Are investors reluctant to realize their losses?", <em>Journal of Finance</em> 53(5), 1998: the evidence behind cutting winners and holding losers.
+  </li>
+    <li>
+    Curtis M. Faith, <em>Way of the Turtle</em>, McGraw-Hill, 2007: the Turtle traders' rules, including N sizing, 2N stops and breakout exits.
+  </li>
+    <li>
+    Swiss National Bank, press release of 15 January 2015, "Swiss National Bank discontinues minimum exchange rate and lowers interest rate to −0.75%": the announcement behind this episode.
+  </li>
   </ul>
   </details>
 

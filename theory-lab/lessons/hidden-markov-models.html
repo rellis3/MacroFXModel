@@ -17,13 +17,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Time Series &amp; Regimes · Lesson 7 of 14</div>
   <h1 class="tl-title">Hidden Markov Models &amp; Regime Detection</h1>
-  <p class="tl-dek">Markets don't announce whether they're trending or chopping — an HMM is a formal way to guess the unobserved state from what you can actually see, and to be honest about how confident that guess is.</p>
+  <p class="tl-dek">
+    Markets don't announce whether they are trending or choppy. A hidden Markov model (HMM) guesses the state you cannot see from what you can see, and tells you how sure it is.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT<!-- DESK:START --> — not yet built in this repo<!-- DESK:END --></span>
-    <span>~29 min read</span>
+    <span>~21 min read</span>
     <span>Prereqs: GARCH &amp; Volatility Clustering, Bayesian Inference</span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -40,12 +41,24 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>An HMM treats the market's regime (e.g. trending vs. choppy) as a <em>hidden</em> state that must be inferred, with each state emitting observations (returns) via its own probability distribution — a Gaussian with its own \(\mu_k,\sigma_k^2\) per state is the standard choice.</li>
-      <li>Every row of the \(N \times N\) transition matrix \(A\) sums to 1; the diagonal entries \(A_{ii}\) capture regime persistence, and expected regime duration is \(1/(1-A_{ii})\).</li>
-      <li>The worked example uses \(A_{11}=0.70\) (stay trending) and \(A_{22}=0.85\) (stay choppy), implying trending stretches last about 3.3 days on average and choppy stretches about 6.7 days — choppy is both stickier and, at a long-run share of ~66.7% vs. ~33.3%, more common.</li>
-      <li>All practical HMM use reduces to three problems: evaluation (forward algorithm — how likely is this data under the model), decoding (Viterbi — the single most likely hidden state path), and learning (Baum-Welch, an EM variant — estimate \(A\) and the emission parameters from data).</li>
-      <!-- DESK:START --><li>This is a concept lesson only — nothing here is built in this repo; it's an illustrative alternative to the existing hand-set <code>classifyRegime</code> and <code>dayTypeScore</code> classifiers, not a validated improvement over either.</li><!-- DESK:END -->
-      <li><strong>Real-world episode:</strong> 2022, when stocks and bonds fell together (S&amp;P 500 about −18%, the broad US bond index about −13%) after twenty years in which bonds had hedged stocks. A model whose states were learned on 2000–2021 had no state for it.<!-- DESK:START --> This desk's spells of stocks and bonds falling together are mostly short (<code>stock-bond-flip</code>: median 5 sessions), and regime labels did not set up FX trades as run (<code>regime-divergence-fx</code>: banked null, reopened by a code audit 2026-10-31 for lookahead in the labels, not settled).<!-- DESK:END --></li>
+      <li>
+    An HMM treats the market's regime (say, trending or choppy) as a <em>hidden</em> state. Each state produces returns with its own average and spread, and you work backwards from the returns.
+  </li>
+      <li>
+    The transition matrix \(A\) holds the odds of moving between states. The diagonal \(A_{ii}\) is the chance of staying put, and a regime lasts \(1/(1-A_{ii})\) periods on average.
+  </li>
+      <li>
+    Worked example: with \(A_{11}=0.70\) (stay trending) and \(A_{22}=0.85\) (stay choppy), trends last about 3.3 days and chop about 6.7 days. Over the long run the market is choppy about two-thirds of the time.
+  </li>
+      <li>
+    Three standard questions: how likely is this data (forward algorithm), what was the most likely path of states (Viterbi), and what are the model's numbers (Baum-Welch)?
+  </li>
+      <!-- DESK:START --><li>
+    This is a concept lesson only. Nothing here is built in this repo, and an HMM is not a validated improvement over the hand-set <code>classifyRegime</code> and <code>dayTypeScore</code>.
+  </li><!-- DESK:END -->
+      <li>
+    <strong>Real-world episode:</strong> in 2022 stocks and bonds fell together (S&amp;P 500 about −18%, the broad US bond index about −13%) after twenty years in which bonds had hedged stocks. A model trained on 2000–2021 had no state for it.<!-- DESK:START --> This desk's spells of stocks and bonds falling together are mostly short (<code>stock-bond-flip</code>: median 5 sessions), and regime labels did not set up FX trades as run (<code>regime-divergence-fx</code>: banked null, reopened by a code audit 2026-10-31 for lookahead in the labels, not settled).<!-- DESK:END -->
+  </li>
     </ul>
   </div>
 
@@ -112,25 +125,7 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-  A huge amount of trading logic<!-- DESK:START --> — in this repo and everywhere else —<!-- DESK:END --> is secretly a <em>regime</em>
-  bet. A trend-following rule only makes sense while the market is trending; the same rule bleeds
-  money in a choppy, mean-reverting stretch. A mean-reversion rule is the mirror image. The GARCH
-  lesson established that volatility itself clusters — calm periods and turbulent periods each
-  persist for a while before switching<!-- DESK:START --> — and this repo's <code>classifyRegime</code> and
-  <code>dayTypeScore</code> already act on that idea with hand-set thresholds<!-- DESK:END -->. This lesson introduces
-  a different, more general tool for the same underlying problem: the <strong>Hidden Markov Model</strong>
-  (HMM). An HMM treats "which regime are we in" as an <em>unobserved</em> variable that has to be
-  <em>inferred</em> from data, rather than read directly off a rule like "if realized vol crossed
-  above 1.5× its 20-day average, call it turbulent." It gives you a principled, probabilistic way to
-  answer three questions that come up constantly in systematic trading: how likely is the data I'm
-  seeing under my model of "the market alternates between these regimes" (evaluation); given the data
-  so far, what's my best guess of the current and past hidden states (decoding); and how do I even
-  estimate the regime dynamics — how sticky is each regime, how different do returns look in each one
-  — directly from historical data instead of guessing constants by eye (learning)? Understanding HMMs
-  is valuable even if you never ship one, because the concepts — latent state, transition probability,
-  emission distribution, the Markov property itself — are the vocabulary underneath a large fraction
-  of quantitative regime-switching literature, including the econometrics-native cousin covered later
-  in this lesson (Hamilton's Markov-switching models).
+    Many trading rules are really a bet on the <em>regime</em>. A trend-following rule works while the market trends and loses money in chop; a mean-reversion rule is the reverse.<!-- DESK:START --> This repo's <code>classifyRegime</code> and <code>dayTypeScore</code> act on that idea with hand-set thresholds.<!-- DESK:END --> A <strong>Hidden Markov Model</strong> (HMM) takes another route. It does not read the regime off a rule such as "realized vol crossed 1.5× its 20-day average". It <em>infers</em> the regime from data and gives you a probability.
   </p>
 
   <div class="tl-box intuition">
@@ -138,23 +133,8 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>You can't see the weather in another city, only what people are wearing</h3>
     <p>
-    Imagine a friend in another city texts you a photo every day of a stranger on the street, but
-    never tells you the weather directly. Some days the stranger is bundled in a heavy coat; other
-    days they're in a t-shirt. You don't observe the weather (the <em>hidden state</em>) — you only
-    observe clothing choices (the <em>emission</em>, i.e. what the hidden state produces that you can
-    actually see). Two things make this problem tractable rather than hopeless. First, weather is
-    <em>sticky</em>: if it was cold yesterday, it's probably still cold today — weather doesn't
-    teleport between states independently each day, it transitions with some persistence. Second,
-    clothing choice is <em>informative but noisy</em>: a heavy coat is much more likely on a cold day
-    than a warm one, but it's not a certainty — someone might overdress, or be cold-blooded, or be
-    walking straight from an air-conditioned building. An HMM formalizes exactly this setup: a hidden
-    sequence of states that evolves with some persistence (the transition structure), each state
-    producing an observable signal according to some probability distribution (the emission
-    structure), and your job is to infer the hidden sequence — or the model's parameters — from the
-    observable sequence alone. Swap "weather" for "trending vs. choppy market regime" and "clothing"
-    for "today's return and realized volatility," and you have the trading application this lesson
-    builds toward.
-    </p>
+    A friend in another city sends you a photo of a stranger every day but never tells you the weather. The weather is the <em>hidden state</em>. The clothes are the <em>emission</em>: what the hidden state produces that you can see. Two things help you guess. Weather is <em>sticky</em>: a cold day usually follows a cold day. And clothes are a <em>clue</em>, not proof: a heavy coat is more likely when it is cold, but some people overdress. Now swap the weather for "trending or choppy" and the clothes for today's return.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 02</span></div>
@@ -184,120 +164,39 @@
     </div>
   </div>
   <p>
-  We'll build the model in three layers: first the plain Markov chain (a chain of <em>observed</em>
-  states with no hidden part at all), then add the "hidden" layer on top, then walk through — at a
-  conceptual level — the three classic questions people ask of a fitted HMM.
+    There are three layers: a chain of states, the odds of moving between them, and then the "hidden" part.
   </p>
 
   <h3>Layer 1 — the Markov chain and the Markov property</h3>
   <p>
-  A <strong>Markov chain</strong> is a sequence of states \(S_1, S_2, S_3, \ldots\) that evolves over
-  discrete time steps, where each state is drawn from a finite set (in our trading example: "trending"
-  or "choppy" — two states, though there could be more). The defining assumption, the
-  <strong>Markov property</strong>, is that the probability of moving to the next state depends only
-  on the <em>current</em> state — not on the full history of how you got there:
+    A <strong>Markov chain</strong> is a sequence of states \(S_1, S_2, S_3, \ldots\), one per time step. Here each is "trending" or "choppy". The <strong>Markov property</strong> says the odds for the next state depend only on the <em>current</em> state, not on how you got there:
   </p>
 
   <div class="tl-math">\[ P(S_t \mid S_{t-1}, S_{t-2}, \ldots, S_1) = P(S_t \mid S_{t-1}) \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>S_t</code><span>the hidden state at time t</span></div>
-    <div class="tl-eq-chip c4"><code>= P(S_t∣S_{t-1})</code><span>only yesterday's state matters — the Markov property</span></div>
-  </div>
 
   <p>
-  Read this in words: "the probability of tomorrow's state, given the entire history of states up to
-  today, is exactly the same as the probability of tomorrow's state given <em>only</em> today's
-  state." Everything before today is, formally, irrelevant once you know today. This is sometimes
-  called "memorylessness," though that phrase is a bit misleading — the chain isn't literally
-  forgetful, it's that today's state is assumed to already summarize everything about the past that
-  matters for predicting tomorrow. This is a strong simplifying assumption (real markets plausibly
-  have longer memory than "just today" — more on this in the pitfalls section), but it's the
-  assumption that makes the whole machinery below computationally tractable, and it's the same
-  first-order-Markov assumption used throughout time-series regime modeling, including Hamilton's
-  econometric Markov-switching models referenced at the end of this lesson.
+    Once you know today's state, the days before it add nothing. Real markets probably have a longer memory than that, but this simplification makes the model solvable.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>The Markov property just means "only today matters for guessing tomorrow — you don't need to know the whole backstory." It's like guessing tomorrow's weather from today's weather alone, without needing to know what the weather was doing last week. It's not perfectly true of real markets, but it's a simplification that makes the math solvable, the same trade-off every model in this curriculum makes somewhere.</p>
-  </div>
 
   <h3>Layer 2 — the transition matrix</h3>
   <p>
-  If there are \(N\) possible states, the full set of one-step transition probabilities is captured
-  by an \(N \times N\) <strong>transition matrix</strong> \(A\), where each entry is:
+    With \(N\) possible states, the odds sit in an \(N \times N\) <strong>transition matrix</strong> \(A\). The entry \(A_{ij}\) is the chance of being in state \(j\) tomorrow if you are in state \(i\) today.
   </p>
-
-  <div class="tl-math">\[ A_{ij} = P(S_t = j \mid S_{t-1} = i) \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c2"><code>A_ij</code><span>probability of moving from state i to state j in one step</span></div>
-  </div>
 
   <p>
-  Read \(A_{ij}\) as "the probability that, given you're in state \(i\) today, you'll be in state
-  \(j\) tomorrow." Each <em>row</em> of \(A\) is a full probability distribution over "where do I go
-  next, given I'm currently in row-state \(i\)" — and because it's a probability distribution (you
-  have to go <em>somewhere</em>, possibly back to the same state), every row must sum to exactly 1:
+    Each <em>row</em> covers everything that can happen next, including staying put, so each row adds up to 1.
   </p>
-
-  <div class="tl-math">\[ \sum_{j=1}^{N} A_{ij} = 1 \quad \text{for every state } i \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c3"><code>Σⱼ A_ij</code><span>every row is a full probability distribution — sums to 1</span></div>
-  </div>
 
   <p>
-  For our 2-state trending/choppy example, \(A\) is a 2×2 matrix. The diagonal entries \(A_{11}\)
-  (stay trending) and \(A_{22}\) (stay choppy) capture <em>persistence</em> — how sticky each regime
-  is. The off-diagonal entries \(A_{12}\) and \(A_{21}\) capture how often the regime actually
-  switches. A diagonal close to 1 means a very persistent, slow-switching system; a diagonal close to
-  0.5 (for a 2-state chain) means the state is nearly random from one step to the next, with almost no
-  persistence at all.
+    With two states, the diagonal entries \(A_{11}\) (stay trending) and \(A_{22}\) (stay choppy) say how sticky each regime is. Near 1, a regime lasts a long time. Near 0.5, tomorrow's state is almost a coin flip. The other two entries, \(A_{12}\) and \(A_{21}\), are the odds of switching.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>The transition matrix is just a table of odds: "if I'm in this mood today, how likely am I to still be in it tomorrow, versus switching to the other mood?" The numbers on the diagonal (stay-put odds) tell you how sticky each mood is — close to 1 means once you're in that mood, you tend to stay there a while; close to 50/50 means the mood is basically a coin flip every single day.</p>
-  </div>
 
   <h3>Layer 3 — hidden states and emission distributions</h3>
   <p>
-  Everything above described an <em>observed</em> Markov chain — you'd know \(S_t\) directly. An HMM
-  adds exactly one twist: you do <strong>not</strong> observe \(S_t\) directly. Instead, at each time
-  step, the hidden state \(S_t\) <em>produces</em> (emits) an observation \(O_t\) — in our case, that
-  day's return, or some feature computed from it — according to a state-specific probability
-  distribution called the <strong>emission distribution</strong>:
-  </p>
-
-  <div class="tl-math">\[ O_t \sim P(O_t \mid S_t) \]</div>
-
-  <p>
-  The natural, standard choice for continuous data like returns is a Gaussian (normal) emission per
-  state, each with its own mean and variance:
+    In an HMM you do <strong>not</strong> see \(S_t\). You see only an observation \(O_t\), such as that day's return, which the hidden state <em>emits</em>. Each state has its own <strong>emission distribution</strong>, the spread of returns it tends to produce:
   </p>
 
   <div class="tl-math">\[ P(O_t \mid S_t = k) = \mathcal{N}(O_t;\ \mu_k,\ \sigma_k^2) \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>O_t</code><span>the observation (e.g. today's return) — the thing you actually see</span></div>
-    <div class="tl-eq-chip c2"><code>μ_k, σ_k²</code><span>state k's own mean/variance — a different emission per regime</span></div>
-  </div>
-
-  <div class="tl-formula-parts">
-    <div class="tl-fp blue">
-      <div class="tl-fp-term">A</div>
-      <div class="tl-fp-name">Transition matrix</div>
-      <div class="tl-fp-desc">How the hidden state moves from one step to the next</div>
-    </div>
-    <div class="tl-fp green">
-      <div class="tl-fp-term">π</div>
-      <div class="tl-fp-name">Initial distribution</div>
-      <div class="tl-fp-desc">Where the chain starts, before any data is observed</div>
-    </div>
-    <div class="tl-fp amber">
-      <div class="tl-fp-term">μ_k, σ_k²</div>
-      <div class="tl-fp-name">Emission parameters</div>
-      <div class="tl-fp-desc">What each state looks like once you can observe it</div>
-    </div>
-  </div>
 
   <div class="tl-symbols">
     <table>
@@ -314,52 +213,27 @@
   </div>
 
   <p>
-  Put the three pieces together and an HMM is fully specified by \(\theta = (A, \pi, \{\mu_k,
-  \sigma_k^2\})\): how the hidden state moves (\(A\)), where it starts (\(\pi\)), and what each state
-  looks like once you can observe it (the emission parameters). Everything the model can tell you —
-  and everything you'll fit from data — flows from these three pieces.
+    This is the usual choice for returns: a normal distribution, with its own mean \(\mu_k\) and variance \(\sigma_k^2\) for each state \(k\). Together with \(A\) and the starting odds \(\pi\), that is the whole model, written \(\theta = (A, \pi, \{\mu_k, \sigma_k^2\})\).
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>You can't see the hidden state directly — you only see the clues it leaves behind. The emission distribution just says "here's what a typical day looks like when the market is secretly in this regime" — trending days might typically drift up gently with low noise, choppy days might typically sit flat with more noise. Seeing a particular day's return is like seeing a stranger's coat: it's a hint about the hidden weather, not proof of it.</p>
+    <p>
+    You can't see the hidden state, only the clues it leaves. Trending days might drift up gently with little noise. Choppy days might go nowhere with more noise. One day's return is like the stranger's coat: a hint about the weather, not proof of it.
+  </p>
   </div>
 
   <h3>The three canonical HMM problems</h3>
   <p>
-  Given this setup, essentially all practical use of HMMs reduces to one of three questions, each with
-  a named classical algorithm. None of these need to be derived line-by-line to use an HMM
-  productively — what matters is knowing which question you're asking and which tool answers it.
+    People ask an HMM three questions. Each has a standard algorithm, so what matters is knowing which question you are asking.
   </p>
   <ul>
     <li>
-    <strong>1. Evaluation — "how likely is this data, under my model?"</strong> Formally: compute
-    \(P(O_{1:T} \mid \theta)\), the probability of the entire observed sequence given a specific set
-    of model parameters. This matters because the hidden state could have followed any of
-    exponentially many possible paths to produce the same observed sequence, and naively summing over
-    all of them is computationally infeasible for anything but a toy example. The
-    <strong>forward algorithm</strong> solves this efficiently by building up the calculation
-    recursively: at each time step, it tracks the probability of "being in state \(k\) at time \(t\)
-    <em>and</em> having produced everything observed so far," reusing the previous step's work instead
-    of recomputing from scratch. This turns an exponential problem into one that's linear in the
-    length of the sequence. Evaluation is the tool for comparing models — e.g. "does a 2-state HMM or
-    a 3-state HMM explain this return series better?" — and for scoring how well-fit a candidate model
-    is to new data.
-    </li>
+    <strong>1. Evaluation: "how likely is this data under my model?"</strong> In symbols, \(P(O_{1:T} \mid \theta)\), where \(O_{1:T}\) is every observation from day 1 to day \(T\). Many hidden paths could have produced the same data, far too many to check one by one. The <strong>forward algorithm</strong> adds them all up quickly by moving one day at a time and reusing the previous day's work. You use it to compare models, for example two states against three.
+  </li>
     <li>
-    <strong>2. Decoding — "what was the most likely hidden path?"</strong> Formally: find the single
-    state sequence \(S_1, \ldots, S_T\) that maximizes \(P(S_{1:T} \mid O_{1:T}, \theta)\) — the most
-    probable explanation for the data you actually saw, given a fixed model. This is the question you
-    ask when you want an actual regime label for each historical day: "was March 14th more likely
-    trending or choppy?" The <strong>Viterbi algorithm</strong> solves this, again by dynamic
-    programming — instead of tracking the probability of every path (there are exponentially many), it
-    tracks only the <em>best</em> path ending in each state at each time step, and the second-best
-    possibilities are simply discarded, because they can never become part of the overall best path
-    later. The result is the single most likely regime label at every point in history — as opposed to
-    the forward algorithm, which sums over <em>all</em> possible paths rather than picking the best
-    one. This distinction matters: evaluation answers "how plausible is this data overall," decoding
-    answers "what specifically happened."
-    </li>
+    <strong>2. Decoding: "what was the most likely hidden path?"</strong> This gives each past day a label: was March 14th more likely trending or choppy? The <strong>Viterbi algorithm</strong> finds the single best path. At each day it keeps only the best way of reaching each state and drops the rest. So evaluation <em>adds up</em> all paths; decoding <em>picks one</em>.
+  </li>
     <li>
     <strong>3. Learning — "what are \(A\) and the emission parameters, given only the observed
     data?"</strong> This is the hardest and most important problem in practice, because in real use you
@@ -369,13 +243,12 @@
     <strong>Expectation-Maximization (EM)</strong> algorithm. Conceptually, without deriving the full
     update equations, Baum-Welch works by iterating two steps until the parameters stop changing much:
     <ol style="margin-top:0.5em;">
-      <li><strong>E-step ("guess the states"):</strong> given the <em>current</em> guess of \(A\) and
-      the emission parameters, use the forward algorithm (and a companion "backward" pass) to compute,
-      for every time step, the probability of being in each hidden state — a soft, probabilistic
-      labeling of the whole sequence, not a hard Viterbi-style single best path.</li>
-      <li><strong>M-step ("refit the parameters"):</strong> given those soft state-probability labels,
-      re-estimate \(A\) and each state's \((\mu_k, \sigma_k^2)\) the way you'd estimate any weighted
-      mean/variance/transition-frequency, treating the E-step's probabilities as weights.</li>
+      <li>
+    <strong>E-step ("guess the states"):</strong> with the current parameters, work out the probability of each hidden state on every day. These are soft labels, not one hard path.
+  </li>
+      <li>
+    <strong>M-step ("refit the parameters"):</strong> treat those probabilities as weights and re-estimate \(A\) and each state's \((\mu_k, \sigma_k^2)\).
+  </li>
     </ol>
     Repeat E-step, then M-step, then E-step again, and so on. Each full cycle is guaranteed to never
     decrease the likelihood of the observed data under the model (it converges to at least a local
@@ -387,71 +260,37 @@
     </li>
   </ul>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Three different questions, three different tools. "How believable is this whole story overall?" — that's evaluation. "What's the single most likely thing that actually happened, day by day?" — that's decoding. "I don't even know the rules of this game yet — can you figure them out just by watching?" — that's learning, and it works by alternating best guesses: guess the hidden days, then refit the rules to match those guesses, then guess again with the better rules, over and over until it stops improving.</p>
-  </div>
-
   <div class="tl-box example">
     <div class="tl-icon-badge purple">🧮</div>
     <div class="tl-box-label">Worked example</div>
     <h3>A 2-state trending/choppy transition matrix, by hand</h3>
     <p>
-    Suppose — purely as an illustrative, made-up-but-sensible starting point, not a fitted result —
-    you set up a 2-state HMM with states "trending" (state 1) and "choppy" (state 2), and you assume
-    (or have fitted) this transition matrix:
-    </p>
+    Take a made-up but sensible example, not a fitted result. State 1 is trending and state 2 is choppy:
+  </p>
     <div class="tl-math">\[
     A = \begin{pmatrix} A_{11} & A_{12} \\ A_{21} & A_{22} \end{pmatrix}
       = \begin{pmatrix} 0.70 & 0.30 \\ 0.15 & 0.85 \end{pmatrix}
     \]</div>
     <p>
-    Read row 1 as: "given today is trending, there's a 70% chance tomorrow is still trending, and a
-    30% chance it flips to choppy." Read row 2 as: "given today is choppy, there's an 85% chance
-    tomorrow is still choppy, and a 15% chance it flips to trending." Both rows sum to 1, as required.
-    Notice the asymmetry: choppy is the stickier regime here (0.85 vs. 0.70) — a reasonable prior for
-    FX, where range-bound, low-conviction trading is often the more common baseline state and genuine
-    trends are the rarer, harder-to-sustain condition.
-    </p>
+    Row 1: if today is trending, there is a 70% chance tomorrow is too, and a 30% chance it turns choppy. Row 2: if today is choppy, there is an 85% chance it stays choppy and a 15% chance it turns to trending. Choppy is the stickier regime here. That is a reasonable starting guess for FX, where drifting in a range is often more common than a real trend.
+  </p>
     <p>
-    <strong>Expected regime duration.</strong> A useful, easy-to-compute quantity: if a regime has
-    self-transition probability \(p = A_{ii}\), the expected number of consecutive periods you stay in
-    that regime (a standard property of a geometric distribution — each period you either "stay" with
-    probability \(p\) or "leave" with probability \(1-p\), independently, so the expected run length
-    is \(1/(1-p)\)) is:
-    </p>
+    <strong>How long does a regime last?</strong> Each day it either stays, with probability \(A_{ii}\), or leaves. The average length is one over the chance of leaving:
+  </p>
     <div class="tl-math">\[ \text{Expected duration}_i = \frac{1}{1 - A_{ii}} \]</div>
-    <div class="tl-eq-break">
-      <div class="tl-eq-chip c4"><code>A_ii</code><span>self-transition probability — how sticky the regime is</span></div>
-    </div>
+    
     <p>
-    For trending: \(1/(1-0.70) = 1/0.30 \approx 3.33\) periods. For choppy: \(1/(1-0.85) = 1/0.15
-    \approx 6.67\) periods. If each period is one trading day, this transition matrix implies trending
-    stretches last about 3–4 days on average before breaking, while choppy stretches run about
-    6–7 days on average — the model's own numbers are already telling you something concrete and checkable about
-    regime persistence, before you've looked at a single emission distribution.
-    </p>
+    Trending lasts \(1/0.30 \approx 3.33\) days on average. Choppy lasts \(1/0.15 \approx 6.67\) days. You can check numbers like these against real data.
+  </p>
     <p>
-    <strong>Long-run (stationary) probability of each state.</strong> If you let this chain run for a
-    very long time, what fraction of periods will it spend in each state, regardless of where it
-    started? This is the <strong>stationary distribution</strong> \(\pi^*\), the fixed point where
-    applying one more transition step leaves the distribution unchanged: \(\pi^* A = \pi^*\). For a
-    2-state chain, there's a direct formula. Writing \(a = A_{12}\) (probability of leaving trending)
-    and \(b = A_{21}\) (probability of leaving choppy):
-    </p>
+    <strong>How much time does each regime take in the long run?</strong> That share is called the <strong>stationary distribution</strong>, \(\pi^*\). Write \(a = A_{12}\) for the chance of leaving trending and \(b = A_{21}\) for the chance of leaving choppy:
+  </p>
     <div class="tl-math">\[
     \pi^*_{\text{trending}} = \frac{b}{a+b}, \qquad \pi^*_{\text{choppy}} = \frac{a}{a+b}
     \]</div>
     <p>
-    Plugging in \(a = 0.30\), \(b = 0.15\): \(\pi^*_{\text{trending}} = 0.15/0.45 \approx 0.333\), and
-    \(\pi^*_{\text{choppy}} = 0.30/0.45 \approx 0.667\). So this transition matrix implies that, over
-    the long run, the market spends about a third of its time trending and two-thirds of its time
-    choppy — consistent with the intuition that choppy is both the more common <em>and</em> the more
-    persistent state in this made-up example. Note the intuitive check: the state with the
-    <em>higher</em> escape probability (trending, which leaves 30% of the time) ends up with the
-    <em>lower</em> long-run share, and vice versa — a state you leave more often, you spend less total
-    time in.
-    </p>
+    With \(a = 0.30\) and \(b = 0.15\), trending gets \(0.15/0.45 \approx 0.333\) and choppy gets \(0.30/0.45 \approx 0.667\). So the market is trending a third of the time and choppy two-thirds. The state you leave more often is the one you spend less time in.
+  </p>
   </div>
 
   <div class="tl-box example">
@@ -459,11 +298,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>Recompute regime duration and long-run share, live</h3>
     <p>
-      Starts on the worked example's exact numbers, \(A_{11}=0.70\),
-      \(A_{22}=0.85\). Edit either self-transition probability and both the
-      expected regime durations and the stationary (long-run) probabilities
-      recalculate instantly from the formulas derived above.
-    </p>
+    Starts on the worked example. Change either chance of staying put and the durations and long-run shares update.
+  </p>
     <div class="tl-predict" data-answer="85.7" data-tol="2" data-unit="%">
       <div class="tl-predict-q"><strong>Predict first.</strong> Keep P(stay trending) at 0.70, but make chop stickier: P(stay choppy) = 0.95. What share of the time does the market now spend choppy in the long run? Lock in a guess, then type 0.95 into the second field below to check it.</div>
       <div class="tl-predict-reveal"><p><strong>About 85.7%.</strong> The switching odds are now \(a = 0.30\) out of trending and \(b = 0.05\) out of choppy, so the choppy share is \(a/(a+b) = 0.30/0.35 \approx 0.857\). Chop now lasts \(1/0.05 = 20\) days on average, against 3.3 for a trend. A small change on the diagonal, from 0.85 to 0.95, tripled the length of a choppy spell. Now try 0.99 and watch how fast it grows.</p></div>
@@ -533,18 +369,12 @@
     <div class="tl-readout">
       Expected duration — trending: <b id="hmm-dur1-val">3.3</b> steps · choppy: <b id="hmm-dur2-val">6.7</b> steps
     </div>
-    <div class="tl-hint">Drag either slider to change the self-transition probability \(A_{11}\)/\(A_{22}\) — the shaded band widths above rescale to match the new expected regime durations. The price line itself is illustrative and stays fixed; only the band widths respond.</div>
+    <div class="tl-hint">
+    Drag either slider and the shaded bands rescale to the new expected durations. The price line is illustrative and stays fixed.
+  </div>
     <div class="tl-chart-caption">
-    The shading is what an HMM has to infer, not what it's given — in real data there
-    are no colored bands, only the price line. Here the bands follow the worked
-    example's own numbers: trending stretches (blue) run about 3.3 days before
-    switching, choppy stretches (amber) run about 6.7 days, so the amber bands are
-    drawn roughly twice as wide. The <strong>same kind of noisy up-and-down line</strong>
-    is drawn in both regions — it climbs steadily through the trending bands and
-    chops sideways through the choppy ones — because that's the actual inference
-    problem: given only the observed path, how confident can you be about which
-    hidden state produced each stretch of it?
-    </div>
+    The shading is what an HMM has to work out. Real data has no coloured bands, only the price line. Here trending stretches (blue) last about 3.3 days and choppy stretches (amber) about 6.7 days, so the amber bands are roughly twice as wide. The line climbs through the blue bands and moves sideways through the amber ones. Without the colours, how sure could you be which state produced each part?
+  </div>
   </div>
   <script>
   (function(){
@@ -668,38 +498,27 @@
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>It actually happened: 2022, when stocks and bonds fell together</h2>
   <p>
-    An HMM can only infer states it has learned. Each state's emission distribution is fitted on history, and
-    the model then asks which of those known states best explains today. In 2022 the market moved into a state
-    that two decades of history had barely shown.
+    An HMM can only recognise states it has learned from history. In 2022 the market moved into one that two decades of history had barely shown.
   </p>
 
   <div class="tl-story" id="story-1">
     <div class="tl-story-label">It actually happened</div>
     <h3>2022: the hedge stopped hedging</h3>
     <p>
-      For roughly twenty years before 2022, US stock and Treasury returns were mostly <strong>negatively
-      correlated</strong>. On a bad day for stocks, bonds usually rallied, because the fear behind the sell-off
-      was weak growth, and weak growth meant lower rates. That made bonds the hedge in almost every balanced
-      portfolio. A two-state model fitted on those years would learn something like "calm: stocks up, bonds
-      quiet" and "stress: stocks down, bonds up". The second state's emission distribution would have bonds
-      rallying built into it.
-    </p>
+    For roughly twenty years before 2022, US stock and Treasury returns were mostly <strong>negatively correlated</strong>. On a bad day for stocks, bonds usually rallied, because the fear was weak growth, and weak growth meant lower rates. So bonds were the hedge. A two-state model fitted on those years would learn something like "calm: stocks up, bonds quiet" and "stress: stocks down, bonds up".
+  </p>
     <p>
-      Then inflation took over. US CPI inflation peaked at 9.1% year on year in June 2022. The Fed began raising
-      rates in March, then moved in 75bp steps from June. Now the fear was inflation and higher rates, which
-      hurt both assets at once. Bond prices fell as yields reset higher, and equities fell as the same higher
-      rates cut what future earnings were worth. Over the calendar year the S&amp;P 500 lost about 18% including
-      dividends and the broad US investment-grade bond index lost about 13%, its worst year on record. The
-      "stress" state everyone had modelled was the wrong stress.
-    </p>
+    Then inflation took over. US CPI inflation peaked at 9.1% year on year in June 2022. The Fed began raising rates in March, then moved in 75bp steps from June. Higher rates hurt bonds and stocks at once. Over the year the S&amp;P 500 lost about 18% including dividends, and the broad US investment-grade bond index lost about 13%, its worst year on record.
+  </p>
     <p style="margin-bottom:0">
-      This was not new to history: before about 2000, the stock-bond correlation had often been positive. It
-      was new to any model whose training window started after that.
-    </p>
+    It was not new to history: before about 2000, the stock-bond correlation had often been positive. It was new to any model trained only on later years.
+  </p>
   </div>
 
   <div class="tl-chain">
-    <div class="tl-chain-link shock"><b>Inflation surge</b>US CPI peaks at 9.1% y/y in June 2022</div>
+    <div class="tl-chain-link shock">
+    <b>Inflation surge</b>US CPI peaks at 9.1% y/y in June 2022
+  </div>
     <div class="tl-chain-arrow">→</div>
     <div class="tl-chain-link"><b>The Fed</b>Forced to tighten fast: hikes from March, then 75bp steps from June</div>
     <div class="tl-chain-arrow">→</div>
@@ -707,29 +526,19 @@
     <div class="tl-chain-arrow">→</div>
     <div class="tl-chain-link"><b>Equity holders</b>Mark down future earnings at the higher rates, so stocks fall too</div>
     <div class="tl-chain-arrow">→</div>
-    <div class="tl-chain-link concept"><b>★ This lesson · the hidden state</b>The regime flips from "bonds hedge stocks" to "both fall together". A model whose emission distributions were learned on 2000–2021 has no state that emits this, so \(P(S_t \mid O_{1:t})\) drifts toward the least-wrong known state</div>
+    <div class="tl-chain-link concept">
+    <b>★ This lesson · the hidden state</b>The regime flips from "bonds hedge stocks" to "both fall together". A model trained on 2000–2021 has no such state, so it picks the least-wrong one it knows
+  </div>
     <div class="tl-chain-arrow">→</div>
     <div class="tl-chain-link end"><b>Outcome</b>Balanced portfolios lose on both legs: S&amp;P 500 about −18%, US bond index about −13%</div>
   </div>
 
   <p>
-    <strong>Where the textbook version breaks.</strong> The HMM in this lesson assumes a fixed set of states with
-    fixed emission distributions and a fixed transition matrix. 2022 broke all three at once. The state was
-    missing from the training window, the joint behaviour of stocks and bonds inside "stress" changed sign, and
-    the regime lasted far longer than a model fitted on brief flips would expect. More states and
-    Baum-Welch cannot learn a state the data never showed them. Only a longer history, or a judgement call
-    from outside the model, could have supplied it.
+    <strong>Where the textbook version breaks.</strong> This HMM assumes a fixed set of states, with fixed emissions and a fixed transition matrix. In 2022 the right state was missing from the training years, and the regime lasted far longer than a model fitted on brief flips would expect. More states and more fitting cannot teach a model something its data never showed. Only a longer history, or judgement from outside the model, could have.
   </p>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Imagine your friend's photos only ever showed coats on cold days and t-shirts on warm days, so that's all you learned. Then one year it was cold and everyone wore t-shirts anyway, because something else had changed. Your guesses kept saying "warm" when it wasn't, because you'd never seen that combination before and had no box to put it in.</p>
-  </div>
-
   <p>
-    The tempting trading claim: <em>work out which regime we're in, and that tells you what to do.</em><!-- DESK:START --> This desk
-    has measured how long stock-bond "falling together" spells last, and tested whether regime labels set up FX
-    trades.<!-- DESK:END -->
+    The tempting claim: <em>work out which regime we're in, and that tells you what to do.</em><!-- DESK:START --> This desk has measured how long stock-bond "falling together" spells last, and tested whether regime labels set up FX trades.<!-- DESK:END -->
   </p>
 
   <!-- DESK:START -->
@@ -749,7 +558,7 @@
     <span><strong>regime-divergence-fx: regime labels as an FX setup.</strong> Per-currency growth/inflation regime
     labels (USD, GBP, EUR, CAD), 2008–2026. Diverging vs aligned months: <strong>EUR/USD range +0.03pp [−0.48, +0.52],
     GBP/USD −0.33pp [−0.86, +0.23]</strong>, USD/CAD −0.09pp, EUR/GBP −0.11pp; return differences all through zero.
-    Knowing the regimes described the backdrop; it did not set up a trade.</span>
+    Knowing the regimes described the backdrop; it did not set up a trade. <em>A code audit on 2026-10-31 reopened this test, so treat the result as not settled.</em></span>
   </div>
   <!-- DESK:END -->
   <!-- DESK:START --><div class="tl-desktool">🛠 On the desk: <a href="../../regime.html">Regime</a> labels every month by growth and inflation direction and shows the spells and the transitions between labels; compare its spell lengths with the \(1/(1-A_{ii})\) a fixed transition matrix would give.</div><!-- DESK:END -->
@@ -757,30 +566,37 @@
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-  In real quantitative research, HMMs (and their econometric cousin, Markov-switching regression) show
-  up in a fairly consistent set of roles:
+    HMMs, and their cousin in economics, Markov-switching regression, are used in four main ways:
   </p>
 
   <div class="tl-icard-grid">
     <div class="tl-icard">
       <div class="tl-icon-badge blue">📊</div>
       <h4>Regime-conditional sizing/selection</h4>
-      <p>Fit an HMM to identify high-vol vs. low-vol or trending vs. mean-reverting regimes, and switch strategy or size based on the <em>current filtered state probability</em>, not a hard Viterbi label.</p>
+      <p>
+    Identify high-vol or low-vol, trending or mean-reverting regimes, and adjust strategy or size using the <em>probability</em> of each state today, not a hard label.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge red">🔍</div>
       <h4>Post-hoc labeling, not live decisioning</h4>
-      <p>Viterbi decoding uses the entire sequence — including the future — so a Viterbi-labeled history has lookahead baked in. A live system needs the <em>filtered</em> probability \(P(S_t\mid O_{1:t})\), not the smoothed one.</p>
+      <p>
+    Viterbi labels use the whole sequence, including the future. They are fine for describing history. A live system needs the <em>filtered</em> probability \(P(S_t\mid O_{1:t})\), which uses only data up to today.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">⚖️</div>
       <h4>Model comparison via likelihood</h4>
-      <p>The forward algorithm gives a principled way to compare a 2-state vs. 3-state model, penalized for parameter count via AIC/BIC.</p>
+      <p>
+    The forward algorithm lets you compare a 2-state and a 3-state model. AIC and BIC, two standard scores, then penalise the extra parameters.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge amber">🧭</div>
       <h4>One voice among several</h4>
-      <p>Practitioners rarely bet size purely on an HMM's call — it's blended with other regime signals<!-- DESK:START -->, mirroring this repo's own scores/selectors philosophy<!-- DESK:END -->.</p>
+      <p>
+    Few people size a trade on an HMM alone. It is blended with other regime signals<!-- DESK:START -->, much like this repo's own scores and selectors<!-- DESK:END -->.
+  </p>
     </div>
   </div>
 
@@ -790,46 +606,20 @@
     <h3>Ways HMMs get misused, in trading and elsewhere</h3>
     <ul>
       <li>
-      <strong>Using smoothed (Viterbi/forward-backward) labels in a live signal.</strong> As noted
-      above, the standard decoding output uses the entire sequence, including the future relative to
-      any given point, to find the best overall labeling. A backtest that labels history with Viterbi
-      and then "trades" based on those labels is quietly using information from the future. The live-
-      valid quantity is the <em>filtered</em> probability, computed using only data available up to
-      that point in time.
-      </li>
+    <strong>Using hindsight labels in a live signal.</strong> A backtest that labels history with Viterbi and then "trades" on the labels is using information from the future. Use the <em>filtered</em> probability instead.
+  </li>
       <li>
-      <strong>Assuming markets are genuinely, stably Markov.</strong> The Markov property assumes
-      today's state fully summarizes everything relevant about the past. Real markets plausibly have
-      longer memory than that (a slow-building macro trend, a multi-week liquidity drought) and regime
-      definitions themselves can drift over years — a "trending" regime in 2015 and a "trending"
-      regime in 2023 may not share the same statistical character. Treating a fitted 2- or 3-state HMM
-      as a literal, stable description of market mechanics rather than a useful simplification is a
-      common overreach.
-      </li>
+    <strong>Assuming markets really are Markov, and stable.</strong> A slow macro trend or a multi-week liquidity drought carries more memory than "today's state". And a "trending" regime in 2015 may not look like one in 2023. The model is a useful simplification, not a literal description.
+  </li>
       <li>
-      <strong>Overfitting the number of states.</strong> Adding more hidden states will essentially
-      always increase the fitted likelihood (more free parameters, more flexibility) — that alone is
-      not evidence a richer state structure is real. Model-selection criteria that penalize parameter
-      count (AIC/BIC), and <!-- DESK:START -->— more importantly per this repo's own standard — <!-- DESK:END -->genuine out-of-sample
-      validation, are needed before trusting a bigger model over a simpler one.
-      </li>
+    <strong>Using too many states.</strong> Adding states will essentially always improve the fit to past data. That does not make them real. Check with AIC or BIC and<!-- DESK:START -->, more importantly by this repo's own standard,<!-- DESK:END --> with data the model has not seen.
+  </li>
       <li>
-      <strong>Baum-Welch converging to a poor local optimum, or a degenerate one.</strong> EM-based
-      fitting is only guaranteed to reach a local maximum of the likelihood, not the global one, and
-      different random parameter initializations can converge to meaningfully different fitted models.
-      A degenerate case worth watching for specifically: one state's emission variance collapsing
-      toward a handful of nearly-identical observations, which can spuriously inflate that state's
-      likelihood contribution. Running multiple restarts and sanity-checking the fitted emission
-      parameters (do the per-state means/variances actually look like a "trending" regime and a
-      "choppy" regime, or like statistical noise?) is standard practice, not optional polish.
-      </li>
+    <strong>Trusting a single fit.</strong> Baum-Welch only guarantees a local best answer, and different starting points can give quite different models. One state can even shrink onto a handful of nearly identical days. Fit it several times and check that the states look like real regimes, not noise.
+  </li>
       <li>
-      <strong>Treating the hard state label as certain.</strong> Even the best HMM produces a
-      probability distribution over states at each time, not a certainty. A day the model calls "72%
-      trending" is meaningfully different from one at "99% trending," and collapsing both to a single
-      binary flag throws away real information — exactly the kind of information a position-sizing
-      rule could use, but only if it's carried through rather than discarded at the labeling step.
-      </li>
+    <strong>Treating the label as certain.</strong> "72% trending" is not the same as "99% trending". Turning both into one flag throws away information a sizing rule could use.
+  </li>
     </ul>
   </div>
 
@@ -849,14 +639,30 @@
   <div class="tl-section-mark"><span>Section 05</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>An HMM infers a hidden regime from observable data</strong> instead of reading it off a hand-set rule — each state emits observations via its own probability distribution.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The transition matrix's diagonal is regime persistence.</strong> Expected regime duration is \(1/(1-A_{ii})\) — the worked example's \(A_{11}=0.70\), \(A_{22}=0.85\) implies trending lasts ~3.3 days, choppy ~6.7 days.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Three canonical problems cover all practical use:</strong> evaluation (forward algorithm — how likely is this data), decoding (Viterbi — the single best hidden path), and learning (Baum-Welch — estimate the parameters from data).</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Baum-Welch is Expectation-Maximization</strong>: guess the state probabilities (E-step), refit the parameters as if the guess were truth (M-step), repeat until convergence to at least a local optimum.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Smoothed/Viterbi labels use future data — never use them live.</strong> A live signal needs the filtered probability \(P(S_t\mid O_{1:t})\), computed with only data up to now.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>More states always raise the likelihood — that's not evidence they're real.</strong> Use AIC/BIC and, above all, genuine OOS validation before trusting a richer state structure.</span></div>
-    <!-- DESK:START --><div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>This is a concept lesson only.</strong> Nothing here is built in this repo — it's an illustrative alternative to <code>classifyRegime</code>/<code>dayTypeScore</code>, not a validated improvement over either.</span></div><!-- DESK:END -->
-    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>An HMM cannot infer a state its history never showed it.</strong> In 2022 stocks and bonds fell together after two decades in which bonds had hedged stocks, so a model trained on those years had the wrong "stress" state.<!-- DESK:START --> On this desk, regime labels did not set up FX trades as run (regime-divergence-fx: EUR/USD +0.03pp [−0.48, +0.52]; banked NULL, reopened by a code audit 2026-10-31, not settled).<!-- DESK:END --></span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>An HMM infers a hidden regime from data you can see.</strong> Each state produces returns from its own distribution.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>The diagonal of \(A\) is persistence.</strong> A regime lasts \(1/(1-A_{ii})\) on average: about 3.3 days trending and 6.7 days choppy in the example.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Three questions, three tools.</strong> Forward algorithm: how likely is this data? Viterbi: which path was most likely? Baum-Welch: what are the parameters?</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Baum-Welch repeats two steps.</strong> Guess the state probabilities, refit the parameters to them, and go again until it settles on at least a local best.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Never use Viterbi labels live.</strong> They use future data. A live signal needs the filtered probability \(P(S_t\mid O_{1:t})\).</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>More states always fit the past better.</strong> That is not evidence they are real. Test on unseen data.</span>
+  </div>
+    <!-- DESK:START --><div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>This is a concept lesson only.</strong> Nothing here is built in this repo, and it is not a validated improvement over <code>classifyRegime</code> or <code>dayTypeScore</code>.</span>
+  </div><!-- DESK:END -->
+    <div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>An HMM cannot infer a state its history never showed it.</strong> In 2022 stocks and bonds fell together after two decades in which bonds had hedged stocks.<!-- DESK:START --> On this desk, regime labels did not set up FX trades as run (regime-divergence-fx: EUR/USD +0.03pp [−0.48, +0.52]; banked NULL, reopened by a code audit 2026-10-31, not settled).<!-- DESK:END --></span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 06</span></div>
@@ -864,86 +670,58 @@
   <details class="tl-quiz">
     <summary>Q1. State the Markov property in your own words, and explain what it assumes away.</summary>
     <div class="tl-answer">
-    The Markov property says the probability of the next state depends only on the current state, not
-    on the full history of states before it: \(P(S_t \mid S_{t-1}, \ldots, S_1) = P(S_t \mid
-    S_{t-1})\). It assumes away any "longer memory" — any influence of how you arrived at the current
-    state (e.g. having been trending for 10 days vs. 1 day shouldn't matter to a first-order Markov
-    model, only that you're currently trending at all). This is a real simplification of anything with
-    genuine path-dependence or slow-building momentum.
-    </div>
+    The odds for the next state depend only on the current state: \(P(S_t \mid S_{t-1}, \ldots, S_1) = P(S_t \mid S_{t-1})\). It assumes away any longer memory. If the market is trending today, it makes no difference whether it has trended for 1 day or 10. Anything that builds slowly breaks that assumption.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. Why must every row of the transition matrix \(A\) sum to 1, but not necessarily every column?</summary>
     <div class="tl-answer">
-    Each row of \(A\) represents the full probability distribution of "where do I go next, given I'm
-    currently in this row's state" — and since the system has to transition to <em>some</em> state
-    (possibly staying in the same one), those probabilities must exhaust all possibilities and sum to
-    1. A column, by contrast, represents "probability of arriving at this state, from each possible
-    starting state" — there's no requirement those sum to anything in particular, since how likely you
-    are to arrive somewhere depends on how likely you were to be in each starting state in the first
-    place (which isn't uniform).
-    </div>
+    A row lists the odds of everything that can happen next from one state. Something must happen, even if it is staying put, so the row adds up to 1. A column lists the odds of <em>arriving</em> in one state from each possible starting state. Those come from different rows, so nothing forces them to add up to 1.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. What question does the forward algorithm answer, and what question does Viterbi decoding answer? Why are these different?</summary>
     <div class="tl-answer">
-    The forward algorithm answers the evaluation question: "how likely is this entire observed
-    sequence, under this model?" — it sums the probability over <em>every</em> possible hidden state
-    path consistent with the data. Viterbi decoding answers the decoding question: "what is the single
-    most likely hidden state sequence that produced this data?" — it finds the one best path rather
-    than summing over all of them. They're different because "the data is plausible overall" (many
-    so-so paths adding up) is a different claim from "here specifically is the most likely explanation"
-    (one path standing out) — a model can assign high total probability to a sequence without any
-    single path through it being especially dominant.
-    </div>
+    The forward algorithm asks how likely the whole data set is under the model, and adds up <em>every</em> possible hidden path. Viterbi asks which single path is the most likely explanation. A data set can be very plausible overall without any one path standing out, so the answers are different.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. In plain terms, what do the E-step and M-step of Baum-Welch each do, and why do you have to repeat them?</summary>
     <div class="tl-answer">
-    The E-step takes the model's current parameter guesses and computes, for every time step, the
-    probability of being in each hidden state given the data (a soft labeling of the whole sequence).
-    The M-step takes those soft labels and re-estimates the transition matrix and emission parameters
-    as if the labels were the truth, weighted by their probabilities. You repeat because better
-    parameters produce better state-probability estimates in the next E-step, which in turn produce
-    better parameter estimates in the next M-step — the two refine each other, and the process is
-    repeated until the parameters stop changing meaningfully (convergence to at least a local optimum
-    of the likelihood).
-    </div>
+    The E-step uses the current parameters to work out the probability of each hidden state at each time step. The M-step treats those probabilities as weights and re-estimates the transition matrix and the emission parameters. Better parameters give better state guesses, which give better parameters, so you repeat until the numbers stop changing much.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. In the worked example (\(A_{11}=0.70\), \(A_{22}=0.85\)), which regime is more persistent, and what does that number mean concretely?</summary>
     <div class="tl-answer">
-    Choppy is more persistent: \(A_{22}=0.85 > A_{11}=0.70\). Concretely, expected duration is
-    \(1/(1-A_{ii})\): trending regimes last about \(1/0.30 \approx 3.3\) periods on average before
-    switching, while choppy regimes last about \(1/0.15 \approx 6.7\) periods on average — roughly
-    twice as long. A diagonal transition probability near 1 always implies a regime that, once entered,
-    tends to persist for a long stretch before flipping; a diagonal near the "flip a coin" value
-    (0.5 for a 2-state chain) implies almost no persistence at all.
-    </div>
+    Choppy, because \(0.85 > 0.70\). With expected duration \(1/(1-A_{ii})\), a trending spell lasts about \(1/0.30 \approx 3.3\) periods and a choppy spell about \(1/0.15 \approx 6.7\), roughly twice as long. A diagonal entry of 0.5 in a two-state chain would mean almost no persistence.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q6. Why might a 2-state HMM be too simple a model for real market regimes?</summary>
     <div class="tl-answer">
-    Real markets plausibly cycle through more than two qualitatively distinct conditions (e.g. calm
-    trending, volatile trending, calm chop, crisis/panic chop), and regime character itself likely
-    drifts over years rather than repeating two fixed, stable statistical profiles indefinitely. A
-    2-state model forces every observation into one of only two buckets, which can blur genuinely
-    different conditions together, and the first-order Markov assumption (today fully summarizes the
-    relevant past) may be too strong for slow-building macro trends or multi-week liquidity regimes
-    that plausibly have memory beyond just "yesterday." More states can capture richer structure, but
-    only trade this off against overfitting risk and reduced data per state — not automatically
-    resolve the problem.
-    </div>
+    Real markets probably have more than two conditions, such as calm trends, volatile trends, quiet chop and panic. Two states force them all into two boxes. Regimes also change character over the years, and slow macro trends remember more than yesterday. More states can help, but each has less data behind it and overfitting becomes easier.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Andrei A. Markov's original early-1900s work on chains of linked probabilistic events (applied first to letter sequences in Russian text) — the origin of the "Markov" in Markov chain and Markov property.</li>
-    <li>Leonard E. Baum and colleagues (Baum, Petrie, Soules, Weiss), "A Maximization Technique Occurring in the Statistical Analysis of Probabilistic Functions of Markov Chains," <em>Annals of Mathematical Statistics</em>, 1970 — the foundational paper behind the Baum-Welch algorithm.</li>
-    <li>Lawrence R. Rabiner, "A Tutorial on Hidden Markov Models and Selected Applications in Speech Recognition," <em>Proceedings of the IEEE</em>, 1989 — the classic, widely-cited accessible introduction to the forward, Viterbi, and Baum-Welch algorithms; written for speech recognition but the standard entry point regardless of application domain.</li>
-    <li>James D. Hamilton, "A New Approach to the Economic Analysis of Nonstationary Time Series and the Business Cycle," <em>Econometrica</em>, 1989 — the econometrics-native regime-switching cousin of the HMM, applying Markov-switching dynamics directly to macroeconomic and financial time series (originally to model U.S. GNP growth switching between expansion and recession regimes).</li>
-    <li>Robert J. Elliott, Lakhdar Aggoun, and John B. Moore, <em>Hidden Markov Models: Estimation and Control</em> — a more mathematically complete treatment of HMM theory, including continuous-time and filtering extensions, for readers who want the full derivations this lesson deliberately stayed above.</li>
+    <li>
+    Andrei A. Markov's early-1900s work on chains of linked events (first applied to letter sequences in Russian text): the origin of the name.
+  </li>
+    <li>
+    Leonard E. Baum and colleagues (Baum, Petrie, Soules, Weiss), "A Maximization Technique Occurring in the Statistical Analysis of Probabilistic Functions of Markov Chains," <em>Annals of Mathematical Statistics</em>, 1970: the paper behind Baum-Welch.
+  </li>
+    <li>
+    Lawrence R. Rabiner, "A Tutorial on Hidden Markov Models and Selected Applications in Speech Recognition," <em>Proceedings of the IEEE</em>, 1989: the classic introduction to all three algorithms.
+  </li>
+    <li>
+    James D. Hamilton, "A New Approach to the Economic Analysis of Nonstationary Time Series and the Business Cycle," <em>Econometrica</em>, 1989: the economics cousin of the HMM, first used on U.S. GNP growth in expansions and recessions.
+  </li>
+    <li>
+    Robert J. Elliott, Lakhdar Aggoun, and John B. Moore, <em>Hidden Markov Models: Estimation and Control</em>: the fuller mathematical treatment.
+  </li>
   </ul>
   </details>
 

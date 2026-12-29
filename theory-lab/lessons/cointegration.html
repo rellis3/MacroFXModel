@@ -17,13 +17,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Cross-Asset &amp; Structure · Lesson 9 of 14</div>
   <h1 class="tl-title">Cointegration &amp; Statistical Arbitrage</h1>
-  <p class="tl-dek">Two series can drift together for years with a 95% correlation and still have no stable relationship at all — cointegration is the specific, testable condition that tells you whether a spread has a home to come back to, or is just two random walks that happened to lean the same way.</p>
+  <p class="tl-dek">
+    Two prices can move together for years and still have nothing holding them together. Cointegration is the test that tells you whether the gap between them has a home to come back to.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT<!-- DESK:START --> — an Engle-Granger screen exists in this repo; no result scored yet<!-- DESK:END --></span>
-    <span>~35 min read</span>
+    <span>~25 min read</span>
     <span>Prereqs: Ornstein-Uhlenbeck &amp; Mean Reversion</span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -40,12 +41,24 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>High return correlation is not the same as cointegration: two series can move together in returns for years while their levels drift apart forever, because correlation is about changes and cointegration is about levels having a stable spread.</li>
-      <li>Regressing one non-stationary price series on another in levels can produce a striking R² even when the two are completely unrelated random walks (Granger &amp; Newbold's spurious-regression result) — a high R² alone proves nothing.</li>
-      <li>The Engle-Granger two-step method fixes this: regress the levels to get a hedge ratio β (Step 1), then run an ADF test — with stricter Engle-Granger/MacKinnon critical values, not plain Dickey-Fuller — on the residual spread to check it's actually stationary (Step 2).</li>
-      <li>Johansen's test generalizes this to a basket of three or more series at once, avoiding Engle-Granger's arbitrary Y-vs-X choice and finding how many independent cointegrating relationships exist simultaneously.</li>
-      <li>The worked AUD/USD-vs-NZD/USD example shows the same high Step-1 R² can hide either a real mean-reverting spread or a spurious one — only the Step-2 ADF test tells them apart<!-- DESK:START -->; this repo's pairs backtester (portfolioBacktest/portfolio_backtest.py) already screens pairs with an Engle-Granger test, but no cointegration-pairs result has been scored on the desk ledger<!-- DESK:END -->.</li>
-      <li><strong>Real-world episode:</strong> LTCM in 1998. Its convergence trades (on-the-run vs off-the-run Treasuries and more) had genuine economic leashes, but after Russia's default the spreads stretched far beyond their history while the fund was levered about 25:1. A Fed-brokered $3.6bn takeover by 14 firms followed.<!-- DESK:START --> This desk's own residual-fade test on FX was banked null (<code>residual-reversion-fx</code>; unverified: a code audit did not trace its scoring).<!-- DESK:END --></li>
+      <li>
+    Correlation is about daily changes. Cointegration is about levels: does the gap between two prices stay bounded? You can have the first without the second.
+  </li>
+      <li>
+    Regress one unrelated random walk on another and you often get a high R². A high R² on price levels proves nothing by itself.
+  </li>
+      <li>
+    The Engle-Granger test has two steps. Step 1: regress the levels to get a hedge ratio β. Step 2: test whether the leftover spread keeps coming back, using stricter critical values than the ordinary test.
+  </li>
+      <li>
+    Johansen's test does the same job for three or more series at once, and counts how many stable relationships there are.
+  </li>
+      <li>
+    In the AUD/USD and NZD/USD example, the same high R² can hide a real leash or no leash. Only Step 2 tells them apart<!-- DESK:START -->. This repo's pairs backtester (portfolioBacktest/portfolio_backtest.py) screens pairs with this test, but no cointegration-pairs result has been scored on the desk ledger<!-- DESK:END -->.
+  </li>
+      <li>
+    <strong>Real-world episode:</strong> LTCM in 1998. Its spreads had real economic leashes, but after Russia's default they stretched far beyond their history while the fund was levered about 25:1. A $3.6bn takeover by 14 firms followed.<!-- DESK:START --> This desk's own residual-fade test on FX was banked null (<code>residual-reversion-fx</code>; unverified: a code audit did not trace its scoring).<!-- DESK:END -->
+  </li>
     </ul>
   </div>
 
@@ -99,32 +112,10 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    A huge amount of cross-asset reasoning in trading — "EUR/USD tracks the
-    US-Germany yield spread," "AUD/USD tracks copper," "credit leads
-    risk-vol" — implicitly assumes two series have a durable relationship
-    worth trading against. The tool almost everyone reaches for first to check
-    that assumption is a correlation coefficient. This lesson exists because
-    that tool answers the wrong question. Correlation tells you whether two
-    series' <em>changes</em> tend to move in the same direction. It says
-    nothing about whether their <em>levels</em> are anchored to each other —
-    whether, if the spread between them gets too wide, some force pulls it
-    back. Two series can be highly correlated in returns and have a spread
-    that wanders off to new extremes forever, never returning. Trading that
-    spread as if it were mean-reverting is not a subtle mistake; it's betting
-    real money on a coin flip you've mislabeled as a law of physics.
+    "EUR/USD tracks the US-Germany yield spread." "AUD/USD tracks copper." Claims like these assume a lasting link between two series. Most people check them with a correlation, and that answers the wrong question. Correlation tells you whether the <em>changes</em> tend to go the same way. It does not tell you whether anything pulls the <em>levels</em> back when the gap gets too wide.
   </p>
   <p>
-    Cointegration is the formal statistical condition that separates "these
-    two things happen to be trending together" from "these two things have an
-    equilibrium relationship that reasserts itself." It is the mathematical
-    backbone of pairs trading<!-- DESK:START --> and, more broadly, of every claim in this repo's
-    own notes that a cross-asset spread is tradeable as mean reversion rather
-    than just narratively appealing<!-- DESK:END -->. The lesson on
-    Ornstein-Uhlenbeck mean reversion described how to model and trade a
-    single stationary, mean-reverting series once you have one. This lesson
-    is about the step before that: how do you know two non-stationary price
-    series combine into a genuinely stationary, mean-reverting spread in the
-    first place, rather than assuming it because a chart looked convincing?
+    Cointegration is the condition that separates "these two happen to be trending together" from "these two have a balance they return to". Pairs trading rests on it<!-- DESK:START -->, and so does every claim in this repo's notes that a cross-asset spread can be traded as mean reversion<!-- DESK:END -->. The Ornstein-Uhlenbeck lesson showed how to trade a spread that keeps coming back. This lesson is the step before: how do you know that it does?
   </p>
 
   <div class="tl-box intuition">
@@ -132,38 +123,11 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>Two drunks and a dog on a leash</h3>
     <p>
-      A well-known analogy (attributed to Michael Murray's 1994 teaching note
-      "A Drunk and Her Dog") makes the distinction concrete. Imagine a drunk
-      person wandering randomly — each step in an unpredictable direction,
-      with no destination. That's a random walk: at any point in time you
-      genuinely cannot predict which way they'll go next, and over a long
-      enough walk they could end up arbitrarily far from where they started.
-      Now imagine a second drunk, wandering independently, on a different
-      street. Also a random walk. If you happened to record both of their
-      positions over an evening, you might well see the two paths <em>look</em>
-      similar in the sense that both drift generally further from their
-      starting points as time passes — plot "distance traveled" for each and
-      the two lines can look statistically related even though the two
-      people have never met and are doing nothing but stumbling
-      independently. That's the spurious-correlation trap.
-    </p>
+    This picture is usually credited to Michael Murray's 1994 note "A Drunk and Her Dog". A drunk wanders at random. You cannot say where she goes next, and she can end up very far from where she started. That is a <strong>random walk</strong>. A second drunk, who has never met her, wanders on another street. Plot how far each has strayed and the two lines can look related, though nothing connects them.
+  </p>
     <p>
-      Now change the picture: it's the same one drunk, but she has a dog on a
-      leash. The drunk still wanders unpredictably — still a random walk on
-      her own. The dog also wanders unpredictably — also a random walk on its
-      own. But the <em>distance between them</em> is bounded by the leash. It
-      can stretch and slacken, but it cannot grow without limit, because
-      there's an actual mechanical constraint pulling them back together. The
-      drunk's position and the dog's position are each individually
-      unpredictable and non-stationary — but the gap between them is
-      stationary: it has a stable average length (the leash's slack) and it
-      reverts toward that average whenever it stretches too far. That gap is
-      what cointegration is about. The two prices don't have to be
-      individually predictable, and they don't even need identical short-term
-      moves. What matters is whether the specific combination of them —
-      their spread — is tied to something, the way the dog is tied to the
-      leash.
-    </p>
+    Now give the first drunk a dog on a leash. She still wanders at random, and so does the dog. But the <em>distance between them</em> cannot grow without limit. It stretches, then comes back to its usual length. That gap is what cointegration is about. You don't need to predict either price. You need to know whether the spread between them is on a leash.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 02</span></div>
@@ -189,165 +153,44 @@
     </div>
   </div>
   <p>
-    This section builds up four ideas in order: what "stationary" means,
-    why a non-stationary series creates the spurious-regression trap, what
-    cointegration formally is, and the two-step test (Engle-Granger) for
-    detecting it — plus a conceptual note on its multi-series generalization
-    (Johansen).
+    The build-up above is the whole test. This section explains why it is needed: what "stationary" means, why trending series fool a regression, and what each step does. It ends with Johansen's version for a group of series.
   </p>
 
-  <p><strong>1. Stationarity.</strong> A time series \(X_t\) is (weakly, or
-  "covariance") <strong>stationary</strong> if three statistical properties
-  are constant through time — they don't depend on which point in time \(t\)
-  you're looking at, only on how far apart in time two observations are:</p>
-  <div class="tl-math">\[ E[X_t] = \mu, \qquad \mathrm{Var}(X_t) = \sigma^2, \qquad \mathrm{Cov}(X_t, X_{t+k}) = \gamma(k) \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>μ</code><span>one fixed long-run mean, same at every t</span></div>
-    <div class="tl-eq-chip c2"><code>σ²</code><span>one fixed variance, same at every t</span></div>
-    <div class="tl-eq-chip c3"><code>γ(k)</code><span>autocovariance depends only on lag k, never the calendar date</span></div>
-  </div>
   <p>
-    In words: the series has one fixed long-run mean \(\mu\) it fluctuates
-    around, one fixed variance \(\sigma^2\) describing how far it typically
-    strays from that mean, and its autocovariance \(\gamma(k)\) — how related
-    an observation is to the one \(k\) periods later — depends only on the
-    lag \(k\), never on the calendar date. Practically: a stationary series
-    has a meaningful "normal level." You can compute a mean or a z-score
-    against it and expect that number to still mean something next year. A
-    daily interest-rate <em>level</em> is usually not stationary (it drifts
-    for years); a well-specified mean-reverting spread, or most return
-    series, typically are (or are close enough, in practice, to be treated
-    that way).
+    <strong>1. Stationary: having a home.</strong> A series is <strong>stationary</strong> if its behaviour does not depend on the date. It has one fixed average, one fixed variance (how far it usually strays), and the link between two readings depends only on how far apart in time they are.
   </p>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>A stationary series behaves like a rubber band — it might stretch a little in any given month, but it always has a natural resting length it wants to snap back toward, and that resting length doesn't secretly change over the years. A non-stationary series is more like a kite string being let out — there's no natural length it's trying to return to, it can just keep drifting further in whatever direction the wind happens to blow.</p>
-  </div>
+  <p>
+    Think of a rubber band. It stretches, but it has a natural length it goes back to. So a stationary series has a "normal level", and a z-score against it (how many standard deviations you are from the average) still means something next year. Most return series are close to stationary. A daily interest-rate <em>level</em> usually is not: it drifts for years.
+  </p>
 
-  <p><strong>2. The unit root — why a random walk is not stationary.</strong>
-  The simplest non-stationary model is the <strong>random walk</strong>:
-  each step is the previous value plus an unpredictable, independent shock
-  \(\epsilon_t\) (mean zero, constant variance \(\sigma^2\), uncorrelated
-  across time):</p>
+  <p>
+    <strong>2. The random walk: no home.</strong> In a random walk, today's level \(X_t\) is yesterday's level plus a fresh, unpredictable shock \(\epsilon_t\):
+  </p>
   <div class="tl-math">\[ X_t = X_{t-1} + \epsilon_t, \qquad \epsilon_t \sim \text{i.i.d.}(0,\sigma^2) \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>X_t</code><span>today's level — yesterday's level plus a fresh shock</span></div>
-    <div class="tl-eq-chip c4"><code>ε_t</code><span>an unpredictable, independent shock, mean zero</span></div>
-  </div>
+  
   <p>
-    Unroll this recursively back to a starting point \(X_0\) and \(X_t\) is
-    just the sum of every shock that's happened since:
+    The shocks never fade. They pile up. After \(t\) days the level is the starting value plus \(t\) independent shocks, each with variance \(\sigma^2\), so its variance is \(t\sigma^2\).
   </p>
-  <div class="tl-math">\[ X_t = X_0 + \sum_{i=1}^{t}\epsilon_i \quad\Longrightarrow\quad \mathrm{Var}(X_t) = t\,\sigma^2 \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c2"><code>X_0</code><span>the starting value</span></div>
-    <div class="tl-eq-chip c1"><code>Σεᵢ</code><span>the sum of every shock since the start</span></div>
-    <div class="tl-eq-chip c4"><code>t·σ²</code><span>variance grows without bound as t grows — no fixed "normal level"</span></div>
-  </div>
+
   <p>
-    That last step follows because the shocks are independent, so variances
-    of a sum of independent things just add: \(t\) shocks, each contributing
-    variance \(\sigma^2\), gives total variance \(t\sigma^2\). The variance
-    <strong>grows linearly with \(t\)</strong> — it is not a fixed constant,
-    so the first requirement of stationarity (constant variance) is already
-    violated. There is no fixed "normal level" for a random walk to revert
-    to; the further out in time you look, the wider the range of plausible
-    values becomes, without bound. This is exactly the behavior most raw
-    asset price <em>levels</em> — an FX rate, a bond yield, an equity index —
-    are usually treated as having (an unpredictable, roughly additive
-    increment each period), which is why price levels themselves are
-    generally treated as non-stationary.
+    That variance keeps growing, so there is no normal level to return to. Flip a coin every day and step forward or back: after a thousand days you could be almost anywhere. Raw price <em>levels</em>, such as an FX rate, a bond yield or an equity index, are usually treated as behaving this way.
   </p>
   <p>
-    This is usually written more generally as an autoregressive model,
-    \(X_t = \phi X_{t-1} + \epsilon_t\). If \(|\phi| < 1\), shocks decay away
-    over time and the series is stationary — it has a fixed mean it keeps
-    returning to (this is the AR(1) case underlying the Ornstein-Uhlenbeck
-    process from the Ornstein-Uhlenbeck lesson). If \(\phi = 1\) exactly, you get the
-    random walk above: shocks never decay, they accumulate forever. The name
-    <strong>"unit root"</strong> comes from writing the model as
-    \((1 - \phi L)X_t = \epsilon_t\) (where \(L\) is the lag operator,
-    \(LX_t = X_{t-1}\)) and noting the characteristic equation
-    \(1-\phi z = 0\) has root \(z = 1/\phi\); when \(\phi=1\) that root
-    equals exactly 1 — a "unit" root. A series requiring one round of
-    differencing (\(\Delta X_t = X_t - X_{t-1}\)) to become stationary is
-    called <strong>integrated of order 1</strong>, written \(I(1)\); an
-    already-stationary series is \(I(0)\). Most raw FX/rate/index levels are
-    treated as \(I(1)\); their returns (differences) are typically \(I(0)\).
+    A more general version is \(X_t = \phi X_{t-1} + \epsilon_t\), where \(\phi\) is how much of yesterday's level carries over. If \(|\phi| &lt; 1\), shocks fade and the series is stationary. If \(\phi = 1\), it is a random walk, and we say it has a <strong>unit root</strong>. A series that becomes stationary once you take its daily changes is called <strong>integrated of order 1</strong>, or \(I(1)\). One that is already stationary is \(I(0)\). Prices are usually treated as \(I(1)\) and returns as \(I(0)\).
   </p>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Picture flipping a coin every day: heads means take one step forward, tails means take one step back. After a thousand days you could be almost anywhere — there's no "home base" your position keeps drifting back toward, because every single step permanently sticks and adds to wherever you already were. That's a random walk, and it's exactly why a price level with no pull-back force can wander off with no fixed "normal" spot to return to.</p>
-  </div>
-
-  <p><strong>3. Spurious regression — Granger &amp; Newbold (1974).</strong>
-  Ordinary least squares (OLS) regression, and the classical machinery
-  built on top of it (R², t-statistics, p-values), assumes the variables
-  involved are stationary. Clive Granger and Paul Newbold showed, first by
-  simulation and later formalized rigorously by Peter Phillips (1986), what
-  happens when you ignore that and regress one <em>independent, unrelated</em>
-  random walk on another in levels: you very often get a
-  <strong>high R², a "significant"-looking t-statistic, and a regression
-  that looks like a real relationship — despite the two series having
-  absolutely nothing to do with each other.</strong> The reason is that the
-  standard distribution theory behind those t-statistics and R² values is
-  derived assuming stationary inputs; feed it two random walks instead and
-  the t-statistics don't converge to the familiar bell-shaped distribution at
-  all — they diverge as the sample grows, so a "significant" result becomes
-  more, not less, likely with more data, which is the opposite of what a
-  real relationship's evidence should do. Two unrelated random walks tend
-  to look related purely because <em>any</em> random walk trends for
-  stretches, and any two trending lines will show substantial apparent
-  comovement over a shared window, entirely by chance. This single 1974
-  result is the reason "I regressed X on Y in levels and got R² = 0.90"
-  is not, by itself, evidence of anything when X and Y are both
-  non-stationary price-like series.
+  <p>
+    <strong>3. The trap: spurious regression.</strong> In 1974 Clive Granger and Paul Newbold regressed one random walk on another that had nothing to do with it. Very often they got a <strong>high R² and a "significant" t-statistic</strong>. (R² is the share of the movement the regression seems to explain.) Any random walk trends for stretches, and two trending lines look related over the same window. The usual tests assume stationary inputs. With random walks they break down, and Peter Phillips proved in 1986 that the t-statistics keep growing as you add data. More data makes a false link look <em>stronger</em>. So "I regressed the levels and got R² = 0.90" is not evidence on its own.
   </p>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Two people who've never met can each wander in a wobbly, drifting path around a city all day, and if you plot how far each one has strayed from where they started, both lines might trend up together and look eerily related — purely because "wandering, unpredictable paths that drift over a long day" just tend to look similar to each other, with zero actual connection between the two walkers.</p>
-  </div>
-
-  <p><strong>4. Correlation vs. cointegration — the crucial distinction.</strong>
-  Correlation, as computed in a rolling-window Pearson coefficient, is
-  normally applied to <em>returns</em> (differences) — it measures whether
-  the short-run <em>changes</em> in two series tend to move together.
-  Two series can have highly correlated returns for years — both generally
-  rising, or both whipping around together during risk-off episodes —
-  without their <em>levels</em> ever having a stable relationship at all.
-  <strong>Cointegration is a statement about the levels, not the returns.</strong>
-  Formally: if \(X_t\) and \(Y_t\) are each individually non-stationary
-  (say, both \(I(1)\)), they are <strong>cointegrated</strong> if there
-  exists some coefficient \(\beta\) such that the linear combination
-  \(Y_t - \beta X_t\) is itself <strong>stationary</strong> — \(I(0)\).
-  Two individually unpredictable, unbounded-variance series combine, in the
-  right proportion, into something with a fixed mean and bounded variance —
-  a "leash." That's a much stronger, much rarer condition than return
-  correlation, because it requires an actual structural or economic force
-  — arbitrage, an accounting identity, a shared driver that keeps the ratio
-  in place — anchoring the two together, not just a shared trend over one
-  particular sample window.
+  <p>
+    <strong>4. Cointegration: the leash.</strong> Take two series that are each \(I(1)\). They are <strong>cointegrated</strong> if some number \(\beta\) makes the combination \(Y_t - \beta X_t\) stationary. Each one wanders without limit, but mixed in the right proportion they give a spread with a fixed average and a bounded variance. This is a statement about levels, not returns. It is also much rarer than correlation, because something real has to hold the two together: arbitrage, an accounting identity, or a shared driver.
   </p>
 
-  <div class="tl-solid blue">
-    <strong>The crucial distinction:</strong> cointegration is a statement
-    about the <em>levels</em>, not the returns. Two series can have highly
-    correlated returns for years while their levels drift apart without
-    limit — return correlation and cointegration answer different
-    questions, and only the second one tells you whether a spread has an
-    equilibrium to actually revert to.
-  </div>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Cointegration is the mathematical version of "these two things are tied together with a leash," even though each one individually wanders unpredictably. You can't predict where either price is heading on its own, but the gap between them behaves completely differently from either one alone — it has a normal size it keeps returning to, exactly the way a leash has a normal length even while both the dog and the walker are moving unpredictably.</p>
-  </div>
-
-  <p><strong>5. The Engle-Granger two-step method.</strong> Robert Engle
-  and Clive Granger (1987) turned this into a concrete, testable procedure.</p>
+  <p>
+    <strong>5. The Engle-Granger two-step test.</strong> Robert Engle and Clive Granger turned this into a procedure in 1987. These are its symbols:
+  </p>
 
   <div class="tl-symbols">
     <table>
@@ -363,133 +206,37 @@
     </table>
   </div>
 
-  <p><strong>Step 1 — regress the levels.</strong> Run an ordinary OLS
-  regression of one raw price/level series on the other, in levels
-  (not returns):</p>
-  <div class="tl-math">\[ Y_t = \alpha + \beta X_t + \epsilon_t \]</div>
-  <div class="tl-formula-parts">
-    <div class="tl-fp blue">
-      <div class="tl-fp-term">α</div>
-      <div class="tl-fp-name">Intercept</div>
-      <div class="tl-fp-desc">The constant offset between the two series</div>
-    </div>
-    <div class="tl-fp amber">
-      <div class="tl-fp-term">β</div>
-      <div class="tl-fp-name">The hedge ratio</div>
-      <div class="tl-fp-desc">Units of X that offset one unit of Y in the long-run equilibrium</div>
-    </div>
-    <div class="tl-fp purple">
-      <div class="tl-fp-term">ε_t</div>
-      <div class="tl-fp-name">The spread</div>
-      <div class="tl-fp-desc">The leftover residual — if cointegrated, this is the tradeable, stationary "leash"</div>
-    </div>
-  </div>
   <p>
-    This looks exactly like the setup Granger &amp; Newbold warned about in
-    point 3 — and by itself, it is just as vulnerable to a spuriously high
-    R². The crucial move Engle and Granger made is <em>not</em> trusting
-    this regression's R² or t-statistics at all. Instead they relied on a
-    separate, useful fact (proved by James Stock, 1987): <em>if</em> \(X_t\) and \(Y_t\) genuinely are
-    cointegrated, OLS applied this way is <strong>"super-consistent"</strong>
-    — the estimate \(\hat\beta\) converges to the true cointegrating
-    coefficient unusually fast (at rate \(T\), the sample size, rather than
-    the usual \(\sqrt{T}\) of ordinary regression) even though the classical
-    standard errors around it are not reliable. In plain terms: this
-    regression is good enough to get a usable estimate of the hedge ratio
-    \(\beta\), but you cannot yet trust it as evidence that a relationship
-    exists — that's what Step 2 is for.
+    <strong>Step 1: regress the levels.</strong> Run an ordinary regression (OLS) of \(Y_t\) on \(X_t\), using price levels, not returns. The slope is your hedge ratio \(\hat\beta\).
   </p>
-  <p><strong>Step 2 — test the residual for a unit root.</strong> Take the
-  fitted residuals from Step 1 — the estimated spread on every day in the
-  sample:</p>
-  <div class="tl-math">\[ \hat\epsilon_t = Y_t - \hat\alpha - \hat\beta X_t \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>ε̂_t</code><span>the day-by-day estimated spread, from Step 1's fitted values</span></div>
-    <div class="tl-eq-chip c2"><code>α̂, β̂</code><span>the OLS-estimated intercept and hedge ratio from Step 1</span></div>
-  </div>
+
   <p>
-    and test <em>this residual series itself</em> for stationarity, using
-    the <strong>Augmented Dickey-Fuller (ADF) test</strong>. The conceptual
-    idea, without deriving the full test statistic: regress the residual's
-    change on its own lagged level, plus enough lagged differences to soak
-    up any short-run autocorrelation,
+    This is exactly the regression that Granger and Newbold warned about, so ignore its R² and t-statistics. It is still useful. <em>If</em> the two series really are cointegrated, the estimate of \(\beta\) closes in on the true value unusually fast as data is added. This is called <strong>super-consistency</strong> (James Stock, 1987). So Step 1 gives you a hedge ratio. It does not tell you that a relationship exists.
   </p>
-  <div class="tl-math">\[ \Delta \hat\epsilon_t = \gamma\,\hat\epsilon_{t-1} + \sum_{i=1}^{p}\delta_i\,\Delta \hat\epsilon_{t-i} + u_t \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c3"><code>Δε̂_t</code><span>today's change in the spread — what we're explaining</span></div>
-    <div class="tl-eq-chip c4"><code>γ·ε̂_{t-1}</code><span>the key term — does yesterday's level predict today's change?</span></div>
-    <div class="tl-eq-chip c1"><code>Σδᵢ·Δε̂_{t-i}</code><span>lagged differences, soaking up short-run autocorrelation</span></div>
-  </div>
   <p>
-    and ask: does today's <em>change</em> in the spread depend on
-    <em>yesterday's level</em> of the spread? If the spread mean-reverts,
-    then when it's far above its long-run average, the next change should on
-    average be negative (pulling it back down), and vice versa — that shows
-    up as \(\gamma\) being reliably <strong>negative</strong>. If the spread
-    is really just a random walk with no memory of a "correct" level, its
-    change should be unrelated to its current level, and \(\gamma\) should
-    be statistically indistinguishable from zero. The test is:
+    <strong>Step 2: test the spread.</strong> Take the leftover spread \(\hat\epsilon_t\) for every day and run an <strong>Augmented Dickey-Fuller (ADF)</strong> test on it. The test regresses today's <em>change</em> in the spread on <em>yesterday's level</em>. The number that matters is the coefficient \(\gamma\). The other terms, \(\delta_i\,\Delta\hat\epsilon_{t-i}\), are past changes added to soak up short-run patterns, and \(u_t\) is what is left over.
+  </p>
+
+  <p>
+    With a leash, a spread far above its average tends to fall next, so \(\gamma\) is reliably <strong>negative</strong>. With no leash, the change has nothing to do with the level and \(\gamma\) is about zero. That is the starting assumption, \(H_0\): a unit root, not cointegrated.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>The test is basically asking one question about the gap between the two prices: when the gap gets unusually wide, does it tend to shrink back afterward, or does it just keep going wherever it was already headed, like nothing happened? If the gap reliably shrinks back after getting stretched, that's the signature of a real leash pulling it in. If it doesn't, the gap is just wandering on its own with no leash attached at all.</p>
+    <p>
+    When the gap between the two prices gets unusually wide, does it tend to shrink afterwards? Or does it carry on as if nothing happened? If it reliably shrinks, there is a leash. If it doesn't, the gap is just wandering.
+  </p>
   </div>
-  <div class="tl-math">\[ H_0: \gamma = 0 \ \text{(unit root — not cointegrated)} \qquad\text{vs.}\qquad H_1: \gamma < 0 \ \text{(stationary — cointegrated)} \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c4"><code>H₀: γ=0</code><span>the null — spread has no memory, a random walk</span></div>
-    <div class="tl-eq-chip c2"><code>H₁: γ&lt;0</code><span>the alternative — spread mean-reverts, cointegrated</span></div>
-  </div>
+
   <p>
-    A wrinkle that matters in practice: because \(\hat\epsilon_t\) here is
-    not an independently observed series but the leftover residual from a
-    regression that already chose \(\hat\beta\) specifically to make the
-    residual as small (and therefore as "well-behaved") as possible, the
-    ordinary Dickey-Fuller critical values are too lenient — they'd falsely
-    reject the unit-root null too often. Engle and Granger derived their own,
-    stricter critical values for exactly this two-step situation (refined
-    later by James MacKinnon's widely used response-surface tables), and any
-    correct implementation of this test — including, for example, Python's
-    <code>statsmodels.tsa.stattools.coint</code> — uses those adjusted
-    critical values, not the plain ADF ones.
+    <strong>Use the stricter critical values.</strong> Step 1 chose \(\hat\beta\) to make the leftover as small and tidy as possible. So the ordinary Dickey-Fuller cut-offs are too easy to pass, and you would find false leashes too often. Engle and Granger worked out tougher ones, later refined by James MacKinnon. Good software uses them, for example Python's <code>statsmodels.tsa.stattools.coint</code>.
   </p>
   <p>
-    If the test statistic clears that stricter bar (i.e. \(\gamma\) is
-    negative enough to reject \(H_0\)), you have real evidence that
-    \(X_t\) and \(Y_t\) are cointegrated: the spread \(\hat\epsilon_t\) is
-    stationary, has a genuine long-run mean, and behaves like the
-    OU-process-like mean-reverting object covered in the Ornstein-Uhlenbeck lesson —
-    something you can z-score, put bands around, and trade with an actual
-    statistical basis for expecting reversion, rather than a chart that
-    happens to look mean-reverting over one convenient window.
+    If \(\gamma\) is negative enough to clear that bar, you have real evidence of cointegration. The spread has a long-run average, so a z-score and bands around it have a statistical basis, not just a chart that looked good over one window.
   </p>
 
-  <p><strong>6. Johansen's test — generalizing beyond two series.</strong>
-  Engle-Granger has two structural limitations once you move past a single
-  pair: it forces you to arbitrarily pick which series is "\(Y\)" and which
-  is "\(X\)" (regressing \(Y\) on \(X\) is not the same regression as \(X\)
-  on \(Y\) in finite samples, so the choice matters and there's no principled
-  way to make it for more than two series), and it can only ever test for
-  <em>one</em> cointegrating relationship at a time. A basket of three or
-  more series (say, a set of commodity-bloc currencies, or a term structure
-  of multiple yields) can have <em>more than one</em> independent equilibrium
-  relationship living inside it simultaneously. Søren Johansen (1988, 1991)
-  built the proper generalization: instead of a single OLS regression, it
-  works from a <strong>Vector Autoregression (VAR)</strong> fit to the whole
-  basket of series jointly, rewritten in a form called a Vector Error
-  Correction Model (VECM) that separates short-run dynamics from a matrix
-  \(\Pi\) governing the long-run levels relationship. The <strong>rank</strong>
-  of that matrix — how many of its eigenvalues are meaningfully different
-  from zero, assessed via the eigenvalues of a matrix built from canonical
-  correlations between the levels and their differences — tells you exactly
-  how many independent stationary linear combinations (cointegrating
-  vectors) exist among the whole basket, via two standard test statistics
-  (the "trace" test and the "maximum eigenvalue" test). You don't need to
-  derive the eigenvalue algebra to use the result correctly: Johansen's test
-  answers "given this whole group of series, how many genuine long-run
-  equilibria are hiding inside it, and what are they," symmetrically across
-  all series at once, instead of Engle-Granger's asymmetric, one-pair-at-a-
-  time answer.
+  <p>
+    <strong>6. Johansen's test: more than two series.</strong> Engle-Granger makes you choose which series is \(Y\) and which is \(X\), and the choice can change the answer. It also finds only <em>one</em> relationship at a time, while a group of three or more (several commodity currencies, say, or yields of different maturities) can have several. Søren Johansen (1988, 1991) fixed both. His method models every series jointly, in what is called a vector error correction model (VECM). One matrix in it, \(\Pi\), describes the long-run links between levels. The <strong>rank</strong> of that matrix is the number of independent stable relationships. Two standard statistics, the "trace" and "maximum eigenvalue" tests, tell you what the rank is.
   </p>
 
   <div class="tl-box example">
@@ -497,67 +244,23 @@
     <div class="tl-box-label">Worked example</div>
     <h3>AUD/USD and NZD/USD — telling a real spread from a shared trend</h3>
     <p>
-      AUD/USD and NZD/USD are two commodity-bloc currency pairs that are
-      routinely observed to be highly correlated — both currencies are
-      exposed to similar drivers (Chinese demand, global risk sentiment,
-      commodity export revenue, similar central-bank cycles). Suppose you
-      take two years of daily closing levels for both and run the
-      Engle-Granger procedure.
-    </p>
+    AUD/USD and NZD/USD are often highly correlated. Both depend on Chinese demand, global risk appetite and commodity exports. Suppose you take two years of daily closes and run Engle-Granger.
+  </p>
     <p>
-      <strong>Step 1.</strong> Regress \(\text{AUDUSD}_t = \alpha + \beta\,
-      \text{NZDUSD}_t + \epsilon_t\) in levels. Because both series have
-      genuinely trended together for long stretches of the sample, this
-      regression will very plausibly return something like
-      \(\hat\beta \approx 1.05\)–\(1.15\) and a striking \(R^2\) north of
-      0.85–0.90. On its own, per Granger &amp; Newbold, that R² is not yet
-      meaningful — it's exactly the number two correlated-but-not-necessarily-
-      cointegrated random walks would tend to produce.
-    </p>
+    <strong>Step 1.</strong> Regress AUD/USD on NZD/USD in levels. Both have trended together for long stretches, so you could plausibly get \(\hat\beta \approx 1.05\)–\(1.15\) and an \(R^2\) above 0.85–0.90. It looks striking, but two random walks could give you that too.
+  </p>
     <p>
-      <strong>Step 2.</strong> Compute the residual spread on every day,
-      \(\hat\epsilon_t = \text{AUDUSD}_t - \hat\alpha - \hat\beta\,
-      \text{NZDUSD}_t\), and look at it as its own time series. This is the
-      step that actually discriminates between the two possible worlds:
-    </p>
+    <strong>Step 2.</strong> Work out the spread for every day, \(\hat\epsilon_t = \text{AUDUSD}_t - \hat\alpha - \hat\beta\, \text{NZDUSD}_t\), and test it. There are two possible worlds.
+  </p>
     <p>
-      <strong>World A — not cointegrated.</strong> The residual spread drifts
-      to a new multi-month high in year one, sits there for months, then
-      drifts to a new low in year two, never really returning to its early
-      level. Run the ADF test on it and \(\gamma\) comes out close to zero
-      and statistically indistinguishable from it — you fail to reject the
-      unit-root null. The two currencies' high R² in Step 1 was driven by
-      both trending against a common third factor over that particular
-      two-year window (say, broad USD strength through most of it) rather
-      than any structural link tying <em>their ratio to each other</em>.
-      Trading this spread as mean-reverting would mean betting on a leash
-      that, this test says, isn't actually attached to anything.
-    </p>
+    <strong>World A: not cointegrated.</strong> The spread drifts to a new high in year one, sits there for months, then drifts to a new low in year two. The ADF test gives a \(\gamma\) close to zero, so you cannot reject the unit root. The high R² came from something else moving both pairs, such as broad USD strength. Fade this spread and you are betting on a leash the test could not find.
+  </p>
     <p>
-      <strong>World B — cointegrated.</strong> The residual spread, instead,
-      oscillates in a visibly bounded band — it drifts one or two standard
-      deviations away from its average every few weeks and then comes back,
-      repeatedly, throughout the whole two years, never establishing a new
-      permanent level. The ADF statistic on \(\hat\epsilon_t\) is negative
-      enough to clear the (stricter, Engle-Granger) critical value, rejecting
-      the unit-root null. Now the spread is a legitimate stationary,
-      mean-reverting object — you could take its rolling mean and standard
-      deviation, form a z-score, and treat it with exactly the OU-process
-      toolkit from the Ornstein-Uhlenbeck lesson: enter when \(|z|\) exceeds some
-      threshold betting on reversion toward zero, set the expected holding
-      period from the spread's estimated half-life, exit near the mean.
-    </p>
+    <strong>World B: cointegrated.</strong> The spread moves one or two standard deviations away every few weeks and comes back, again and again, for the whole two years. The ADF statistic clears the stricter bar. Now the Ornstein-Uhlenbeck tools apply: enter when \(|z|\) passes a threshold, use the half-life (how long half the gap usually takes to close) to judge the holding time, and exit near the average.
+  </p>
     <p>
-      The point of walking through both outcomes is that <strong>you cannot
-      tell which world you're in from the Step 1 R² or from eyeballing a
-      correlated-looking chart</strong> — that's precisely the trap this
-      lesson opened with. The ADF test on the residual is the step that does
-      the actual discriminating, and this example is illustrative of the
-      procedure, not a reported result — running it for real on live AUD/USD
-      and NZD/USD data (or any other candidate pair) is exactly the kind of
-      check that would need to happen before treating any specific pair as
-      tradeable.
-    </p>
+    <strong>You cannot tell which world you are in from the Step 1 R², or by looking at the chart.</strong> Only the test on the spread separates them. This example shows the method. It is not a reported result for this pair.
+  </p>
   </div>
 
   <div class="tl-box example">
@@ -565,18 +268,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>The Engle-Granger residual spread and its z-score, live</h3>
     <p>
-      The worked example above walks through the procedure in prose rather
-      than a single plug-in number, so this scratchpad parameterizes its
-      core mechanical step instead — Step 2's spread,
-      \(\hat\epsilon_t = Y_t - \hat\beta X_t\) (intercept \(\hat\alpha\)
-      taken as already netted out, since OLS residuals average to zero by
-      construction), turned into a z-score against the spread's own
-      historical standard deviation. Defaults below are illustrative round
-      numbers in the spirit of the AUD/USD-vs-NZD/USD example — a hedge
-      ratio near the middle of the \(\hat\beta\approx1.05\)-\(1.15\) range it
-      describes — not a reported historical fit. Edit any field and the
-      spread and its z-score recalculate instantly.
-    </p>
+    This calculator does Step 2's arithmetic: the spread \(\hat\epsilon_t = Y_t - \hat\beta X_t\), then its z-score, the spread divided by its usual standard deviation \(\sigma_\epsilon\). To keep it simple the intercept \(\hat\alpha\) is taken as zero. The starting numbers are round and illustrative, not a historical fit. Change any field and both results update.
+  </p>
     <div class="tl-predict" data-answer="2.5" data-tol="0.1" data-unit="σ">
       <div class="tl-predict-q"><strong>Predict first.</strong> At the defaults the spread is 0.0050, a z-score of about 0.63. Now AUD/USD rallies to 0.6800 while NZD/USD stays at 0.6000, with the same hedge ratio of 1.10 and spread standard deviation of 0.0080. What is the z-score? Lock in a guess, then type 0.68 into the AUD/USD field below to check it.</div>
       <div class="tl-predict-reveal"><p><strong>About 2.5.</strong> The spread is \(0.6800 - 1.10 \times 0.6000 = 0.6800 - 0.6600 = 0.0200\), and \(0.0200 / 0.0080 = 2.5\). That looks stretched. But it only means something if Step 2 found a leash, and the \(\sigma_\epsilon\) behind it came from a calm sample. LTCM's spreads went far past their history. Now try NZD/USD at 0.6182 and watch the z-score fall back to zero.</p></div>
@@ -715,39 +408,21 @@
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>It actually happened: LTCM and the spread that wouldn't come home</h2>
   <p>
-    Everything above tells you whether a spread has a home. None of it tells you how far the spread can
-    wander, or for how long, before it gets there. In 1998 that gap ended one of the most celebrated hedge
-    funds of its era.
+    The test tells you whether a spread has a home. It does not say how far the spread can wander first, or for how long. In 1998 that gap ended one of the most celebrated hedge funds of its era.
   </p>
 
   <div class="tl-story" id="story-1">
     <div class="tl-story-label">It actually happened</div>
     <h3>August–September 1998: Long-Term Capital Management</h3>
     <p>
-      LTCM was founded in 1994 by John Meriwether, who had run bond arbitrage at Salomon Brothers. Its partners
-      included Myron Scholes and Robert Merton, who shared the 1997 Nobel prize in economics. Its core business
-      was <strong>convergence trading</strong>: find two securities whose prices are tied together by economics,
-      which is close to the textbook definition of a cointegrated pair. Buy the cheap one, sell the rich one,
-      and wait for the gap to close. The best-known example was <strong>on-the-run versus off-the-run
-      Treasuries</strong>. The newest 30-year bond traded at a slightly higher price than a nearly identical
-      bond issued a few months earlier, only because the new one was easier to trade. The two pay almost the
-      same cash flows, so the spread between them had a strong economic leash. Spreads like that are tiny, so
-      LTCM used heavy leverage: going into 1998 its balance sheet was roughly 25 times its capital.
-    </p>
+    LTCM was founded in 1994 by John Meriwether, who had run bond arbitrage at Salomon Brothers. Myron Scholes and Robert Merton, who shared the 1997 Nobel prize in economics, were partners. Its core business was <strong>convergence trading</strong>: find two securities tied together by economics, buy the cheap one, sell the dear one, and wait for the gap to close. The best-known example was <strong>on-the-run versus off-the-run Treasuries</strong>. The newest 30-year bond cost slightly more than a nearly identical one issued a few months earlier, only because it was easier to trade. That is a strong leash, but a tiny spread. So LTCM borrowed heavily: going into 1998 its balance sheet was roughly 25 times its capital.
+  </p>
     <p>
-      On 17 August 1998 Russia devalued the rouble and defaulted on its domestic government debt. Investors
-      around the world rushed into the safest, most liquid securities they could find. That meant buying the
-      on-the-run Treasuries LTCM was short and shunning the less liquid bonds it was long. The same flight to
-      liquidity pushed many of its other convergence positions the wrong way at the same time. In the
-      language of this lesson, the spreads didn't break their leash. They stretched far beyond anything in the
-      sample the trades had been sized on. LTCM lost about $4.6 billion in less than four months.
-    </p>
+    On 17 August 1998 Russia devalued the rouble and defaulted on its domestic government debt. Investors rushed into the safest, most liquid securities. They bought the new Treasuries LTCM was short and shunned the older bonds it held. Many of its other trades went wrong at the same time. The leashes did not break. They stretched far beyond anything in the sample the trades were sized on. LTCM lost about $4.6 billion in less than four months.
+  </p>
     <p style="margin-bottom:0">
-      On 23 September 1998 the Federal Reserve Bank of New York brought LTCM's main creditors together, and a
-      consortium of 14 banks and brokers put in about $3.6 billion to take over the portfolio and unwind it in
-      an orderly way rather than have it dumped on the market at once. The portfolio was unwound over the following year or so.
-      Many of the spreads did narrow again later, but by then LTCM no longer held them.
-    </p>
+    On 23 September 1998 the New York Fed brought LTCM's main creditors together. A group of 14 banks and brokers put in about $3.6 billion to take over the portfolio and unwind it in an orderly way, over the following year or so. Many of the spreads did narrow later, but by then LTCM no longer held them.
+  </p>
   </div>
 
   <div class="tl-chain">
@@ -765,23 +440,19 @@
   </div>
 
   <p>
-    <strong>Where the textbook version breaks.</strong> The Engle-Granger test asks whether the spread's
-    variance is bounded, and it assumes the future spread is drawn from the same distribution as the sample.
-    LTCM's spreads had been measured over years with no liquidity panic in them, so the \(\sigma_\epsilon\)
-    behind every z-score was too small. Worse, the force that normally pulled the spread back was other
-    arbitrageurs with spare capital, and in a panic they became forced sellers. Stationary over decades is not
-    the same as stationary over the time your lenders give you.
+    <strong>Where the textbook version breaks.</strong> The test assumes the future spread behaves like the sample. LTCM's sample had no liquidity panic in it, so the \(\sigma_\epsilon\) behind every z-score was too small. And the force that usually closed the gap was other arbitrageurs with spare money. In the panic they had to sell too. Stationary over decades is not the same as stationary over the time your lenders give you.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>The dog really was on a leash. But the leash turned out to be a very long bungee cord, and the person walking the dog had borrowed money on the promise that the dog would never get more than a few steps away. When the dog ran off to the end of the cord, the lender wanted the money back right then, before the cord could pull the dog home.</p>
+    <p>
+    The dog really was on a leash. But the leash was a very long bungee cord, and the walker had borrowed money by promising that the dog would never go more than a few steps away. When the dog ran to the end of the cord, the lender wanted the money back at once, before the cord could pull the dog home.
+  </p>
   </div>
 
   <!-- DESK:START -->
   <p>
-    The tempting trading claim is the one this lesson's scratchpad makes easy: <em>fit a levels regression, and
-    when the residual's z-score is stretched, fade it.</em> This desk has tested that on FX.
+    The tempting idea is easy to state: <em>regress the levels, and when the leftover's z-score is stretched, fade it.</em> This desk has tested that on FX.
   </p>
   <!-- DESK:END -->
 
@@ -792,7 +463,7 @@
     price minus an OLS macro fair value, faded out of sample on 6 instruments. <strong>Only 1/6 (EURUSD)</strong>
     clears both a real icEdge and an above-coin-flip hit rate, which the pooled check reads as chance-level
     (<strong>mean icEdge −0.030, mean hit rate 0.485</strong>). The ledger's own reading: this residual has no
-    economic force to close the gap, unlike a policy-rate spread.</span>
+    economic force to close the gap, unlike a policy-rate spread. <em>A code audit on 2026-10-31 did not confirm this result, so treat it as unverified.</em></span>
   </div>
   <!-- DESK:END -->
 
@@ -810,68 +481,34 @@
     <div class="tl-icard">
       <div class="tl-icon-badge blue">🔀</div>
       <h4>Pairs trading</h4>
-      <p>Two economically linked instruments, tested for cointegration rather than assumed from correlation — trade the z-scored spread market-neutral.</p>
+      <p>
+    Pick two instruments with a real economic link and test the spread. If it passes, buy the relatively cheap one and sell the dear one, sized by \(\beta\).
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">📦</div>
       <h4>Index / ETF arbitrage</h4>
-      <p>The cointegrating relationship is close to mechanically guaranteed (ETF price vs. basket NAV, held together by creation/redemption arbitrage) — the real question becomes execution speed and cost.</p>
+      <p>
+    An ETF is held close to the value of its basket because large dealers can create and redeem its shares. The leash is close to guaranteed, so the question becomes speed and cost.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge amber">🌍</div>
       <h4>Macro / cross-asset relative value</h4>
-      <p>Non-obvious pairs where the economic link is a hypothesis, not a guarantee — the test does real work separating structural link from coincidental co-trending.</p>
+      <p>
+    A currency against a commodity, or one yield curve against another. The link here is a guess, so the test does real work.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">🛠️</div>
       <h4>Error-correction models</h4>
-      <p>Once cointegration is established, model each series' change partly on how far last period's spread sat from equilibrium — a forecasting equation, not just a trading rule.</p>
+      <p>
+    Once two series are cointegrated, forecast each one's next change partly from how stretched the spread \(\hat\epsilon_{t-1}\) was last period.
+  </p>
     </div>
   </div>
   <p>
-    <strong>Pairs trading</strong> is the flagship application: find two
-    (or more) instruments with an economically sensible link — two share
-    classes of the same company, an ETF and its underlying basket, two
-    similar commodity producers, related sovereign bonds — test the spread
-    for cointegration rather than assuming it from correlation or a
-    plausible story, and if it passes, trade the z-scored spread as a
-    market-neutral position (long the relatively cheap leg, short the
-    relatively expensive one, sized by the cointegrating \(\beta\)). Gatev,
-    Goetzmann &amp; Rouwenhorst's widely cited 1998/2006 study documented
-    this approach's historical performance in US equities using a simpler
-    distance-based pair-selection method, and the more rigorous
-    cointegration-based version became standard in quant desks through the
-    2000s.
-  </p>
-  <p>
-    <strong>Index arbitrage and ETF/underlying spreads</strong> use the same
-    logic where the cointegrating relationship is close to mechanically
-    guaranteed (an ETF's price is tied to its basket's NAV by the creation/redemption arbitrage of authorized participants),
-    making the "is it really cointegrated" question closer to a formality —
-    the interesting part becomes the speed and cost of executing the
-    arbitrage before it closes on its own, not whether the relationship is
-    real.
-  </p>
-  <p>
-    <strong>Macro and cross-asset relative value</strong> uses cointegration
-    on genuinely non-obvious pairs where the underlying economic link is a
-    hypothesis, not a guarantee — a currency against a commodity it's
-    correlated to by export exposure, a corporate bond spread against an
-    equity volatility index, one country's yield curve against another's.
-    Here the test is doing real work, distinguishing a durable structural
-    link from two series that have simply been trending together for
-    unrelated reasons over the sample you happened to look at — exactly the
-    distinction this lesson has been building toward.
-  </p>
-  <p>
-    <strong>Error-correction models</strong> are the natural next step once
-    cointegration is established: rather than modeling each series'
-    short-run changes independently, an Error Correction Model regresses
-    each series' change partly on how far the previous period's spread was
-    from equilibrium — the same \(\hat\epsilon_{t-1}\) term from Step 2 —
-    formalizing "when the spread is stretched, expect a correction" as an
-    actual forecasting equation rather than just a trading rule layered on
-    top.
+    <strong>Pairs trading</strong> is the best-known use. Typical candidates are two share classes of one company, two similar commodity producers, or related sovereign bonds. Gatev, Goetzmann and Rouwenhorst (1998/2006) documented its historical performance in US equities, choosing pairs by a simpler measure of distance. The cointegration version became standard on quant desks through the 2000s.
   </p>
 
   <div class="tl-box pitfall">
@@ -879,62 +516,20 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where cointegration testing quietly goes wrong</h3>
     <p>
-      <strong>Re-estimating \(\beta\) with data you wouldn't have had yet.</strong>
-      The cointegrating coefficient in Step 1 must be estimated only on data
-      available up to the point you'd actually be trading — fitting it once
-      on the full historical sample (including the future relative to any
-      earlier trade) is lookahead, and it will make every historical spread
-      look tighter and more mean-reverting than it would have looked live.
-      Worse, \(\beta\) itself is not guaranteed to be stable — a genuinely
-      cointegrating relationship can still see its hedge ratio drift over
-      time, which is exactly the problem the Kalman Filter lesson's adaptive,
-      time-varying-coefficient approach exists to handle.
-    </p>
+    <strong>Estimating \(\beta\) with data you would not have had.</strong> Fit \(\beta\) on the full history and your backtest has seen the future: every past spread looks tighter than it would have live. Use only data up to each trade date. The hedge ratio can also drift, which is the problem the Kalman Filter lesson deals with.
+  </p>
     <p>
-      <strong>Structural breaks silently killing a relationship.</strong> A
-      pair can be genuinely cointegrated for years and then permanently stop
-      being so — a currency peg removed, a company delisted or merged, a
-      commodity-currency's export mix shifting. A cointegration test run
-      once on the full historical sample can pass while masking a break that
-      already ended the relationship going forward; the same regime-
-      conditioning discipline the macro-deep-dives-notes.md yield-spread
-      lesson calls "mandatory" for lead-lag relationships applies equally
-      here — test on rolling or recent windows, not just the full history.
-    </p>
+    <strong>Missing a break.</strong> A pair can be cointegrated for years and then stop for good: a currency peg is removed, a company merges, a country's exports change. One test on the full history can pass and hide that. Test on rolling or recent windows as well.
+  </p>
     <p>
-      <strong>Data-mining a large universe of candidate pairs.</strong>
-      Testing cointegration across every pair in a large basket (all FX
-      crosses × macro series, say) and keeping only the ones that pass at
-      the 5% significance level is a textbook multiple-comparisons problem —
-      by construction, roughly 1 in 20 genuinely unrelated pairs will pass a
-      5% test purely by chance. See the
-      <a href="multiple-testing.html">Multiple Testing &amp; the Look-Elsewhere
-      Effect</a> lesson: the number of pairs tested, and a correspondingly
-      stricter significance bar, has to be reported alongside any list of
-      "cointegrated pairs found," not just the survivors.
-    </p>
+    <strong>Searching a big list of pairs.</strong> At the 5% level, roughly 1 in 20 unrelated pairs pass by chance. Always report how many pairs you tested, and raise the bar to match. See <a href="multiple-testing.html">Multiple Testing &amp; the Look-Elsewhere Effect</a>.
+  </p>
     <p>
-      <strong>Engle-Granger's asymmetry.</strong> Regressing \(Y\) on
-      \(X\) versus \(X\) on \(Y\) is not guaranteed to give the same
-      residual, the same estimated \(\beta\), or even the same conclusion
-      about cointegration in a finite sample — OLS only minimizes error in
-      one direction. This is a real limitation of the two-step method for
-      more than two series (part of why Johansen exists), and even for a
-      single pair it's worth being aware the choice of dependent variable is
-      not neutral.
-    </p>
+    <strong>Forgetting that order matters.</strong> \(Y\) on \(X\) and \(X\) on \(Y\) can give a different spread, a different \(\beta\) and even a different verdict, because OLS only minimises error in one direction.
+  </p>
     <p>
-      <strong>A stationary-looking residual is not automatically a tradeable
-      edge.</strong> Even a genuinely cointegrated spread can mean-revert so
-      slowly (a very long half-life) that round-trip costs, funding/carry,
-      and slippage eat the edge before reversion completes. And <!-- DESK:START -->exactly like
-      every other strategy in this repo, <!-- DESK:END -->an in-sample-passing cointegration
-      test is not itself evidence of a trading edge — it only clears the
-      first bar (a real statistical relationship exists). It still has to
-      clear <!-- DESK:START -->this repo's <!-- DESK:END -->full honest-harness discipline — realistic fills,
-      real costs, a true out-of-sample split, ≥30 OOS trades — before being
-      treated as validated<!-- DESK:START -->, per Lego Principle 5<!-- DESK:END -->.
-    </p>
+    <strong>Treating a pass as an edge.</strong> A real spread can come back so slowly that trading costs and funding eat the profit. Passing the test only shows a statistical relationship. It still needs <!-- DESK:START -->this repo's <!-- DESK:END -->full testing: realistic fills, real costs, a true out-of-sample split and at least 30 out-of-sample trades<!-- DESK:START --> (Lego Principle 5)<!-- DESK:END -->.
+  </p>
   </div>
 
   <div class="tl-drill" data-date="1998-08-24">
@@ -953,22 +548,40 @@
   <div class="tl-section-mark"><span>Section 05</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Correlation ≠ cointegration.</strong> Correlation measures whether short-run changes move together; cointegration measures whether the levels have a stable, bounded spread — a much stronger, rarer condition.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Regressing two random walks in levels can lie to you.</strong> Granger &amp; Newbold (1974) showed unrelated non-stationary series can produce a deceptively high R² and "significant" t-statistics purely by chance.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The Engle-Granger two-step method is the concrete test.</strong> Step 1 regresses the levels for a hedge ratio β; Step 2 runs an ADF test on the residual spread, using stricter Engle-Granger/MacKinnon critical values, not plain Dickey-Fuller.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Johansen generalizes to baskets of three or more series.</strong> It avoids Engle-Granger's arbitrary Y-vs-X choice and finds how many independent cointegrating relationships exist at once, via a jointly-fit VAR/VECM.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>A high Step-1 R² proves nothing on its own.</strong> Only the Step-2 ADF test on the residual actually discriminates a real equilibrium relationship from two series that merely trended together over one convenient window.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Passing a cointegration test is not itself a trading edge.</strong> It only clears the first bar — a real statistical relationship — and still needs <!-- DESK:START -->this repo's <!-- DESK:END -->full honest-harness discipline (real costs, true OOS split, ≥30 trades) before being treated as validated.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Correlation is not cointegration.</strong> Correlation is about changes moving together. Cointegration is about the levels having a bounded spread, which is much rarer.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Two random walks can fool a regression.</strong> Unrelated series can show a high R² and "significant" t-statistics by chance (Granger &amp; Newbold, 1974).</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Engle-Granger takes two steps.</strong> Regress the levels for the hedge ratio β, then run an ADF test on the spread with the stricter critical values.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Johansen handles three or more series.</strong> There is no Y-or-X choice, and it counts how many stable relationships exist.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>A high Step 1 R² proves nothing on its own.</strong> Only Step 2 separates a real link from two series that trended together.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Passing the test is not a trading edge.</strong> The strategy still needs <!-- DESK:START -->this repo's <!-- DESK:END -->full testing: real costs, a true out-of-sample split and at least 30 trades.</span>
+  </div>
     <!-- DESK:START -->
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The machinery exists here; a scored result does not.</strong> This repo's pairs backtester (portfolioBacktest/portfolio_backtest.py) screens pairs with statsmodels' Engle-Granger <code>coint</code> test, but no cointegration-pairs result has been scored on the desk ledger.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>The machinery exists here; a scored result does not.</strong> This repo's pairs backtester (portfolioBacktest/portfolio_backtest.py) screens pairs with statsmodels' <code>coint</code> test, but no cointegration-pairs result has been scored on the desk ledger.</span>
+  </div>
     <!-- DESK:END -->
-    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>A cointegrated spread is bounded in the long run, not over your funding horizon.</strong> LTCM's 1998 convergence trades had real economic leashes and still stretched far enough to end the fund.<!-- DESK:START --> On this desk, fading a levels-regression residual on FX was banked null (residual-reversion-fx: 1/6 instruments, mean hit rate 0.485; unverified by a code audit).<!-- DESK:END --></span></div>
+    <div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>Bounded in the long run is not bounded while your lenders wait.</strong> LTCM's 1998 trades had real leashes and still stretched far enough to end the fund.<!-- DESK:START --> On this desk, fading a levels-regression residual on FX was banked null (residual-reversion-fx: 1/6 instruments, mean hit rate 0.485; unverified by a code audit).<!-- DESK:END --></span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 06</span></div>
   <h2 id="where-it-breaks">Where it breaks</h2>
   <div class="tl-breaks">
-    <p>A cointegration test describes the past. This is how the spread stops reverting. Knowing a result is the first step. Knowing where it fails is what mastery looks like.</p>
+    <p>
+    A cointegration test describes the past. This is how a spread stops coming back.
+  </p>
     <ul class="tl-breaks-list">
       <li><span class="tl-breaks-assume">Assumes: The long-run relationship holds in future.</span><span class="tl-breaks-real">In practice: Relationships break when the economics behind them change: a merger, a change of index rules, a central bank decision. The test only tells you the spread reverted in the sample you tested.</span><span class="tl-breaks-so">So: Write down why the two series should be tied together. Re-test on rolling windows, and set a stop for when the relationship breaks.</span></li>
       <li><span class="tl-breaks-assume">Assumes: Your trade is independent of everyone else's.</span><span class="tl-breaks-real">In practice: In August 2007 many quant equity market-neutral funds held similar positions. When some cut them at once, the spreads widened together and the funds lost heavily over a few days (Khandani &amp; Lo, 2007).</span><span class="tl-breaks-so">So: Ask who else is likely to hold the same trade. Crowded spreads can widen together, against all of you at once.</span></li>
@@ -981,114 +594,61 @@
   <details class="tl-quiz">
     <summary>Q1. Why can two completely unrelated random walks show a high R² when you regress one on the other in levels?</summary>
     <div class="tl-answer">
-      Because the classical distribution theory behind R² and t-statistics
-      assumes stationary inputs, and a random walk isn't stationary — its
-      variance grows with time and it has no fixed mean to anchor to. Granger
-      &amp; Newbold (1974) showed, and Phillips (1986) later proved formally,
-      that regressing one independent random walk on another produces
-      t-statistics that don't converge to the usual distribution at all —
-      they diverge as the sample grows, so "significant"-looking results
-      become <em>more</em> likely with more data, the opposite of a real
-      relationship's behavior. Any two series that each drift for stretches
-      of time will tend to show substantial apparent comovement over a
-      shared window purely by chance, with nothing connecting them.
-    </div>
+    The usual theory behind R² and t-statistics assumes stationary inputs, and a random walk is not stationary: its variance keeps growing. Each walk trends for stretches, so two of them look related over the same window by chance. Granger and Newbold showed this in 1974. Phillips proved in 1986 that the t-statistics grow with the sample, so more data makes the false link look more significant, not less.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. What does it formally mean for a linear combination of two non-stationary series to be "stationary," and why does that condition get the name cointegration?</summary>
     <div class="tl-answer">
-      If \(X_t\) and \(Y_t\) are each individually non-stationary (e.g. both
-      \(I(1)\) — each requires one differencing to become stationary), they
-      are cointegrated if there exists a coefficient \(\beta\) such that
-      \(Y_t - \beta X_t\) is itself stationary (\(I(0)\)) — it has a fixed
-      mean and bounded variance even though \(X_t\) and \(Y_t\) individually
-      do not. The name reflects that: the two series are each "integrated"
-      (non-stationary) on their own, but move together closely enough in the
-      right proportion that a specific combination of them cancels out the
-      non-stationarity — they are integrated <em>together</em>, in a way
-      that removes the unit root from the combination even though neither
-      series loses it on its own.
-    </div>
+    It means the combination \(Y_t - \beta X_t\) has a fixed average and a bounded variance, even though \(X_t\) and \(Y_t\) do not. Each series is "integrated" on its own: \(I(1)\), stationary only after you take changes. In the right proportion their wandering cancels out and the combination is \(I(0)\). They are integrated <em>together</em>, hence co-integrated.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. Why does cointegration matter more than simple return correlation for building a pairs trade?</summary>
     <div class="tl-answer">
-      A pairs trade bets on the <em>spread</em> between two prices reverting
-      to a stable level — that only makes statistical sense if the spread
-      actually has a stable level to revert to, which is exactly what
-      cointegration tests for. Return correlation only tells you the two
-      series' short-term changes tend to move together; two series can have
-      highly correlated returns for years while their levels drift apart
-      without limit (both trending the same direction due to a shared but
-      unrelated driver), leaving no equilibrium for a pairs trade to bet on.
-      Trading a merely-correlated (not cointegrated) spread as if it were
-      mean-reverting is betting on a relationship that has no mechanism
-      pulling it back together.
-    </div>
+    A pairs trade bets that the <em>spread</em> returns to a stable level, so there has to be one. Cointegration tests for exactly that. Return correlation only says that short-term changes tend to go the same way. Two series can have highly correlated returns for years while their levels drift apart without limit, and then nothing pulls the spread back.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. In the Engle-Granger method, why is the Step 2 ADF test run on the regression residuals with adjusted (Engle-Granger/MacKinnon) critical values, rather than the standard Dickey-Fuller critical values?</summary>
     <div class="tl-answer">
-      Because the residual series being tested isn't an independently
-      observed series — it's the leftover error from a Step 1 OLS regression
-      that already chose \(\hat\beta\) specifically to make that residual as
-      small (and therefore as well-behaved-looking) as possible. That
-      built-in bias toward a "nicer" residual means the ordinary
-      Dickey-Fuller critical values would reject the unit-root null too
-      easily — falsely finding cointegration more often than the true 5%
-      rate implies. Engle and Granger derived stricter critical values
-      specific to this two-step situation (later refined by MacKinnon's
-      response-surface tables) to correct for that, and correct
-      implementations of the test — e.g. <code>statsmodels</code>'s
-      <code>coint</code> function — use those adjusted values.
-    </div>
+    The spread is not a series you observed independently. It is what was left after Step 1 picked \(\hat\beta\) to make the leftover as small as possible, so it already looks tidier than it should. With the standard cut-offs you would find cointegration too often. The Engle-Granger and MacKinnon values are stricter to correct for that, and <code>statsmodels</code>'s <code>coint</code> uses them.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. What extra capability does Johansen's test give you over Engle-Granger for a basket of more than two series?</summary>
     <div class="tl-answer">
-      Two things Engle-Granger structurally can't do for a basket. First,
-      Engle-Granger forces an arbitrary choice of which series is the
-      regression's dependent variable, and that choice isn't neutral in
-      finite samples — OLS only minimizes residuals in one direction, so
-      regressing Y on X can give a different answer than X on Y. Johansen
-      works symmetrically across the whole basket via a jointly-fit VAR/VECM,
-      with no dependent-variable choice needed. Second, Engle-Granger can
-      only ever test for one cointegrating relationship at a time; Johansen
-      estimates the full rank of the system — via eigenvalues of a matrix
-      built from canonical correlations between the levels and their
-      differences — telling you how many independent cointegrating
-      relationships exist among the whole basket simultaneously, which
-      matters because a group of three or more series can easily have more
-      than one genuine equilibrium relationship living inside it.
-    </div>
+    Two things. First, it treats all the series the same, so you don't have to choose which one is \(Y\); in Engle-Granger that choice can change the answer. Second, it tells you <em>how many</em> independent cointegrating relationships the group contains, from the rank of the long-run matrix. Engle-Granger can only test for one at a time.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q6. Why isn't a high in-sample R² from Engle-Granger's Step 1 regression, by itself, evidence of cointegration?</summary>
     <div class="tl-answer">
-      Because Step 1 is exactly the levels-on-levels regression Granger
-      &amp; Newbold's spurious-regression result warns about — two
-      non-stationary series can produce a high R² there purely because both
-      happened to trend over the sample window, with nothing structurally
-      tying them together. Engle and Granger's actual insight was narrower:
-      <em>if</em> the two series truly are cointegrated, this regression
-      happens to give a "super-consistent" estimate of the hedge ratio
-      \(\beta\) — but that consistency result doesn't validate the R² or
-      t-statistics as evidence a relationship exists. Only Step 2 — testing
-      whether the residual spread is stationary via the ADF test — actually
-      discriminates a real cointegrating relationship from a spurious one;
-      the R² from Step 1 alone tells you nothing reliable either way.
-    </div>
+    Because Step 1 is a regression of levels on levels, the very setup that gives a high R² for two unrelated series that happened to trend. <em>If</em> the series are cointegrated, Step 1 gives a very good estimate of \(\beta\). But it cannot tell you whether they are. Only the Step 2 test on the spread can.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Clive W.J. Granger and Paul Newbold, <em>"Spurious Regressions in Econometrics,"</em> Journal of Econometrics, 1974 — the original demonstration that regressing unrelated non-stationary series produces misleadingly significant results.</li>
-    <li>David A. Dickey and Wayne A. Fuller, <em>"Distribution of the Estimators for Autoregressive Time Series with a Unit Root,"</em> Journal of the American Statistical Association, 1979 — the origin of the (later "augmented") unit-root test used in Engle-Granger's Step 2.</li>
-    <li>Robert F. Engle and Clive W.J. Granger, <em>"Co-integration and Error Correction: Representation, Estimation, and Testing,"</em> Econometrica, 1987 — the paper defining cointegration formally and introducing the two-step method; this work contributed to Granger's share of the 2003 Nobel Memorial Prize in Economic Sciences.</li>
-    <li>Søren Johansen, <em>"Statistical Analysis of Cointegration Vectors,"</em> Journal of Economic Dynamics and Control, 1988, and <em>"Estimation and Hypothesis Testing of Cointegration Vectors in Gaussian Vector Autoregressive Models,"</em> Econometrica, 1991 — the likelihood-based, multi-series generalization referenced conceptually above.</li>
-    <li>James G. MacKinnon, <em>"Numerical Distribution Functions for Unit Root and Cointegration Tests,"</em> Journal of Applied Econometrics, 1996 — the practical response-surface critical values used by most software implementations of these tests.</li>
-    <li>Evan Gatev, William N. Goetzmann, and K. Geert Rouwenhorst, <em>"Pairs Trading: Performance of a Relative-Value Arbitrage Rule,"</em> Review of Financial Studies, 2006 — the widely cited practitioner-facing empirical study of pairs-trading performance.</li>
+    <li>
+    Clive W.J. Granger and Paul Newbold, <em>"Spurious Regressions in Econometrics,"</em> Journal of Econometrics, 1974: the original demonstration of the trap.
+  </li>
+    <li>
+    David A. Dickey and Wayne A. Fuller, <em>"Distribution of the Estimators for Autoregressive Time Series with a Unit Root,"</em> Journal of the American Statistical Association, 1979: the origin of the unit-root test in Step 2.
+  </li>
+    <li>
+    Robert F. Engle and Clive W.J. Granger, <em>"Co-integration and Error Correction: Representation, Estimation, and Testing,"</em> Econometrica, 1987: defines cointegration and the two-step method. It contributed to Granger's share of the 2003 Nobel Memorial Prize in Economic Sciences.
+  </li>
+    <li>
+    Søren Johansen, <em>"Statistical Analysis of Cointegration Vectors,"</em> Journal of Economic Dynamics and Control, 1988, and <em>"Estimation and Hypothesis Testing of Cointegration Vectors in Gaussian Vector Autoregressive Models,"</em> Econometrica, 1991: the version for several series.
+  </li>
+    <li>
+    James G. MacKinnon, <em>"Numerical Distribution Functions for Unit Root and Cointegration Tests,"</em> Journal of Applied Econometrics, 1996: the critical values most software uses.
+  </li>
+    <li>
+    Evan Gatev, William N. Goetzmann, and K. Geert Rouwenhorst, <em>"Pairs Trading: Performance of a Relative-Value Arbitrage Rule,"</em> Review of Financial Studies, 2006: the widely cited study of how pairs trading performed.
+  </li>
   </ul>
   </details>
 

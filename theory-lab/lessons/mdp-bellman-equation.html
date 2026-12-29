@@ -15,15 +15,16 @@
 <div id="page">
   <div class="tl-crumb"><a href="../hub.html">Theory Lab</a> / Reinforcement Learning / MDPs, Value Functions &amp; the Bellman Equation</div>
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
-  <div class="tl-kicker">Reinforcement Learning 1 of 3</div>
+  <div class="tl-kicker">Reinforcement Learning 1 of 4</div>
   <h1 class="tl-title">MDPs, Value Functions &amp; the Bellman Equation</h1>
-  <p class="tl-dek">The formal object underneath every reinforcement-learning method: a Markov Decision Process, and the recursive identity — value equals immediate reward plus discounted value of what comes next — that makes it solvable at all.</p>
+  <p class="tl-dek">
+    How to score a decision whose effects run on into the future: a state is worth the reward you get now plus the discounted value of what comes next. Every reinforcement-learning method is built on this rule.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT — explained here<!-- DESK:START -->, not built or tested anywhere in this repo<!-- DESK:END --></span>
-    <span>~22 min read</span>
+    <span>~16 min read</span>
     <span>Prereqs: Kelly Criterion &amp; Position Sizing</span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -38,13 +39,25 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>A Markov Decision Process (MDP) is the tuple \((S,A,P,R,\gamma)\) — states, actions, transition probabilities, rewards, and a discount factor — the standard formalism for a sequential decision problem where today's action changes tomorrow's situation.</li>
-      <li>The value function \(V^\pi(s)\) is the expected discounted sum of all future rewards, starting in state \(s\) and following policy \(\pi\) forever after.</li>
-      <li>The Bellman equation is a recursive identity, not a new assumption: \(V^\pi(s) = \sum_a \pi(a|s)\sum_{s'} P(s'|s,a)[R(s,a,s') + \gamma V^\pi(s')]\) — value now equals immediate reward plus the discounted value of wherever you land next.</li>
-      <li>The Bellman <em>optimality</em> equation replaces "average over the policy's actions" with "take the best one": \(V^*(s) = \max_a \sum_{s'} P(s'|s,a)[R(s,a,s') + \gamma V^*(s')]\), and its action-value twin \(Q^*(s,a)\) scores a specific action directly.</li>
-      <li>Worked example in this lesson: a 3-state flat/long/short position MDP solved by value iteration — the numbers climb steadily every sweep and settle at a fixed point that also happens to encode the sensible policy (stay long, don't stay short).</li>
-      <li>This is the shared foundation both follow-up lessons build on: Q-learning (next lesson) turns this into a learning rule when \(P\) and \(R\) aren't known in advance; policy gradients (lesson 3) skip the \(\max_a\) altogether for continuous actions.</li>
-      <li><strong>How it reached trading:</strong> Samuelson and Merton (1969–71) used it to solve lifetime portfolio choice, and Cox, Ross &amp; Rubinstein's 1979 binomial tree made backward induction the standard way to price American options.</li>
+      <li>
+    A Markov Decision Process (MDP) describes a chain of decisions with five pieces, \((S,A,P,R,\gamma)\): states, actions, transition probabilities, rewards and a discount factor.
+  </li>
+      <li>
+    The value \(V^\pi(s)\) is the total discounted reward you expect if you start in state \(s\) and follow the rule (policy) \(\pi\) from then on.
+  </li>
+      <li>
+    The Bellman equation says value now is the reward now plus the discounted value of wherever you land. It follows from the definition of value; it is not an extra assumption.
+  </li>
+      <li>
+    To find the best policy, replace "average over the policy's actions" with "take the best action". \(Q^*(s,a)\) gives the score of one particular action.
+  </li>
+      <li>
+    Worked example: a three-state market (flat, long, short) solved by repeated sweeps. The best moves come out as: open when flat, hold a long, close a short.
+  </li>
+      <li>
+    <strong>How it reached trading:</strong> Samuelson and Merton (1969–71) used it for lifetime portfolio choice. Cox, Ross &amp; Rubinstein's 1979 binomial tree made working backwards the standard way to price American options.
+  </li>
+      
     </ul>
   </div>
 
@@ -121,29 +134,10 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    Every strategy this curriculum has covered so far picks a static rule — a
-    z-score threshold, a Kelly fraction, a regime classifier — and applies it
-    the same way regardless of what happens next. Reinforcement learning (RL)
-    is the branch of decision theory built for the opposite case: problems
-    where an action today changes the situation you're reacting to tomorrow,
-    and the "right" action can only be judged by its effect on the entire
-    future path, not just its immediate payoff. Deciding whether to close a
-    losing position now or hold it, or how much size to add to a winner, are
-    both sequential decisions in exactly this sense — the position you're in
-    tomorrow depends on what you do today.
+    Most strategies in this curriculum apply a fixed rule, such as a z-score threshold or a Kelly fraction, whatever happens next. But some choices change the situation you face tomorrow: whether to close a losing position or hold it, or whether to add to a winner. You can only judge those by their effect on the whole path ahead. Reinforcement learning (RL) is built for this kind of problem.
   </p>
   <p>
-    <a href="kelly-criterion.html">The Kelly criterion</a> already showed one
-    version of this idea: it picked a bet size not to maximize the next bet's
-    expected profit, but to maximize long-run compounded growth across many
-    repeated bets — a sequential-decision problem solved by looking past the
-    immediate payoff. The Markov Decision Process is the general machinery
-    behind that same instinct, formalized enough to solve exactly (in a small
-    problem) or approximately (in a large one, which is what the next two
-    lessons are about). Understanding the MDP and its Bellman equation first
-    is what makes Q-learning's update rule and the policy gradient theorem
-    look like natural consequences of one idea, rather than two unrelated
-    algorithms to memorize.
+    <a href="kelly-criterion.html">The Kelly criterion</a> already looked past the next payoff: it picks the bet size that grows wealth fastest over many bets. The Markov Decision Process is the general version of that idea. A small one can be solved exactly, as here. Large ones are solved approximately, which is what the next two lessons do.
   </p>
 
   <div class="tl-box intuition">
@@ -151,30 +145,11 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>What makes a decision problem "Markov," and why does that matter?</h3>
     <p>
-      Imagine grading a position not by "how good does this feel right now"
-      but by "starting from here, and playing well from here on, how much do
-      I expect to make in total, discounted for the fact that a dollar next
-      year is worth less than a dollar today?" That single number — the
-      expected total future payoff from a state, under some way of acting —
-      is a <strong>value</strong>. An MDP is just a precise way of writing
-      down: here are the situations you can be in (<strong>states</strong>),
-      here are the choices available in each one (<strong>actions</strong>),
-      here is how likely each choice is to land you in each next situation
-      (<strong>transition probabilities</strong>), and here is the immediate
-      payoff or cost of each transition (<strong>rewards</strong>).
-    </p>
+    Instead of asking how good a position feels now, ask: "starting from here, how much do I expect to make in total, counting later money for a little less?" That number is the <strong>value</strong> of your situation. To work it out you need a list of the situations you can be in (<strong>states</strong>), the choices in each (<strong>actions</strong>), how likely each choice is to lead to each next situation (<strong>transition probabilities</strong>), and what each step pays or costs (<strong>rewards</strong>). That list, plus a discount, is an MDP.
+  </p>
     <p>
-      "Markov" is the assumption that makes this tractable: the current state
-      captures everything relevant about the past. What happens next depends
-      only on where you are and what you do now — not on the full history of
-      how you got there. This is obviously a simplification for real markets
-      (path dependence, regime memory, and momentum all violate it to some
-      degree), but it's a deliberate one: it's the same kind of "clean but
-      useful" idealization the Kelly derivation makes when it assumes you know
-      your edge exactly, or a normal-distribution primer makes when it ignores
-      fat tails. You build the exact math on the idealization first, then
-      reason carefully about where the real world will diverge from it.
-    </p>
+    "Markov" means the current state tells you everything that matters about the past. What happens next depends only on where you are and what you do now. Real markets break this to some degree, because they have momentum and regimes. It is a simplification made on purpose: solve the clean version first, then ask where reality differs.
+  </p>
   </div>
 
   <div class="tl-origin">
@@ -182,31 +157,14 @@
     <h3>When the best move depends on every move after it</h3>
     <div class="tl-origin-who">Dynamic programming · into finance via Samuelson &amp; Merton (1969–71) and Cox, Ross &amp; Rubinstein (1979)</div>
     <p>
-    Before dynamic programming reached finance, portfolio theory was a one-shot
-    decision: Markowitz (1952) chose weights for a single period and stopped. That
-    cannot handle an investor who rebalances every year, or an American option whose
-    holder may exercise on any date. In both cases the right action today depends on
-    what you will be able to do tomorrow. Built by Richard Bellman for 1950s planning
-    problems, the recursion in this lesson is exactly the tool for that.
-    </p>
+    Early portfolio theory was a one-shot decision: Markowitz (1952) chose weights for a single period and stopped. That cannot handle an investor who rebalances every year, or an American option, which its holder may exercise on any date. In both, the right move today depends on what you can do tomorrow. Richard Bellman had built the tool for this, for planning problems in the 1950s.
+  </p>
     <p>
-    In 1969 Paul Samuelson (in discrete time) and Robert Merton (in continuous time)
-    each used it to solve lifetime consumption and portfolio choice, and Merton's 1971
-    paper made the continuous-time version, the Hamilton–Jacobi–Bellman equation, the
-    standard tool for dynamic asset allocation. In 1979 Cox, Ross &amp; Rubinstein's
-    binomial tree priced an American option by working backwards from expiry, taking at
-    every node the larger of "exercise now" and "the discounted value of continuing".
-    That max is the Bellman equation. Bertsimas &amp; Lo (1998) used the same recursion
-    to split a large order optimally over time.
-    </p>
+    In 1969 Paul Samuelson and Robert Merton each used it to solve lifetime spending and portfolio choice, Samuelson in discrete time and Merton in continuous time. Merton's 1971 paper made the continuous-time version, the Hamilton–Jacobi–Bellman equation, the standard tool for asset allocation over time. In 1979 Cox, Ross &amp; Rubinstein's binomial tree priced an American option by working backwards from expiry, taking at each node the larger of "exercise now" and "the discounted value of continuing". That max is the Bellman equation. Bertsimas &amp; Lo (1998) used it to split a large order over time.
+  </p>
     <p>
-    On a desk today the recursion runs in every American and Bermudan option price:
-    on trees and grids, and in Longstaff &amp; Schwartz's (2001) least-squares Monte
-    Carlo, which estimates the continuation value by regression. It also sits under
-    dynamic hedging and execution scheduling, and it is the target that the
-    reinforcement-learning lessons after this one try to approximate when the model
-    of the market is unknown.
-    </p>
+    Today it runs inside every American and Bermudan option price, on trees and grids, and in Longstaff &amp; Schwartz's (2001) simulation method, which estimates the value of continuing by regression. It also sits under dynamic hedging and execution scheduling. The next lessons try to approximate it when the model of the market is unknown.
+  </p>
     <div class="tl-role">
       <div class="tl-role-stages"><span class="tl-role-stage">Data</span><span class="tl-role-stage on">Model</span><span class="tl-role-stage">Signal</span><span class="tl-role-stage">Test</span><span class="tl-role-stage on">Size &amp; risk</span><span class="tl-role-stage">Execute</span></div>
       <dl>
@@ -244,8 +202,7 @@
     </div>
   </div>
   <p>
-    <strong>The five pieces of an MDP.</strong> Formally, a Markov Decision
-    Process is the tuple \((S, A, P, R, \gamma)\):
+    <strong>The five pieces of an MDP</strong> are written \((S, A, P, R, \gamma)\):
   </p>
   <div class="tl-symbols">
     <table>
@@ -262,158 +219,52 @@
     </table>
   </div>
   <p>
-    The discount factor \(\gamma\) does two jobs at once: economically, it
-    encodes that a reward tomorrow is worth less than the same reward today
-    (the same reasoning behind discounting a bond's future cash flows back to
-    present value); mathematically, it's what keeps an infinite sum of
-    rewards from being infinite. A value of \(\gamma\) close to \(1\) means
-    the agent cares almost as much about the distant future as the present;
-    \(\gamma\) close to \(0\) means it's almost entirely short-sighted,
-    caring only about the very next reward.
+    The discount factor \(\gamma\) measures patience. Close to \(1\), the future counts almost as much as today. Close to \(0\), only the next reward matters. It also keeps the maths workable: with \(\gamma\) below 1, a never-ending stream of rewards still adds up to a finite number.
   </p>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>The discount factor is just "how patient am I." Imagine someone offers you a dollar today or a dollar next year — most people would rather have it today, so that future dollar gets shrunk down a bit when you're deciding how much it's really worth to you right now. \(\gamma\) close to 1 is a very patient decision-maker who barely shrinks the future at all; \(\gamma\) close to 0 is someone who basically only cares about what happens in the next few seconds.</p>
-  </div>
-
   <p>
-    <strong>The value function — defining "how good is this state."</strong>
-    Fix a policy \(\pi\) (a rule for choosing actions, possibly randomized).
-    The value of state \(s\) under that policy is the expected sum of all
-    future rewards, each discounted by how far away it is in time:
+    <strong>The value of a state.</strong> A policy \(\pi\) is a rule for choosing actions, and it may be random: \(\pi(a|s)\) is the chance it picks action \(a\) in state \(s\). The value of a state under that policy is the sum of all future rewards you expect, each discounted by how far away it is:
   </p>
   <div class="tl-math">\[ V^\pi(s) = E\!\left[\sum_{t=0}^{\infty} \gamma^t r_t \;\middle|\; s_0=s,\ \pi\right] \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>V^π(s)</code><span>expected total discounted future reward, starting in state s</span></div>
-    <div class="tl-eq-chip c2"><code>γ^t r_t</code><span>the reward received t steps from now, shrunk by γ raised to the t-th power</span></div>
-    <div class="tl-eq-chip c3"><code>s₀=s, π</code><span>conditioned on: starting state is s, and every action is chosen by policy π</span></div>
-  </div>
+  
   <p>
-    This single number compresses an entire infinite future — every reward
-    the agent will ever collect from this point on, under this way of
-    behaving — into one comparable quantity. It's exactly the same
-    compression a bond's price performs on a stream of future coupons, or
-    that <a href="kelly-criterion.html">Kelly's log-growth objective</a>
-    performs on an entire sequence of compounding bets: reduce a whole future
-    to one number you can actually maximize.
+    One number now stands for a whole future, so you can compare two situations directly. A bond's price does the same for its future coupons.
   </p>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>The value of a state is just "if I add up every paycheck I'll ever get from being here, shrinking each future one a bit for how far away it is, what's the grand total worth today?" It's a single number that stands in for an entire, never-ending future — so instead of arguing about a whole complicated story, you can just compare two numbers and pick the bigger one.</p>
-  </div>
+  <p>
+    <strong>The Bellman equation.</strong> Adding up an endless series looks hopeless. The build-up above shows the trick. Take off the first reward, and what remains is the same sum starting one step later. In other words, it is the value of the next state \(s'\). That gives:
+  </p>
 
-  <p>
-    <strong>Deriving the Bellman equation — the recursive shortcut.</strong>
-    Computing \(V^\pi(s)\) by directly summing an infinite series looks
-    hopeless. The trick is to notice that the infinite sum has the same shape
-    one step later as it does right now — split off just the first reward
-    and re-index the rest of the sum:
-  </p>
-  <div class="tl-math">\[ V^\pi(s) = E\big[r_0 + \gamma r_1 + \gamma^2 r_2 + \cdots \mid s_0=s,\pi\big] = E\big[r_0 + \gamma(r_1 + \gamma r_2 + \cdots) \mid s_0=s,\pi\big] \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c4"><code>r₁+γr₂+⋯</code><span>the exact same infinite-sum shape as V^π itself, just starting one step later — from whatever state s' comes next</span></div>
-  </div>
-  <p>
-    The term in parentheses is <em>literally the value function again</em>,
-    just evaluated at whatever state \(s'\) the process happens to land in
-    after one step: \(r_1 + \gamma r_2 + \cdots = V^\pi(s')\). Substituting
-    that back in, and expanding the expectation over which action \(\pi\)
-    picks and which next state \(P\) produces, gives the Bellman equation:
-  </p>
   <div class="tl-math">\[ V^\pi(s) = \sum_{a} \pi(a|s) \sum_{s'} P(s'|s,a)\Big[R(s,a,s') + \gamma V^\pi(s')\Big] \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>Σ_a π(a|s)</code><span>average over which action the policy takes in state s</span></div>
-    <div class="tl-eq-chip c2"><code>Σ_s' P(s'|s,a)</code><span>average over which next state that action actually lands in</span></div>
-    <div class="tl-eq-chip c3"><code>R(s,a,s')+γV^π(s')</code><span>the one-step reward plus the discounted value of wherever you end up</span></div>
-  </div>
-  <div class="tl-formula-parts">
-    <div class="tl-fp blue">
-      <div class="tl-fp-term">R(s,a,s')</div>
-      <div class="tl-fp-name">Immediate reward</div>
-      <div class="tl-fp-desc">What you get right now for this specific transition</div>
-    </div>
-    <div class="tl-fp amber">
-      <div class="tl-fp-term">γV^π(s')</div>
-      <div class="tl-fp-name">Discounted future value</div>
-      <div class="tl-fp-desc">Everything after this step, compressed into the next state's own value</div>
-    </div>
-    <div class="tl-fp purple">
-      <div class="tl-fp-term">V^π(s)</div>
-      <div class="tl-fp-name">The result</div>
-      <div class="tl-fp-desc">Today's value — one step of reward plus tomorrow's value, averaged over the randomness</div>
-    </div>
-  </div>
+
   <p>
-    This is the whole idea in one sentence: <strong>value now equals
-    immediate reward plus the discounted value of what comes next.</strong>
-    It's a recursive definition, not a new physical assumption — it follows
-    purely from splitting an infinite sum. But it's exactly the identity that
-    makes an MDP solvable: instead of needing to sum an infinite, unbounded
-    future directly, you only ever need to relate a state's value to its
-    <em>immediate neighbors'</em> values. That's what turns an
-    infinite-horizon problem into a finite system of equations (one per
-    state) that can be solved by substitution, by iteration, or by a learning
-    rule that only ever looks one step ahead — which is exactly the door this
-    equation opens for the next lesson.
+    In words: <strong>value now is the reward now plus the discounted value of what comes next</strong>, averaged over the action the policy picks and over where it lands you. You never need to trace the whole future. You only link each state to its neighbours. That turns an endless sum into a small set of equations, one per state, which you can solve.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>The Bellman equation just says: "how good is right now" equals "what I get right now" plus "a slightly shrunk version of how good tomorrow is." That's it — you never need to trace the entire rest of your life out to infinity, because tomorrow's value already has the whole rest of the future baked into it. You only ever have to look one step ahead.</p>
+    <p>
+    How good is today? It is today's sweets, plus a slightly smaller version of how good tomorrow is. You don't need to think about next week, because "how good tomorrow is" already has next week inside it.
+  </p>
   </div>
 
   <p>
-    <strong>The Bellman optimality equation.</strong> Everything above assumed
-    a fixed policy \(\pi\) and asked "how good is it?" The more useful
-    question is usually "what's the <em>best possible</em> value achievable
-    from this state, over every policy?" Define \(V^*(s) = \max_\pi V^\pi(s)\).
-    Because the best policy, by definition, always takes whichever action
-    leads to the highest expected value, the averaging-over-actions term in
-    the Bellman equation is replaced by a maximization over actions:
+    <strong>The best possible value.</strong> So far the policy was fixed and we asked how good it is. Usually you want the best value any policy could reach, \(V^*(s) = \max_\pi V^\pi(s)\). The best policy always takes the best action, so the average over actions becomes a maximum:
   </p>
   <div class="tl-math">\[ V^*(s) = \max_{a} \sum_{s'} P(s'|s,a)\Big[R(s,a,s') + \gamma V^*(s')\Big] \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>max_a</code><span>replaces "average over the policy's actions" with "take whichever action is best"</span></div>
-    <div class="tl-eq-chip c4"><code>V*(s)</code><span>the best possible value achievable from state s, over every policy</span></div>
-  </div>
+  
   <p>
-    This single change — average becomes maximum — is what separates
-    "evaluating a given policy" from "finding the best one." It's also
-    self-referential in exactly the same recursive way as before: \(V^*\)
-    appears on both sides, one step apart.
+    Averaging grades a habit you already have. Taking the maximum searches for the best one. The equation still refers to itself: \(V^*\) appears on both sides, one step apart.
   </p>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Evaluating a policy asks "how well would this specific fixed habit do, on average, given all the different things it might randomly choose?" Optimality instead asks "forget any one fixed habit — what's the best score possible if I always pick whichever move is actually best at each moment?" Swapping "average over what I might do" for "just take the best option" is the entire difference between grading a strategy and searching for the best one.</p>
-  </div>
-
   <p>
-    <strong>The action-value function \(Q^*(s,a)\).</strong> It's often more
-    useful to score a specific action directly, rather than only scoring
-    states. Define \(Q^*(s,a)\) as the expected return of taking action
-    \(a\) in state \(s\) right now, then acting optimally forever after:
+    <strong>Scoring one action, \(Q^*(s,a)\).</strong> Often you want a score for each choice, not just for the situation. \(Q^*(s,a)\) is what you expect from taking action \(a\) now and then playing as well as possible for ever after:
   </p>
   <div class="tl-math">\[ Q^*(s,a) = \sum_{s'} P(s'|s,a)\Big[R(s,a,s') + \gamma V^*(s')\Big] = \sum_{s'} P(s'|s,a)\Big[R(s,a,s') + \gamma \max_{a'} Q^*(s',a')\Big] \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c2"><code>Q*(s,a)</code><span>value of taking action a now, then playing optimally forever after</span></div>
-    <div class="tl-eq-chip c3"><code>max_a' Q*(s',a')</code><span>rewriting V*(s') in terms of Q* itself — the same quantity, one step later</span></div>
-  </div>
+  
   <p>
-    Notice the relationship between the two: \(V^*(s) = \max_a Q^*(s,a)\) —
-    the best value of a state is just the value of its best action. This
-    particular rewriting, expressing \(Q^*\) recursively in terms of itself
-    one step later rather than in terms of \(V^*\), is the exact identity
-    Q-learning's update rule is built from directly — the subject of the next
-    lesson.
+    The two are linked by \(V^*(s) = \max_a Q^*(s,a)\): a state is worth as much as its best action. The second form of the equation writes \(Q^*\) in terms of itself one step later (\(a'\) is the next action). Q-learning, in the next lesson, is built directly on it.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>\(V^*(s)\) grades a whole situation ("how good is being at this crossroads"), while \(Q^*(s,a)\) grades one specific choice from that situation ("how good is turning left, specifically, from this crossroads, if I play my best from there on"). Knowing the score for every individual option is more directly useful than knowing only the situation's overall score, because it tells you exactly which move to make, not just how happy to be.</p>
-  </div>
 
   <div class="tl-chart">
     <div class="tl-chart-label">A tiny 3-state trading MDP: Flat / Long / Short, with actions and rewards</div>
@@ -455,11 +306,8 @@
       <text x="468" y="235" text-anchor="middle" fill="var(--text)" font-size="14" font-weight="700" font-family="'DM Sans',sans-serif">Short</text>
     </svg>
     <div class="tl-chart-caption">
-      A deliberately tiny MDP: three states, two actions per state, one
-      genuinely stochastic transition (opening a position lands you Long or
-      Short with equal probability, representing not knowing which way the
-      market moves next). Everything below is solved from this exact diagram.
-    </div>
+    A deliberately tiny example: three states with two actions each. Only one move is random. Opening a position lands you Long or Short with equal probability, because you don't know which way the market will go. Everything below is solved from this diagram.
+  </div>
   </div>
 
   <div class="tl-box example">
@@ -467,11 +315,8 @@
     <div class="tl-box-label">Worked example</div>
     <h3>Solving the 3-state MDP by hand with value iteration</h3>
     <p>
-      Take \(\gamma=0.9\). Value iteration starts every state's value at zero
-      and repeatedly applies the Bellman optimality equation as an update
-      rule — plug in last sweep's values, get this sweep's values, using
-      \(V_{k+1}(s) = \max_a \sum_{s'} P(s'|s,a)[R(s,a,s')+\gamma V_k(s')]\):
-    </p>
+    Take \(\gamma=0.9\). <strong>Value iteration</strong> starts every value at zero. In each sweep it feeds the last sweep's values into the equation for the best possible value: \(V_{k+1}(s) = \max_a \sum_{s'} P(s'|s,a)[R(s,a,s')+\gamma V_k(s')]\), where \(k\) counts the sweeps.
+  </p>
     <div class="tl-steps">
       <div class="tl-step">
         <div class="tl-step-num">0</div>
@@ -485,9 +330,8 @@
         <div class="tl-step-body">
           <h4>Sweep 1</h4>
           <p>
-            Flat: \(\max(0+0.9(0),\ 0.5(-0.1+0.9(0))+0.5(-0.1+0.9(0))) = \max(0,-0.1)=0\) — Stay still ties the untested Open branch.
-            Long: \(\max(1+0.9(0),\ -0.1+0.9(0)) = \max(1,-0.1)=1\) — Hold. Short: \(\max(-0.5+0.9(0),\ -0.1+0.9(0))=\max(-0.5,-0.1)=-0.1\) — Close.
-          </p>
+    Flat: \(\max(0+0.9(0),\ 0.5(-0.1+0.9(0))+0.5(-0.1+0.9(0))) = \max(0,-0.1)=0\), so Stay beats Open for now. Long: \(\max(1+0.9(0),\ -0.1+0.9(0)) = \max(1,-0.1)=1\), so Hold. Short: \(\max(-0.5+0.9(0),\ -0.1+0.9(0))=\max(-0.5,-0.1)=-0.1\), so Close.
+  </p>
           <p><strong>\(V_1\) = (Flat: 0, Long: 1, Short: −0.1)</strong></p>
         </div>
       </div>
@@ -496,11 +340,8 @@
         <div class="tl-step-body">
           <h4>Sweep 2</h4>
           <p>
-            Flat's Open branch now sees Long and Short's improved values:
-            \(0.5(-0.1+0.9(1))+0.5(-0.1+0.9(-0.1)) = 0.5(0.80)+0.5(-0.19)=0.305\),
-            beating Stay's \(0+0.9(0)=0\) for the first time. Long: \(\max(1+0.9(1),-0.1+0.9(0))=1.9\).
-            Short: \(\max(-0.5+0.9(-0.1),-0.1+0.9(0))=\max(-0.59,-0.1)=-0.1\).
-          </p>
+    Opening from Flat now sees the new values of Long and Short: \(0.5(-0.1+0.9(1))+0.5(-0.1+0.9(-0.1)) = 0.5(0.80)+0.5(-0.19)=0.305\). That beats Stay's \(0+0.9(0)=0\) for the first time. Long: \(\max(1+0.9(1),-0.1+0.9(0))=1.9\). Short: \(\max(-0.5+0.9(-0.1),-0.1+0.9(0))=\max(-0.59,-0.1)=-0.1\).
+  </p>
           <p><strong>\(V_2\) = (Flat: 0.305, Long: 1.9, Short: −0.1)</strong></p>
         </div>
       </div>
@@ -509,12 +350,8 @@
         <div class="tl-step-body">
           <h4>Sweeps 3–4, and the policy locks in</h4>
           <p>
-            \(V_3\) = (Flat: 0.71, Long: 2.71, Short: 0.1745). \(V_4\) = (Flat:
-            1.198, Long: 3.439, Short: 0.539). From sweep 2 onward the
-            <em>arg max</em> at every state stops changing — Open at Flat,
-            Hold at Long, Close at Short. The values keep climbing every
-            sweep, but the greedy policy is already settled.
-          </p>
+    \(V_3\) = (Flat: 0.71, Long: 2.71, Short: 0.1745). \(V_4\) = (Flat: 1.198, Long: 3.439, Short: 0.539). The values keep climbing, but from sweep 2 onward the best action in each state (the "greedy" policy) stops changing: Open at Flat, Hold at Long, Close at Short.
+  </p>
         </div>
       </div>
       <div class="tl-step">
@@ -522,31 +359,19 @@
         <div class="tl-step-body">
           <h4>Solve the settled policy exactly</h4>
           <p>
-            Once the policy has stopped changing, its three Bellman equations
-            become an ordinary linear system — solving it exactly is
-            equivalent to running the sweep infinitely many times. Writing
-            \(x=V^*(\text{Flat})\), \(y=V^*(\text{Short})\), and using
-            \(V^*(\text{Long})=1+0.9\,V^*(\text{Long}) \Rightarrow
-            V^*(\text{Long})=10\):
-          </p>
+    Once the best actions are fixed, you can solve for the final values directly. That gives the same answer as sweeping for ever. For Long, \(V^*(\text{Long})=1+0.9\,V^*(\text{Long})\), so \(V^*(\text{Long})=10\). Write \(x=V^*(\text{Flat})\) and \(y=V^*(\text{Short})\):
+  </p>
           <div class="tl-math">\[ y = -0.1+0.9x, \qquad x = -0.1+0.45(10+y) \]</div>
-          <p>Substituting and solving gives the converged fixed point:</p>
+          <p>
+    Solving the two together gives:
+  </p>
           <div class="tl-math">\[ V^*(\text{Flat})\approx 7.319,\quad V^*(\text{Long})=10,\quad V^*(\text{Short})\approx 6.487 \]</div>
         </div>
       </div>
     </div>
     <p>
-      Sanity-check every state against its own equation: at Long, Hold
-      (\(10\)) beats Close (\(-0.1+0.9(7.319)\approx6.487\)) — correctly stay
-      long. At Short, Close (\(6.487\)) beats Hold
-      (\(-0.5+0.9(6.487)\approx5.339\)) — correctly cut a losing position
-      rather than sit in it. At Flat, Open (\(7.319\)) beats Stay
-      (\(0.9\times7.319\approx6.587\)) — correctly seek exposure, since the
-      expected payoff of finding out which side wins is positive. The
-      numbers alone reconstruct a policy that looks like ordinary trading
-      sense: don't sit flat forever, hold winners, cut losers — derived here
-      purely from the reward structure, not asserted.
-    </p>
+    Check each state. At Long, Hold (\(10\)) beats Close (\(-0.1+0.9(7.319)\approx6.487\)). At Short, Close (\(6.487\)) beats Hold (\(-0.5+0.9(6.487)\approx5.339\)). At Flat, Open (\(7.319\)) beats Stay (\(0.9\times7.319\approx6.587\)). So the policy opens when flat, holds the winner and cuts the loser. Nobody typed those rules in. They follow from the rewards chosen for this toy market.
+  </p>
   </div>
 
   <div class="tl-box example">
@@ -554,11 +379,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>One Bellman backup, live — change any input below</h3>
     <p>
-      Starts on the sweep-2 numbers for Long/Hold above: reward \(r=1\),
-      discount \(\gamma=0.9\), next-state value \(V(s')=1\), giving the
-      backed-up value \(V(s)=r+\gamma V(s')=1.9\). Edit any field and the
-      result recalculates instantly.
-    </p>
+    Starts on the sweep-2 numbers for holding Long: reward \(r=1\), discount \(\gamma=0.9\), next-state value \(V(s')=1\), so \(V(s)=r+\gamma V(s')=1.9\). One such update is called a backup. Change any field and the result updates.
+  </p>
     <div class="tl-predict" data-answer="10" data-tol="0.1" data-unit="">
       <div class="tl-predict-q"><strong>Predict first.</strong> The worked example says the converged value of Long is 10. Feed that back in: reward 1, discount 0.9, next-state value 10. What does one backup give? Lock in a guess, then type 10 into the next-state field below.</div>
       <div class="tl-predict-reveal"><p><strong>10.</strong> \(V(s) = 1 + 0.9 \times 10 = 10\). The backup hands back exactly what you put in: that is what a fixed point is, and it is why value iteration stops moving there. Now try a next-state value of 9: you get 9.1, closer to 10. Each backup pulls a wrong guess toward the answer.</p></div>
@@ -608,19 +430,8 @@
     <div class="tl-box-label">Real-world trading scenario</div>
     <h3>Why the discount factor is doing real work here</h3>
     <p>
-      Suppose \(\gamma\) were \(0\) instead of \(0.9\) — a fully myopic
-      trader who only cares about the very next reward. At Long, Hold's value
-      collapses to just \(1\) (no credit for repeating that reward forever),
-      and Close's value is \(-0.1\); Hold still wins, but the two options are
-      no longer separated by nearly the entire compounding horizon the way
-      they are at \(\gamma=0.9\), where Hold's value of \(10\) versus Close's
-      \(6.487\) reflects the fact that <em>staying</em> long captures many
-      future \(+1\) rewards, discounted but still substantial. This is the
-      formal version of an intuition every systematic trader already has:
-      how patient your evaluation horizon is changes which action looks
-      best, and a value function makes that patience an explicit, tunable
-      number instead of a vague feeling.
-    </p>
+    Set \(\gamma\) to \(0\): a trader who sees only the next reward. At Long, Hold is worth just \(1\) and Close \(-0.1\), so Hold still wins, but nothing is counted for future \(+1\) rewards. At \(\gamma=0.9\) those rewards lift Hold to \(10\), against Close's \(6.487\). At Flat the best action itself changes. The short-sighted trader stays out, because opening costs \(0.1\) now; the patient one opens. How far ahead you look can change which action is best, and \(\gamma\) makes that choice explicit.
+  </p>
   </div>
 
   <!-- WB:mdp_bellman_equation:START -->
@@ -632,28 +443,10 @@
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-    Value iteration and its close cousin policy iteration (alternating
-    "evaluate the current policy exactly" with "improve it by acting greedily
-    on those values") are the textbook methods for solving an MDP exactly —
-    but both require knowing \(P(s'|s,a)\) and \(R(s,a,s')\) up front, i.e.
-    a full model of the environment. That's the entire reason the field moved
-    beyond this chapter: real environments (a market, a robot, a game against
-    an opponent) rarely hand you an explicit transition-probability table.
-    Richard Bellman himself developed this framework in the 1950s at RAND
-    Corporation for engineering and operations-research problems — inventory
-    control, scheduling — where the model genuinely was known; extending it
-    to problems where the model has to be learned from experience is exactly
-    the subject of the next lesson.
+    Value iteration and its relative, policy iteration (work out the current policy's values, improve the policy, repeat), solve an MDP exactly. Both need \(P(s'|s,a)\) and \(R(s,a,s')\) in advance. Bellman developed the framework in the 1950s at RAND Corporation for problems such as inventory control and scheduling, where the model was known. Markets rarely give you one. Learning from experience instead is the subject of the next lesson.
   </p>
   <p>
-    Even where the transition model isn't known, the value-function framing
-    itself is what practitioners keep: dynamic programming, model-predictive
-    control, and even a simple decision tree evaluated by backward induction
-    are all doing some version of "recursively relate a state's value to its
-    successors' values." The Bellman equation is less a specific algorithm
-    and more the master identity that every method in this family — from
-    hand-solved toy MDPs to deep Q-networks — is a different way of
-    approximating.
+    What practitioners keep is the way of thinking: link a state's value to the values of the states that follow. Dynamic programming, model-predictive control, decision trees solved backwards and deep Q-networks all do some version of this.
   </p>
 
   <div class="tl-box pitfall">
@@ -661,38 +454,20 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where the MDP framing quietly goes wrong</h3>
     <p>
-      <strong>Assuming a market is actually Markov.</strong> The whole
-      derivation rests on the current state capturing everything relevant.
-      Real price processes carry momentum, volatility clustering, and regime
-      memory that a naively small state (just "current position," say)
-      doesn't capture — which understates how much history actually matters
-      and can make a fitted MDP badly misspecified. Enlarging the state to
-      include recent history or a regime label is the usual fix, at the cost
-      of a much larger state space.
-    </p>
+    <strong>Assuming a market is Markov.</strong> Prices carry momentum, volatility clustering and regimes. A small state, such as "current position" alone, misses all of that, so the model can be badly wrong. The usual fix is to add recent history or a regime label to the state, which makes the problem much larger.
+  </p>
     <p>
-      <strong>Treating \(V^\pi\) as if it were achievable, not just
-      expected.</strong> The value function is an <em>expectation</em> over
-      an entire distribution of future paths. A single realized trajectory
-      can and will look nothing like the average — exactly the same
-      "expected value hides the whole distribution" trap the Kelly lesson
-      raises about a bet's expected value versus its long-run compounded
-      growth.
-    </p>
+    <strong>Treating a value as a promise.</strong> \(V^\pi\) is an average over many possible futures. One real path can look nothing like it.
+  </p>
     <p>
-      <strong>Picking \(\gamma\) without thinking about it.</strong>
-      \(\gamma\) is not a free technical knob — it encodes how much future
-      reward genuinely matters to the decision-maker, and the optimal policy
-      can change qualitatively depending on it (a myopic \(\gamma\) near
-      \(0\) versus a patient \(\gamma\) near \(1\) can favor entirely
-      different actions, as the scenario above shows even in a 3-state toy).
-    </p>
+    <strong>Picking \(\gamma\) without thinking.</strong> It says how much future reward matters to you, and the best policy can change with it, as the scenario above shows for Flat.
+  </p>
   </div>
 
   <div class="tl-drill">
     <div class="tl-drill-label">Scenario drill · an illustrative losing short</div>
     <h3>Your short costs you every step. Hold or close?</h3>
-    <p>You are in the lesson's three-state market with a discount of 0.9. You are short. Each step you hold, the position costs 0.5. Closing costs 0.1 and puts you back flat, and from flat the best you can do (open again and take your chances) is worth 7.32. Holding short for good is worth 6.49 at best. What do you do, and why?</p>
+    <p>You are in the lesson's three-state market with a discount of 0.9. You are short. Each step you hold, the position costs 0.5. Closing costs 0.1 and puts you back flat, and from flat the best you can do (open again and take your chances) is worth 7.32. The best plan starting from short is worth 6.49. What do you do, and why?</p>
     <ol class="tl-drill-options">
       <li data-verdict="bad">Hold. Closing locks in a loss, and the position might turn.<div class="tl-drill-why">In this model holding costs 0.5 every step with no chance of turning, and its value is −0.5 + 0.9 × 6.49, about 5.34. Refusing to realize a loss is exactly what the equation prices as the worse choice.</div></li>
       <li data-verdict="good">Close, because −0.1 + 0.9 × 7.32, about 6.49, beats holding's 5.34.<div class="tl-drill-why">This compares both actions on their full continuation value: the reward now plus the discounted value of where you land. Closing pays a small cost to get back to a state worth more.</div></li>
@@ -705,13 +480,27 @@
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>An MDP is \((S,A,P,R,\gamma)\).</strong> States, actions, transition probabilities, rewards, and a discount factor — the standard formalism for any sequential decision problem.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The Bellman equation is a recursive identity, not an extra assumption.</strong> It falls straight out of splitting an infinite discounted sum into "this step's reward" plus "the same sum, one step later."</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Optimality replaces averaging with maximizing.</strong> \(V^*(s)=\max_a\sum_{s'}P(s'|s,a)[R+\gamma V^*(s')]\) — the best policy always takes the action with the highest expected continuation value.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>\(Q^*(s,a)\) scores actions directly, and \(V^*(s)=\max_a Q^*(s,a)\).</strong> This exact rewriting — \(Q^*\) in terms of itself one step later — is what Q-learning's update rule is built from.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Value iteration converges to a fixed point that also encodes the optimal policy.</strong> In the worked example the greedy action at each state stabilizes long before the values themselves fully converge.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>This whole chapter assumes the model (\(P\) and \(R\)) is known.</strong> Real problems almost never hand you an explicit transition table — that gap is exactly what the next lesson's learning rule is for.</span></div>
-    <div class="tl-takeaway blue"><span class="tl-takeaway-icon">•</span><span><strong>On a desk, this is backward induction.</strong> Every American or Bermudan option price on a tree, grid or Longstaff–Schwartz Monte Carlo, and Merton's dynamic portfolio choice, solves this same "act now versus continuation value" recursion.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>An MDP is \((S,A,P,R,\gamma)\):</strong> states, actions, transition probabilities, rewards and a discount factor.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>The Bellman equation: value now is reward now plus discounted value next.</strong> It comes from splitting the first reward off the sum, with no extra assumption.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>To find the best policy, swap the average for a maximum.</strong> \(V^*(s)=\max_a\sum_{s'}P(s'|s,a)[R+\gamma V^*(s')]\).</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>\(Q^*(s,a)\) scores a single action, and \(V^*(s)=\max_a Q^*(s,a)\).</strong> Q-learning is built on this.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Value iteration settles on fixed values and a best policy.</strong> In the example the best actions were settled by sweep 2, long before the values were.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>All this assumes \(P\) and \(R\) are known.</strong> In real problems they almost never are, which is why the next lesson learns from experience.</span>
+  </div>
+    <div class="tl-takeaway blue">
+    <span class="tl-takeaway-icon">•</span><span><strong>On a desk, this is working backwards.</strong> American and Bermudan option prices and Merton's portfolio choice all compare "act now" with "the value of continuing".</span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 05</span></div>
@@ -719,73 +508,46 @@
   <details class="tl-quiz">
     <summary>Q1. Where does the Bellman equation actually come from — is it an additional modeling assumption on top of the value function's definition?</summary>
     <div class="tl-answer">
-      No — it's a direct algebraic consequence of the value function's
-      definition as an infinite discounted sum. Splitting off the first
-      reward term and re-indexing the rest of the sum shows the remaining
-      part is exactly the value function again, evaluated one step later at
-      whatever state the process transitions to. No new assumption is
-      introduced; the recursion is just what an infinite geometric-style sum
-      looks like when you peel off its first term.
-    </div>
+    No, it follows from the definition. Value is an endless discounted sum of rewards. Take off the first reward and what remains is the same sum, starting one step later, which is the value of the next state. Nothing new is assumed.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. What's the one change that turns the (policy-evaluating) Bellman equation into the Bellman optimality equation?</summary>
     <div class="tl-answer">
-      Replacing the average over the policy's action probabilities,
-      \(\sum_a \pi(a|s)(\cdots)\), with a maximization over actions,
-      \(\max_a(\cdots)\). Averaging describes how good a specific, already-fixed
-      policy is; maximizing describes the best value achievable over every
-      possible policy, since the optimal policy by definition always picks
-      whichever action yields the highest expected continuation value.
-    </div>
+    Replace the average over the policy's actions, \(\sum_a \pi(a|s)(\cdots)\), with the maximum over actions, \(\max_a(\cdots)\). The average tells you how good a fixed policy is. The maximum gives the best value any policy can reach, because the best policy always takes the best action.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. In the worked 3-state MDP, why does the optimal policy Hold at Long but Close at Short, even though both states offer a "Hold" action?</summary>
     <div class="tl-answer">
-      Because the two Hold rewards have opposite signs and both compound
-      under the discount factor: holding Long earns +1 every period it's
-      repeated, which under γ=0.9 sums to a converged value of 10 — far above
-      what closing to Flat and re-opening would earn. Holding Short earns
-      −0.5 every period, which compounds into a much worse value (≈5.34) than
-      cutting the loss and returning to Flat (≈6.49). The sign and size of
-      the per-period reward, run through the same discounting math, is what
-      separates "let it ride" from "cut it," not any special-casing of the
-      action names.
-    </div>
+    Because the two Hold rewards have opposite signs. Holding Long earns +1 every step, which at γ=0.9 adds up to 10, more than closing (≈6.49). Holding Short costs 0.5 every step. One more step of that is worth ≈5.34, less than closing and going back to Flat (≈6.49).
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. Why does value iteration's greedy policy often stabilize before the values themselves have fully converged?</summary>
     <div class="tl-answer">
-      The values keep growing (or shrinking) toward their true fixed point on
-      every sweep because each update only partially propagates the eventual
-      total; but once one action's estimated value pulls decisively ahead of
-      its alternatives at a given state, further sweeps just make all the
-      estimates more accurate together — the ranking between actions was
-      already decided. In the worked example the arg max settles (Open /
-      Hold / Close) by sweep 2, while the actual numeric values keep visibly
-      rising for several more sweeps after that.
-    </div>
+    Each sweep adds only part of the eventual total, so the values keep moving for a long time. But the choice of action depends only on which one scores highest. Once one is clearly ahead, more sweeps don't change the order. Here the best actions (Open, Hold, Close) are settled by sweep 2, while the values keep rising.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. What has to be known in advance to run value iteration exactly as shown in this lesson, and why is that a real limitation?</summary>
     <div class="tl-answer">
-      The full transition probabilities \(P(s'|s,a)\) and reward function
-      \(R(s,a,s')\) for every state-action pair — a complete model of the
-      environment. Real decision problems (trading included) essentially
-      never hand you this model explicitly; it would have to be estimated
-      from data, and any estimation error propagates directly into the
-      computed value function. This is exactly the gap the next lesson's
-      method (learning values from sampled experience, without ever needing
-      an explicit \(P\) or \(R\)) is designed to close.
-    </div>
+    You need every transition probability \(P(s'|s,a)\) and every reward \(R(s,a,s')\): a full model of the environment. Real problems, trading included, almost never provide one. You would have to estimate it, and any error feeds straight into the values. The next lesson learns values from experience without needing \(P\) or \(R\).
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Richard E. Bellman, <em>Dynamic Programming</em>, Princeton University Press, 1957 — the original source of the optimality principle and the recursive equation that bears his name, developed for operations-research and control problems.</li>
-    <li>Richard S. Sutton and Andrew G. Barto, <em>Reinforcement Learning: An Introduction</em> (2nd ed.), MIT Press, 2018 — the standard modern textbook; Chapters 3–4 cover MDPs, value functions, and dynamic programming exactly as framed in this lesson, freely available from the authors.</li>
-    <li>Martin L. Puterman, <em>Markov Decision Processes: Discrete Stochastic Dynamic Programming</em>, Wiley, 1994 — the rigorous mathematical treatment, including convergence proofs for value and policy iteration.</li>
+    <li>
+    Richard E. Bellman, <em>Dynamic Programming</em>, Princeton University Press, 1957: the original source, written for operations-research and control problems.
+  </li>
+    <li>
+    Richard S. Sutton and Andrew G. Barto, <em>Reinforcement Learning: An Introduction</em> (2nd ed.), MIT Press, 2018: the standard textbook, free from the authors. Chapters 3–4 cover this lesson.
+  </li>
+    <li>
+    Martin L. Puterman, <em>Markov Decision Processes: Discrete Stochastic Dynamic Programming</em>, Wiley, 1994: the rigorous treatment, with convergence proofs.
+  </li>
   </ul>
   </details>
 

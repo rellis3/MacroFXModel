@@ -17,13 +17,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Math Primer · Primer 3 of 4</div>
   <h1 class="tl-title">Correlation &amp; Linear Regression</h1>
-  <p class="tl-dek">Before you can ask whether two prices are cointegrated, whether a Kalman filter's hedge ratio is drifting, or whether a factor explains a return — you need the tool that measures "moves together" in the first place, and the tool that fits the best straight line through that relationship; this primer builds both from the ground up.</p>
+  <p class="tl-dek">
+    Do two things move together, and what is the best straight line through them? Correlation answers the first question and regression the second. Many later lessons use both.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">PRIMER — foundational background</span>
-    <span>~29 min read</span>
+    <span>~19 min read</span>
     <span>Prereqs: Probability &amp; Random Variables</span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -40,12 +41,24 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>Covariance measures whether two variables tend to sit above/below their own means <em>together</em> (positive) or on opposite sides (negative) — the same deviation-product machinery as variance, just applied to two variables.</li>
-      <li>Correlation \(r\) rescales covariance by both variables' standard deviations into a unitless number bounded \([-1,1]\) — but \(r=0\) only means no <em>linear</em> tendency, not "no relationship" (\(y=x^2\) is a deterministic relationship with \(r\approx 0\)).</li>
-      <li>OLS regression fits \(Y=\alpha+\beta X+\epsilon\) by minimizing the sum of squared residuals; the calculus collapses to \(\hat\beta=\mathrm{Cov}(X,Y)/\mathrm{Var}(X)\)<!-- DESK:START --> — the exact formula this project's own regression code implements<!-- DESK:END -->.</li>
-      <li>\(R^2 = 1-\mathrm{SSR}/\mathrm{SST}\) is the fraction of \(Y\)'s variance the fitted line explains, and equals \(r^2\) exactly for simple (one-predictor) regression — but \(R^2\) only ever weakly increases as predictors are added, even useless ones, so a high in-sample \(R^2\) alone proves nothing.</li>
-      <li>Correlation is never proof of causation (ice cream sales and drowning deaths correlate because both follow warm weather, not each other); the interactive chart's noise slider shows \(r\) and \(R^2\) degrading as scatter widens around a fixed true slope.</li>
-      <li><strong>How it reached trading:</strong> Sharpe's single-index model and CAPM (1963–64) made beta a regression slope, and Ederington (1979) used the same slope as the hedge ratio for the new financial futures.</li>
+      <li>
+    <strong>Covariance</strong> is positive when two things tend to be above or below their averages at the same time, and negative when they tend to be on opposite sides.
+  </li>
+      <li>
+    <strong>Correlation</strong>, \(r\), is covariance put on a fixed scale from −1 to +1. \(r=0\) means no <em>straight-line</em> link. It does not mean no link: \(y=x^2\) can have \(r\approx 0\).
+  </li>
+      <li>
+    <strong>Regression</strong> (OLS) draws the line with the smallest total squared miss. Its slope is \(\hat\beta=\mathrm{Cov}(X,Y)/\mathrm{Var}(X)\)<!-- DESK:START -->, the formula this project's own regression code uses<!-- DESK:END -->.
+  </li>
+      <li>
+    <strong>R²</strong> is the share of \(Y\)'s variation the line explains. With one predictor it equals \(r^2\). It never falls when you add predictors, even useless ones, so a high R² on its own proves nothing.
+  </li>
+      <li>
+    Correlation is never proof of cause. Ice cream sales and drownings rise together because of warm weather.
+  </li>
+      <li>
+    <strong>In trading:</strong> Sharpe (1963–64) made a stock's beta a regression slope. Ederington (1979) used the same slope as the hedge ratio for the new financial futures.
+  </li>
     </ul>
   </div>
 
@@ -121,29 +134,10 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    Nearly every piece of quantitative reasoning<!-- DESK:START --> in this repo<!-- DESK:END --> eventually rests
-    on one of two questions: "do these two things move together?" and "if I
-    had to draw one straight line through this relationship, what would it
-    be?" The Cointegration lesson asks whether two price <em>levels</em> share
-    a stable equilibrium, and its first step is an ordinary least squares
-    regression. The Kalman Filter lesson tracks a hedge ratio that drifts
-    over time, and that hedge ratio is a regression slope allowed to update
-    bar by bar instead of being fit once on a fixed window. Principal
-    Component Analysis decomposes a basket of correlated return series into
-    uncorrelated factors, starting from a correlation matrix built with the
-    formulas below. None of those three lessons re-derive this machinery;
-    this primer derives it once.
+    Much of the quantitative work<!-- DESK:START --> in this repo<!-- DESK:END --> rests on two questions. Do these two things move together? If I drew one straight line through them, what would it be? Later lessons on cointegration, Kalman filters and Principal Component Analysis all start from the tools on this page.
   </p>
   <p>
-    Both ideas are easy to reach for carelessly. A correlation coefficient
-    looks authoritative — "r = 0.87" sounds like a fact about the world —
-    but it silently assumes the relationship is linear, and it says nothing
-    about which variable, if either, is causing the other. A regression line
-    looks like a structural truth, but it is only the line that minimizes
-    one particular measure of vertical distance to a cloud of points: a
-    description of a dataset, not a law of nature. Knowing exactly what
-    these tools compute, and what they don't claim, keeps the advanced
-    lessons that lean on them from being misapplied.
+    Both tools are easy to misuse. "r = 0.87" sounds like a fact about the world, but it assumes a straight-line link and says nothing about cause. A regression line describes one set of data. It is not a law of nature. So it pays to know what each one claims and what it does not.
   </p>
 
   <div class="tl-box intuition">
@@ -151,47 +145,29 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>Covariance is "do they move together," correlation is that idea rescaled to fit between -1 and 1</h3>
     <p>
-      Plot two variables against each other, day by day — say a stock's
-      daily return and the broad market's. When the market is up, is the
-      stock usually up, and down when it is down? If "usually yes," the two
-      tend to be <em>above their own averages together</em> and <em>below
-      their own averages together</em>. Covariance turns that into
-      arithmetic: for each day, multiply how far the stock was from its own
-      average by how far the market was from its own, then average that
-      product across all the days. When both tend to be on the same side of
-      their average at the same time, most products are positive (positive
-      times positive, or negative times negative), so the average is
-      positive: positive covariance. When they tend to be on opposite sides,
-      the products are usually negative: negative covariance.
-    </p>
+    Take a stock and the market. When the market has a good day, does the stock usually have one too? <strong>Covariance</strong> turns that into a number. For each day, take how far the stock was from its own average and multiply it by how far the market was from its own average. Then average those products. If both tend to be on the same side of average together, most products are positive. If they tend to be on opposite sides, most are negative.
+  </p>
     <p>
-      But covariance's size depends on the units: the same relationship
-      measured in basis points gives a different-looking number than in
-      percent. Correlation fixes that by dividing covariance by each
-      variable's own standard deviation, which cancels the units and
-      rescales the result to lie between -1 (perfectly, linearly opposite)
-      and +1 (perfectly, linearly together), with 0 meaning no
-      <em>linear</em> tendency either way. That unitless, bounded number
-      lets you compare "how related are these two FX pairs" against "how
-      related are these two equity indices" on the same scale.
-    </p>
+    The size of a covariance depends on the units. The same link gives one number in percent and another in basis points. <strong>Correlation</strong> fixes this by dividing by each variable's standard deviation (its typical distance from average). The answer always lies between −1 and +1, so you can compare two FX pairs with two share indices on the same scale.
+  </p>
     <p>
-      Regression answers a different question: "if I know today's value of
-      X, what's my single best straight-line guess for Y?" It draws one line
-      through the cloud of points, chosen to minimize the total squared
-      vertical distance from every point to the line. That line's slope is
-      the practical, tradeable number: for every one-unit move in X, how
-      many units Y tends to move.
-    </p>
+    <strong>Regression</strong> answers another question: if I know X today, what is my best straight-line guess for Y? The slope of the line is the useful part. It says how much Y tends to move when X moves by one.
+  </p>
   </div>
 
   <div class="tl-origin">
     <div class="tl-origin-label">How it reached trading</div>
     <h3>How much of this position is just the market?</h3>
     <div class="tl-origin-who">Regression beta · Sharpe, 1963–64 — futures hedge ratios · Ederington, 1979</div>
-    <p>A stock that rose 12% in a year when the market rose 10% may have done nothing special. Without a way to split a return into the part explained by the market and the part left over, traders could not price market risk, hedge it, or tell skill from exposure.</p>
-    <p>William Sharpe's single-index model (1963) and his Capital Asset Pricing Model (1964) answered with a regression: the slope of an asset's returns on the market's is its beta, the part of its risk that diversification cannot remove. In 1979 Louis Ederington applied the same least-squares slope to the new financial futures markets as the minimum-variance hedge ratio. Correlation, Galton's 1888 measure from his heredity studies, became the input to Markowitz-style covariance matrices.</p>
-    <p>On a desk today, regression slopes are pair hedge ratios, betas to the market or to factors, and the "alpha" left after them; correlations feed every portfolio risk number.</p>
+    <p>
+    A stock that rose 12% in a year when the market rose 10% may have done nothing special. Traders needed a way to split a return into the part the market explains and the part left over. Without it they could not price market risk, hedge it, or tell skill from simply being exposed to the market.
+  </p>
+    <p>
+    William Sharpe's single-index model (1963) and Capital Asset Pricing Model (1964) answered with a regression. The slope of an asset's returns on the market's is its <em>beta</em>: the part of its risk you cannot remove by spreading your money around. In 1979 Louis Ederington used the same slope in the new financial futures markets, as the hedge ratio that leaves the least variance. Correlation is older: Galton's 1888 measure, from studies of heredity, became an input to Markowitz-style portfolio maths.
+  </p>
+    <p>
+    On a desk today, regression slopes are hedge ratios and betas. The "alpha" is what is left after them. Correlations go into every portfolio risk number.
+  </p>
     <div class="tl-role">
       <div class="tl-role-stages">
         <span class="tl-role-stage">Data</span><span class="tl-role-stage on">Model</span><span class="tl-role-stage">Signal</span><span class="tl-role-stage">Test</span><span class="tl-role-stage on">Size &amp; risk</span><span class="tl-role-stage">Execute</span>
@@ -231,77 +207,33 @@
     </div>
   </div>
   <p>
-    This builds on the variance and expectation machinery from the
-    Probability &amp; Random Variables primer, in four steps: covariance,
-    correlation, the OLS regression line, then R².
+    There are four steps: covariance, correlation, the regression line, then R².
   </p>
 
-  <p><strong>1. Covariance.</strong> For two random variables \(X\) and \(Y\)
-  with means \(\mu_X = E[X]\) and \(\mu_Y = E[Y]\), covariance measures the
-  average tendency of the two variables to deviate from their own means in
-  the same direction at the same time:</p>
-  <div class="tl-math">\[ \mathrm{Cov}(X,Y) = E\big[(X-\mu_X)(Y-\mu_Y)\big] \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>X−μX, Y−μY</code><span>each variable's deviation from its own mean</span></div>
-    <div class="tl-eq-chip c4"><code>E[…]</code><span>average the product of the two deviations across all observations</span></div>
-  </div>
   <p>
-    This generalizes variance rather than adding a new idea: variance is the
-    covariance of a variable with itself, \(\mathrm{Var}(X) =
-    \mathrm{Cov}(X,X) = E[(X-\mu_X)(X-\mu_X)] = E[(X-\mu_X)^2]\). It is the
-    same machinery, with two variables' deviations multiplied together
-    instead of one variable's deviation squared. Given a finite sample of
-    \(n\) paired observations \((x_i, y_i)\), the sample covariance is
-    estimated the same way the sample variance is:
+    <strong>1. Covariance.</strong> Write \(\mu_X\) and \(\mu_Y\) for the two averages, and \(E[\ldots]\) for "the average of". Covariance is the average product of the two distances from average:
+  </p>
+  <div class="tl-math">\[ \mathrm{Cov}(X,Y) = E\big[(X-\mu_X)(Y-\mu_Y)\big] \]</div>
+  
+  <p>
+    Variance is the same idea with one variable: the covariance of \(X\) with itself. From \(n\) pairs of data \((x_i, y_i)\), with averages \(\bar x\) and \(\bar y\), you estimate it like this:
   </p>
   <div class="tl-math">\[ \widehat{\mathrm{Cov}}(X,Y) = \frac{1}{n}\sum_{i=1}^{n}(x_i-\bar{x})(y_i-\bar{y}) \]</div>
   <p>
-    (As with sample variance, some software divides by \(n-1\) rather than
-    \(n\) — the "Bessel's correction" for using an estimated mean rather
-    than the true one. It matters for small-sample bias, not for the concept;
-    this primer uses \(n\) throughout because it is simpler and cancels out
-    of every ratio built below.)
+    (Some software divides by \(n-1\) instead of \(n\), which corrects a small bias in small samples. This page uses \(n\) because it is simpler, and it cancels out of every ratio below.)
   </p>
   <p>
-    The sign of covariance is meaningful — positive means "tend to move the
-    same direction," negative "opposite directions," zero no linear tendency
-    either way — but its <em>magnitude</em> is not. A covariance of 4.0 in
-    one unit and 0.0004 in another can describe exactly the same
-    relationship. That's the problem correlation solves.
+    Read the sign of a covariance, not its size. The same link could give 4.0 in one unit and 0.0004 in another.
   </p>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Covariance checks whether two things tend to have good days and bad days together. Imagine two friends' moods — if they're usually both happy on the same days and both grumpy on the same days, that's like positive covariance. If one's happy exactly when the other is grumpy, that's negative.</p>
-  </div>
-
-  <p><strong>2. The correlation coefficient.</strong> Divide covariance by
-  the product of each variable's own standard deviation:</p>
+  <p>
+    <strong>2. Correlation.</strong> Divide the covariance by both standard deviations and the units cancel:
+  </p>
   <div class="tl-math">\[ r = \frac{\mathrm{Cov}(X,Y)}{\sigma_X\,\sigma_Y} \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c2"><code>Cov(X,Y)</code><span>the raw, unit-dependent co-movement</span></div>
-    <div class="tl-eq-chip c1"><code>σX σY</code><span>rescales by both variables' own spread, cancelling units</span></div>
-    <div class="tl-eq-chip c3"><code>r ∈ [−1,1]</code><span>a unitless, bounded number — comparable across any two series</span></div>
-  </div>
+  
   <p>
-    Dividing by \(\sigma_X\) and \(\sigma_Y\) cancels the units, so \(r\)
-    is a pure number. It is also provably bounded, \(-1 \le r \le 1\), by
-    the Cauchy-Schwarz inequality applied to the deviations \((X-\mu_X)\)
-    and \((Y-\mu_Y)\): \(r=1\) (perfect positive linear relationship) and
-    \(r=-1\) (perfect negative linear relationship) are the mathematical
-    ceiling and floor, not just empirically rare extremes. \(r=0\) means no
-    <em>linear</em> relationship — the most common misreading of a
-    correlation coefficient, taken up in the pitfalls below. This
-    formalization is due to Karl Pearson in the 1890s, hence the
-    <strong>Pearson correlation coefficient</strong>, as distinct from
-    rank-based alternatives (Spearman's, Kendall's) that measure a broader
-    "moves together" notion without assuming linearity.
+    \(r\) is always between −1 and +1. At +1 the points lie exactly on a rising straight line, and at −1 on a falling one. At 0 there is no straight-line pattern. Karl Pearson set out this formula in the 1890s, so it is called the <strong>Pearson correlation</strong>. Other versions (Spearman's, Kendall's) use ranks and do not assume a straight line.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Correlation is covariance after it's been squeezed onto a ruler that always goes from -1 to +1, no matter what units you started with. +1 means two things move perfectly together, -1 means they move perfectly opposite, and 0 means there's no straight-line pattern between them at all.</p>
-  </div>
 
   <div class="tl-symbols">
     <table>
@@ -321,155 +253,59 @@
     </table>
   </div>
 
-  <p><strong>3. Ordinary least squares (OLS) regression.</strong> Correlation
-  tells you how strongly two variables move together; regression goes one
-  step further and gives you a specific, usable line — a rule for predicting
-  \(Y\) from \(X\). The model is:</p>
-  <div class="tl-math">\[ Y = \alpha + \beta X + \epsilon \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>α, β</code><span>intercept and slope — the two numbers OLS fits</span></div>
-    <div class="tl-eq-chip c4"><code>ε</code><span>everything about Y this straight line doesn't capture</span></div>
-  </div>
   <p>
-    \(\alpha\) is the intercept (the predicted \(Y\) when \(X=0\)), \(\beta\)
-    is the slope (the predicted change in \(Y\) per one-unit change in
-    \(X\)), and \(\epsilon\) is the error term. Fitting the model to a
-    sample of paired observations \((x_i, y_i)\) means choosing numbers
-    \(\hat\alpha\) and \(\hat\beta\). The <strong>residual</strong> for each
-    observation is the vertical gap between the actual data point and the
-    line's prediction for it:
+    <strong>3. The regression line.</strong> Correlation says how closely two things move together. Regression gives you a line for predicting \(Y\) from \(X\):
+  </p>
+  <div class="tl-math">\[ Y = \alpha + \beta X + \epsilon \]</div>
+  
+  <p>
+    \(\alpha\) is the intercept, the value of \(Y\) when \(X=0\). \(\beta\) is the slope, how much \(Y\) changes when \(X\) goes up by one. \(\epsilon\) is everything the line misses. A hat, as in \(\hat\alpha\) and \(\hat\beta\), means "estimated from data". The <strong>residual</strong> is the vertical gap between a point and the line:
   </p>
   <div class="tl-math">\[ e_i = y_i - \hat{y}_i = y_i - (\hat\alpha + \hat\beta x_i) \]</div>
   <p>
-    "Ordinary least squares" names the specific rule used to pick \(\hat\alpha\)
-    and \(\hat\beta\): choose the values that minimize the <em>sum of squared
-    residuals</em> across every observation in the sample —
+    <strong>Ordinary least squares</strong> (OLS) picks the line with the smallest <em>sum of squared residuals</em>, SSR:
   </p>
   <div class="tl-math">\[ \mathrm{SSR}(\hat\alpha, \hat\beta) = \sum_{i=1}^{n} e_i^2 = \sum_{i=1}^{n}\big(y_i - \hat\alpha - \hat\beta x_i\big)^2 \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c2"><code>eᵢ²</code><span>each observation's squared vertical distance to the line</span></div>
-    <div class="tl-eq-chip c3"><code>SSR</code><span>the total OLS minimizes, over every choice of α̂ and β̂</span></div>
-  </div>
+  
   <p>
-    <em>Why squared</em>, rather than summing the raw (signed) residuals or
-    their absolute values? Summing raw residuals is a dead end: a line with
-    huge positive and huge negative residuals that cancel would score as
-    "perfect." Squaring rather than taking absolute values is a deliberate
-    choice: it is smooth and differentiable everywhere (absolute value has a
-    kink at zero, making a closed-form solution harder), and it penalizes
-    large residuals disproportionately — a residual twice as large
-    contributes four times the penalty. That pulls the line away from being
-    far off on any single point, at the cost of more sensitivity to outliers
-    than an absolute-error fit: a real trade-off, not a free lunch.
+    <em>Why square the gaps?</em> If you just added them, a point far above the line would cancel one far below, and a bad line could look perfect. Squares cannot cancel. They are also easy to work with in calculus. The catch: a gap twice as big counts four times as much, so one odd point can drag the line.
   </p>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Imagine trying to draw one straight line through a scattered pile of dots so it sits as close to all of them as possible. The gap between each dot and your line is called a residual. Squaring those gaps before adding them up — instead of just adding the plain gaps — stops a dot way above the line from canceling out a dot way below it.</p>
-  </div>
-
   <p>
-    To minimize SSR, treat it as a function of \(\hat\alpha\) and
-    \(\hat\beta\), take the partial derivative with respect to each, and
-    set both to zero. SSR is a sum of squares of linear terms, a smooth
-    bowl-shaped function, so this has a unique minimum as long as the
-    \(x_i\) are not all equal. Differentiating with respect to \(\hat\alpha\):
+    To find the lowest SSR, use calculus: take the slope with respect to each estimate and set it to zero. For the intercept \(\hat\alpha\):
   </p>
   <div class="tl-math">\[ \frac{\partial \mathrm{SSR}}{\partial \hat\alpha} = -2\sum_{i=1}^{n}\big(y_i - \hat\alpha - \hat\beta x_i\big) = 0 \quad\Longrightarrow\quad \sum_i e_i = 0 \]</div>
   <p>
-    This first condition says the residuals must sum to exactly zero — the
-    line has to run through the "center of mass" of the data. Dividing
-    through by \(n\) and rearranging gives the intercept directly once
-    \(\hat\beta\) is known:
+    So the residuals add up to exactly zero. The line runs through the centre of the data, \((\bar x, \bar y)\), which gives the intercept once you know the slope:
   </p>
   <div class="tl-math">\[ \hat\alpha = \bar{y} - \hat\beta\,\bar{x} \]</div>
+
   <p>
-    Differentiating with respect to \(\hat\beta\):
-  </p>
-  <div class="tl-math">\[ \frac{\partial \mathrm{SSR}}{\partial \hat\beta} = -2\sum_{i=1}^{n} x_i\big(y_i - \hat\alpha - \hat\beta x_i\big) = 0 \]</div>
-  <p>
-    Substituting \(\hat\alpha = \bar y - \hat\beta \bar x\) into this second
-    condition and regrouping terms into deviations from the means
-    (mechanical algebra, not spelled out here) collapses to a clean result:
+    Do the same for \(\hat\beta\), put in that intercept, and after some algebra:
   </p>
   <div class="tl-math">\[ \hat\beta = \frac{\sum_i (x_i-\bar x)(y_i-\bar y)}{\sum_i (x_i - \bar x)^2} = \frac{\mathrm{Cov}(X,Y)}{\mathrm{Var}(X)} \]</div>
 
-  <div class="tl-formula-parts">
-    <div class="tl-fp blue">
-      <div class="tl-fp-term">Cov(X,Y)</div>
-      <div class="tl-fp-name">Shared variation</div>
-      <div class="tl-fp-desc">How much X and Y move together</div>
-    </div>
-    <div class="tl-fp amber">
-      <div class="tl-fp-term">Var(X)</div>
-      <div class="tl-fp-name">X's own spread</div>
-      <div class="tl-fp-desc">Normalizes by X alone — not both variables, unlike r</div>
-    </div>
-    <div class="tl-fp purple">
-      <div class="tl-fp-term">β̂</div>
-      <div class="tl-fp-name">The OLS slope</div>
-      <!-- DESK:START --><div class="tl-fp-desc">The exact formula this project's own regression code implements</div><!-- DESK:END -->
-    </div>
-  </div>
-
   <p>
-    This is the payoff of the derivation: the least-squares slope is the
-    covariance between \(X\) and \(Y\) divided by the variance of \(X\)
-    alone. The OLS slope is not a separate concept from correlation, it
-    <em>is</em> covariance, normalized by \(X\)'s own spread instead of by
-    both variables' spreads.<!-- DESK:START --> This is the identical formula
-    this project's own regression code implements — there the "\(X\)" is simply the bar
-    index (0, 1, 2, …), so the fitted slope is a per-bar drift/trend rate
-    rather than a slope against another price series.<!-- DESK:END -->
+    <strong>The slope is the covariance divided by the variance of \(X\).</strong> In words: how much the two move together, divided by how much \(X\) moves on its own. Correlation starts from the same covariance but divides by both standard deviations.<!-- DESK:START --> This project's own regression code uses this formula. There "\(X\)" is the bar number (0, 1, 2, …), so the slope is a trend per bar rather than a slope against another price.<!-- DESK:END -->
   </p>
   <!-- DESK:START --><div class="tl-desktool">🛠 On the desk: <a href="../../correlations.html">Correlation Lab</a> shows the pairwise correlation matrix, rolling pair correlations and factor betas, so you can watch a correlation move from one window to the next.</div><!-- DESK:END -->
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>The best-fit line's slope turns out to be a simple recipe: take how much the two things move together (covariance), and divide by how much just one of them, X, wiggles on its own (its variance). That one division tells you exactly how steep the best line should be.</p>
-  </div>
-
-  <p><strong>4. R² — the fraction of variance explained.</strong> Once a
-  line is fit, a natural question is how good the fit actually is. Split the
-  total variation in \(Y\) around its own mean, SST \(= \sum_i (y_i-\bar
-  y)^2\), into two pieces: the part the regression line explains (how far
-  the fitted values \(\hat y_i\) themselves vary) and the part left over in
-  the residuals (SSR). \(R^2\) is the explained fraction:</p>
-  <div class="tl-math">\[ R^2 = 1 - \frac{\mathrm{SSR}}{\mathrm{SST}} = 1 - \frac{\sum_i (y_i-\hat y_i)^2}{\sum_i (y_i-\bar y)^2} \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c2"><code>SSR</code><span>variation left over in the residuals</span></div>
-    <div class="tl-eq-chip c1"><code>SST</code><span>total variation in Y around its own mean</span></div>
-    <div class="tl-eq-chip c4"><code>R²</code><span>the fraction of that total variation the line explains</span></div>
-  </div>
   <p>
-    \(R^2 = 1\) means the line passes through every point exactly (zero
-    residual variance); \(R^2 = 0\) means the line explains nothing beyond
-    just always guessing \(\bar y\) (the regression's residual variance
-    equals the raw variance of \(Y\)).
+    <strong>4. R², how good is the line?</strong> Take the total variation in \(Y\) around its average, SST \(= \sum_i (y_i-\bar y)^2\). Part of it is explained by the line. The rest is left in the residuals, SSR. R² is the explained share:
+  </p>
+  <div class="tl-math">\[ R^2 = 1 - \frac{\mathrm{SSR}}{\mathrm{SST}} = 1 - \frac{\sum_i (y_i-\hat y_i)^2}{\sum_i (y_i-\bar y)^2} \]</div>
+  
+  <p>
+    \(R^2 = 1\) means every point is on the line. \(R^2 = 0\) means the line is no better than guessing the average every time.
   </p>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>R² is a report card grade for how good your line's guesses are, from 0 to 1. An R² of 1 means your line nails every single point exactly. An R² of 0 means your line is no better than just guessing the average every time, ignoring X completely.</p>
-  </div>
-
   <p>
-    For <strong>simple linear regression</strong> (one predictor \(X\)), an
-    algebraic identity connects this back to the correlation coefficient
-    from step 2:
+    With one predictor, R² is the correlation squared:
   </p>
   <div class="tl-math">\[ R^2 = r^2 \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c3"><code>R² = r²</code><span>exact only for simple (one-predictor) regression</span></div>
-  </div>
+  
   <p>
-    This is exact, not an approximation: it falls out of substituting the
-    OLS formulas for \(\hat\alpha\) and \(\hat\beta\) back into the SST/SSR
-    decomposition above. It is stated here as a fact and checked with
-    numbers in the worked example below. It holds only for <em>simple</em>
-    regression (a single \(X\)); once a second predictor is added, \(R^2\)
-    and any one predictor's correlation with \(Y\) come apart — the
-    mechanism behind the "R² only ever goes up" pitfall later in this lesson.
+    This is exact, and the worked example checks it. It is only true with <em>one</em> predictor. With two or more, R² describes all of them together, so no single correlation gives it.
   </p>
 
   <div class="tl-chart">
@@ -512,11 +348,15 @@
       <div class="tl-control">
         <div class="tl-control-head"><span>Noise level (lower = tighter fit)</span><span class="tl-live" id="reg-noise-val">30%</span></div>
         <input type="range" id="reg-noise-slider" min="0" max="100" step="5" value="30">
-        <div class="tl-hint">Drag right to add scatter around the fitted line; drag left to tighten it.</div>
+        <div class="tl-hint">
+    Drag right to scatter the points around the line. Drag left to tighten them. Watch R² change.
+  </div>
       </div>
     </div>
     <div class="tl-readout">R&sup2; &approx; <b id="reg-r2-val">0.91</b></div>
-    <div class="tl-chart-caption">Illustrative data. OLS picks the line that minimizes the sum of the squared vertical distances (the red dashed segments, the residuals) from each point to the line — not the line that looks closest by eye, and not the line minimizing absolute distance.</div>
+    <div class="tl-chart-caption">
+    Illustrative data. The red dashed lines are the residuals. OLS picks the line that makes the sum of their squares smallest, which is not always the line that looks best by eye.
+  </div>
   </div>
 
   <div class="tl-box example">
@@ -524,47 +364,47 @@
     <div class="tl-box-label">Worked example</div>
     <h3>Covariance, r, β, α, and R² by hand for five points</h3>
     <p>
-      Take five paired observations that roughly follow \(y \approx 2x\) with
-      a little noise:
-    </p>
+    Five pairs that roughly follow \(y \approx 2x\), with a little noise:
+  </p>
     <div class="tl-math">\[ x = [1,2,3,4,5] \qquad y = [2.1,\ 3.9,\ 6.2,\ 7.8,\ 10.1] \]</div>
-    <p><strong>Means.</strong> \(\bar x = (1+2+3+4+5)/5 = 3\). \(\bar y =
-    (2.1+3.9+6.2+7.8+10.1)/5 = 30.1/5 = 6.02\).</p>
-    <p><strong>Deviations.</strong> \(x_i - \bar x = [-2,-1,0,1,2]\).
-    \(y_i - \bar y = [-3.92,\ -2.12,\ 0.18,\ 1.78,\ 4.08]\).</p>
-    <p><strong>Covariance.</strong> Multiply each pair of deviations and
-    average:</p>
+    <p>
+    <strong>Averages.</strong> \(\bar x = 15/5 = 3\). \(\bar y = (2.1+3.9+6.2+7.8+10.1)/5 = 30.1/5 = 6.02\).
+  </p>
+    <p>
+    <strong>Distances from average.</strong> \(x_i - \bar x = [-2,-1,0,1,2]\). \(y_i - \bar y = [-3.92,\ -2.12,\ 0.18,\ 1.78,\ 4.08]\).
+  </p>
+    <p>
+    <strong>Covariance.</strong> Multiply each pair, add them up, and divide by 5:
+  </p>
     <div class="tl-math">\[ (-2)(-3.92)+(-1)(-2.12)+(0)(0.18)+(1)(1.78)+(2)(4.08) = 7.84+2.12+0+1.78+8.16 = 19.9 \]</div>
     <div class="tl-math">\[ \mathrm{Cov}(x,y) = 19.9 / 5 = 3.98 \]</div>
-    <p><strong>Variance of x.</strong> Square and average the x-deviations:
-    \((4+1+0+1+4)/5 = 10/5 = 2\), so \(\mathrm{Var}(x) = 2\), and
-    \(\sigma_x = \sqrt{2} \approx 1.4142\).</p>
-    <p><strong>Variance of y (needed for r).</strong> Square and average the
-    y-deviations: \(15.3664+4.4944+0.0324+3.1684+16.6464 = 39.708\), so
-    \(\mathrm{Var}(y) = 39.708/5 = 7.9416\) and \(\sigma_y = \sqrt{7.9416}
-    \approx 2.8181\).</p>
-    <p><strong>Correlation.</strong></p>
+    <p>
+    <strong>Variance of x.</strong> \(\mathrm{Var}(x) = (4+1+0+1+4)/5 = 2\), so \(\sigma_x = \sqrt{2} \approx 1.4142\).
+  </p>
+    <p>
+    <strong>Variance of y.</strong> \(15.3664+4.4944+0.0324+3.1684+16.6464 = 39.708\), so \(\mathrm{Var}(y) = 39.708/5 = 7.9416\) and \(\sigma_y \approx 2.8181\).
+  </p>
+    <p>
+    <strong>Correlation.</strong> Divide the covariance by both:
+  </p>
     <div class="tl-math">\[ r = \frac{3.98}{(1.4142)(2.8181)} = \frac{3.98}{3.9854} \approx 0.9986 \]</div>
-    <p>A correlation of about 0.999 — very close to a perfect straight line,
-    as expected from data built as \(2x\) plus a little noise.</p>
-    <p><strong>OLS slope and intercept.</strong></p>
+    <p>
+    That is very close to a perfect straight line, as you would expect from data built as \(2x\) plus a little noise.
+  </p>
+    <p>
+    <strong>Slope and intercept.</strong> Divide the covariance by the variance of \(x\):
+  </p>
     <div class="tl-math">\[ \hat\beta = \frac{\mathrm{Cov}(x,y)}{\mathrm{Var}(x)} = \frac{3.98}{2} = 1.99 \qquad \hat\alpha = \bar y - \hat\beta\,\bar x = 6.02 - (1.99)(3) = 0.05 \]</div>
-    <p>So the fitted line is \(\hat y = 0.05 + 1.99x\) — close to the "true"
-    \(y=2x\) the data was built around.</p>
-    <p><strong>Residuals and R² (cross-checking the \(R^2=r^2\) identity).</strong>
-    Fitted values: \(\hat y = [2.04,\ 4.03,\ 6.02,\ 8.01,\ 10.00]\). Residuals
-    \(e_i = y_i-\hat y_i = [0.06,\ -0.13,\ 0.18,\ -0.21,\ 0.10]\) (these sum
-    to 0.00, confirming the first OLS condition derived above). Squared and
-    summed: \(\mathrm{SSR} = 0.0036+0.0169+0.0324+0.0441+0.0100 = 0.107\).
-    SST is \(n\cdot\mathrm{Var}(y) = 5 \times 7.9416 = 39.708\) (the same sum
-    of squared y-deviations computed above). So:</p>
+    <p>
+    The fitted line is \(\hat y = 0.05 + 1.99x\), close to the \(y=2x\) the data was built around.
+  </p>
+    <p>
+    <strong>Residuals and R².</strong> The line predicts \(\hat y = [2.04,\ 4.03,\ 6.02,\ 8.01,\ 10.00]\). The residuals are \([0.06,\ -0.13,\ 0.18,\ -0.21,\ 0.10]\), and they add up to zero, as they should. Square and add them: \(\mathrm{SSR} = 0.0036+0.0169+0.0324+0.0441+0.0100 = 0.107\). SST is the 39.708 from above. So:
+  </p>
     <div class="tl-math">\[ R^2 = 1 - \frac{0.107}{39.708} \approx 1 - 0.0027 = 0.9973 \]</div>
     <p>
-    Compare against \(r^2 = (0.9986)^2 \approx 0.9973\) — the two routes
-    agree, confirming the identity from step 4. About 99.7% of the variation
-    in \(y\) is explained by its linear relationship with \(x\); the
-    remaining 0.3% is noise the line doesn't capture.
-    </p>
+    Square the unrounded correlation and you also get about 0.9973, so \(R^2=r^2\) holds. The line explains about 99.7% of the variation in \(y\). The other 0.3% is noise.
+  </p>
   </div>
 
   <div class="tl-fade">
@@ -589,10 +429,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>Recompute r, &beta;, &alpha; and R&sup2;, live</h3>
     <p>
-      \(x\) stays fixed at \([1,2,3,4,5]\), exactly as in the worked example.
-      Edit any \(y\) value and the correlation, OLS slope/intercept, and
-      R&sup2; all recalculate instantly from the same formulas derived above.
-    </p>
+    \(x\) stays at \([1,2,3,4,5]\). Change any \(y\) and all four numbers update.
+  </p>
     <div class="tl-predict" data-answer="3.98" data-tol="0.2" data-unit="">
       <div class="tl-predict-q"><strong>Predict first.</strong> The slope is \(\beta = 1.99\) and \(r \approx 0.999\). Now double every \(y\) value: 4.2, 7.8, 12.4, 15.6, 20.2. What will \(\beta\) be, and will \(r\) change? Lock in your guess for \(\beta\), then type the doubled values into the fields below.</div>
       <div class="tl-predict-reveal"><p><strong>3.98</strong>, exactly twice 1.99. The covariance doubles while \(\mathrm{Var}(x)\) stays at 2, so the slope doubles. But \(r\) stays at 0.999, because correlation also divides by \(\sigma_y\), which doubled too. The slope carries units; \(r\) does not. Now try changing just one value, say \(y\) at \(x = 5\) to 4, and watch one bad point drag the line.</p></div>
@@ -642,75 +480,40 @@
     <div class="tl-icard">
       <div class="tl-icon-badge blue">📈</div>
       <h4>Beta and factor exposure</h4>
-      <p>Regress an asset's returns on a benchmark's returns — the OLS slope is the asset's sensitivity to that factor. This is literally CAPM beta.</p>
+      <p>
+    Regress an asset's returns on the market, a sector or a macro factor. For each 1% the benchmark moves, the asset tends to move \(\hat\beta\)%. Against the market, this is the CAPM beta.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">⚖️</div>
       <h4>Hedge ratios</h4>
-      <p>The regression slope of one instrument against a correlated hedge instrument tells you the ratio of units to use — Step 1 of Engle-Granger cointegration.</p>
+      <p>
+    Regress \(Y\) on \(X\), and \(\hat\beta\) units of \(X\) offset one unit of \(Y\), on average, over that sample. This is Step 1 of Engle-Granger cointegration. The Kalman Filter lesson lets the ratio change over time.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge amber">🧮</div>
       <h4>Risk/return decomposition</h4>
-      <p>Regressing returns on known factors splits performance into an explained part and an unexplained residual — sometimes optimistically labeled "alpha."</p>
+      <p>
+    Regress returns on known factors such as value, momentum, carry and the market. That splits performance into an explained part and a leftover, sometimes hopefully called "alpha". A low R² means the factors miss most of what is happening.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">🔎</div>
       <h4>Screening and pair discovery</h4>
-      <p>A rolling correlation matrix is the standard cheap first pass for finding candidate relationships worth investigating further.</p>
+      <p>
+    A rolling table of correlations is a cheap first look for pairs that move together. It is easy to over-trust: being correlated is far from enough to make a pair tradeable.
+  </p>
     </div>
   </div>
-
-  <p>
-    <strong>Beta and factor exposure.</strong> The most common use in
-    finance. The benchmark you regress on can be the market, a sector index or a macro
-    factor: for every 1% it moves, the asset tends to move \(\hat\beta\)%.
-    It is the same identity as the trend slope computed for a single price
-    series against time.
-  </p>
-  <p>
-    <strong>Hedge ratios.</strong> To hedge a long position in one
-    instrument with a short position in a correlated one, regress \(Y\) on
-    \(X\): \(\hat\beta\) units of \(X\) offset one unit of \(Y\), on
-    average, over the fitted sample. The Kalman Filter lesson tracks a
-    <em>time-varying</em> version of the same quantity, for when a single
-    fixed-window \(\hat\beta\) stops being good enough.
-  </p>
-  <p>
-    <strong>Risk/return decomposition.</strong> The known factors might be
-    value, momentum, carry and market beta; the explained part is the factor
-    exposures times the factor returns. A high \(R^2\) means the named
-    factors are doing most of the explanatory work; a low one means most of
-    what's happening is not captured by that factor set.
-  </p>
-  <p>
-    <strong>Screening and pair discovery.</strong> A rolling correlation matrix across a
-    universe of instruments shows which pairs of currencies, or which
-    currency and which macro series, tend to move together. Because it is
-    cheap and fast, it is easy to over-trust: "correlated in returns" is a
-    necessary but far from sufficient condition for a tradeable
-    relationship, which is what the pitfalls below and the Cointegration
-    lesson cover.
-  </p>
 
   <div class="tl-box pitfall">
     <div class="tl-icon-badge red">⚠️</div>
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where correlation and regression get misread</h3>
     <p>
-      <strong>Correlation is not causation.</strong> The classic textbook
-      example: across cities and months, ice cream sales and drowning deaths
-      are strongly positively correlated. Neither causes the other — both
-      are driven by a third, unmeasured variable (warm weather: more people
-      swim, and more people buy ice cream). This is called
-      <strong>confounding</strong>, and it is the default explanation to
-      rule out, not a rare edge case, whenever two variables correlate
-      without a clear mechanical or economic reason one should drive the
-      other. In markets, two currencies can be correlated because one causes
-      the other to move, because both are driven by a shared factor (broad
-      USD strength, global risk sentiment), or by pure coincidence over the
-      sample window — the coefficient cannot distinguish between these.
-    </p>
+    <strong>Correlation is not cause.</strong> Ice cream sales and drownings rise and fall together. Neither causes the other: in warm weather more people swim and more people buy ice cream. A hidden third cause like this is called <strong>confounding</strong>, and you should always look for it first. Two currencies can move together because one drives the other, because both follow the dollar or the global mood, or by chance. The correlation cannot tell you which.
+  </p>
 
     <div class="tl-solid red">
       <strong>The trap:</strong> a high correlation between two currencies proves
@@ -719,48 +522,14 @@
       relationship survives into the next window.
     </div>
     <p>
-      <strong>Correlation only captures linear relationships.</strong> A
-      variable can depend on another strongly and predictably while still
-      showing \(r \approx 0\). Let \(x\) range symmetrically from \(-a\) to
-      \(a\) and set \(y = x^2\): every \(y\) is determined by \(x\), yet
-      because \(y\) is exactly as large for negative \(x\) as for the
-      corresponding positive \(x\), the positive and negative
-      deviation-products cancel almost exactly, and the Pearson \(r\) comes
-      out near zero. \(r=0\) means "no <em>linear</em> tendency," not "no
-      relationship" — always look at a scatter plot, not just the
-      coefficient, before concluding two variables are unrelated.
-    </p>
+    <strong>Correlation only sees straight lines.</strong> Take \(y = x^2\), with \(x\) running evenly from \(-a\) to \(a\). \(x\) decides \(y\) completely, yet \(r\) comes out near zero, because the two halves of the curve cancel. Look at a scatter plot before you say two things are unrelated.
+  </p>
     <p>
-      <strong>Adding predictors always weakly increases R², even if they're
-      useless.</strong> \(R^2\) can never go down when you add a predictor,
-      because OLS is free to set its coefficient to exactly zero if it adds
-      nothing — so the fit can only improve or stay flat, whether or not the
-      new predictor has any real relationship to \(Y\). A regression with
-      twenty near-random predictors will report a deceptively high in-sample
-      \(R^2\). So a suspiciously high \(R^2\) should raise scrutiny rather
-      than confidence: check the number of predictors relative to the sample
-      size, and prefer an <em>adjusted</em> \(R^2\) (which penalizes added
-      predictors) or true
-      out-of-sample performance over the raw in-sample number<!-- DESK:START -->, consistent
-      with this repo's broader discipline of never trusting an in-sample
-      metric as evidence of anything by itself<!-- DESK:END -->.
-    </p>
+    <strong>R² rises even when you add rubbish.</strong> OLS can give a useless predictor a coefficient of zero, so the fit never gets worse. In practice it usually finds some chance pattern and looks a little better. A regression with twenty near-random predictors will report a misleadingly high R². Compare the number of predictors with the size of the sample. Prefer <em>adjusted</em> R², which penalises extra predictors, or a test on data the model has not seen<!-- DESK:START -->, in line with this repo's rule never to trust an in-sample number by itself<!-- DESK:END -->.
+  </p>
     <p>
-      <strong>Standard OLS inference assumes well-behaved errors.</strong>
-      The textbook formulas for a regression's standard errors, t-statistics,
-      and p-values assume the residuals are homoskedastic (constant variance
-      across the whole sample) and not autocorrelated (one period's residual
-      doesn't help predict the next). Financial return series routinely
-      violate both: volatility clusters (heteroskedasticity), and residuals
-      from a poorly specified model can trend in stretches
-      (autocorrelation). When either breaks, the reported standard errors
-      are wrong (usually too small, making a relationship look more
-      significant than it is), even though the point estimate \(\hat\beta\)
-      can still be reasonable.<!-- DESK:START --> This repo's own build discipline calls for
-      checking this before trusting a regression coefficient's
-      significance — Durbin-Watson for autocorrelation, Breusch-Pagan for
-      heteroskedasticity — rather than reading a low p-value at face value.<!-- DESK:END -->
-    </p>
+    <strong>The usual significance tests assume well-behaved residuals.</strong> The textbook p-values assume the residuals have a steady spread (<em>homoskedastic</em>) and that one does not help predict the next (no <em>autocorrelation</em>). Financial returns often break both. Then the standard errors are wrong, usually too small, and the link looks more certain than it is. The slope itself can still be reasonable.<!-- DESK:START --> This repo checks before trusting a coefficient's significance: Durbin-Watson for autocorrelation, Breusch-Pagan for uneven spread.<!-- DESK:END -->
+  </p>
   </div>
 
   <div class="tl-drill" data-date="2015-01-14">
@@ -780,23 +549,45 @@
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Covariance measures co-movement; correlation rescales it to [-1, 1].</strong> Dividing by \(\sigma_X\sigma_Y\) cancels the units out, making \(r\) comparable across any two series regardless of what they're measured in.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The OLS slope IS covariance, just normalized differently.</strong> \(\hat\beta = \mathrm{Cov}(X,Y)/\mathrm{Var}(X)\)<!-- DESK:START --> — the exact formula this project's own regression code implements<!-- DESK:END -->.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>\(R^2 = r^2\) only for simple (one-predictor) regression.</strong> The identity breaks the moment a second predictor is added — that's exactly why R² can't be trusted blindly with more predictors in the model.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>\(r=0\) means no linear relationship, not "no relationship."</strong> \(y=x^2\) is a perfect deterministic relationship with \(r\approx0\) — always look at a scatter plot, not just the coefficient.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Adding predictors always weakly increases R², even useless ones.</strong> OLS can always set a new coefficient to zero, so the fit never gets worse — a high in-sample R² with many predictors proves nothing on its own.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Correlation is never proof of causation.</strong> Confounding (a shared third driver) is the default explanation to rule out, not a rare edge case — treating a high r as a causal link is the single most common misuse of this tool.</span></div>
-    <div class="tl-takeaway blue"><span class="tl-takeaway-icon">ℹ</span><span><strong>Beta and the hedge ratio are regression slopes.</strong> Sharpe (1963–64) measured market risk with one; Ederington (1979) hedged futures with one. What is left over is the alpha or the spread.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Covariance says whether two things move together; correlation puts it on a scale from −1 to +1.</strong> Dividing by \(\sigma_X\sigma_Y\) removes the units.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>The regression slope is covariance divided by the variance of X.</strong> \(\hat\beta = \mathrm{Cov}(X,Y)/\mathrm{Var}(X)\)<!-- DESK:START -->, as in this project's own regression code<!-- DESK:END -->.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>\(R^2 = r^2\) only with one predictor.</strong> With more, R² describes all of them together.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>\(r=0\) means no straight-line link, not no link.</strong> Look at a scatter plot too.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Adding predictors never lowers R², even useless ones.</strong> A high R² with many predictors proves nothing on its own.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Correlation is never proof of cause.</strong> Look for a shared third cause first.</span>
+  </div>
+    <div class="tl-takeaway blue">
+    <span class="tl-takeaway-icon">ℹ</span><span><strong>Beta and the hedge ratio are regression slopes.</strong> Sharpe (1963–64) measured market risk with one; Ederington (1979) hedged futures with one.</span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 05</span></div>
   <h2 id="where-it-breaks">Where it breaks</h2>
   <div class="tl-breaks">
-    <p>A correlation or a regression slope is a summary of one sample. Here is where that summary stops describing the next sample. Knowing a result is the first step. Knowing where it fails is what mastery looks like.</p>
+    <p>
+    A correlation or a slope sums up one sample. Here is where it stops describing the next one.
+  </p>
     <ul class="tl-breaks-list">
-      <li><span class="tl-breaks-assume">Assumes: The relationship is stable.</span><span class="tl-breaks-real">In practice: For two decades US stocks and bonds tended to move in opposite directions, which is why bonds hedged equity portfolios. In 2022 both fell together: the S&amp;P 500 lost about 19% and the Bloomberg US Aggregate bond index about 13%, as inflation drove both.</span><span class="tl-breaks-so">So: Measure correlation on rolling windows and ask what regime produced it before you rely on it.</span></li>
-      <li><span class="tl-breaks-assume">Assumes: A high R² on trending data means a real link.</span><span class="tl-breaks-real">In practice: Regress one random walk on another, independent one and you routinely get a "significant" slope and a high R². Granger and Newbold showed this in 1974: the result is spurious.</span><span class="tl-breaks-so">So: Test for stationarity first. Regress changes, not levels, unless the series are cointegrated.</span></li>
-      <li><span class="tl-breaks-assume">Assumes: One number captures the relationship.</span><span class="tl-breaks-real">In practice: Anscombe's quartet is four data sets with the same means, variances, correlation and regression line, and completely different shapes: one is curved, one is a straight line with one outlier.</span><span class="tl-breaks-so">So: Always plot the scatter before quoting the number.</span></li>
+      <li>
+    <span class="tl-breaks-assume">Assumes: The relationship is stable.</span><span class="tl-breaks-real">In practice: For two decades US stocks and bonds tended to move in opposite directions, so bonds hedged share portfolios. In 2022 both fell together, as inflation drove both: the S&amp;P 500 lost about 19% and the Bloomberg US Aggregate bond index about 13%.</span><span class="tl-breaks-so">So: Measure correlation on rolling windows, and ask what conditions produced it.</span>
+  </li>
+      <li>
+    <span class="tl-breaks-assume">Assumes: A high R² on trending data means a real link.</span><span class="tl-breaks-real">In practice: Take two random walks that have nothing to do with each other. Regress one on the other and you routinely get a "significant" slope and a high R². Granger and Newbold showed this in 1974.</span><span class="tl-breaks-so">So: Regress changes, not levels, unless the series are cointegrated (tied together over time).</span>
+  </li>
+      <li>
+    <span class="tl-breaks-assume">Assumes: One number captures the relationship.</span><span class="tl-breaks-real">In practice: Anscombe's quartet is four data sets with the same means, variances, correlation and regression line, but completely different shapes. One is curved. One is a straight line with one outlier.</span><span class="tl-breaks-so">So: Plot the scatter before you quote the number.</span>
+  </li>
     </ul>
     <p class="tl-breaks-src">Sources: Granger &amp; Newbold (1974), "Spurious regressions in econometrics", <em>Journal of Econometrics</em>; Anscombe (1973), "Graphs in Statistical Analysis", <em>The American Statistician</em>.</p>
   </div>
@@ -805,97 +596,49 @@
   <details class="tl-quiz">
     <summary>Q1. Why does \(R^2 = r^2\) hold for simple linear regression (one predictor), and why does that identity break once a second predictor is added?</summary>
     <div class="tl-answer">
-      It holds because \(R^2\)'s SST/SSR decomposition, once you substitute
-      in the OLS formulas \(\hat\beta = \mathrm{Cov}(X,Y)/\mathrm{Var}(X)\)
-      and \(\hat\alpha = \bar y - \hat\beta\bar x\), algebraically reduces
-      exactly to the square of the Pearson correlation coefficient between
-      \(X\) and \(Y\) — both quantities are, underneath, built from the same
-      covariance-over-variances ratio, just normalized differently (\(r\)
-      divides by both standard deviations; \(\beta\), and by extension
-      \(R^2\), effectively normalizes only by \(X\)'s variance in a way that
-      collapses back to \(r^2\) in the one-predictor case). With a second
-      predictor, \(R^2\) becomes a joint statement about how much of \(Y\)'s
-      variance the whole set of predictors together explains, which is no
-      longer reducible to any single predictor's pairwise correlation with
-      \(Y\) — the identity is a special case of the one-variable model, not a
-      general law.
-    </div>
+    Put the formulas for \(\hat\beta\) and \(\hat\alpha\) into the definition of \(R^2\) and it simplifies to \(r^2\): with one predictor, both measure how close the points are to the same straight line. With two predictors, \(R^2\) measures how much they explain <em>together</em>. No single correlation between one predictor and \(Y\) can give you that.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. Give an example of two variables with a strong, deterministic relationship but a correlation coefficient near zero.</summary>
     <div class="tl-answer">
-      \(y = x^2\) with \(x\) ranging symmetrically around zero (e.g.
-      \(x \in [-5, 5]\)). Every value of \(y\) is completely determined by
-      \(x\) — there is no noise at all — but because \(y\) is identical for
-      \(x\) and \(-x\), the positive and negative deviation-products that
-      make up the covariance largely cancel, leaving \(\mathrm{Cov}(x,y)\),
-      and therefore Pearson's \(r\), close to zero. This is the standard
-      illustration that \(r\) measures only <em>linear</em> association;
-      strong nonlinear (quadratic, cyclical, threshold-based) relationships
-      can hide from it entirely.
-    </div>
+    \(y = x^2\), with \(x\) spread evenly around zero, for example from −5 to 5. \(x\) decides \(y\) completely, with no noise. But \(y\) is the same for \(x\) and \(-x\), so the positive and negative products in the covariance cancel, and \(r\) is close to zero. \(r\) only measures <em>straight-line</em> links.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. Why does adding more predictor variables to a regression always weakly increase R², even if the new predictors are pure noise with no real relationship to Y?</summary>
     <div class="tl-answer">
-      Because OLS minimizes the sum of squared residuals over all available
-      coefficients simultaneously, and it always has the option of setting a
-      new, useless predictor's coefficient to exactly zero, which reproduces
-      the old fit exactly. Since the minimization is free to do at least that
-      well, and is sometimes able to do slightly better by finding some small
-      spurious in-sample pattern in the new predictor purely by chance, SSR
-      can only stay the same or fall as predictors are added — it can never
-      rise. Since \(R^2 = 1 - \mathrm{SSR}/\mathrm{SST}\) and SST doesn't
-      change, \(R^2\) can only stay the same or rise. This mechanical fact —
-      not any real explanatory power — is why a raw in-sample \(R^2\) with
-      many predictors is untrustworthy on its own, and why adjusted \(R^2\)
-      or out-of-sample validation exist.
-    </div>
+    OLS can always give the new predictor a coefficient of zero, which reproduces the old fit. So SSR can never rise. Usually it falls a little, because the noise happens to match something in the sample by chance. Since \(R^2 = 1 - \mathrm{SSR}/\mathrm{SST}\) and SST does not change, \(R^2\) can only stay the same or rise. That is why people use adjusted \(R^2\) or test on new data.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. In the OLS derivation, why does setting the partial derivative of the sum of squared residuals with respect to the intercept to zero imply the residuals must sum to exactly zero?</summary>
     <div class="tl-answer">
-      \(\partial \mathrm{SSR}/\partial\hat\alpha = -2\sum_i (y_i - \hat\alpha -
-      \hat\beta x_i) = -2\sum_i e_i\). Setting this equal to zero and
-      dividing by \(-2\) directly gives \(\sum_i e_i = 0\) — it's the same
-      expression, just relabeled as the residual definition. Intuitively,
-      this is the condition that makes the intercept optimal: if the
-      residuals summed to something other than zero, you could shift the
-      whole line up or down by that average amount and strictly reduce the
-      total squared error, so the minimum can only be at the point where
-      that's no longer possible — where the positive and negative residuals
-      exactly balance.
-    </div>
+    The derivative is \(-2\sum_i (y_i - \hat\alpha - \hat\beta x_i)\), and the part in brackets is the residual \(e_i\). Set it to zero and you get \(\sum_i e_i = 0\). It makes sense too: if the residuals did not add up to zero, you could move the whole line up or down a little and fit better.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. A friend says "our regression found a very significant relationship, p &lt; 0.01" but the residuals turned out to be strongly autocorrelated. Why is that a problem, and what should you check for before trusting the coefficient?</summary>
     <div class="tl-answer">
-      The standard formula for a regression's t-statistics and p-values
-      assumes the residuals are independent of each other (no
-      autocorrelation) and of constant variance (homoskedastic). When
-      residuals are autocorrelated, the effective amount of independent
-      information in the sample is smaller than the raw observation count
-      suggests — nearby residuals are echoing the same information rather
-      than each contributing something new — so the standard formula
-      understates the true uncertainty around \(\hat\beta\), producing
-      standard errors, t-statistics, and p-values that look far more
-      confident than they should. The point estimate \(\hat\beta\) itself can
-      still be a reasonable estimate of the slope; it's the significance
-      claim built on top of it that's unreliable. The fix is not to trust the
-      p-value at face value — run a Durbin-Watson test for autocorrelation
-      and a Breusch-Pagan test for heteroskedasticity on the residuals first,
-      and use heteroskedasticity/autocorrelation-robust standard errors (or a
-      different model specification) if either comes back flagged.
-    </div>
+    The usual p-value assumes each residual brings new information. When residuals are autocorrelated, neighbours partly repeat each other, so you have less information than the number of observations suggests. The p-value then looks more certain than it should, though the slope itself may still be reasonable. Test the residuals first: Durbin-Watson for autocorrelation, Breusch-Pagan for uneven spread. If either flags a problem, use robust standard errors or a different model.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Francis Galton, <em>"Regression Towards Mediocrity in Hereditary Stature,"</em> Journal of the Anthropological Institute, 1886 — Galton's original height-inheritance study; the source of both the term "regression" (tall parents' children tend to be shorter than their parents, "regressing" toward the population mean, and vice versa) and an early empirical treatment of what would become the correlation coefficient.</li>
-    <li>Karl Pearson, <em>"Notes on Regression and Inheritance in the Case of Two Parents,"</em> Proceedings of the Royal Society of London, 1895 — Pearson's formalization of the correlation coefficient into the precise covariance-over-standard-deviations form used throughout this primer and universally today.</li>
-    <li>Jeffrey M. Wooldridge, <em>Introductory Econometrics: A Modern Approach</em> — the standard textbook treatment of OLS, its assumptions (including the homoskedasticity/no-autocorrelation conditions discussed in the pitfalls section), and formal statistical inference for regression; a natural next step for anyone wanting the full derivation with proofs.</li>
-    <li>Francis Anscombe, <em>"Graphs in Statistical Analysis,"</em> The American Statistician, 1973 — the origin of "Anscombe's quartet," four datasets with nearly identical means, variances, correlations, and regression lines despite looking completely different when plotted; the canonical illustration of why a scatter plot, not just the summary statistics, always belongs in the analysis.</li>
+    <li>
+    Francis Galton, <em>"Regression Towards Mediocrity in Hereditary Stature,"</em> Journal of the Anthropological Institute, 1886: the study that gave regression its name. Tall parents' children tend to be shorter than their parents, "regressing" towards the average.
+  </li>
+    <li>
+    Karl Pearson, <em>"Notes on Regression and Inheritance in the Case of Two Parents,"</em> Proceedings of the Royal Society of London, 1895: sets out the correlation formula used here.
+  </li>
+    <li>
+    Jeffrey M. Wooldridge, <em>Introductory Econometrics: A Modern Approach</em>: the standard textbook on OLS, its assumptions and its significance tests.
+  </li>
+    <li>
+    Francis Anscombe, <em>"Graphs in Statistical Analysis,"</em> The American Statistician, 1973: the source of Anscombe's quartet, and the best argument for plotting your data.
+  </li>
   </ul>
   </details>
 

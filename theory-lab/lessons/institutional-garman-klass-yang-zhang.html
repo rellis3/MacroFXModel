@@ -17,18 +17,19 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Volatility Estimation &amp; Jump Detection 1 of 4</div>
   <h1 class="tl-title">Garman-Klass &amp; Yang-Zhang Volatility Estimators</h1>
-  <p class="tl-dek">Close-to-close volatility throws away three of the four prices a daily bar hands you for free. Open, high, and low all carry real information about how far price actually traveled — and a family of "range-based" estimators uses all four to measure the same thing with far less data.</p>
+  <p class="tl-dek">
+    Measuring volatility from closing prices alone throws away three of the four prices a daily bar gives you. The open, high and low also say how far price travelled. "Range-based" estimators use them to measure the same thing with far less data.
+  </p>
   <div class="tl-meta">
     <!-- DESK:START --><span class="tl-status course">VERIFIED IN THIS REPO — Yang-Zhang is the live production volatility estimator (<code>js/volForecast.js</code>, <code>forge/vol.py</code>); Garman-Klass, Parkinson &amp; Rogers-Satchell are also implemented and used, not just explained here</span><!-- DESK:END -->
-    <span>~26 min read</span>
+    <span>~19 min read</span>
     <span>Prereqs: <a href="garch-volatility.html">GARCH &amp; Volatility Clustering</a>, <a href="primer-returns-compounding.html">Returns, Log-Returns &amp; Compounding</a></span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
   <div class="tl-callout">
-    <strong>Prefer pictures to prose?</strong> Try the <a href="institutional-garman-klass-yang-zhang-micro.html">Visual Guide</a> — the same ground covered here, broken into short interactive slides.
+    <strong>Prefer pictures to prose?</strong> Try the <a href="institutional-garman-klass-yang-zhang-micro.html">Visual Guide</a>: the same ground in short interactive slides.
   </div>
   <!-- CLASS:START -->
   <div class="tl-callout tl-class-callout">
@@ -38,15 +39,29 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>Close-to-close historical volatility measures one number per day — the closing price — and throws away the open, high, and low entirely. "Range-based" or OHLC estimators use all four to build a far more statistically efficient variance estimate from the same number of bars.</li>
-      <li><strong>Parkinson (1980)</strong> uses only the high-low range: \(\sigma^2_P = \ln(H/L)^2 / (4\ln 2)\) — about 5x more efficient than close-close under a driftless model, but blind to drift, gaps, and the open/close entirely.</li>
-      <li><strong>Garman-Klass (1980)</strong> adds the open-close move to the range: \(\sigma^2_{GK} = 0.5\ln(H/L)^2 - (2\ln2-1)\ln(C/O)^2\) — about 7.4x more efficient than close-close, but it assumes continuous trading with no gap between one bar's close and the next bar's open, which is never quite true across an FX weekend rollover.</li>
-      <li><strong>Rogers-Satchell (1991)</strong>, \(\sigma^2_{RS} = \ln(H/C)\ln(H/O) + \ln(L/C)\ln(L/O)\), is drift-independent — unlike Parkinson and Garman-Klass, it stays unbiased even when the price trends hard through the day.</li>
-      <li><strong>Yang-Zhang (2000)</strong> combines an overnight (close-to-open) variance term, an open-close term, and Rogers-Satchell, weighted to minimize total estimator variance — unbiased under both drift and opening jumps, and the most complete of the four.</li>
+      <li>
+    Close-to-close volatility uses one price a day. Range-based (OHLC) estimators use the open, high, low and close, so they get a steadier answer from the same number of bars.
+  </li>
+      <li>
+    <strong>Parkinson (1980)</strong> uses only the high and low. It is about 5x as efficient as close-to-close if price has no drift, but it can't see drift, gaps, or the open and close.
+  </li>
+      <li>
+    <strong>Garman-Klass (1980)</strong> adds the open-to-close move: about 7.4x as efficient. It assumes no gap between one bar's close and the next bar's open, which is never quite true over an FX weekend.
+  </li>
+      <li>
+    <strong>Rogers-Satchell (1991)</strong> is not biased by drift, so a day that trends hard doesn't fool it.
+  </li>
+      <li>
+    <strong>Yang-Zhang (2000)</strong> adds a term for the overnight gap and blends in Rogers-Satchell. It is unbiased under both drift and opening gaps, and is the most complete of the four.
+  </li>
       <!-- DESK:START -->
-      <li>This repo doesn't just explain these — Yang-Zhang is the actual production volatility input driving the live FX/gold daily-range forecaster (<code>js/volForecast.js</code>), Garman-Klass is the realized-variance "truth" a separate forecast benchmark scores against, and Parkinson drives a live trending/choppy regime classifier. Grounded in the repo's own code below, not asserted.</li>
+      <li>
+    This repo uses them live. Yang-Zhang feeds the FX and gold daily-range forecaster (<code>js/volForecast.js</code>), Garman-Klass is the "truth" a forecast benchmark scores against, and Parkinson drives a trending/choppy classifier.
+  </li>
       <!-- DESK:END -->
-      <li><strong>How it reached trading:</strong> Parkinson and Garman &amp; Klass (1980) squeezed more volatility out of the daily bar, Yang &amp; Zhang (2000) fixed the overnight gap, and they remain the standard estimators wherever a desk has bars rather than ticks.</li>
+      <li>
+    <strong>How it reached trading:</strong> they remain the standard estimators wherever a desk has daily bars but not every tick.
+  </li>
     </ul>
   </div>
 
@@ -122,33 +137,10 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    Every close-to-close volatility estimate covered in
-    <a href="garch-volatility.html">GARCH &amp; Volatility Clustering</a> and
-    every simple historical-volatility calculation built on log returns
-    (<a href="primer-returns-compounding.html">Returns, Log-Returns &amp;
-    Compounding</a>) is built from exactly one price per trading day: the
-    close. A daily OHLC bar hands you four prices — open, high, low, close —
-    and a plain close-to-close return only ever looks at two of them, from
-    two different days. The other two prices from <em>today's own bar</em>,
-    the high and the low, describe something a closing price alone cannot:
-    how far the price actually traveled intraday, independent of where it
-    happened to land at the close.
+    The volatility estimates in <a href="garch-volatility.html">GARCH &amp; Volatility Clustering</a>, and simple historical volatility built on log returns (<a href="primer-returns-compounding.html">Returns, Log-Returns &amp; Compounding</a>), use one price per trading day: the close. A daily bar has four: open, high, low and close (OHLC). The high and low show something the close can't: how far price travelled during the day, wherever it ended up.
   </p>
   <p>
-    That's genuinely wasteful. A day that opens at 1.0820, spikes to 1.0900,
-    collapses to 1.0790, and closes back at 1.0825 looks almost identical to
-    a dead-quiet day that opens at 1.0820 and closes at 1.0825 — if all you
-    ever look at is the close. The high and low make the difference obvious
-    immediately. <strong>Range-based (OHLC) volatility estimators</strong>
-    exist specifically to stop discarding that information: they use the
-    full daily bar to build a variance estimate that needs far fewer days of
-    data to reach the same statistical precision a close-to-close estimate
-    would need many more days to match. This lesson builds four of them, in
-    increasing order of sophistication — Parkinson, Garman-Klass,
-    Rogers-Satchell, and Yang-Zhang — states exactly what each one assumes
-    and where each one breaks, and then checks, with an actual worked
-    example and a Monte Carlo verification, whether the "more efficient"
-    claim survives contact with real numbers.
+    Take a day that opens at 1.0820, spikes to 1.0900, collapses to 1.0790 and closes at 1.0825. Judged by its close alone, it looks the same as a dead-quiet day that opens at 1.0820 and closes at 1.0825. The high and low show the difference at once. <strong>Range-based (OHLC) estimators</strong> use the whole bar, so they need far fewer days to be equally precise. This lesson builds four of them, shows where each one breaks, and tests the "fewer days" claim by simulation.
   </p>
 
   <div class="tl-box intuition">
@@ -156,34 +148,26 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>A closing price is a snapshot. A high and a low are a memory.</h3>
     <p>
-      Imagine trying to describe how eventful someone's day was using only a
-      photo taken the moment they walked in the door at 6pm. That photo
-      might show them calm and unruffled — or it might show them exactly as
-      calm and unruffled after the most chaotic day of their year as after
-      the quietest one, because a single snapshot at day's end can't tell
-      the difference. Now imagine you're also told the highest and lowest
-      point their stress level reached at any point during the day. Suddenly
-      you have real information about how much actually happened, entirely
-      independent of how things happened to settle by evening.
-    </p>
+    Imagine judging how eventful someone's day was from one photo, taken as they walk in the door at 6pm. They may look calm after the quietest day of the year or after the most chaotic. Now suppose you are also told the highest and lowest their stress reached. You suddenly know a lot about what happened, however they looked by evening.
+  </p>
     <p style="margin-bottom:0">
-      A daily closing price is that 6pm photo. The high and low of the day
-      are the "how chaotic did it get" record. Close-to-close volatility
-      only ever looks at the photos, night after night, and has to infer
-      how turbulent the days were purely from how different consecutive
-      snapshots look. An OHLC estimator gets to read the chaos record
-      directly, for every single day, which is exactly why it needs so much
-      less data to arrive at the same answer.
-    </p>
+    The daily close is the 6pm photo. The high and low are the stress record. Close-to-close volatility compares photos from one night to the next and has to guess how rough the days were. An OHLC estimator reads the record itself, which is why it needs less data.
+  </p>
   </div>
 
   <div class="tl-origin">
     <div class="tl-origin-label">How it reached trading</div>
     <h3>More volatility out of the same daily bar</h3>
     <div class="tl-origin-who">Range-based volatility · Parkinson; Garman &amp; Klass, 1980 → Yang &amp; Zhang, 2000</div>
-    <p>For decades the only cheap, universal price record was the daily bar: open, high, low, close. Close-to-close volatility throws three of those four numbers away, so it needs a long window to be precise, and a long window reacts slowly to a regime change.</p>
-    <p>Michael Parkinson (1980) showed the high–low range alone estimates volatility several times more efficiently; Mark Garman and Michael Klass (1980), writing with options pricing in mind, added the open and close. Rogers &amp; Satchell (1991) removed the drift bias, and Dennis Yang and Qiang Zhang (2000) added the overnight gap, which matters for markets that close or, like FX, pause over the weekend.</p>
-    <p>These estimators are now standard wherever a desk has bars but not ticks: realised-versus-implied checks on option books, volatility targeting and position sizing, stop and barrier widths, and as the realised-vol input to longer-horizon forecasting models.</p>
+    <p>
+    For decades the only cheap price record everyone had was the daily bar. Close-to-close volatility uses one of its four numbers, so it needs a long window to be precise. A long window reacts slowly when the market changes.
+  </p>
+    <p>
+    Michael Parkinson (1980) showed that the high-low range alone measures volatility several times more efficiently. Mark Garman and Michael Klass (1980), with options pricing in mind, added the open and close. Rogers &amp; Satchell (1991) removed the drift bias. Dennis Yang and Qiang Zhang (2000) added the overnight gap, which matters for markets that close or, like FX, pause at the weekend.
+  </p>
+    <p>
+    They are now standard wherever a desk has bars but not ticks: comparing actual with option-implied volatility, volatility targeting, position sizes, stop widths, and as an input to longer-range forecasts.
+  </p>
     <div class="tl-role">
       <div class="tl-role-stages"><span class="tl-role-stage on">Data</span><span class="tl-role-stage">Model</span><span class="tl-role-stage">Signal</span><span class="tl-role-stage">Test</span><span class="tl-role-stage on">Size &amp; risk</span><span class="tl-role-stage">Execute</span></div>
       <dl>
@@ -221,199 +205,61 @@
     </div>
   </div>
   <p>
-    The earliest and simplest range-based estimator uses <em>only</em> the
-    day's high and low, and nothing else. Under the assumption that price
-    follows a continuous, driftless geometric Brownian motion within the
-    day, the expected value of \((\ln(H/L))^2\) is known analytically, which
-    lets Parkinson back out an unbiased estimator of that day's variance
-    from the range alone:
+    Parkinson uses <em>only</em> the day's high \(H\) and low \(L\). The wider the range, the higher the volatility. The assumption is that price moves without jumps and without drift, meaning no steady push up or down. For that kind of price, the average squared log range is known exactly. Dividing by \(4\ln 2\) turns it into an unbiased estimate of the day's variance.
   </p>
-  <div class="tl-math">\[ \sigma^2_P = \frac{\big(\ln(H/L)\big)^2}{4\ln 2} \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>H, L</code><span>the day's high and low — the only two prices this estimator looks at</span></div>
-    <div class="tl-eq-chip c2"><code>ln(H/L)</code><span>the day's log range — how far price traveled from its lowest to its highest point</span></div>
-    <div class="tl-eq-chip c4"><code>4 ln 2</code><span>≈ 2.7726 — the normalizing constant that makes this an unbiased variance estimate under a driftless-diffusion assumption</span></div>
-  </div>
+
   <p>
-    Averaging this per-day term over a sample of \(n\) days (and annualizing
-    by the usual \(\sqrt{252}\) convention this curriculum uses throughout)
-    gives Parkinson's rolling volatility estimate. Under the driftless
-    model it's derived from, Parkinson's estimator is <strong>about 5x more
-    statistically efficient</strong> than close-to-close historical
-    volatility computed from the same number of days — roughly a fifth as
-    much sampling noise for the same sample size, because it's extracting
-    information the close-to-close calculation simply never looks at.
+    Average that daily variance over \(n\) days, take the square root and multiply by \(\sqrt{252}\) to get a yearly volatility. With no drift, Parkinson is <strong>about 5x as efficient</strong> as close-to-close volatility from the same days. "Efficient" is about noise: the variance of its sampling error is roughly a fifth as large.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>If you only get told where someone ended up at the end of a walk, you can't tell if they wandered all over the park or walked in a dead-straight line. If you're told the furthest-left and furthest-right point they reached, you immediately know how much ground they actually covered — even without knowing exactly where they started or ended. Parkinson's formula is exactly that: it only asks "how wide was the range," and skips the start/end points entirely.</p>
+    <p>
+    If you are only told where someone ended a walk, you can't tell whether they wandered all over the park or went in a straight line. If you are told the furthest left and furthest right they got, you know how much ground they covered. Parkinson's formula asks only that: "how wide was the range?"
+  </p>
   </div>
 
   <p>
-    That simplicity is also Parkinson's weakness. It throws away the open
-    and close entirely, so it has no way to detect drift (a day that
-    trended hard in one direction looks the same to Parkinson as a day that
-    whipsawed back to flat, as long as the range was the same), and it
-    inherits a bias whenever the observed high/low understate the <em>true</em>
-    continuous-time extreme — which happens whenever a bar is built from
-    discretely-sampled prices (say, one-minute closes) rather than a truly
-    continuous tick feed, or whenever a trading halt prevents the price from
-    reaching wherever it "would have" gone. The observed range is always a
-    lower bound on the true continuous range, so real-world Parkinson
-    estimates run slightly biased low relative to the theoretical ideal —
-    a point this lesson's own Monte Carlo check returns to below.
+    That simplicity is also its weakness. A day that trended hard and a day that whipsawed back to flat look the same if the range was the same. It also reads slightly low in practice. A bar built from separate price samples, such as one-minute closes, can miss the true high and low, and so can one cut short by a trading halt. The observed range can only be as wide as the true one, or narrower.
   </p>
 
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>Garman-Klass (1980) — adding the open-close move</h2>
   <p>
-    Garman and Klass improved on Parkinson by recognizing that the
-    open-close move carries additional information the range alone misses,
-    and derived the combination that minimizes estimator variance under the
-    same driftless-diffusion assumption:
+    Garman and Klass added the open \(O\) and close \(C\). The first term, \(0.5\,(\ln(H/L))^2\), is the range. The second, \((2\ln2-1)\,(\ln(C/O))^2\), is subtracted. The weights were not picked by feel: they give the least noisy estimate under the same no-drift assumption.
   </p>
-  <div class="tl-math">\[ \sigma^2_{GK} = 0.5\,\big(\ln(H/L)\big)^2 - (2\ln2-1)\,\big(\ln(C/O)\big)^2 \]</div>
-  <div class="tl-formula-parts">
-    <div class="tl-fp blue">
-      <div class="tl-fp-term">0.5·ln(H/L)²</div>
-      <div class="tl-fp-name">The range term</div>
-      <div class="tl-fp-desc">Captures within-bar movement — everything that happened between the open and close, including moves that fully reversed</div>
-    </div>
-    <div class="tl-fp amber">
-      <div class="tl-fp-term">(2ln2−1)·ln(C/O)²</div>
-      <div class="tl-fp-name">The open-close correction</div>
-      <div class="tl-fp-desc">Subtracts back out the specific move that matters for a close-to-close comparison — where the bar actually started and ended, not just how wide it swung</div>
-    </div>
-    <div class="tl-fp purple">
-      <div class="tl-fp-term">2ln2−1 ≈ 0.3863</div>
-      <div class="tl-fp-name">The weighting constant</div>
-      <div class="tl-fp-desc">Derived (not chosen by feel) to minimize the combined estimator's variance under the driftless model — the same style of derivation Parkinson's 4ln2 comes from</div>
-    </div>
-  </div>
+
   <p>
-    Both terms are needed for a reason worth stating plainly: the range term
-    alone (Parkinson) sees how wide the day swung but has no way to
-    distinguish "swung wide and settled back near the open" from "swung
-    wide and closed near one extreme" — two days with identical ranges that
-    a close-to-close comparison would score completely differently.
-    Subtracting the scaled open-close term corrects for exactly that gap.
-    Under the same driftless assumption Parkinson uses, Garman-Klass is
-    <strong>about 7.4x more statistically efficient</strong> than
-    close-to-close historical volatility — noticeably better than Parkinson
-    alone, for the cost of one extra term that was already sitting in the
-    same daily bar.
+    Why subtract? The range alone can't tell "swung wide and came back" from "swung wide and closed near one end". Two days with the same range can have very different open-to-close moves, and the second term scores them differently: the further the close is from the open, the more it takes off. The result is <strong>about 7.4x as efficient</strong> as close-to-close volatility, using prices that were already in the bar.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Parkinson only asks "how far did it swing?" Garman-Klass also asks "and where did it actually end up compared to where it started?" — because a day that swings wide and snaps right back to its starting point is genuinely a different kind of day than one that swings wide and stays out there. Adding that second question, weighted by exactly the right amount, squeezes more true signal out of the same single bar.</p>
-  </div>
-
-  <div class="tl-solid amber">
-    <strong>Garman-Klass's real limitation: it assumes continuous trading with
-    no gap between bars.</strong> The derivation treats the day as one
-    unbroken continuous path from open to close, with the next bar's open
-    picking up exactly where this bar's close left off. That's never
-    literally true for FX — price gaps, even if only slightly, across the
-    Friday-close-to-Sunday-open weekend rollover, and smaller gaps happen
-    around thin-liquidity session boundaries too. When a real gap exists,
-    Garman-Klass's per-bar formula has no way to see it: whatever happened
-    between one bar's close and the next bar's open is invisible to a
-    formula that only ever looks at one bar's own O, H, L, C. This bias is
-    real but generally smaller for FX (which trades continuously five days a
-    week) than for a market that closes for eighteen-plus hours every single
-    night — still worth naming precisely rather than hand-waving away.
-  </div>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Garman-Klass is like watching someone's entire day on camera, then trying to describe it using only what happened while the camera was recording. If something happened in the gap between when Tuesday's camera stopped and Wednesday's camera started — a phone call at 2am that changed everything — the formula never sees it, because it was never designed to look for a gap between days at all.</p>
-  </div>
 
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>Rogers-Satchell (1991) — the drift-independent building block</h2>
   <p>
-    Both Parkinson and Garman-Klass are derived assuming <em>zero drift</em>
-    — the underlying process is allowed to wander, but never to trend.
-    Rogers and Satchell removed that restriction and derived an estimator
-    that stays unbiased even when the price trends hard through the session:
-  </p>
-  <div class="tl-math">\[ \sigma^2_{RS} = \ln(H/C)\ln(H/O) + \ln(L/C)\ln(L/O) \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>ln(H/C), ln(H/O)</code><span>how far the high sat above the close, and above the open</span></div>
-    <div class="tl-eq-chip c2"><code>ln(L/C), ln(L/O)</code><span>how far the low sat below the close, and below the open</span></div>
-    <div class="tl-eq-chip c3"><code>drift-independent</code><span>the one property Parkinson and Garman-Klass both lack</span></div>
-  </div>
-  <p>
-    Rogers-Satchell is rarely used entirely on its own in practice — its
-    real job, in this lesson<!-- DESK:START --> and in this repo's own code<!-- DESK:END -->, is as one
-    ingredient inside a more complete estimator. Its defining property is
-    what it fixes: on a day that trends steadily in one direction (rather
-    than wandering back and forth around a fixed level), Parkinson and
-    Garman-Klass both pick up a small systematic bias from the drift itself,
-    because their derivations assumed there wasn't any. Rogers-Satchell's
-    formula is constructed so that bias exactly cancels, which is precisely
-    why it's the term Yang-Zhang reaches for next.
+    Parkinson and Garman-Klass both assume <em>zero drift</em>: price may wander but not trend. On a day that trends steadily one way, both pick up a small bias. Rogers and Satchell's formula compares the high and the low with both the open and the close, and is built so that this bias cancels.
   </p>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Parkinson and Garman-Klass both quietly assume a day is more like pacing nervously in one spot than like actually walking somewhere. If the price spends the whole day steadily walking in one direction instead of pacing, both formulas get a little confused about how much of the range was "real randomness" versus "just going somewhere on purpose." Rogers-Satchell's formula is built specifically so that walking-in-one-direction doesn't fool it.</p>
-  </div>
+  <p>
+    It is rarely used on its own. Its main job<!-- DESK:START -->, here and in this repo's code,<!-- DESK:END --> is as one ingredient of the next estimator.
+  </p>
 
   <div class="tl-section-mark"><span>Section 05</span></div>
   <h2>Yang-Zhang (2000) — the complete estimator</h2>
   <p>
-    Yang and Zhang combined three separate variance sources — the
-    close-to-open overnight gap, the open-to-close move, and Rogers-Satchell's
-    drift-independent intraday term — weighted specifically to minimize the
-    total estimator's variance:
+    One blind spot is left. Garman-Klass looks inside one bar at a time, so it can't see anything that happens between one bar's close and the next bar's open. FX prices gap over the weekend, from Friday's close to Sunday's open, and slightly around quiet session changes. The effect is generally smaller in FX, which trades round the clock five days a week, than in a market that shuts for eighteen hours or more every night. Yang and Zhang measure the gap directly and add it to two other pieces, the open-to-close move and Rogers-Satchell:
   </p>
   <div class="tl-math">\[ \sigma^2_{YZ} = \sigma^2_{\text{overnight}} + k\,\sigma^2_{\text{open-close}} + (1-k)\,\sigma^2_{RS} \]</div>
   <p>
-    where the overnight and open-close terms are simply the sample variance
-    (across the \(n\)-day window) of two log-return series built from the
-    bar data directly:
+    The first two pieces are ordinary sample variances over the \(n\)-day window. \(O_t\) and \(C_t\) are day \(t\)'s open and close, and \(C_{t-1}\) is the close before:
   </p>
   <div class="tl-math">\[ \sigma^2_{\text{overnight}} = \operatorname{Var}\!\Big[\ln\!\big(O_t / C_{t-1}\big)\Big], \qquad \sigma^2_{\text{open-close}} = \operatorname{Var}\!\Big[\ln\!\big(C_t / O_t\big)\Big] \]</div>
   <p>
-    and the weight \(k\) is chosen, not guessed, to minimize the combined
-    estimator's total variance for a sample of \(n\) days:
-  </p>
-  <div class="tl-math">\[ k = \frac{0.34}{1.34 + \dfrac{n+1}{n-1}} \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>σ²overnight</code><span>the variance of the close-to-open jump — the exact gap Garman-Klass is blind to</span></div>
-    <div class="tl-eq-chip c2"><code>σ²open-close</code><span>the variance of the intraday open-to-close move</span></div>
-    <div class="tl-eq-chip c3"><code>σ²RS</code><span>the drift-independent intraday range term from Section 04</span></div>
-    <div class="tl-eq-chip c4"><code>k</code><span>derived to minimize total variance — not a tunable knob, a function of sample size n alone</span></div>
-  </div>
-  <p>
-    The design logic is worth stating explicitly, because it's the entire
-    point of the estimator: the overnight term is the piece that directly
-    fixes Garman-Klass's blind spot — it measures exactly the close-to-open
-    gap that a per-bar OHLC formula can never see on its own. The
-    Rogers-Satchell term supplies the drift-independent intraday-range
-    information Parkinson and Garman-Klass both rely on (imperfectly,
-    because of their zero-drift assumption). And \(k\) blends the
-    open-close term in at exactly the weight that minimizes the combined
-    estimator's sampling variance, rather than an arbitrary 50/50 split.
-    The result is unbiased under both drift <em>and</em> opening jumps —
-    the two failure modes that individually break Parkinson and
-    Garman-Klass — and is commonly cited as <strong>up to roughly 14x more
-    efficient</strong> than close-to-close historical volatility under the
-    specific drift-and-jump scenarios Yang and Zhang tested in their
-    original paper (this lesson's own Monte Carlo check below verifies the
-    Parkinson and Garman-Klass efficiency figures directly; Yang-Zhang's
-    largest efficiency gains specifically require the drift and opening-jump
-    conditions Garman-Klass lacks, which a driftless check by construction
-    doesn't exercise).
+    The weight \(k = 0.34/(1.34 + \frac{n+1}{n-1})\) depends only on the number of days. It is worked out to make the combined estimate as steady as possible.
   </p>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Yang-Zhang is what you get if you take Garman-Klass's blind spot seriously and actually go measure it. It adds a dedicated term for exactly the overnight gap Garman-Klass can't see, borrows Rogers-Satchell's trick for not getting fooled by a trending day, and blends everything together using a weight that's calculated (not guessed) to make the whole combination as precise as it can possibly be for however many days of data you have.</p>
-  </div>
+  <p>
+    The result is unbiased under both drift <em>and</em> opening gaps, the two things that trip up Parkinson and Garman-Klass. It is commonly quoted as <strong>up to roughly 14x as efficient</strong> as close-to-close volatility in the drift-and-gap scenarios Yang and Zhang tested. The simulation below has neither drift nor gaps, so it can check the Parkinson and Garman-Klass figures but not that one.
+  </p>
 
   <div class="tl-symbols"><table>
     <tr><td>\(O, H, L, C\)</td><td>A single bar's open, high, low, and close.</td></tr>
@@ -433,7 +279,9 @@
   <!-- WB:institutional_garman_klass_yang_zhang:END -->
 
   <div class="tl-chart interactive">
-    <div class="tl-chart-label">A synthetic 8-day EURUSD-style series — step through it and watch each estimator converge</div>
+    <div class="tl-chart-label">
+    A made-up 8-day EURUSD-style series: step through it and watch each estimator move
+  </div>
     <svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="OHLC candlestick chart of eight synthetic daily bars near 1.08-1.09, with a slider to step through days one at a time" id="gkyz-chart-svg">
       <line x1="60" y1="230" x2="610" y2="230" style="stroke:var(--text3);stroke-width:1"/>
       <line x1="60" y1="230" x2="60" y2="20" style="stroke:var(--text3);stroke-width:1"/>
@@ -445,11 +293,15 @@
       <div class="tl-control">
         <div class="tl-control-head"><span>Day</span><span class="tl-live" id="gkyz-day-val">Day 8 / 8</span></div>
         <input type="range" id="gkyz-day-slider" min="1" max="8" step="1" value="8">
-        <div class="tl-hint">Drag left to shrink the sample to just the first few days and watch each estimator's running (expanding-window) reading move — day 5 is a synthetic 38-pip weekend-style gap.</div>
+        <div class="tl-hint">
+    Drag left to use only the first few days and watch each reading change. Day 5 has a made-up 38-pip gap, like one after a weekend.
+  </div>
       </div>
     </div>
     <div class="tl-readout" id="gkyz-chart-readout">close-close = <b>3.08%</b> · Parkinson = <b>3.56%</b> · Garman-Klass = <b>3.81%</b> · Yang-Zhang = <b>4.27%</b> (annualized, days 1–8)</div>
-    <div class="tl-chart-caption">All four estimators computed live in-browser from the same eight synthetic bars, using the exact formulas derived above (annualized ×√252). Notice Yang-Zhang sits highest — it's the only one of the four with a dedicated term for day 5's gap.</div>
+    <div class="tl-chart-caption">
+    All four are computed in your browser from the same eight bars, with the formulas above (annualised ×√252). Yang-Zhang ends highest. It is the only one with a term for day 5's gap.
+  </div>
   </div>
 
   <div class="tl-box example">
@@ -457,11 +309,8 @@
     <div class="tl-box-label">Worked example</div>
     <h3>Eight synthetic EURUSD-style daily bars, all four estimators computed by hand</h3>
     <p>
-      A small, realistic OHLC table (prior close before day 1: 1.0815),
-      including one 38-pip gap on day 5 to stand in for a weekend-style
-      rollover — every number below was actually computed from this table,
-      not written to look plausible:
-    </p>
+    The bars are made up, and the results are calculated from them. The close before day 1 was 1.0815. Day 5 has a 38-pip gap, standing in for a weekend:
+  </p>
     <div class="tl-math">
       <pre style="margin:0;text-align:left;font-family:'DM Mono',monospace;font-size:12.5px;color:var(--text2);white-space:pre-wrap;line-height:1.7">Day   Open      High      Low       Close     Gap (pips)
 1     1.0820    1.0845    1.0808    1.0838      +5
@@ -478,21 +327,27 @@
         <div class="tl-step-num">1</div>
         <div class="tl-step-body">
           <h4>Close-to-close historical vol (7 daily returns from 8 closes)</h4>
-          <p>Standard deviation of the seven log returns between consecutive closes, annualized: <strong>3.08%</strong>. This is the baseline every range-based estimator below is being compared against.</p>
+          <p>
+    Take the standard deviation of the seven log returns between closes and annualise it: <strong>3.08%</strong>. This is the baseline for the other three.
+  </p>
         </div>
       </div>
       <div class="tl-step">
         <div class="tl-step-num">2</div>
         <div class="tl-step-body">
           <h4>Parkinson (range only)</h4>
-          <p>Mean of \(\ln(H/L)^2/(4\ln2)\) across the 8 days, annualized: <strong>3.56%</strong> — already higher than close-close, and built from the exact same 8 bars.</p>
+          <p>
+    Average \(\ln(H/L)^2/(4\ln2)\) over the 8 days and annualise: <strong>3.56%</strong>, from the same bars.
+  </p>
         </div>
       </div>
       <div class="tl-step">
         <div class="tl-step-num">3</div>
         <div class="tl-step-body">
           <h4>Garman-Klass (range + open-close)</h4>
-          <p>Mean of \(0.5\ln(H/L)^2-(2\ln2-1)\ln(C/O)^2\) across the 8 days, annualized: <strong>3.81%</strong>.</p>
+          <p>
+    Average \(0.5\ln(H/L)^2-(2\ln2-1)\ln(C/O)^2\) over the 8 days and annualise: <strong>3.81%</strong>.
+  </p>
         </div>
       </div>
       <div class="tl-step">
@@ -500,14 +355,8 @@
         <div class="tl-step-body">
           <h4>Yang-Zhang (overnight + open-close + Rogers-Satchell)</h4>
           <p>
-            With \(n=8\): \(k = 0.34/(1.34+9/7) \approx 0.1295\). The overnight
-            variance term picks up day 5's 38-pip gap directly — something
-            neither Parkinson nor Garman-Klass has any term for — pulling the
-            combined estimate up to <strong>4.27%</strong>, the highest of the
-            four. That gap is exactly the kind of event Garman-Klass's
-            no-gap assumption is blind to, made concrete on real (synthetic)
-            numbers rather than asserted abstractly.
-          </p>
+    With \(n=8\), \(k = 0.34/(1.34+9/7) \approx 0.1295\). The overnight term picks up day 5's 38-pip gap, which Parkinson and Garman-Klass can't see. That lifts the total to <strong>4.27%</strong>, the highest of the four.
+  </p>
         </div>
       </div>
     </div>
@@ -518,35 +367,18 @@
     <div class="tl-box-label">Quantifying the "fewer days" claim</div>
     <h3>How many days does each estimator actually need?</h3>
     <p>
-      To check the "range-based estimators need far less data" claim on
-      real numbers rather than assert it, this lesson ran its own Monte
-      Carlo check: 800 independent synthetic daily-bar series per window
-      length, generated from a fine-grained (150-step) driftless Brownian
-      motion with a fixed true annualized volatility of 8% — the standard
-      idealized setting Parkinson's and Garman-Klass's own derivations
-      assume, so the check can be held directly against their published
-      efficiency claims.
-    </p>
+    To test the "far less data" claim, this lesson ran a simulation: 800 made-up series of daily bars for each window length, each day built from 150 small steps with no drift and no gaps, and a true volatility of 8% a year. Those are the ideal conditions the Parkinson and Garman-Klass formulas assume, so the results can be compared with their published figures.
+  </p>
     <div class="tl-stat-row">
       <div class="tl-stat blue"><div class="tl-stat-num">5.1×</div><div class="tl-stat-label">Parkinson efficiency vs. close-close</div><div class="tl-stat-sub">at a 60-day window; textbook figure ≈5x</div></div>
       <div class="tl-stat purple"><div class="tl-stat-num">7.8×</div><div class="tl-stat-label">Garman-Klass efficiency vs. close-close</div><div class="tl-stat-sub">at a 60-day window; textbook figure ≈7.4x</div></div>
-      <div class="tl-stat amber"><div class="tl-stat-num">7.3×</div><div class="tl-stat-label">Yang-Zhang efficiency vs. close-close</div><div class="tl-stat-sub">driftless case — YZ's larger literature-cited edge needs drift + jumps, absent here by construction</div></div>
+      <div class="tl-stat amber"><div class="tl-stat-num">7.3×</div><div class="tl-stat-label">Yang-Zhang efficiency vs. close-close</div><div class="tl-stat-sub">
+    no gaps here, and gaps are what YZ is built to handle
+  </div></div>
     </div>
     <p>
-      Concretely: at a fixed window of 60 trading days, close-to-close
-      volatility's sampling noise (standard deviation of the estimate
-      across the 800 simulated runs) is about 9.0% of the true value.
-      Garman-Klass's sampling noise at the <em>same</em> 60-day window is
-      only about 3.2% — a ~7.8x reduction in estimator variance, matching
-      Garman and Klass's own published ~7.4x figure closely. Flipping that
-      around: close-to-close volatility needed roughly <strong>25 trading
-      days</strong> to bring its sampling noise down to the same level
-      (≈15% relative standard deviation) that Parkinson, Garman-Klass, and
-      Yang-Zhang all already reached with just <strong>5 trading days</strong>
-      of the same synthetic data — a fivefold difference in how much history
-      each estimator needs to reach comparable precision, verified by
-      simulation rather than assumed from the textbook multiplier alone.
-    </p>
+    With 60 days of data, the close-to-close estimate was typically off by about 9.0% of the true value. Garman-Klass was off by about 3.2%. In variance terms that is a ~7.8x improvement, close to the published ~7.4x. Put the other way, close-to-close needed roughly <strong>25 trading days</strong> to get its error down to about 15%. Parkinson, Garman-Klass and Yang-Zhang got there in <strong>5 trading days</strong>, a fifth of the history.
+  </p>
   </div>
 
   <div class="tl-box example">
@@ -554,11 +386,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>Parkinson, Garman-Klass &amp; Rogers-Satchell on a single bar, live</h3>
     <p>
-      Enter one day's O/H/L/C and pick an annualization convention (this
-      curriculum standardizes on 252 trading days<!-- DESK:START -->, as does this repo's own <code>forge/vol.py</code><!-- DESK:END -->). Starts on day 1 of the worked example above;
-      invalid combinations are caught and explained rather than silently
-      producing NaN.
-    </p>
+    Enter one day's open, high, low and close, and the number of trading days in a year (these lessons use 252). It starts on day 1 of the worked example. Impossible combinations, such as a high below the low, are explained.
+  </p>
     <div class="tl-predict" data-answer="3.84" data-tol="0.15" data-unit="%">
       <div class="tl-predict-q"><strong>Predict first.</strong> Day 1 reads Garman-Klass σ ≈ 3.468%. Keep its high (1.0845) and low (1.0808), but suppose the day whipsawed and closed exactly where it opened, at 1.0820. Does Garman-Klass go up or down, and to what? Lock in a guess, then set Close to 1.0820 below and read it.</div>
       <div class="tl-predict-reveal"><p><strong>Up, to about 3.84%.</strong> The open-close term is subtracted, and now it is zero, so all of the range counts: \(\sqrt{0.5\,(\ln(1.0845/1.0808))^2}\times\sqrt{252} \approx 3.84\%\). A close-to-close measure would see a flat day here; Garman-Klass sees a day that travelled 37 pips and went nowhere. Parkinson does not move at all (3.258%), because it never looks at the open or close. Now enter day 5's bar (1.0843, 1.0851, 1.0798, 1.0822) and notice none of these three can see the 38-pip gap before it opened.</p></div>
@@ -617,57 +446,46 @@
     <div class="tl-box-label">Real-world trading scenario</div>
     <h3>A quiet week, then a weekend gap — the moment the estimators disagree</h3>
     <p>
-      A desk is sizing stops for a EURUSD swing position using a rolling
-      30-day volatility figure. Through a quiet mid-week stretch, Parkinson,
-      Garman-Klass, and Yang-Zhang all sit within a few tenths of a percent
-      of each other and of close-to-close vol — nothing about the week gave
-      any estimator a reason to disagree, because nothing unusual happened
-      between one bar's close and the next bar's open.
-    </p>
+    A desk sizes stops on a EURUSD position from a rolling 30-day volatility figure. In a quiet week, Parkinson, Garman-Klass, Yang-Zhang and close-to-close all sit within a few tenths of a percent of each other. Nothing unusual happened between one close and the next open.
+  </p>
     <p style="margin-bottom:0">
-      Then a Friday-evening headline moves rates expectations, and price
-      gaps meaningfully higher over the weekend rollover before Monday's
-      bar even opens. Garman-Klass's 30-day rolling estimate barely reacts
-      — the gap happened entirely between two bars, in the exact blind spot
-      its no-gap assumption creates, and its formula has no term that could
-      ever see it. Yang-Zhang's estimate jumps immediately, because the
-      overnight (\(O_t/C_{t-1}\)) term is built specifically to measure a
-      move like this one. A desk sizing risk off Garman-Klass alone that
-      week would be working from a volatility figure that quietly
-      understated exactly the kind of move that just happened — the
-      practical, dollars-and-stops version of the "GK assumes no gap"
-      limitation stated abstractly above.
-    </p>
+    Then a Friday-evening headline moves rate expectations, and price opens well above Friday's close after the weekend. The 30-day Garman-Klass figure barely reacts, because the gap fell between two bars. Yang-Zhang jumps at once, because its overnight term (\(O_t/C_{t-1}\)) measures exactly that. A desk using Garman-Klass alone would be working from a figure that understates the move that has just happened.
+  </p>
   </div>
 
   <!-- DESK:START --><div class="tl-section-mark"><span>Section 06</span></div>
   <h2>How this repo actually uses these estimators</h2>
   <p>
-    This is not a purely conceptual lesson. All four estimators derived
-    above are implemented in this codebase, by formula, and several of them
-    are live, tested, and doing real work in production — not just sitting
-    in an unused module. Checked directly against the code, not assumed:
+    All four estimators are implemented in this codebase, and several are live in production. This was checked against the code.
   </p>
   <div class="tl-icard-grid">
     <div class="tl-icard">
       <div class="tl-icon-badge green">🏭</div>
       <h4>Yang-Zhang — the production primary estimator</h4>
-      <p><code>js/volForecast.js</code>'s <code>computeForecast()</code> — the live daily-range forecaster — calls <code>yangZhangVolSeries()</code> as its primary σ input for both FX and commodity (gold) asset classes, with dated comments in the code recording exactly when and why it was chosen over a slower historical-vol alternative. <code>forge/vol.py</code>'s independent Python reimplementation (<code>yang_zhang_sigma</code>) is walk-forward validated in <code>forge/run_vol.py</code> and covered by causality/prefix-invariance tests in <code>forge/vol_test.py</code>.</p>
+      <p>
+    <code>computeForecast()</code> in <code>js/volForecast.js</code>, the live daily-range forecaster, calls <code>yangZhangVolSeries()</code> as its main σ input for FX and gold. Dated comments in the code record when and why it was chosen over a slower alternative. A separate Python version (<code>yang_zhang_sigma</code> in <code>forge/vol.py</code>) is walk-forward validated in <code>forge/run_vol.py</code> and has causality tests in <code>forge/vol_test.py</code>.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge blue">📏</div>
       <h4>Garman-Klass — the realized-variance "ground truth"</h4>
-      <p><code>js/volForecastBench.js</code>'s <code>realizedVarSeries()</code> uses Garman-Klass, by default, as the actual-outcome variance a separate volatility-forecast benchmark scores every candidate forecaster's accuracy against (QLIKE and MSE loss). <code>volatilityExhaustion/jump_diffusion_forecast.py</code> uses the identical Garman-Klass proxy as its "bench default" realized-variance target.</p>
+      <p>
+    <code>realizedVarSeries()</code> in <code>js/volForecastBench.js</code> uses Garman-Klass by default as the actual outcome when it scores each forecaster (QLIKE and MSE loss). <code>volatilityExhaustion/jump_diffusion_forecast.py</code> uses the same measure as its "bench default" target.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">🧭</div>
       <h4>Parkinson — a live regime classifier</h4>
-      <p><code>js/volStateEngine.js</code>'s <code>rangeEfficiencyRatio()</code> compares close-to-close vol against Parkinson vol on the same window; the ratio between them (over/under roughly 1.15/0.85) directly classifies a market as "trending" or "choppy" in production.</p>
+      <p>
+    <code>rangeEfficiencyRatio()</code> in <code>js/volStateEngine.js</code> compares close-to-close with Parkinson volatility over the same window. A ratio over or under roughly 1.15/0.85 classes the market as "trending" or "choppy" in production.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge amber">📎</div>
       <h4>Rogers-Satchell — gold's dedicated shadow estimator</h4>
-      <p><code>js/volForecast.js</code>'s <code>rsEwmaVolSeries()</code> is the legacy/shadow EWMA estimator specifically for the commodity (gold) asset class, and the same function is mirrored in <code>DynAnchorBot/dyn_anchor_mt5_bot.py</code>'s live MT5 bot ("GARCH(1,1) for fx/index, Rogers-Satchell EWMA for commodity — mirrors dashboard").</p>
+      <p>
+    <code>rsEwmaVolSeries()</code> in <code>js/volForecast.js</code> is the older shadow estimator for gold. The same function is mirrored in the MT5 bot <code>DynAnchorBot/dyn_anchor_mt5_bot.py</code> ("GARCH(1,1) for fx/index, Rogers-Satchell EWMA for commodity — mirrors dashboard").
+  </p>
     </div>
   </div>
   <div class="tl-desktool">🛠 On the desk: <a href="../../estimator-ab.html">Vol Estimator A/B</a> runs Yang-Zhang against realized variance with HAR as the σ input to the same bands, and <a href="../../vol-forecast-bench.html">Vol-Forecast Benchmark</a> scores forecasters against a Garman-Klass realized-variance target.</div><!-- DESK:END -->
@@ -678,26 +496,8 @@
     <div class="tl-box-label">Verified against this repo's actual code</div>
     <h3>Not "concept — not built here." All four formulas match, by inspection.</h3>
     <p>
-      Every formula this lesson derives was checked line-by-line against
-      the actual implementation, not assumed from the estimator's name: the
-      Parkinson term in <code>js/volForecastBench.js</code>'s
-      <code>realizedVarSeries(bars,'parkinson')</code> is exactly
-      \((\ln(H/L))^2/(4\ln2)\); the Garman-Klass term in the same file
-      (<code>method==='gk'</code>, the default) is exactly
-      \(0.5\ln(H/L)^2-(2\ln2-1)\ln(C/O)^2\); the Rogers-Satchell term in
-      <code>js/volForecast.js</code>'s <code>rsEwmaVolSeries</code> and in
-      <code>forge/vol.py</code>'s <code>yang_zhang_sigma</code> is exactly
-      \(\ln(H/C)\ln(H/O)+\ln(L/C)\ln(L/O)\); and Yang-Zhang's combination
-      and its \(k=0.34/(1.34+(n+1)/(n-1))\) weight match in both
-      <code>forge/vol.py</code>'s Python and <code>js/volForecast.js</code>'s
-      independent JavaScript reimplementation. The one honest caveat: a
-      dedicated function literally named <code>garmanKlass</code> or
-      <code>parkinson</code> doesn't exist standalone everywhere — Parkinson
-      and Garman-Klass live inside <code>realizedVarSeries()</code>'s
-      <code>method</code> branches rather than as separate named exports,
-      which is exactly why this finding required reading the actual formula
-      bodies rather than grepping for estimator names alone.
-    </p>
+    Each formula in this lesson was checked line by line against the code. Parkinson and Garman-Klass are the two <code>method</code> branches of <code>realizedVarSeries()</code> in <code>js/volForecastBench.js</code> (<code>'parkinson'</code>, and <code>'gk'</code>, the default). Rogers-Satchell is in <code>rsEwmaVolSeries</code> (<code>js/volForecast.js</code>) and <code>yang_zhang_sigma</code> (<code>forge/vol.py</code>). Yang-Zhang and its weight \(k\) match in both the Python and the JavaScript. One caveat: there isn't a separate function named <code>garmanKlass</code> or <code>parkinson</code> everywhere, so searching for those names alone would miss them.
+  </p>
   </div>
   <!-- DESK:END -->
 
@@ -706,41 +506,14 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where these estimators quietly mislead</h3>
     <p>
-      <strong>Garman-Klass and Parkinson both understate volatility across a
-      real gap.</strong> Neither has any term that can see what happened
-      between one bar's close and the next bar's open — a weekend rollover,
-      a scheduled-release gap, or a thin-liquidity session boundary all
-      slip straight through. Yang-Zhang's overnight term exists
-      specifically to close this hole; using Garman-Klass alone on an
-      instrument that regularly gaps is choosing to not measure part of its
-      real volatility.
-    </p>
+    <strong>Using Garman-Klass or Parkinson on a market that gaps.</strong> Both understate volatility across a real gap, whether from a weekend, a scheduled release or a thin session change. Neither has a term for it. Yang-Zhang does.
+  </p>
     <p>
-      <strong>Discretely-sampled bars understate the true continuous range.</strong>
-      Parkinson's and Garman-Klass's derivations assume the observed high
-      and low are the <em>true</em> continuous-time extremes. A bar built
-      from coarser sampling (say, hourly closes rather than a continuous
-      tick feed) can only ever record the extreme of the points it actually
-      sampled — which is mechanically a lower bound on the true intraday
-      extreme, biasing both estimators low. Finer sampling (or a genuine
-      tick feed) shrinks this bias; it never fully disappears from any
-      bar built off discrete observations.
-    </p>
+    <strong>Forgetting that bars miss the true extremes.</strong> Both formulas assume the recorded high and low are the real ones. A bar built from hourly closes only knows the prices it sampled, so its range is too narrow and both estimates read low. Finer sampling shrinks this bias but never fully removes it.
+  </p>
     <p style="margin-bottom:0">
-      <strong>A realized-volatility estimate is a measurement, not a forecast.</strong>
-      Every estimator in this lesson describes how much a bar <em>already</em>
-      moved — none of them, by themselves, predict how much tomorrow's bar
-      will move. <!-- DESK:START -->This repo's own <code>forge/vol.py</code> enforces that
-      distinction explicitly: its <code>as_of_yesterday()</code> function is
-      the single place a same-day sigma measurement is deliberately shifted
-      forward by one day before it's allowed to be used as a forecast input
-      — every estimator upstream of it, Yang-Zhang included, is described in
-      the code's own comments as "not forecast-ready by itself." <!-- DESK:END -->Conflating
-      "I measured today's realized vol accurately" with "I know what
-      tomorrow's vol will be" is a different, separate claim — the subject
-      of <a href="institutional-har-rv.html">HAR-RV: Forecasting Realized
-      Volatility</a>, next in this category.
-    </p>
+    <strong>Treating a measurement as a forecast.</strong> Every estimator here says how much a bar <em>already</em> moved. None of them says how much tomorrow's will. <!-- DESK:START -->In this repo, <code>as_of_yesterday()</code> in <code>forge/vol.py</code> is the one place where a same-day reading is moved forward a day before it can be used as a forecast input. The code's comments call every estimator before that step "not forecast-ready by itself." <!-- DESK:END -->Forecasting is a separate job, covered next in <a href="institutional-har-rv.html">HAR-RV: Forecasting Realized Volatility</a>.
+  </p>
   </div>
 
   <div class="tl-drill">
@@ -759,15 +532,29 @@
   <div class="tl-section-mark"><span>Section 07</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Close-to-close volatility uses one price per day.</strong> Range-based (OHLC) estimators use all four a daily bar already provides, reaching the same statistical precision with far less data.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Parkinson → Garman-Klass → Rogers-Satchell → Yang-Zhang is a ladder of increasingly complete assumptions</strong> — range only, then range+open-close, then drift-independence, then overnight gaps too.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Garman-Klass assumes no gap between bars</strong> — a real limitation for FX around weekend rollovers, fixed specifically by Yang-Zhang's overnight term, not by Garman-Klass itself.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Yang-Zhang is unbiased under both drift and opening jumps</strong> — the two failure modes that individually break Parkinson and Garman-Klass, respectively.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>This lesson's own Monte Carlo check recovered ~5x (Parkinson) and ~7.8x (Garman-Klass) efficiency gains over close-close vol</strong> — closely matching the textbook figures, not just citing them.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Close-to-close volatility uses one price a day.</strong> Range-based estimators use the whole bar, so they need far less data for the same precision.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Each estimator fixes something the last one missed.</strong> Parkinson uses the range, Garman-Klass adds open and close, Rogers-Satchell handles drift, and Yang-Zhang adds the overnight gap.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Garman-Klass assumes no gap between bars.</strong> That matters for FX at weekends, and Yang-Zhang's overnight term is the fix.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Yang-Zhang is unbiased under both drift and opening gaps.</strong> Parkinson and Garman-Klass are not.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>The simulation matched the textbook.</strong> Parkinson came out ~5x and Garman-Klass ~7.8x as efficient as close-to-close.</span>
+  </div>
     <!-- DESK:START -->
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Genuinely built here, not just explained:</strong> Yang-Zhang is this repo's live production volatility estimator; Garman-Klass, Parkinson, and Rogers-Satchell are each doing real, distinct jobs elsewhere in the codebase.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>All four are used in this repo.</strong> Yang-Zhang is the live volatility estimator, and the other three each have their own job elsewhere in the code.</span>
+  </div>
     <!-- DESK:END -->
-    <div class="tl-takeaway blue"><span class="tl-takeaway-icon">ℹ</span><span><strong>On a desk it is the volatility input when you have bars, not ticks.</strong> Parkinson and Garman &amp; Klass (1980) through Yang &amp; Zhang (2000) feed realised-versus-implied checks, volatility targeting, position sizing and stop widths.</span></div>
+    <div class="tl-takeaway blue">
+    <span class="tl-takeaway-icon">ℹ</span><span><strong>On a desk it is the volatility input when you have bars, not ticks.</strong> It feeds volatility targeting, position sizes, stop widths and checks against option-implied volatility.</span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 08</span></div>
@@ -775,94 +562,58 @@
   <details class="tl-quiz">
     <summary>Q1. What specific information does close-to-close historical volatility discard that every OHLC (range-based) estimator uses instead?</summary>
     <div class="tl-answer">
-      Close-to-close volatility is built entirely from a series of closing
-      prices — one number per day. It never looks at that day's own open,
-      high, or low. Range-based estimators (Parkinson, Garman-Klass,
-      Rogers-Satchell, Yang-Zhang) use the full daily bar, extracting
-      information about how far price actually traveled intraday — not
-      just where it ended up — which is exactly why they reach comparable
-      statistical precision with meaningfully fewer days of data.
-    </div>
+    It uses one number a day, the close, and ignores that day's open, high and low. The range-based estimators use the whole bar, so they see how far price travelled and not just where it ended. That is why they reach similar precision with far fewer days.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. Parkinson's estimator uses only the high and low. What does it assume, and what does that assumption cost it?</summary>
     <div class="tl-answer">
-      It assumes price follows a continuous, <em>driftless</em> geometric
-      Brownian motion within the day — the normalizing constant \(4\ln2\)
-      is derived specifically from that model. The cost: Parkinson has no
-      way to detect drift (a steadily trending day looks identical to a
-      whipsawing one with the same range) and no way to see the open or
-      close at all, so it can't distinguish a day that swung wide and
-      snapped back to its starting point from one that swung wide and
-      stayed there. It's also biased low whenever the observed high/low
-      understate the true continuous extreme — discretely-sampled bars or a
-      trading halt both produce exactly that understatement.
-    </div>
+    It assumes price moves continuously and <em>without drift</em> during the day; the constant \(4\ln2\) comes from that model. The cost is that a steadily trending day looks the same as a whipsawing one with the same range, because the open and close are ignored. It also reads low when the recorded high and low miss the true extremes, as with sampled bars or a trading halt.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. In the Garman-Klass formula, what job does each of the two terms do, and why is the open-close term subtracted rather than added?</summary>
     <div class="tl-answer">
-      \(0.5\ln(H/L)^2\) is the range term — it captures all within-bar
-      movement, however wide the swing. \((2\ln2-1)\ln(C/O)^2\) corrects
-      for the fact that a close-to-close comparison only cares about where
-      the bar started and ended, not how far it wandered along the way; two
-      days with an identical range but very different open-close moves
-      should not be scored as equally "volatile" for that purpose, and
-      subtracting a properly-weighted open-close term is what makes the
-      combination minimum-variance under the driftless model, rather than
-      just "range plus something."
-    </div>
+    \(0.5\ln(H/L)^2\) is the range term: how wide the day swung. \((2\ln2-1)\ln(C/O)^2\) is the open-to-close term. It lets the formula score two days differently when they have the same range but ended in different places. It is subtracted, with that exact weight, because that combination gives the least noisy estimate when there is no drift.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. Garman-Klass's real limitation isn't the zero-drift assumption — what is it, and which later estimator specifically fixes it?</summary>
     <div class="tl-answer">
-      Garman-Klass's formula only ever looks at one bar's own O, H, L, and
-      C — it implicitly assumes continuous trading with no gap between one
-      bar's close and the next bar's open. Whatever price does in that gap
-      (a weekend rollover, a scheduled-release jump) is completely invisible
-      to it. Yang-Zhang fixes this specifically by adding a dedicated
-      overnight variance term, \(\operatorname{Var}[\ln(O_t/C_{t-1})]\),
-      built exactly to measure that close-to-open gap — Rogers-Satchell
-      fixes the zero-drift assumption, a separate issue, not this one.
-    </div>
+    It assumes no gap between one bar's close and the next bar's open, because it only looks at one bar's own four prices. A weekend gap or a release jump between bars is invisible to it. Yang-Zhang fixes this with an overnight term, \(\operatorname{Var}[\ln(O_t/C_{t-1})]\). Rogers-Satchell fixes the zero-drift assumption, which is a separate problem.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. Why does Yang-Zhang include the Rogers-Satchell term specifically, rather than reusing Parkinson's or Garman-Klass's range term?</summary>
     <div class="tl-answer">
-      Both Parkinson's and Garman-Klass's range terms are derived under a
-      zero-drift assumption, so both pick up a small systematic bias on a
-      day that trends steadily rather than wandering around a fixed level.
-      Rogers-Satchell's \(\ln(H/C)\ln(H/O)+\ln(L/C)\ln(L/O)\) is
-      specifically constructed to stay unbiased regardless of drift, which
-      is exactly the property Yang-Zhang needs from its intraday-range
-      component if the combined estimator is going to be unbiased under
-      drift as well as under opening jumps.
-    </div>
+    Parkinson's and Garman-Klass's range terms assume zero drift, so both are slightly biased on a day that trends steadily. Rogers-Satchell's \(\ln(H/C)\ln(H/O)+\ln(L/C)\ln(L/O)\) stays unbiased with or without drift. Yang-Zhang needs that from its range term if the total is to be unbiased under drift as well as under opening gaps.
+  </div>
   </details>
   <!-- DESK:START --><details class="tl-quiz">
     <summary>Q6. Is Yang-Zhang used anywhere in this repo's actual production code, or is it explained here purely as background theory?</summary>
     <div class="tl-answer">
-      It's genuinely in production, not just explained. <code>js/volForecast.js</code>'s
-      <code>computeForecast()</code> — the live daily-range forecaster — calls
-      <code>yangZhangVolSeries()</code> as its primary volatility input for
-      both FX and commodity (gold) asset classes, with the code's own
-      dated comments recording exactly when and why it replaced a slower
-      alternative. A separate, independently-written Python implementation
-      in <code>forge/vol.py</code> is walk-forward validated in
-      <code>forge/run_vol.py</code> and covered by dedicated tests in
-      <code>forge/vol_test.py</code> — this is not the "CONCEPT — not built
-      here" status most Theory Lab lessons carry.
-    </div>
+    Yes, it is live. <code>computeForecast()</code> in <code>js/volForecast.js</code>, the daily-range forecaster, uses <code>yangZhangVolSeries()</code> as its main volatility input for FX and gold. A separate Python version in <code>forge/vol.py</code> is walk-forward validated in <code>forge/run_vol.py</code> and tested in <code>forge/vol_test.py</code>.
+  </div>
   </details><!-- DESK:END -->
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Michael Parkinson, <em>"The Extreme Value Method for Estimating the Variance of the Rate of Return,"</em> Journal of Business, 53(1), 1980 — the original range-only estimator this lesson opens with.</li>
-    <li>Mark B. Garman and Michael J. Klass, <em>"On the Estimation of Security Price Volatilities from Historical Data,"</em> Journal of Business, 53(1), 1980 — derives the minimum-variance combination of range and open-close terms under a driftless model.</li>
-    <li>L.C.G. Rogers and S.E. Satchell, <em>"Estimating Variance From High, Low and Closing Prices,"</em> Annals of Applied Probability, 1(4), 1991 — the drift-independent estimator used as a building block inside Yang-Zhang.</li>
-    <li>Dennis Yang and Qiang Zhang, <em>"Drift-Independent Volatility Estimation Based on High, Low, Open, and Close Prices,"</em> Journal of Business, 73(3), 2000 — the complete estimator this lesson ends with, unbiased under both drift and opening jumps.</li>
-    <li><a href="garch-volatility.html">GARCH &amp; Volatility Clustering</a> — the close-to-close, model-based side of volatility estimation this lesson's range-based estimators are being compared against throughout.</li>
+    <li>
+    Michael Parkinson, <em>"The Extreme Value Method for Estimating the Variance of the Rate of Return,"</em> Journal of Business, 53(1), 1980: the original range-only estimator.
+  </li>
+    <li>
+    Mark B. Garman and Michael J. Klass, <em>"On the Estimation of Security Price Volatilities from Historical Data,"</em> Journal of Business, 53(1), 1980: derives the least noisy mix of range and open-close terms without drift.
+  </li>
+    <li>
+    L.C.G. Rogers and S.E. Satchell, <em>"Estimating Variance From High, Low and Closing Prices,"</em> Annals of Applied Probability, 1(4), 1991: the estimator that drift does not bias.
+  </li>
+    <li>
+    Dennis Yang and Qiang Zhang, <em>"Drift-Independent Volatility Estimation Based on High, Low, Open, and Close Prices,"</em> Journal of Business, 73(3), 2000: the complete estimator, unbiased under drift and opening gaps.
+  </li>
+    <li>
+    <a href="garch-volatility.html">GARCH &amp; Volatility Clustering</a>: the close-to-close, model-based approach these estimators are compared with.
+  </li>
   </ul>
   </details>
 

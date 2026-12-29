@@ -17,13 +17,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Risk Deep Dive 2 of 3</div>
   <h1 class="tl-title">Tail Risk Hedging &amp; Portfolio Convexity</h1>
-  <p class="tl-dek">The shape of a portfolio's payoff curve — not just its expected return — decides whether it bleeds slowly and blows up occasionally, or pays a small constant premium for a large payoff exactly when it's needed.</p>
+  <p class="tl-dek">
+    Some portfolios earn a little most years and lose a lot in a crash. Others pay a little every year and gain a lot in one. The difference is the shape of the payoff, called convexity.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT — explains a hedging framework<!-- DESK:START -->; no tail-hedge overlay is built or backtested in this repo<!-- DESK:END --></span>
-    <span>~25 min read</span>
+    <span>~18 min read</span>
     <span>Prereqs: none required; option-Greeks familiarity helps but every term is defined here</span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -38,13 +39,25 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>Convexity is the curvature of a portfolio's payoff as a function of the underlying move — a straight line has none, a curve bowing away from the line has positive or negative convexity depending on which way it bows.</li>
-      <li>A short-convexity book (selling optionality, running a carry/short-vol strategy) collects small, steady gains most of the time and takes a large, sometimes catastrophic loss occasionally — "picking up pennies in front of a steamroller."</li>
-      <li>A long-convexity, tail-hedged book pays a small, roughly constant premium in ordinary times in exchange for a large, non-linear payoff precisely when everything else is falling.</li>
-      <li>Common structures: far out-of-the-money puts (pure convexity, but expensive due to the volatility skew), put spreads/collars (cheaper, but capped), and volatility-linked hedges (pay off from a rise in volatility itself, not just price direction).</li>
-      <li>The honest tradeoff is cost-of-carry: a tail hedge is designed to lose money in calm years, by construction — that "bleed" is the premium for the protection, not a flaw to be optimized away.</li>
-      <li>Whether a specific tail-hedge program's payoff justifies its cost, over a specific real history, is an empirical question this lesson does not answer — it explains the mechanism, not a validated edge.</li>
-      <li><strong>Real-world episode:</strong> March 2020. After years in which standing put protection mostly expired worthless, the S&amp;P 500 fell about 34% in five weeks and the VIX closed at a record 82.69. Long far out-of-the-money puts paid on both price and volatility, while gold and even Treasuries sold off for a time in the dash for cash.<!-- DESK:START --> On this desk's data, no fear bid in gold is shown (<code>fear-gold</code>, UNDERPOWERED after a 2026-11-28 re-run: none shown, none ruled out).<!-- DESK:END --></li>
+      <li>
+    Convexity is the bend in your payoff as the market moves. A straight line has none. A curve can bend in your favour or against you.
+  </li>
+      <li>
+    A short-convexity book (selling options, many carry trades) collects small steady gains and now and then takes a very large loss: "picking up pennies in front of a steamroller".
+  </li>
+      <li>
+    A long-convexity, tail-hedged book pays a small cost in normal times for a large payoff when everything else is falling. That yearly "bleed" is the price of the protection, not a fault.
+  </li>
+      <li>
+    Common tools: far out-of-the-money puts (the most convexity, but expensive), put spreads and collars (cheaper, but they cap something), and hedges linked to volatility itself.
+  </li>
+      
+      <li>
+    Whether a particular hedge earns back its cost over a particular history has to be tested with data. This lesson explains the mechanism; it does not claim an edge.
+  </li>
+      <li>
+    <strong>Real-world episode:</strong> March 2020. After years in which put protection mostly expired worthless, the S&amp;P 500 fell about 34% in five weeks and the VIX closed at a record 82.69. Far out-of-the-money puts gained from both price and volatility, while gold and even Treasuries sold off for a time.<!-- DESK:START --> On this desk's data, no fear bid in gold is shown (<code>fear-gold</code>, UNDERPOWERED after a 2026-11-28 re-run: none shown, none ruled out).<!-- DESK:END -->
+  </li>
     </ul>
   </div>
 
@@ -113,16 +126,7 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-  Two portfolios can have the same expected return and even the same volatility over most periods, and
-  still behave completely differently in a crisis, because expected return and volatility are both
-  measures of the "middle" of the return distribution — they say very little about its shape at the
-  extremes. Convexity is the concept that describes exactly that extreme-behavior shape: whether a
-  portfolio's losses accelerate, decelerate, or stay proportional as the underlying market move gets
-  larger. Getting this backwards — running a book that looks calm and profitable for years because it is
-  quietly short convexity, then discovering the true shape of its payoff only in the one quarter that
-  matters — is one of the most recurring and best-documented failure patterns in systematic trading and
-  in institutional risk management alike. Understanding convexity, and what it costs to deliberately buy
-  some of it back, is the foundation this entire lesson is built on.
+    Two portfolios can have the same average return and the same volatility and still behave completely differently in a crisis. Those two numbers describe the middle of the range, not the extremes. Convexity describes the extremes: do your losses speed up as the market moves further? A common way for funds to fail is to look calm and profitable for years while quietly short convexity, and to find out in the one quarter that matters.
   </p>
 
   <div class="tl-box intuition">
@@ -130,22 +134,8 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>Picking up pennies in front of a steamroller</h3>
     <p>
-    Imagine two ways to earn a living standing near a slow-moving steamroller. The first: you walk in
-    front of it and pick up pennies scattered on the road — steady, easy, profitable income, day after
-    day, for as long as the steamroller stays slow and predictable. The catch is that on the rare day it
-    suddenly speeds up, you don't have time to get out of the way, and the loss on that one day can erase
-    years of pennies at once — and then some. That's a short-convexity strategy: small, frequent,
-    dependable gains, funded by a small but real risk of an occasional outsized loss. The second way to
-    earn a living near the same steamroller: you pay a security guard a small daily fee to watch it for
-    you and physically pull you clear the instant it speeds up. Most days, that fee is pure cost — the
-    steamroller behaves, and you'd have been fine without the guard. But on the one day it does speed
-    up, the guard's job is worth far more than every daily fee you ever paid combined. That's a
-    long-convexity, tail-hedged strategy: a small, steady, unglamorous cost in ordinary times, in
-    exchange for an outsized payoff precisely in the one scenario where everything else is going wrong.
-    Neither approach is "correct" in the abstract — they're different trades of ordinary-time cost against
-    crisis-time protection, and the entire discipline of tail-risk hedging is about choosing that trade-off
-    deliberately instead of discovering it by accident.
-    </p>
+    There are two ways to earn a living near a slow steamroller. You can walk in front of it picking up pennies: easy money every day, until the day it speeds up and one loss wipes out years of pennies. That is short convexity. Or you can pay a guard a small daily fee to pull you clear if it speeds up. Most days the fee is wasted. On the one day it matters, the guard is worth more than every fee you ever paid. That is a tail hedge. Neither is "correct". The point is to choose the trade-off on purpose, not discover it by accident.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 02</span></div>
@@ -171,89 +161,43 @@
     </div>
   </div>
   <p>
-  Convexity is formally a statement about the second derivative of a payoff function with respect to the
-  underlying risk factor. We'll build it from the definition up, then connect it directly to the
-  short-vol / long-vol framing above.
+    Convexity has an exact meaning: how quickly the slope of your payoff changes as the market moves.
   </p>
 
   <h3>Convexity as curvature of a payoff function</h3>
   <p>
-  Let \(V(S)\) be a portfolio's value as a function of some underlying risk factor \(S\) (a price, an
-  index level, an exchange rate). A linear (unhedged, delta-only) exposure has a payoff that is a
-  straight line in \(S\) — its second derivative is exactly zero:
+    Let \(V(S)\) be your portfolio's value when the market is at level \(S\). Today it is worth \(V_0\) at level \(S_0\). With no options, each one-unit move changes your value by a fixed amount, \(\Delta\). That is a straight line, so its bend (the second derivative) is zero:
   </p>
   <div class="tl-math">\[ V_{\text{linear}}(S) = V_0 + \Delta \cdot (S - S_0), \qquad \frac{\partial^2 V_{\text{linear}}}{\partial S^2} = 0 \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>V₀</code><span>the portfolio's current value, at the current level S₀</span></div>
-    <div class="tl-eq-chip c2"><code>Δ</code><span>the linear sensitivity — how much value changes per unit move in S</span></div>
-    <div class="tl-eq-chip c3"><code>S − S₀</code><span>the size of the move in the underlying</span></div>
-  </div>
+  
   <p>
-  A portfolio's <strong>convexity</strong> (or "gamma," in options language) is the second derivative of
-  its value with respect to \(S\):
+    A portfolio's <strong>convexity</strong>, called "gamma" for options, is that second derivative:
   </p>
   <div class="tl-math">\[ \Gamma(S) = \frac{\partial^2 V}{\partial S^2} \]</div>
-  <div class="tl-formula-parts">
-    <div class="tl-fp blue">
-      <div class="tl-fp-term">Γ &gt; 0</div>
-      <div class="tl-fp-name">Long convexity</div>
-      <div class="tl-fp-desc">Payoff curves upward, away from the linear line, in both directions — losses decelerate, gains accelerate</div>
-    </div>
-    <div class="tl-fp amber">
-      <div class="tl-fp-term">Γ = 0</div>
-      <div class="tl-fp-name">No convexity</div>
-      <div class="tl-fp-desc">A pure linear/delta exposure — the straight-line payoff, no curvature at all</div>
-    </div>
-    <div class="tl-fp purple">
-      <div class="tl-fp-term">Γ &lt; 0</div>
-      <div class="tl-fp-name">Short convexity</div>
-      <div class="tl-fp-desc">Payoff curves downward, away from the linear line — small gains near the center, accelerating losses at the extremes</div>
-    </div>
-  </div>
+  
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Convexity is just "does the pain (or gain) speed up the further things move?" A straight line means every extra inch of bad news costs you exactly the same as the last inch — nothing speeds up. A curve that bows away from that line means the pain (or the payoff) starts accelerating the further you go — small moves barely matter, but big moves suddenly matter a lot more per inch than they did before.</p>
+    <p>
+    Convexity asks: does the pain, or the gain, speed up the further things move? On a straight line every extra step costs the same as the last. On a curve, small moves barely matter and big moves matter more and more per step.
+  </p>
   </div>
 
   <p>
-  A short option position (having sold puts or calls) has \(\Gamma < 0\): as the underlying moves further
-  from where the option was sold, the position's losses grow faster than linearly — the defining
-  "accelerating loss" shape of short convexity. A long option position has \(\Gamma > 0\): as the
-  underlying moves further in either direction, the position gains faster than linearly, while losses
-  near the center are capped near the small premium paid — the defining shape of a tail hedge. This is
-  the same curvature concept covered from the option-Greeks side in
-  <a href="gamma-exposure-dealer-hedging.html">Gamma Exposure &amp; Dealer Hedging Flows</a> and paired
-  with its cost — <a href="theta-decay.html">Theta Decay</a> — the ongoing time-value bleed a long-gamma
-  position pays in exchange for that curvature, which is exactly the "premium" this lesson keeps
-  returning to.
+    <strong>Short convexity, \(\Gamma &lt; 0\):</strong> you have sold puts or calls. The further the market moves from where you sold them, the faster you lose. <strong>Long convexity, \(\Gamma > 0\):</strong> you have bought options. The further the market moves your way, the faster you gain, and the most you can lose is the premium you paid. The price of that is <a href="theta-decay.html">Theta Decay</a>, the value an option loses each day. The same idea seen from the dealers' side is in <a href="gamma-exposure-dealer-hedging.html">Gamma Exposure &amp; Dealer Hedging Flows</a>.
   </p>
 
   <h3>Why short convexity looks good on every ordinary day</h3>
   <p>
-  A short-convexity strategy (selling options, running a short-volatility carry trade, or any structure
-  that collects a steady, capped premium in exchange for an accelerating downside) has a return profile
-  that is, by construction, negatively skewed: most outcomes are small wins, and it only rarely realizes its
-  large-loss outcome. Over any sample period that happens not to contain that rare event, the strategy's
-  realized track record looks like a high-Sharpe, low-volatility, reliably profitable program — because
-  the sample simply hasn't yet drawn the tail event that defines its true risk. This is not a data problem
-  that more history automatically fixes gently; it's a structural property of the payoff shape itself,
-  and it's the exact mechanism behind the "steamroller" framing above.
+    Because of its shape, a short-convexity strategy has many small wins and a few very large losses. Over any stretch without one of those losses, it looks steady and highly profitable. It looks safe because the sample is missing the event that defines its risk.
   </p>
   <p>
-  A long-convexity, tail-hedged strategy has the reverse skew: small, steady losses (the hedge premium)
-  most of the time, and a large gain exactly when the rest of the portfolio is losing. Its ordinary-time
-  track record looks like a steady drag on returns — because, most of the time, that's exactly what it
-  is, by design. The two shapes are, in a real sense, mirror images of each other, and neither one's
-  ordinary-time track record tells you what you actually need to know, which is what happens in the tail.
+    A tail hedge is the mirror image: small steady losses most of the time and a large gain when the rest of the portfolio is losing. Its normal-times record looks like a drag, because that is what it is. Neither record tells you what happens in the tail.
   </p>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>If you only watched the last three calm years, the steamroller-picker looks like a genius and the guard-hiring worrywart looks like they're wasting money on a fee that never gets used. That's exactly backwards from the truth — you just haven't watched long enough to see the one day the steamroller actually speeds up. A short track record of "nothing bad happened yet" is not the same thing as "nothing bad can happen."</p>
-  </div>
-
   <div class="tl-chart">
-    <div class="tl-chart-label">Payoff curvature: linear exposure vs. short-convexity vs. long-convexity (tail-hedged), as a function of the market move</div>
+    <div class="tl-chart-label">
+    How value changes with the market move: a straight line, short convexity and long convexity (tail-hedged)
+  </div>
     <svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Line chart with market move on the x axis from a forty percent crash on the left to a twenty percent rally on the right, and portfolio profit and loss on the y axis. A straight grey line shows the linear unhedged exposure. A red curve tracks slightly above the line near the center then drops sharply below it toward the crash side, illustrating a short convexity steamroller profile. A green curve tracks slightly below the line near the center then rises sharply above it toward the crash side, illustrating a long convexity tail hedged profile.">
       <line x1="40" y1="150" x2="620" y2="150" style="stroke:var(--border);stroke-width:1"></line>
       <line x1="413" y1="20" x2="413" y2="280" style="stroke:var(--border2);stroke-width:1;stroke-dasharray:3,3"></line>
@@ -274,13 +218,8 @@
       <span><i style="background:var(--green)"></i>Long convexity (tail-hedged)</span>
     </div>
     <div class="tl-chart-caption">
-    Schematic, not fitted to real data. Near the center (small moves), the red short-convexity curve
-    sits slightly above the grey linear line — the small steady premium being collected — while the
-    green tail-hedged curve sits slightly below it — the small steady cost being paid. Toward the crash
-    side (far left), the two curves invert dramatically: the short-convexity line falls sharply below the
-    linear exposure (the steamroller), while the tail-hedged line rises sharply above it (the hedge paying
-    off).
-    </div>
+    A sketch, not fitted to real data. Near the centre, the red short-convexity curve sits slightly above the grey line (the premium it collects) and the green tail-hedged curve slightly below it (the premium it pays). Towards a crash, on the left, they swap: red falls far below the line and green rises far above it.
+  </div>
   </div>
 
   <div class="tl-box example">
@@ -288,44 +227,37 @@
     <div class="tl-box-label">Worked example</div>
     <h3>A calm year vs. a crash year, three ways</h3>
     <p>
-    A $10,000,000 portfolio tracks a broad market index. Consider three overlays on top of the same
-    underlying index return, illustrated across one "calm year" (index +12%) and one "crash year" (index
-    −35%). All figures are illustrative, chosen to make the mechanism clear — not a claim about any real
-    market's actual historical returns.
-    </p>
+    Take a $10,000,000 portfolio that tracks a stock index, with three versions, in a "calm year" (index +12%) and a "crash year" (index −35%). All the numbers are made up to show the mechanism.
+  </p>
     <div class="tl-compare">
       <div class="tl-compare-card blue">
         <h4>Unhedged</h4>
-        <p>No overlay — the portfolio simply returns whatever the index does.</p>
+        <p>
+    No overlay: you get what the index does.
+  </p>
         <p><strong>Calm year: +12%</strong><br><strong>Crash year: −35%</strong></p>
       </div>
       <div class="tl-compare-card amber">
         <h4>Short-convexity overlay</h4>
-        <p>Sells out-of-the-money puts for premium income every year, adding +3% in a calm year (the
-        collected premium) but an extra −25% in a crash year (the short puts are deep in the money and
-        losses accelerate).</p>
+        <p>
+    Sells out-of-the-money puts every year. Adds +3% in a calm year (the premium) and loses an extra 25% in a crash year, when those puts are deep in the money.
+  </p>
         <p><strong>Calm year: +12%+3% = +15%</strong><br><strong>Crash year: −35%−25% = −60%</strong></p>
       </div>
       <div class="tl-compare-card green">
         <h4>Long-convexity (tail-hedged) overlay</h4>
-        <p>Buys far out-of-the-money puts every year, costing −1.5% in a calm year (the premium expires
-        worthless) but paying +40% in a crash year (the long puts are deep in the money and gains
-        accelerate).</p>
+        <p>
+    Buys far out-of-the-money puts every year. Costs 1.5% in a calm year, when they expire worthless, and pays +40% in a crash year.
+  </p>
         <p><strong>Calm year: +12%−1.5% = +10.5%</strong><br><strong>Crash year: −35%+40% = +5%</strong></p>
       </div>
     </div>
     <p>
-    In the calm year, the short-convexity overlay looks like the best strategy (+15% vs. +12% unhedged
-    vs. +10.5% tail-hedged) — exactly the "picking up pennies" appeal. In the crash year, the ranking
-    flips entirely: the tail-hedged overlay is the only one of the three that's <em>profitable</em> (+5%),
-    while the short-convexity overlay posts the worst loss of the three (−60%), worse even than doing
-    nothing.
-    </p>
+    In the calm year the put seller looks best: +15%, against +12% unhedged and +10.5% hedged. In the crash year the order flips. The tail-hedged version is the only one that makes money (+5%), and the put seller does worst (−60%), worse than having done nothing.
+  </p>
     <p>
-    <strong>Compounding over multiple years.</strong> Suppose the pattern is four calm years followed by
-    one crash year (5 years total) — again, a stylized illustration to show the compounding mechanism,
-    not a claim about how often real crashes occur:
-    </p>
+    <strong>Over several years.</strong> Suppose four calm years are followed by one crash year. This is a made-up pattern, not a claim about how often crashes happen:
+  </p>
     <div class="tl-math">\[
     \text{Unhedged, 5yr:}\ \ (1.12)^4 \times (0.65) \approx 1.0228 \quad (+2.3\%\ \text{cumulative})
     \]</div>
@@ -333,18 +265,14 @@
     \text{Tail-hedged, 5yr:}\ \ (1.105)^4 \times (1.05) \approx 1.5654 \quad (+56.5\%\ \text{cumulative})
     \]</div>
     <p>
-    The tail hedge "lost" to the unhedged portfolio in every single calm year individually, yet ends the
-    5-year period far ahead once the crash year's compounding effect is included — <em>in this specific,
-    stylized illustration</em>, where the assumed crash size (−35% underlying, +40% hedge payoff) is large
-    relative to the calm-year drag (−1.5%/year). Change those assumptions — a smaller crash, a higher
-    hedge cost, or simply no crash occurring at all during the period examined — and the ranking can
-    easily reverse. This example demonstrates the compounding <em>mechanism</em>, not a validated
-    real-world result; see the honest cost-of-carry discussion below.
-    </p>
+    The hedge lost to the unhedged portfolio in every calm year and still finished far ahead. The put seller ends at −30%. But this holds <em>only for these numbers</em>, where the hedge's crash payoff (+40%) is large next to its yearly cost (1.5%). With a smaller crash, a dearer hedge or no crash at all, the order can easily reverse. That is why funds treat a tail hedge as a budgeted cost and don't expect it to "pay for itself" on schedule.
+  </p>
 
     <div class="tl-eli5">
       <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-      <p>It's like paying for home insurance for four quiet years and grumbling about the premium, then having your house saved from a fire in year five. Add up all five years together and the insurance clearly paid for itself — but only because the fire actually happened. If the fire never comes, all you're left with is four (or forty) years of premiums and no payout, which is the real, honest possibility this example is not pretending away.</p>
+      <p>
+    You pay for home insurance for four quiet years and grumble. In year five there is a fire, and over the five years the insurance clearly paid off. But only because there was a fire. If it never comes, you have four, or forty, years of premiums and nothing to show for them.
+  </p>
     </div>
   </div>
 
@@ -353,10 +281,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>The same calm-year/crash-year comparison, live — change any assumption</h3>
     <p>
-      Starts on the worked example's exact numbers: a calm year at +12%, a crash year at &minus;35%, and
-      the illustrative overlay costs/payoffs above. Edit any field and every strategy's calm-year and
-      crash-year return, plus the 5-year (4 calm + 1 crash) cumulative compounding, recalculates instantly.
-    </p>
+    Starts on the worked example. Edit any field and every calm-year, crash-year and 5-year (4 calm + 1 crash) result updates.
+  </p>
     <div class="tl-predict" data-answer="26.7" data-tol="3" data-unit="%">
       <div class="tl-predict-q"><strong>Predict first.</strong> The worked example's tail hedge pays +40% in the crash year and ends the five years at +56.5%. Suppose the puts only pay +20% instead. What is the tail-hedged cumulative return now? Lock in a guess, then type 20 into "Tail hedge crash payoff" below to check.</div>
       <div class="tl-predict-reveal"><p><strong>About +26.7%.</strong> Four calm years still compound to \(1.105^4 \approx 1.491\), and the crash year is now \(1 - 0.35 + 0.20 = 0.85\), so \(1.491 \times 0.85 \approx 1.267\). Halving the payoff cut the five-year result by more than half, but it still beats the unhedged +2.3%. Now type 0: the hedge paid premium for four years and nothing in the crash, and the result falls to about −3.1%, below doing nothing.</p></div>
@@ -419,36 +345,13 @@
     </div>
   </div>
 
-  <div class="tl-solid amber">
-    <strong>The honest cost-of-carry tradeoff:</strong> a tail hedge is designed to cost money in calm
-    times. If the calm period runs long enough, or the eventual crash is smaller than assumed, the
-    cumulative drag from the hedge premium can exceed whatever it eventually pays out — this is not a
-    flaw in the concept, it's the actual insurance-premium mechanism working exactly as intended, and it
-    is the reason tail-hedge programs are sized as a deliberate, budgeted cost (a small percentage of
-    the book), not adopted on the promise that they'll "pay for themselves" on some fixed schedule.
-  </div>
-
   <div class="tl-box scenario">
     <div class="tl-icon-badge amber">🎯</div>
     <div class="tl-box-label">Real-world trading scenario</div>
     <h3>A macro fund's small, budgeted tail-hedge book through a volatility spike</h3>
     <p>
-    A systematic macro fund runs a diversified book of trend-following and carry strategies, most of
-    which have some embedded short-volatility character — carry trades in particular tend to profit in
-    calm periods and lose in sharp risk-off episodes. The fund's risk committee sets aside a small,
-    fixed "convexity budget" — roughly 1–2% of assets per year — to run a standing book of far
-    out-of-the-money index puts and a modest allocation to volatility-linked instruments, explicitly
-    treating this budget as a sunk insurance cost, the same way the fund treats its other fixed operating
-    expenses, rather than as a position expected to have positive expected value on its own. In most
-    years, this hedge book is the single worst-performing line item in the fund's attribution report —
-    exactly as designed. In a year containing a sudden, broad volatility spike (equity markets falling
-    sharply while realized and implied volatility both jump), the hedge book's payoff turns sharply
-    positive at precisely the moment the fund's other short-volatility-flavored strategies are under the
-    most stress, cushioning the overall drawdown. The committee's discipline is in refusing to cut the
-    hedge budget after a multi-year calm stretch simply because it has been a drag every one of those
-    years — cutting it for exactly that reason is the single most common way a tail-hedge program fails to
-    be there when it's actually needed.
-    </p>
+    A macro fund runs trend-following and carry strategies. Many of them, carry especially, do well in calm markets and lose in sharp sell-offs. The risk committee sets aside a small fixed "convexity budget", roughly 1–2% of assets a year, for far out-of-the-money index puts and some volatility-linked instruments. It treats this as a running cost, like an insurance bill. In most years the hedge is the worst line in the report, as designed. In a year with a sudden volatility spike, it pays out just when the other strategies are under most stress and softens the overall loss. The hard part is discipline: not cutting the budget after several calm years because it has been a drag.
+  </p>
   </div>
 
   <!-- WB:tail_risk_hedging_convexity:START -->
@@ -464,28 +367,19 @@
     <div class="tl-story-label">It actually happened</div>
     <h3>Years of bleed, five weeks of payoff, and the hedges that weren't</h3>
     <p>
-      The decade before 2020 was mostly kind to US equity holders, with sharp but short-lived scares. For a standing
-      book of far out-of-the-money index puts, that meant what the scenario box above describes: most years the puts
-      expired worthless, and the premium was the worst line in the attribution report. Holding them took the
-      discipline the lesson asks for, because the calm years made them look like waste.
-    </p>
+    The decade before 2020 was mostly kind to US shareholders, with sharp but short scares. Anyone holding far out-of-the-money index puts as standing protection saw most of them expire worthless. The calm years made them look like waste.
+  </p>
     <p>
-      Then, from a record high on 19 February 2020, the S&amp;P 500 fell about <strong>34%</strong> in five weeks, to
-      23 March. On 16 March the VIX closed at <strong>82.69</strong>, a record. A put struck well below February's level
-      was hit by both channels at once: it went deep into the money, and the implied volatility it was priced on
-      exploded. Its value rose many times over. Specialist tail-hedging funds reported very large gains for the month,
-      gains that their clients' main portfolios were losing at the same time.
-    </p>
+    Then, from a record high on 19 February 2020, the S&amp;P 500 fell about <strong>34%</strong> in five weeks, to 23 March. On 16 March the VIX closed at <strong>82.69</strong>, a record. A put struck well below February's level gained twice: it went deep into the money, and the implied volatility it was priced on exploded. Its value rose many times over. Specialist tail-hedging funds reported very large gains for the month, while their clients' main portfolios were losing.
+  </p>
     <p style="margin-bottom:0">
-      Assets that are often thought of as hedges did not behave like convexity. In the mid-March "dash for cash", when
-      leveraged investors sold whatever they could to raise dollars, <strong>gold fell sharply</strong> alongside stocks
-      for about a week. Even <strong>US Treasuries</strong> sold off, with yields rising while stocks fell, until the
-      Federal Reserve stepped in with very large purchases. Buying protection late was also expensive: puts bought after the fall had started cost far
-      more, because implied volatility had already jumped.
-    </p>
+    Other "safe" assets did not behave this way. In the mid-March "dash for cash", leveraged investors sold whatever they could to raise dollars. <strong>Gold fell sharply</strong> alongside stocks for about a week. Even <strong>US Treasuries</strong> sold off until the Federal Reserve stepped in with very large purchases. Buying protection late was expensive too: once the fall had started, puts cost far more, because implied volatility had already jumped.
+  </p>
   </div>
 
-  <p>The causal chain, link by link. The starred link is this lesson's concept.</p>
+  <p>
+    The chain of events, link by link. The starred link is this lesson's concept.
+  </p>
   <div class="tl-chain">
     <div class="tl-chain-link shock"><b>Shock</b>Pandemic news reprices growth; S&amp;P 500 down about 34% in five weeks</div>
     <div class="tl-chain-arrow">→</div>
@@ -500,11 +394,7 @@
 
   <h3>Where the textbook version breaks</h3>
   <p>
-    The worked example treats the hedge payoff as a fixed function of the index move. In 2020 much of the payoff came
-    from implied volatility jumping (vega), which the simple calm-year and crash-year table leaves out. The bigger
-    break is in the assumption behind <em>linear</em> hedges: that their correlation with stocks holds in a crisis.
-    Under forced selling, correlations among liquid assets jumped together. An option's payoff is set by contract, so it
-    does not depend on correlation holding, which is the whole case for paying for convexity rather than hoping for it.
+    The worked example ties the hedge's payoff only to the index move. In 2020 much of it came from the jump in implied volatility (an option's sensitivity to that is called vega). The bigger break was in <em>linear</em> hedges such as gold, which only help if their usual link with stocks holds in a crisis. Under forced selling, assets that were easy to sell fell together. An option's payoff is written into its contract, so it does not depend on that link. That is the case for paying for convexity.
   </p>
 
   <!-- DESK:START -->
@@ -519,53 +409,24 @@
   <div class="tl-desktool">🛠 On the desk: <a href="../../vix-vol-carry-backtest.html">VIX Vol-Carry Backtester</a> shows a short-volatility carry book's win rate next to its worst single day, the short-convexity profile from this lesson in real numbers.</div>
   <!-- DESK:END -->
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>For years, people who bought crash insurance felt silly, because nothing crashed. Then in March 2020 everything crashed at once, and the insurance paid out big. Some people had counted on gold to protect them instead, but when everyone needed cash fast they sold their gold too, so it fell just when they needed it. Insurance pays because of the contract you bought, not because things usually move in opposite directions.</p>
-  </div>
-
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>How practitioners actually use this</h2>
   <ul>
     <li>
-    <strong>Far out-of-the-money puts — the purest convexity, and the most expensive per unit.</strong>
-    Buying puts struck well below the current market level gives close to pure long convexity with
-    limited ongoing management, but the volatility skew (out-of-the-money puts typically trade at
-    elevated implied volatility relative to at-the-money options, reflecting the market's own demand for
-    crash protection) makes them structurally expensive on a per-unit-of-protection basis — you are
-    buying insurance in a market where everyone else also wants to buy it.
-    </li>
+    <strong>Far out-of-the-money puts: the purest convexity, at the highest price.</strong> They are simple to hold, but many investors want the same crash protection. That demand pushes up their implied volatility compared with at-the-money options, an effect called the volatility skew.
+  </li>
     <li>
-    <strong>Put spreads and collars — cheaper, but capped.</strong> A put spread (buying a put and
-    selling a further out-of-the-money put against it) reduces the net premium paid at the cost of
-    capping the payoff once the market falls past the second strike. A collar (selling an out-of-the-money
-    call to help finance the purchased put) can reduce the net cost to near zero — a "zero-cost collar" —
-    but gives up some or all upside participation in exchange. Both are ways of trading some convexity
-    away in exchange for a lower ongoing premium, a spectrum practitioners size deliberately rather than
-    defaulting to one extreme.
-    </li>
+    <strong>Put spreads and collars: cheaper, but capped.</strong> A put spread buys one put and sells another at a lower strike. It costs less, but the payoff stops growing once the market falls past the lower strike. A collar buys a put and sells a call to help pay for it. A "zero-cost collar" brings the net cost near zero, and gives up some or all of the gains above the call's strike.
+  </li>
   </ul>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Buying a far out-of-the-money put is like buying flood insurance in a town everybody already knows floods badly — because everyone wants the same policy, the insurer charges more for it than the raw odds alone would suggest. A put spread is like buying a cheaper policy that only pays out up to a certain amount of damage, not infinitely. A collar is like getting that insurance for nearly free by agreeing to give up some of your own upside if things go extremely well instead.</p>
-  </div>
 
   <ul>
     <li>
-    <strong>Volatility-linked hedges.</strong> Instruments whose value rises with volatility itself
-    (rather than only with a specific directional price move) can hedge a broader range of crisis
-    scenarios, because equity-market crashes have historically coincided with sharp volatility spikes —
-    a hedge that pays off from the volatility spike itself, not just the price move, adds a second,
-    partially distinct channel of protection on top of a directional put position.
-    </li>
+    <strong>Volatility-linked hedges.</strong> These gain when volatility itself rises. Stock crashes have historically come with volatility spikes, so they add a second, partly separate, source of protection.
+  </li>
     <li>
-    <strong>Sizing as a fixed budget, not a return-seeking allocation.</strong> The practitioners who run
-    these programs most consistently treat the hedge cost as a known, budgeted expense (analogous to an
-    insurance premium line item) rather than as a position whose cost needs to be "earned back" on some
-    schedule — which is the discipline the scenario above illustrates, and the discipline most likely to
-    break down under years of calm-market pressure to cut the budget.
-    </li>
+    <strong>A fixed budget.</strong> The funds that stick with this most consistently treat it as a known expense, like an insurance premium, and don't demand that it be earned back by some date.
+  </li>
   </ul>
 
   <div class="tl-box pitfall">
@@ -574,36 +435,17 @@
     <h3>Ways tail hedging gets misapplied</h3>
     <ul>
       <li>
-      <strong>Judging a tail hedge by its calm-period Sharpe ratio.</strong> A hedge designed to lose
-      money most of the time will, almost by definition, show a poor standalone Sharpe ratio over any
-      sample that doesn't include a crash. Evaluating it in isolation on that basis mistakes the intended
-      cost for a failure, and misses the point that the relevant metric is the <em>combined</em>
-      portfolio's behavior across the full range of outcomes, not the hedge leg's standalone track record.
-      </li>
+    <strong>Judging a hedge by its own Sharpe ratio in calm years.</strong> Something built to lose a little most of the time will look poor in any period without a crash. What matters is how the <em>combined</em> portfolio behaves, good years and bad.
+  </li>
       <li>
-      <strong>Cutting the hedge budget after a long calm stretch.</strong> As the scenario box above
-      illustrates, the single most common failure mode is abandoning or shrinking the hedge precisely
-      because several consecutive calm years made it look like a wasted expense — but a run of calm
-      years does not make the next crash any less likely, so the protection is removed for no reason
-      other than its recent cost, and the exact timing of any crash is never knowable in advance.
-      </li>
+    <strong>Cutting the hedge after a long calm stretch.</strong> This is the most common failure. Calm years do not make the next crash any less likely, and nobody knows its timing in advance.
+  </li>
       <li>
-      <strong>Confusing "short volatility" with "bad" and "long volatility" with "good."</strong>
-      Short-convexity strategies are not inherently wrong — many legitimate, well-understood strategies
-      (option-selling income strategies, certain carry trades) are short convexity by design and can be
-      run responsibly with appropriate sizing, stop-outs, and capital buffers. The point of this lesson
-      is not that short convexity should never be run, but that its true risk profile must be understood
-      and sized for honestly, not discovered for the first time during the one quarter it matters.
-      </li>
+    <strong>Thinking "short volatility" is bad and "long volatility" is good.</strong> Many legitimate strategies are short convexity and can be run responsibly with careful sizing, stops and spare capital. The point is to know the risk and size for it before the bad quarter, not during it.
+  </li>
       <li>
-      <strong>Overpaying for protection you're not actually buying.</strong> The volatility skew makes
-      far out-of-the-money puts disproportionately expensive relative to their statistical probability of
-      paying off under a "normal" distribution assumption — which is itself informative (the market is
-      pricing in fatter tails than a normal distribution implies) but also means a naive comparison of
-      "option premium vs. Black-Scholes-normal fair value" will make every tail hedge look overpriced by
-      construction; the correct comparison is against the actual fat-tailed return distribution, not a
-      normal one.
-      </li>
+    <strong>Comparing the price with a normal-curve "fair value".</strong> Measured against a normal distribution, every tail hedge looks overpriced. But real markets have more extreme days than that, and the high price partly reflects it. Compare the cost with the real, fat-tailed distribution.
+  </li>
     </ul>
   </div>
 
@@ -624,13 +466,27 @@
   <div class="tl-section-mark"><span>Section 05</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Convexity is curvature of payoff vs. the underlying.</strong> Positive convexity (Γ&gt;0) accelerates gains and caps losses; negative convexity (Γ&lt;0) caps gains and accelerates losses.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Short convexity: steady small gains, occasional large loss.</strong> "Picking up pennies in front of a steamroller" — the strategy's ordinary-time track record structurally hides its true tail risk.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Long convexity / tail hedges: small constant cost, large payoff exactly when needed.</strong> The worked example's calm-year drag (−1.5%/yr) versus crash-year payoff (+40%) shows the mechanism concretely.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>The cost is real and by design — not a bug to eliminate.</strong> A tail hedge that never costs anything in calm markets isn't providing real protection; the premium bleed is the whole mechanism.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>The multi-year compounding illustration is stylized, not empirical.</strong> Whether a specific hedge program's payoff justifies its cost over a specific real history depends entirely on the actual frequency and severity of crashes in that history — an empirical question this lesson does not claim to have answered.</span></div>
-    <!-- DESK:START --><div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>Nothing here is built or backtested in this repo.</strong> This lesson explains the mechanism and the honest tradeoff; it is not a validated tail-hedge overlay or a claim that any such overlay has edge.</span></div><!-- DESK:END -->
-    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>Gold is not a substitute for convexity<!-- DESK:START --> (<code>fear-gold</code>, UNDERPOWERED)<!-- DESK:END -->.</strong><!-- DESK:START --> The desk's re-run (2026-11-28) found no fear bid in gold after VIX spikes, and could not rule one out.<!-- DESK:END --> In March 2020 gold and even Treasuries fell for a time in the dash for cash, while long puts paid on both price and volatility.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Convexity is the bend in your payoff.</strong> With Γ&gt;0, gains speed up as the market moves your way and losses are limited. With Γ&lt;0, gains are limited and losses speed up.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Short convexity: steady small gains, an occasional huge loss.</strong> A calm-period track record hides the real risk.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Long convexity: a small steady cost, a large payoff in a crash.</strong> In the example, −1.5% a year against +40% in the crash year.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>The cost is part of the design.</strong> The yearly bleed is what you pay for the protection.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>The five-year example is made up.</strong> Whether a real hedge pays for itself depends on how often crashes come and how bad they are. This lesson does not answer that.</span>
+  </div>
+    <!-- DESK:START --><div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>Nothing here is built or backtested in this repo.</strong> It explains the mechanism and the trade-off, not a tail hedge with a proven edge.</span>
+  </div><!-- DESK:END -->
+    <div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>Gold is not a substitute for convexity<!-- DESK:START --> (<code>fear-gold</code>, UNDERPOWERED)<!-- DESK:END -->.</strong><!-- DESK:START --> The desk's re-run (2026-11-28) found no fear bid in gold after VIX spikes, and could not rule one out.<!-- DESK:END --> In March 2020 gold and even Treasuries fell for a time, while long puts gained from both price and volatility.</span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 06</span></div>
@@ -638,74 +494,55 @@
   <details class="tl-quiz">
     <summary>Q1. In your own words, what does it mean for a portfolio to be "short convexity," and how does that differ from simply having a negative expected return?</summary>
     <div class="tl-answer">
-    Short convexity describes the <em>shape</em> of the payoff, not its average level — it means losses
-    accelerate (grow faster than linearly) as the underlying moves further against the position, while
-    gains near the center are small and steady. A short-convexity strategy can easily have a strongly
-    <em>positive</em> average/expected return over most historical samples (the steady small gains are
-    real and frequent) — the defining feature isn't the sign of the average return, it's that the tail
-    outcome is disproportionately larger than the ordinary-time outcomes would suggest.
-    </div>
+    It describes the <em>shape</em> of the payoff, not its average. Losses speed up as the market moves against you, while gains are small and steady. Such a strategy can easily show a <em>positive</em> average return over most periods. The danger is that its bad outcome is far larger than its normal results suggest.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. Why is a far out-of-the-money put considered close to "pure" convexity, and why does the volatility skew make it structurally expensive?</summary>
     <div class="tl-answer">
-    A far out-of-the-money put has almost no linear (delta) exposure near the current price — its value
-    only moves meaningfully once the underlying falls a long way, which is exactly the curvature
-    (accelerating payoff far from the center) that defines positive convexity. The volatility skew refers
-    to out-of-the-money puts trading at higher implied volatility than at-the-money options, reflecting
-    that many market participants want the same crash protection — high demand for the same insurance
-    pushes its price up disproportionately relative to what a flat-volatility model would suggest.
-    </div>
+    Near today's price its value barely moves. It only comes alive once the market has fallen a long way, and then it gains faster and faster, which is exactly what convexity means. It is expensive because many investors want the same crash protection. That demand pushes its implied volatility above that of at-the-money options, which is the skew.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. In the worked example, why does the short-convexity overlay look best in the calm year but worst in the crash year?</summary>
     <div class="tl-answer">
-    The short-convexity overlay collects an extra +3% premium in the calm year because the sold puts
-    expire worthless (pure income, no offsetting cost), making it outperform in that year. But the same
-    structural feature that generates that income — being short convexity — means that in the crash year
-    the sold puts are deep in the money and losses accelerate, adding an extra −25% loss on top of the
-    underlying's own −35% decline, producing the worst outcome of the three strategies (−60%) in exactly
-    the scenario that matters most.
-    </div>
+    In the calm year the puts it sold expire worthless, so it keeps the extra +3%. In the crash year the same puts are deep in the money and cost an extra 25% on top of the index's −35%, for −60%. The feature that earns the income is the one that causes the loss.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. What is a "zero-cost collar," and what does it give up in exchange for eliminating the net premium?</summary>
     <div class="tl-answer">
-    A zero-cost collar buys a downside put and simultaneously sells an upside call, sized so the premium
-    received from selling the call roughly offsets the premium paid for the put, making the net cost near
-    zero. In exchange, it caps the position's upside participation at the sold call's strike — you give up
-    some or all of the gains beyond that level in order to fund the downside protection without an
-    out-of-pocket premium.
-    </div>
+    You buy a put for protection and sell a call, choosing strikes so that the money from the call roughly pays for the put. In return you give up some or all of the gains above the call's strike.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. Why is judging a standing tail-hedge program by its own standalone Sharpe ratio over a calm multi-year period a mistake?</summary>
     <div class="tl-answer">
-    A hedge designed to lose a small, steady amount most of the time will, almost by definition, post a
-    poor standalone Sharpe ratio over any period that hasn't included the crash it's meant to protect
-    against — that poor Sharpe is the intended cost showing up as designed, not evidence the hedge has
-    failed. The relevant question is how the <em>combined</em> portfolio (hedge plus the rest of the
-    book) behaves across the full range of outcomes, including the tail, not how the hedge leg looks in
-    isolation during ordinary markets.
-    </div>
+    It is built to lose a little most of the time, so it will look poor in any period without the crash it is there for. That is the planned cost, not a failure. The right test is how the <em>combined</em> portfolio does across all outcomes, crashes included.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q6. What is the single most common real-world failure mode for a tail-hedge program, according to this lesson?</summary>
     <div class="tl-answer">
-    Cutting or shrinking the hedge budget after a long stretch of calm markets, precisely because the
-    hedge has looked like a wasted, underperforming expense during that stretch — even though calm years
-    do not make the next crash any less likely. That removes the protection for no reason other than its
-    recent cost, at a time no one can know is safe, before the kind of event the hedge exists for.
-    </div>
+    Cutting or shrinking the hedge after a long calm stretch because it has looked like wasted money. Calm years do not make the next crash any less likely, so the protection goes just because of its recent cost.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Mark Spitznagel, <em>Safe Haven: Investing for Financial Storms</em>, Wiley, 2021 — a practitioner's framework for tail-hedge budgeting and the cost-of-carry discipline described in this lesson's scenario box.</li>
-    <li>Nassim Nicholas Taleb, <em>Antifragile: Things That Gain from Disorder</em>, Random House, 2012 — the broader convexity/fragility framing this lesson borrows language from; background context on the concept, not a claim that any specific application has edge.</li>
-    <li>John C. Hull, <em>Options, Futures, and Other Derivatives</em>, Pearson — the standard reference for the mechanics of put spreads, collars, and the volatility skew referenced in this lesson.</li>
-    <li>See also <a href="gamma-exposure-dealer-hedging.html">Gamma Exposure &amp; Dealer Hedging Flows</a> and <a href="theta-decay.html">Theta Decay</a> for the option-Greeks mechanics underlying the convexity and premium-bleed concepts used here.</li>
+    <li>
+    Mark Spitznagel, <em>Safe Haven: Investing for Financial Storms</em>, Wiley, 2021: a practitioner on budgeting for tail hedges.
+  </li>
+    <li>
+    Nassim Nicholas Taleb, <em>Antifragile: Things That Gain from Disorder</em>, Random House, 2012: the wider idea of convexity and fragility; background, not evidence of an edge.
+  </li>
+    <li>
+    John C. Hull, <em>Options, Futures, and Other Derivatives</em>, Pearson: put spreads, collars and the volatility skew.
+  </li>
+    <li>
+    See also <a href="gamma-exposure-dealer-hedging.html">Gamma Exposure &amp; Dealer Hedging Flows</a> and <a href="theta-decay.html">Theta Decay</a> for the option Greeks used here.
+  </li>
   </ul>
   </details>
 

@@ -38,7 +38,9 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">From Analysis to Action · Lesson 6 of 8</div>
   <h1 class="tl-title">Scoring Your Own Calls</h1>
-  <p class="tl-dek">"I'm usually right" is a feeling. "My 70% calls come true 55% of the time" is a measurement you can size from. This lesson turns a decision journal into a score: calibration, the Brier score and its three parts, and a reliability chart you fill in yourself.</p>
+  <p class="tl-dek">
+    "I'm usually right" is a feeling. "My 70% calls come true 55% of the time" is a measurement you can size from. This lesson turns a decision journal into a score.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT — explained here; desk verdicts quoted where tested</span>
     <span>~22 min read</span>
@@ -58,12 +60,24 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li><strong>Calibrated means your 70% calls come true about 70% of the time.</strong> Group your calls by the confidence you wrote down and compare with what happened — that is a reliability diagram.</li>
-      <li><strong>The Brier score</strong> \(\frac{1}{N}\sum (f_i - o_i)^2\) grades probability calls: 0 is perfect, always saying 50% scores 0.25, and always quoting the base rate \(\bar o\) scores \(\bar o(1-\bar o)\). That last one is the bar to beat.</li>
-      <li><strong>It splits into three parts:</strong> Brier = reliability (how far your stated numbers are from your hit rates) − resolution (how much your calls separate outcomes from the base rate) + uncertainty (how hard the questions were).</li>
-      <li><strong>Worked example:</strong> 40 calls at an average stated 66.5% came true 55% of the time. Brier 0.2775 against a base-rate score of 0.2475 — worse than saying "55%" every time. The high-confidence calls are 2.4 standard errors short.</li>
-      <li><strong>Why it matters for money:</strong> sizing off your stated 66.5% at even odds gives a Kelly fraction of 33%; your record supports 10%. Uncalibrated confidence is over-betting.</li>
-      <li><strong>The desk's record:</strong> a conviction score that was never scored turned out <em>anti</em>-predictive; and a 54.1% hit rate that looked like an edge matched a 54.1% base rate exactly — zero resolution.</li>
+      <li>
+    <strong>Calibrated means your 70% calls come true about 70% of the time.</strong> Group your calls by the confidence you wrote down and compare with what happened. Plotted, that is a reliability diagram.
+  </li>
+      <li>
+    <strong>The Brier score</strong> \(\frac{1}{N}\sum (f_i - o_i)^2\) grades probability calls. 0 is perfect and always saying 50% scores 0.25. The bar to beat is \(\bar o(1-\bar o)\), the score for quoting your base rate \(\bar o\) every time.
+  </li>
+      <li>
+    <strong>It splits into three parts:</strong> reliability (how far your numbers are from your hit rates) − resolution (how well your calls tell outcomes apart) + uncertainty (how hard the questions were).
+  </li>
+      <li>
+    <strong>Worked example:</strong> 40 calls at an average stated 66.5% came true 55% of the time. Brier 0.2775, against 0.2475 for saying "55%" every time.
+  </li>
+      <li>
+    <strong>Why it matters for money:</strong> at even odds, a stated 66.5% gives a Kelly fraction of 33%. Your record supports 10%. Too much confidence is over-betting.
+  </li>
+      <li>
+    <strong>The desk's record:</strong> a conviction score that was never scored turned out <em>anti</em>-predictive. A 54.1% hit rate that looked like an edge matched a 54.1% base rate exactly.
+  </li>
     </ul>
   </div>
 
@@ -138,19 +152,10 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    <a href="process-vs-outcome-decision-journals.html">Judge the Decision, Not the Result</a> asked
-    you to write a confidence on every journal entry before the outcome is known. This lesson is
-    what you do with those numbers once a few dozen outcomes are in. Without scoring, a journal is a
-    diary. With scoring, it answers the one question every other step depends on: when you say
-    70%, is it really 70%?
+    <a href="process-vs-outcome-decision-journals.html">Judge the Decision, Not the Result</a> asked you to write a confidence on every journal entry before the outcome is known. This lesson uses those numbers once a few dozen outcomes are in. When you say 70%, is it really 70%?
   </p>
   <p>
-    Everything downstream uses that number. <a href="action-expected-value.html">Expected value</a>
-    multiplies by it. <a href="kelly-criterion.html">Kelly sizing</a> is built from it.
-    <a href="action-combining-signals.html">Combining signals</a> produces it. If it is
-    systematically too high — and for most people it is, as
-    <a href="overconfidence-overtrading.html">Overconfidence and Overtrading</a> showed — every one
-    of those steps is quietly wrong in the same direction.
+    Everything after it uses that number: <a href="action-expected-value.html">expected value</a>, <a href="kelly-criterion.html">Kelly sizing</a> and <a href="action-combining-signals.html">combining signals</a>. For most people it is too high, as <a href="overconfidence-overtrading.html">Overconfidence and Overtrading</a> showed. Then every one of those steps is wrong in the same direction.
   </p>
 
   <div class="tl-box intuition">
@@ -158,26 +163,23 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>A weather forecaster's homework</h3>
     <p>
-      A forecaster says "70% chance of rain" on many different days. You cannot grade any one of
-      those days: rain does not prove her right and sunshine does not prove her wrong. But collect
-      every day she said 70%, and count. If it rained on about seven in ten of them, her 70% means
-      70%. If it rained on half of them, her 70% is really 50% with extra confidence painted on.
-    </p>
+    A forecaster says "70% chance of rain" on many days. No single day can prove her right or wrong. But collect every day she said 70% and count. If it rained on about seven in ten, her 70% means 70%. If it rained on half, her 70% is really 50%.
+  </p>
     <p style="margin-bottom:0">
-      Do the same for her 30% days, her 90% days and so on, and you get a report card for her
-      <em>numbers</em>, not her luck. There is a second question too: does she ever say anything
-      other than the usual? A forecaster who says "30%" every day in a town where it rains 30% of
-      days is perfectly calibrated and completely useless. Good forecasting is calibrated
-      <em>and</em> willing to say 10% or 90% when the evidence is there.
-    </p>
+    There is a second question: does she ever say anything other than the usual? If it rains on 30% of days and she says "30%" every day, she is perfectly calibrated and completely useless. Good forecasting is calibrated <em>and</em> willing to say 10% or 90% when the evidence is there.
+  </p>
   </div>
 
   <div class="tl-origin">
     <div class="tl-origin-label">How it reached trading</div>
     <h3>A way to grade a call that said "70%"</h3>
     <div class="tl-origin-who">Brier score and calibration · onto trading desks through forecasting tournaments and probability-output models, 2000s–2010s</div>
-    <p>Traders have always been told to keep a journal, and the journal has always had the same flaw: a call that said "probably" cannot be marked right or wrong from one outcome. So it was graded by outcome — the error the previous lessons warned about — or not at all. What a desk lacked was a score for a <em>probability</em> that rewards honesty and punishes overconfidence over many calls.</p>
-    <p>The score existed already. Glenn Brier proposed it in 1950 to grade weather forecasts, and Allan Murphy showed in 1973 how it splits into reliability, resolution and uncertainty. It reached judgement-driven finance through forecasting research: Philip Tetlock's studies of expert prediction (2005) and the Good Judgment Project's results in a US intelligence forecasting tournament (from 2011), both scored with Brier, made "keep score in probabilities" a standard discipline for macro and discretionary analysts. On the systematic side, models that output a probability of an up move or a range expansion are checked with the same reliability diagram and Brier skill score.</p>
+    <p>
+    Traders are told to keep a journal, but a call that said "probably" cannot be marked right or wrong from one outcome. Desks lacked a score for a <em>probability</em> that rewards honesty and punishes overconfidence over many calls.
+  </p>
+    <p>
+    The score already existed. Glenn Brier proposed it in 1950 to grade weather forecasts, and Allan Murphy split it into three parts in 1973. Philip Tetlock's studies of expert prediction (2005) and the Good Judgment Project (from 2011) used it and brought the habit to macro and discretionary analysts. Models that output a probability are checked the same way.
+  </p>
     <div class="tl-role">
       <div class="tl-role-stages">
         <span class="tl-role-stage">Data</span><span class="tl-role-stage">Model</span><span class="tl-role-stage">Signal</span><span class="tl-role-stage on">Test</span><span class="tl-role-stage on">Size &amp; risk</span><span class="tl-role-stage">Execute</span>
@@ -219,77 +221,40 @@
 
   <h3>1. Write calls that can be scored</h3>
   <p>
-    A scorable call has four parts: a <strong>yes/no event</strong> ("EUR/USD trades above 1.0920"),
-    a <strong>deadline</strong> ("within 5 sessions"), a <strong>probability</strong> \(f\) written
-    before the outcome, and a rule for what counts as the event happening that leaves no room for
-    argument afterwards. "Bullish euro" cannot be scored. "62% that EUR/USD closes Friday above
-    today's close" can.
+    A scorable call has a <strong>yes/no event</strong> ("EUR/USD trades above 1.0920"), a <strong>deadline</strong> ("within 5 sessions"), a <strong>probability</strong> \(f\) written before the outcome, and a clear rule for what counts. "Bullish euro" cannot be scored. "62% that EUR/USD closes Friday above today's close" can.
   </p>
   <p>
-    Phrase each call as the thing you think more likely, so \(f\) runs from 50% to 100%, and round
-    to the nearest 10%. Rounding is not laziness: it puts your calls into a handful of
-    <strong>buckets</strong> (50%, 60%, 70%, 80%, 90%), and buckets are what make calibration
-    measurable. Never write 100%; one wrong call at 100% is an infinitely bad log score and a very
-    bad Brier score.
+    Phrase each call as the side you think more likely, so \(f\) runs from 50% up, and round to the nearest 10%. That puts your calls into <strong>buckets</strong> (50%, 60%, 70%, 80%, 90%), which is what makes calibration measurable. Never write 100%: being wrong once at 100% is an infinitely bad log score and a very bad Brier score.
   </p>
 
   <h3>2. Calibration and the reliability diagram</h3>
   <p>
-    For each bucket \(k\), count the calls \(n_k\) and the ones that came true \(h_k\). The
-    observed frequency is \(\bar o_k = h_k/n_k\). You are calibrated if \(\bar o_k \approx f_k\) in
-    every bucket. Plot \(\bar o_k\) against \(f_k\): calibrated points sit on the diagonal, points
-    <em>below</em> it are overconfidence (said 80%, happened 60%), points above it underconfidence.
+    In bucket \(k\), count the calls \(n_k\) and the ones that came true \(h_k\). The hit rate is \(\bar o_k = h_k/n_k\). You are calibrated if \(\bar o_k \approx f_k\) in every bucket. Plot one against the other: calibrated points sit on the diagonal. Points <em>below</em> it are overconfident (said 80%, happened 60%), and points above it underconfident.
   </p>
   <p>
-    How close is close enough? If you really are calibrated at \(f_k\), the hit count in a bucket is
-    binomial, so the observed frequency has standard error \(\sqrt{f_k(1-f_k)/n_k}\). Ten calls at
-    70% give a standard error of 14.5 percentage points: anything from about 42% to 98% is
-    consistent with being calibrated. <strong>Calibration needs many calls</strong>, and a bucket
-    with five calls in it is a rumour.
+    How close is close enough? If you really are calibrated, luck alone moves a bucket's hit rate by a standard error of \(\sqrt{f_k(1-f_k)/n_k}\). Ten calls at 70% give 14.5 percentage points, so anything from about 42% to 98% is consistent with being calibrated. <strong>Calibration needs many calls.</strong>
   </p>
   <p>
-    A stronger test pools buckets. If you are calibrated, the total hits should be close to the sum
-    of your stated probabilities:
+    A stronger test pools the buckets. If you are calibrated, your total hits \(\sum o_i\) should be close to the sum of your stated probabilities \(\sum f_i\). Divide the gap by its standard error. A \(z\) below about −2 means you are overconfident beyond reasonable luck:
   </p>
   <div class="tl-math">
     \[ z = \frac{\sum_i o_i - \sum_i f_i}{\sqrt{\sum_i f_i(1-f_i)}} \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>Σ oᵢ</code><span>how many of the calls came true</span></div>
-    <div class="tl-eq-chip c2"><code>Σ fᵢ</code><span>how many you said would — the sum of your probabilities</span></div>
-    <div class="tl-eq-chip c3"><code>Σ fᵢ(1−fᵢ)</code><span>the variance of the hit count if your numbers were honest</span></div>
-    <div class="tl-eq-chip c4"><code>z</code><span>below about −2: you are overconfident, beyond reasonable luck</span></div>
-  </div>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>If you say "I'm pretty sure" ten times and you're right only five times, then "pretty sure" really means "50-50" when you say it. Counting lets you find out what your own words mean.</p>
+    <p>
+    If you say "I'm pretty sure" ten times and you're right only five times, then "pretty sure" means "50-50" when you say it. Counting tells you what your own words mean.
+  </p>
   </div>
 
   <h3>3. The Brier score</h3>
-  <div class="tl-math">
-    \[ \text{BS} = \frac{1}{N}\sum_{i=1}^{N} (f_i - o_i)^2 \]
-  </div>
-  <div class="tl-formula-parts">
-    <div class="tl-fp blue"><div class="tl-fp-term">fᵢ</div><div class="tl-fp-name">What you said</div><div class="tl-fp-desc">The probability written before the outcome</div></div>
-    <div class="tl-fp amber"><div class="tl-fp-term">oᵢ</div><div class="tl-fp-name">What happened</div><div class="tl-fp-desc">1 if the event happened, 0 if not</div></div>
-    <div class="tl-fp purple"><div class="tl-fp-term">BS</div><div class="tl-fp-name">The score</div><div class="tl-fp-desc">Average squared miss: 0 is perfect, lower is better</div></div>
-  </div>
+
   <p>
-    A 70% call that comes true costs \((0.7-1)^2 = 0.09\); one that fails costs \(0.7^2 = 0.49\).
-    Confident misses hurt far more than timid hits help. Two benchmarks matter. Saying 50% on
-    everything scores exactly 0.25. Saying the <strong>base rate</strong> \(\bar o\) — the overall
-    fraction of your calls that come true — on everything scores \(\bar o(1-\bar o)\). That second
-    benchmark is the honest one: it is what you would get with no skill at telling one call from
-    another. The <strong>Brier skill score</strong> measures you against it:
-    \(\text{BSS} = 1 - \text{BS}/(\bar o(1-\bar o))\). Positive means you add something; negative
-    means quoting the base rate every time would have done better.
+    The Brier score is the first line of the build-up: the average squared miss, where \(o_i\) is 1 if the event happened and 0 if not. Confident misses hurt far more than timid hits help. Always saying 50% scores 0.25. Always saying your <strong>base rate</strong> \(\bar o\), the share of all your calls that come true, scores \(\bar o(1-\bar o)\), which is what you get with no skill at telling one call from another. The <strong>Brier skill score</strong> measures you against that: \(\text{BSS} = 1 - \text{BS}/(\bar o(1-\bar o))\). Negative means quoting the base rate would have done better.
   </p>
   <p>
-    The Brier score is <strong>proper</strong>: if your true chance of being right is \(p\), your
-    expected score \(p(1-f)^2 + (1-p)f^2\) is lowest when you write \(f = p\). The penalty for
-    writing anything else is exactly \((f-p)^2\). You cannot game it by shading your numbers; the
-    best strategy is honesty.
+    The score is <strong>proper</strong>, which means honesty is the best strategy. If your true chance of being right is \(p\), your expected score is lowest when you write \(f = p\). Writing anything else costs exactly \((f-p)^2\).
   </p>
 
   <div class="tl-chart interactive">
@@ -308,43 +273,22 @@
       </div>
     </div>
     <div class="tl-readout" id="pr-readout"></div>
-    <div class="tl-chart-caption">Expected Brier \(= p(1-f)^2 + (1-p)f^2\), lowest at \(f = p\). The extra cost of writing \(f\) instead of the truth is \((f-p)^2\) per call — this is the "reliability" part of the score below.</div>
+    <div class="tl-chart-caption">
+    Expected Brier \(= p(1-f)^2 + (1-p)f^2\), lowest at \(f = p\). The extra cost of writing something else is \((f-p)^2\) per call. That is the "reliability" part below.
+  </div>
   </div>
 
   <h3>4. Three parts: reliability, resolution, uncertainty</h3>
   <p>
-    When calls are grouped into buckets that each use one probability, the Brier score splits
-    exactly into three parts (Murphy, 1973):
-  </p>
-  <div class="tl-math">
-    \[ \text{BS} = \underbrace{\frac{1}{N}\sum_k n_k (f_k - \bar o_k)^2}_{\text{reliability}} \;-\; \underbrace{\frac{1}{N}\sum_k n_k (\bar o_k - \bar o)^2}_{\text{resolution}} \;+\; \underbrace{\bar o\,(1-\bar o)}_{\text{uncertainty}} \]
-  </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>reliability</code><span>how far each bucket's stated number is from its hit rate — want small; it is the calibration error</span></div>
-    <div class="tl-eq-chip c2"><code>resolution</code><span>how much your buckets' hit rates differ from the overall rate — want big; it is discrimination</span></div>
-    <div class="tl-eq-chip c3"><code>uncertainty</code><span>how hard the questions were; depends only on the outcomes, not on you</span></div>
-  </div>
-  <p>
-    The decomposition tells you <em>what kind</em> of bad you are. High reliability error with
-    decent resolution: your ranking is useful but your numbers are inflated — fix it by mapping
-    stated to observed. Low resolution: your 80% calls do no better than your 60% calls — your
-    confidence carries no information and should not drive size, however well calibrated it looks.
-    Since the base-rate forecaster scores exactly the uncertainty term, you beat it only when
-    resolution exceeds the reliability error.
+    When each bucket uses one probability, the score splits exactly into three parts (Murphy, 1973), as in the build-up. <strong>Reliability</strong> is your calibration error, so you want it small. <strong>Resolution</strong> is how much the buckets' hit rates differ from your overall rate, so you want it big. <strong>Uncertainty</strong> depends only on the outcomes.
   </p>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Two ways to be a bad guesser: saying "super sure" when you're only a bit sure, and saying "a bit sure" about everything so your guesses never tell anyone anything. The score catches both.</p>
-  </div>
+  <p>
+    The split tells you <em>what kind</em> of problem you have. If the reliability error is high but resolution is decent, your ranking is useful and your numbers are inflated, so correct the numbers. If resolution is low, your 80% calls do no better than your 60% calls, and your confidence should not drive size. You beat the base rate only when resolution is bigger than the reliability error.
+  </p>
 
   <p>
-    A last alternative is the <strong>log score</strong>, \(-\ln f\) if right and \(-\ln(1-f)\) if
-    wrong, introduced by I. J. Good in 1952. It is also proper and punishes confident misses much
-    harder: a wrong 99% call costs 4.6 against 0.69 for a wrong 50% call. It connects to the
-    information measures in <a href="entropy-kl-mutual-information.html">Entropy &amp; KL
-    Divergence</a>. Brier is the friendlier choice for a personal journal because one bad call
-    cannot dominate it.
+    The <strong>log score</strong> (I. J. Good, 1952) is an alternative: \(-\ln f\) if right and \(-\ln(1-f)\) if wrong. It is also proper but much harsher: a wrong 99% call costs 4.6, against 0.69 for a wrong 50% call. It connects to <a href="entropy-kl-mutual-information.html">Entropy &amp; KL Divergence</a>. Brier suits a personal journal better, because one bad call cannot dominate it.
   </p>
 
   <div class="tl-symbols"><table>
@@ -369,7 +313,9 @@
     <div class="tl-icon-badge purple">🧮</div>
     <div class="tl-box-label">Worked example</div>
     <h3>40 calls on FX, gold and indices, January to March</h3>
-    <p>Every call was written with a probability and a deadline before the trade. The quarter's tally:</p>
+    <p>
+    Every call had a probability and a deadline, written before the trade. The tally:
+  </p>
     <div class="cb-scroll">
     <table class="cb-table">
       <tr><th>Said</th><th>Calls n</th><th>Came true h</th><th>Hit rate</th><th>Σ(f − o)²</th></tr>
@@ -384,7 +330,9 @@
     <div class="tl-steps">
       <div class="tl-step"><div class="tl-step-num">1</div><div class="tl-step-body">
         <h4>Brier score and the benchmark</h4>
-        <p>\(\text{BS} = 11.10/40 = 0.2775\). Base rate \(\bar o = 22/40 = 0.55\), so quoting 55% on every call would have scored \(0.55 \times 0.45 = 0.2475\). Skill: \(1 - 0.2775/0.2475 = -12.1\%\). Worse than the base rate — and worse than saying 50% on everything (0.25).</p>
+        <p>
+    \(\text{BS} = 11.10/40 = 0.2775\). The base rate is \(\bar o = 22/40 = 0.55\), so quoting 55% on every call scores \(0.55 \times 0.45 = 0.2475\). Skill: \(1 - 0.2775/0.2475 = -12.1\%\). That is worse than the base rate, and worse than saying 50% on everything (0.25).
+  </p>
       </div></div>
       <div class="tl-step"><div class="tl-step-num">2</div><div class="tl-step-body">
         <h4>Reliability (calibration error)</h4>
@@ -393,19 +341,27 @@
       <div class="tl-step"><div class="tl-step-num">3</div><div class="tl-step-body">
         <h4>Resolution (discrimination)</h4>
         <p>\(\frac{1}{40}[8(0.05)^2 + 12(0.0333)^2 + 10(0.05)^2 + 6(0.05)^2 + 4(0.05)^2] = \frac{1}{40}[0.02 + 0.0133 + 0.025 + 0.015 + 0.01] = 0.0833/40 = 0.0021\).</p>
-        <p>Check: \(0.0321 - 0.0021 + 0.2475 = 0.2775\) ✓. Resolution is tiny: the 90% calls did no better than the 50% calls.</p>
+        <p>
+    Check: \(0.0321 - 0.0021 + 0.2475 = 0.2775\) ✓. Resolution is tiny: the 90% calls did no better than the 50% calls.
+  </p>
       </div></div>
       <div class="tl-step"><div class="tl-step-num">4</div><div class="tl-step-body">
         <h4>Is it more than bad luck?</h4>
-        <p>All 40 calls: expected hits \(\sum f = 26.6\), variance \(\sum f(1-f) = 8.30\), so \(z = (22 - 26.6)/2.88 = -1.60\) — suggestive, not conclusive. The 70–90% calls pooled: expected 15.4, observed 11, variance 3.42, \(z = -4.4/1.85 = -2.38\). The high-confidence calls are overconfident beyond reasonable luck.</p>
+        <p>
+    All 40 calls: expected hits \(\sum f = 26.6\), variance \(\sum f(1-f) = 8.30\), so \(z = (22 - 26.6)/2.88 = -1.60\). That is suggestive, not conclusive. The 70–90% calls pooled: expected 15.4, observed 11, variance 3.42, \(z = -4.4/1.85 = -2.38\). Those are overconfident beyond reasonable luck.
+  </p>
       </div></div>
       <div class="tl-step"><div class="tl-step-num">5</div><div class="tl-step-body">
         <h4>What it costs in size</h4>
-        <p>At even payoff (\(b = 1\)), Kelly is \(f^{*} = 2p - 1\). Sizing off the average stated 66.5% gives 33%; the record's 55% gives 10%. Betting 3.3× Kelly is past the point where, as <a href="drawdowns-risk-of-ruin.html">Drawdowns and Risk of Ruin</a> showed, growth turns negative.</p>
+        <p>
+    At even payoff (\(b = 1\)), Kelly is \(f^{*} = 2p - 1\). The stated 66.5% gives 33%; the record's 55% gives 10%. Betting 3.3× Kelly is past the point where growth turns negative (see <a href="drawdowns-risk-of-ruin.html">Drawdowns and Risk of Ruin</a>).
+  </p>
       </div></div>
       <div class="tl-step"><div class="tl-step-num">6</div><div class="tl-step-body">
         <h4>The output: a correction table and a rule</h4>
-        <p>For next quarter, replace each stated number with the bucket's hit rate shrunk toward the 55% base rate by 10 pseudo-calls, \((h_k + 10\,\bar o)/(n_k + 10)\): 50% → 52.8%, 60% → 56.8%, 70% → 57.5%, 80% → 53.1%, 90% → 53.6%. And the rule: <strong>"Until my 80–90% calls beat my 60% calls, they get the same size."</strong></p>
+        <p>
+    For next quarter, replace each stated number with the bucket's hit rate, pulled towards the 55% base rate as if by 10 extra calls, \((h_k + 10\,\bar o)/(n_k + 10)\): 50% → 52.8%, 60% → 56.8%, 70% → 57.5%, 80% → 53.1%, 90% → 53.6%. And the rule: <strong>"Until my 80–90% calls beat my 60% calls, they get the same size."</strong>
+  </p>
       </div></div>
     </div>
   </div>
@@ -429,7 +385,9 @@
 
   <div class="tl-chart interactive" id="cb-tool">
     <div class="tl-chart-label">Calibration scorer — enter your own calls</div>
-    <p class="tl-hint" style="font-style:normal;font-size:12px;margin:0 0 4px">Phrase every call as the side you think likelier, round its probability to the nearest 10%, and log the outcome with ✓ or ✗ — or type the totals. It starts with the worked example; press Clear to use your own. Your tally is kept in this browser only.</p>
+    <p class="tl-hint" style="font-style:normal;font-size:12px;margin:0 0 4px">
+    Phrase every call as the side you think likelier, round to the nearest 10%, and log it with ✓ or ✗, or type the totals. It starts with the worked example; press Clear to use your own. Your tally is kept in this browser only.
+  </p>
     <div class="tl-predict" data-answer="-12.1" data-tol="3" data-unit="%">
       <div class="tl-predict-q"><strong>Predict first.</strong> With the worked example loaded (40 calls, 22 came true), what will the "skill vs base rate" tile show? Positive means you beat quoting 55% on every call. Lock in a guess, then press "Load the worked example" below and read the third tile.</div>
       <div class="tl-predict-reveal"><p><strong>−12.1%.</strong> The Brier score is 11.10 / 40 = 0.2775. Quoting the 55% base rate every time scores 0.55 × 0.45 = 0.2475. Skill is 1 − 0.2775 / 0.2475 = −12.1%: the record loses to the plain benchmark. Now set the calls on the 80% and 90% rows to 0. Skill climbs to about −0.7%, so almost all the damage came from those ten high-confidence calls.</p></div>
@@ -451,7 +409,9 @@
     <div class="tl-stat-row" id="cb-stats"></div>
     <div class="tl-readout" id="cb-readout"></div>
     <div class="cb-scroll"><table class="cb-table" id="cb-table"></table></div>
-    <div class="tl-chart-caption">Brier score, Murphy decomposition and the pooled z-test computed exactly from your tally. The band is \(f \pm 1.96\sqrt{f(1-f)/n}\) — a rough guide when a bucket has few calls. "Use next time" is the bucket's hit rate shrunk toward your base rate by 10 pseudo-calls.</div>
+    <div class="tl-chart-caption">
+    Everything is computed exactly from your tally. The band is \(f \pm 1.96\sqrt{f(1-f)/n}\), a rough guide when a bucket has few calls. "Use next time" is the corrected number from step 6 above.
+  </div>
   </div>
 
   <div class="tl-box scenario">
@@ -465,15 +425,21 @@
       </div></div>
       <div class="tl-step"><div class="tl-step-num">2</div><div class="tl-step-body">
         <h4>After: one mark</h4>
-        <p>At the deadline, ✓ or ✗ by the rule — not by whether the trade made money. A stopped-out trade can still be a ✓ call.</p>
+        <p>
+    At the deadline, ✓ or ✗ by the rule, not by whether the trade made money. A stopped-out trade can still be a ✓ call.
+  </p>
       </div></div>
       <div class="tl-step"><div class="tl-step-num">3</div><div class="tl-step-body">
         <h4>Every quarter (or every 40 calls)</h4>
-        <p>Brier score, base-rate score, skill. Reliability diagram. Pooled \(z\) for the 70%+ calls. Reliability vs resolution: is the problem inflated numbers, or numbers that don't separate anything?</p>
+        <p>
+    Brier score, base-rate score, skill, reliability diagram, and pooled \(z\) for the 70%+ calls. Are your numbers inflated, or do they not separate anything?
+  </p>
       </div></div>
       <div class="tl-step"><div class="tl-step-num">4</div><div class="tl-step-body">
         <h4>Act on it</h4>
-        <p>Write the correction table. Size from the corrected numbers, not the felt ones. If resolution is near zero, size every call the same until it isn't.</p>
+        <p>
+    Write the correction table and size from it, not from what you felt. If resolution is near zero, size every call the same until it isn't.
+  </p>
       </div></div>
     </div>
   </div>
@@ -503,41 +469,22 @@
     <div class="tl-story-label">It actually happened</div>
     <h3>The weather forecasters who mean what they say</h3>
     <p>
-      Probability forecasting grew up in meteorology, and so did the habit of scoring it. Glenn Brier
-      was a meteorologist at the US Weather Bureau when he proposed his score in 1950. In the 1970s
-      Allan Murphy and Robert Winkler examined the probability-of-precipitation forecasts issued by US
-      National Weather Service forecasters and found them remarkably well calibrated: across the
-      range of stated probabilities, it rained on close to the stated fraction of days.
-    </p>
+    Glenn Brier was a meteorologist at the US Weather Bureau when he proposed his score in 1950. In the 1970s Allan Murphy and Robert Winkler examined the rain forecasts of US National Weather Service forecasters and found them remarkably well calibrated: it rained on close to the stated fraction of days.
+  </p>
     <p style="margin-bottom:0">
-      Part of the reason is that weather forecasters get exactly what this lesson asks for — many
-      similar calls, quick and unambiguous outcomes, and a score kept on every one. The contrast is
-      instructive. Nate Silver's <em>The Signal and the Noise</em> (2012) describes a "wet bias" in
-      some commercial television forecasts, which deliberately overstated the chance of rain because
-      viewers forgive an unneeded umbrella more readily than a soaking. Same science, different
-      incentive, worse calibration.
-    </p>
+    Part of the reason is that they get many similar calls, quick clear outcomes, and a score on every one. Incentives matter too. Nate Silver's <em>The Signal and the Noise</em> (2012) describes a "wet bias" in some commercial television forecasts, which overstated the chance of rain because viewers forgive an unneeded umbrella more readily than a soaking.
+  </p>
   </div>
 
   <div class="tl-story" id="story-2">
     <div class="tl-story-label">It actually happened</div>
     <h3>Tetlock's forecasters and the Good Judgment Project</h3>
     <p>
-      Over roughly two decades, Philip Tetlock collected probability forecasts from political and
-      economic experts and scored them. His book <em>Expert Political Judgment</em> (2005) reported
-      that, on average, the experts did little better than simple rules of thumb, and that the
-      better forecasters tended to be the ones who drew on many ideas and adjusted rather than those
-      committed to one big theory.
-    </p>
+    Over roughly two decades, Philip Tetlock scored probability forecasts from political and economic experts. <em>Expert Political Judgment</em> (2005) reported that, on average, they did little better than simple rules of thumb. The better ones tended to draw on many ideas and adjust, and not to commit to one big theory.
+  </p>
     <p style="margin-bottom:0">
-      From 2011, Tetlock and Barbara Mellers ran the Good Judgment Project in a forecasting
-      tournament sponsored by IARPA, the US intelligence community's research agency. Thousands of
-      volunteers made probability forecasts on world events, scored with the Brier score. The
-      project's best performers — the "superforecasters" of Tetlock and Dan Gardner's 2015 book —
-      kept outperforming year after year, which is what skill looks like and luck does not. The
-      habits they shared were the ones this lesson builds: precise probabilities, small updates, and
-      keeping score.
-    </p>
+    From 2011, Tetlock and Barbara Mellers ran the Good Judgment Project in a tournament sponsored by IARPA, the US intelligence community's research agency. Thousands of volunteers forecast world events, scored with the Brier score. The best, the "superforecasters" of Tetlock and Dan Gardner's 2015 book, kept outperforming year after year, which luck does not do. They shared three habits: precise probabilities, small updates, and keeping score.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 05</span></div>
@@ -550,7 +497,7 @@
 
   <div class="tl-verdict null" data-evidence="conviction-vote" data-evidence-date="2026-07-25">
     <span class="tl-verdict-tag">Desk test: nothing found</span>
-    <span><strong>"A higher conviction score on an entry means a better trade."</strong> A backtest system's conviction vote, used to grade its own entries, turned out to be <em>anti</em>-predictive of outcome; the system was a net loser (−£38k) on a 30% win rate. Nobody had checked whether high-conviction entries came true more often than low ones until the test was run. That check is a reliability diagram with two buckets. The desk's ruling: never scale size by a score that has not been scored.</span>
+    <span><strong>"A higher conviction score on an entry means a better trade."</strong> A backtest system's conviction vote, used to grade its own entries, turned out to be <em>anti</em>-predictive of outcome; the system was a net loser (−£38k) on a 30% win rate. Nobody had checked whether high-conviction entries came true more often than low ones until the test was run. That check is a reliability diagram with two buckets. The desk's ruling: never scale size by a score that has not been scored. <em>A code audit on 2026-10-31 did not confirm this result, so treat it as unverified.</em></span>
   </div>
 
   <div class="tl-verdict null" data-evidence="rates-pivot-lead" data-evidence-date="2026-09-25">
@@ -571,22 +518,30 @@
     <div class="tl-icard">
       <div class="tl-icon-badge blue">📓</div>
       <h4>Probability on every call</h4>
-      <p>Macro and discretionary desks that keep score write a number and a deadline on each idea, then review Brier and calibration per analyst and per type of call. The numbers make "I had a feeling" discussable.</p>
+      <p>
+    Desks that keep score write a number and a deadline on each idea, then review Brier and calibration per analyst.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">🤖</div>
       <h4>Calibrate the models too</h4>
-      <p>Any model that outputs a probability — up/down, range expansion, regime — gets a reliability diagram on out-of-sample data and, if needed, a recalibration map, before its output is allowed to set size.</p>
+      <p>
+    A model that outputs a probability gets a reliability diagram on out-of-sample data, and a correction if needed, before it is allowed to set size.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge amber">📏</div>
       <h4>Skill against the base rate</h4>
-      <p>Good desks quote Brier <em>skill</em>, never raw Brier or raw hit rate. Real edges in markets are small: a skill score of a few per cent out of sample is a meaningful result.</p>
+      <p>
+    Good desks quote Brier <em>skill</em>, never raw Brier or raw hit rate. Real edges are small: a few per cent of skill out of sample is a meaningful result.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">⚖️</div>
       <h4>Calibrated p into sizing</h4>
-      <p>Kelly and every expected-value calculation take the calibrated probability, not the felt one — and fractional Kelly on top, because even a calibrated p is estimated (see <a href="kelly-criterion.html">Kelly Criterion</a>).</p>
+      <p>
+    Kelly and expected value take the corrected probability, not the felt one. Use fractional Kelly on top, because even that is an estimate (see <a href="kelly-criterion.html">Kelly Criterion</a>).
+  </p>
     </div>
   </div>
 
@@ -595,12 +550,8 @@
     <div class="tl-box-label">Where this connects to the desk</div>
     <h3>Brier skill is already the yardstick for model research</h3>
     <p style="margin-bottom:0">
-      The desk scores some probability models this way. In its research on forecasting FX range
-      expansion, a composite of three market-state measures reached a Brier skill of about +1% out of
-      sample against the base rate — described there as real but modest, and used for sizing and
-      target width rather than direction. That is the scale of a genuine edge. The same scoring has
-      not yet been applied to the probabilities written on the desk's own calls.
-    </p>
+    The desk scores some probability models this way. In its research on FX range expansion, a composite of three market-state measures reached a Brier skill of about +1% out of sample against the base rate. It is described there as real but modest, and used for sizing and target width, not direction. The probabilities on the desk's own calls have not been scored yet.
+  </p>
   </div>
 <!-- DESK:START --><div class="tl-desktool">🛠 On the desk: <a href="../../forecast-coverage.html">Forecast interval coverage</a> runs this lesson's check on the range bands: does a band that promises 75% of days hold 75%, with the miss sized in binomial standard errors.</div><!-- DESK:END -->
 
@@ -608,11 +559,21 @@
     <div class="tl-icon-badge red">⚠️</div>
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where scoring goes wrong</h3>
-    <p><strong>Scoring the P&amp;L, not the call.</strong> A call is ✓ or ✗ by its written rule. A winning trade on a failed call is luck; a losing trade on a correct call is execution or sizing.</p>
-    <p><strong>Judging a bucket of five.</strong> Five calls at 80% that went 3/5 are consistent with being calibrated. Wait for numbers, or pool buckets.</p>
-    <p><strong>Hiding at 50%.</strong> Saying 50–60% on everything keeps calibration perfect and resolution zero. The score rewards the courage to say 80% when you can back it.</p>
-    <p><strong>Editing calls after the fact.</strong> The deadline moved, the level "basically" got hit. The journal must be written before and marked by the rule, or the score measures your memory.</p>
-    <p style="margin-bottom:0"><strong>Ignoring the base rate.</strong> "I'm right 60% of the time" means nothing until you know how often the event happens anyway.</p>
+    <p>
+    <strong>Scoring the P&amp;L, not the call.</strong> A call is ✓ or ✗ by its written rule. A winning trade on a failed call is luck.
+  </p>
+    <p>
+    <strong>Judging a bucket of five.</strong> Five calls at 80% that went 3/5 are consistent with being calibrated. Wait, or pool buckets.
+  </p>
+    <p>
+    <strong>Hiding at 50%.</strong> Saying 50–60% on everything keeps calibration good and resolution near zero. Say 80% when you can back it.
+  </p>
+    <p>
+    <strong>Editing calls after the fact.</strong> The deadline moved, or the level "basically" got hit. Then the score measures your memory.
+  </p>
+    <p style="margin-bottom:0">
+    <strong>Ignoring the base rate.</strong> "I'm right 60% of the time" means nothing until you know how often the event happens anyway.
+  </p>
   </div>
 
   <div class="tl-drill">
@@ -631,23 +592,35 @@
   <div class="tl-section-mark"><span>Section 07</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Calibration is countable.</strong> Bucket calls by stated probability; compare each bucket's hit rate with its number. Points below the diagonal are overconfidence.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Calibration is countable.</strong> Compare each bucket's hit rate with its stated number. Points below the diagonal are overconfidence.</span>
+  </div>
     <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Brier = reliability − resolution + uncertainty.</strong> Beat the base-rate score \(\bar o(1-\bar o)\), not 0.25.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Honesty is the best policy, mathematically:</strong> the Brier score is proper; writing \(f\) instead of your true \(p\) costs \((f-p)^2\) per call.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Size from the measured number.</strong> Stated 66.5% vs actual 55% is a Kelly fraction of 33% vs 10% at even odds.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Honesty pays:</strong> writing \(f\) instead of your true \(p\) costs \((f-p)^2\) per call.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Size from the measured number.</strong> Stated 66.5% against actual 55% is a Kelly fraction of 33% against 10% at even odds.</span>
+  </div>
     <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>It needs many calls.</strong> Ten calls at 70% have a ±28-point luck band. Pool buckets and wait.</span></div>
-    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>Desk tests, nothing found:</strong> an unscored conviction vote turned out anti-predictive; a 54.1% hit rate matched a 54.1% base rate. Those were the desk's tests of those signals — and the reason confidence must be scored before it sets size.</span></div>
+    <div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>Desk tests, nothing found:</strong> an unscored conviction vote turned out anti-predictive, and a 54.1% hit rate matched a 54.1% base rate. Score confidence before it sets size.</span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 08</span></div>
   <h2>Self-test</h2>
   <details class="tl-quiz">
     <summary>Q1. You make three calls at 80%: two come true, one fails. What is your Brier score?</summary>
-    <div class="tl-answer">Two hits cost \((0.8-1)^2 = 0.04\) each; the miss costs \(0.8^2 = 0.64\). Total 0.72, divided by 3: \(\text{BS} = 0.24\). Just better than always saying 50% (0.25) — and three calls tell you almost nothing about calibration.</div>
+    <div class="tl-answer">
+    Two hits cost \((0.8-1)^2 = 0.04\) each and the miss costs \(0.8^2 = 0.64\). The total is 0.72, divided by 3: \(\text{BS} = 0.24\). That is just better than always saying 50% (0.25), and three calls tell you almost nothing about calibration.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. 60% of your calls come true. What Brier score would quoting 60% on every call earn, and why is that the benchmark?</summary>
-    <div class="tl-answer">\(0.6 \times 0.4 = 0.24\). It is what a forecaster with no ability to tell one call from another, but who knows the overall rate, would score. Your skill is how far below 0.24 you get.</div>
+    <div class="tl-answer">
+    \(0.6 \times 0.4 = 0.24\). That is the score of someone who knows the overall rate but cannot tell one call from another. Your skill is how far below 0.24 you get.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. Your true hit rate on a type of call is 60%, but you write 75%. How much does that cost per call in expected Brier score?</summary>
@@ -655,15 +628,21 @@
   </details>
   <details class="tl-quiz">
     <summary>Q4. A forecaster's reliability term is 0.001 and resolution is 0.000. Is she good?</summary>
-    <div class="tl-answer">She is calibrated but useless: her calls do not separate outcomes at all. Her score equals the base-rate score plus a little, so her skill is slightly negative. Calibration is necessary, not sufficient; resolution is what makes calls worth acting on.</div>
+    <div class="tl-answer">
+    She is calibrated but useless: her calls do not separate outcomes at all. She scores slightly worse than the base rate, so her skill is slightly negative. Calls are worth acting on only when they have resolution too.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. Twenty calls at 90%: fifteen came true. Is that evidence of overconfidence?</summary>
-    <div class="tl-answer">Expected 18, variance \(20 \times 0.9 \times 0.1 = 1.8\), standard error 1.34. \(z = (15-18)/1.34 = -2.24\). Yes — beyond what luck usually produces. The calls behave more like 75% calls.</div>
+    <div class="tl-answer">
+    Expected 18, variance \(20 \times 0.9 \times 0.1 = 1.8\), standard error 1.34. \(z = (15-18)/1.34 = -2.24\). Yes, that is beyond what luck usually produces. The calls behave more like 75% calls.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q6. The desk found a 54.1% hit rate after rates lows against a 54.1% base rate. What is that signal's resolution, and what should its Brier skill be?</summary>
-    <div class="tl-answer">Zero resolution: the signal's hit rate is the base rate, so it separates nothing. Quoting 54.1% when it fires scores exactly what quoting 54.1% always would, so skill is zero (or negative once any miscalibration is added). That is what the desk found in its test of that signal; it says nothing about rates in general.</div>
+    <div class="tl-answer">
+    Zero resolution: the signal's hit rate is the base rate, so it separates nothing. Skill is zero too, or negative once any miscalibration is added. That is what the desk found for that signal. It says nothing about rates in general.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
@@ -672,7 +651,9 @@
     <li>Glenn W. Brier, "Verification of Forecasts Expressed in Terms of Probability", <em>Monthly Weather Review</em>, 1950 — the Brier score.</li>
     <li>Allan H. Murphy, "A New Vector Partition of the Probability Score", <em>Journal of Applied Meteorology</em>, 1973 — reliability, resolution, uncertainty.</li>
     <li>Allan H. Murphy and Robert L. Winkler, "Reliability of Subjective Probability Forecasts of Precipitation and Temperature", <em>Journal of the Royal Statistical Society, Series C (Applied Statistics)</em>, 1977 — calibrated weather forecasters.</li>
-    <li>Sarah Lichtenstein, Baruch Fischhoff and Lawrence D. Phillips, "Calibration of Probabilities: The State of the Art to 1980", in Kahneman, Slovic and Tversky (eds.), <em>Judgment Under Uncertainty: Heuristics and Biases</em>, Cambridge University Press, 1982 — how overconfident people usually are.</li>
+    <li>
+    Sarah Lichtenstein, Baruch Fischhoff and Lawrence D. Phillips, "Calibration of Probabilities: The State of the Art to 1980", in Kahneman, Slovic and Tversky (eds.), <em>Judgment Under Uncertainty: Heuristics and Biases</em>, Cambridge University Press, 1982: how overconfident people usually are.
+  </li>
     <li>I. J. Good, "Rational Decisions", <em>Journal of the Royal Statistical Society, Series B</em>, 1952 — the logarithmic score.</li>
     <li>Tilmann Gneiting and Adrian E. Raftery, "Strictly Proper Scoring Rules, Prediction, and Estimation", <em>Journal of the American Statistical Association</em>, 2007 — why proper scores reward honesty.</li>
     <li>Philip E. Tetlock, <em>Expert Political Judgment</em>, Princeton University Press, 2005; Philip E. Tetlock and Dan Gardner, <em>Superforecasting</em>, Crown, 2015.</li>

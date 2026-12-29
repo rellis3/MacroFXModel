@@ -17,13 +17,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Stochastic Differential Equations · SDEs 5 of 7</div>
   <h1 class="tl-title">The Fokker-Planck Equation</h1>
-  <p class="tl-dek">Itô's Lemma answers "how does a function of a random process evolve?" This is the mirror question: how does the process's own probability density evolve? The answer is a completely deterministic PDE — and confusing its forward direction with the Black-Scholes-style backward equation is one of the most common mix-ups in the whole subject.</p>
+  <p class="tl-dek">
+    One random path is unpredictable. The spread of all possible paths is not: it follows a fixed rule with no randomness in it. This lesson is about that rule, and about not confusing it with the Black-Scholes equation, which runs the other way in time.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT — the density-evolution equation every SDE in this curriculum implicitly relies on</span>
-    <span>~25 min read</span>
+    <span>~18 min read</span>
     <span>Prereqs: Itô's Lemma, Existence &amp; Uniqueness of SDE Solutions</span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -38,12 +39,24 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>For an SDE \(dX_t=\mu(X_t,t)dt+\sigma(X_t,t)dW_t\), the transition density \(p(x,t)\) — the probability of finding \(X_t\) near \(x\) — satisfies the <strong>Fokker-Planck equation</strong> (also called the forward Kolmogorov equation): \(\partial p/\partial t = -\partial_x[\mu p] + \tfrac12\partial_x^2[\sigma^2 p]\).</li>
-      <li>The first term (drift/advection) <strong>shifts</strong> the density's location without changing its shape; the second term (diffusion) <strong>spreads it out</strong>. Both terms are exactly the ones Itô's Lemma produces, moved from the test function onto the density via integration by parts — the Fokker-Planck operator is the <strong>formal adjoint</strong> of the generator that appears there.</li>
-      <li>This is the <strong>forward</strong> equation: it evolves a fixed initial density forward in time. It is the mirror image of the <strong>backward</strong> Kolmogorov equation, which evolves an expected payoff backward from a fixed terminal condition — the Black-Scholes PDE is precisely a backward-Kolmogorov-type equation with an added discounting term.</li>
-      <li>Verified here by direct substitution: geometric Brownian motion's known lognormal transition density actually solves its own Fokker-Planck equation — not merely asserted, computed term by term.</li>
-      <li>The Fokker-Planck equation is a fully <strong>deterministic</strong> PDE describing how a density evolves. That is exactly the conceptual stepping-stone to stochastic PDEs, where the object evolving is no longer a deterministic density but a genuinely random field.</li>
-      <li>How it reached trading: Bachelier's 1900 bond-price thesis already had it; Breeden &amp; Litzenberger (1978) read the market's density from option prices and Dupire (1994) wrote the forward equation in strikes, which is how local-vol models are calibrated to the smile.</li>
+      <li>
+    A random process moves by \(dX_t=\mu(X_t,t)dt+\sigma(X_t,t)dW_t\): a drift \(\mu\) plus random shocks of size \(\sigma\). Its density \(p(x,t)\) says how likely it is to be near \(x\) at time \(t\).
+  </li>
+      <li>
+    The <strong>Fokker-Planck equation</strong> says how that density changes: \(\partial p/\partial t = -\partial_x[\mu p] + \tfrac12\partial_x^2[\sigma^2 p]\). The first term (drift) <strong>shifts</strong> it. The second (diffusion) <strong>spreads it out</strong>.
+  </li>
+      <li>
+    It runs <strong>forward</strong>: from a known start to a spread of outcomes. The <strong>backward</strong> Kolmogorov equation runs from a known payoff to its expected value now. Black-Scholes is a backward equation plus a discounting term.
+  </li>
+      <li>
+    Worked example: we check, term by term, that the lognormal density of geometric Brownian motion solves its own Fokker-Planck equation.
+  </li>
+      <li>
+    The equation has no noise in it, even though each path does. Put noise into the equation itself and you get a stochastic PDE (partial differential equation), the next lesson.
+  </li>
+      <li>
+    How it reached trading: Breeden &amp; Litzenberger (1978) read the market's density from option prices, and Dupire (1994) wrote the forward equation in strikes. That is how local-volatility models are fitted to the smile.
+  </li>
     </ul>
   </div>
 
@@ -109,34 +122,10 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    <code>ito-lemma.html</code> answers a specific question: given an Itô
-    process \(X_t\) and a function \(f\), how does \(f(X_t)\) evolve? That
-    lesson derives the extra \(\tfrac12 f''\sigma^2\,dt\) term ordinary
-    calculus misses, and shows it is exactly the mechanical origin of Black-
-    Scholes's \(\sigma^2/2\). This lesson asks the mirror-image question,
-    about the process itself rather than a function of it: forget any single
-    path — if you ran the SDE many, many times from the same starting point,
-    how does the <em>whole distribution</em> of possible outcomes evolve? The
-    Fokker-Planck equation answers that, and every SDE this curriculum has
-    used so far — Ornstein-Uhlenbeck, geometric Brownian motion, Vasicek/CIR
-    (<code>short-rate-models-vasicek-cir-hull-white.html</code>) — has an
-    implicit Fokker-Planck equation governing how its transition density
-    evolves, whether or not that equation was ever written down explicitly.
+    <a href="ito-lemma.html">Itô's Lemma</a> tells you how a function of a random process moves. This lesson asks the mirror question. Run the process many, many times from the same start: how does the <em>whole spread</em> of outcomes change over time? The Fokker-Planck equation answers that for every process in this course, including Ornstein-Uhlenbeck, geometric Brownian motion and the Vasicek and CIR rate models.
   </p>
   <p>
-    It also settles a distinction that is genuinely easy to blur:
-    <code>black-scholes.html</code> derives a PDE for an option's value
-    \(V(S,t)\) that is solved <em>backward</em> in time, from a known payoff
-    at expiration. That PDE looks superficially similar to the one built
-    here, and the two are close relatives — but they run in opposite
-    directions, answer different questions, and start from opposite ends of
-    the time axis. Getting this straight is the single most useful thing this
-    lesson delivers, and it earns its own section below rather than a
-    footnote. <code>sde-existence-uniqueness.html</code>'s well-posedness
-    conditions matter here too: the Fokker-Planck equation presupposes that
-    \(X_t\) is a well-defined process with a density in the first place —
-    without a unique strong solution, there is no \(p(x,t)\) to write an
-    equation for.
+    It also clears up a common mix-up. <a href="black-scholes.html">Black-Scholes</a> is a similar-looking equation, but it is solved <em>backward</em>, from a known payoff at expiry. The two start from opposite ends of time and answer different questions. One condition comes first: the process must be well defined, as <a href="sde-existence-uniqueness.html">Existence &amp; Uniqueness</a> explains. Without that there is no density \(p(x,t)\) to describe.
   </p>
 
   <div class="tl-box intuition">
@@ -144,34 +133,24 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>Itô's Lemma asked about a function of the process. This asks about the process's own shape.</h3>
     <p>
-      Picture releasing a huge cloud of particles, all starting at the exact
-      same point, each one independently buffeted by the same drift and the
-      same random noise — each particle is one possible realization of
-      \(X_t\). A moment later, that cloud has spread into some shape: shifted
-      a bit in the direction of the drift, blurred out a bit by the noise.
-      A moment after that, it has spread further. The Fokker-Planck equation
-      is simply the equation that shape obeys, instant by instant. It says
-      nothing about any individual particle's jagged, unpredictable path —
-      that randomness is exactly what Itô's Lemma and the SDE itself already
-      describe. It describes something else entirely: the population-level
-      density of <em>where the particles are</em>, which turns out to evolve
-      by a completely ordinary, deterministic partial differential equation —
-      no randomness left in it at all, even though every individual particle
-      inside the cloud is still bouncing around randomly.
-    </p>
-    <p>
-      That's the whole intuition. The math below just makes it precise:
-      which deterministic PDE, exactly, and why.
-    </p>
+    Release a huge cloud of particles, all from the same point. Each one feels the same drift and its own random kicks, so each is one possible path of \(X_t\). A moment later the cloud has shifted a little with the drift and blurred a little with the noise. A moment after that, a bit more. No one can predict a single particle. But the <em>shape of the cloud</em> changes by an ordinary rule with no randomness left in it. The Fokker-Planck equation is that rule.
+  </p>
+    
   </div>
 
   <div class="tl-origin">
     <div class="tl-origin-label">How it reached trading</div>
     <h3>Reading the market's whole distribution, not one price</h3>
     <div class="tl-origin-who">Forward equation · Bachelier, 1900; on desks via Breeden &amp; Litzenberger (1978) and Dupire (1994)</div>
-    <p>A pricing model is usually run backwards: one payoff, one PDE, one price. A desk calibrating to a whole smile needs the other direction: given today's spot, what distribution does the model imply at every future date, and does it match what option prices say? The idea began in finance: Bachelier's 1900 thesis on Paris bond prices already had probability spreading like heat.</p>
-    <p>Breeden and Litzenberger (1978) showed that the market's risk-neutral density can be read off option prices, as the second derivative of the call price with respect to strike. Dupire (1994) wrote the forward equation in strikes and maturities, which gives the one local-volatility function that reproduces every quoted vanilla, and with it smile-consistent pricing of exotics.</p>
-    <p>On desks today the forward equation calibrates local-volatility and local-stochastic-volatility models for exotics. One forward solve gives prices for every strike and maturity at once, which is why calibration runs forward while pricing a single exotic runs backward.</p>
+    <p>
+    A pricing model is usually run backwards: one payoff, one equation, one price. A desk fitting a whole smile needs the other direction. Given today's spot, what distribution does the model imply at each future date, and does it match option prices? The idea began in finance: Bachelier's 1900 thesis on Paris bond prices already had probability spreading like heat.
+  </p>
+    <p>
+    Breeden and Litzenberger (1978) showed that the market's risk-neutral density can be read off option prices, as the second derivative of the call price with respect to strike. Dupire (1994) wrote the forward equation in strikes and maturities. That gives the one local-volatility function that reproduces every quoted vanilla option.
+  </p>
+    <p>
+    Desks use the forward equation to calibrate local-volatility and local-stochastic-volatility models for exotic options. One forward solve prices every strike and maturity together, so calibration runs forward. Pricing a single exotic runs backward.
+  </p>
     <div class="tl-role">
       <div class="tl-role-stages"><span class="tl-role-stage">Data</span><span class="tl-role-stage on">Model</span><span class="tl-role-stage">Signal</span><span class="tl-role-stage">Test</span><span class="tl-role-stage">Size &amp; risk</span><span class="tl-role-stage">Execute</span></div>
       <dl>
@@ -206,124 +185,46 @@
   </div>
 
   <p>
-    Start from the same general SDE <code>sde-existence-uniqueness.html</code>
-    and <code>ito-lemma.html</code> both use:
+    Start from the general random process, called a stochastic differential equation (SDE):
   </p>
   <div class="tl-math">
     \[ dX_t = \mu(X_t,t)\,dt + \sigma(X_t,t)\,dW_t \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>μ(X_t,t)</code><span>the drift — how the process moves on average</span></div>
-    <div class="tl-eq-chip c3"><code>σ(X_t,t)</code><span>the diffusion coefficient — the size of the random shock</span></div>
-  </div>
 
   <h3>1. Stating the equation</h3>
   <p>
-    Let \(p(x,t)\) denote the transition density of \(X_t\): the probability
-    density that \(X_t\) is near \(x\), given a fixed starting point at an
-    earlier time. \(p(x,t)\) satisfies the <strong>Fokker-Planck equation</strong>
-    (equivalently, the <strong>forward Kolmogorov equation</strong> — both
-    names are standard; see Hannes Risken, <em>The Fokker-Planck Equation:
-    Methods of Solution and Applications</em>, Springer, 2nd ed. 1996, the
-    standard reference for this entire equation and everything built on it):
+    Let \(p(x,t)\) be the <strong>transition density</strong> of \(X_t\): how likely the process is to be near \(x\) at time \(t\), given its fixed starting point. It obeys the <strong>Fokker-Planck equation</strong>, also called the <strong>forward Kolmogorov equation</strong>:
   </p>
   <div class="tl-math">
     \[ \frac{\partial p}{\partial t} = -\frac{\partial}{\partial x}\big[\mu(x,t)\,p(x,t)\big] + \frac{1}{2}\frac{\partial^2}{\partial x^2}\big[\sigma^2(x,t)\,p(x,t)\big] \]
   </div>
-  <div class="tl-formula-parts">
-    <div class="tl-fp blue">
-      <div class="tl-fp-term">−∂/∂x[μ(x,t)p(x,t)]</div>
-      <div class="tl-fp-name">Drift / advection term</div>
-      <div class="tl-fp-desc">Shifts the density's location — carries probability mass in the direction μ points, without changing the shape</div>
-    </div>
-    <div class="tl-fp amber">
-      <div class="tl-fp-term">½ ∂²/∂x²[σ²(x,t)p(x,t)]</div>
-      <div class="tl-fp-name">Diffusion term</div>
-      <div class="tl-fp-desc">Spreads the density out — the same structural form as the heat equation, driven by the squared diffusion coefficient</div>
-    </div>
-  </div>
+  
   <p>
-    Read the equation exactly as those two cards describe it: the density
-    \(p(x,\cdot)\) at a fixed time is a curve over \(x\), and the equation
-    says how that curve's <em>height</em> changes at each point \(x\), one
-    instant later. The advection term is a translation — it moves probability
-    mass along \(x\) at the local rate \(\mu(x,t)\), the same way smoke drifts
-    downwind without dispersing on its own. The diffusion term is a spreading
-    — mathematically it is the ordinary heat equation's Laplacian term, with
-    the diffusion coefficient \(\sigma^2\) taking the place of thermal
-    conductivity, blurring the density outward regardless of which way it is
-    drifting. A process with \(\sigma=0\) (no noise) has a Fokker-Planck
-    equation that reduces to pure advection — the density just translates
-    rigidly, exactly matching the deterministic ODE case.
+    The left side is how fast the curve's height is changing at the point \(x\). Two things change it. Picture a puff of smoke in a breeze. The first term is the <strong>drift</strong> (or advection) term: the breeze carries the puff along at speed \(\mu\). If the breeze is the same everywhere, the puff keeps its shape. The second is the <strong>diffusion</strong> term: the smoke spreads out by itself, breeze or no breeze. It has the same form as the heat equation, with \(\sigma^2\) in place of thermal conductivity. With no noise (\(\sigma=0\)) only the drift is left.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Picture releasing a puff of smoke into a gently moving breeze. The breeze carries the whole cloud sideways without changing its shape — that's the drift term. Meanwhile the smoke also spreads out and blurs on its own, breeze or no breeze — that's the diffusion term. The Fokker-Planck equation is just the rule describing both of those things happening to a probability cloud at once, instant by instant.</p>
-  </div>
 
   <h3>2. Where it comes from: the formal adjoint of Itô's Lemma</h3>
   <p>
-    This lesson states the equation as a result rather than proving it with
-    full rigor — the same choice <code>black-scholes.html</code> makes for
-    Delta and Gamma, stated as the PDE's named partial derivatives without
-    re-deriving the whole replication argument each time a Greek is used.
-    What follows is the informal motivation, using exactly the machinery
-    <code>ito-lemma.html</code> already built, so the result doesn't have to
-    be taken purely on faith.
+    We state the equation as a known result rather than prove it in full. The build-up above shows the idea, and here it is in words.
   </p>
   <p>
-    Take any smooth test function \(f(x)\) (not depending on \(t\)) and apply
-    Itô's Lemma to \(f(X_t)\), exactly as in <code>ito-lemma.html</code>:
+    Take any smooth function \(f(x)\) and apply Itô's Lemma to \(f(X_t)\). Then average over all paths. The random \(dW_t\) term averages to zero, so only the non-random part is left.
   </p>
-  <div class="tl-math">
-    \[ df(X_t) = \left[\mu(X_t,t)f'(X_t) + \tfrac12\sigma^2(X_t,t)f''(X_t)\right]dt + \sigma(X_t,t)f'(X_t)\,dW_t \]
-  </div>
+  
   <p>
-    Take expectations on both sides. The \(dW_t\) term has zero mean (an Itô
-    integral is a martingale), so it drops out entirely, leaving:
+    That part, \(\mathcal{L}f = \mu f' + \tfrac12\sigma^2 f''\), is called the <strong>generator</strong>. It says how the average of \(f\) changes, given where the process is now.
   </p>
-  <div class="tl-math">
-    \[ \frac{d}{dt}\,\mathbb{E}[f(X_t)] = \mathbb{E}\Big[\mu(X_t,t)f'(X_t) + \tfrac12\sigma^2(X_t,t)f''(X_t)\Big] \]
-  </div>
+  
   <p>
-    The right-hand side's bracketed expression, \(\mathcal{L}f = \mu f' +
-    \tfrac12\sigma^2 f''\), is called the <strong>generator</strong> of the
-    process \(X_t\) — it is exactly the deterministic part of Itô's Lemma,
-    with the random \(dW_t\) piece stripped away. Now write both sides as
-    integrals against the density \(p(x,t)\), since
-    \(\mathbb{E}[f(X_t)]=\int f(x)\,p(x,t)\,dx\):
+    Next write the average as an integral against the density: \(\mathbb{E}[f(X_t)]=\int f(x)\,p(x,t)\,dx\). The derivatives still sit on \(f\), and we want them on \(p\).
   </p>
-  <div class="tl-math">
-    \[ \int f(x)\,\frac{\partial p}{\partial t}\,dx = \int \big[\mu(x,t)f'(x) + \tfrac12\sigma^2(x,t)f''(x)\big]\,p(x,t)\,dx \]
-  </div>
+  
   <p>
-    The left side already has \(\partial p/\partial t\) sitting where it
-    needs to be. The right side still has derivatives landing on \(f\), not
-    on \(p\) — integrating each term by parts (twice, for the second-order
-    term) moves those derivatives off \(f\) and onto \(\mu p\) and
-    \(\sigma^2 p\) instead, at the cost of a minus sign each time a derivative
-    crosses the integral sign, and assuming \(p\to0\) fast enough at
-    \(x=\pm\infty\) that every boundary term vanishes:
+    Integration by parts moves them across, once for the drift term and twice for the diffusion term. Each move flips a sign. (This assumes \(p\) falls to zero fast enough far from the centre.)
   </p>
-  <div class="tl-math">
-    \[ \int f(x)\mu(x,t)f'(x)\text{-style terms} \;\longrightarrow\; \int f(x)\Big(-\frac{\partial}{\partial x}[\mu p] + \frac12\frac{\partial^2}{\partial x^2}[\sigma^2 p]\Big)dx \]
-  </div>
+  
   <p>
-    Since the resulting identity \(\int f(x)\,\partial_t p\,dx = \int f(x)
-    \big(-\partial_x[\mu p]+\tfrac12\partial_x^2[\sigma^2 p]\big)dx\) has to
-    hold for <em>every</em> test function \(f\), the two integrands themselves
-    must be equal — which is exactly the Fokker-Planck equation from step 1.
-    Stated the way functional analysis states it: the operator on the
-    right-hand side, \(\mathcal{L}^*p := -\partial_x[\mu p] +
-    \tfrac12\partial_x^2[\sigma^2 p]\), is the <strong>formal adjoint</strong>
-    of the generator \(\mathcal{L}\) — "adjoint" in exactly the integration-
-    by-parts sense used to move it there. This is a genuinely deep structural
-    fact (the forward equation and the generator are two faces of the same
-    object), and Risken (1996), Ch. 4-5, works through the full rigorous
-    version, including the technical conditions on \(p\) and its derivatives
-    that make the boundary terms actually vanish. The derivation above carries
-    the idea, not the full rigor.
+    The result holds for <em>every</em> \(f\), so what multiplies \(f\) must match on both sides. That is the Fokker-Planck equation. The operator on its right-hand side, \(\mathcal{L}^*p = -\partial_x[\mu p] + \tfrac12\partial_x^2[\sigma^2 p]\), is called the <strong>formal adjoint</strong> of the generator. "Adjoint" just means the version you get by moving the derivatives across. The generator speaks for one particle; the adjoint speaks for the whole cloud. Risken (1996), Ch. 4-5, gives the rigorous version.
   </p>
   <div class="tl-symbols"><table>
     <tr><td>\(p(x,t)\)</td><td>The transition density of \(X_t\) — the object this whole equation describes the evolution of.</td></tr>
@@ -333,75 +234,33 @@
     <tr><td>\(\delta(x-x_0)\)</td><td>The Dirac delta — the initial condition \(p(x,t_0)=\delta(x-x_0)\) for a process that starts at a known point \(x_0\) with certainty.</td></tr>
   </table></div>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Think of the generator as a rule for asking "given where a particle is right now, how does some quantity I care about change?" The Fokker-Planck operator is the same rule turned inside-out through some algebra (integration by parts) so it instead answers "given the whole cloud of particles, how does the cloud's shape change?" Same underlying physics, just asked from the particle's point of view versus the cloud's point of view.</p>
-  </div>
-
   <h3>3. Forward vs. backward — the single most important distinction in this lesson</h3>
   <p>
-    Everything above evolves \(p(x,t)\) <strong>forward</strong> in time,
-    starting from a fixed initial condition — typically
-    \(p(x,t_0)=\delta(x-x_0)\), certainty about where the process starts, at
-    the earliest time. There is a close relative that runs the other way.
-    Define \(u(x,t) = \mathbb{E}\big[g(X_T)\,\big|\,X_t=x\big]\), the expected
-    value of some terminal payoff function \(g\) applied to the process at a
-    <em>later, fixed</em> time \(T\), given that the process is at \(x\) right
-    now, at time \(t\). It satisfies the <strong>backward Kolmogorov
-    equation</strong>:
+    So far \(p(x,t)\) has run <strong>forward</strong> from a known start. That start is written \(p(x,t_0)=\delta(x-x_0)\): a spike at \(x_0\), meaning certainty. A close relative runs the other way. Pick a payoff \(g\) at a fixed later time \(T\). Let \(u(x,t) = \mathbb{E}\big[g(X_T)\,\big|\,X_t=x\big]\) be its expected value if the process is at \(x\) now. It obeys the <strong>backward Kolmogorov equation</strong>:
   </p>
   <div class="tl-math">
     \[ \frac{\partial u}{\partial t} + \mu(x,t)\frac{\partial u}{\partial x} + \frac12\sigma^2(x,t)\frac{\partial^2 u}{\partial x^2} = 0, \qquad u(x,T) = g(x) \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c2"><code>u(x,t)</code><span>an expected future payoff, not a density — no probabilistic normalization requirement</span></div>
-    <div class="tl-eq-chip c4"><code>u(x,T)=g(x)</code><span>a TERMINAL condition fixed at the end of time, not an initial one</span></div>
-  </div>
+  
   <p>
-    Notice this is literally \(\mathcal{L}u=0\) with a time derivative added —
-    the generator \(\mathcal{L}\) itself, acting on \(u\) directly, with no
-    adjoint and no integration by parts. That is the algebraic fingerprint of
-    "backward": the un-adjointed generator, solved from a condition at the
-    <em>end</em> of the time interval back to the start.
+    This is the generator \(\mathcal{L}\) used directly on \(u\), plus a time derivative: \(\partial_t u + \mathcal{L}u = 0\). There is no adjoint. What is known is the <em>end</em>, \(u(x,T)=g(x)\), so you solve from \(T\) back to today.
   </p>
   <div class="tl-compare">
     <div class="tl-compare-card blue">
       <h4>Forward (Fokker-Planck)</h4>
       <p>
-        Unknown: a <strong>density</strong> \(p(x,t)\). Fixed data: an
-        <strong>initial</strong> condition at the start, \(t_0\). Direction of
-        solution: forward, increasing \(t\). Operator: the adjoint
-        \(\mathcal{L}^*\). Question answered: <em>"given where I start, what
-        is the whole distribution of where I might end up?"</em>
-      </p>
+    Unknown: a <strong>density</strong> \(p(x,t)\). Known: the <strong>start</strong>, at \(t_0\). Solved: forward in time. Operator: the adjoint \(\mathcal{L}^*\). Question: <em>"given where I start, where might I end up?"</em>
+  </p>
     </div>
     <div class="tl-compare-card amber">
       <h4>Backward (Kolmogorov backward)</h4>
       <p>
-        Unknown: an <strong>expected value / payoff</strong> function
-        \(u(x,t)\). Fixed data: a <strong>terminal</strong> condition at the
-        end, \(T\). Direction of solution: backward, decreasing \(t\) from
-        \(T\). Operator: the plain generator \(\mathcal{L}\), un-adjointed.
-        Question answered: <em>"given what I want to know at the end, what is
-        it worth right now?"</em>
-      </p>
+    Unknown: an <strong>expected payoff</strong> \(u(x,t)\). Known: the <strong>end</strong>, at \(T\). Solved: backward from \(T\). Operator: the plain generator \(\mathcal{L}\). Question: <em>"given what I want at the end, what is it worth right now?"</em>
+  </p>
     </div>
   </div>
   <p>
-    <code>black-scholes.html</code>'s no-arbitrage PDE,
-    \(\partial_t V + rS\,\partial_S V + \tfrac12\sigma^2S^2\partial_S^2V - rV
-    = 0\), solved backward from the terminal payoff \(V(S,T)=\max(S_T-K,0)\),
-    is <strong>precisely a backward-Kolmogorov-type equation</strong> for the
-    risk-neutral drift \(\mu(S,t)=rS\), with exactly one addition: the
-    \(-rV\) term, which is a <strong>discounting (or "killing") term</strong>
-    that has no counterpart in the plain backward equation above — it is what
-    turns "the expected terminal payoff" into "the expected terminal payoff,
-    discounted back to today's dollars," which is what an option's fair
-    <em>price</em> actually needs to be. Strip that one term out and the
-    Black-Scholes PDE is exactly \(\mathcal{L}u=0\) with \(u=V\), \(g(S)=\max
-    (S-K,0)\), \(T\) fixed. This is not a loose analogy — it is the identical
-    equation, plus one discounting term that a pricing (rather than a plain
-    conditional-expectation) problem specifically needs.
+    Black-Scholes is \(\partial_t V + rS\,\partial_S V + \tfrac12\sigma^2S^2\partial_S^2V - rV = 0\), solved back from the payoff \(V(S,T)=\max(S_T-K,0)\). That is <strong>a backward equation of this kind</strong>, with risk-neutral drift \(rS\) and one addition: the \(-rV\) term. It is a <strong>discounting (or "killing") term</strong>. It turns the expected payoff into that payoff in today's money, which is what a price has to be. Remove it and you have the plain backward equation.
   </p>
   <div class="tl-solid amber">
     <strong>The one-sentence rule that prevents the mix-up:</strong> if the
@@ -416,7 +275,9 @@
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Forward is a weather forecast: you know today's conditions and want to know the range of things that might happen next. Backward is an insurance payout calculation: you know exactly what you'll owe on a fixed future date and want to know what that's worth today. Same kind of math machinery under the hood, but pointed in opposite directions and answering opposite questions — mixing them up gives you a confident, wrong answer instead of an obvious error.</p>
+    <p>
+    Forward is a weather forecast: you know today and want the range of what might come. Backward is like an agreed future payout: you know what is due on a fixed date and want its worth today. The maths looks alike, but mix them up and you get a confident wrong answer instead of an obvious error.
+  </p>
   </div>
 
   <div class="tl-chart">
@@ -439,18 +300,8 @@
       <span><i style="background:var(--purple)"></i>t = 4.5 — furthest shifted, widest and shortest</span>
     </div>
     <div class="tl-chart-caption">
-      Four snapshots of \(p(x,t)\) for a constant-coefficient drift-diffusion
-      process, all starting from the same point at \(t=0\). Each successive
-      curve's peak has moved right — the advection term at work, carrying the
-      density along at the drift rate. Each successive curve is also shorter
-      and wider than the last, with the same total area under every curve
-      (probability is conserved) — the diffusion term at work, spreading
-      probability mass outward. Both effects are visible simultaneously in
-      every snapshot; the Fokker-Planck equation is the instant-by-instant
-      rule that produces this specific combination of shift and spread, for
-      any \(\mu(x,t)\) and \(\sigma(x,t)\), not just the constant case plotted
-      here.
-    </div>
+    Four snapshots of \(p(x,t)\) with constant drift and noise, all from the same start at \(t=0\). Each peak sits further right: that is the drift. Each curve is shorter and wider than the last: that is the diffusion. The area under every curve is the same, because the probabilities always add up to one.
+  </div>
   </div>
 
   <div class="tl-box example">
@@ -463,31 +314,22 @@
       <div class="tl-predict-reveal"><p><strong>3% a year.</strong> Step 4 shows the drift becomes \(a = \mu - \sigma^2/2 = 0.05 - \tfrac12(0.20)^2 = 0.05 - 0.02 = 0.03\). It is the same volatility drag Itô's Lemma gives for \(\ln X_t\). Now try \(\sigma = 40\%\): the drag is 8%, and the log drift turns negative, at −3%.</p></div>
     </div>
     <p>
-      Geometric Brownian motion, \(dX_t=\mu X_t\,dt+\sigma X_t\,dW_t\)
-      (\(X_0=x_0>0\)) — the process behind <code>black-scholes.html</code> —
-      has a well-known closed-form transition density, the lognormal:
-    </p>
+    Geometric Brownian motion (GBM), \(dX_t=\mu X_t\,dt+\sigma X_t\,dW_t\) with \(X_0=x_0>0\), is the process behind Black-Scholes. Its density is the lognormal:
+  </p>
     <div class="tl-math">
       \[ p(x,t) = \frac{1}{x\sigma\sqrt{2\pi t}}\exp\!\left(-\frac{\big(\ln x - m(t)\big)^2}{2\sigma^2 t}\right), \qquad m(t)=\ln x_0+\Big(\mu-\frac{\sigma^2}{2}\Big)t,\ \ x>0 \]
     </div>
     <p>
-      This is stated everywhere as a fact. Actually checking that it solves
-      its own Fokker-Planck equation,
-      \(\partial_tp = -\partial_x[\mu x\,p]+\tfrac12\partial_x^2[\sigma^2x^2p]\),
-      is a genuine computation — done here rather than skipped.
-    </p>
+    Here \(m(t)\) is the centre of the density of the log price. Most books just state this formula. We will check that it really solves GBM's own equation, \(\partial_tp = -\partial_x[\mu x\,p]+\tfrac12\partial_x^2[\sigma^2x^2p]\). The plan: switch to the log price, where the equation gets simpler, then compare both sides.
+  </p>
     <div class="tl-steps">
       <div class="tl-step">
         <div class="tl-step-num">1</div>
         <div class="tl-step-body">
           <h4>Change variables to \(y=\ln x\)</h4>
           <p>
-            Write \(p(x,t) = q(y,t)/x\) with \(y=\ln x\), where \(q(y,t) =
-            \tfrac{1}{\sqrt{2\pi v}}\exp\big(-(y-m)^2/2v\big)\) is an ordinary
-            Gaussian density in \(y\), \(v=v(t)=\sigma^2t\). This is exactly
-            the standard density-transformation (Jacobian) formula for
-            \(y=\ln x\), \(dy/dx=1/x\) — not an approximation, an identity.
-          </p>
+    Let \(y=\ln x\) and write \(p(x,t) = q(y,t)/x\). Then \(q(y,t) = \tfrac{1}{\sqrt{2\pi v}}\exp\big(-(y-m)^2/2v\big)\) is an ordinary bell curve in \(y\), with variance \(v=\sigma^2t\). This is the standard change-of-variable rule. It is exact, not an approximation.
+  </p>
         </div>
       </div>
       <div class="tl-step">
@@ -495,9 +337,8 @@
         <div class="tl-step-body">
           <h4>Differentiate p(x,t) in x, in terms of q's y-derivatives</h4>
           <p>
-            Using the chain rule through \(y=\ln x\) (writing \(q_y,q_{yy}\)
-            for \(\partial q/\partial y,\ \partial^2q/\partial y^2\)):
-          </p>
+    By the chain rule, writing \(q_y\) and \(q_{yy}\) for the first and second derivatives of \(q\) in \(y\):
+  </p>
           <div class="tl-math">
             \[ \frac{\partial p}{\partial x} = \frac{q_y - q}{x^2}, \qquad \frac{\partial^2 p}{\partial x^2} = \frac{q_{yy}-3q_y+2q}{x^3} \]
           </div>
@@ -508,13 +349,8 @@
         <div class="tl-step-body">
           <h4>Substitute into the GBM Fokker-Planck equation's right-hand side</h4>
           <p>
-            Since \(xp=q\), the drift term simplifies directly:
-            \(\mu xp = \mu q\), so \(-\partial_x[\mu xp]=-\mu q_y/x\). Since
-            \(x^2p=xq\), the diffusion term simplifies to
-            \(\sigma^2x^2p=\sigma^2xq\), and differentiating twice gives
-            \(\tfrac12\partial_x^2[\sigma^2x^2p]=\sigma^2(q_y+q_{yy})/(2x)\).
-            Adding them:
-          </p>
+    Because \(xp=q\), the drift term becomes \(-\partial_x[\mu xp]=-\mu q_y/x\). Because \(x^2p=xq\), the diffusion term becomes \(\tfrac12\partial_x^2[\sigma^2x^2p]=\sigma^2(q_y+q_{yy})/(2x)\). Add them:
+  </p>
           <div class="tl-math">
             \[ -\partial_x[\mu xp]+\tfrac12\partial_x^2[\sigma^2x^2p] = \frac{1}{x}\left[-\Big(\mu-\frac{\sigma^2}{2}\Big)q_y + \frac{\sigma^2}{2}q_{yy}\right] \]
           </div>
@@ -525,23 +361,14 @@
         <div class="tl-step-body">
           <h4>Compare against ∂p/∂t</h4>
           <p>
-            Since \(y=\ln x\) doesn't depend on \(t\), \(\partial p/\partial t
-            = q_t/x\) directly. So the GBM Fokker-Planck equation, divided
-            through by the common factor \(1/x\), reduces exactly to:
-          </p>
+    \(y=\ln x\) does not depend on \(t\), so \(\partial p/\partial t = q_t/x\). Cancel the \(1/x\) on both sides and the GBM equation becomes:
+  </p>
           <div class="tl-math">
             \[ q_t = -\Big(\mu-\frac{\sigma^2}{2}\Big)q_y + \frac{\sigma^2}{2}q_{yy} \]
           </div>
           <p>
-            This is the Fokker-Planck equation for a process with
-            <strong>constant</strong> drift \(a=\mu-\sigma^2/2\) and diffusion
-            coefficient \(b=\sigma^2\) — and \(a=\mu-\sigma^2/2\) is exactly
-            \(d(\ln X_t)\)'s drift, derived independently in
-            <code>ito-lemma.html</code> by applying Itô's Lemma to
-            \(f(x)=\ln x\). The substitution has turned "does the lognormal
-            solve the GBM equation" into "does a Gaussian solve the constant-
-            coefficient equation" — a cleaner, fully checkable question.
-          </p>
+    This is a Fokker-Planck equation with a <strong>constant</strong> drift \(a=\mu-\sigma^2/2\) and a constant \(b=\sigma^2\) in place of the squared noise. The drift \(a\) is the one Itô's Lemma gives for \(\ln X_t\). So the question is now simpler: does a bell curve solve this constant version?
+  </p>
         </div>
       </div>
       <div class="tl-step">
@@ -549,28 +376,20 @@
         <div class="tl-step-body">
           <h4>Verify the Gaussian solves the reduced equation, directly</h4>
           <p>
-            With \(m(t)=m_0+at\), \(v(t)=v_0+bt\) (so \(m'=a\), \(v'=b\)),
-            differentiate \(q(y,t)=(2\pi v)^{-1/2}\exp(-(y-m)^2/2v)\) via
-            \(\ln q\):
-          </p>
+    The bell curve's centre moves as \(m(t)=m_0+at\) and its variance grows as \(v(t)=v_0+bt\). Differentiate \(q\) in time:
+  </p>
           <div class="tl-math">
             \[ q_t = q\left[-\frac{b}{2v} + \frac{(y-m)a}{v} + \frac{(y-m)^2b}{2v^2}\right] \]
           </div>
           <p>
-            and separately, from \(q_y=-\tfrac{y-m}{v}q\):
-          </p>
+    Then work out the right-hand side, using \(q_y=-\tfrac{y-m}{v}q\):
+  </p>
           <div class="tl-math">
             \[ -aq_y+\frac{b}{2}q_{yy} = q\left[\frac{a(y-m)}{v} + \frac{b(y-m)^2}{2v^2} - \frac{b}{2v}\right] \]
           </div>
           <p>
-            The two bracketed expressions are <strong>identical, term for
-            term</strong> — the \(a(y-m)/v\) pieces match, the
-            \(b(y-m)^2/2v^2\) pieces match, and the \(-b/2v\) pieces match.
-            \(q_t=-aq_y+\tfrac{b}{2}q_{yy}\) holds exactly, which — winding
-            back through steps 1-4 — is precisely the statement that GBM's
-            lognormal \(p(x,t)\) solves its own Fokker-Planck equation. Not
-            asserted: computed.
-          </p>
+    The two brackets are <strong>the same, term for term</strong>. So the bell curve solves the constant equation. Going back through steps 1 to 4, the lognormal solves GBM's Fokker-Planck equation.
+  </p>
         </div>
       </div>
     </div>
@@ -598,53 +417,11 @@
     <div class="tl-box-label">Real-world trading scenario</div>
     <h3>Two PDE solvers on the same desk, running in opposite directions</h3>
     <p>
-      A quant sits down with a colleague to explain why two numerical PDE
-      solvers on the desk's shared library, both operating on what looks like
-      "the same kind of equation" for the same underlying diffusion, produce
-      completely different kinds of output. The first solver is inside the
-      options-pricing engine: it takes a known payoff at expiration,
-      \(\max(S_T-K,0)\), and marches the Black-Scholes PDE <em>backward</em>
-      from \(T\) to today, producing a single number — today's fair value.
-      The second solver is inside a risk system, projecting where a risk
-      factor (say, a commodity price or an FX rate) might plausibly sit in
-      six months: it takes today's known starting point as a delta-function
-      initial condition and marches the Fokker-Planck equation
-      <strong>forward</strong> from today to six months out, producing an
-      entire projected distribution, not a single number.
-    </p>
+    A desk's code library has two equation solvers for the same underlying diffusion, and a new colleague asks why their outputs look so different. The first is in the option pricer. It takes the payoff at expiry, \(\max(S_T-K,0)\), and marches Black-Scholes <em>backward</em> to one number: today's value. The second is in the risk system. It takes today's known price and marches the Fokker-Planck equation <strong>forward</strong> six months to a whole distribution.
+  </p>
     <p>
-      The colleague's confusion is understandable — both solvers discretize a
-      second-order parabolic PDE with the same \(\mu\) and \(\sigma\), on the
-      same grid, using the same finite-difference machinery. But swapping one
-      solver's direction convention into the other's code is not a harmless
-      refactor: feeding the pricing engine's terminal-condition, march-
-      backward logic a risk-projection problem (which has an <em>initial</em>
-      condition and needs an adjoint operator, not the plain generator) would
-      silently produce nonsense — a numerically stable computation of the
-      <em>wrong quantity</em>, not a crash that would flag the bug. The one-
-      sentence rule from the solid callout above — "given where I start,
-      where might I end up" is forward; "given what I want at the end, what's
-      it worth now" is backward — is exactly the check that catches this
-      before it ships.
-    </p>
-  </div>
-
-  <div class="tl-solid blue">
-    <strong>The forward-looking payoff:</strong> everything in this lesson is
-    a fully <strong>deterministic</strong> PDE — no randomness survives once
-    you're asking about the density \(p(x,t)\) rather than any one path
-    \(X_t\). That's exactly the conceptual stepping-stone to <strong>stochastic
-    PDEs</strong>: instead of a deterministic equation describing how a
-    density evolves over one spatial dimension and time, a stochastic PDE
-    describes a genuinely random <em>field</em> — itself buffeted by noise —
-    evolving over space and time. The Fokker-Planck equation is the "easy"
-    half of that story: a PDE, but with no noise term of its own. The harder
-    half puts noise back into the PDE itself.
-  </div>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Even though each individual particle in the cloud is bouncing around unpredictably, the cloud's overall shape evolves in a perfectly predictable, deterministic way — like knowing exactly how a wave of dye will spread through water, even though you can't predict any single dye molecule's path. That's the whole point being set up here: a stochastic PDE is what you get when you stop being so lucky, and the shape itself starts wiggling randomly too.</p>
+    The mix-up is easy to make, because both use the same \(\mu\), \(\sigma\), grid and numerical method. But put the risk question through the pricer's backward code and it will not crash. It will give a stable answer to the <em>wrong question</em>. The one-sentence rule above catches this: a known start and an unknown end is forward, a known end and an unknown value today is backward.
+  </p>
   </div>
 
   <!-- WB:fokker_planck_equation:START -->
@@ -656,29 +433,29 @@
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-    The Fokker-Planck equation itself is rarely solved by hand outside of the
-    handful of coefficient families (GBM, Ornstein-Uhlenbeck, CIR) that have
-    known closed-form densities — for anything more exotic, it is solved
-    numerically, or its role is played implicitly by Monte Carlo simulation
-    instead (simulating many paths and building a histogram is, in effect, a
-    Monte Carlo estimate of \(p(x,t)\), without ever writing the PDE down).
-    Where the underlying idea genuinely surfaces:
+    Only a few processes, such as GBM, Ornstein-Uhlenbeck and CIR, have a known formula for their density. For the rest, the equation is solved numerically, or replaced by Monte Carlo: simulate many paths, draw a histogram, and you have an estimate of \(p(x,t)\). The idea shows up in three places:
   </p>
   <div class="tl-icard-grid">
     <div class="tl-icard">
       <div class="tl-icon-badge blue">📊</div>
       <h4>Projecting a risk factor's distribution</h4>
-      <p>A risk system projecting "where might this rate/price plausibly be in N days" is, conceptually, evolving a density forward — whether it does so via a closed-form Fokker-Planck solution, a numerical PDE solve, or a Monte Carlo histogram standing in for the same thing.</p>
+      <p>
+    "Where might this rate be in N days?" is a forward question. A formula, a numerical solve and a histogram of simulated paths are three ways to answer it.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">🧭</div>
       <h4>Checking which direction a PDE solver actually runs</h4>
-      <p>Before trusting or reusing a numerical PDE solver, the honest first question is whether it is set up as a forward (adjoint operator, initial condition) or backward (plain generator, terminal condition) problem — conflating the two produces a stable computation of the wrong quantity, not an obvious crash.</p>
+      <p>
+    Before reusing a solver, ask: does it start from a known beginning (forward, adjoint operator) or a known end (backward, plain generator)?
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">🔬</div>
       <h4>Diagnosing a physical/statistical-mechanics-flavored model</h4>
-      <p>Fokker-Planck equations originate in statistical physics (Brownian particle diffusion), and Risken (1996) is written primarily for that audience — any model borrowing physics-style diffusion language (a "potential," a "stationary distribution") is very likely leaning on this exact equation under the hood.</p>
+      <p>
+    These equations come from statistical physics, and Risken (1996) is written mainly for physicists. If a model talks about a "potential" or a "stationary distribution", this equation is very likely underneath.
+  </p>
     </div>
   </div>
 
@@ -687,42 +464,17 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where this gets misapplied</h3>
     <p>
-      <strong>Mixing up forward and backward.</strong> This is by far the most
-      common mistake with this equation, and it's easy to make because both
-      equations share the same \(\mu\), the same \(\sigma\), and a visually
-      similar PDE structure. Tie the question to the concrete direction, every
-      time: "given where I start, where might I end up" is forward
-      (Fokker-Planck); "given what payoff I want at the end, what's it worth
-      now" is backward (Kolmogorov / Black-Scholes-style). If either question
-      isn't the one actually being asked, the wrong equation is about to get
-      solved.
-    </p>
+    <strong>Mixing up forward and backward.</strong> This is the most common mistake, because both equations share the same \(\mu\) and \(\sigma\) and look alike. Ask which end you know. Know the start, want the outcomes: forward. Know the payoff, want today's value: backward.
+  </p>
     <p>
-      <strong>Treating the Fokker-Planck equation as itself stochastic.</strong>
-      It is not — \(p(x,t)\) is a completely deterministic PDE, even though
-      the process \(X_t\) it describes is random. The randomness has already
-      been fully absorbed into the shape of \(p\); there is no remaining
-      random term left in the equation for \(p\) itself. Confusing this with
-      a stochastic PDE (where the equation for the evolving object has an
-      explicit noise term of its own) mixes up two genuinely different
-      objects — see the forward-looking callout above.
-    </p>
+    <strong>Thinking the equation itself is random.</strong> The process \(X_t\) is random, but \(p(x,t)\) is not. All the randomness has gone into the shape of \(p\). A stochastic PDE is different: its own equation contains a noise term, so the shape itself moves randomly.
+  </p>
     <p>
-      <strong>Assuming a closed-form density always exists.</strong> GBM,
-      Ornstein-Uhlenbeck, and CIR are special precisely because their
-      Fokker-Planck equations happen to admit known closed-form solutions.
-      Most SDEs with more general \(\mu(x,t)\), \(\sigma(x,t)\) do not — the
-      equation is still perfectly well-posed and still governs the true
-      density, but solving it requires numerical PDE methods or simulation,
-      not a formula to look up.
-    </p>
+    <strong>Expecting a formula for the density.</strong> GBM, Ornstein-Uhlenbeck and CIR are special cases. For most processes the equation still holds, but you need numerical methods or simulation to solve it.
+  </p>
     <p>
-      <strong>Forgetting the well-posedness prerequisite.</strong>
-      <code>sde-existence-uniqueness.html</code>'s Lipschitz and growth
-      conditions are not a separate, skippable concern here — if the SDE
-      itself doesn't have a unique solution, there is no well-defined
-      \(p(x,t)\) for the Fokker-Planck equation to even be about.
-    </p>
+    <strong>Skipping the check that the process is well defined.</strong> The conditions in <a href="sde-existence-uniqueness.html">Existence &amp; Uniqueness</a> matter here. Without a unique solution there is no clear \(p(x,t)\) to describe.
+  </p>
   </div>
 
   <div class="tl-drill">
@@ -741,13 +493,27 @@
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The Fokker-Planck equation governs how a transition density evolves forward in time.</strong> \(\partial_tp=-\partial_x[\mu p]+\tfrac12\partial_x^2[\sigma^2p]\) — drift shifts the density's location, diffusion spreads it out.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>It is the formal adjoint of the generator that appears in Itô's Lemma.</strong> Taking expectations of Itô's Lemma and integrating by parts moves the derivatives off the test function and onto the density.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Forward (Fokker-Planck) and backward (Kolmogorov / Black-Scholes) equations are mirror images, not the same equation.</strong> Forward: density, initial condition, adjoint operator. Backward: expected value, terminal condition, plain generator. Mixing them up produces a stable computation of the wrong quantity.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>GBM's lognormal density was verified, by direct substitution, to solve its own Fokker-Planck equation.</strong> Reduced via \(y=\ln x\) to a constant-coefficient equation whose Gaussian solution was checked term by term.</span></div>
-    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>Closed-form transition densities are the exception, not the rule.</strong> GBM, Ornstein-Uhlenbeck, and CIR admit known solutions; most SDEs with more general coefficients require numerical PDE solution or simulation instead — don't expect a formula to just be sitting there.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>The equation is deterministic — a stepping-stone to stochastic PDEs, not one itself.</strong> Stochastic PDEs put a genuine noise term into the evolution equation for the field itself, which the Fokker-Planck equation never has.</span></div>
-    <div class="tl-takeaway blue"><span class="tl-takeaway-icon">ℹ</span><span><strong>The forward equation is the calibration direction.</strong> Breeden &amp; Litzenberger (1978) read the density from option prices; Dupire's 1994 forward equation turns a whole smile into a local-vol model, and one forward solve prices every strike and maturity.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>The Fokker-Planck equation moves a density forward in time.</strong> \(\partial_tp=-\partial_x[\mu p]+\tfrac12\partial_x^2[\sigma^2p]\): drift shifts it, diffusion spreads it.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>It is the adjoint of the generator in Itô's Lemma.</strong> Average over all paths, then integrate by parts to move the derivatives onto the density.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Forward and backward are mirror images.</strong> Forward: a density, from a known start. Backward: an expected value, from a known end. Mix them up and you get a stable answer to the wrong question.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>GBM's lognormal density solves its own equation.</strong> In \(y=\ln x\) it becomes a bell curve with constant drift \(\mu-\sigma^2/2\), which we checked term by term.</span>
+  </div>
+    <div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>Don't expect a ready-made formula.</strong> GBM, Ornstein-Uhlenbeck and CIR have one. Most processes need numerical methods or simulation.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>The equation has no noise of its own.</strong> Stochastic PDEs do.</span>
+  </div>
+    <div class="tl-takeaway blue">
+    <span class="tl-takeaway-icon">ℹ</span><span><strong>Calibration runs forward.</strong> With Dupire's 1994 equation, one forward solve prices every strike and maturity.</span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 05</span></div>
@@ -755,42 +521,52 @@
   <details class="tl-quiz">
     <summary>Q1. Write the Fokker-Planck equation for \(dX_t=\mu(X_t,t)dt+\sigma(X_t,t)dW_t\), and explain in one sentence each what the two terms on the right-hand side do.</summary>
     <div class="tl-answer">
-      \(\partial p/\partial t = -\partial_x[\mu(x,t)p(x,t)] + \tfrac12\partial_x^2[\sigma^2(x,t)p(x,t)]\). The first term (drift/advection) shifts the density's location, carrying probability mass along at the local drift rate, without changing its shape. The second term (diffusion) spreads the density out, the same structural role the Laplacian plays in the ordinary heat equation.
-    </div>
+    \(\partial p/\partial t = -\partial_x[\mu(x,t)p(x,t)] + \tfrac12\partial_x^2[\sigma^2(x,t)p(x,t)]\). The first term (drift) carries the density along at the local drift rate. The second term (diffusion) spreads it out, just as heat spreads in the heat equation.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. What operation turns the generator \(\mathcal{L}f=\mu f'+\tfrac12\sigma^2f''\) (which appears directly in Itô's Lemma) into the Fokker-Planck operator that acts on the density?</summary>
     <div class="tl-answer">
-      Taking the formal adjoint — in practice, integration by parts (twice, for the second-order term), which moves the derivatives off the test function f and onto μp and σ²p instead, picking up a sign flip each time a derivative crosses the integral sign. The Fokker-Planck operator \(\mathcal{L}^*p=-\partial_x[\mu p]+\tfrac12\partial_x^2[\sigma^2p]\) is exactly \(\mathcal{L}\)'s formal adjoint under that transfer.
-    </div>
+    Taking the formal adjoint, which here means integration by parts: once for the drift term and twice for the diffusion term. It moves the derivatives off \(f\) and onto \(\mu p\) and \(\sigma^2 p\), flipping a sign each time. The result is \(\mathcal{L}^*p=-\partial_x[\mu p]+\tfrac12\partial_x^2[\sigma^2p]\).
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. A colleague asks: "given today's spot price, what's the fair value of an option paying off in six months?" versus "given today's spot price, what's the distribution of where it might be in six months?" — which of these is a forward problem and which is backward, and why?</summary>
     <div class="tl-answer">
-      The option-value question is backward: it starts from a known condition at a fixed future time (the terminal payoff) and needs a value computed backward to today — exactly the structure of the Kolmogorov backward equation (and, with an added discounting term, the Black-Scholes PDE). The distribution question is forward: it starts from a known condition today (certainty about the current spot price) and asks how that density evolves forward to the future time — exactly the structure of the Fokker-Planck equation.
-    </div>
+    The option's value is backward. The payoff at a fixed future date is known, and you work back to one value today, as in the backward Kolmogorov equation (Black-Scholes adds a discounting term). The distribution is forward. Today's spot is known, and you follow how the density spreads from there, which is the Fokker-Planck equation.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. The Black-Scholes PDE is \(\partial_tV+rS\partial_SV+\tfrac12\sigma^2S^2\partial_S^2V-rV=0\). Which piece of this equation is NOT part of the plain backward Kolmogorov equation, and what does it represent?</summary>
     <div class="tl-answer">
-      The \(-rV\) term. The plain backward Kolmogorov equation for \(u(x,t)=\mathbb{E}[g(X_T)|X_t=x]\) is just \(\partial_tu+\mu\partial_xu+\tfrac12\sigma^2\partial_x^2u=0\) — no extra term. The \(-rV\) in Black-Scholes is a discounting (or "killing") term, needed because an option's price is the expected terminal payoff discounted back to today's dollars, not simply the raw conditional expectation the plain backward equation computes.
-    </div>
+    The \(-rV\) term. The plain backward equation for \(u(x,t)=\mathbb{E}[g(X_T)|X_t=x]\) is just \(\partial_tu+\mu\partial_xu+\tfrac12\sigma^2\partial_x^2u=0\). The \(-rV\) is a discounting (or "killing") term. It is needed because a price is the expected payoff in today's money, not the raw expectation.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. In the GBM worked example, why does substituting \(y=\ln x\) simplify the verification, and what specific constant-coefficient equation does it reduce the problem to?</summary>
     <div class="tl-answer">
-      Because GBM's coefficients \(\mu x\) and \(\sigma x\) are level-proportional, the substitution \(p(x,t)=q(\ln x,t)/x\) causes the level-dependence to cancel algebraically (xp=q, x²p=xq), turning the variable-coefficient GBM Fokker-Planck equation into the constant-coefficient equation \(q_t=-(\mu-\sigma^2/2)q_y+\tfrac{\sigma^2}{2}q_{yy}\) for a process with constant drift \(a=\mu-\sigma^2/2\) — exactly the drift Itô's Lemma derives for \(d(\ln X_t)\) — and constant diffusion \(b=\sigma^2\). Verifying a Gaussian solves that constant-coefficient equation is then a direct, mechanical differentiation.
-    </div>
+    GBM's drift \(\mu x\) and noise \(\sigma x\) grow with the price. Writing \(p(x,t)=q(\ln x,t)/x\) makes that dependence cancel, because \(xp=q\) and \(x^2p=xq\). What is left is \(q_t=-(\mu-\sigma^2/2)q_y+\tfrac{\sigma^2}{2}q_{yy}\), with constant drift \(a=\mu-\sigma^2/2\) and constant \(b=\sigma^2\). Checking that a bell curve solves it is then direct differentiation.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Hannes Risken, <em>The Fokker-Planck Equation: Methods of Solution and Applications</em>, Springer, 2nd ed., 1996 — the standard reference for this equation: derivation, boundary conditions, known closed-form solutions, and numerical solution methods, in full rigor.</li>
-    <li>Bernt Øksendal, <em>Stochastic Differential Equations: An Introduction with Applications</em>, Springer, 6th ed. — the generator, its adjoint, and the forward/backward Kolmogorov equations stated with the technical conditions this lesson's informal derivation skips.</li>
-    <li><code>ito-lemma.html</code> in this Theory Lab — the derivation this lesson's generator and Gaussian-verification steps build directly on; do not re-derive it here, cross-reference it.</li>
-    <li><code>black-scholes.html</code> in this Theory Lab — the backward-equation, discounted-payoff counterpart this lesson contrasts against.</li>
-    <li><code>sde-existence-uniqueness.html</code> in this Theory Lab — the well-posedness conditions a Fokker-Planck equation silently presupposes: no unique solution, no density to write an equation for.</li>
+    <li>
+    Hannes Risken, <em>The Fokker-Planck Equation: Methods of Solution and Applications</em>, Springer, 2nd ed., 1996: the standard reference, with full derivations, known formulas and numerical methods.
+  </li>
+    <li>
+    Bernt Øksendal, <em>Stochastic Differential Equations: An Introduction with Applications</em>, Springer, 6th ed.: the generator, its adjoint and both Kolmogorov equations, with the technical conditions we skipped.
+  </li>
+    <li>
+    <a href="ito-lemma.html">Itô's Lemma</a>: where the generator and the drift \(\mu-\sigma^2/2\) come from.
+  </li>
+    <li>
+    <a href="black-scholes.html">Black-Scholes</a>: the backward equation this lesson contrasts with.
+  </li>
+    <li>
+    <a href="sde-existence-uniqueness.html">Existence &amp; Uniqueness of SDE Solutions</a>: the conditions a process must meet before it has a density to track.
+  </li>
   </ul>
   </details>
 

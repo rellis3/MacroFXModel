@@ -21,10 +21,12 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Market Plumbing · Lesson 2 of 3</div>
   <h1 class="tl-title">QE and QT: What the Fed's Balance Sheet Actually Does</h1>
-  <p class="tl-dek">"The Fed is printing money" is half right and half misleading. Quantitative easing is a swap on two balance sheets — bonds out of the market, bank reserves in — and once you can draw the T-account, every argument about what QE and QT do to yields, to funding markets and to the corridor gets much easier to follow.</p>
+  <p class="tl-dek">
+    "The Fed is printing money" is half right and half misleading. Quantitative easing (QE) is a swap: the Fed takes bonds out of the market and puts bank reserves in. Quantitative tightening (QT) reverses it. Once you can draw both sides of that swap, the arguments about yields and funding markets are much easier to follow.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT — explained here<!-- DESK:START -->; desk verdicts quoted where tested<!-- DESK:END --></span>
-    <span>~25 min read</span>
+    <span>~24 min read</span>
     <span>Prereqs: The Fed's Corridor (Lesson 1), Bond Pricing &amp; YTM</span>
   </div>
 
@@ -42,11 +44,21 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li><strong>QE is a swap, not a gift.</strong> The Fed buys Treasuries or mortgage-backed securities and pays with newly created bank reserves. Its assets go up by \(X\), its liabilities (reserves) go up by the same \(X\). The private sector ends up holding fewer bonds and more reserves — not more wealth.</li>
-      <li><strong>Three channels are usually named:</strong> portfolio balance / duration extraction (fewer long bonds in private hands → lower term premium), signalling (buying bonds tells you rates will stay low for longer) and liquidity (a big buyer in a broken market).</li>
-      <li><strong>QT in the 2022–25 cycle was runoff, not selling.</strong> The Fed let bonds mature without reinvesting the principal, up to a monthly cap (anything above the cap was reinvested). Reserves fell as the Treasury refinanced that debt with private buyers. Runoff ended on 1 December 2025.</li>
-      <li><strong>Reserves can go from "ample" to "scarce" without warning.</strong> September 2019 is the episode that showed where the line was: reserves had been drained by QT and other flows, and overnight repo rates jumped far above the Fed's range on a mid-month tax-and-settlement date.</li>
-      <!-- DESK:START --><li><strong>The desk has not tested QE → yields.</strong> It is an open study (Fed balance sheet against the 10-year, episode by episode, mirrored against QT). What it <em>has</em> tested is the plumbing end — <code>funding-stress</code> is <strong>too small to tell</strong> (re-run 2026-12-27): the Standing Repo Facility has had only 11 real draws, and SOFR a little over the floor away from month-end did not come before a wider week on 37 episodes.</li><!-- DESK:END -->
+      <li>
+    <strong>QE is a swap, not a gift.</strong> The Fed buys Treasuries or mortgage-backed securities (MBS) and pays with new bank reserves. Its assets and its liabilities both rise by \(X\). The private sector holds fewer bonds and more reserves, not more wealth.
+  </li>
+      <li>
+    <strong>Three channels to yields:</strong> fewer long bonds in private hands (portfolio balance), a hint that rates will stay low (signalling), and a big buyer in a broken market (liquidity).
+  </li>
+      <li>
+    <strong>QT in 2022–25 was runoff, not selling.</strong> The Fed let bonds mature without replacing them, up to a monthly cap. Reserves fell as the Treasury refinanced that debt with private buyers. Runoff ended on 1 December 2025.
+  </li>
+      <li>
+    <strong>Reserves can go from "ample" to "scarce" without warning.</strong> In September 2019, after QT and other drains, overnight repo rates jumped far above the Fed's range on a mid-month tax-and-settlement date.
+  </li>
+      <!-- DESK:START --><li>
+    <strong>The desk has not tested QE → yields.</strong> That study is open. What it <em>has</em> tested is the plumbing: <code>funding-stress</code> is <strong>too small to tell</strong> (re-run 2026-12-27). The Standing Repo Facility has had only 11 real draws, and SOFR (the overnight repo rate) a little over the floor away from month-end did not come before a wider week on 37 episodes.
+  </li><!-- DESK:END -->
     </ul>
   </div>
 
@@ -129,25 +141,10 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    The <a href="central-bank-policy.html">Central Bank Policy</a> lesson
-    introduces QE, QT and tapering in one card each — enough vocabulary to read
-    a headline. This lesson goes one level down, to the mechanics. Lesson 1 of
-    this sequence, <a href="fed-corridor-iorb-srf-discount-window.html">The
-    Fed's Corridor</a>, explained how the Fed sets the overnight rate with a
-    floor (interest on reserves) and a ceiling (the Standing Repo Facility).
-    That corridor only works if there are <em>enough reserves</em> in the
-    system. QE is how the Fed created most of the reserves that exist today;
-    QT is how it drains them. So QE is not a separate topic from the corridor —
-    it is the reason the corridor looks the way it does.
+    <a href="central-bank-policy.html">Central Bank Policy</a> introduces QE, QT and tapering in a card each. This lesson shows how they work. <a href="fed-corridor-iorb-srf-discount-window.html">The Fed's Corridor</a> (Lesson 1) explained how the Fed holds the overnight rate between a floor (interest on reserves) and a ceiling (the Standing Repo Facility). That only works if there are <em>enough reserves</em>. QE created most of the reserves that exist today, and QT drains them.
   </p>
   <p>
-    It also matters for reading the bond market. Long-dated yields — the
-    10-year that mortgages loosely track, the 30-year that pension funds care
-    about — are partly the market's expected path of policy rates and partly a
-    <em>term premium</em> for tying money up for a long time. QE is the main
-    tool the Fed has aimed squarely at that second piece (Operation Twist, in 2011, was another). If you want
-    to know why a 10-year yield moved and whether the Fed had anything to do
-    with it, you need this lesson.
+    It also helps you read the bond market. A long yield, such as the 10-year, is partly the path of policy rates the market expects and partly a <em>term premium</em>: extra pay for tying money up for a long time. QE is the main tool the Fed has aimed at that second part (Operation Twist, in 2011, was another).
   </p>
 
   <div class="tl-box intuition">
@@ -155,26 +152,18 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>The Fed swaps a bond for cash that only banks can hold</h3>
     <p>
-      Picture a pension fund holding a 10-year Treasury. The Fed buys it. The
-      pension fund now has a bank deposit instead of a bond. Its bank, in turn,
-      has a new reserve balance at the Fed. Nobody got richer — a bond turned
-      into a deposit — but two things changed. The market now holds one fewer
-      long bond, so whoever still wants long bonds has to accept a lower yield
-      to get one. And the banking system now holds more reserves, the
-      super-safe money that banks settle with each other in.
-    </p>
+    A pension fund owns a 10-year Treasury and the Fed buys it. The fund now has a bank deposit instead of a bond, and its bank has a new reserve balance at the Fed. Nobody got richer, but two things changed. There is one fewer long bond in the market, so anyone who still wants one has to accept a lower yield. And the banks hold more reserves, the super-safe money they settle with each other in.
+  </p>
     <p style="margin-bottom:0">
-      QT runs the film backwards. A bond the Fed owns matures; the Treasury
-      pays it off by selling a new bond to a private buyer; that buyer's
-      deposit and its bank's reserves shrink. One more long bond in private
-      hands, a little less in reserves. Do it slowly enough and nobody
-      notices — until the reserves run short.
-    </p>
+    QT runs this backwards. A bond the Fed owns matures. The Treasury pays it off by selling a new bond to a private buyer, whose deposit shrinks, and so do their bank's reserves. Do it slowly and nobody notices, until reserves run short.
+  </p>
   </div>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Imagine a playground where kids trade marbles (bonds) and tokens (reserves). The head teacher can make new tokens. When the teacher buys marbles with brand-new tokens, there are fewer marbles to go round, so marbles get pricier — that's QE pushing bond prices up and yields down. When the teacher stops replacing marbles as they get "used up", tokens quietly disappear from the playground — that's QT. If tokens get too rare, kids suddenly can't trade with each other, and things go wrong very fast.</p>
+    <p>
+    In a playground, kids trade marbles (bonds) and tokens (reserves). The head teacher buys marbles with brand-new tokens. Fewer marbles are left, so they get pricier: that is QE pushing bond prices up and yields down. When the teacher stops replacing marbles as they get "used up", tokens quietly disappear: that is QT. If tokens get too rare, kids suddenly can't trade, and things go wrong very fast.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 02</span></div>
@@ -202,52 +191,17 @@
 
   <h3>1. The T-account: what a purchase actually is</h3>
   <p>
-    Every balance sheet balances: assets equal liabilities plus capital. When
-    the Fed buys a security, it pays by crediting the seller's bank with a
-    reserve balance — an entry it creates on its own books. Nothing has to be
-    borrowed or raised first. The Fed's assets and liabilities rise together:
+    Every balance sheet balances: assets equal liabilities plus capital. As the build-up shows, the Fed pays for a bond by crediting the seller's bank with reserves, an entry on its own books. It does not have to borrow or raise the money first.
   </p>
-  <div class="tl-math">
-    \[ \Delta\,\text{Securities}_{\text{Fed}} = \Delta\,\text{Reserves} = X \]
-  </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>Securities</code><span>the Fed's asset side — Treasuries and agency MBS bought</span></div>
-    <div class="tl-eq-chip c2"><code>Reserves</code><span>the Fed's liability — balances banks hold in their Fed accounts</span></div>
-    <div class="tl-eq-chip c3"><code>X</code><span>the size of the purchase, in dollars</span></div>
-  </div>
+
   <p>
-    That is the entire "money printing". It is a real expansion of the
-    monetary base, but it is matched one for one by an asset the Fed now owns.
-    (The real balance sheet has other liabilities too — currency, the
-    Treasury's account, reverse repos — that also move reserves around. This
-    lesson ignores them to keep the core swap visible; they matter in
-    practice, especially for the 2019 and 2022–25 stories below.)
+    That is all the "money printing" is: new money, matched one for one by an asset the Fed now owns. (The real balance sheet has other liabilities that also move reserves: currency, the Treasury's account and reverse repos. They are left out here to keep the swap clear, but they matter in the 2019 and 2022–25 stories below.)
   </p>
 
   <h3>2. It matters who sold</h3>
   <p>
-    If a <strong>bank</strong> sells, the bank swaps one asset (the Treasury)
-    for another (reserves). Its balance sheet does not grow. If a
-    <strong>non-bank</strong> sells — a pension fund, an insurer, a foreign
-    investor — the Fed pays the seller's bank, which credits the seller's
-    deposit. Now the bank's balance sheet grows on both sides (reserves up,
-    deposits up), and the seller has swapped a bond for a deposit. Most QE
-    bonds were in fact bought from non-banks through dealers, which is why QE
-    expanded both reserves <em>and</em> bank deposits. The stepper below shows
-    both cases and the QT reverse.
+    If a <strong>bank</strong> sells, it swaps a Treasury for reserves and its balance sheet does not grow. If a <strong>non-bank</strong> sells, such as a pension fund, an insurer or a foreign investor, the Fed pays the seller's bank, which credits the seller's deposit. The bank's balance sheet grows on both sides: reserves up, deposits up. Most QE bonds came from non-banks through dealers, so QE raised both reserves <em>and</em> deposits. The stepper below shows both cases and the QT reverse.
   </p>
-
-
-
-
-
-
-
-
-
-
-
-
 
   <!-- WB:qe:START -->
   <div class="wb" id="wb-qe" data-title="One QE purchase — and its QT reverse — through four balance sheets">
@@ -288,61 +242,47 @@
       </div>
     </div>
     <div class="tl-readout" id="qe-readout">Reserves <b id="qe-res">3,000</b> $bn · Fed securities <b id="qe-sec">5,000</b> $bn · Treasuries held by the private sector <b id="qe-priv">20,000</b> $bn</div>
-    <div class="tl-chart-caption">Starting totals and the gauge's zones are <strong>illustrative</strong>, not real data — nobody knows the true "scarce" line in advance, and it moves over time (September 2019 is how the Fed found out where it was). The accounting is exact: in every box, the change in assets equals the change in liabilities, and the Fed's securities and the system's reserves always move together. Other liabilities (currency, the Treasury's account, reverse repo) are left out on purpose.</div>
+    <div class="tl-chart-caption">
+    Starting totals and the gauge's zones are <strong>illustrative</strong>, not real data. Nobody knows the true "scarce" line in advance, and it moves. The accounting is exact: in every box assets and liabilities change by the same amount, and the Fed's securities and the system's reserves move together. Other liabilities are left out on purpose.
   </div>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Press "QE" a few times and watch the reserve bar grow; press "QT" and watch it shrink. Every box always adds up — whatever goes in on one side goes in on the other. Nothing magic appears: a bond just turns into a token.</p>
   </div>
 
   <h3>3. Why it moves yields: three channels</h3>
   <p>
-    A long yield can be split, roughly, into what the market expects
-    short-term policy rates to average over the bond's life, plus a term
-    premium for bearing the risk of holding a long bond instead of rolling
-    short ones:
+    A long yield splits, roughly, into two parts: the average short-term policy rate the market expects over the bond's life, and a term premium for the risk of holding a long bond instead of a series of short ones:
   </p>
   <div class="tl-math">
     \[ y_n \;\approx\; \underbrace{\frac{1}{n}\sum_{i=0}^{n-1} \mathbb{E}_t\!\left[r_{t+i}\right]}_{\text{expected policy path}} \;+\; \underbrace{TP_n}_{\text{term premium}} \]
   </div>
-  <div class="tl-formula-parts">
-    <div class="tl-fp blue">
-      <div class="tl-fp-term">y<sub>n</sub></div>
-      <div class="tl-fp-name">The n-year yield</div>
-      <div class="tl-fp-desc">What you see on the screen — the 10-year, say</div>
-    </div>
-    <div class="tl-fp green">
-      <div class="tl-fp-term">(1/n)ΣE[r]</div>
-      <div class="tl-fp-name">Expected policy path</div>
-      <div class="tl-fp-desc">The average short rate the market expects over the n years. Signalling works here.</div>
-    </div>
-    <div class="tl-fp amber">
-      <div class="tl-fp-term">TP<sub>n</sub></div>
-      <div class="tl-fp-name">Term premium</div>
-      <div class="tl-fp-desc">Extra yield for bearing duration risk. Portfolio balance works here.</div>
-    </div>
-  </div>
+  
   <div class="tl-icard-grid">
     <div class="tl-icard">
       <div class="tl-icon-badge amber">⚖️</div>
       <h4>Portfolio balance / duration extraction</h4>
-      <p>The Fed removes long bonds — and with them, interest-rate risk ("duration") — from private portfolios. Investors who still want that kind of asset bid up what is left, pushing down the term premium. Some get pushed into corporate bonds, mortgages or equities instead.</p>
+      <p>
+    The Fed takes long bonds, and their interest-rate risk ("duration"), out of private hands. Investors who still want that risk bid up what is left, which pushes down the term premium. Some move into corporate bonds, mortgages or shares instead.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">📣</div>
       <h4>Signalling</h4>
-      <p>A central bank buying trillions of long bonds is unlikely to raise rates soon. QE makes the "low for long" promise more believable, lowering the expected-path piece. This is why <em>announcements</em> can move yields before a single bond is bought.</p>
+      <p>
+    A central bank buying trillions of long bonds is unlikely to raise rates soon. So QE makes "low for long" more believable and lowers the expected path. That is why an <em>announcement</em> can move yields before a single bond is bought.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge blue">🚰</div>
       <h4>Liquidity / market functioning</h4>
-      <p>When a market is broken — sellers and no buyers, as in March 2020 — a buyer of last resort restores trading. This channel is about stopping a fire sale, not about the level of yields.</p>
+      <p>
+    When a market has sellers and no buyers, as in March 2020, a buyer of last resort gets trading going again. The aim is to stop a fire sale, not to set the level of yields.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">🏦</div>
       <h4>Reserves themselves</h4>
-      <p>QE leaves banks holding reserves they cannot lend out to the public or move off the Fed's books — only swap between themselves. The widely taught "reserves get multiplied into loans" story is a poor description of a system with trillions in excess reserves.</p>
+      <p>
+    Banks cannot lend reserves to the public or move them off the Fed's books. They can only swap them between themselves. The common "reserves get multiplied into loans" story describes today's system, with trillions in excess reserves, poorly.
+  </p>
     </div>
   </div>
   <div class="tl-symbols"><table>
@@ -357,35 +297,19 @@
 
   <h3>4. QT: runoff with caps, not sales</h3>
   <p>
-    In both of its QT programmes (2017–19 and 2022–25), the Fed did not sell
-    bonds into the market. It let them mature and stopped reinvesting the
-    principal — up to a monthly cap. Principal above the cap was reinvested.
-    When a Fed-held Treasury matures, the Treasury still owes that money, so
-    it borrows it from the public by issuing a new bond; the buyer pays out of
-    a bank deposit, and reserves fall by the same amount. Selling would do the
-    same accounting faster and with a visible price impact; runoff does it
-    quietly and on a schedule everyone knows in advance. That is deliberate:
-    the Fed has described QT as meant to run quietly in the background while
-    the policy rate does the active work.
+    In both QT programmes (2017–19 and 2022–25) the Fed did not sell bonds. It let them mature and stopped reinvesting the money, up to a monthly cap; anything above the cap was reinvested. When a Fed-held Treasury matures, the Treasury borrows the money again by selling a new bond to the public. The buyer pays from a bank deposit, and reserves fall by the same amount. Selling would do the same faster, with a visible effect on prices. Runoff follows a schedule everyone knows. The Fed has said QT is meant to run quietly in the background while the policy rate does the active work.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>QT is like not refilling a cookie jar as cookies get eaten, instead of tipping cookies out. You only let a certain number go each month, so the jar empties slowly and nobody panics.</p>
+    <p>
+    Think of a cookie jar you stop refilling, instead of tipping the cookies out. Only so many go each month, so the jar empties slowly and nobody panics.
+  </p>
   </div>
 
   <h3>5. Ample versus scarce — and the link back to the corridor</h3>
   <p>
-    Before 2008 the Fed ran a <em>scarce</em>-reserves system: banks held only
-    a thin layer of reserves, and the Fed nudged the overnight rate by adding
-    or draining small amounts every day. QE flooded the system, so the Fed
-    switched to an <em>ample</em>-reserves system: so many reserves that the
-    overnight rate sits on the floor the Fed pays on them (interest on
-    reserve balances, IORB — see <a href="fed-corridor-iorb-srf-discount-window.html">Lesson 1</a>).
-    In an ample system, small changes in reserves barely move rates. The
-    problem is that "ample" has no sign on it. Drain reserves with QT, and at
-    some unknown point the curve relating reserves to the overnight rate turns
-    steep — a little less cash suddenly means a much higher repo rate.
+    Before 2008 reserves were <em>scarce</em>. Banks held a thin layer, and the Fed moved the overnight rate by adding or draining small amounts every day. QE flooded the system, so the Fed switched to <em>ample</em> reserves: so many that the overnight rate sits on the floor it pays on them (interest on reserve balances, IORB; see <a href="fed-corridor-iorb-srf-discount-window.html">Lesson 1</a>). Small changes in reserves then barely move rates. But nobody can see where "ample" ends. Drain enough with QT and, at some unknown point, a little less cash suddenly means a much higher repo rate.
   </p>
   <div class="tl-solid red">
     <strong>The trap:</strong> the danger point for QT is not visible from the
@@ -421,7 +345,9 @@
         <text x="500" y="34">≈$9tn</text>
       </g>
     </svg>
-    <div class="tl-chart-caption">A schematic, drawn by hand to show the shape — not a plot of the data. The three labelled levels (under $1 trillion before the crisis, roughly $4.5 trillion after QE3, close to $9 trillion at the 2022 peak) are the round figures this lesson is confident of; everything between them is shape only.<!-- DESK:START --> The desk has the weekly series and can draw the real thing.<!-- DESK:END --></div>
+    <div class="tl-chart-caption">
+    A schematic, drawn by hand to show the shape, not a plot of the data. Only the three labelled levels are real round figures: under $1 trillion before the crisis, roughly $4.5 trillion after QE3 and close to $9 trillion at the 2022 peak.<!-- DESK:START --> The desk has the weekly series and can draw the real thing.<!-- DESK:END -->
+  </div>
   </div>
 
   <div class="tl-box example">
@@ -433,7 +359,9 @@
         <div class="tl-step-num">1</div>
         <div class="tl-step-body">
           <h4>The bond</h4>
-          <p>A 10-year Treasury trading at par with a 4% coupon, paid twice a year. For a par bond the modified duration has a closed form (see <a href="duration-convexity.html">Duration &amp; Convexity</a>):</p>
+          <p>
+    Take a 10-year Treasury trading at par with a 4% coupon, paid twice a year. Modified duration, \(D_{\text{mod}}\), says how much the price moves, in percent, for a 1-point move in yield \(y\). For a par bond with \(n\) years left it has a simple formula (see <a href="duration-convexity.html">Duration &amp; Convexity</a>):
+  </p>
           <div class="tl-math">\[ D_{\text{mod}} = \frac{1}{y}\left(1-\frac{1}{(1+y/2)^{2n}}\right) = \frac{1}{0.04}\left(1-\frac{1}{1.02^{20}}\right) = 25(1-0.6730) \approx 8.18 \]</div>
         </div>
       </div>
@@ -441,14 +369,18 @@
         <div class="tl-step-num">2</div>
         <div class="tl-step-body">
           <h4>The risk per basis point</h4>
-          <p>DV01 = holding × \(D_{\text{mod}}\) × 0.0001 = $100bn × 8.18 × 0.0001 ≈ <strong>$82 million per basis point</strong>.</p>
+          <p>
+    DV01, the dollar change for a 0.01-point (1 basis point) move in yield, is holding × \(D_{\text{mod}}\) × 0.0001 = $100bn × 8.18 × 0.0001 ≈ <strong>$82 million per basis point</strong>.
+  </p>
         </div>
       </div>
       <div class="tl-step">
         <div class="tl-step-num">3</div>
         <div class="tl-step-body">
           <h4>What it means</h4>
-          <p style="margin-bottom:0">After the purchase, private investors as a group carry about $82m less exposure to every 1bp move in long yields. That exposure now sits on the Fed's books, and the investors hold reserves-backed deposits, which carry essentially none. Repeat it across trillions and the private sector is holding far less duration than it otherwise would — which is the whole of the portfolio-balance argument. Swap the bond for a 2-year note (duration under 2) and the same $100bn takes out a fraction as much risk, which is why the Fed's later programmes leaned toward longer maturities when the goal was the long end.</p>
+          <p style="margin-bottom:0">
+    After the purchase, private investors together carry about $82m less exposure to every 1bp move in long yields. The Fed carries it instead. Repeat that across trillions and private hands hold far less interest-rate risk, which is the whole portfolio-balance argument. A 2-year note (duration under 2) would take out only a fraction as much. That is why the Fed's later programmes leaned towards longer maturities when the long end was the goal.
+  </p>
         </div>
       </div>
     </div>
@@ -477,34 +409,46 @@
   <div class="tl-story" id="story-1">
     <div class="tl-story-label">It actually happened</div>
     <h3>November 2008 – March 2009: QE1</h3>
-    <p>With the policy rate on its way to zero after Lehman, the Fed announced in late November 2008 that it would buy up to $100 billion of debt issued by Fannie Mae and Freddie Mac and up to $500 billion of agency mortgage-backed securities — the first large-scale asset purchases of the crisis, aimed at the mortgage market. In March 2009 it expanded the programme and added up to $300 billion of longer-term Treasuries. The 10-year yield fell by about half a percentage point on the day of the March announcement — the kind of announcement-day move that later event studies were built around.</p>
+    <p>
+    The policy rate was on its way to zero after Lehman. In late November 2008 the Fed announced it would buy up to $100 billion of debt issued by Fannie Mae and Freddie Mac and up to $500 billion of agency mortgage-backed securities, the first large-scale purchases of the crisis. In March 2009 it expanded the programme and added up to $300 billion of longer-term Treasuries. The 10-year yield fell by about half a percentage point on the day of the March announcement.
+  </p>
   </div>
 
   <div class="tl-story" id="story-2">
     <div class="tl-story-label">It actually happened</div>
     <h3>May–September 2013: the taper tantrum</h3>
-    <p>In May 2013, Chairman Bernanke told Congress that the Fed could begin to slow the pace of its QE3 purchases within the next few meetings. Nothing had been sold; nothing had even stopped. The 10-year yield nonetheless climbed from around 1.6% in early May to near 3% by September, and emerging-market currencies and bonds sold off hard. The actual taper did not begin until January 2014. The episode is the cleanest real-world case of the <strong>signalling</strong> channel running in reverse: markets repriced the expected path of policy on the hint that purchases would slow.</p>
+    <p>
+    In May 2013, Chairman Bernanke told Congress that the Fed could begin to slow its QE3 purchases within the next few meetings. Nothing had been sold or stopped. The 10-year yield still climbed from around 1.6% in early May to near 3% by September, and emerging-market currencies and bonds sold off hard. The actual taper did not begin until January 2014. It is the clearest real case of the <strong>signalling</strong> channel in reverse.
+  </p>
   </div>
 
   <div class="tl-story" id="story-3">
     <div class="tl-story-label">It actually happened</div>
     <h3>September 2019: QT finds the floor</h3>
-    <p>QT1 began in October 2017, shrinking the balance sheet with caps that started at $10 billion a month and stepped up. The Fed ended the runoff in 2019. In mid-September 2019 — on a day when corporate tax payments and Treasury coupon settlement both pulled cash out of the banking system — overnight repo rates spiked far above the Fed's target range, with SOFR printing above 5% against a range of 2.00–2.25%. The Fed ran its first overnight repo operations in more than a decade and, in October, began buying Treasury bills to rebuild reserves, stressing that this was not QE. Reserves had crossed from "ample" toward "scarce", and nobody had seen the line coming.</p>
+    <p>
+    QT1 began in October 2017 with caps that started at $10 billion a month and stepped up. The Fed ended the runoff in 2019. In mid-September 2019, corporate tax payments and Treasury coupon settlement pulled cash out of the banks on the same day. Overnight repo rates spiked, with SOFR above 5% against a range of 2.00–2.25%. The Fed ran its first overnight repo operations in more than a decade. In October it began buying Treasury bills to rebuild reserves, stressing that this was not QE. Reserves had crossed from "ample" towards "scarce", and nobody had seen the line coming.
+  </p>
   </div>
 
   <div class="tl-story" id="story-4">
     <div class="tl-story-label">It actually happened</div>
     <h3>March 2020: purchases "in the amounts needed"</h3>
-    <p>In the March 2020 dash for cash, even Treasuries — the safest, most liquid market in the world — stopped trading normally as investors sold whatever they could. On 15 March the Fed announced at least $500 billion of Treasury and $200 billion of MBS purchases; on 23 March it dropped the limit and said it would buy in the amounts needed to support smooth market functioning. This was the <strong>liquidity</strong> channel in its purest form. The balance sheet went from a little over $4 trillion to past $7 trillion within about three months, and kept growing to close to $9 trillion by 2022.</p>
+    <p>
+    In March 2020 investors sold whatever they could, and even Treasuries, the safest and most liquid market in the world, stopped trading normally. On 15 March the Fed announced at least $500 billion of Treasury and $200 billion of MBS purchases. On 23 March it dropped the limit and said it would buy in the amounts needed to support smooth market functioning. This was the <strong>liquidity</strong> channel in its purest form. The balance sheet went from a little over $4 trillion to past $7 trillion within about three months, and to close to $9 trillion by 2022.
+  </p>
   </div>
 
   <div class="tl-story" id="story-5">
     <div class="tl-story-label">It actually happened</div>
     <h3>June 2022: QT2 starts</h3>
-    <p>With inflation high, the Fed finished tapering its purchases in March 2022, announced its runoff plan in May and began QT on 1 June: caps of $30 billion a month in Treasuries and $17.5 billion in MBS, doubling to $60 billion and $35 billion after three months. It slowed the Treasury cap in June 2024 and again in 2025 — saying the slower pace was meant to approach the ample–scarce line gradually and reduce the risk of money-market stress — and ended the runoff on 1 December 2025. On 10 December 2025 the FOMC said reserves had fallen to ample levels and that it would start buying Treasury bills to keep them there, so the balance sheet began growing again, for plumbing reasons and not as QE.</p>
+    <p>
+    With inflation high, the Fed finished tapering in March 2022 and began QT on 1 June. The caps were $30 billion a month in Treasuries and $17.5 billion in MBS, doubling to $60 billion and $35 billion after three months. It slowed the Treasury cap in June 2024 and again in 2025, to approach the ample–scarce line gradually, and ended the runoff on 1 December 2025. On 10 December 2025 the FOMC (the Fed's rate-setting committee) said reserves had fallen to ample levels and that it would buy Treasury bills to keep them there. So the balance sheet began growing again, for plumbing reasons and not as QE.
+  </p>
   </div>
 
-  <p>Put together, the mechanism the stories share looks like this:</p>
+  <p>
+    The mechanism these stories share:
+  </p>
   <div class="tl-chain">
     <div class="tl-chain-link shock"><b>Fed</b>Buys long bonds, pays with new reserves</div>
     <div class="tl-chain-arrow">→</div>
@@ -522,23 +466,11 @@
     <div class="tl-box-label">Real-world trading scenario</div>
     <h3>Reading a balance-sheet headline</h3>
     <p>
-      An FOMC statement announces that the monthly cap on Treasury runoff will
-      be cut. A trader asks three questions in order. <strong>Signal or
-      plumbing?</strong> A slower runoff has been framed by the Fed as
-      plumbing — avoiding a 2019 — not as an easing of policy, so the expected
-      rate path should barely move. <strong>Duration?</strong> A lower cap means
-      the Treasury refinances less of the Fed's maturing debt with the public,
-      so slightly less duration lands in private hands each month; any effect
-      should show up, if at all, in the term premium of long maturities.
-      <strong>Funding?</strong> Reserves drain more slowly, so month-end and
-      mid-month repo pressure should be a little less acute.
-    </p>
+    An FOMC statement says the monthly cap on Treasury runoff will be cut. Ask three questions in order. <strong>Signal or plumbing?</strong> The Fed has framed slower runoff as plumbing, to avoid another 2019, and not as easing, so the expected rate path should barely move. <strong>Duration?</strong> The Treasury refinances less of the Fed's maturing debt with the public, so slightly less duration reaches private hands each month. Any effect should show up, if at all, in the term premium of long bonds. <strong>Funding?</strong> Reserves drain more slowly, so month-end and mid-month repo pressure should be a little less acute.
+  </p>
     <p style="margin-bottom:0">
-      Notice what is missing: a confident directional call on the 10-year. The
-      honest version of this read is about <em>which channel</em> the news
-      touches, not how many basis points it is worth<!-- DESK:START --> — because, as Section 05
-      shows, this desk has not measured that<!-- DESK:END -->.
-    </p>
+    There is no confident call on the 10-year here. The honest read says <em>which channel</em> the news touches, not how many basis points it is worth<!-- DESK:START --> (Section 05 shows that this desk has not measured that)<!-- DESK:END -->.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 04</span></div>
@@ -547,22 +479,30 @@
     <div class="tl-icard">
       <div class="tl-icon-badge blue">📊</div>
       <h4>Watching the weekly balance sheet</h4>
-      <p>The Fed publishes its balance sheet every week (the H.4.1 release). Desks watch total assets, reserve balances, the Treasury's cash account and reverse-repo usage together, because reserves are what is left after the other liabilities move.</p>
+      <p>
+    The Fed publishes its balance sheet every week (the H.4.1 release). Desks watch total assets, reserves, the Treasury's cash account and reverse repo together, because reserves are what is left after the other liabilities move.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge amber">🧭</div>
       <h4>Term-premium models</h4>
-      <p>Since the term premium is not observed, desks lean on published model estimates (for example the New York Fed's Adrian-Crump-Moench series) to judge whether a long-end move is "expected path" or "premium". The models disagree with each other, so treat them as a lens, not a measurement.</p>
+      <p>
+    Nobody can observe the term premium, so desks use published estimates (for example the New York Fed's Adrian-Crump-Moench series) to judge whether a long-end move is "expected path" or "premium". The models disagree, so treat them as a guide, not a measurement.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">📅</div>
       <h4>Funding-calendar awareness</h4>
-      <p>Mid-month tax and settlement dates and month- and quarter-ends drain reserves in lumps. In a QT environment those are the days to expect repo to print high — as calendar, not as crisis.</p>
+      <p>
+    Mid-month tax and settlement dates and month- and quarter-ends drain reserves in lumps. During QT, expect repo to print high on those days. That is the calendar, not a crisis.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">🗣️</div>
       <h4>Parsing the language</h4>
-      <p>"Not QE" (the 2019 bill purchases) and "smooth market functioning" (2020) each tell you which channel the Fed means to use. The words carry the signal the purchases themselves might not.</p>
+      <p>
+    "Not QE" (the 2019 bill purchases) and "smooth market functioning" (2020) each tell you which channel the Fed means to use.
+  </p>
     </div>
   </div>
 
@@ -570,8 +510,7 @@
   <div class="tl-section-mark"><span>Section 05</span></div>
   <h2>What the desk found</h2>
   <p>
-    The central folk claim here — <em>"QE pushes long yields down and QT pushes
-    them up"</em> — has <strong>not been tested on this desk</strong>.
+    The common claim, <em>"QE pushes long yields down and QT pushes them up"</em>, has <strong>not been tested on this desk</strong>.
   </p>
   <!-- DESK:END -->
   <!-- DESK:START -->
@@ -582,9 +521,7 @@
   <!-- DESK:END -->
   <!-- DESK:START -->
   <p>
-    What the desk <em>has</em> tested is the other end of the chain — the
-    plumbing that QT drains. Neither result found a wider week after a funding signal.
-    The first is too small to tell; the second is a base rate.
+    What the desk <em>has</em> tested is the plumbing that QT drains. Neither result found a wider week after a funding signal. The first is too small to tell; the second is a base rate.
   </p>
   <!-- DESK:END -->
   <!-- DESK:START -->
@@ -600,18 +537,7 @@
   </div>
   <!-- DESK:END -->
   <p>
-    <strong>The academic evidence is real but debated.</strong> Event studies
-    of the 2008–09 announcements — notably Gagnon, Raskin, Remache and Sack
-    (2011) — found sizeable falls in long yields and term premia on
-    announcement days. Krishnamurthy and Vissing-Jorgensen (2011) argued the
-    effects ran through several channels at once (signalling among them) and
-    depended on <em>which</em> assets were bought, which complicates a pure
-    duration story. Whether what matters is the <em>stock</em> the Fed holds
-    or the <em>flow</em> of its purchases is still contested (D'Amico and King,
-    2013, is a standard reference on that distinction), and the effects of
-    later rounds are generally found to be smaller than QE1's. Announcement-day
-    moves are also not the same as lasting moves.<!-- DESK:START --> None of this is a desk
-    result.<!-- DESK:END -->
+    <strong>The academic evidence is real but debated.</strong> Gagnon, Raskin, Remache and Sack (2011) found sizeable falls in long yields and term premia on the days of the 2008–09 announcements. Krishnamurthy and Vissing-Jorgensen (2011) argued that several channels were at work, signalling among them, and that it mattered <em>which</em> assets were bought. Whether the <em>stock</em> the Fed holds or the <em>flow</em> of its purchases matters more is still contested (D'Amico and King, 2013). Later rounds are generally found to have had smaller effects than QE1. And a move on the day is not always a lasting one.<!-- DESK:START --> None of this is a desk result.<!-- DESK:END -->
   </p>
 
   <!-- DESK:START -->
@@ -620,15 +546,8 @@
     <div class="tl-box-label">Where this connects to MacroFXModel</div>
     <h3>Two series catalogued, one study open, two plumbing results banked</h3>
     <p style="margin-bottom:0">
-      <code>WALCL</code> (Fed total assets) and <code>DGS10</code> are both in
-      the data catalogue; the QE → yields study is open item 3 in
-      <code>MD files/SESSION_2026-10-02_TAKEAWAY.md</code> and has not been
-      run. The plumbing results above are the <code>funding-stress</code>
-      (too small to tell, re-run 2026-12-27) and <code>repo-stress-range</code> (context) entries in
-      <code>js/deskEvidence.js</code>. A related open item,
-      <code>discount-window-stress</code>, would add the 2008 and SVB crisis
-      weeks that the SOFR sample lacks.
-    </p>
+    <code>WALCL</code> (Fed total assets) and <code>DGS10</code> are both in the data catalogue. The QE → yields study is open item 3 in <code>MD files/SESSION_2026-10-02_TAKEAWAY.md</code> and has not been run. The plumbing results above are <code>funding-stress</code> (too small to tell, re-run 2026-12-27) and <code>repo-stress-range</code> (context) in <code>js/deskEvidence.js</code>. A related open item, <code>discount-window-stress</code>, would add the 2008 and SVB crisis weeks that the SOFR sample lacks.
+  </p>
   </div>
   <!-- DESK:END -->
   <!-- DESK:START --><div class="tl-desktool">🛠 On the desk: <a href="../../global-liquidity.html">Global liquidity</a> tracks the Fed, ECB, BoJ and PBoC balance sheets week by week; read its moves through the channels in this lesson, not as a yield forecast.</div><!-- DESK:END -->
@@ -637,10 +556,18 @@
     <div class="tl-icon-badge red">⚠️</div>
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where QE and QT get misread</h3>
-    <p><strong>"QE is printing money that floods into the economy."</strong> It creates reserves, which stay inside the banking system. Deposits rise only when non-banks sell, and those deposits replace a bond they already owned. Any effect on spending runs through prices and yields, not through a pile of new cash.</p>
-    <p><strong>"QT means the Fed is dumping bonds."</strong> In 2022–25 it was capped runoff. The Treasury, not the Fed, sells the replacement bonds to the market.</p>
-    <p><strong>"QE always lowers yields."</strong> During QE2 and QE3, long yields at times <em>rose</em> — as markets priced a stronger recovery. A yield is the sum of the expected path and the term premium; QE can push one down while the outlook pushes the other up.</p>
-    <!-- DESK:START --><p style="margin-bottom:0"><strong>"SOFR above the floor means stress."</strong> On this desk it has not come before a wider week: 37 episodes away from month-end, none wider than control, on a test too small to rule a small widening out. See the verdicts above.</p><!-- DESK:END -->
+    <p>
+    <strong>"QE is printing money that floods into the economy."</strong> It creates reserves, which stay inside the banking system. Deposits rise only when non-banks sell, and they replace a bond the seller already owned. Any effect on spending works through prices and yields.
+  </p>
+    <p>
+    <strong>"QT means the Fed is dumping bonds."</strong> In 2022–25 it was capped runoff. The Treasury, not the Fed, sells the replacement bonds.
+  </p>
+    <p>
+    <strong>"QE always lowers yields."</strong> During QE2 and QE3 long yields at times <em>rose</em>, as markets priced a stronger recovery. QE can push the term premium down while the outlook pushes the expected path up.
+  </p>
+    <!-- DESK:START --><p style="margin-bottom:0">
+    <strong>"SOFR above the floor means stress."</strong> On this desk it has not come before a wider week: 37 episodes away from month-end, none wider than control. The test is too small to rule out a small widening.
+  </p><!-- DESK:END -->
   </div>
 
   <div class="tl-drill" data-date="2013-05-22">
@@ -659,49 +586,85 @@
   <div class="tl-section-mark"><span>Section 06</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>QE is a balance-sheet swap.</strong> Fed securities and bank reserves rise by the same \(X\); a non-bank seller also swaps a bond for a deposit. Nobody's net wealth goes up by \(X\).</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Three channels: portfolio balance (term premium), signalling (expected path), liquidity (market functioning).</strong> Different episodes ran through different channels — 2013 was signalling, March 2020 was liquidity.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>QT is capped runoff, and it drains reserves.</strong> The danger point between ample and scarce is invisible in advance — September 2019 is where it showed itself.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><!-- DESK:START --><strong>QE → yields is untested here.</strong> The study is open (balance sheet vs the 10-year, episode-level, mirrored against QT). <!-- DESK:END -->The academic event-study evidence is real but debated, especially stock versus flow.</span></div>
-    <!-- DESK:START --><div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>funding-stress is too small to tell (re-run 2026-12-27).</strong> SOFR 3bp or more over the floor away from month-end: 37 episodes, 15 of them on the 14th–18th, and none ran wider than control (SPX500 −0.128 ATR [−0.451, +0.215]). Real SRF draws of $1bn or more: 11 episodes, under the floor of 20, so not judged. Neither has been shown to be a stress signal, and neither is ruled out.</span></div><!-- DESK:END -->
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>QE is a balance-sheet swap.</strong> Fed securities and bank reserves rise by the same \(X\). A non-bank seller swaps a bond for a deposit, so nobody is richer by \(X\).</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Three channels: portfolio balance (term premium), signalling (expected path), liquidity (market functioning).</strong> 2013 was signalling; March 2020 was liquidity.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>QT is capped runoff, and it drains reserves.</strong> You cannot see the line between ample and scarce in advance. September 2019 found it.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><!-- DESK:START --><strong>QE → yields is untested here.</strong> The study is open. <!-- DESK:END -->The academic evidence is real but debated, especially stock versus flow.</span>
+  </div>
+    <!-- DESK:START --><div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>funding-stress is too small to tell (re-run 2026-12-27).</strong> SOFR 3bp or more over the floor away from month-end: 37 episodes, none wider than control (SPX500 −0.128 ATR [−0.451, +0.215]). Real SRF draws of $1bn or more: 11 episodes, under the floor of 20. Neither is shown to be a stress signal, and neither is ruled out.</span>
+  </div><!-- DESK:END -->
   </div>
 
   <div class="tl-section-mark"><span>Section 07</span></div>
   <h2>Self-test</h2>
   <details class="tl-quiz">
     <summary>Q1. The Fed buys $200bn of Treasuries from a pension fund. Write the change on the Fed's, the banks' and the pension fund's balance sheets.</summary>
-    <div class="tl-answer">Fed: assets +$200bn Treasuries, liabilities +$200bn reserves. Banks: assets +$200bn reserves, liabilities +$200bn deposits (the pension fund's). Pension fund: assets −$200bn Treasuries, +$200bn deposits. Every sheet balances; the pension fund's wealth is unchanged — it swapped a bond for a deposit.</div>
+    <div class="tl-answer">
+    Fed: +$200bn Treasuries, +$200bn reserves (a liability). Banks: +$200bn reserves, +$200bn deposits (a liability, owed to the pension fund). Pension fund: −$200bn Treasuries, +$200bn deposits. Every sheet balances, and the fund's wealth is unchanged: it swapped a bond for a deposit.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. Why can a QE announcement move yields before any bonds are bought?</summary>
-    <div class="tl-answer">Through signalling: a large purchase commitment makes it more credible that policy rates will stay low for longer, lowering the expected-path part of the long yield immediately. Markets also price the future portfolio-balance effect as soon as the purchases are known. The taper tantrum is the reverse case — a hint of slower purchases lifted the 10-year by over a point before anything changed.</div>
+    <div class="tl-answer">
+    Through signalling. A large commitment to buy makes it more believable that policy rates will stay low, which lowers the expected-path part of the yield at once. Markets also price the coming portfolio-balance effect as soon as they know about it. The taper tantrum is the reverse: a hint of slower purchases lifted the 10-year by over a point before anything changed.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. How does QT reduce reserves if the Fed never sells a bond?</summary>
-    <div class="tl-answer">A Fed-held bond matures and the Fed does not reinvest. The Treasury repays the Fed and refinances by selling a new bond to a private buyer, who pays from a bank deposit; the buyer's bank loses that amount in reserves. Net: Fed securities −X, reserves −X, private Treasuries +X.</div>
+    <div class="tl-answer">
+    A Fed-held bond matures and the Fed does not reinvest. The Treasury repays it by selling a new bond to a private buyer, who pays from a bank deposit, and the buyer's bank loses that amount in reserves. Net: Fed securities −X, reserves −X, private Treasuries +X.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. What happened in September 2019, and why is it the link between QE/QT and the corridor?</summary>
-    <div class="tl-answer">After QT1 and other drains, reserves had fallen closer to scarce than anyone realised. On a mid-month tax and settlement date cash left the system all at once and overnight repo rates spiked far above the Fed's range (SOFR above 5% against 2.00–2.25%). The floor system only holds rates down if reserves are ample; QT had eroded that, and the Fed responded with repo operations and bill purchases. It is the episode that later motivated a standing repo facility as the corridor's ceiling.</div>
+    <div class="tl-answer">
+    After QT1 and other drains, reserves were closer to scarce than anyone realised. On a mid-month tax and settlement date, overnight repo rates spiked far above the Fed's range (SOFR above 5% against 2.00–2.25%). The floor only holds rates down if reserves are ample, and QT had worn that away. The Fed responded with repo operations and bill purchases, and the episode later motivated a standing repo facility as the corridor's ceiling.
+  </div>
   </details>
   <!-- DESK:START -->
   <details class="tl-quiz">
     <summary>Q5. A colleague says: "SOFR printed 4bp over the floor mid-month and the SRF was drawn — risk-off coming." What does the desk's evidence say?</summary>
-    <div class="tl-answer">It does not support the call, and it cannot rule it out. funding-stress is too small to tell (re-run 2026-12-27). Away from month-end, SOFR 3bp or more over the floor gave 37 episodes, 15 of them on the 14th–18th (tax and settlement dates), and the next five sessions were not wider than control on SPX500, EUR/USD or USD/JPY. The test cannot rule out a small widening. Real SRF draws of $1bn or more number 11 episodes, under the floor of 20, so the desk has no finding on what follows a draw: not a calmer week and not a wider one. The honest reading is "no desk evidence for risk-off from this alone".</div>
+    <div class="tl-answer">
+    It does not support the call, and it cannot rule it out. <code>funding-stress</code> is too small to tell (re-run 2026-12-27). SOFR 3bp or more over the floor away from month-end gave 37 episodes, 15 of them on the 14th–18th, and the next five sessions were not wider than control on SPX500, EUR/USD or USD/JPY. A small widening is still possible. Real SRF draws of $1bn or more number 11, under the floor of 20, so the desk has no finding on what follows one. The honest reading is "no desk evidence for risk-off from this alone".
+  </div>
   </details>
   <!-- DESK:END -->
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Joseph Gagnon, Matthew Raskin, Julie Remache and Brian Sack (2011), "The Financial Market Effects of the Federal Reserve's Large-Scale Asset Purchases", <em>International Journal of Central Banking</em> — the standard event study of QE1 announcements.</li>
-    <li>Arvind Krishnamurthy and Annette Vissing-Jorgensen (2011), "The Effects of Quantitative Easing on Interest Rates: Channels and Implications for Policy", <em>Brookings Papers on Economic Activity</em> — separates the channels and argues effects depend on which assets were bought.</li>
-    <li>Stefania D'Amico and Thomas King (2013), "Flow and Stock Effects of Large-Scale Treasury Purchases", <em>Journal of Financial Economics</em> — the stock-versus-flow question.</li>
-    <li>Tobias Adrian, Richard Crump and Emanuel Moench (2013), "Pricing the Term Structure with Linear Regressions", <em>Journal of Financial Economics</em> — the term-premium model behind the New York Fed's published estimates.</li>
-    <li><a href="fed-corridor-iorb-srf-discount-window.html">The Fed's Corridor</a> — Lesson 1 of this sequence: the floor and ceiling that ample reserves make work.</li>
-    <li><a href="central-bank-policy.html">Central Bank Policy</a> — the short QE / QT / taper vocabulary this lesson expands.</li>
-    <li><a href="collateral-margin-repo-markets.html">Collateral, Margin &amp; Repo Markets</a> — the repo market QT drains.</li>
-    <li><a href="yield-curve-growth-expectations.html">What the Yield Curve Says About Growth</a> — the expected-path-plus-term-premium split, applied to the shape of the curve.</li>
+    <li>
+    Joseph Gagnon, Matthew Raskin, Julie Remache and Brian Sack (2011), "The Financial Market Effects of the Federal Reserve's Large-Scale Asset Purchases", <em>International Journal of Central Banking</em>: the standard study of the QE1 announcements.
+  </li>
+    <li>
+    Arvind Krishnamurthy and Annette Vissing-Jorgensen (2011), "The Effects of Quantitative Easing on Interest Rates: Channels and Implications for Policy", <em>Brookings Papers on Economic Activity</em>: separates the channels.
+  </li>
+    <li>
+    Stefania D'Amico and Thomas King (2013), "Flow and Stock Effects of Large-Scale Treasury Purchases", <em>Journal of Financial Economics</em>: stock versus flow.
+  </li>
+    <li>
+    Tobias Adrian, Richard Crump and Emanuel Moench (2013), "Pricing the Term Structure with Linear Regressions", <em>Journal of Financial Economics</em>: the model behind the New York Fed's term-premium estimates.
+  </li>
+    <li>
+    <a href="fed-corridor-iorb-srf-discount-window.html">The Fed's Corridor</a>, Lesson 1: the floor and ceiling that ample reserves make work.
+  </li>
+    <li>
+    <a href="central-bank-policy.html">Central Bank Policy</a>: QE, QT and taper in brief.
+  </li>
+    <li>
+    <a href="collateral-margin-repo-markets.html">Collateral, Margin &amp; Repo Markets</a>: the repo market QT drains.
+  </li>
+    <li>
+    <a href="yield-curve-growth-expectations.html">What the Yield Curve Says About Growth</a>: expected path plus term premium, applied to the curve's shape.
+  </li>
   </ul>
   </details>
 

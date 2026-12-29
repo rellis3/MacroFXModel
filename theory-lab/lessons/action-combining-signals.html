@@ -40,10 +40,12 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">From Analysis to Action · Lesson 3 of 8</div>
   <h1 class="tl-title">Combining Signals That Disagree</h1>
-  <p class="tl-dek">Three indicators say long, two say short. The vote says long. The honest answer may be "no view". This lesson turns five readings into one number you can act on, without counting the same opinion three times.</p>
+  <p class="tl-dek">
+    Three indicators say long, two say short. The vote says long. The honest answer may be "no view". This lesson turns five readings into one number, without counting the same opinion three times.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT — explained here; desk verdicts quoted where tested</span>
-    <span>~22 min read</span>
+    <span>~23 min read</span>
     <span>Prereqs: <a href="primer-correlation-regression.html">Correlation &amp; Regression</a> (helpful); <a href="action-expected-value.html">Thinking in Expected Value</a></span>
   </div>
 
@@ -60,11 +62,21 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li><strong>Correlated signals are not separate votes.</strong> Three trend indicators that move together with correlation 0.8 carry the information of about 1.15 independent signals, not 3: \(N_{\text{eff}} = N/(1+(N-1)\rho)\).</li>
-      <li><strong>Weight by track record, then shrink it.</strong> A measured hit rate or correlation with returns (IC) from a short record is mostly noise. Pull it toward zero by \(\tau^2/(\tau^2 + 1/n)\): with 50 observations you keep about a ninth of it, with 400 about half.</li>
-      <li><strong>The honest combination is a regression, not a vote:</strong> weights \(w = R^{-1}\,\text{IC}\) undo the double-counting. On this lesson's EUR/USD example the vote says long 3–2, the score sum says long, and the correlation-aware, shrunk combination says a 50.6% lean short — no view.</li>
-      <li><strong>"No view" is an output, not a failure.</strong> Write the rule in advance: no trade if the combined score is under one standard deviation, if the expected move does not clear twice the cost, or if none of the signals has a record.</li>
-      <li><strong>The desk's own test:</strong> agreement across three macro domains did <em>not</em> predict forward direction (77 episodes, 2009–2026); two genuinely different yield-spread signals with a 0.30 correlation <em>did</em> combine into a better book than either alone.</li>
+      <li>
+    <strong>Signals that move together are not separate votes.</strong> Three trend indicators with correlation 0.8 are worth about 1.15 independent signals: \(N_{\text{eff}} = N/(1+(N-1)\rho)\).
+  </li>
+      <li>
+    <strong>Weight by track record, then shrink it.</strong> A signal's IC (its correlation with later returns) from a short record is mostly noise. With 50 observations keep about a ninth of it; with 400, about half.
+  </li>
+      <li>
+    <strong>Combine with a regression, not a vote.</strong> In the EUR/USD example the vote says long 3–2. The honest combination is a 50.6% lean short, which is no view.
+  </li>
+      <li>
+    <strong>"No view" is an output, not a failure.</strong> Write the rule in advance: no trade if the signals cancel, if the expected move is under twice the cost, or if nothing has a record.
+  </li>
+      <li>
+    <strong>The desk's own test:</strong> agreement across three macro domains did <em>not</em> predict direction (87 episodes, 2009–2026). Two different yield-spread signals (correlation 0.30) did combine into a better backtest, but one of them did not hold on point-in-time data.
+  </li>
     </ul>
   </div>
 
@@ -136,23 +148,10 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    By the time you sit down to decide, the analysis is done. You have a momentum reading, a
-    moving-average cross, a breakout, a yield-spread z-score and a positioning number. Some point
-    one way, some the other. The previous lesson, <a href="action-expected-value.html">Thinking in
-    Expected Value</a>, showed how to turn <em>one</em> view into a probability and a payoff. This
-    one is the step before that: getting from five readings to one view without fooling yourself.
+    You have a momentum reading, a moving-average cross, a breakout, a yield-spread score and a positioning number. Some point one way, some the other. <a href="action-expected-value.html">Thinking in Expected Value</a> turned <em>one</em> view into a probability and a payoff. This is the step before: getting from five readings to one view without fooling yourself.
   </p>
   <p>
-    The two classic mistakes are mirror images. The first is <strong>counting votes</strong>:
-    three of five say long, so go long — even though the three are the same idea measured three
-    ways. The second is <strong>believing the loudest record</strong>: one indicator had a
-    great last year, so it gets all the weight — even though a year is a few dozen
-    observations. The tools that fix both already live elsewhere in this curriculum:
-    <a href="primer-correlation-regression.html">correlation and regression</a>,
-    <a href="institutional-ledoit-wolf-shrinkage.html">shrinkage</a>,
-    <a href="hierarchical-bayesian-models.html">partial pooling</a> and the
-    <a href="active-portfolio-management.html">fundamental law of active management</a>. Here
-    they are put to work on one decision.
+    There are two classic mistakes. One is <strong>counting votes</strong>: three of five say long, so go long, even though the three are one idea measured three ways. The other is <strong>believing the loudest record</strong>: one indicator had a great year, so it gets all the weight, even though a year is a few dozen observations. The tools to fix both come from <a href="primer-correlation-regression.html">correlation and regression</a>, <a href="institutional-ledoit-wolf-shrinkage.html">shrinkage</a>, <a href="hierarchical-bayesian-models.html">partial pooling</a> and the <a href="active-portfolio-management.html">fundamental law of active management</a>.
   </p>
 
   <div class="tl-box intuition">
@@ -160,26 +159,23 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>Five friends who all read the same newspaper</h3>
     <p>
-      You ask five friends whether it will rain. Three say yes. Before you take an umbrella, you
-      notice those three all read the same morning paper, and the paper said "rain likely". That is
-      one opinion repeated three times, not three opinions. The other two friends — one who looked at
-      the sky, one who checked a barometer — are each giving you something new.
-    </p>
+    You ask five friends whether it will rain. Three say yes, but all three read the same morning paper. That is one opinion repeated three times. The other two, one who looked at the sky and one who checked a barometer, each tell you something new.
+  </p>
     <p style="margin-bottom:0">
-      Now suppose the barometer friend has been right far more often than the paper over years, and
-      the sky-watcher only started last week. You would lean on the barometer, give the paper about
-      one friend's worth of weight however many people repeat it, and mostly ignore the sky-watcher
-      until he has a record. If, after all that, the evidence points nowhere in particular, the right
-      answer is "I don't know" — and you take the umbrella or not on other grounds.
-    </p>
+    Suppose the barometer friend has been right for years and the sky-watcher only started last week. You would lean on the barometer, count the paper as about one friend, and mostly ignore the sky-watcher until he has a record. If the evidence then points nowhere, the right answer is "I don't know".
+  </p>
   </div>
 
   <div class="tl-origin">
     <div class="tl-origin-label">How it reached trading</div>
     <h3>From "weigh the indicators in your head" to a formula</h3>
     <div class="tl-origin-who">Signal combination · into active management via Grinold's fundamental law (1989) and Grinold &amp; Kahn's alpha recipe (1995)</div>
-    <p>For most of trading's history, combining indicators was a judgement call: a discretionary trader looked at the screens and "weighed it all up". The problem was invisible until someone tried to measure it. In 1989 Richard Grinold published the fundamental law of active management: the quality of a strategy grows with the skill of each forecast (its information coefficient, IC) times the square root of <em>breadth</em> — the number of <em>independent</em> bets. The word "independent" carries the whole lesson: ten correlated signals are not ten bets.</p>
-    <p>Grinold and Ronald Kahn's book <em>Active Portfolio Management</em> (1995) turned it into a desk recipe: express every signal as a standardised score, convert it to a forecast as volatility × IC × score, and combine several signals with weights that account for how they correlate. Systematic equity and macro managers built their multi-signal models this way. The underlying idea of blending forecasts rather than picking one goes back to Bates and Granger's 1969 work on combining economic forecasts.</p>
+    <p>
+    Combining indicators used to be a judgement call: a trader looked at the screens and "weighed it all up". In 1989 Richard Grinold published the fundamental law of active management. The quality of a strategy grows with the skill of each forecast (its information coefficient, IC) times the square root of <em>breadth</em>, the number of <em>independent</em> bets. Ten correlated signals are not ten bets.
+  </p>
+    <p>
+    Grinold and Ronald Kahn's <em>Active Portfolio Management</em> (1995) made it a recipe: turn every signal into a standard score, convert it to a forecast as volatility × IC × score, and choose weights that allow for how the signals correlate. The idea of blending forecasts goes back to Bates and Granger (1969).
+  </p>
     <div class="tl-role">
       <div class="tl-role-stages">
         <span class="tl-role-stage">Data</span><span class="tl-role-stage">Model</span><span class="tl-role-stage on">Signal</span><span class="tl-role-stage on">Test</span><span class="tl-role-stage">Size &amp; risk</span><span class="tl-role-stage">Execute</span>
@@ -217,38 +213,19 @@
 
   <h3>1. Put every signal on the same scale</h3>
   <p>
-    A momentum reading in pips, a yield spread in basis points and a positioning number in
-    contracts cannot be added. Convert each to a <strong>score</strong> \(s_i\): how many of its
-    own standard deviations it sits from its usual level, signed so that positive means "long".
-    A score of +1.5 means "unusually bullish for this indicator"; 0 means "nothing to say".
+    You cannot add pips, basis points and contracts. So turn each reading into a <strong>score</strong> \(s_i\): how many of its own standard deviations it sits from its usual level, with positive meaning "long". +1.5 is unusually bullish for this indicator. 0 says nothing.
   </p>
   <p>
-    Each signal also has a <strong>track record</strong>: its information coefficient
-    \(\text{IC}_i\), the correlation between its past scores and the returns that followed. Real
-    trading signals have small ICs. Practitioners treat something around 0.05 as a good signal and
-    above 0.10 as rare. That smallness is the reason this lesson exists: with ICs this low, how you
-    combine matters as much as what you combine.
+    Each signal also has a <strong>track record</strong>: its information coefficient \(\text{IC}_i\), the correlation between its past scores and the returns that followed. Real ones are small. Practitioners call around 0.05 good and above 0.10 rare. With ICs this low, how you combine matters as much as what you combine.
   </p>
 
   <h3>2. Correlated signals: the effective number</h3>
   <p>
-    If \(N\) standardised signals all have the same pairwise correlation \(\rho\), the variance of
-    their average is \((1 + (N-1)\rho)/N\). An average of truly independent signals would have
-    variance \(1/N_{\text{eff}}\). Setting the two equal gives the effective number of signals:
+    The build-up above gives the effective number of signals, \(N_{\text{eff}}\). It assumes every pair has the same correlation \(\rho\).
   </p>
-  <div class="tl-math">
-    \[ N_{\text{eff}} = \frac{N}{1 + (N-1)\,\rho} \]
-  </div>
-  <div class="tl-formula-parts">
-    <div class="tl-fp blue"><div class="tl-fp-term">N</div><div class="tl-fp-name">What you count</div><div class="tl-fp-desc">The number of indicators on your screen</div></div>
-    <div class="tl-fp amber"><div class="tl-fp-term">ρ</div><div class="tl-fp-name">How alike they are</div><div class="tl-fp-desc">The average correlation between their scores</div></div>
-    <div class="tl-fp purple"><div class="tl-fp-term">N<sub>eff</sub></div><div class="tl-fp-name">What you really have</div><div class="tl-fp-desc">Independent opinions' worth — never more than 1/ρ, however many you add</div></div>
-  </div>
+
   <p>
-    Three trend indicators with \(\rho = 0.8\): \(N_{\text{eff}} = 3/(1 + 2 \times 0.8) = 3/2.6 =
-    1.15\). Add a fourth and a fifth trend indicator and you reach only \(5/4.2 = 1.19\). As
-    \(N\) grows, \(N_{\text{eff}}\) creeps toward \(1/\rho = 1.25\) and stops. Adding more of the
-    same kind of indicator makes a screen look more convincing without making it more informative.
+    Three trend indicators at \(\rho = 0.8\) are worth 1.15. Add a fourth and a fifth and you reach only \(5/4.2 = 1.19\). However many you add, you never pass \(1/\rho = 1.25\).
   </p>
 
   <div class="tl-chart interactive">
@@ -271,99 +248,58 @@
       </div>
     </div>
     <div class="tl-readout" id="ne-readout"></div>
-    <div class="tl-chart-caption">\(N_{\text{eff}} = N/(1+(N-1)\rho)\), exact when every pair has the same correlation and a fair rough guide otherwise. The dashed line is what you would have if the signals were independent. The gap is how much louder the screen sounds than it is.</div>
+    <div class="tl-chart-caption">
+    The formula is exact when every pair has the same correlation and a fair rough guide otherwise. The dashed line is what you would have if the signals were independent. The gap is how much louder the screen sounds than it is.
+  </div>
   </div>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>If you ask the same question to three copies of the same parrot, you get three answers but only one parrot's opinion. Counting parrots doesn't help — you need a different animal.</p>
+    <p>
+    Ask three copies of the same parrot a question. You get three answers but only one parrot's opinion. Counting parrots doesn't help. You need a different animal.
+  </p>
   </div>
 
   <h3>3. Combining: let a regression do the counting</h3>
   <p>
-    Suppose the scores are standardised, \(R\) is the matrix of their correlations with each other,
-    and \(\text{IC}\) is the column of their correlations with the next return. The best linear
-    forecast of the standardised return — what a regression of returns on all the signals at once
-    would give you if it knew the true numbers — is
+    Let \(R\) be the table of the signals' correlations with each other, and \(\text{IC}\) the list of their correlations with the next return. If you knew the true numbers, a regression of returns on all the signals at once would give this forecast \(F\), in standardised-return units:
   </p>
   <div class="tl-math">
     \[ F = \sum_i w_i\,s_i, \qquad w = R^{-1}\,\text{IC}, \qquad \text{IC}_{\text{comb}} = \sqrt{\text{IC}^{\top} R^{-1}\,\text{IC}} \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>sᵢ</code><span>today's score on signal i, in its own standard deviations</span></div>
-    <div class="tl-eq-chip c2"><code>R⁻¹</code><span>the inverse correlation matrix: the part that stops correlated signals being counted twice</span></div>
-    <div class="tl-eq-chip c3"><code>w</code><span>the weight each signal gets in the combined forecast</span></div>
-    <div class="tl-eq-chip c4"><code>IC_comb</code><span>the skill of the combined forecast: what all the signals together are worth</span></div>
-  </div>
+  
   <p>
-    Two signals make the point. Each has IC 0.05. If they are independent (\(\rho = 0\)), together
-    they are worth \(0.05\sqrt{2} = 0.071\). If they are correlated at 0.8, together they are worth
-    only \(0.05\sqrt{2/1.8} = 0.053\) — barely more than one. The general two-signal formula is
-    \(\text{IC}_{\text{comb}} = \text{IC}\sqrt{2/(1+\rho)}\).
+    \(w\) holds the weights. \(R^{-1}\), the inverse of the table, stops similar signals being counted twice. \(\text{IC}_{\text{comb}}\) is the skill of the combined forecast. For two signals with the same IC it is \(\text{IC}\sqrt{2/(1+\rho)}\). Two signals with IC 0.05 are worth \(0.05\sqrt{2} = 0.071\) together if independent, but only \(0.05\sqrt{2/1.8} = 0.053\) if correlated at 0.8.
   </p>
   <p>
-    For a family of \(m\) signals with equal ICs and internal correlation \(\rho\), the inverse
-    has a simple effect: each member's weight is its IC divided by \(1 + (m-1)\rho\). That is the
-    same factor as in \(N_{\text{eff}}\). The regression automatically gives a family of three
-    near-copies roughly one signal's worth of influence between them.
+    For a family of \(m\) signals with equal ICs and correlation \(\rho\), each one's weight is its IC divided by \(1 + (m-1)\rho\), the same factor as in \(N_{\text{eff}}\). So three near-copies share roughly one signal's worth of influence.
   </p>
 
   <h3>4. Weight by track record — then shrink it</h3>
   <p>
-    The ICs you plug in are estimates. A correlation measured on \(n\) independent observations has
-    a standard error of roughly \(1/\sqrt{n}\): with 100 observations, about 0.10 — twice the size
-    of a good signal's true IC. A measured IC of 0.08 from 100 trades is entirely consistent with a
-    true IC of zero. Treat it as a measurement of the truth plus noise, and pull it toward a prior
-    of zero by how noisy it is:
+    The ICs you plug in are estimates. Measured on \(n\) independent observations, an IC has a standard error of roughly \(1/\sqrt{n}\). With 100 observations that is about 0.10, twice a good signal's true IC. So a measured 0.08 from 100 trades is entirely consistent with zero. Pull each one towards zero according to how noisy it is:
   </p>
   <div class="tl-math">
     \[ \widehat{\text{IC}}^{\,\text{shrunk}}_i = B_i \,\widehat{\text{IC}}_i, \qquad B_i = \frac{\tau^2}{\tau^2 + 1/n_i} \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>ÎCᵢ</code><span>the IC you measured on signal i's own history</span></div>
-    <div class="tl-eq-chip c2"><code>nᵢ</code><span>how many independent observations that measurement rests on</span></div>
-    <div class="tl-eq-chip c3"><code>τ</code><span>how widely true ICs vary across signals in general (0.05 here)</span></div>
-    <div class="tl-eq-chip c4"><code>Bᵢ</code><span>the share of the measured IC you keep: near 0 for a short record, near 1 for a long one</span></div>
-  </div>
+  
   <p>
-    With \(\tau = 0.05\) (\(\tau^2 = 0.0025\)): 50 observations keep \(0.0025/0.0225 = 11\%\) of the
-    measured IC, 100 keep 20%, 400 keep 50%, 1,600 keep 80%. This is the same logic as
-    <a href="bayesian-inference.html">Bayesian updating</a> and the James–Stein result discussed in
-    <a href="hierarchical-bayesian-models.html">partial pooling</a>: estimates from little data are
-    pulled hardest toward the prior. An untested indicator (\(n = 0\)) gets weight zero, however
-    convincing its chart looks.
+    \(B_i\) is the share you keep, and \(\tau\) is how widely true ICs vary across signals (0.05 here, so \(\tau^2 = 0.0025\)). 50 observations keep \(0.0025/0.0225 = 11\%\), 100 keep 20%, 400 keep 50% and 1,600 keep 80%. An untested indicator (\(n = 0\)) gets weight zero, however convincing its chart looks. The logic is the same as in <a href="bayesian-inference.html">Bayesian updating</a> and <a href="hierarchical-bayesian-models.html">partial pooling</a>.
   </p>
   <p>
-    Forecasting research has a well-known version of this result, the "forecast combination
-    puzzle": simple equal-weight averages of forecasts often beat combinations whose weights were
-    estimated from data, because the estimated weights carry so much noise. Shrinkage sits between
-    the two — trust the record exactly as much as its length deserves.
+    Forecasting research has a related result, the "forecast combination puzzle": simple averages of forecasts often beat weights estimated from data, because those weights are so noisy. Shrinkage sits between the two.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>A new player scores in their first two games. Exciting — but you wouldn't call them the best player in the league yet. You'd guess they're probably a bit better than average and wait for more games. The fewer games, the more you guess "average".</p>
-  </div>
 
   <h3>5. From a combined score to a view — or to no view</h3>
   <p>
-    The combined forecast \(F\) is in standardised-return units, and its own standard deviation is
-    \(\text{IC}_{\text{comb}}\). Three numbers turn it into something you can act on:
+    The forecast \(F\) has a standard deviation of \(\text{IC}_{\text{comb}}\). Three numbers turn it into something you can act on:
   </p>
   <div class="tl-math">
     \[ z = \frac{F}{\text{IC}_{\text{comb}}}, \qquad \mathbb{E}[r] = \sigma\,F, \qquad P(\text{direction right}) = \Phi\!\left(\frac{|F|}{\sqrt{1-\text{IC}_{\text{comb}}^2}}\right) \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>z</code><span>how unusual today's combined reading is, in its own standard deviations</span></div>
-    <div class="tl-eq-chip c2"><code>σ</code><span>the instrument's volatility over the holding horizon</span></div>
-    <div class="tl-eq-chip c3"><code>E[r]</code><span>the expected move, in return units — what goes into the cost check</span></div>
-    <div class="tl-eq-chip c4"><code>Φ</code><span>the normal CDF: turns the forecast into a probability of being right about direction</span></div>
-  </div>
+  
   <p>
-    The probability line is sobering. With a combined IC of 0.10 — an excellent set of signals —
-    a two-standard-deviation reading (\(F = 0.20\)) gives \(\Phi(0.20/0.995) = 58\%\). Small
-    edges are the normal case, which is why the next step is a written rule for when the answer is
-    <strong>no view</strong>:
+    \(z\) says how unusual today's reading is. \(\mathbb{E}[r]\) is the expected move, where \(\sigma\) is the instrument's volatility over your horizon. \(\Phi\), the normal curve, turns \(F\) into a probability. That probability is sobering. Even with an excellent combined IC of 0.10, a two-standard-deviation reading (\(F = 0.20\)) gives \(\Phi(0.20/0.995) = 58\%\). So write a rule for when the answer is <strong>no view</strong>:
   </p>
   <div class="tl-stat-row">
     <div class="tl-stat amber"><div class="tl-stat-num">|z| &lt; 1</div><div class="tl-stat-label">signals cancel or are weak</div><div class="tl-stat-sub">today's reading is ordinary for this set</div></div>
@@ -371,8 +307,7 @@
     <div class="tl-stat amber"><div class="tl-stat-num">IC<sub>comb</sub> ≈ 0</div><div class="tl-stat-label">nothing has a record</div><div class="tl-stat-sub">loud is not the same as tested</div></div>
   </div>
   <p>
-    The thresholds are a choice, not a law. What matters is choosing them before you look at
-    today's screen, so that "the signals disagree" leads to a pre-agreed answer instead of a story.
+    The thresholds are a choice, not a law. Fix them before you look at today's screen.
   </p>
 
   <div class="tl-symbols"><table>
@@ -414,7 +349,9 @@
       <tr><td>E. Speculative positioning</td><td>Positioning</td><td>−0.5</td><td>0.06</td><td>50</td></tr>
     </table>
     </div>
-    <p>The three trend signals are correlated 0.8 with each other; the families are treated as uncorrelated with each other.</p>
+    <p>
+    The three trend signals are correlated 0.8 with each other. The families are treated as uncorrelated.
+  </p>
     <div class="tl-steps">
       <div class="tl-step"><div class="tl-step-num">1</div><div class="tl-step-body">
         <h4>Shrink each record</h4>
@@ -422,7 +359,9 @@
       </div></div>
       <div class="tl-step"><div class="tl-step-num">2</div><div class="tl-step-body">
         <h4>Count the trend family once</h4>
-        <p>Three signals at \(\rho = 0.8\) are worth \(N_{\text{eff}} = 3/2.6 = 1.15\). With equal ICs, \(R^{-1}\) gives each \(w = 0.020/2.6 = 0.00769\). Rates and positioning sit in their own families, so their weights are their shrunk ICs: 0.040 and 0.0067.</p>
+        <p>
+    Three signals at \(\rho = 0.8\) are worth \(N_{\text{eff}} = 3/2.6 = 1.15\), so each gets \(w = 0.020/2.6 = 0.00769\). Rates and positioning are alone in their families, so their weights are their shrunk ICs: 0.040 and 0.0067.
+  </p>
       </div></div>
       <div class="tl-step"><div class="tl-step-num">3</div><div class="tl-step-body">
         <h4>Combine</h4>
@@ -435,7 +374,9 @@
       </div></div>
       <div class="tl-step"><div class="tl-step-num">5</div><div class="tl-step-body">
         <h4>The output</h4>
-        <p><span class="tl-pill amber">NO VIEW</span> \(|z| = 0.32 &lt; 1\). The screen looked bullish; the evidence, counted honestly, is a coin flip with a faint lean short. Write down "no view, signals cancel", and do not trade EUR/USD on this set this month.</p>
+        <p>
+    <span class="tl-pill amber">NO VIEW</span> \(|z| = 0.32 &lt; 1\). The screen looked bullish. Counted honestly, it is a coin flip with a faint lean short. Write down "no view, signals cancel", and take no EUR/USD trade from this set this month.
+  </p>
       </div></div>
     </div>
     <p>How the same screen reads under each method:</p>
@@ -450,14 +391,8 @@
     </table>
     </div>
     <p style="margin-bottom:0">
-      Ignoring correlation flips the answer to long: the trend family gets counted three times.
-      Skipping the shrinkage keeps the verdict but more than doubles the claimed skill (0.109
-      against 0.046) and hands 50 observations of positioning data real weight. What <em>would</em>
-      make this a trade? Independent agreement. If the yield spread read +1.0 instead of −1.0, the
-      same arithmetic gives \(F = +0.065\), \(z = +1.42\), an expected move of +0.13% and a 52.6%
-      chance of being right — a modest, legitimate long, ready for the cost check in
-      <a href="action-edge-after-costs.html">the next lesson</a>.
-    </p>
+    Ignore correlation and the answer flips to long, because the trend idea is counted three times. Skip the shrinkage and the verdict stays, but the claimed skill more than doubles (0.109 against 0.046). What <em>would</em> make this a view? Independent agreement. If the yield spread read +1.0 instead of −1.0, you would get \(F = +0.065\), \(z = +1.42\), an expected move of +0.13% and a 52.6% chance of being right: a modest long, ready for the cost check in <a href="action-edge-after-costs.html">the next lesson</a>.
+  </p>
   </div>
 
   <div class="tl-fade">
@@ -479,7 +414,9 @@
 
   <div class="tl-chart interactive" id="cs-tool">
     <div class="tl-chart-label">Signal combiner — enter your own screen</div>
-    <p class="tl-hint" style="font-style:normal;font-size:12px;margin:0 0 4px">Rename the signals, put them in families (signals in the same family are treated as near-copies), and set each one's score today, its measured IC and how many observations that IC rests on. Set n to 0 for an indicator with no record.</p>
+    <p class="tl-hint" style="font-style:normal;font-size:12px;margin:0 0 4px">
+    Rename the signals and put them in families (near-copies go together). Set each one's score today, its measured IC, and how many observations that rests on. Use n = 0 for an indicator with no record.
+  </p>
     <div class="cs-sigs" id="cs-sigs"></div>
     <div class="tl-controls">
       <div class="tl-control">
@@ -519,26 +456,36 @@
       <button type="button" class="tl-btn" id="cs-reset">Reset to the EUR/USD example</button>
       <button type="button" class="tl-btn" id="cs-flip">Flip the rates signal to +1.0</button>
     </div>
-    <div class="tl-chart-caption">Exact computation in your browser: shrink each IC by \(\tau^2/(\tau^2+1/n)\), build the correlation matrix from the families, solve \(w = R^{-1}\,\text{IC}\), then \(F = \sum w_i s_i\). No view if \(|z| &lt; 1\), if \(|\sigma F| &lt; 2c\), or if the combined IC is under 0.005. Your names, families and numbers are remembered in this browser only.</div>
+    <div class="tl-chart-caption">
+    Computed exactly in your browser with the steps above. No view if \(|z| &lt; 1\), if \(|\sigma F| &lt; 2c\), or if the combined IC is under 0.005. Your names and numbers are remembered in this browser only.
+  </div>
   </div>
 
   <div class="tl-box scenario">
     <div class="tl-icon-badge amber">🎯</div>
     <div class="tl-box-label">Template — copy this</div>
     <h3>The signal-combination card</h3>
-    <p>Fill this in once per instrument and horizon, before you look at today's readings. Then each day is arithmetic, not a debate.</p>
+    <p>
+    Fill this in once per instrument and horizon, before you look at today's readings.
+  </p>
     <div class="tl-steps">
       <div class="tl-step"><div class="tl-step-num">1</div><div class="tl-step-body">
         <h4>List and score</h4>
-        <p>Every signal you look at, each as a score in its own standard deviations, positive = long. If you cannot score it, you cannot combine it — note it as context only.</p>
+        <p>
+    List every signal as a score in its own standard deviations, positive = long. If you cannot score it, keep it as context only.
+  </p>
       </div></div>
       <div class="tl-step"><div class="tl-step-num">2</div><div class="tl-step-body">
         <h4>Group into families</h4>
-        <p>Signals built from the same input (price trend, rates, positioning, value, volatility) go in one family. Check the grouping with a correlation table of past scores, not by name. Write each family's \(N_{\text{eff}}\).</p>
+        <p>
+    Signals built from the same input (price trend, rates, positioning, value, volatility) go in one family. Check with a correlation table of past scores, not by name. Write each family's \(N_{\text{eff}}\).
+  </p>
       </div></div>
       <div class="tl-step"><div class="tl-step-num">3</div><div class="tl-step-body">
         <h4>Record and shrink</h4>
-        <p>For each signal: measured IC, number of independent observations, shrunk IC. Out-of-sample records only. No record → weight zero.</p>
+        <p>
+    For each signal: measured IC, number of independent observations, shrunk IC. Use out-of-sample records only. No record means weight zero.
+  </p>
       </div></div>
       <div class="tl-step"><div class="tl-step-num">4</div><div class="tl-step-body">
         <h4>Write the no-view rule</h4>
@@ -563,11 +510,6 @@
     <div class="tl-chain-link end"><b>Outcome</b>No oversized trade built on one idea counted three times</div>
   </div>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>When some friends say "go left" and some say "go right", don't just count hands. Ask who actually knows the way, notice which friends are just copying each other, and if it is still a muddle, stay where you are until someone knows.</p>
-  </div>
-
   <!-- WB:action_combining_signals:START -->
   <div class="wb" id="wb-action_combining_signals" data-title="Combining signals that disagree, drawn step by step">
     <script type="application/json">{"w":600,"h":800,"intro":"Five readings on EUR/USD: three say long, two say short. Count them honestly and see what they really add up to. Press play, or step through.","steps":[{"cap":"Your screen for a one-month EUR/USD view: five signals, each scored in its own standard deviations. Momentum +1.2, the moving-average cross +1.0, a breakout +1.5, the yield spread −1.0, positioning −0.5.","do":[{"chart":"sc","x":10,"y":10,"w":580,"h":230,"title":"Today's scores","xd":[0.4,5.6],"yd":[-1.9,2.9],"yt":[[2,"+2"],[1,"+1"],[0,"0"],[-1,"−1"]],"xt":[[1,"mom"],[2,"cross"],[3,"break"],[4,"rates"],[5,"posit."]],"zero":true,"pl":46,"pr":12},{"bars":"scb","chart":"sc","data":[[1,1.2,"+1.2","green"],[2,1.0,"+1.0","green"],[3,1.5,"+1.5","green"],[4,-1.0,"−1.0","red"],[5,-0.5,"−0.5","red"]],"bw":46,"ms":1200}]},{"cap":"Count the votes: three long, two short. The vote says long. Adding the scores says long too: +2.2.","do":[{"note":"vote","x":470,"y":58,"text":"3 vs 2 → LONG?","size":20,"anchor":"middle","tone":"amber"}]},{"cap":"But the three long votes all measure one thing: trend. They move together with a correlation of 0.8. Like three friends who read the same newspaper, they are one opinion said three times.","do":[{"line":"fam","points":[[93,68],[93,62],[340,62],[340,68]],"tone":"amber","width":3,"ms":600},{"note":"famt","x":216,"y":50,"text":"trend family: one input","size":18,"anchor":"middle","tone":"amber"}]},{"cap":"How many opinions is that? N ÷ (1 + (N − 1) × ρ). Three trend signals at 0.8 are worth 3 ÷ 2.6 = 1.15. Ten of them would be worth only 1.22, and no number of them passes 1 ÷ 0.8 = 1.25.","do":[{"chart":"ne","x":10,"y":258,"w":280,"h":220,"title":"worth, at ρ = 0.8","xd":[1,10],"yd":[0,10],"yt":[[1,"1"],[5,"5"],[10,"10"]],"xt":[[1,"1"],[5,"5"],[10,"10"]],"pl":40,"pr":14},{"series":"diag","chart":"ne","pts":[[1,1],[10,10]],"tone":null,"dash":true,"ms":500,"label":"if independent","lat":[7,7],"ldx":-8,"ldy":-6,"lanchor":"end","lsize":14},{"series":"neff","chart":"ne","pts":[[1,1.0],[2,1.111],[3,1.154],[4,1.176],[5,1.19],[6,1.2],[7,1.207],[8,1.212],[9,1.216],[10,1.22]],"tone":"purple","ms":1200},{"dot":"n3","chart":"ne","at":[3,1.154],"text":"1.15","tone":"amber","dy":-16}]},{"cap":"Next, track records. Each signal's past correlation with the returns that followed, its IC, is small: 0.04 for each trend signal, 0.08 for rates, 0.06 for positioning. But positioning rests on only 50 observations, the rest on 400.","do":[{"box":"rec","x":305,"y":258,"w":285,"h":104,"text":"IC: trend 0.04 (n 400)\nrates 0.08 (n 400)\npositioning 0.06 (n 50)","tone":"blue","size":17}]},{"cap":"Shrink every record by its length. With 400 observations you keep half the measured IC; with 50, about a ninth. Shrunk: trend 0.020 each, rates 0.040, positioning 0.0067. A signal with no record would get nothing.","do":[{"box":"shr","x":305,"y":374,"w":285,"h":104,"text":"keep: n 400 → 50%\nn 50 → 11%","tone":"purple","size":18}]},{"cap":"Now combine with weights that undo the double-counting. The trend family shares one signal's worth of weight: each gets 0.020 ÷ 2.6 = 0.0077. Rates gets 0.040, positioning 0.0067.","do":[{"chart":"ct","x":10,"y":496,"w":360,"h":230,"title":"Pull on the forecast (×1,000)","xd":[0.4,3.6],"yd":[-60,36],"yt":[[25,"+25"],[0,"0"],[-25,"−25"]],"xt":[[1,"trend ×3"],[2,"rates"],[3,"positioning"]],"zero":true,"pl":50,"pr":12}]},{"cap":"Weight times score. The whole trend family pulls long: 0.0077 × (1.2 + 1.0 + 1.5) = +0.0285. Rates pulls short: −0.040. Positioning adds −0.0033. They nearly cancel: F = −0.0149.","do":[{"bars":"ctb","chart":"ct","data":[[1,28.5,"+28.5","green"],[2,-40.0,"−40.0","red"],[3,-3.3,"−3.3","red"]],"bw":50,"ms":1300}]},{"cap":"In its own standard deviations that is z = −0.32. The chance the direction is right is 50.6%, a faint lean short. Under the written rule, |z| under 1 means no trade. The honest output is \"no view\".","do":[{"cross":"vote"},{"box":"nv","x":385,"y":496,"w":205,"h":110,"text":"z = −0.32\n50.6% → NO VIEW","tone":"amber","size":19}]},{"cap":"What would make this a trade? Independent agreement. If the yield spread read +1.0 instead, the same arithmetic gives z = +1.42, an expected move of +0.13% and a 52.6% chance of being right: a modest, legitimate long.","do":[{"box":"flip","x":385,"y":616,"w":205,"h":110,"text":"rates +1.0?\nz = +1.42 → small long","tone":"green","size":18}]},{"cap":"It happened at scale in August 2007. Many quant equity funds, each sure its blend of signals was its own, lost heavily within a few days while the market barely moved. Their \"independent\" signals had become one crowded position.","do":[{"note":"quake","x":300,"y":760,"text":"Aug 2007: many signals, one crowded trade","size":19,"anchor":"middle","tone":"red"}]},{"cap":"The habit: count families, not indicators. Trust each record only as much as its length deserves. And write the no-view rule before you look at today's screen.","do":[{"pulse":"nv"},{"pulse":"famt"}]}]}</script>
@@ -581,45 +523,25 @@
     <div class="tl-story-label">It actually happened</div>
     <h3>August 2007: the quant quake</h3>
     <p>
-      In the week beginning 6 August 2007, a number of large quantitative equity funds — market-neutral
-      strategies built from many signals such as value, momentum and earnings quality — suffered
-      unusually large losses within a few days, while the stock market as a whole moved
-      comparatively little. Each fund had its own models and believed its blend of signals was
-      its own.
-    </p>
+    In the week beginning 6 August 2007, a number of large quantitative equity funds suffered unusually large losses within a few days, while the stock market as a whole moved comparatively little. They were market-neutral and built from many signals, such as value, momentum and earnings quality. Each believed its blend was its own.
+  </p>
     <p>
-      Amir Khandani and Andrew Lo studied the episode that autumn ("What Happened to the Quants in
-      August 2007?"). Their explanation was that the funds' positions overlapped far more than
-      anyone had appreciated: many had arrived at similar portfolios from similar signals. When one
-      or more large portfolios were unwound quickly, the selling pushed prices against everyone
-      holding the same positions, which forced further selling. A sharp partial rebound followed
-      within days.
-    </p>
+    Amir Khandani and Andrew Lo studied the episode that autumn. Their explanation was that the funds' positions overlapped far more than anyone had appreciated. When one or more large portfolios were unwound quickly, prices moved against everyone holding the same positions, which forced more selling. A sharp partial rebound followed within days.
+  </p>
     <p style="margin-bottom:0">
-      This is the effective-number problem at the scale of an industry. Signals that looked like
-      many independent sources of return were, in a crisis, close to one crowded position. The
-      diversification was counted, not measured.
-    </p>
+    Signals that looked like many independent sources of return were, in a crisis, close to one crowded position. The diversification had been counted, not measured.
+  </p>
   </div>
 
   <div class="tl-story" id="story-2">
     <div class="tl-story-label">It actually happened</div>
     <h3>1998: Long-Term Capital Management</h3>
     <p>
-      LTCM, founded in 1994 by John Meriwether with partners including Myron Scholes and Robert
-      Merton, ran a large book of relative-value trades across many countries and markets — bond
-      spreads, swap spreads, equity pairs, volatility. On paper these were many separate trades with
-      modest correlations to each other, so the fund could use high leverage.
-    </p>
+    LTCM, founded in 1994 by John Meriwether with partners including Myron Scholes and Robert Merton, ran relative-value trades across many countries and markets. On paper these were many separate trades with modest correlations, so the fund could use high leverage.
+  </p>
     <p style="margin-bottom:0">
-      After Russia's default and devaluation in August 1998, investors everywhere rushed toward the
-      most liquid, safest assets at once. Spreads widened across almost all of LTCM's markets
-      together: the trades turned out to share one underlying exposure, to liquidity and credit
-      risk premia. In September 1998 the Federal Reserve Bank of New York organised a recapitalisation
-      of about $3.6 billion by a consortium of banks. The lesson for anyone combining signals or
-      trades: correlations measured in calm periods can understate how much a set of "different"
-      positions is really the same position.
-    </p>
+    After Russia's default and devaluation in August 1998, investors rushed to the safest, most liquid assets. Spreads widened across almost all of LTCM's markets together: the trades shared one exposure, to liquidity and credit risk. In September the Federal Reserve Bank of New York organised a recapitalisation of about $3.6 billion by a group of banks. Correlations measured in calm periods can understate how much "different" positions are the same position.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 05</span></div>
@@ -627,7 +549,7 @@
 
   <div class="tl-verdict null" data-evidence="macro-confluence-baa-credit" data-evidence-date="2026-10-24">
     <span class="tl-verdict-tag">Desk test: nothing found</span>
-    <span><strong>"When several independent macro domains agree, direction follows."</strong> The desk pre-registered exactly this: Fed net-liquidity momentum, the 10-year-minus-2-year curve regime and investment-grade credit stress all +1 or all −1 on the same day, forward direction on EUR/USD, the S&amp;P 500 and gold. With 45 positive- and 42 negative-confluence episodes from 2009 to 2026, it found nothing. (Re-run 2026-10-24 after a units fix in the net-liquidity series. The first run, 39 and 38 episodes, had one cell that looked real: EUR/USD over 20 days after positive confluence, −0.616% [−1.117, −0.080]. Negative confluence pointed the <em>same</em> way, so the "signal" was EUR/USD's long drift lower. With the fix even that cell is gone: −0.580% [−1.18, +0.04].) Agreement is not evidence unless the agreeing signals each carry some.</span>
+    <span><strong>"When several independent macro domains agree, direction follows."</strong> The desk pre-registered exactly this: Fed net-liquidity momentum, the 10-year-minus-2-year curve regime and investment-grade credit stress all +1 or all −1 on the same day, forward direction on EUR/USD, the S&amp;P 500 and gold. With 45 positive- and 42 negative-confluence episodes from 2009 to 2026, it found nothing. (Re-run 2026-10-24 after a units fix in the net-liquidity series. The first run, 39 and 38 episodes, had one cell that looked real: EUR/USD over 20 days after positive confluence, −0.616% [−1.117, −0.080]. Negative confluence pointed the <em>same</em> way, so the "signal" was EUR/USD's long drift lower. With the fix even that cell is gone: −0.580% [−1.18, +0.04].) Agreement is not evidence unless the agreeing signals each carry some. <em>A code audit on 2026-10-31 reopened this test, so treat the result as not settled.</em></span>
   </div>
 
   <div class="tl-verdict context" data-evidence="multi-spread-sleeve" data-evidence-date="2026-09-20">
@@ -648,22 +570,30 @@
     <div class="tl-icard">
       <div class="tl-icon-badge blue">🧺</div>
       <h4>Average within a family first</h4>
-      <p>Collapse each family of near-copies into one composite before weighting across families. It avoids the strange weights a full matrix inverse can produce when two members are almost identical.</p>
+      <p>
+    Merge each family of near-copies into one score before weighting across families. A full matrix inverse can produce strange weights when two members are almost identical.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">⚖️</div>
       <h4>Shrink toward equal weights</h4>
-      <p>Systematic managers rarely use raw estimated weights. They blend them with equal weights or a prior, for the same reason as the forecast-combination puzzle: estimated weights are noisy (see <a href="regularized-regression-lasso-ridge.html">Ridge &amp; LASSO</a>).</p>
+      <p>
+    Systematic managers rarely use raw estimated weights. They blend them with equal weights or a prior, because the estimates are noisy (see <a href="regularized-regression-lasso-ridge.html">Ridge &amp; LASSO</a>).
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge amber">🧪</div>
       <h4>Test the combination out of sample</h4>
-      <p>A combination is itself a model, and choosing it from many alternatives is a <a href="multiple-testing.html">multiple-testing</a> problem. Validate the combined score <a href="walk-forward-purged-cv.html">walk-forward</a>, not just each part.</p>
+      <p>
+    A combination is itself a model, and picking it from many is a <a href="multiple-testing.html">multiple-testing</a> problem. Test the combined score <a href="walk-forward-purged-cv.html">walk-forward</a>, not just each part.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">📉</div>
       <h4>Check correlations in stress</h4>
-      <p>Measure signal and position correlations in bad periods as well as on average. 1998 and 2007 both show correlations jumping toward one when they matter most (see <a href="pca-factors.html">PCA &amp; factor regimes</a>).</p>
+      <p>
+    Measure correlations in bad periods as well as on average. In 1998 and 2007 they jumped when it mattered most (see <a href="pca-factors.html">PCA &amp; factor regimes</a>).
+  </p>
     </div>
   </div>
 
@@ -672,11 +602,8 @@
     <div class="tl-box-label">Where this connects to the desk</div>
     <h3>The desk combines rarely, and only tested legs</h3>
     <p style="margin-bottom:0">
-      The one combination the desk runs is the two yield-spread legs above, and it was accepted only
-      after a pre-registered check that the second leg was different. No desk indicator set is
-      currently combined into a single score with the shrinkage and correlation steps shown here;
-      the worked example's numbers are illustrative, not desk measurements.
-    </p>
+    The one combination the desk runs is the two yield-spread legs above, accepted only after a pre-registered check that the second leg was different. No desk indicator set is currently combined with the steps shown here. The worked example's numbers are illustrative, not desk measurements.
+  </p>
   </div>
 <!-- DESK:START --><div class="tl-desktool">🛠 On the desk: <a href="../../multi-spread-sleeve.html">Multi-spread sleeve</a> runs the check this lesson asks for before two signals are combined: trade overlap and return correlation between the 2-year and 10-year legs, then the combined book's Sharpe ratio.</div><!-- DESK:END -->
 
@@ -684,11 +611,21 @@
     <div class="tl-icon-badge red">⚠️</div>
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where combining goes wrong</h3>
-    <p><strong>Counting indicators.</strong> Three ways of measuring trend are one opinion about trend. Count families, not lines on a chart.</p>
-    <p><strong>Trusting a short record.</strong> A 0.08 IC from 50 trades is noise-sized. Shrink it, or give it no weight until it has more.</p>
-    <p><strong>Weights from the same data as the test.</strong> Choosing weights on a sample and reporting the combined score's performance on that sample overstates it, often badly.</p>
-    <p><strong>Calm-period correlations.</strong> Signals and positions that look unrelated on average can move together in a crisis. Check stress periods.</p>
-    <p style="margin-bottom:0"><strong>Treating "no view" as weakness.</strong> A desk that always has a view is either very good or not measuring. Written no-view rules are what make the views it does take mean something.</p>
+    <p>
+    <strong>Counting indicators.</strong> Three ways of measuring trend are one opinion about trend. Count families.
+  </p>
+    <p>
+    <strong>Trusting a short record.</strong> A 0.08 IC from 50 trades is noise-sized. Shrink it.
+  </p>
+    <p>
+    <strong>Choosing weights on the data you test on.</strong> The combined score will look better than it is, often much better.
+  </p>
+    <p>
+    <strong>Using calm-period correlations.</strong> Positions that look unrelated on average can move together in a crisis.
+  </p>
+    <p style="margin-bottom:0">
+    <strong>Treating "no view" as weakness.</strong> A desk that always has a view is either very good or not measuring.
+  </p>
   </div>
 
   <div class="tl-drill" data-date="2007-08-06">
@@ -707,12 +644,24 @@
   <div class="tl-section-mark"><span>Section 07</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Correlated signals are one vote.</strong> \(N_{\text{eff}} = N/(1+(N-1)\rho)\): three at 0.8 are worth 1.15, and no number of them is worth more than \(1/\rho\).</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Combine by regression, not by vote:</strong> \(w = R^{-1}\,\text{IC}\). In the example it turned "long 3–2" into "no view".</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Shrink every record by its length:</strong> keep \(\tau^2/(\tau^2+1/n)\) of the measured IC — about half at 400 observations, a ninth at 50, nothing at zero.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>"No view" is a written output.</strong> Fix the thresholds — combined z, expected move against cost, combined IC — before looking at today's screen.</span></div>
-    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>Desk test, nothing found:</strong> agreement across three macro domains did not predict forward direction (77 episodes, 2009–2026). The desk's test found no edge in agreement itself; that says nothing against combining signals that each have a record.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Not confirmed:</strong> two yield-spread legs correlated 0.30 combined to a Sharpe of 1.15 in backtest, above either alone, which is what the diversification arithmetic predicts when signals really are different. But the 2-year leg did not hold on point-in-time data, so the blend is an illustration of the arithmetic, not evidence of an edge.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Similar signals are one vote.</strong> Three at 0.8 are worth 1.15, and no number of them is worth more than \(1/\rho\).</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Combine by regression, not by vote:</strong> \(w = R^{-1}\,\text{IC}\). It turned "long 3–2" into "no view".</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Shrink every record by its length:</strong> keep \(\tau^2/(\tau^2+1/n)\) of the measured IC.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>"No view" is a written output.</strong> Fix the thresholds before looking at today's screen.</span>
+  </div>
+    <div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>Desk test, nothing found:</strong> agreement across three macro domains did not predict direction (87 episodes, 2009–2026). That says nothing against combining signals that each have a record.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Not confirmed:</strong> two yield-spread legs correlated 0.30 combined to a Sharpe of 1.15 in backtest, above either alone. But the 2-year leg did not hold on point-in-time data, so this illustrates the arithmetic and is not evidence of an edge.</span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 08</span></div>
@@ -727,26 +676,38 @@
   </details>
   <details class="tl-quiz">
     <summary>Q3. A new indicator shows IC 0.12 over 100 trades. With τ = 0.05, what IC should you use?</summary>
-    <div class="tl-answer">\(B = 0.0025/(0.0025 + 0.01) = 0.2\), so \(0.12 \times 0.2 = 0.024\). The standard error of the measurement (about \(1/\sqrt{100} = 0.10\)) is nearly as large as the measurement itself.</div>
+    <div class="tl-answer">
+    \(B = 0.0025/(0.0025 + 0.01) = 0.2\), so use \(0.12 \times 0.2 = 0.024\). The standard error (about \(1/\sqrt{100} = 0.10\)) is nearly as large as the measurement itself.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. In the worked example, why does ignoring correlation flip the answer from "no view" to "long"?</summary>
-    <div class="tl-answer">Without the correlation step each trend signal keeps its full shrunk IC of 0.020, so the trend family contributes \(0.020 \times 3.7 = 0.074\) against the short side's 0.043: net long. With it, the three share one signal's worth of weight (\(0.020/2.6\) each), contribute 0.028, and the rates signal's −0.040 wins. The difference is the trend idea being counted three times.</div>
+    <div class="tl-answer">
+    Without it, each trend signal keeps its full shrunk IC of 0.020. The family adds \(0.020 \times 3.7 = 0.074\) against the short side's 0.043, so net long. With it, each gets \(0.020/2.6\), the family adds 0.028, and the rates signal's −0.040 wins.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. Your combined forecast has IC<sub>comb</sub> = 0.08 and today z = 2.5. What is the probability your direction is right, and the expected move if σ = 1.5%?</summary>
-    <div class="tl-answer">\(F = z \times \text{IC}_{\text{comb}} = 0.20\). \(P = \Phi(0.20/\sqrt{1-0.0064}) = \Phi(0.2006) \approx 58\%\). Expected move \(= 1.5\% \times 0.20 = 0.30\%\). A strong reading on a good set of signals is still only a 58/42 bet — which is why sizing and costs matter so much.</div>
+    <div class="tl-answer">
+    \(F = z \times \text{IC}_{\text{comb}} = 0.20\). \(P = \Phi(0.20/\sqrt{1-0.0064}) = \Phi(0.2006) \approx 58\%\). Expected move \(= 1.5\% \times 0.20 = 0.30\%\). A strong reading on good signals is still only a 58/42 bet, so size and costs matter.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q6. The desk found that agreement across three macro domains did not predict direction. Does that mean combining signals is useless?</summary>
-    <div class="tl-answer">No. It means that this desk's test of <em>agreement among those three domains</em> found no forward edge in direction over 5 and 20 days. Agreement only adds information if the agreeing signals each carry some; the desk's two yield-spread legs, correlated only 0.30, combined into a better backtest book, though the 2-year leg did not hold on point-in-time data (see the correction above). The lesson is to combine signals with records, weighted for correlation — not to treat agreement itself as a signal.</div>
+    <div class="tl-answer">
+    No. The test found no forward edge in direction from <em>agreement among those three domains</em>, over 5 and 20 days. Agreement only helps if each signal carries some information of its own. The desk's two yield-spread legs did combine into a better backtest, though the 2-year leg did not hold on point-in-time data. Combine signals that have records, allowing for correlation.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>J. M. Bates and C. W. J. Granger, "The Combination of Forecasts", <em>Operational Research Quarterly</em>, 1969 — the founding paper on blending forecasts rather than picking one.</li>
-    <li>Robert T. Clemen, "Combining Forecasts: A Review and Annotated Bibliography", <em>International Journal of Forecasting</em>, 1989 — twenty years of evidence that combinations beat their parts.</li>
+    <li>
+    J. M. Bates and C. W. J. Granger, "The Combination of Forecasts", <em>Operational Research Quarterly</em>, 1969: the founding paper on blending forecasts.
+  </li>
+    <li>
+    Robert T. Clemen, "Combining Forecasts: A Review and Annotated Bibliography", <em>International Journal of Forecasting</em>, 1989: twenty years of evidence.
+  </li>
     <li>Jeremy Smith and Kenneth F. Wallis, "A Simple Explanation of the Forecast Combination Puzzle", <em>Oxford Bulletin of Economics and Statistics</em>, 2009 — why simple averages often beat estimated weights.</li>
     <li>Richard C. Grinold, "The Fundamental Law of Active Management", <em>Journal of Portfolio Management</em>, 1989 — skill × √(independent bets).</li>
     <li>Richard C. Grinold and Ronald N. Kahn, <em>Active Portfolio Management</em>, McGraw-Hill (2nd ed., 1999) — scores, ICs and combining signals into forecasts.</li>

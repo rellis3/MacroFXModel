@@ -24,13 +24,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Market Plumbing · Lesson 1 of 3</div>
   <h1 class="tl-title">The Fed's Corridor: IORB, the SRF and the Discount Window</h1>
-  <p class="tl-dek">Every night trillions of dollars of cash are lent against Treasuries. The Fed doesn't set that price directly. It builds a floor under it and a ceiling over it, then lets the market find its level in between. This lesson covers the corridor: what each wall is, who leans on it, and what happened the three times it was tested.</p>
+  <p class="tl-dek">
+    Every night trillions of dollars of cash are lent against Treasuries. The Fed doesn't set that price directly. It builds a floor under it and a ceiling over it, and the market finds a level in between. This lesson covers both walls, who leans on them, and the three times they were tested.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT — explained here<!-- DESK:START -->; desk verdicts quoted where tested<!-- DESK:END --></span>
-    <span>~29 min read</span>
+    <span>~25 min read</span>
     <span>Prereqs: <a href="collateral-margin-repo-markets.html">Collateral, Margin &amp; Repo Markets</a></span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -45,12 +46,24 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li><strong>Overnight funding</strong> is cash lent until tomorrow, mostly through repo against Treasuries. <strong>SOFR</strong> is the market's measured price for it.</li>
-      <li><strong>The floor:</strong> banks can earn <strong>IORB</strong> (interest on reserve balances) on cash parked at the Fed, so they won't lend much below it. Money market funds can't hold reserves; their floor is the <strong>ON RRP</strong> (overnight reverse repo facility), which sits at or near the bottom of the target range.</li>
-      <li><strong>The ceiling:</strong> the <strong>Standing Repo Facility (SRF)</strong>, made permanent in July 2021, lends cash against Treasuries at a fixed minimum rate. Nobody eligible should pay much more than that in the market. The <strong>discount window</strong> lends to banks at the same top-of-range rate, but borrowing there carries a stigma.</li>
-      <li><strong>The mid-month chain:</strong> on tax dates, cash leaves money market funds, funds pull cash out of repo, cash gets scarcer, and SOFR rises. It's a calendar effect, not a crisis.</li>
-      <li><strong>Three real tests:</strong> in September 2019 there was no standing ceiling, and SOFR spiked far above the target range until the Fed restarted repo operations. In March 2023, after SVB failed, discount-window borrowing hit a record and the Fed launched a new facility, the BTFP. On 31 October 2025, a month-end, SOFR printed 4.22% against a Standing Repo Facility rate of 4.00%, with $50.35 billion drawn: the ceiling held the spike to tens of basis points, not to zero.</li>
-      <!-- DESK:START --><li><strong>The desk's verdict:</strong> the test of SOFR above the floor and SRF usage as stress signals (<code>funding-stress</code>) was re-run on 2026-12-27 after a code audit and is <strong>too small to tell</strong>. There have been only 11 real SRF draws of $1bn or more, under the pre-registered floor of 20. SOFR a little over the floor away from month-end did not come before a wider week on 37 episodes, but the test cannot rule a small widening out. The first run's result is withdrawn: it counted small test operations as draws.</li><!-- DESK:END -->
+      <li>
+    <strong>Overnight funding</strong> is cash lent until tomorrow, mostly through repo (a one-night loan against Treasuries). <strong>SOFR</strong> is its measured market price.
+  </li>
+      <li>
+    <strong>The floor:</strong> banks earn <strong>IORB</strong> (interest on reserve balances) on cash at the Fed, so they won't lend for much less. Money market funds can't earn IORB. Their floor is the <strong>ON RRP</strong> (overnight reverse repo facility).
+  </li>
+      <li>
+    <strong>The ceiling:</strong> the <strong>Standing Repo Facility (SRF)</strong>, permanent since July 2021, lends cash against Treasuries at the top of the Fed's target range. The <strong>discount window</strong> lends to banks at the same rate, but using it carries a stigma.
+  </li>
+      <li>
+    <strong>The calendar moves SOFR.</strong> On mid-month tax dates cash gets scarcer and SOFR rises for a day or two. That is not a crisis.
+  </li>
+      <li>
+    <strong>Three real tests:</strong> September 2019 (no ceiling, a huge spike), March 2023 (SVB fails, record discount-window borrowing) and 31 October 2025 (SOFR 4.22% against an SRF rate of 4.00%: the ceiling limited the spike but did not stop it).
+  </li>
+      <!-- DESK:START --><li>
+    <strong>The desk's verdict:</strong> whether SOFR above the floor, or SRF use, warns of rougher markets (<code>funding-stress</code>, re-run 2026-12-27) is <strong>too small to tell</strong>. There are only 11 real SRF draws, under the floor of 20 set in advance. The first run's result is withdrawn.
+  </li><!-- DESK:END -->
     </ul>
   </div>
 
@@ -117,19 +130,10 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    <a href="collateral-margin-repo-markets.html">Collateral, Margin &amp; Repo Markets</a> covers how one repo
-    works: a sale and a buy-back, with the price difference as the interest. <a href="central-bank-policy.html">Central
-    Bank Policy</a> covers why the Fed moves its target rate. This lesson connects the two. Once the Fed announces a
-    target range for the federal funds rate, something has to make overnight money actually trade inside that
-    range. The Fed doesn't do it by dealing in the market all day. It sets <em>administered rates</em>, offers it will
-    always honour, and arbitrage pushes market rates between them.
+    <a href="collateral-margin-repo-markets.html">Collateral, Margin &amp; Repo Markets</a> covers how one repo works. <a href="central-bank-policy.html">Central Bank Policy</a> covers why the Fed moves its target rate. This lesson connects the two. Once the Fed announces a target range, something has to make overnight money trade inside it. The Fed doesn't do that by dealing all day. It sets <em>administered rates</em>, which are standing offers to lend or borrow, and other lenders and borrowers compare every deal with them.
   </p>
   <p>
-    It matters for reading a macro board because SOFR, the facility take-up numbers and the discount-window balance
-    all get printed as if they were stress gauges. Most of the time they aren't. They move with the calendar: month-end
-    balance-sheet dressing, mid-month tax dates, Treasury settlement days. Knowing which wall a rate is pressing against,
-    and why, separates "the plumbing is doing its job" from "something is breaking."<!-- DESK:START --> This desk tested that
-    distinction on its own data, and the result went against its own prior.<!-- DESK:END -->
+    SOFR, facility use and the discount-window balance are often reported as stress gauges. Most of the time they just follow the calendar: month-ends, tax dates and Treasury settlement days. Knowing which wall a rate is pressing against, and why, helps you tell "the plumbing is doing its job" from "something is breaking".<!-- DESK:START --> This desk tested that idea on its own data, and so far the test is too small to tell.<!-- DESK:END -->
   </p>
 
   <div class="tl-box intuition">
@@ -137,22 +141,18 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>A price kept in a lane by two standing offers</h3>
     <p>
-      Picture a market for overnight cash. The Fed stands at the bottom and says: "Anyone with spare cash can leave it
-      with me and earn this rate." Nobody sensible will then lend to anyone else for less, which makes that rate the
-      <strong>floor</strong>. The Fed also stands at the top and says: "Anyone who needs cash and has good collateral
-      can borrow from me at this rate." Nobody sensible will then pay more to anyone else, which makes that rate the
-      <strong>ceiling</strong>.
-    </p>
+    Picture a market for overnight cash. At the bottom stands the Fed, saying: "Leave spare cash with me and earn this rate." Nobody sensible will then lend to anyone else for less, so that rate is the <strong>floor</strong>. The Fed also stands at the top, saying: "If you need cash and have good collateral, borrow from me at this rate." Nobody sensible will then pay much more elsewhere, so that rate is the <strong>ceiling</strong>.
+  </p>
     <p style="margin-bottom:0">
-      Between the two, the market sets the price. When cash is plentiful it sits near the floor. When cash is scarce it
-      climbs toward the ceiling, and when it gets there borrowers stop paying more and go to the Fed instead. The
-      Fed's offers do the steering, and the market does the trading.
-    </p>
+    In between, the market sets the price: near the floor when cash is plentiful, climbing towards the ceiling when it is scarce.
+  </p>
   </div>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Imagine a lemonade stand where a grown-up promises: "I'll always buy lemonade for 40 cents, and I'll always sell it for 50 cents." Now no kid on the street will ever sell lemonade for 30 cents, because the grown-up pays more. And no kid will ever pay 70 cents, because the grown-up sells for less. So the price on the street always stays between 40 and 50 cents. The Fed is that grown-up, and the lemonade is overnight cash.</p>
+    <p>
+    A grown-up at a lemonade stand promises: "I'll always buy lemonade for 40 cents, and I'll always sell it for 50 cents." No kid will sell for 30 cents, because the grown-up pays more. No kid will pay 70 cents, because the grown-up sells for less. So the price stays between 40 and 50 cents. The Fed is the grown-up, and the lemonade is overnight cash.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 02</span></div>
@@ -182,86 +182,58 @@
     </div>
   </div>
   <p>
-    <strong>Overnight funding</strong> means borrowing cash today and paying it back tomorrow. Most of it is done as
-    <strong>repo</strong>: the borrower hands over Treasuries as collateral, gets cash, and buys the Treasuries back the
-    next day for slightly more. A bank, a securities dealer or a fund manages its daily cash this way. Holding a
-    large bond inventory, meeting a margin call or parking spare cash safely overnight all run through repo.
+    <strong>Overnight funding</strong> means borrowing cash today and paying it back tomorrow. Most of it is <strong>repo</strong>: the borrower hands over Treasuries, gets cash, and buys the Treasuries back the next day for slightly more.
   </p>
   <p>
-    <strong>SOFR</strong>, the Secured Overnight Financing Rate, is published each morning by the New York Fed. It is
-    computed from the previous day's actual overnight Treasury repo transactions, so it is a measured price rather than
-    a survey. When people say "funding got tight," they usually mean SOFR rose relative to the Fed's administered
-    rates.
+    <strong>SOFR</strong>, the Secured Overnight Financing Rate, is published each morning by the New York Fed from the previous day's actual repo trades. When people say "funding got tight", they usually mean SOFR rose compared with the Fed's own rates.
   </p>
 
   <div class="tl-icard-grid">
     <div class="tl-icard">
       <div class="tl-icon-badge blue">🏦</div>
       <h4>Banks</h4>
-      <p>Hold <em>reserves</em>, cash in an account at the Fed, and earn IORB on them. A bank lends into repo only when the market pays more than IORB after balance-sheet costs. Banks are the only ones who can use the discount window.</p>
+      <p>
+    Hold <em>reserves</em> (cash in an account at the Fed) and earn IORB on them. They lend into repo only when it pays more than IORB after costs. Only banks can use the discount window.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">📑</div>
       <h4>Primary dealers</h4>
-      <p>The securities firms that trade directly with the New York Fed and bid at Treasury auctions. They hold large bond inventories and fund them overnight in repo, so they are the big <em>cash borrowers</em> and middlemen between cash lenders and leveraged investors. They have access to the SRF.</p>
+      <p>
+    Securities firms that trade directly with the New York Fed. They hold large bond inventories and fund them overnight in repo, so they are the big <em>cash borrowers</em>. They can use the SRF.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">💵</div>
       <h4>Money market funds</h4>
-      <p>The big <em>cash lenders</em>. They hold investors' cash and must keep it safe and liquid, so they lend it overnight in repo. They can't hold reserves and can't use the discount window, but they can use the Fed's ON RRP.</p>
+      <p>
+    The big <em>cash lenders</em>. They must keep investors' cash safe and easy to withdraw, so they lend it overnight in repo. They can't hold reserves, but they can use the ON RRP.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge amber">🏛️</div>
       <h4>The Treasury's account</h4>
-      <p>The US Treasury keeps its cash in the <em>Treasury General Account</em> (TGA) at the Fed. When taxes are paid or new debt settles, money moves out of private hands into the TGA. Reserves and market cash shrink by that amount. The TGA isn't a trader, but its swings drain and refill the system.</p>
+      <p>
+    The government's cash sits in the <em>Treasury General Account</em> (TGA) at the Fed. When taxes are paid or new debt settles, money moves into the TGA, and reserves and market cash shrink by that amount.
+  </p>
     </div>
-  </div>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Think of a big overnight swap meet. The money funds show up with piles of cash and want a safe place to leave it until morning. The dealers show up with piles of government bonds and need cash to keep holding them. They swap for one night. Banks can join in when it's worth their while. And the government's own piggy bank sometimes swallows a big pile of cash on tax day, which leaves less cash on the tables for everyone else.</p>
   </div>
 
   <h3>The corridor in one line</h3>
   <p>
-    Put the administered rates in order and you have the corridor. With every rate quoted annualised, on an
-    ordinary day:
+    The build-up above gives the corridor: ON RRP at the bottom, SRF at the top, SOFR in between.
   </p>
-  <div class="tl-math">
-    \[ r_{\text{ON RRP}} \;\le\; \text{SOFR} \;\lesssim\; r_{\text{SRF}} \]
-  </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c2"><code>r_ON RRP</code><span>the floor for non-banks: what a money fund earns by lending to the Fed instead</span></div>
-    <div class="tl-eq-chip c1"><code>SOFR</code><span>the market's measured overnight repo rate, set by supply and demand for cash</span></div>
-    <div class="tl-eq-chip c4"><code>r_SRF</code><span>the ceiling: the minimum bid rate at which the Fed lends cash against Treasuries</span></div>
-  </div>
+
   <p>
-    IORB sits inside the band, usually a little below the top. The \(\lesssim\) is deliberate. The ceiling is
-    <em>soft</em>: not every borrower has access to the SRF, and some would rather pay a few basis points over the
-    rate than be seen using a Fed facility. SOFR can print a little above the SRF rate. Without any standing
-    ceiling, as in 2019, it can print far above.
+    IORB sits inside the band, usually a little below the top. The \(\lesssim\) sign means "less than, or only a little more than". The ceiling is <em>soft</em>: not every borrower can use the SRF, and some would rather pay a little more than be seen using a Fed facility. So SOFR can print slightly above the SRF rate. With no standing ceiling, as in 2019, it can print far above.
   </p>
   <p>
-    Each wall comes from an arbitrage. A bank compares two uses for a dollar of reserves:
+    Each wall comes from someone comparing two prices. A bank compares lending in repo with leaving the cash at the Fed. It lends only if SOFR beats IORB by more than its <strong>balance-sheet cost</strong> \(c_{\text{bs}}\): the capital and leverage rules that make every extra dollar of assets cost something.
   </p>
-  <div class="tl-math">
-    \[ \text{Lend in repo} \iff \text{SOFR} - c_{\text{bs}} > \text{IORB} \]
-  </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>SOFR</code><span>what the bank earns lending that dollar overnight in repo</span></div>
-    <div class="tl-eq-chip c3"><code>c_bs</code><span>the balance-sheet cost: capital and leverage rules make every dollar of assets cost something</span></div>
-    <div class="tl-eq-chip c2"><code>IORB</code><span>what the bank earns by doing nothing and leaving the dollar at the Fed</span></div>
-  </div>
+
   <p>
-    A dealer that needs cash makes the mirror-image comparison at the top:
+    A dealer that needs cash compares tonight's market repo rate with the SRF rate. If the market charges more, it borrows from the Fed.
   </p>
-  <div class="tl-math">
-    \[ \text{Borrow from the SRF} \iff \text{market repo rate} > r_{\text{SRF}} \]
-  </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c4"><code>market repo rate</code><span>what private cash lenders are charging tonight</span></div>
-    <div class="tl-eq-chip c2"><code>r_SRF</code><span>what the Fed charges, against the same Treasury collateral</span></div>
-  </div>
 
   <div class="tl-symbols"><table>
     <tr><td>SOFR</td><td>Secured Overnight Financing Rate. Built from actual overnight Treasury repo trades and published each business day by the New York Fed.</td></tr>
@@ -276,87 +248,62 @@
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>The floor: IORB for banks, ON RRP for everyone else</h2>
   <p>
-    Since 2008 the Fed has run with <em>ample reserves</em>: banks hold far more cash at the Fed than they need for
-    payments. In that system the main tool is the rate the Fed pays on those reserves. If the Fed pays banks IORB
-    risk-free, a bank has little reason to lend overnight for less. Raise IORB and every overnight rate moves up with
-    it. That is how a rate decision reaches the market by the next day.
+    Since 2008 banks have held far more cash at the Fed than they need for payments. This is called <em>ample reserves</em>. The Fed's main tool is then the rate it pays on that cash. If a bank earns IORB with no risk, it has little reason to lend overnight for less. Raise IORB and the other overnight rates move up with it.
   </p>
   <p>
-    But many cash lenders aren't banks. Money market funds, some government-sponsored enterprises and others hold
-    huge cash balances and <strong>cannot earn IORB</strong>, because they have no reserve account. Without help they
-    could end up lending below IORB, which would leak the floor. The <strong>ON RRP</strong> facility plugs that gap:
-    eligible non-banks can lend cash to the Fed overnight, against Treasury collateral, at a fixed rate set at or near the bottom
-    of the target range (exactly at the bottom since late 2024). A money fund then has no reason to lend to a dealer for less than the Fed pays.
+    But money market funds and some other big cash lenders <strong>cannot earn IORB</strong>. Without help they might lend for less, and the floor would leak. The <strong>ON RRP</strong> plugs that gap. It lets them lend cash to the Fed overnight, against Treasuries, at a fixed rate at or near the bottom of the target range (exactly at the bottom since late 2024).
   </p>
   <div class="tl-compare">
     <div class="tl-compare-card blue">
       <h4>IORB: the floor for banks</h4>
-      <p>Paid on reserves. Only banks hold reserves. It is usually set inside the target range, a little below the top, so it pulls the fed funds rate into the range.</p>
+      <p>
+    Paid on reserves. Usually set a little below the top of the target range.
+  </p>
     </div>
     <div class="tl-compare-card green">
       <h4>ON RRP: the floor for non-banks</h4>
-      <p>Open to money market funds and other eligible counterparties. It is set at or near the bottom of the range. When cash is abundant, heavy ON RRP usage means funds have more cash than private borrowers want.</p>
+      <p>
+    Open to money market funds and other approved lenders. Set at or near the bottom of the range.
+  </p>
     </div>
   </div>
   <p>
-    In practice ON RRP usage is a good gauge of excess cash. When cash is plentiful, funds park large amounts there.
-    When cash gets scarcer, private repo starts paying more than the ON RRP rate, funds move their cash into the
-    market, and ON RRP balances shrink. A falling ON RRP balance usually means the system is moving from abundant cash
-    toward something tighter.
+    ON RRP use is a good gauge of spare cash. When cash is plentiful, funds park a lot there. When it gets scarcer, private repo pays more, funds move their cash into the market, and the ON RRP balance shrinks.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Banks have a special piggy bank at the Fed that pays them interest. So why would they lend their money to anyone else for less? Money funds don't get that special piggy bank, so the Fed gives them a slightly smaller one, the ON RRP. Now nobody has a reason to lend their cash out for peanuts.</p>
-  </div>
 
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>The ceiling: the Standing Repo Facility, and the discount window</h2>
   <p>
-    A floor alone doesn't stop rates going <em>up</em>. If, on one particular day, cash lenders are short of cash and
-    borrowers badly need it, the overnight rate can climb well above the target range. For a decade after 2008 the
-    Fed had no standing tool to cap that. It could step in with ad hoc repo operations, but they weren't guaranteed
-    in advance.
+    A floor doesn't stop rates going <em>up</em>. When lenders are short of cash and borrowers badly need it, the overnight rate can climb well above the target range. For a decade after 2008 the Fed could step in with one-off repo operations, but nobody could count on them in advance.
   </p>
   <p>
-    That changed in <strong>July 2021</strong>, when the FOMC set up the <strong>Standing Repo Facility</strong> as a
-    permanent part of its framework. Through the SRF the Fed stands ready every day to lend cash overnight against
-    Treasuries and agency securities at a minimum bid rate set at the top of the target range. Primary dealers have
-    access, and eligible banks can sign up. If market repo would cost more than the SRF rate, a dealer can borrow from
-    the Fed instead, and the market rate gets capped near that level.
+    In <strong>July 2021</strong> the Fed's rate-setting committee, the FOMC, set up the <strong>Standing Repo Facility</strong>. Every day the Fed stands ready to lend cash overnight against Treasuries and agency securities, at a minimum rate set at the top of the target range. Primary dealers have access, and eligible banks can sign up. If market repo costs more, a dealer can borrow from the Fed instead, which holds the market rate near that level.
   </p>
   <p>
-    The <strong>discount window</strong> is much older. It lets banks (only banks) borrow directly from their regional
-    Reserve Bank against a wide range of collateral, including loans and securities a dealer couldn't easily repo. Its
-    main programme, <em>primary credit</em>, has in recent years been priced at the top of the target range, the same
-    level as the SRF. So why does it matter which one is used?
+    The <strong>discount window</strong> is much older. Banks, and only banks, can borrow there from their regional Reserve Bank against a wide range of collateral, including loans. Its main programme, <em>primary credit</em>, has in recent years charged the top of the target range, the same as the SRF.
   </p>
   <div class="tl-compare">
     <div class="tl-compare-card green">
       <h4>Standing Repo Facility</h4>
-      <p>Repo form, against Treasuries and agency debt. Built to be used routinely and to cap repo rates day to day. Using it is meant to signal nothing more than "this was the cheapest cash tonight."</p>
+      <p>
+    A repo, against Treasuries and agency debt. Built for routine use. Using it is meant to say only "this was the cheapest cash tonight".
+  </p>
     </div>
     <div class="tl-compare-card amber">
       <h4>Discount window</h4>
-      <p>A loan to a bank, against broad collateral. A last-resort source of liquidity. Borrowing there has long carried a <strong>stigma</strong>: banks fear that if it becomes known, markets will read it as "this bank can't raise cash anywhere else."</p>
+      <p>
+    A loan to a bank, against broad collateral. A last resort, with a long-standing <strong>stigma</strong>: banks fear that others will read it as "this bank can't raise cash anywhere else".
+  </p>
     </div>
   </div>
   <p>
-    Stigma is the reason the distinction matters. A backstop that everyone is afraid to touch doesn't work as a
-    ceiling, because borrowers will pay well over its rate in the market to avoid being seen there. The SRF was designed
-    to be the ordinary, unembarrassing ceiling, while the discount window stays the emergency door. That gives the
-    clearest practical reading of the two:
+    Stigma matters because a backstop people are afraid to touch doesn't work as a ceiling. Borrowers will pay well over its rate to avoid being seen there. So the SRF was designed as the ordinary ceiling, and the discount window stays the emergency door.
   </p>
   <div class="tl-solid blue">
     <strong>Arbitrage, not collapse.</strong> A dealer that uses the SRF on a day when market repo costs more than the
     SRF rate is doing the obvious thing: borrowing where it's cheaper. Rising SRF usage on its own is evidence that the
     ceiling is being <em>used as designed</em>. Heavy, sustained discount-window borrowing, especially by banks
     under pressure, is a different and more serious signal.
-  </div>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>There are two doors to borrow money from the Fed. One is the normal front door (the SRF), and using it just means you found the cheapest deal in town. The other is the emergency door (the discount window). It works fine, but everyone worries that people who use it must be in trouble, so they avoid it even when they need it.</p>
   </div>
 
   <div class="tl-chart interactive">
@@ -392,23 +339,21 @@
           <button type="button" id="fc-on" class="active">SRF in place (since July 2021)</button>
           <button type="button" id="fc-off-btn">No standing ceiling (as in Sept 2019)</button>
         </div>
-        <div class="tl-hint">Illustrative settings: a 4.25–4.50% target range, ON RRP at 4.25%, IORB at 4.40%, SRF and discount-window rates at 4.50%. The exact spreads have been adjusted several times; the shape is the point. The amber curve is SOFR under the selected regime. The dashed grey curve is the other regime, shown for comparison.</div>
+        <div class="tl-hint">
+    Illustrative settings: a 4.25–4.50% target range, ON RRP at 4.25%, IORB at 4.40%, SRF and discount window at 4.50%. The real spreads have changed several times. The amber curve is SOFR under the regime you select. The dashed grey curve is the other regime.
+  </div>
       </div>
     </div>
     <div class="tl-readout">SOFR ≈ <b id="fc-sofr">4.30</b>% · vs IORB <b id="fc-spread">−10</b>bp · vs ceiling <b id="fc-gap">−20</b>bp</div>
     <div class="fc-regime" id="fc-regime"></div>
     <div class="tl-chart-caption">
-      The market curve is a stylised supply-and-demand shape, not a fitted model: almost flat while cash is plentiful,
-      then increasingly steep as the last spare cash is used up. With the SRF on, the curve is capped a few basis points
-      above the ceiling, because not every borrower can or will use the facility. With it off, nothing stops the climb.
-      That is the shape of September 2019.
-    </div>
+    A stylised shape, not a fitted model. The curve is almost flat while cash is plentiful, then steeper as spare cash runs out. With the SRF on, it levels off a few basis points above the ceiling. With it off, nothing stops the climb, which is the shape of September 2019.
+  </div>
   </div>
 
   <h3>The mid-month chain: why SOFR lifts around the 15th</h3>
   <p>
-    Here is how a perfectly ordinary calendar event becomes a rate move, with each actor doing the one thing it is
-    forced to do:
+    An ordinary calendar date can move the rate. Each actor does the one thing it has to do:
   </p>
   <div class="tl-chain">
     <div class="tl-chain-link shock"><b>Mid-month tax date</b>Corporate and individual tax payments fall due; Treasury coupon settlement often lands nearby</div>
@@ -424,46 +369,50 @@
     <div class="tl-chain-link end"><b>Outcome</b>SOFR lifts toward the ceiling for a day or two, then settles</div>
   </div>
   <p>
-    Nothing in that chain is a failure. Every link is someone meeting a known obligation on a known date. The rate
-    moves because cash is briefly in the wrong place: in the Treasury's account instead of the repo market. The
-    month-end version has a different cause, banks shrinking their balance sheets for reporting dates, but the same
-    character: predictable, temporary, and calendar-driven.
+    Nothing here is a failure. Cash is briefly in the wrong place: in the Treasury's account instead of the repo market. Month-end moves have a different cause, banks shrinking their balance sheets for reporting dates, but they are just as predictable and temporary.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>On tax day, lots of people take money out of their savings to pay the government. The savings funds then have less to lend that night, while the bond dealers still need the same amount. Fewer lenders and the same number of borrowers means the price of borrowing goes up for a day. Then the money flows back and everything calms down.</p>
-  </div>
 
   <div class="tl-box example">
     <div class="tl-icon-badge purple">🧮</div>
     <div class="tl-box-label">Worked example</div>
     <h3>Both arbitrages, in dollars, on the illustrative corridor</h3>
-    <p>Using the chart's illustrative settings (ON RRP 4.25%, IORB 4.40%, SRF 4.50%) and the actual/360 convention used in US repo:</p>
+    <p>
+    These use the chart's settings (ON RRP 4.25%, IORB 4.40%, SRF 4.50%). US repo interest is worked out on a 360-day year, so one night is 1/360 of the annual rate.
+  </p>
     <div class="tl-steps">
       <div class="tl-step">
         <div class="tl-step-num">1</div>
         <div class="tl-step-body">
           <h4>The dealer at the ceiling</h4>
-          <p>On a tight night, private repo is quoted at 4.62%. A dealer needs $1 billion overnight. Borrowing from the SRF at 4.50% instead saves 12bp:</p>
+          <p>
+    On a tight night, private repo is quoted at 4.62%. A dealer needs $1 billion overnight. Borrowing from the SRF at 4.50% saves 12bp (0.12%):
+  </p>
           <div class="tl-math">\[ 1{,}000{,}000{,}000 \times 0.0012 \times \tfrac{1}{360} = \$3{,}333.33 \text{ saved, for one night} \]</div>
-          <p>That is the whole motive. Nothing about the dealer's health changed; the Fed was simply the cheaper lender that night.</p>
+          <p>
+    That is the whole motive. Nothing about the dealer's health changed. The Fed was simply cheaper that night.
+  </p>
         </div>
       </div>
       <div class="tl-step">
         <div class="tl-step-num">2</div>
         <div class="tl-step-body">
           <h4>The bank inside the corridor</h4>
-          <p>SOFR is 4.45%, 5bp over IORB. A bank with $500 million of spare reserves could lend them in repo instead of leaving them at the Fed:</p>
+          <p>
+    SOFR is 4.45%, 5bp over IORB. A bank has $500 million of spare reserves. Lending them in repo instead of leaving them at the Fed earns:
+  </p>
           <div class="tl-math">\[ 500{,}000{,}000 \times 0.0005 \times \tfrac{1}{360} = \$694.44 \text{ extra per night, before balance-sheet cost} \]</div>
-          <p>If the bank's balance-sheet cost \(c_{\text{bs}}\) is worth more than 5bp to it, it stays put. This is why SOFR can sit a little above IORB without banks instantly closing the gap.</p>
+          <p>
+    If the bank's balance-sheet cost \(c_{\text{bs}}\) is more than 5bp, it stays put. That is why SOFR can sit a little above IORB.
+  </p>
         </div>
       </div>
       <div class="tl-step">
         <div class="tl-step-num">3</div>
         <div class="tl-step-body">
           <h4>The money fund at the floor</h4>
-          <p>On an abundant-cash night a dealer offers a money fund 4.22% for overnight cash. The ON RRP pays 4.25%. The fund lends to the Fed instead, so the dealer must offer at least the ON RRP rate to get the cash. That is the floor at work.</p>
+          <p>
+    On a night with plenty of cash, a dealer offers a money fund 4.22%. The ON RRP pays 4.25%, so the fund lends to the Fed instead. To get the cash, the dealer must offer at least 4.25%. That is the floor at work.
+  </p>
         </div>
       </div>
     </div>
@@ -491,17 +440,11 @@
     <div class="tl-box-label">Real-world trading scenario</div>
     <h3>SOFR prints 8bp above IORB on the 16th of the month</h3>
     <p>
-      A macro trader sees the morning SOFR print come in well above IORB, and the SRF shows some take-up. The headline
-      writes itself: "funding stress." Before reacting, the trader checks the calendar. It is the 16th, a corporate tax
-      date, and a Treasury coupon settlement landed the day before. That is the mid-month chain above, exactly. The
-      trader also notes that the facility did its job: the rate was capped near the SRF rate rather than running away.
-    </p>
+    A macro trader sees SOFR well above IORB, and some use of the SRF. The easy headline is "funding stress". First, the trader checks the calendar. It is the 16th, a corporate tax date, and Treasury debt settled the day before. That is exactly the mid-month chain above. The facility also did its job: the rate stayed near the SRF rate.
+  </p>
     <p style="margin-bottom:0">
-      The honest read is "calendar tightness, ceiling working," not a risk-off signal. What <em>would</em> change the
-      read: the rate staying elevated for days after the tax date; SOFR blowing well past the SRF rate; or large and
-      rising discount-window borrowing outside a quarter-end.<!-- DESK:START --> Even then, this desk's own tests (Section 06) say to be
-      careful about acting on it.<!-- DESK:END -->
-    </p>
+    The honest reading is "calendar tightness, ceiling working". What <em>would</em> change it: the rate staying high for days after the tax date, SOFR far above the SRF rate, or large and rising discount-window borrowing outside a quarter-end.<!-- DESK:START --> Even then, this desk's own tests (Section 06) say to be careful about acting on it.<!-- DESK:END -->
+  </p>
   </div>
 
   <!-- WB:corridor:START -->
@@ -511,83 +454,50 @@
   <!-- WB:corridor:END -->
 
   <div class="tl-section-mark"><span>Section 05</span></div>
-  <h2>It actually happened: two tests of the walls</h2>
+  <h2>It actually happened: three tests of the walls</h2>
 
   <div class="tl-story" id="story-1">
     <div class="tl-story-label">It actually happened</div>
     <h3>September 2019: the repo spike, with no ceiling in place</h3>
     <p>
-      In mid-September 2019, two drains on cash landed together: <strong>quarterly corporate tax payments</strong> fell
-      due on the 16th, and a large <strong>settlement of newly issued Treasury securities</strong> went through the
-      same day. Both moved cash from private hands into the Treasury's account at the Fed. Reserves had already been
-      shrinking for some time as the Fed ran down its balance sheet.
-    </p>
+    In mid-September 2019 two drains on cash landed together. <strong>Quarterly corporate tax payments</strong> fell due on the 16th, and a large <strong>settlement of new Treasury securities</strong> went through the same day. Both moved cash into the Treasury's account at the Fed. Reserves had already been shrinking as the Fed ran down its balance sheet.
+  </p>
     <p>
-      Cash lenders pulled back, and overnight repo rates jumped. On September 17, SOFR printed 5.25% against a target
-      range of 2.00–2.25%, and the effective fed funds rate briefly moved above the top of its range. There was no
-      standing facility to cap the move. The New York Fed <strong>restarted overnight repo operations</strong> on
-      September 17 for the first time in about a decade, and kept offering them in the weeks that followed. In
-      October the Fed also began buying Treasury bills to rebuild reserves.
-    </p>
+    Lenders pulled back and repo rates jumped. On September 17, SOFR printed 5.25% against a target range of 2.00–2.25%. The New York Fed <strong>restarted overnight repo operations</strong> that day, for the first time in about a decade, and kept offering them in the weeks that followed. In October the Fed also began buying Treasury bills to rebuild reserves.
+  </p>
     <p style="margin-bottom:0">
-      The lesson the Fed drew is visible in the toggle on the chart above. A ceiling you have to improvise after the
-      spike is worse than one that is always there. The Standing Repo Facility, made permanent in July 2021, is that
-      standing ceiling.
-    </p>
+    The toggle on the chart above shows the difference. A ceiling improvised after the spike is worse than one that is always there, which is what the SRF now is.
+  </p>
   </div>
 
   <div class="tl-story" id="story-2">
     <div class="tl-story-label">It actually happened</div>
     <h3>March 2023: SVB, the discount window, and the BTFP</h3>
     <p>
-      Silicon Valley Bank failed on March 10, 2023, after a run by uninsured depositors. Like many banks, it held
-      large amounts of Treasuries and agency securities bought when rates were low. Once rates rose, those bonds were
-      worth well below face value (the inverse price-yield relationship from
-      <a href="bond-pricing-ytm.html">Bond Pricing &amp; Yield to Maturity</a>). Selling them to meet withdrawals locked in
-      the loss.
-    </p>
+    Silicon Valley Bank failed on March 10, 2023, after uninsured depositors rushed to withdraw. It held large amounts of Treasuries and agency securities bought when rates were low. Rates then rose, so the bonds were worth well below face value (see <a href="bond-pricing-ytm.html">Bond Pricing &amp; Yield to Maturity</a>). Selling them to pay depositors locked in the loss.
+  </p>
     <p>
-      On March 12 the Fed announced the <strong>Bank Term Funding Program (BTFP)</strong>. It offered loans of up to one
-      year to banks against Treasuries and agency securities valued <strong>at par</strong>, not at their lower market
-      value. That removed the need to sell at a loss to raise cash. At the same time banks turned to the discount window
-      in size: the Fed's weekly figure for primary credit reached about $152.9 billion in the week of March 15, a
-      record, above the previous peak of about $110.7 billion in October 2008. The BTFP stopped making new loans in
-      March 2024.
-    </p>
+    On March 12 the Fed announced the <strong>Bank Term Funding Program (BTFP)</strong>. It lent to banks for up to one year against those kinds of securities, valued <strong>at par</strong> (face value), not at their lower market price. Banks no longer had to sell at a loss to raise cash. They also turned to the discount window: primary credit reached about $152.9 billion in the week of March 15, a record, above the previous peak of about $110.7 billion in October 2008. The BTFP stopped making new loans in March 2024.
+  </p>
     <p style="margin-bottom:0">
-      This was the emergency door being used for its real purpose: a bank-specific run, not a calendar date. The
-      contrast with an ordinary SRF day is the whole point of this lesson. One is a liquidity backstop catching real
-      distress; the other is a price cap doing routine work.
-    </p>
+    This was the emergency door used for its real purpose: a run on banks, not a calendar date.
+  </p>
   </div>
 
   <div class="tl-story" id="story-3">
     <div class="tl-story-label">It actually happened</div>
     <h3>31 October 2025: the ceiling leaks at month-end</h3>
     <p>
-      On 29 October 2025 the Fed cut its target range to 3.75–4.00% and said balance-sheet runoff would end on
-      1 December. Two days later, at month-end, SOFR printed <strong>4.22%</strong>: above IORB at 3.90% and 22 basis
-      points above the Standing Repo Facility's own 4.00% rate. Take-up at the facility that day was
-      <strong>$50.35 billion</strong>. SOFR then fell back to 4.13%, 4.00% and 3.91% on 3–5 November. The facility
-      was used in size and the spike faded within days, but the print above the ceiling rate shows the cap is
-      "near", not "at": some borrowers cannot reach the facility, and some will pay up to avoid it.
-    </p>
+    On 29 October 2025 the Fed cut its target range to 3.75–4.00% and said it would stop shrinking its balance sheet on 1 December. Two days later, at month-end, SOFR printed <strong>4.22%</strong>. That was above IORB at 3.90%, and 22 basis points above the SRF's own 4.00% rate. The SRF lent <strong>$50.35 billion</strong> that day. SOFR then fell back to 4.13%, 4.00% and 3.91% on 3–5 November. So the ceiling keeps SOFR "near" the SRF rate, not "at" it.
+  </p>
     <div class="tl-drill-sources">Sources: New York Fed SOFR data (31 Oct and 3–5 Nov 2025); FRED RPONTTLD, Standing Repo Facility take-up; FOMC statement, 29 October 2025.</div>
-  </div>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>In 2019 there was no "always-open" borrowing door, so when cash ran short on tax day, the price of borrowing shot up until the Fed rushed to open one. In 2023 a bank got into real trouble because people pulled their money out all at once, and the Fed opened a special door so banks wouldn't have to sell their bonds at a loss. The first was a traffic jam; the second was a real accident.</p>
   </div>
 
   <!-- DESK:START -->
   <div class="tl-section-mark"><span>Section 06</span></div>
   <h2>What this desk found when it tested the claim</h2>
   <p>
-    The folk claim is simple: <em>SOFR above the Fed's floor, or the Standing Repo Facility being drawn, is a funding-stress
-    warning, so expect wider, rougher markets next.</em> This desk pre-registered that test and ran it on its own data
-    (2,096 SOFR sessions, 2018-04-02 to 2026-08-21, next-five-session range against an ATR-quintile-matched control).
-    The test was re-run on 27 December 2026 after a code audit. The numbers below are the re-run's.
+    The popular claim is that <em>SOFR above the Fed's floor, or use of the SRF, warns of wider, rougher markets next</em>. This desk wrote its test down in advance and ran it on 2,096 SOFR sessions, 2018-04-02 to 2026-08-21. It compared the price range over the next five sessions with similar ordinary days (the control). Results are in ATR, the average daily range, and the brackets show the span of values the data allow. The first run is withdrawn: a code audit found it had counted $1–2 million test operations as draws. The numbers below are from the re-run on 27 December 2026.
   </p>
   <!-- DESK:END -->
 
@@ -624,20 +534,9 @@
   <!-- DESK:END -->
 
   <!-- DESK:START -->
-  <div class="tl-solid amber">
-    <strong>The first run of this test was wrong, and a code audit caught it.</strong> The pre-registered expectation was that a drawn SRF
-    precedes <em>wider</em> ranges: the instinctive "the backstop was used, so something is wrong" reading. The first run
-    (2 October 2026) came back the other way and was reported plainly. The 2026-10-31 audit then found its facility series counted $1–2 million
-    test operations, and repo from before the facility existed, as draws, and merged them into one episode. So that result was about test operations. Re-run on actual take-up, there are too few real draws to tell, so
-    neither the prior nor the surprise stands, and the "arbitrage, not collapse" reading in Section 04 has not been tested. Writing the prior down kept the record
-    honest. It did not make the test right. The audit did that.
-  </div>
+  
   <p>
-    Note the step that the re-run does <strong>not</strong> license. The 11 real draws read SPX500 −0.526 ATR [−0.869, −0.174],
-    narrower, but that is 11 episodes, under the floor, on a control changed after the results were seen: not a finding, and <strong>not evidence that the backstop works</strong>.
-    The sample starts in 2018 and contains no 2008-style crisis. The question still open is whether funding
-    stress matters when the facility is <em>not</em> there to cap it, which is September 2019's world, not today's. And
-    these are range tests: they say nothing about which way markets move.
+    The 11 real draws did read narrower for SPX500, −0.526 ATR [−0.869, −0.174]. But 11 episodes is under the floor, and the control was changed after the results were seen. So this is not a finding, and <strong>not evidence that the backstop works</strong>. The sample starts in 2018 and has no 2008-style crisis. Whether funding stress matters when there is <em>no</em> facility to cap it is still open. These tests are about range only. They say nothing about which way markets move.
   </p>
   <!-- DESK:END -->
 
@@ -647,22 +546,30 @@
     <div class="tl-icard">
       <div class="tl-icon-badge blue">📍</div>
       <h4>Read SOFR relative to the walls</h4>
-      <p>The level of SOFR means little alone. Its spread to IORB, to the ON RRP rate and to the SRF rate says which wall is binding and how much room is left.</p>
+      <p>
+    SOFR's level means little alone. Its gaps to IORB, the ON RRP rate and the SRF rate show which wall it is leaning on and how much room is left.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">🗓️</div>
       <h4>Check the calendar first</h4>
-      <p>Month-ends, quarter-ends, mid-month tax dates and Treasury settlement days explain most SOFR jumps. A spike on one of those days is the null hypothesis, not a finding.</p>
+      <p>
+    Month-ends, quarter-ends, mid-month tax dates and Treasury settlement days explain most SOFR jumps. Assume the calendar first.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge amber">📉</div>
       <h4>Watch the ON RRP balance drain</h4>
-      <p>A shrinking ON RRP balance means spare cash is moving into private markets. Once it is near empty, further drains such as a TGA rebuild or balance-sheet runoff come out of bank reserves directly.</p>
+      <p>
+    A shrinking balance means spare cash is moving into private markets. Once it is near empty, further drains come straight out of bank reserves.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">🚪</div>
       <h4>Treat the two doors differently</h4>
-      <p>SRF take-up on a tight day is a price cap working. Large, rising discount-window borrowing away from a quarter-end is the signal worth a second look, and even then a level, not a "was it used" flag.</p>
+      <p>
+    SRF use on a tight day is a price cap working. Large, rising discount-window borrowing away from a quarter-end deserves a second look. Judge it by its size, not by whether it was used.
+  </p>
     </div>
   </div>
 
@@ -672,12 +579,8 @@
     <div class="tl-box-label">Where this connects to MacroFXModel</div>
     <h3>Every rate in this lesson is already pulled; two studies have scored them</h3>
     <p style="margin-bottom:0">
-      The catalogue's policy group carries SOFR, IORB, the SRF (<code>RPONTSYD</code>), the ON RRP (<code>RRPONTSYD</code>)
-      and the discount window (<code>WLCFLPCL</code>). The verdicts quoted above are the ledger entries
-      <code>funding-stress</code> (too small to tell, re-run 2026-12-27 on actual facility take-up, <code>RPONTTLD</code>) and <code>repo-stress-range</code> (context) in <code>js/deskEvidence.js</code>.
-      The discount-window series has not been tested; the 94.7%-non-zero usage rate means any test must use its level, not
-      a used/not-used flag.
-    </p>
+    The catalogue's policy group carries SOFR, IORB, the SRF (<code>RPONTSYD</code>), the ON RRP (<code>RRPONTSYD</code>) and the discount window (<code>WLCFLPCL</code>). The verdicts above are the entries <code>funding-stress</code> (too small to tell, re-run 2026-12-27 on actual SRF use, <code>RPONTTLD</code>) and <code>repo-stress-range</code> (context) in <code>js/deskEvidence.js</code>. The discount-window series has not been tested. It is non-zero 94.7% of the time, so any test must use its level.
+  </p>
   </div>
   <!-- DESK:END -->
   <!-- DESK:START --><div class="tl-desktool">🛠 On the desk: <a href="../../rates.html">Rates &amp; Policy</a> shows today's SOFR and its 99th percentile against the IORB floor, with SRF, discount-window and reverse-repo balances; read them wall by wall, as this lesson does.</div><!-- DESK:END -->
@@ -687,11 +590,14 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where the corridor gets misread</h3>
     <ul>
-      <li><strong>Reading SRF usage as an alarm.</strong> Small test-size operations show up in the data on many days, and at month- and quarter-end the facility can simply be the cheapest cash.<!-- DESK:START --> The desk's re-run found only 11 real draws of $1bn or more: too few to tell what follows one.<!-- DESK:END --></li>
-      <li><strong>Forgetting the calendar.</strong> A SOFR jump on the 15th or the last business day of a quarter is almost always tax, settlement or balance-sheet dressing.</li>
-      <li><strong>Treating the ceiling as hard.</strong> SOFR can print above the SRF rate (22 basis points above it on 31 October 2025) because not every borrower has access, and some avoid any Fed facility. "Capped near" is more accurate than "capped at."</li>
-      <li><strong>Lumping the two doors together.</strong> The SRF and the discount window may charge the same rate, but they serve different users, take different collateral and carry very different signalling weight.</li>
-      <li><strong>Over-reading a quiet week.</strong> A quiet week after SRF use does not prove the backstop works in a crisis. The record since 2018 has no 2008-style crisis in it.</li>
+      <li>
+    <strong>Reading SRF use as an alarm.</strong> Small test operations show up on many days, and at month-end the facility can simply be the cheapest cash.<!-- DESK:START --> The desk's re-run found only 11 real draws of $1bn or more: too few to tell what follows one.<!-- DESK:END -->
+  </li>
+      
+      <li>
+    <strong>Treating the ceiling as hard.</strong> SOFR can print above the SRF rate, as on 31 October 2025.
+  </li>
+
     </ul>
   </div>
 
@@ -711,48 +617,80 @@
   <div class="tl-section-mark"><span>Section 08</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The Fed steers overnight rates with standing offers, not daily trading.</strong> A floor (IORB for banks, ON RRP for money funds) and a ceiling (the SRF, permanent since July 2021) keep SOFR in a lane.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Each wall is an arbitrage.</strong> No one lends below what the Fed pays them; no one with access borrows above what the Fed charges.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The mid-month chain is calendar, not crisis.</strong> Tax date → money fund withdrawals → funds pull cash from repo → cash scarcer → SOFR lifts.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Two doors, two meanings.</strong> The SRF is the routine price cap; the discount window is the stigmatised emergency door, used in size in March 2023 alongside the new BTFP.</span></div>
-    <!-- DESK:START --><div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>SOFR above the floor has not been shown to be a stress signal on this desk's data (funding-stress: too small to tell, re-run 2026-12-27).</strong> On 37 non-month-end episodes no market ran wider (SPX500 −0.128 ATR [−0.451, +0.215]), but the test cannot rule out a small widening. 15 of the 37 land on the 14th–18th of a month.</span></div><!-- DESK:END -->
-    <!-- DESK:START --><div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>There are too few real SRF draws to say what follows one.</strong> 11 episodes of $1bn or more, all since 30 September 2024, against a floor of 20. The first run's result is withdrawn: it counted small test operations as draws. Nothing here shows the backstop works, or fails.</span></div><!-- DESK:END -->
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>The ceiling is soft, and the sample has no 2008-style crisis.</strong> September 2019's spike happened without a standing ceiling.<!-- DESK:START --> Whether stress matters when no facility caps it is still untested here.<!-- DESK:END --></span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>The Fed steers overnight rates with standing offers, not daily trading.</strong> A floor (IORB for banks, ON RRP for money funds) and a ceiling (the SRF) keep SOFR in a lane.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Each wall is a price comparison.</strong> Few lend below what the Fed pays them. Few with access borrow far above what the Fed charges.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>The mid-month lift is calendar, not crisis.</strong> Taxes pull cash out of money funds, funds lend less in repo, and SOFR rises.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Two doors, two meanings.</strong> The SRF is the routine price cap. The discount window is the emergency door, used in size in March 2023.</span>
+  </div>
+    <!-- DESK:START --><div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>SOFR above the floor has not been shown to be a stress signal on this desk's data (funding-stress: too small to tell).</strong> No market ran wider on 37 non-month-end episodes, but the test cannot rule out a small widening.</span>
+  </div><!-- DESK:END -->
+    <!-- DESK:START --><div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>There are too few real SRF draws to say what follows one.</strong> 11 episodes against a floor of 20. Nothing here shows the backstop works, or fails.</span>
+  </div><!-- DESK:END -->
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>The ceiling is soft, and the sample has no 2008-style crisis.</strong> September 2019's spike happened without a standing ceiling.<!-- DESK:START --> Whether stress matters when no facility caps it is still untested here.<!-- DESK:END --></span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 09</span></div>
   <h2>Self-test</h2>
   <details class="tl-quiz">
     <summary>Q1. Why do money market funds need the ON RRP when banks already have IORB?</summary>
-    <div class="tl-answer">Money market funds can't hold reserves at the Fed, so they can't earn IORB. Without another option they might lend cash below IORB, and overnight rates could slip under the Fed's intended floor. The ON RRP lets them lend to the Fed at a fixed rate at or near the bottom of the target range, so no fund needs to lend privately for less.</div>
+    <div class="tl-answer">
+    Money market funds can't hold reserves at the Fed, so they can't earn IORB. Without another option they might lend for less, and overnight rates could slip under the floor. The ON RRP lets them lend to the Fed at a fixed rate at or near the bottom of the target range.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. The SRF and the discount window charge the same top-of-range rate. Why does it matter which one a borrower uses?</summary>
-    <div class="tl-answer">They serve different users and signal different things. The SRF is a repo facility against Treasuries and agency debt, open to primary dealers and eligible banks, and built for routine use as a price cap. The discount window lends only to banks, against broader collateral, and has long carried a stigma: using it can be read as "this bank can't raise cash anywhere else." A ceiling that people are afraid to touch doesn't cap rates, which is why a routine, unembarrassing facility was built.</div>
+    <div class="tl-answer">
+    They serve different users and send different signals. The SRF lends against Treasuries and agency debt to primary dealers and eligible banks, and is built for routine use. The discount window lends only to banks, against broader collateral, and carries a stigma. A ceiling people are afraid to touch doesn't cap rates, which is why the routine one was built.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. Walk the mid-month chain from a tax date to a higher SOFR, naming what each actor is forced to do.</summary>
-    <div class="tl-answer">Taxes fall due → investors withdraw from money market funds to pay them → the funds must meet those redemptions, so they lend less cash in repo that night → the payments land in the Treasury's account at the Fed, draining market cash → dealers still need to fund the same bond inventory, so they bid more for scarcer cash → SOFR rises for a day or two, then settles once the cash flows back.</div>
+    <div class="tl-answer">
+    Taxes fall due, so investors withdraw from money market funds. The funds must pay them, so they lend less in repo that night. The tax payments land in the Treasury's account at the Fed, draining market cash. Dealers still need to fund the same bonds, so they bid more for scarcer cash. SOFR rises for a day or two, then settles.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. What was different about September 2019 compared with a tight day today?</summary>
-    <div class="tl-answer">In 2019 there was no standing ceiling. When tax payments and Treasury settlement drained cash on the same day, nothing capped the overnight rate, and SOFR printed 5.25% against a 2.00–2.25% target range until the New York Fed restarted repo operations. Today the Standing Repo Facility is always available at the top of the range, so on a similar day dealers would borrow there instead and the market rate would be capped near the SRF rate.</div>
+    <div class="tl-answer">
+    In 2019 there was no standing ceiling. Tax payments and Treasury settlement drained cash on the same day, and SOFR printed 5.25% against a 2.00–2.25% target range. Today dealers could borrow from the SRF at the top of the range, which should hold the market rate near that level.
+  </div>
   </details>
   <!-- DESK:START -->
   <details class="tl-quiz">
     <summary>Q5. The desk's re-run found 11 real SRF draws of $1bn or more. Why can't 11 draws settle whether SRF use warns of rougher markets?</summary>
-    <div class="tl-answer">Because 11 is under the floor of 20 episodes the desk set before looking at any result. All 11 fall in the 19 months from 30 September 2024 and six are at month-end, so they cannot be told apart from the calendar or from that one stretch of time. The 2018–2026 sample also contains no 2008-style crisis, and nothing shows what would have happened without the facility. The first run looked as if it had far more draws only because it counted $1–2 million test operations as draws. The honest answer is "too small to tell", not "calm" and not "alarm".</div>
+    <div class="tl-answer">
+    Because the desk set a floor of 20 episodes before looking at any result, and 11 is under it. All 11 fall since 30 September 2024 and six are at month-end, so they can't be told apart from the calendar or from that one stretch of time. The sample also has no 2008-style crisis, and nothing shows what would have happened without the facility. The honest answer is "too small to tell", not "calm" and not "alarm".
+  </div>
   </details>
   <!-- DESK:END -->
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Federal Reserve Bank of New York, background materials on the Secured Overnight Financing Rate and on the Standing Repo and Overnight Reverse Repo facilities: the official descriptions of how each rate and facility works.</li>
+    <li>
+    Federal Reserve Bank of New York, background materials on SOFR and on the Standing Repo and Overnight Reverse Repo facilities: the official descriptions.
+  </li>
     <li>Board of Governors of the Federal Reserve System, FOMC statement and implementation note of July 28, 2021, establishing the standing repo facilities.</li>
-    <li>Afonso, Cipriani, Copeland, Kovner, La Spada and Martin, "The Market Events of Mid-September 2019," Federal Reserve Bank of New York Staff Reports (2020): a detailed account of the repo spike and its causes.</li>
-    <li>Board of Governors of the Federal Reserve System, Bank Term Funding Program materials (March 2023), and the weekly H.4.1 release, which reports discount-window and facility balances.</li>
-    <li><a href="collateral-margin-repo-markets.html">Collateral, Margin &amp; Repo Markets</a>: the repo mechanics this lesson builds on. <a href="swap-curves-ois.html">Swap Curves &amp; OIS Discounting</a>: where SOFR goes once it is published.</li>
+    <li>
+    Afonso, Cipriani, Copeland, Kovner, La Spada and Martin, "The Market Events of Mid-September 2019," Federal Reserve Bank of New York Staff Reports (2020): the repo spike and its causes.
+  </li>
+    <li>
+    Board of Governors of the Federal Reserve System, Bank Term Funding Program materials (March 2023), and the weekly H.4.1 release, which reports discount-window and facility balances.
+  </li>
+    <li>
+    <a href="collateral-margin-repo-markets.html">Collateral, Margin &amp; Repo Markets</a>: how repo works. <a href="swap-curves-ois.html">Swap Curves &amp; OIS Discounting</a>: where SOFR goes once it is published.
+  </li>
   </ul>
   </details>
 

@@ -17,13 +17,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">State Space Extensions 3 of 4</div>
   <h1 class="tl-title">Regime-Switching State Space Models</h1>
-  <p class="tl-dek">Fusing the Hidden Markov Model's discrete hidden regime with the Kalman filter's continuous hidden state — and the approximation, Kim's filter, that makes tracking both at once computationally possible at all.</p>
+  <p class="tl-dek">
+    Take the hidden regime from a Hidden Markov Model and the moving hidden state from a Kalman filter, and track both at once. Kim's filter is the shortcut that makes it possible to compute.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT<!-- DESK:START -->; desk verdicts quoted where tested<!-- DESK:END --></span>
-    <span>~27 min read</span>
+    <span>~20 min read</span>
     <span>Prereqs: Hidden Markov Models &amp; Regime Detection, Kalman Filter &amp; Adaptive Relationships</span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -38,26 +39,24 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>A Markov-switching state-space model lets the Kalman filter's own parameters — how fast the
-        continuous state drifts (\(Q\)), how noisy the observation is (\(R\)), even the relationship
-        itself (\(A, H\)) — depend on a hidden discrete regime \(S_t\) that follows its own Markov chain,
-        exactly as in the Hidden Markov Model lesson.</li>
-      <li>Filtering this exactly is computationally intractable: because the regime is hidden, every step
-        must in principle branch over every possible regime the system could have been in, and those
-        branches multiply — after \(T\) steps there are \(N^T\) regime paths to track, an exponential
-        blowup.</li>
-      <li><strong>Kim's filter</strong> (Kim, 1994) makes this tractable by collapsing the \(N^2\)
-        regime-pair-conditional estimates produced at each step back down to just \(N\), via a
-        moment-matching approximation — combining several Gaussians that disagree into one Gaussian whose
-        mean and variance match the mixture's, at a real, quantifiable cost whenever the underlying
-        branches truly disagreed.</li>
-      <li>The worked example collapses two regime-conditional estimates that disagree on the mean by
-        0.20, and shows the collapsed variance (0.0130) exceeding either input branch's own variance
-        (0.004 and 0.010) — the concrete cost of forcing disagreeing branches into a single Gaussian.</li>
-      <li>This lesson builds nothing new: every idea here is the Hidden Markov Model lesson's discrete
-        regime and the Kalman filter lesson's continuous state, fused — read those two lessons first, not
-        as a suggestion but as the actual prerequisite content this one assumes.</li>
-      <li><strong>Real-world episode:</strong> a dynamic-factor Markov-switching model of four monthly US indicators (Chauvet; Chauvet &amp; Piger) first put the 2008 recession above 50% in real time in November 2008, a month before the NBER's December 2008 announcement, and called its end eight months before the NBER did; in 2020 it reached near certainty by May. But the neat historical chart is smoothed on revised data, and 2020's collapse was far outside either fitted regime.</li>
+      <li>
+    The Kalman filter's settings now depend on a hidden regime \(S_t\): how fast the state drifts (\(Q\)), how noisy the readings are (\(R\)), even the relationship itself (\(A, H\)). The regime follows a Markov chain.
+  </li>
+      <li>
+    Exact filtering is out of reach. The regime is hidden, so you would need a branch for every possible history: \(N^T\) of them after \(T\) steps with \(N\) regimes.
+  </li>
+      <li>
+    <strong>Kim's filter</strong> (Kim, 1994) merges the \(N^2\) branches made at each step back to \(N\). It replaces several bell curves with one that has the same overall mean and variance. That is an approximation, and it costs most when the branches disagree.
+  </li>
+      <li>
+    Worked example: two branches disagree on the mean by 0.20. The merged variance (0.0130) is larger than either branch's own variance (0.004 and 0.010).
+  </li>
+      <li>
+    Read the Hidden Markov Model and Kalman filter lessons first. This one joins them and assumes you know both.
+  </li>
+      <li>
+    <strong>Real-world episode:</strong> a model of this kind on four monthly US indicators (Chauvet; Chauvet &amp; Piger) put the 2008 recession above 50% in real time in November 2008, a month before the NBER's announcement. It called the end eight months before the NBER. The neat historical chart is smoothed on revised data, and 2020's collapse was far outside either fitted regime.
+  </li>
     </ul>
   </div>
 
@@ -111,25 +110,10 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    Two lessons in this curriculum each modeled a hidden quantity, but in very different ways. The Hidden
-    Markov Model lesson tracked a fully <strong>discrete</strong> hidden regime — trending or choppy — with
-    observations drawn directly from a per-regime Gaussian, no continuous drift involved. The Kalman filter
-    lesson tracked a fully <strong>continuous</strong> hidden state — a drifting hedge ratio — but assumed
-    one single, fixed set of dynamics (one \(Q\), one \(R\), one linear relationship) held for the entire
-    series.
+    Two earlier lessons each tracked something hidden. The Hidden Markov Model (HMM) lesson tracked a <strong>discrete</strong> regime, trending or choppy, with nothing drifting inside it. The Kalman filter lesson tracked a <strong>continuous</strong> state, a drifting hedge ratio, but with one fixed set of settings for the whole series.
   </p>
   <p>
-    Real relationships often want both properties at once. A hedge ratio might genuinely drift slowly and
-    predictably during a calm, range-bound period — small \(Q\), tight observation noise \(R\) — and then
-    become erratic and fast-moving during a risk-off or crisis period, where \(Q\) should be much larger and
-    the relationship itself may even weaken or shift sign. Neither tool alone captures this: a pure HMM has
-    no notion of a continuously drifting quantity within a regime, and a pure Kalman filter has no notion
-    of a discrete, switching set of dynamics governing how it drifts. A <strong>regime-switching
-    (Markov-switching) state-space model</strong> is exactly the fusion: the continuous state still evolves
-    by a Kalman-style recursion, but which set of Kalman parameters is "active" at any moment is itself
-    governed by a hidden discrete regime, evolving by the same kind of Markov chain the HMM lesson built. This
-    is precisely Hamilton's Markov-switching idea (cited at the end of the HMM lesson) extended from a
-    simple regression's mean to a full continuous state-space model.
+    Real relationships often need both. A hedge ratio might drift slowly in a calm market (small \(Q\), small \(R\)), then move fast in a crisis (much larger \(Q\)), when the relationship may even weaken or change sign. A <strong>regime-switching (Markov-switching) state-space model</strong> handles this. The state still moves as in a Kalman filter, but a hidden regime decides which settings are active. It extends Hamilton's Markov-switching idea from a simple regression to a full state-space model.
   </p>
 
   <div class="tl-box intuition">
@@ -137,18 +121,8 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>Two guessing games, nested inside each other</h3>
     <p>
-      Picture running the Hidden Markov Model's "which weather regime is it" guessing game and the Kalman
-      filter's "where exactly is the boat" tracking game <em>simultaneously</em>, with the two guesses
-      feeding each other. Your current best guess of the boat's exact position depends on which weather
-      regime you currently believe you're in — in calm weather you trust the boat to drift slowly and
-      predictably, in a storm you expect it to move erratically and fast. But your belief about which
-      weather regime you're in also depends on how well each regime's implied drift pattern actually
-      matches the radar pings you've been receiving — if the boat has been moving in a way that looks
-      calm and predictable, that's itself evidence you're probably in the calm regime, not the storm. Each
-      guess sharpens the other, round after round: better regime beliefs sharpen the position tracking,
-      and better position tracking sharpens the regime beliefs. That circularity is exactly what makes this
-      model powerful and exactly what makes it hard to compute exactly.
-    </p>
+    Imagine tracking a boat by radar while also guessing the weather. In calm weather you expect the boat to drift slowly. In a storm you expect it to move fast and erratically. So your guess about the weather shapes your guess about the boat. It works the other way too: if the boat has been moving gently, you are probably in calm weather. Each guess improves the other. That circle makes the model powerful, and it also makes it hard to compute exactly.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 02</span></div>
@@ -174,118 +148,51 @@
     </div>
   </div>
   <p>
-    Reuse both prior lessons' notation directly. The hidden discrete regime \(S_t \in \{1, \ldots, N\}\)
-    follows a Markov chain with the same transition matrix \(A\) from the Hidden Markov Model lesson
-    (\(A_{ij} = P(S_t = j \mid S_{t-1} = i)\), every row summing to 1). Conditional on which regime is
-    active, the continuous hidden state \(x_t\) follows a Kalman-style state-space model — but with
-    regime-specific parameters:
-  </p>
-  <div class="tl-math">\[
-    x_t = A_{S_t}\, x_{t-1} + w_t, \qquad w_t \sim \mathcal{N}(0, Q_{S_t})
-    \qquad\qquad
-    y_t = H_{S_t}\, x_t + v_t, \qquad v_t \sim \mathcal{N}(0, R_{S_t})
-  \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>A_{S_t}, H_{S_t}</code><span>the state/observation coefficients — now indexed by which regime is currently active</span></div>
-    <div class="tl-eq-chip c2"><code>Q_{S_t}, R_{S_t}</code><span>the process/observation variances — also regime-specific: a calm regime might pair small Q with small R, a crisis regime large Q</span></div>
-  </div>
-  <p>
-    Compare this line-by-line with the Kalman filter lesson's \(x_t = x_{t-1} + w_t\), \(y_t = H_t x_t +
-    v_t\): the recursion's shape is unchanged, only every coefficient now carries a regime subscript, and
-    which regime is "active" is itself the HMM lesson's hidden \(S_t\), evolving by \(A\). There are \(N\)
-    complete sets of Kalman parameters — one full \((A_k, Q_k, H_k, R_k)\) per regime \(k\) — and the model
-    switches between which set governs the continuous state, according to the discrete Markov chain.
+    The build-up above starts from the plain Kalman filter and gives every coefficient a regime label. There are \(N\) complete sets of settings, one \((A_k, Q_k, H_k, R_k)\) for each regime \(k\). The hidden regime \(S_t\) says which set is in use now. It moves by the HMM lesson's transition matrix, where each entry is a chance of moving from regime \(i\) to regime \(j\). Take care: that matrix is also written \(A\), but it is not the state coefficient \(A_{S_t}\).
   </p>
 
   <h3>Why exact filtering blows up exponentially</h3>
   <p>
-    If \(S_t\) were actually observed at every step, this would be trivial: at each time step, just look
-    up which regime is active and run the ordinary Kalman filter using that regime's parameters, exactly
-    as in the Kalman filter lesson. The entire difficulty is that \(S_t\) is <strong>hidden</strong> — the
-    filter never gets to see which regime was actually active, only the resulting continuous observation
-    \(y_t\), which was itself shaped by whichever regime happened to be true.
+    If you could see \(S_t\), this would be easy: look up the regime and run the ordinary Kalman filter with its settings. But \(S_t\) is <strong>hidden</strong>. You see only the reading \(y_t\), which was shaped by whichever regime was true.
   </p>
   <p>
-    Because of this, a filter that wants to be exactly correct must, in principle, keep a separate Kalman
-    estimate <em>for every possible regime path</em> that could have led to the current step — because the
-    correct estimate of \(x_t\) genuinely differs depending on which sequence of regimes actually occurred.
-    At \(t=1\), there are \(N\) possible values for \(S_1\), so \(N\) regime-conditional Kalman estimates
-    must be tracked. At \(t=2\), each of those \(N\) branches must further split over the \(N\) possible
-    values of \(S_2\), giving \(N \times N = N^2\) branches. By time \(T\):
+    The best estimate of \(x_t\) depends on which regimes came before. So an exact filter needs a separate Kalman estimate <em>for every possible regime history</em>. After one step there are \(N\) histories. Each splits \(N\) ways at the next step, giving \(N^2\), and after \(T\) steps there are \(N^T\).
   </p>
-  <div class="tl-math">\[ \text{Number of regime paths to track} = N^T \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c3"><code>N^T</code><span>exponential in the number of time steps — computationally infeasible beyond a handful of steps for any N ≥ 2</span></div>
-  </div>
+
   <p>
-    Even for a small, 2-regime model (\(N=2\)), a mere 30 time steps already implies over a billion regime
-    paths — hopelessly infeasible to track exactly, and the problem only gets worse from there. This is the
-    exact same "exponentially many hidden paths" issue the Hidden Markov Model lesson's forward algorithm
-    and Viterbi decoding were built to sidestep for a <em>purely discrete</em> hidden state — but here the
-    continuous state \(x_t\) riding along inside each regime path makes the equivalent trick harder, because
-    there's no way to simply reuse a single running sum the way the forward algorithm does; each regime
-    path carries its own distinct Kalman mean and variance that would need to be tracked separately, forever,
-    without an exact way to merge them.
+    With only 2 regimes, 30 steps already means over a billion histories. The HMM lesson's forward algorithm avoided the same problem with one running sum per regime. That works when the hidden state is only a label. Here every history carries its own mean and variance, and there is no exact way to merge them.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Imagine trying to track a friend's route through a city where, every single block, they might turn left or right, and you honestly don't know which — so to be exact, you'd have to keep a separate, complete map for every possible sequence of turns they could have made so far. After a couple of blocks that's a handful of maps. After thirty blocks, it's over a billion maps. Nobody can actually carry that many maps around, which is exactly the wall exact regime-switching filtering hits.</p>
+    <p>
+    A friend walks through a city and turns left or right at every block, but you can't see which. To be exact you would keep a separate map for every possible set of turns. After two blocks that is four maps. After thirty it is over a billion. So you cheat. At each block, take all the maps that put your friend on the same corner and merge them into one. You forget how they got there and keep only where they are and how sure you are.
+  </p>
   </div>
 
   <h3>Kim's filter: collapse the branches, don't track them all</h3>
   <p>
-    Kim's filter (Kim, 1994, cited below) keeps the computation linear in \(T\) instead of exponential, by
-    approximating rather than tracking every path exactly. At each time step, after the \(N\) branches from
-    the previous step are each propagated forward through all \(N\) possible current regimes (producing
-    \(N \times N = N^2\) regime-pair-conditional Kalman estimates, one per "came from regime \(i\), now in
-    regime \(j\)" combination), Kim's filter <strong>collapses</strong> the \(N\) branches that share the
-    same current regime \(j\) back down into a single approximate Gaussian, before moving to the next step.
-    This keeps the running total at exactly \(N\) branches at every step, no matter how large \(T\) grows —
-    the same "collapse the exponential tree back down to something manageable" idea that motivated the
-    forward algorithm's running sums and Viterbi's dynamic programming in the Hidden Markov Model lesson,
-    here applied to a continuous state instead of a discrete label.
+    Kim's filter approximates instead of tracking every history. At each step the \(N\) branches from last time each move into all \(N\) possible current regimes. That gives \(N^2\) estimates, one for each pair "came from \(i\), now in \(j\)". The filter then <strong>collapses</strong> all the branches that share the same current regime \(j\) into one bell curve (a Gaussian). So it starts every step with exactly \(N\) branches, however long the series, and the work grows in line with \(T\) instead of exploding.
   </p>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Instead of carrying every possible map of your friend's route forever, Kim's filter does something more practical: at the end of every block, it looks at all the maps that currently agree your friend is standing on, say, the same corner, and merges them into one best-guess map for that corner — throwing away the "how did we get here" detail and keeping only "where are we now, and how sure are we." Do that merge after every single block, and you never end up holding more maps than there are corners, no matter how long the walk gets.</p>
-  </div>
-
   <p>
-    The collapse itself is a <strong>moment-matching approximation</strong>: given \(N\) different Gaussian
-    estimates that all currently claim to describe "the state, given we're now in regime \(j\)" — one
-    estimate per possible previous regime \(i\) — replace all \(N\) of them with a single Gaussian whose
-    mean and variance match the overall mixture's mean and variance, weighted by each branch's own posterior
-    probability:
+    The merge uses <strong>moment matching</strong>: pick the single Gaussian with the same mean and variance as the whole mixture, weighting each branch by how probable it is:
   </p>
   <div class="tl-math">\[
     \hat{x}_t^{(j)} = \sum_i \pi_{i\mid j}\, \hat{x}_t^{(i,j)}
     \qquad\qquad
     P_t^{(j)} = \sum_i \pi_{i\mid j} \left[ P_t^{(i,j)} + \left(\hat{x}_t^{(j)} - \hat{x}_t^{(i,j)}\right)^2 \right]
   \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>x̂_t^(i,j), P_t^(i,j)</code><span>the mean/variance of the branch that came from regime i and is now in regime j — one ordinary Kalman estimate per (i,j) pair</span></div>
-    <div class="tl-eq-chip c2"><code>π_{i|j}</code><span>the posterior probability of having come from regime i, given the system is now in regime j — the collapse weights, summing to 1 over i</span></div>
-    <div class="tl-eq-chip c4"><code>x̂_t^(j), P_t^(j)</code><span>the single collapsed Gaussian that replaces all N branches feeding into regime j</span></div>
-  </div>
+  
   <p>
-    Read the collapsed variance formula as two separate pieces added together — and recognize the pattern:
-    it is exactly the <strong>law of total variance</strong> (total variance = the weighted average of each
-    branch's own variance, <em>plus</em> the variance of the branches' means around the collapsed mean).
-    The first term, \(\sum_i \pi_{i\mid j} P_t^{(i,j)}\), is simply the weighted average of how uncertain
-    each individual branch already was. The second term, \(\sum_i \pi_{i\mid j}(\hat{x}_t^{(j)} -
-    \hat{x}_t^{(i,j)})^2\), is new uncertainty <em>manufactured by the collapse itself</em> — it only
-    appears because the branches disagreed with each other on the mean, and forcing several different
-    opinions into one number necessarily loses information about how much they actually disagreed. If all
-    \(N\) branches happen to agree closely, this second term is close to zero and the collapse costs almost
-    nothing; if they disagree substantially, the collapse inflates the reported uncertainty to (partially)
-    reflect that lost distinction.
+    Here \(\hat{x}_t^{(i,j)}\) and \(P_t^{(i,j)}\) are the mean and variance of the branch that came from regime \(i\) and is now in \(j\). The weight \(\pi_{i\mid j}\) is the probability it came from \(i\), given that we are now in \(j\). The merged variance has two parts, a rule known as the <strong>law of total variance</strong>. The first is the average of the branches' own variances. The second is the spread between their means. If the branches agree, the second part is near zero and merging costs almost nothing. If they disagree, it adds uncertainty.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Suppose two witnesses both say your friend is "near the corner" — one says exactly at the corner, the other says a block away. If you have to boil their two statements down into a single best guess, the honest thing to do isn't just to average their locations and call it a day; you also have to admit you're now less sure than either witness was individually, because they disagreed. That extra dose of "we're less sure because our sources disagreed" is exactly the second term in the collapsed-variance formula — merging opinions that disagree is never free.</p>
+    <p>
+    Two witnesses say where your friend is. One says exactly at the corner, the other says a block away. You can average the two places, but you should also admit you are now less sure, because your sources disagree. That extra doubt is the second part of the variance formula.
+  </p>
   </div>
 
   <div class="tl-symbols">
@@ -302,7 +209,9 @@
   </div>
 
   <div class="tl-chart">
-    <div class="tl-chart-label">Exact filtering branches exponentially; Kim's filter collapses back to N every step</div>
+    <div class="tl-chart-label">
+    Exact filtering branches at every step; Kim's filter merges back to N
+  </div>
     <svg viewBox="0 0 640 280" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A branching tree diagram on the left showing regime paths multiplying from 1 to 2 to 4 branches over two branching steps if tracked exactly, contrasted on the right with Kim's filter, which redraws only 2 collapsed branches after each of the same two steps.">
       <text x="150" y="20" text-anchor="middle" font-size="12" fill="var(--red)">Exact filtering (N=2 regimes)</text>
       <text x="490" y="20" text-anchor="middle" font-size="12" fill="var(--green)">Kim's filter (collapse each step)</text>
@@ -319,7 +228,7 @@
       <circle cx="120" cy="120" r="4" style="fill:var(--red)"/>
       <circle cx="180" cy="120" r="4" style="fill:var(--red)"/>
       <circle cx="240" cy="120" r="4" style="fill:var(--red)"/>
-      <text x="150" y="270" text-anchor="middle" font-size="11" fill="var(--text3)">1 → 2 → 4 branches over 3 steps: N^T growth</text>
+      <text x="150" y="270" text-anchor="middle" font-size="11" fill="var(--text3)">1 → 2 → 4 branches over 2 steps: N^T growth</text>
       <line x1="490" y1="40" x2="460" y2="80" style="stroke:var(--green);stroke-width:1.5"/>
       <line x1="490" y1="40" x2="520" y2="80" style="stroke:var(--green);stroke-width:1.5"/>
       <circle cx="490" cy="40" r="4" style="fill:var(--green)"/>
@@ -333,17 +242,11 @@
       <text x="490" y="270" text-anchor="middle" font-size="11" fill="var(--text3)">always exactly N=2 branches, every step</text>
     </svg>
     <div class="tl-legend">
-      <span><i style="background:var(--red)"></i>Exact — branches multiply by N every step</span>
-      <span><i style="background:var(--green)"></i>Kim's filter — collapsed back to N every step</span>
-    </div>
+    <span><i style="background:var(--red)"></i>Exact: branches multiply by N every step</span> <span><i style="background:var(--green)"></i>Kim's filter: merged back to N every step</span>
+  </div>
     <div class="tl-chart-caption">
-      \(N=2\) regimes: exact filtering (left) already reaches \(2^2=4\) distinct regime paths after just
-      two branching steps, and the doubling continues from there — a third step would reach 8, and a
-      modest 20-step series would already need over a million paths. Kim's filter (right) collapses the
-      branches back down at the end of every single step, so the count never exceeds \(N=2\) no matter how
-      many steps run — trading exactness for a computation that stays linear in \(T\) instead of exploding
-      exponentially.
-    </div>
+    With \(N=2\) regimes, exact filtering (left) reaches \(2^2=4\) histories after two branching steps. A third step would reach 8, and 20 steps would need over a million. Kim's filter (right) merges at the end of every step, so it never carries more than \(N=2\).
+  </div>
   </div>
 
   <div class="tl-box example">
@@ -351,21 +254,20 @@
     <div class="tl-box-label">Worked example</div>
     <h3>Collapsing two disagreeing branches into one Gaussian</h3>
     <p>
-      Suppose \(N=2\) regimes, "calm" and "turbulent." At some time step \(t\), before collapsing, two
-      regime-conditional Kalman estimates both ended up in the same current regime \(j=\text{calm}\),
-      having arrived there from two different previous regimes:
-    </p>
+    Take \(N=2\) regimes, "calm" and "turbulent". At time \(t\), two branches have both ended up in the calm regime (\(j=\text{calm}\)), but they came from different places:
+  </p>
     <p>
-      Branch from \(i=\text{calm}\) (stayed calm): \(\hat{x}_t^{(1,j)} = 1.30\), \(P_t^{(1,j)} = 0.004\),
-      posterior weight \(\pi_{1\mid j} = 0.75\).<br>
-      Branch from \(i=\text{turbulent}\) (switched to calm): \(\hat{x}_t^{(2,j)} = 1.10\),
-      \(P_t^{(2,j)} = 0.010\), posterior weight \(\pi_{2\mid j} = 0.25\).
-    </p>
-    <p>Collapse them into a single Gaussian for regime "calm":</p>
+    Stayed calm (\(i=1\)): mean \(\hat{x}_t^{(1,j)} = 1.30\), variance \(P_t^{(1,j)} = 0.004\), weight \(\pi_{1\mid j} = 0.75\).<br> Switched from turbulent (\(i=2\)): mean \(\hat{x}_t^{(2,j)} = 1.10\), variance \(P_t^{(2,j)} = 0.010\), weight \(\pi_{2\mid j} = 0.25\).
+  </p>
+    <p>
+    First the merged mean, a weighted average:
+  </p>
     <div class="tl-math">\[
       \hat{x}_t^{(j)} = 0.75(1.30) + 0.25(1.10) = 0.975 + 0.275 = 1.250
     \]</div>
-    <p>Now the collapsed variance — the weighted average of the branches' own variances, plus the weighted variance of their means around the new collapsed mean:</p>
+    <p>
+    Then the two parts of the variance: the average of the branches' own variances, and the spread of their means around 1.250:
+  </p>
     <div class="tl-math">\[
       \underbrace{0.75(0.004) + 0.25(0.010)}_{\text{weighted average of } P^{(i,j)}} = 0.0055
       \qquad\qquad
@@ -373,15 +275,8 @@
     \]</div>
     <div class="tl-math">\[ P_t^{(j)} = 0.0055 + 0.0075 = 0.0130 \]</div>
     <p>
-      Notice the collapsed variance, 0.0130, is <strong>larger</strong> than either individual branch's own
-      variance (0.004 and 0.010) — even though it's a weighted <em>average</em> of two numbers that are
-      both smaller than it. That's not an arithmetic mistake; it's the entire point of moment matching.
-      The two branches disagreed meaningfully about the mean (1.30 vs. 1.10, a 0.20 gap), and once they're
-      forced into a single Gaussian, that disagreement itself becomes extra uncertainty in the collapsed
-      estimate — a genuine, quantifiable cost of the approximation. Had the two branches agreed closely
-      (say both near 1.28), the second term would have been tiny and the collapse would have cost almost
-      nothing.
-    </p>
+    The merged variance, 0.0130, is <strong>larger</strong> than either branch's own (0.004 and 0.010). That is not a mistake. The average of the two variances is only 0.0055. The rest comes from the 0.20 gap between the means, 1.30 and 1.10. Had both branches been near 1.28, that second part would have been tiny.
+  </p>
   </div>
 
   <div class="tl-box example">
@@ -389,11 +284,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>Collapse the same two branches, live — change any input below</h3>
     <p>
-      Starts on the worked example's exact numbers. Edit either branch's mean, variance, or posterior
-      weight (the second branch's weight is always \(1-\pi_{1\mid j}\)) and the collapsed mean, the
-      weighted-average-of-variances term, the weighted-variance-of-means term, and the total collapsed
-      variance all recalculate instantly.
-    </p>
+    Starts on the worked example. Change either branch's mean or variance, or the first weight (the second is always \(1-\pi_{1\mid j}\)), and everything recalculates.
+  </p>
     <div class="tl-predict" data-answer="0.0056" data-tol="0.0008" data-unit="">
       <div class="tl-predict-q"><strong>Predict first.</strong> The two branches disagreed by 0.20 and the merged variance came out at 0.0130. Suppose instead they nearly agreed: branch 2's mean is 1.28 rather than 1.10, with everything else unchanged. What is the merged variance \(P_t^{(j)}\)? Lock in a guess, then type 1.28 into the branch 2 mean field below to check it.</div>
       <div class="tl-predict-reveal"><p><strong>About 0.0056.</strong> The average of the branch variances is still 0.0055, but the disagreement term almost vanishes: \(0.75(1.295-1.30)^2 + 0.25(1.295-1.28)^2 \approx 0.0001\). When branches agree, merging costs almost nothing. Now try 0.90 and watch the disagreement term reach 0.03.</p></div>
@@ -452,19 +344,8 @@
     <div class="tl-box-label">A named scenario</div>
     <h3>A carry-trade hedge ratio that behaves differently in calm carry regimes vs. risk-off unwinds</h3>
     <p>
-      Consider a hedge ratio between a carry-trade currency pair and a related rate-sensitive instrument,
-      where the relationship is plausibly stable and slow-drifting during ordinary, low-volatility carry
-      regimes — small \(Q\), tight \(R\), much like the Kalman filter lesson's original worked example — but
-      becomes fast-moving and noisier during a risk-off unwind, when carry trades get closed in a rush and
-      the relationship itself can temporarily weaken. A regime-switching state-space model would let the
-      hidden discrete regime (inferred, not hand-set by a volatility threshold) select which \((Q, R)\)
-      pair governs the continuous tracking at any moment, rather than forcing one fixed \(Q\) to serve both
-      calm and crisis conditions equally badly. This is presented purely as an illustration of what the
-      fused model is <em>for</em> — it is explicitly not a claim that this specific setup has been built,
-      backtested, or shown to outperform either a plain Kalman filter or a hand-set regime rule<!-- DESK:START --> in this
-      repo<!-- DESK:END -->. It is also worth flagging plainly that this model multiplies the Kalman filter lesson's own
-      \(Q\)/\(R\)-tuning caution across every one of its \(N\) regimes at once, rather than resolving it.
-    </p>
+    Take a hedge ratio between a carry-trade currency pair and a related rate-sensitive instrument. In quiet markets it may drift slowly (small \(Q\), small \(R\)). In a risk-off unwind, when carry trades are closed in a rush, it may move fast and get noisier. One fixed \(Q\) serves both badly. A regime-switching model would infer the regime from the data and pick the settings to match. This only illustrates what the model is <em>for</em>. It is not a claim that this setup has been built, tested or shown to beat a plain Kalman filter or a simple volatility rule<!-- DESK:START --> in this repo<!-- DESK:END -->. It also has a price: \(Q\) and \(R\) are hard enough to tune once, and here you must do it for every regime.
+  </p>
   </div>
 
   <!-- WB:regime_switching_state_space:START -->
@@ -480,38 +361,17 @@
     <div class="tl-story-label">It actually happened</div>
     <h3>A hidden regime, a committee that waits, and a chart that looks too good</h3>
     <p>
-      In the US, recessions are dated by a committee of the National Bureau of Economic Research (NBER), and it
-      deliberately waits for revised data. The recession that began in <strong>December 2007</strong> was only
-      announced on <strong>December 1, 2008</strong>, after Lehman Brothers had failed and nearly a year into
-      the downturn. Its end, in June 2009, was announced in September 2010.
-    </p>
+    US recessions are dated by a committee of the National Bureau of Economic Research (NBER), which waits for revised data on purpose. The recession that began in <strong>December 2007</strong> was announced only on <strong>December 1, 2008</strong>, after Lehman Brothers had failed. Its end, in June 2009, was announced in September 2010.
+  </p>
     <p>
-      James Hamilton's 1989 paper, the root of this lesson, showed that a two-regime Markov-switching model of
-      US output growth could recover recession dates close to the NBER's from the data alone. Marcelle Chauvet
-      then built the fusion this lesson describes: a <strong>dynamic-factor Markov-switching model</strong>. A
-      continuous hidden state (the common "business cycle" factor) drives four monthly coincident indicators,
-      namely payroll employment, industrial production, real income excluding transfers, and real manufacturing
-      and trade sales. The factor's dynamics switch between an expansion regime and a recession regime. With
-      Jeremy Piger she tested it in real time ("A Comparison of the Real-Time Performance of Business Cycle
-      Dating Methods", 2008) and found it identified the NBER's turning points accurately in real time, with no false
-      alarms, and called the ends of recessions much sooner than the NBER did. Run live in 2008, its lead at the start was
-      small: Piger's monthly real-time report first put the recession probability above 50% on 1 November 2008, a month
-      before the NBER, and their stricter rule, three months above 80%, would have declared it only on 1 January 2009. A
-      closely related model that Chauvet posted signalled in August 2008 that a recession had begun in December 2007. Their recession probabilities are published monthly on the St. Louis Fed's FRED database.
-    </p>
+    In 1989 James Hamilton showed that a two-regime Markov-switching model of US output growth could find recession dates close to the NBER's from the data alone. Marcelle Chauvet then built the kind of model this lesson describes, a <strong>dynamic-factor Markov-switching model</strong>. Its hidden continuous state is a common "business cycle" factor. The factor drives four monthly indicators: payroll employment, industrial production, real income excluding transfers, and real manufacturing and trade sales. Its dynamics switch between expansion and recession.<br><br>Chauvet and Jeremy Piger tested it in real time ("A Comparison of the Real-Time Performance of Business Cycle Dating Methods", 2008). It found the NBER's turning points accurately with no false alarms, and it called the ends of recessions much sooner. Run live in 2008, its lead at the start was small. Piger's monthly report first went above 50% on 1 November 2008, a month before the NBER. Their stricter rule, three months above 80%, would have declared the recession only on 1 January 2009. A closely related model that Chauvet posted signalled in August 2008 that a recession had begun in December 2007. Their recession probabilities are published monthly on the St. Louis Fed's FRED database.
+  </p>
     <p>
-      2020 was the extreme test. Payrolls fell by more than 20 million in April 2020 alone, far outside anything
-      either regime had been fitted on. Every coincident series fell at once, so the recession regime's
-      probability went to near certainty as soon as the spring data arrived. The NBER, moving unusually fast,
-      announced on <strong>June 8, 2020</strong> that the peak had come in February.
-    </p>
+    2020 was the extreme test. Payrolls fell by more than 20 million in April alone, far outside anything either regime had been fitted on. All the indicators fell at once, so the recession probability went to near certainty as soon as the spring data arrived. The NBER moved unusually fast: on <strong>June 8, 2020</strong> it announced that the peak had come in February.
+  </p>
     <p style="margin-bottom:0">
-      Two honest caveats belong with the story. The probabilities usually shown on FRED are <em>smoothed</em>
-      and computed on revised data, which is the lookahead trap from this lesson's pitfalls: the historical
-      chart lines up with the shaded recessions more neatly than any real-time reading did. And a two-regime
-      model assumes the next recession looks like past ones. 2020's collapse, far larger than its
-      predecessors, shows how far that can fail even when the regime call is right.
-    </p>
+    One caveat: the probabilities usually shown on FRED are <em>smoothed</em> and computed on revised data. They use information nobody had at the time, so the chart lines up with recessions more neatly than any real-time reading did.
+  </p>
   </div>
 
   <div class="tl-chain">
@@ -526,22 +386,19 @@
     <div class="tl-chain-link end"><b>Outcome</b>Run live, the probability crosses 50% in November 2008, a month before the NBER's announcement; the clean historical chart is smoothed</div>
   </div>
   <p>
-    The link marked ★ is this lesson's concept: a continuous state (the business-cycle factor) whose dynamics are
-    chosen by a hidden discrete regime \(S_t\), filtered forward one observation at a time.
+    The link marked ★ is this lesson's idea: a continuous state (the business-cycle factor) whose dynamics are chosen by a hidden regime \(S_t\), updated one observation at a time.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>The referee only decides a goal counted after watching the replay three times. A good fan in the stand can tell from how the players move that it's very likely a goal, much sooner. But if you only ever watch the highlights afterwards, you'll think the fan's guesses were perfect, because the highlights already know how it ended.</p>
+    <p>
+    The referee gives a goal only after watching the replay three times. A good fan can tell much sooner, from how the players move, that it is very likely a goal. But if you only watch the highlights afterwards, the fan's guesses look perfect, because the highlights already know how it ended.
+  </p>
   </div>
 
   <h3>Where the textbook version breaks</h3>
   <p>
-    The model assumes a small fixed number of regimes, each with stable Gaussian dynamics, and a Markov chain with
-    constant transition probabilities \(A\). 2020 broke the second assumption: the recession regime's fitted
-    variance had never seen a 20-million-job month. And the beautiful historical fit leans on smoothing and data
-    revisions that a filter running in real time does not have, so judge the model only on its filtered,
-    first-release readings.
+    The model assumes a few fixed regimes, each with stable bell-curve behaviour, and constant chances of switching between them. 2020 broke the stable-behaviour part: the recession regime had never seen a month with 20 million jobs lost. The regime call was still right, but the model's idea of a recession was not. Judge it only on filtered readings from first-release data.
   </p>
 
   <!-- DESK:START -->
@@ -552,7 +409,7 @@
     runs wider or tilts. This desk labelled the regimes per currency (USD, GBP, EUR, CAD), 2008–2026. Diverging vs
     aligned months: EUR/USD range +0.03pp [−0.48, +0.52], GBP/USD −0.33pp [−0.86, +0.23], USD/CAD −0.09pp, EUR/GBP
     −0.11pp; return differences all through zero. The labels are not a Markov-switching filter, but the lesson is
-    the same: a regime call describes the backdrop; it is not a trade.</span>
+    the same: a regime call describes the backdrop; it is not a trade. <em>A code audit on 2026-10-31 reopened this test, so treat the result as not settled.</em></span>
   </div>
   <!-- DESK:END -->
   <!-- DESK:START --><div class="tl-desktool">🛠 On the desk: <a href="../../regime.html">Regime</a> shows the desk's growth/inflation labels for each economy and each pair as a regime differential, the labels behind the verdict above.</div><!-- DESK:END -->
@@ -560,26 +417,10 @@
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-    Regime-switching state-space models are a standard tool in macro-econometrics, most thoroughly
-    developed in Kim &amp; Nelson's textbook (1999, cited below) — used there for problems like modeling
-    GDP growth with a hidden expansion/recession regime (directly extending Hamilton's original
-    Markov-switching idea, cited in the Hidden Markov Model lesson) where the growth rate's own dynamics,
-    not just its mean, differ by regime. In finance, the same fused idea shows up wherever a factor
-    loading, a hedge ratio, or a volatility-like state plausibly has genuinely different dynamics across a
-    small number of distinct market conditions, rather than one dynamics profile stretched to cover all of
-    them.
+    These models are a standard tool in macro-econometrics. Kim &amp; Nelson's 1999 textbook uses them for problems such as GDP growth with a hidden expansion or recession regime. In finance the same idea appears where a factor loading, a hedge ratio or a volatility-like state behaves differently in a few distinct market conditions.
   </p>
   <p>
-    Kim's filter is specifically the standard workhorse for making the likelihood of such a model
-    computable at all — since fitting the model's parameters (the transition matrix \(A\) and every
-    regime's Kalman parameters) by maximum likelihood requires being able to evaluate that likelihood
-    efficiently, and Kim's collapsing approximation is what makes that tractable instead of exponential.
-    A genuine alternative worth naming, closing the loop back to the first lesson in this category: a
-    <strong>particle filter</strong> can also approximate this same fused model, representing the joint
-    regime-and-continuous-state uncertainty with a swarm of particles instead of collapsing branches via
-    moment matching — trading Kim's filter's collapse-approximation bias for the particle filter's Monte
-    Carlo sampling variance instead. Neither is free of approximation; which one is preferable depends on
-    the specific problem.
+    Kim's filter matters most when you <em>fit</em> the model. Maximum likelihood tries many parameter values and must score each one quickly, which the merge makes possible. The main alternative is a <strong>particle filter</strong>, which follows a swarm of random guesses about the regime and the state together. It swaps the error from merging for random sampling error. Neither is exact, and which is better depends on the problem.
   </p>
 
   <div class="tl-box pitfall">
@@ -587,42 +428,17 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where the fusion gets over-trusted</h3>
     <p>
-      <strong>Treating Kim's filter's output as exact.</strong> It is a genuine approximation — the
-      moment-matching collapse loses real information whenever the regime-conditional branches actually
-      disagree, exactly as the worked example showed a collapsed variance (0.0130) exceeding both
-      individual branch variances. A model built on this filter can meaningfully understate the true
-      uncertainty in periods where the regime is genuinely ambiguous.
-    </p>
+    <strong>Treating Kim's output as exact.</strong> The merge loses information whenever the branches disagree. When the regime is unclear, the filter can understate the true uncertainty.
+  </p>
     <p>
-      <strong>An explosion of free parameters.</strong> Each of the \(N\) regimes needs its own \(Q\),
-      \(R\), and possibly its own \(A\) and \(H\), on top of the \(N \times N\) transition matrix itself —
-      a large parameter count relative to most sample sizes. This compounds the Hidden Markov Model
-      lesson's own warning that adding states always raises the fitted likelihood without that alone being
-      evidence a richer structure is real; here the overfitting risk is worse, because every added regime
-      brings an entire extra set of continuous-state dynamics with it, not just a mean and variance.
-    </p>
+    <strong>Too many parameters.</strong> Every regime needs its own \(Q\) and \(R\), perhaps its own \(A\) and \(H\), plus the \(N \times N\) transition matrix. The HMM lesson warned that adding states always raises the fitted likelihood, even when they are not real. Here each added regime brings a whole extra set of dynamics, so overfitting is a bigger risk.
+  </p>
     <p>
-      <strong>The same lookahead trap as the smoother and the HMM.</strong> A regime-switching model
-      produces both smoothed regime probabilities and smoothed continuous-state estimates when run over a
-      full historical dataset — and, exactly as in the Kalman smoother and Hidden Markov Model lessons,
-      those smoothed quantities use future data and must never be substituted for what a live, forward-only
-      filtered estimate would have produced at the time.
-    </p>
+    <strong>Using smoothed output as if it were live.</strong> Run over a full history, the model gives smoothed regime probabilities and smoothed states. Both use future data. Never swap them in for what a filtered, forward-only estimate would have said at the time.
+  </p>
     <p>
-      <strong>Reaching for this model because it's more general, not because the data demands it.</strong>
-      A model that can represent more possibilities is not automatically a better one — it is automatically
-      a <em>more overfittable</em> one. Added complexity has to earn
-      its place with real out-of-sample evidence beating a simpler incumbent (a plain Kalman filter, or a
-      hand-set regime rule), not merely with theoretical elegance<!-- DESK:START --> — per this project's working discipline<!-- DESK:END -->.
-    </p>
-  </div>
-
-  <div class="tl-solid amber">
-    <strong>Worth remembering:</strong> this model is the most parameter-hungry of the three covered in this
-    category. Before reaching for it, be honest about whether the data actually supports \(N\) separate
-    regimes' worth of continuous-state dynamics, or whether a single-regime Kalman filter — or a
-    hand-set regime classifier feeding a single Kalman filter — already captures what matters with far
-    fewer moving parts.
+    <strong>Choosing it because it is more general.</strong> A model that can fit more things can also overfit more things. It has to beat something simpler, such as a plain Kalman filter or a hand-set regime rule, on out-of-sample data<!-- DESK:START -->, per this project's working discipline<!-- DESK:END -->.
+  </p>
   </div>
 
   <div class="tl-drill" data-date="2008-12-01">
@@ -641,13 +457,27 @@
   <div class="tl-section-mark"><span>Section 05</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>A Markov-switching state-space model fuses the HMM's discrete regime with the Kalman filter's continuous state</strong> — the continuous dynamics' own parameters (\(Q\), \(R\), even \(A\)/\(H\)) depend on which hidden regime is currently active.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Exact filtering is intractable</strong> — the number of regime-conditional Kalman branches needed multiplies by \(N\) every step, reaching \(N^T\) after \(T\) steps.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Kim's filter (1994) collapses \(N^2\) branches back to \(N\) every step</strong> via moment matching — a weighted mean plus a law-of-total-variance-style weighted variance-of-means term — keeping the computation linear in \(T\) instead of exponential.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The worked example's collapsed variance (0.0130) exceeded both input branches' own variances</strong> (0.004, 0.010) — the concrete, quantifiable cost of forcing two disagreeing Gaussians into one.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Kim's filter is an approximation, not an exact answer.</strong> It loses real information whenever regime-conditional branches genuinely disagree — the worse the disagreement, the more it costs.</span></div>
-    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>A regime call describes the backdrop; it is not a trade.</strong> Markov-switching models called the 2008 and 2020 recessions before the NBER did, the 2008 one by only about a month in real time, and only filtered, first-release readings count.<!-- DESK:START --> On this desk's data, diverging growth/inflation regimes did not widen or tilt the pair (regime-divergence-fx: EUR/USD +0.03pp [−0.48, +0.52]; banked NULL, reopened by a code audit 2026-10-31, not settled).<!-- DESK:END --></span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Concept lesson only, and the most parameter-heavy of the three in this category.</strong><!-- DESK:START --> Nothing here is built, tested, or validated in this repo.<!-- DESK:END --> Explaining the fusion is not a claim it produces edge — and its parameter count compounds the overfitting risk already flagged separately in the Hidden Markov Model and Kalman filter lessons.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>A hidden regime picks the Kalman filter's settings.</strong> \(Q\) and \(R\), and even \(A\) and \(H\), depend on which regime is active.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Exact filtering is out of reach.</strong> The number of branches multiplies by \(N\) every step, reaching \(N^T\).</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Kim's filter merges \(N^2\) branches back to \(N\) every step</strong> by matching the mean and variance of the mixture.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Disagreement becomes extra variance.</strong> In the worked example the merged variance (0.0130) is larger than both branches' own (0.004 and 0.010).</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Kim's filter is an approximation.</strong> The more the branches disagree, the more information it loses.</span>
+  </div>
+    <div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>A regime call describes the backdrop; it is not a trade.</strong> These models called the 2008 recession only about a month before the NBER in real time, and only filtered, first-release readings count.<!-- DESK:START --> On this desk's data, diverging growth/inflation regimes did not widen or tilt the pair (regime-divergence-fx: EUR/USD +0.03pp [−0.48, +0.52]; banked NULL, reopened by a code audit 2026-10-31, not settled).<!-- DESK:END --></span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>This is a concept lesson, not evidence of an edge.</strong><!-- DESK:START --> Nothing here is built, tested, or validated in this repo.<!-- DESK:END --> The model has a lot of parameters, so it is easy to overfit.</span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 06</span></div>
@@ -655,75 +485,55 @@
   <details class="tl-quiz">
     <summary>Q1. What, specifically, is allowed to depend on the hidden regime \(S_t\) in a Markov-switching state-space model?</summary>
     <div class="tl-answer">
-      The continuous state's own dynamics — the process variance \(Q\), the observation variance \(R\),
-      and potentially the state/observation coefficients \(A\) and \(H\) themselves — are each indexed by
-      the currently active regime, \(Q_{S_t}\), \(R_{S_t}\), etc. The underlying recursion (predict, then
-      update) is unchanged from the plain Kalman filter; only which specific set of parameters governs it
-      at each moment is now regime-dependent.
-    </div>
+    The settings of the Kalman filter: the process variance \(Q\), the observation variance \(R\), and possibly the coefficients \(A\) and \(H\). Each carries a regime label, such as \(Q_{S_t}\). The steps themselves, predict then update, do not change.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. Why can't the filter simply look up which regime is active and run the ordinary Kalman filter with that regime's parameters?</summary>
     <div class="tl-answer">
-      Because the regime \(S_t\) is hidden, not observed — the filter never actually knows which regime
-      was truly active at any step, only the resulting continuous observation \(y_t\). If \(S_t\) were
-      observed, this would reduce to exactly that simple lookup; the entire difficulty of this model comes
-      from having to infer the regime and the continuous state simultaneously, each from data shaped by
-      the other.
-    </div>
+    Because \(S_t\) is hidden. You see only the reading \(y_t\), never the regime that shaped it. If you could see \(S_t\), the model would reduce to that simple lookup. Instead you must infer the regime and the state together, from the same data.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. Explain concretely why exact filtering requires N^T regime paths after T steps.</summary>
     <div class="tl-answer">
-      At each time step, every branch currently being tracked must itself split into \(N\) new branches —
-      one for each possible value the next regime could take — because the correct continuous-state
-      estimate genuinely differs depending on which regime path actually occurred. Starting from 1 branch
-      at \(t=0\), this gives \(N\) branches after step 1, \(N^2\) after step 2, and by induction \(N^T\)
-      after \(T\) steps — the branching multiplies the count by \(N\) at every single step rather than
-      adding to it.
-    </div>
+    The best estimate of the state depends on which regimes came before, so each history needs its own branch. At every step each branch splits into \(N\), one for each possible next regime. That gives \(N\) branches after step 1, \(N^2\) after step 2, and \(N^T\) after \(T\) steps.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. In the worked example, why is the collapsed variance (0.0130) larger than both of the two branches' individual variances (0.004 and 0.010)?</summary>
     <div class="tl-answer">
-      The collapsed variance is the sum of two terms: the weighted average of the branches' own variances
-      (0.0055) plus a second term (0.0075) reflecting how much the branches' means actually disagreed
-      (1.30 vs. 1.10). That second term only appears because moment matching must account for the spread
-      between the branches' means, not just their individual spreads — collapsing two Gaussians that
-      genuinely disagree on location manufactures new uncertainty to (partially) represent the information
-      that's being discarded by forcing them into one Gaussian.
-    </div>
+    It has two parts. The weighted average of the branches' own variances is 0.0055. The spread between their means (1.30 and 1.10) adds 0.0075. Forcing two estimates that disagree into one bell curve turns the disagreement into extra uncertainty.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. What would happen to the collapsed-variance formula's second term if the two branches being merged agreed almost exactly on the mean?</summary>
     <div class="tl-answer">
-      It would shrink toward zero, since that term is the weighted variance of the branches' means around
-      the collapsed mean — if the means are nearly identical, there's almost no disagreement to account
-      for, and the collapsed variance would reduce to close to just the weighted average of the branches'
-      own individual variances. This confirms the collapse only "costs" something when the branches
-      genuinely disagreed in the first place.
-    </div>
+    It would shrink towards zero. That term measures how far the branches' means sit from the merged mean, so if they agree there is nothing to add. The merged variance would then be close to the average of the branches' own variances.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q6. Name two separate honest reasons to hesitate before reaching for a regime-switching state-space model over a plain Kalman filter or a hand-set regime classifier.</summary>
     <div class="tl-answer">
-      First, it is the most parameter-heavy of the three tools in this category — every added regime
-      brings an entire extra set of continuous-state dynamics (its own \(Q\), \(R\), possibly \(A\)/\(H\)),
-      on top of the transition matrix, a real overfitting risk relative to typical sample sizes. Second,
-      even the standard estimation method (Kim's filter) is only an approximation, not an exact
-      likelihood — so both the model's added complexity and its estimation method carry costs that a
-      simpler incumbent doesn't, and<!-- DESK:START --> per this project's working discipline,<!-- DESK:END --> that complexity needs genuine
-      out-of-sample evidence before it earns a place over something simpler.
-    </div>
+    First, it has many parameters. Every regime adds its own \(Q\) and \(R\), possibly \(A\) and \(H\), on top of the transition matrix, so it is easy to overfit. Second, the standard method, Kim's filter, is only an approximation. So<!-- DESK:START -->, per this project's working discipline,<!-- DESK:END --> it needs real out-of-sample evidence before it replaces something simpler.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Chang-Jin Kim, <em>"Dynamic Linear Models with Markov-Switching,"</em> Journal of Econometrics, Vol. 60, 1994 — the original paper deriving the approximate collapsing filter covered in this lesson.</li>
-    <li>Chang-Jin Kim &amp; Charles R. Nelson, <em>State-Space Models with Regime Switching: Classical and Gibbs-Sampling Approaches with Applications</em>, MIT Press, 1999 — the standard textbook treatment, including both the classical (Kim's filter) and Bayesian (Gibbs sampling) estimation approaches.</li>
-    <li>James D. Hamilton, <em>"A New Approach to the Economic Analysis of Nonstationary Time Series and the Business Cycle,"</em> Econometrica, 1989 — the foundational Markov-switching paper this lesson's fusion directly extends, already cited in the Hidden Markov Model lesson.</li>
-    <li>Arnaud Doucet, Nando de Freitas &amp; Neil Gordon (eds.), <em>Sequential Monte Carlo Methods in Practice</em>, Springer, 2001 — covers particle-filter approaches to regime-switching and jump-Markov state-space models, the alternative to Kim's filter referenced in this lesson.</li>
+    <li>
+    Chang-Jin Kim, <em>"Dynamic Linear Models with Markov-Switching,"</em> Journal of Econometrics, Vol. 60, 1994: the original paper on the merging filter.
+  </li>
+    <li>
+    Chang-Jin Kim &amp; Charles R. Nelson, <em>State-Space Models with Regime Switching: Classical and Gibbs-Sampling Approaches with Applications</em>, MIT Press, 1999: the standard textbook, covering Kim's filter and the Bayesian (Gibbs sampling) approach.
+  </li>
+    <li>
+    James D. Hamilton, <em>"A New Approach to the Economic Analysis of Nonstationary Time Series and the Business Cycle,"</em> Econometrica, 1989: the Markov-switching paper this model extends.
+  </li>
+    <li>
+    Arnaud Doucet, Nando de Freitas &amp; Neil Gordon (eds.), <em>Sequential Monte Carlo Methods in Practice</em>, Springer, 2001: particle filters for regime-switching models, the alternative to Kim's filter.
+  </li>
   </ul>
   </details>
 

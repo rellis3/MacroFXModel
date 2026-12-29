@@ -17,18 +17,19 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Volatility Estimation &amp; Jump Detection 3 of 4</div>
   <h1 class="tl-title">Bipower Variation</h1>
-  <p class="tl-dek">Realized variance can't tell a smooth, ordinary trading day from one violent NFP-print second — it just adds up every squared return and calls the total "volatility." Bipower variation is the trick that splits that number back into the part that was really diffusion and the part that was really a jump.</p>
+  <p class="tl-dek">
+    Realised variance adds up every squared return in a day. So it can't tell an ordinary, steadily busy day from one violent NFP release. Bipower variation splits that total into two parts: the smooth part and the jump part.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT<!-- DESK:START -->, WITH A REAL MEASUREMENT IN THIS REPO — the estimator is built and validated on real market data (<code>volatilityExhaustion/vol_exhaustion_lib.py</code>); using the jump/continuous split to improve a live volatility forecast tested NULL<!-- DESK:END --></span>
-    <span>~25 min read</span>
+    <span>~19 min read</span>
     <span>Prereqs: <a href="institutional-har-rv.html">HAR-RV: Forecasting Realized Volatility</a>, <a href="merton-jump-diffusion.html">The Merton Jump-Diffusion Model</a></span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
   <div class="tl-callout">
-    <strong>Prefer pictures to prose?</strong> Try the <a href="institutional-bipower-variation-micro.html">Visual Guide</a> — the same ground covered here, broken into short interactive slides.
+    <strong>Prefer pictures to prose?</strong> Try the <a href="institutional-bipower-variation-micro.html">Visual Guide</a>: the same ground in short interactive slides.
   </div>
   <!-- CLASS:START -->
   <div class="tl-callout tl-class-callout">
@@ -38,14 +39,26 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li><strong>Realized variance (RV)</strong> — the sum of squared high-frequency returns — consistently estimates the <em>total</em> quadratic variation of a price path: the continuous, diffusive wiggling <em>plus</em> whatever discrete jumps happened along the way. It cannot, by itself, tell you how much of the total came from which source.</li>
-      <li><strong>Bipower variation (BV)</strong>, Barndorff-Nielsen &amp; Shephard (2004), replaces squares with a product of adjacent absolute returns: \(BV = \frac{\pi}{2}\sum |r_i||r_{i-1}|\). A genuine jump is large in one return but (under standard assumptions) doesn't drag its neighbor along with it — so it contributes \(r_i^2\) (large) to RV but only \(|r_i||r_{i-1}|\) (large times ordinary) to BV. BV is asymptotically robust to jumps; RV is not.</li>
-      <li>The \(\pi/2\) is not decoration: for a standard normal \(Z\), \(E[|Z|]=\sqrt{2/\pi}\), so \(E[|Z|]^2 = 2/\pi\) — the \(\pi/2\) scaling is exactly the correction that makes BV a consistent estimator of the same continuous integrated variance RV would estimate if there were no jumps at all.</li>
-      <li>The gap \(J = \max(RV - BV, 0)\) is the estimated jump contribution to that period's total variance — a single, aggregate, whole-session number. It says <em>how much</em> of the day was jump-driven, not <em>which</em> return was the jump; that finer question is the next lesson's job.</li>
+      <li>
+    <strong>Realised variance (RV)</strong> is the sum of squared short-interval returns. It measures the <em>total</em>: smooth movement <em>plus</em> any jumps. It can't say how much came from each.
+  </li>
+      <li>
+    <strong>Bipower variation (BV)</strong>, from Barndorff-Nielsen &amp; Shephard (2004), multiplies each return's size by its neighbour's: \(BV = \frac{\pi}{2}\sum |r_i||r_{i-1}|\). A jump counts as "large times large" in RV, but only "large times ordinary" in BV. So BV mostly ignores jumps.
+  </li>
+      <li>
+    The \(\pi/2\) is an exact correction, not a fudge. With it, BV and RV estimate the same thing when there are no jumps.
+  </li>
+      <li>
+    The gap \(J = \max(RV - BV, 0)\) estimates the jump part for the whole session. It says <em>how much</em> of the variance was jumps, not <em>which</em> return was the jump.
+  </li>
 <!-- DESK:START -->
-      <li>This exact math is already implemented and run on real FX/gold data in this repo (<code>bipower()</code>/<code>jump_fraction()</code> in <code>volatilityExhaustion/vol_exhaustion_lib.py</code>). The measurement itself checks out against known scheduled-news events. Using it to sharpen a live volatility <em>forecast</em>, however, was tested and came back null — a distinction this lesson keeps sharp throughout.</li>
+      <li>
+    This repo runs this maths on real FX and gold data (<code>bipower()</code>/<code>jump_fraction()</code> in <code>volatilityExhaustion/vol_exhaustion_lib.py</code>). The measurement checks out against scheduled news. Using it to improve a volatility <em>forecast</em> was tested and came back null.
+  </li>
 <!-- DESK:END -->
-      <li><strong>How it reached trading:</strong> Barndorff-Nielsen &amp; Shephard (2004) gave the jump-robust measure; Andersen, Bollerslev &amp; Diebold (2007) showed jumps are far less persistent, so desks split them out before forecasting vol.</li>
+      <li>
+    <strong>How it reached trading:</strong> Barndorff-Nielsen &amp; Shephard (2004) gave the measure. Andersen, Bollerslev &amp; Diebold (2007) showed jumps are far less persistent, so desks split them out before forecasting volatility.
+  </li>
     </ul>
   </div>
 
@@ -118,42 +131,14 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    <a href="institutional-har-rv.html">HAR-RV</a> and every realized-variance
-    estimator like it start from the same building block: chop a trading
-    session into many small intraday intervals, take the log return over
-    each one, square it, and add them all up.
+    <a href="institutional-har-rv.html">HAR-RV</a> and similar volatility estimates start the same way. Cut a session into many short intervals, take the log return over each, square it, and add them all up. That sum is realised variance, RV.
   </p>
-  <div class="tl-math">\[ RV = \sum_{i=1}^{n} r_i^2 \]</div>
+  
   <p>
-    This quantity has a genuinely elegant theoretical property: as the
-    sampling interval shrinks toward zero, RV converges to the
-    <strong>quadratic variation</strong> of the underlying price process over
-    that period — the true, model-free notion of "how much variance actually
-    happened." That's a real and useful result. It is also, by itself,
-    silent on a question that matters enormously in practice: <em>where did
-    that variance come from?</em> A price process that jumps — a scheduled
-    release, a flash crash, a stop cascade — has quadratic variation from two
-    genuinely different sources stacked together: the ordinary continuous
-    diffusion that runs all the time, and the discrete jump component that
-    fires rarely and violently. RV sums squared returns without asking which
-    source produced any particular one. A single 40-pip, one-minute NFP spike
-    and forty consecutive 1-pip diffusive wiggles that happen to add up to
-    the same total sum-of-squares are, to plain RV, indistinguishable
-    numbers.
+    As the intervals get shorter, RV closes in on the variance that actually happened, called the <strong>quadratic variation</strong>. But it doesn't say <em>where the variance came from</em>. There are two sources: ordinary continuous movement ("diffusion"), which runs all the time, and jumps, which are rare and violent, such as a scheduled release or a flash crash. A one-minute, 40-pip NFP spike adds \(40^2 = 1{,}600\) to the sum. So do 1,600 separate 1-pip wiggles. RV can't tell them apart.
   </p>
   <p>
-    That conflation is not a rounding error — it is a real, economically
-    important distinction. Continuous diffusive variance is what you'd use
-    to size a position expecting to hold through ordinary intraday noise;
-    jump variance is compensation for a genuinely different kind of risk,
-    the kind option desks price separately as "event vol" (see
-    <a href="merton-jump-diffusion.html">The Merton Jump-Diffusion Model</a>).
-    A volatility forecast that can't distinguish the two is implicitly
-    treating a day that ground steadily higher and a day that sat still
-    until one CPI print blew through the range as the same kind of day,
-    just because their RV numbers matched. Bipower variation exists to undo
-    exactly that conflation — to split one number, RV, back into an estimate
-    of its two structurally different pieces.
+    The difference matters. Continuous variance is what you would use to size a position held through ordinary intraday noise. Jump variance is a different risk, which option desks price separately as "event vol" (see <a href="merton-jump-diffusion.html">The Merton Jump-Diffusion Model</a>). A forecast that can't separate them treats a day that ground steadily higher like a day that sat still until one CPI print, just because their RV matched.
   </p>
 
   <div class="tl-box intuition">
@@ -161,32 +146,26 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>One number, two very different stories, added together</h3>
     <p>
-      Imagine measuring how far a hiker traveled over a day using only their
-      total elevation gain. A hiker who climbed one long, steady, moderate
-      slope all afternoon and a hiker who mostly walked flat ground but fell
-      into one deep, sudden ravine can post the identical total number. The
-      total alone can't tell you which happened — and knowing which
-      happened matters enormously for judging how tired that hiker actually
-      is, versus how unlucky.
-    </p>
+    Suppose you only know how much height a hiker covered in a day. One hiker climbed a long, steady slope all afternoon. Another walked mostly flat ground but fell into one deep ravine. Both can show the same total, and the total can't tell you which happened.
+  </p>
     <p>
-      RV is that total-elevation number for a return series. Bipower
-      variation is the trick that separates "walked a long steady slope"
-      (continuous diffusion) from "fell into one ravine" (a jump), using
-      only the same return data RV already has — no extra information, no
-      separate options market, no news feed. It just asks a smarter question
-      of the same numbers: does each large move drag its very next
-      neighbor along with it, or does it stand alone?
-    </p>
+    RV is that total. Bipower variation separates the "steady slope" (diffusion) from the "ravine" (a jump), using only the returns RV already has. It asks one extra question: was the move next to each big move big too, or did the big move stand alone?
+  </p>
   </div>
 
   <div class="tl-origin">
     <div class="tl-origin-label">How it reached trading</div>
     <h3>Was that a volatility regime, or one jump?</h3>
     <div class="tl-origin-who">Bipower variation · Barndorff-Nielsen &amp; Shephard, 2004</div>
-    <p>Realised variance adds up every squared intraday return, so a day with one central-bank-headline jump and a day of steadily turbulent trading can show the same number. For a vol trader or risk manager that matters: diffusive volatility tends to persist, a one-off jump does not.</p>
-    <p>Ole Barndorff-Nielsen and Neil Shephard's "Power and Bipower Variation with Stochastic Volatility and Jumps" (<em>Journal of Financial Econometrics</em>, 2004) showed that products of adjacent absolute returns estimate only the continuous part, so RV minus BV isolates the jump part. Andersen, Bollerslev &amp; Diebold ("Roughing It Up", 2007) used the split in HAR forecasts and found the jump component far less persistent than the continuous one.</p>
-    <p>Today jump-robust measures such as bipower variation (and later MinRV/MedRV) are standard in realised-volatility research and forecasting, and are how a desk separates an event-driven spike from a genuine change in the volatility regime.</p>
+    <p>
+    Realised variance adds up every squared intraday return. So a day with one central-bank headline and a day of steady turbulence can show the same number. For a vol trader or risk manager that matters: continuous volatility tends to persist, and a one-off jump does not.
+  </p>
+    <p>
+    In "Power and Bipower Variation with Stochastic Volatility and Jumps" (<em>Journal of Financial Econometrics</em>, 2004), Ole Barndorff-Nielsen and Neil Shephard showed that products of neighbouring absolute returns estimate only the continuous part. So RV minus BV isolates the jump part. Andersen, Bollerslev &amp; Diebold ("Roughing It Up", 2007) used the split in HAR forecasts and found the jump part far less persistent.
+  </p>
+    <p>
+    Today measures like this (and the later MinRV/MedRV) are standard in realised-volatility research. They are how a desk separates an event spike from a real change in the volatility regime.
+  </p>
     <div class="tl-role">
       <div class="tl-role-stages"><span class="tl-role-stage on">Data</span><span class="tl-role-stage on">Model</span><span class="tl-role-stage">Signal</span><span class="tl-role-stage">Test</span><span class="tl-role-stage">Size &amp; risk</span><span class="tl-role-stage">Execute</span></div>
       <dl>
@@ -224,94 +203,48 @@
     </div>
   </div>
   <p>
-    Barndorff-Nielsen &amp; Shephard's fix keeps the same idea as RV — sum
-    something across all the intraday returns in a period — but replaces
-    the square of a single return with the <strong>product of two adjacent
-    absolute returns</strong>:
+    The build-up shows the whole method. RV multiplies each return by itself. BV multiplies the size of each return by the size of the <strong>one before it</strong>, adds up the products, and scales by \(\pi/2\).
   </p>
-  <div class="tl-math">\[ BV = \frac{\pi}{2}\sum_{i=2}^{n} |r_i|\,|r_{i-1}| \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>|r_i||r_{i-1}|</code><span>the product of two consecutive absolute returns — not one return squared</span></div>
-    <div class="tl-eq-chip c2"><code>π/2</code><span>the exact scaling constant that corrects for this product's expectation under pure diffusion</span></div>
-    <div class="tl-eq-chip c3"><code>n</code><span>the number of intraday returns sampled over the period</span></div>
-  </div>
+
   <p>
-    <strong>Why pairing adjacent returns kills a jump's contribution.</strong>
-    Under the standard jump-diffusion assumptions this lesson's math relies
-    on — finitely many jumps over any finite period, each one landing in a
-    single return interval — a jump shows up as one anomalously large
-    \(r_i\), full stop. It does not, by construction, make the
-    <em>immediately adjacent</em> return \(r_{i-1}\) or \(r_{i+1}\) unusually
-    large too; those neighbors are still ordinary draws from the continuous
-    diffusion, unaffected by whatever caused the jump one interval away.
-    That single structural fact is the entire mechanism:
+    <strong>Why pairing neighbours shrinks a jump.</strong> The method assumes jumps are few, and that each lands inside a single interval. So a jump makes one return \(r_j\) very large. The returns on either side, \(r_{j-1}\) and \(r_{j+1}\), are still ordinary.
   </p>
   <div class="tl-compare">
     <div class="tl-compare-card red">
       <h4>What a jump does to RV</h4>
       <p>
-        A jump return \(r_j\) contributes \(r_j^2\) to the sum — the full
-        squared size of the jump, undiminished. If the jump is 40 times the
-        size of an ordinary return, it contributes roughly \(40^2 = 1{,}600\)
-        times an ordinary return's contribution, all by itself. RV has no
-        mechanism to discount this.
-      </p>
+    A jump return \(r_j\) adds \(r_j^2\), its full squared size. A jump 40 times the size of an ordinary return adds roughly \(40^2 = 1{,}600\) times as much as an ordinary return.
+  </p>
     </div>
     <div class="tl-compare-card green">
       <h4>What the same jump does to BV</h4>
       <p>
-        The jump return \(r_j\) enters BV twice — paired with \(r_{j-1}\)
-        and with \(r_{j+1}\) — as \(|r_j||r_{j-1}|\) and \(|r_j||r_{j+1}|\).
-        Since the neighbors are ordinary, non-jump returns, each product is
-        "large times ordinary," not "large times large." A 40x jump paired
-        with an ordinary-sized neighbor contributes roughly 40 times an
-        ordinary term, not 1,600 — and that contribution vanishes relative
-        to the sum as the sampling interval shrinks and \(n\) grows, while a
-        genuine jump's contribution to RV never does.
-      </p>
+    The jump enters twice, once with each neighbour: \(|r_j||r_{j-1}|\) and \(|r_j||r_{j+1}|\). Each product is "large times ordinary". A 40x jump adds roughly 40 times an ordinary term each time, not 1,600. As the intervals get shorter, this contribution shrinks towards nothing. The jump's contribution to RV never does.
+  </p>
     </div>
   </div>
   <p>
-    That asymmetry — quadratic in RV, linear in BV — is precisely why BV is
-    <strong>asymptotically robust to (finite-activity) jumps while RV is
-    not</strong>. In the absence of any jumps at all, both RV and BV
-    consistently estimate the exact same quantity: the continuous integrated
-    variance of the diffusion. They only start to disagree, and disagree in
-    a very specific, interpretable direction, when a real jump is present in
-    the sample.
+    That is why BV is called <strong>robust to jumps</strong> and RV is not. With no jumps, both estimate the same quantity: the continuous variance (its full name is "integrated variance"). When a jump happens, RV rises well above BV.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Picture your class lined up by height, and one kid is secretly standing on a chair. Squaring-and-summing (RV) measures each kid's own height twice and adds it up — the kid on the chair counts double, hugely inflating the total. Bipower variation instead multiplies each kid's height by the kid standing right next to them. The kid on the chair still looks tall, but the kid next to them is standing on the floor like everyone else — so that one weird measurement only gets counted as "tall times normal," not "tall times tall." One trick catches the fake height fully; the other barely notices it.</p>
+    <p>
+    Your class lines up, and one kid is secretly standing on a chair. RV multiplies each kid's height by itself, so the kid on the chair counts as "tall times tall". Bipower variation multiplies each kid's height by the height of the kid next to them, who is standing on the floor. So the chair only counts as "tall times normal".
+  </p>
   </div>
 
   <h3>Where the π/2 actually comes from</h3>
   <p>
-    This is not an arbitrary calibration constant — it falls directly out of
-    the properties of the normal distribution, and it's worth deriving
-    plainly rather than waving at. Over a short interval \(\Delta\) of pure
-    diffusion with volatility \(\sigma\), an ordinary return is
-    approximately \(r \sim \mathcal{N}(0, \sigma^2 \Delta)\), which can be
-    written \(r = \sigma\sqrt{\Delta}\,Z\) for a standard normal \(Z\). The
-    absolute value of a standard normal has a known, exact expectation:
+    It comes from the bell curve. Over a short interval, an ordinary return is roughly \(\sigma\sqrt{\Delta}\,Z\). Here \(\sigma\) is the volatility, \(\Delta\) is the length of the interval, and \(Z\) is a standard normal random number. The average size of \(Z\), ignoring its sign, is exactly \(\sqrt{2/\pi}\).
   </p>
-  <div class="tl-math">\[ E[|Z|] = \sqrt{\frac{2}{\pi}} \quad\Longrightarrow\quad E[|Z|]^2 = \frac{2}{\pi} \]</div>
+  
   <p>
-    Two <em>independent</em> adjacent returns \(r_i = \sigma\sqrt{\Delta}\,Z_i\)
-    and \(r_{i-1} = \sigma\sqrt{\Delta}\,Z_{i-1}\) therefore have
+    Multiply two <em>independent</em> neighbours and the averages multiply too: \(\sqrt{2/\pi}\times\sqrt{2/\pi} = 2/\pi\). A squared return has \(E[Z^2]=1\) instead. So the raw sum of products comes out too small, by the factor \(2/\pi\).
   </p>
-  <div class="tl-math">\[ E\big[|r_i|\,|r_{i-1}|\big] = \sigma^2\Delta \cdot E[|Z_i|]\,E[|Z_{i-1}|] = \sigma^2\Delta \cdot \frac{2}{\pi} \]</div>
+  
   <p>
-    Summed over \(n\) such pairs across a period of total length
-    \(T = n\Delta\), the raw (unscaled) sum of adjacent-absolute-return
-    products has expectation \(\frac{2}{\pi}\sigma^2 T\) — short of the true
-    integrated variance \(\sigma^2 T\) by exactly the factor \(2/\pi\).
-    Multiplying by \(\pi/2\) is precisely the correction that cancels that
-    shortfall, so that in the no-jump case, \(E[BV] = \sigma^2 T\), matching
-    \(E[RV]\) exactly. The constant is not a tuning knob; it is the unique
-    scaling factor that makes BV unbiased for the same target RV already
-    estimates.
+    Multiplying by \(\pi/2\) cancels that exactly. With no jumps, BV then aims at the same continuous variance as RV.
   </p>
 
   <div class="tl-symbols"><table>
@@ -333,54 +266,24 @@
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>The jump estimate — and what it does and doesn't tell you</h2>
   <p>
-    With RV estimating the total and BV estimating only the continuous part,
-    the difference between them is the natural estimator of the jump
-    contribution:
+    RV estimates the total and BV estimates the continuous part. So the gap between them estimates the jump part: \(J = \max(RV - BV,\ 0)\).
   </p>
-  <div class="tl-math">\[ J = \max(RV - BV,\ 0) \]</div>
+  
   <p>
-    The \(\max(\cdot, 0)\) floor is not cosmetic. In any finite sample, RV
-    and BV are both noisy estimates of quantities that are exactly equal
-    when there truly are no jumps — so on a genuinely quiet day, sampling
-    noise alone can push the raw difference \(RV - BV\) slightly negative
-    even though the "true" jump contribution is zero. A negative estimated
-    jump size is nonsensical (variance can't be negative), so it gets
-    floored at zero rather than reported as a small negative number that
-    would only mislead.
+    The floor at zero is there because RV and BV are both noisy estimates. On a day with no jumps, noise alone can push \(RV - BV\) slightly below zero, and a negative variance makes no sense. Dividing by the total gives the <strong>jump fraction</strong>, \(J/RV\): the share of the session's variance that came from jumps. Both are one number for the whole session. They <strong>don't</strong> say which minute was the jump. That is the subject of the next lesson, on Lee-Mykland and Boudt-Croux-Laurent jump detection, which tests every return separately.
   </p>
-  <div class="tl-solid blue">
-    <strong>What \(J\) is: a whole-period, aggregate split.</strong> \(J\)
-    (and the normalized jump fraction \(J/RV\)) answers "of this session's
-    total realized variance, how much came from jump activity versus
-    ordinary diffusion?" — a single number per period (a day, in most
-    applications). It does <strong>not</strong> tell you which specific
-    intraday return, or which specific minute, was the jump. Identifying
-    the exact timing and size of individual jump events is a genuinely
-    different, sharper question — the subject of the next lesson,
-    Lee-Mykland and Boudt-Croux-Laurent jump detection, which scales each
-    individual return by a local, trailing bipower-based volatility estimate
-    and tests it against a statistical threshold, return by return rather
-    than session by session.
-  </div>
 
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>A worked example: one big jump inside a quiet session</h2>
   <p>
-    Fifteen synthetic one-minute log returns for a single trading session,
-    in basis points, with one deliberately oversized return injected at
-    minute 9 to represent a scheduled-release jump. Recomputed exactly with
-    the formulas above (not rounded to look tidy):
+    Here are fifteen made-up one-minute log returns, in basis points. One oversized return at minute 9 stands in for a scheduled release:
   </p>
   <div class="tl-symbols"><table>
     <tr><td>bar</td><td>1&emsp;2&emsp;3&emsp;4&emsp;5&emsp;6&emsp;7&emsp;8&emsp;<strong>9</strong>&emsp;10&emsp;11&emsp;12&emsp;13&emsp;14&emsp;15</td></tr>
     <tr><td>r (bp)</td><td>+1.2&emsp;−0.8&emsp;+1.5&emsp;−1.1&emsp;+0.9&emsp;−1.3&emsp;+1.0&emsp;−0.7&emsp;<strong>+46.0</strong>&emsp;−0.9&emsp;+1.1&emsp;−1.4&emsp;+0.8&emsp;−1.0&emsp;+1.3</td></tr>
   </table></div>
   <p>
-    Fourteen of the fifteen returns are ordinary background noise, roughly
-    ±0.7 to ±1.5bp — the kind of wiggle you'd expect on any quiet minute.
-    The ninth return, +46.0bp, stands in for a genuine scheduled-release
-    jump: about 30-65 times the size of its neighbors, landing in a single
-    interval with no lead-up.
+    Fourteen returns are background noise, roughly ±0.7 to ±1.5bp. The ninth, +46.0bp, is about 30-65 times their size.
   </p>
   <div class="tl-steps">
     <div class="tl-step">
@@ -388,11 +291,8 @@
       <div class="tl-step-body">
         <h4>Sum the squares — RV</h4>
         <p>
-          \(RV = \sum r_i^2 = 0.00002133\) (in decimal-return units). The
-          single jump bar alone contributes \(0.0046^2 = 0.00002116\) — fully
-          <strong>99.2%</strong> of the entire session's RV comes from that
-          one 1-minute return.
-        </p>
+    \(RV = \sum r_i^2 = 0.00002133\), in decimal returns. The jump minute alone gives \(0.0046^2 = 0.00002116\), which is <strong>99.2%</strong> of the session's RV.
+  </p>
       </div>
     </div>
     <div class="tl-step">
@@ -400,12 +300,8 @@
       <div class="tl-step-body">
         <h4>Sum the adjacent products, scale by π/2 — BV</h4>
         <p>
-          \(BV = \frac{\pi}{2}\sum|r_i||r_{i-1}| = 0.00000137\). The jump bar
-          still shows up — paired with bar 8 and bar 10 — but only as
-          "large times ordinary," not "large times large," so it barely
-          moves BV at all relative to what a run of purely ordinary returns
-          would have produced.
-        </p>
+    \(BV = \frac{\pi}{2}\sum|r_i||r_{i-1}| = 0.00000137\). The jump is paired only with bars 8 and 10, both ordinary. Those two pairs do lift BV, but it stays far below RV.
+  </p>
       </div>
     </div>
     <div class="tl-step">
@@ -413,13 +309,8 @@
       <div class="tl-step-body">
         <h4>Take the difference — J</h4>
         <p>
-          \(J = \max(RV - BV,\,0) = 0.00001996\). Compare that to the jump
-          return's own squared size, \(0.0046^2 = 0.00002116\): \(J\)
-          recovers <strong>94.3%</strong> of the jump's own contribution to
-          RV — close, not exact, because BV also absorbed a small,
-          legitimate share of the jump's size through its two neighbor
-          pairings, exactly as the mechanism above predicts.
-        </p>
+    \(J = \max(RV - BV,\,0) = 0.00001996\). That is <strong>94.3%</strong> of the jump's own squared size, 0.00002116. It is close but not exact, because BV also picked up a little of the jump through its two pairs.
+  </p>
       </div>
     </div>
   </div>
@@ -460,17 +351,8 @@
       <text x="400" y="285" fill="var(--green)" font-size="11" font-family="'DM Mono',monospace">BV — barely reacts</text>
     </svg>
     <div class="tl-chart-caption">
-      Bar heights above are square-root-scaled purely so the ordinary bars
-      stay visible next to the jump — the labeled +46.0bp value is the real
-      one used in every calculation. Below, both cumulative curves are
-      square-root-scaled onto the same [0, max] axis (their true units
-      differ by roughly 15×) precisely to make the divergence itself
-      legible: RV's running total leaps almost to its final value the
-      instant the jump bar is processed and goes flat afterward; BV's
-      running total ticks up only slightly at that same instant, because
-      the jump only ever entered two "large × ordinary" products, never a
-      "large × large" one.
-    </div>
+    Top: the bars use a square-root scale so the ordinary ones stay visible next to the +46.0bp jump. Bottom: the running totals of RV (red) and BV (green), on one shared square-root axis. At the jump, RV leaps almost to its final value and then goes flat. BV takes two much smaller steps, one for each pair the jump is in, and ends far below. The final totals differ by roughly 15×.
+  </div>
   </div>
 
   <div class="tl-box example">
@@ -478,12 +360,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>Rebuild the same session, live — scale the background noise or the jump</h3>
     <p>
-      Starts on the exact worked-example numbers above (background scale
-      1.0×, jump size 46.0bp). Drag either control and RV, BV and J
-      recompute instantly from a fifteen-return session built the same way:
-      fourteen small alternating background returns plus one larger return
-      inserted at the same position.
-    </p>
+    Starts on the worked example (background scale 1.0×, jump size 46.0bp). Drag either control and RV, BV and J update. The session keeps the same pattern: fourteen small returns that alternate up and down, and one large one at minute 9.
+  </p>
     <div class="tl-predict" data-answer="60" data-tol="5" data-unit="%">
       <div class="tl-predict-q"><strong>Predict first.</strong> With the 46 bp jump, the jump fraction J/RV is 93.6%. Shrink the jump to 10 bp, still several times its 1 bp neighbours, and keep the background at 1.00×. What jump fraction do you expect? Lock in a guess, then drag the jump size slider to 10.0 bp to check it.</div>
       <div class="tl-predict-reveal"><p><strong>About 60%.</strong> RV falls to about 0.00000117 and BV to about 0.00000047, so \(J \approx 0.00000070\) and \(J/RV \approx 60.0\%\). The share falls fast because a jump's square shrinks with the square of its size, while its paired contribution to BV shrinks only in proportion. Now drag the jump to 0: BV comes out slightly above RV, and the floor sets J to zero.</p></div>
@@ -507,13 +385,8 @@
     </div>
     <button type="button" id="bv-reset" class="tl-scratch-reset-btn">Reset to worked-example numbers</button>
     <p style="margin:14px 0 0;font-size:12.5px">
-      Drag the jump size to 0 and watch RV and BV converge almost exactly —
-      with no jump present, both estimators are consistently estimating the
-      same continuous variance, just as the theory above says they should.
-      Drag the background scale up instead and notice J barely moves — it's
-      tracking the jump's own size, not the general noise level of the
-      session.
-    </p>
+    Drag the jump size to 0: RV and BV both become tiny and close together. With no jump they estimate the same thing, though fifteen returns are too few for an exact match. Now put the jump back and drag the background scale up. RV and BV rise, but J changes far less in proportion, because it mostly follows the jump.
+  </p>
   </div>
 
   <div class="tl-fade">
@@ -536,97 +409,48 @@
   <div class="tl-section-mark"><span>Section 05</span></div>
   <h2>A related fix for a different problem: realized kernels</h2>
   <p>
-    Bipower variation is not the only refinement built on top of plain RV,
-    and it's worth being precise about which problem it solves versus which
-    problem a different, commonly-paired estimator solves. At very high
-    sampling frequencies (seconds, or the very fastest minute bars),
-    observed prices pick up <strong>microstructure noise</strong> — bid-ask
-    bounce, discrete tick sizes, and similar frictions that are not part of
-    the "true," frictionless price process at all. This noise inflates RV
-    in a way that has nothing to do with jumps: it's an artifact of market
-    mechanics at the finest timescales, and it gets worse (not better) as
-    the sampling interval shrinks toward zero — the opposite of what the
-    textbook "sample as often as possible" intuition would suggest.
+    Jumps are not the only thing that distorts RV. At very high sampling speeds (seconds, or the fastest minute bars), prices also carry <strong>microstructure noise</strong>: bouncing between bid and ask, fixed tick sizes and similar frictions. This noise inflates RV, and it gets <em>worse</em> as the intervals get shorter. It has nothing to do with jumps, and it needs a different fix.
   </p>
   <div class="tl-icard-grid">
     <div class="tl-icard">
       <div class="tl-icon-badge purple">🧩</div>
       <h4>Bipower variation — robust to jumps</h4>
       <p>
-        Fixes the conflation of continuous and discrete-jump variance
-        within realized variance. Built from adjacent absolute-return
-        products, scaled by \(\pi/2\). This lesson's subject.
-      </p>
+    Separates jump variance from continuous variance, using products of neighbouring absolute returns scaled by \(\pi/2\). This lesson's subject.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge blue">📶</div>
       <h4>Realized kernels — robust to microstructure noise</h4>
       <p>
-        Barndorff-Nielsen, Hansen, Lunde &amp; Shephard (2008): a
-        kernel-weighted sum of realized autocovariances (not just the
-        contemporaneous sum of squares), constructed specifically to remain
-        consistent for integrated variance even when observed returns carry
-        noise from bid-ask bounce. A genuinely different mechanism, aimed at
-        a genuinely different contaminant — not derived in full here, since
-        this lesson's depth budget goes to bipower variation, but worth
-        knowing it exists and what it's for.
-      </p>
+    From Barndorff-Nielsen, Hansen, Lunde &amp; Shephard (2008). It adds to RV a weighted sum of how returns move with earlier returns (their autocovariances). It is built to stay accurate when prices carry noise such as bid-ask bounce. We don't derive it here.
+  </p>
     </div>
   </div>
   <p>
-    The two problems can coexist in the same dataset — a fast sampling
-    frequency chosen to resolve jumps precisely can simultaneously pick up
-    more microstructure noise — which is exactly why serious realized-vol
-    research usually reports results at more than one sampling frequency<!-- DESK:START --> (as
-    this repo's own bipower work does, comparing 1-minute and 5-minute bars
-    directly)<!-- DESK:END --> rather than trusting a single frequency's number blindly.
+    One dataset can have both problems: sampling fast enough to pin down jumps can also pick up more noise. That is why serious research usually reports results at more than one sampling frequency<!-- DESK:START --> (as this repo's own work does, comparing 1-minute and 5-minute bars)<!-- DESK:END -->.
   </p>
 
 <!-- DESK:START -->
   <div class="tl-section-mark"><span>Section 06</span></div>
   <h2>How this repo actually uses it — measured, not just theorized</h2>
   <p>
-    This is not a purely theoretical curiosity in this codebase. The exact
-    \(RV\), \(BV\), and \(J\) formulas above are implemented, byte-for-byte,
-    as <code>bipower(r)</code> and <code>jump_fraction(r)</code> in
-    <code>volatilityExhaustion/vol_exhaustion_lib.py</code>, and run across
-    roughly 70,000 (pair, date) rows of real 1-minute FX and gold data in
-    <code>volatilityExhaustion/jump_diffusion_daily.py</code>.
+    This repo implements the same \(RV\), \(BV\) and \(J\) formulas as <code>bipower(r)</code> and <code>jump_fraction(r)</code> in <code>volatilityExhaustion/vol_exhaustion_lib.py</code>. <code>volatilityExhaustion/jump_diffusion_daily.py</code> runs them across roughly 70,000 (pair, date) rows of real 1-minute FX and gold data.
   </p>
   <div class="tl-icard-grid">
     <div class="tl-icard">
       <div class="tl-icon-badge green">✅</div>
       <h4>The measurement itself checks out</h4>
       <p>
-        Whole-session jump share averages roughly 6-10% of total realized
-        variance across FX majors, crosses, and gold. Critically, this
-        wasn't just computed and trusted — <code>jump_event_validation.py</code>
-        tested it against known scheduled macro releases and it
-        <strong>passed</strong>: days carrying a Major-impact calendar event
-        are measurably jumpier than quiet days, in all three asset classes,
-        on both halves of an in-sample/out-of-sample split, at both 1-minute
-        and 5-minute sampling (t-statistics +2.1 to +14.0 across 12/12
-        cells). The single largest 1-minute move of the day lands within
-        ±5 minutes of a Major release 35-41% of the time, against a roughly
-        1% baseline if timing were random — a 34-45× lift.
-      </p>
+    Jumps average roughly 6-10% of a session's realised variance across FX majors, crosses and gold. <code>jump_event_validation.py</code> tested the measure against scheduled macro releases, and it <strong>passed</strong>. Days with a Major-impact event are measurably jumpier than quiet days. That held in all three asset classes, on both halves of an in-sample/out-of-sample split, and at both 1-minute and 5-minute sampling (t-statistics +2.1 to +14.0 across 12/12 cells). The day's largest 1-minute move lands within ±5 minutes of a Major release 35-41% of the time, against roughly 1% if timing were random: a 34-45× lift.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge amber">⚠</div>
       <h4>Using the split to improve a forecast tested NULL</h4>
       <p>
-        The natural next question — does knowing today was jump-driven let
-        you forecast tomorrow's volatility more accurately? — was tested
-        directly in <code>jump_diffusion_forecast.py</code>, pre-registered
-        against this repo's own volatility-forecast scoring harness
-        (QLIKE loss, Garman-Klass proxy, 60/40 chronological split). A
-        diffusion-only sigma, scaled by the trailing 30-day diffusive share
-        of realized variance, needed to beat the raw incumbent forecast by
-        ≥2% out-of-sample on days following a high-jump day. It came in at
-        <strong>−0.24% (FX majors), +0.26% (FX crosses), −0.16% (gold)</strong>
-        — an order of magnitude short, with the sign disagreeing across
-        asset classes.
-      </p>
+    If you know today was driven by jumps, can you forecast tomorrow's volatility better? <code>jump_diffusion_forecast.py</code> tested this, with the rules fixed in advance (QLIKE loss, Garman-Klass proxy, 60/40 chronological split). The usual forecast was scaled by the continuous share of realised variance over the past 30 days. It needed to beat the unscaled forecast by ≥2% out-of-sample on days after a high-jump day. It came in at <strong>−0.24% (FX majors), +0.26% (FX crosses), −0.16% (gold)</strong>: far too small, and not even the same sign in each.
+  </p>
     </div>
   </div>
   <div class="tl-solid amber">
@@ -667,44 +491,17 @@
     <div class="tl-box-label">Where bipower variation quietly goes wrong</div>
     <h3>The asymptotic estimator needs help in small, real samples</h3>
     <p>
-      Everything derived above is an <strong>asymptotic</strong> result — it
-      holds exactly as the sampling interval shrinks toward zero and the
-      number of returns per period grows toward infinity. Real intraday
-      data gives you a finite, often modest number of bars per session
-      (a few hundred at 1-minute bars, far fewer at 5-minute), and two
-      specific finite-sample problems can contaminate the clean asymptotic
-      story:
-    </p>
+    The theory is <strong>asymptotic</strong>: it holds exactly only as the intervals shrink towards zero and the number of returns grows without limit. Real sessions give a few hundred 1-minute bars, and far fewer 5-minute bars. Two things can go wrong:
+  </p>
     <p>
-      <strong>Two jumps landing next to each other.</strong> The whole
-      robustness mechanism relies on a jump's immediate neighbor being an
-      <em>ordinary</em> return. If two jumps happen to land in consecutive
-      intervals — plausible around a fast-moving news sequence, or simply
-      by chance in a short session — each one's "ordinary" neighbor is
-      actually the other jump, and the plain bipower estimator above will
-      pick up a real, contaminating jump-times-jump term it was designed to
-      avoid.
-    </p>
+    <strong>Two jumps land next to each other.</strong> The method needs a jump's neighbour to be <em>ordinary</em>. If two jumps fall in consecutive intervals, which is plausible in fast-moving news, BV gets a "large times large" term, the very thing it was designed to avoid.
+  </p>
     <p>
-      <strong>The specific pairing scheme can understate BV in small
-      samples.</strong> Using only adjacent (lag-1) pairs, rather than a
-      richer averaging scheme, means the estimator's finite-sample variance
-      is higher than its asymptotic derivation suggests — it can run
-      slightly biased low relative to true integrated variance purely from
-      sampling noise, independent of any jump at all.
-    </p>
+    <strong>BV can be too low in small samples.</strong> Pairing only next-door returns makes BV noisier in a short session than the theory suggests. It can run slightly below the true continuous variance, with no jump involved.
+  </p>
     <p>
-      Neither problem is fatal to the method — they're the reason the
-      literature developed <strong>truncated</strong> and
-      <strong>multipower</strong> variation variants, which use more than
-      two returns per term (or explicitly discard/cap suspiciously large
-      individual returns before pairing) specifically to stay robust even
-      when jumps cluster or samples are short. Plain bipower variation, as
-      derived in this lesson, is the clean theoretical foundation those
-      variants build on — worth knowing as a real, documented caveat before
-      treating a single small-sample BV number as gospel, not a reason to
-      distrust the underlying idea.
-    </p>
+    Researchers developed <strong>truncated</strong> and <strong>multipower</strong> versions for these cases. They use more than two returns per term, or cap or discard suspiciously large returns before pairing. Plain bipower variation is the base they build on. Just don't treat one small-sample BV number as gospel.
+  </p>
   </div>
 
   <div class="tl-drill">
@@ -723,15 +520,29 @@
   <div class="tl-section-mark"><span>Section 08</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>RV estimates total quadratic variation — continuous plus jump, conflated.</strong> It cannot, on its own, tell you which source produced any particular squared return.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Bipower variation replaces squares with adjacent absolute-return products,</strong> \(BV=\frac{\pi}{2}\sum|r_i||r_{i-1}|\) — a jump inflates RV quadratically but BV only linearly, through its ordinary neighbor.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The π/2 constant is exact, not a fudge factor</strong> — it corrects for \(E[|Z|]^2=2/\pi\) so BV is unbiased for the same continuous variance RV would estimate with no jumps present.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>J = max(RV−BV, 0) is a whole-session, aggregate split</strong> — it says how much of the day's variance was jump-driven, not which specific return was the jump.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>RV measures the total: continuous plus jump.</strong> On its own it can't tell you which source produced it.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>BV multiplies neighbours instead of squaring:</strong> \(BV=\frac{\pi}{2}\sum|r_i||r_{i-1}|\). A jump raises RV by its square, but BV only in proportion to its size.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>The π/2 is exact.</strong> It corrects for \(E[|Z|]^2=2/\pi\), so with no jumps BV aims at the same variance as RV.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>J = max(RV−BV, 0) covers the whole session.</strong> It says how much of the variance was jumps, not which return was the jump.</span>
+  </div>
 <!-- DESK:START -->
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>This exact estimator is implemented and validated on real data in this repo</strong> — the jump/continuous split passes a genuine out-of-sample test against known scheduled news events.</span></div>
-    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>Using the split to improve a live volatility forecast tested NULL here</strong> — a real, replicated economic effect (jump variance predicts lower future variance) that was still too small to clear this repo's own pre-registered forecast-improvement bar.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>This repo runs the estimator on real data.</strong> The split passes an out-of-sample test against scheduled news events.</span>
+  </div>
+    <div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>Using the split to improve a volatility forecast tested NULL here.</strong> The effect is real (jump variance predicts lower future variance) but too small to clear the bar set in advance.</span>
+  </div>
 <!-- DESK:END -->
-    <div class="tl-takeaway blue"><span class="tl-takeaway-icon">ℹ</span><span><strong>On a desk it separates a news spike from a vol regime.</strong> Barndorff-Nielsen &amp; Shephard (2004) made the split possible; Andersen, Bollerslev &amp; Diebold (2007) showed the jump part fades fast, so it is removed or modelled separately in vol forecasts.</span></div>
+    <div class="tl-takeaway blue">
+    <span class="tl-takeaway-icon">ℹ</span><span><strong>On a desk it separates a news spike from a vol regime.</strong> The jump part fades fast, so it is removed or modelled separately in vol forecasts.</span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 09</span></div>
@@ -739,108 +550,57 @@
   <details class="tl-quiz">
     <summary>Q1. Why does realized variance (RV) fail to distinguish continuous diffusive variance from jump variance?</summary>
     <div class="tl-answer">
-      RV sums the square of every intraday return without regard to what
-      produced it. A large squared return from an ordinary but volatile
-      diffusive move and a large squared return from a genuine discrete
-      jump both simply add \(r_i^2\) to the same running total — the sum has
-      no mechanism for asking whether a given return's size came from
-      ordinary continuous noise or from a discontinuity in the price path.
-    </div>
+    RV squares every intraday return and adds them up, without asking what caused each one. A large return from ordinary volatile trading and a large return from a jump both add \(r_i^2\) to the same total.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. Explain precisely why replacing \(r_i^2\) with \(|r_i||r_{i-1}|\) makes bipower variation robust to a finite-activity jump, while RV is not.</summary>
     <div class="tl-answer">
-      Under standard jump-diffusion assumptions, a jump lands in exactly one
-      return interval and does not make the immediately adjacent return
-      unusually large — that neighbor is still an ordinary draw from the
-      continuous diffusion. RV contributes the jump's full squared size,
-      \(r_j^2\), directly. BV instead multiplies the jump return by its
-      ordinary-sized neighbor, \(|r_j|\cdot|r_{\text{neighbor}}|\) — "large
-      times ordinary," which grows only linearly in the jump's size, not
-      quadratically, and whose relative contribution to the full sum shrinks
-      toward zero as the sampling interval shrinks and the number of terms
-      grows. RV's jump contribution does not shrink the same way.
-    </div>
+    A jump lands in one interval and leaves the next return ordinary. RV adds the jump's full square, \(r_j^2\). BV multiplies the jump by an ordinary neighbour, so its contribution grows only in proportion to the jump's size. That contribution also shrinks towards zero as the sampling interval shrinks. The jump's contribution to RV does not.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. Where does the \(\pi/2\) constant in the bipower variation formula come from, and what would happen without it?</summary>
     <div class="tl-answer">
-      For a standard normal \(Z\), \(E[|Z|]=\sqrt{2/\pi}\), so the product of
-      two independent standard-normal absolute values has expectation
-      \(E[|Z_i|]E[|Z_{i-1}|]=2/\pi\) — short of 1 by a factor of \(2/\pi\)
-      relative to what \(E[Z_i^2]=1\) would give. Since ordinary intraday
-      returns under diffusion are (approximately) scaled normal variables,
-      the raw, unscaled sum of adjacent absolute-return products would have
-      expectation \(\frac{2}{\pi}\sigma^2 T\) instead of the true integrated
-      variance \(\sigma^2 T\) — a systematic \(2/\pi\approx0.637\) downward
-      bias. Multiplying by \(\pi/2\) exactly cancels that bias, making BV
-      unbiased for the same continuous variance RV estimates when no jumps
-      are present. Without it, BV would consistently understate continuous
-      variance by roughly 36%, even on a day with no jumps at all.
-    </div>
+    For a standard normal \(Z\), \(E[|Z|]=\sqrt{2/\pi}\). So the product of two independent absolute values averages \(2/\pi\approx0.637\), while \(E[Z^2]=1\). Multiplying by \(\pi/2\) cancels the shortfall exactly. Without it, BV would understate continuous variance by roughly 36%, even on a day with no jumps.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. A trading desk computes RV = 0.00004, BV = 0.000031 for one session. What is the estimated jump contribution, and what can — and can't — that desk conclude from that one number?</summary>
     <div class="tl-answer">
-      \(J = \max(RV-BV,0) = 0.000009\) — roughly 22.5% of the session's total
-      realized variance is attributed to jump activity, with 77.5% coming
-      from continuous diffusion. This is a whole-session, aggregate split:
-      it tells the desk how much of today's total variance was jump-driven
-      in the aggregate. It does <strong>not</strong> tell them which
-      specific return, or which specific minute, was the jump — identifying
-      the exact timing of individual jump events requires a per-return
-      detector (Lee-Mykland / Boudt-Croux-Laurent, the next lesson), not
-      this whole-session ratio.
-    </div>
+    \(J = \max(RV-BV,0) = 0.000009\), so roughly 22.5% of the session's realised variance is attributed to jumps and 77.5% to continuous movement. That is a total for the whole session. It does <strong>not</strong> say which return or minute was the jump. For that you need a test on each return (Lee-Mykland / Boudt-Croux-Laurent, the next lesson).
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. What problem does a realized kernel solve that plain bipower variation does not, and vice versa?</summary>
     <div class="tl-answer">
-      Bipower variation is built specifically to remain a consistent
-      estimator of continuous integrated variance in the presence of
-      (finite-activity) jumps — its target contaminant is discrete price
-      discontinuities. A realized kernel (Barndorff-Nielsen, Hansen, Lunde
-      &amp; Shephard, 2008) is a kernel-weighted sum of realized
-      autocovariances built specifically to remain consistent under
-      microstructure noise — bid-ask bounce and similar frictions that
-      inflate RV at very high sampling frequencies for reasons that have
-      nothing to do with jumps. They are related but genuinely distinct
-      fixes for two different contaminants, and the two problems can appear
-      in the same dataset simultaneously.
-    </div>
+    Bipower variation deals with jumps: it keeps estimating the continuous variance when the price jumps. A realised kernel (Barndorff-Nielsen, Hansen, Lunde &amp; Shephard, 2008) deals with microstructure noise, such as bid-ask bounce, which inflates RV at very high sampling frequencies. One dataset can have both problems.
+  </div>
   </details>
 <!-- DESK:START -->
   <details class="tl-quiz">
     <summary>Q6. This repo has actually implemented and run bipower variation on real FX and gold data. What did that measurement find, and did it end up improving the live volatility forecaster?</summary>
     <div class="tl-answer">
-      The measurement itself is validated: whole-session jump share averages
-      roughly 6-10% across instruments, and — critically — days carrying a
-      known Major-impact scheduled news release are measurably jumpier than
-      quiet days, holding on both halves of an in-sample/out-of-sample
-      split, in all three asset classes, at both 1-minute and 5-minute
-      sampling. But using that continuous/jump split to sharpen next-day
-      volatility forecasts was tested directly, pre-registered, against this
-      repo's own forecast-scoring harness, and came back <strong>null</strong> —
-      the diffusion-only forecast missed its required ≥2% out-of-sample
-      improvement bar by roughly an order of magnitude, with the sign of the
-      effect even disagreeing across asset classes. The underlying economic
-      premise (jump variance predicts lower future variance than continuous
-      variance does) checked out as genuinely true in a separate regression
-      — the effect is real, just too small, once diluted through a 30-day
-      trailing forecast window, to survive as a usable forecast improvement.
-      Measurement validated; forecast application null — and the repo
-      reported both, rather than only the flattering half.
-    </div>
+    The measurement is validated. Jumps average roughly 6-10% of a session's variance, and days with a Major-impact release are measurably jumpier, in all three asset classes, on both halves of the split and at both 1-minute and 5-minute sampling. The forecast use came back <strong>null</strong>: it missed the required ≥2% out-of-sample improvement by a wide margin, with the sign differing across asset classes. A separate regression confirmed that jump variance predicts lower future variance than continuous variance does. The effect is real, but too small to improve the forecast.
+  </div>
   </details>
 <!-- DESK:END -->
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Ole E. Barndorff-Nielsen &amp; Neil Shephard, <em>"Power and Bipower Variation with Stochastic Volatility and Jumps,"</em> Journal of Financial Econometrics, 2(1), 2004 — the original paper deriving bipower variation and its jump-robustness properties, the foundation of this lesson.</li>
-    <li>Ole E. Barndorff-Nielsen, Peter Reinhard Hansen, Asger Lunde &amp; Neil Shephard, <em>"Designing Realized Kernels to Measure the ex post Variation of Equity Prices in the Presence of Noise,"</em> Econometrica, 76(6), 2008 — the realized-kernel estimator mentioned in Section 05, addressing microstructure noise rather than jumps.</li>
-    <li>Suzanne S. Lee &amp; Per A. Mykland, <em>"Jumps in Financial Markets: A New Nonparametric Test and Jump Dynamics,"</em> Review of Financial Studies, 21(6), 2008 — the per-return jump detector covered in the next lesson.</li>
-    <li>Torben G. Andersen, Tim Bollerslev &amp; Francis X. Diebold, <em>"Roughing It Up: Including Jump Components in the Measurement, Modeling, and Forecasting of Return Volatility,"</em> Review of Economics and Statistics, 89(4), 2007 — the continuous/jump-component forecasting regression<!-- DESK:START --> referenced in Section 06<!-- DESK:END -->.</li>
+    <li>
+    Ole E. Barndorff-Nielsen &amp; Neil Shephard, <em>"Power and Bipower Variation with Stochastic Volatility and Jumps,"</em> Journal of Financial Econometrics, 2(1), 2004. The original paper on bipower variation.
+  </li>
+    <li>
+    Ole E. Barndorff-Nielsen, Peter Reinhard Hansen, Asger Lunde &amp; Neil Shephard, <em>"Designing Realized Kernels to Measure the ex post Variation of Equity Prices in the Presence of Noise,"</em> Econometrica, 76(6), 2008. The realised kernel in Section 05.
+  </li>
+    <li>
+    Suzanne S. Lee &amp; Per A. Mykland, <em>"Jumps in Financial Markets: A New Nonparametric Test and Jump Dynamics,"</em> Review of Financial Studies, 21(6), 2008. The return-by-return jump test in the next lesson.
+  </li>
+    <li>
+    Torben G. Andersen, Tim Bollerslev &amp; Francis X. Diebold, <em>"Roughing It Up: Including Jump Components in the Measurement, Modeling, and Forecasting of Return Volatility,"</em> Review of Economics and Statistics, 89(4), 2007. The regression that forecasts with continuous and jump parts<!-- DESK:START -->, used in Section 06<!-- DESK:END -->.
+  </li>
   </ul>
   </details>
 

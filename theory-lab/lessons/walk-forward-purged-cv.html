@@ -17,13 +17,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Applied Statistics &amp; Validation · Lesson 6 of 7</div>
   <h1 class="tl-title">Walk-Forward &amp; Purged Cross-Validation</h1>
-  <p class="tl-dek">A chronological train/test split looks rigorous — but if your features are built from overlapping rolling windows, the boundary itself can leak the future into the past.<!-- DESK:START --> This is the formal theory behind this repo's own "no lookahead" rule.<!-- DESK:END --></p>
+  <p class="tl-dek">
+    Splitting your data by date looks rigorous. But if your features use rolling windows, or your labels look ahead, information still leaks across the split.<!-- DESK:START --> This is the theory behind this repo's own "no lookahead" rule.<!-- DESK:END -->
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT<!-- DESK:START --> — the theory behind this repo's own OOS discipline<!-- DESK:END --></span>
-    <span>~29 min read</span>
+    <span>~20 min read</span>
     <span>Prereqs: Multiple Testing &amp; the Look-Elsewhere Effect</span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -40,12 +41,24 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>Random k-fold CV assumes rows are exchangeable; time series aren't — shuffling can put day \(i+1\) in training while day \(i\) is the test row, which is literal lookahead, plus serially-correlated neighbors let a model "cheat" across the fold boundary.</li>
-      <li>Walk-forward validation fixes this by only ever training on \(\{i : i < T_k\}\) and testing on \(\{i : T_k \le i < T_k+h\}\) — the same "no lookahead" discipline<!-- DESK:START --> this project's own house rule already states as "σ/regime/score for window \(i\) use data \(< i\) only,"<!-- DESK:END --> applied to the whole train/evaluate cycle.</li>
-      <li>A clean chronological split alone still leaks: a training row just before the boundary can have a forward-looking label that reaches into the test window, and a training row just after the test period can have a rolling feature window that reaches back into it.</li>
-      <li>The worked example (\(n=1{,}000\), \(w=20\), \(H=5\), test = days 500–599) shows this concretely: days 495–499 are purged for a label leak, days 600–618 for a feature leak, and a further 10-day embargo (days 619–628) buffers residual serial correlation the mechanical purge formula doesn't capture — training only resumes at day 629.</li>
-      <!-- DESK:START --><li>This project's own split/metrics reporting does a single clean chronological split with no purge/embargo — an honest gap, not a bug, but a checkable refinement worth applying to strategies whose features (HV20, rolling z-scores/percentiles, day-type estimators) lean on multi-day rolling windows near the split date.</li><!-- DESK:END -->
-      <!-- DESK:START --><li><strong>Real-world episode:</strong> four of this desk's own backtests went wrong, three of them by leaking. One scored 95% of its "wins" before entry, one's whole edge was stops that were not live for the first hour, one hid a look-ahead under a survivorship fix (honest edge 0.23× cost), and one showed 85.7% wins against 39.6% live.</li><!-- DESK:END -->
+      <li>
+    Random k-fold cross-validation shuffles the days. Day \(i+1\) can land in training while day \(i\) is being tested, so the model has seen the future.
+  </li>
+      <li>
+    Walk-forward validation trains only on days before a boundary \(T_k\) and tests only on the \(h\) days from \(T_k\) onwards.<!-- DESK:START --> It is the house rule "σ/regime/score for window \(i\) use data \(\lt i\) only", applied to the whole train-and-test cycle.<!-- DESK:END -->
+  </li>
+      <li>
+    A clean split date still leaks. A label just before the test can reach forward into it, and a rolling feature just after the test can reach back into it.
+  </li>
+      <li>
+    Worked example (\(n=1{,}000\), \(w=20\), \(H=5\), test = days 500–599): purge days 495–499 for the label leak and 600–618 for the feature leak, then embargo 619–628. Training resumes at day 629.
+  </li>
+      <!-- DESK:START --><li>
+    This project's own split and metrics reporting uses one clean date split with no purge or embargo. That is an honest gap, not a bug. It matters most for strategies whose features (HV20, rolling z-scores and percentiles, day-type estimators) use multi-day windows near the split date.
+  </li><!-- DESK:END -->
+      <!-- DESK:START --><li>
+    <strong>Real-world episode:</strong> four of this desk's own backtests went wrong, three of them by leaking. One scored 95% of its "wins" before entry, and one showed 85.7% wins against 39.6% live.
+  </li><!-- DESK:END -->
     </ul>
   </div>
 
@@ -109,28 +122,10 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-  Every lesson in the Applied Statistics &amp; Validation track eventually runs into the same
-  practical question: once you've built a rule, how do you honestly find out whether it works on
-  data it hasn't seen? The instinctive, textbook answer — split the data into folds, hold some out,
-  average performance across folds — is <strong>standard cross-validation</strong>, and it is one of
-  the most reliable tools in general machine learning. It is also, in its default random-shuffle
-  form, <strong>flatly wrong for time series</strong>, including every price series<!-- DESK:START --> this repo trades<!-- DESK:END -->.
-  Not "slightly optimistic" wrong — mechanically broken, in a way that can make a strategy with zero
-  real edge look statistically solid.
+    You have built a rule. How do you find out honestly whether it works on data it hasn't seen? The usual answer is <strong>cross-validation</strong>: split the data into folds, hold one out, test on it, and average over the folds. In its random-shuffle form this is <strong>wrong for time series</strong>, including every price series<!-- DESK:START --> this repo trades<!-- DESK:END -->. It can make a strategy with no edge look solid.
   </p>
   <p>
-  The reason is that standard k-fold CV assumes each row of data is exchangeable — that shuffling
-  rows and testing on a random subset tells you something valid about "unseen" data. Price data
-  violates that assumption in two compounding ways: (1) nearby time points are <em>serially
-  correlated</em> — today's volatility, trend, and regime look a lot like yesterday's, so a randomly
-  shuffled fold is never truly independent of the rest of the sample, and (2) most features used<!-- DESK:START --> in
-  this repo (and<!-- DESK:END --> in quantitative finance generally<!-- DESK:START -->)<!-- DESK:END --> are built from <em>rolling windows</em> — HV20,
-  a 20-day rolling z-score, a rolling percentile — so a single row's feature value is a function of
-  many neighboring rows' raw data. Shuffle the rows and you shuffle a feature that was never
-  independent of its neighbors in the first place. This lesson works through why that specific
-  combination breaks naive validation, what <strong>walk-forward validation</strong> fixes about it,
-  and why walk-forward alone still isn't the whole fix — the more subtle failure mode that
-  <strong>purging</strong> and <strong>embargoing</strong> exist to close.
+    Shuffling assumes the rows are unrelated to each other. Prices break that in two ways. Nearby days are <em>serially correlated</em>: today's volatility and trend look a lot like yesterday's. And most features in quantitative finance<!-- DESK:START --> (and in this repo)<!-- DESK:END --> are built from <em>rolling windows</em>, such as HV20 (20-day volatility), so one row holds data from many days. <strong>Walk-forward validation</strong> fixes the shuffling. <strong>Purging</strong> and <strong>embargoing</strong> fix the leak that is left.
   </p>
 
   <div class="tl-box intuition">
@@ -138,21 +133,8 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>Grading a weather forecaster with tomorrow's newspaper already on the desk</h3>
     <p>
-    Imagine testing a weather forecaster by handing them a stack of 365 daily forecast sheets in
-    random order and asking them to fill each one in, with all 365 days' actual weather also sitting
-    on the desk in a separate pile, freely browsable. Even if the forecaster never deliberately peeks
-    at "today's" answer, they can see next Tuesday's actual sunny skies while filling in this
-    Tuesday's forecast — and if this Tuesday and next Tuesday happen to be part of the same warm
-    spell (which nearby days usually are), that adjacent information quietly makes this Tuesday's
-    forecast look better than it would if the forecaster genuinely only knew what had already
-    happened. Random k-fold cross-validation on time series does exactly this: it randomly assigns
-    some days to the "test" pile and others to the "train" pile without regard to chronology, so a
-    model can end up being fit, in part, on data that comes <em>after</em> the day it's being
-    graded on. The forecaster was never dishonest — the setup itself handed them the answer key.
-    Walk-forward validation is the fix: train only on days that have already happened, test only on
-    days that haven't yet — mirroring how a live forecaster actually operates, one day at a time,
-    never able to see next Tuesday while filling in this Tuesday's sheet.
-    </p>
+    You test a weather forecaster by handing over 365 blank forecast sheets in random order. The actual weather for all 365 days sits on the same desk. While filling in this Tuesday, the forecaster can see that next Tuesday was sunny. If both belong to one warm spell, that is a big hint. Nobody cheated; the setup gave the answer away. Random k-fold does this to a model. Walk-forward validation is the fix: learn only from days that have happened, and forecast only days that haven't.
+  </p>
   </div>
 
   <div class="tl-chart">
@@ -220,16 +202,8 @@
       <span><i style="background:var(--s3)"></i>not yet used</span>
     </div>
     <div class="tl-chart-caption">
-    Both rows are the same dataset, same rule, one fold apart. In fold 1, training uses everything up
-    to boundary \(T\); a thin purge gap (red hatching) removes the handful of training rows right
-    before \(T\) whose feature or label window reaches into the test period; test runs strictly after
-    that on \([T, T{+}h)\); an embargo gap (amber hatching) then holds back the rows immediately after
-    the test period as an extra safety margin before any of them are allowed back into a future
-    training set. In fold 2, the walk-forward window has rolled forward by the test length: what was
-    fold 1's test and embargo period is now comfortably in the past and safe to train on again, and a
-    fresh purge/test/embargo trio sits at the new boundary \(T'\). This is schematic and not to a
-    specific dataset's scale — the point is the shape, not the pixel widths.
-    </div>
+    Both rows show the same data, one fold apart. In fold 1, training runs up to the boundary \(T\). The purge gap (red hatching) removes the last training rows before \(T\), whose windows reach into the test. The test covers \([T, T{+}h)\). The embargo gap (amber hatching) then holds back the rows just after the test. In fold 2 everything has rolled forward by the test length. Fold 1's test and embargo periods are now safely in the past, so they join the training data. The widths are not to scale.
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 02</span></div>
@@ -261,72 +235,34 @@
 
   <h3>Why random k-fold CV is wrong for time series</h3>
   <p>
-  Standard \(k\)-fold cross-validation partitions a dataset of \(n\) rows into \(K\) roughly equal
-  folds, <strong>assigned at random</strong>, trains on \(K-1\) folds and tests on the remaining one,
-  and rotates until every fold has served as the test set once. This is a good procedure when rows
-  are (approximately) <strong>i.i.d.</strong> — independent draws from the same distribution, with no
-  systematic relationship between a row's position in the dataset and its value. Under that
-  assumption, a randomly held-out fold really is a valid stand-in for "data the model hasn't seen,"
-  because nothing about which rows land in which fold carries information the model could exploit.
+    Standard \(k\)-fold splits \(n\) rows into \(K\) roughly equal folds <strong>at random</strong>. It trains on \(K-1\) of them, tests on the one left out, and repeats until each fold has been the test once. That is a good method when rows are roughly <strong>i.i.d.</strong>: independent draws from the same distribution.
   </p>
   <p>
-  Time-ordered price data is not i.i.d. in the way that matters here. Let \(i\) index chronological
-  time (day 1, day 2, …, day \(n\)). Two problems compound:
+    Daily prices are not. Number the days \(i = 1, 2, \dots, n\). Two problems follow.
   </p>
-  <div class="tl-math">\[ \text{Random fold assignment can place row } i+1 \text{ in training while row } i \text{ is in test.} \]</div>
+  
   <p>
-  That is <strong>literal lookahead</strong>: a model evaluated on day \(i\) was fit, in part, using
-  day \(i{+}1\)'s data — a day that, at the moment day \(i\)'s forecast would have had to be made
-  live, had not happened yet. <!-- DESK:START -->This is precisely the violation this project's own checklist forbids in one
-  sentence: <em>"No lookahead. σ/regime/score for window \(i\) use data \(< i\) only."</em> <!-- DESK:END -->Random
-  k-fold CV, applied naively to a time-ordered series, breaks that rule by construction — not as an
-  edge case, but on every fold, for roughly half the boundary rows.
+    First, <strong>literal lookahead</strong>. Row \(i+1\) can be in training while row \(i\) is in the test. The model graded on day \(i\) has already learnt from day \(i{+}1\), which had not happened yet.<!-- DESK:START --> The project checklist forbids exactly this: <em>"No lookahead. σ/regime/score for window \(i\) use data \(\lt i\) only."</em><!-- DESK:END -->
   </p>
   <p>
-  Second, even where a fold's rows are all chronologically "before" or "after" a given test row in
-  the crude sense of not being literally future observations of the exact same target, nearby time
-  points are <strong>serially correlated</strong>: today's volatility regime, trend state, and many
-  engineered features resemble yesterday's far more than two i.i.d. draws would. A model can partly
-  "solve" a test fold not by learning a genuine, generalizable pattern, but by exploiting the fact
-  that a training row from three days after (or before) the test row sits in a highly similar
-  volatility/regime state — information a live forecaster, moving strictly forward through time,
-  would never have had access to when the two rows are on opposite sides of the fold boundary.
-  Randomly shuffling breaks the one property — chronological order — that made the data safe to
-  cross-validate in the first place.
+    Second, <strong>serial correlation</strong>. A training row from three days after the test row sits in nearly the same market state. The model can score well by recognising its neighbours, without learning a pattern that lasts.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Normal cross-validation is like shuffling a deck of index cards before splitting them into piles — that's fine when each card is totally unrelated to its neighbors. But daily market data is more like a flip-book, where each page is almost a copy of the page before it. Shuffle a flip-book and hand someone random pages to "test" on while training on the rest, and they'll often be tested on a page that looks almost identical to one they already studied — not because they're smart, but because you shuffled something that was never really independent to begin with.</p>
+    <p>
+    Shuffling a deck of unrelated cards is fine. Daily market data is more like a flip-book, where each page is almost a copy of the one before. Study random pages and you will be tested on pages that look nearly identical to ones you have already seen.
+  </p>
   </div>
 
   <h3>Walk-forward validation: train on the past, test on the strict future</h3>
   <p>
-  The fix replaces random fold assignment with <strong>chronological</strong> fold assignment. Define
-  a sequence of fold boundaries \(T_1 < T_2 < \dots < T_K\) and, for each fold \(k\), split strictly
-  by time:
-  </p>
-  <div class="tl-math">\[ \text{Train}_k = \{\, i : i < T_k \,\}, \qquad \text{Test}_k = \{\, i : T_k \le i < T_k + h \,\} \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>Train_k</code><span>every index strictly before the boundary \(T_k\)</span></div>
-    <div class="tl-eq-chip c2"><code>Test_k</code><span>the strict future — indices from \(T_k\) up to \(T_k+h\)</span></div>
-  </div>
-  <p>
-  Fit the model (or compute the score/selector) using only \(\text{Train}_k\), evaluate it only on
-  \(\text{Test}_k\), then roll the boundary forward — \(T_{k+1} = T_k + h\) for a rolling
-  fixed-length window, or simply extend the training set to include \(\text{Test}_k\) once it has
-  been used, for an <em>expanding</em> window (the more common choice, and the one drawn in the
-  diagram above) — and repeat for as many folds as the data allows. This is the exact discipline<!-- DESK:START -->
-  this project's own house rule already states<!-- DESK:END -->: every σ, regime read, or score used for window
-  \(i\) must be built only from data strictly earlier than \(i\). Walk-forward validation is that
-  rule applied not just within a single feature calculation, but to the entire train/evaluate
-  cycle — the model itself never has access to a boundary it hasn't crossed yet.
+    The fix is to split by time. Choose boundaries \(T_1 \lt T_2 \lt \dots \lt T_K\). For fold \(k\), train on every row before \(T_k\) and test on the next \(h\) rows, as in the first step of the build-up above.
   </p>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Walk-forward validation is simply testing a model the same honest way a real weather forecaster works: learn from everything up through today, make a call about tomorrow, then once tomorrow actually happens, add it to what you know and make a call about the next day. You never get to peek ahead — the training set only ever grows into days that have already occurred by the time you're being graded on them.</p>
-  </div>
+  <p>
+    Fit using only \(\text{Train}_k\), score only on \(\text{Test}_k\), then roll the boundary forward by \(h\) and repeat. You can keep the training window at a fixed length, or let it grow by adding each used test period. The growing version, called an <em>expanding</em> window, is more common and is the one in the chart above.<!-- DESK:START --> It is the project's house rule applied to the whole cycle, not just to one feature.<!-- DESK:END -->
+  </p>
 
   <div class="tl-symbols">
     <table>
@@ -343,39 +279,17 @@
 
   <h3>The subtler problem: overlapping feature windows leak across the boundary</h3>
   <p>
-  A clean chronological split fixes the lookahead problem above — but it does <em>not</em>, on its
-  own, fix a second, easier-to-miss leak. Almost every feature<!-- DESK:START --> this repo (and<!-- DESK:END --> quantitative finance
-  generally<!-- DESK:START -->)<!-- DESK:END --> uses is not a single day's raw price — it's a function of a <strong>rolling window</strong>
-  of nearby days: HV20 (20-day rolling volatility), a rolling z-score, a rolling percentile, an EWMA.
-  Write the feature computed at index \(i\) as depending on the backward window
+    Splitting by time stops the model training on future rows. It does <em>not</em> stop a second leak that is easier to miss. A feature is rarely one day's price. It is built from a <strong>rolling window</strong> of the last \(w\) days, such as HV20 or a rolling z-score (how unusual today is against recent days):
   </p>
   <div class="tl-math">\[ \text{Feature}(i) = f\big(\text{bars}[\,i-w+1,\; i\,]\big) \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>[i−w+1, i]</code><span>the backward-looking window a feature is built from</span></div>
-  </div>
+  
   <p>
-  and, symmetrically, write a forward-looking training <em>label</em> — the outcome the model is
-  actually being fit to predict, such as "did a trade opened at \(i\) win over the next \(H\)
-  periods" — as depending on a forward window:
+    A training <em>label</em>, the outcome the model learns to predict, looks the other way. "Did a trade opened at \(i\) win over the next \(H\) days?" depends on:
   </p>
   <div class="tl-math">\[ \text{Label}(i) = g\big(\text{bars}[\,i,\; i+H\,]\big) \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c2"><code>[i, i+H]</code><span>the forward-looking window a training label is built from</span></div>
-  </div>
+  
   <p>
-  Now look at what happens right at a chronological boundary \(T_k\). A training row \(i\) that is,
-  by the letter of the rule, "strictly before" the test set (\(i < T_k\)) can still have a
-  <strong>label</strong> that reaches forward into the test period whenever \(i + H \ge T_k\) — i.e.
-  whenever \(i \ge T_k - H\). Its target value was computed, in part, from price action that occurs
-  <em>inside</em> the test window. The training set never touched a test-period row directly, and
-  the split date is technically respected — but the model was still fit using information that, in a
-  live setting, would not have existed yet. Mirror the same logic on the other side of the boundary:
-  a row \(i\) chronologically <em>after</em> the test period (relevant to a later fold, once
-  \(\text{Test}_k\) has been absorbed back into training) can have a <strong>feature</strong> window
-  that reaches backward into the just-tested-on period whenever \(i - w + 1 < T_k + h\), i.e.
-  \(i < T_k + h + w - 1\). Both directions are the same failure: a window that straddles the
-  boundary carries test-period information into a training row, even though every individual index
-  respects "\(<\)" or "\(\ge\)" the split date on paper.
+    Now look at the edges of the test. A training row <em>before</em> the boundary has a <strong>label</strong> that reaches into the test whenever \(i + H \ge T_k\). A row <em>after</em> the test, used to train a later fold, has a <strong>feature</strong> that reaches back into the test whenever \(i - w + 1 \lt T_k + h\). Every row is on the correct side of the split date, yet both carry test information into training.
   </p>
 
   <div class="tl-solid amber">
@@ -385,118 +299,47 @@
     information into training — the leak lives in the window, not the index.
   </div>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Imagine a "no peeking" rule for a quiz where you're only forbidden from opening tomorrow's newspaper — but your study notes from yesterday happen to already summarize what's in it, because you wrote them using a several-day average that quietly reaches into tomorrow. You never touched the newspaper directly, so the rule looks respected, but the answer leaked in anyway through the notes. A rolling feature or a forward-looking label works the same way — it can smuggle test-period information across a perfectly clean-looking date.</p>
-  </div>
-
   <h3>Purging: removing the contaminated training rows</h3>
   <p>
-  <strong>Purging</strong> (the term and the formal treatment are Marcos López de Prado's, in
-  <em>Advances in Financial Machine Learning</em>) removes exactly the training rows identified
-  above: any index \(i\) whose combined feature-and-label window overlaps the test interval is
-  dropped from the training set entirely, in both directions:
+    <strong>Purging</strong> drops every training row whose combined window, from \(i-w+1\) to \(i+H\), touches the test period. The term and the method are Marcos López de Prado's, from <em>Advances in Financial Machine Learning</em>.
   </p>
-  <div class="tl-math">\[ \text{Purge}_k = \Big\{\, i \in \text{Train}_k \;:\; \big[\,i-w+1,\; i+H\,\big] \,\cap\, \big[\,T_k,\; T_k+h\,\big) \ne \varnothing \,\Big\} \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>[i−w+1, i+H]</code><span>a training row's combined feature+label window</span></div>
-    <div class="tl-eq-chip c2"><code>[T_k, T_k+h)</code><span>the test interval it's checked against</span></div>
-    <div class="tl-eq-chip c4"><code>Purge_k</code><span>every training row whose window overlaps the test period — dropped</span></div>
-  </div>
 
-  <div class="tl-formula-parts">
-    <div class="tl-fp blue">
-      <div class="tl-fp-term">[i−w+1, i+H]</div>
-      <div class="tl-fp-name">The window at risk</div>
-      <div class="tl-fp-desc">A training row's combined backward feature + forward label reach</div>
-    </div>
-    <div class="tl-fp amber">
-      <div class="tl-fp-term">∩ [T_k, T_k+h)</div>
-      <div class="tl-fp-name">The overlap test</div>
-      <div class="tl-fp-desc">Does that window touch any part of the test interval at all?</div>
-    </div>
-    <div class="tl-fp purple">
-      <div class="tl-fp-term">Purge_k</div>
-      <div class="tl-fp-name">The result</div>
-      <div class="tl-fp-desc">Every contaminated row — computable exactly, not eyeballed</div>
-    </div>
-  </div>
   <p>
-  and the actually-usable training set for fold \(k\) is \(\text{Train}_k \setminus \text{Purge}_k\).
-  This is a mechanical, checkable criterion — for a given \(w\), \(H\), and boundary, you can compute
-  exactly which row indices must be dropped, rather than relying on "the split date looks clean."
+    What you may train on is \(\text{Train}_k \setminus \text{Purge}_k\), the training rows minus the purged ones. Once you know \(w\), \(H\) and the boundary, you can calculate exactly which rows go. There is nothing to judge by eye.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Purging is just going back and physically throwing out any training flashcard whose notes reach into the material you're about to be quizzed on — even if the flashcard's own date says it belongs in the "study" pile. You can compute exactly which flashcards those are, ahead of time, from how far back or forward their notes reach, so there's no guessing about which ones to pull.</p>
+    <p>
+    Purging is throwing out any flashcard whose notes reach into the material you are about to be quizzed on, even if the card's own date says "study pile". You know how far each card's notes reach, so you know exactly which ones to pull.
+  </p>
   </div>
 
   <h3>Embargo: a buffer for residual serial correlation</h3>
   <p>
-  Purging removes every row with an <em>explicit</em>, window-length-computable overlap. But real
-  financial series carry serial correlation that runs beyond the exact length of any one feature
-  window or label horizon — volatility clustering, regime persistence, slow-moving order-flow
-  effects that a hard cutoff at \(w\) or \(H\) days doesn't fully capture. <strong>Embargoing</strong>
-  adds a further, deliberately conservative buffer of length \(e\) after the test window and its forward
-  purge (López de Prado places it directly after the test window; here it follows the forward purge, as in the worked example below),
-  during which no row — even one whose mechanical window no longer technically overlaps — is allowed
-  back into training:
-  </p>
-  <div class="tl-math">\[ \text{Embargo}_k = \big[\, T_k + h + w - 1,\; T_k + h + w - 1 + e \,\big) \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c3"><code>e</code><span>embargo length — a deliberate, conservative buffer</span></div>
-    <div class="tl-eq-chip c4"><code>Embargo_k</code><span>the extra window held back after test, beyond the mechanical purge</span></div>
-  </div>
-  <p>
-  Training on the next fold only resumes strictly after this embargo period ends. López de Prado's
-  own guidance sizes \(e\) as a small fraction of the total sample (on the order of 1% of \(n\), which he
-  notes often suffices); the exact size is a judgment call, but the principle
-  is not — it is an explicit acknowledgment that the mechanical purge formula above is a
-  <em>lower bound</em> on how much needs to be removed, not a provably complete one, given that real
-  return series are correlated in ways a fixed window length only approximately describes.
+    Purging removes the overlap you can calculate. But markets remember for longer than one window: volatile spells and market regimes can outlast \(w\) or \(H\) days. An <strong>embargo</strong> holds back another \(e\) rows as a safety margin. Here it comes after the forward purge. López de Prado places it directly after the test window.
   </p>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Embargo is an extra "just to be safe" waiting period after the purge, the same way you might wait a bit longer than the recipe says before eating something out of the oven — the timer told you it should be done, but ovens don't behave with perfect precision, and a little extra margin costs almost nothing while protecting against the case where the timer alone wasn't quite enough.</p>
-  </div>
+  <p>
+    Training resumes only when the embargo ends. López de Prado suggests a small \(e\), about 1% of \(n\), which he notes often suffices. The exact size is a judgement call. The point is that the purge is the <em>least</em> you should remove, not a guarantee that nothing leaks.
+  </p>
 
   <div class="tl-box example">
     <div class="tl-icon-badge purple">🧮</div>
     <div class="tl-box-label">Worked example</div>
     <h3>Counting the exact rows a purge/embargo scheme removes</h3>
     <p>
-    Take a dataset of \(n=1{,}000\) daily bars, a 20-day rolling volatility feature (\(w=20\)), and a
-    5-day forward label horizon (\(H=5\)) — a trade opened on day \(i\) is labeled a win or a loss
-    using the realized path over days \(i\) through \(i+5\). Set a fold boundary at day
-    \(T=500\), with a 100-day test window (\(h=100\), so the test set is days 500&ndash;599).
-    </p>
+    Take \(n=1{,}000\) daily bars, a 20-day volatility feature (\(w=20\)) and a 5-day label (\(H=5\)): a trade opened on day \(i\) is scored on days \(i\) to \(i+5\). The boundary is day \(T=500\) and the test is 100 days long (\(h=100\)), so it covers days 500&ndash;599.
+  </p>
     <p>
-    <strong>Backward purge (label leak).</strong> A training day \(i < 500\) has a contaminated label
-    whenever \(i + 5 \ge 500\), i.e. \(i \ge 495\). That purges training days <strong>495&ndash;499</strong>
-    — 5 rows — because each of their labels was computed using price action on day 500 or later,
-    which is inside the test window. A "clean-looking" split at day 500 quietly let 5 training
-    labels see into the test set.
-    </p>
+    <strong>Backward purge (label leak).</strong> A label touches the test when \(i + 5 \ge 500\), so \(i \ge 495\). Purge days <strong>495&ndash;499</strong>: 5 rows.
+  </p>
     <p>
-    <strong>Forward purge (feature leak).</strong> Once fold 1's test period ends at day 599, the
-    next fold would like to train on day 600 onward. But day 600's HV20 feature uses days
-    581&ndash;600 — 581&ndash;599 of which are inside the just-finished test window. The feature
-    window stops overlapping test only once \(i - 19 > 599\), i.e. \(i \ge 619\). So days
-    <strong>600&ndash;618</strong> — 19 rows — must also be purged before they're allowed back into
-    training.
-    </p>
+    <strong>Forward purge (feature leak).</strong> The next fold would like to train from day 600. But day 600's HV20 uses days 581&ndash;600, and 581&ndash;599 were in the test. The window is clear only when \(i - 19 > 599\), so \(i \ge 619\). Purge days <strong>600&ndash;618</strong>: 19 rows.
+  </p>
     <p>
-    <strong>Embargo on top.</strong> Purging alone would let training resume at day 619. A
-    conservative scheme adds an embargo of, say, \(e=10\) days beyond that mechanical cutoff — days
-    <strong>619&ndash;628</strong> — as a buffer against serial correlation the window-length
-    formula doesn't explicitly model. Training on the next fold only resumes at day <strong>629</strong>,
-    not day 600 and not day 619. Around this one test window (days 495 through 628), besides the 100 test
-    days themselves, 24 training rows (5 backward-purged + 19 forward-purged) are removed by a mechanical,
-    computable rule, and a further 10 are removed by a deliberate safety
-    margin — none of this is visible if you only look at the split date itself.
-    </p>
+    <strong>Embargo on top.</strong> Add \(e=10\) more days, <strong>619&ndash;628</strong>. Training resumes at day <strong>629</strong>, not day 600. Around this one test, 24 rows (5 + 19) go by exact rule and 10 more as a safety margin. The split date alone shows none of this.
+  </p>
   </div>
 
   <div class="tl-box example">
@@ -504,11 +347,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>Recompute the purge/embargo windows, live</h3>
     <p>
-      Starts on the worked example's exact numbers (\(n=1{,}000\), \(w=20\),
-      \(H=5\), \(T=500\), \(h=100\), \(e=10\)). Edit any field and every
-      purged range, plus the day training actually resumes, recalculates
-      instantly.
-    </p>
+    Starts on the worked example (\(n=1{,}000\), \(w=20\), \(H=5\), \(T=500\), \(h=100\), \(e=10\)). Edit any field and the ranges update.
+  </p>
     <div class="tl-predict" data-answer="669" data-tol="0" data-unit="">
       <div class="tl-predict-q"><strong>Predict first.</strong> Keep everything else at the worked example, but swap the 20-day feature for a 60-day one (\(w = 60\)). On what day does training resume? Lock in a guess, then type 60 into the feature-window field below to check it.</div>
       <div class="tl-predict-reveal"><p><strong>Day 669.</strong> The forward purge now runs from day 600 to day 658 (\(w - 1 = 59\) rows), because a 60-day window ending anywhere before day 659 still reaches back into the test. The 10-day embargo follows, so \(500 + 100 + 59 + 10 = 669\). The backward purge is still 495–499: it depends on the label horizon \(H\), not on \(w\). Now change \(H\) and watch only the backward purge move.</p></div>
@@ -567,69 +407,40 @@
     <div class="tl-box-label">A real-world trading scenario</div>
     <h3>The backtest that "looked" out-of-sample but wasn't</h3>
     <p>
-    A researcher builds a strategy around a 20-day rolling-volatility feature (HV20) and validates it
-    with what looks like a textbook-rigorous chronological train/test split at day 500: train on days
-    1&ndash;499, test on days 500 onward. No random shuffling, no obvious lookahead — the split date
-    is respected everywhere, and the researcher reports a solid out-of-sample Sharpe ratio.
-    </p>
+    A researcher builds a strategy on HV20 and splits by date: train on days 1&ndash;499, test from day 500. Nothing is shuffled. The out-of-sample Sharpe ratio looks solid.
+  </p>
     <p>
-    Here's the leak that split doesn't catch. Day 500's <em>test-period</em> volatility feature is
-    computed from days <strong>481&ndash;500</strong> (the 20-day window ending on day 500). That's
-    expected and fine on its own — a live model computing a feature for day 500 is entitled to use
-    everything up through day 500. The problem is on the <em>training</em> side of the boundary: if
-    the strategy's training labels are built from a forward-looking horizon (say, "did this trade win
-    over the next 5 days"), then training days <strong>495 through 499</strong> — all comfortably
-    inside the "train" bucket by date — have labels that were computed using price action on day 500
-    and just after. Those training rows' targets were quietly built, in part, from the exact same
-    price moves that determine whether the model's day-500 test call was a winner. The model, during
-    fitting, effectively got a preview of how that stretch of the market behaved before it was ever
-    asked to "forecast" it.
-    </p>
+    Day 500's own feature uses days <strong>481&ndash;500</strong>. That is fine: a live model may use everything up to the day it is forecasting. The problem is in training. The labels ask "did this trade win over the next 5 days?", so the labels for days <strong>495 to 499</strong> were computed from prices on day 500 and after. While it was being fitted, the model got a preview of the test.
+  </p>
     <p>
-    Without purging those five training rows (and, symmetrically, embargoing the days right after
-    the test period before the next fold's training resumes), the reported out-of-sample Sharpe ratio
-    is quietly inflated by information that, relative to what a model making decisions live would
-    have had, technically came from the future. The split date on the calendar was honest; the
-    windows straddling it were not. This is exactly the gap a clean chronological split can hide and
-    a purge/embargo scheme is built to close.
-    </p>
+    Those five rows need purging. The rows just after the test need purging and an embargo before a later fold trains on them. Without that, the reported Sharpe ratio can be inflated by information from the future. The split date was honest. The windows crossing it were not.
+  </p>
   </div>
 
 <!-- DESK:START -->  <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>It actually happened: four backtests, three leaks and a fill gap</h2>
   <p>
-  The trading scenario above is a hypothetical. This desk has real ones, logged together in its evidence ledger under one
-  heading: a backtest that looks too good has a bug, and the bug is usually in what it was allowed to see.
+    That scenario was made up. These are real, and this desk logs them together under one heading: a backtest that looks too good has a bug, and the bug is usually in what it was allowed to see.
   </p>
 
   <div class="tl-story" id="story-1">
     <div class="tl-story-label">It actually happened here</div>
     <h3>Four of this desk's own backtests, and where each one leaked</h3>
     <p>
-      <strong>A volatility tool.</strong> 95% of its "wins" were scored before entry. The outcome window that labelled a
-      trade a win had opened before the trade did: the label leak from Section 02 in its most extreme form, a
-      \(\text{Label}(i)\) built from bars the trader could not have been in the market for.
-    </p>
+    <strong>A volatility tool.</strong> 95% of its "wins" were scored before entry. The window that decided whether a trade won had opened before the trade did. This is the label leak from Section 02 at its most extreme.
+  </p>
     <p>
-      <strong>A voting system.</strong> A survivorship fix had been applied, and underneath it sat a deeper look-ahead. With both
-      removed, the honest edge was <strong>0.23 times the cost</strong> of trading it.
-    </p>
+    <strong>A voting system.</strong> It had already been fixed for survivorship (testing only on the names that lasted). Underneath sat a deeper look-ahead. With both removed, the honest edge was <strong>0.23 times the cost</strong> of trading it.
+  </p>
     <p>
-      <strong>A mean-reversion system.</strong> The entire edge came from stops that were not live for the first hour after entry. The simulator
-      let positions survive moves a live stop would have closed.
-    </p>
+    <strong>A mean-reversion system.</strong> The entire edge came from stops that were not live for the first hour after entry. The simulator kept positions that a live stop would have closed.
+  </p>
     <p>
-      <strong>The Fibonacci-level system.</strong> An <strong>85.7%</strong> backtest win rate against <strong>39.6%</strong> live. No
-      information leaked here at all; the gap was fills and costs, which a validation scheme cannot see.
-    </p>
+    <strong>The Fibonacci-level system.</strong> It won <strong>85.7%</strong> of the time in the backtest and <strong>39.6%</strong> live. No information leaked here. The gap was fills and costs, which a validation scheme cannot see.
+  </p>
     <p style="margin-bottom:0">
-      The desk's standing rule grew out of being bitten by the pivot version of this, twice. A swing high or low at bar
-      \(i\) is defined by the bars on <em>both</em> sides of it, so its feature window reaches forward: with three bars either
-      side it is \([i-3,\, i+3]\), and the pivot cannot be known until bar \(i+3\). Measure from the pivot bar and every
-      result inherits three bars of the future. Every pre-registration on this desk now states, for each input, the bar on
-      which it is first knowable, and starts the outcome window there: the confirmation bar for a pivot, the next morning for
-      a rate the New York Fed publishes a day late.
-    </p>
+    The desk was also caught twice by pivots. A swing high at bar \(i\) is defined by the bars on <em>both</em> sides of it. With three bars either side, you cannot know it is a pivot until bar \(i+3\). Measure from bar \(i\) and you borrow three bars of the future. So every test plan here now states, for each input, the bar on which it is first knowable, and starts the outcome window there: the confirmation bar for a pivot, the next morning for a rate the New York Fed publishes a day late.
+  </p>
   </div><!-- DESK:END -->
 
   <div class="tl-chain">
@@ -646,18 +457,14 @@
 
 <!-- DESK:START -->  <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>One of the desk's tools was like a referee who wrote down "goal!" before the kick was taken, because they'd already seen the replay. Of course nearly every shot "scored". Purging is the rule that the referee only gets to watch from the moment the kick actually happens.</p>
+    <p>
+    One of the desk's tools was like a referee who wrote down "goal!" before the kick, because they had already seen the replay. Of course nearly every shot "scored". Purging makes the referee start watching when the kick happens.
+  </p>
   </div><!-- DESK:END -->
 
   <h3>Where the textbook version breaks</h3>
   <p>
-  Purging assumes the decision time is the row's own index: a row at \(i\) is knowable at \(i\), and you only have to
-  check how far its windows reach. On a live desk the decision time is often later than the index. A pivot is knowable three
-  bars after it forms; SOFR for day \(D\) is published the next morning; an order fills after the signal bar closes, at a
-  price the bar's range does not guarantee. A split that is clean by index, and even correctly purged by \(w\) and \(H\),
-  still leaks if the boundary is drawn at the index instead of at the moment the information could have been acted on.<!-- DESK:START --> And
-  that system's gap leaked no information at all: it was fills and costs, which no purge, embargo or walk-forward scheme can
-  detect.<!-- DESK:END -->
+    Purging assumes you know row \(i\) at time \(i\). Live, you often know it later. A pivot is known three bars after it forms. SOFR (a US overnight rate) for day \(D\) is published the next morning. An order fills after the signal bar closes, at a price the bar's range does not guarantee. So a split can be purged correctly by \(w\) and \(H\) and still leak, if the boundary is drawn at the row's date instead of the moment you could have acted.<!-- DESK:START --> And the Fibonacci system's gap was fills and costs, which no purge, embargo or walk-forward scheme can detect.<!-- DESK:END -->
   </p>
 
   <!-- DESK:START -->
@@ -681,64 +488,63 @@
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-  Two overlapping traditions converge on the same discipline from different directions:
+    Two traditions reach the same discipline from different directions.
   </p>
 
   <div class="tl-compare">
     <div class="tl-compare-card blue">
       <h4>Algorithmic trading — "walk-forward optimization"</h4>
-      <p>Robert Pardo's treatment (<em>The Evaluation and Optimization of Trading Strategies</em>) popularized rolling the
-      train/test boundary forward repeatedly across a price history and comparing in-sample
-      performance to out-of-sample performance on each roll. A commonly cited diagnostic is the
-      <strong>walk-forward efficiency</strong> — roughly, OOS performance divided by IS performance
-      on the same fold — with a low ratio (Pardo treats roughly 50% or more as acceptable) flagging a parameter set that was overfit to its
-      training window rather than genuinely robust. This tradition emphasizes rolling repeatedly
-      (many folds, not one lucky split) over any one fold's result in isolation, for the same reason
-      the multiple-testing lesson warns against trusting a single best-of-many slice: one good fold
-      out of several is a weaker claim than a rule that holds up fold after fold.</p>
+      <p>
+    Robert Pardo (<em>The Evaluation and Optimization of Trading Strategies</em>) popularised rolling the boundary forward many times. His check is <strong>walk-forward efficiency</strong>: roughly, out-of-sample performance divided by in-sample performance on the same fold. He treats about 50% or more as acceptable. A low ratio suggests the settings were overfitted to the training window. Many folds matter more than one good one.
+  </p>
     </div>
     <div class="tl-compare-card purple">
       <h4>ML-in-finance — "purged k-fold CV"</h4>
-      <p>López de Prado's treatment
-      formalizes the purge/embargo mechanics above as a drop-in replacement for scikit-learn-style
-      k-fold CV specifically for finance, where cross-sectional ML models (not just single-series
-      backtests) are common and the temptation to reach for standard, off-the-shelf k-fold tooling is
-      strongest. His point is that the mechanical fix (purge the overlap, embargo a further buffer)
-      is what lets you keep the statistical efficiency benefits of k-fold-style validation — using
-      more of the data, running more folds — without reintroducing the lookahead that made random
-      k-fold wrong for time series in the first place.</p>
+      <p>
+    López de Prado adapted k-fold itself for finance, where machine-learning models are common and standard tools are tempting. Purge the overlap and add an embargo, and you can still use more of the data and run more folds, without the lookahead that spoils random k-fold.
+  </p>
     </div>
   </div>
 
   <p>
-  In practice, both traditions agree on the same checklist:
+    Both agree on the same checklist:
   </p>
 
   <div class="tl-icard-grid">
     <div class="tl-icard">
       <div class="tl-icon-badge blue">🚫</div>
       <h4>Never shuffle</h4>
-      <p>Never assign folds at random for time-ordered data.</p>
+      <p>
+    Never assign time-ordered data to folds at random.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">📏</div>
       <h4>Know the windows</h4>
-      <p>Know the window length of every feature and label your model touches.</p>
+      <p>
+    Know the window length of every feature and label.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">🧮</div>
       <h4>Compute, don't eyeball</h4>
-      <p>Compute exactly which rows near a boundary need to be purged.</p>
+      <p>
+    Calculate exactly which rows near a boundary to purge.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge amber">🛡️</div>
       <h4>Embargo on top</h4>
-      <p>Add an embargo buffer rather than trusting the mechanical purge formula to be perfectly complete.</p>
+      <p>
+    Add a buffer. The purge formula may not catch everything.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge blue">🔁</div>
       <h4>Judge across many folds</h4>
-      <p>Judge a rule by its behavior across many rolled folds, not by one favorable-looking split.</p>
+      <p>
+    Judge a rule across many rolled folds, not one good split.
+  </p>
     </div>
   </div>
 
@@ -748,45 +554,23 @@
     <h3>Ways this goes wrong in practice</h3>
     <ul>
       <li>
-      <strong>Using scikit-learn's default <code>KFold</code> (or any shuffled split) on time-ordered
-      data.</strong> <code>KFold</code> does not shuffle by default, but it still trains on the folds that
-      come <em>after</em> each test fold and applies no purge — and turning on <code>shuffle=True</code> makes it worse —
-      quietly reintroducing the exact lookahead this lesson opens with, even when the researcher
-      believes they're doing "cross-validation" correctly because the tool is standard and
-      well-tested elsewhere.
-      </li>
+    <strong>Using scikit-learn's default <code>KFold</code> on time-ordered data.</strong> It does not shuffle by default, but it still trains on folds that come <em>after</em> the test and applies no purge. Setting <code>shuffle=True</code> makes it worse.
+  </li>
       <li>
-      <strong>Trusting a single chronological split because "the date is respected."</strong> As the
-      trading scenario above shows, respecting the split date is necessary but not sufficient. The
-      leak lives in the feature/label windows, not in whether an index number is technically greater
-      or less than the split date.
-      </li>
+    <strong>Trusting a split because "the date is respected".</strong> That is necessary but not enough. The leak is in the feature and label windows.
+  </li>
       <li>
-      <strong>Sizing the purge window using only the feature length, forgetting the label
-      horizon.</strong> Purging is a two-directional problem — a backward-leaking label horizon
-      \(H\) and a forward-leaking feature window \(w\) are different quantities that both need to be
-      accounted for; purging only one direction still leaves a leak on the other side of the
-      boundary.
-      </li>
+    <strong>Purging for the feature window and forgetting the label.</strong> The label horizon \(H\) leaks on one side of the test and the feature window \(w\) on the other. Purge both.
+  </li>
       <li>
-      <strong>Treating embargo as optional "extra caution" rather than a distinct failure mode it
-      solves.</strong> Purging handles the leak you can compute exactly; embargo handles the leak you
-      can't fully compute, from serial correlation beyond the window length. Skipping embargo because
-      "the purge formula already handles it" conflates the two.
-      </li>
+    <strong>Skipping the embargo because "the purge handles it".</strong> The purge removes the leak you can calculate. The embargo covers the correlation you can't.
+  </li>
       <li>
-      <strong>Reporting walk-forward results from only one or two rolled folds.</strong> A rule that
-      happens to look good on one particular boundary date is subject to the same "best of many
-      looks" problem as any other single result — Pardo's walk-forward-efficiency tradition
-      specifically wants many rolled folds, not one favorable split, for the same reason the multiple
-      testing lesson distrusts a single winning slice.
-      </li>
+    <strong>Reporting only one or two folds.</strong> One boundary date can look good by luck, just like the best of many tries.
+  </li>
       <li>
-      <strong>Forgetting purging/embargo is about validation, not a source of edge.</strong> A
-      correctly purged and embargoed OOS test can still show a null result — the discipline only
-      makes the OOS number honest, it doesn't manufacture a positive one. A strategy that fails a
-      properly purged test failed for a real reason, not because the validation was "too strict."
-      </li>
+    <strong>Expecting purging to create an edge.</strong> It only makes the out-of-sample number honest. A strategy that fails a properly purged test did not fail because the test was "too strict".
+  </li>
     </ul>
   </div>
 
@@ -806,14 +590,30 @@
   <div class="tl-section-mark"><span>Section 05</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Random k-fold CV is mechanically broken for time series.</strong> Shuffling can put day \(i+1\) in training while day \(i\) is the test row — literal lookahead, not a subtle statistical nuance.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Walk-forward validation trains strictly on the past.</strong> \(\text{Train}_k=\{i:i < T_k\}\), \(\text{Test}_k=\{i:T_k\le i < T_k+h\}\) — the same "no lookahead" rule<!-- DESK:START --> this project's own house rule states<!-- DESK:END -->, applied to the whole train/evaluate cycle.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>A clean split date alone still leaks.</strong> Rolling feature/label windows straddling the boundary can carry test-period information into training even when every index technically respects the split.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Purging removes the mechanically computable overlap.</strong> Any training row whose combined feature+label window touches the test interval is dropped — exact, checkable, not eyeballed.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Embargo buffers what purging can't formula-ize.</strong> Real serial correlation runs beyond any window length — embargo is a deliberate, conservative extra margin on top of the mechanical purge.</span></div>
-    <!-- DESK:START --><div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>This project's own split/metrics reporting has no purge/embargo yet.</strong> An honest gap, not a bug — a checkable refinement worth applying to strategies whose features lean on multi-day rolling windows near the split date.</span></div><!-- DESK:END -->
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Passing a purged test is not proof of edge.</strong> It only makes the OOS number honest — it says nothing about costs, economic mechanism, or whether the result clears the multiple-testing chance baseline.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Draw the boundary where information was knowable, not where the row is indexed<!-- DESK:START --> (backtest-artifacts, CONTEXT)<!-- DESK:END -->.</strong><!-- DESK:START --> One desk tool scored 95% of its wins before entry; a vote atlas's honest edge was 0.23× cost once a look-ahead came out.<!-- DESK:END --> A pivot is knowable three bars late, a published rate a day late, and fills and costs leak in ways no purge can see.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Random k-fold is broken for time series.</strong> It can train on day \(i+1\) and test on day \(i\).</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Walk-forward trains only on the past.</strong> Train on \(i \lt T_k\), test on \(T_k\le i \lt T_k+h\), then roll forward<!-- DESK:START -->: the house "no lookahead" rule for the whole cycle<!-- DESK:END -->.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>A clean split date still leaks.</strong> Feature and label windows can cross it.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Purging removes the overlap you can calculate.</strong> Drop any training row whose window touches the test.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>An embargo is an extra margin.</strong> Market memory can outlast any fixed window.</span>
+  </div>
+    <!-- DESK:START --><div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>This project's own split reporting has no purge or embargo yet.</strong> It is a gap worth closing for strategies with multi-day windows near the split date.</span>
+  </div><!-- DESK:END -->
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Passing a purged test does not prove an edge.</strong> Costs, a reason for the effect and multiple testing are separate checks.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Draw the boundary where information was knowable, not where the row is dated<!-- DESK:START --> (backtest-artifacts, CONTEXT)<!-- DESK:END -->.</strong><!-- DESK:START --> One desk tool scored 95% of its wins before entry; a vote atlas's honest edge was 0.23× cost once a look-ahead came out.<!-- DESK:END --> A pivot is known three bars late and a published rate a day late.</span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 06</span></div>
@@ -821,88 +621,55 @@
   <details class="tl-quiz">
     <summary>Q1. Why is random k-fold cross-validation wrong for time series even if you never literally look at a "future" row directly?</summary>
     <div class="tl-answer">
-    Two separate problems compound. First, random fold assignment can place a chronologically later
-    row (day \(i+1\)) into the training set while an earlier row (day \(i\)) sits in the test set —
-    which is literal lookahead: the model evaluated on day \(i\) was fit partly using data from a day
-    that, in a live setting, hadn't happened yet. Second, even rows that don't literally violate
-    ordering are still serially correlated with their neighbors (volatility clustering, regime
-    persistence), so a model can exploit similarity to nearby rows across the fold boundary rather
-    than learning a pattern that would have generalized to genuinely unseen future data. Standard CV
-    assumes rows are exchangeable draws with no such structure; time-ordered financial data violates
-    that assumption by construction, not as an edge case.
-    </div>
+    First, random folds can put day \(i+1\) in training while day \(i\) is in the test. That is lookahead, even if you never notice it. Second, neighbouring days are alike, so a model can score well by recognising days close to the test row. Standard cross-validation assumes rows are unrelated, and daily market data is not.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. How does walk-forward validation directly implement the "no lookahead" rule<!-- DESK:START --> this project follows<!-- DESK:END -->?</summary>
     <div class="tl-answer">
-    Walk-forward validation defines each fold's train set as strictly \(\{i : i < T_k\}\) and test set
-    as strictly \(\{i : T_k \le i < T_k + h\}\), so by construction no training observation is ever
-    chronologically later than any test observation in the same fold. That is exactly the rule
-    "σ/regime/score for window \(i\) use data \(< i\) only," applied not just inside a single feature
-    calculation but to the entire train/evaluate cycle: the model is never fit using information from
-    a time index it hasn't reached yet.
-    </div>
+    In every fold the training set is \(\{i : i \lt T_k\}\) and the test set is \(\{i : T_k \le i \lt T_k + h\}\). No training row is ever later than a test row. So "use only data before \(i\)" holds for the whole train-and-test cycle, not just for one feature.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. What specific problem does "purging" solve that a plain chronological split doesn't?</summary>
     <div class="tl-answer">
-    A plain chronological split only guarantees that a row's own time index respects the train/test
-    boundary — it says nothing about the window a feature or label at that index was computed from. A
-    training row can sit strictly before the test boundary by index, yet have a forward-looking label
-    (e.g. a 5-day-ahead outcome) that was computed using price action that falls inside the test
-    period, or a training row just after the test period can have a backward-looking feature (e.g. a
-    20-day rolling volatility) that reaches back into the test period. Purging removes exactly those
-    rows — any training index whose combined feature-and-label window overlaps the test interval —
-    closing a leak that the split date alone leaves open.
-    </div>
+    A date split checks only the row's own date. It ignores the days its feature and label were built from. A row before the test can have a 5-day label that reaches into it, and a row after the test can have a 20-day feature that reaches back into it. Purging removes every training row whose window overlaps the test.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. In the worked example (n=1,000, w=20, H=5, test = days 500&ndash;599), why are training days 495&ndash;499 purged, and why are days 600&ndash;618 purged separately from the embargo?</summary>
     <div class="tl-answer">
-    Days 495&ndash;499 are purged because their forward-looking labels use a 5-day horizon
-    (\(H=5\)), so a label computed at day \(i\) uses data through day \(i+5\); for \(i \ge 495\),
-    \(i+5 \ge 500\), meaning the label reaches into the test period that starts at day 500 — a
-    backward (label) leak. Days 600&ndash;618 are a separate, forward (feature) leak: day \(i\)'s
-    20-day HV20 window is \([i-19, i]\), which still overlaps the test period (ending day 599) for
-    any \(i\) up to 618 (\(i-19 \le 599\)). Both are mechanical, purge-formula-computable overlaps.
-    The embargo (days 619&ndash;628 in the example) is a separate, additional buffer added on top of
-    that mechanical cutoff — it isn't required by the window-overlap formula at all, it's a
-    deliberate safety margin against serial correlation the formula doesn't explicitly capture.
-    </div>
+    Days 495&ndash;499 have 5-day labels that reach day 500 or later, so they see into the test: a label leak. Days 600&ndash;618 have 20-day features, built from days \(i-19\) to \(i\), that still include day 599 or earlier: a feature leak. Both follow from the window lengths. The embargo (days 619&ndash;628) is not required by that formula. It is an extra margin for correlation the formula misses.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. In the trading scenario (20-day vol feature, split at day 500), what exactly leaks, and in which direction — from test into train, or train into test?</summary>
     <div class="tl-answer">
-    It leaks from the test period backward into training, via the training labels. Day 500's own test
-    feature (built from days 481&ndash;500) isn't the problem — a live model is entitled to use
-    everything through the day it's forecasting. The leak is that training days 495&ndash;499, which
-    sit on the "train" side of the split date, have forward-looking labels that were computed using
-    price action on day 500 and after — i.e., inside the test window. The model was fit, in part,
-    using information about how the test period actually played out, even though every index
-    technically respected the chronological split.
-    </div>
+    It leaks from the test into training, through the labels. Days 495&ndash;499 are on the training side, but their 5-day labels use prices from day 500 and after. Day 500's own feature (days 481&ndash;500) is not a problem, because a live model may use everything up to the day it is forecasting.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q6. Does passing a correctly purged and embargoed walk-forward test prove a strategy has real edge?</summary>
     <div class="tl-answer">
-    No. Purging and embargoing only remove a specific source of contamination from the validation
-    procedure — they make the resulting OOS number honest relative to what a live, strictly
-    forward-moving process would have seen. They say nothing about whether the underlying idea has a
-    plausible economic mechanism, whether the effect survives realistic costs, whether it holds up
-    across many rolled folds rather than one, or whether it clears the multiple-testing chance
-    baseline if many variants were tried. A properly validated null result is still a null result;
-    purging and embargo are necessary correctness conditions for the test, not evidence of edge on
-    their own.
-    </div>
+    No. It only makes the out-of-sample number honest. You still need to know whether the effect has a plausible cause, survives realistic costs, holds across many folds, and beats chance given how many variants you tried. A properly validated null is still a null.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Marcos López de Prado, <em>Advances in Financial Machine Learning</em> (Wiley, 2018) — Chapter 7, "Cross-Validation in Finance," is the original formal treatment of purged and embargoed k-fold CV used throughout this lesson; the same author's Deflated Sharpe Ratio / Probability of Backtest Overfitting work is covered in the Multiple Testing lesson.</li>
-    <li>Robert Pardo, <em>The Evaluation and Optimization of Trading Strategies</em> (Wiley, 2nd ed., 2008) — the standard algorithmic-trading-literature treatment of walk-forward optimization and walk-forward efficiency as an overfitting diagnostic.</li>
-    <li>Marcos López de Prado, "The 10 Reasons Most Machine Learning Funds Fail," <em>Journal of Portfolio Management</em> (2018) — a practitioner-facing summary that includes leakage from non-purged cross-validation among the recurring, avoidable failure modes.</li>
-    <li>Campbell R. Harvey &amp; Yan Liu, "Backtesting," <em>Journal of Portfolio Management</em> (2015) — on haircutting a backtested Sharpe ratio for the number of strategies tried (multiple testing), the complement to the window-level discipline in this lesson.</li>
+    <li>
+    Marcos López de Prado, <em>Advances in Financial Machine Learning</em> (Wiley, 2018): Chapter 7, "Cross-Validation in Finance", is the original treatment of purging and embargoing.
+  </li>
+    <li>
+    Robert Pardo, <em>The Evaluation and Optimization of Trading Strategies</em> (Wiley, 2nd ed., 2008): the standard text on walk-forward testing and walk-forward efficiency.
+  </li>
+    <li>
+    Marcos López de Prado, "The 10 Reasons Most Machine Learning Funds Fail," <em>Journal of Portfolio Management</em> (2018): a short summary for practitioners that lists unpurged cross-validation among the common failures.
+  </li>
+    <li>
+    Campbell R. Harvey &amp; Yan Liu, "Backtesting," <em>Journal of Portfolio Management</em> (2015): how far to mark down a backtested Sharpe ratio for the number of strategies tried.
+  </li>
   </ul>
   </details>
 

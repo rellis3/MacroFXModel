@@ -17,13 +17,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Applied Statistics &amp; Validation · Lesson 1 of 7</div>
   <h1 class="tl-title">Regression Diagnostics: Durbin-Watson, Breusch-Pagan &amp; Jarque-Bera</h1>
-  <p class="tl-dek">A regression's p-value is not a fact about the world — it's a fact about a model of the world, and that model comes with fine print. This lesson derives, from scratch, the three checks that verify the fine print actually holds before you trust the headline number: is the error serially correlated (Durbin-Watson), does its variance change across the sample (Breusch-Pagan), and does it look enough like a bell curve for small-sample inference to be valid (Jarque-Bera).</p>
+  <p class="tl-dek">
+    A regression's p-value comes with fine print. This lesson covers the three checks on that fine print: are the misses sticky (Durbin-Watson), does their size change across the data (Breusch-Pagan), and is their shape close to a bell curve (Jarque-Bera)?
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT<!-- DESK:START --> — formalizes a validation discipline used throughout this project<!-- DESK:END --></span>
-    <span>~28 min read</span>
+    <span>~17 min read</span>
     <span>Prereqs: Correlation &amp; Linear Regression primer</span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -40,14 +41,26 @@
 <div class="tl-tldr">
   <div class="tl-tldr-label">TL;DR</div>
   <ul>
-    <li>A regression's p-value is only valid if its residuals are non-autocorrelated (Durbin-Watson), homoskedastic (Breusch-Pagan), and — in small samples — approximately normal (Jarque-Bera); failing one doesn't make \(\hat\beta\) wrong, it makes the classical standard error wrong.</li>
+    <li>
+    The usual p-value is valid only if the residuals (the misses) are not sticky, have constant spread and, in small samples, are roughly bell-shaped. If a check fails, the slope \(\hat\beta\) may still be fine. The standard error is what goes wrong.
+  </li>
     <!-- DESK:START -->
-    <li>This project's own backtest-build discipline already states this as a rule: <em>"Add residual diagnostics to any regression-based signal: Durbin-Watson (autocorrelation), Jarque-Bera (residual normality), Breusch-Pagan (heteroskedasticity) before trusting its p-value/coefficient. A statistically 'significant' coefficient on a heteroskedastic fit has optimistic standard errors — check before leaning on it."</em> This lesson derives why.</li>
+    <li>
+    This project's rule: run all three checks on any regression-based signal before trusting its p-value or coefficient. A "significant" coefficient can rest on a standard error that is too small.
+  </li>
     <!-- DESK:END -->
-    <li>Durbin-Watson compares squared consecutive-residual changes to total residual variance; \(DW \approx 2\) means no lag-1 autocorrelation, toward 0 means positive autocorrelation, toward 4 means negative.</li>
-    <li>The worked scenario: an FX yield-spread regression shows a p-value of 0.01, but its residuals give \(DW = 0.6\) (implying \(\hat\rho \approx 0.7\)); with ~500 daily observations that corresponds to an effective sample size of only \(n_{eff}\approx 88\), and correcting for that (e.g. Newey-West/HAC standard errors) pushes the "significant" result back toward noise.</li>
-    <li>Passing all three diagnostics only certifies that the in-sample significance claim is honestly computed — it says nothing about out-of-sample durability<!-- DESK:START --> (Lego Principle 5 still applies)<!-- DESK:END -->.</li>
-    <li>How it reached trading: White (1980), Hansen &amp; Hodrick (1980, on forward FX rates) and Newey &amp; West (1987) gave standard errors that survive clustered volatility and overlapping returns — now the default in return-predictability regressions.</li>
+    <li>
+    Durbin-Watson runs from 0 to 4. About 2 means no link between one day's miss and the next. Towards 0 means sticky misses; towards 4 means they alternate.
+  </li>
+    <li>
+    The scenario: a regression shows a p-value of 0.01, but \(DW = 0.6\), so \(\hat\rho \approx 0.7\). Its 500 days carry the evidence of only about 88. Corrected for that, the result is plausibly noise.
+  </li>
+    <li>
+    Passing all three checks means the in-sample p-value is honestly computed. It says nothing about new data<!-- DESK:START --> (Lego Principle 5 still applies)<!-- DESK:END -->.
+  </li>
+    <li>
+    How it reached trading: White (1980), Hansen &amp; Hodrick (1980) and Newey &amp; West (1987) gave standard errors that survive clustered volatility and overlapping returns. Return studies now use them by default.
+  </li>
   </ul>
 </div>
 
@@ -107,121 +120,55 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    Ordinary least squares gives you two different kinds of output, and it is
-    easy to conflate them. The first is the <strong>point estimate</strong> —
-    the fitted slope \(\hat\beta\), the number that says "for a one-unit move
-    in X, Y tends to move this much." The second is an <strong>inference
-    claim</strong> built on top of that estimate — a standard error, a
-    t-statistic, a p-value, a confidence interval — the number that says "and
-    here's how sure we should be that this isn't zero." The Correlation &amp;
-    Linear Regression primer derived the first kind in full: \(\hat\beta =
-    \mathrm{Cov}(X,Y)/\mathrm{Var}(X)\), obtained purely by minimizing the sum
-    of squared residuals, with no assumption about the residuals' distribution
-    required anywhere in that derivation. That's worth sitting with, because
-    it means the point estimate is fairly robust — it doesn't know or care
-    whether its own residuals are well-behaved.
+    A regression gives you two kinds of output. The first is the <strong>point estimate</strong>: the slope \(\hat\beta\), which says how much Y tends to move when X moves by one unit. It comes from making the squared misses as small as possible, \(\hat\beta = \mathrm{Cov}(X,Y)/\mathrm{Var}(X)\), and it needs no assumption about how those misses behave.
   </p>
   <p>
-    The second kind of output is not robust in the same way. The textbook
-    formula for a regression's standard error — the one every stats package
-    prints next to \(\hat\beta\) without comment — is derived under a specific
-    set of assumptions about the error term \(\epsilon\): that it has constant
-    variance across every observation (<strong>homoskedasticity</strong>),
-    that it is uncorrelated with itself across observations (<strong>no
-    autocorrelation</strong>), and — for small samples specifically, where the
-    Central Limit Theorem hasn't yet had enough observations to kick in — that
-    it is approximately <strong>normally distributed</strong>. Those three
-    assumptions are exactly what let the classical formula translate "how
-    spread out are the residuals" into "how uncertain am I about
-    \(\hat\beta\)." When any of the three assumptions is badly violated, that
-    translation breaks, and the standard error the software prints is simply
-    the wrong number for the true sampling uncertainty in \(\hat\beta\) — most
-    often too small, which makes a t-statistic look bigger and a p-value look
-    smaller than the evidence actually supports. The point estimate
-    \(\hat\beta\) can still be a perfectly reasonable guess at the slope while
-    the significance claim built on top of it is fiction.
+    The second is the <strong>inference</strong>: the standard error, t-statistic and p-value, which say how sure you should be that the slope isn't zero. This part does make assumptions about the misses. They must have the same spread everywhere (<strong>homoskedasticity</strong>). They must not predict each other (<strong>no autocorrelation</strong>). In small samples they must also be roughly <strong>normally distributed</strong>. Break one badly and the standard error your software prints is wrong, most often too small. The t-statistic then looks too big and the p-value too good.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Picture guessing someone's height from their shoe size — that guess itself doesn't care whether your data was collected cleanly. But saying "and I'm 99% sure about this guess" is a completely separate claim, and that confidence claim only holds up if your measurements followed certain rules — no repeated measurements of the same shoe pretending to be different people, no wildly different measuring tools for big feet versus small feet. The guess can be fine even when the confidence claim built on top of it is fake.</p>
+    <p>
+    You guess someone's height from their shoe size. The guess can be fine. But "I'm 99% sure" is a separate claim. It holds only if you measured fairly: no measuring the same shoe twice and calling it two people, and no sloppier ruler for big feet than for small ones. A good guess can come with fake confidence.
+  </p>
   </div>
 
-  <!-- DESK:START --><p>
-    This is precisely the gap this project's own build discipline calls out by
-    name. Its backtest-build-discipline section states
-    plainly: <em>"Add residual diagnostics to any regression-based signal:
-    Durbin-Watson (autocorrelation), Jarque-Bera (residual normality),
-    Breusch-Pagan (heteroskedasticity) before trusting its p-value/coefficient.
-    A statistically 'significant' coefficient on a heteroskedastic fit has
-    optimistic standard errors — check before leaning on it."</em> That rule
-    is stated in prose, as something to <em>do</em>. This lesson is where it
-    gets derived — what each of the three tests is actually checking, why a
-    failure specifically inflates apparent significance rather than just
-    "being bad in general," and what the fix looks like once a test flags a
-    problem.
-  </p><!-- DESK:END -->
+  <!-- DESK:START --><!-- DESK:END -->
 
   <div class="tl-box intuition">
     <div class="tl-icon-badge blue">💡</div>
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>All three tests are asking the same underlying question about the leftovers</h3>
     <p>
-      A regression's residuals — \(e_i = y_i - \hat y_i\), the part of \(Y\)
-      the fitted line doesn't explain — are supposed to look like structureless
-      noise. Not "small," necessarily, just <em>patternless</em>: no
-      systematic wave through time, no systematic fanning-out as the fitted
-      value gets larger, no lopsided pile-up of extreme values on one side.
-      If the residuals show a pattern, that pattern is information the model
-      failed to capture — and worse, that leftover information corrupts the
-      one part of OLS that assumed there'd be nothing left to find.
-    </p>
+    A residual is \(e_i = y_i - \hat y_i\), the part of \(Y\) the line does not explain. Residuals need not be small, but they should have <em>no pattern</em>. Any pattern is information the model missed, and it upsets the standard error. Each test looks for one kind.
+  </p>
     <p>
-      <strong>Durbin-Watson</strong> asks: does today's residual predict
-      tomorrow's? Line the residuals up in time order and check whether
-      consecutive ones tend to sit close together (both positive in a
-      stretch, then both negative in a stretch — a slow wave) rather than
-      bouncing around independently. If they do, the model's errors are
-      "sticky" — whatever caused today's miss is still partly causing
-      tomorrow's.
-    </p>
+    <strong>Durbin-Watson: are the misses sticky?</strong> Put the residuals in time order. If several positive ones are followed by several negative ones, in a slow wave, then today's miss helps predict tomorrow's.
+  </p>
     <p>
-      <strong>Breusch-Pagan</strong> asks: does the <em>size</em> of the
-      typical residual depend on where you are in the data? Plot the
-      residuals against the fitted values (or against the predictors
-      directly) and check whether they stay in a uniform band or visibly
-      fan out — small and tight for some values of X, wide and scattered for
-      others. If the spread isn't constant, treating one single number as
-      "the" standard error for the whole sample is averaging over
-      observations that don't actually share the same amount of noise.
-    </p>
+    <strong>Breusch-Pagan: do the misses fan out?</strong> Plot the residuals against the fitted values. If they are tight in one part and widely scattered in another, one standard error cannot describe the whole sample. Uneven spread is called heteroskedasticity.
+  </p>
     <p>
-      <strong>Jarque-Bera</strong> asks: aside from spread and stickiness,
-      does the overall <em>shape</em> of the residual distribution look
-      normal — symmetric, without an unusually heavy tail on one side? This
-      matters most in small samples, where the formulas for the t-statistic
-      and its p-value lean on the residuals being approximately normal to be
-      exactly right; with enough data the Central Limit Theorem bails you out
-      regardless, but "enough data" is doing real work in that sentence and a
-      trading dataset's usable, non-overlapping sample is often smaller than
-      it looks.
-    </p>
-    <p>
-      All three are really the same diagnostic act performed on three
-      different axes of the same object — the residual series — because all
-      three are checking the same underlying promise: that what's left over
-      after fitting the line really is noise, and not a second signal the
-      inference machinery is silently mistaking for confidence.
-    </p>
+    <strong>Jarque-Bera: are the misses lopsided or fat-tailed?</strong> This matters most in small samples. With plenty of data, averaging smooths odd shapes away (the Central Limit Theorem). But a trading sample often holds fewer independent rows than it seems to.
+  </p>
+    
   </div>
 
   <div class="tl-origin">
   <div class="tl-origin-label">How it reached trading</div>
   <h3>A t-statistic of 3 that isn't</h3>
-  <div class="tl-origin-who">Robust standard errors · White, 1980; Hansen &amp; Hodrick, 1980; Newey &amp; West, 1987 — standard in return-predictability work</div>
-  <p>Regress next month's return on a signal and the textbook standard errors assume errors that are independent with constant variance. Financial returns violate both: volatility clusters, and when the forecast horizon is longer than the sampling interval — a 3-month return measured every month — consecutive errors overlap and are strongly correlated. The t-statistic then overstates the evidence, sometimes by a lot.</p>
-  <p>The fixes came from econometrics around 1980 and went straight into finance. Halbert White (1980) gave standard errors robust to changing variance. Lars Hansen and Robert Hodrick (1980), testing whether forward exchange rates predict future spot rates, built standard errors for overlapping forecast horizons; Whitney Newey and Kenneth West (1987) gave a general version robust to both problems. Newey-West standard errors became standard in return-predictability and factor regressions.</p>
-  <p>On a desk today, residual checks — autocorrelation, heteroskedasticity, a few dominant outliers — come before any regression-based edge is believed, and the p-value reported is the robust one, not the default.</p>
+  <div class="tl-origin-who">
+    Robust standard errors · White, 1980; Hansen &amp; Hodrick, 1980; Newey &amp; West, 1987 · standard in return-predictability work
+  </div>
+  <p>
+    The textbook standard errors assume independent errors with constant variance. Financial returns break both. Volatility comes in clusters. And if you measure a 3-month return every month, neighbouring returns overlap, so their errors are strongly correlated. The t-statistic then overstates the evidence, sometimes by a lot.
+  </p>
+  <p>
+    The fixes came from econometrics. Halbert White (1980) handled changing variance. Lars Hansen and Robert Hodrick (1980), testing whether forward exchange rates predict future spot rates, handled overlapping horizons. Whitney Newey and Kenneth West (1987) gave a general version for both problems, and it became standard in return and factor regressions.
+  </p>
+  <p>
+    On a desk today, residual checks come before anyone believes a regression-based edge, and the p-value reported is the robust one.
+  </p>
   <div class="tl-role">
     <div class="tl-role-stages">
       <span class="tl-role-stage">Data</span><span class="tl-role-stage on">Model</span><span class="tl-role-stage">Signal</span><span class="tl-role-stage on">Test</span><span class="tl-role-stage">Size &amp; risk</span><span class="tl-role-stage">Execute</span>
@@ -257,141 +204,30 @@
     </div>
   </div>
   <p>
-    Each test below follows the same shape: state what "well-behaved" would
-    look like, build a statistic that measures the departure from that, and
-    say what a bad value implies about the p-value you were about to trust.
+    The build-up above covers the first test in full. The other two follow the same pattern: say what well-behaved residuals look like, then measure how far yours are from that.
   </p>
 
-  <div class="tl-icard-grid">
-    <div class="tl-icard">
-      <div class="tl-icon-badge blue">📈</div>
-      <h4>Durbin-Watson</h4>
-      <p>Does today's residual predict tomorrow's? Catches serial correlation — "sticky" errors.</p>
-    </div>
-    <div class="tl-icard">
-      <div class="tl-icon-badge amber">🔀</div>
-      <h4>Breusch-Pagan</h4>
-      <p>Does the size of the typical residual depend on where you are in the data? Catches a fanning variance.</p>
-    </div>
-    <div class="tl-icard">
-      <div class="tl-icon-badge purple">📊</div>
-      <h4>Jarque-Bera</h4>
-      <p>Does the residual distribution's overall shape look normal? Matters most in small samples.</p>
-    </div>
-  </div>
-
-  <p><strong>1. Durbin-Watson — testing for autocorrelation.</strong> Take the
-  residuals from a fitted regression, in their natural time order,
-  \(e_1, e_2, \dots, e_n\). The Durbin-Watson statistic compares the size of
-  the changes between consecutive residuals to the size of the residuals
-  themselves:</p>
-  <div class="tl-math">\[ DW = \frac{\sum_{t=2}^{n}(e_t - e_{t-1})^2}{\sum_{t=1}^{n} e_t^2} \]</div>
-
-  <div class="tl-formula-parts">
-    <div class="tl-fp blue">
-      <div class="tl-fp-term">Σ(eₜ−eₜ₋₁)²</div>
-      <div class="tl-fp-name">Consecutive-change sum</div>
-      <div class="tl-fp-desc">How much residuals move step to step</div>
-    </div>
-    <div class="tl-fp green">
-      <div class="tl-fp-term">Σeₜ²</div>
-      <div class="tl-fp-name">Total residual variance</div>
-      <div class="tl-fp-desc">The overall spread of the residuals</div>
-    </div>
-    <div class="tl-fp purple">
-      <div class="tl-fp-term">DW</div>
-      <div class="tl-fp-name">The ratio</div>
-      <div class="tl-fp-desc">≈2 no autocorrelation, →0 positive, →4 negative</div>
-    </div>
-  </div>
-
   <p>
-    To see why this measures autocorrelation, consider the two extremes.
-    If consecutive residuals are <em>independent</em> — no relationship
-    between \(e_t\) and \(e_{t-1}\) — then on average \((e_t - e_{t-1})^2 =
-    e_t^2 - 2 e_t e_{t-1} + e_{t-1}^2\), and the cross term \(e_t e_{t-1}\)
-    averages to roughly zero because there's no systematic tendency for
-    \(e_t\) and \(e_{t-1}\) to share a sign. That leaves the numerator
-    averaging to about \(2\sum e_t^2\) (each residual contributing to two
-    consecutive squared-difference terms), which makes \(DW \approx 2\) — the
-    textbook "no autocorrelation" benchmark. Now suppose residuals are
-    <strong>positively autocorrelated</strong> — a positive residual tends to
-    be followed by another positive one, a negative by another negative (the
-    wavy, sticky pattern from the intuition section). Then \(e_t\) and
-    \(e_{t-1}\) tend to share a sign, so the cross term \(e_t e_{t-1}\) is
-    usually positive, which makes \((e_t - e_{t-1})^2\) smaller on average
-    than it would be under independence (consecutive values are closer
-    together) — pushing \(DW\) below 2, toward 0 in the extreme case of
-    residuals that barely change from one period to the next. The mirror
-    case, <strong>negative autocorrelation</strong> (residuals that
-    alternate sign, overcorrecting each period), pushes \(e_t e_{t-1}\)
-    negative, inflates \((e_t-e_{t-1})^2\), and pushes \(DW\) above 2, toward
-    its upper bound of 4.
+    <strong>1. Durbin-Watson: autocorrelation.</strong> Autocorrelation means a series is correlated with its own past. The statistic compares how much the residuals change from one day to the next with how big they are overall.
   </p>
-  <div class="tl-math">\[ DW \approx 2(1-\hat\rho), \qquad \hat\rho = \text{lag-1 autocorrelation of the residuals} \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c3"><code>ρ̂</code><span>estimated lag-1 autocorrelation of the residuals</span></div>
-    <div class="tl-eq-chip c4"><code>DW</code><span>≈2 at ρ̂=0, →0 as ρ̂→1, →4 as ρ̂→−1</span></div>
-  </div>
+
   <p>
-    That approximation makes the whole scale readable at a glance: \(\hat\rho
-    \approx 0\) (no autocorrelation) gives \(DW \approx 2\); \(\hat\rho
-    \approx 1\) (residuals barely distinguishable period to period) gives
-    \(DW \approx 0\); \(\hat\rho \approx -1\) (residuals alternate almost
-    perfectly) gives \(DW \approx 4\). \(DW\) always falls in the range
-    \([0, 4]\) by construction, and in practice, a value comfortably near 2
-    (commonly, roughly 1.5–2.5, though exact critical values depend on sample
-    size and the number of predictors and are read off a Durbin-Watson
-    table) is treated as consistent with no meaningful autocorrelation.
+    If neighbouring residuals are <em>independent</em>, the cross term averages to about zero and \(DW \approx 2\). If they are <strong>positively autocorrelated</strong>, a positive miss tends to follow a positive one. Day-to-day changes are then small and \(DW\) falls towards 0. If they are <strong>negatively autocorrelated</strong>, misses flip sign, the changes are large and \(DW\) rises towards 4.
+  </p>
+
+  <p>
+    Because \(DW \approx 2(1-\hat\rho)\), you can read the stickiness straight off: a \(\hat\rho\) of 0 gives 2, a \(\hat\rho\) near 1 gives 0, and near −1 gives 4. In practice roughly 1.5–2.5 is treated as fine. The exact cut-offs depend on the sample size and the number of predictors, and come from a Durbin-Watson table.
+  </p>
+
+  <p>
+    <strong>Why sticky misses make the p-value look too good.</strong> The usual formula treats all \(n\) rows as separate pieces of evidence. Sticky rows mostly repeat each other, so the true number, the "effective sample size" \(n_{eff}\), is smaller. The formula still uses \(n\). That makes the standard error too small, the t-statistic too large and the p-value too low. The Multiple Testing lesson covers a related trap: there you run more tests than you admit to, while here you have less evidence than you think.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Imagine grading how "sticky" a series of misses is — if you overshoot a dart throw today, are you likely to overshoot again tomorrow? Durbin-Watson checks exactly that, by comparing how much the misses change from one throw to the next against how big the misses are overall. Big jumpy changes between throws means the misses are independent (DW near 2); throws that barely change from one to the next means whatever's throwing you off today is still throwing you off tomorrow (DW near 0).</p>
-  </div>
-
-  <p>
-    <strong>Why does positive autocorrelation specifically make the p-value
-    look too good?</strong> The classical standard-error formula for
-    \(\hat\beta\) assumes each residual is a fresh, independent draw of
-    information — \(n\) observations means \(n\) independent pieces of
-    evidence about the relationship, and more independent evidence means a
-    tighter, more confident standard error. When residuals are positively
-    autocorrelated, consecutive observations are substantially re-stating the
-    same information rather than each contributing something new — the true
-    number of <em>independent</em> pieces of evidence in the sample (the
-    "effective sample size") is smaller than the raw row count \(n\). The
-    classical formula, however, still divides by the raw \(n\), so it reports
-    a standard error calibrated to more independent information than the
-    sample actually contains. A standard error that's too small makes the
-    t-statistic (\(\hat\beta\) divided by that standard error) too large,
-    which makes the p-value look smaller — more significant — than the true,
-    effective amount of independent evidence justifies. This is the same
-    underlying failure mode the Multiple Testing lesson in this Theory Lab
-    warns about from the opposite direction: that lesson shows how testing
-    many independent slices inflates the chance of a false positive by
-    <em>overcounting how many genuinely separate chances you gave the null
-    hypothesis to fail</em>; positive residual autocorrelation inflates
-    significance by the mirror mechanism — <em>undercounting</em> how few
-    genuinely separate, independent observations actually back a single
-    test. Both errors are a mismatch between the sample size a p-value
-    formula assumes and the amount of independent information the data
-    actually contains.
+    <p>
+    Ask one person the same question 500 times and you don't have 500 opinions. You have one opinion, repeated. Sticky days are like that: the formula counts 500 pieces of evidence, but most of them are echoes of the day before.
   </p>
-
-  <div class="tl-solid blue">
-    <strong>The key distinction:</strong> a diagnostic failure means the
-    classical standard error is wrong — it does not mean \(\hat\beta\) itself
-    is meaningless. The point estimate is derived purely from minimizing
-    squared residuals and doesn't assume anything about their serial
-    structure, variance pattern, or shape. What breaks is specifically the
-    machinery that translates "spread of residuals" into "confidence about
-    \(\hat\beta\)."
-  </div>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>If you ask the same person the same question 500 times in a row, you don't really have 500 independent opinions — you have one opinion, repeated 500 times, dressed up to look like a big survey. Sticky, autocorrelated residuals are like that: the statistics formula thinks it has hundreds of independent pieces of evidence, but really it has far fewer genuinely separate ones, because consecutive days are largely echoing the same underlying miss rather than each telling you something new.</p>
   </div>
 
   <div class="tl-symbols">
@@ -409,118 +245,50 @@
     </table>
   </div>
 
-  <p><strong>2. Breusch-Pagan — testing for heteroskedasticity.</strong> The
-  classical standard-error formula also assumes the residual variance,
-  \(\mathrm{Var}(\epsilon_i)\), is the same constant number for every
-  observation \(i\) — homoskedasticity. Breusch-Pagan tests this with a
-  deliberately simple, almost sly, trick: if the residual variance depends on
-  \(X\), then the <em>squared</em> residuals themselves — which are, on
-  average, an estimate of that variance at each point — should show a
-  detectable relationship with \(X\). So the test:</p>
+  <p>
+    <strong>2. Breusch-Pagan: heteroskedasticity.</strong> The usual formula assumes the misses have the same variance everywhere. A <em>squared</em> residual is a rough estimate of the variance at that point. So if the variance depends on \(X\), then \(X\) should help predict the squared residuals. The test:
+  </p>
   <ol>
-    <li>Fits the original regression \(Y = \hat\alpha + \hat\beta X + e\) and keeps the residuals \(e_i\).</li>
-    <li>Runs a brand-new, second ("auxiliary") regression: the <em>squared</em> residuals \(e_i^2\) as the dependent variable, regressed on the same predictor(s) \(X_i\) used in the original model.</li>
-    <li>Takes that auxiliary regression's \(R^2_{aux}\) and forms the test statistic \(LM = n \cdot R^2_{aux}\), which under the null hypothesis of homoskedasticity follows a \(\chi^2\) distribution with degrees of freedom equal to the number of predictors in the auxiliary regression.</li>
+    <li>
+    Fit the original regression \(Y = \hat\alpha + \hat\beta X + e\) and keep the residuals \(e_i\).
+  </li>
+    <li>
+    Run a second ("auxiliary") regression of the <em>squared</em> residuals \(e_i^2\) on the same \(X_i\).
+  </li>
+    <li>
+    Take its \(R^2_{aux}\), the share of \(e_i^2\) that \(X\) explains, and multiply by \(n\) to get \(LM\). If the spread really is constant (\(H_0\)), \(LM\) follows a \(\chi^2\) distribution with \(k\) degrees of freedom, where \(k\) is the number of predictors.
+  </li>
   </ol>
   <div class="tl-math">\[ e_i^2 = \gamma_0 + \gamma_1 X_i + v_i \qquad LM = n \cdot R^2_{aux} \ \sim\ \chi^2_{k} \text{ under } H_0 \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>eᵢ²</code><span>squared residuals — the auxiliary regression's dependent variable</span></div>
-    <div class="tl-eq-chip c2"><code>R²_aux</code><span>how much of eᵢ² the predictors X can explain</span></div>
-    <div class="tl-eq-chip c4"><code>LM</code><span>n·R²_aux, tested against χ² — large means heteroskedastic</span></div>
-  </div>
+  
   <p>
-    The logic is exactly the same OLS machinery from the primer, just pointed
-    at a different dependent variable. If the true residual variance is
-    constant, there is nothing for \(X\) to predict about \(e_i^2\) beyond
-    chance — the auxiliary regression's \(R^2_{aux}\) should be small, and
-    \(LM\) small and unremarkable against the \(\chi^2\) benchmark. If the
-    residual variance genuinely grows (or shrinks) as \(X\) changes — the
-    classic "fan" shape, common in return series where volatility itself
-    varies with the level of some driver — then \(X\) has real, systematic
-    power to predict \(e_i^2\), \(R^2_{aux}\) comes out larger than chance
-    alone would produce, and a large \(LM\) rejects the homoskedasticity
-    null. A significant Breusch-Pagan result means the single "one standard
-    error fits all observations" number the classical formula reports is
-    wrong in the same direction as before — it understates the true
-    uncertainty in the regions of \(X\) where variance is actually largest,
-    again making the coefficient look more precisely estimated, and its
-    p-value more impressive, than it should.
+    If the spread is constant, \(X\) has nothing to predict, so \(R^2_{aux}\) and \(LM\) stay small. If the spread grows with \(X\), the "fan" shape, \(LM\) is large and the test rejects constant variance. Then one standard error does not fit all the data. It usually understates the uncertainty where the spread is widest, and the p-value again looks better than it should.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Imagine a bathroom scale that's usually accurate to within an ounce for light objects but wobbles by a whole pound for heavy ones — a single "margin of error" sticker slapped on the scale would be misleading for at least some of what you weigh on it. Breusch-Pagan checks for exactly that: whether a model's typical error size actually depends on where you are in the data, which would make reporting one single standard error for every prediction the same kind of misleading sticker.</p>
+    <p>
+    A bathroom scale is accurate to an ounce for light things but wobbles by a pound for heavy ones. One "margin of error" sticker on that scale would mislead you for some of what you weigh. Breusch-Pagan checks whether your model has the same problem.
+  </p>
   </div>
 
-  <p><strong>3. Jarque-Bera — testing for residual normality.</strong> This
-  test asks a different kind of question: not about serial structure or
-  variance, but about the overall <em>shape</em> of the residual
-  distribution. It combines two moments beyond mean and variance — skewness
-  and kurtosis — into a single statistic:</p>
+  <p>
+    <strong>3. Jarque-Bera: normality.</strong> This test looks at the overall <em>shape</em> of the residuals. It combines two measures, skewness and kurtosis:
+  </p>
   <div class="tl-math">\[ JB = \frac{n}{6}\left(S^2 + \frac{K^2}{4}\right) \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>S</code><span>sample skewness — asymmetry, 0 if symmetric</span></div>
-    <div class="tl-eq-chip c2"><code>K</code><span>sample excess kurtosis — fatter tails than normal if positive</span></div>
-    <div class="tl-eq-chip c4"><code>JB</code><span>tested against χ²₂ — large means non-normal</span></div>
-  </div>
+  
   <p>
-    \(S\) is sample skewness (a measure of lopsidedness — a long tail
-    stretching out to one side of the mean while the bulk of the mass sits on
-    the other), and \(K\) is sample <em>excess</em> kurtosis (how much fatter
-    the tails are than a normal distribution's, with the normal itself
-    defined as 0 on this "excess" scale). A perfectly normal distribution has
-    \(S = 0\) and \(K = 0\), so under the null hypothesis of normality,
-    \(JB\) should be small; large residual skew or excess kurtosis, or both,
-    pushes \(JB\) up, and the statistic is compared against a \(\chi^2_2\)
-    distribution to get a p-value for "these residuals are consistent with
-    being drawn from a normal distribution."
+    \(S\) is the sample skewness, or lopsidedness. Positive means a longer right tail, negative a longer <em>left</em> tail, which is the side that hurts a strategy most. \(K\) is the <em>excess</em> kurtosis, which says how fat the tails are. It is kurtosis minus 3, so a normal curve scores 0. For normal residuals both are near zero and \(JB\) is small. A large \(JB\), judged against a \(\chi^2_2\) distribution, says the shape is not normal.<!-- DESK:START --> Both ingredients are already built, tested and in production in this project, where they describe a strategy's raw returns.<!-- DESK:END -->
   </p>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Jarque-Bera checks whether the shape of the leftover errors looks like a normal, symmetric bell curve, or whether it's lopsided (a long tail stretching one direction) or has surprisingly many extreme outliers. Why care about the shape specifically? Because with a small dataset, the usual "trust the confidence interval" math secretly assumes a bell-curve shape to be exactly right — if the shape is off and the sample is small, that borrowed trust hasn't been earned yet.</p>
-  </div>
-
   <p>
-    Both ingredient statistics are standard<!-- DESK:START -->, and already built, tested, and in production
-    in this project<!-- DESK:END --> — a sample-skewness function
-    (Fisher-Pearson sample skewness; positive means a longer right tail,
-    negative a fatter <em>left</em> tail — the direction that matters most
-    for a strategy's downside) and an excess-kurtosis function (kurtosis
-    minus 3, so a normal distribution reads exactly 0 and any positive value
-    means fatter-than-normal tails). Jarque-Bera is nothing more than those
-    same two quantities, computed on a regression's <em>residuals</em>
-    specifically, squared, weighted, and summed into one number with a known
-    reference distribution to test against<!-- DESK:START --> — the identical building blocks
-    this project already uses to describe a strategy's raw return distribution
-    repurposed to describe a regression's leftover error instead of a
-    strategy's P&amp;L<!-- DESK:END -->.
-  </p>
-  <p>
-    <strong>Why does this matter more in small samples?</strong> The classical
-    t-test and its p-value for \(\hat\beta\) are exact when the underlying
-    errors are normally distributed, and are otherwise justified only
-    asymptotically — by the Central Limit Theorem, which says that as sample
-    size grows, the sampling distribution of \(\hat\beta\) itself approaches
-    normality <em>regardless</em> of the residuals' own shape, because
-    \(\hat\beta\) is built from a sum (a weighted average) of many
-    observations. With enough data, non-normal residuals stop mattering much
-    for inference on \(\hat\beta\), because the averaging in the CLT smooths
-    the irregularity away. With a small sample — few, non-overlapping trading
-    periods<!-- DESK:START --> being the common case in this project, since resampling to a
-    signal's true release frequency, per this project's own backtest-build-discipline
-    guidance, often
-    leaves far fewer independent rows than the raw daily bar count suggests<!-- DESK:END --> —
-    that averaging hasn't had enough terms to do its smoothing work yet, so a
-    skewed or fat-tailed residual distribution translates more directly into
-    a distorted t-statistic and an unreliable p-value. Jarque-Bera is the
-    check for exactly that failure mode: it doesn't matter as much once \(n\)
-    is large, but it can matter a great deal when it's small — which is
-    precisely when a "significant" result is most tempting to over-trust.
+    <strong>Why this matters more in small samples.</strong> With normal errors, the usual t-test is exact at any size. Without them it relies on the Central Limit Theorem: \(\hat\beta\) is a weighted average of many observations, and averages become bell-shaped as \(n\) grows, whatever the shape of the parts. A small sample has not averaged enough, so lopsided or fat-tailed residuals distort the t-statistic and p-value.<!-- DESK:START --> Small samples are the common case in this project, because resampling to a signal's true release frequency leaves far fewer independent rows than the daily bar count suggests.<!-- DESK:END -->
   </p>
 
   <div class="tl-chart">
-    <div class="tl-chart-label">What "bad" looks like for each of the three diagnostics</div>
+    <div class="tl-chart-label">
+    What "bad" looks like for each of the three checks
+  </div>
     <svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three side-by-side panels: a residuals-vs-time plot with a wavy serially-correlated pattern failing Durbin-Watson, a residuals-vs-fitted plot with a fan shape failing Breusch-Pagan, and a skewed residual histogram failing Jarque-Bera">
       <!-- Panel 1: Durbin-Watson failure — wavy residuals vs time -->
       <g>
@@ -577,10 +345,12 @@
         <rect x="182" y="219" width="10" height="11" style="fill:var(--red)"></rect>
         <text x="110" y="255" fill="var(--text3)" font-size="11" text-anchor="middle">residual value →</text>
         <text x="110" y="20" fill="var(--text2)" font-size="11.5" text-anchor="middle" font-weight="600">Fails Jarque-Bera</text>
-        <text x="110" y="272" fill="var(--text3)" font-size="10" text-anchor="middle">histogram — right-skewed, with a fat outlying left tail</text>
+        <text x="110" y="272" fill="var(--text3)" font-size="10" text-anchor="middle">histogram — right-skewed, with a stray far-out bar</text>
       </g>
     </svg>
-    <div class="tl-chart-caption">Illustrative shapes, not fitted data. Left: residuals plotted against time show a slow wave — positive runs followed by negative runs — the signature Durbin-Watson catches. Middle: residual spread visibly widens as the fitted value increases — the "fan" Breusch-Pagan's squared-residuals-on-X regression detects. Right: the residual histogram piles up on one side with a lone bar (red) stretched out as a fat tail — the asymmetry and excess mass Jarque-Bera's skewness/kurtosis combination flags.</div>
+    <div class="tl-chart-caption">
+    Illustrative shapes, not fitted data. Left: a slow wave of positive then negative residuals, which Durbin-Watson catches. Middle: the spread widens as the fitted value rises, the fan that Breusch-Pagan catches. Right: most residuals pile up on the left, with a long tail to the right and a stray red bar at the far end. Jarque-Bera catches both the lopsidedness and the fat tail.
+  </div>
   </div>
 
   <div class="tl-box scenario">
@@ -592,55 +362,15 @@
       <div class="tl-predict-reveal"><p><strong>About 88.</strong> \(DW \approx 2(1-\hat\rho)\) gives \(\hat\rho \approx 0.7\), and \(n_{eff} \approx 500 \times (1-0.7)/(1+0.7) = 500 \times 0.3/1.7 \approx 88\). The classical standard error is computed as if all 500 days were independent, so it is far too small. Try \(DW = 1.0\): \(\hat\rho = 0.5\) and \(n_{eff} \approx 167\), still only a third of the rows.</p></div>
     </div>
     <p>
-      A researcher regresses next-day FX returns for a currency pair on a
-      yield-spread signal — the idea being that a widening rate differential
-      should predict tomorrow's direction. Running the regression on two
-      years of daily data produces a coefficient with a p-value of 0.01: by
-      the conventional 5% threshold, a strikingly significant result, the
-      kind of number that gets an idea greenlit for further development
-      without a second look.
-    </p>
+    A researcher regresses next-day FX returns for a currency pair on a yield-spread signal. The idea is that a widening rate gap should predict tomorrow's direction. Two years of daily data give a p-value of 0.01. By the usual 5% bar that is striking, the kind of number that gets an idea approved without a second look.
+  </p>
     <p>
-      Before trusting it, the researcher checks the residual diagnostics<!-- DESK:START -->, as
-      the house rule requires<!-- DESK:END -->. Durbin-Watson comes back at \(DW = 0.6\) — far
-      below the "no autocorrelation" benchmark of 2, squarely in
-      strongly-positive-autocorrelation territory. Using the approximation
-      \(DW \approx 2(1-\hat\rho)\), that implies \(\hat\rho \approx 0.7\): a
-      given day's residual is strongly predictive of the next day's residual,
-      which makes sense here — a yield-spread signal changes slowly from day
-      to day, so a persistent pricing error against it (the model
-      consistently over- or under-predicting for a stretch) is exactly the
-      kind of slow-moving mis-specification this test is built to catch.
-    </p>
+    First the researcher checks the residuals<!-- DESK:START -->, as the house rule requires<!-- DESK:END -->. Durbin-Watson is 0.6, far below 2. From \(DW \approx 2(1-\hat\rho)\), \(\hat\rho \approx 0.7\): today's miss strongly predicts tomorrow's. That fits a yield-spread signal, which changes slowly, so the model can be wrong in the same direction for days.
+  </p>
     <p>
-      What that means concretely: with roughly 500 trading days in the
-      sample and \(\hat\rho \approx 0.7\), the residuals are behaving less
-      like 500 independent observations and more like a much smaller number
-      of effectively independent "blocks" of correlated days. A standard
-      rule-of-thumb adjustment for the effective sample size under AR(1)-type
-      autocorrelation is \(n_{eff} \approx n \cdot \frac{1-\hat\rho}{1+\hat\rho}\)
-      — here, \(n_{eff} \approx 500 \times \frac{0.3}{1.7} \approx 88\). The
-      regression's classical standard error was computed as though it had
-      500 independent observations backing it; the honest number is closer to
-      what 88 independent observations would support. Recomputing the
-      t-statistic and p-value off that much smaller effective sample size —
-      or, more directly, using Newey-West heteroskedasticity-and-autocorrelation-consistent
-      (HAC) standard errors, which correct for exactly this — the p-value is
-      nowhere near 0.01 once corrected; it's plausibly back in "not
-      distinguishable from noise" territory. The point estimate \(\hat\beta\)
-      itself hasn't changed and might still be a reasonable read on the
-      relationship's direction and rough size — but the confidence the raw
-      p-value implied was manufactured by the autocorrelation, not earned by
-      the data.
-    </p>
-    <!-- DESK:START --><p>
-      This is exactly the trap this project's own "add residual
-      diagnostics... before trusting its p-value/coefficient" rule exists to
-      prevent — not as an abstract statistical nicety, but as the specific
-      mechanism by which a signal with a genuinely unremarkable relationship
-      can produce an impressive-looking p-value purely from serially sticky
-      errors, and get mistaken for a discovery.
-    </p><!-- DESK:END -->
+    With 500 days and \(\hat\rho \approx 0.7\), the rule of thumb gives \(n_{eff} \approx n \cdot \frac{1-\hat\rho}{1+\hat\rho} \approx 500 \times \frac{0.3}{1.7} \approx 88\). The usual standard error counted 500 independent days; the evidence is closer to 88. The better fix is Newey-West standard errors, also called HAC (heteroskedasticity-and-autocorrelation-consistent), which correct for this directly. Once corrected, the p-value is nowhere near 0.01 and is plausibly back to noise. The slope \(\hat\beta\) has not changed and may still be a fair read of direction and rough size. Only the confidence was false.
+  </p>
+    <!-- DESK:START --><!-- DESK:END -->
   </div>
 
   <div class="tl-fade">
@@ -669,45 +399,13 @@
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-    <strong>As a pre-trust gate, not a post-mortem.</strong> The standard
-    workflow is: fit the regression, then before quoting the p-value or
-    coefficient to anyone (including yourself, in a design doc), run all
-    three residual checks. A clean pass on all three is what makes the
-    classical p-value trustworthy at face value; a failure on any one doesn't
-    necessarily kill the finding, but it does mean the reported significance
-    needs a correction or a different inference method before it's used to
-    make a decision.
+    <strong>Check before you quote.</strong> Fit the regression, run all three checks, and only then quote the p-value, even to yourself. A failure doesn't always kill the finding. It means the significance has to be worked out another way before anyone acts on it.
   </p>
   <p>
-    <strong>Fixes, once a test flags a problem.</strong> Autocorrelation
-    (Durbin-Watson) is most commonly addressed with Newey-West
-    (HAC-consistent) standard errors, which explicitly correct for both
-    autocorrelation and heteroskedasticity without needing to respecify the
-    model, or by adding lagged terms that soak up the serial structure so the
-    remaining residual is closer to white noise. Heteroskedasticity
-    (Breusch-Pagan) is commonly addressed with heteroskedasticity-robust
-    ("White") standard errors, or by modeling the variance directly (a
-    GARCH-type approach, covered in this Theory Lab's GARCH &amp; Volatility
-    Clustering lesson, is the time-series analogue of exactly this problem).
-    Non-normality (Jarque-Bera) in a small sample is addressed by collecting
-    more independent observations if possible (letting the CLT do its job),
-    using a distribution-free method (bootstrap standard errors resample the
-    data itself rather than assuming a shape), or simply reporting the result
-    with the appropriate caveat rather than leaning on the exact p-value.
+    <strong>Match the fix to the fault.</strong> For sticky misses, use Newey-West standard errors, or add lagged terms that soak up the pattern. For uneven spread, use "White" robust standard errors, or model the variance itself (see the GARCH &amp; Volatility Clustering lesson). For an odd shape in a small sample, get more independent data, use a bootstrap (which resamples your own data instead of assuming a shape), or report the result with a clear caveat.
   </p>
   <p>
-    <strong>A screening step before, not a substitute for, out-of-sample
-    validation.</strong> Passing all three diagnostics only means the
-    in-sample significance claim is honestly computed — it says nothing about
-    whether the relationship holds up on data the model hasn't seen. A
-    regression can have perfectly well-behaved, homoskedastic, normally
-    distributed, non-autocorrelated residuals in-sample and still fail
-    completely out-of-sample, because the diagnostics check the <em>validity
-    of the inference procedure</em>, not the <em>existence of a durable
-    relationship</em>. Both checks matter, and they check different things<!-- DESK:START --> —
-    consistent with this repo's own discipline that an in-sample number,
-    however carefully diagnosed, is not evidence on its own (Lego Principle
-    5)<!-- DESK:END -->.
+    <strong>Then test out of sample.</strong> A regression can pass all three checks and still fail completely on new data. The checks ask whether the <em>p-value was worked out properly</em>, not whether the <em>relationship will last</em><!-- DESK:START --> (Lego Principle 5)<!-- DESK:END -->.
   </p>
 
   <div class="tl-box pitfall">
@@ -715,59 +413,20 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where these three diagnostics get misread</h3>
     <p>
-      <strong>Treating a diagnostic failure as proof the relationship is
-      fake.</strong> A significant Durbin-Watson or Breusch-Pagan result
-      means the classical standard error is wrong, not that \(\hat\beta\)
-      itself is meaningless. The point estimate can still be a reasonable
-      read on the relationship's direction and rough magnitude; what's broken
-      is specifically the machinery that translates spread-of-residuals into
-      confidence-about-\(\hat\beta\). The correct response is to recompute
-      inference with a robust method (HAC/Newey-West, White standard errors),
-      not to throw the coefficient away.
-    </p>
+    <strong>Treating a failed check as proof the relationship is fake.</strong> It means the standard error is wrong, not that \(\hat\beta\) is meaningless. Redo the inference with a robust method; don't throw the slope away.
+  </p>
     <p>
-      <strong>Assuming Durbin-Watson near 2 means the model is well
-      specified.</strong> \(DW \approx 2\) only rules out simple first-order
-      (lag-1) autocorrelation. It says nothing about longer-lag structure
-      (e.g. a weekly seasonal pattern that shows up at lag 5), and it says
-      nothing about heteroskedasticity or normality at all — those are
-      separate axes, checked by separate tests. A clean Durbin-Watson number
-      is one necessary check passed, not a general "all clear."
-    </p>
+    <strong>Reading Durbin-Watson near 2 as an all-clear.</strong> It rules out only a link between one day and the next (lag 1). It would miss a weekly pattern at lag 5, and it says nothing about spread or shape.
+  </p>
     <p>
-      <strong>Running Breusch-Pagan (or any of these) on a regression with a
-      badly wrong functional form.</strong> If the true relationship between
-      \(X\) and \(Y\) is nonlinear and a straight line is forced through it,
-      the residuals can show fan-shaped or patterned behavior that looks like
-      a variance problem but is really a specification problem — the model
-      is systematically wrong in different ways at different values of \(X\),
-      not just noisier there. Always look at the actual residuals-vs-fitted
-      scatter plot (the middle panel style above), not just the test
-      p-value, to distinguish "genuinely non-constant noise" from "wrong
-      functional form masquerading as non-constant noise."
-    </p>
+    <strong>Testing a line that should be a curve.</strong> If the true relationship bends and you force a straight line through it, the residuals can look like a fan even though the noise is even. Look at the plot of residuals against fitted values, not only at the test's p-value.
+  </p>
     <p>
-      <strong>Over-weighting Jarque-Bera in a large sample.</strong> Because
-      \(JB\) scales with \(n\), a trivially small amount of skew or excess
-      kurtosis can still produce a "significant" (rejecting-normality) result
-      once the sample is large enough — precisely the regime where
-      non-normality matters <em>least</em> for the validity of the
-      t-statistic, thanks to the Central Limit Theorem. A significant
-      Jarque-Bera on a dataset of 10,000 observations is a much smaller
-      practical concern than the identical p-value on a dataset of 40. Read
-      the actual skewness and excess kurtosis numbers themselves, not just
-      the test's binary reject/fail-to-reject verdict, and weight the concern
-      by how small the sample actually is.
-    </p>
+    <strong>Worrying about Jarque-Bera in a big sample.</strong> \(JB\) grows with \(n\), so with enough data even a tiny skew looks "significant". That is also where shape matters <em>least</em>. The same Jarque-Bera p-value is a much smaller worry with 10,000 observations than with 40. Read the skewness and kurtosis themselves.
+  </p>
     <p>
-      <strong>Diagnosing in-sample and calling it done.</strong> All three
-      tests are computed on the same fitted sample the regression was
-      estimated on. A clean pass confirms the in-sample p-value is honestly
-      computed; it is not, and was never meant to be, evidence that the
-      relationship generalizes out of sample. Residual diagnostics and
-      out-of-sample validation answer different questions<!-- DESK:START --> and this repo
-      requires both, not one in place of the other<!-- DESK:END -->.
-    </p>
+    <strong>Stopping at the diagnostics.</strong> All three use the same data the regression was fitted on. They are no evidence that the relationship holds on new data<!-- DESK:START -->, and this repo requires both kinds of check<!-- DESK:END -->.
+  </p>
   </div>
 
   <div class="tl-drill">
@@ -786,14 +445,30 @@
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>A p-value depends on assumptions the point estimate doesn't need.</strong> \(\hat\beta\) is robust to residual misbehavior; the standard error, t-stat, and p-value are not.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Durbin-Watson checks autocorrelation.</strong> \(DW\approx2\) means no lag-1 autocorrelation; toward 0 means positive (p-values look too good), toward 4 means negative.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Breusch-Pagan checks heteroskedasticity.</strong> It regresses squared residuals on the predictors — if they predict e², the single "one std error fits all" number is wrong.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Jarque-Bera checks normality, and matters most in small samples.</strong> With enough data the CLT bails you out regardless of residual shape.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The worked scenario: DW=0.6 implies ρ̂≈0.7</strong>, shrinking an effective sample of ~500 days to ~88 — enough to push a 0.01 p-value back toward noise once corrected.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>A failure doesn't kill the coefficient — it means fix the inference.</strong> Recompute with HAC/Newey-West or robust standard errors rather than discarding \(\hat\beta\).</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Passing all three is not out-of-sample evidence.</strong> Clean diagnostics only certify the in-sample significance claim is honestly computed<!-- DESK:START --> — Lego Principle 5 still applies<!-- DESK:END -->.</span></div>
-    <div class="tl-takeaway blue"><span class="tl-takeaway-icon">ℹ</span><span><strong>How it reached trading: robust errors for return regressions.</strong> Overlapping horizons and clustered volatility inflate t-statistics; White, Hansen–Hodrick (forward FX) and Newey–West gave the corrections finance now uses by default.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>The slope and the p-value break in different ways.</strong> \(\hat\beta\) doesn't care how the residuals behave; the standard error, t-statistic and p-value do.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Durbin-Watson checks for sticky misses.</strong> About 2 is fine. Towards 0 the p-value looks too good. Towards 4 the misses alternate.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Breusch-Pagan checks for uneven spread.</strong> If X can predict the squared residuals, one standard error does not fit all the data.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Jarque-Bera checks the shape, and matters most in small samples.</strong> With enough data the averaging takes care of it.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>DW = 0.6 means ρ̂ ≈ 0.7,</strong> so about 500 days carry the evidence of about 88. That is enough to push a p-value of 0.01 back towards noise.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>If a check fails, fix the inference, not the slope.</strong> Use Newey-West or other robust standard errors.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Passing all three is not out-of-sample evidence.</strong> It only means the in-sample p-value is honest<!-- DESK:START --> (Lego Principle 5 still applies)<!-- DESK:END -->.</span>
+  </div>
+    <div class="tl-takeaway blue">
+    <span class="tl-takeaway-icon">ℹ</span><span><strong>Finance uses robust errors by default.</strong> Overlapping horizons and clustered volatility inflate t-statistics, and White, Hansen–Hodrick and Newey–West gave the corrections.</span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 05</span></div>
@@ -801,117 +476,55 @@
   <details class="tl-quiz">
     <summary>Q1. Why does positive residual autocorrelation make a regression's p-value look better (more significant) than it actually is?</summary>
     <div class="tl-answer">
-      The classical standard-error formula assumes each residual contributes
-      a fresh, independent piece of information, so it divides by the raw
-      observation count \(n\) — more observations means a tighter standard
-      error. When residuals are positively autocorrelated, consecutive
-      observations are substantially restating the same information rather
-      than each adding something new, so the true number of independent
-      pieces of evidence (the effective sample size) is smaller than \(n\).
-      The classical formula still computes as if it had \(n\) independent
-      observations, so it reports a standard error that's too small for the
-      amount of independent information actually present. A too-small
-      standard error inflates the t-statistic and deflates the p-value,
-      making the coefficient look more precisely estimated and more
-      significant than the effective sample size justifies.
-    </div>
+    The usual formula treats all \(n\) rows as separate pieces of evidence. When misses are sticky, neighbouring rows largely repeat each other, so the effective sample size is smaller than \(n\). The formula still uses \(n\), which makes the standard error too small. That inflates the t-statistic and lowers the p-value.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. What does the Breusch-Pagan test actually do — what gets regressed on what, and what does a significant result mean?</summary>
     <div class="tl-answer">
-      It takes the residuals \(e_i\) from the original fitted regression,
-      squares them, and runs a second ("auxiliary") regression of those
-      squared residuals \(e_i^2\) on the same predictor(s) \(X_i\) used in
-      the original model. If the true residual variance is constant
-      (homoskedastic), \(X\) should have no systematic power to predict
-      \(e_i^2\), so the auxiliary regression's \(R^2_{aux}\) should be small
-      and the test statistic \(LM = n \cdot R^2_{aux}\) unremarkable against
-      its \(\chi^2\) reference distribution. A significant result means \(X\)
-      does systematically predict the squared residuals — the residual
-      variance genuinely changes across the sample (heteroskedasticity),
-      which means the single standard error the classical formula reports is
-      wrong for at least part of the data, usually understating uncertainty
-      where variance is actually largest.
-    </div>
+    It squares the residuals \(e_i\) from the original regression and regresses them on the same \(X_i\). The statistic is \(LM = n \cdot R^2_{aux}\), compared with a \(\chi^2\) distribution. A significant result means \(X\) predicts the size of the misses, so the variance is not constant. The usual standard error is then wrong, and usually understates the uncertainty where the spread is widest.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. Why does Jarque-Bera matter more in a small sample than a large one, even though the formula itself doesn't change?</summary>
     <div class="tl-answer">
-      The classical t-test and p-value for \(\hat\beta\) are exact under
-      normally distributed errors, and are otherwise justified only
-      asymptotically by the Central Limit Theorem — as sample size grows,
-      the sampling distribution of \(\hat\beta\) (built from an average over
-      many observations) approaches normality regardless of the residuals'
-      own shape. With a large sample, that averaging smooths over non-normal
-      residuals and inference stays approximately valid even if Jarque-Bera
-      flags a departure from normality. With a small sample, the CLT hasn't
-      had enough observations to do that smoothing, so a skewed or
-      fat-tailed residual distribution translates more directly into a
-      distorted, unreliable t-statistic and p-value — exactly the regime
-      where a low p-value is most tempting to over-trust and least backed by
-      the assumptions it needs.
-    </div>
+    The usual t-test is exact when the errors are normal. Otherwise it leans on the Central Limit Theorem: \(\hat\beta\) is an average over many observations, so with enough of them its distribution becomes bell-shaped whatever the residuals look like. A small sample has not averaged enough, so skewed or fat-tailed residuals distort the t-statistic and p-value.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. A regression fails Durbin-Watson but passes Breusch-Pagan and Jarque-Bera cleanly. Is the coefficient's point estimate necessarily wrong?</summary>
     <div class="tl-answer">
-      No. The point estimate \(\hat\beta = \mathrm{Cov}(X,Y)/\mathrm{Var}(X)\)
-      is derived purely from minimizing the sum of squared residuals and
-      doesn't assume anything about the residuals' serial structure,
-      variance pattern, or shape — it can be a perfectly reasonable estimate
-      of the true slope even when one or more of the three diagnostics fails.
-      What's unreliable is specifically the classical standard error, and by
-      extension the t-statistic and p-value built on top of it — those
-      assume no autocorrelation to be valid, and a Durbin-Watson failure
-      means that assumption is broken. The fix is to recompute inference
-      with an autocorrelation-robust method (Newey-West/HAC standard errors)
-      rather than to discard the coefficient itself.
-    </div>
+    No. \(\hat\beta = \mathrm{Cov}(X,Y)/\mathrm{Var}(X)\) comes from minimising squared misses and assumes nothing about their order, spread or shape, so it can still be a reasonable estimate. What you can't trust is the usual standard error, and the t-statistic and p-value built on it. Redo those with Newey-West standard errors and keep the slope.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. Why is a residuals-vs-fitted-value scatter plot a useful check even after running the Breusch-Pagan test formally?</summary>
     <div class="tl-answer">
-      Because a "fan" pattern in the residuals can come from two different
-      underlying causes that Breusch-Pagan's p-value alone doesn't
-      distinguish: genuine heteroskedasticity (the true noise variance really
-      does change across the sample), or a misspecified functional form (the
-      true relationship is nonlinear, and forcing a straight line through it
-      produces residuals that are systematically larger in some regions
-      simply because the line is wrong there, not because the noise is
-      inherently more variable there). Both can trigger a significant
-      Breusch-Pagan statistic. Looking at the actual scatter plot helps tell
-      the two apart — a genuine variance change usually looks like uniform
-      fanning around a flat zero line, while a misspecification problem often
-      shows a curved or patterned mean residual, not just a widening spread —
-      and the right fix differs (robust standard errors for the first,
-      respecifying the model for the second).
-    </div>
+    A fan can have two causes, and the test's p-value doesn't tell them apart. The noise may really be wider in some places. Or the true relationship may be curved, so a straight line misses by more in some places. In the plot, real uneven noise spreads evenly around a flat zero line, while a wrong shape often shows a curve in the residuals. The fixes differ: robust standard errors for the first, a different model for the second.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q6. In the FX yield-spread scenario, why doesn't a good Durbin-Watson-adjusted p-value estimate mean the original 0.01 p-value was fraudulent or the researcher did anything wrong by computing it?</summary>
     <div class="tl-answer">
-      The original 0.01 p-value was computed correctly according to the
-      classical OLS formula — it's an honest answer to the wrong question,
-      not a miscalculation. The classical formula answers "how significant
-      would this coefficient be if the residuals were independent," and the
-      regression's residuals simply weren't independent in this case, which
-      is a fact about the data (a slow-moving yield-spread signal producing
-      slow-moving pricing errors), not an error in arithmetic. Checking
-      Durbin-Watson before trusting the p-value is exactly the step that
-      catches this — it's the difference between quoting a number at face
-      value and verifying the assumptions that number depends on actually
-      hold, which is the entire point of running residual diagnostics before
-      leaning on a regression's significance claim.
-    </div>
+    The arithmetic was right. The formula answers "how significant would this be if the misses were independent?", and here they weren't. That is a fact about the data: a slow-moving signal gives slow-moving misses. The mistake would be to quote the number without checking, which is what the diagnostics are for.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>James Durbin &amp; Geoffrey S. Watson, <em>"Testing for Serial Correlation in Least Squares Regression, I,"</em> Biometrika, 1950, and <em>"...II,"</em> Biometrika, 1951 — the original two-part paper deriving the Durbin-Watson statistic and its bounds tables, the source of the test used throughout this lesson.</li>
-    <li>Trevor S. Breusch &amp; Adrian R. Pagan, <em>"A Simple Test for Heteroscedasticity and Random Coefficient Variation,"</em> Econometrica, 1979 — the original derivation of the auxiliary-regression Lagrange Multiplier test for heteroskedasticity described in this lesson.</li>
-    <li>Carlos M. Jarque &amp; Anil K. Bera, <em>"Efficient Tests for Normality, Homoscedasticity and Serial Independence of Regression Residuals,"</em> Economics Letters, 1980, and <em>"A Test for Normality of Observations and Regression Residuals,"</em> International Statistical Review, 1987 — the original and follow-up papers formalizing the skewness/kurtosis-based normality test.</li>
-    <li>Jeffrey M. Wooldridge, <em>Introductory Econometrics: A Modern Approach</em> — the standard textbook treatment of all three diagnostics, the classical OLS assumptions they test, and heteroskedasticity/autocorrelation-robust standard errors (White, Newey-West) as the practical remedy once a test flags a violation.</li>
+    <li>
+    James Durbin &amp; Geoffrey S. Watson, <em>"Testing for Serial Correlation in Least Squares Regression, I,"</em> Biometrika, 1950, and <em>"...II,"</em> Biometrika, 1951: the original papers, with the tables of cut-offs.
+  </li>
+    <li>
+    Trevor S. Breusch &amp; Adrian R. Pagan, <em>"A Simple Test for Heteroscedasticity and Random Coefficient Variation,"</em> Econometrica, 1979: the original test for uneven spread.
+  </li>
+    <li>
+    Carlos M. Jarque &amp; Anil K. Bera, <em>"Efficient Tests for Normality, Homoscedasticity and Serial Independence of Regression Residuals,"</em> Economics Letters, 1980, and <em>"A Test for Normality of Observations and Regression Residuals,"</em> International Statistical Review, 1987: the original papers on the shape test.
+  </li>
+    <li>
+    Jeffrey M. Wooldridge, <em>Introductory Econometrics: A Modern Approach</em>: the standard textbook on all three checks and the robust standard errors that fix them.
+  </li>
   </ul>
   </details>
 

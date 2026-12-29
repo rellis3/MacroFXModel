@@ -17,13 +17,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Volatility Estimation &amp; Jump Detection 2 of 4</div>
   <h1 class="tl-title">HAR-RV &amp; Realized Volatility Forecasting</h1>
-  <p class="tl-dek">A single squared daily return is one noisy sample of that day's true variance. Realized variance — the sum of hundreds of intraday squared returns — is not. Corsi's HAR-RV model shows that forecasting it well takes nothing more exotic than an ordinary regression on three horizons: yesterday, the past week, and the past month.</p>
+  <p class="tl-dek">
+    One squared daily return is a noisy reading of how volatile a day was. Adding up hundreds of squared intraday returns is a much better one. Corsi's HAR-RV model forecasts that better number with a plain regression on three averages: today, the past week and the past month.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT<!-- DESK:START --> — genuinely implemented and running live in this repo daily (as a challenger forecast), not yet the primary σ for any asset class — see Section 06<!-- DESK:END --></span>
-    <span>~29 min read</span>
+    <span>~20 min read</span>
     <span>Prereqs: <a href="garch-volatility.html">GARCH &amp; Volatility Clustering</a> and <a href="institutional-garman-klass-yang-zhang.html">Garman-Klass &amp; Yang-Zhang: OHLC Volatility Estimators</a></span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -38,15 +39,27 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li><strong>Realized variance (RV)</strong> sums many intraday squared returns over a day instead of relying on one squared close-to-close return — a large-sample average of a day's true variance instead of a single noisy draw of it.</li>
-      <li><strong>HAR-RV</strong> (Corsi, 2009): \(RV_{t+1} = \beta_0 + \beta_d RV_t + \beta_w RV_t^{(w)} + \beta_m RV_t^{(m)} + \epsilon_{t+1}\) — RV's own average over the past day, week, and month, fit by plain OLS. No fractional-differencing machinery required.</li>
-      <li>Corsi's insight: traders operating at different horizons (daily, weekly, monthly) each contribute their own persistence to the aggregate market, and layering three ordinary linear regressors — one per horizon — approximates the market's genuine long-memory behavior almost as well as an actual fractionally-integrated model.</li>
-      <li>Contrast with the previous lesson: GARCH(1,1) forecasts variance from <em>one</em> noisy observation (yesterday's squared return) fed through a recursive filter; HAR-RV forecasts it directly from realized variance itself — a well-measured quantity, used as both target and regressor. When genuine intraday data exists, that's usually a meaningfully better forecast — not because the model is fancier (it's simpler: OLS versus GARCH's nonlinear MLE), but because the input is measured better.</li>
+      <li>
+    <strong>Realized variance (RV)</strong> adds up many squared intraday returns. It measures a day's variance far better than one squared daily return.
+  </li>
+      <li>
+    <strong>HAR-RV</strong> (Corsi, 2009): \(RV_{t+1} = \beta_0 + \beta_d RV_t + \beta_w RV_t^{(w)} + \beta_m RV_t^{(m)} + \epsilon_{t+1}\). Tomorrow's RV is forecast from today's RV and its averages over the past week and month.
+  </li>
+      <li>
+    The idea: daily, weekly and monthly traders each add their own memory to the market. Three simple terms copy its slow-fading volatility almost as well as a proper long-memory model.
+  </li>
+      <li>
+    GARCH(1,1) learns from one squared daily return. HAR-RV learns from realized variance. With real intraday data that usually forecasts better, because the input is better, not because the model is cleverer.
+  </li>
       <!-- DESK:START -->
-      <li>This repo genuinely runs Corsi's exact daily/weekly/monthly OLS regression, live, every day, for every tracked instrument — as a shadow/challenger forecast that is actively benchmarked against the incumbent estimators, not (yet) the estimator that sets any asset class's live trading bands. The full finding, with file and function names, is in Section 06.</li>
+      <li>
+    This repo runs Corsi's regression every day for every tracked instrument, as a challenger next to the live estimators. It does not set any asset class's live bands. See Section 06.
+  </li>
       <!-- DESK:END -->
-      <li>HAR-RV is not a free upgrade over GARCH or a range-based estimator: it needs a genuine intraday-derived RV series to be the model the literature actually validated. Feed it a single-observation daily proxy instead and you've quietly rebuilt something else.</li>
-      <li><strong>How it reached trading:</strong> Corsi (published 2009) replaced long-memory machinery with three OLS terms, and HAR-RV became the workhorse benchmark for forecasting realised vol against implied.</li>
+      <li>
+    It needs real intraday data. Feed it one number a day and you have built a different, untested model.
+  </li>
+      
     </ul>
   </div>
 
@@ -126,44 +139,13 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    The previous lesson built GARCH(1,1) entirely out of daily closing prices: one
-    return per day, squared, fed into a recursive filter. That's a real
-    constraint, not a stylistic choice — a single squared return
-    \(\epsilon_{t-1}^2\) is an extremely noisy way to estimate "how much
-    variance did the market actually generate yesterday." Two trading days
-    with identical <em>true</em> underlying variance can easily produce
-    squared returns that differ by a factor of three or four purely from the
-    luck of where the close happened to land relative to the day's actual
-    path. GARCH's entire recursive structure — the floor, the reaction term,
-    the inertia term — is built on top of that one noisy number, every single
-    day.
+    The previous lesson built GARCH(1,1) from daily closes: one return a day, squared. That is a very noisy measure. Two days with the same <em>true</em> variance can give squared returns three or four times apart, purely because of where the close landed. GARCH builds its forecast on that one noisy number every day.
   </p>
   <p>
-    If you have access to intraday prices, there's a direct fix, and it
-    doesn't require a smarter model — it requires a better-measured target.
-    Instead of one squared return per day, sum up hundreds of small squared
-    intraday returns sampled throughout the session. Averaging many noisy
-    observations of the same underlying quantity is one of the oldest tricks
-    in statistics, and it works exactly as well here as anywhere else: the
-    resulting daily variance estimate — <strong>realized variance (RV)</strong>
-    — is dramatically less noisy than a single squared close-to-close return,
-    for the same underlying day.
+    If you have intraday prices, you can fix the measurement. Add up hundreds of small squared returns through the day instead of using one. Many readings of the same thing are less noisy than one. The result is <strong>realized variance (RV)</strong>.
   </p>
   <p>
-    That improvement creates a new problem worth having: once you have a
-    genuinely well-measured daily RV series, it turns out to behave
-    differently than a single-return-based variance series does. Its
-    autocorrelation decays far more slowly — a volatility shock's fingerprint
-    lingers for a genuinely long time, longer than GARCH's clean geometric
-    decay (persistence \(\alpha+\beta\), covered in the previous lesson)
-    implies. This "long memory" pattern is one of the most robust empirical
-    regularities in realized-volatility research, and modeling it precisely,
-    the textbook way, calls for fractionally-integrated time-series models —
-    genuinely more machinery than anything covered so far in this curriculum.
-    Fischer Corsi's 2009 contribution was showing you don't actually need any
-    of that: an ordinary linear regression on three cleverly chosen
-    horizons reproduces the behavior almost as well, with nothing more exotic
-    than OLS.
+    With a well-measured daily RV you can see something new: a volatility shock fades slowly, more slowly than GARCH's steady decay (\(\alpha+\beta\), previous lesson). This is called <em>long memory</em>. The textbook models for it are hard to fit. In 2009 Fulvio Corsi showed that an ordinary regression on three averages does almost as well.
   </p>
 
   <div class="tl-box intuition">
@@ -171,39 +153,26 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>Why a day trader, a weekly rebalancer, and a monthly allocator disagree about "normal"</h3>
     <p>
-      Picture three different desks watching the same market. A day trader
-      cares almost entirely about how choppy <em>today</em> and yesterday
-      have been — that's the horizon their positions actually live on. A
-      portfolio manager who rebalances weekly cares more about how choppy the
-      <em>past week</em> has been on average — a single wild day matters less
-      to them than the week's overall character. A macro allocator who
-      repositions monthly cares about the <em>past month's</em> average
-      character more than any single day or week within it. None of these
-      three is "wrong" about what volatility currently looks like — they're
-      each answering the question at their own horizon, and all three answers
-      are simultaneously true and simultaneously informative about where
-      volatility is heading next.
-    </p>
+    Three desks watch the same market. A day trader cares how choppy <em>today</em> was. A manager who rebalances weekly cares about the <em>past week</em>, so one wild day matters less. A macro allocator who moves once a month cares about the <em>past month</em>. All three are right about "how volatile is it?", each on their own clock, and all three answers help forecast what comes next.
+  </p>
     <p>
-      Corsi's insight was to stop treating this as a nuisance and start
-      treating it as the model. Instead of picking one horizon and fitting a
-      single decay rate to it (which is what GARCH's \(\alpha+\beta\) does),
-      HAR-RV just includes all three horizons as separate inputs to an
-      ordinary regression, and lets the data decide how much weight each one
-      deserves. The surprising empirical result is that this crude-sounding
-      approach — three flat averages, no exotic math — tracks real markets'
-      slow-decaying volatility memory about as well as models built
-      specifically to have that property from the ground up.
-    </p>
+    GARCH fits one fading rate. HAR-RV puts all three averages into one regression and lets the data decide how much weight each deserves. It sounds crude, but it tracks real markets' slow-fading volatility about as well as models built for that job.
+  </p>
   </div>
 
   <div class="tl-origin">
     <div class="tl-origin-label">How it reached trading</div>
     <h3>A volatility forecast with months of memory, fitted by OLS</h3>
     <div class="tl-origin-who">HAR-RV · Corsi, circulated mid-2000s, published 2009</div>
-    <p>Once intraday data made realised variance measurable (Andersen &amp; Bollerslev, 1998, on Deutsche mark–dollar quotes), its slow, long-memory decay was obvious. GARCH's geometric decay underfitted it, and the fractionally integrated models that fitted it properly were awkward to estimate and maintain.</p>
-    <p>Fulvio Corsi's "A Simple Approximate Long-Memory Model of Realized Volatility" (circulated as a working paper, then <em>Journal of Financial Econometrics</em>, 2009) replaced that machinery with an OLS regression on daily, weekly and monthly averages of realised variance, motivated by traders operating at different horizons. It forecast about as well and was easy to estimate, extend and explain.</p>
-    <p>It became the workhorse benchmark of realised-volatility forecasting; later variants add jumps (Andersen, Bollerslev &amp; Diebold, 2007) or measurement error (HARQ, 2016). On a desk it supplies the realised-vol forecast compared with implied vol in variance and volatility trading, and the forecast behind volatility targeting and risk limits.</p>
+    <p>
+    Intraday data made realized variance measurable (Andersen &amp; Bollerslev, 1998, on Deutsche mark–dollar quotes), and its slow fade was then obvious. GARCH faded too fast. The models that did fit were awkward to estimate and maintain.
+  </p>
+    <p>
+    Corsi's "A Simple Approximate Long-Memory Model of Realized Volatility" (a working paper first, then <em>Journal of Financial Econometrics</em>, 2009) replaced them with a regression on daily, weekly and monthly averages. It forecast about as well and was easy to fit, extend and explain.
+  </p>
+    <p>
+    It became the standard benchmark for forecasting realized volatility. Later versions add jumps (Andersen, Bollerslev &amp; Diebold, 2007) or allow for measurement error (HARQ, 2016). Desks compare its forecast with implied volatility, and use it for volatility targeting and risk limits.
+  </p>
     <div class="tl-role">
       <div class="tl-role-stages"><span class="tl-role-stage">Data</span><span class="tl-role-stage on">Model</span><span class="tl-role-stage">Signal</span><span class="tl-role-stage">Test</span><span class="tl-role-stage on">Size &amp; risk</span><span class="tl-role-stage">Execute</span></div>
       <dl>
@@ -242,103 +211,39 @@
   </div>
   <h3>Step 1 — realized variance, defined</h3>
   <p>
-    Let day \(t\) be split into \(M\) equal intraday intervals (5-minute bars
-    are a common choice — fine enough to capture most of a session's genuine
-    movement, coarse enough that bid-ask bounce and other microstructure
-    noise doesn't dominate the sum), and let \(r_{t,j}\) be the log return
-    over the \(j\)-th of those intervals. Realized variance for day \(t\) is
-    simply the sum of their squares:
+    This is the first line of the build-up. Split day \(t\) into \(M\) equal slices and let \(r_{t,j}\) be the log return in slice \(j\). Square each one and add them up to get \(RV_t\). Five-minute bars are a common choice: about 78 of them in a 6.5-hour session. Finer slices start to pick up noise, such as prices bouncing between bid and ask.
   </p>
-  <div class="tl-math">\[ RV_t = \sum_{j=1}^{M} r_{t,j}^2 \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>RV_t</code><span>day t's realized variance — a many-observation estimate, not a single squared return</span></div>
-    <div class="tl-eq-chip c2"><code>r_{t,j}</code><span>the j-th intraday log return within day t (e.g. one 5-minute bar's return)</span></div>
-    <div class="tl-eq-chip c3"><code>M</code><span>number of intraday intervals per day (≈78 for 5-minute bars over a 6.5-hour session)</span></div>
-  </div>
+
   <p>
-    Compare this directly to what feeds a close-to-close variance estimate
-    (GARCH's \(\epsilon_{t-1}^2\), or a rolling HV window): exactly <em>one</em>
-    squared observation per day. \(RV_t\) sums \(M\) of them. This is not a
-    different kind of estimator with different assumptions — it's the same
-    idea (squared returns measure variance) applied at a much finer sampling
-    rate, averaged up. As \(M\to\infty\) (subject to microstructure noise
-    swamping the finest samples in practice — nobody actually pushes this to
-    tick-by-tick), \(RV_t\) converges to the <strong>quadratic variation</strong>
-    of the underlying price process over day \(t\): the formal object that
-    measures exactly how much a continuous-time price path moved, jumps
-    included. (The next lesson in this category, Bipower Variation, revisits
-    this exact quantity and shows how to split it into a continuous part and
-    a jump part — worth knowing the two lessons are talking about the same
-    underlying object from different angles.)
+    GARCH's input is <em>one</em> squared return per day. \(RV_t\) uses \(M\) of them. It is the same idea, that squared returns measure variance, with far more readings. As the slices get finer, and leaving that trading noise aside, \(RV_t\) approaches the price's <strong>quadratic variation</strong>: how much the price actually moved that day, jumps included. The next lesson, Bipower Variation, splits this into smooth moves and jumps.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>If you wanted to know how bumpy a car ride was, you could ask "how big was the single biggest bump?" — that's one noisy number, and a smooth ride with one pothole would look identical to a bumpy ride that happened to have its worst moment measured badly. Or you could add up every little jolt felt the entire ride, second by second — that's realized variance. It uses far more information about the actual ride, so it's a much more honest answer to "how bumpy was today."</p>
+    <p>
+    How bumpy was the car ride? You could judge it from one bump, but a smooth ride with one pothole would then look the same as a rough one. Or you could add up every jolt, second by second. That is realized variance. It uses much more of the ride, so it gives a much fairer answer.
+  </p>
   </div>
 
   <h3>Step 2 — the long-memory puzzle</h3>
   <p>
-    Once you build a genuine \(RV_t\) series from intraday data and look at
-    its autocorrelation function, a distinctive pattern shows up: the
-    correlation between \(RV_t\) and \(RV_{t-k}\) decays extremely slowly as
-    the lag \(k\) grows — far more slowly than the clean geometric decay
-    \((\alpha+\beta)^k\) a GARCH(1,1) process implies (the previous lesson's
-    persistence and half-life derivation). This slow, hyperbolic-looking
-    decay is the signature of <strong>long memory</strong>, and the textbook
-    way to model it directly is a fractionally-integrated process (ARFIMA),
-    which requires estimating a fractional differencing parameter \(d\) — a
-    real, working piece of machinery, but meaningfully harder to estimate
-    robustly and far less intuitive to explain than anything else in this
-    curriculum so far.
+    How strongly does \(RV_t\) relate to \(RV_{t-k}\), its value \(k\) days earlier? The link fades very slowly as \(k\) grows, much more slowly than GARCH(1,1)'s \((\alpha+\beta)^k\). That is <strong>long memory</strong>. The textbook model for it (ARFIMA) needs an extra "fractional differencing" parameter, \(d\), which is hard to estimate well and hard to explain.
   </p>
   <p>
-    Corsi's 2009 contribution, building on the earlier heterogeneous-market
-    literature (Müller et al., 1997), is that you don't need to fit that
-    fractional parameter at all to get most of the practical benefit. His
-    argument: the reason realized volatility looks long-memoried in aggregate
-    is that it's the superposition of genuinely different participants
-    operating at genuinely different horizons — short-horizon traders,
-    weekly rebalancers, monthly allocators — each contributing their own,
-    much simpler persistence to the pooled market. Model each horizon
-    explicitly with an ordinary linear regressor, and the sum of three simple
-    pieces approximates the complicated aggregate almost as well as fitting
-    the aggregate's own fractional parameter directly.
+    Corsi's argument builds on earlier work by Müller et al. (1997). The market is a mix of people on different clocks: short-term traders, weekly rebalancers, monthly allocators. Each has a simple, short memory. Added together, they look like one long memory. So model each clock with its own term and add them up, and you never need to estimate \(d\).
   </p>
 
   <h3>Step 3 — the HAR-RV model itself</h3>
   <p>
-    Define the two rolling averages the model needs — the past week's and
-    past month's average daily RV, each including the current day \(t\):
+    First, two averages: daily RV over the past 5 trading days and over the past 22, both including today.
   </p>
   <div class="tl-math">\[ RV_t^{(w)} = \frac{1}{5}\sum_{i=0}^{4} RV_{t-i}, \qquad RV_t^{(m)} = \frac{1}{22}\sum_{i=0}^{21} RV_{t-i} \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>RV_t^{(w)}</code><span>average daily RV over the past 5 trading days (a trading week), including today</span></div>
-    <div class="tl-eq-chip c4"><code>RV_t^{(m)}</code><span>average daily RV over the past 22 trading days (a trading month), including today</span></div>
-  </div>
+  
   <p>
-    The Heterogeneous Autoregressive model of Realized Volatility is then an
-    ordinary linear regression of tomorrow's RV on today's value and both of
-    these rolling averages:
+    HAR-RV stands for Heterogeneous Autoregressive model of Realized Volatility; "heterogeneous" refers to the different clocks. It is an ordinary regression of tomorrow's RV on today's RV and the two averages:
   </p>
   <div class="tl-math">\[ RV_{t+1} = \beta_0 + \beta_d RV_t + \beta_w RV_t^{(w)} + \beta_m RV_t^{(m)} + \epsilon_{t+1} \]</div>
-  <div class="tl-formula-parts">
-    <div class="tl-fp blue">
-      <div class="tl-fp-term">β_d · RV_t</div>
-      <div class="tl-fp-name">The daily component</div>
-      <div class="tl-fp-desc">Reaction to today's own realized variance — the fastest-moving horizon</div>
-    </div>
-    <div class="tl-fp amber">
-      <div class="tl-fp-term">β_w · RV_t^(w)</div>
-      <div class="tl-fp-name">The weekly component</div>
-      <div class="tl-fp-desc">Where variance has sat, on average, over the past trading week</div>
-    </div>
-    <div class="tl-fp purple">
-      <div class="tl-fp-term">β_m · RV_t^(m)</div>
-      <div class="tl-fp-name">The monthly component</div>
-      <div class="tl-fp-desc">The slowest-moving anchor — where variance has sat over the past trading month</div>
-    </div>
-  </div>
+  
   <div class="tl-symbols"><table>
     <tr><td>\(RV_{t+1}\)</td><td>The quantity being forecast — next day's realized variance.</td></tr>
     <tr><td>\(RV_t\)</td><td>Today's realized variance — the daily/"fast" regressor.</td></tr>
@@ -349,23 +254,8 @@
     <tr><td>\(\epsilon_{t+1}\)</td><td>The regression residual — whatever tomorrow's RV isn't explained by the three horizon averages.</td></tr>
   </table></div>
   <p>
-    Read every term on the right-hand side carefully, because the entire
-    point of the model is how ordinary they are: \(RV_t\), \(RV_t^{(w)}\), and
-    \(RV_t^{(m)}\) are all directly observed historical averages — numbers you
-    already have sitting in a spreadsheet the moment day \(t\) closes. There
-    is no latent recursive state the way GARCH's \(\sigma_{t-1}^2\) term is
-    (itself a forecast, feeding into the next forecast). Fitting
-    \(\beta_0,\beta_d,\beta_w,\beta_m\) is literally an ordinary least-squares
-    regression on three engineered features — the exact same estimation
-    machinery used for any linear regression anywhere else in this
-    curriculum. Nothing about <em>fitting</em> HAR-RV is volatility-specific;
-    all the cleverness is in <em>which three features</em> to regress on.
+    Everything on the right is a number you already have when day \(t\) closes. GARCH, by contrast, feeds its own last forecast (\(\sigma_{t-1}^2\)) into the next one. HAR-RV is fitted by ordinary least squares (OLS), like any other regression. The clever part is the choice of the three inputs.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>HAR-RV is like predicting tomorrow's mood by asking three questions: how was today, how has this whole week been, and how has this whole month been — then taking a weighted blend of the three answers. No fancy math is needed to combine three plain averages; you're just deciding how much to trust "today" versus "this week" versus "this month," and a regression is the standard tool for finding those weights from data.</p>
-  </div>
 
   <!-- WB:institutional_har_rv:START -->
   <div class="wb" id="wb-institutional_har_rv" data-title="HAR-RV: three clocks, one forecast">
@@ -376,65 +266,25 @@
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>HAR-RV versus GARCH — same job, genuinely different inputs</h2>
   <p>
-    Both models answer the same question — "how large should tomorrow's
-    variance be?" — and both are fit to historical data and used to produce a
-    one-step-ahead forecast. But they differ in exactly what they're allowed
-    to look at, and that difference is the entire reason one typically
-    outperforms the other when the choice is available:
+    Both models forecast tomorrow's variance from past data. What differs is what they are allowed to see:
   </p>
   <div class="tl-compare">
     <div class="tl-compare-card amber">
       <h4>GARCH(1,1) — one noisy observation, recursively filtered</h4>
       <p>
-        \(\sigma_t^2 = \omega + \alpha\epsilon_{t-1}^2 + \beta\sigma_{t-1}^2\).
-        The only piece of genuinely new information entering the forecast
-        each day is \(\epsilon_{t-1}^2\) — a single squared close-to-close
-        return. GARCH never looks inside the day; its entire picture of
-        "yesterday's variance" is built from that one number, plus its own
-        prior forecast. The model is mathematically elegant (a clean
-        recursive filter, a well-understood stationarity condition, a closed-
-        form long-run mean) — but its raw material each day is thin.
-      </p>
+    \(\sigma_t^2 = \omega + \alpha\epsilon_{t-1}^2 + \beta\sigma_{t-1}^2\). The only new information each day is \(\epsilon_{t-1}^2\), one squared close-to-close return. The rest is its own last forecast. GARCH never looks inside the day.
+  </p>
     </div>
     <div class="tl-compare-card blue">
       <h4>HAR-RV — a well-measured target, used as its own regressor</h4>
       <p>
-        \(RV_{t+1} = \beta_0 + \beta_d RV_t + \beta_w RV_t^{(w)} + \beta_m RV_t^{(m)}\).
-        Both the <em>target</em> being forecast and the <em>regressors</em>
-        doing the forecasting are realized variance — a quantity built, when
-        genuine intraday data exists, from hundreds of observations per day
-        rather than one. The model itself is plainer than GARCH (three linear
-        terms, fit by OLS, no recursion, no nonlinear likelihood) — the
-        sophistication moved from the model to the input.
-      </p>
+    \(RV_{t+1} = \beta_0 + \beta_d RV_t + \beta_w RV_t^{(w)} + \beta_m RV_t^{(m)}\). Both the target and the inputs are realized variance, built from many readings a day when real intraday data exists. The model is simpler than GARCH: three terms and a plain regression.
+  </p>
     </div>
   </div>
-  <div class="tl-solid blue">
-    <strong>The improvement is in the measurement, not the machinery.</strong>
-    When genuine high-frequency data is available, HAR-RV typically forecasts
-    a given day's variance meaningfully better than GARCH(1,1) — but the
-    honest reason is that its raw material is better-measured, not that its
-    model is more sophisticated. It's the opposite: GARCH is the more
-    mathematically intricate of the two (a nonlinear recursive filter fit by
-    maximum likelihood), and HAR-RV is <em>literally an OLS regression on
-    three engineered features</em>. Better data, simpler model, usually a
-    better forecast — a genuinely useful lesson that "more sophisticated
-    model" and "better forecast" are not the same axis.
-  </div>
+  
   <p>
-    One more structural contrast worth noting explicitly, since it will
-    matter again in the pitfalls section: \(\beta_d+\beta_w+\beta_m\) plays a
-    loose visual echo of GARCH's persistence \(\alpha+\beta\) — both are sums
-    of coefficients on lagged variance-like terms, and both being comfortably
-    below 1 (illustrated below at 0.96) keeps the model's response to a
-    persistent elevated regime bounded rather than extrapolating forever. But
-    it is not the same object mathematically: GARCH's \(\alpha+\beta<1\) is a
-    formal stationarity condition derived from the model's own recursive
-    definition (Section 02 of the previous lesson); HAR-RV is a static linear
-    regression on already-realized values with no recursion at all, so
-    nothing forces \(\beta_d+\beta_w+\beta_m\) below any particular threshold
-    — it's simply a useful sanity check on a fitted (or hand-set) set of
-    coefficients, not a mathematical requirement the way it is for GARCH.
+    So when HAR-RV wins, the better measurement is the reason, not a cleverer model. One more difference: \(\beta_d+\beta_w+\beta_m\) looks like GARCH's \(\alpha+\beta\), and it is 0.96 in the example below. In GARCH, \(\alpha+\beta&lt;1\) is a formal condition for the variance to stay stable. In HAR-RV a sum below 1 is only a useful sanity check, because nothing in a plain regression forces it.
   </p>
 
   <div class="tl-section-mark"><span>Section 04</span></div>
@@ -444,21 +294,8 @@
     <div class="tl-box-label">Worked example</div>
     <h3>Forecasting day 23's realized variance from 22 days of history</h3>
     <p>
-      Suppose you have 22 trading days of daily realized volatility
-      \(\sigma_t\) (percent, so \(RV_t = \sigma_t^2\) is in units of
-      percent-squared) — each day could plausibly have come from genuine
-      intraday RV, or from the previous lesson's Garman-Klass/Yang-Zhang
-      range-based estimators standing in as a daily variance proxy when only
-      OHLC bars are available (a substitution the pitfall below returns to).
-      Days 10–14 carry a volatility cluster — a plausible shock and its
-      partial decay, exactly the pattern the GARCH lesson's worked example
-      traced with a single event. The baseline \(\sigma\approx0.60\%\)
-      annualizes to about 9.5%; the cluster's peak \(\sigma=1.20\%\)
-      annualizes to about 19%<!-- DESK:START --> — the same order-of-magnitude gap this
-      project's own research (Section 06) found between an understated
-      range-based proxy and a true intraday-measured realized volatility for
-      an equity index<!-- DESK:END -->.
-    </p>
+    Here are 22 days of daily volatility \(\sigma_t\) in percent, so \(RV_t = \sigma_t^2\) is in percent-squared. The numbers are illustrative. Days 10–14 hold a volatility shock. The calm level, \(\sigma\approx0.60\%\) a day, is about 9.5% a year; the peak, \(\sigma=1.20\%\), is about 19%<!-- DESK:START --> (much the same gap this project found between a range-based proxy and true intraday volatility for an equity index, Section 06)<!-- DESK:END -->.
+  </p>
     <div class="tl-symbols"><table>
       <tr><td>1</td><td>σ = 0.60% → RV = 0.3600</td></tr>
       <tr><td>2</td><td>σ = 0.65% → RV = 0.4225</td></tr>
@@ -488,21 +325,27 @@
         <div class="tl-step-num">1</div>
         <div class="tl-step-body">
           <h4>The daily term — today's own RV</h4>
-          <p>\(RV_t = RV_{22} = 0.3969\) — by day 22, the daily figure alone has already decayed back down near the pre-shock baseline.</p>
+          <p>
+    \(RV_t = RV_{22} = 0.3969\). Today is already back near the calm level.
+  </p>
         </div>
       </div>
       <div class="tl-step">
         <div class="tl-step-num">2</div>
         <div class="tl-step-body">
           <h4>The weekly term — average of days 18–22</h4>
-          <p>\(RV_t^{(w)} = \frac{0.4761+0.4624+0.4356+0.4225+0.3969}{5} = \frac{2.1935}{5} = 0.4387\) — the most recent week still carries a mild echo of the fading shock.</p>
+          <p>
+    \(RV_t^{(w)} = \frac{0.4761+0.4624+0.4356+0.4225+0.3969}{5} = \frac{2.1935}{5} = 0.4387\). The past week still carries a little of the fading shock.
+  </p>
         </div>
       </div>
       <div class="tl-step">
         <div class="tl-step-num">3</div>
         <div class="tl-step-body">
           <h4>The monthly term — average of all 22 days</h4>
-          <p>Summing all 22 RV values gives 13.1158; \(RV_t^{(m)} = 13.1158/22 = 0.5962\) — the highest of the three, because the monthly window still fully contains the cluster's peak (days 11–13), which the 5-day window has already left behind.</p>
+          <p>
+    The 22 values add up to 13.1158, so \(RV_t^{(m)} = 13.1158/22 = 0.5962\). This is the highest of the three, because the past month still contains the shock's peak (days 11–13).
+  </p>
         </div>
       </div>
       <div class="tl-step">
@@ -510,32 +353,18 @@
         <div class="tl-step-body">
           <h4>Combine with illustrative Corsi-style coefficients</h4>
           <p>
-            Using commonly-cited ballpark published coefficients —
-            \(\beta_0=0.03\), \(\beta_d=0.35\), \(\beta_w=0.41\),
-            \(\beta_m=0.20\) (illustrative figures in the spirit of Corsi's
-            2009 estimates, <em>not</em> fitted to this 22-day toy series,
-            which is far too short to fit four parameters reliably):
-          </p>
+    Use typical published weights: \(\beta_0=0.03\), \(\beta_d=0.35\), \(\beta_w=0.41\), \(\beta_m=0.20\). They are illustrative, in the spirit of Corsi's 2009 estimates, and <em>not</em> fitted to these 22 days, which are far too few:
+  </p>
           <div class="tl-math">\[ RV_{23} = 0.03 + 0.35(0.3969) + 0.41(0.4387) + 0.20(0.5962) = 0.03+0.1389+0.1799+0.1192 = 0.4680 \]</div>
           <p>
-            \(\sigma_{23} = \sqrt{0.4680} \approx 0.684\%\) daily, or about
-            \(0.684\%\times\sqrt{252}\approx10.86\%\) annualized.
-          </p>
+    Take the square root: \(\sigma_{23} = \sqrt{0.4680} \approx 0.684\%\) a day, or about \(0.684\%\times\sqrt{252}\approx10.86\%\) a year.
+  </p>
         </div>
       </div>
     </div>
     <p>
-      Compare this to the naive "same as yesterday" forecast, which simply
-      carries \(RV_t=0.3969\) forward: \(\sigma\approx0.63\%\), about 10.00%
-      annualized. HAR-RV forecasts noticeably higher — 10.86% versus 10.00% —
-      because it hasn't forgotten what the naive forecast has: the weekly and
-      especially the monthly average are still elevated from the shock, even
-      though the single most recent day already looks calm again. That's the
-      entire practical case for HAR-RV in one number: a naive forecast that
-      only looks at yesterday can be fooled by one calm day right after a
-      cluster; HAR-RV's longer-horizon terms keep that memory alive for
-      longer, exactly matching the slow-decay behavior Section 02 described.
-    </p>
+    Copying today forward would give \(\sigma\approx0.63\%\), about 10.00% a year. HAR-RV says 10.86%, because the week and above all the month still remember the shock. One calm day right after a shock can fool a forecast that only looks at today.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 05</span></div>
@@ -544,12 +373,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>Recompute the HAR-RV forecast, live</h3>
     <p>
-      Starts on the worked example's exact numbers above. Change any RV input
-      or coefficient and the forecast, implied daily σ, and annualized vol
-      recompute instantly. RV inputs can't be negative — variance is never
-      negative — so a negative or non-finite entry is flagged rather than
-      silently producing a nonsense forecast.
-    </p>
+    Starts on the worked example. Change any RV input or weight and the forecast updates. Variance cannot be negative, so a negative RV input is flagged.
+  </p>
     <div class="tl-predict" data-answer="10.39" data-tol="0.1" data-unit="%">
       <div class="tl-predict-q"><strong>Predict first.</strong> The forecast is 10.86% a year, partly because the monthly average (0.5962) still holds the shock. Suppose instead the whole month had been as calm as today, so the monthly average is 0.3969, with everything else unchanged. What is the annualized forecast now? Lock in a guess, then set the monthly field below to 0.3969 to check it.</div>
       <div class="tl-predict-reveal"><p><strong>About 10.39%.</strong> The monthly term drops from \(0.20 \times 0.5962 = 0.1192\) to \(0.20 \times 0.3969 = 0.0794\), so \(RV_{t+1} = 0.4282\), daily \(\sigma \approx 0.654\%\), and \(0.654\% \times \sqrt{252} \approx 10.39\%\). Nearly half of the forecast's gap above the naive 10.00% came from the month remembering the shock. Now set the weekly field to 0.3969 as well and see how much of the rest was the week.</p></div>
@@ -616,35 +441,36 @@
   <!-- DESK:START --><div class="tl-section-mark"><span>Section 06</span></div>
   <h2>Is HAR-RV actually built here? Yes — as a live daily challenger, not (yet) the primary</h2>
   <p>
-    Before writing this lesson's status badge, this repo's actual volatility
-    codebase was read directly rather than assumed. The finding corrects the
-    default this curriculum otherwise applies to a freshly-covered model
-    ("concept — not built or tested anywhere in this repo"): HAR-RV is
-    genuinely implemented, and it runs live, every day, for every tracked
-    instrument — but as a research challenger sitting alongside the platform's
-    actual live estimators, not as the estimator driving anyone's trading
-    bands.
+    Yes. This repo runs HAR-RV every day for every tracked instrument. It is a research challenger beside the live estimators and does not set anyone's trading bands.
   </p>
   <div class="tl-icard-grid">
     <div class="tl-icard">
       <div class="tl-icon-badge blue">📐</div>
       <h4>The exact regression, implemented</h4>
-      <p><code>js/volForecastBench.js</code>'s <code>harRvPred()</code> is Corsi's model verbatim: predict \(RV_i\) from \([1, RV_{i-1}, \text{mean}(RV_{i-5..i-1}), \text{mean}(RV_{i-22..i-1})]\), fit by an expanding-window walk-forward OLS (a strictly causal 4×4 normal-equations solve, <code>solve4()</code>) — training pairs are folded in only after each target day completes, so no forecast ever sees its own outcome. A second, near-identical implementation lives in <code>js/volEstimatorAB.js</code>'s <code>harSigmaSeries()</code>, used to A/B HAR-RV against the platform's Yang-Zhang estimator directly on real intraday data.</p>
+      <p>
+    <code>js/volForecastBench.js</code>'s <code>harRvPred()</code> is Corsi's model: it predicts \(RV_i\) from \([1, RV_{i-1}, \text{mean}(RV_{i-5..i-1}), \text{mean}(RV_{i-22..i-1})]\). It refits by OLS as each day completes (<code>solve4()</code>), so no forecast sees its own outcome. A near-identical version, <code>harSigmaSeries()</code> in <code>js/volEstimatorAB.js</code>, compares HAR-RV with the platform's Yang-Zhang estimator on real intraday data.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">🔁</div>
       <h4>Computed live, every trading day</h4>
-      <p><code>js/volForecastScheduler.js</code>'s daily <code>runVolForecast()</code> job — the scheduler that produces this project's actual daily vol forecast — computes a full HAR-RV shadow forecast (σ, plus the same High-Low/Open-Close bands the primary forecast gets) for every one of its ~28 instruments and stores it as <code>f.har</code> alongside the primary numbers, via <code>harShadowFields()</code> in <code>js/forecastExport.js</code>. It even has its own export format (<code>buildExportHarText()</code>, "VOL &amp; RANGE FORECAST — HAR-RV").</p>
+      <p>
+    The daily job <code>runVolForecast()</code> in <code>js/volForecastScheduler.js</code> computes a HAR-RV shadow forecast for each of its ~28 instruments, with σ and the same High-Low/Open-Close bands as the main forecast. It is stored as <code>f.har</code> by <code>harShadowFields()</code> in <code>js/forecastExport.js</code>, and has its own export (<code>buildExportHarText()</code>, "VOL &amp; RANGE FORECAST — HAR-RV").
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">🏁</div>
       <h4>Raced against 7 other estimators</h4>
-      <p><code>js/volHorseRaceEngine.js</code>'s <code>volHorseRace()</code>, wired to a live endpoint (<code>/api/vol-horse-race/run</code> in <code>server.js</code>), scores HAR-RV against Random Walk, EWMA, rolling HV, Yang-Zhang, GARCH(1,1), and two combination models (a fixed 50/50 blend and a Granger-Ramanathan-optimal blend) by out-of-sample QLIKE on real intraday data — and explicitly tracks, per instrument, whether HAR-RV beats whatever estimator that asset class currently uses live (<code>harBeatsPlatform</code>).</p>
+      <p>
+    <code>js/volHorseRaceEngine.js</code>'s <code>volHorseRace()</code> (endpoint <code>/api/vol-horse-race/run</code> in <code>server.js</code>) scores HAR-RV against Random Walk, EWMA, rolling HV, Yang-Zhang, GARCH(1,1) and two blends (50/50 and Granger-Ramanathan-optimal). It uses out-of-sample QLIKE, a forecast-error score, on real intraday data. It records per instrument whether HAR-RV beats the estimator in live use (<code>harBeatsPlatform</code>).
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge amber">🔬</div>
       <h4>A genuine-intraday-RV variant for indices</h4>
-      <p><code>js/indexRvHar.js</code>'s <code>rvHarSigma()</code> runs the same forward-HAR machinery on realized variance built from the true 5-minute intraday path (not a range-based proxy), specifically because the earlier range-based HAR shadow understated index volatility by roughly half. It's wired to a live, daily-cached endpoint (<code>/api/vol-forecast/rv-har</code>) that feeds the index chart export.</p>
+      <p>
+    <code>js/indexRvHar.js</code>'s <code>rvHarSigma()</code> runs HAR on realized variance from true 5-minute data. It was built because the earlier range-based version understated index volatility by roughly half. A daily-cached endpoint (<code>/api/vol-forecast/rv-har</code>) feeds the index chart export.
+  </p>
     </div>
   </div>
   <div class="tl-solid amber">
@@ -664,28 +490,14 @@
     for any specific-signal claim.
   </div>
   <p>
-    Two concrete, documented findings from this project's own code are worth
-    citing directly, because both are exactly the kind of nuance a purely
-    theoretical treatment of HAR-RV would miss: <code>indexRvHar.js</code>'s
-    own header records that the earlier Garman-Klass-range-based HAR shadow
-    "assumes no gap," missing overnight gaps and the intraday path for equity
-    indices — understating SPX's true volatility by roughly half (about 9.5%
-    read versus a true reading near 19%), which is precisely why the
-    genuine-intraday-RV variant above was built. Separately,
-    <code>js/ccHvSigma.js</code>'s header notes that in gold's regime,
-    HAR-RV — "a smoothed forward forecast that reads low in an elevated
-    regime" — sat roughly 15% under a simpler close-to-close estimator during
-    one comparison. Neither finding says HAR-RV is broken; both say exactly
-    what Section 03 above already implied: HAR-RV's quality is only as good
-    as the RV series feeding it, and a smoothed, averaged forecast will
-    structurally read low right as a fresh regime shift is still under way —
-    the same lag-versus-reactivity tradeoff the GARCH lesson raised about
-    flat trailing windows, one level up the sophistication ladder.
+    Two findings from this project's code. First, the earlier range-based HAR (Garman-Klass) "assumes no gap", so it missed overnight gaps and the intraday path. It read SPX volatility at about 9.5% when the truth was near 19%, as <code>indexRvHar.js</code> records. Second, <code>js/ccHvSigma.js</code> notes that in gold's regime HAR-RV, "a smoothed forward forecast that reads low in an elevated regime", sat roughly 15% under a simpler close-to-close estimator in one comparison. Neither means HAR-RV is broken. It is only as good as the RV fed into it, and an average reads low while a new regime is taking hold.
   </p>
   <div class="tl-desktool">🛠 On the desk: <a href="../../har-shadow.html">HAR Shadow Ladder</a> forward-tests a range ladder built on the stored HAR σ beside the live ladder, regime by regime, and <a href="../../vol-horse-race.html">Vol Horse Race</a> scores HAR-RV against the other σ forecasters per instrument.</div><!-- DESK:END -->
 
   <div class="tl-chart">
-    <div class="tl-chart-label">The three horizon components feeding the worked example's forecast</div>
+    <div class="tl-chart-label">
+    The three averages behind the worked example's forecast
+  </div>
     <svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bar chart with four bars: daily RV 0.397, weekly average RV 0.439, monthly average RV 0.596, and the combined HAR-RV forecast 0.468, showing the monthly term running highest because it still fully contains the volatility cluster's peak.">
       <line x1="20" y1="260" x2="620" y2="260" style="stroke:var(--border)"/>
       <line x1="20" y1="30" x2="20" y2="260" style="stroke:var(--border)"/>
@@ -713,46 +525,17 @@
       <text x="570" y="291" text-anchor="middle" fill="var(--text3)" font-size="9" font-family="'DM Mono',monospace">+ β₀ = 0.03</text>
     </svg>
     <div class="tl-chart-caption">
-      The monthly component (purple) runs highest of the three because it's
-      the only window still fully containing the shock cluster's peak (days
-      11–13); the most recent week (amber) has already partly left it behind,
-      and the single most recent day (blue) has nearly fully reverted. The
-      forecast (green) blends all three by their fitted weights plus a small
-      constant — landing above the daily figure alone precisely because the
-      longer horizons haven't forgotten what yesterday already has.
-    </div>
+    The month (purple) is highest because it still holds the shock's peak (days 11–13). The week (amber) has mostly left it behind, and today (blue) is nearly back to normal. The forecast (green) blends all three plus a small constant, so it lands above today.
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 07</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-    In production, HAR-RV is virtually always re-fit walk-forward on an
-    expanding or rolling window — never fit once on a historical sample and
-    frozen, since the relationship between the three horizons genuinely
-    drifts as market structure changes. Because the three regressors are
-    strongly collinear (a calm month rarely contains a wild week, and vice
-    versa), naive OLS on a short or ill-conditioned window can produce
-    unstable individual coefficients even when the combined forecast is
-    fine<!-- DESK:START --> — this project's own <code>harSigmaSeries()</code> (in
-    <code>js/volEstimatorAB.js</code>) adds a small relative Tikhonov ridge
-    specifically to keep that normal-equations solve well-behaved, a detail
-    worth knowing if you ever implement this yourself rather than assuming
-    plain OLS is the whole story<!-- DESK:END -->.
+    In practice HAR-RV is refitted regularly on a growing or rolling window, because the weights drift as markets change. The three inputs move together, so on a short window the separate weights can be unstable even when the forecast is fine<!-- DESK:START -->. This project's <code>harSigmaSeries()</code> (in <code>js/volEstimatorAB.js</code>) adds a small ridge penalty for that reason<!-- DESK:END -->.
   </p>
   <p>
-    HAR-RV also composes naturally with other information. A well-known
-    extension, HAR-IV, adds a forward-looking implied-volatility regressor
-    (from a listed vol index like the VIX or GVZ) alongside the three
-    realized-variance terms — implied vol embeds a variance risk premium and
-    genuinely helps forecast realized vol on top of HAR's own terms<!-- DESK:START -->, an idea
-    this repo's own <code>harIvPred()</code> (also in
-    <code>volForecastBench.js</code>) implements directly for gold and equity
-    indices<!-- DESK:END -->. And rather than picking a single winning estimator outright,
-    it's common to blend forecasts — a fixed 50/50 average of HAR-RV and
-    GARCH, or an OLS-learned optimal blend (Granger-Ramanathan regression of
-    realized vol on both forecasts, using only past data)<!-- DESK:START --> — exactly the
-    "Combo-5050" and "Combo-optimal" entries this repo's own horse race
-    scores alongside the individual models<!-- DESK:END -->.
+    It also combines well with other information. HAR-IV adds implied volatility from an index such as the VIX or GVZ, which helps forecast realized volatility beyond HAR's own terms<!-- DESK:START --> (<code>harIvPred()</code> in <code>volForecastBench.js</code> does this for gold and equity indices)<!-- DESK:END -->. Forecasts are also often blended: a 50/50 average of HAR-RV and GARCH, or weights learned by regression on past data (Granger-Ramanathan)<!-- DESK:START -->. These are the "Combo-5050" and "Combo-optimal" entries in this repo's horse race<!-- DESK:END -->.
   </p>
 
   <div class="tl-box pitfall">
@@ -760,48 +543,17 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where HAR-RV quietly stops being HAR-RV</h3>
     <p>
-      <strong>It needs genuine intraday data to be the model the literature
-      validated.</strong> HAR-RV's entire advantage over GARCH rests on RV
-      being a well-measured, many-observation quantity. If all you have is
-      daily OHLC bars, you cannot compute true realized variance — you're
-      back to needing a range-based estimator (Parkinson, Garman-Klass,
-      Yang-Zhang — the previous lesson) or a recursive model like GARCH
-      instead. Running the exact same three-regressor HAR regression on a
-      single-observation daily proxy isn't a free upgrade; it's a different,
-      untested estimator that happens to share Corsi's equation<!-- DESK:START -->, and this
-      repo's own <code>indexRvHar.js</code> exists specifically because that
-      substitution understated index volatility by roughly half<!-- DESK:END -->.
-    </p>
+    <strong>Using it without intraday data.</strong> HAR-RV's advantage is that RV is well measured. Daily open, high, low and close cannot give you true RV. For that data use a range-based estimator (Parkinson, Garman-Klass, Yang-Zhang) or GARCH. Running the same equation on a daily proxy gives a different, untested model<!-- DESK:START -->. This repo's <code>indexRvHar.js</code> exists because that swap understated index volatility by roughly half<!-- DESK:END -->.
+  </p>
     <p>
-      <strong>The three horizon regressors are strongly collinear.</strong>
-      A calm week rarely sits inside a wild month, and vice versa — the
-      daily, weekly, and monthly RV averages move together far more than
-      three "independent" features normally would. This doesn't necessarily
-      hurt the combined forecast much, but it can make the individual
-      \(\beta_d,\beta_w,\beta_m\) estimates unstable or counter-intuitive on
-      a short or noisy fitting window; a small ridge penalty<!-- DESK:START --> (as this
-      project's own implementation uses)<!-- DESK:END --> is a standard, pragmatic fix.
-    </p>
+    <strong>Reading too much into each weight.</strong> A calm week rarely sits inside a wild month, so the three averages rise and fall together. The blended forecast is usually fine, but \(\beta_d,\beta_w,\beta_m\) can look odd on a short or noisy sample. A small ridge penalty, which pulls the weights towards zero,<!-- DESK:START --> as used here,<!-- DESK:END --> is a standard fix.
+  </p>
     <p>
-      <strong>A smoothed average forecast structurally lags a sharp regime
-      change.</strong> Because HAR-RV blends three different lookback
-      windows, it will, by construction, read <em>below</em> a simpler
-      current-only estimator right as volatility is spiking, and can read
-      <em>below</em> reality for a while as an elevated regime persists<!-- DESK:START --> — the
-      documented ~15% gap against a plain close-to-close estimate in this
-      project's own gold research (Section 06) is exactly that effect, not a
-      bug<!-- DESK:END -->. A smoothing model buys stability by trading away some
-      day-one reactivity; know which one your use case actually needs.
-    </p>
+    <strong>Expecting it to react fast.</strong> HAR-RV averages over a month, so it reads <em>below</em> a today-only estimate just as volatility spikes, and can stay low for a while<!-- DESK:START -->. The roughly 15% gap in this project's gold comparison (Section 06) is that effect, not a bug<!-- DESK:END -->. You gain stability and lose speed, so know which one you need.
+  </p>
     <p>
-      <strong>"HAR-RV beats GARCH" is not a universal law.</strong> It's an
-      empirical finding that holds when genuine high-frequency data is
-      available and well-behaved<!-- DESK:START --> — this project's own horse race exists
-      precisely because that ranking is an empirical question to re-check per
-      instrument and asset class, not an assumption to bake in from the math
-      alone<!-- DESK:END -->. A strong general result about one dataset or asset class is not
-      automatically a strong result everywhere else.
-    </p>
+    <strong>Treating "HAR-RV beats GARCH" as a law.</strong> It is a finding from tests with good high-frequency data. It may not hold for another market or dataset<!-- DESK:START -->, which is why this project's horse race re-checks it for each instrument<!-- DESK:END -->.
+  </p>
   </div>
 
   <div class="tl-drill">
@@ -819,15 +571,29 @@
   <div class="tl-section-mark"><span>Section 08</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Realized variance sums many intraday squared returns instead of relying on one squared daily return</strong> — a large-sample average of a day's true variance, not a single noisy draw of it.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>HAR-RV is literally an OLS regression on three engineered features</strong> — today's RV, and its 5-day and 22-day rolling averages — fit the same way any linear regression is fit, nothing volatility-specific about the estimation.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Corsi's insight:</strong> heterogeneous market participants operating at different horizons each contribute their own persistence, and layering three simple linear terms approximates genuine long-memory behavior without fractional-differencing machinery.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>HAR-RV beats GARCH by having a better-measured input, not a fancier model.</strong> GARCH's nonlinear recursive filter is mathematically the more intricate of the two; HAR-RV's edge, where it has one, is entirely in what it's allowed to see.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Realized variance adds up many squared intraday returns.</strong> It measures a day far better than one squared daily return.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>HAR-RV is a plain regression on three inputs:</strong> today's RV and its 5-day and 22-day averages.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Traders on different clocks give the market a long memory.</strong> Three simple terms come close to copying it.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>When HAR-RV beats GARCH, the input is the reason.</strong> GARCH is the more complicated model of the two.</span>
+  </div>
     <!-- DESK:START -->
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>This repo genuinely implements Corsi's exact model and runs it live, daily, for every instrument</strong> — as a benchmarked shadow forecast (<code>f.har</code>) and a genuine-intraday variant for indices, not (yet) as any asset class's primary live σ.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>This repo runs Corsi's model daily for every instrument</strong> as a shadow forecast (<code>f.har</code>), with a true-intraday version for indices. It is not any asset class's main live σ.</span>
+  </div>
     <!-- DESK:END -->
-    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>HAR-RV is not a free upgrade without real intraday data.</strong> Fed a single-observation daily proxy instead of true RV, it quietly stops being the model the literature validated<!-- DESK:START --> — this project's own code documents exactly that failure mode for index volatility<!-- DESK:END -->.</span></div>
-    <div class="tl-takeaway blue"><span class="tl-takeaway-icon">ℹ</span><span><strong>On a desk it is the realised-vol forecast set against implied.</strong> Corsi's HAR-RV (2009) is the workhorse benchmark in realised-volatility forecasting, used for volatility targeting, risk limits and judging whether implied vol is rich or cheap.</span></div>
+    <div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>No intraday data, no HAR-RV.</strong> On a one-number-a-day proxy it is not the model the research tested<!-- DESK:START -->, and this project saw it fail that way on index volatility<!-- DESK:END -->.</span>
+  </div>
+    <div class="tl-takeaway blue">
+    <span class="tl-takeaway-icon">ℹ</span><span><strong>On a desk it is the realized-volatility forecast set against implied.</strong> It is the standard benchmark for volatility targeting, risk limits and judging whether implied volatility is rich or cheap.</span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 09</span></div>
@@ -835,92 +601,55 @@
   <details class="tl-quiz">
     <summary>Q1. Why is realized variance (RV) a meaningfully better estimate of a given day's true variance than a single squared close-to-close return?</summary>
     <div class="tl-answer">
-      A single squared daily return is one noisy observation of that day's
-      variance — two days with identical true variance can produce very
-      different squared returns purely from where the close happened to
-      land. RV sums \(M\) squared intraday returns sampled throughout the
-      day, so it averages many observations of the same underlying quantity
-      instead of relying on one — the standard statistical benefit of a
-      larger sample, applied to variance estimation. As sampling frequency
-      increases, RV converges toward the quadratic variation of the price
-      process over that day.
-    </div>
+    One squared daily return is a single noisy reading. Two days with the same true variance can give very different values because of where the close landed. RV adds up \(M\) squared intraday returns, so it uses many readings of the same day. With finer and finer sampling it approaches the price's quadratic variation for that day.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. Write the HAR-RV regression equation and define every term.</summary>
     <div class="tl-answer">
-      \(RV_{t+1} = \beta_0 + \beta_d RV_t + \beta_w RV_t^{(w)} + \beta_m RV_t^{(m)} + \epsilon_{t+1}\).
-      \(RV_{t+1}\) is the forecast target (next day's realized variance);
-      \(RV_t\) is today's own RV; \(RV_t^{(w)}\) is the average RV over the
-      past 5 trading days including today; \(RV_t^{(m)}\) is the average RV
-      over the past 22 trading days including today; \(\beta_0\) is a
-      constant; \(\beta_d,\beta_w,\beta_m\) are the OLS-fitted weights on the
-      three horizons; \(\epsilon_{t+1}\) is the regression residual.
-    </div>
+    \(RV_{t+1} = \beta_0 + \beta_d RV_t + \beta_w RV_t^{(w)} + \beta_m RV_t^{(m)} + \epsilon_{t+1}\). \(RV_{t+1}\) is tomorrow's realized variance, the target. \(RV_t\) is today's; \(RV_t^{(w)}\) and \(RV_t^{(m)}\) are the averages over the past 5 and 22 trading days, including today. \(\beta_0\) is a constant, \(\beta_d,\beta_w,\beta_m\) are the fitted weights, and \(\epsilon_{t+1}\) is what the model misses.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. What was Corsi's key argument for why three ordinary linear regressors can approximate genuine long-memory behavior, without fitting a fractional-differencing parameter?</summary>
     <div class="tl-answer">
-      Different classes of market participants operate at genuinely
-      different horizons — daily traders, weekly rebalancers, monthly
-      allocators — and each contributes its own, comparatively simple
-      persistence to the aggregate market. Modeling each horizon explicitly
-      with its own linear regressor and summing them approximates the
-      complicated slow-decaying aggregate almost as well as fitting a
-      fractionally-integrated model's own \(d\) parameter directly, without
-      needing that harder-to-estimate machinery.
-    </div>
+    The market mixes people on different clocks: daily traders, weekly rebalancers, monthly allocators. Each adds a simple, short memory. Give each clock its own term and add them up, and the total fades slowly, almost as well as a model with a fitted \(d\).
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. GARCH(1,1) and HAR-RV both forecast next-period variance. What is the key structural difference in what each model is allowed to see?</summary>
     <div class="tl-answer">
-      GARCH(1,1) only ever sees one new piece of information per day —
-      yesterday's squared close-to-close return, \(\epsilon_{t-1}^2\) —
-      combined recursively with its own prior forecast \(\sigma_{t-1}^2\); it
-      never looks inside the trading day. HAR-RV instead uses realized
-      variance — built, when genuine intraday data exists, from hundreds of
-      observations per day — as both the forecast target and the regressors.
-      HAR-RV's typical edge comes from that better-measured input, not from a
-      more sophisticated model; the HAR-RV regression itself (plain OLS on
-      three linear terms) is simpler than GARCH's nonlinear recursive filter.
-    </div>
+    Each day GARCH(1,1) sees one new thing, yesterday's squared close-to-close return \(\epsilon_{t-1}^2\), which it mixes with its own last forecast. HAR-RV uses realized variance, built from many intraday readings when that data exists, as both target and input. Its usual edge comes from that better input. The model itself is simpler than GARCH.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. In the worked example, why does HAR-RV's forecast (10.86% annualized) come out higher than a naive "same as yesterday" forecast (10.00% annualized), even though the single most recent day's RV had already reverted close to the pre-shock baseline?</summary>
     <div class="tl-answer">
-      The naive forecast only looks at \(RV_t\), which by day 22 had already
-      decayed back near baseline. HAR-RV's weekly and especially monthly
-      averages, however, still fully or partially contain the shock cluster
-      from days 10–14, pulling the blended forecast higher. This is exactly
-      the practical benefit of the longer horizons: they keep the memory of
-      an elevated regime alive for longer than looking only at the most
-      recent single day would, matching the slow-decay ("long memory")
-      behavior real realized-volatility series exhibit.
-    </div>
+    The naive forecast sees only \(RV_t\), which was back near normal by day 22. HAR-RV also weighs the past week, which still holds the tail of the shock, and the past month, which holds all of it. Those averages pull the forecast up. Real volatility fades slowly in the same way.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q6. What has to be true of your data before HAR-RV is a legitimate upgrade over GARCH or a range-based estimator, and what happens when it isn't?</summary>
     <div class="tl-answer">
-      You need genuine intraday (high-frequency) price data to compute true
-      realized variance in the first place — HAR-RV's advantage rests
-      entirely on RV being a well-measured, many-observation quantity. With
-      only daily OHLC bars available, true RV can't be computed at all;
-      running the same three-regressor equation on a single-observation
-      daily proxy (like a squared close-to-close return, or naively treating
-      a range-based estimator's output as RV) is not the model the
-      literature validated<!-- DESK:START --> — this project's own code documents exactly that
-      failure mode understating index volatility by roughly half before a
-      genuine-intraday-RV variant was built to fix it<!-- DESK:END -->.
-    </div>
+    You need real intraday prices, because HAR-RV's advantage is a well-measured RV. With only daily bars you cannot compute true RV. Running the same equation on a proxy, such as a squared daily return or a range-based estimate, is not the model the research tested<!-- DESK:START -->. In this project that swap understated index volatility by roughly half until a true-intraday version was built<!-- DESK:END -->.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Fulvio Corsi, <em>"A Simple Approximate Long-Memory Model of Realized Volatility,"</em> Journal of Financial Econometrics, 7(2), 2009 — the original HAR-RV paper this entire lesson is built on.</li>
-    <li>Ulrich A. Müller, Michel M. Dacorogna, Rakhal D. Davé, Richard B. Olsen, Olivier V. Pictet, and Jacob E. von Weizsäcker, <em>"Volatilities of Different Time Resolutions — Analyzing the Dynamics of Market Components,"</em> Journal of Empirical Finance, 4(2-3), 1997 — the heterogeneous-market-hypothesis literature Corsi's model builds on.</li>
-    <li>Torben G. Andersen and Tim Bollerslev, <em>"Answering the Skeptics: Yes, Standard Volatility Models Do Provide Accurate Forecasts,"</em> International Economic Review, 39(4), 1998 — an early foundational paper on realized volatility as a superior ex-post variance measure.</li>
-    <li>Andrew J. Patton, <em>"Volatility Forecast Comparison Using Imperfect Volatility Proxies,"</em> Journal of Econometrics, 160(1), 2011 — the QLIKE loss function<!-- DESK:START --> this repo's own horse race (Section 06) uses to rank estimators out-of-sample<!-- DESK:END -->.</li>
+    <li>
+    Fulvio Corsi, <em>"A Simple Approximate Long-Memory Model of Realized Volatility,"</em> Journal of Financial Econometrics, 7(2), 2009: the original HAR-RV paper.
+  </li>
+    <li>
+    Ulrich A. Müller, Michel M. Dacorogna, Rakhal D. Davé, Richard B. Olsen, Olivier V. Pictet, and Jacob E. von Weizsäcker, <em>"Volatilities of Different Time Resolutions — Analyzing the Dynamics of Market Components,"</em> Journal of Empirical Finance, 4(2-3), 1997: the "different clocks" idea Corsi built on.
+  </li>
+    <li>
+    Torben G. Andersen and Tim Bollerslev, <em>"Answering the Skeptics: Yes, Standard Volatility Models Do Provide Accurate Forecasts,"</em> International Economic Review, 39(4), 1998: an early paper on realized volatility as the better yardstick.
+  </li>
+    <li>
+    Andrew J. Patton, <em>"Volatility Forecast Comparison Using Imperfect Volatility Proxies,"</em> Journal of Econometrics, 160(1), 2011: the QLIKE score for ranking forecasts<!-- DESK:START -->, used by this repo's horse race (Section 06)<!-- DESK:END -->.
+  </li>
   </ul>
   </details>
 

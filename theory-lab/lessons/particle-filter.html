@@ -17,13 +17,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">State Space Extensions 1 of 3</div>
   <h1 class="tl-title">The Particle Filter (Sequential Monte Carlo)</h1>
-  <p class="tl-dek">When a hidden state's dynamics stop being linear and its noise stops being Gaussian, the Kalman filter's neat closed form breaks — a weighted swarm of simulated guesses can track the state anyway.</p>
+  <p class="tl-dek">
+    The Kalman filter tracks something hidden with one neat estimate. When the hidden thing can jump, or moves in a non-straight way, that breaks. A particle filter tracks it with a crowd of weighted guesses instead.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT<!-- DESK:START --> — not built or tested anywhere in this repo<!-- DESK:END --></span>
-    <span>~25 min read</span>
+    <span>~18 min read</span>
     <span>Prereqs: Kalman Filter &amp; Adaptive Relationships, Bayesian Inference</span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -38,15 +39,29 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>The Kalman filter's closed-form predict/update recursion only works when the state transition and observation equations are <strong>linear</strong> and the noise is <strong>Gaussian</strong>. Break either assumption and there is generally no closed form for the posterior at all.</li>
-      <li>A particle filter approximates the posterior with a <strong>weighted swarm of samples</strong> ("particles") instead of a mean and a variance — each particle is a candidate value for the hidden state, and its weight is how much the observed data actually supports it.</li>
-      <li>One cycle is four steps: <strong>initialize</strong> particles from the prior, <strong>propagate</strong> each through the (possibly nonlinear) state transition, <strong>weight</strong> each by the likelihood of the observation given that particle's state, and <strong>resample</strong> proportional to weight when the swarm has gotten too lopsided.</li>
-      <li>The effective-sample-size diagnostic \(N_{\text{eff}} = 1/\sum_i w_i^2\) measures how lopsided the weights are — it drops toward 1 as one particle absorbs nearly all the credibility (particle degeneracy) and stays near \(N\) when weight is spread evenly; resampling is triggered when it falls below a threshold, commonly \(N/2\).</li>
-      <li>The worked example tracks a state whose process noise is a fat-tailed mixture (mostly calm, occasionally a large jump) — exactly the kind of non-Gaussian shock a linear Kalman filter's single Gaussian \(Q\) cannot represent honestly.</li>
+      <li>
+    The Kalman filter's formulas work only when the equations are <strong>linear</strong> and the noise is <strong>Gaussian</strong> (bell-shaped). Break either and there is generally no exact formula.
+  </li>
+      <li>
+    A particle filter uses a <strong>weighted swarm of guesses</strong>, called particles. Each is a possible value of the hidden state. Its weight says how well the data supports it.
+  </li>
+      <li>
+    One cycle has four steps: <strong>initialise</strong> the guesses, <strong>propagate</strong> (move) them, <strong>weight</strong> them against the new observation, and <strong>resample</strong> when the weights get too lopsided.
+  </li>
+      <li>
+    The effective sample size \(N_{\text{eff}} = 1/\sum_i w_i^2\) measures how lopsided. It is \(N\) when all weights are equal and near 1 when one particle has nearly all the weight. A common trigger for resampling is \(N/2\).
+  </li>
+      <li>
+    The filter copes with a state that is usually calm but sometimes jumps. One bell curve cannot describe that honestly.
+  </li>
       <!-- DESK:START -->
-      <li>This is a concept lesson only: explaining Sequential Monte Carlo is not a claim it produces edge in this repo. Nothing here is built, prototyped, or validated.</li>
+      <li>
+    This lesson explains the method. It does not claim an edge: nothing here is built, prototyped or validated in this repo.
+  </li>
       <!-- DESK:END -->
-      <li><strong>How it reached trading:</strong> within a few years of the 1993 bootstrap filter, econometricians were using it to track hidden volatility in stochastic-volatility and jump models (Pitt &amp; Shephard, 1999; Johannes, Polson &amp; Stroud, 2009).</li>
+      <li>
+    <strong>How it reached trading:</strong> within a few years of the 1993 bootstrap filter, econometricians used it to track hidden volatility and jumps (Pitt &amp; Shephard, 1999; Johannes, Polson &amp; Stroud, 2009).
+  </li>
     </ul>
   </div>
 
@@ -98,34 +113,13 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    The Kalman filter lesson built a clean recursion — predict, then update — for tracking a hidden
-    state like a drifting hedge ratio. That recursion has a closed form only because of a specific,
-    convenient mathematical coincidence: when the prior belief is Gaussian and the observation is
-    related to the state <em>linearly</em>, with Gaussian noise, the posterior comes out exactly
-    Gaussian too (conjugacy). That is precisely why two numbers — a mean \(\hat{x}\) and a variance
-    \(P\) — are enough to summarize the entire belief at every step.
+    The Kalman filter lesson tracked a hidden state, such as a drifting hedge ratio, by predicting and then updating. It needed only two numbers, a mean \(\hat{x}\) and a variance \(P\). That works because a Gaussian belief, updated through a <em>linear</em> relationship with Gaussian noise, stays exactly Gaussian.
   </p>
   <p>
-    That coincidence stops being available the moment either assumption breaks. Two common ways it
-    breaks, both routine in real systems: the state transition or observation relationship is
-    <strong>nonlinear</strong> (a squared term, a saturating function, a regime-dependent coefficient),
-    or the noise is <strong>not Gaussian</strong> — it has fat tails, or it is a mixture of "mostly small
-    nudges, occasionally a large jump" rather than one single bell curve. Once that happens, the true
-    posterior can be skewed, multimodal (genuinely two or more separate "clusters" of plausible states,
-    not one bump), or otherwise shaped nothing like a Gaussian — and there is generally no formula for
-    it. A linear Kalman filter forced onto such a problem doesn't fail loudly; it quietly returns a
-    Gaussian approximation that can misestimate both the state and, just as importantly, how confident
-    to be about it.
+    Real systems often break this. The relationship may be <strong>nonlinear</strong>, such as a squared term. Or the noise may be <strong>non-Gaussian</strong>: mostly small nudges, sometimes a large jump. The true belief (the posterior) can then be lopsided or have two separate clusters, with generally no formula for it. A Kalman filter will not warn you. It still returns a bell curve, which can be wrong about both the state and how sure to be.
   </p>
   <p>
-    The particle filter — the workhorse algorithm of a broader family called
-    <strong>Sequential Monte Carlo (SMC)</strong> — sidesteps the need for a closed form entirely. Instead
-    of representing the belief about the hidden state with two numbers, it represents it with many
-    concrete guesses, each one scored by how well it explains what was actually observed. No linearity is
-    required, and no particular noise shape is required, because the algorithm never needs to solve an
-    integral in closed form — it approximates that integral with samples instead. The price is that the
-    answer is now a Monte Carlo approximation with its own sampling variance, not an exact number — a
-    trade-off worth naming plainly before going further.
+    The particle filter belongs to a family called <strong>Sequential Monte Carlo (SMC)</strong>. It holds many concrete guesses and scores each by how well it explains what was observed. So it needs no linearity and no particular noise shape. The price is that the answer is an approximation with some random error of its own.
   </p>
 
   <div class="tl-box intuition">
@@ -133,36 +127,26 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>A crowd of guessers instead of one confident estimate</h3>
     <p>
-      Recall the Kalman filter's boat-at-night analogy: one radar ping a minute, one running estimate of
-      position, blended with each new ping by a derived gain. Now imagine a different setup — the boat's
-      drift is <em>not</em> simple straight-line motion (maybe it's caught in a current that curves
-      unpredictably), and occasionally, rarely, the boat doesn't drift at all but instead gets shoved hard
-      by a wave (a large, sudden jump — not a small Gaussian nudge). A single confident estimate is a
-      poor tool for this: it can't represent "probably here, but there's a real chance it just got shoved
-      somewhere else entirely."
-    </p>
+    In the Kalman lesson, one radar ping a minute updated one estimate of a boat's position at night. Now suppose the current curves unpredictably, and now and then a wave shoves the boat a long way. One estimate cannot say "probably here, but it may just have been shoved somewhere else".
+  </p>
     <p>
-      So instead of one guesser, put a thousand guessers on the problem, each holding their own candidate
-      position. Each minute, every guesser moves their own candidate forward using their own understanding
-      of how the boat drifts (including, for some fraction of guessers, "maybe a wave just hit"). Then the
-      radar ping arrives. Score every guesser by how consistent their current candidate is with the ping —
-      a guesser sitting right where the ping implies the boat should be gets a high score; a guesser far
-      off gets a low one. If the scores get badly lopsided — one guesser wildly more credible than
-      everyone else, meaning the crowd has collapsed onto a single opinion — replace the crowd: keep the
-      credible guessers (cloning some of them), and quietly retire the ones who turned out to be way off,
-      so the finite population of guessers is spent representing possibilities that are actually still in
-      play, not ones that have already been ruled out. That's a particle filter: a crowd of guesses,
-      re-scored every step, periodically refreshed so the crowd doesn't waste itself on a few dead ends.
-    </p>
+    So use a thousand guessers, each with their own position for the boat. Every minute each one moves their guess forward, and a few assume a wave just hit. Then the ping arrives, and guesses near it score high. If a few guessers end up with nearly all the credit, refresh the crowd: copy the credible ones and drop those that were way off. That is a particle filter.
+  </p>
   </div>
 
   <div class="tl-origin">
     <div class="tl-origin-label">How it reached trading</div>
     <h3>Volatility you can't see, in a model that won't linearise</h3>
     <div class="tl-origin-who">Particle filters · stochastic-volatility econometrics, late 1990s–2000s</div>
-    <p>Stochastic-volatility and jump models say the hidden variance moves on its own, with fat-tailed, non-Gaussian shocks: exactly where Kalman-type filters stop being accurate. Full-sample Bayesian estimation by MCMC (Jacquier, Polson &amp; Rossi, 1994) could fit such models, but it was far too slow to rerun every time a new price arrived, so there was no practical way to track the hidden volatility day by day.</p>
-    <p>The 1993 bootstrap filter, built for target tracking, was adapted within a few years: Pitt &amp; Shephard's 1999 auxiliary particle filter was demonstrated on stochastic-volatility models, and Johannes, Polson &amp; Stroud (2009) used particle filters to extract volatility and jumps from asset prices sequentially. Particle MCMC (Andrieu, Doucet &amp; Holenstein, 2010) then made the same machinery a likelihood engine for estimating the models themselves.</p>
-    <p>On a desk today it is a research and model-risk tool for filtering latent volatility, jumps and regimes out of returns and option prices. It is slower than a Kalman filter, so it is used where non-Gaussian accuracy actually matters.</p>
+    <p>
+    In stochastic-volatility and jump models, the hidden variance moves on its own with fat-tailed shocks. Kalman-type filters are not accurate there. An older method, MCMC on the full history (Jacquier, Polson &amp; Rossi, 1994), could fit these models but was far too slow to rerun with every new price.
+  </p>
+    <p>
+    The 1993 bootstrap filter was built for tracking targets. Pitt &amp; Shephard (1999) applied their version to stochastic-volatility models. Johannes, Polson &amp; Stroud (2009) used particle filters to extract volatility and jumps from asset prices step by step. Particle MCMC (Andrieu, Doucet &amp; Holenstein, 2010) then used the same method to estimate the models themselves.
+  </p>
+    <p>
+    On a desk today it is a research and model-risk tool for tracking hidden volatility, jumps and regimes. It is slower than a Kalman filter, so it is used where that extra accuracy matters.
+  </p>
     <div class="tl-role">
       <div class="tl-role-stages"><span class="tl-role-stage">Data</span><span class="tl-role-stage on">Model</span><span class="tl-role-stage on">Signal</span><span class="tl-role-stage">Test</span><span class="tl-role-stage">Size &amp; risk</span><span class="tl-role-stage">Execute</span></div>
       <dl>
@@ -196,124 +180,80 @@
     </div>
   </div>
   <p>
-    The setup generalizes the Kalman filter's state-space model by allowing the transition and
-    observation functions to be nonlinear, and the noise to be drawn from any distribution at all — not
-    only Gaussian:
+    The model has two parts. The hidden state \(x_t\) moves by some rule \(f\), and we see an observation \(y_t\) through some rule \(h\). Both rules can be any shape, and the noises \(w_t\) and \(v_t\) can come from any distribution:
   </p>
   <div class="tl-math">\[ x_t = f(x_{t-1}, w_t), \qquad y_t = h(x_t, v_t) \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>f(·)</code><span>the (possibly nonlinear) state transition function</span></div>
-    <div class="tl-eq-chip c2"><code>h(·)</code><span>the (possibly nonlinear) observation function</span></div>
-    <div class="tl-eq-chip c3"><code>w_t, v_t</code><span>process/observation noise — drawn from any distribution, not necessarily Gaussian</span></div>
-  </div>
+  
   <p>
-    Compare this directly to the Kalman filter lesson's \(x_t = x_{t-1} + w_t\) and
-    \(y_t = H_t x_t + v_t\): those are the special linear-Gaussian case of exactly this same
-    state-space idea. Nothing about "a hidden state that evolves and produces noisy observations" has
-    changed — only the shape of \(f\), \(h\), and the noise has been generalized.
+    The Kalman lesson's \(x_t = x_{t-1} + w_t\) and \(y_t = H_t x_t + v_t\) are the simple linear case. (Watch the notation: plain \(w_t\) is noise, while \(w_t^{(i)}\) with an \((i)\) is the weight of particle \(i\).)
   </p>
+
   <p>
-    Instead of tracking a mean and variance, a particle filter represents the belief about \(x_t\) —
-    formally, the posterior distribution \(p(x_t \mid y_{1:t})\) given everything observed through time
-    \(t\) — as a weighted collection of \(N\) concrete sample values, the particles:
-  </p>
-  <div class="tl-math">\[ p(x_t \mid y_{1:t}) \approx \sum_{i=1}^{N} w_t^{(i)}\, \delta\!\left(x_t - x_t^{(i)}\right) \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c4"><code>x_t^{(i)}</code><span>particle i's candidate value for the hidden state at time t</span></div>
-    <div class="tl-eq-chip c1"><code>w_t^{(i)}</code><span>particle i's weight — how much credibility the data gives that candidate, normalized so all weights sum to 1</span></div>
-    <div class="tl-eq-chip c2"><code>δ(·)</code><span>the Dirac delta — a spike of probability located exactly at the particle's value, with zero width</span></div>
-  </div>
-  <p>
-    Read this as: "my belief about the hidden state is a pile of spikes, one at each particle's
-    location, each spike as tall as that particle's weight." More particles concentrated in one region
-    of the state space, with higher weight, means that region is believed more strongly — this is a
-    discrete, sample-based stand-in for a full continuous probability density, and it can approximate
-    <em>any</em> shape — skewed, multimodal, fat-tailed — given enough particles, unlike a Gaussian,
-    which can only ever be one symmetric bump.
+    The build-up above turns the belief into a pile of spikes, one at each particle's value, as tall as its weight. The \(\delta\) in the formula is just such a spike. Where tall spikes crowd together, belief is strong. With enough particles this can copy <em>any</em> shape, while a Gaussian is always one symmetric bump.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Instead of describing your belief with one tidy sentence ("it's probably around here, give or take this much"), imagine describing it with a pile of sticky notes scattered on a table, each one a guess, and some notes stuck down harder than others to show how confident you are in that particular guess. A pile of sticky notes can show two separate clumps of guesses, or a lopsided smear toward one side — shapes a single tidy sentence just can't capture. That messy pile of weighted guesses is exactly what a particle filter uses instead of a clean mean-and-variance summary.</p>
+    <p>
+    Picture sticky notes scattered on a table, each one a guess, some stuck down harder to show more confidence. The notes can form two separate clumps or smear to one side. A single sentence such as "probably about here, give or take this much" cannot show that.
+  </p>
   </div>
 
   <div class="tl-icard-grid">
     <div class="tl-icard">
       <div class="tl-icon-badge blue">🎲</div>
       <h4>1. Initialize</h4>
-      <p>Draw \(N\) particles \(x_0^{(i)}\) from the prior distribution over the starting state, and give each an equal weight, \(w_0^{(i)} = 1/N\).</p>
+      <p>
+    Draw \(N\) particles \(x_0^{(i)}\) from your starting belief (the prior). Give each the same weight, \(1/N\).
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">➡️</div>
       <h4>2. Propagate</h4>
-      <p>Push each particle through the state transition, \(x_t^{(i)} = f(x_{t-1}^{(i)}, w_t^{(i)})\), drawing a fresh noise sample for every particle independently. This is the "predict" step's generalization — no data used yet.</p>
+      <p>
+    Move each particle forward with the rule \(f\), giving each its own fresh random noise. This is the "predict" step, so no new data is used yet.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">⚖️</div>
       <h4>3. Weight</h4>
-      <p>Once \(y_t\) arrives, score each particle by the likelihood of that observation given its own candidate state, \(w_t^{(i)} \propto w_{t-1}^{(i)}\, p(y_t \mid x_t^{(i)})\), then normalize so the weights sum to 1.</p>
+      <p>
+    When \(y_t\) arrives, multiply each weight by how likely that observation is if the particle is right: \(w_t^{(i)} \propto w_{t-1}^{(i)}\, p(y_t \mid x_t^{(i)})\). Then rescale so the weights sum to 1.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge amber">🔁</div>
       <h4>4. Resample</h4>
-      <p>Check \(N_{\text{eff}}\). If it has fallen too low, draw a fresh set of \(N\) particles proportional to weight, and reset every weight to \(1/N\) — replacing the discredited guesses with clones of the credible ones.</p>
+      <p>
+    If \(N_{\text{eff}}\) is too low, draw \(N\) new particles in proportion to weight and reset every weight to \(1/N\). Good guesses are copied and poor ones dropped.
+  </p>
     </div>
   </div>
 
   <p>
-    Step 3's weight update deserves unpacking. In the common special case where every step resamples
-    (weights are reset to \(1/N\) every time), the recursive formula collapses to the simpler
-    \(w_t^{(i)} \propto p(y_t \mid x_t^{(i)})\) — "this step's weight is just this step's likelihood,"
-    because the previous weight was already uniform going in. The general recursive form
-    \(w_t^{(i)} \propto w_{t-1}^{(i)} p(y_t \mid x_t^{(i)})\) is needed only when resampling is skipped
-    for one or more steps (common when \(N_{\text{eff}}\) is still healthy, to avoid the small amount of
-    diversity loss resampling always costs — see the pitfalls below).
+    If you resample at every step, the old weights are always equal, so a new weight is just the likelihood, \(w_t^{(i)} \propto p(y_t \mid x_t^{(i)})\). You need the old weight only when you skipped resampling last time.
   </p>
 
   <h3>The degeneracy problem and the effective-sample-size diagnostic</h3>
   <p>
-    Left unchecked, the weighting step has a well-known failure mode called <strong>particle
-    degeneracy</strong>: after enough steps, one particle's weight tends to dominate almost completely
-    while the rest decay toward zero — the swarm has effectively collapsed to a single guess, wasting
-    almost the entire population of \(N\) particles on candidates that no longer matter. The standard
-    diagnostic for how close the swarm is to this collapse is the <strong>effective sample size</strong>:
+    Leave the weights alone for long enough and one particle takes almost all of them. This is <strong>particle degeneracy</strong>: a swarm of \(N\) that is really a single guess. The <strong>effective sample size</strong> shows how close you are to it:
   </p>
   <div class="tl-math">\[ N_{\text{eff}} = \frac{1}{\sum_{i=1}^{N} \left(w_t^{(i)}\right)^2} \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c3"><code>N_eff</code><span>effective sample size — how many particles are meaningfully contributing right now</span></div>
-    <div class="tl-eq-chip c1"><code>Σ (w_i)²</code><span>the sum of squared weights — larger when weight is concentrated in fewer particles</span></div>
-  </div>
+  
   <p>
-    Two extremes make this formula easy to sanity-check. If every particle has the same weight,
-    \(w_i = 1/N\), then \(\sum w_i^2 = N \cdot (1/N)^2 = 1/N\), so \(N_{\text{eff}} = N\) — the healthiest
-    possible state, every particle equally informative. If a single particle holds essentially all the
-    weight (\(w_1 \approx 1\), the rest \(\approx 0\)), then \(\sum w_i^2 \approx 1\), so
-    \(N_{\text{eff}} \approx 1\) — total degeneracy, only one particle is actually doing anything. A
-    common rule of thumb triggers resampling whenever \(N_{\text{eff}}\) drops below \(N/2\): resample
-    too rarely and the swarm degenerates; resample every single step regardless of \(N_{\text{eff}}\) and
-    you pay an avoidable diversity cost (see pitfalls) even when the swarm was still healthy.
+    Check the two extremes. With equal weights \(1/N\), the squares add up to \(1/N\), so \(N_{\text{eff}} = N\): every particle counts. If one particle has nearly all the weight, the squares add up to about 1, so \(N_{\text{eff}} \approx 1\). A common rule is to resample when \(N_{\text{eff}}\) drops below \(N/2\).
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Imagine a group project where, on paper, there are nine people contributing — but in practice one person is doing all the real work and the other eight are just nodding along. The group "looks" like nine people but is effectively worth about one. \(N_{\text{eff}}\) is a number that catches exactly this: it counts how many particles are actually pulling meaningful weight right now, versus just being along for the ride, so you know when it's time to bring in fresh contributors instead of relying on the same one guess.</p>
+    <p>
+    Nine people are on a group project, but one does nearly all the work. On paper it is a group of nine. Really it is worth about one. \(N_{\text{eff}}\) counts how many are really working, so you know when to bring in new people.
+  </p>
   </div>
 
   <p>
-    A common, low-variance way to actually draw the resampled particles (rather than picking each one
-    independently, which itself adds unnecessary Monte Carlo noise) is <strong>systematic
-    resampling</strong>: lay the particles' cumulative weights end to end on \([0,1]\), draw a single
-    random offset \(u \sim \text{Uniform}(0, 1/N)\), then pick the particles landed on by the \(N\)
-    evenly spaced points \(u,\ u+\tfrac1N,\ u+\tfrac2N,\ \ldots\) This guarantees a particle with, say,
-    twice the average weight gets picked roughly twice as often — but deterministically spread across
-    the \([0,1]\) line rather than by \(N\) separate coin-flips, which is what makes it lower-variance
-    than naive multinomial resampling.
+    Picking each new particle separately adds extra luck. <strong>Systematic resampling</strong> avoids most of it. Lay the weights end to end on a line from 0 to 1, choose one random starting point \(u\) between 0 and \(1/N\), then pick at evenly spaced points: \(u,\ u+\tfrac1N,\ u+\tfrac2N,\ \ldots\) A particle with twice the average weight is picked about twice.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Resampling is like a raffle where credible particles bought more tickets: the ones the data liked get cloned into the next round, and the ones it didn't get quietly dropped. Systematic resampling is a smarter way to run that raffle — instead of drawing each winner separately (which can randomly favor or shortchange someone by luck alone), it lines every ticket up in a row and picks winners at evenly spaced intervals, so someone who bought twice as many tickets reliably wins about twice as often, with far less luck-of-the-draw noise.</p>
-  </div>
 
   <div class="tl-symbols">
     <table>
@@ -348,7 +288,9 @@
       <div class="tl-control">
         <div class="tl-control-head"><span>Observation noise R (how noisy the sensor is)</span><span class="tl-live" id="pf-r-val">R = 0.06</span></div>
         <input type="range" id="pf-r-slider" min="1" max="60" step="1" value="10">
-        <div class="tl-hint">Low R = a sharp, trustworthy observation → weight concentrates fast (small N_eff). High R = a noisy observation → weight stays spread out (large N_eff).</div>
+        <div class="tl-hint">
+    Low R = a precise observation → weight concentrates (small N_eff). High R = a noisy observation → weight stays spread out (large N_eff).
+  </div>
       </div>
     </div>
     <div class="tl-readout">
@@ -359,13 +301,8 @@
       <span><i style="background:var(--amber)"></i>Observation</span>
     </div>
     <div class="tl-chart-caption">
-      Nine fixed particles, evenly spaced candidate values from 0.9 to 1.7. The likelihood
-      \(p(y\mid x^{(i)}) = \exp\!\left(-(y-x^{(i)})^2/2R\right)\) is computed for each one against the
-      fixed observation \(y=1.32\), normalized into weights, and drawn as circle radius — this is the
-      real weighting formula from the algorithm above, not a stand-in. Drag the slider toward a small
-      \(R\) and watch weight pile onto the one or two particles nearest the observation while
-      \(N_{\text{eff}}\) falls from about 7.6 to about 3.5 at the smallest \(R\), with only about four particles left carrying real weight — exactly the degeneracy this diagnostic exists to catch.
-    </div>
+    Nine fixed particles, evenly spaced from 0.9 to 1.7, are scored against one observation, \(y=1.32\), using \(p(y\mid x^{(i)}) = \exp\!\left(-(y-x^{(i)})^2/2R\right)\). Circle size shows the weight. Drag \(R\) down and the weight piles onto the few particles nearest the observation. \(N_{\text{eff}}\) falls from about 7.6 to about 3.5 at the smallest \(R\).
+  </div>
   </div>
 
   <div class="tl-box example">
@@ -373,26 +310,17 @@
     <div class="tl-box-label">Worked example</div>
     <h3>Weighting a 5-particle swarm against one observation, then checking N_eff</h3>
     <p>
-      Suppose the true dynamics have a fat-tailed process noise the linear Kalman filter cannot
-      represent: 90% of the time the state nudges by a small \(\mathcal{N}(0, 0.01)\) amount, but 10% of
-      the time it takes a much larger jump, \(\mathcal{N}(0, 1.0)\) — a two-component mixture, not one
-      Gaussian. A particle filter handles this cleanly: each particle simply draws its own noise from
-      that mixture during the propagate step, so the swarm as a whole naturally represents "mostly small
-      moves, occasionally a big one," without needing a single tidy formula for the mixture's overall
-      shape.
-    </p>
+    Suppose the hidden state moves by a small \(\mathcal{N}(0, 0.01)\) nudge 90% of the time and by a much larger \(\mathcal{N}(0, 1.0)\) jump 10% of the time. No single Gaussian describes that. A particle filter copes easily: in the propagate step each particle draws its own move from this mixture.
+  </p>
     <p>
-      After the propagate step, suppose 5 particles hold these candidate values, each starting with
-      equal weight \(w^{(i)}_{\text{prior}} = 0.20\):
-    </p>
+    After that step, suppose 5 particles hold these values, each with weight 0.20:
+  </p>
     <p>
       \(x^{(1)}=1.05,\ x^{(2)}=1.15,\ x^{(3)}=1.20,\ x^{(4)}=1.25,\ x^{(5)}=1.40\)
     </p>
     <p>
-      The observation arrives: \(y = 1.30\), with observation variance \(R = 0.05\). Score each particle
-      by the Gaussian likelihood \(p(y \mid x^{(i)}) = \frac{1}{\sqrt{2\pi R}}\exp\!\left(-\frac{(y-x^{(i)})^2}{2R}\right)\),
-      where \(1/\sqrt{2\pi R} = 1/\sqrt{0.3142} \approx 1.784\):
-    </p>
+    The observation is \(y = 1.30\), with variance \(R = 0.05\). Score each particle by the bell-curve likelihood \(p(y \mid x^{(i)}) = \frac{1}{\sqrt{2\pi R}}\exp\!\left(-\frac{(y-x^{(i)})^2}{2R}\right)\). The front factor, \(1/\sqrt{2\pi R}\), is about 1.784:
+  </p>
     <div class="tl-math">\[
       \begin{aligned}
       p(y\mid x^{(1)}) &= 1.784 \times e^{-0.0625/0.1} \approx 0.955 \\
@@ -403,31 +331,21 @@
       \end{aligned}
     \]</div>
     <p>
-      Multiply each by its prior weight (0.20) and normalize so the five raw weights sum to 1
-      (raw sum \(\approx 1.4695\)):
-    </p>
+    Multiply each by its old weight (0.20), then divide by the total (\(\approx 1.4695\)) so the weights sum to 1:
+  </p>
     <div class="tl-math">\[
       w^{(1)}\approx 0.130,\quad w^{(2)}\approx 0.194,\quad w^{(3)}\approx 0.220,\quad w^{(4)}\approx 0.237,\quad w^{(5)}\approx 0.220
     \]</div>
     <p>
-      Particle 4 (\(x=1.25\), closest to the observation) picked up the most weight, as expected, but no
-      single particle dominates — the weights range only from 0.130 to 0.237. Compute the effective
-      sample size:
-    </p>
+    Particle 4, at 1.25, is closest to the observation and gets the most weight. But the weights only range from 0.130 to 0.237, so no one dominates. Now the effective sample size:
+  </p>
     <div class="tl-math">\[
       \sum_i \left(w^{(i)}\right)^2 \approx 0.0169+0.0376+0.0483+0.0561+0.0483 = 0.2072
       \qquad N_{\text{eff}} = \frac{1}{0.2072} \approx 4.83
     \]</div>
     <p>
-      With \(N=5\) particles, \(N_{\text{eff}}\approx 4.83\) is close to the maximum possible — the swarm
-      is healthy, and (using the common \(N/2 = 2.5\) threshold) no resampling is needed yet. Now imagine
-      instead that the fat tail actually fired that step — a genuine jump occurred, and only one particle
-      happened to be sitting near where the state actually jumped to. That particle's likelihood would
-      dwarf the other four's, its weight would approach 1, the others would collapse toward 0,
-      \(\sum_i w_i^2\) would jump toward 1, and \(N_{\text{eff}}\) would plunge toward 1 — exactly the
-      degeneracy signal that triggers a resample, replacing the four now-irrelevant particles with fresh
-      clones drawn near the one candidate the jump actually vindicated.
-    </p>
+    \(N_{\text{eff}}\approx 4.83\) is close to the maximum of 5 and well above the \(N/2 = 2.5\) trigger, so there is no need to resample. Now imagine a real jump, with only one particle near where the state landed. That particle would take nearly all the weight and \(N_{\text{eff}}\) would fall towards 1. That is the signal to resample and replace the other four with copies of it.
+  </p>
   </div>
 
   <div class="tl-fade">
@@ -452,10 +370,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>Reweight the same 5-particle swarm, live — change the observation or its noise</h3>
     <p>
-      Starts on the worked example's exact numbers: the five particle positions and equal prior weights
-      stay fixed exactly as propagated above; edit the observation \(y\) or its variance \(R\) and every
-      particle's likelihood, normalized weight, and \(N_{\text{eff}}\) recalculate instantly.
-    </p>
+    Starts on the worked example. The five particle positions and equal starting weights stay fixed. Change the observation \(y\) or its variance \(R\) and the weights and \(N_{\text{eff}}\) update.
+  </p>
     <div class="tl-predict" data-answer="1.04" data-tol="0.3" data-unit="">
       <div class="tl-predict-q"><strong>Predict first.</strong> Now suppose the fat tail fires: the state jumps, and the observation comes in at \(y = 1.60\), from a sharper sensor with \(R = 0.01\). The five particles stay where they are. What is \(N_{\text{eff}}\)? Lock in a guess, then type 1.60 and 0.01 into the fields below to check it.</div>
       <div class="tl-predict-reveal"><p><strong>About 1.04.</strong> Particle 5, at 1.40, is the only guess anywhere near 1.60. Its likelihood dwarfs the others, so it takes about 0.981 of the weight, and \(N_{\text{eff}}\) falls to 1.04, far below the \(N/2 = 2.5\) trigger. This is degeneracy: resample now, cloning the one guess the jump vindicated. Then try \(y = 1.60\) with \(R = 0.05\) and see a noisier sensor keep the crowd alive.</p></div>
@@ -485,22 +401,8 @@
     <div class="tl-box-label">A named scenario</div>
     <h3>A hedge ratio that mostly drifts calmly but occasionally re-prices discontinuously around a rate decision</h3>
     <p>
-      Picture the same drifting-hedge-ratio problem as the Kalman filter lesson, but for a pair whose
-      relationship is known to behave in two distinct ways: on an ordinary day it drifts slowly and
-      smoothly, but around a scheduled central-bank rate decision it can re-price in a single discontinuous
-      jump rather than a gradual walk — and, crucially, it isn't always obvious in advance whether a given
-      post-announcement move is the start of a genuine repricing or a transient overreaction that fades
-      back within the same session. A linear Kalman filter, built on one fixed Gaussian process-noise
-      variance \(Q\), has no way to represent "probably a small drift, but there's a real chance this is
-      one of the rare large jumps" — it can only ever produce one symmetric bell curve, which either
-      overreacts to ordinary noise (if \(Q\) is set large to accommodate the jumps) or underreacts to a
-      genuine jump (if \(Q\) is set small for the ordinary days). A particle filter can represent both
-      branches at once — a cluster of particles tracking "ordinary drift continues" alongside a separate
-      cluster tracking "the jump was real" — and let the next observation's weighting decide which cluster
-      the data actually supports, without having to commit to one branch in advance. This is presented as
-      an illustration of what the method is <em>for</em>, not as a claim that this exact setup has been
-      built, backtested, or shown to add anything over the existing linear approach.
-    </p>
+    Take a pair whose hedge ratio drifts slowly on ordinary days but can re-price in one jump around a central-bank rate decision. At first it is often unclear whether the jump is real or will fade the same day. A Kalman filter has one fixed noise variance, \(Q\). Set it large and the filter overreacts to ordinary noise. Set it small and it underreacts to a real jump. A particle filter can hold both stories at once: one cluster of particles for "still drifting" and one for "the jump was real". The next observations decide between them. This shows what the method is <em>for</em>. This setup has not been built or tested, and nothing shows that it would beat the linear approach.
+  </p>
   </div>
 
   <!-- WB:particle_filter:START -->
@@ -512,29 +414,10 @@
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-    Particle filters originate in the same tracking-and-estimation lineage as the Kalman filter, and the
-    bootstrap particle filter specifically (Gordon, Salmond &amp; Smith, 1993, cited below) was one of the
-    first practical algorithms to make Sequential Monte Carlo usable outside of pure theory. The
-    canonical non-finance use cases mirror the boat/GPS analogy directly: robot localization (a robot
-    with a rough map and noisy sensors, uncertain exactly where on the map it sits — "Monte Carlo
-    Localization" is a direct particle-filter application), radar and sonar tracking of a maneuvering
-    target whose motion isn't well described by a straight line, and object tracking in video where a
-    target can be temporarily occluded (hidden behind something) and reappear, a genuinely multimodal
-    situation a single Gaussian estimate handles poorly.
+    The bootstrap particle filter (Gordon, Salmond &amp; Smith, 1993) was one of the first practical versions of SMC. Outside finance it is used for robot localisation (a robot with a rough map and noisy sensors), radar and sonar tracking of a target that turns, and following an object in video when it is briefly hidden.
   </p>
   <p>
-    In quantitative finance, particle filters show up wherever a state-space model is genuinely nonlinear
-    or non-Gaussian and a closed-form filter isn't available: estimating the latent volatility path in a
-    stochastic volatility model (where volatility itself is a hidden, continuously evolving state — a
-    close cousin of the GARCH lesson's volatility-clustering idea, but treating volatility as unobserved
-    rather than a deterministic function of past squared returns), fitting jump-diffusion models where
-    price paths can jump discontinuously, and — looking ahead to the next lesson in this category —
-    approximating regime-switching state-space models as an alternative to the moment-matching
-    approximation those models otherwise require. A further, more advanced technique worth knowing by
-    name: <strong>particle Markov Chain Monte Carlo (particle MCMC)</strong>, which uses a particle
-    filter as a component inside a larger procedure for estimating a model's fixed parameters (not just
-    its time-varying hidden state) from data — useful when even the parameters themselves are uncertain
-    and need to be learned, not just assumed.
+    In finance it is used when a model is nonlinear or non-Gaussian. One use is tracking hidden volatility in a stochastic-volatility model. (The GARCH lesson instead calculates volatility from past squared returns.) Others are fitting models with price jumps, and models that switch between regimes, covered later in this category. <strong>Particle MCMC</strong> goes one step further and uses a particle filter to estimate the model's fixed parameters as well.
   </p>
 
   <div class="tl-box pitfall">
@@ -542,34 +425,17 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where Sequential Monte Carlo quietly goes wrong</h3>
     <p>
-      <strong>Particle impoverishment after resampling.</strong> Resampling fixes weight degeneracy by
-      cloning high-weight particles — but cloning is not the same as generating genuinely new
-      information. After several resample cycles, especially with process noise \(Q\) that's small, the
-      swarm can end up as many near-identical copies of just a handful of original particles, collapsing
-      the very diversity the method depends on. This is a real cost of resampling, not a free fix, which
-      is exactly why resampling only when \(N_{\text{eff}}\) actually drops below a threshold — rather
-      than at every single step regardless — is standard practice.
-    </p>
+    <strong>Losing variety after resampling.</strong> Resampling copies particles; it adds no new information. After several rounds, especially with small process noise \(Q\), the swarm can be near-identical copies of a few originals. This is called particle impoverishment. It is why you resample only when \(N_{\text{eff}}\) falls below a threshold.
+  </p>
     <p>
-      <strong>The curse of dimensionality.</strong> The number of particles needed to adequately cover the
-      space of plausible states grows very fast as the hidden state's dimension grows — a handful of
-      particles can represent a 1-dimensional state reasonably, but the same handful is hopelessly
-      inadequate for a state with many correlated dimensions. This is a genuine, well-documented
-      limitation, not a tuning problem to engineer around casually.
-    </p>
+    <strong>Using it on too many hidden variables.</strong> The number of particles you need grows very fast with each extra dimension. This is called the curse of dimensionality, and tuning does not remove it.
+  </p>
     <p>
-      <strong>Choosing the resample threshold, or \(N\) itself, by grid-searching backtest performance.</strong>
-      This is the same trap the Kalman filter lesson flags for \(Q\) and \(R\): the resample threshold and
-      the particle count are chosen inputs, and tuning them post hoc against how good a backtest looks is
-      overfitting wearing a Monte Carlo disguise, not a principled choice.
-    </p>
+    <strong>Choosing the threshold or \(N\) by backtest performance.</strong> Both are inputs you choose. Tuning them until a backtest looks good is overfitting, as the Kalman lesson warned for \(Q\) and \(R\).
+  </p>
     <p>
-      <strong>Treating the output as exact.</strong> A particle filter's estimate is a Monte Carlo
-      approximation with genuine sampling variance — rerun it with a different random seed and, especially
-      with a modest \(N\), the answer will move around. More particles reduce this variance but never
-      eliminate it; reporting a particle-filter estimate as if it were a single deterministic answer, the
-      way a closed-form Kalman estimate is, overstates its precision.
-    </p>
+    <strong>Treating the output as exact.</strong> Rerun it with a different random seed and the answer moves, especially when \(N\) is small. More particles reduce this but never remove it.
+  </p>
   </div>
 
   <div class="tl-solid amber">
@@ -597,15 +463,29 @@
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>A particle filter replaces "mean and variance" with a weighted swarm of concrete guesses</strong> — it works for nonlinear transitions and non-Gaussian noise precisely because it never needs a closed-form posterior formula.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The cycle is four steps:</strong> initialize from the prior, propagate through the (possibly nonlinear) dynamics, weight by the observation's likelihood, resample when the swarm gets lopsided.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>\(N_{\text{eff}} = 1/\sum_i w_i^2\) measures swarm health</strong> — it runs from \(N\) (every particle equally informative) down to 1 (total degeneracy, one particle carries everything).</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The worked example's swarm stayed healthy</strong> (\(N_{\text{eff}}\approx 4.83\) of 5) against an ordinary observation, but a genuine fat-tail jump would collapse it toward 1 — exactly the case a resample step exists to catch.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Resampling fixes degeneracy but costs diversity (particle impoverishment)</strong> — it is a real trade-off, not a free correction, which is why it should trigger on \(N_{\text{eff}}\), not run unconditionally every step.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>A particle filter replaces "mean and variance" with a weighted swarm of guesses.</strong> It needs no exact formula, so nonlinear moves and jumps are fine.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>The cycle is four steps:</strong> initialise, propagate, weight by the likelihood, and resample when the swarm gets lopsided.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>\(N_{\text{eff}} = 1/\sum_i w_i^2\) measures the swarm's health.</strong> It runs from \(N\) (all equal) down to 1 (one particle carries everything).</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>The worked example stayed healthy</strong> (\(N_{\text{eff}}\approx 4.83\) of 5). A large jump would push it towards 1, and resampling exists for that case.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Resampling costs variety.</strong> So trigger it on \(N_{\text{eff}}\), not at every step.</span>
+  </div>
     <!-- DESK:START -->
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Not built, not prototyped, not validated in this repo.</strong> Explaining Sequential Monte Carlo is not a claim it produces edge here — any real use would need to beat the incumbent on true out-of-sample performance first, per this project's Lego Principle.</span></div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Not built, not prototyped, not validated in this repo.</strong> Any real use would first have to beat the current method on true out-of-sample performance, per this project's Lego Principle.</span>
+  </div>
     <!-- DESK:END -->
-    <div class="tl-takeaway blue"><span class="tl-takeaway-icon">ℹ</span><span><strong>In markets, it is a volatility tracker.</strong> Its finance job is filtering latent volatility, jumps and regimes out of returns when the model is too non-Gaussian for a Kalman filter, and resampling is what keeps that tracking alive over thousands of days.</span></div>
+    <div class="tl-takeaway blue">
+    <span class="tl-takeaway-icon">ℹ</span><span><strong>In markets, it is mainly a volatility tracker.</strong> It follows hidden volatility, jumps and regimes when the model is too non-Gaussian for a Kalman filter.</span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 05</span></div>
@@ -613,77 +493,55 @@
   <details class="tl-quiz">
     <summary>Q1. Why doesn't the Kalman filter's closed-form recursion work once the state transition or observation function is nonlinear, or the noise isn't Gaussian?</summary>
     <div class="tl-answer">
-      The Kalman filter's closed form relies on conjugacy: a Gaussian prior combined with a Gaussian
-      likelihood that's <em>linearly</em> related to the state produces an exactly Gaussian posterior,
-      summarized completely by a mean and a variance. Break linearity or the Gaussian-noise assumption
-      and the true posterior can become skewed, multimodal, or otherwise non-Gaussian — there is
-      generally no formula for its mean and variance in closed form, so two numbers are no longer enough
-      to describe the belief.
-    </div>
+    The Kalman formulas rely on one fact: a Gaussian belief, updated through a <em>linear</em> relationship with Gaussian noise, stays exactly Gaussian. So a mean and a variance describe it completely. Without that, the true belief can be lopsided or have several clusters, and two numbers are no longer enough.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. What does a particle's weight represent, and what does resampling do to those weights?</summary>
     <div class="tl-answer">
-      A particle's weight is how much the observed data supports that particle's specific candidate value
-      for the hidden state — proportional to the likelihood of the observation given that candidate,
-      normalized so all weights sum to 1. Resampling draws a fresh set of \(N\) particles proportional to
-      the current weights (so high-weight particles get cloned, low-weight ones are dropped) and then
-      resets every weight back to \(1/N\) — it doesn't change what the swarm currently believes on
-      average, it reallocates the finite particle budget toward the candidates the data actually supports.
-    </div>
+    A weight says how well the data supports that particle's value. It is proportional to the likelihood of the observation, and all weights sum to 1. Resampling draws \(N\) new particles in proportion to weight, so strong ones are copied and weak ones dropped, then resets every weight to \(1/N\). On average the belief does not change. The particles are simply moved to where they are useful.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. Compute \(N_{\text{eff}}\) for four particles with weights 0.25, 0.25, 0.25, 0.25, and separately for weights 0.70, 0.10, 0.10, 0.10. What does the difference tell you?</summary>
     <div class="tl-answer">
-      Equal weights: \(\sum w_i^2 = 4\times 0.25^2 = 0.25\), so \(N_{\text{eff}} = 1/0.25 = 4\) — every
-      particle is fully informative, the maximum possible for \(N=4\). Lopsided weights: \(\sum w_i^2 =
-      0.70^2 + 3\times 0.10^2 = 0.49 + 0.03 = 0.52\), so \(N_{\text{eff}} = 1/0.52 \approx 1.92\) — even
-      though there are still 4 particles, the swarm is behaving as if it only had about 2 meaningfully
-      distinct guesses, because one particle dominates the weight. This is exactly the degeneracy the
-      diagnostic is built to catch.
-    </div>
+    Equal weights: \(\sum w_i^2 = 4\times 0.25^2 = 0.25\), so \(N_{\text{eff}} = 1/0.25 = 4\), the maximum. Lopsided weights: \(\sum w_i^2 = 0.70^2 + 3\times 0.10^2 = 0.49 + 0.03 = 0.52\), so \(N_{\text{eff}} = 1/0.52 \approx 1.92\). There are still 4 particles, but the swarm behaves as if it had about 2, because one dominates.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. Why is systematic resampling generally preferred over picking each of the N new particles independently at random (proportional to weight)?</summary>
     <div class="tl-answer">
-      Picking each new particle independently is itself a random process with its own sampling variance —
-      by chance, a particle with the true average weight could still get picked more or fewer times than
-      its weight implies. Systematic resampling instead lays the cumulative weights end to end and picks
-      particles at \(N\) deterministically evenly-spaced points (offset by one shared random draw), which
-      guarantees a particle gets picked close to exactly as many times as its weight implies — a
-      lower-variance way to do the same reallocation.
-    </div>
+    Independent picks add luck of their own: a particle can be chosen more or fewer times than its weight deserves. Systematic resampling uses one random start and then evenly spaced picks. Each particle is chosen very close to the number of times its weight implies, so there is less random error.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. What is "particle impoverishment," and why is resampling every single step, regardless of \(N_{\text{eff}}\), not automatically the safest choice?</summary>
     <div class="tl-answer">
-      Particle impoverishment is the loss of diversity that resampling causes: because resampling clones
-      high-weight particles rather than generating new information, after repeated resample cycles the
-      swarm can end up as many near-duplicate copies descended from just a few original particles.
-      Resampling unconditionally every step maximizes how often this cloning happens, even during periods
-      when the swarm was already healthy (\(N_{\text{eff}}\) close to \(N\)) and didn't need it — which is
-      why resampling is normally triggered only when \(N_{\text{eff}}\) actually drops below a threshold.
-    </div>
+    Impoverishment is the loss of variety that resampling causes. It copies strong particles and adds nothing new, so after many rounds the swarm may descend from just a few originals. Resampling every step does this as often as possible, even when the swarm was healthy (\(N_{\text{eff}}\) close to \(N\)). That is why it is normally triggered only below a threshold.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q6. A particle filter is strictly more general than a Kalman filter — so why not just always use a particle filter, even for a problem that is genuinely linear-Gaussian?</summary>
     <div class="tl-answer">
-      For a genuinely linear-Gaussian problem, the Kalman filter's closed form gives the exact answer
-      instantly and cheaply, with no sampling variance at all. A particle filter applied to the same
-      problem would, with enough particles, converge toward that same answer — but it pays for that
-      generality with Monte Carlo noise (the answer depends on the random seed and the particle count)
-      and greater computational cost, for a problem that didn't need any of that generality in the first
-      place. Reach for particles only once linearity or Gaussian noise genuinely fails to hold.
-    </div>
+    In that case the Kalman filter gives the exact answer, quickly and with no random error. A particle filter would get close to the same answer with enough particles, but it costs more computing and the result changes with the random seed. Use particles only when linearity or Gaussian noise really fails.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>N. J. Gordon, D. J. Salmond &amp; A. F. M. Smith, <em>"Novel Approach to Nonlinear/Non-Gaussian Bayesian State Estimation,"</em> IEE Proceedings F (Radar and Signal Processing), 1993 — the original bootstrap particle filter paper.</li>
-    <li>M. Sanjeev Arulampalam, Simon Maskell, Neil Gordon &amp; Tim Clapp, <em>"A Tutorial on Particle Filters for Online Nonlinear/Non-Gaussian Bayesian Tracking,"</em> IEEE Transactions on Signal Processing, 2002 — the standard accessible tutorial covering the algorithm, degeneracy, and resampling schemes in depth.</li>
-    <li>Arnaud Doucet, Nando de Freitas &amp; Neil Gordon (eds.), <em>Sequential Monte Carlo Methods in Practice</em>, Springer, 2001 — the field's reference edited volume, spanning tracking, robotics, and financial applications.</li>
-    <li>Christophe Andrieu, Arnaud Doucet &amp; Roman Holenstein, <em>"Particle Markov Chain Monte Carlo Methods,"</em> Journal of the Royal Statistical Society: Series B, 2010 — the paper introducing particle MCMC, for readers who need to estimate fixed model parameters alongside the hidden state.</li>
+    <li>
+    N. J. Gordon, D. J. Salmond &amp; A. F. M. Smith, <em>"Novel Approach to Nonlinear/Non-Gaussian Bayesian State Estimation,"</em> IEE Proceedings F (Radar and Signal Processing), 1993: the original bootstrap particle filter.
+  </li>
+    <li>
+    M. Sanjeev Arulampalam, Simon Maskell, Neil Gordon &amp; Tim Clapp, <em>"A Tutorial on Particle Filters for Online Nonlinear/Non-Gaussian Bayesian Tracking,"</em> IEEE Transactions on Signal Processing, 2002: the standard tutorial.
+  </li>
+    <li>
+    Arnaud Doucet, Nando de Freitas &amp; Neil Gordon (eds.), <em>Sequential Monte Carlo Methods in Practice</em>, Springer, 2001: the reference volume, with applications from tracking to finance.
+  </li>
+    <li>
+    Christophe Andrieu, Arnaud Doucet &amp; Roman Holenstein, <em>"Particle Markov Chain Monte Carlo Methods,"</em> Journal of the Royal Statistical Society: Series B, 2010: the paper that introduced particle MCMC.
+  </li>
   </ul>
   </details>
 

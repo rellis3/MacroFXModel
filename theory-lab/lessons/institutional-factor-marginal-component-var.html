@@ -27,18 +27,19 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Risk Attribution &amp; Tail Statistics 3 of 3</div>
   <h1 class="tl-title">Factor VaR, Marginal VaR &amp; Component VaR</h1>
-  <p class="tl-dek">Portfolio VaR answers exactly one question — how much could we lose? It says nothing about which position, or which underlying risk factor, is actually driving that number. Marginal, Component, and Factor VaR are the machinery that answers the second question, and — unlike a vague sensitivity — Component VaR answers it additively: every position's slice, summed, equals the whole.</p>
+  <p class="tl-dek">
+    Portfolio VaR tells you how much you could lose. It does not tell you which position, or which underlying risk, is behind the number. Marginal, Component and Factor VaR do. The Component VaR slices add up exactly to the total.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT<!-- DESK:START --> — no marginal-VaR, component-VaR, factor-VaR, risk-attribution, or risk-decomposition logic of any kind exists anywhere in this repo, verified by grepping every <code>.js</code>/<code>.py</code> file (case-insensitive) for "marginal.VaR", "component.VaR", "factor.VaR", "risk.attribution", and "risk.decomposition" — zero hits, not even an incidental one. The sibling <code>institutional-covar.html</code> lesson (lesson 1 of this category) had not yet been built as of this writing, so this lesson assumes nothing about its specific content beyond its evident CoVaR / systemic-co-movement topic. That grep did not cover inline page scripts: the Combined Book Explorer page splits book variance by sleeve the same way (linked under Where this fits).<!-- DESK:END --></span>
-    <span>~26 min read</span>
+    <span>~18 min read</span>
     <span>Prereqs: <a href="coherent-risk-measures.html">Coherent Risk Measures: VaR, CVaR &amp; the Artzner Axioms</a> — this lesson reuses its exact VaR/CVaR notation and definitions rather than re-deriving them</span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
   <div class="tl-callout">
-    <strong>Prefer pictures to prose?</strong> Try the <a href="institutional-factor-marginal-component-var-micro.html">Visual Guide</a> — the same ground covered here, broken into short interactive slides with a live stacked-bar chart you can drag position weights across.
+    <strong>Prefer pictures to prose?</strong> Try the <a href="institutional-factor-marginal-component-var-micro.html">Visual Guide</a>: the same ground in short interactive slides, with a live stacked-bar chart.
   </div>
   <!-- CLASS:START -->
   <div class="tl-callout tl-class-callout">
@@ -48,13 +49,25 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>Assuming normally-distributed returns, portfolio VaR has a clean closed form: \(\text{VaR}_p = z_p\,\sigma_p\), where \(\sigma_p=\sqrt{\mathbf{w}^\top\Sigma\mathbf{w}}\) is portfolio volatility, \(\Sigma\) the return covariance matrix, and \(z_p\) the standard normal quantile at confidence \(p\) — this is a simplification, and the sibling <a href="extreme-value-theory.html">Extreme Value Theory</a> lesson exists for exactly the cases where fat tails make it a poor approximation.</li>
-      <li><strong>Marginal VaR</strong>, \(\partial\text{VaR}_p/\partial w_i = z_p(\Sigma\mathbf{w})_i/\sigma_p\), is a sensitivity: how much portfolio VaR would change per one more dollar of exposure to position \(i\), holding everything else fixed.</li>
-      <li><strong>Component VaR</strong>, \(w_i \times \text{Marginal VaR}_i\), turns that sensitivity into a full attribution: because \(\text{VaR}_p\) is homogeneous of degree 1 in the position weights under this normal setup, Euler's theorem guarantees \(\sum_i w_i\,\text{Marginal VaR}_i = \text{VaR}_p\) <em>exactly</em> — no fudge factor, no residual left over.</li>
-      <li><strong>Factor VaR</strong> applies the identical logic to a smaller set of underlying risk factors instead of raw positions — decomposing an FX book's VaR into, say, USD-rate risk, EM-currency risk, and carry-factor risk — once portfolio variance is re-expressed as systematic (factor) variance plus specific variance.</li>
-      <li>A worked 3-position example below computes every number by hand and confirms the three Component VaRs sum to total portfolio VaR to floating-point precision; a live calculator lets you change weights, volatilities, and correlations and watch the additivity hold for any inputs.</li>
-      <li>The whole clean result rests on normality (or, more generally, an elliptical return distribution) and a well-specified factor model — under genuine fat tails, or with a badly-fit factor model, the closed form breaks down and simulation-based estimates are the honest fallback.</li>
-      <li><strong>How it reached trading:</strong> After RiskMetrics (1994) made firm-wide VaR standard, Litterman's 1996 "hot spots" and Garman's marginal and component VaR let banks split that number by position and factor, the basis of risk budgeting today.</li>
+      <li>
+    With normally distributed returns, portfolio VaR is \(\text{VaR}_p = z_p\,\sigma_p\): a fixed multiple of the portfolio's volatility \(\sigma_p\).
+  </li>
+      <li>
+    <strong>Marginal VaR</strong> is a what-if: how much VaR changes if you add one dollar to position \(i\) and hold the rest still.
+  </li>
+      <li>
+    <strong>Component VaR</strong> is that sensitivity times the position's size, \(w_i \times \text{Marginal VaR}_i\). The slices add up to total VaR <em>exactly</em>.
+  </li>
+      <li>
+    <strong>Factor VaR</strong> does the same split across a few common drivers, such as USD rates, emerging-market (EM) currencies or carry, plus one bucket for the rest.
+  </li>
+      
+      <li>
+    The exact formula needs normal (or similar, "elliptical") returns, and Factor VaR needs a good factor model. With fat tails you have to simulate instead.
+  </li>
+      <li>
+    <strong>How it reached trading:</strong> RiskMetrics (1994) made firm-wide VaR standard. Litterman's 1996 "hot spots" and Garman's component VaR then let banks split it by position and factor.
+  </li>
     </ul>
   </div>
 
@@ -111,31 +124,10 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    A single portfolio VaR number is the kind of statistic that gets reported
-    upward until it reaches someone who has to make a decision with it — a
-    portfolio manager, a risk committee, a CFO signing off on a capital
-    allocation. And the very first question any of those people asks, the
-    moment the number crosses their desk, is never "is $6.2 million a big
-    number?" It's <strong>"where is that coming from?"</strong> A single
-    aggregate VaR figure, on its own, cannot answer that. It is one number
-    computed from an entire covariance matrix and an entire weight vector —
-    it has already thrown away exactly the information a risk manager needs
-    next: which position, or which underlying economic driver, is actually
-    responsible for how large that number is.
+    When a VaR number reaches a portfolio manager or a risk committee, the first question is <strong>"where is that coming from?"</strong> One total cannot say. It was built from every position and every correlation at once, and it has thrown away who did what.
   </p>
   <p>
-    This is a genuinely different problem from the one the sibling
-    <a href="coherent-risk-measures.html">Coherent Risk Measures</a> lesson
-    covers. That lesson asks whether a risk measure behaves sensibly under
-    combination and scaling — a question about the risk measure itself.
-    This lesson takes portfolio VaR as already computed and asks a
-    completely separate, intensely practical question: given that number,
-    <em>how do you break it apart</em> across the positions (or the
-    factors) that produced it, in a way that's additive rather than vague?
-    "Position 3 seems risky" is an impression. "Position 3 accounts for
-    $1,084 of the portfolio's $6,272 in VaR — 17% of the total" is an
-    attribution, and attributions are what risk budgets, hedge decisions,
-    and position-trimming conversations are actually built on.
+    The <a href="coherent-risk-measures.html">Coherent Risk Measures</a> lesson asks whether a risk measure behaves sensibly. Here we take VaR as given and ask <em>how to split it up</em>. "Position C seems risky" is an impression. "Position C accounts for $1,084 of the $6,272, or 17%" is an attribution. Risk budgets and hedging decisions are built on attributions.
   </p>
 
   <div class="tl-box intuition">
@@ -143,37 +135,26 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>Splitting a restaurant bill by what each person actually ordered</h3>
     <p>
-      A group dinner's total bill is one number — useful for knowing how
-      much the table owes, useless for knowing who should pay what. The
-      naive approach, splitting evenly, is like reporting one portfolio VaR
-      number and pretending every position contributes the same share
-      regardless of size or riskiness. The honest approach is to look at
-      what each person actually ordered and assign them their share of the
-      total — and if you do it consistently (itemize every dish, tax, and
-      tip proportionally), the shares add up <em>exactly</em> to the bill,
-      with nothing left over and nothing double-counted.
-    </p>
+    A restaurant bill is one number. Splitting it evenly ignores who ordered what. Itemise every dish, with tax and tip shared in proportion, and the shares add up <em>exactly</em> to the bill. Nothing is left over and nothing is counted twice.
+  </p>
     <p>
-      Component VaR is the portfolio-risk version of that itemized bill.
-      Marginal VaR is a smaller, related question: "if I ordered one more
-      side dish, how much would my share of the bill go up?" — a
-      sensitivity, not yet an attribution. Multiplying that per-unit
-      sensitivity by how much of the thing you actually have (Euler's
-      trick, made precise in Section 02) is exactly what turns "how much
-      would one more unit cost me" into "how much of the total bill is
-      genuinely mine" — and the same multiplication, applied to every
-      position in a portfolio, is what makes Component VaR sum exactly to
-      the total.
-    </p>
+    Component VaR is the itemised bill for risk. Marginal VaR is a smaller question: "if I order one more side dish, how much does the bill go up?" Multiply that by how much you actually ordered and you get your share. Do it for every position and the shares sum to the total. Section 02 shows why.
+  </p>
   </div>
 
   <div class="tl-origin">
     <div class="tl-origin-label">How it reached trading</div>
     <h3>Which position is eating the risk budget?</h3>
     <div class="tl-origin-who">Risk decomposition · RiskMetrics era, mid-1990s → risk budgeting on every desk</div>
-    <p>Once banks reported a single firm-wide VaR, after J.P. Morgan published RiskMetrics in 1994 and the 1996 Basel amendment let banks use internal VaR models for market-risk capital, the next question was obvious: which desk or position is driving that number, and what happens if we add to it? A total VaR alone could not say.</p>
-    <p>Robert Litterman's "Hot Spots and Hedges" (Goldman Sachs, 1996) showed how to split portfolio risk into each position's marginal contribution, and Mark Garman's articles in <em>Risk</em> (1996–97) set out marginal and component VaR. Because the components add up exactly to total VaR, banks and asset managers could allocate risk limits and capital by desk and by factor.</p>
-    <p>Today every risk report lists contribution to VaR or tracking error by position and by factor, and the same decomposition underlies risk budgeting and equal-risk-contribution portfolios.</p>
+    <p>
+    J.P. Morgan published RiskMetrics in 1994, and the 1996 Basel amendment let banks use their own VaR models for market-risk capital. Once banks reported one firm-wide VaR, the next question was obvious. Which desk or position is driving it, and what happens if we add more?
+  </p>
+    <p>
+    Robert Litterman's "Hot Spots and Hedges" (Goldman Sachs, 1996) split portfolio risk into each position's marginal contribution. Mark Garman's articles in <em>Risk</em> (1996–97) set out marginal and component VaR. Because the components add up exactly, firms could set limits and capital by desk and by factor.
+  </p>
+    <p>
+    Today risk reports list each position's and each factor's contribution. The same split is behind risk budgeting and equal-risk-contribution portfolios.
+  </p>
     <div class="tl-role">
       <div class="tl-role-stages"><span class="tl-role-stage">Data</span><span class="tl-role-stage">Model</span><span class="tl-role-stage">Signal</span><span class="tl-role-stage">Test</span><span class="tl-role-stage on">Size &amp; risk</span><span class="tl-role-stage">Execute</span></div>
       <dl>
@@ -186,7 +167,9 @@
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Imagine three kids built a sandcastle together and it's exactly 100 inches tall. "The sandcastle is 100 inches tall" doesn't tell you who built the most of it. Component VaR is like carefully measuring exactly how many inches each kid's sand actually contributed — and if you measure it the right way, all three kids' inches add up to exactly 100, with nothing missing and nothing counted twice.</p>
+    <p>
+    Three kids build a sandcastle exactly 100 inches tall. "It is 100 inches tall" doesn't say who built the most. Component VaR measures how many inches each kid's sand added. Measured the right way, their inches add up to exactly 100.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 02</span></div>
@@ -218,137 +201,33 @@
 
   <h3>1. Setup: portfolio VaR under normal returns</h3>
   <p>
-    Consider a portfolio of \(n\) positions with dollar exposures
-    \(\mathbf{w} = (w_1,\dots,w_n)^\top\) (signed: positive for long,
-    negative for short) written against a vector of underlying returns
-    \(\mathbf{r}=(r_1,\dots,r_n)^\top\) with covariance matrix \(\Sigma\).
-    The portfolio's dollar profit-and-loss is \(\mathbf{w}^\top\mathbf{r}\),
-    and — reusing the <a href="coherent-risk-measures.html">Coherent Risk
-    Measures</a> lesson's own notation exactly — the portfolio's loss is
-    \(L_p = -\mathbf{w}^\top\mathbf{r}\), with
-    \(\text{VaR}_p(L_p) = \inf\{\ell : P(L_p>\ell)\le 1-p\}\).
+    Take a portfolio of \(n\) positions. \(\mathbf{w}\) lists the dollar size of each one: positive for long, negative for short. \(\Sigma\) is the covariance matrix, which holds every position's variance and how each pair moves together.
   </p>
   <p>
-    To get the clean closed form this whole lesson is built on, add one
-    simplifying assumption on top of that general definition: \(\mathbf{r}\)
-    is jointly normal, and — the standard short-horizon convention —
-    its mean is small enough over a one-day horizon to be treated as zero.
-    Under that assumption, \(L_p \sim N(0,\,\sigma_p^2)\) where
-    \(\sigma_p = \sqrt{\mathbf{w}^\top\Sigma\mathbf{w}}\), and the VaR
-    definition above collapses to a single standard-normal quantile:
+    Now add two simplifying assumptions: returns are normal, and the average one-day return is small enough to treat as zero. The portfolio's volatility in dollars is \(\sigma_p = \sqrt{\mathbf{w}^\top\Sigma\mathbf{w}}\), and VaR is just \(z_p\sigma_p\). The multiplier \(z_p\) comes from the normal curve: 1.645 at 95% confidence and 2.326 at 99%.
   </p>
-  <div class="tl-math">\[ \text{VaR}_p = z_p\,\sigma_p, \qquad \sigma_p = \sqrt{\mathbf{w}^\top\Sigma\mathbf{w}}, \qquad z_p = \Phi^{-1}(p) \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>w</code><span>vector of signed dollar exposures, one per position</span></div>
-    <div class="tl-eq-chip c2"><code>Σ</code><span>covariance matrix of the underlying returns</span></div>
-    <div class="tl-eq-chip c3"><code>σ_p</code><span>portfolio volatility in dollar terms</span></div>
-    <div class="tl-eq-chip c4"><code>z_p</code><span>standard normal quantile at confidence p — 1.645 at p=0.95, 2.326 at p=0.99</span></div>
-  </div>
-  <div class="tl-solid amber">
-    <strong>This closed form is a simplification, stated honestly.</strong>
-    Real returns are not normal — they have fatter tails, skew, and
-    occasional jumps, exactly the territory the sibling
-    <a href="extreme-value-theory.html">Extreme Value Theory &amp; Tail
-    Risk</a> lesson exists to handle. Everything in this lesson through the
-    worked example depends on the normal (or, as Section 05 discusses,
-    more generally elliptical) assumption holding well enough — it buys a
-    clean, exactly additive decomposition in exchange for that assumption,
-    and the trade is worth being explicit about rather than silently
-    assumed.
-  </div>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>If you assume a portfolio's ups and downs follow a nice, symmetric bell curve, there's a simple formula for "how bad could a really unlucky day get." That's the deal this whole lesson makes up front: assume the bell curve (at least for now), and in exchange get a clean, easy-to-split-up answer. If the real world's ups and downs have much fatter, spikier tails than a bell curve — which real markets often do — this formula is only an approximation, and a different lesson (Extreme Value Theory) is built for exactly that mismatch.</p>
-  </div>
 
   <h3>2. Marginal VaR — a sensitivity, not yet an attribution</h3>
   <p>
-    <strong>Marginal VaR</strong> asks: if I nudged position \(i\)'s
-    exposure by one more dollar, holding every other position's exposure
-    fixed, how much would total portfolio VaR change? Formally, it's the
-    partial derivative of \(\text{VaR}_p\) with respect to \(w_i\).
-    Differentiating \(\sigma_p=\sqrt{\mathbf{w}^\top\Sigma\mathbf{w}}\) with
-    respect to \(w_i\) (chain rule, since \(\Sigma\) is symmetric) gives
-    \(\partial\sigma_p/\partial w_i = (\Sigma\mathbf{w})_i/\sigma_p\), so:
-  </p>
-  <div class="tl-math">\[ \text{Marginal VaR}_i = \frac{\partial \text{VaR}_p}{\partial w_i} = z_p\,\frac{(\Sigma\mathbf{w})_i}{\sigma_p} \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>(Σw)_i</code><span>row i of Σ dotted with the full weight vector — position i's total covariance with the whole portfolio</span></div>
-    <div class="tl-eq-chip c3"><code>Marginal VaR_i</code><span>units: dollars of extra portfolio VaR per one extra dollar of exposure to position i</span></div>
-  </div>
-  <p>
-    Notice what Marginal VaR is <em>not</em>: it is not "how much of the
-    portfolio's current VaR belongs to position \(i\)." It's purely a local
-    sensitivity — useful for "what if" questions (add a unit, trim a unit),
-    and, as it turns out, also the exact ingredient the next step needs to
-    build a genuine attribution.
+    <strong>Marginal VaR</strong> asks: if I add one dollar to position \(i\) and hold everything else, how much does total VaR change? The answer is \(z_p(\Sigma\mathbf{w})_i/\sigma_p\). Here \((\Sigma\mathbf{w})_i\) is the position's total covariance with the whole portfolio. The unit is dollars of VaR per extra dollar of the position.
   </p>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Marginal VaR answers "if I bought one more dollar of this thing, how much scarier would my worst-case day get?" It doesn't tell you how much of today's scariness this position already caused — just how much scarier one more dollar of it would make things, right now, with everything else held still.</p>
-  </div>
+  <p>
+    It does <em>not</em> tell you how much of today's VaR belongs to position \(i\). It is a local slope, good for "what if I add or trim a little?" It is also the ingredient for the next step.
+  </p>
 
   <h3>3. Component VaR — Euler's theorem turns the sensitivity into an exact attribution</h3>
   <p>
-    Here is the step that makes this whole framework practically useful
-    rather than merely descriptive. Scale every position in the portfolio
-    by the same positive factor \(\lambda\) — hold the portfolio's
-    <em>composition</em> fixed, just make it \(\lambda\) times as large.
-    Portfolio VaR scales by exactly \(\lambda\) too:
+    Double every position and, under normal returns, VaR exactly doubles. In general, scaling every position by \(\lambda > 0\) scales VaR by \(\lambda\). A function that scales like this is called <strong>homogeneous of degree 1</strong>.
   </p>
-  <div class="tl-math">\[ \text{VaR}_p(\lambda\mathbf{w}) = z_p\sqrt{(\lambda\mathbf{w})^\top\Sigma(\lambda\mathbf{w})} = z_p\sqrt{\lambda^2\,\mathbf{w}^\top\Sigma\mathbf{w}} = \lambda\, z_p\sqrt{\mathbf{w}^\top\Sigma\mathbf{w}} = \lambda\,\text{VaR}_p(\mathbf{w}) \]</div>
+  
   <p>
-    (using \(\sqrt{\lambda^2}=\lambda\) since \(\lambda>0\)). A function with
-    this property — \(f(\lambda\mathbf{w})=\lambda f(\mathbf{w})\) for all
-    \(\lambda>0\) — is called <strong>homogeneous of degree 1</strong>, and
-    it triggers a genuinely useful piece of calculus, <strong>Euler's
-    homogeneous function theorem</strong>: differentiate both sides of
-    \(f(\lambda\mathbf{w})=\lambda f(\mathbf{w})\) with respect to
-    \(\lambda\), then set \(\lambda=1\), and you get
+    <strong>Euler's theorem</strong> says that any such function has a useful property: take each input times its own sensitivity, add them all up, and you get the whole function back.
   </p>
-  <div class="tl-math">\[ \sum_{i=1}^n w_i\,\frac{\partial f}{\partial w_i} = f(\mathbf{w}) \]</div>
+  
   <p>
-    Apply this directly to \(f=\text{VaR}_p\): the sum of each position's
-    weight times its own Marginal VaR reproduces total portfolio VaR
-    <strong>exactly</strong> — not approximately, not "close enough for risk
-    reporting," but algebraically exact for any weights and any covariance
-    matrix, so long as returns really are normal (or elliptical; see
-    Section 05). This defines <strong>Component VaR</strong>:
+    So define <strong>Component VaR</strong> as a position's size times its Marginal VaR. The components sum to total VaR <strong>exactly</strong>, for any weights and any valid covariance matrix, as long as returns are normal or elliptical (see Section 06). Marginal VaR answers "what if?". Component VaR answers "how much of today's VaR is this position's?" No part of the total is left unexplained.
   </p>
-  <div class="tl-math">\[ \text{Component VaR}_i = w_i \times \text{Marginal VaR}_i = w_i\, z_p\,\frac{(\Sigma\mathbf{w})_i}{\sigma_p}, \qquad \sum_{i=1}^n \text{Component VaR}_i = \text{VaR}_p \]</div>
-  <div class="tl-formula-parts">
-    <div class="tl-fp blue">
-      <div class="tl-fp-term">Marginal VaR</div>
-      <div class="tl-fp-name">A per-unit sensitivity</div>
-      <div class="tl-fp-desc">How much VaR one more dollar of exposure to position i would add, right now</div>
-    </div>
-    <div class="tl-fp purple">
-      <div class="tl-fp-term">Component VaR</div>
-      <div class="tl-fp-name">An exact attribution</div>
-      <div class="tl-fp-desc">Position i's actual slice of today's total VaR — every position's slice, summed, equals the whole</div>
-    </div>
-    <div class="tl-fp amber">
-      <div class="tl-fp-term">Euler's theorem</div>
-      <div class="tl-fp-name">The bridge between them</div>
-      <div class="tl-fp-desc">Valid because VaR_p is homogeneous of degree 1 in the weights — a direct consequence of the normal closed form</div>
-    </div>
-  </div>
-  <div class="tl-solid green">
-    <strong>This is the practically crucial result of the whole lesson.</strong>
-    A Marginal VaR alone only ever answers "what if." Multiplying it by the
-    position's own weight converts it into "how much of the VaR that
-    already exists is this position's" — and because the components sum
-    exactly to the total, a risk report built this way never has to say
-    "and the rest is unexplained." Every dollar of VaR is accounted for,
-    by construction.
-  </div>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Imagine a rule that says "if everyone at the party brought exactly twice as much snack food, the total pile would be exactly twice as big" — obviously true, no surprises there. Euler's theorem is the clever bit of math that turns that obvious fact into something more useful: it lets you take "how much more pile one more chip from Sam would add" and multiply it by "how many chips Sam actually brought," and when you do that for everyone and add it all up, you get the exact total pile size — not close, exact. That's the whole trick behind Component VaR.</p>
-  </div>
 
   <div class="tl-symbols"><table>
     <tr><td>\(\mathbf{w}\)</td><td>Vector of \(n\) signed dollar exposures — positive long, negative short.</td></tr>
@@ -366,81 +245,41 @@
 
   <!-- WB:institutional_factor_marginal_component_var:START -->
   <div class="wb" id="wb-institutional_factor_marginal_component_var" data-title="Component VaR: slicing one number exactly">
-    <script type="application/json">{"w":600,"h":720,"intro":"The lesson's three-position FX book: one VaR number, then where it comes from. Press play, or step through.","steps":[{"cap":"Three FX positions. A is long $100,000 with 2% daily volatility. B is long $150,000 at 1.5%. C is short $50,000 at 3%.","do":[{"box":"A","x":20,"y":14,"w":160,"h":76,"text":"A  long","tone":"purple","sub":"$100,000 · 2%","size":20},{"box":"B","x":220,"y":14,"w":160,"h":76,"text":"B  long","tone":"blue","sub":"$150,000 · 1.5%","size":20},{"box":"C","x":420,"y":14,"w":160,"h":76,"text":"C  short","tone":"amber","sub":"−$50,000 · 3%","size":20}]},{"cap":"They are correlated: A and B by 0.30, A and C by −0.20, B and C by 0.10. Together these make the covariance matrix.","do":[{"line":"ab","points":[[180,52],[220,52]],"tone":null,"width":3,"ms":400},{"line":"bc","points":[[380,52],[420,52]],"tone":null,"width":3,"ms":400},{"note":"rab","x":200,"y":112,"text":"0.30","size":18,"anchor":"middle"},{"note":"rbc","x":400,"y":112,"text":"0.10","size":18,"anchor":"middle"},{"note":"rac","x":300,"y":134,"text":"A with C: −0.20","size":18,"anchor":"middle"}]},{"cap":"Assume normal returns. Portfolio volatility is the square root of wᵀΣw: $3,813 a day. One-day 95% VaR is 1.645 × $3,813 = $6,272. One number. Where is it coming from?","do":[{"box":"tot","x":100,"y":158,"w":400,"h":58,"text":"VaR = 1.645 × $3,813 = $6,272","tone":"green","size":21}]},{"cap":"Marginal VaR: nudge one position by one more dollar, hold the rest, and see how much VaR moves. A adds 2.6 cents per dollar, B 1.7 cents. C's is negative: more short C would lower VaR.","do":[{"chart":"mv","x":10,"y":236,"w":285,"h":250,"title":"Marginal VaR, $ per $","xd":[0.4,3.6],"yd":[-0.032,0.036],"yt":[[-0.02,"−.02"],[0,"0"],[0.02,".02"]],"xt":[[1,"A"],[2,"B"],[3,"C"]],"zero":true,"pl":46,"pr":10},{"bars":"mvb","chart":"mv","data":[[1,0.02567,"+0.026","purple"],[2,0.01747,"+0.017","blue"],[3,-0.02168,"−0.022","amber"]],"bw":34,"ms":1100}]},{"cap":"Component VaR is weight times marginal VaR. A: $100,000 × 0.02567 = $2,567. B: $150,000 × 0.01747 = $2,621. C: −$50,000 × −0.02168 = +$1,084.","do":[{"chart":"cv","x":305,"y":236,"w":285,"h":250,"title":"Component VaR ($)","xd":[0.4,5.4],"yd":[0,7000],"yt":[[0,"0"],[3000,"3k"],[6000,"6k"]],"xt":[[1,"A"],[2,"B"],[3,"C"],[4.6,"sum"]],"pl":40,"pr":10},{"bars":"cvb","chart":"cv","data":[[1,2567.07,"2,567","purple"],[2,2621.0,"2,621","blue"],[3,1083.99,"1,084","amber"]],"bw":30,"ms":1100}]},{"cap":"Stack the three slices: 2,567 + 2,621 + 1,084 = $6,272. Exactly the total VaR. Nothing left over, nothing counted twice.","do":[{"gap":"sa","chart":"cv","top":[[4.25,2567.07],[4.95,2567.07]],"bot":[[4.25,0],[4.95,0]],"tone":"purple","op":0.7},{"gap":"sb","chart":"cv","top":[[4.25,5188.07],[4.95,5188.07]],"bot":[[4.25,2567.07],[4.95,2567.07]],"tone":"blue","op":0.7},{"gap":"sc","chart":"cv","top":[[4.25,6272.07],[4.95,6272.07]],"bot":[[4.25,5188.07],[4.95,5188.07]],"tone":"amber","op":0.7},{"series":"vl","chart":"cv","pts":[[0.5,6272.07],[5.3,6272.07]],"tone":"green","dash":true,"ms":600},{"note":"vll","chart":"cv","at":[2,6272.07],"text":"$6,272","tone":"green","size":17,"anchor":"middle","dx":0,"dy":-14},{"pulse":"tot"}]},{"cap":"Why exact? Double every position and VaR doubles: it is homogeneous of degree 1. Euler's theorem then says the weights times their marginal VaRs add up to the whole.","do":[{"box":"eu","x":10,"y":504,"w":580,"h":58,"text":"double every position → VaR doubles → slices sum exactly","tone":"purple","size":19}]},{"cap":"C is short and partly hedges A, yet its slice is still +$1,084. Being short still adds risk here, just less than its size would suggest.","do":[{"pulse":"C"},{"pulse":"cvb"}]},{"cap":"But marginal VaR is a local slope. Close C completely and VaR falls only to $5,642, a saving of $630, not $1,084. Removing a whole position is incremental VaR, a different number.","do":[{"box":"inc","x":10,"y":578,"w":580,"h":58,"text":"close C: VaR $6,272 → $5,642 (saves $630, not $1,084)","tone":"amber","size":19}]},{"cap":"The same trick works one level up: split VaR across a few common factors, plus one specific-risk bucket. It all rests on normal returns and a covariance matrix that is itself an estimate.","do":[{"note":"end","x":300,"y":680,"text":"exact slices, as long as the assumptions hold","size":20,"anchor":"middle","tone":"red"}]}]}</script>
+    <script type="application/json">{"w":600,"h":720,"intro":"The lesson's three-position FX book: one VaR number, then where it comes from. Press play, or step through.","steps":[{"cap":"Three FX positions. A is long $100,000 with 2% daily volatility. B is long $150,000 at 1.5%. C is short $50,000 at 3%.","do":[{"box":"A","x":20,"y":14,"w":160,"h":76,"text":"A  long","tone":"purple","sub":"$100,000 · 2%","size":20},{"box":"B","x":220,"y":14,"w":160,"h":76,"text":"B  long","tone":"blue","sub":"$150,000 · 1.5%","size":20},{"box":"C","x":420,"y":14,"w":160,"h":76,"text":"C  short","tone":"amber","sub":"−$50,000 · 3%","size":20}]},{"cap":"They are correlated: A and B by 0.30, A and C by −0.20, B and C by 0.10. Together these make the covariance matrix.","do":[{"line":"ab","points":[[180,52],[220,52]],"tone":null,"width":3,"ms":400},{"line":"bc","points":[[380,52],[420,52]],"tone":null,"width":3,"ms":400},{"note":"rab","x":200,"y":112,"text":"0.30","size":18,"anchor":"middle"},{"note":"rbc","x":400,"y":112,"text":"0.10","size":18,"anchor":"middle"},{"note":"rac","x":300,"y":134,"text":"A with C: −0.20","size":18,"anchor":"middle"}]},{"cap":"Assume normal returns. Portfolio volatility is the square root of wᵀΣw: $3,813 a day. One-day 95% VaR is 1.645 × $3,813 = $6,272. One number. Where is it coming from?","do":[{"box":"tot","x":100,"y":158,"w":400,"h":58,"text":"VaR = 1.645 × $3,813 = $6,272","tone":"green","size":21}]},{"cap":"Marginal VaR: nudge one position by one more dollar, hold the rest, and see how much VaR moves. A adds 2.6 cents per dollar, B 1.7 cents. C's is negative: more short C would lower VaR.","do":[{"chart":"mv","x":10,"y":236,"w":285,"h":250,"title":"Marginal VaR, $ per $","xd":[0.4,3.6],"yd":[-0.032,0.036],"yt":[[-0.02,"−.02"],[0,"0"],[0.02,".02"]],"xt":[[1,"A"],[2,"B"],[3,"C"]],"zero":true,"pl":46,"pr":10},{"bars":"mvb","chart":"mv","data":[[1,0.02567,"+0.026","purple"],[2,0.01747,"+0.017","blue"],[3,-0.02168,"−0.022","amber"]],"bw":34,"ms":1100}]},{"cap":"Component VaR is weight times marginal VaR. A: $100,000 × 0.02567 = $2,567. B: $150,000 × 0.01747 = $2,621. C: −$50,000 × −0.02168 = +$1,084.","do":[{"chart":"cv","x":305,"y":236,"w":285,"h":250,"title":"Component VaR ($)","xd":[0.4,5.4],"yd":[0,7000],"yt":[[0,"0"],[3000,"3k"],[6000,"6k"]],"xt":[[1,"A"],[2,"B"],[3,"C"],[4.6,"sum"]],"pl":40,"pr":10},{"bars":"cvb","chart":"cv","data":[[1,2567.07,"2,567","purple"],[2,2621.0,"2,621","blue"],[3,1083.99,"1,084","amber"]],"bw":30,"ms":1100}]},{"cap":"Stack the three slices: 2,567 + 2,621 + 1,084 = $6,272. Exactly the total VaR. Nothing left over, nothing counted twice.","do":[{"gap":"sa","chart":"cv","top":[[4.25,2567.07],[4.95,2567.07]],"bot":[[4.25,0],[4.95,0]],"tone":"purple","op":0.7},{"gap":"sb","chart":"cv","top":[[4.25,5188.07],[4.95,5188.07]],"bot":[[4.25,2567.07],[4.95,2567.07]],"tone":"blue","op":0.7},{"gap":"sc","chart":"cv","top":[[4.25,6272.07],[4.95,6272.07]],"bot":[[4.25,5188.07],[4.95,5188.07]],"tone":"amber","op":0.7},{"series":"vl","chart":"cv","pts":[[0.5,6272.07],[5.3,6272.07]],"tone":"green","dash":true,"ms":600},{"note":"vll","chart":"cv","at":[2,6272.07],"text":"$6,272","tone":"green","size":17,"anchor":"middle","dx":0,"dy":-14},{"pulse":"tot"}]},{"cap":"Why exact? Double every position and VaR doubles: it is homogeneous of degree 1. Euler's theorem then says the weights times their marginal VaRs add up to the whole.","do":[{"box":"eu","x":10,"y":504,"w":580,"h":58,"text":"double every position → VaR doubles → slices sum exactly","tone":"purple","size":19}]},{"cap":"C is short, and its slice is +$1,084. C tends to move against A, so being short C adds to A's risk. A short is not always a hedge.","do":[{"pulse":"C"},{"pulse":"cvb"}]},{"cap":"But marginal VaR is a local slope. Close C completely and VaR falls only to $5,642, a saving of $630, not $1,084. Removing a whole position is incremental VaR, a different number.","do":[{"box":"inc","x":10,"y":578,"w":580,"h":58,"text":"close C: VaR $6,272 → $5,642 (saves $630, not $1,084)","tone":"amber","size":19}]},{"cap":"The same trick works one level up: split VaR across a few common factors, plus one specific-risk bucket. It all rests on normal returns and a covariance matrix that is itself an estimate.","do":[{"note":"end","x":300,"y":680,"text":"exact slices, as long as the assumptions hold","size":20,"anchor":"middle","tone":"red"}]}]}</script>
   </div>
   <!-- WB:institutional_factor_marginal_component_var:END -->
 
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>Factor VaR — the same decomposition, one level up</h2>
   <p>
-    Position-level Component VaR answers "which position?" A different,
-    equally important question is "which underlying <em>risk factor</em>?"
-    — is this FX book's risk dominated by broad USD-rate exposure, by a
-    handful of EM-currency positions that all move together, or by a carry
-    trade that quietly correlates everything? Individual positions are
-    rarely pure bets on a single thing; they're bundles of exposures to a
-    smaller set of common drivers, and a risk manager usually cares more
-    about the drivers than about the raw position list.
+    Component VaR answers "which position?" You may also want to know "which underlying <em>risk</em>?" Is this FX book driven by the dollar, by EM currencies that all move together, or by carry? Most positions are bundles of a few common drivers, and a risk manager usually cares more about the drivers than the list of trades.
   </p>
   <p>
-    The standard tool for making that precise is a linear factor model.
-    Each position's return is written as a linear combination of a small
-    number of common factor returns plus an idiosyncratic residual:
+    A linear factor model makes this precise. Each position's return is a mix of a few shared factor returns plus a piece of its own:
   </p>
   <div class="tl-math">\[ \mathbf{r} = \mathbf{B}\mathbf{f} + \boldsymbol{\varepsilon} \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>f</code><span>k-vector of common factor returns (e.g. USD-rate, EM-FX, carry), covariance Ω</span></div>
-    <div class="tl-eq-chip c2"><code>B</code><span>n×k matrix of factor loadings — how exposed each position is to each factor, typically from a regression</span></div>
-    <div class="tl-eq-chip c4"><code>ε</code><span>idiosyncratic return left over after the factors, assumed uncorrelated with f and, position to position, with each other</span></div>
-  </div>
+  
   <p>
-    This is exactly the same architecture behind commercial multi-factor
-    risk systems, covered honestly (as a proprietary category this curriculum
-    cannot rebuild from scratch) in the sibling
-    <a href="institutional-barra-risk-models.html">Barra-Style Risk
-    Models</a> lesson — same \(R_i=\sum_k X_{ik}f_k+u_i\) structure, just
-    built here from Euler's theorem instead of taken as a black box.
+    \(\mathbf{f}\) holds the factor returns, with covariance matrix \(\Omega\). \(\mathbf{B}\) holds each position's exposure to each factor, usually from a regression. \(\boldsymbol{\varepsilon}\) is the leftover, assumed unrelated to the factors and across positions. The <a href="institutional-barra-risk-models.html">Barra-Style Risk Models</a> lesson covers commercial systems with the same structure.
   </p>
   <p>
-    Writing \(D\) for the (diagonal, by assumption) covariance matrix of
-    \(\boldsymbol\varepsilon\), the position covariance matrix decomposes
-    as \(\Sigma = \mathbf{B}\Omega\mathbf{B}^\top + D\). Substitute this
-    into portfolio variance and define \(\mathbf{x}=\mathbf{B}^\top\mathbf{w}\)
-    — the portfolio's <em>net dollar exposure to each factor</em>, exactly
-    analogous to \(\mathbf{w}\) itself but one level up, in factor space
-    instead of position space:
+    Let \(\mathbf{x}=\mathbf{B}^\top\mathbf{w}\) be the portfolio's <em>net dollar exposure to each factor</em>. It does the job of \(\mathbf{w}\), one level up. Let \(D\) hold the variances of the leftovers. Portfolio variance then splits in two:
   </p>
   <div class="tl-math">\[ \sigma_p^2 = \mathbf{w}^\top\Sigma\mathbf{w} = \mathbf{x}^\top\Omega\mathbf{x} + \mathbf{w}^\top D\mathbf{w} = \underbrace{\mathbf{x}^\top\Omega\mathbf{x}}_{\text{systematic (factor) variance}} + \underbrace{\textstyle\sum_i w_i^2 D_{ii}}_{\text{specific variance}} \]</div>
   <p>
-    Both pieces on the right are exact, and both are homogeneous of degree
-    2 in \(\mathbf{w}\) (since \(\mathbf{x}\) is linear in \(\mathbf{w}\)),
-    so Euler's theorem applies to each separately, exactly as it did to
-    \(\text{VaR}_p\) itself in Section 02 — the only difference is that
-    the systematic block is naturally expressed in terms of \(\mathbf{x}\)
-    (per factor) rather than \(\mathbf{w}\) (per position):
+    Now apply Euler's theorem to the first part. Each factor gets a sensitivity, \(z_p(\Omega\mathbf{x})_j/\sigma_p\). Multiply it by the exposure \(x_j\) and you have that factor's Component VaR.
   </p>
-  <div class="tl-math">\[ \text{Factor Marginal VaR}_j = z_p\,\frac{(\Omega\mathbf{x})_j}{\sigma_p}, \qquad \text{Factor Component VaR}_j = x_j\times\text{Factor Marginal VaR}_j \]</div>
+  
   <p>
-    Summing the \(k\) factor components recovers only the systematic
-    share of total VaR, \(z_p(\mathbf{x}^\top\Omega\mathbf{x})/\sigma_p\) —
-    it cannot recover the whole of \(\text{VaR}_p\) on its own, because
-    idiosyncratic risk is real risk the factors don't explain. The honest
-    fix is to carry a matching <strong>specific-risk component</strong>
-    alongside the \(k\) factor components:
+    The factor slices do not add up to total VaR by themselves, because some risk belongs only to single positions. Add one <strong>specific-risk</strong> bucket for that and the sum is exact:
   </p>
   <div class="tl-math">\[ \text{Specific VaR} = z_p\,\frac{\mathbf{w}^\top D\mathbf{w}}{\sigma_p}, \qquad \sum_{j=1}^k \text{Factor Component VaR}_j \;+\; \text{Specific VaR} \;=\; \text{VaR}_p \]</div>
-  <p>
-    That last identity holds exactly, for the same reason position-level
-    Component VaR summed exactly: it's the identical Euler mechanism,
-    applied to a variance that's now been split into a systematic block
-    (attributed across \(k\) factors) and a specific block (kept as one
-    residual bucket rather than split further, since idiosyncratic risk by
-    construction has no common driver to attribute it to).
-  </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Imagine a smoothie made from five different fruits. Position-level Component VaR is like asking "how much of the smoothie's calories came from each individual piece of fruit?" Factor VaR is like asking a slightly different, often more useful question: "how much came from sugar, versus fiber, versus fat, across all the fruit combined?" — a few nutritional categories instead of five separate fruits. Whatever's left over that doesn't fit neatly into sugar/fiber/fat is the "specific" bucket — genuinely part of the calorie count, just not attributable to any one shared category.</p>
+    <p>
+    Picture a smoothie made from five fruits. Component VaR asks how many of the calories came from each fruit. Factor VaR asks how many came from sugar, fibre and fat across all the fruit. Whatever fits none of those goes in the "specific" bucket.
+  </p>
   </div>
 
   <div class="tl-box pitfall">
@@ -448,15 +287,8 @@
     <div class="tl-box-label">A pitfall worth flagging immediately, not saved for later</div>
     <h3>Factor VaR is only as good as the factor model underneath it</h3>
     <p>
-      Everything in this section assumed \(\mathbf{B}\) and \(\Omega\) are
-      a good description of reality — loadings estimated on stale data,
-      factors that don't actually span the portfolio's real risk drivers,
-      or a residual \(D\) that isn't really diagonal (idiosyncratic returns
-      that are secretly still correlated with each other) all produce a
-      factor decomposition that looks precise and additive while quietly
-      misattributing risk to the wrong category. Section 06 returns to
-      this in more depth.
-    </p>
+    Factor VaR is only as good as \(\mathbf{B}\) and \(\Omega\). Old exposures, missing factors, or leftovers that still move together all give a split that adds up neatly but blames the wrong thing. Section 06 returns to this.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 04</span></div>
@@ -466,12 +298,8 @@
     <div class="tl-box-label">Worked example</div>
     <h3>A three-position FX book — computing σ_p, VaR_p, and every Marginal and Component VaR by hand</h3>
     <p>
-      Three positions, one-day 95% VaR (\(p=0.95\), \(z_p=1.645\)):
-      Position A, \(+\$100{,}000\), daily volatility 2%; Position B,
-      \(+\$150{,}000\), daily volatility 1.5%; Position C, \(-\$50{,}000\)
-      (short), daily volatility 3%. Pairwise correlations: \(\rho_{AB}=0.30\),
-      \(\rho_{AC}=-0.20\), \(\rho_{BC}=0.10\).
-    </p>
+    Three positions, one-day 95% VaR (\(p=0.95\), \(z_p=1.645\)): Position A, \(+\$100{,}000\), daily volatility 2%; Position B, \(+\$150{,}000\), daily volatility 1.5%; Position C, \(-\$50{,}000\) (short), daily volatility 3%. Correlations: \(\rho_{AB}=0.30\), \(\rho_{AC}=-0.20\), \(\rho_{BC}=0.10\).
+  </p>
     <div class="tl-steps">
       <div class="tl-step">
         <div class="tl-step-num">1</div>
@@ -513,14 +341,8 @@
         <div class="tl-step-body">
           <h4>Marginal VaR per position</h4>
           <p>
-            \(\text{Marginal VaR}_A = 1.645\times59.5/3812.81 \approx 0.02567\).
-            \(\text{Marginal VaR}_B = 1.645\times40.5/3812.81 \approx 0.01747\).
-            \(\text{Marginal VaR}_C = 1.645\times(-50.25)/3812.81 \approx -0.02168\).
-            Read these as dollars of extra portfolio VaR per one extra
-            dollar of exposure to that position — note Position C's is
-            <em>negative</em>, since it's already short and negatively
-            correlated with A, so it's already a partial hedge.
-          </p>
+    \(\text{Marginal VaR}_A = 1.645\times59.5/3812.81 \approx 0.02567\). \(\text{Marginal VaR}_B = 1.645\times40.5/3812.81 \approx 0.01747\). \(\text{Marginal VaR}_C = 1.645\times(-50.25)/3812.81 \approx -0.02168\). These are dollars of extra VaR per extra dollar of the position. C's is <em>negative</em> because C is short: adding a dollar makes the short smaller, and that lowers VaR.
+  </p>
         </div>
       </div>
       <div class="tl-step">
@@ -528,28 +350,14 @@
         <div class="tl-step-body">
           <h4>Component VaR per position — and the additivity check</h4>
           <p>
-            \(\text{Component VaR}_A = 100{,}000\times0.02567 \approx \$2{,}567.07\).
-            \(\text{Component VaR}_B = 150{,}000\times0.01747 \approx \$2{,}621.00\).
-            \(\text{Component VaR}_C = -50{,}000\times(-0.02168) \approx \$1{,}083.99\)
-            — negative weight times negative Marginal VaR gives a
-            <em>positive</em> component: Position C is short, and being
-            short still contributes risk, it just contributes less than a
-            naive "it's a hedge, so it's free" intuition would guess.
-            Summed: \(2{,}567.07+2{,}621.00+1{,}083.99 = \mathbf{\$6{,}272.07}\)
-            — matching \(\text{VaR}_p\) exactly (any cent-level difference
-            above is only a display-rounding artifact of showing two
-            decimal places; the underlying arithmetic agrees to
-            floating-point precision).
-          </p>
+    \(\text{Component VaR}_A = 100{,}000\times0.02567 \approx \$2{,}567.07\). \(\text{Component VaR}_B = 150{,}000\times0.01747 \approx \$2{,}621.00\). \(\text{Component VaR}_C = -50{,}000\times(-0.02168) \approx \$1{,}083.99\). For C, negative times negative gives a <em>positive</em> slice: a short can still add risk. The sum is \(2{,}567.07+2{,}621.00+1{,}083.99 = \mathbf{\$6{,}272.07}\), which matches \(\text{VaR}_p\). (The slices use unrounded Marginal VaRs, so the rounded figures shown here multiply out slightly differently.)
+  </p>
         </div>
       </div>
     </div>
     <p>
-      Position B contributes the largest slice in dollar terms (\$2,621),
-      but as a <em>share</em> of its own size it's Position A that carries
-      relatively more risk per dollar — exactly the kind of comparison a
-      raw exposure list can't make, and Component VaR can.
-    </p>
+    B is the largest slice in dollars ($2,621). But A carries the most risk <em>per dollar</em>. A list of position sizes would not show you that.
+  </p>
   </div>
 
   <div class="tl-chart">
@@ -575,10 +383,8 @@
       <text x="415" y="278" text-anchor="middle" font-size="11" font-family="'DM Sans',sans-serif" fill="var(--text3)">total portfolio VaR</text>
     </svg>
     <div class="tl-chart-caption">
-      Three differently-colored segments, stacked, reach the exact same
-      height as the single total-VaR bar — the visual statement of
-      \(\sum_i \text{Component VaR}_i = \text{VaR}_p\).
-    </div>
+    The three slices, stacked, reach the same height as the single total-VaR bar: \(\sum_i \text{Component VaR}_i = \text{VaR}_p\).
+  </div>
   </div>
 
   <div class="tl-box example">
@@ -586,13 +392,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>Change any weight, volatility, correlation, or confidence level — additivity recomputes live</h3>
     <p>
-      Starts on the worked example's exact numbers. Edit any field and
-      \(\sigma_p\), \(\text{VaR}_p\), every Marginal VaR, every Component
-      VaR, and the additivity check all recompute instantly. Non-numeric,
-      blank, or correlation/volatility inputs that don't form a valid
-      (positive-semidefinite) covariance matrix show "—" instead of
-      breaking the formula.
-    </p>
+    Starts on the worked example. Edit any field and every number updates, including the check that the slices add up. Inputs that are blank, or that don't form a valid covariance matrix, show "—".
+  </p>
     <div class="tl-predict">
       <div class="tl-predict-q"><strong>Predict first.</strong> Position C's Component VaR is $1,084. If you close C completely, typing 0 into the w_C field, what happens to total VaR of $6,272? Pick one, then check it below.</div>
       <ul class="tl-predict-options">
@@ -600,7 +401,7 @@
         <li data-correct>It falls by less, to about $5,642.</li>
         <li>It rises, because C was a hedge.</li>
       </ul>
-      <div class="tl-predict-reveal"><p><strong>About $5,642.</strong> With only A and B left, \(\sigma_p \approx \$3{,}429.65\) and \(\text{VaR}_p = 1.645 \times 3{,}429.65 \approx \$5{,}641.77\): a saving of about $630, not $1,084. Component VaR is built from a local slope, so it is not what removing a whole position saves; that is incremental VaR. Look at C's Marginal VaR once it is zero: still negative, so a small short in C would lower VaR again.</p></div>
+      <div class="tl-predict-reveal"><p><strong>About $5,642.</strong> With only A and B left, \(\sigma_p \approx \$3{,}429.65\) and \(\text{VaR}_p = 1.645 \times 3{,}429.65 \approx \$5{,}641.77\): a saving of about $630, not $1,084. Component VaR is built from a local slope, so it is not what removing a whole position saves; that is incremental VaR. Look at C's Marginal VaR once it is zero: still negative, so a small <em>long</em> in C would lower VaR.</p></div>
     </div>
     <div class="tl-controls">
       <div class="tl-control">
@@ -691,22 +492,30 @@
     <div class="tl-icard">
       <div class="tl-icon-badge blue">📊</div>
       <h4>Risk budgeting</h4>
-      <p>A desk allocates a total VaR "budget" across strategies or positions, then monitors each one's live Component VaR share against its budgeted share — a position quietly growing past its allotted slice is a concrete, actionable signal, not a vague sense that "risk feels higher."</p>
+      <p>
+    A desk gives each strategy or position a share of the total VaR, then compares its live Component VaR with that budget. A position that outgrows its share shows up as a number, not a feeling.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">🎯</div>
       <h4>Targeted hedging and trimming</h4>
-      <p>If Component VaR shows one position or factor dominates total risk, the fix is targeted — trim or hedge specifically that exposure — rather than an across-the-board de-risking that cuts positions that were barely contributing to begin with.</p>
+      <p>
+    If one position or factor dominates, trim or hedge that one. Cutting everything also cuts positions that were barely adding risk.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">🔀</div>
       <h4>Marginal vs. incremental VaR</h4>
-      <p>Marginal VaR is an infinitesimal per-unit sensitivity; a genuinely different, related practitioner quantity, <strong>Incremental VaR</strong>, is the actual VaR change from adding or removing a whole position — computed by literally re-running VaR with and without it. The two agree closely only when the position is small relative to the portfolio; for a large trade, Marginal VaR's local slope is a poor stand-in for the real, non-linear incremental effect.</p>
+      <p>
+    Marginal VaR is the slope for a tiny change. <strong>Incremental VaR</strong> is the actual change from adding or removing a whole position, found by running VaR with and without it. The two agree closely only when the position is small compared with the portfolio.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge amber">🧭</div>
       <h4>Factor VaR for cross-asset macro books</h4>
-      <p>A multi-currency book's dozens of positions often reduce to a handful of genuinely distinct factor exposures (rate differentials, a broad dollar factor, EM risk appetite). Factor Component VaR answers "which macro theme is actually driving this book" far more usefully to a portfolio manager than a 40-line position list.</p>
+      <p>
+    Dozens of currency positions often come down to a few themes: rate gaps, a broad dollar factor, EM risk appetite. Factor VaR shows which theme is driving the book, which is more use than a 40-line list.
+  </p>
     </div>
   </div>
 
@@ -715,21 +524,8 @@
     <div class="tl-box-label">Real-world trading scenario</div>
     <h3>A risk committee asks "why did VaR jump 20% overnight?"</h3>
     <p>
-      Imagine a multi-asset FX book whose total 95% VaR rose noticeably
-      from one day to the next, with no single position's size having
-      changed dramatically. A Component VaR breakdown, computed both days,
-      can immediately separate two very different explanations that a
-      single aggregate number cannot distinguish: did one position's own
-      volatility spike (its own Component VaR grew, others held roughly
-      steady), or did correlations shift — two previously offsetting
-      positions suddenly started moving together, inflating everyone's
-      \((\Sigma\mathbf{w})_i\) term even though no individual position's
-      size or standalone volatility changed at all? The second explanation
-      is invisible to a position-size review and only shows up once
-      \(\Sigma\) itself is inspected — precisely the mechanism Section 06
-      below flags as a genuine, honest limitation of relying on any single
-      day's estimated covariance matrix.
-    </p>
+    An FX book's VaR jumps overnight, though no position changed much in size. Compare the Component VaRs from both days. If one position's volatility rose, its own slice grew and the others held roughly steady. If correlations shifted, positions that used to offset each other now move together, and several slices grow at once. The second cause does not show up in a review of position sizes. You have to look at \(\Sigma\).
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 06</span></div>
@@ -739,58 +535,17 @@
     <div class="tl-box-label">Where this clean result quietly stops holding</div>
     <h3>The Euler-additivity result is a consequence of specific, checkable assumptions</h3>
     <p>
-      <strong>The closed form depends on normal (or elliptical) returns,
-      specifically.</strong> \(\text{VaR}_p=z_p\sigma_p\) and its Euler
-      decomposition rely on portfolio VaR being homogeneous of degree 1 in
-      \(\mathbf{w}\) with a closed-form gradient. This carries over to the
-      broader class of <em>elliptical</em> distributions (VaR still scales
-      with portfolio standard deviation, just with a different quantile
-      constant than the normal \(z_p\)) — but outside that family, under
-      genuine fat tails, skew, or jump risk, no such clean closed form
-      exists in general. Marginal and Component VaR still have a sensible
-      meaning there, but they typically have to be estimated by simulation
-      — bumping a position's weight by a small amount and re-computing
-      historical or Monte Carlo VaR, or a kernel-smoothed empirical
-      estimator — rather than read off a formula.
-    </p>
+    <strong>The formula needs normal or elliptical returns.</strong> "Elliptical" means a wider family in which VaR is still a fixed multiple of volatility, though with a different multiplier. Outside it, with real fat tails, skew or jumps, there is in general no clean formula. Marginal and Component VaR still make sense, but you usually estimate them by simulation: nudge a position a little and re-run historical or Monte Carlo VaR.
+  </p>
     <p>
-      <strong>CVaR/Expected Shortfall has a similar Euler property in many
-      treatments — but don't assume it's the identical formula.</strong>
-      Because Expected Shortfall (covered in the sibling
-      <a href="coherent-risk-measures.html">Coherent Risk Measures</a>
-      lesson) is also positively homogeneous of degree 1 in the portfolio
-      weights, a comparable Euler-style risk-contribution decomposition
-      exists for it too, described in the risk-contribction literature
-      (see Further Reading) — the general idea, allocating total risk
-      additively by differentiating a homogeneous risk measure, is not
-      unique to VaR. The specific algebra differs from the
-      \(z_p(\Sigma\mathbf{w})_i/\sigma_p\) formula derived above, though,
-      and this lesson won't present it as if it were the same expression
-      — that would be presenting an unfamiliar result with false
-      confidence.
-    </p>
+    <strong>Expected Shortfall splits in a similar way, but not with this formula.</strong> Expected Shortfall (CVaR, in the <a href="coherent-risk-measures.html">Coherent Risk Measures</a> lesson) also scales with position size, so it has its own Euler-style split. The algebra is different. See Tasche in Further reading.
+  </p>
     <p>
-      <strong>Factor VaR is only as trustworthy as the factor model.</strong>
-      A misspecified \(\mathbf{B}\) (stale or wrong loadings), factors that
-      don't actually span the portfolio's real drivers, or an off-diagonal
-      \(D\) (idiosyncratic returns that are secretly still correlated)
-      all produce a factor decomposition that looks precise and
-      additive while quietly misattributing risk — the arithmetic can be
-      exactly right and the attribution can still be wrong, because the
-      inputs feeding it were wrong.
-    </p>
+    <strong>A neat split can still be wrong.</strong> If the factor model has old exposures, missing drivers or leftovers that are still correlated, the arithmetic can be right and the attribution wrong.
+  </p>
     <p>
-      <strong>Σ (and Ω) are estimated, and estimates are least reliable
-      exactly when they matter most.</strong> Every formula in this lesson
-      treats \(\Sigma\) as known; in practice it's estimated from a
-      historical sample, and correlations estimated in calm markets can
-      shift sharply in a genuine stress episode — the same worry that
-      motivates this category's own lesson 1,
-      <a href="institutional-covar.html">CoVaR &amp; systemic co-movement</a>:
-      a Component VaR breakdown computed on yesterday's calm-period
-      covariance matrix can understate exactly the co-movement risk that
-      shows up first when it's needed least.
-    </p>
+    <strong>\(\Sigma\) and \(\Omega\) are estimates.</strong> Correlations measured in calm markets can shift sharply under stress. A split based on yesterday's calm data can understate the risk of positions falling together. The <a href="institutional-covar.html">CoVaR</a> lesson starts from the same worry.
+  </p>
   </div>
 
   <div class="tl-drill">
@@ -801,7 +556,7 @@
       <li data-verdict="bad">Nothing changed in the book, so the VaR figure must be a data error. Ignore it.<div class="tl-drill-why">Sizes and volatilities are only part of the input. The covariance matrix also holds correlations, and a shift there moves VaR with no trade at all.</div></li>
       <li data-verdict="good">Read the breakdown as a correlation shift between A and B, which now move together more, and trim or hedge that pair.<div class="tl-drill-why">A and B both grew while their sizes and volatilities stood still, and C's slice shrank. That pattern points at the A and B correlation, so the fix is targeted. Trimming A and B by a fifth each, keeping C, brings VaR to about $5,949.</div></li>
       <li data-verdict="ok">Cut every position by 14% to get back to yesterday's number.<div class="tl-drill-why">It restores the headline, to about $6,173, but it cuts C too, whose slice actually fell. Across-the-board de-risking spends effort where the risk did not come from.</div></li>
-      <li data-verdict="bad">Close C. Shorts are the risky part of any book.<div class="tl-drill-why">C was not the cause. Closing it leaves VaR at about $6,634, still above yesterday, and removes a position that partly hedges A.</div></li>
+      <li data-verdict="bad">Close C. Shorts are the risky part of any book.<div class="tl-drill-why">C was not the cause. Closing it leaves VaR at about $6,634, still above yesterday. The rise came from A and B.</div></li>
     </ol>
     <div class="tl-drill-outcome"><p><strong>What the numbers say.</strong> This is an illustrative case on the lesson's worked-example book, not a real episode: the jump comes from raising the A and B correlation from 0.30 to 0.80 and recomputing every number with the lesson's formulas. It shows the lesson's own point. A component breakdown separates "one position got riskier" from "positions started moving together", which a single VaR number cannot do.</p></div>
   </div>
@@ -809,13 +564,27 @@
   <div class="tl-section-mark"><span>Section 07</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Under normal returns, \(\text{VaR}_p=z_p\sigma_p\) is homogeneous of degree 1 in the position weights</strong> — scale every position by \(\lambda\) and total VaR scales by exactly \(\lambda\), too.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Marginal VaR is a per-unit sensitivity; Component VaR (weight × Marginal VaR) is a full, exact attribution</strong> — Euler's homogeneous function theorem guarantees the components sum exactly to total portfolio VaR, no residual left over.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Factor VaR applies the identical logic one level up,</strong> attributing risk across a small set of common factors (plus one honest specific-risk bucket) instead of across raw positions, once portfolio variance is rewritten as systematic-plus-specific.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>A Component VaR can be negative.</strong> If a position's exposure and its Marginal VaR have opposite signs, that position is a genuine diversifier — removing it would <em>increase</em> total portfolio VaR, not decrease it.</span></div>
-    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>The exact-additivity result depends on normal/elliptical returns and a well-specified factor model.</strong> Under genuine fat tails, or with a misspecified factor structure, the closed form breaks down and honest estimates require simulation, not a formula.</span></div>
-    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>Σ itself is an estimate, not a known constant</strong> — calm-period correlations can shift sharply in stress, and any decomposition built on them inherits that instability.</span></div>
-    <div class="tl-takeaway blue"><span class="tl-takeaway-icon">ℹ</span><span><strong>On a desk it is the risk-budget breakdown.</strong> Since the mid-1990s (Litterman's "hot spots", Garman's component VaR), risk reports split total VaR into contributions that add up exactly, so limits and capital can be set by desk, position and factor.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Under normal returns, \(\text{VaR}_p=z_p\sigma_p\) scales with position size.</strong> Double everything and VaR doubles.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Marginal VaR is a what-if. Component VaR is a share.</strong> Size times sensitivity, added over all positions, gives total VaR exactly.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Factor VaR does the same one level up,</strong> across a few common drivers plus one bucket for specific risk.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>A Component VaR can be negative.</strong> That position is a true diversifier: removing it would <em>raise</em> total VaR.</span>
+  </div>
+    <div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>The exact split needs normal or elliptical returns.</strong> With fat tails, simulate. With a poor factor model, the factor split misleads.</span>
+  </div>
+    <div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>\(\Sigma\) is an estimate.</strong> Calm-market correlations can shift sharply under stress.</span>
+  </div>
+    <div class="tl-takeaway blue">
+    <span class="tl-takeaway-icon">ℹ</span><span><strong>On a desk it is the risk-budget breakdown,</strong> used since the mid-1990s to set limits and capital by desk, position and factor.</span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 08</span></div>
@@ -823,91 +592,55 @@
   <details class="tl-quiz">
     <summary>Q1. Precisely, what does Marginal VaR_i measure, and what does it NOT tell you on its own?</summary>
     <div class="tl-answer">
-      \(\text{Marginal VaR}_i=\partial\text{VaR}_p/\partial w_i=z_p(\Sigma\mathbf{w})_i/\sigma_p\)
-      — the change in total portfolio VaR per one additional dollar of
-      exposure to position \(i\), holding every other position's exposure
-      fixed. On its own it does NOT tell you how much of the portfolio's
-      <em>current</em> total VaR position \(i\) is responsible for — that
-      requires multiplying by \(w_i\) to get Component VaR.
-    </div>
+    It is the change in total VaR for one extra dollar in position \(i\), with everything else held still: \(z_p(\Sigma\mathbf{w})_i/\sigma_p\). It does not tell you how much of <em>today's</em> VaR the position is responsible for. For that, multiply by \(w_i\) to get Component VaR.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. Why do the Component VaRs sum exactly to total portfolio VaR — what mathematical fact makes this exact rather than approximate?</summary>
     <div class="tl-answer">
-      Because, under the normal-returns assumption, \(\text{VaR}_p=z_p\sigma_p\)
-      is homogeneous of degree 1 in the weight vector \(\mathbf{w}\)
-      (scaling every position by \(\lambda>0\) scales \(\text{VaR}_p\) by
-      exactly \(\lambda\)). Euler's homogeneous function theorem states
-      that for any such function, \(\sum_i w_i\,\partial f/\partial w_i = f(\mathbf{w})\)
-      exactly — applying this with \(f=\text{VaR}_p\) is precisely the
-      statement \(\sum_i\text{Component VaR}_i=\text{VaR}_p\).
-    </div>
+    Under normal returns \(\text{VaR}_p=z_p\sigma_p\) is homogeneous of degree 1: scale every position by \(\lambda>0\) and VaR scales by exactly \(\lambda\). Euler's theorem says that for any such function \(\sum_i w_i\,\partial f/\partial w_i = f(\mathbf{w})\), with no remainder. With \(f=\text{VaR}_p\), each term in the sum is a Component VaR.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. Could a position have a negative Component VaR? If so, what would that mean?</summary>
     <div class="tl-answer">
-      Yes — it happens whenever a position's exposure \(w_i\) and its
-      Marginal VaR have opposite signs, which occurs when the position is
-      negatively correlated enough with the rest of the portfolio. A
-      negative Component VaR means that position is a genuine diversifier:
-      removing it from the portfolio would actually <em>increase</em> total
-      portfolio VaR, not decrease it, even though it's a real position with
-      its own standalone risk.
-    </div>
+    Yes, when its size \(w_i\) and its Marginal VaR have opposite signs. That happens when the position offsets the rest of the portfolio strongly enough. It is then a true diversifier: removing it would <em>raise</em> total VaR.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. In the factor-model setup r = Bf + ε, what is x = B'w, and why is it the right object to apply Euler's theorem to for a factor-level decomposition?</summary>
     <div class="tl-answer">
-      \(\mathbf{x}=\mathbf{B}^\top\mathbf{w}\) is the portfolio's net dollar
-      exposure to each of the \(k\) common factors — the factor-space
-      analog of \(\mathbf{w}\) itself. Portfolio variance decomposes as
-      \(\mathbf{x}^\top\Omega\mathbf{x}+\mathbf{w}^\top D\mathbf{w}\)
-      (systematic plus specific), and the systematic term is homogeneous
-      of degree 2 in \(\mathbf{x}\) exactly the way total variance is
-      homogeneous of degree 2 in \(\mathbf{w}\) — so the same Euler logic
-      that decomposed VaR across positions decomposes the systematic share
-      of VaR across factors, using \(\mathbf{x}\) in place of \(\mathbf{w}\).
-    </div>
+    \(\mathbf{x}=\mathbf{B}^\top\mathbf{w}\) is the portfolio's net dollar exposure to each of the \(k\) factors. Portfolio variance splits into \(\mathbf{x}^\top\Omega\mathbf{x}\) (factor) plus \(\mathbf{w}^\top D\mathbf{w}\) (specific). The factor part depends on \(\mathbf{x}\) in the same way that total variance depends on \(\mathbf{w}\), so the same Euler split works, with \(\mathbf{x}\) in place of \(\mathbf{w}\).
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. Why does the clean closed-form Marginal/Component VaR formula break down under genuinely fat-tailed, non-elliptical returns?</summary>
     <div class="tl-answer">
-      The formula \(z_p(\Sigma\mathbf{w})_i/\sigma_p\) depends on
-      \(\text{VaR}_p\) having the closed form \(z_p\sigma_p\), which in
-      turn depends on returns being normal (or, more generally, elliptical,
-      where VaR still scales with portfolio standard deviation using a
-      different quantile constant). Outside that family — genuine fat
-      tails, skew, jumps — VaR is no longer a simple multiple of \(\sigma_p\)
-      and has no equivalent clean closed-form gradient in general, so
-      marginal and component contributions must instead be estimated
-      by simulation (e.g., bumping a position and re-computing historical
-      or Monte Carlo VaR) rather than read off a formula.
-    </div>
+    The formula \(z_p(\Sigma\mathbf{w})_i/\sigma_p\) works only because VaR is a fixed multiple of \(\sigma_p\), which holds for normal and elliptical returns. With real fat tails, skew or jumps that is no longer true, and in general there is no clean formula. You estimate the contributions by simulation instead, for example by nudging a position and re-running VaR.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q6. What is the difference between Marginal VaR and Incremental VaR, and when do they stop agreeing closely?</summary>
     <div class="tl-answer">
-      Marginal VaR is an infinitesimal, local sensitivity — the derivative
-      of portfolio VaR with respect to one position's weight, evaluated at
-      the current portfolio. Incremental VaR is the actual, finite change
-      in total VaR from genuinely adding or removing a whole position,
-      found by literally re-computing VaR with and without it. The two
-      agree closely only when the position being considered is small
-      relative to the portfolio (where the local linear approximation
-      Marginal VaR provides is a good stand-in for the real effect); for a
-      large trade, the true incremental effect can be meaningfully
-      non-linear, and Marginal VaR's local slope is a poor substitute for
-      actually re-running the calculation.
-    </div>
+    Marginal VaR is a slope: the effect of a tiny change to a position in today's portfolio. Incremental VaR is the real change from adding or removing the whole position, found by running VaR with and without it. They agree closely only when the position is small compared with the portfolio.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Philippe Jorion, <em>Value at Risk: The New Benchmark for Managing Financial Risk</em> (3rd ed.), McGraw-Hill, 2007 — the standard VaR reference text, with dedicated chapters deriving marginal, incremental, and component VaR for portfolios of positions.</li>
-    <li>Robert Litterman, "Hot Spots and Hedges," <em>Journal of Portfolio Management</em>, 1996 — an early, widely-cited practitioner treatment of decomposing portfolio risk into per-position marginal contributions to identify concentrated ("hot spot") risk.</li>
-    <li>Mark Garman, "Taking VaR to Pieces," <em>Risk</em> Magazine, 1997 — introduced the "component VaR" terminology and the Euler-additivity result this lesson builds its central derivation around.</li>
-    <li>Dirk Tasche, "Risk Contributions and Performance Measurement," working paper, Technische Universität München, 1999 — generalizes Euler-based risk-contribution/allocation beyond VaR to other positively homogeneous risk measures, including Expected Shortfall, under appropriate conditions; the source for this lesson's more cautious general statement about a similar CVaR decomposition rather than a specific reproduced formula.</li>
+    <li>
+    Philippe Jorion, <em>Value at Risk: The New Benchmark for Managing Financial Risk</em> (3rd ed.), McGraw-Hill, 2007: the standard VaR reference, with chapters on marginal, incremental and component VaR.
+  </li>
+    <li>
+    Robert Litterman, "Hot Spots and Hedges," <em>Journal of Portfolio Management</em>, 1996: an early, widely cited guide to finding where a portfolio's risk is concentrated.
+  </li>
+    <li>
+    Mark Garman, "Taking VaR to Pieces," <em>Risk</em> Magazine, 1997: introduced the term "component VaR" and the exact split.
+  </li>
+    <li>
+    Dirk Tasche, "Risk Contributions and Performance Measurement," working paper, Technische Universität München, 1999: extends the Euler split to other risk measures, including Expected Shortfall, under suitable conditions.
+  </li>
   </ul>
   </details>
 

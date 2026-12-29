@@ -1114,247 +1114,247 @@ window.TL_PATHS = {
  "lessons": {
   "dark-pools-off-exchange-trading": {
    "t": "Dark Pools & Off-Exchange Trading",
-   "min": 28,
+   "min": 23,
    "micro": true
   },
   "primer-stats-normal": {
    "t": "Descriptive Statistics & the Normal Distribution",
-   "min": 29,
+   "min": 20,
    "micro": true
   },
   "primer-probability": {
    "t": "Probability & Random Variables",
-   "min": 27,
+   "min": 18,
    "micro": true
   },
   "primer-correlation-regression": {
    "t": "Correlation & Linear Regression",
-   "min": 29,
+   "min": 19,
    "micro": true
   },
   "primer-returns-compounding": {
    "t": "Returns, Log-Returns & Compounding",
-   "min": 29,
+   "min": 18,
    "micro": true
   },
   "bayesian-inference": {
    "t": "Bayesian Inference & Updating",
-   "min": 25,
+   "min": 17,
    "micro": true
   },
   "multiple-testing": {
    "t": "Multiple Testing & the Look-Elsewhere Effect",
-   "min": 27,
+   "min": 19,
    "micro": true
   },
   "research-pipeline-hypothesis-to-backtest": {
    "t": "The Research Pipeline: Hypothesis to Honest Backtest",
-   "min": 27,
+   "min": 20,
    "micro": true
   },
   "loss-aversion-prospect-theory": {
    "t": "Why a Loss Hurts Twice as Much",
-   "min": 20,
+   "min": 21,
    "micro": true
   },
   "process-vs-outcome-decision-journals": {
    "t": "Judge the Decision, Not the Result",
-   "min": 20,
+   "min": 23,
    "micro": true
   },
   "options-four-positions": {
    "t": "The Four Option Positions",
-   "min": 25,
+   "min": 22,
    "micro": true
   },
   "payoff-shape-vs-greek-signs": {
    "t": "Same Greeks, Different Risk",
-   "min": 16,
+   "min": 19,
    "micro": true
   },
   "covered-call-equals-short-put": {
    "t": "The Covered Call Is a Short Put",
-   "min": 22,
+   "min": 20,
    "micro": true
   },
   "black-scholes": {
    "t": "Black-Scholes-Merton Option Pricing",
-   "min": 37,
+   "min": 26,
    "micro": true
   },
   "theta-decay": {
    "t": "Theta Decay",
-   "min": 31,
+   "min": 21,
    "micro": true
   },
   "vega-volatility-surface": {
    "t": "Vega & the Volatility Surface",
-   "min": 35,
+   "min": 22,
    "micro": true
   },
   "second-order-greeks": {
    "t": "Second-Order Greeks: Vanna, Charm, Vomma & More",
-   "min": 30,
+   "min": 21,
    "micro": true
   },
   "gamma-exposure-dealer-hedging": {
    "t": "Gamma Exposure & Dealer Hedging Flows",
-   "min": 33,
+   "min": 22,
    "micro": true
   },
   "open-interest-walls-max-pain": {
    "t": "Open Interest Walls, Max Pain & Squeeze Trading",
-   "min": 26,
+   "min": 21,
    "micro": true
   },
   "vix-uncertainty-not-fear": {
    "t": "The VIX Is an Uncertainty Index, Not a Fear Gauge",
-   "min": 22,
+   "min": 18,
    "micro": true
   },
   "garch-volatility": {
    "t": "GARCH & Volatility Clustering",
-   "min": 28,
+   "min": 21,
    "micro": true
   },
   "merton-jump-diffusion": {
    "t": "The Merton Jump-Diffusion Model",
-   "min": 30,
+   "min": 21,
    "micro": true
   },
   "heston-model": {
    "t": "The Heston Model",
-   "min": 26,
+   "min": 19,
    "micro": true
   },
   "sabr-model": {
    "t": "The SABR Model",
-   "min": 31,
+   "min": 20,
    "micro": true
   },
   "extreme-value-theory": {
    "t": "Extreme Value Theory & Tail Risk",
-   "min": 35,
+   "min": 23,
    "micro": true
   },
   "tail-risk-hedging-convexity": {
    "t": "Tail Risk Hedging & Portfolio Convexity",
-   "min": 25,
+   "min": 18,
    "micro": true
   },
   "cornish-fisher-expansion": {
    "t": "Cornish-Fisher Expansion",
-   "min": 22,
+   "min": 17,
    "micro": true
   },
   "overconfidence-overtrading": {
    "t": "Overconfidence and the Cost of Trading Too Much",
-   "min": 20,
+   "min": 21,
    "micro": true
   },
   "drawdowns-risk-of-ruin": {
    "t": "Drawdowns, Risk of Ruin, and Why Good Systems Get Abandoned",
-   "min": 27,
+   "min": 25,
    "micro": true
   },
   "four-markets-four-questions": {
    "t": "Four Markets, Four Questions",
-   "min": 18,
+   "min": 21,
    "micro": true
   },
   "domino-chain-cross-asset": {
    "t": "The Domino Effect: One Shock Through the Whole Board",
-   "min": 20,
+   "min": 22,
    "micro": true
   },
   "investor-mood-forced-selling": {
    "t": "Mood, the Quote and Forced Selling",
-   "min": 20,
+   "min": 22,
    "micro": true
   },
   "yield-curve-growth-expectations": {
    "t": "What the Yield Curve Says About Growth",
-   "min": 17,
+   "min": 18,
    "micro": true
   },
   "time-value-of-money": {
    "t": "Time Value of Money",
-   "min": 26,
+   "min": 18,
    "micro": true
   },
   "bond-pricing-ytm": {
    "t": "Bond Pricing & Yield to Maturity",
-   "min": 31,
+   "min": 23,
    "micro": true
   },
   "duration-convexity": {
    "t": "Duration & Convexity",
-   "min": 28,
+   "min": 21,
    "micro": true
   },
   "yield-curve-construction": {
    "t": "Bootstrapping the Yield Curve",
-   "min": 28,
+   "min": 20,
    "micro": true
   },
   "nelson-siegel-svensson": {
    "t": "Curve Fitting: Nelson-Siegel & Svensson",
-   "min": 28,
+   "min": 22,
    "micro": true
   },
   "swap-curves-ois": {
    "t": "Swap Curves & OIS Discounting",
-   "min": 29,
+   "min": 22,
    "micro": true
   },
   "central-bank-policy": {
    "t": "Central Bank Policy",
-   "min": 32,
+   "min": 24,
    "micro": true
   },
   "taylor-rule": {
    "t": "The Taylor Rule",
-   "min": 28,
+   "min": 22,
    "micro": true
   },
   "fed-corridor-iorb-srf-discount-window": {
    "t": "The Fed's Corridor: IORB, the SRF and the Discount Window",
-   "min": 29,
+   "min": 25,
    "micro": true
   },
   "qe-qt-balance-sheet": {
    "t": "QE and QT: What the Fed's Balance Sheet Actually Does",
-   "min": 25,
+   "min": 24,
    "micro": true
   },
   "collateral-margin-repo-markets": {
    "t": "Collateral, Margin & Repo Markets",
-   "min": 28,
+   "min": 21,
    "micro": true
   },
   "rehypothecation-collateral-chains": {
    "t": "Rehypothecation & Collateral Chains",
-   "min": 26,
+   "min": 19,
    "micro": true
   },
   "shadow-banking-repo-chain": {
    "t": "Shadow Banking & the Repo Chain: Where the Leverage Sits",
-   "min": 24,
+   "min": 22,
    "micro": true
   },
   "interest-rate-parity": {
    "t": "Interest Rate Parity — Covered vs. Uncovered",
-   "min": 33,
+   "min": 22,
    "micro": true
   },
   "purchasing-power-parity": {
    "t": "Purchasing Power Parity",
-   "min": 26,
+   "min": 20,
    "micro": true
   },
   "cointegration": {
    "t": "Cointegration & Statistical Arbitrage",
-   "min": 35,
+   "min": 25,
    "micro": true
   },
   "herding-narratives-bubbles": {
@@ -1364,112 +1364,112 @@ window.TL_PATHS = {
   },
   "data-pipeline-raw-to-trading-ready": {
    "t": "The Data Pipeline: Raw Feeds to Trading-Ready Data",
-   "min": 23,
+   "min": 18,
    "micro": true
   },
   "data-cleaning-outliers-missing-data": {
    "t": "Data Cleaning: Outliers, Bad Ticks & Missing Data",
-   "min": 23,
+   "min": 18,
    "micro": true
   },
   "corporate-actions-series-continuity": {
    "t": "Corporate Actions & Series Continuity",
-   "min": 21,
+   "min": 17,
    "micro": true
   },
   "point-in-time-data-survivorship-bias": {
    "t": "Point-in-Time Data & Survivorship Bias",
-   "min": 21,
+   "min": 16,
    "micro": true
   },
   "data-architecture-storage-versioning": {
    "t": "Data Architecture for Systematic Trading: Storage, Versioning & Reproducibility",
-   "min": 23,
+   "min": 18,
    "micro": true
   },
   "stationarity-acf-pacf": {
    "t": "Stationarity, ACF & PACF",
-   "min": 27,
+   "min": 17,
    "micro": true
   },
   "ou-mean-reversion": {
    "t": "The Ornstein-Uhlenbeck Process & Mean Reversion",
-   "min": 29,
+   "min": 20,
    "micro": true
   },
   "hurst-variance-ratio": {
    "t": "The Hurst Exponent & Variance Ratio Test",
-   "min": 28,
+   "min": 20,
    "micro": true
   },
   "hidden-markov-models": {
    "t": "Hidden Markov Models & Regime Detection",
-   "min": 29,
+   "min": 21,
    "micro": true
   },
   "kalman-filter": {
    "t": "The Kalman Filter & Adaptive Relationships",
-   "min": 29,
+   "min": 18,
    "micro": true
   },
   "regularized-regression-lasso-ridge": {
    "t": "Regularized Regression: LASSO & Ridge",
-   "min": 25,
+   "min": 17,
    "micro": true
   },
   "gradient-boosting": {
    "t": "Gradient Boosting",
-   "min": 17,
+   "min": 15,
    "micro": true
   },
   "feature-engineering-leakage-reproducibility": {
    "t": "Feature Engineering, Leakage & Reproducibility",
-   "min": 28,
+   "min": 20,
    "micro": true
   },
   "walk-forward-purged-cv": {
    "t": "Walk-Forward & Purged Cross-Validation",
-   "min": 29,
+   "min": 20,
    "micro": true
   },
   "bootstrapping-monte-carlo": {
    "t": "Bootstrapping & Monte Carlo Simulation",
-   "min": 27,
+   "min": 18,
    "micro": true
   },
   "sharpe-family-deflated": {
    "t": "Sharpe, Sortino, Calmar & the Deflated Sharpe Ratio",
-   "min": 36,
+   "min": 23,
    "micro": true
   },
   "emh": {
    "t": "The Efficient Market Hypothesis",
-   "min": 27,
+   "min": 20,
    "micro": true
   },
   "market-microstructure": {
    "t": "Market Microstructure: Price Impact & the Bid-Ask Spread",
-   "min": 32,
+   "min": 20,
    "micro": true
   },
   "execution-algorithms": {
    "t": "Execution Algorithms: TWAP, VWAP, POV, IS",
-   "min": 29,
+   "min": 20,
    "micro": true
   },
   "market-impact-almgren-chriss": {
    "t": "Market Impact Models & Almgren-Chriss",
-   "min": 29,
+   "min": 19,
    "micro": true
   },
   "kelly-criterion": {
    "t": "The Kelly Criterion & Position Sizing",
-   "min": 34,
+   "min": 20,
    "micro": true
   },
   "coherent-risk-measures": {
    "t": "Coherent Risk Measures: VaR, CVaR & the Artzner Axioms",
-   "min": 26,
+   "min": 21,
    "micro": true
   },
   "disposition-effect": {
@@ -1479,277 +1479,277 @@ window.TL_PATHS = {
   },
   "markowitz-black-litterman": {
    "t": "Markowitz & Black-Litterman",
-   "min": 35,
+   "min": 21,
    "micro": true
   },
   "risk-parity-erc": {
    "t": "Risk Parity & Equal Risk Contribution",
-   "min": 23,
+   "min": 18,
    "micro": true
   },
   "hierarchical-risk-parity": {
    "t": "Hierarchical Risk Parity",
-   "min": 24,
+   "min": 18,
    "micro": true
   },
   "factor-based-portfolio-construction": {
    "t": "Factor-Based Portfolio Construction",
-   "min": 23,
+   "min": 18,
    "micro": true
   },
   "active-portfolio-management": {
    "t": "Active Portfolio Management",
-   "min": 27,
+   "min": 21,
    "micro": true
   },
   "alpha-beta-separation": {
    "t": "Alpha vs. Beta Separation",
-   "min": 21,
+   "min": 17,
    "micro": true
   },
   "quantile-regression": {
    "t": "Quantile Regression",
-   "min": 22,
+   "min": 18,
    "micro": true
   },
   "stress-testing-scenario-analysis": {
    "t": "Stress Testing, Scenario Analysis & Reverse Stress Tests",
-   "min": 24,
+   "min": 19,
    "micro": true
   },
   "pca-factors": {
    "t": "Principal Component Analysis & Factor Regimes",
-   "min": 31,
+   "min": 21,
    "micro": true
   },
   "correlation-networks-mst": {
    "t": "Correlation Networks & Minimum Spanning Trees",
-   "min": 24,
+   "min": 18,
    "micro": true
   },
   "copulas": {
    "t": "Copulas — Modeling Dependence Beyond Correlation",
-   "min": 31,
+   "min": 20,
    "micro": true
   },
   "systemic-risk-networks": {
    "t": "Systemic Risk & Financial Contagion Networks",
-   "min": 24,
+   "min": 18,
    "micro": true
   },
   "random-matrix-theory": {
    "t": "Random Matrix Theory & the Marchenko-Pastur Law",
-   "min": 25,
+   "min": 16,
    "micro": true
   },
   "anomaly-detection-isolation-autoencoders": {
    "t": "Anomaly Detection: Isolation Forests & Autoencoders",
-   "min": 22,
+   "min": 17,
    "micro": true
   },
   "arima-var": {
    "t": "ARIMA & Vector Autoregression (VAR)",
-   "min": 29,
+   "min": 19,
    "micro": true
   },
   "attention-transformers-time-series": {
    "t": "Attention & Transformers for Time Series",
-   "min": 19,
+   "min": 17,
    "micro": true
   },
   "bayesian-conjugate-priors": {
    "t": "Conjugate Priors & Bayesian Updating in Practice",
-   "min": 21,
+   "min": 16,
    "micro": true
   },
   "calculus-for-finance": {
    "t": "Calculus for Finance: Derivatives, Integrals & Taylor Series",
-   "min": 28,
+   "min": 17,
    "micro": true
   },
   "change-point-detection": {
    "t": "Change-Point Detection",
-   "min": 27,
+   "min": 20,
    "micro": true
   },
   "clustering-market-structure": {
    "t": "Clustering for Market Structure: k-Means & Hierarchical Clustering",
-   "min": 25,
+   "min": 18,
    "micro": true
   },
   "convex-optimization": {
    "t": "Convex Optimization",
-   "min": 28,
+   "min": 19,
    "micro": true
   },
   "decision-trees-random-forests": {
    "t": "Decision Trees & Random Forests",
-   "min": 24,
+   "min": 18,
    "micro": true
   },
   "deep-q-networks": {
    "t": "Deep Q-Networks & Function Approximation",
-   "min": 24,
+   "min": 16,
    "micro": true
   },
   "entropy-kl-mutual-information": {
    "t": "Entropy, KL Divergence & Mutual Information",
-   "min": 25,
+   "min": 19,
    "micro": true
   },
   "fft-option-pricing-carr-madan": {
    "t": "FFT Option Pricing (Carr-Madan)",
-   "min": 25,
+   "min": 17,
    "micro": true
   },
   "fokker-planck-equation": {
    "t": "The Fokker-Planck Equation",
-   "min": 25,
+   "min": 18,
    "micro": true
   },
   "foundation-algebra-functions": {
    "t": "Algebra & Functions Refresher",
-   "min": 22,
+   "min": 16,
    "micro": true
   },
   "foundation-complex-numbers": {
    "t": "Complex Numbers",
-   "min": 19,
+   "min": 15,
    "micro": true
   },
   "foundation-multivariable-calculus": {
    "t": "Partial Derivatives & Multivariable Calculus",
-   "min": 25,
+   "min": 17,
    "micro": true
   },
   "foundation-optimization-basics": {
    "t": "Optimization Basics: Unconstrained & Constrained",
-   "min": 24,
+   "min": 18,
    "micro": true
   },
   "foundation-trig-logs-exponentials": {
    "t": "Trigonometry, Logarithms & Exponentials",
-   "min": 22,
+   "min": 16,
    "micro": true
   },
   "fourier-analysis-frequency-domain": {
    "t": "Fourier Analysis & the Frequency Domain",
-   "min": 21,
+   "min": 16,
    "micro": true
   },
   "fractional-brownian-motion": {
    "t": "Fractional Brownian Motion & Long Memory",
-   "min": 26,
+   "min": 17,
    "micro": true
   },
   "girsanov-risk-neutral": {
    "t": "Girsanov's Theorem & the Risk-Neutral Measure",
-   "min": 26,
+   "min": 17,
    "micro": true
   },
   "graph-theory-centrality": {
    "t": "Graph Theory Fundamentals & Centrality Measures",
-   "min": 24,
+   "min": 18,
    "micro": true
   },
   "hamiltonian-monte-carlo-nuts": {
    "t": "Hamiltonian Monte Carlo & NUTS",
-   "min": 25,
+   "min": 18,
    "micro": true
   },
   "hierarchical-bayesian-models": {
    "t": "Hierarchical Bayesian Models & Partial Pooling",
-   "min": 17,
+   "min": 15,
    "micro": true
   },
   "ito-lemma": {
    "t": "Itô's Lemma",
-   "min": 27,
+   "min": 18,
    "micro": true
   },
   "kalman-smoother-ekf-ukf": {
    "t": "The Kalman Smoother & Extended/Unscented Kalman Filters",
-   "min": 28,
+   "min": 20,
    "micro": true
   },
   "limit-order-books": {
    "t": "Limit Order Books & Queue Dynamics",
-   "min": 30,
+   "min": 21,
    "micro": true
   },
   "limits-integrals-annuity-factors": {
    "t": "Limits, Integrals & Annuity Factors",
-   "min": 26,
+   "min": 19,
    "micro": true
   },
   "linear-algebra-matrices": {
    "t": "Linear Algebra & Matrices",
-   "min": 28,
+   "min": 17,
    "micro": true
   },
   "linear-quadratic-programming": {
    "t": "Linear & Quadratic Programming",
-   "min": 24,
+   "min": 17,
    "micro": true
   },
   "mcmc-metropolis-gibbs": {
    "t": "MCMC: Metropolis-Hastings & Gibbs Sampling",
-   "min": 17,
+   "min": 16,
    "micro": true
   },
   "mdl-information-criteria": {
    "t": "Minimum Description Length & Information Criteria",
-   "min": 22,
+   "min": 16,
    "micro": true
   },
   "mdp-bellman-equation": {
    "t": "MDPs, Value Functions & the Bellman Equation",
-   "min": 22,
+   "min": 16,
    "micro": true
   },
   "merton-portfolio-problem": {
    "t": "Merton's Continuous-Time Portfolio Problem",
-   "min": 30,
+   "min": 21,
    "micro": true
   },
   "model-selection-aic-bic": {
    "t": "Model Selection: AIC & BIC",
-   "min": 27,
+   "min": 18,
    "micro": true
   },
   "multivariate-correlated-sdes": {
    "t": "Multivariate & Correlated SDEs",
-   "min": 15,
+   "min": 14,
    "micro": true
   },
   "neural-sdes-spdes": {
    "t": "Neural SDEs & Neural SPDEs",
-   "min": 20,
+   "min": 14,
    "micro": true
   },
   "newton-raphson-gradient-descent": {
    "t": "Newton-Raphson & Gradient Descent",
-   "min": 27,
+   "min": 20,
    "micro": true
   },
   "nlp-trading-signals-sentiment": {
    "t": "NLP for Trading Signals: Sentiment, Embeddings & FinBERT",
-   "min": 18,
+   "min": 16,
    "micro": true
   },
   "numerical-integration": {
    "t": "Numerical Integration",
-   "min": 24,
+   "min": 17,
    "micro": true
   },
   "particle-filter": {
    "t": "The Particle Filter (Sequential Monte Carlo)",
-   "min": 25,
+   "min": 18,
    "micro": true
   },
   "policy-gradients-actor-critic": {
    "t": "Policy Gradients & Actor-Critic Methods",
-   "min": 23,
+   "min": 17,
    "micro": true
   },
   "q-learning-temporal-difference": {
@@ -1759,122 +1759,122 @@ window.TL_PATHS = {
   },
   "recurrent-networks-lstm-gru": {
    "t": "Recurrent Networks for Sequential Data: LSTM & GRU",
-   "min": 18,
+   "min": 19,
    "micro": true
   },
   "regime-switching-state-space": {
    "t": "Regime-Switching State Space Models",
-   "min": 27,
+   "min": 20,
    "micro": true
   },
   "regression-diagnostics": {
    "t": "Regression Diagnostics: Durbin-Watson, Breusch-Pagan & Jarque-Bera",
-   "min": 28,
+   "min": 17,
    "micro": true
   },
   "sde-existence-uniqueness": {
    "t": "Existence & Uniqueness of SDE Solutions",
-   "min": 22,
+   "min": 17,
    "micro": true
   },
   "sde-numerical-schemes": {
    "t": "Numerical Schemes: Euler-Maruyama & Milstein",
-   "min": 17,
+   "min": 14,
    "micro": true
   },
   "short-rate-models-vasicek-cir-hull-white": {
    "t": "Short-Rate Models: Vasicek, CIR & Hull-White",
-   "min": 24,
+   "min": 17,
    "micro": true
   },
   "stochastic-pdes": {
    "t": "Stochastic PDEs",
-   "min": 30,
+   "min": 19,
    "micro": true
   },
   "transfer-entropy-causality": {
    "t": "Transfer Entropy & Information-Theoretic Causality",
-   "min": 21,
+   "min": 16,
    "micro": true
   },
   "trend-cycle-filters": {
    "t": "Trend/Cycle Filters: Hodrick-Prescott, Butterworth & Baxter-King",
-   "min": 25,
+   "min": 19,
    "micro": true
   },
   "vpin-order-flow-toxicity": {
    "t": "Order Flow Toxicity & VPIN",
-   "min": 28,
+   "min": 18,
    "micro": true
   },
   "wavelets-time-frequency": {
    "t": "Wavelets & Time-Frequency Analysis",
-   "min": 23,
+   "min": 16,
    "micro": true
   },
   "fx-fixings-wm-reuters": {
    "t": "FX Fixings & the WM/Reuters 4pm Fix",
-   "min": 34,
+   "min": 26,
    "micro": true
   },
   "fx-options-quoting-rr-bf": {
    "t": "FX Options Quoting: Delta, Risk Reversals & Butterflies",
-   "min": 32,
+   "min": 24,
    "micro": true
   },
   "trade-management-exits": {
    "t": "Managing the Trade: R-Multiples, Stops & Exits",
-   "min": 35,
+   "min": 23,
    "micro": true
   },
   "event-trading-playbook": {
    "t": "The Event-Trading Playbook: Payrolls, CPI and Central Banks",
-   "min": 33,
+   "min": 25,
    "micro": true
   },
   "options-contract-mechanics": {
    "t": "Options Contract Mechanics: What You Actually Trade",
-   "min": 32,
+   "min": 25,
    "micro": true
   },
   "options-trading-styles": {
    "t": "Five Ways to Trade Options, and How Each One Fails",
-   "min": 31,
+   "min": 25,
    "micro": true
   },
   "options-spreads-and-structures": {
    "t": "Option Spreads & Structures",
-   "min": 37,
+   "min": 32,
    "micro": true
   },
   "options-trade-selection": {
    "t": "From View to Trade: Choosing the Expiry and Strike",
-   "min": 35,
+   "min": 27,
    "micro": true
   },
   "variance-risk-premium": {
    "t": "The Variance Risk Premium: Why Implied Volatility Usually Beats Realised",
-   "min": 28,
+   "min": 23,
    "micro": true
   },
   "delta-hedging-gamma-scalping": {
    "t": "Delta Hedging & Gamma Scalping",
-   "min": 31,
+   "min": 24,
    "micro": true
   },
   "short-premium-risk-and-sizing": {
    "t": "Short Premium: Risk, Margin & Sizing",
-   "min": 35,
+   "min": 29,
    "micro": true
   },
   "hedging-with-options": {
    "t": "Hedging with Options: Puts, Collars and FX Cover",
-   "min": 39,
+   "min": 31,
    "micro": true
   },
   "reading-macro-research": {
    "t": "Reading Macro Research: How to Check Someone Else's Numbers",
-   "min": 22,
+   "min": 21,
    "micro": true
   },
   "fx-market-basics": {

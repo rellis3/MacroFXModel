@@ -17,18 +17,19 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Factor Models 3 of 5</div>
   <h1 class="tl-title">Fama-MacBeth Two-Stage Regression</h1>
-  <p class="tl-dek">Fama-French gives you a factor loading — how exposed an asset is to a risk factor. It never answers a genuinely separate question: what does the market actually pay, in return per unit of exposure, for bearing that risk — and how do you get an honest standard error when every asset's return in a given month is buffeted by the same shared shock? Fama-MacBeth (1973) answers both, one period at a time.</p>
+  <p class="tl-dek">
+    Fama-French tells you how exposed an asset is to a risk factor. It doesn't tell you what the market pays for taking that risk, or how sure you can be of the figure when every asset is hit by the same shock in the same month. Fama and MacBeth (1973) answered both, one period at a time.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT<!-- DESK:START --> — a two-stage panel risk-premium estimator; a repo-wide search confirms no Fama-MacBeth (or equivalent per-period cross-sectional regression) implementation exists anywhere in this codebase<!-- DESK:END --></span>
-    <span>~27 min read</span>
+    <span>~19 min read</span>
     <span>Prereqs: <a href="institutional-fama-french-carhart.html">Fama-French &amp; Carhart</a>, <a href="primer-correlation-regression.html">Correlation &amp; Linear Regression</a></span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
   <div class="tl-callout">
-    <strong>Prefer pictures to prose?</strong> Try the <a href="institutional-fama-macbeth-micro.html">Visual Guide</a> — the same ground covered here, broken into short interactive slides.
+    <strong>Prefer pictures to prose?</strong> Try the <a href="institutional-fama-macbeth-micro.html">Visual Guide</a>: the same ground in short interactive slides.
   </div>
   <!-- CLASS:START -->
   <div class="tl-callout tl-class-callout">
@@ -38,12 +39,24 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>A factor-loading regression (Fama-French, Carhart) tells you how <strong>exposed</strong> an asset is to a factor (\(\beta_i\)); it says nothing about what the market <strong>pays</strong> per unit of that exposure. Fama-MacBeth (1973) estimates that price — the factor's risk premium \(\lambda\) — with a standard error that is actually trustworthy.</li>
-      <li>The procedure runs OLS <strong>twice, on two different axes</strong>: Stage 1 is one time-series regression per asset (across periods) to get each asset's fixed \(\hat\beta_i\); Stage 2 is one cross-sectional regression per period (across assets) using those fixed betas as the regressor, producing one \(\hat\lambda_t\) per period.</li>
-      <li>The risk premium estimate is the plain average of the \(T\) period-by-period \(\hat\lambda_t\)'s; its standard error comes from the <strong>time-series</strong> standard deviation of the \(\hat\lambda_t\) series itself, divided by \(\sqrt{T}\) — never from a single pooled regression's residuals.</li>
-      <li>This sidesteps the single biggest trap in panel asset pricing: pooling every asset-period observation into one giant OLS regression understates standard errors badly, because returns across <em>different</em> assets in the <em>same</em> period are correlated — they share common-period shocks. Fama-MacBeth's per-period estimates reduce each period to one number, so that correlation stops mattering.</li>
-      <li>Stage-1 betas are themselves noisy estimates, not the true population values — using an estimated regressor in Stage 2 biases \(\hat\lambda\) toward zero (classical errors-in-variables attenuation). Shanken (1992) derived the standard correction, which inflates the reported standard errors to account for that extra layer of uncertainty.</li>
-      <li><strong>How it reached trading:</strong> Fama &amp; MacBeth's 1973 month-by-month regressions became the standard way to test whether a factor or signal is priced, and quant equity desks use the same routine to vet new signals.</li>
+      <li>
+    A factor regression gives an asset's <strong>exposure</strong>, its beta (\(\beta_i\)). Fama-MacBeth estimates what the market <strong>pays</strong> per unit of that exposure: the risk premium \(\lambda\).
+  </li>
+      <li>
+    <strong>Stage 1:</strong> one regression per asset, over time, gives a fixed \(\hat\beta_i\). <strong>Stage 2:</strong> one regression per period, across assets, gives that period's price of risk, \(\hat\lambda_t\).
+  </li>
+      <li>
+    The premium is the average of the \(T\) values of \(\hat\lambda_t\). Its standard error (its margin of error) comes from how much they vary over <strong>time</strong>, divided by \(\sqrt{T}\).
+  </li>
+      <li>
+    Pooling every asset and period into one big regression makes the standard error far too small, because assets in the <em>same</em> period share the same shocks.
+  </li>
+      <li>
+    Stage-1 betas are estimates, which pulls \(\hat\lambda\) toward zero. Shanken (1992) gives the standard correction, which widens the standard errors.
+  </li>
+      <li>
+    <strong>How it reached trading:</strong> it became the standard way to test whether a factor or signal is paid, and quant equity desks use the same routine to vet new signals.
+  </li>
     </ul>
   </div>
 
@@ -120,36 +133,10 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    <a href="institutional-fama-french-carhart.html">Fama-French &amp; Carhart</a>
-    hands you a genuinely useful number for every asset: its factor betas —
-    how much a stock, or an FX carry basket, moves per unit move in the
-    market factor, the size factor, value, momentum. That regression answers
-    "how exposed is this asset to this risk." It does not, and structurally
-    cannot, answer a second and completely separate question that any
-    investor actually holding the factor exposure needs answered: <strong>is
-    the market compensating anyone for bearing that risk, and how much?</strong>
-    A factor with a large, positive, statistically reliable average payoff per
-    unit of exposure is one worth being exposed to; a factor whose exposure
-    earns nothing on average, or earns a payoff indistinguishable from zero
-    once measured honestly, is not — no matter how cleanly its betas were
-    estimated in the first stage.
+    <a href="institutional-fama-french-carhart.html">Fama-French &amp; Carhart</a> gives you each asset's factor betas: how much a stock, or a basket of currencies, moves when the market, size, value or momentum factor moves. That answers "how exposed is it?" It can't answer a second question: <strong>does the market pay anyone for bearing that risk, and how much?</strong> An exposure can be measured perfectly and still earn nothing on average.
   </p>
   <p>
-    That "measured honestly" clause is where this lesson actually lives.
-    Getting a point estimate of a risk premium is not hard — regress returns
-    on betas and read off the slope. Getting a <em>standard error you can
-    trust</em> for that estimate is the hard part, because asset returns
-    within the same month, week, or day are not independent draws: a bad
-    month for equities is a bad month for nearly every stock at once; a
-    dollar-strength shock moves nearly every G10 cross the same direction on
-    the same day. Every asset-period observation quietly shares information
-    with every other asset-period observation from the same period, and any
-    inference procedure that doesn't account for that will report standard
-    errors far smaller than the truth. Fama and MacBeth's 1973 paper — "Risk,
-    Return, and Equilibrium: Empirical Tests" — is built around a specific,
-    elegant answer to exactly this problem, and it remains the standard
-    textbook procedure for estimating a factor's price of risk fifty years
-    later.
+    Getting a figure for the premium is easy: regress returns on betas and read off the slope. Getting a <em>standard error you can trust</em> is hard, because returns in the same month are not independent. A bad month for shares is bad for nearly every stock at once, and a dollar shock moves nearly every major currency pair on the same day. Ignore that and the standard error comes out far too small. Fama and MacBeth's 1973 answer is still the textbook method fifty years later.
   </p>
 
   <div class="tl-box intuition">
@@ -157,44 +144,26 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>An assembly line: measure exposure once, then price it fresh every single period</h3>
     <p>
-      Picture a research desk holding a basket of currency portfolios, each
-      with a known, already-measured sensitivity to a carry factor — some
-      portfolios are heavily exposed, some barely at all, established once
-      from years of history. Now for a single specific month, take that
-      month's actual returns across every portfolio in the basket and ask one
-      question: this month, did more carry exposure actually correspond to a
-      better or worse return, and by how much per unit of exposure? That
-      "how much per unit of exposure, this month" is a single cross-sectional
-      regression — one number, \(\hat\lambda_t\), telling you the price the
-      market charged (or paid) for carry risk during that specific month.
-    </p>
+    Picture a set of currency portfolios. Each has a sensitivity to a carry factor, measured once from years of history. (Carry means holding high-interest currencies against low-interest ones.) Take one month's returns and ask: did more carry exposure go with a better or worse return, and by how much per unit? That one number, \(\hat\lambda_t\), is the price of carry risk for that month.
+  </p>
     <p>
-      Now repeat that same one-month exercise separately for every month in
-      the sample — the exposures never change (they were measured once, up
-      front, from the full history), but the price of bearing them bounces
-      around from month to month, because different months bring different
-      shocks. Some months carry pays off handsomely; others it gets punished.
-      The final risk-premium estimate is simply the average of all those
-      monthly prices, and — this is the entire trick — the standard error
-      comes from how much those monthly prices themselves bounce around,
-      not from pretending every asset in every month was an independent
-      coin flip. If the monthly prices bounce around a lot, the average is
-      uncertain and the standard error says so honestly. If a single giant
-      regression pooled every asset and every month together instead, it
-      would have no idea the ups and downs it's staring at are really just a
-      much smaller number of monthly stories repeated across many highly
-      correlated assets — and it would report a standard error far too small
-      to be believed.
-    </p>
+    Now repeat it for every month. The exposures stay the same, but the price jumps about: some months carry pays well, in others it is punished. The premium is the average of those monthly prices. The standard error comes from how much they jump about. If they swing a lot, the average is uncertain and the standard error says so. One giant regression would miss this. It would treat a small number of monthly stories, each repeated across many related assets, as if every row were new information.
+  </p>
   </div>
 
   <div class="tl-origin">
     <div class="tl-origin-label">How it reached trading</div>
     <h3>Does the market actually pay for this signal?</h3>
     <div class="tl-origin-who">Cross-sectional regressions · Fama &amp; MacBeth, 1973 → standard in quant equity research</div>
-    <p>Knowing a stock's beta to a factor says how exposed it is, not whether that exposure is rewarded. Pooling every stock-month into one regression to find out gives standard errors that are far too small, because stocks in the same month share the same shock, so researchers kept finding "significant" premia that were not there.</p>
-    <p>Fama &amp; MacBeth's 1973 test of CAPM ran one cross-sectional regression per month and judged the premium by how much the monthly estimates varied over time. It became the default method in empirical asset pricing, and Petersen (2009) later surveyed how often finance papers' standard errors ignored this kind of correlation.</p>
-    <p>On quant equity desks the same monthly cross-sectional regression is how a candidate signal is tested: regress next month's returns on today's characteristic, average the slope, and use its time-series t-statistic. Commercial risk models estimate their factor returns the same way.</p>
+    <p>
+    A stock's beta says how exposed it is, not whether the exposure is rewarded. Pooling every stock-month into one regression gave standard errors that were far too small, because stocks in the same month share the same shock. So researchers kept finding "significant" premia that were not there.
+  </p>
+    <p>
+    Fama &amp; MacBeth's 1973 test of CAPM ran one regression across stocks per month and judged the premium by how much the monthly estimates varied. It became the default method in academic asset pricing. Petersen (2009) later surveyed how often finance papers' standard errors ignored this kind of correlation.
+  </p>
+    <p>
+    Quant equity desks test a candidate signal the same way: regress next month's returns on today's characteristic, average the slope, and use its time-series t-statistic. Commercial risk models estimate their factor returns this way too.
+  </p>
     <div class="tl-role">
       <div class="tl-role-stages"><span class="tl-role-stage">Data</span><span class="tl-role-stage">Model</span><span class="tl-role-stage on">Signal</span><span class="tl-role-stage on">Test</span><span class="tl-role-stage">Size &amp; risk</span><span class="tl-role-stage">Execute</span></div>
       <dl>
@@ -232,128 +201,40 @@
     </div>
   </div>
   <p>
-    Both stages are ordinary least squares — the exact machinery derived in
-    <a href="primer-correlation-regression.html">Correlation &amp; Linear
-    Regression</a>, \(\hat\beta = \mathrm{Cov}(X,Y)/\mathrm{Var}(X)\). What
-    changes between the two stages is not the formula — it's which axis of
-    the data plays the role of "the sample." Stage 1 treats <em>time</em> as
-    the sample, holding the asset fixed. Stage 2 treats <em>assets</em> as
-    the sample, holding the period fixed. Keeping that one distinction straight
-    is the whole procedure.
+    Both stages use ordinary least squares (OLS), the best-fit line from <a href="primer-correlation-regression.html">Correlation &amp; Linear Regression</a>, with slope \(\hat\beta = \mathrm{Cov}(X,Y)/\mathrm{Var}(X)\). Only the sample changes. Stage 1 fixes an asset and looks across <em>time</em>. Stage 2 fixes a period and looks across <em>assets</em>.
   </p>
 
-  <p><strong>Stage 1 — time-series regression, once per asset, using the full sample.</strong>
-  For each asset \(i\) separately, regress that one asset's returns on the
-  factor across every period \(t=1,\dots,T\) in the sample:</p>
-  <div class="tl-math">\[ R_{i,t} = a_i + \beta_i F_t + \varepsilon_{i,t}, \qquad t = 1,\dots,T \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>R_{i,t}</code><span>asset i's realized return in period t</span></div>
-    <div class="tl-eq-chip c2"><code>F_t</code><span>the factor's realized return in period t (e.g. a carry-factor return)</span></div>
-    <div class="tl-eq-chip c3"><code>β_i</code><span>asset i's exposure to the factor — estimated once, fixed forever after</span></div>
-    <div class="tl-eq-chip c4"><code>ε_{i,t}</code><span>whatever this period's return isn't explained by the factor</span></div>
-  </div>
   <p>
-    This is precisely the single-factor version of the regression the
-    Fama-French &amp; Carhart lesson runs (there with several factors at
-    once; here, one, to keep the arithmetic below trackable by hand — nothing
-    about the logic changes with more factors). Using exactly the OLS slope
-    formula from the regression primer, but now with time \(t\) running over
-    the sample for one fixed asset \(i\):
-  </p>
-  <div class="tl-math">\[ \hat\beta_i = \frac{\mathrm{Cov}_t(R_i, F)}{\mathrm{Var}_t(F)} \]</div>
-  <p>
-    Do this once, separately, for every asset in the universe — \(N\)
-    completely independent time-series regressions, each run over the same
-    \(T\) periods. The output is a fixed number per asset, \(\hat\beta_1,
-    \hat\beta_2, \dots, \hat\beta_N\), that never changes again for the rest
-    of the procedure. Stage 1 is finished the moment these are estimated;
-    <a href="primer-correlation-regression.html">Correlation &amp; Linear
-    Regression</a> and the Fama-French &amp; Carhart lesson already cover
-    every detail of how a regression like this is actually fit, so it is not
-    re-derived here — this lesson takes stage-1 betas as a <em>given input</em>
-    and starts precisely where those lessons leave off.
+    <strong>Stage 1: once per asset, using the whole sample.</strong> Regress one asset's returns on the factor over all \(T\) periods. The slope is that asset's exposure, \(\hat\beta_i\).
   </p>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Stage 1 is like measuring how sensitive each kid's mood is to rainy days, using a whole year of data per kid. You do this once per kid, using everything you know about them, and then you write that sensitivity number down and stop touching it — it's now a fixed fact about that kid for the rest of the exercise.</p>
-  </div>
-
-  <p><strong>Stage 2 — cross-sectional regression, repeated separately for every single period.</strong>
-  Now flip axes entirely. Pick one period \(t\), hold it fixed, and look
-  across all \(N\) assets at once. Regress that period's realized returns on
-  the (already-known, already-fixed) Stage-1 betas:</p>
-  <div class="tl-math">\[ R_{i,t} = \lambda_{0,t} + \lambda_t\,\hat\beta_i + \eta_{i,t}, \qquad i = 1,\dots,N \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>R_{i,t}</code><span>this period's actual return, across every asset — the dependent variable this time</span></div>
-    <div class="tl-eq-chip c3"><code>β̂_i</code><span>the fixed Stage-1 exposures — now playing the role of the regressor, X</span></div>
-    <div class="tl-eq-chip c2"><code>λ_t</code><span>this period's estimated price of factor risk — the slope this regression fits</span></div>
-    <div class="tl-eq-chip c4"><code>λ_{0,t}</code><span>this period's zero-beta return — what a hypothetical asset with no factor exposure earned</span></div>
-  </div>
   <p>
-    Notice exactly what swapped: in Stage 1, time indexed the sample and the
-    asset was fixed; here, assets index the sample (\(i=1,\dots,N\)) and the
-    period \(t\) is fixed. It is the identical OLS slope formula, only now
-    the covariance and variance are computed <em>across assets, within one
-    period</em>, rather than across periods for one asset:
+    This is the Fama-French &amp; Carhart regression with one factor instead of several, to keep the arithmetic easy. The logic is the same with more.
   </p>
-  <div class="tl-math">\[ \hat\lambda_t = \frac{\mathrm{Cov}_i(\hat\beta, R_t)}{\mathrm{Var}_i(\hat\beta)} \]</div>
-  <div class="tl-formula-parts">
-    <div class="tl-fp blue">
-      <div class="tl-fp-term">Cov_i(β̂, R_t)</div>
-      <div class="tl-fp-name">Cross-sectional co-movement</div>
-      <div class="tl-fp-desc">Across assets, this period only: did higher exposure line up with a higher return?</div>
-    </div>
-    <div class="tl-fp amber">
-      <div class="tl-fp-term">Var_i(β̂)</div>
-      <div class="tl-fp-name">Spread of exposures</div>
-      <div class="tl-fp-desc">How much the betas themselves vary across the asset universe — fixed, doesn't change period to period</div>
-    </div>
-    <div class="tl-fp purple">
-      <div class="tl-fp-term">λ̂_t</div>
-      <div class="tl-fp-name">This period's price of risk</div>
-      <div class="tl-fp-desc">Return earned per unit of factor exposure, in this one period alone</div>
-    </div>
-  </div>
+  
   <p>
-    Run this cross-sectional regression <em>separately, once per period</em>
-    — \(T\) completely independent regressions, one for every date in the
-    sample, each one producing its own \(\hat\lambda_t\). Unlike Stage 1
-    (where the betas are fixed inputs, estimated once and reused), Stage 2
-    genuinely reruns from scratch every single period, because the actual
-    realized returns \(R_{i,t}\) — the thing being explained — are different
-    every period even though the regressor \(\hat\beta_i\) never changes.
+    With \(N\) assets you run \(N\) separate regressions and get \(N\) fixed numbers. They don't change again. The two lessons linked above cover how such a regression is fitted, so here the betas are a <em>given input</em>.
   </p>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Stage 2 asks the same question fresh every single day: today, across all the kids, did the ones with a higher measured rain-sensitivity actually end up moodier than the ones with lower sensitivity — and by how much per point of sensitivity? You get one answer for today, a different answer for tomorrow, a different one the day after, because the weather and the mood are different every day even though each kid's own sensitivity number never moves.</p>
-  </div>
-
-  <p><strong>Final step — average across time, and get the standard error from the time series of estimates itself.</strong>
-  The Stage-2 procedure hands back \(T\) separate estimates, \(\hat\lambda_1,
-  \hat\lambda_2,\dots,\hat\lambda_T\) — one price of risk per period. The
-  Fama-MacBeth risk-premium estimate is nothing more exotic than their plain
-  average:</p>
-  <div class="tl-math">\[ \bar\lambda = \frac{1}{T}\sum_{t=1}^{T} \hat\lambda_t \]</div>
   <p>
-    The standard error is where the entire procedure earns its keep. It is
-    computed from how much the \(\hat\lambda_t\)'s themselves vary across
-    time — exactly the ordinary standard-error-of-a-sample-mean formula,
-    treating the \(T\) period-level estimates as \(T\) observations of a
-    single random variable:
+    <strong>Stage 2: once per period, across all the assets.</strong> Take one period \(t\) and regress that period's \(N\) returns on the fixed betas. The slope \(\hat\lambda_t\) is that period's price of risk. The intercept \(\hat\lambda_{0,t}\) is what an asset with no exposure would have earned.
+  </p>
+
+  <p>
+    Repeat for every period and you have \(T\) values of \(\hat\lambda_t\). The betas are the same each time, but the returns are new, so each period gives a different answer.
+  </p>
+
+  <p>
+    <strong>Final step: average, and measure the spread.</strong> The Fama-MacBeth risk premium \(\bar\lambda\) is the plain average of the \(T\) values.
+  </p>
+  
+  <p>
+    The standard error treats those \(T\) values as \(T\) observations of one thing and uses the ordinary formula for the error of an average. First find their standard deviation \(s_\lambda\), then divide by \(\sqrt{T}\), so more periods mean a smaller error:
   </p>
   <div class="tl-math">\[ s_\lambda = \sqrt{\frac{1}{T-1}\sum_{t=1}^{T}\big(\hat\lambda_t-\bar\lambda\big)^2} \qquad SE(\bar\lambda) = \frac{s_\lambda}{\sqrt{T}} \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>s_λ</code><span>the sample standard deviation of the T period-level λ̂_t estimates</span></div>
-    <div class="tl-eq-chip c4"><code>SE(λ̄)</code><span>standard error of the average — shrinks as more periods are added, exactly like any sample mean</span></div>
-  </div>
+  
   <p>
-    A t-statistic for testing whether the average risk premium is
-    distinguishable from zero follows immediately, \(t = \bar\lambda /
-    SE(\bar\lambda)\). Nothing here touches the within-period cross-sectional
-    correlation between assets at all — and that omission is deliberate,
-    and is the entire point of the next section.
+    Then \(t = \bar\lambda / SE(\bar\lambda)\) tests whether the premium can be told apart from zero. Nothing here uses the correlation between assets inside a period. The next section shows why that is deliberate.
   </p>
 
   <div class="tl-symbols"><table>
@@ -378,104 +259,40 @@
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>Why pooling is wrong, and this is right</h2>
   <p>
-    The single most important idea in this lesson is not the two-stage
-    mechanics above — it's <em>why</em> those mechanics were designed this
-    way instead of the far more obvious alternative: stack every asset's
-    return in every period into one giant panel of \(N\times T\) observations
-    and run one pooled OLS regression of \(R_{i,t}\) on \(\hat\beta_i\)
-    directly. That regression is trivial to run, and it produces a point
-    estimate of the risk premium that is not even unreasonable. Its standard
-    error, however, is badly, systematically wrong — and it is wrong in a
-    predictable direction: too small, making a risk premium look far more
-    statistically reliable than it actually is.
+    Why not take the obvious route: stack every asset's return in every period into one table of \(N\times T\) rows and run one regression on \(\hat\beta_i\)? The premium it gives is not unreasonable. The standard error is badly wrong, and in a predictable direction. It is too small, so the premium looks far more reliable than it is.
   </p>
   <p>
-    The reason is cross-sectional correlation. Ordinary least squares'
-    standard-error formula assumes every observation's error term is
-    independent of every other observation's error term. That assumption is
-    reasonable across <em>time</em> for many financial series (today's
-    surprise doesn't mechanically determine tomorrow's), but it is badly
-    false <em>within</em> a single period, across assets: a common
-    macro shock — a surprise rate decision, a risk-off day, a dollar-funding
-    squeeze — hits nearly every asset in the cross-section at once, in the
-    same direction. A pooled regression with \(N\times T\) rows is not
-    actually looking at \(N\times T\) independent pieces of information; it
-    is looking at something closer to \(T\) independent monthly "stories,"
-    each one repeated \(N\) times with only asset-specific noise added on
-    top. Treating it as \(N\times T\) independent draws overstates the
-    genuine sample size enormously, and understates the standard error to
-    match.
+    The usual standard-error formula assumes every row's error is independent of every other's. Across <em>time</em> that is reasonable for many financial series. <em>Within</em> one period it is badly false: a surprise rate decision or a risk-off day hits nearly every asset at once, in the same direction. So the \(N\times T\) rows are closer to \(T\) separate stories, each told \(N\) times with a little asset-specific noise.
   </p>
   <div class="tl-compare">
     <div class="tl-compare-card red">
       <h4>Pooled panel OLS — wrong</h4>
       <p>
-        Stack all \(N\times T\) asset-period observations and run one OLS
-        regression of \(R_{i,t}\) on \(\hat\beta_i\). The standard-error
-        formula assumes every one of the \(N\times T\) error terms is
-        independent. It has no mechanism to notice that, within any single
-        period, the \(N\) error terms all lean the same direction because
-        they share that period's common shock — the formula is simply blind
-        to it, and reports a standard error far smaller than the truth.
-      </p>
+    One regression on all \(N\times T\) rows. The formula treats each row as independent. It can't see that the \(N\) errors in a period lean the same way because of a shared shock, so it reports a standard error far smaller than the truth.
+  </p>
     </div>
     <div class="tl-compare-card green">
       <h4>Fama-MacBeth — right</h4>
       <p>
-        Run \(T\) separate cross-sectional regressions, one per period, each
-        collapsing that period's entire cross-section of information into a
-        single number, \(\hat\lambda_t\). Whatever cross-sectional
-        correlation existed among the \(N\) assets in period \(t\) is now
-        irrelevant, because period \(t\) contributes exactly <strong>one</strong>
-        data point — \(\hat\lambda_t\) — to the final average. Inference is
-        then run honestly over \(T\) genuinely separate time periods, not
-        over a fictitious \(N\times T\) independent sample.
-      </p>
+    \(T\) separate regressions, one per period. Each squeezes its period into a single number, \(\hat\lambda_t\), so however closely the \(N\) assets moved together, that period counts <strong>once</strong>. The correlation has not gone away. It just no longer matters, because the standard error is based on \(T\) separate periods.
+  </p>
     </div>
-  </div>
-  <div class="tl-solid amber">
-    <strong>The mechanism in one sentence:</strong> Fama-MacBeth doesn't
-    eliminate cross-sectional correlation between assets — it makes it
-    irrelevant, by reducing every period's entire cross-section down to a
-    single summary number before that number ever reaches the final
-    averaging step. A pooled regression never performs that reduction, so
-    the correlation it never accounted for is still sitting inside its
-    reported standard error, quietly making it too small.
   </div>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Imagine asking 30 kids in one class and 30 kids in another class whether they liked a rainy field trip, and treating that as 60 independent opinions. But if all 30 kids in each class were standing together in the exact same rain at the exact same time, their answers aren't really 30 independent opinions — they're one shared experience, echoed 30 times. If you had asked 100 different classes on 100 different days instead, and only kept each class's overall verdict, you'd have 100 genuinely separate opinions to average — noisier day to day, but honestly counted. That's the whole difference: don't pretend correlated echoes are independent votes.</p>
+    <p>
+    Ask 30 kids in one class and 30 in another whether they liked a rainy field trip, and it looks like 60 opinions. But each class stood in the same rain at the same time, so it is really one experience echoed 30 times. Ask 100 classes on 100 different days instead, and keep one verdict per class. Now you have 100 separate opinions to average. Don't count echoes as votes.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>The errors-in-variables problem, and the Shanken correction</h2>
   <p>
-    There is a second, separate wrinkle worth being honest about, even
-    though this lesson doesn't derive its fix in full. Stage 2 uses
-    \(\hat\beta_i\) — the Stage-1 <em>estimate</em> of asset \(i\)'s exposure
-    — as if it were the asset's true, exactly-known population beta. It
-    isn't. \(\hat\beta_i\) was itself fit from a finite time series and
-    carries its own sampling error. Using a noisy, estimated regressor in
-    place of the true unobserved one is a textbook <strong>errors-in-variables</strong>
-    problem, and it has a well-known consequence: it biases the Stage-2
-    slope \(\hat\lambda_t\) toward zero — <strong>attenuation bias</strong> —
-    because some of the genuine relationship between true exposure and
-    return gets absorbed into what looks like extra noise, simply because
-    the regressor used isn't quite the right number.
+    There is a second problem. Stage 2 treats \(\hat\beta_i\) as the asset's true beta, but it is an estimate from a limited history, with its own error. Using a noisy input in place of the true one is called an <strong>errors-in-variables</strong> problem. It pulls the slope \(\hat\lambda_t\) toward zero, known as <strong>attenuation bias</strong>, because part of the real link between exposure and return ends up looking like noise.
   </p>
   <p>
-    Jay Shanken's 1992 paper, "On the Estimation of Beta-Pricing Models"
-    (Review of Financial Studies), derived the standard correction for
-    exactly this. Without reproducing the derivation here, its role in the
-    procedure is simple to state honestly: the <strong>Shanken correction
-    inflates the Fama-MacBeth standard errors</strong> upward, to account for
-    the extra layer of estimation uncertainty coming from the fact that
-    Stage 1's betas are themselves estimates rather than known constants.
-    Plain Fama-MacBeth standard errors, uncorrected, are typically too
-    optimistic for exactly this reason — a second, independent source of
-    "the reported significance is better than the truth," distinct from (and
-    on top of) the pooling mistake in Section 03.
+    Jay Shanken's 1992 paper, "On the Estimation of Beta-Pricing Models" (Review of Financial Studies), derived the standard correction. We don't derive it here. What it does is simple: the <strong>Shanken correction makes the Fama-MacBeth standard errors larger</strong>, to allow for the betas being estimates. Without it they are typically too optimistic. This is separate from the pooling mistake in Section 03.
   </p>
 
   <div class="tl-box example">
@@ -483,24 +300,16 @@
     <div class="tl-box-label">Worked example</div>
     <h3>Three currency portfolios, four months, by hand</h3>
     <p>
-      Three FX carry-sorted portfolios — A, B, C — with carry-factor betas
-      already estimated in Stage 1, from the full available history (given
-      here as inputs; how they'd be estimated is exactly the Stage-1
-      time-series regression covered above and derived in full in
-      <a href="primer-correlation-regression.html">Correlation &amp; Linear
-      Regression</a>):
-    </p>
+    Three FX portfolios, A, B and C, sorted by carry. Their betas come from Stage 1 and are given here (<a href="primer-correlation-regression.html">Correlation &amp; Linear Regression</a> shows how they are estimated):
+  </p>
     <div class="tl-math">\[ \hat\beta_A = 0.7 \qquad \hat\beta_B = 1.0 \qquad \hat\beta_C = 1.3 \]</div>
     <p>
-      Mean exposure \(\bar\beta = (0.7+1.0+1.3)/3 = 1.0\). Deviations from
-      the mean: \([-0.3,\ 0,\ 0.3]\). Variance of the exposures (this stays
-      fixed across every period — it's the same three assets every time):
-    </p>
+    The mean exposure is \(\bar\beta = (0.7+1.0+1.3)/3 = 1.0\), and the deviations from it are \([-0.3,\ 0,\ 0.3]\). The variance is the same every month, because the three assets are the same:
+  </p>
     <div class="tl-math">\[ \mathrm{Var}_i(\hat\beta) = \frac{(-0.3)^2+0^2+0.3^2}{3} = \frac{0.18}{3} = 0.06 \]</div>
     <p>
-      Now four months of realized returns (illustrative, in percent), and
-      the Stage-2 cross-sectional regression run separately on each:
-    </p>
+    Now four months of made-up returns, in percent. Stage 2 runs separately on each month:
+  </p>
     <div class="tl-symbols"><table>
       <tr><td></td><td>A (β=0.7)</td><td>B (β=1.0)</td><td>C (β=1.3)</td></tr>
       <tr><td>Month 1</td><td>1.0%</td><td>2.0%</td><td>3.5%</td></tr>
@@ -514,13 +323,8 @@
         <div class="tl-step-body">
           <h4>Month 1: R̄ = (1.0+2.0+3.5)/3 = 2.1667</h4>
           <p>
-            Deviations \(R_{i,1}-\bar R_1\): \([-1.1667,\ -0.1667,\ 1.3333]\).
-            \(\mathrm{Cov}_i(\hat\beta,R_1) = \frac{(-0.3)(-1.1667)+(0)(-0.1667)+(0.3)(1.3333)}{3} = \frac{0.35+0+0.4}{3} = 0.25\).
-            \(\hat\lambda_1 = 0.25/0.06 = \mathbf{4.1667}\). Intercept
-            \(\hat\lambda_{0,1} = 2.1667 - (4.1667)(1.0) = -2.0000\). (Fitted
-            values \([0.9167,\ 2.1667,\ 3.4167]\), residuals
-            \([0.0833,\ -0.1667,\ 0.0833]\), summing to 0 as OLS requires.)
-          </p>
+    Deviations \(R_{i,1}-\bar R_1\): \([-1.1667,\ -0.1667,\ 1.3333]\). \(\mathrm{Cov}_i(\hat\beta,R_1) = \frac{(-0.3)(-1.1667)+(0)(-0.1667)+(0.3)(1.3333)}{3} = \frac{0.35+0+0.4}{3} = 0.25\). \(\hat\lambda_1 = 0.25/0.06 = \mathbf{4.1667}\). Intercept \(\hat\lambda_{0,1} = 2.1667 - (4.1667)(1.0) = -2.0000\). (Check: the line gives \([0.9167,\ 2.1667,\ 3.4167]\), so the misses are \([0.0833,\ -0.1667,\ 0.0833]\), which sum to 0 as they should.)
+  </p>
         </div>
       </div>
       <div class="tl-step">
@@ -560,28 +364,23 @@
         </div>
       </div>
     </div>
-    <p><strong>Averaging the four monthly prices of risk.</strong></p>
+    <p>
+    <strong>Average the four monthly prices of risk:</strong>
+  </p>
     <div class="tl-math">\[ \bar\lambda = \frac{4.1667 - 2.5000 + 0.5000 + 3.8333}{4} = \frac{6.0000}{4} = 1.5000 \]</div>
     <p>
-      Deviations from \(\bar\lambda=1.5\): \([2.6667,\ -4.0000,\ -1.0000,\
-      2.3333]\). Squared: \([7.1111,\ 16.0000,\ 1.0000,\ 5.4444]\), summing
-      to \(29.5556\). Dividing by \(T-1=3\) gives \(9.8519\), and:
-    </p>
+    Deviations from \(\bar\lambda=1.5\): \([2.6667,\ -4.0000,\ -1.0000,\ 2.3333]\). Squared: \([7.1111,\ 16.0000,\ 1.0000,\ 5.4444]\), summing to \(29.5556\). Dividing by \(T-1=3\) gives \(9.8519\), so:
+  </p>
     <div class="tl-math">\[ s_\lambda = \sqrt{9.8519} \approx 3.1388 \qquad SE(\bar\lambda) = \frac{3.1388}{\sqrt{4}} \approx 1.5694 \]</div>
     <p>
-      \(t = \bar\lambda / SE(\bar\lambda) = 1.5/1.5694 \approx 0.96\) —
-      nowhere near the conventional \(|t|>2\) threshold. With only four
-      months of data the estimate of \(\bar\lambda\) is honestly, correctly
-      reported as statistically indistinguishable from zero, even though the
-      point estimate itself (1.50% per unit of carry-factor exposure) looks
-      economically sizable. This is not a flaw in the arithmetic — it's
-      exactly what an honest standard error is supposed to do with a tiny
-      sample: refuse to oversell a noisy average as a confident discovery.
-    </p>
+    \(t = 1.5/1.5694 \approx 0.96\), nowhere near the usual \(|t|>2\) threshold. A premium of 1.50% per unit of exposure looks sizeable, but four months can't tell it apart from zero. The standard error is doing its job: it refuses to sell a noisy average as a discovery.
+  </p>
   </div>
 
   <div class="tl-chart">
-    <div class="tl-chart-label">The Fama-MacBeth assembly line: measure exposure once, price it fresh every period, then average the prices</div>
+    <div class="tl-chart-label">
+    The Fama-MacBeth assembly line: measure exposure once, price it every period, then average the prices
+  </div>
     <svg viewBox="0 0 680 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagram showing Stage 1 as three time-series regressions, one per asset, producing fixed betas; Stage 2 as four cross-sectional regressions, one per month, each combining the fixed betas with that month's returns to produce a lambda estimate; and a final step averaging the four lambda estimates into the reported risk premium with its standard error.">
       <rect x="15" y="14" width="195" height="56" rx="8" style="fill:var(--blue-bg);stroke:var(--blue-bd)"/>
       <text x="112" y="36" text-anchor="middle" fill="var(--text)" font-size="12" font-family="'DM Mono',monospace">Asset A: R_A,t on F_t</text>
@@ -640,12 +439,8 @@
       <text x="340" y="353" text-anchor="middle" fill="var(--text3)" font-size="10" font-family="'DM Mono',monospace">t ≈ 0.96 — from the spread of the four λ̂_t's, not pooled residuals</text>
     </svg>
     <div class="tl-chart-caption">
-      Stage 1 runs once, producing fixed exposures. Stage 2 reruns every
-      period, producing one price of risk per period. The final average and
-      its standard error come entirely from that short time series of
-      period-level prices — matching the hand-worked arithmetic above
-      exactly.
-    </div>
+    Stage 1 runs once and fixes the exposures. Stage 2 runs every period and gives one price of risk each time. The average and its standard error come only from those four prices, as in the worked example.
+  </div>
   </div>
 
   <div class="tl-box example">
@@ -653,10 +448,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>Edit the four period-level λ̂_t's, live</h3>
     <p>
-      Starts on the worked example's own four monthly estimates. Change any
-      value and the average, sample standard deviation, standard error, and
-      t-statistic all recompute instantly from the formulas derived above.
-    </p>
+    Starts on the worked example's four monthly prices. Change any of them to see the average, standard deviation, standard error and t-statistic update.
+  </p>
     <div class="tl-predict" data-answer="3.31" data-tol="0.3" data-unit="">
       <div class="tl-predict-q"><strong>Predict first.</strong> With the worked example's four months, t is about 0.96. Suppose month 2 had gone the other way, so its price of risk was +2.5 instead of −2.5, with the other three unchanged. What would the t-statistic be? Lock in a guess, then type 2.5 into the λ̂₂ field below and read t.</div>
       <div class="tl-predict-reveal"><p><strong>About 3.31.</strong> The average rises from 1.50 to \((4.1667+2.5+0.5+3.8333)/4 = 2.75\). More important, the four numbers now agree much better, so \(s_\lambda\) falls from 3.14 to 1.66 and the standard error from 1.57 to 0.83. \(t = 2.75/0.83 \approx 3.31\). One month flipped both the average and the spread. Now set all four to the same value and see why zero spread gives an infinite t.</p></div>
@@ -711,40 +504,8 @@
     <div class="tl-box-label">Real-world trading scenario</div>
     <h3>Testing whether a carry factor actually earns a premium across a universe of FX crosses</h3>
     <p>
-      Suppose a research desk has already computed, for every currency pair
-      in a G10-plus-liquid-EM universe, a Stage-1 carry-factor beta from
-      several years of history — exactly the kind of exposure the
-      Fama-French &amp; Carhart lesson's machinery produces. The desk now
-      wants to know something that beta alone cannot answer: has carry
-      exposure actually been compensated, on average, with a standard error
-      that survives honest scrutiny? Running Fama-MacBeth means computing
-      one cross-sectional regression per month across every pair in the
-      universe, collecting the resulting monthly \(\hat\lambda_t\) series,
-      and only then asking whether its time-series average is reliably
-      different from zero. A large point estimate with a small \(N\) (few
-      pairs each month) or a short \(T\) (few years of history) can easily
-      produce the kind of result seen in the worked example above — an
-      economically large-looking average premium that is, honestly reported,
-      statistically indistinguishable from noise. That gap between "looks
-      big" and "is reliable" is precisely what this procedure exists to
-      expose, not paper over.
-    </p>
-  </div>
-
-  <div class="tl-solid amber">
-    <strong>A correctly-computed standard error is not the same claim as
-    "this factor has real, tradable edge."</strong> Fama-MacBeth is honest
-    machinery for estimating a risk premium and its uncertainty given a
-    fixed set of assets, a fixed factor, and a fixed historical sample —
-    that is a statement about the estimator. It says nothing about whether
-    the factor definition itself was chosen after looking at the same data
-    (a serious multiple-testing risk covered in
-    <a href="multiple-testing.html">Multiple Testing</a>), or about whether
-    a premium that held historically will persist out of sample. Nothing
-    here should be read as evidence that any specific FX factor has, or will
-    have, real edge — see
-    <a href="research-pipeline-hypothesis-to-backtest.html">The Research
-    Pipeline</a> for the discipline that separate question actually requires.
+    Suppose a desk already has a carry beta for every pair in a universe of G10 and liquid emerging-market currencies. It wants to know whether carry exposure has actually been paid. It runs one regression per month across all the pairs, collects the monthly \(\hat\lambda_t\) values, and only then asks whether their average is reliably different from zero. With few pairs or few years, the answer can easily look like the worked example: a big average that can't be told apart from noise.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 05</span></div>
@@ -754,49 +515,29 @@
       <div class="tl-icon-badge blue">📐</div>
       <h4>The standard textbook procedure for pricing a factor</h4>
       <p>
-        Fama-MacBeth remains the default way academic and institutional
-        research estimates a factor's risk premium and tests whether it is
-        statistically distinguishable from zero — it appears, in some form,
-        in nearly every asset-pricing paper that estimates a \(\lambda\)
-        rather than just a \(\beta\).
-      </p>
+    It is still the default way to estimate a factor's risk premium and test it against zero. It appears, in some form, in nearly every asset-pricing paper that estimates a \(\lambda\) and not just a \(\beta\).
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">🧭</div>
       <h4>Shanken-corrected standard errors as the reported default</h4>
       <p>
-        Because plain Fama-MacBeth standard errors ignore Stage-1 estimation
-        error, applied work commonly reports the Shanken-corrected version
-        alongside (or instead of) the raw one, precisely to avoid overstating
-        significance from a source this lesson names explicitly in Section
-        04.
-      </p>
+    Plain Fama-MacBeth standard errors ignore the error in the Stage-1 betas. So applied work commonly reports the Shanken-corrected version beside the plain one, or instead of it.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">🔁</div>
       <h4>A second layer of correction for autocorrelated λ̂_t's</h4>
       <p>
-        The plain \(s_\lambda/\sqrt{T}\) formula itself still assumes the
-        period-level \(\hat\lambda_t\) estimates are serially uncorrelated.
-        When a factor's price of risk trends across adjacent periods (its
-        own kind of autocorrelation, exactly the failure mode the regression
-        primer's pitfalls section warns about), a Newey-West-style
-        heteroskedasticity-and-autocorrelation-robust standard error is
-        applied to the \(\hat\lambda_t\) series itself, on top of the
-        Shanken correction.
-      </p>
+    The formula \(s_\lambda/\sqrt{T}\) assumes one period's \(\hat\lambda_t\) tells you nothing about the next. If the price of risk runs in trends, a Newey-West standard error, which allows for that, is applied to the \(\hat\lambda_t\) series on top of the Shanken correction.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge amber">📊</div>
       <h4>An implicit factor "report card"</h4>
       <p>
-        A factor with a Fama-MacBeth \(\bar\lambda\) that survives both
-        corrections and remains significant is treated as evidence the
-        factor is priced; one that doesn't is evidence the corresponding
-        beta, however cleanly estimated, isn't being compensated — a
-        completely different and much harder bar to clear than merely
-        having a well-estimated exposure.
-      </p>
+    If \(\bar\lambda\) stays significant after both corrections, that is evidence the market pays for the factor. If not, it is evidence the exposure isn't being paid, however well the beta was measured. That is a much harder test than having a good beta.
+  </p>
     </div>
   </div>
 
@@ -805,47 +546,17 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where Fama-MacBeth quietly goes wrong</h3>
     <p>
-      <strong>Reporting plain, uncorrected standard errors.</strong> The
-      \(s_\lambda/\sqrt{T}\) formula in Section 02 is the honest fix for
-      cross-sectional correlation — it is not, by itself, a fix for the
-      errors-in-variables problem in Section 04. A result that looks
-      significant using plain Fama-MacBeth standard errors can lose that
-      significance entirely once Shanken's correction is applied; quoting
-      the uncorrected number without saying so overstates confidence in
-      exactly the direction this whole procedure was built to avoid.
-    </p>
+    <strong>Reporting uncorrected standard errors.</strong> \(s_\lambda/\sqrt{T}\) deals with assets moving together. It does not deal with noisy betas (Section 04). A result can lose its significance once Shanken's correction is applied, so say which version you are quoting.
+  </p>
     <p>
-      <strong>Too few periods to trust the standard error at all.</strong>
-      The worked example above used \(T=4\) purely so the arithmetic could
-      be shown by hand — in practice, a standard deviation computed from
-      only a handful of \(\hat\lambda_t\)'s is itself extremely noisy, and
-      \(SE(\bar\lambda)=s_\lambda/\sqrt{T}\) inherits that noise. A "reliable"
-      Fama-MacBeth estimate generally needs decades of monthly data (or an
-      equivalently large number of independent periods), not a handful of
-      quarters.
-    </p>
+    <strong>Using too few periods.</strong> The worked example uses \(T=4\) only so the sums fit on the page. A standard deviation from a handful of values is itself very noisy, and so is the standard error built on it. A reliable estimate generally needs decades of monthly data, or as many independent periods.
+  </p>
     <p>
-      <strong>Ignoring autocorrelation in the λ̂_t series.</strong> The plain
-      standard-error formula assumes the period-level estimates are
-      themselves independent draws over time. If a factor's price of risk
-      trends in stretches rather than bouncing around independently, that
-      autocorrelation understates \(s_\lambda\) the same way autocorrelated
-      residuals understate a plain OLS standard error, covered in
-      <a href="primer-correlation-regression.html">Correlation &amp; Linear
-      Regression</a>'s own pitfalls section — the fix there is the same in
-      spirit: a robust standard error, applied here to the \(\hat\lambda_t\)
-      series rather than to a single regression's residuals.
-    </p>
+    <strong>Ignoring runs in the \(\hat\lambda_t\) series.</strong> If the price of risk trends in stretches, the plain formula gives a standard error that is too small. <a href="primer-correlation-regression.html">Correlation &amp; Linear Regression</a> covers the same problem in its pitfalls section. The fix is the same: a robust standard error, applied here to the \(\hat\lambda_t\) series.
+  </p>
     <p>
-      <strong>Treating Stage-1 betas as forever-fixed truths.</strong> This
-      lesson holds \(\hat\beta_i\) fixed across all \(T\) Stage-2 regressions
-      to keep the procedure and the arithmetic tractable, matching Fama and
-      MacBeth's original design — but real betas can drift over long
-      samples. Applied work sometimes re-estimates betas on a rolling window
-      rather than once over the full sample, which changes the bias-variance
-      trade-off of the whole procedure without changing anything about how
-      Stage 2 or the final averaging step works.
-    </p>
+    <strong>Treating betas as fixed for ever.</strong> This lesson keeps \(\hat\beta_i\) the same in every period, to keep the sums short. Real betas drift over a long sample, so Fama and MacBeth re-estimated them as they went, and applied work usually does the same on a rolling window. Stage 2 and the averaging step stay the same.
+  </p>
   </div>
 
   <div class="tl-drill">
@@ -864,13 +575,27 @@
   <div class="tl-section-mark"><span>Section 06</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Stage 1 measures exposure once; Stage 2 prices it fresh every period.</strong> One time-series regression per asset gives fixed \(\hat\beta_i\)'s; one cross-sectional regression per period, using those fixed betas, gives one \(\hat\lambda_t\) per period.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The risk-premium estimate is the plain average of the \(\hat\lambda_t\)'s; the standard error comes from their time-series spread,</strong> \(s_\lambda/\sqrt{T}\) — never from a single pooled regression's residuals.</span></div>
-    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>Pooling every asset-period observation into one OLS regression understates the standard error badly,</strong> because assets in the same period share common shocks — a false assumption of independence that Fama-MacBeth's per-period reduction sidesteps entirely.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Stage-1 betas are noisy estimates, not known constants</strong> — using them as a Stage-2 regressor biases \(\hat\lambda_t\) toward zero (attenuation); Shanken (1992) inflates the standard errors to correct for it.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Both stages are the identical OLS slope formula,</strong> \(\hat\beta=\mathrm{Cov}(X,Y)/\mathrm{Var}(X)\) — only the axis playing the role of "the sample" (time in Stage 1, assets in Stage 2) changes.</span></div>
-    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>An honestly-computed, correctly-significant \(\bar\lambda\) still isn't proof of real trading edge.</strong> It's a statement about the estimator on a fixed historical sample — factor mining, out-of-sample survival, and costs are separate, unanswered questions.</span></div>
-    <div class="tl-takeaway blue"><span class="tl-takeaway-icon">ℹ</span><span><strong>On a desk it is the signal test.</strong> Regress next period's returns on today's characteristic, period by period, and judge the average slope by its time-series t-statistic: the routine Fama &amp; MacBeth set in 1973 and the way commercial risk models estimate factor returns.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Stage 1 measures exposure once. Stage 2 prices it every period.</strong> One regression per asset gives \(\hat\beta_i\); one per period gives \(\hat\lambda_t\).</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>The premium is the average of the \(\hat\lambda_t\) values.</strong> Its standard error is their spread over time, \(s_\lambda/\sqrt{T}\).</span>
+  </div>
+    <div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>One pooled regression makes the standard error far too small.</strong> Assets in the same period share shocks, so its rows are not independent.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Stage-1 betas are noisy estimates.</strong> They pull \(\hat\lambda_t\) toward zero, and Shanken (1992) widens the standard errors to allow for it.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Both stages use the same slope formula,</strong> \(\mathrm{Cov}(X,Y)/\mathrm{Var}(X)\). Stage 1 looks across time, Stage 2 across assets.</span>
+  </div>
+    <div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>A significant \(\bar\lambda\) is not proof of a trading edge.</strong> It describes one fixed stretch of history. It doesn't tell you whether the factor was picked after looking at the same data (see <a href="multiple-testing.html">Multiple Testing</a>), or whether it will last or survive costs (see <a href="research-pipeline-hypothesis-to-backtest.html">The Research Pipeline</a>).</span>
+  </div>
+    <div class="tl-takeaway blue">
+    <span class="tl-takeaway-icon">ℹ</span><span><strong>On a desk it is the signal test.</strong> Regress next period's returns on today's characteristic, period by period, and judge the average slope by its time-series t-statistic.</span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 07</span></div>
@@ -878,99 +603,52 @@
   <details class="tl-quiz">
     <summary>Q1. A Fama-French regression already gives every asset a factor beta. What genuinely new question does Fama-MacBeth answer that the beta alone does not?</summary>
     <div class="tl-answer">
-      A beta only measures exposure — how much an asset moves per unit move
-      in the factor. It says nothing about whether the market actually
-      compensates anyone for bearing that exposure, or how much. Fama-MacBeth
-      estimates that price — the factor's risk premium \(\lambda\), in
-      return earned per unit of exposure — together with a standard error
-      that is actually trustworthy, which a single factor-loading regression
-      was never designed to provide.
-    </div>
+    A beta measures exposure: how much an asset moves when the factor moves. It doesn't say whether the market pays for that exposure, or how much. Fama-MacBeth estimates that price, the risk premium \(\lambda\) per unit of exposure, with a standard error you can trust.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. Describe precisely what happens in Stage 1 versus Stage 2 — which regression runs how many times, and along which axis of the data each time.</summary>
     <div class="tl-answer">
-      Stage 1 runs once per asset: for a fixed asset \(i\), regress its
-      returns on the factor across every period \(t=1,\dots,T\) in the
-      sample, producing one fixed \(\hat\beta_i\) per asset (\(N\)
-      regressions total, one per asset, each over time). Stage 2 runs once
-      per period: for a fixed period \(t\), regress that period's realized
-      returns across every asset \(i=1,\dots,N\) on the (already-fixed)
-      Stage-1 betas, producing one \(\hat\lambda_t\) per period (\(T\)
-      regressions total, one per period, each across assets). The axis that
-      plays "the sample" swaps completely between the two stages.
-    </div>
+    Stage 1 runs once per asset, across time: regress asset \(i\)'s returns on the factor over all \(T\) periods to get one fixed \(\hat\beta_i\). That is \(N\) regressions. Stage 2 runs once per period, across assets: regress that period's \(N\) returns on the fixed betas to get one \(\hat\lambda_t\). That is \(T\) regressions.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. Why is pooling every asset-period observation into one giant panel regression the wrong way to estimate the risk premium's standard error?</summary>
     <div class="tl-answer">
-      Because OLS's standard-error formula assumes every observation's error
-      is independent of every other observation's error, and that
-      assumption is badly false across assets within the same period —
-      returns on different assets in the same month share common-period
-      shocks (a broad risk-off day, a rate surprise) and move together. A
-      pooled regression with \(N\times T\) rows is not really looking at
-      \(N\times T\) independent pieces of information; it's closer to \(T\)
-      independent "stories" each echoed \(N\) times. Treating it as fully
-      independent overstates the effective sample size and understates the
-      standard error to match — usually badly.
-    </div>
+    The OLS formula assumes every row's error is independent. Assets in the same month share the same shocks and move together, so \(N\times T\) rows are closer to \(T\) stories, each echoed \(N\) times. The regression thinks it has far more information than it does, and its standard error is usually much too small.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. How does Fama-MacBeth's period-by-period design make the cross-sectional correlation in Q3 irrelevant, without needing to model or estimate that correlation directly?</summary>
     <div class="tl-answer">
-      Because Stage 2 collapses each period's entire cross-section of
-      correlated asset returns into a single number, \(\hat\lambda_t\),
-      before that period ever contributes to the final average. Whatever
-      correlation existed among the \(N\) assets within period \(t\) is
-      baked into that one \(\hat\lambda_t\) but doesn't need to be modeled
-      separately, because the final inference step only ever sees \(T\)
-      period-level numbers — one contribution per period — never the raw
-      \(N\times T\) correlated observations directly.
-    </div>
+    Stage 2 turns each period's whole set of returns into one number, \(\hat\lambda_t\). However strongly the \(N\) assets moved together, that period adds one value to the average. The final step only ever sees \(T\) numbers, so the correlation between assets never needs to be modelled.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. What is the errors-in-variables problem in Fama-MacBeth, and what does the Shanken (1992) correction actually do about it?</summary>
     <div class="tl-answer">
-      Stage 2 uses \(\hat\beta_i\) — a Stage-1 estimate, not the true,
-      exactly-known population beta — as its regressor. A regressor measured
-      with error, used in place of the true unobserved one, is a classical
-      errors-in-variables setup, and it biases the Stage-2 slope toward zero
-      (attenuation bias), because part of the genuine relationship gets
-      absorbed as apparent noise. Shanken (1992) derived a standard
-      correction for this that inflates the reported Fama-MacBeth standard
-      errors, to account for the extra estimation uncertainty introduced by
-      using noisy Stage-1 betas rather than true ones — it does not change
-      the point estimate \(\bar\lambda\) itself, only how confidently it can
-      be reported.
-    </div>
+    Stage 2 uses estimated betas, not the true ones. That noise pulls the slope toward zero (attenuation bias), because part of the real relationship looks like noise. Shanken (1992) makes the standard errors larger to allow for the extra uncertainty. It does not change \(\bar\lambda\) itself, only how confidently you can report it.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q6. In the worked example, four monthly λ̂_t estimates average to 1.50 with a standard error of about 1.57, giving t ≈ 0.96. A colleague argues the 1.50% average is clearly a real, tradable carry premium since it's a big number. What's the correct response, and does a large, statistically significant λ̄ from a longer, more careful Fama-MacBeth run settle the question either?</summary>
     <div class="tl-answer">
-      The correct response to the colleague: an average that is not
-      statistically distinguishable from zero — here \(t\approx0.96\), far
-      below the conventional threshold of about 2 — cannot be treated as
-      evidence of a reliable premium no matter how large it looks in
-      percentage terms; with only \(T=4\) periods the standard error is
-      itself far too noisy to draw a confident conclusion either way. And
-      even a longer, more careful run that clears statistical significance
-      after both the Shanken and autocorrelation corrections still only
-      answers "was this premium reliably nonzero in this historical
-      sample, for this specific factor definition" — it says nothing about
-      whether the factor was chosen after looking at the same data (a
-      multiple-testing risk), or whether the premium survives out-of-sample
-      and after costs. A correctly-computed standard error is a statement
-      about the estimator, not a certificate of tradable edge.
-    </div>
+    A \(t\) of about 0.96 is far below 2, so the average can't be told apart from zero, however big it looks. With only \(T=4\) periods the standard error is itself very noisy too. A longer run that stayed significant after both corrections would still only say the premium was reliably non-zero in that sample. It would not rule out a factor chosen after seeing the data, or show that the premium survives out of sample and after costs.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Eugene F. Fama and James D. MacBeth, <em>"Risk, Return, and Equilibrium: Empirical Tests,"</em> Journal of Political Economy, 81(3), 1973 — the original paper: the two-stage procedure, the period-by-period cross-sectional regression, and the time-series-of-estimates approach to standard errors used throughout this lesson.</li>
-    <li>Jay Shanken, <em>"On the Estimation of Beta-Pricing Models,"</em> Review of Financial Studies, 5(1), 1992 — derives the correction for the errors-in-variables bias from using estimated (rather than true) Stage-1 betas as the Stage-2 regressor, named but not re-derived in Section 04.</li>
-    <li>John H. Cochrane, <em>Asset Pricing</em> (revised ed.), Princeton University Press, 2005 — Chapter 12 covers Fama-MacBeth alongside GMM-based alternatives and situates the procedure within the broader landscape of cross-sectional asset-pricing tests.</li>
+    <li>
+    Eugene F. Fama and James D. MacBeth, <em>"Risk, Return, and Equilibrium: Empirical Tests,"</em> Journal of Political Economy, 81(3), 1973: the original paper and the two-stage method used here.
+  </li>
+    <li>
+    Jay Shanken, <em>"On the Estimation of Beta-Pricing Models,"</em> Review of Financial Studies, 5(1), 1992: derives the correction for using estimated betas, described in Section 04.
+  </li>
+    <li>
+    John H. Cochrane, <em>Asset Pricing</em> (revised ed.), Princeton University Press, 2005: Chapter 12 covers Fama-MacBeth beside other tests, including GMM-based ones.
+  </li>
   </ul>
   </details>
 

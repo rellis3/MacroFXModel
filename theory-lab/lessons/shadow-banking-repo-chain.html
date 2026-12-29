@@ -17,13 +17,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Collateral, Funding &amp; Rehypothecation 3 of 3</div>
   <h1 class="tl-title">Shadow Banking &amp; the Repo Chain: Where the Leverage Sits</h1>
-  <p class="tl-dek">Bank reserves are the part of the funding system everyone can see. Much of the leverage, and most of the forced sellers in a squeeze, sit outside the banks: money funds lending cash, dealers passing it on, and hedge funds borrowing it against Treasuries. This lesson follows one dollar down that chain and shows where it breaks.</p>
+  <p class="tl-dek">
+    Everyone can see bank reserves. But much of the leverage, and most of the forced sellers in a squeeze, sit outside the banks. This lesson follows one dollar from a money fund to a dealer to a hedge fund, and shows where that chain breaks.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT<!-- DESK:START --> — market-structure background; the desk's own funding tests are quoted where they exist, and nothing here is a trading signal<!-- DESK:END --></span>
-    <span>~24 min read</span>
+    <span>~22 min read</span>
     <span>Prereqs: <a href="collateral-margin-repo-markets.html">Collateral, Margin &amp; Repo Markets</a>, <a href="fed-corridor-iorb-srf-discount-window.html">The Fed's Corridor</a> (helpful)</span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -38,12 +39,24 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li><strong>Shadow banking</strong> (regulators now say <em>non-bank financial intermediation</em>) is bank-like work done outside banks: borrowing short-term and lending or investing for longer, without deposit insurance or direct access to the central bank. The Financial Stability Board put it at about <strong>$257 trillion, 51% of global financial assets</strong>, at the end of 2024.</li>
-      <li><strong>The repo chain</strong>: money market funds lend cash overnight, a dealer passes it on, and a hedge fund uses it to hold Treasuries, often in the <strong>basis trade</strong> (buy the bond, sell the future, finance the bond in repo). Cash runs one way down the chain; the Treasuries run the other way as collateral.</li>
-      <li><strong>General collateral (GC)</strong> repo lends cash against any Treasury from a basket, at one rate; that is the market SOFR measures. A <strong>special</strong> is a repo against one particular bond that many people want to borrow, so its rate trades below GC.</li>
-      <li><strong>The haircut sets the leverage</strong>: with a haircut \(h\), each dollar of the fund's own money holds \(1/h\) dollars of bonds. At a 2% haircut that is 50 to 1. If the haircut rises from \(h_0\) to \(h_1\), the fund must sell a share \(1 - h_0/h_1\) of its position: doubling the haircut forces it to sell half.</li>
-      <li><strong>Why reserves alone mislead</strong>: reserves can look ample while the chain is stretched, because the leverage and the forced sellers sit with non-banks. That is the modelling trap a trader-educator pointed out in a Discord thread in December 2026: "a lot of the leverage and collateral sits outside the traditional banking system".</li>
-      <li><strong>Real-world episode:</strong> on 17 September 2019 SOFR printed 5.25%, more than three points above the Fed's 2.10% interest on reserves, with about $1.4 trillion of reserves still in the system. The New York Fed ran its first repo operation since 2008 the same morning.</li>
+      <li>
+    <strong>Shadow banking</strong> is bank-like work done outside banks: borrowing short-term to lend or invest for longer, without a bank's safety nets. Non-bank finance as a whole held about <strong>$257 trillion, 51% of global financial assets</strong>, at the end of 2024.
+  </li>
+      <li>
+    <strong>The repo chain</strong>: money funds lend cash overnight, a dealer passes it on, and a hedge fund uses it to hold Treasuries. The Treasuries go back up the chain as collateral.
+  </li>
+      <li>
+    <strong>General collateral (GC)</strong> repo accepts any Treasury from a basket, so its rate is the price of cash. A <strong>special</strong> is repo against one bond that many people want, so its rate is lower.
+  </li>
+      <li>
+    <strong>The haircut sets the leverage</strong>: a haircut of \(h\) allows \(1/h\) dollars of bonds per dollar of the fund's own money. At 2% that is 50 to 1. Double the haircut and half the position must be sold.
+  </li>
+      <li>
+    <strong>Reserves alone mislead</strong>: they can look ample while the chain is stretched, because the leverage sits with non-banks.
+  </li>
+      <li>
+    <strong>Real-world episode:</strong> on 17 September 2019 SOFR, the main overnight repo rate, hit 5.25%. That was more than three points above the Fed's 2.10% interest on reserves, with about $1.4 trillion of reserves still in the system.
+  </li>
     </ul>
   </div>
 
@@ -95,21 +108,10 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-  <a href="fed-corridor-iorb-srf-discount-window.html">The Fed's Corridor</a> explained the walls around the
-  overnight rate: interest on reserves for banks, the reverse repo facility for money funds, and the Standing Repo
-  Facility as the ceiling. <a href="collateral-margin-repo-markets.html">Collateral, Margin &amp; Repo Markets</a>
-  explained the repo trade itself, and <a href="rehypothecation-collateral-chains.html">Rehypothecation &amp;
-  Collateral Chains</a> showed how one bond can back several promises. This lesson puts the pieces together and
-  asks where the leverage actually sits.
+    <a href="fed-corridor-iorb-srf-discount-window.html">The Fed's Corridor</a> explained the limits around the overnight rate. <a href="collateral-margin-repo-markets.html">Collateral, Margin &amp; Repo Markets</a> explained the repo trade: borrowing cash against a bond. <a href="rehypothecation-collateral-chains.html">Rehypothecation &amp; Collateral Chains</a> showed how one bond can back several promises. This lesson puts them together and asks where the leverage sits.
   </p>
   <p>
-  The usual instinct when funding gets tight is to look at bank reserves: the cash banks hold at the Fed. That is
-  the part of the system with the best data and the most direct link to policy. The trouble is that the borrowers
-  most likely to be forced to sell are not banks. They are hedge funds financing bond positions overnight, funds
-  that lent cash and want it back, and dealers whose balance sheets are full on the day it matters. A trader-educator
-  put the point directly in a Discord thread on repo stress in December 2026: "people tend to focus on bank
-  reserves etc when a lot of the leverage and collateral sits outside the traditional banking system". This lesson
-  is about that outside part.
+    When funding gets tight, people look at bank reserves, the cash banks hold at the Fed. That data is good and easy to find. But the borrowers most likely to be forced to sell are not banks. They are hedge funds that finance bonds overnight, funds that lent cash and want it back, and dealers with no room left on their balance sheets. As a trader-educator put it in a Discord thread in December 2026: "people tend to focus on bank reserves etc when a lot of the leverage and collateral sits outside the traditional banking system".
   </p>
 
   <div class="tl-box intuition">
@@ -117,112 +119,71 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>The bank you can't see</h3>
     <p>
-    A bank does two things: it borrows money that can be asked back at any moment (deposits) and it lends or
-    invests that money for longer. That mismatch is useful and fragile, which is why banks have deposit insurance,
-    capital rules and a lender of last resort. Now imagine the same mismatch built out of other pieces. A money
-    fund takes cash its investors can withdraw any day and lends it overnight. A dealer borrows that cash and lends
-    it on. A hedge fund borrows it and buys ten-year bonds. Nobody in that chain is called a bank, yet together
-    they borrow short and hold long, exactly like one. That is a shadow bank: a bank's job, spread across firms
-    that have none of a bank's safety nets. It works quietly every day. When the overnight cash stops, the
-    long-dated bonds at the end of the chain have to be sold.
-    </p>
+    A bank borrows money it may have to give back at any moment (deposits) and lends it for longer. That is useful but fragile, so banks have deposit insurance, capital rules and a central bank to lend to them. Now split that job between firms. A money fund takes cash that investors can withdraw any day and lends it overnight. A dealer borrows it and lends it on. A hedge fund borrows it and buys ten-year bonds. None of them is a bank, but together they borrow short and hold long, without a bank's safety nets. When the overnight cash stops, the bonds must be sold.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 02</span></div>
   <h2>What a shadow bank is, and who is in it</h2>
   <p>
-  The phrase "shadow banking" was coined by Paul McCulley of the bond fund PIMCO at the Federal Reserve's Jackson
-  Hole symposium in 2007, just as the system it described began to come apart. The Financial Stability Board, which
-  coordinates financial regulation for the G20, now prefers the neutral term <strong>non-bank financial
-  intermediation</strong> (NBFI). Its yearly monitoring report put NBFI assets at about <strong>$257 trillion at
-  the end of 2024, 51% of all global financial assets</strong>, growing faster than banks. Not all of that is fragile: a pension fund
-  holding bonds it never borrowed against is non-bank but not much like a bank. The part that behaves like a bank
-  is the part that borrows short to hold long, and in the dollar system much of it runs through repo.
+    Paul McCulley of the bond fund PIMCO coined "shadow banking" at the Federal Reserve's Jackson Hole symposium in 2007. The Financial Stability Board, which coordinates financial regulation for the G20, now says <strong>non-bank financial intermediation</strong> (NBFI). It put NBFI assets at about <strong>$257 trillion at the end of 2024, 51% of all global financial assets</strong>, growing faster than banks. Not all of that is fragile. A pension fund that owns bonds without borrowing is not much like a bank. The bank-like part borrows short to hold long, and in the dollar system much of it runs through repo.
   </p>
   <div class="tl-compare">
     <div class="tl-compare-card blue">
       <h4>Money market funds: the cash</h4>
       <p>
-      Investors treat a money fund share like a deposit: they can sell it any day. The fund invests in very short
-      paper and lends cash overnight in repo, mostly through <strong>tri-party repo</strong>, where a clearing bank
-      (in the US, BNY) holds the collateral and values it. When private repo pays less than the Fed's overnight
-      reverse repo facility, money funds lend to the Fed instead.
-      </p>
+    Investors can sell a money fund share any day, much like a deposit. The fund lends cash overnight, mostly through <strong>tri-party repo</strong>, where a clearing bank (BNY in the US) holds and values the collateral. If private repo pays less than the Fed's overnight reverse repo facility, the fund lends to the Fed instead.
+  </p>
     </div>
     <div class="tl-compare-card green">
       <h4>Dealers: the middle of the chain</h4>
       <p>
-      Primary dealers borrow cash from money funds in tri-party repo and lend it on to their clients in bilateral
-      repo, or through <strong>sponsored repo</strong> cleared at the Fixed Income Clearing Corporation. Dealers are
-      usually parts of banking groups, so their balance sheets are limited by bank capital and leverage rules,
-      which bite hardest at quarter-ends.
-      </p>
+    Primary dealers borrow cash from money funds and lend it to clients, either directly (bilateral repo) or through <strong>sponsored repo</strong>, cleared at the Fixed Income Clearing Corporation. Most dealers belong to banking groups, so bank capital and leverage rules limit how much they can lend, especially at quarter-ends.
+  </p>
     </div>
     <div class="tl-compare-card amber">
       <h4>Hedge funds: the leverage</h4>
       <p>
-      Relative-value funds borrow the cash to hold Treasuries. The best-known use is the <strong>cash-futures basis
-      trade</strong>: buy the cash bond, sell the matching Treasury future, and finance the bond in repo until the
-      future delivers. The gap they earn is small, so the position is large and borrowed.
-      </p>
+    These funds borrow cash to hold Treasuries. The best-known use is the <strong>cash-futures basis trade</strong>: buy the bond, sell the matching Treasury future, and finance the bond in repo until delivery. The gap they earn is small, so the position is large and borrowed.
+  </p>
     </div>
     <div class="tl-compare-card purple">
       <h4>Securities lenders and the rest</h4>
       <p>
-      Pension funds, insurers and custodians lend their bonds and stocks out for a fee, taking cash they reinvest;
-      prime brokers re-use client collateral (the previous lesson); and derivatives margin moves cash between all
-      of them every day. Each is a link through which a squeeze can travel.
-      </p>
+    Pension funds, insurers and custodians lend out their bonds and stocks and reinvest the cash they receive. Prime brokers re-use client collateral. Derivatives margin moves cash between them all every day. A squeeze can travel through any of these links.
+  </p>
     </div>
   </div>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>A bank is like a big piggy bank with a guard: you can take your coins back any time, and if too many kids ask at once, the teacher lends the piggy bank some coins. A shadow bank is the same game played by three kids passing coins along a line. The first kid lends coins to the second, who lends them to the third, who buys stickers with them. There is no guard and no teacher. If the first kid wants the coins back tomorrow, the third kid has to sell stickers fast.</p>
+    <p>
+    Three kids pass coins along a line. The first lends coins to the second, who lends them to the third, who buys stickers. There is no guard and no teacher to help. If the first kid wants the coins back tomorrow, the third kid has to sell stickers fast.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>The repo chain, and GC versus specials</h2>
   <p>
-  Follow one dollar. A money fund lends it overnight to a dealer in tri-party repo, taking Treasuries as
-  collateral. The dealer lends the same dollar on to a hedge fund, taking the hedge fund's Treasuries as collateral.
-  The hedge fund uses the cash to pay for those Treasuries in the first place. Every night the chain is rolled: the
-  money fund decides whether to lend again, the dealer decides how much balance sheet to give the fund and at what
-  haircut, and the hedge fund needs both answers to be yes.
+    Follow one dollar. A money fund lends it overnight to a dealer, taking Treasuries as collateral. The dealer lends it on to a hedge fund, also against Treasuries. The hedge fund uses it to pay for those same Treasuries. Every night the chain is rolled, meaning renewed. The money fund must agree to lend again. The dealer must agree too, and it sets the haircut: the part of the bond's value it will not lend against.
   </p>
   <div class="tl-compare">
     <div class="tl-compare-card blue">
       <h4>General collateral (GC) repo</h4>
       <p>
-      The lender accepts any Treasury from an agreed basket. It doesn't care which bond it gets, only that the
-      collateral is safe and valued daily, so the rate is the price of cash. The broad GC market is what the
-      <strong>Secured Overnight Financing Rate (SOFR)</strong> measures: the volume-weighted median of the day's
-      overnight Treasury repo trades. The New York Fed also publishes the 1st, 25th, 75th and 99th percentiles,
-      so you can see how far the dearest trades sit above the middle.
-      </p>
+    The lender accepts any Treasury from an agreed basket. It only cares that the collateral is safe, so the rate is the price of cash. The <strong>Secured Overnight Financing Rate (SOFR)</strong> measures this broad market. It is the median of the day's overnight Treasury repo trades, weighted by volume. The New York Fed also publishes the 1st, 25th, 75th and 99th percentiles, so you can see how much the most expensive trades paid.
+  </p>
     </div>
     <div class="tl-compare-card amber">
       <h4>Special repo</h4>
       <p>
-      The trade is about one particular bond: often the newest ("on-the-run") ten-year, or a bond that is cheapest
-      to deliver into a future. Someone who has sold it short has to borrow that exact bond to deliver it, so they
-      lend cash against it and accept a <em>lower</em> rate to get it. The gap below GC is the bond's
-      <strong>specialness</strong>. Since 2009 a market-practice fails charge makes failing to deliver a Treasury
-      costly, which limits how far below zero a special can go when rates are low.
-      </p>
+    This trade is about one particular bond, often the newest ("on-the-run") ten-year or the cheapest to deliver into a future. Someone who has sold it short must borrow that exact bond. To get it, they lend cash against it at a <em>lower</em> rate. The gap below GC is the bond's <strong>specialness</strong>. Since 2009 a charge for failing to deliver a Treasury has limited how far below zero a special can go when rates are low.
+  </p>
     </div>
   </div>
   <p>
-  GC tells you the price of cash. Specials tell you the demand for a particular bond. In a funding squeeze the GC
-  rate is the one that jumps, because the shortage is of cash, not of any one bond. A rising GC rate with SOFR's
-  99th percentile pulling away from the median means some borrowers are paying far more than the typical one: the
-  chain is short of cash in places, not everywhere.
+    In a funding squeeze it is the GC rate that jumps, because cash is short, not any one bond. If SOFR's 99th percentile also pulls away from the median, some borrowers are paying far more than the typical one. Cash is then short in places, not everywhere.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>GC is lending your bike to a friend who promises to leave "any bike" as a deposit: you just want a bike back. Special is when your friend needs your exact red bike for a race and is so keen that they'll lend you their bike and some sweets too. The sweets are the specialness.</p>
-  </div>
 
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>The math: haircuts set the leverage, and the forced sale</h2>
@@ -247,17 +208,11 @@
     </div>
   </div>
 
-  <p>The one formula to keep:</p>
+  <p>
+    The last line of the build-up is the formula to keep. Here \(s\) is the share of the position that must be sold when the haircut goes from \(h_0\) up to \(h_1\):
+  </p>
   <div class="tl-math">\[ s = 1 - \frac{h_0}{h_1} \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>s</code><span>the share of the position that has to be sold</span></div>
-    <div class="tl-eq-chip c3"><code>h₀</code><span>the haircut before (a fraction, e.g. 0.02)</span></div>
-    <div class="tl-eq-chip c2"><code>h₁</code><span>the haircut after; it must be at least h₀</span></div>
-  </div>
-  <div class="tl-formula-parts">
-    <div class="tl-fp blue"><div class="tl-fp-term">h₀ / h₁</div><div class="tl-fp-name">the share that survives</div><div class="tl-fp-desc">The fraction of the old position the same equity can still finance. 2% over 4% is one half.</div></div>
-    <div class="tl-fp red"><div class="tl-fp-term">1 − h₀ / h₁</div><div class="tl-fp-name">the forced sale</div><div class="tl-fp-desc">What has to be sold, or found new equity for, before the next roll.</div></div>
-  </div>
+
   <div class="tl-symbols"><table>
     <tr><td>\(E\)</td><td>the fund's own money (equity) backing the position, in dollars</td></tr>
     <tr><td>\(h\)</td><td>the haircut: the share of the bond's value the lender will not lend</td></tr>
@@ -272,19 +227,11 @@
     <div class="tl-box-label">Worked example</div>
     <h3>A $1 billion basis trade meets a margin call</h3>
     <p>
-    A relative-value fund has <strong>$1 billion</strong> of its own capital in the basis trade. Its dealer
-    finances the cash Treasuries at a <strong>2% haircut</strong>, so the fund holds \(1 / 0.02 = 50\) times its
-    equity: <strong>$50 billion</strong> of bonds, against a matching short in futures. The trade earns a few basis
-    points a year on the bonds held, which only matters because the position is so large.
-    </p>
+    A fund has <strong>$1 billion</strong> of its own money in the basis trade. Its dealer asks for a <strong>2% haircut</strong>, so the fund can hold \(1 / 0.02 = 50\) times that: <strong>$50 billion</strong> of bonds, with matching futures sold short. The trade earns only a few basis points a year on the bonds, which is why the position is so large.
+  </p>
     <p>
-    In a volatile week the dealer raises the haircut to <strong>3%</strong>. The same $1 billion now finances
-    \(1 / 0.03 \approx 33.3\) billion. The fund must sell \(1 - 0.02/0.03 = 1/3\) of the position: about
-    <strong>$16.7 billion</strong> of Treasuries, and unwind the futures against them, or find new capital by the
-    next roll. If the dealer goes to <strong>4%</strong>, the share is \(1 - 0.02/0.04 = 1/2\): $25 billion. Every
-    fund in the same trade faces the same arithmetic on the same day, which is how a small change in terms becomes
-    a wave of selling in the safest bonds in the world.
-    </p>
+    In a volatile week the dealer raises the haircut to <strong>3%</strong>. The same $1 billion now supports only \(1 / 0.03 \approx 33.3\) billion. The fund must sell \(1 - 0.02/0.03 = 1/3\) of the position, about <strong>$16.7 billion</strong> of Treasuries, or find new money by the next roll. At <strong>4%</strong> it must sell \(1 - 0.02/0.04 = 1/2\), or $25 billion. Every fund in the trade faces the same sum on the same day. That is how a small change in terms becomes a wave of selling.
+  </p>
   </div>
 
   <div class="tl-chart interactive">
@@ -314,8 +261,12 @@
         <input type="range" id="sb-h1" min="0.5" max="20" step="0.5" value="4"></div>
     </div>
     <div class="tl-readout">Equity $1bn · leverage before <b id="sb-lev0">50×</b> · after <b id="sb-lev1">25×</b> · forced sale <b id="sb-share">50%</b> of the book</div>
-    <div class="tl-hint">If you set the "after" haircut below the "before" one, the chart treats it as no change: a lower haircut lets the fund grow, it never forces a sale.</div>
-    <div class="tl-chart-caption">The bars are \(E/h_0\) and \(E/h_1\) with \(E = \$1\) billion; the red band is the difference. The forced-sale share is \(1 - h_0/h_1\) and does not depend on \(E\).</div>
+    <div class="tl-hint">
+    If "after" is set below "before", the chart shows no change. A lower haircut never forces a sale.
+  </div>
+    <div class="tl-chart-caption">
+    The bars are \(E/h_0\) and \(E/h_1\), with the fund's own money \(E = \$1\) billion. The red band is what must be sold. The share sold, \(1 - h_0/h_1\), does not depend on \(E\).
+  </div>
   </div>
 
   <div class="tl-fade">
@@ -348,26 +299,14 @@
     <div class="tl-story-label">It actually happened</div>
     <h3>Plenty of reserves, and overnight repo at 5.25%</h3>
     <p>
-      In mid-September 2019 the Fed's policy range was 2.00% to 2.25% and it paid 2.10% interest on reserves.
-      Banks held about <strong>$1.4 trillion</strong> of reserves: far less than the 2014 peak, but still a sum
-      most people would call ample. Then two ordinary payments landed on the same day. Quarterly corporate taxes
-      were due on Monday 16 September, and a batch of newly auctioned Treasury coupons settled. Both moved cash
-      from private accounts into the Treasury's account at the Fed, draining reserves sharply in two days.
-    </p>
+    In mid-September 2019 the Fed's policy range was 2.00% to 2.25%, and it paid 2.10% on reserves. Banks held about <strong>$1.4 trillion</strong> of reserves. That was far below the 2014 peak, but most people would have called it ample. Then two ordinary payments fell on Monday 16 September: quarterly corporate taxes, and payment for newly auctioned Treasuries. Both moved cash into the Treasury's account at the Fed, and reserves fell sharply in two days.
+  </p>
     <p>
-      The cash that left was exactly the cash the repo chain rolls every night. Money funds had less to lend; the
-      banks with spare reserves were not lending them out at the margin, because of internal liquidity buffers and
-      how supervisors read them. SOFR went from <strong>2.20%</strong> on Friday 13 September and 2.43% on the Monday to
-      <strong>5.25%</strong> on Tuesday 17 September, with some repo trades reported near 10% during the day. The effective federal funds
-      rate printed 2.30%, above the top of the Fed's own range.
-    </p>
+    That was the cash the repo chain needs every night. Money funds had less to lend. Banks with spare reserves kept them, because of their own safety buffers and how supervisors viewed them. SOFR went from <strong>2.20%</strong> on Friday 13 September to 2.43% on Monday and <strong>5.25%</strong> on Tuesday 17 September. Some trades were reported near 10% during the day. The effective federal funds rate reached 2.30%, above the Fed's own range.
+  </p>
     <p style="margin-bottom:0">
-      On the morning of 17 September the New York Fed ran an overnight repo operation, its first since 2008, and
-      lent $53 billion against Treasuries. Daily operations followed, and in October the Fed began buying Treasury
-      bills to rebuild reserves. In July 2021 it made the backstop permanent as the <strong>Standing Repo
-      Facility</strong>. The episode is the standard example of the gap this lesson is about: reserves were large in
-      total but in the wrong hands, and the borrowers at the end of the chain paid for it.
-    </p>
+    That morning the New York Fed lent $53 billion against Treasuries, in its first overnight repo operation since 2008. Daily operations followed, and in October the Fed began buying Treasury bills to rebuild reserves. In July 2021 it made the backstop permanent as the <strong>Standing Repo Facility</strong>. Reserves had been large in total, but in the wrong hands.
+  </p>
   </div>
 
   <div class="tl-chain">
@@ -380,26 +319,15 @@
     <div class="tl-chain-link end"><b>Outcome</b>SOFR 5.25% on 17 September; the New York Fed lends $53bn that morning, then buys bills, and in 2021 creates the Standing Repo Facility</div>
   </div>
   <p>
-    The link marked ★ is this lesson's concept. Reserves measured the cash in the banking system. The squeeze
-    happened in the chain that runs beside it, where borrowers need the cash every night and have no account at the
-    Fed to draw on.
+    ★ marks this lesson's concept. Reserves measured the cash inside the banks. The squeeze was in the chain beside them, where borrowers need cash every night and hedge funds have no account at the Fed.
   </p>
 
   <h3>Where the textbook version breaks</h3>
   <p>
-    The textbook story says scarce reserves cause funding stress, so watch reserves. September 2019 broke the
-    first half: what mattered was who held the reserves and whether they would lend them, not the total. March 2020
-    broke the second half the other way. When Covid hit, investors sold Treasuries for cash, dealers' balance
-    sheets filled up, and relative-value funds unwound basis trades as futures and cash bonds moved apart and
-    margins rose (research at the Office of Financial Research argues that unwind was more a consequence of the
-    stress than its first cause, but it added to the selling). That was a squeeze in the chain itself, met by the Fed buying Treasuries at up to $75 billion a day
-    in late March 2020. Neither episode would have been flagged by the reserves total alone.
+    The textbook says scarce reserves cause funding stress, so watch reserves. In September 2019 what mattered was who held them and whether they would lend. March 2020 was a squeeze in the chain itself. When Covid hit, investors sold Treasuries for cash and dealers' balance sheets filled up. Futures and bonds moved apart, margins rose, and hedge funds unwound basis trades. (Research at the Office of Financial Research argues that unwind was more a result of the stress than its first cause, though it added to the selling.) The Fed responded by buying Treasuries at up to $75 billion a day in late March. The reserves total alone would not have flagged either episode.
   </p>
   <p>
-    The same reasoning cuts the other way too. Most days that SOFR jumps are not stress at all: they are month-ends,
-    quarter-ends and mid-month tax and settlement dates, when banks shrink balance sheets or cash moves to the
-    Treasury for a day. The trader-educator's framing, repo stress as "more an early warning sign of possible larger
-    scale stress", needs that filter before it can be used: a spike the calendar explains is plumbing, not a warning.
+    The opposite mistake is just as easy. Most days when SOFR jumps are not stress. They are month-ends, quarter-ends, and mid-month tax and settlement dates, when banks shrink their balance sheets or cash moves to the Treasury. The same trader-educator called repo stress "more an early warning sign of possible larger scale stress". That idea needs a calendar filter first: a spike the calendar explains is plumbing, not a warning.
   </p>
 
   <!-- DESK:START -->
@@ -447,28 +375,16 @@
   <div class="tl-section-mark"><span>Section 06</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-  <strong>Reading SOFR as a distribution, not a print.</strong> Money-market desks look at where SOFR sits in the
-  corridor (against interest on reserves and the Standing Repo Facility rate) and at how wide the day's range of
-  trades was, using the published percentiles. A high median says cash is dear for everyone; a 99th percentile far
-  above a calm median says some borrowers are short.
+    <strong>Reading SOFR as a spread of trades, not one number.</strong> Desks compare SOFR with interest on reserves and the Standing Repo Facility rate, then look at the percentiles. A high median says cash is dear for everyone. A 99th percentile far above a calm median says some borrowers are short.
   </p>
   <p>
-  <strong>Checking the calendar first.</strong> Month-ends, quarter-ends, the mid-month tax and coupon
-  settlement dates, and the year-end are all known in advance. A practitioner's first question about a repo spike is
-  "was it one of those days?", and only then "who is short of cash?".
+    <strong>Checking the calendar first.</strong> Month-ends, quarter-ends, tax dates, coupon settlements and year-end are known in advance. The first question about a spike is "was it one of those days?" Only then ask "who is short of cash?"
   </p>
   <p>
-  <strong>Watching the non-bank side directly.</strong> The CFTC's weekly Traders in Financial Futures report shows
-  leveraged funds' Treasury futures positions, the futures leg of the basis trade. The Office of Financial Research
-  publishes repo data across the tri-party, cleared and bilateral segments. Take-up at the Fed's overnight reverse
-  repo facility shows how much spare cash money funds have; take-up at the Standing Repo Facility shows when the
-  Fed's ceiling is being used.
+    <strong>Watching the non-banks directly.</strong> The CFTC's weekly Traders in Financial Futures report shows leveraged funds' Treasury futures positions, one leg of the basis trade. The Office of Financial Research publishes repo data by segment. Use of the Fed's overnight reverse repo facility shows how much spare cash money funds have. Use of the Standing Repo Facility shows when the Fed's ceiling is being reached.
   </p>
   <p>
-  <strong>Following the rules being rewritten.</strong> In December 2023 the US Securities and Exchange Commission
-  adopted a rule requiring most Treasury cash and repo trades to be centrally cleared, phased in from the end of 2026
-  to mid-2027. Clearing changes who stands in the middle of the chain and how haircuts are set, which is exactly the
-  part of the system this lesson is about.
+    <strong>Following the rule changes.</strong> In December 2023 the US Securities and Exchange Commission adopted a rule that most Treasury cash and repo trades must be centrally cleared, phased in from the end of 2026 to mid-2027. That changes who stands in the middle of the chain and how haircuts are set.
   </p>
 
   <div class="tl-box scenario">
@@ -476,14 +392,8 @@
     <div class="tl-box-label">Real-world trading scenario</div>
     <h3>A month-end spike, or the chain?</h3>
     <p>
-    On the last business day of a quarter, SOFR prints 12 basis points above interest on reserves and the Standing
-    Repo Facility is drawn. An FX trader sees "repo stress" headlines. The practitioner's check runs in order. Was it
-    a quarter-end? Yes, so a spike is expected, because bank-owned dealers shrink balance sheets for reporting day.
-    Is the 99th percentile pulling away from the median, or did the whole distribution shift up together? Did the
-    spike persist into the next week, after the reporting date passed? Are leveraged funds' Treasury futures shorts at
-    a record and still building? A one-day, whole-distribution shift on a quarter-end is plumbing. A spike that stays
-    after the calendar has passed, with the top end detaching and leverage high, is the version worth watching.
-    </p>
+    On the last business day of a quarter, SOFR is 12 basis points above interest on reserves and the Standing Repo Facility is being used. An FX trader sees "repo stress" headlines. Four checks, in order. Was it a quarter-end? Yes, so a spike is expected, because bank-owned dealers shrink their balance sheets for reporting day. Did the whole range of trades move up together, or did the 99th percentile pull away from the median? Did the spike last into the next week? Are leveraged funds' Treasury futures shorts at a record and still growing? A one-day move of the whole range is plumbing. A spike that outlasts the calendar, with the top end pulling away and leverage high, is the version worth watching.
+  </p>
   </div>
 
   <div class="tl-box pitfall">
@@ -491,12 +401,22 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where shadow banking and repo stress are commonly misread</h3>
     <ul>
-      <li><strong>Treating "reserves are ample" as "funding is fine".</strong> September 2019 had $1.4 trillion of reserves and SOFR at 5.25%. The question is whether cash reaches the borrowers who need it each night.</li>
+      <li>
+    <strong>Treating "reserves are ample" as "funding is fine".</strong> September 2019 had $1.4 trillion of reserves and SOFR at 5.25%. Ask whether cash reaches the borrowers who need it each night.
+  </li>
       <li><strong>Reading every SOFR spike as stress.</strong> Most are the calendar. Check the date before the story.</li>
-      <li><strong>Reading the Standing Repo Facility being used as a crisis.</strong> It is a backstop that is sometimes simply the cheapest lender on a busy day.</li>
-      <li><strong>Calling all non-bank finance fragile.</strong> A pension fund holding bonds outright is non-bank but not leveraged. Fragility comes from short-term borrowing against long-term assets.</li>
-      <li><strong>Confusing GC and specials.</strong> A special trading far below GC is about demand for one bond, usually from short sellers. It is not a sign that cash is cheap.</li>
-      <li><strong>Forgetting the haircut.</strong> The repo rate is the visible price; the haircut is the quantity limit. A doubled haircut forces more selling than almost any rate move.</li>
+      <li>
+    <strong>Treating any use of the Standing Repo Facility as a crisis.</strong> Sometimes it is simply the cheapest lender on a busy day.
+  </li>
+      <li>
+    <strong>Calling all non-bank finance fragile.</strong> The danger is short-term borrowing against long-term assets, not simply being outside a bank.
+  </li>
+      <li>
+    <strong>Confusing GC and specials.</strong> A special far below GC shows demand for one bond, usually from short sellers. It does not mean cash is cheap.
+  </li>
+      <li>
+    <strong>Forgetting the haircut.</strong> The repo rate is the price; the haircut limits the quantity. A doubled haircut forces more selling than almost any rate move.
+  </li>
     </ul>
   </div>
 
@@ -521,12 +441,24 @@
   <div class="tl-section-mark"><span>Section 07</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Shadow banking is a bank's job done outside banks:</strong> borrowing short and holding long, without deposit insurance or a direct line to the central bank. The FSB measured about $257 trillion of non-bank financial assets at end-2024, 51% of the global total.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The dollar repo chain runs money fund → dealer → hedge fund.</strong> Cash goes down it, Treasuries come back as collateral, and it is rolled every night.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>GC is the price of cash; a special is the price of one bond.</strong> SOFR measures GC, and its published percentiles show how far the dearest trades sit above the median.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The haircut is the leverage:</strong> \(1/h\). A rise from \(h_0\) to \(h_1\) forces a sale of \(1 - h_0/h_1\) of the book; doubling the haircut halves the position.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Reserves alone mislead.</strong> September 2019 had about $1.4 trillion of reserves and SOFR at 5.25%; March 2020's squeeze was in the chain itself. Most SOFR spikes, though, are the calendar.</span></div>
-    <!-- DESK:START --><div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>The desk's tests of repo spikes as warnings came back too small to tell.</strong> SOFR a little over the floor away from month-end did not come before a wider week on 37 episodes, and the 11 real draws on the Standing Repo Facility are too few to judge (funding-stress); the 99th-percentile spike is month-end plumbing (repo-stress-range); hedge-fund leverage did not forecast Treasury vol at a size the data can see (nbfi-rates-vol). The calendar-stripped dispersion version is untested.</span></div><!-- DESK:END -->
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Shadow banking is a bank's job done outside banks:</strong> borrowing short and holding long, without deposit insurance or a direct line to the central bank.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>The dollar repo chain runs money fund → dealer → hedge fund.</strong> Cash goes down it, Treasuries come back as collateral, and it is rolled every night.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>GC is the price of cash; a special is the price of one bond.</strong> SOFR measures the broad GC market.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>The haircut sets the leverage:</strong> \(1/h\). A rise from \(h_0\) to \(h_1\) forces a sale of \(1 - h_0/h_1\) of the position. Double it and half must go.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Reserves alone mislead.</strong> September 2019 had about $1.4 trillion of them and SOFR at 5.25%. But most SOFR spikes are just the calendar.</span>
+  </div>
+    <!-- DESK:START --><div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>The desk's tests of repo stress as a warning did not show one.</strong> Away from month-end, SOFR a little over the floor did not come before a wider week (37 episodes), and 11 real draws on the Standing Repo Facility are too few to judge (funding-stress). The 99th-percentile spike is month-end plumbing (repo-stress-range). Hedge-fund leverage did not forecast Treasury vol at a size the data can see (nbfi-rates-vol). The version with the calendar stripped out is untested.</span>
+  </div><!-- DESK:END -->
     <div class="tl-takeaway blue"><span class="tl-takeaway-icon">•</span><span><strong>This is wiring, not a signal.</strong> It tells you where to look and what can force selling, not which way markets go next.</span></div>
   </div>
 
@@ -535,69 +467,61 @@
   <details class="tl-quiz">
     <summary>Q1. What makes a chain of non-banks behave like a bank?</summary>
     <div class="tl-answer">
-    Together they borrow money that can be withdrawn at short notice and use it to hold longer-dated or less liquid
-    assets: maturity and liquidity transformation, which is a bank's core job. A money fund takes cash its investors
-    can redeem daily and lends it overnight; a hedge fund borrows it to hold ten-year bonds. Unlike a bank, none of
-    them has deposit insurance or direct access to the central bank, so when the short-term cash stops, the long
-    assets have to be sold.
-    </div>
+    Together they borrow money that can be called back at short notice and use it to hold longer-dated assets, which is a bank's core job. A money fund lends its investors' cash overnight, and a hedge fund borrows it to hold ten-year bonds. None of them has deposit insurance or a central bank to lend to it directly. When the short-term cash stops, the long assets have to be sold.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. A fund holds Treasuries financed at a 2.5% haircut. The dealer raises it to 5%. What share of the position must go, and does the fund's size matter?</summary>
     <div class="tl-answer">
-    \(1 - 2.5/5 = 0.5\): half. The size of the fund does not matter, because the equity cancels: the position before
-    is \(E/h_0\), after is \(E/h_1\), and the share sold is their difference over the original, \(1 - h_0/h_1\). Only
-    the ratio of the two haircuts matters (unless the fund raises new equity).
-    </div>
+    \(1 - 2.5/5 = 0.5\), so half. Size does not matter: the position goes from \(E/h_0\) to \(E/h_1\), and the fund's own money \(E\) cancels out. Only the ratio of the two haircuts counts, unless the fund raises new money.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. What is the difference between general collateral repo and a special, and which one SOFR measures?</summary>
     <div class="tl-answer">
-    In general collateral repo the cash lender accepts any Treasury from an agreed basket, so the rate is the price
-    of cash; SOFR is the volume-weighted median of the broad overnight Treasury repo market, which is mostly GC. A
-    special is a repo against one particular bond that many want to borrow, often to deliver a short sale, so the
-    cash lender accepts a lower rate to obtain it. The gap below GC is that bond's specialness.
-    </div>
+    In GC repo the lender accepts any Treasury from an agreed basket, so the rate is the price of cash. SOFR measures this broad market, as a volume-weighted median. A special is repo against one bond that many people want, often to deliver a short sale. The person lending cash accepts a lower rate to get that bond, and the gap below GC is its specialness.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. In September 2019 banks held about $1.4 trillion of reserves, yet SOFR reached 5.25%. Why didn't the reserves prevent it?</summary>
     <div class="tl-answer">
-    Because the total was not the issue: the question was whether cash reached the borrowers who needed to roll
-    overnight. Tax payments and a Treasury coupon settlement moved a large amount of cash into the Treasury's account
-    in two days, money funds had less to lend, and banks with spare reserves kept them as internal liquidity buffers
-    rather than lend them at the margin. The demand for overnight cash came from dealers and leveraged Treasury
-    holders in the repo chain, outside the reserve accounts.
-    </div>
+    The total was not the problem; what mattered was whether the cash reached those who needed it overnight. Tax payments and a Treasury settlement drained cash in two days, so money funds had less to lend. Banks with spare reserves kept them as safety buffers. The demand came from dealers and leveraged Treasury holders in the repo chain.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. SOFR jumps 15 basis points on the last day of a quarter. What would you check before calling it stress?</summary>
     <div class="tl-answer">
-    First the calendar: quarter-ends are when bank-owned dealers shrink balance sheets for reporting, so a spike is
-    expected. Then whether the whole distribution moved together or the 99th percentile detached from the median,
-    whether the spike persisted after the reporting date, whether the Standing Repo Facility take-up was unusual for a
-    quarter-end, and whether leveraged positions (for example the CFTC's leveraged-fund Treasury futures shorts) were
-    unusually large. A one-day, whole-distribution move on a quarter-end is plumbing.
-    </div>
+    First the calendar: at quarter-end, bank-owned dealers shrink their balance sheets, so a spike is expected. Then check whether all trades moved together or the 99th percentile pulled away from the median, and whether the spike lasted past the reporting date. Finally, look for unusual use of the Standing Repo Facility and unusually large leveraged-fund Treasury futures shorts. A one-day move of the whole range is plumbing.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q6. Why is a haircut rise often more dangerous to a basis trade than a repo rate rise?</summary>
     <div class="tl-answer">
-    A higher repo rate cuts the trade's profit for as long as it lasts, which hurts but can be waited out. A higher
-    haircut cuts the size of position the same equity can carry, immediately: at 50-to-1 leverage, going from 2% to
-    4% forces half the book to be sold before the next roll. Many funds face the same terms at once, so the selling
-    arrives together.
-    </div>
+    A higher repo rate cuts the profit, which hurts but can be waited out. A higher haircut cuts the size the fund can hold, at once. At 50-to-1 leverage, going from 2% to 4% means selling half before the next roll. Many funds can face the same terms together, so the selling arrives together.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Zoltan Pozsar, Tobias Adrian, Adam Ashcraft and Hayley Boesky, "Shadow Banking," Federal Reserve Bank of New York Staff Report 458, 2010 — the map of the shadow banking system and its links to the official one.</li>
-    <li>Financial Stability Board, <em>Global Monitoring Report on Non-Bank Financial Intermediation 2025</em>, December 2025 — the size figures quoted above (end-2024 data).</li>
-    <li>Sriya Anbil, Alyssa Anderson and Zeynep Senyuz, "What Happened in Money Markets in September 2019?", FEDS Notes, Board of Governors of the Federal Reserve System, 27 February 2020 — the causes and timeline of the September 2019 spike.</li>
-    <li>Fernando Avalos, Torsten Ehlers and Egemen Eren, "September stress in dollar repo markets: passing or structural?", BIS Quarterly Review, December 2019 — the dealer balance-sheet side of the same episode.</li>
-    <li>Daniel Barth and R. Jay Kahn, "Hedge Funds and the Treasury Cash-Futures Disconnect," Office of Financial Research Working Paper 21-01, 2021 — the basis trade and its unwind in March 2020; the authors argue the unwind was more a consequence of the stress than its main cause.</li>
-    <li>Gary Gorton and Andrew Metrick, "Securitized Banking and the Run on Repo," Journal of Financial Economics, 2012 — how a run on repo, through rising haircuts, drove the 2007–08 crisis.</li>
+    <li>
+    Zoltan Pozsar, Tobias Adrian, Adam Ashcraft and Hayley Boesky, "Shadow Banking," Federal Reserve Bank of New York Staff Report 458, 2010: a map of the shadow banking system.
+  </li>
+    <li>
+    Financial Stability Board, <em>Global Monitoring Report on Non-Bank Financial Intermediation 2025</em>, December 2025: the size figures used here (end-2024 data).
+  </li>
+    <li>
+    Sriya Anbil, Alyssa Anderson and Zeynep Senyuz, "What Happened in Money Markets in September 2019?", FEDS Notes, Board of Governors of the Federal Reserve System, 27 February 2020: causes and timeline of the spike.
+  </li>
+    <li>
+    Fernando Avalos, Torsten Ehlers and Egemen Eren, "September stress in dollar repo markets: passing or structural?", BIS Quarterly Review, December 2019: the dealer balance-sheet side.
+  </li>
+    <li>
+    Daniel Barth and R. Jay Kahn, "Hedge Funds and the Treasury Cash-Futures Disconnect," Office of Financial Research Working Paper 21-01, 2021: the basis trade and its unwind in March 2020.
+  </li>
+    <li>
+    Gary Gorton and Andrew Metrick, "Securitized Banking and the Run on Repo," Journal of Financial Economics, 2012: how rising haircuts drove the 2007–08 crisis.
+  </li>
   </ul>
   </details>
 

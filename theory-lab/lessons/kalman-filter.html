@@ -17,13 +17,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Time Series &amp; Regimes · Lesson 8 of 14</div>
   <h1 class="tl-title">The Kalman Filter &amp; Adaptive Relationships</h1>
-  <p class="tl-dek">A recursive rule for tracking a hidden quantity — like a hedge ratio that drifts slowly rather than staying fixed — that blends yesterday's estimate with today's noisy observation in exactly the proportion each one deserves.</p>
+  <p class="tl-dek">
+    A rule for tracking a number you cannot see directly, such as a hedge ratio that drifts. Each day it blends yesterday's estimate with today's noisy reading, giving each the weight it deserves.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT<!-- DESK:START --> — not built for hedge ratios here (the repo's only Kalman code is a 5-minute price filter)<!-- DESK:END --></span>
-    <span>~29 min read</span>
+    <span>~18 min read</span>
     <span>Prereqs: Bayesian Inference, Ornstein-Uhlenbeck &amp; Mean Reversion</span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -40,12 +41,24 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>Each step is just two equations: <strong>predict</strong> (carry the estimate forward unchanged, but inflate its uncertainty \(P\) by the process variance \(Q\)) then <strong>update</strong> (blend in the new observation by the Kalman gain \(K_t\), then shrink \(P\)).</li>
-      <li>The gain \(K_t = P_{t\mid t-1}H_t / (H_t^2 P_{t\mid t-1} + R)\) is derived, not chosen — it's the ratio of prediction uncertainty to total (prediction + observation) uncertainty, so (with \(H_t=1\)) it moves toward 1 when the observation is trustworthy and toward 0 when it's noisy.</li>
-      <li>The update step is exact Bayesian updating: the predicted distribution is the prior, the observation model is the likelihood, and — because both are Gaussian and linearly related (conjugacy) — the posterior comes out Gaussian too, with the closed-form mean/variance shown here instead of a numerical integral.</li>
-      <li>The worked example tracks a hedge ratio starting at \(\hat{x}=1.20\): Day 1's gain is 0.804 (estimate moves to 1.321), Day 2's gain drops to 0.471 with no parameter changed (estimate moves to 1.311) — the gain keeps settling toward a steady state set purely by \(Q/R\).</li>
-      <!-- DESK:START --><li>This is presented as a genuine candidate for tracking a drifting hedge ratio or lead-lag coefficient in this repo — explicitly <strong>not built, not prototyped, not validated</strong>, and any use would need to beat the incumbent on true OOS performance first.</li><!-- DESK:END -->
-      <li><strong>How it reached trading:</strong> via 1980s state-space econometrics, then rates desks (Diebold, Rudebusch &amp; Aruoba's 2006 state-space yield curve) and pairs traders who needed a hedge ratio that drifts instead of jumping with the window.</li>
+      <li>
+    Each step has two parts. <strong>Predict:</strong> carry the estimate forward and widen its uncertainty \(P\) by \(Q\). <strong>Update:</strong> move part of the way towards the new reading, by the Kalman gain \(K_t\), and shrink \(P\).
+  </li>
+      <li>
+    The gain is calculated, not chosen: \(K_t = P_{t\mid t-1}H_t / (H_t^2 P_{t\mid t-1} + R)\). With \(H_t=1\) it moves towards 1 when the reading is trustworthy and towards 0 when it is noisy.
+  </li>
+      <li>
+    The update is exact Bayesian updating. Because everything is Gaussian and linear, the answer is a short formula.
+  </li>
+      <li>
+    Worked example: a hedge ratio starts at \(\hat{x}=1.20\). Day 1's gain is 0.804 and the estimate moves to 1.321. Day 2's gain drops to 0.471 by itself, and the estimate moves to 1.311.
+  </li>
+      <!-- DESK:START --><li>
+    It is a candidate for tracking a drifting hedge ratio or lead-lag coefficient in this repo, but it is <strong>not built, not prototyped, not validated</strong> for that. It would have to beat the incumbent out of sample first.
+  </li><!-- DESK:END -->
+      <li>
+    <strong>How it reached trading:</strong> through 1980s econometrics, then rates desks and pairs traders who needed a hedge ratio that drifts instead of jumping with the window.
+  </li>
     </ul>
   </div>
 
@@ -118,46 +131,13 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    Suppose you believe two assets move together — a currency pair and a rate
-    spread, a stock and its sector ETF, an equity index and a related futures
-    contract — and you want a number that describes how much: "a 1-unit move in
-    A tends to come with a \(\beta\)-unit move in B." The standard way to get
-    that number is ordinary least squares (OLS) regression over some lookback
-    window, say the last 60 days. That gives you one \(\beta\), estimated once,
-    treated as if it were a fixed physical constant until you re-run the
-    regression tomorrow on a new 60-day window.
+    Suppose two assets move together, such as a stock and its sector ETF. You want to know how much B usually moves when A moves by 1. Call that number \(\beta\). The standard method is a regression (OLS) over a window, say the last 60 days. It gives you one \(\beta\), treated as fixed until you run it again tomorrow.
   </p>
   <p>
-    Two things are quietly wrong with that. First, a fixed-window regression
-    weights every point inside the window <em>equally</em> and every point
-    outside it <em>zero</em> — day 61 counts exactly as much as yesterday, and
-    day 61 disappears completely the moment it rolls out of the window, even
-    though nothing about the world changed at that exact boundary. That produces
-    a real artifact: your estimated \(\beta\) can jump when an old, unremarkable
-    data point falls off the back of the window, a discontinuity that has
-    nothing to do with the market and everything to do with your choice of
-    window length. Second, and more fundamentally, real relationships between
-    assets are rarely constant. A hedge ratio between two related instruments
-    can drift as the underlying economics change — correlations widen and
-    narrow with the macro regime, a company's sensitivity to its sector shifts
-    as its business mix shifts, a spread's lead-lag relationship to a currency
-    pair strengthens or weakens with volatility<!-- DESK:START --> (a pattern this project's own
-    macro research documents directly)<!-- DESK:END -->. If the true relationship is genuinely moving, you don't want a
-    number that's either "frozen for 60 days" (too slow to react) or "re-fit
-    from scratch on a totally different window" (too jumpy and throws away
-    everything you'd learned).
+    That has two problems. First, every day inside the window counts <em>equally</em> and every day outside counts <em>zero</em>. When an old day drops off the back, \(\beta\) can jump even though nothing happened in the market. Second, real relationships drift. A hedge ratio can shift with the macro regime, a company's business mix or volatility<!-- DESK:START --> (a pattern this project's own macro research documents directly)<!-- DESK:END -->. A window is either too slow to notice or too jumpy to trust.
   </p>
   <p>
-    The Kalman filter solves a different, better-posed version of this problem:
-    instead of assuming \(\beta\) is a constant to be estimated, assume it is a
-    hidden, slowly-drifting quantity you can never observe directly — and use
-    every new noisy observation to update your best running estimate of it,
-    automatically weighing "trust what I already believed" against "trust what
-    I just saw" based on how uncertain each one currently is. It does this with
-    a simple, exact, closed-form recursion — no window to choose, no re-fitting
-    from scratch, and (as this lesson will show explicitly) it is nothing more
-    than the Bayesian updating from the previous lesson, applied one time step
-    at a time to a quantity that moves.
+    The Kalman filter treats \(\beta\) as a hidden number that drifts slowly. Each new reading improves your running estimate. The filter decides how much to trust the old estimate and how much to trust the new reading, based on how uncertain each one is. There is no window to choose. It is the Bayesian updating from the earlier lesson, applied step by step to a number that moves.
   </p>
 
   <div class="tl-box intuition">
@@ -165,36 +145,23 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>A GPS for a number you can't see directly</h3>
     <p>
-      Imagine trying to track a boat at night using only a noisy radar ping
-      once a minute. You never see the boat directly — you only get blips with
-      error in them. But you're not starting from zero each minute either: you
-      know roughly where the boat was a minute ago, and boats don't teleport,
-      so you have a good guess of where it probably is <em>now</em>, before the
-      new ping even arrives — it drifted a little, and your uncertainty about
-      its position grew a little, simply because time passed and you haven't
-      checked. That's the <strong>predict</strong> step. Then the new radar
-      ping arrives. You don't throw away your prediction and trust the ping
-      alone (radar is noisy — a single ping could be a fluke). You don't ignore
-      the ping either (that's the only new information you have). You blend
-      them: pull your estimate part of the way toward the new ping, by an
-      amount that depends on how confident you were in your prediction versus
-      how noisy the radar sensor is known to be. That's the
-      <strong>update</strong> step, and the blending weight is called the
-      <strong>Kalman gain</strong>. Do this once per minute, forever, and you
-      get a smooth, continuously-updated track of the boat that's better than
-      either "trust only my last guess" or "trust only the latest ping" alone.
-      A hedge ratio that drifts over time is exactly the same tracking problem
-      with the boat's position replaced by an unobservable number.
-    </p>
+    Imagine tracking a boat at night with a noisy radar ping once a minute. Before each ping you already have a good guess: the boat was somewhere a minute ago and has drifted a little. You are slightly less sure than you were. That is the <strong>predict</strong> step. Then the ping arrives. It could be a fluke, so you don't trust it completely, but it is your only new information. You move your estimate part of the way towards it. That is the <strong>update</strong> step, and the fraction you move is the <strong>Kalman gain</strong>. The result is better than trusting only your last guess or only the latest ping. A drifting hedge ratio is the same problem.
+  </p>
   </div>
 
   <div class="tl-origin">
     <div class="tl-origin-label">How it reached trading</div>
     <h3>A hedge ratio that won't sit still</h3>
     <div class="tl-origin-who">Kalman filter · state-space econometrics in the 1980s → rates and stat-arb desks</div>
-    <p>Before it, a hedge ratio or beta came from a rolling OLS regression: one number per window, frozen until the next re-fit, and liable to jump whenever an old data point rolled out. There was no principled way to let a relationship drift and still say how sure you were of today's value. Built for control engineering in 1960, the filter reached economics once a regression coefficient was treated as a hidden state; Andrew Harvey's 1989 book <em>Forecasting, Structural Time Series Models and the Kalman Filter</em> made it part of the standard econometric toolkit.</p>
-    <p>Markets took it up on two fronts. On rates, the yield curve's level, slope and curvature became hidden states read off noisy bond yields: Diebold, Rudebusch &amp; Aruoba's 2006 state-space Nelson–Siegel model is the reference case, and Kalman-filter estimation of term-structure models was routine by then. In statistical arbitrage, Elliott, van der Hoek &amp; Malcolm's 2005 paper "Pairs Trading" modelled the spread as a hidden mean-reverting state observed with noise.</p>
-    <p>Today it is the default way a desk tracks a time-varying hedge ratio or beta in a pairs or relative-value book, and the estimation engine inside many term-structure and nowcasting models.</p>
+    <p>
+    Rolling regression gave one number per window, with no principled way to let the relationship drift and still say how sure you were of today's value. The filter was built for control engineering in 1960. It reached economics once a regression coefficient was treated as a hidden state. Andrew Harvey's 1989 book <em>Forecasting, Structural Time Series Models and the Kalman Filter</em> made it a standard tool.
+  </p>
+    <p>
+    On rates desks, the yield curve's level, slope and curvature became hidden states read off noisy bond yields. Diebold, Rudebusch &amp; Aruoba's 2006 Nelson–Siegel model is the reference case. In statistical arbitrage, Elliott, van der Hoek &amp; Malcolm's 2005 paper "Pairs Trading" treated the spread as a hidden mean-reverting state seen through noise.
+  </p>
+    <p>
+    Today it is the default way to track a changing hedge ratio or beta in a pairs or relative-value book. It also runs inside many term-structure and nowcasting models.
+  </p>
     <div class="tl-role">
       <div class="tl-role-stages"><span class="tl-role-stage">Data</span><span class="tl-role-stage on">Model</span><span class="tl-role-stage on">Signal</span><span class="tl-role-stage">Test</span><span class="tl-role-stage">Size &amp; risk</span><span class="tl-role-stage">Execute</span></div>
       <dl>
@@ -236,82 +203,45 @@
     <div class="tl-icard">
       <div class="tl-icon-badge blue">🔮</div>
       <h4>Predict</h4>
-      <p>Carry yesterday's estimate forward unchanged (\(\hat{x}_{t\mid t-1} = \hat{x}_{t-1\mid t-1}\)), but inflate its uncertainty by the process variance \(Q\). No new data is used yet — this step only accounts for time having passed.</p>
+      <p>
+    Carry yesterday's estimate forward unchanged and widen its uncertainty by \(Q\). No new data yet: this step only allows for time passing.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">🎯</div>
       <h4>Update</h4>
-      <p>The new observation \(y_t\) arrives. Blend it into the prediction by the derived Kalman gain \(K_t\), then shrink the uncertainty accordingly. This is where the "surprise" \(e_t\) actually moves the estimate.</p>
+      <p>
+    The new reading \(y_t\) arrives. Move towards it by the gain \(K_t\), then shrink the uncertainty.
+  </p>
     </div>
   </div>
 
   <p>
-    A Kalman filter is built on a <strong>state-space model</strong> — two
-    equations that separate "the thing you actually care about but can't see"
-    from "the thing you can see but is corrupted by noise." Both equations
-    below are written for the simplest possible case: a single hidden number
-    (not a vector) evolving in one dimension. This is exactly the case you need
-    for tracking a single hedge ratio or beta, and it's the cleanest way to see
-    every piece of the machinery before it gets dressed up in matrix notation
-    for more general problems.
+    The filter needs a <strong>state-space model</strong>: one equation for the thing you care about but can't see, and one for the thing you can see but is noisy. We use the simplest case, a single hidden number, which is all a hedge ratio needs.
   </p>
   <p>
-    <strong>The state equation</strong> describes how the hidden, unobservable
-    quantity evolves from one time step to the next:
+    <strong>The state equation</strong> says how the hidden number moves:
   </p>
   <div class="tl-math">\[ x_t = x_{t-1} + w_t, \qquad w_t \sim \mathcal{N}(0, Q) \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>x_t</code><span>hidden true state today (e.g. the true hedge ratio)</span></div>
-    <div class="tl-eq-chip c2"><code>w_t</code><span>random process noise, drawn from N(0,Q)</span></div>
-    <div class="tl-eq-chip c3"><code>Q</code><span>process variance — how much the state is believed to drift per step</span></div>
-  </div>
+  
   <p>
-    Read this as: "the true hedge ratio today equals the true hedge ratio
-    yesterday, plus a small random nudge." The nudge \(w_t\) is drawn from a
-    Normal (Gaussian) distribution centered at 0 with variance \(Q\) — meaning
-    the drift has no predictable direction (it's equally likely to nudge the
-    ratio up or down) but it does have a typical <em>size</em>, controlled by
-    \(Q\). A larger \(Q\) says "I believe this relationship can genuinely
-    change quickly"; a smaller \(Q\) says "I believe it's nearly constant, only
-    creeping very slowly." This particular form — today equals yesterday plus
-    noise, with no other term — is called a <strong>random walk</strong> state
-    equation, and it is a modeling choice, not a law of nature (see the
-    pitfalls box for what that choice does and doesn't assume).
+    In words: today's true ratio is yesterday's plus a small random nudge \(w_t\). The nudge is as likely to be up as down, and its variance is \(Q\). A large \(Q\) says the relationship can change quickly; a small \(Q\) says it barely moves. This form is called a <strong>random walk</strong>. It is a modelling choice, not a fact.
   </p>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>The state equation is just saying: "the true hedge ratio tomorrow is basically the same as today, give or take a small random wobble." Q controls how big that wobble typically is — a small Q means you believe the true relationship barely changes day to day; a big Q means you're prepared for it to shift around noticeably.</p>
-  </div>
-
   <p>
-    <strong>The observation equation</strong> describes how the hidden state
-    connects to something you can actually measure:
+    <strong>The observation equation</strong> says how the hidden number shows up in the data:
   </p>
   <div class="tl-math">\[ y_t = H_t\, x_t + v_t, \qquad v_t \sim \mathcal{N}(0, R) \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c4"><code>y_t</code><span>the observable, noisy quantity you actually have data for</span></div>
-    <div class="tl-eq-chip c1"><code>H_t</code><span>observation scalar linking the hidden state to what's observed</span></div>
-    <div class="tl-eq-chip c2"><code>v_t</code><span>observation noise, drawn from N(0,R)</span></div>
-    <div class="tl-eq-chip c3"><code>R</code><span>observation variance — how noisy a single reading is believed to be</span></div>
-  </div>
+  
   <p>
-    Read this as: "what I actually observe today, \(y_t\) — say, today's price
-    move in asset B — is approximately \(H_t\) times the hidden true ratio,
-    plus observation noise." In the hedge-ratio use case, \(H_t\) is typically
-    the day's move in asset A (so \(H_t x_t\) is "how much B should have moved
-    if the true ratio were exactly \(x_t\) and there were no noise"), and
-    \(y_t\) is the day's actual move in B. The gap between them, \(v_t\), is
-    everything that isn't explained by the linear relationship — idiosyncratic
-    noise, microstructure, unrelated news — modeled as Gaussian with variance
-    \(R\). A larger \(R\) says "a single day's observed ratio is a noisy,
-    unreliable read on the truth"; a smaller \(R\) says "today's reading is
-    quite trustworthy on its own."
+    For a hedge ratio, \(y_t\) is today's move in B and \(H_t\) is usually today's move in A. So \(H_t x_t\) is how far B should have moved. The gap \(v_t\) is everything else: unrelated news and other noise, with variance \(R\). A large \(R\) means one day's reading tells you little.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>The observation equation just says "what I actually get to see is a noisy read on the truth, not the truth itself" — like a bathroom scale that's roughly right but jiggles a pound or two either way each time you step on it. R is how much you trust any single reading: a shaky scale (big R) means you shouldn't overreact to one weird number, while a precise one (small R) means today's reading is worth taking seriously on its own.</p>
+    <p>
+    A bathroom scale jiggles by a pound or two each time you step on it. \(R\) is how shaky the scale is. With a shaky scale, don't overreact to one odd number. With a precise one, take today's reading seriously.
+  </p>
   </div>
 
   <div class="tl-symbols">
@@ -333,216 +263,86 @@
     </table>
   </div>
   <p>
-    With those defined, the filter is exactly two steps, run once per new
-    observation, forever.
+    The filter then repeats two steps for each new reading.
   </p>
   <p>
-    <strong>Predict step.</strong> Before you look at today's data at all,
-    project yesterday's belief forward using the state equation. Because the
-    state equation here is a pure random walk (no deterministic drift term),
-    the best guess for today is simply yesterday's estimate — but your
-    <em>uncertainty</em> about it must grow, because time has passed and the
-    state may have wandered:
+    <strong>Predict.</strong> Before looking at today's data, carry yesterday's estimate forward. The best guess is no change, but you are less sure, because the true value may have wandered:
   </p>
   <div class="tl-math">\[ \hat{x}_{t\mid t-1} = \hat{x}_{t-1\mid t-1} \qquad\qquad P_{t\mid t-1} = P_{t-1\mid t-1} + Q \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>x̂_t|t-1</code><span>a priori predicted estimate — unchanged from yesterday's posterior</span></div>
-    <div class="tl-eq-chip c2"><code>P_t|t-1</code><span>a priori error variance — yesterday's uncertainty plus Q</span></div>
-  </div>
+  
   <p>
-    The left equation says "predict no change." The right equation is the
-    important one: it <em>inflates</em> the uncertainty by exactly \(Q\), the
-    process variance — the longer you go without checking, or the more that
-    process noise is believed to be, the less confident the predicted estimate
-    becomes. This inflation is what makes the filter willing to move when new
-    data arrives, instead of becoming permanently over-confident.
+    The small hat means "estimate". The subscript \(t\mid t-1\) means "for day \(t\), using data up to day \(t-1\)". The uncertainty \(P\) grows by exactly \(Q\). That keeps the filter willing to move, instead of becoming more and more sure of itself.
   </p>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Before checking today's news, your best guess is just "probably about the same as yesterday" — but you're a little less sure of that guess than you were yesterday, simply because a day has gone by and things could have quietly shifted. That's all the predict step does: carries the guess forward unchanged, but admits it's gotten a bit staler.</p>
-  </div>
-
   <p>
-    <strong>Update step.</strong> Now the new observation \(y_t\) arrives.
-    First compute the innovation — the gap between what was actually seen and
-    what the prediction implied should have been seen — and its variance:
+    <strong>Update.</strong> Now \(y_t\) arrives. First work out the surprise \(e_t\) (the "innovation"), which is what you saw minus what you predicted, and its variance \(S_t\):
   </p>
   <div class="tl-math">\[ e_t = y_t - H_t\hat{x}_{t\mid t-1} \qquad\qquad S_t = H_t^2 P_{t\mid t-1} + R \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c3"><code>e_t</code><span>the innovation — the surprise: observed minus predicted</span></div>
-    <div class="tl-eq-chip c4"><code>S_t</code><span>innovation variance — total uncertainty in that surprise</span></div>
-  </div>
+  
   <p>
-    Then compute the Kalman gain — the heart of the whole method:
+    Then the Kalman gain:
   </p>
   <div class="tl-math">\[ K_t = \frac{P_{t\mid t-1}\, H_t}{S_t} = \frac{P_{t\mid t-1}\, H_t}{H_t^2 P_{t\mid t-1} + R} \]</div>
 
-  <div class="tl-formula-parts">
-    <div class="tl-fp blue">
-      <div class="tl-fp-term">P H_t</div>
-      <div class="tl-fp-name">The numerator</div>
-      <div class="tl-fp-desc">Prediction uncertainty, scaled by how the state maps to the observation</div>
-    </div>
-    <div class="tl-fp amber">
-      <div class="tl-fp-term">S_t</div>
-      <div class="tl-fp-name">The denominator</div>
-      <div class="tl-fp-desc">Total uncertainty in the innovation — prediction uncertainty plus observation noise R</div>
-    </div>
-    <div class="tl-fp purple">
-      <div class="tl-fp-term">K_t</div>
-      <div class="tl-fp-name">The result</div>
-      <div class="tl-fp-desc">A ratio between 0 and 1 when \(H_t=1\) — how much of the surprise to actually believe</div>
-    </div>
-  </div>
-
   <p>
-    Finally, blend the prediction with the observation, weighted by that gain,
-    and shrink the uncertainty accordingly:
+    Finally, move the estimate by that fraction of the surprise and shrink the uncertainty:
   </p>
   <div class="tl-math">\[ \hat{x}_{t\mid t} = \hat{x}_{t\mid t-1} + K_t\, e_t \qquad\qquad P_{t\mid t} = (1 - K_t H_t)\, P_{t\mid t-1} \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>x̂_t|t</code><span>a posteriori updated estimate — the answer you actually use</span></div>
-    <div class="tl-eq-chip c3"><code>K_t e_t</code><span>the gain-weighted correction pulled in from the surprise</span></div>
-    <div class="tl-eq-chip c2"><code>P_t|t</code><span>a posteriori error variance — shrinks after the update</span></div>
-  </div>
+  
   <p>
-    Look closely at what the gain formula is actually doing. \(K_t\) is a
-    ratio: the uncertainty in the <em>prediction</em>, \(P_{t\mid t-1}H_t\), over
-    the <em>total</em> uncertainty in the innovation, \(S_t\), which combines
-    both prediction uncertainty and observation noise \(R\). If \(R\) is tiny
-    relative to \(P_{t\mid t-1}\) — the new observation is very trustworthy
-    relative to how unsure you currently are — \(K_t\) approaches 1, and the
-    update step moves the estimate almost all the way to what the new data
-    implies. If \(R\) is huge relative to \(P_{t\mid t-1}\) — the observation is
-    mostly noise, and you're already fairly confident — \(K_t\) approaches 0,
-    and the new, noisy data point is nearly ignored. Between those extremes,
-    the filter finds the exact proportional blend, recomputed fresh at every
-    single step, because \(P_{t\mid t-1}\) itself changes every step (it grows
-    during predict, shrinks during update). This is precisely why a Kalman
-    filter is not just "an exponential moving average with a fancy name": an
-    EMA uses one fixed smoothing constant chosen in advance; the Kalman gain is
-    <em>derived</em>, and adapts on its own as the filter's confidence changes.
+    The gain compares the uncertainty in your <em>prediction</em> with the <em>total</em> uncertainty, prediction plus noise. Take \(H_t=1\). If \(R\) is tiny next to \(P_{t\mid t-1}\), the gain is near 1 and you move almost all the way to the reading. If \(R\) is huge, the gain is near 0 and you nearly ignore it. An exponential moving average uses one fixed weight picked in advance. The Kalman gain is worked out fresh at each step.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>The Kalman gain answers one question every time new information arrives: "how much should this new clue actually change my mind?" If you were pretty unsure already and the new clue is reliable, believe it a lot. If you were already confident and the new clue is shaky, barely budge. It's the same instinct a good detective uses when weighing a fresh tip against everything already known — just turned into an exact formula instead of a gut feeling.</p>
+    <p>
+    A detective weighs each new tip. If they were unsure and the tip is reliable, they believe it a lot. If they were already confident and the tip is shaky, they barely budge. The gain turns that instinct into a formula.
+  </p>
   </div>
 
   <p>
-    <strong>This update step is a Bayesian update — not "similar to," identical
-    to.</strong> Recall from the Bayesian Inference lesson: a prior belief plus
-    new evidence combine, via Bayes' theorem, into a posterior belief. Here,
-    the predicted state distribution \(\mathcal{N}(\hat{x}_{t\mid t-1},
-    P_{t\mid t-1})\) — your belief about \(x_t\) <em>before</em> seeing today's
-    data — is exactly the <strong>prior</strong>. The observation model
-    \(y_t \mid x_t \sim \mathcal{N}(H_t x_t, R)\) — how probable the observed
-    \(y_t\) is, for each possible value of the hidden state — is exactly the
-    <strong>likelihood</strong>. And the updated state distribution
-    \(\mathcal{N}(\hat{x}_{t\mid t}, P_{t\mid t})\) is exactly the
-    <strong>posterior</strong>: what you should believe about \(x_t\) once you
-    fold in the new evidence, by Bayes' theorem, precisely as derived in that
-    lesson. The reason the Kalman filter gets to skip the messy integral that
-    Bayes' theorem usually requires (recall \(P(E)\), the marginal likelihood,
-    is often the hard term to compute) is a special mathematical fact: when the
-    prior is Gaussian and the likelihood is Gaussian with a linear relationship
-    to the state, the posterior is <em>exactly</em> Gaussian too, and its mean
-    and variance have the simple closed forms above. This property — Gaussian
-    prior in, Gaussian posterior out, same family — is called
-    <strong>conjugacy</strong>, and it's the entire reason the Kalman filter is
-    a clean formula instead of a numerical simulation. Every predict/update
-    cycle is one full pass of "prior → likelihood → posterior," then that
-    posterior becomes tomorrow's prior — sequential Bayesian updating, exactly
-    as described in that lesson, applied to a state that moves between
-    updates.
+    <strong>The update is a Bayesian update, exactly.</strong> The prediction, \(\mathcal{N}(\hat{x}_{t\mid t-1}, P_{t\mid t-1})\), is the <strong>prior</strong>: your belief before today's data. The observation model, \(y_t \mid x_t \sim \mathcal{N}(H_t x_t, R)\), is the <strong>likelihood</strong>. The updated estimate, \(\mathcal{N}(\hat{x}_{t\mid t}, P_{t\mid t})\), is the <strong>posterior</strong>, and it becomes tomorrow's prior. Bayes' theorem usually needs a hard integral. Here it does not: a Gaussian prior and a Gaussian likelihood, linked linearly, give a Gaussian posterior with the simple formulas above. That property is called <strong>conjugacy</strong>.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Updating a belief with new evidence usually means solving a genuinely hard math problem. But there's a lucky shortcut here: if your starting belief is bell-curve shaped and the new evidence points to it in a straight-line way, the updated belief comes out bell-curve shaped too — no hard math required, just plug numbers into a simple formula. That lucky shortcut is the entire reason the Kalman filter can run instantly, every single day, forever, instead of needing a slow simulation each time.</p>
-  </div>
 
   <div class="tl-box example">
     <div class="tl-icon-badge purple">🧮</div>
     <div class="tl-box-label">Worked example</div>
     <h3>Tracking a drifting hedge ratio through two updates</h3>
     <p>
-      Suppose you're estimating the true hedge ratio \(x_t\) between two
-      related instruments — how many units of asset A you'd need to hedge one
-      unit of asset B. You don't observe this ratio directly; each day you get
-      a noisy read on it (e.g. from that day's realized price moves). Set up
-      the filter with these chosen inputs:
-    </p>
+    You want the true hedge ratio \(x_t\) between two instruments: how many units of A hedge one unit of B. Each day gives you one noisy read on it.
+  </p>
     <p>
-      Initial estimate \(\hat{x}_{0\mid 0} = 1.20\), initial uncertainty
-      \(P_{0\mid 0} = 0.0400\) (a standard deviation of 0.20 — deliberately wide,
-      since you're not yet confident). Process variance \(Q = 0.0009\) (std dev
-      0.03 — you believe the true ratio drifts only slightly per day). Observation
-      variance \(R = 0.0100\) (std dev 0.10 — a single day's observed ratio is
-      fairly noisy). For simplicity take \(H_t = 1\) (the observation is a direct,
-      if noisy, read on the ratio itself).
-    </p>
+    Start with an estimate \(\hat{x}_{0\mid 0} = 1.20\) and uncertainty \(P_{0\mid 0} = 0.0400\). That is a standard deviation of 0.20, wide on purpose. Take \(Q = 0.0009\) (standard deviation 0.03, a slow drift) and \(R = 0.0100\) (standard deviation 0.10, a fairly noisy reading). To keep it simple, \(H_t = 1\): the reading is a direct, noisy look at the ratio.
+  </p>
     <p><strong>Day 1: observation \(y_1 = 1.35\).</strong></p>
     <p><em>Predict:</em></p>
     <div class="tl-math">\[ \hat{x}_{1\mid 0} = 1.20 \qquad P_{1\mid 0} = 0.0400 + 0.0009 = 0.0409 \]</div>
-    <div class="tl-eq-break">
-      <div class="tl-eq-chip c1"><code>x̂_1|0 = 1.20</code><span>predicted estimate — unchanged from the initial 1.20</span></div>
-      <div class="tl-eq-chip c2"><code>P_1|0 = 0.0409</code><span>predicted uncertainty — 0.0400 inflated by Q=0.0009</span></div>
-    </div>
+    
     <p><em>Update:</em></p>
     <div class="tl-math">\[ e_1 = 1.35 - 1.20 = 0.15 \qquad S_1 = 0.0409 + 0.0100 = 0.0509 \]</div>
-    <div class="tl-eq-break">
-      <div class="tl-eq-chip c3"><code>e_1 = 0.15</code><span>Day 1's surprise — observed 1.35 minus predicted 1.20</span></div>
-      <div class="tl-eq-chip c4"><code>S_1 = 0.0509</code><span>total innovation variance — prediction uncertainty plus R</span></div>
-    </div>
+    
     <div class="tl-math">\[ K_1 = \frac{0.0409}{0.0509} \approx 0.804 \]</div>
-    <div class="tl-eq-break">
-      <div class="tl-eq-chip c1"><code>K_1 ≈ 0.804</code><span>Day 1's gain — large, since prior uncertainty (0.0409) still exceeds R (0.0100)</span></div>
-    </div>
+    
     <div class="tl-math">\[ \hat{x}_{1\mid 1} = 1.20 + 0.804 \times 0.15 \approx 1.321 \qquad P_{1\mid 1} = (1-0.804)\times 0.0409 \approx 0.0080 \]</div>
-    <div class="tl-eq-break">
-      <div class="tl-eq-chip c2"><code>x̂_1|1 ≈ 1.321</code><span>Day 1's posterior estimate — the updated hedge-ratio read</span></div>
-      <div class="tl-eq-chip c3"><code>P_1|1 ≈ 0.0080</code><span>Day 1's posterior uncertainty — shrunk after the observation</span></div>
-    </div>
+    
     <p>
-      Notice the gain is large — 0.804 — because the prior uncertainty
-      (\(P_{1\mid 0}=0.0409\)) was still larger than the observation noise
-      (\(R=0.0100\)); this early in the tracking process, the filter isn't very
-      confident yet, so it leans heavily on the new data. The updated estimate,
-      1.321, sits 80% of the way from the old estimate (1.20) toward the new
-      observation (1.35) — arithmetically exactly \(1.20 + 0.804(1.35-1.20)\).
-    </p>
+    The gain is large because the prediction's uncertainty (0.0409) is bigger than the reading's noise (0.0100). So the estimate moves 80% of the way from 1.20 to 1.35.
+  </p>
     <p><strong>Day 2: observation \(y_2 = 1.30\).</strong></p>
-    <p><em>Predict</em> (carry forward Day 1's posterior as today's prior):</p>
+    <p>
+    <em>Predict</em> (Day 1's result is today's starting point):
+  </p>
     <div class="tl-math">\[ \hat{x}_{2\mid 1} = 1.321 \qquad P_{2\mid 1} = 0.0080 + 0.0009 = 0.0089 \]</div>
-    <div class="tl-eq-break">
-      <div class="tl-eq-chip c4"><code>x̂_2|1 = 1.321</code><span>today's prior — carried forward from Day 1's posterior</span></div>
-    </div>
+    
     <p><em>Update:</em></p>
     <div class="tl-math">\[ e_2 = 1.30 - 1.321 = -0.021 \qquad S_2 = 0.0089 + 0.0100 = 0.0189 \]</div>
     <div class="tl-math">\[ K_2 = \frac{0.0089}{0.0189} \approx 0.471 \]</div>
-    <div class="tl-eq-break">
-      <div class="tl-eq-chip c1"><code>K_2 ≈ 0.471</code><span>Day 2's gain — smaller than Day 1's because P shrank after the first update</span></div>
-    </div>
+    
     <div class="tl-math">\[ \hat{x}_{2\mid 2} = 1.321 + 0.471\times(-0.021) \approx 1.311 \qquad P_{2\mid 2} = (1-0.471)\times 0.0089 \approx 0.0047 \]</div>
-    <div class="tl-eq-break">
-      <div class="tl-eq-chip c2"><code>x̂_2|2 ≈ 1.311</code><span>Day 2's posterior estimate</span></div>
-      <div class="tl-eq-chip c3"><code>P_2|2 ≈ 0.0047</code><span>Day 2's posterior uncertainty — still shrinking</span></div>
-    </div>
+    
     <p>
-      The gain dropped from 0.804 to 0.471 in a single step, with no manual
-      adjustment — it fell purely because \(P\) shrank after Day 1's update, so
-      the prior is now more trustworthy relative to a single noisy observation.
-      Keep running this recursion and the gain keeps settling, approaching a
-      <strong>steady-state value</strong> governed entirely by the ratio
-      \(Q/R\) (here \(Q/R = 0.09\), a small ratio, so the steady-state gain
-      settles low — the filter trusts its running estimate much more than any
-      single new reading, once it has enough history behind it). That
-      steady-state gain is the filter's <em>implicit, self-chosen "effective
-      window length"</em> — nobody set an \(N\)-day lookback anywhere; it fell
-      out of two variance inputs.
-    </p>
+    The gain fell from 0.804 to 0.471 on its own, because Day 1's reading shrank \(P\). Keep going and it settles at a <strong>steady state</strong> set only by \(Q/R\). Here \(Q/R = 0.09\) is small, so the gain settles low and the filter trusts its history more than any one reading. This works like a window length, but nobody chose an \(N\)-day window.
+  </p>
   </div>
 
   <!-- WB:kalman:START -->
@@ -556,13 +356,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>Run one predict/update step, live</h3>
     <p>
-      Starts on Day 1 of the worked example above: prior estimate
-      \(\hat{x}_{0\mid0}=1.20\), prior uncertainty \(P_{0\mid0}=0.0400\),
-      process variance \(Q=0.0009\), observation variance \(R=0.0100\),
-      observation \(y_1=1.35\) (with \(H_t=1\) fixed, as in the worked
-      example). Edit any field and the predict step, the gain, and the
-      update step all recalculate instantly.
-    </p>
+    Starts on Day 1 of the worked example: \(\hat{x}_{0\mid0}=1.20\), \(P_{0\mid0}=0.0400\), \(Q=0.0009\), \(R=0.0100\), \(y_1=1.35\), with \(H_t=1\) fixed. Change any field to see the prediction, the gain and the update.
+  </p>
     <div class="tl-predict" data-answer="0.506" data-tol="0.03" data-unit="">
       <div class="tl-predict-q"><strong>Predict first.</strong> On Day 1 the gain is 0.804. Suppose the readings were four times noisier: observation variance \(R = 0.0400\) instead of 0.0100, everything else unchanged. What would Day 1's gain be? Lock in a guess, then type 0.04 into the observation-variance field below to check it.</div>
       <div class="tl-predict-reveal"><p><strong>About 0.506.</strong> The prediction's uncertainty is still \(0.0400 + 0.0009 = 0.0409\), so \(K_1 = 0.0409 / (0.0409 + 0.0400) \approx 0.506\). The estimate now moves only about half way, to about 1.276 instead of 1.321. Noisier readings, smaller gain. Now try \(R = 0.0010\) and watch the gain jump towards 1.</p></div>
@@ -665,68 +460,20 @@
       <span><i style="background:var(--blue);opacity:.15"></i>Uncertainty band</span>
     </div>
     <div class="tl-chart-caption">
-      Each new noisy observation (grey dots) nudges the filtered estimate (blue
-      line) toward it — by an amount set at that step by the Kalman gain, exactly
-      as the update equation \(\hat{x}_{t\mid t} = \hat{x}_{t\mid t-1} + K_t
-      e_t\) describes. The shaded band is the estimate's uncertainty
-      \(P_{t\mid t}\): wide on the left, when few observations have accumulated,
-      and visibly narrower on the right, as the predict/update recursion keeps
-      folding in evidence and the filter grows more confident in its running
-      estimate. Drag the slider above to see the trade-off directly: it
-      re-runs the same blend recursion, \(\hat{x}_t = (1-K)\hat{x}_{t-1} + K
-      y_t\), over the fixed noisy observations with a chosen gain \(K\) instead
-      of the derived per-step Kalman gain.
-    </div>
+    Each noisy observation (grey dots) pulls the filtered estimate (blue line) part of the way towards it. The shaded band is the uncertainty \(P_{t\mid t}\): wide on the left, narrower on the right as evidence builds up. The slider uses one fixed gain \(K\) instead of the calculated one, \(\hat{x}_t = (1-K)\hat{x}_{t-1} + K y_t\), so you can see the trade-off between smooth and fast.
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-    The Kalman filter was developed by Rudolf Kálmán in 1960 for control and
-    guidance engineering, and its first famous application was tracking a
-    genuinely moving physical object under noisy sensors — it became the
-    on-board navigation algorithm for the Apollo program's guidance computer,
-    fusing noisy inertial-sensor readings into a reliable real-time estimate of
-    the spacecraft's position and velocity. That "fuse a noisy stream of
-    readings into a smooth estimate of a hidden, moving quantity" problem shows
-    up everywhere control theory and estimation touch: GPS receivers, robotics
-    and self-driving vehicle localization (often paired with radar/lidar in a
-    broader sensor-fusion stack), and any tracking problem where you get
-    periodic noisy measurements of something that moves continuously in
-    between them.
+    Rudolf Kálmán developed the filter in 1960 for control and guidance engineering. Its first famous job was navigation for the Apollo program, turning noisy sensor readings into a reliable estimate of the spacecraft's position and velocity. GPS receivers, robots and self-driving vehicles use the same idea.
   </p>
   <p>
-    In quantitative finance specifically, the dominant use case is exactly the
-    one this lesson builds: <strong>time-varying parameter estimation</strong>
-    — treating a coefficient that's conventionally estimated by static OLS
-    regression (a hedge ratio, a market beta, a factor loading, a
-    cointegrating relationship's slope) as a hidden state that drifts, and
-    letting the Kalman filter track it online instead of re-running a
-    fixed-window regression. This is the standard alternative to rolling-window
-    OLS in statistical arbitrage and pairs trading — Ernest Chan's
-    practitioner literature (cited below) documents this directly: track the
-    hedge ratio between two cointegrated instruments with a Kalman filter
-    instead of a rolling regression, because the filter reacts smoothly to
-    genuine drift instead of exhibiting the "equal weight inside the window,
-    zero weight outside it" discontinuity described at the top of this lesson.
-    The same idea extends to tracking a time-varying beta of a security to a
-    factor or index, a time-varying volatility level (in more elaborate
-    state-space formulations), or the parameters of a broader dynamic linear
-    model in macro-econometrics, where "time-varying parameter regression" is
-    a standard, named technique built on exactly this recursion.
+    In quantitative finance the main use is <strong>time-varying parameter estimation</strong>: a hedge ratio, a beta or a factor loading is treated as a hidden number that drifts. It is the standard alternative to rolling regression in pairs trading. Ernest Chan's book (cited below) tracks the hedge ratio between two cointegrated instruments this way. It reacts smoothly to drift and avoids the jumps caused by a window's edge.
   </p>
   <p>
-    It's worth being precise about the boundary of the plain (linear-Gaussian)
-    Kalman filter covered here: it is the mathematically <em>optimal</em>
-    estimator only when the state truly follows a linear equation and both
-    noise sources are genuinely Gaussian. When the relationship between state
-    and observation is nonlinear, practitioners reach for extensions —
-    the Extended Kalman Filter (EKF, which linearizes locally at each step) or
-    the Unscented Kalman Filter (UKF, which propagates a small set of
-    representative points through the true nonlinear function instead of
-    linearizing). Those are out of scope here, but worth knowing by name, since
-    "Kalman filter" in a job posting or a paper often silently means one of
-    these variants.
+    The plain filter is the <em>optimal</em> estimator only if the equations are linear and the noise is Gaussian. For nonlinear relationships, people use the Extended Kalman Filter (EKF), which draws a straight-line approximation at each step, or the Unscented Kalman Filter (UKF), which pushes a few sample points through the true curve. A paper that says "Kalman filter" may mean one of these.
   </p>
 
   <div class="tl-box pitfall">
@@ -734,62 +481,20 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where "adaptive" quietly stops meaning "principled"</h3>
     <p>
-      <strong>Treating \(Q\) and \(R\) as free parameters to grid-search until
-      the backtest looks good.</strong> This is the single most important
-      pitfall to internalize. The whole appeal of the Kalman filter is that it
-      replaces an arbitrary choice (window length \(N\)) with a principled
-      recursion — but \(Q\) and \(R\) are themselves chosen inputs, and if
-      they're tuned by scanning for whichever pair produces the best in-sample
-      equity curve, you have not escaped overfitting, you have relocated it
-      into a less legible parameterization. A window length of 60 days is at
-      least an honest, auditable knob; a \((Q, R)\) pair optimized post hoc is
-      the same overfitting risk wearing a more sophisticated disguise.
-    </p>
+    <strong>Searching for the \(Q\) and \(R\) that make the backtest look best.</strong> This is the biggest trap. The filter replaces a window length with \(Q\) and \(R\), but those are still inputs you choose. Tuning them to the equity curve is ordinary overfitting, and harder to spot. A 60-day window is at least easy to question.
+  </p>
     <p>
-      <strong>Confusing "adaptive" with "reactive to noise."</strong> If \(Q\)
-      is set too large relative to \(R\), the steady-state Kalman gain
-      approaches 1 and the filter starts tracking each new noisy observation
-      almost exactly — which defeats the entire purpose of estimating a stable
-      underlying relationship in the first place. An estimate that whipsaws
-      with every noisy print is not "more adaptive," it is simply under-damped.
-    </p>
+    <strong>Confusing "adaptive" with "reacts to noise".</strong> If \(Q\) is too large relative to \(R\), the gain settles near 1 and the filter copies each new reading. That defeats the purpose of estimating a stable relationship.
+  </p>
     <p>
-      <strong>A Kalman-filtered beta is not the same object as a rolling-window
-      OLS beta, even though casual language calls both "adaptive."</strong> A
-      rolling window gives every point inside it identical weight and every
-      point outside it exactly zero weight — a sharp cutoff you chose directly
-      as an \(N\)-day parameter. The Kalman filter instead discounts old
-      information through the recursive predict/update cycle, and its
-      "effective memory" is not a parameter you set directly at all — it
-      emerges from the \(Q/R\) ratio, and (as the worked example shows) it can
-      even change step to step depending on how confident the filter currently
-      is. Don't assume the two methods will produce visually similar output on
-      the same data; they can diverge meaningfully, especially right after a
-      genuine regime break.
-    </p>
+    <strong>Treating it as a rolling-window beta.</strong> A window has a sharp cutoff that you chose. The filter lets old information fade, and how fast depends on \(Q/R\) and on how confident it is now. The two can differ a lot, especially just after a regime break.
+  </p>
     <p>
-      <strong>The state equation \(x_t = x_{t-1} + w_t\) is a modeling
-      assumption, not an observed fact.</strong> A pure random walk assumes the
-      true relationship has no tendency to revert toward any particular
-      structural value and no deterministic trend — it can wander arbitrarily
-      far given enough time. If the quantity you're tracking is plausibly
-      mean-reverting instead (a cointegrating relationship's slope arguably has
-      more structure than an unconstrained random walk), a different state
-      equation — closer to the Ornstein-Uhlenbeck mean-reverting form from this
-      series' prerequisite lesson — may be the more honest specification, and
-      that choice needs to be tested, not assumed by default because it's the
-      textbook example.
-    </p>
+    <strong>Forgetting that \(x_t = x_{t-1} + w_t\) is an assumption.</strong> A random walk has no trend and no pull back to a normal level. If your ratio is plausibly mean-reverting, an Ornstein-Uhlenbeck-style state equation may fit better. Test that choice; don't assume it.
+  </p>
     <p>
-      <strong>The linear-Gaussian assumption can be wrong in ways that matter.</strong>
-      The closed-form recursion here is exactly optimal only if the process and
-      observation noise are truly Gaussian. Real financial return series
-      routinely show fat left tails<!-- DESK:START --> (this project's own working discipline
-      calls for reporting skew/kurtosis and tail-risk stats precisely because
-      Sharpe alone hides that)<!-- DESK:END --> — a standard Kalman filter run on such data is still a
-      reasonable linear estimator, but it is no longer provably optimal, and
-      its uncertainty estimates (\(P_{t\mid t}\)) can understate real tail risk.
-    </p>
+    <strong>Trusting the uncertainty in fat-tailed markets.</strong> Real return series often have fat left tails<!-- DESK:START --> (this project's own working discipline calls for reporting skew/kurtosis and tail-risk stats precisely because Sharpe alone hides that)<!-- DESK:END -->. The filter is still a reasonable linear estimator, but it is no longer provably optimal, and \(P_{t\mid t}\) can understate the real tail risk.
+  </p>
   </div>
 
   <div class="tl-drill">
@@ -808,13 +513,27 @@
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>It's just predict, then update.</strong> Carry the estimate forward and inflate its uncertainty by \(Q\) (predict); blend in the new observation by the gain \(K_t\), then shrink the uncertainty (update). Run that recursion once per new data point, forever.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The gain is derived, not chosen.</strong> \(K_t = P_{t\mid t-1}H_t / S_t\) is a ratio of prediction uncertainty to total uncertainty — it isn't a fixed smoothing constant picked in advance, the way an EMA's is.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The update step is exact Bayesian updating.</strong> Predicted state = prior, observation model = likelihood, updated state = posterior — and because both are Gaussian and linearly related (conjugacy), the posterior comes out Gaussian too, with a closed form instead of a numerical integral.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The gain settles toward a \(Q/R\) steady state.</strong> The worked example's gain fell from 0.804 (Day 1) to 0.471 (Day 2) with no parameter touched — purely because \(P\) shrank. Keep iterating and it approaches a steady state set entirely by \(Q/R\), which is the filter's self-chosen "effective window length."</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Grid-searching \(Q\) and \(R\) against backtest performance is overfitting in disguise.</strong> It relocates the same window-length-tuning risk into a less legible, more sophisticated-looking parameterization — it does not remove it.</span></div>
-    <!-- DESK:START --><div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Not built for hedge ratios, not validated in this repo.</strong> Tracking a drifting hedge ratio or lead-lag coefficient is a genuine candidate (the repo's only Kalman code is a 5-minute price filter in the macro compass, a different use), not a claim of improvement — any real use needs to beat the incumbent on true OOS performance first (Lego Principle 5).</span></div><!-- DESK:END -->
-    <div class="tl-takeaway blue"><span class="tl-takeaway-icon">ℹ</span><span><strong>On a desk it replaces the rolling-window hedge ratio.</strong> Pairs and relative-value traders use it to track a drifting beta with a stated uncertainty; rates desks use the same recursion to read level, slope and curvature off noisy yields (Diebold, Rudebusch &amp; Aruoba, 2006).</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Predict, then update.</strong> Carry the estimate forward and widen its uncertainty by \(Q\). Then blend in the new reading by the gain \(K_t\) and shrink the uncertainty.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>The gain is calculated, not chosen.</strong> \(K_t = P_{t\mid t-1}H_t / S_t\) compares prediction uncertainty with total uncertainty.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>The update is exact Bayesian updating.</strong> Prediction = prior, observation model = likelihood, updated estimate = posterior.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>The gain settles at a level set by \(Q/R\).</strong> In the example it fell from 0.804 to 0.471 with no parameter changed.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Tuning \(Q\) and \(R\) to a backtest is overfitting in disguise.</strong> The risk has moved, not gone.</span>
+  </div>
+    <!-- DESK:START --><div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Not built for hedge ratios, not validated in this repo.</strong> The repo's only Kalman code is a 5-minute price filter in the macro compass. Any new use must beat the incumbent out of sample first (Lego Principle 5).</span>
+  </div><!-- DESK:END -->
+    <div class="tl-takeaway blue">
+    <span class="tl-takeaway-icon">ℹ</span><span><strong>On a desk it replaces the rolling-window hedge ratio.</strong> Rates desks use the same steps to read level, slope and curvature off noisy yields.</span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 05</span></div>
@@ -822,99 +541,58 @@
   <details class="tl-quiz">
     <summary>Q1. What happens to the Kalman gain \(K_t\) if the observation noise \(R\) is huge relative to the process noise \(Q\)?</summary>
     <div class="tl-answer">
-      \(K_t\) approaches 0. A large \(R\) means each new observation is mostly
-      noise and shouldn't be trusted much; a small \(Q\) means the underlying
-      state barely drifts, so the existing estimate stays reliable across
-      steps. With \(K_t \approx 0\), the update step barely moves the estimate
-      toward the new observation — the filter effectively keeps carrying
-      forward its prior belief and treats fresh, noisy readings as close to
-      uninformative.
-    </div>
+    \(K_t\) approaches 0. A large \(R\) means each reading is mostly noise. A small \(Q\) means the hidden number barely drifts, so the old estimate stays good. The filter carries its estimate forward and nearly ignores each new reading.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. What happens to the Kalman gain if \(Q\) is huge relative to \(R\)?</summary>
     <div class="tl-answer">
-      \(K_t\) approaches 1. A large \(Q\) means the true state is believed to
-      move a lot between observations, so any prior estimate goes stale fast;
-      a small \(R\) means each new observation is quite trustworthy. With
-      \(K_t \approx 1\), the updated estimate moves almost all the way to the
-      new observation each step — the filter essentially tracks the raw
-      observations directly, discounting its own accumulated history.
-    </div>
+    \(K_t\) approaches 1. A large \(Q\) means the hidden number moves a lot, so old estimates go stale quickly. A small \(R\) means each reading is trustworthy. The estimate moves almost all the way to the new reading each time.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. Why is a Kalman-filtered beta not the same as a rolling-window OLS beta, even though both are called "adaptive"?</summary>
     <div class="tl-answer">
-      A rolling-window OLS beta weights every observation inside a fixed
-      \(N\)-day window identically and every observation outside it exactly
-      zero — a hard cutoff, chosen directly as the parameter \(N\). A
-      Kalman-filtered beta instead discounts older information gradually
-      through the recursive predict step (which inflates uncertainty by \(Q\)
-      every step) and the update step (whose gain depends on current
-      confidence). Its effective "memory" is not a chosen window length at
-      all — it emerges from the ratio \(Q/R\) and can even change over time as
-      the filter's own uncertainty \(P\) evolves, as shown in the worked
-      example where the gain dropped from 0.804 to 0.471 across two steps with
-      no parameter changed.
-    </div>
+    A rolling window gives equal weight to the last \(N\) days and zero to everything before, and you choose \(N\). The filter lets old information fade gradually. How fast depends on \(Q/R\) and on its current uncertainty \(P\), so it can change from step to step. In the worked example the gain fell from 0.804 to 0.471 with no parameter changed.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. What is actually being assumed by the state equation \(x_t = x_{t-1} + w_t\)?</summary>
     <div class="tl-answer">
-      It assumes the hidden state follows a random walk: no deterministic
-      trend (no term pulling it consistently up or down over time) and no
-      mean reversion (nothing pulling it back toward a structural "home"
-      value) — just an unbiased random nudge of typical size \(\sqrt{Q}\)
-      each step. This is a real modeling choice, not a neutral default. If the
-      true quantity being tracked is plausibly mean-reverting instead (as a
-      cointegrating slope might be), a random-walk state equation is
-      mis-specified and a different formulation, closer to an
-      Ornstein-Uhlenbeck process, may fit better — that needs to be tested,
-      not assumed.
-    </div>
+    That the hidden number follows a random walk. It has no trend and nothing pulling it back to a normal level, only a random nudge of typical size \(\sqrt{Q}\) each step. If the true number is mean-reverting, as a cointegrating slope might be, an Ornstein-Uhlenbeck-style equation may fit better. That needs testing.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. In what precise sense is the Kalman update step "Bayesian updating"?</summary>
     <div class="tl-answer">
-      The predicted state distribution \(\mathcal{N}(\hat{x}_{t\mid t-1},
-      P_{t\mid t-1})\), computed in the predict step before seeing today's
-      data, is the prior. The observation model \(y_t \mid x_t \sim
-      \mathcal{N}(H_t x_t, R)\) — how likely the observed \(y_t\) is for each
-      possible hidden state value — is the likelihood. The updated
-      distribution \(\mathcal{N}(\hat{x}_{t\mid t}, P_{t\mid t})\) is the
-      posterior, obtained by combining prior and likelihood exactly as Bayes'
-      theorem prescribes. Because both the prior and the likelihood are
-      Gaussian and linearly related, the posterior comes out exactly Gaussian
-      too (conjugacy), which is why the update has a simple closed-form
-      formula instead of requiring the numerical integration general Bayesian
-      updating often needs.
-    </div>
+    The prediction \(\mathcal{N}(\hat{x}_{t\mid t-1}, P_{t\mid t-1})\) is the prior. The observation model \(y_t \mid x_t \sim \mathcal{N}(H_t x_t, R)\) is the likelihood. The updated \(\mathcal{N}(\hat{x}_{t\mid t}, P_{t\mid t})\) is the posterior that Bayes' theorem gives. Because both inputs are Gaussian and linearly related, the posterior is exactly Gaussian too (conjugacy), so a short formula replaces the usual integral.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q6. Why does choosing \(Q\) and \(R\) by grid-searching against backtest performance reintroduce the exact overfitting risk that "going adaptive" was supposed to avoid?</summary>
     <div class="tl-answer">
-      The appeal of the Kalman filter over a rolling-window regression is that
-      it replaces an arbitrary chosen parameter (the window length \(N\)) with
-      a principled recursion. But \(Q\) and \(R\) are themselves chosen inputs
-      that fully determine the filter's behavior (via the steady-state gain).
-      Tuning them by scanning for whichever pair produces the best in-sample
-      result is functionally identical to tuning \(N\) by scanning for the
-      best-looking window — the overfitting risk hasn't been removed, it has
-      just moved into a parameterization that looks more sophisticated and is
-      therefore easier to mistake for something principled. Any such choice<!-- DESK:START -->
-      (per this repo's Lego Principle)<!-- DESK:END --> still needs genuine out-of-sample
-      validation before being trusted.
-    </div>
+    The filter's appeal is that it removes an arbitrary choice, the window length \(N\). But \(Q\) and \(R\) are also chosen, and they set how the filter behaves. Picking the pair with the best in-sample result is the same as picking the best-looking window. It only looks more principled. Any choice<!-- DESK:START --> (per this repo's Lego Principle)<!-- DESK:END --> still needs out-of-sample validation.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Rudolf E. Kálmán, <em>"A New Approach to Linear Filtering and Prediction Problems,"</em> Journal of Basic Engineering, 1960 — the original paper deriving the recursion covered in this lesson.</li>
-    <li>Greg Welch &amp; Gary Bishop, <em>"An Introduction to the Kalman Filter,"</em> UNC Chapel Hill Technical Report TR 95-041 (updated periodically) — a widely used, accessible tutorial derivation, closer in spirit and notation to this lesson than the original 1960 paper.</li>
-    <li>NASA / Apollo program guidance-computer history (e.g. Stanley F. Schmidt's account of adapting Kálmán's work for the Apollo mission) — the classic real-world proving ground for the filter, fusing noisy inertial navigation data for spacecraft position estimation.</li>
-    <li>Ernest P. Chan, <em>Algorithmic Trading: Winning Strategies and Their Rationale</em>, Wiley, 2013 — an accessible, practitioner-facing chapter applying the Kalman filter to online hedge-ratio estimation for pairs trading, the direct finance analog of the worked example above.</li>
-    <li>Robert H. Shumway &amp; David S. Stoffer, <em>Time Series Analysis and Its Applications: With R Examples</em>, Springer — the rigorous state-space and dynamic linear model treatment, including multivariate generalizations beyond the scalar case covered here.</li>
+    <li>
+    Rudolf E. Kálmán, <em>"A New Approach to Linear Filtering and Prediction Problems,"</em> Journal of Basic Engineering, 1960: the original paper.
+  </li>
+    <li>
+    Greg Welch &amp; Gary Bishop, <em>"An Introduction to the Kalman Filter,"</em> UNC Chapel Hill Technical Report TR 95-041 (updated periodically): an accessible tutorial with similar notation to this lesson.
+  </li>
+    <li>
+    NASA / Apollo program guidance-computer history (e.g. Stanley F. Schmidt's account of adapting Kálmán's work for the Apollo mission): the filter's classic real-world test.
+  </li>
+    <li>
+    Ernest P. Chan, <em>Algorithmic Trading: Winning Strategies and Their Rationale</em>, Wiley, 2013: the filter applied to hedge ratios in pairs trading.
+  </li>
+    <li>
+    Robert H. Shumway &amp; David S. Stoffer, <em>Time Series Analysis and Its Applications: With R Examples</em>, Springer: the rigorous treatment, including more than one hidden number.
+  </li>
   </ul>
   </details>
 

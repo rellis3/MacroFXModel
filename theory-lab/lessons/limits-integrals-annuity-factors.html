@@ -17,10 +17,12 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Deeper Foundations · Lesson 5 of 5</div>
   <h1 class="tl-title">Limits, Integrals &amp; Annuity Factors</h1>
-  <p class="tl-dek">The limit hiding underneath every derivative and integral, formalized properly and then aimed squarely at fixed income: duration as a derivative of bond price, continuous discounting as an integral, and the annuity factor derived from a finite geometric series through to its perpetuity and continuous-compounding limits.</p>
+  <p class="tl-dek">
+    Limits sit underneath every derivative and integral. This lesson explains them, then uses them on bonds: duration is a derivative, continuous discounting is an integral, and the annuity factor is a sum you can shrink to one short formula.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT<!-- DESK:START --> — not built or tested in this repo<!-- DESK:END --></span>
-    <span>~26 min read</span>
+    <span>~19 min read</span>
     <span>Prereqs: Calculus for Finance (Deeper Foundations 2)</span>
   </div>
 
@@ -39,13 +41,25 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>A <strong>limit</strong> formalizes "getting arbitrarily close without needing to actually arrive": \(\lim_{x\to a} f(x) = L\) — the machinery underneath every derivative and integral used anywhere in this curriculum.</li>
-      <li>The <strong>derivative</strong> (already built in Calculus for Finance as \(f'(x)=\lim_{h\to0}[f(x+h)-f(x)]/h\)) gets only a brief recap here — this lesson's real contribution is pushing it further, straight into <strong>duration</strong>: \(D_{mod} = -\frac{1}{P}\frac{dP}{dy}\), literally the derivative of bond price with respect to yield.</li>
-      <li>The <strong>integral</strong> as a limit of a Riemann sum turns the familiar discrete present-value sum into its continuous-time twin, \(PV=\int_0^T CF(t)e^{-rt}\,dt\) — the same accumulation idea, applied to a continuum of cash flows instead of discrete coupon dates.</li>
-      <li>The <strong>annuity factor</strong> is derived properly from scratch: starting at the finite geometric series \(A(n,y)=\sum_{t=1}^n(1+y)^{-t}\), multiplying by \((1+y)\), subtracting, and solving gives the closed form \(A(n,y)=\frac{1-(1+y)^{-n}}{y}\) — algebra, not an assertion.</li>
-      <li>Two limits sit inside that one formula: letting \(n\to\infty\) gives the perpetuity value \(A\to1/y\); letting the compounding frequency \(m\to\infty\) within a period recovers continuous compounding and connects the annuity factor directly to \(e^{-rt}\).</li>
-      <li>Duration, DV01, and the instantaneous forward rate \(f(t)=\frac{d}{dt}[t\cdot r(t)]\) are all, without exception, a derivative or a limit wearing a trading-desk name — not a separate piece of fixed-income folklore.</li>
-      <li><strong>How it reached trading:</strong> de Witt priced Dutch annuities as sums of discounted payments in 1671, and the same annuity factor now sets par swap rates, swap PV01s and level mortgage payments.</li>
+      <li>
+    A <strong>limit</strong> is the value you can get as close to as you like, without having to arrive: \(\lim_{x\to a} f(x) = L\).
+  </li>
+      <li>
+    <strong>Duration is a derivative.</strong> \(D_{mod} = -\frac{1}{P}\frac{dP}{dy}\) says how fast a bond's price changes with its yield. DV01 is built on it, and the forward rate \(f(t)=\frac{d}{dt}[t\cdot r(t)]\) is a derivative too.
+  </li>
+      <li>
+    <strong>Continuous discounting is an integral.</strong> \(PV=\int_0^T CF(t)e^{-rt}\,dt\) is the usual present-value sum with payments arriving all the time instead of on set dates.
+  </li>
+      <li>
+    <strong>The annuity factor</strong> is what $1 a period is worth today. The sum \(A(n,y)=\sum_{t=1}^n(1+y)^{-t}\) shrinks to \(A(n,y)=\frac{1-(1+y)^{-n}}{y}\).
+  </li>
+      <li>
+    Let \(n\to\infty\) and it becomes \(1/y\), the value of payments that never stop. Let the compounding frequency \(m\to\infty\) and you get continuous compounding, \(e^{-rt}\).
+  </li>
+      
+      <li>
+    <strong>How it reached trading:</strong> de Witt priced Dutch annuities this way in 1671. The same factor now sets par swap rates, swap PV01s and mortgage payments.
+  </li>
     </ul>
   </div>
 
@@ -103,52 +117,40 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    Every fixed-income formula in this curriculum — duration, convexity, DV01,
-    the annuity factor itself, and forward-rate extraction from a yield curve —
-    is a limit, a derivative, or an integral wearing a trading-desk name.
-    <a href="bond-pricing-ytm.html">Bond Pricing &amp; Yield to Maturity</a>
-    builds the pricing formula this lesson differentiates.
-    <a href="swap-curves-ois.html">Swap Curves &amp; OIS Discounting</a>
-    already uses the term "annuity factor" for a swap's fixed-leg PV01 basis
-    without deriving where it comes from — this lesson is that derivation,
-    worked from first principles instead of taken on faith.
-    <a href="nelson-siegel-svensson.html">Curve Fitting: Nelson-Siegel &amp;
-    Svensson</a> and
-    <a href="short-rate-models-vasicek-cir-hull-white.html">Short-Rate
-    Models: Vasicek, CIR &amp; Hull-White</a> both quietly lean on the
-    forward-rate-as-derivative relationship this lesson makes explicit near
-    the end.
+    Duration, DV01, the annuity factor and forward rates all come from a limit, a derivative or an integral. <a href="bond-pricing-ytm.html">Bond Pricing &amp; Yield to Maturity</a> gives the price formula we differentiate here. <a href="swap-curves-ois.html">Swap Curves &amp; OIS Discounting</a> uses the annuity factor without deriving it; this lesson does. <a href="nelson-siegel-svensson.html">Curve Fitting: Nelson-Siegel &amp; Svensson</a> and <a href="short-rate-models-vasicek-cir-hull-white.html">Short-Rate Models: Vasicek, CIR &amp; Hull-White</a> both rely on the forward rate shown near the end.
   </p>
   <p>
-    A practitioner who can only plug numbers into these formulas, without
-    seeing the calculus underneath, will misapply them exactly when it
-    matters most: a large rate move where a linear (first-derivative-only)
-    duration estimate quietly breaks down, an unusual compounding convention
-    that silently changes an annuity factor's exact value, or a curve-fitting
-    edge case where the underlying limit stops being a good approximation of
-    the discrete reality it's standing in for.
+    Knowing where the formulas come from tells you when they fail: after a large move in rates, or when the compounding convention is not the one you assumed.
   </p>
 
   <div class="tl-icard-grid">
     <div class="tl-icard">
       <div class="tl-icon-badge blue">📐</div>
       <h4>Duration = a derivative</h4>
-      <p>Modified duration is exactly \(-\frac{1}{P}\frac{dP}{dy}\) — the bond-pricing formula, differentiated with respect to yield, nothing more exotic.</p>
+      <p>
+    Modified duration is \(-\frac{1}{P}\frac{dP}{dy}\): the bond-price formula, differentiated by yield.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">∫</div>
       <h4>Continuous PV = an integral</h4>
-      <p>\(PV=\int_0^T CF(t)e^{-rt}dt\) is the limit of the ordinary discrete present-value sum as payment dates get infinitesimally close together.</p>
+      <p>
+    \(PV=\int_0^T CF(t)e^{-rt}dt\) is the ordinary present-value sum with payment dates pushed infinitely close together.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">Σ</div>
       <h4>Annuity factor = a geometric series</h4>
-      <p>\(A(n,y)=\frac{1-(1+y)^{-n}}{y}\) falls out of the same multiply-and-subtract trick used to sum any finite geometric series.</p>
+      <p>
+    \(A(n,y)=\frac{1-(1+y)^{-n}}{y}\) comes from multiplying the sum by \(1+y\) and subtracting.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge amber">📈</div>
       <h4>Forward rate = a derivative</h4>
-      <p>\(f(t)=\frac{d}{dt}[t\cdot r(t)]\) — the instantaneous forward rate is literally the derivative of the yield curve's cumulative yield.</p>
+      <p>
+    \(f(t)=\frac{d}{dt}[t\cdot r(t)]\): the forward rate is the slope of time multiplied by yield.
+  </p>
     </div>
   </div>
 
@@ -157,37 +159,26 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>Getting arbitrarily close, without needing to arrive</h3>
     <p>
-      A limit is a genuinely honest, non-hand-wavy idea, even in plain
-      English: it describes what a quantity <em>approaches</em> as some input
-      is pushed arbitrarily close to a target — without that input ever
-      needing to actually reach the target itself. (The fully rigorous
-      version — for any tolerance you name, however small, inputs
-      sufficiently close to the target produce outputs within that tolerance
-      — is the formal "epsilon-delta" definition; it's mentioned here for
-      completeness, not derived, because this is a finance curriculum, not a
-      real-analysis course. Everything below only needs the informal reading.)
-    </p>
+    A limit is what a quantity <em>approaches</em> as an input gets closer and closer to a target. The input never has to reach the target. (The strict version is called the "epsilon-delta" definition: name any tolerance, however small, and inputs close enough to the target give outputs within it. The informal idea is enough here.)
+  </p>
     <p>
-      Two concrete fixed-income pictures use exactly that idea, and both
-      recur constantly for the rest of this lesson. <strong>Duration</strong>
-      is "how fast the bond's price wiggles for a tiny wiggle in yield" — take
-      the average wiggle-per-wiggle over a shrinking gap in yield, and the
-      value that gets approached as the gap shrinks to nothing is the
-      derivative \(dP/dy\). The <strong>annuity factor</strong> is "what a
-      stream of $1-per-period payments is worth today" — built by adding up
-      discount factors one payment at a time, a sum that for an ordinary bond
-      stops after a fixed number of years, but which the perpetuity case
-      pushes to literally infinitely many terms, another limit entirely.
-    </p>
+    Two pictures use it. <strong>Duration</strong> asks how much a bond's price wiggles for a tiny wiggle in yield. Shrink the wiggle towards nothing and the ratio settles on the derivative \(dP/dy\). The <strong>annuity factor</strong> asks what $1 a period is worth today. You add up one discount factor per payment. Let the payments go on forever and the sum closes in on a limit.
+  </p>
   </div>
 
   <div class="tl-origin">
     <div class="tl-origin-label">How it reached trading</div>
     <h3>Pricing a stream of payments in one number</h3>
     <div class="tl-origin-who">Annuity factor · Johan de Witt, 1671 — swap annuity (PV01), standard as the swap market grew from the 1980s</div>
-    <p>Bonds, mortgages and swaps all pay a series of fixed amounts. Discounting each payment separately works but hides the structure; what a trader needs is one factor that converts "this much per period" into a value today, and back again.</p>
-    <p>Johan de Witt valued Dutch government life annuities in 1671 as sums of discounted payments weighted by survival chances, and Halley's 1693 life table put that on firmer data. In the modern rates market the same sum, the annuity factor \(\sum_i \delta_i P(0,t_i)\), sets the par swap rate, measures a swap's sensitivity to its fixed rate (its PV01) and multiplies Black's formula when swaptions are priced. A level-payment mortgage, the form that spread in the US from the 1930s, sets each payment as the principal divided by the annuity factor.</p>
-    <p>The integral version, \(\int_0^T e^{-rt}\,dt\), values continuous cash flows and carry, and the perpetuity limit \(1/r\) is the quick sanity check on any long-dated value.</p>
+    <p>
+    Bonds, mortgages and swaps all pay a series of fixed amounts. A trader wants one number that turns "this much per period" into a value today, and back again.
+  </p>
+    <p>
+    In 1671 Johan de Witt valued Dutch government life annuities as sums of discounted payments, weighted by the chance of survival. Halley's 1693 life table gave this firmer data. In today's rates market the same sum is \(\sum_i \delta_i P(0,t_i)\), where \(\delta_i\) is the length of each period and \(P(0,t_i)\) its discount factor. It sets the par swap rate, measures a swap's sensitivity to its fixed rate (PV01), and multiplies Black's formula for swaptions. A level mortgage payment, a form that spread in the US from the 1930s, is the loan divided by the annuity factor.
+  </p>
+    <p>
+    The integral version, \(\int_0^T e^{-rt}\,dt\), values continuous cash flows. The perpetuity limit \(1/r\) is a quick sanity check on any long-dated value.
+  </p>
     <div class="tl-role">
       <div class="tl-role-stages">
         <span class="tl-role-stage">Data</span><span class="tl-role-stage on">Model</span><span class="tl-role-stage">Signal</span><span class="tl-role-stage">Test</span><span class="tl-role-stage">Size &amp; risk</span><span class="tl-role-stage">Execute</span>
@@ -229,166 +220,79 @@
 
   <h3>What a limit formally captures</h3>
   <p>
-    A limit answers a precise question: as an input \(x\) is pushed
-    arbitrarily close to a target value \(a\) — without necessarily ever
-    equaling \(a\) — what value does \(f(x)\) get arbitrarily close to?
-    Written formally:
+    As \(x\) gets closer and closer to \(a\), what value does \(f(x)\) close in on? If the answer is \(L\), we write:
   </p>
   <div class="tl-math">\[ \lim_{x \to a} f(x) = L \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>x → a</code><span>the input approaching, but not necessarily reaching, the target</span></div>
-    <div class="tl-eq-chip c4"><code>L</code><span>the single value the output settles arbitrarily close to</span></div>
-  </div>
+  
   <p>
-    The most important limit already in this curriculum is the one Calculus
-    for Finance built the derivative from — the <strong>difference
-    quotient</strong>, the average rate of change of \(f\) over a shrinking
-    gap \(h\):
+    The derivative is a limit. Take two points on a curve a gap \(h\) apart. The slope of the line through them is the average rate of change. Shrink \(h\) towards zero:
   </p>
   <div class="tl-math">\[ f'(x) = \lim_{h\to 0} \frac{f(x+h) - f(x)}{h} \]</div>
   <p>
-    That is a limit in exactly the formal sense above — the input being
-    pushed toward a target is \(h\), the target is \(0\), and \(L\) is the
-    derivative's value at \(x\). This lesson doesn't re-derive that limit
-    (Calculus for Finance already works a full first-principles example,
-    \(d/dx(x^2)=2x\)); the job here is to take the derivative and the
-    integral it recaps and push both further than that earlier lesson had
-    room to.
+    Here the input is \(h\), the target is 0, and the limit is the slope at \(x\). Calculus for Finance works through a full example, \(d/dx(x^2)=2x\). This lesson uses the idea on bonds.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Imagine walking toward a door that's always exactly half the remaining distance away, then half of what's left, then half of that. You never technically touch the door, but you can get closer to it than any distance anyone names, no matter how tiny. A limit is a name for the spot you're closing in on — not a spot you necessarily ever stand on, just the one place you can get arbitrarily near.</p>
+    <p>
+    Walk halfway to a door. Then halfway again, and again. You never quite touch it, but you can get closer than any distance anyone names. The door is the limit.
+  </p>
   </div>
 
   <h3>From derivative to duration: differentiating the bond-pricing formula</h3>
   <p>
-    Recall the bond-pricing formula from
-    <a href="bond-pricing-ytm.html">Bond Pricing &amp; Yield to Maturity</a>:
-    a bond's price is the sum of every cash flow \(CF_t\) (a coupon, or the
-    final coupon plus face value at maturity) discounted at yield \(y\):
+    From <a href="bond-pricing-ytm.html">Bond Pricing &amp; Yield to Maturity</a>: a bond's price is the sum of its cash flows \(CF_t\) (coupons, plus face value at the end), each discounted at the yield \(y\):
   </p>
   <div class="tl-math">\[ P(y) = \sum_{t=1}^{n} \frac{CF_t}{(1+y)^t} \]</div>
   <p>
-    Differentiate term by term with respect to \(y\), using the power rule
-    \(\frac{d}{dy}(1+y)^{-t} = -t(1+y)^{-t-1}\) on each term:
+    Differentiate each term with the power rule, \(\frac{d}{dy}(1+y)^{-t} = -t(1+y)^{-t-1}\):
   </p>
   <div class="tl-math">\[ \frac{dP}{dy} = -\sum_{t=1}^{n} \frac{t \cdot CF_t}{(1+y)^{t+1}} \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>t·CFₜ</code><span>each cash flow, weighted by how many periods away it lands</span></div>
-    <div class="tl-eq-chip c4"><code>(1+y)^{t+1}</code><span>one extra power of (1+y) than the price formula itself has</span></div>
-  </div>
+  
   <p>
-    Every term in that sum is negative (all the pieces are positive numbers
-    with a minus sign out front), which is exactly the algebraic reason
-    price and yield move in strictly opposite directions — the fact
-    Bond Pricing &amp; Yield to Maturity established without yet showing the
-    derivative behind it. <strong>Modified duration</strong> is defined as
-    the negative of that derivative, scaled by price, so that the sign
-    convention practitioners actually quote comes out positive:
+    Everything inside the sum is positive and there is a minus sign in front. So the slope is always negative: when yield rises, price falls. <strong>Modified duration</strong> flips the sign and divides by the price, so the quoted number is positive and can be compared across bonds:
   </p>
   <div class="tl-math">\[ D_{mod} = -\frac{1}{P}\frac{dP}{dy} \]</div>
-  <div class="tl-formula-parts">
-    <div class="tl-fp blue">
-      <div class="tl-fp-term">dP/dy</div>
-      <div class="tl-fp-name">The raw derivative</div>
-      <div class="tl-fp-desc">Always negative for a plain bond — price falls as yield rises</div>
-    </div>
-    <div class="tl-fp amber">
-      <div class="tl-fp-term">−1/P</div>
-      <div class="tl-fp-name">Flip the sign, normalize by price</div>
-      <div class="tl-fp-desc">Turns "dollars per unit yield" into a positive, price-independent sensitivity</div>
-    </div>
-    <div class="tl-fp purple">
-      <div class="tl-fp-term">D_mod</div>
-      <div class="tl-fp-name">Modified duration</div>
-      <div class="tl-fp-desc">The quoted number — positive, in years, directly a derivative</div>
-    </div>
-  </div>
 
   <p>
-    A small, fully worked example makes this concrete rather than abstract.
-    Take a 2-year, $1,000 face bond with a 5% annual coupon (\(C=\$50\)),
-    priced at a 5% yield — a par bond, so \(P=\$1{,}000\) exactly:
+    Example: a 2-year, $1,000 bond with a 5% annual coupon (\(C=\$50\)), priced at a 5% yield. It trades at par, so \(P=\$1{,}000\):
   </p>
   <div class="tl-math">\[ \frac{dP}{dy} = -\left[\frac{1\times 50}{(1.05)^2} + \frac{2\times 1{,}050}{(1.05)^3}\right] = -\left[45.35 + 1{,}814.06\right] = -1{,}859.41 \]</div>
   <div class="tl-math">\[ D_{mod} = -\frac{1}{1{,}000}\times(-1{,}859.41) = 1.8594 \text{ years} \]</div>
   <p>
-    Every input to that calculation is a number already sitting in the
-    pricing formula — no new machinery, just the same formula differentiated.
-    The trading-desk quantity built directly on top of \(D_{mod}\) is
-    <strong>DV01</strong> (dollar value of a one-basis-point move): multiply
-    modified duration by price and by 0.0001 (one basis point as a decimal)
-    to get the dollar price change for a 1bp yield move,
-    \(DV01 = P \times D_{mod} \times 0.0001\) — the exact quantity the
-    hedging scenario below is built around.
+    That means a tiny change in yield changes the price by about 1.8594 times as much, in percent. The trading-desk version is <strong>DV01</strong>, the dollar price change for a one-basis-point move (0.0001) in yield: \(DV01 = P \times D_{mod} \times 0.0001\). The hedging scenario below uses it.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Duration answers one question: if the interest rate wiggled by a tiny amount, how much would the bond's price wiggle in response? That's a speedometer reading, exactly like the Calculus for Finance lesson's car analogy — except the "road" is the yield and the "distance traveled" is the bond's price. Differentiating the pricing formula is just reading that speedometer directly off the math instead of guessing.</p>
-  </div>
 
   <h3>From integral to continuous-time discounting</h3>
   <p>
-    An integral is the sibling limit: instead of a single ratio shrinking
-    toward an instant, it's a sum of many thin slices shrinking toward a
-    continuum. Chop the interval \([a,b]\) into slices of width \(\Delta t\),
-    evaluate \(f\) at each slice, add them up, then let the slices become
-    infinitesimally thin:
+    An integral is a limit of a sum. Cut the interval from \(a\) to \(b\) into slices of width \(\Delta t\). Multiply \(f\) by the width at each slice and add up. Then let the slices get infinitely thin:
   </p>
   <div class="tl-math">\[ \int_a^b f(t)\,dt = \lim_{\Delta t \to 0} \sum_{i} f(t_i)\,\Delta t \]</div>
   <p>
-    Applied to discounting, the ordinary discrete present-value sum
-    \(P=\sum_t CF_t/(1+y)^t\) is itself already a sum of discrete slices —
-    one cash flow per coupon date. Imagine instead a continuum of
-    infinitesimal cash flows \(CF(t)\,dt\) arriving at every instant rather
-    than on discrete coupon dates, each discounted continuously at rate
-    \(r\) (the \(e^{-rt}\) discount factor from
-    <a href="time-value-of-money.html">Time Value of Money</a>). Letting the
-    gap between payment dates shrink to zero turns the discrete sum into
-    exactly this integral:
+    A present-value sum already has slices: one cash flow per coupon date. Now imagine cash arriving at every instant, at a rate of \(CF(t)\) dollars per unit of time. Discount each moment by \(e^{-rt}\), the continuous-compounding factor from <a href="time-value-of-money.html">Time Value of Money</a>. The sum becomes:
   </p>
   <div class="tl-math">\[ PV = \int_0^T CF(t)\,e^{-rt}\,dt \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c2"><code>CF(t)</code><span>the cash-flow rate at instant t — dollars per unit time, not a single lump payment</span></div>
-    <div class="tl-eq-chip c3"><code>e^{-rt}</code><span>the continuous-compounding discount factor for time t</span></div>
-  </div>
+  
   <p>
-    Nothing about this integral is exotic once the discrete sum is already
-    familiar — it's the identical accumulation idea, just applied to a
-    continuum of cash flows instead of a handful of discrete ones. This is
-    exactly the parallel structure the annuity factor's own continuous limit
-    reuses two sections below.
+    It is the same adding-up, with a smooth trickle of cash instead of a few lump payments.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Picture a bond's coupons arriving less and less far apart — annually, then monthly, then every second — while each individual payment shrinks proportionally so the total paid per year stays the same. In the limit, it's not a handful of lump payments anymore, it's a smooth trickle of cash. Adding up a smooth trickle, instead of a countable list of payments, is exactly what an integral does.</p>
-  </div>
 
   <h3>The annuity factor, derived from a finite geometric series</h3>
   <p>
-    An <strong>annuity factor</strong> is the present value of a stream of
-    $1-per-period payments — the coupon-only building block sitting inside
-    every coupon-bearing bond's price, and (per
-    <a href="swap-curves-ois.html">Swap Curves &amp; OIS Discounting</a>)
-    exactly the sum a swap's fixed leg needs to be valued. Define it as a
-    finite geometric series with \(n\) terms and common ratio
-    \(x=(1+y)^{-1}\):
+    An <strong>annuity factor</strong> is the present value of $1 a period. It sits inside every coupon bond's price, and it is the sum a swap's fixed leg needs (<a href="swap-curves-ois.html">Swap Curves &amp; OIS Discounting</a>). Write \(x=(1+y)^{-1}\) for one period's discount factor:
   </p>
   <div class="tl-math">\[ A(n,y) = \sum_{t=1}^{n} \frac{1}{(1+y)^t} = x + x^2 + \cdots + x^n \]</div>
   <p>
-    The closed form isn't asserted — it falls out of a short, standard trick:
-    multiply the whole series by \((1+y)\) (equivalently, by \(1/x\)), then
-    subtract the original series from that.
+    Adding up \(n\) terms is slow. Three steps give a short formula.
   </p>
   <div class="tl-steps">
     <div class="tl-step">
       <div class="tl-step-num">1</div>
       <div class="tl-step-body">
         <h4>Multiply by (1+y)</h4>
-        <p>Multiplying every term of \(A\) by \((1+y)\) shifts each power of \(x\) down by one — \((1+y)\cdot x^t = x^{t-1}\) — so the series becomes:</p>
+        <p>
+    Each power of \(x\) drops by one, because \((1+y)\cdot x^t = x^{t-1}\):
+  </p>
         <div class="tl-math">\[ (1+y)A = 1 + x + x^2 + \cdots + x^{n-1} \]</div>
       </div>
     </div>
@@ -396,7 +300,9 @@
       <div class="tl-step-num">2</div>
       <div class="tl-step-body">
         <h4>Subtract the original series</h4>
-        <p>Line the two series up. Every middle term (\(x\) through \(x^{n-1}\)) appears in both and cancels exactly, leaving only the leading 1 from the shifted series and the trailing \(x^n\) from the original:</p>
+        <p>
+    The terms from \(x\) to \(x^{n-1}\) appear in both lines and cancel. Only the first 1 and the last \(x^n\) are left:
+  </p>
         <div class="tl-math">\[ (1+y)A - A = \big(1 + x + \cdots + x^{n-1}\big) - \big(x + x^2 + \cdots + x^n\big) = 1 - x^n \]</div>
       </div>
     </div>
@@ -404,96 +310,52 @@
       <div class="tl-step-num">3</div>
       <div class="tl-step-body">
         <h4>Solve for A</h4>
-        <p>The left side simplifies to \(yA\), since \((1+y)A - A = A[(1+y)-1] = yA\). Substituting \(x=(1+y)^{-1}\) back in:</p>
+        <p>
+    The left side is just \(yA\). Put \(x=(1+y)^{-1}\) back in and divide by \(y\):
+  </p>
         <div class="tl-math">\[ yA = 1-(1+y)^{-n} \qquad\Longrightarrow\qquad A(n,y) = \frac{1-(1+y)^{-n}}{y} \]</div>
       </div>
     </div>
   </div>
-  <div class="tl-formula-parts">
-    <div class="tl-fp blue">
-      <div class="tl-fp-term">1 − (1+y)⁻ⁿ</div>
-      <div class="tl-fp-name">One minus the final discount factor</div>
-      <div class="tl-fp-desc">What survives the cancellation — the numerator</div>
-    </div>
-    <div class="tl-fp amber">
-      <div class="tl-fp-term">y</div>
-      <div class="tl-fp-name">The per-period yield</div>
-      <div class="tl-fp-desc">Divides the numerator — the denominator</div>
-    </div>
-    <div class="tl-fp purple">
-      <div class="tl-fp-term">A(n,y)</div>
-      <div class="tl-fp-name">The annuity factor</div>
-      <div class="tl-fp-desc">Multiply by a level $1-per-period cash flow to get its present value</div>
-    </div>
-  </div>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>This is the exact same "multiply, subtract, solve" trick used for any repeating pattern that shrinks by the same factor each step — like figuring out how much a pile of ever-smaller chocolate bars weighs in total without stacking every single one on a scale one at a time. You compare the pile to a slightly shifted copy of itself, notice that almost everything overlaps and cancels, and only the two mismatched ends are left to deal with.</p>
-  </div>
 
   <h3>Two limits inside the annuity factor</h3>
   <p>
-    The closed form \(A(n,y)=\frac{1-(1+y)^{-n}}{y}\) has exactly two limits
-    worth taking, corresponding to two different things that can be pushed
-    toward infinity.
+    Two different things in \(A(n,y)=\frac{1-(1+y)^{-n}}{y}\) can be pushed to infinity.
   </p>
   <div class="tl-compare">
     <div class="tl-compare-card blue">
       <h4>n → ∞ — the perpetuity limit</h4>
-      <p>For \(y>0\), \((1+y)^{-n}\to 0\) as \(n\to\infty\), since raising a number greater than 1 to an ever-larger power sends its reciprocal to zero. So \(A(n,y)\to \frac{1-0}{y}=\frac{1}{y}\) — a perpetuity, a stream of $1 payments running forever, is worth exactly \(1/y\) today. The chart below shows this convergence directly.</p>
+      <p>
+    For \(y>0\), \((1+y)^{-n}\to 0\) as \(n\to\infty\). So \(A(n,y)\to \frac{1-0}{y}=\frac{1}{y}\). A perpetuity, $1 a period forever, is worth \(1/y\) today. The bar chart below shows this.
+  </p>
     </div>
     <div class="tl-compare-card green">
       <h4>m → ∞ within a period — the continuous-compounding limit</h4>
-      <p>Compounding \(m\) times within a period (per <a href="time-value-of-money.html">Time Value of Money</a>'s \(\lim_{m\to\infty}(1+r/m)^m=e^r\)) sends each discrete discount factor \((1+y)^{-t}\) to \(e^{-yt}\), giving \(\sum_{t=1}^n e^{-yt}\). Spread the $1 per period continuously through each period as well, and the sum becomes the continuous-time integral \(\int_0^n e^{-yt}\,dt = \frac{1-e^{-yn}}{y}\) — the same shape, with \((1+y)^{-n}\) simply replaced by \(e^{-yn}\).</p>
+      <p>
+    Compound \(m\) times within a period and let \(m\) grow (<a href="time-value-of-money.html">Time Value of Money</a>: \(\lim_{m\to\infty}(1+r/m)^m=e^r\)). Each discount factor \((1+y)^{-t}\) becomes \(e^{-yt}\). Spread the $1 evenly through each period too, and the sum becomes \(\int_0^n e^{-yt}\,dt = \frac{1-e^{-yn}}{y}\). It is the same formula with \(e^{-yn}\) in place of \((1+y)^{-n}\).
+  </p>
     </div>
-  </div>
-  <div class="tl-solid green">
-    <strong>Notice the structural echo:</strong> the continuous annuity
-    integral above is just the general continuous-time PV integral,
-    \(PV=\int_0^T CF(t)e^{-rt}dt\), with the constant cash-flow rate
-    \(CF(t)=1\) plugged in and evaluated. The two limits this lesson builds —
-    the derivative behind duration and the integral behind continuous
-    discounting — aren't separate ideas colliding by coincidence here; the
-    annuity factor's continuous limit <em>is</em> a special case of the
-    integral already derived above.
   </div>
 
   <h3>Forward rates as a derivative of the yield curve</h3>
   <p>
-    <a href="nelson-siegel-svensson.html">Curve Fitting: Nelson-Siegel
-    &amp; Svensson</a> fits a smooth function \(r(t)\) — the zero-coupon
-    (spot) yield to maturity \(t\) — through observed market prices. A
-    zero-coupon bond maturing at \(t\) prices at \(P(t)=e^{-r(t)\,t}\) under
-    continuous compounding, so its cumulative yield exposure is
-    \(t\cdot r(t)\). The <strong>instantaneous forward rate</strong> — the
-    rate locked in today for an infinitesimally short period starting at
-    \(t\) (the market's expected future short rate plus a term premium,
-    so not a pure forecast), exactly what short-rate models like
-    <a href="short-rate-models-vasicek-cir-hull-white.html">Vasicek, CIR,
-    and Hull-White</a> attempt to describe dynamically — is defined as the
-    derivative of that cumulative yield:
+    <a href="nelson-siegel-svensson.html">Curve Fitting: Nelson-Siegel &amp; Svensson</a> fits a smooth curve \(r(t)\), the zero-coupon (spot) yield to maturity \(t\). With continuous compounding, a zero-coupon bond is worth \(P(t)=e^{-r(t)\,t}\), so its total yield to maturity \(t\) is \(t\cdot r(t)\). The <strong>instantaneous forward rate</strong> is the rate you can lock in today for a tiny period starting at \(t\). (It reflects expected future rates plus a term premium, so it is not a pure forecast.) Models such as <a href="short-rate-models-vasicek-cir-hull-white.html">Vasicek, CIR, and Hull-White</a> try to describe it. It is the slope of that total:
   </p>
   <div class="tl-math">\[ f(t) = \frac{d}{dt}\big[t \cdot r(t)\big] \]</div>
   <p>
-    Applying the product rule (differentiating a product of two functions of
-    \(t\), \(t\) itself and \(r(t)\)) expands this to:
+    The product rule turns this into:
   </p>
   <div class="tl-math">\[ f(t) = r(t) + t\cdot r'(t) \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>r(t)</code><span>today's spot yield to maturity t</span></div>
-    <div class="tl-eq-chip c4"><code>t·r'(t)</code><span>a correction for how steeply the spot curve is sloping right at t</span></div>
-  </div>
+  
   <p>
-    Where the yield curve is flat (\(r'(t)=0\)), the forward rate equals the
-    spot yield exactly. Where the curve slopes upward (\(r'(t)\) positive),
-    the forward rate sits above the spot yield at that maturity — a derivative
-    of a fitted curve, wearing yet another trading-desk name.
+    If the curve is flat (\(r'(t)=0\)), the forward rate equals the spot yield. If the curve slopes up, the forward rate is above it.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>The spot yield is like your average speed for an entire road trip so far. The forward rate is your speed <em>right now</em>, at this exact point on the trip. If your average speed has been climbing the whole way (an upward-sloping curve), your current speed has to be running a bit above that average just to keep pulling it up — that's exactly what the extra \(t\cdot r'(t)\) term captures.</p>
+    <p>
+    The spot yield is your average speed for the whole trip so far. The forward rate is your speed <em>right now</em>. If your average is climbing, you must be going faster than the average. The extra \(t\cdot r'(t)\) is that difference.
+  </p>
   </div>
 
   <div class="tl-symbols"><table>
@@ -534,7 +396,9 @@
       <div class="tl-control">
         <div class="tl-control-head"><span>Gap h (basis points)</span><span class="tl-live" id="lim-h-val">h = 400bp</span></div>
         <input type="range" id="lim-h-slider" min="5" max="600" step="5" value="400">
-        <div class="tl-hint">Drag toward the left to shrink h. Watch the blue secant line rotate to align with the fixed dashed tangent line as the gap shrinks toward zero — exactly the limit the derivative's definition describes.</div>
+        <div class="tl-hint">
+    Drag left to shrink h. The blue secant line turns until it matches the dashed tangent line.
+  </div>
       </div>
     </div>
     <div class="tl-readout" id="lim-slope-readout">secant slope ≈ &minus;11.48 | tangent (exact) slope = &minus;12.51</div>
@@ -544,7 +408,9 @@
       <span><i style="background:var(--blue)"></i>Secant line through y₀ and y₀+h</span>
       <span><i style="background:var(--purple)"></i>Tangent line at y₀ (the true derivative)</span>
     </div>
-    <div class="tl-chart-caption">The secant line's slope is the average rate of change over the gap h — an honest number, but not yet the derivative. As h shrinks toward zero, the secant visibly rotates until it lies on top of the dashed tangent line, whose slope is the exact analytic derivative \(A'(0.04)\) computed from the closed form above. That convergence, made visible, is what \(\lim_{h\to0}\) means for this specific curve.</div>
+    <div class="tl-chart-caption">
+    The secant line goes through two points a gap h apart, so its slope is an average rate of change. As h shrinks, it turns until it lies on the dashed tangent line. That line's slope is the exact derivative \(A'(0.04)\). This is \(\lim_{h\to0}\) in pictures.
+  </div>
   </div>
 
   <div class="tl-chart">
@@ -577,7 +443,9 @@
       <text x="520" y="28" text-anchor="middle" style="fill:var(--text);font-size:10px">19.60</text>
       <text x="520" y="266" text-anchor="middle" style="fill:var(--text3);font-size:11px">n=80</text>
     </svg>
-    <div class="tl-chart-caption">Every bar is the exact closed form \(A(n,0.05)=\frac{1-(1.05)^{-n}}{0.05}\), just evaluated at a larger \(n\). The bars keep climbing but never cross the dashed perpetuity line at \(1/0.05=20\) — they get arbitrarily close without arriving, precisely the limit definition from the top of this section, now visualized on the exact formula this lesson derived.</div>
+    <div class="tl-chart-caption">
+    Each bar is \(A(n,0.05)=\frac{1-(1.05)^{-n}}{0.05}\) for a larger \(n\). The bars keep rising but never cross the dashed line at \(1/0.05=20\). They get as close as you like without arriving.
+  </div>
   </div>
 
   <div class="tl-box example">
@@ -585,11 +453,8 @@
     <div class="tl-box-label">Worked example</div>
     <h3>A 5-year, $1-per-year annuity at 4%: from the geometric series to duration</h3>
     <p>
-      Take the simplest possible case of the closed form just derived: a
-      5-year stream of $1 payments (\(n=5\)) at a 4% yield (\(y=0.04\)) — the
-      coupon-only building block that sits inside any coupon-bearing bond's
-      price.
-    </p>
+    Take $1 a year for five years (\(n=5\)) at a 4% yield (\(y=0.04\)).
+  </p>
     <div class="tl-steps">
       <div class="tl-step">
         <div class="tl-step-num">1</div>
@@ -603,36 +468,37 @@
         <div class="tl-step-body">
           <h4>Confirm it against the closed form</h4>
           <div class="tl-math">\[ A(5,0.04) = \frac{1-(1.04)^{-5}}{0.04} = \frac{1-0.82193}{0.04} = \frac{0.17807}{0.04} \approx 4.4518 \]</div>
-          <p>The two methods agree to four decimal places, exactly as they must — the closed form is nothing more than the same five-term sum, algebraically compressed.</p>
+          <p>
+    The two agree to four decimal places, as they must. The formula is the same five-term sum in short form.
+  </p>
         </div>
       </div>
       <div class="tl-step">
         <div class="tl-step-num">3</div>
         <div class="tl-step-body">
           <h4>Differentiate the annuity factor itself, for its duration</h4>
-          <p>Applying the same differentiation move used on the bond-pricing formula above, but to \(A(n,y)\) directly (via the quotient rule on \(\frac{1-(1+y)^{-n}}{y}\)) and simplifying gives a clean closed form for the modified duration of a level annuity — verified algebraically, not merely asserted:</p>
+          <p>
+    Differentiate \(A(n,y)\) just as we did the bond price. After simplifying, the modified duration of a level annuity is:
+  </p>
           <div class="tl-math">\[ D_{mod} = \frac{1}{y} - \frac{n}{(1+y)\big[(1+y)^n-1\big]} \]</div>
           <div class="tl-math">\[ D_{mod} = \frac{1}{0.04} - \frac{5}{1.04\times\big[(1.04)^5-1\big]} = 25 - \frac{5}{1.04\times 0.21665} = 25 - 22.191 \approx 2.809 \text{ years} \]</div>
-          <p>And since \(D_{mod}=D_{Mac}/(1+y)\), the Macaulay duration is \(D_{Mac} = 2.809\times 1.04 \approx 2.922\) years — a little under 3 years, which makes sense: the payments run out to year 5, but the earlier, larger-weighted discount factors on the closer payments pull the cash-flow-weighted average time back well below the final maturity.</p>
+          <p>
+    <strong>Macaulay duration</strong> is the average time to the payments, weighted by their present value. Here \(D_{mod}=D_{Mac}/(1+y)\), so \(D_{Mac} = 2.809\times 1.04 \approx 2.922\) years. That is just under 3, the middle of the five payment dates, because the earlier payments are worth more today.
+  </p>
         </div>
       </div>
       <div class="tl-step">
         <div class="tl-step-num">4</div>
         <div class="tl-step-body">
           <h4>Cross-check the closed form with a numerical finite difference</h4>
-          <p>Evaluate the annuity factor at \(y=3.9\%\) and \(y=4.1\%\) (a symmetric ±10bp bump around 4%) and take the central difference, exactly the finite-difference practice covered in the practitioner section below:</p>
+          <p>
+    Now check it without calculus. Work out the annuity factor at \(y=3.9\%\) and \(y=4.1\%\), 10bp either side of 4%, and take the slope between them:
+  </p>
           <div class="tl-math">\[ A(0.039) \approx 4.4644 \qquad A(0.041) \approx 4.4393 \]</div>
           <div class="tl-math">\[ \frac{A(0.041)-A(0.039)}{0.002} \approx -12.5063 \qquad\Rightarrow\qquad D_{mod} \approx \frac{12.5063}{4.45182} \approx 2.80925 \]</div>
           <p>
-            The finite-difference estimate (2.80925) and the closed-form
-            derivative (2.80924) agree to within about 0.0004% — the small
-            residual is exactly the kind of discretization error the
-            Calculus for Finance lesson's Taylor-series section already
-            quantified, not a sign anything here is wrong. Two independent
-            routes to the same number is exactly the point: duration isn't
-            a separately memorized formula, it's this annuity factor,
-            differentiated.
-          </p>
+    This gives 2.80925, against 2.80924 from the formula, a gap of about 0.0004%. The tiny difference comes from using a small gap instead of a true limit.
+  </p>
         </div>
       </div>
     </div>
@@ -643,10 +509,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>Recompute the annuity factor and its duration, live</h3>
     <p>
-      Starts on the worked example's exact numbers, \(n=5\), \(y=4\%\). Change
-      either input and both the annuity factor and its modified/Macaulay
-      duration recalculate instantly from the closed forms derived above.
-    </p>
+    Starts on the worked example, \(n=5\), \(y=4\%\). Change either input to see the annuity factor and both durations update.
+  </p>
     <div class="tl-predict" data-answer="24.99" data-tol="1" data-unit="">
       <div class="tl-predict-q"><strong>Predict first.</strong> At \(y = 4\%\), five years of $1 payments are worth 4.4518 today. Keep the yield at 4% and stretch the stream to \(n = 200\) years. What is the annuity factor now? Lock in a guess, then type 200 into the periods field below to check it.</div>
       <div class="tl-predict-reveal"><p><strong>About 24.99.</strong> \((1.04)^{-200}\) is only about 0.0004, so \(A \approx (1 - 0.0004)/0.04 \approx 24.99\). Forty times as many payments, but not even six times the value, because the far payments are worth almost nothing today. The sum is closing in on the perpetuity limit \(1/0.04 = 25\). Now try \(n = 1000\) and watch it settle on 25.0000.</p></div>
@@ -690,43 +554,17 @@
     <div class="tl-box-label">Real-world trading scenario</div>
     <h3>A rates desk hedges a short bond position with DV01, not intuition</h3>
     <p>
-      A rates desk that market-makes 10-year Treasury notes has just sold
-      (gone short) \(\$10{,}000{,}000\) face value of a 10-year note, priced
-      near par at 100, with a modified duration of 8.50 years. Before the
-      trader can walk away flat, the desk needs to know exactly how many
-      10-year Treasury futures contracts to buy to neutralize that yield
-      exposure — not a rough guess, a specific number derived from the exact
-      derivative built above.
-    </p>
+    A rates desk has just sold short \(\$10{,}000{,}000\) face of a 10-year Treasury note, priced near par at 100, with a modified duration of 8.50 years. How many 10-year Treasury futures must it buy to cancel the yield risk?
+  </p>
     <div class="tl-math">\[ DV01_{\text{position}} = \frac{100}{100}\times 10{,}000{,}000 \times 8.50 \times 0.0001 = \$8{,}500 \text{ per basis point} \]</div>
     <p>
-      Being short the bond, a 1bp <em>fall</em> in yield (bond price rises)
-      costs the desk $8,500; a 1bp <em>rise</em> in yield (bond price falls)
-      gains the desk $8,500. To offset that, the desk needs a position that
-      moves the <em>opposite</em> way per basis point — and a long futures
-      position, like being long the underlying bond, gains when yields fall
-      and loses when yields rise, exactly the mirror image of the short cash
-      position. If the 10-year Treasury future's DV01 is approximately $85
-      per contract (an illustrative, CTD-dependent figure — real desks
-      compute this from the future's own cheapest-to-deliver bond, not a
-      round number), the hedge ratio is a plain division:
-    </p>
+    The desk is short, so a 1bp <em>fall</em> in yield costs it $8,500 and a 1bp <em>rise</em> gains it $8,500. Long futures do the opposite: they gain when yields fall. Suppose the future's DV01 is about $85 per contract (an illustrative figure; real desks work it out from the cheapest-to-deliver bond). Then:
+  </p>
     <div class="tl-math">\[ N_{\text{contracts}} = \frac{DV01_{\text{position}}}{DV01_{\text{per contract}}} = \frac{8{,}500}{85} = 100 \]</div>
     <p>
-      The desk buys <strong>100 futures contracts</strong>. Check the hedge:
-      if yields rise 1bp, the short bond gains $8,500 while the 100 long
-      futures lose \(100\times\$85=\$8{,}500\) — net roughly flat. If yields
-      fall 1bp, the short bond loses $8,500 while the long futures gain
-      $8,500 — again roughly flat. Every piece of that hedge ratio is the
-      derivative \(dP/dy\) from this lesson's math section, computed once for
-      the cash bond and once (implicitly, inside the quoted futures DV01)
-      for the future, then divided.
-    </p>
+    The desk buys <strong>100 futures contracts</strong>. Check it: if yields rise 1bp, the short bond gains $8,500 and the futures lose \(100\times\$85=\$8{,}500\). If yields fall 1bp, the two swap over. Either way the net is roughly flat.
+  </p>
 
-    <div class="tl-eli5">
-      <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-      <p>Imagine you're holding a seesaw that's about to tip one way, and you have a second, smaller seesaw you can load up to balance it. DV01 tells you exactly how heavy each side tips for a tiny nudge. Once you know that number for both seesaws, balancing them isn't a guess — it's just dividing one number by the other to find out how many small seesaws it takes to cancel the big one.</p>
-    </div>
   </div>
 
   <!-- WB:limits_integrals_annuity_factors:START -->
@@ -738,33 +576,11 @@
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-    <strong>Duration and DV01 are almost never hand-differentiated in
-    production.</strong> The closed forms this lesson derives are exactly
-    right for a plain-vanilla bond or annuity, but most real fixed-income
-    instruments — callable bonds, mortgage-backed securities, structured
-    notes with embedded optionality — have no clean closed-form price
-    formula to differentiate at all. Practitioners instead compute
-    <strong>effective duration</strong> numerically: bump the entire yield
-    curve up by a small amount, reprice the instrument through the full
-    pricing model, bump it down by the same amount, reprice again, and take
-    the finite difference — literally the same central-difference technique
-    used to cross-check the closed-form annuity duration in the worked
-    example above, just applied to instruments where no closed form exists
-    to check it against.
+    <strong>Real instruments are bumped, not differentiated by hand.</strong> Callable bonds, mortgage-backed securities and structured notes have no neat price formula. Desks compute <strong>effective duration</strong> instead: move the whole yield curve up by a small \(\epsilon\), reprice, move it down by \(\epsilon\), reprice, and take the slope. It is the same check as step 4 of the worked example:
   </p>
   <div class="tl-math">\[ D_{\text{eff}} \approx -\frac{1}{P}\cdot\frac{P(y+\epsilon)-P(y-\epsilon)}{2\epsilon} \]</div>
   <p>
-    <strong>The annuity factor shows up directly, by name, in swap
-    valuation.</strong> <a href="swap-curves-ois.html">Swap Curves &amp;
-    OIS Discounting</a> defines the par swap rate as
-    \(K_{\text{par}}=\frac{1-DF(T_n)}{\sum_{i=1}^n DF(t_i)}\) and calls that
-    denominator the swap's "annuity factor" without deriving it — it's
-    exactly \(A(n,y)\) from this lesson, generalized to a possibly non-flat
-    discount curve. A swap's fixed leg is, structurally, nothing more than a
-    level annuity; the same closed form and the same duration derived above
-    apply directly, which is precisely why interest-rate swap risk is often
-    quoted as "PV01" (present value of one basis point) — the same DV01
-    concept, applied to the fixed leg's annuity.
+    <strong>Swaps use the annuity factor by name.</strong> <a href="swap-curves-ois.html">Swap Curves &amp; OIS Discounting</a> gives the par swap rate as \(K_{\text{par}}=\frac{1-DF(T_n)}{\sum_{i=1}^n DF(t_i)}\), where \(DF\) is a discount factor. The bottom line is this lesson's \(A(n,y)\), extended to a curve that need not be flat. A swap's fixed leg is a level annuity, so its risk is often quoted as "PV01" (present value of one basis point), the same idea as DV01.
   </p>
 
   <div class="tl-box pitfall">
@@ -772,40 +588,18 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where this goes wrong in practice</h3>
     <p>
-      <strong>Treating duration as valid for large yield moves.</strong>
-      Duration is a first-derivative, local linear approximation — exactly
-      the first-order Taylor term the Calculus for Finance lesson warned
-      about. For a small yield move it's accurate; for a large one, the
-      price-yield curve's genuine curvature (its second derivative, the
-      subject of the follow-on Duration &amp; Convexity lesson) pulls the
-      true price away from the duration-only estimate, and ignoring that
-      correction is the single most common misuse of duration in practice.
-    </p>
+    <strong>Using duration for large moves in yield.</strong> Duration is a straight-line approximation. The price-yield line is really a curve, so for a big move the true price drifts away from the estimate. The Duration &amp; Convexity lesson adds the correction.
+  </p>
     <p>
-      <strong>Assuming "the annuity factor" means one universal number for
-      a given bond.</strong> Day-count conventions (actual/360, 30/360,
-      actual/365) and compounding frequency (annual, semiannual, continuous)
-      all change the exact value of \(A(n,y)\) for what colloquially gets
-      called "the same bond" — exactly the kind of convention mismatch
-      Swap Curves &amp; OIS Discounting flags as a common real-world error.
-      An annuity factor is only meaningful once its compounding and
-      day-count convention are pinned down.
-    </p>
+    <strong>Assuming a bond has one annuity factor.</strong> Day-count rules (actual/360, 30/360, actual/365) and compounding frequency (annual, semiannual, continuous) all change \(A(n,y)\). Fix the convention first.
+  </p>
     <p>
-      <strong>Confusing Macaulay duration with modified duration.</strong>
-      They are related but not interchangeable: Macaulay duration
-      \(D_{Mac}\) is a cash-flow-weighted average <em>time</em> (in years);
-      modified duration \(D_{mod}\) is a price <em>sensitivity</em> (percent
-      price change per unit yield change). The precise relationship, for a
-      bond compounding \(m\) times per year, is:
-    </p>
+    <strong>Mixing up the two durations.</strong> Macaulay duration \(D_{Mac}\) is an average <em>time</em>, in years. Modified duration \(D_{mod}\) is a price <em>sensitivity</em>: the percentage price change per unit change in yield. For a bond compounding \(m\) times a year:
+  </p>
     <div class="tl-math">\[ D_{mod} = \frac{D_{Mac}}{1+y/m} \]</div>
     <p>
-      Using one where the other is meant — quoting a Macaulay duration as if
-      it directly gave a percentage price sensitivity, or vice versa —
-      silently produces a wrong number by a factor of \((1+y/m)\), usually
-      small but never exactly zero.
-    </p>
+    Use one for the other and you are wrong by a factor of \((1+y/m)\). That is usually small, but it is not zero.
+  </p>
   </div>
 
   <div class="tl-drill">
@@ -824,13 +618,27 @@
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>A limit is "arbitrarily close, without needing to arrive."</strong> Every derivative and every integral in this curriculum is built from exactly that one idea, applied to a ratio or to a sum.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Duration is a derivative.</strong> \(D_{mod}=-\frac{1}{P}\frac{dP}{dy}\) — differentiate the bond-pricing formula with respect to yield, flip the sign, normalize by price. Nothing more exotic.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Continuous-time discounting is an integral.</strong> \(PV=\int_0^T CF(t)e^{-rt}dt\) is the discrete PV sum's limit as payment dates get infinitesimally close together.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The annuity factor is a finite geometric series, derived not asserted.</strong> \(A(n,y)=\frac{1-(1+y)^{-n}}{y}\) comes from the standard "multiply, subtract, solve" trick — the same one that sums any geometric series.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Two limits sit inside that one formula.</strong> \(n\to\infty\) gives the perpetuity value \(1/y\); compounding frequency \(m\to\infty\) recovers continuous compounding and connects directly to \(e^{-rt}\).</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Duration is a local, first-order approximation.</strong> It degrades for large yield moves without a convexity correction, and gets silently distorted by day-count/compounding convention mismatches or by confusing Macaulay with modified duration.</span></div>
-    <div class="tl-takeaway blue"><span class="tl-takeaway-icon">ℹ</span><span><strong>The annuity factor turns a rate into a value and back.</strong> de Witt summed discounted payments in 1671; today the same factor sets par swap rates, swap PV01s, swaption prices and mortgage payments.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>A limit means "as close as you like, without having to arrive".</strong> Derivatives and integrals are both built from it.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Duration is a derivative.</strong> \(D_{mod}=-\frac{1}{P}\frac{dP}{dy}\): differentiate the price by yield, flip the sign, divide by price.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Continuous discounting is an integral.</strong> \(PV=\int_0^T CF(t)e^{-rt}dt\) is the present-value sum with no gaps between payments.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>The annuity factor is a sum in short form.</strong> \(A(n,y)=\frac{1-(1+y)^{-n}}{y}\) comes from "multiply, subtract, solve".</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>It has two limits.</strong> \(n\to\infty\) gives the perpetuity value \(1/y\); \(m\to\infty\) gives continuous compounding.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Duration works for small moves.</strong> Large moves need a convexity correction. Check the day count, the compounding and which duration is being quoted.</span>
+  </div>
+    <div class="tl-takeaway blue">
+    <span class="tl-takeaway-icon">ℹ</span><span><strong>The annuity factor turns a rate into a value and back.</strong> It sets par swap rates, swap PV01s, swaption prices and mortgage payments.</span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 05</span></div>
@@ -838,108 +646,58 @@
   <details class="tl-quiz">
     <summary>Q1. In plain language, what does \(\lim_{x\to a} f(x) = L\) actually assert, and why does the "epsilon-delta" formalization matter even though this lesson doesn't derive it in full?</summary>
     <div class="tl-answer">
-      It asserts that as \(x\) is pushed arbitrarily close to \(a\) (without
-      necessarily ever equaling \(a\)), \(f(x)\) gets arbitrarily close to a
-      single value \(L\). The epsilon-delta formalization exists to make
-      "arbitrarily close" precise and testable — for any tolerance
-      (epsilon) around \(L\) you name, however small, there's a
-      corresponding closeness (delta) to \(a\) that guarantees landing
-      inside that tolerance. It's mentioned rather than derived because the
-      informal reading is sufficient for every calculation this lesson
-      actually performs — the point is honesty about what the informal
-      version is standing in for, not full rigor.
-    </div>
+    It says that as \(x\) gets closer and closer to \(a\), without having to equal it, \(f(x)\) gets as close as you like to one value, \(L\). Epsilon-delta makes "as close as you like" testable. For any tolerance (epsilon) around \(L\), there is a closeness (delta) to \(a\) that guarantees you land inside it. The informal reading is enough for every calculation here, but this is what it stands for.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. Starting from the bond-pricing formula \(P(y)=\sum_t CF_t/(1+y)^t\), derive \(dP/dy\), and explain why every term in that derivative comes out negative.</summary>
     <div class="tl-answer">
-      Differentiating term by term with the power rule,
-      \(\frac{d}{dy}(1+y)^{-t} = -t(1+y)^{-t-1}\), gives
-      \(dP/dy = -\sum_t \frac{t\cdot CF_t}{(1+y)^{t+1}}\). Every term is
-      negative because \(t\), \(CF_t\), and \((1+y)^{t+1}\) are all positive
-      for a plain bond, and the minus sign from the power rule is applied
-      uniformly to every term — there is no configuration where raising
-      yield increases any individual discounted cash flow. That's the
-      algebraic proof, not just an empirical tendency, behind "price and
-      yield move in opposite directions" from Bond Pricing &amp; Yield to
-      Maturity.
-    </div>
+    The power rule, \(\frac{d}{dy}(1+y)^{-t} = -t(1+y)^{-t-1}\), applied to each term gives \(dP/dy = -\sum_t \frac{t\cdot CF_t}{(1+y)^{t+1}}\). For a plain bond, \(t\), \(CF_t\) and \((1+y)^{t+1}\) are all positive, so the minus sign makes every term negative. That proves that price and yield move in opposite directions.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. Derive the annuity factor's closed form from the finite geometric series \(A=x+x^2+\cdots+x^n\) (with \(x=(1+y)^{-1}\)), showing the multiply-and-subtract step explicitly.</summary>
     <div class="tl-answer">
-      Multiply the series by \((1+y)=1/x\): every term shifts down one
-      power, giving \((1+y)A = 1+x+\cdots+x^{n-1}\). Subtract the original
-      series from this: every middle term from \(x\) through \(x^{n-1}\)
-      appears in both and cancels exactly, leaving
-      \((1+y)A-A = 1-x^n\). The left side simplifies to \(yA\), since
-      \((1+y)A-A=A[(1+y)-1]=yA\). Substituting \(x=(1+y)^{-1}\) and
-      dividing both sides by \(y\) gives
-      \(A(n,y)=\frac{1-(1+y)^{-n}}{y}\) — the closed form, obtained purely
-      by algebra rather than asserted.
-    </div>
+    Multiply by \((1+y)=1/x\). Each power drops by one: \((1+y)A = 1+x+\cdots+x^{n-1}\). Subtract the original series. The terms from \(x\) to \(x^{n-1}\) cancel, leaving \((1+y)A-A = 1-x^n\). The left side is \(yA\). Put \(x=(1+y)^{-1}\) back and divide by \(y\): \(A(n,y)=\frac{1-(1+y)^{-n}}{y}\).
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. Explain both limits that can be taken on \(A(n,y)=\frac{1-(1+y)^{-n}}{y}\), what each one represents financially, and why they are genuinely different limits (different variables going to infinity).</summary>
     <div class="tl-answer">
-      Letting \(n\to\infty\) with \(y\) fixed sends \((1+y)^{-n}\to 0\)
-      (since \(y>0\) makes \((1+y)>1\), and raising a number greater than 1
-      to an ever-larger power sends its reciprocal to zero), so
-      \(A\to 1/y\) — the value of a perpetuity, a $1-per-period stream
-      running forever. Letting the compounding frequency \(m\to\infty\)
-      within a fixed period instead uses a completely different limit,
-      \(\lim_{m\to\infty}(1+r/m)^m=e^r\), which sends each discrete discount
-      factor \((1+y)^{-t}\) to \(e^{-yt}\); spreading the payments
-      themselves continuously as well then turns the discrete sum into
-      the continuous integral \(\int_0^n e^{-yt}dt=\frac{1-e^{-yn}}{y}\).
-      They're different limits because they push different quantities to
-      infinity — the number of periods in one case, the number of
-      compounding sub-divisions within each period in the other — and they
-      answer different financial questions (how much is an infinitely long
-      cash-flow stream worth, versus what happens as discrete compounding
-      becomes continuous).
-    </div>
+    Let \(n\to\infty\) with \(y>0\) fixed. Then \((1+y)^{-n}\to 0\) and \(A\to 1/y\), the value of $1 a period forever. Or let the compounding frequency \(m\to\infty\) within each period. By \(\lim_{m\to\infty}(1+r/m)^m=e^r\), each factor \((1+y)^{-t}\) becomes \(e^{-yt}\), and with payments spread continuously the sum becomes \(\int_0^n e^{-yt}dt=\frac{1-e^{-yn}}{y}\). The first changes how many periods there are. The second changes how finely each period is divided.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. In the worked example, the closed-form modified duration (2.80924 years) and the central finite-difference estimate (2.80925 years) don't match exactly. Is that a mistake, and why or why not?</summary>
     <div class="tl-answer">
-      No — it's the expected, correct behavior of a finite difference. The
-      closed-form derivative is the exact limit as the bump size \(h\to 0\);
-      the central finite difference uses a small but genuinely non-zero
-      \(h=0.001\) (10bp each side), so it's approximating that limit, not
-      computing it exactly. The residual gap (about 0.0004%) is precisely the
-      discretization error the Calculus for Finance lesson's Taylor-series
-      section already quantified for finite step sizes — a real, expected
-      artifact of using a finite \(h\) rather than evidence anything in the
-      derivation is wrong. A smaller \(h\) would shrink that residual
-      further, converging toward the closed-form answer.
-    </div>
+    No. The formula is the exact limit as \(h\to 0\). The finite difference uses a small but real gap, \(h=0.001\) (10bp each side), so it only approximates that limit. The difference of about 0.0004% is the expected error. A smaller \(h\) would shrink it further.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q6. What is the precise relationship between Macaulay duration and modified duration, and what specifically goes wrong if the two are treated as interchangeable?</summary>
     <div class="tl-answer">
-      \(D_{mod} = D_{Mac}/(1+y/m)\), where \(m\) is the compounding
-      frequency per year. Macaulay duration is a cash-flow-weighted average
-      time to receive a bond's payments, measured in years; modified
-      duration is a percentage price sensitivity to a unit change in yield.
-      Treating them as interchangeable — for instance, using a quoted
-      Macaulay duration directly as if it were the percentage price move
-      per unit yield change — silently misstates the sensitivity by a
-      factor of \((1+y/m)\). That factor is usually modest (a few percent
-      for typical yields and annual or semiannual compounding) but is never
-      exactly 1, so the substitution is never exactly correct, only
-      approximately so.
-    </div>
+    \(D_{mod} = D_{Mac}/(1+y/m)\), where \(m\) is the compounding frequency per year. Macaulay duration is an average time to the payments, weighted by value. Modified duration is the percentage price change per unit change in yield. Using one for the other misstates the sensitivity by a factor of \((1+y/m)\): usually a few percent.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Frederick R. Macaulay, <em>Some Theoretical Problems Suggested by the Movements of Interest Rates, Bond Yields and Stock Prices in the United States since 1856</em>, National Bureau of Economic Research, 1938 — the original source of "Macaulay duration," introduced as a cash-flow-weighted average time measure.</li>
-    <li>Frank J. Fabozzi, <em>Bond Markets, Analysis, and Strategies</em>, 9th ed., Pearson, 2016 — the standard practitioner/academic treatment of duration and convexity, including the numerically-bumped effective-duration approach used for instruments without a closed-form price.</li>
-    <li>Bruce Tuckman &amp; Angel Serrat, <em>Fixed Income Securities: Tools for Today's Markets</em>, 3rd ed., Wiley, 2011 — a rigorous, quant-oriented treatment of duration, DV01, and hedging with futures, directly underlying this lesson's trading scenario.</li>
-    <li>James Stewart, <em>Calculus</em>, Cengage Learning (any recent edition) — the standard reference for the formal limit, derivative, and Riemann-sum definitions this lesson builds on, in far more generality and depth than needed here.</li>
-    <li>This Theory Lab's own <a href="calculus-for-finance.html">Calculus for Finance</a>, <a href="bond-pricing-ytm.html">Bond Pricing &amp; Yield to Maturity</a>, and <a href="swap-curves-ois.html">Swap Curves &amp; OIS Discounting</a> lessons — the prerequisite this page builds on, and the two places its annuity-factor and duration derivations are used without being re-derived.</li>
+    <li>
+    Frederick R. Macaulay, <em>Some Theoretical Problems Suggested by the Movements of Interest Rates, Bond Yields and Stock Prices in the United States since 1856</em>, National Bureau of Economic Research, 1938: the origin of "Macaulay duration".
+  </li>
+    <li>
+    Frank J. Fabozzi, <em>Bond Markets, Analysis, and Strategies</em>, 9th ed., Pearson, 2016: the standard treatment of duration and convexity, including effective duration.
+  </li>
+    <li>
+    Bruce Tuckman &amp; Angel Serrat, <em>Fixed Income Securities: Tools for Today's Markets</em>, 3rd ed., Wiley, 2011: duration, DV01 and hedging with futures.
+  </li>
+    <li>
+    James Stewart, <em>Calculus</em>, Cengage Learning (any recent edition): the full definitions of limits, derivatives and Riemann sums.
+  </li>
+    <li>
+    This Theory Lab's own <a href="calculus-for-finance.html">Calculus for Finance</a>, <a href="bond-pricing-ytm.html">Bond Pricing &amp; Yield to Maturity</a> and <a href="swap-curves-ois.html">Swap Curves &amp; OIS Discounting</a>: the lesson this builds on, and two that use its results.
+  </li>
   </ul>
   </details>
 

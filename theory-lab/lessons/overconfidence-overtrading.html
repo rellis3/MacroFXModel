@@ -30,10 +30,12 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">The Human Side · Lesson 3 of 6</div>
   <h1 class="tl-title">Overconfidence and the Cost of Trading Too Much</h1>
-  <p class="tl-dek">Most people believe they are better-than-average drivers, and most traders believe their next trade is better than average too. The data on tens of thousands of real brokerage accounts shows what that belief costs, and the bill arrives as turnover.</p>
+  <p class="tl-dek">
+    Most drivers think they are better than average, and most traders think the same about their next trade. Records from tens of thousands of real brokerage accounts show what that belief costs.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT — explained here<!-- DESK:START -->; desk verdicts quoted where tested<!-- DESK:END --></span>
-    <span>~20 min read</span>
+    <span>~21 min read</span>
     <span>Prereqs: <a href="primer-returns-compounding.html">Returns &amp; Compounding</a>, <a href="primer-probability.html">Probability</a></span>
   </div>
 
@@ -51,12 +53,24 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li><strong>Overconfidence is measurable.</strong> When people give 90% ranges for things they don't know, the truth lands inside far less than 90% of the time. US finance chiefs' 80% ranges for the stock market caught the actual return only 36% of the time.</li>
-      <li><strong>It shows up as trading.</strong> Barber &amp; Odean (2000) followed 66,465 households at a discount broker over 1991–96. The fifth that traded most earned <strong>11.4% a year net</strong>, while the market returned <strong>17.9%</strong>.</li>
-      <li><strong>Men traded 45% more than women</strong> in the same kind of data, and trading cut their net returns by 2.65 points a year against 1.72 for women (Barber &amp; Odean, 2001).</li>
-      <li><strong>The arithmetic is plain:</strong> annual cost drag ≈ turnover × round-trip cost. It compounds. A 2.5-point drag on a 10% return gives up about 43% of the gain over 20 years.</li>
-      <li><strong>Two quieter biases feed it:</strong> the illusion of control (acting makes you feel you've improved the odds) and hindsight bias (the past looks predictable, so the future feels predictable too).</li>
-      <!-- DESK:START --><li><strong>Desk verdicts:</strong> trading costs looked like a hard wall (execution-gate: above a spread of 0.15 of the daily range, zero of 30 strategy cells made money; banked validated, unverified because a code audit could not reproduce it). And a confidence score was not an edge in the one system scored: its conviction vote was <em>anti</em>-predictive (conviction-vote: banked null, unverified, no sample size or interval on record).</li><!-- DESK:END -->
+      <li>
+    <strong>Overconfidence can be measured.</strong> US finance chiefs gave 80% ranges for the stock market. The actual return landed inside only 36% of the time.
+  </li>
+      <li>
+    <strong>It shows up as trading.</strong> Of 66,465 households in 1991–96, the fifth that traded most earned <strong>11.4% a year net</strong>, while the market returned <strong>17.9%</strong> (Barber &amp; Odean, 2000).
+  </li>
+      <li>
+    <strong>Men traded 45% more than women</strong>, and trading cut their net returns by 2.65 points a year against 1.72 for women (Barber &amp; Odean, 2001).
+  </li>
+      <li>
+    <strong>The yearly cost is turnover × round-trip cost, and it compounds.</strong> A 2.5-point drag on a 10% return gives up about 43% of the gain over 20 years.
+  </li>
+      <li>
+    <strong>Two other biases feed it:</strong> the illusion of control (acting feels like improving the odds) and hindsight bias (the past looks predictable, so the future does too).
+  </li>
+      <!-- DESK:START --><li>
+    <strong>Desk verdicts:</strong> above a spread of 0.15 of the daily range, zero of 30 strategy cells made money (execution-gate: banked validated, but unverified because a code audit could not reproduce it). In the one system scored, the conviction vote was <em>anti</em>-predictive (conviction-vote: banked null, unverified, no sample size or interval on record).
+  </li><!-- DESK:END -->
     </ul>
   </div>
 
@@ -122,18 +136,10 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    The <a href="disposition-effect.html">previous lesson</a> was about holding on: selling winners too early and
-    riding losers too long. This one is about the opposite muscle, the urge to <em>do something</em>. It matters
-    because it is the one bias whose cost you can compute to the decimal point. You don't need to agree with any
-    psychology to see the bill. Every round trip pays a spread and a commission. Trading more only pays if the extra
-    trades are good enough to cover that. The best evidence we have says that for most people they aren't.
+    The <a href="disposition-effect.html">previous lesson</a> was about holding on: selling winners too early and riding losers too long. This one is about the urge to <em>do something</em>. Its cost can be calculated. Every round trip pays a spread and a commission, so trading more only pays if the extra trades are good enough to cover that. The best evidence says that for most people they are not.
   </p>
   <p>
-    It also ties straight into the rest of the curriculum. <a href="sharpe-family-deflated.html">Deflated Sharpe
-    ratios</a> exist because researchers fool themselves about the skill in a backtest. <a href="execution-algorithms.html">Execution
-    algorithms</a> exist because costs eat edge. And the <a href="kelly-criterion.html">Kelly criterion</a> shows that
-    betting as if your edge were bigger than it really is does more than lower returns. It can turn a winning
-    edge into a losing one.
+    It ties into other lessons. <a href="sharpe-family-deflated.html">Deflated Sharpe ratios</a> deal with overconfidence in a backtest. <a href="execution-algorithms.html">Execution algorithms</a> deal with costs. The <a href="kelly-criterion.html">Kelly criterion</a> shows that betting as if your edge were bigger than it is can turn a winning edge into a losing one.
   </p>
 
   <div class="tl-box intuition">
@@ -141,22 +147,18 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>The trader who is always a little too sure</h3>
     <p>
-      Picture two traders with exactly the same skill. One knows how much she doesn't know. She trades when
-      she has a real reason, and otherwise she leaves the position alone. The other feels a bit more certain
-      about every idea. His ranges are a bit narrower, his conviction a bit higher. So he trades more often, sizes a bit
-      bigger, and switches ideas faster.
-    </p>
+    Picture two traders with exactly the same skill. She knows how much she doesn't know, so she trades only when she has a real reason. He feels a little surer about every idea. So he trades more often, sizes a bit bigger and switches ideas faster.
+  </p>
     <p style="margin-bottom:0">
-      Neither one has more edge than the other. But he pays the spread and commission three or four times as often.
-      Over a year that difference doesn't show up in any single trade. It shows up as a steady leak in the
-      account. Overconfidence rarely shows up as one spectacular mistake. Mostly it is a habit that charges a
-      small fee every time you act on it.
-    </p>
+    He has no more edge than she does, but he pays the spread and commission three or four times as often. You will not see it in any one trade. It is a steady leak, a small fee every time he acts on the feeling.
+  </p>
   </div>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Every time you swap one toy for another at the toy swap, the swap stall keeps one sweet as a fee. If you're sure every new toy will be better, you swap all day and pay lots of sweets. Your toys aren't any better at the end. You just have fewer sweets.</p>
+    <p>
+    Every time you swap a toy at the toy swap, the stall keeps one sweet as a fee. If you're sure every new toy will be better, you swap all day. At the end your toys aren't any better. You just have fewer sweets.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 02</span></div>
@@ -187,89 +189,50 @@
     </div>
   </div>
   <p>
-    Three pieces: how to measure overconfidence (calibration), how to price what it costs (cost drag), and how
-    that cost compounds. None of it is hard algebra. What makes it powerful is that each piece can be measured.
+    There are three pieces: measuring overconfidence (calibration), pricing what it costs (drag), and seeing how the cost compounds.
   </p>
 
   <h3>1. Calibration: do your 90% ranges catch the truth 90% of the time?</h3>
   <p>
-    A forecaster is <em>calibrated</em> if the things they call 90% likely happen about 90% of the time. The cleanest
-    test asks for ranges. For each of \(N\) unknown quantities you give a low and a high value you are 90% sure
-    contains the answer. If you are calibrated, each range is a coin that lands "hit" with probability \(c = 0.9\),
-    so the number of hits \(H\) should follow a binomial distribution:
+    You are <em>calibrated</em> if the things you call 90% likely happen about 90% of the time. The simplest test asks for ranges. For each of \(N\) unknown quantities you give a low and a high that you are 90% sure contain the answer. If you are calibrated, each range is a "hit" with probability \(c = 0.9\), so the number of hits \(H\) follows a binomial distribution:
   </p>
   <div class="tl-math">
     \[ H \sim \text{Binomial}(N,\,c), \qquad \Pr(H \le h) = \sum_{k=0}^{h} \binom{N}{k} c^{k}(1-c)^{N-k} \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>H</code><span>how many of your ranges contained the true answer</span></div>
-    <div class="tl-eq-chip c2"><code>N</code><span>how many questions you answered</span></div>
-    <div class="tl-eq-chip c3"><code>c</code><span>the confidence you claimed: 0.9 for a 90% range</span></div>
-    <div class="tl-eq-chip c4"><code>Pr(H ≤ h)</code><span>how likely a calibrated person is to do this badly or worse</span></div>
-  </div>
+  
   <p>
-    The <strong>calibration gap</strong> is the claimed confidence minus the hit rate you actually achieved:
+    The <strong>calibration gap</strong> is the confidence you claimed minus the hit rate you got. Above zero means your ranges were too narrow:
   </p>
   <div class="tl-math">
     \[ \text{gap} = c - \frac{H}{N} \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>gap &gt; 0</code><span>overconfident: your ranges were too narrow</span></div>
-    <div class="tl-eq-chip c2"><code>gap ≈ 0</code><span>calibrated: your stated confidence was honest</span></div>
-  </div>
+  
   <p>
-    With small \(N\) one miss means little. A calibrated person answering six questions misses at least one
-    about 47% of the time. Missing three or more is a different matter: the chance of that is about 1.6%. Large
-    studies remove the small-sample excuse. In study after study, people's "90%" ranges catch the truth well under
-    90% of the time, often closer to half. The most striking finance example comes from Ben-David, Graham &amp;
-    Harvey (2013). Over many years they asked US chief financial officers for 80% ranges on the next year's
-    stock-market return. The actual return fell inside those ranges only <strong>36%</strong> of the time.
+    With few questions, one miss means little. A calibrated person answering six questions misses at least one about 47% of the time. Missing three or more has a chance of only about 1.6%. In large studies, people's "90%" ranges catch the truth well under 90% of the time, often closer to half. In finance, Ben-David, Graham &amp; Harvey (2013) asked US chief financial officers for 80% ranges on the next year's stock-market return. Over many years, the actual return fell inside only <strong>36%</strong> of the time.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>If you say "I'm 9-out-of-10 sure," you should be right about 9 times out of 10. Most grown-ups who say that are right more like 5 or 6 times out of 10. Their guesses aren't silly. They just draw the fence too tight.</p>
-  </div>
 
   <h3>2. Cost drag: what each unit of turnover costs</h3>
   <p>
-    Define annual <strong>turnover</strong> \(T\) as the fraction of the portfolio sold and replaced in a year
-    (100% means the whole book was swapped once). Each swap is a round trip: you sell one thing and buy another, and
-    pay the spread, commission and price impact on both legs. If one round trip costs a fraction \(k\) of the amount
-    traded, the yearly cost is approximately:
+    Annual <strong>turnover</strong> \(T\) is the share of the portfolio sold and replaced in a year. At 100% the whole portfolio is swapped once. Each swap is a round trip: you sell one thing, buy another, and pay the spread, commission and price impact on both legs. If a round trip costs a fraction \(k\) of the amount traded, the yearly cost, or drag, is about:
   </p>
   <div class="tl-math">
     \[ D \approx T \times k \]
   </div>
-  <div class="tl-formula-parts">
-    <div class="tl-fp blue"><div class="tl-fp-term">T</div><div class="tl-fp-name">Turnover</div><div class="tl-fp-desc">How many times a year the book is replaced. The habit you control.</div></div>
-    <div class="tl-fp amber"><div class="tl-fp-term">k</div><div class="tl-fp-name">Round-trip cost</div><div class="tl-fp-desc">Spread + commission + impact, as a fraction of the trade. Set by the market and the broker.</div></div>
-    <div class="tl-fp purple"><div class="tl-fp-term">D</div><div class="tl-fp-name">Drag</div><div class="tl-fp-desc">Return lost per year before skill is counted at all.</div></div>
-  </div>
+  
   <p>
-    The only way extra trading pays is if the trades you add earn more than \(k\) each, on average, after the fact.
-    That is the break-even test. It is a high bar, because the person who sells to you is also trading, and
-    often knows more. Odean (1999) took this test to the same brokerage data. The stocks investors bought went
-    on to do <em>worse</em> than the stocks they sold, even before any costs. The trades didn't just fail to cover
-    the fee. On average they lost money before the fee was charged.
+    So each extra trade must earn more than \(k\) on average to be worth making. That is hard, because the person on the other side is trading too, and often knows more. Odean (1999) checked this with brokerage data. The stocks investors bought went on to do <em>worse</em> than the stocks they sold, even before any costs.
   </p>
 
   <h3>3. Compounding turns a small leak into a large hole</h3>
   <p>
-    A drag is subtracted every year, so it compounds. With gross annual return \(r\) and \(n\) years:
+    The drag comes off every year. With a gross return of \(r\) a year, \(n\) years and \(W\) for wealth per 1 invested:
   </p>
   <div class="tl-math">
     \[ W_{\text{gross}} = (1+r)^{n}, \qquad W_{\text{net}} = (1+r-D)^{n}, \qquad \text{share of gain lost} = 1 - \frac{W_{\text{net}}-1}{W_{\text{gross}}-1} \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>W</code><span>wealth per 1 invested at the end</span></div>
-    <div class="tl-eq-chip c2"><code>r</code><span>what the portfolio earns before trading costs</span></div>
-    <div class="tl-eq-chip c3"><code>n</code><span>years</span></div>
-    <div class="tl-eq-chip c4"><code>share lost</code><span>the fraction of the profit that went to costs</span></div>
-  </div>
+  
   <p>
-    The share lost is always larger than \(D/r\), because the money paid in costs would itself have compounded.
-    Drag the sliders in the calculator below to see it.
+    The share lost is always larger than \(D/r\), because the money paid in costs would itself have grown. The calculator below shows it.
   </p>
 
   <div class="tl-symbols"><table>
@@ -287,9 +250,7 @@
 
   <h3>Try it: how calibrated are you?</h3>
   <p>
-    This is the lesson's exercise. Give a range for each quantity that you are <strong>90% sure</strong> contains
-    the true answer. No searching. A very wide range is allowed if that's honestly how unsure you are. Then
-    score yourself.
+    Give a range for each quantity that you are <strong>90% sure</strong> contains the true answer. No searching. A very wide range is fine if that is honestly how unsure you are. Then score yourself.
   </p>
 
   <div class="tl-chart interactive">
@@ -314,10 +275,8 @@
     </svg>
     <div class="tl-readout" id="oc-readout">Fill in a low and a high for each row, then press "Score my ranges".</div>
     <div class="tl-chart-caption">
-      Scoring uses the binomial formula above with \(c = 0.9\) and \(N = 6\). A calibrated person gets all six about
-      53% of the time and five about 35% of the time, so one miss proves nothing. Three or more misses happen to a
-      calibrated person less than 2% of the time. Your answers stay in this browser and are not sent anywhere.
-    </div>
+    Scoring uses the binomial formula above with \(c = 0.9\) and \(N = 6\). A calibrated person gets all six about 53% of the time and five about 35% of the time, so one miss proves nothing. Three or more misses happen less than 2% of the time. Your answers stay in this browser.
+  </div>
   </div>
 
   <h3>Try it: the cost-drag calculator</h3>
@@ -364,10 +323,8 @@
     </div>
     <div class="tl-readout" id="cd-readout"></div>
     <div class="tl-chart-caption">
-      Computed live: \(D = T\times k\), \(W = 100(1+r)^n\) and \(100(1+r-D)^n\). Gross return is held fixed. The
-      calculator assumes the extra trades add no skill, which is the honest default, since Odean (1999) found
-      that the average trade made things worse even before costs.
-    </div>
+    Computed live: \(D = T\times k\), \(W = 100(1+r)^n\) and \(100(1+r-D)^n\). It assumes the extra trades add no skill. That is a fair starting point, since Odean (1999) found the average trade made things worse even before costs.
+  </div>
   </div>
 
   <div class="tl-box example">
@@ -394,7 +351,9 @@
         <div class="tl-step-body">
           <h4>The share of the gain lost</h4>
           <div class="tl-math">\[ 1 - \frac{4.248 - 1}{6.727 - 1} = 1 - \frac{3.248}{5.727} \approx 43\% \]</div>
-          <p>A drag that is a quarter of the annual return takes away <strong>43% of the 20-year profit</strong>, because the money paid in costs never gets to compound.</p>
+          <p>
+    The drag is a quarter of the yearly return, but it takes <strong>43% of the 20-year profit</strong>, because the money paid in costs never gets to grow.
+  </p>
         </div>
       </div>
     </div>
@@ -422,17 +381,11 @@
     <div class="tl-box-label">Real-world trading scenario</div>
     <h3>The intraday version: cost measured against the move</h3>
     <p>
-      For a short-term trader the useful yardstick isn't cost per year. It is cost compared with the size of the move
-      you are trying to catch. Say a currency pair moves about 80 pips on a typical day (its ATR, average true range) and
-      costs 1.2 pips to trade round trip. That is 1.5% of the daily range: small. Now trade the same pair on a 5-minute
-      chart, where a typical move you target is 8 pips. The same 1.2 pips is now 15% of the move. Your edge has to be
-      larger than that before you make anything.
-    </p>
+    A short-term trader should compare the cost with the size of the move they want to catch. Say a currency pair moves about 80 pips on a typical day (its ATR, or average true range) and costs 1.2 pips a round trip. That is 1.5% of the daily range: small. On a 5-minute chart, where you aim for 8 pips, the same 1.2 pips is 15% of the move. Your edge must be bigger than that before you make anything.
+  </p>
     <p style="margin-bottom:0">
-      This is how overconfidence and cost drag compound each other. The confident trader drops to faster timeframes
-      ("more opportunities"). That raises the cost as a share of each move at exactly the point where their real edge,
-      if they have one, is weakest.<!-- DESK:START --> The desk tested this crossover directly. The result is below.<!-- DESK:END -->
-    </p>
+    So a confident trader who moves to faster charts for "more opportunities" pays a larger share of each move, at the point where any real edge is weakest.<!-- DESK:START --> The desk tested this crossover directly. The result is below.<!-- DESK:END -->
+  </p>
   </div>
 
   <!-- WB:overtrade:START -->
@@ -447,34 +400,19 @@
     <div class="tl-compare-card blue">
       <h4>Illusion of control</h4>
       <p>
-        Ellen Langer (1975) ran a lottery in which some people chose their own ticket and others were handed
-        one. When later asked to sell, the people who had chosen asked for substantially more money, even though every
-        ticket had identical odds. The act of choosing made the outcome <em>feel</em> more controllable. In trading,
-        clicking the button, adjusting the stop, or watching the screen all create the same feeling. Activity is easily
-        mistaken for skill.
-      </p>
+    Ellen Langer (1975) ran a lottery in which some people chose their ticket and others were handed one. Asked later to sell, those who had chosen wanted substantially more money, though every ticket had the same odds. Clicking the button, moving the stop or watching the screen gives the same false sense of control.
+  </p>
     </div>
     <div class="tl-compare-card purple">
       <h4>Hindsight bias</h4>
       <p>
-        Baruch Fischhoff (1975) showed that once people learn how an event turned out, they rate that outcome as
-        having been more predictable than they judged it beforehand. He called this "creeping determinism". Every
-        chart looks obvious from the right-hand edge. If the past was that predictable, you reason, the future must
-        be too. So your ranges narrow and you trade more.
-      </p>
+    Baruch Fischhoff (1975) showed that once people learn how something turned out, they rate it as more predictable than they did beforehand. Every chart looks obvious from the right-hand edge. If the past looks that predictable, the future seems so too. Your ranges narrow and you trade more.
+  </p>
     </div>
   </div>
   <p>
-    A third mechanism, <strong>self-attribution</strong>, keeps the loop going: wins are credited to skill and
-    losses to bad luck. A run of good results therefore raises confidence more than a run of bad results lowers it.
-    That predicts something specific: people should trade <em>more</em> after doing well. The online-trading story
-    below fits that prediction.
+    A third bias, <strong>self-attribution</strong>, keeps the loop going. Wins feel like skill and losses feel like bad luck, so a good run raises confidence more than a bad run lowers it. That predicts people will trade <em>more</em> after doing well. The online-trading story below fits.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Rolling the dice yourself feels luckier than letting someone else roll, but the dice don't know who's rolling. And after the game, everyone says "I knew that would happen", even the people who didn't.</p>
-  </div>
 
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>It actually happened: the brokerage accounts that told on us</h2>
@@ -483,41 +421,22 @@
     <div class="tl-story-label">It actually happened</div>
     <h3>1991–96: 66,465 households, and the ones who traded most</h3>
     <p>
-      Brad Barber and Terrance Odean got the account records of 66,465 households at a large US discount broker for
-      1991–1996. That gave them every trade, every holding and every commission. They sorted the households by how
-      much they traded. The average household turned over about <strong>75%</strong> of its stock portfolio a
-      year and earned <strong>16.4%</strong> net, a little below the market. The fifth that traded most earned
-      <strong>11.4%</strong> a year net, while the market returned <strong>17.9%</strong>. Before costs the
-      active traders' picks were roughly as good as everyone else's. The gap came from costs: spread and
-      commission, paid over and over. The paper's title said it bluntly: <em>Trading Is Hazardous to Your
-      Wealth</em>.
-    </p>
+    Brad Barber and Terrance Odean obtained the records of 66,465 households at a large US discount broker for 1991–1996, and sorted them by how much they traded. The average household replaced about <strong>75%</strong> of its stock portfolio a year and earned <strong>16.4%</strong> net, a little below the market. The fifth that traded most earned <strong>11.4%</strong> net, while the market returned <strong>17.9%</strong>. Before costs, the active traders' returns were roughly as good as everyone else's. Spread and commission made the gap. The paper is called <em>Trading Is Hazardous to Your Wealth</em>.
+  </p>
     <p style="margin-bottom:0">
-      The follow-up, <em>Boys Will Be Boys</em> (2001), used the same broker's data, split by gender. Psychology
-      research had found men tend to be more overconfident than women in areas like finance. If overconfidence drives
-      trading, men should trade more and lose more to it. They did. Men traded <strong>45% more</strong> than women,
-      and trading reduced men's net returns by <strong>2.65 percentage points a year</strong>, against
-      <strong>1.72</strong> for women. The gap between single men and single women was wider still.
-    </p>
+    <em>Boys Will Be Boys</em> (2001) used the same broker's data, split by gender. Psychology research had found men tend to be more overconfident than women in areas like finance. If overconfidence drives trading, men should trade more and lose more to it. They did: <strong>45% more</strong> trading, which cost them <strong>2.65 percentage points a year</strong> against <strong>1.72</strong> for women. The gap between single men and single women was wider still.
+  </p>
   </div>
 
   <div class="tl-story" id="story-2">
     <div class="tl-story-label">It actually happened</div>
     <h3>The 1990s move online: doing well, then trading more</h3>
     <p>
-      In the mid-1990s online brokers made trading faster and cheaper per click, and the late-1990s boom made it
-      exciting. Barber and Odean (2002) followed investors who switched from phone-based to online trading. The
-      investors who made the switch had been <strong>beating the market before they went online</strong>.
-      A good run is exactly what self-attribution turns into confidence. After switching, they traded more actively
-      and more speculatively, and their performance <strong>fell behind the market</strong>. The authors titled the
-      paper <em>Online Investors: Do the Slow Die First?</em>
-    </p>
+    In the mid-1990s online brokers made trading faster and cheaper per click. Barber and Odean (2002) followed investors who switched from phone to online trading. They had been <strong>beating the market before they went online</strong>, the kind of run that self-attribution turns into confidence. After switching they traded more often and more speculatively, and <strong>fell behind the market</strong>. The paper is called <em>Online Investors: Do the Slow Die First?</em>
+  </p>
     <p style="margin-bottom:0">
-      Day trading is the extreme version. A later study of Taiwan's market, which records every trade by every
-      investor, followed day traders over many years. Barber, Lee, Liu and Odean (2014) found that <strong>fewer than
-      1%</strong> could be shown to profit reliably, year after year, net of fees. Most people who tried it lost money
-      and stopped. Overconfidence doesn't need a bubble to cost you. A boom just lets more people act on it at once.
-    </p>
+    Day trading is the extreme version. Barber, Lee, Liu and Odean (2014) followed day traders in Taiwan, where every trade by every investor is recorded, over many years. <strong>Fewer than 1%</strong> could be shown to profit reliably, year after year, net of fees. Most who tried it lost money and stopped.
+  </p>
   </div>
 
   <div class="tl-chain">
@@ -531,14 +450,14 @@
     <div class="tl-chain-arrow">→</div>
     <div class="tl-chain-link end"><b>Outcome</b>Net returns lag; the most active lag most (11.4% vs 17.9%)</div>
   </div>
-  <p style="font-size:13px;color:var(--text3);margin-top:-6px">★ marks this lesson's concept: too-narrow error bars are what turn a winning streak into turnover.</p>
+  <p style="font-size:13px;color:var(--text3);margin-top:-6px">
+    ★ marks this lesson's idea: overconfidence turns a winning streak into more trading.
+  </p>
 
   <!-- DESK:START -->
   <h3>What the desk found</h3>
   <p>
-    The folk claim this lesson is about is "if I'm confident, acting on it more often makes money." The desk hasn't
-    studied retail accounts. It has tested two pieces of that claim on its own systems: what costs do to short-horizon
-    edges, and whether a confidence score predicts which trades win.
+    The folk claim is "if I'm confident, acting on it more often makes money." The desk hasn't studied retail accounts. It has tested two parts of the claim on its own systems: what costs do to short-term edges, and whether a confidence score predicts which trades win.
   </p>
   <!-- DESK:END -->
 
@@ -549,7 +468,7 @@
     With spread ÷ ATR above <strong>0.15</strong>, <strong>zero of 30</strong> strategy × timeframe cells were profitable.
     Cost outruns edge as the timeframe speeds up, and the crossover sits in the same place across strategies. In this
     lesson's terms: moving to faster charts to "find more trades" buys you more trades, and each one costs more as a
-    share of the move.</span>
+    share of the move. <em>A code audit on 2026-10-31 did not confirm this result, so treat it as unverified.</em></span>
   </div>
   <!-- DESK:END -->
 
@@ -560,7 +479,7 @@
     One of the desk's own automated systems gave every entry a conviction vote. When it was scored, the vote was
     <strong>anti-predictive</strong> of outcome, and the system was a net loser (<strong>−£38k</strong>) on a
     <strong>30% win rate</strong>, not because of a few deep losses. Confidence that has never been scored is a
-    feeling, not a measurement. That applies to a model as much as to a person.</span>
+    feeling, not a measurement. That applies to a model as much as to a person. <em>A code audit on 2026-10-31 did not confirm this result, so treat it as unverified.</em></span>
   </div>
   <!-- DESK:END -->
 
@@ -580,44 +499,46 @@
   </div>
   <!-- DESK:END -->
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>The grown-ups who swapped their toys most ended up with the fewest sweets. The boys swapped more than the girls and lost more sweets.<!-- DESK:START --> And when the desk let a robot say how sure it was about each swap, its "really sure" swaps turned out worse, not better.<!-- DESK:END --></p>
-  </div>
-
   <div class="tl-section-mark"><span>Section 05</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-    Nobody fixes overconfidence by deciding to be humble. What works is building checks into the process, so that
-    the bias has to get past a rule before it reaches the order ticket:
+    Nobody fixes overconfidence by deciding to be humble. What works is a rule that the bias has to get past before it reaches the order ticket:
   </p>
   <div class="tl-steps">
     <div class="tl-step">
       <div class="tl-step-num">1</div>
       <div class="tl-step-body">
         <h4>Write the range, not the point</h4>
-        <p>Before each trade, write the 80% range for where price will be at your exit time. Score those ranges every month the way the quiz above did. If fewer than 80% hit, widen your stops or cut your size until they do.</p>
+        <p>
+    Before each trade, write an 80% range for the price at your exit time. Score the ranges every month, as in the quiz above. If fewer than 80% hit, widen your stops or cut your size until they do.
+  </p>
       </div>
     </div>
     <div class="tl-step">
       <div class="tl-step-num">2</div>
       <div class="tl-step-body">
         <h4>Compute cost ÷ move before the idea, not after</h4>
-        <p>Divide the round-trip cost by the typical move on your chosen timeframe. If it is a big share, the idea is dead before it starts, however good the chart looks.</p>
+        <p>
+    Divide the round-trip cost by the typical move on your timeframe. If it is a big share, drop the idea, however good the chart looks.
+  </p>
       </div>
     </div>
     <div class="tl-step">
       <div class="tl-step-num">3</div>
       <div class="tl-step-body">
         <h4>Budget your turnover</h4>
-        <p>Set a maximum number of round trips per week or month, in advance. Then each trade has to beat the others for one of the limited slots. A budget makes you ask "is this better than my average idea?", which is the question overconfidence skips.</p>
+        <p>
+    Set a maximum number of round trips per week or month in advance. Each trade then has to beat the others for a limited slot.
+  </p>
       </div>
     </div>
     <div class="tl-step">
       <div class="tl-step-num">4</div>
       <div class="tl-step-body">
         <h4>Score your confidence</h4>
-        <p>If you tag trades "A", "B", "C", check after 50 trades whether the A trades actually did better. If they didn't, the tag is noise, and sizing up on it adds risk without adding edge. <a href="process-vs-outcome-decision-journals.html">Lesson 6</a> builds the journal that makes this possible.</p>
+        <p>
+    If you tag trades "A", "B", "C", check after 50 trades whether the A trades did better. If they didn't, sizing up on the tag adds risk without adding edge. <a href="process-vs-outcome-decision-journals.html">Lesson 6</a> builds the journal for this.
+  </p>
       </div>
     </div>
   </div>
@@ -626,7 +547,9 @@
     <div class="tl-icon-badge amber">🎯</div>
     <div class="tl-box-label">Self-audit · do this now</div>
     <h3>Five questions before your next trade</h3>
-    <p>Answer honestly. A "yes" to two or more means the trade is coming from the feeling, not the evidence.</p>
+    <p>
+    Answer honestly. Two or more "yes" answers mean the trade is coming from the feeling, not the evidence.
+  </p>
     <ul>
       <li>Is this my second or later trade in this market today?</li>
       <li>Did my last two or three trades win, and do I feel "in the zone"?</li>
@@ -642,11 +565,8 @@
     <div class="tl-box-label">Where this connects to MacroFXModel</div>
     <h3>A cost gate and a scored confidence vote</h3>
     <p style="margin-bottom:0">
-      The desk runs the cost check in step 2 as a hard rule. Every instrument shows spread ÷ ATR, and any intraday idea
-      above 0.15 is dropped before it is researched. The desk also applies step 4 to itself. A system's conviction vote
-      was scored against outcomes, failed, and was recorded as a null rather than quietly dropped. Nothing on the
-      desk measures a human trader's calibration or turnover. That would be a journal, and Lesson 6 covers it.
-    </p>
+    The desk runs the cost check in step 2 as a hard rule: any intraday idea with spread ÷ ATR above 0.15 is dropped before it is researched. It also applied step 4 to itself. A system's conviction vote was scored, failed, and was recorded as a null. Nothing on the desk measures a human trader's calibration or turnover. That needs a journal, which Lesson 6 covers.
+  </p>
   </div>
   <!-- DESK:END -->
 
@@ -655,14 +575,23 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where people get this wrong</h3>
     <ul>
-      <li><strong>"Commissions are zero now, so turnover is free."</strong> The spread is still there, and so is the price impact. "Zero commission" brokers are typically paid through order flow instead, which isn't free to you either.</li>
-      <li><strong>Judging calibration from one miss.</strong> With six questions, a calibrated person misses at least one about 47% of the time. You need many forecasts before a gap means anything.</li>
-      <li><strong>Mistaking a bull market for skill.</strong> In 1991–96 almost everyone made money. The question is whether you beat a do-nothing alternative after costs, not whether you made money at all.</li>
-      <li><strong>Over-correcting into paralysis.</strong> The lesson is not "never trade." It is "trade when the expected edge clearly beats \(k\)." Doing nothing is also a position.</li>
-      <li><strong>Counting the wins and forgetting the costs.</strong> Most trading platforms show P&amp;L per trade before costs. Add spread and fees back in before you judge any streak.</li>
+      <li>
+    <strong>"Commissions are zero now, so turnover is free."</strong> You still pay the spread and the price impact. "Zero commission" brokers are typically paid through order flow, which isn't free to you either.
+  </li>
+      <li>
+    <strong>Judging calibration from one miss.</strong> With six questions, a calibrated person misses at least one about 47% of the time. You need many forecasts.
+  </li>
+      <li>
+    <strong>Mistaking a bull market for skill.</strong> In 1991–96 almost everyone made money. Ask whether you beat doing nothing, after costs.
+  </li>
+      <li>
+    <strong>Over-correcting into paralysis.</strong> The lesson is not "never trade". It is "trade when the expected edge clearly beats \(k\)".
+  </li>
+      <li>
+    <strong>Counting the wins and forgetting the costs.</strong> Most platforms show P&amp;L per trade before costs. Include spread and fees before you judge a streak.
+  </li>
     </ul>
   </div>
-
 
   <div class="tl-drill">
     <div class="tl-drill-label">Scenario drill · an illustrative winning streak</div>
@@ -680,39 +609,63 @@
   <div class="tl-section-mark"><span>Section 06</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Overconfidence is a measurable miscalibration.</strong> People's 90% ranges catch the truth far less than 90% of the time. CFOs' 80% stock-market ranges caught it 36% of the time.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>It costs money through turnover.</strong> The most active fifth of 66,465 households earned 11.4% net against the market's 17.9% (Barber &amp; Odean, 2000). Men traded 45% more than women and lost more to it (2001).</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Drag ≈ turnover × round-trip cost, and it compounds.</strong> 250% turnover at 1% costs 2.5 points a year, about 43% of a 20-year gain at 10%.</span></div>
-    <!-- DESK:START --><div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Cost against the move looked like a hard wall (execution-gate: banked validated, unverified by a 2026-10-31 code audit, which could not reproduce it).</strong> Above a spread of 0.15 of ATR, zero of 30 strategy cells made money. Faster charts mean more trades, each costing more as a share of the move.</span></div><!-- DESK:END -->
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Illusion of control and hindsight bias feed the loop.</strong> Acting feels like improving the odds, and the past always looks predictable from the right-hand edge of the chart.</span></div>
-    <!-- DESK:START --><div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>Confidence was not edge in the one system scored (conviction-vote: banked null, unverified: no sample size or interval on record).</strong> One of the desk's own systems scored its conviction on every entry. The score was anti-predictive, and the system lost money on a 30% win rate. Score your A/B/C tags before you size on them.</span></div><!-- DESK:END -->
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Overconfidence can be measured.</strong> CFOs' 80% ranges for the stock market caught it 36% of the time.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>It costs money through turnover.</strong> The most active fifth of 66,465 households earned 11.4% net against the market's 17.9%.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Drag ≈ turnover × round-trip cost, and it compounds.</strong> 250% turnover at 1% costs 2.5 points a year, about 43% of a 20-year gain at 10%.</span>
+  </div>
+    <!-- DESK:START --><div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Cost against the move looked like a hard wall (execution-gate: banked validated, unverified by a 2026-10-31 code audit, which could not reproduce it).</strong> Above a spread of 0.15 of ATR, zero of 30 strategy cells made money.</span>
+  </div><!-- DESK:END -->
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Illusion of control and hindsight bias feed the loop.</strong> Acting feels like improving the odds, and the past always looks predictable.</span>
+  </div>
+    <!-- DESK:START --><div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>Confidence was not edge in the one system scored (conviction-vote: banked null, unverified: no sample size or interval on record).</strong> The score was anti-predictive, and the system lost money on a 30% win rate. Score your A/B/C tags before you size on them.</span>
+  </div><!-- DESK:END -->
   </div>
 
   <div class="tl-section-mark"><span>Section 07</span></div>
   <h2>Self-test</h2>
   <details class="tl-quiz">
     <summary>Q1. Someone answers ten 90%-range questions and gets 9 right. Are they calibrated?</summary>
-    <div class="tl-answer">On this evidence, yes: 9 of 10 is exactly the expected hit rate. Ten questions is still a small sample, though, so a calibrated person could easily have scored 8, and an overconfident one could have got lucky. Calibration is judged over many forecasts.</div>
+    <div class="tl-answer">
+    On this evidence, yes: 9 of 10 is the expected hit rate. But ten questions is a small sample. A calibrated person could easily have scored 8, and an overconfident one could have been lucky. Judge calibration over many forecasts.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. Turnover is 400% a year and a round trip costs 0.5%. What is the annual drag, and what must the extra trades earn to justify it?</summary>
-    <div class="tl-answer">\(D = 4 \times 0.5\% = 2\%\) a year. To break even the trading has to add at least 2 points a year above what the portfolio would earn if you held it. That means each of the four round trips has to earn more than 0.5% above the alternative, on average, after the fact.</div>
+    <div class="tl-answer">
+    \(D = 4 \times 0.5\% = 2\%\) a year. To break even, the trading must add at least 2 points a year over simply holding the portfolio. So each of the four round trips has to earn more than 0.5% above the alternative, on average.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. In Barber &amp; Odean (2000), was the most active traders' underperformance mainly about bad stock picks or about costs?</summary>
-    <div class="tl-answer">Mainly costs. Before costs, the active households' returns were roughly comparable with everyone else's. The 11.4% vs 17.9% gap opened up after spread and commission, paid on very high turnover. Odean (1999) adds that the stocks traders bought did worse than the ones they sold, so the trades didn't add value even before costs.</div>
+    <div class="tl-answer">
+    Mainly costs. Before costs, the active households did about as well as everyone else. The 11.4% vs 17.9% gap came from paying spread and commission on very high turnover. Odean (1999) adds that the stocks investors bought did worse than the ones they sold, so the trades added no value even before costs.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. Why does the "Boys Will Be Boys" result support overconfidence as the cause, rather than just "some people like trading"?</summary>
-    <div class="tl-answer">Psychology research had found men to be more overconfident than women in areas like finance. Overconfidence predicts that men will trade more <em>and</em> lose more from that trading. Both things happened: 45% more trading, and 2.65 vs 1.72 points of annual return lost. That makes the gender split a test of the prediction, not just a description of who trades.</div>
+    <div class="tl-answer">
+    Psychology research had found men to be more overconfident than women in areas like finance. So overconfidence predicts that men trade more <em>and</em> lose more by it. Both happened: 45% more trading, and 2.65 vs 1.72 points a year lost. The split tests a prediction, rather than just describing who trades.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. A trader moves from the daily chart to the 5-minute chart "to get more opportunities". What happens to their costs<!-- DESK:START -->, using the execution-gate result<!-- DESK:END -->?</summary>
-    <div class="tl-answer">The cost of one round trip stays about the same in pips, but the move each trade aims for shrinks a lot. Cost as a share of the move (spread ÷ ATR on that timeframe) rises sharply.<!-- DESK:START --> The desk found that above 0.15, zero of 30 strategy × timeframe cells were profitable.<!-- DESK:END --> More opportunities, each with a worse cost-to-move ratio.</div>
+    <div class="tl-answer">
+    A round trip costs about the same in pips, but the move each trade aims for is much smaller. So cost as a share of the move (spread ÷ ATR on that timeframe) rises sharply.<!-- DESK:START --> The desk found that above 0.15, zero of 30 strategy × timeframe cells were profitable.<!-- DESK:END --> There are more opportunities, but each one is worse value.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q6. You tag your trades A, B or C by conviction. What would tell you the tags are worth sizing on?</summary>
-    <div class="tl-answer">A scored record: after a decent sample (dozens of trades per tag, not five), A trades should do clearly better than C trades after costs. If they don't, the tag measures how you feel, not what happens next, and sizing on it adds risk without adding return.<!-- DESK:START --> The desk's conviction-vote result is exactly this check, and it failed (banked null; a code audit could not reproduce it, so treat it as unverified).<!-- DESK:END --></div>
+    <div class="tl-answer">
+    A scored record. After dozens of trades per tag, not five, A trades should do clearly better than C trades after costs. If they don't, the tag measures how you feel, and sizing on it adds risk without adding return.<!-- DESK:START --> The desk's conviction-vote result is exactly this check, and it failed (banked null; a code audit could not reproduce it, so treat it as unverified).<!-- DESK:END -->
+  </div>
   </details>
 
   <details class="tl-section-collapse">

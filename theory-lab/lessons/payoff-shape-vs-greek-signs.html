@@ -27,10 +27,12 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Options from the Ground Up · Lesson 2 of 3</div>
   <h1 class="tl-title">Same Greeks, Different Risk</h1>
-  <p class="tl-dek">A short put and a short call carry the same signs on gamma, theta and vega — yet one can lose at most the strike and the other can lose without limit. The Greeks are local slopes; the payoff is the whole road, cliff included.</p>
+  <p class="tl-dek">
+    A short put and a short call have the same signs on gamma, theta and vega. Yet one can lose at most the strike, and the other can lose without limit. The Greeks describe where you are now, not how far you can fall.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT — explained here<!-- DESK:START -->; desk verdicts quoted where tested<!-- DESK:END --></span>
-    <span>~16 min read</span>
+    <span>~19 min read</span>
     <span>Prereqs: <a href="options-four-positions.html">The Four Option Positions</a>, <a href="theta-decay.html">Theta Decay</a>, <a href="gamma-exposure-dealer-hedging.html">Gamma Exposure</a></span>
   </div>
 
@@ -47,12 +49,24 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li><strong>Short put and short call are both short gamma, long theta, short vega.</strong> At the same strike their gamma and vega are not just the same sign — they are the <em>same number</em>.</li>
-      <li><strong>Their worst cases are nothing alike.</strong> Short put: strike − premium (97.80 on a 100 strike). Short call: unlimited.</li>
-      <li>The reason is put-call parity: <strong>short call = short put + short forward.</strong> The forward has no gamma, no vega and almost no theta, so the Greeks can't see it — but it is a straight line with no floor, and it carries the whole unlimited tail.</li>
-      <li>Greeks are a Taylor expansion around today's price. For a ±50 move on a 30-day ATM option, the Greek estimate says −113 and −111; the true losses are −47.8 and −47.6. Local slopes are not a map of the tails.</li>
-      <li>Far in the money the short call's gamma and vega go to <em>zero</em> — the Greeks fall silent exactly where the loss is largest.</li>
-      <!-- DESK:START --><li><strong>Desk verdict on the dealer-level version ("short gamma amplifies"):</strong> range-only, Nasdaq-only, and the reliable state is long gamma being <em>quiet</em>. Direction from gamma is falsified, and it does not carry to FX.</li><!-- DESK:END -->
+      <li>
+    <strong>A short put and a short call are both short gamma, long theta and short vega.</strong> At the same strike their gamma and vega are the <em>same number</em>.
+  </li>
+      <li>
+    <strong>Their worst cases are nothing alike.</strong> Short put: strike − premium (97.80 on a 100 strike). Short call: unlimited.
+  </li>
+      <li>
+    The reason: <strong>short call = short put + short forward.</strong> The forward is a straight line with no floor. Gamma and vega cannot see it, but it carries the whole unlimited loss.
+  </li>
+      <li>
+    Greeks are accurate only for small moves. For a ±50 move on a 30-day at-the-money option they estimate losses of −113 and −111. The true losses are −47.8 and −47.6.
+  </li>
+      <li>
+    Deep in the money, the short call's gamma and vega go to <em>zero</em>, just where the loss is largest.
+  </li>
+      <!-- DESK:START --><li>
+    <strong>Desk verdict on "dealer short gamma amplifies":</strong> range only, on the Nasdaq and the S&amp;P. The reliable state is long gamma being <em>quiet</em>. Direction from gamma is falsified, and the effect does not carry to FX.
+  </li><!-- DESK:END -->
     </ul>
   </div>
 
@@ -107,20 +121,10 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    <a href="options-four-positions.html">The Four Option Positions</a> put short put and short
-    call on the same diagonal of the 2×2: both sellers, both collecting premium, both with the
-    same three Greek signs. A reference card that only carries signs makes them look like the
-    same risk. They are not, and no Greek on the card tells you which one you are holding.
-    Since <em>size</em> is set by the worst case, this is the gap that matters most for anyone
-    who actually sells options.
+    In <a href="options-four-positions.html">The Four Option Positions</a>, the short put and short call look alike: both sellers, both collecting premium, with the same three Greek signs. They are not the same risk, and no Greek tells you which one you hold. Since you should <em>size</em> by the worst case, this matters to anyone who sells options.
   </p>
   <p>
-    It also matters one level up. A dealer book that has sold a lot of options is "short gamma"
-    — the aggregated version of this lesson, and the mechanism behind every GEX number on a
-    screen (see <a href="gamma-exposure-dealer-hedging.html">Gamma Exposure &amp; Dealer Hedging
-    Flows</a>). "Short gamma" is a statement about the local slope of the book. It says nothing
-    about whether the book's tail is bounded<!-- DESK:START -->, and as Section 04 shows, the desk's own test of
-    what dealer gamma predicts lands much more narrowly than the folk version<!-- DESK:END -->.
+    It matters for dealers too. A dealer who has sold a lot of options is "short gamma", the idea behind every GEX number (see <a href="gamma-exposure-dealer-hedging.html">Gamma Exposure &amp; Dealer Hedging Flows</a>). That describes the book's local slope. It does not say whether the book's worst loss has a limit<!-- DESK:START -->, and Section 04 shows that the desk's own test of dealer gamma supports much less than the popular version<!-- DESK:END -->.
   </p>
 
   <div class="tl-box intuition">
@@ -128,22 +132,18 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>Two cars with the same speedometer reading, on different roads</h3>
     <p>
-      Greeks are like a car's dashboard: speed (delta), how fast speed is changing (gamma), fuel
-      burned per hour (theta). Two cars can show identical dashboards at this instant. One is on
-      a road that ends at a wall a known distance away — it can only travel so far. The other is
-      on a road that ends at a cliff edge with no bottom. The dashboard describes <em>right
-      now</em>. It cannot tell you what is at the end of the road.
-    </p>
+    Greeks are like a car's dashboard: speed (delta), how fast the speed is changing (gamma), fuel burned per hour (theta). Two cars can show the same dashboard right now. One is on a road that ends at a wall a known distance away. The other is heading for a cliff with no bottom. The dashboard cannot tell you which.
+  </p>
     <p style="margin-bottom:0">
-      A short put is the first car: the underlying can fall only to zero, so the loss stops at
-      the strike minus the premium. A short call is the second: there is no ceiling on price, so
-      there is no floor on the loss. Same dashboard, different roads.
-    </p>
+    A short put is the first car: the price can fall only to zero, so the loss stops at the strike minus the premium. A short call is the second: the price has no ceiling, so the loss has no limit.
+  </p>
   </div>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>You and your friend each promise something for £2. You promise to buy a toy for £100 if your friend wants to sell it — the worst that can happen is the toy becomes worthless and you lose about £98. Your friend promises to sell a toy for £100 if someone wants to buy it — but they don't own one, and if toys suddenly cost £1,000 they have to buy one at that price and hand it over. Same £2, same kind of promise, very different worst day.</p>
+    <p>
+    You and a friend each make a promise for £2. You promise to buy a toy for £100. At worst it becomes worthless and you lose about £98. Your friend promises to sell a toy for £100 but doesn't own one. If toys suddenly cost £1,000, they must buy one at that price and hand it over. Same £2, very different worst day.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 02</span></div>
@@ -170,65 +170,46 @@
   </div>
 
   <h3>1. The payoffs at expiry</h3>
-  <p>With strike \(K\), premiums \(p_P\) (put) and \(p_C\) (call), and \(S_T \ge 0\) the price at expiry:</p>
+  <p>
+    With strike \(K\), premiums \(p_P\) (put) and \(p_C\) (call), and \(S_T\) the price at expiry, which cannot go below zero:
+  </p>
   <div class="tl-math">
     \[ \text{Short put: } p_P - \max(K - S_T, 0) \;\ge\; p_P - K \qquad \text{Short call: } p_C - \max(S_T - K, 0) \;\to\; -\infty \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>p_P − K</code><span>the short put's floor, hit at S_T = 0 — a price cannot go below zero</span></div>
-    <div class="tl-eq-chip c4"><code>−∞</code><span>the short call has no floor: S_T has no ceiling</span></div>
-  </div>
 
   <h3>2. Put-call parity: the two shorts differ by a forward</h3>
-  <p>Rearranging parity, \(C - P = S - Ke^{-r\tau}\), and negating both sides:</p>
-  <div class="tl-math">
-    \[ \underbrace{-C}_{\text{short call}} = \underbrace{-P}_{\text{short put}} \;-\; \underbrace{\big(S - Ke^{-r\tau}\big)}_{\text{short forward}} \]
-  </div>
-  <div class="tl-formula-parts">
-    <div class="tl-fp amber"><div class="tl-fp-term">−P</div><div class="tl-fp-name">The convexity</div><div class="tl-fp-desc">Short gamma, short vega, long theta — and a bounded tail</div></div>
-    <div class="tl-fp blue"><div class="tl-fp-term">−(S − Ke<sup>−rτ</sup>)</div><div class="tl-fp-name">The straight line</div><div class="tl-fp-desc">Zero gamma, zero vega, tiny theta — and an unbounded tail</div></div>
-    <div class="tl-fp purple"><div class="tl-fp-term">−C</div><div class="tl-fp-name">The sum</div><div class="tl-fp-desc">Same convexity Greeks as the short put; delta lower by exactly 1</div></div>
-  </div>
   <p>
-    Differentiate each piece. The forward \(S - Ke^{-r\tau}\) has delta 1, gamma 0, vega 0, and
-    theta \(-rKe^{-r\tau}\) (a financing drip). So:
+    Put-call parity links a call and a put at the same strike: \(C - P = S - Ke^{-r\tau}\). The build-up above rearranges it to show that a short call is a short put plus a short forward. The forward is a straight line in the price \(S\).
+  </p>
+
+  <p>
+    A straight line has no bend, so the forward's gamma is 0. Its vega is 0 too. It has a delta of 1 and a small theta, \(-rKe^{-r\tau}\), which is a financing cost. So, writing sc for short call and sp for short put:
   </p>
   <div class="tl-math">
     \[ \Gamma_{\text{sc}} = \Gamma_{\text{sp}},\quad \nu_{\text{sc}} = \nu_{\text{sp}},\quad \Delta_{\text{sc}} = \Delta_{\text{sp}} - 1,\quad \Theta_{\text{sc}} = \Theta_{\text{sp}} + rKe^{-r\tau} \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c2"><code>Γ, ν equal</code><span>not merely the same sign — the same number</span></div>
-    <div class="tl-eq-chip c1"><code>Δ − 1</code><span>the forward shifts direction by one full unit</span></div>
-    <div class="tl-eq-chip c3"><code>+rKe⁻ʳᵗ</code><span>a small financing term, per year</span></div>
-  </div>
+  
   <p>
-    Every Greek that describes <em>curvature, time and volatility</em> is identical between the
-    two. The whole difference in their tails lives inside a straight line — and a straight line
-    is the one shape whose risk the second-order Greeks literally cannot register.
+    Gamma and vega are identical, and theta differs only by the financing term. The whole difference in the worst case sits in a straight line, and gamma and vega cannot see a straight line.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>A short call is a short put with a "bet the price goes down" glued on. That glued-on bet is a perfectly straight ramp — no bends — and the bend-detectors (gamma, vega) can't see straight ramps at all. But the ramp goes up forever, and that's where the never-ending loss comes from.</p>
+    <p>
+    A short call is a short put with a "bet the price goes down" glued on. That extra bet is a perfectly straight ramp, and gamma and vega only notice bends. But the ramp goes on for ever, and that is where the never-ending loss comes from.
+  </p>
   </div>
 
   <h3>3. Greeks are a Taylor expansion — local by construction</h3>
-  <p>The Greeks are the coefficients of a Taylor expansion of the position's value around today's price, time and volatility:</p>
+  <p>
+    The Greeks estimate the change in a position's value, \(\delta V\), for small changes in price, time and volatility. This is called a Taylor expansion:
+  </p>
   <div class="tl-math">
     \[ \delta V \approx \Delta\,\delta S + \tfrac12\Gamma\,(\delta S)^2 + \Theta\,\delta t + \nu\,\delta\sigma \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>Δ δS</code><span>first-order: the tangent line</span></div>
-    <div class="tl-eq-chip c2"><code>½Γ(δS)²</code><span>second-order: the bend, assumed constant</span></div>
-    <div class="tl-eq-chip c3"><code>Θ δt, ν δσ</code><span>time and volatility, holding everything else fixed</span></div>
-  </div>
+  
   <p>
-    It is accurate for <em>small</em> \(\delta S\). Gamma itself changes as price moves (that is
-    what <a href="second-order-greeks.html">speed and the other second-order Greeks</a> measure),
-    so for a big move the quadratic overshoots or undershoots the real curve. And as a short
-    call goes deep in the money its gamma and vega shrink towards zero: the Greeks report a
-    calm, nearly linear position at exactly the moment its loss is largest and still growing
-    one-for-one with price.
+    The delta term is a straight line and the gamma term adds a bend, assumed constant. That works for a <em>small</em> \(\delta S\). But gamma changes as the price moves (see <a href="second-order-greeks.html">Second-Order Greeks</a>), so the estimate goes wrong for a big one. As a short call goes deep in the money its gamma and vega shrink towards zero, while its loss is large and still growing one for one with the price.
   </p>
 
   <div class="tl-symbols"><table>
@@ -280,7 +261,9 @@
       <div class="tl-control">
         <div class="tl-control-head"><span>Underlying price</span><span class="tl-live" id="sg-s-val">S = 100</span></div>
         <input type="range" id="sg-s" min="1" max="250" step="1" value="100">
-        <div class="tl-hint">K = 100, σ = 20%, r = 2%, 30 days to expiry. Premiums collected: put 2.20, call 2.37. Greeks below are for the position valued today at this price.</div>
+        <div class="tl-hint">
+    K = 100, σ = 20%, r = 2%, 30 days to expiry. Premiums collected: put 2.20, call 2.37. The Greeks are for the position valued today at this price.
+  </div>
       </div>
     </div>
     <table class="sgdr-table" aria-live="polite">
@@ -293,8 +276,8 @@
       <tr><td>Worst case</td><td><b>−97.80</b></td><td><b>unlimited</b></td><td class="sgdr-diff">✗</td></tr>
     </table>
     <div class="tl-chart-caption">
-      Computed live from Black-Scholes. Slide anywhere: gamma, theta and vega keep the same sign on both rows (gamma and vega are literally equal), yet the expiry lines split. Left of the strike the put's loss bends flat at −97.80; right of the strike the call's loss keeps falling one-for-one. Past about 140 the short call's gamma and vega read almost zero — the Greeks go quiet while the loss keeps growing.
-    </div>
+    Computed live from Black-Scholes. Slide anywhere: gamma and vega are equal and theta keeps the same sign, yet the expiry lines split. To the left, the put's loss stops at −97.80 when the price reaches zero. To the right, the call's loss keeps growing one for one. Past about 140 the short call's gamma and vega read almost zero while the loss keeps growing.
+  </div>
   </div>
 
   <div class="tl-box example">
@@ -308,10 +291,8 @@
         <div class="tl-step-body">
           <h4>The Greeks today</h4>
           <p>
-            Short put: Δ = +0.477, Γ = −0.0695, Θ = +0.0353/day, ν = −0.114 per vol point.<br>
-            Short call: Δ = −0.523, Γ = −0.0695, Θ = +0.0408/day, ν = −0.114 per vol point.<br>
-            Gamma and vega identical. Deltas differ by exactly 1.000. Thetas differ by 0.0055/day = \(rKe^{-r\tau}/365\). ✓ parity.
-          </p>
+    Short put: Δ = +0.477, Γ = −0.0695, Θ = +0.0353/day, ν = −0.114 per vol point.<br> Short call: Δ = −0.523, Γ = −0.0695, Θ = +0.0408/day, ν = −0.114 per vol point.<br> Gamma and vega are identical. The deltas differ by exactly 1.000 and the thetas by 0.0055 a day, which is \(rKe^{-r\tau}/365\), as parity says.
+  </p>
         </div>
       </div>
       <div class="tl-step">
@@ -319,10 +300,8 @@
         <div class="tl-step-body">
           <h4>A ±50 move, Greeks vs reality</h4>
           <p>
-            Taylor estimate, short call, +50: \(-0.523(50) - \tfrac12(0.0695)(50^2) = -26.1 - 86.9 = -113.0\).<br>
-            Taylor estimate, short put, −50: \(+0.477(-50) - 86.9 = -110.7\).<br>
-            True losses (repriced with 30 days left): <strong>−47.80</strong> and <strong>−47.63</strong>. The quadratic overshoots by more than double, because gamma collapses once the option is deep in the money. Locally the two shorts are mirror images; the Taylor estimate can't separate them.
-          </p>
+    Greek estimate, short call, +50: \(-0.523(50) - \tfrac12(0.0695)(50^2) = -26.1 - 86.9 = -113.0\).<br> Greek estimate, short put, −50: \(+0.477(-50) - 86.9 = -110.7\).<br> True losses, repriced with 30 days left: <strong>−47.80</strong> and <strong>−47.63</strong>. The estimate is more than double the truth, because gamma collapses once the option is deep in the money. And it makes the two shorts look almost the same.
+  </p>
         </div>
       </div>
       <div class="tl-step">
@@ -330,9 +309,8 @@
         <div class="tl-step-body">
           <h4>A 100-point move — where they part</h4>
           <p>
-            Fall to 0: short put loses 97.80 at expiry — and that is the most it can ever lose.<br>
-            Rise to 200: short call loses 97.63 — and at 300 it loses 197.63, at 500 it loses 397.63. Nothing in step 1's Greeks predicted this; the difference is the short forward from Section 02, a straight line the second-order Greeks cannot see.
-          </p>
+    Fall to 0: the short put loses 97.80 at expiry, the most it can ever lose.<br> Rise to 200: the short call loses 97.63. At 300 it loses 197.63 and at 500 it loses 397.63. Nothing in step 1's gamma or vega warned of this. The difference is the short forward.
+  </p>
         </div>
       </div>
     </div>
@@ -364,49 +342,36 @@
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>When the call side had no ceiling</h2>
   <p>
-    Unbounded loss forces a particular sequence of actions on whoever is short the upside —
-    whether short a call or short the stock itself, since far above the strike a deep-ITM short call
-    behaves almost exactly like short stock. Each step is something an actor is <em>forced</em> to do:
+    An unlimited loss forces people to act. Far above the strike, a short call behaves almost exactly like short stock, so both kinds of seller are squeezed the same way:
   </p>
   <div class="tl-chain">
     <div class="tl-chain-link shock"><b>Shock</b>News shrinks the shares actually available to trade, or a buying wave hits</div>
     <div class="tl-chain-arrow">→</div>
-    <div class="tl-chain-link"><b>Call writers / dealers</b>Delta of the short call heads toward −1 (that's gamma); to stay hedged they must <em>buy</em> the underlying into the rise</div>
+    <div class="tl-chain-link">
+    <b>Call writers / dealers</b>Delta of the short call heads toward −1 (that's gamma); to stay hedged they must <em>buy</em> into the rise
+  </div>
     <div class="tl-chain-arrow">→</div>
     <div class="tl-chain-link"><b>Short sellers</b>Margin calls grow with price; lenders can recall borrowed shares; they must buy to close</div>
     <div class="tl-chain-arrow">→</div>
     <div class="tl-chain-link"><b>The market</b>Forced buyers meet a thin supply of sellers; price rises further</div>
     <div class="tl-chain-arrow">→</div>
-    <div class="tl-chain-link end"><b>Outcome</b>Loss grows with no floor until positions are closed — at the worst prices</div>
+    <div class="tl-chain-link end">
+    <b>Outcome</b>The loss grows without limit until positions are closed, at the worst prices
+  </div>
   </div>
 
   <div class="tl-story" id="story-1">
     <div class="tl-story-label">It actually happened</div>
     <h3>October 2008: Volkswagen, briefly the world's most valuable company</h3>
     <p>
-      On Sunday 26 October 2008, Porsche disclosed that it controlled about 74% of Volkswagen's
-      ordinary shares — roughly 43% held outright and most of the rest through cash-settled
-      options. The state of Lower Saxony held about another 20%. That left only a few percent of
-      the shares freely tradable, while a large number of shares had been sold short by funds
-      betting the price would fall.
-    </p>
+    On Sunday 26 October 2008, Porsche disclosed that it controlled about 74% of Volkswagen's ordinary shares: roughly 43% held outright and most of the rest through cash-settled options. The state of Lower Saxony held about another 20%. Only a few percent could be freely traded, while funds had sold a large number of shares short.
+  </p>
     <p>
-      The short sellers needed to buy shares back, and there were far too few to go round. Over
-      the next two trading days VW's share price rose roughly fivefold, trading above €1,000
-      intraday on 28 October and making Volkswagen, for a brief moment, the most valuable listed
-      company in the world by market capitalisation. The squeeze eased after Porsche said it
-      would release some of its position to provide liquidity. For anyone short the upside —
-      short shares, or short calls — there had been no level at which the loss was
-      contractually capped.
-    </p>
+    The short sellers needed to buy back far more shares than were available. Over the next two trading days the price rose roughly fivefold, trading above €1,000 intraday on 28 October. Volkswagen was briefly the most valuable listed company in the world. The squeeze eased after Porsche said it would release some of its position. Nothing in a short share or a short call had capped the loss.
+  </p>
     <p style="margin-bottom:0">
-      January 2021 replayed the pattern in GameStop. A wave of retail buying, much of it through
-      short-dated call options, met heavy short interest; the share price multiplied many times
-      within weeks. Melvin Capital, a fund that had been short the stock, needed an emergency
-      capital infusion of about $2.75 billion from Citadel and Point72, and several brokers
-      restricted buying in the stock on 28 January. Neither episode involved anyone being wrong
-      about delta on a Monday morning. Both were about a payoff with no ceiling.
-    </p>
+    In January 2021 GameStop repeated the pattern. A wave of retail buying, much of it through short-dated calls, met heavy short interest, and the price multiplied many times within weeks. Melvin Capital, a fund that was short, needed an emergency infusion of about $2.75 billion from Citadel and Point72. Several brokers restricted buying in the stock on 28 January.
+  </p>
   </div>
 
   <div class="tl-box scenario">
@@ -414,35 +379,21 @@
     <div class="tl-box-label">Real-world trading scenario</div>
     <h3>Two "equivalent" premium-selling trades on a risk report</h3>
     <p>
-      A risk report shows two positions on the same index, each selling one-month at-the-money
-      options for about 2% of notional: one sells puts, one sells calls. The Greek columns read
-      the same — short gamma, long theta, short vega, the same gamma and vega figures, deltas
-      that differ by one. A manager who sizes both by the Greek report allocates them the same
-      risk.
-    </p>
+    Two positions on the same index each sell one-month at-the-money options for about 2% of notional. One sells puts, the other calls. Their gamma and vega match, and their deltas differ by one. A manager who sizes by the Greek report gives them the same risk.
+  </p>
     <p style="margin-bottom:0">
-      The stress column tells a different story. "Index −50%": the put seller loses about 48%
-      of notional and no more can be lost below zero. "Index +50%": the call seller loses about
-      the same — and "+100%", "+200%" keep adding a full point of loss for every point of rally.
-      The honest sizing rule is the one the Greek report cannot carry: <strong>size each short by
-      its stressed loss, not its local Greeks</strong>, and recognise that a short call's stress
-      scenario has to be chosen, because the contract itself never supplies a worst case.
-    </p>
+    The stress test disagrees. If the index falls 50%, the put seller loses about 48% of notional, and the loss must stop when the index reaches zero. If it rises 50%, the call seller loses about the same. But at +100% or +200% every extra point of rally adds a point of loss. So <strong>size each short by its stressed loss, not its local Greeks</strong>. For a short call you must choose the stress yourself, because the contract has no worst case.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>The dealer-level version: what "short gamma" does and doesn't predict</h2>
   <p>
-    Aggregate every option a dealer has sold and you get the book-level gamma that
-    <a href="gamma-exposure-dealer-hedging.html">Gamma Exposure</a> builds into GEX. The folk
-    reading follows straight from this lesson's chain: when dealers are short gamma, their hedging
-    buys rallies and sells dips, amplifying moves; when long gamma, they lean against moves and
-    damp them. People then often take a further step — "short gamma means a breakout is coming",
-    "long gamma means price will mean-revert to a level". This lesson has a precise warning for
-    that step: gamma is a <em>local</em> slope. It speaks to how much hedging flow a move of a
-    given size triggers, not to which way the next move goes.
+    Add up every option dealers have sold and you get the book-level gamma in <a href="gamma-exposure-dealer-hedging.html">Gamma Exposure</a> (GEX). The popular reading is this. When dealers are short gamma, their hedging buys rallies and sells dips, which makes moves bigger. When they are long gamma, it damps moves. People then go further: "short gamma means a breakout is coming", or "long gamma means price will revert to a level". Be careful with that step. Gamma tells you how much hedging a move triggers. It does not tell you which way the next move goes.
   </p>
-  <!-- DESK:START --><p>That is exactly where the desk's own test landed:</p><!-- DESK:END -->
+  <!-- DESK:START --><p>
+    The desk's own test found the same:
+  </p><!-- DESK:END -->
 
   <!-- DESK:START -->
   <div class="tl-verdict validated" data-evidence="gex-range-es" data-evidence-date="2026-10-21">
@@ -456,13 +407,9 @@
     <span><strong>Gamma carries no directional content.</strong> The adjacent wall-magnet direction claim was falsified separately at 48.8% out-of-sample against a 49.9% placebo. And the range effect <strong>does not generalise to FX</strong> — it was tested there and does not carry.</span>
   </div>
   <!-- DESK:END -->
-  <!-- DESK:START --><div class="tl-desktool">🛠 On the desk: <a href="../../oi-zones.html">OI Gamma Zones</a> shows the dealer-gamma regime and gamma flip by level; on this evidence, read its sign as a statement about Nasdaq range, never about direction.</div><!-- DESK:END -->
+  <!-- DESK:START --><div class="tl-desktool">🛠 On the desk: <a href="../../oi-zones.html">OI Gamma Zones</a> shows the dealer-gamma regime and gamma flip by level; on this evidence, read its sign as a statement about range on the Nasdaq and the S&amp;P, never about direction.</div><!-- DESK:END -->
   <p>
-    <!-- DESK:START -->Read alongside this lesson, that result is close to what the mathematics would lead you to
-    expect. <!-- DESK:END -->Gamma measures how sharply hedging needs change as price moves, so it is plausible it
-    says something about <em>how far</em> price travels. It has no term for <em>which way</em>
-    — exactly as a short put and a short call share a gamma figure while pointing in opposite
-    directions.
+    <!-- DESK:START -->That is close to what the maths would lead you to expect. <!-- DESK:END -->Gamma measures how sharply hedging needs change as price moves, so it may say something about <em>how far</em> price travels. It has nothing in it about <em>which way</em>. A short put and a short call share a gamma figure and point in opposite directions.
   </p>
 
   <div class="tl-section-mark"><span>Section 05</span></div>
@@ -471,23 +418,31 @@
     <div class="tl-icard">
       <div class="tl-icon-badge red">🧨</div>
       <h4>Stress tables beside Greek tables</h4>
-      <p>Risk reports carry scenario P&amp;L at large shocks (±10%, ±25%, vol up 20 points) next to the Greeks, because the Greeks are a Taylor expansion and stress P&amp;L is a full reprice.</p>
+      <p>
+    Risk reports show the profit or loss for large shocks (±10%, ±25%, vol up 20 points) beside the Greeks. The stress figures come from a full reprice, not an estimate.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">🛡️</div>
       <h4>Capping the uncapped side</h4>
-      <p>Call sellers commonly buy a further-out call (a call spread) or hold the underlying (a covered call), turning an unbounded tail into a bounded one at the cost of some premium.</p>
+      <p>
+    Call sellers commonly buy a further-out call (a call spread) or hold the underlying (a covered call). That gives up some premium or upside and puts a limit on the loss.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge blue">📐</div>
       <h4>Higher-order Greeks for the bend</h4>
-      <p>Speed, vanna and volga track how gamma and vega themselves move — the next layer of the Taylor expansion (see <a href="second-order-greeks.html">Second-Order Greeks</a>). They improve the local picture; they still don't replace a full reprice.</p>
+      <p>
+    Speed, vanna and volga track how gamma and vega themselves change (see <a href="second-order-greeks.html">Second-Order Greeks</a>). They improve the estimate but do not replace a full reprice.
+  </p>
     </div>
     <!-- DESK:START -->
     <div class="tl-icard">
       <div class="tl-icon-badge amber">📊</div>
       <h4>GEX as a range read</h4>
-      <p>On this desk's evidence, dealer gamma belongs in a statement about expected range on the Nasdaq — "quieter than a vol-matched baseline" when long — and never in a statement about direction.</p>
+      <p>
+    On this desk's evidence, dealer gamma belongs in a statement about expected range on the Nasdaq and the S&amp;P (quieter than a vol-matched baseline when long), and never in one about direction.
+  </p>
     </div>
     <!-- DESK:END -->
   </div>
@@ -498,11 +453,8 @@
     <div class="tl-box-label">Where this connects to MacroFXModel</div>
     <h3>The ledger entry this lesson relies on</h3>
     <p style="margin-bottom:0">
-      The verdict above is the <code>gex-range-es</code> entry (with <code>gex-range</code>, the NQ original) in <code>js/deskEvidence.js</code>.
-      The AI prompt's gamma wording was corrected to the range-only reading on 2026-10-02;
-      <code>js/levelExpectation.js</code> still splits Reject from Break on the gamma sign and
-      has not been re-scored against this result — the open item.
-    </p>
+    The verdict above is the <code>gex-range-es</code> entry (with <code>gex-range</code>, the NQ original) in <code>js/deskEvidence.js</code>. The AI prompt's gamma wording was corrected to the range-only reading on 2026-10-02. One item is open: <code>js/levelExpectation.js</code> still splits Reject from Break on the gamma sign and has not been re-scored.
+  </p>
   </div>
   <!-- DESK:END -->
 
@@ -510,11 +462,21 @@
     <div class="tl-icon-badge red">⚠️</div>
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where same-signs gets mistaken for same-risk</h3>
-    <p><strong>"Same Greeks, same risk."</strong> Short put and short call at one strike have <em>identical</em> gamma and vega. Their worst cases are 97.80 and unlimited. Greeks are slopes at a point, not a description of the tail.</p>
-    <p><strong>"Gamma near zero means the position is safe."</strong> A deep in-the-money short call has gamma and vega near zero and is losing one-for-one with every rally. Low gamma means <em>linear</em>, not <em>small</em>.</p>
-    <p><strong>"The Taylor estimate is conservative."</strong> In the worked example it overstated a 50-point loss by more than double; in other configurations (a jump through a strike from just outside it) it understates. It is not reliably either.</p>
-    <p><strong>"Bounded means small."</strong> The short put's loss is bounded at 97.80 for 2.20 collected — about 44 times the premium. Bounded is a property of the shape, not a statement about comfort.</p>
-    <!-- DESK:START --><p style="margin-bottom:0"><strong>"Short gamma means a breakout is coming."</strong> The desk's test found short-gamma days are essentially ordinary in range, long-gamma days are the quiet ones, and gamma carries no direction. On FX it carries nothing.</p><!-- DESK:END -->
+    <p>
+    <strong>"Same Greeks, same risk."</strong> The gamma and vega are <em>identical</em>. The worst cases are 97.80 and unlimited.
+  </p>
+    <p>
+    <strong>"Gamma near zero means the position is safe."</strong> A deep in-the-money short call has almost no gamma and loses one for one with every rally. Low gamma means <em>straight</em>, not <em>small</em>.
+  </p>
+    <p>
+    <strong>"The Greek estimate is on the safe side."</strong> Here it overstated a 50-point loss by more than double. In other cases, such as a jump through the strike from just outside it, it understates.
+  </p>
+    <p>
+    <strong>"Limited means small."</strong> The short put's loss is limited to 97.80, for 2.20 collected. That is about 44 times the premium.
+  </p>
+    <!-- DESK:START --><p style="margin-bottom:0">
+    <strong>"Short gamma means a breakout is coming."</strong> In the desk's test the reliable state was long gamma being quiet, and gamma carried no direction. The effect does not carry to FX.
+  </p><!-- DESK:END -->
   </div>
 
   <div class="tl-drill" data-date="2008-10-27">
@@ -534,52 +496,86 @@
   <div class="tl-section-mark"><span>Section 06</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Same signs, even same numbers.</strong> Short put and short call at one strike share gamma and vega exactly; theta differs by \(rKe^{-r\tau}\); delta by exactly 1.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Short call = short put + short forward.</strong> The forward is a straight line — invisible to gamma and vega — and it carries the entire unbounded tail.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Greeks are local; payoffs are global.</strong> Size shorts by stressed loss, not by Greek columns.</span></div>
-    <!-- DESK:START --><div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Validated on the Nasdaq: dealer gamma says something about range.</strong> Long gamma is the informative, quiet state; short gamma is closer to ordinary than wild.</span></div><!-- DESK:END -->
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Low gamma is not low risk.</strong> Deep in the money, the short call's Greeks go quiet while its loss runs one-for-one.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Same signs, even the same numbers.</strong> At one strike, a short put and a short call have equal gamma and vega. Delta differs by exactly 1 and theta by \(rKe^{-r\tau}\).</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Short call = short put + short forward.</strong> Gamma and vega cannot see the forward, and it carries the whole unlimited loss.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Greeks describe small moves; the payoff covers them all.</strong> Size shorts by stressed loss, not by Greek columns.</span>
+  </div>
+    <!-- DESK:START --><div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Validated on the Nasdaq and the S&amp;P: dealer gamma says something about range.</strong> Long gamma is the quiet, informative state.</span>
+  </div><!-- DESK:END -->
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Low gamma is not low risk.</strong> Deep in the money, the short call's gamma goes quiet while it loses one for one.</span>
+  </div>
     <!-- DESK:START --><div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>Falsified: gamma as a direction signal.</strong> The adjacent wall-magnet direction test scored 48.8% out-of-sample against a 49.9% placebo.</span></div><!-- DESK:END -->
-    <!-- DESK:START --><div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>Does not carry to FX.</strong> The range result is Nasdaq-only; on FX, say nothing from GEX.</span></div><!-- DESK:END -->
+    <!-- DESK:START --><div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>Does not carry to FX.</strong> The range result is for the Nasdaq and the S&amp;P. On FX, say nothing from GEX.</span>
+  </div><!-- DESK:END -->
   </div>
 
   <div class="tl-section-mark"><span>Section 07</span></div>
   <h2>Self-test</h2>
   <details class="tl-quiz">
     <summary>Q1. Name the three Greeks whose signs a short put and short call share, and the one they don't.</summary>
-    <div class="tl-answer">Both are short gamma (Γ &lt; 0), long theta (Θ &gt; 0 in the normal case) and short vega (ν &lt; 0). Delta differs: the short put is positive delta (bullish), the short call negative delta (bearish).</div>
+    <div class="tl-answer">
+    Both are short gamma (Γ &lt; 0), long theta (Θ &gt; 0 in the normal case) and short vega (ν &lt; 0). Delta differs: positive (bullish) for the short put, negative (bearish) for the short call.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. Use put-call parity to show the two shorts have identical gamma.</summary>
-    <div class="tl-answer">\(-C = -P - (S - Ke^{-r\tau})\). The bracket is linear in \(S\), so \(\partial^2/\partial S^2\) of it is zero. Differentiating twice: \(-\Gamma_C = -\Gamma_P\), i.e. the short call and short put have the same gamma. The same argument with \(\partial/\partial\sigma\) gives equal vega.</div>
+    <div class="tl-answer">
+    Parity gives \(-C = -P - (S - Ke^{-r\tau})\). The bracket is a straight line in \(S\), so its second derivative is zero. Differentiate twice and you get \(-\Gamma_C = -\Gamma_P\): the same gamma. The bracket has no volatility in it either, so vega is the same too.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. K = 100, put premium 2.20, call premium 2.37. What is each short's worst case at expiry?</summary>
-    <div class="tl-answer">Short put: \(2.20 - 100 = -97.80\), reached at \(S_T = 0\). Short call: unbounded — at \(S_T = 300\) it is \(2.37 - 200 = -197.63\), and it keeps falling with price.</div>
+    <div class="tl-answer">
+    Short put: \(2.20 - 100 = -97.80\), reached at \(S_T = 0\). Short call: no limit. At \(S_T = 300\) it is \(2.37 - 200 = -197.63\), and it keeps growing with the price.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. Why did the Taylor estimate say −113 for a +50 move on the short call, when the true loss was −47.8?</summary>
-    <div class="tl-answer">The estimate \(\Delta\delta S + \tfrac12\Gamma\delta S^2\) assumes gamma stays at its at-the-money value (0.0695) across the whole move. In reality gamma collapses as the call goes deep in the money and delta saturates at −1, so the true loss is roughly linear past the strike. The Greeks are a local expansion; a 50-point move on a 30-day option is not local.</div>
+    <div class="tl-answer">
+    The estimate \(\Delta\delta S + \tfrac12\Gamma\delta S^2\) assumes gamma stays at 0.0695 for the whole move. In fact gamma collapses as the call goes deep in the money and delta levels off at −1, so the true loss becomes a straight line. The Greeks work for small moves, and 50 points on a 30-day option is not small.
+  </div>
   </details>
   <!-- DESK:START -->
   <details class="tl-quiz">
     <summary>Q5. What did the desk find when it tested "dealer short gamma amplifies moves"?</summary>
-    <div class="tl-answer">On 793 days of Nasdaq futures, short-gamma days had +0.176 wider next-day range than a Brownian baseline (p 0.0008), +0.315 vol-matched — a real range effect. But short-gamma days are essentially ordinary (≈1.02); the informative state is long gamma being quiet (≈0.85). Gamma carries no direction (the wall-magnet direction test: 48.8% vs a 49.9% placebo), and the effect does not carry to FX.</div>
+    <div class="tl-answer">
+    A range effect, and no direction. On 770 sessions each of NQ and ES futures, next-day range on short-gamma days was +0.29 (NQ) and +0.38 (ES) higher, matched on trailing vol. About half of that is not gamma, because short-gamma days follow market falls; about +0.15 remains once recent returns are controlled. Long gamma is the quiet side. The wall-magnet direction test scored 48.8% against a 49.9% placebo, and the effect does not carry to FX.
+  </div>
   </details>
   <!-- DESK:END -->
   <details class="tl-quiz">
     <summary>Q6. In the VW squeeze, which of the four option positions was exposed in the same way as the short sellers, and why?</summary>
-    <div class="tl-answer">The short call. Deep in the money, a short call's delta approaches −1 and it behaves like short stock: every euro of rally is a euro of loss, with no contractual cap. Short put holders, by contrast, would have been exposed only to a fall, which is bounded at zero.</div>
+    <div class="tl-answer">
+    The short call. Deep in the money its delta approaches −1, so it behaves like short stock: every euro of rally is a euro of loss, with no cap. A short put is hurt only by a fall, which must stop at zero.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>John C. Hull, <em>Options, Futures, and Other Derivatives</em>, Pearson — put-call parity and the Taylor-expansion view of the Greeks.</li>
-    <li>Nassim Nicholas Taleb, <em>Dynamic Hedging</em>, Wiley, 1997 — the practitioner classic on why local Greeks mislead about the tails of an options book.</li>
-    <li>Porsche SE, press release of 26 October 2008 on its Volkswagen position — the primary source for the VW story above.</li>
-    <li><a href="gamma-exposure-dealer-hedging.html">Gamma Exposure &amp; Dealer Hedging Flows</a> — how book-level short gamma is aggregated into GEX.</li>
-    <li><a href="second-order-greeks.html">Second-Order Greeks</a> and <a href="theta-decay.html">Theta Decay</a> — the next terms of the expansion, and the theta–gamma trade-off a short option collects.</li>
+    <li>
+    John C. Hull, <em>Options, Futures, and Other Derivatives</em>, Pearson: put-call parity and the Taylor view of the Greeks.
+  </li>
+    <li>
+    Nassim Nicholas Taleb, <em>Dynamic Hedging</em>, Wiley, 1997: why local Greeks mislead about extreme losses.
+  </li>
+    <li>
+    Porsche SE, press release of 26 October 2008 on its Volkswagen position: the primary source for the VW story above.
+  </li>
+    <li>
+    <a href="gamma-exposure-dealer-hedging.html">Gamma Exposure &amp; Dealer Hedging Flows</a>: how dealers' gamma is added up into GEX.
+  </li>
+    <li>
+    <a href="second-order-greeks.html">Second-Order Greeks</a> and <a href="theta-decay.html">Theta Decay</a>: the next terms of the expansion, and what a short option collects for its gamma.
+  </li>
   </ul>
   </details>
 

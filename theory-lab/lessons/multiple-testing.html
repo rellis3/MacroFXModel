@@ -17,13 +17,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Foundations &amp; Epistemics · Lesson 3 of 14</div>
   <h1 class="tl-title">Multiple Testing &amp; the Look-Elsewhere Effect</h1>
-  <p class="tl-dek">If you run 70 statistical tests at the usual 5% threshold, you should expect several to look "significant" even when nothing real is happening — this lesson is about why, and what to do instead.</p>
+  <p class="tl-dek">
+    Run 70 statistical tests at the usual 5% threshold and several will look "significant" even when nothing is there. This lesson explains why, and what to do about it.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT — a validation discipline, not a signal</span>
-    <span>~27 min read</span>
+    <span>~19 min read</span>
     <span>Prereqs: Bayesian Inference (helpful for the FDR section)</span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -40,13 +41,23 @@
 <div class="tl-tldr">
   <div class="tl-tldr-label">TL;DR</div>
   <ul>
-    <li>Running \(m\) independent tests at \(\alpha=0.05\) each, the family-wise error rate (chance of at least one false positive) is \(\text{FWER}=1-(1-\alpha)^m\) — it climbs toward 1 fast, not linearly.</li>
-    <li>At \(m=70\) (the interactive slider's default), FWER ≈ 97.2% and the expected number of false positives among pure-noise slices is \(70 \times 0.05 = 3.5\) — "3 out of 70 slices look significant" is what noise does, not a discovery.</li>
-    <li>Bonferroni fixes this by shrinking the per-test bar to \(\alpha/m\) (a strict, correlation-agnostic worst case); Benjamini-Hochberg (FDR) uses a rank-dependent staircase, \(p_{(k)} \le \frac{k}{m}q\), that's more forgiving; its guarantee holds for independent or positively correlated tests (the usual case for FX slices sharing a USD factor), while arbitrary dependence needs the stricter Benjamini–Yekutieli version.</li>
+    <li>
+    Run \(m\) independent tests at \(\alpha=0.05\) each, and the chance of at least one false alarm is \(\text{FWER}=1-(1-\alpha)^m\). It climbs towards 1 fast.
+  </li>
+    <li>
+    At \(m=70\) that chance is about 97.2%, and you expect \(70 \times 0.05 = 3.5\) false alarms. "3 out of 70 slices look significant" is what noise does.
+  </li>
+    <li>
+    <strong>Bonferroni</strong> tests each one at \(\alpha/m\), which is strict. <strong>Benjamini-Hochberg</strong> controls the share of your findings that are false, which is more forgiving. It is guaranteed for independent or positively correlated tests.
+  </li>
 <!-- DESK:START -->
-    <li>This is the mechanical basis for this repo's own house rule: "finding a few 'winners' among 70 slices is what noise does" — survivors must beat the chance-baseline and be IS-consistent, per Lego Principle 5.</li>
+    <li>
+    This repo's house rule comes from this: "finding a few 'winners' among 70 slices is what noise does". Survivors must beat what chance would give and stay consistent in sample.
+  </li>
 <!-- DESK:END -->
-    <li><strong>Real-world episode:</strong> finance's "factor zoo", where Harvey, Liu &amp; Zhu (2016) counted 316 published return factors and argued a new one should clear a t-statistic of about 3, not 2<!-- DESK:START -->; and this desk's own rates-pivot test, where a confirmed rates low was followed by an up-move 54.1% of the time against a base rate of 54.1%<!-- DESK:END -->.</li>
+    <li>
+    <strong>Real-world episode:</strong> Harvey, Liu &amp; Zhu (2016) counted 316 published stock-return factors and argued that a new one should clear a t-statistic of about 3, not 2<!-- DESK:START -->. This desk's own rates-pivot test is the second story: the market rose 54.1% of the time after the signal, against a base rate of 54.1%<!-- DESK:END -->.
+  </li>
   </ul>
 </div>
 
@@ -172,36 +183,17 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-  Every statistical test has some chance of being wrong even when it is done correctly. That is
-  the price of using probability at all, and a single well-designed test with a 5% false-positive
-  rate is a disciplined thing to run. The problem starts when you run seventy: one per currency
-  pair, per regime, per parameter combination, per session-of-day, per year. Each still carries
-  only a 5% chance of a false alarm, but the chance that <em>at least one</em> of the seventy
-  false-alarms compounds fast. By seventy tests, a "significant" result is close to guaranteed,
-  whether or not there is anything real to find.
+    A test with a 5% false-alarm rate is a sensible thing to run once. The trouble starts when you run seventy: one per currency pair, per regime, per session, per setting. Each still has only a 5% chance of a false alarm. But the chance that <em>at least one</em> of them goes off grows fast. By seventy tests, a "significant" result is close to guaranteed, whether or not anything is there.
   </p>
   <p>
-  The natural way to explore an FX/macro idea is exactly the shape that breaks naive significance
-  testing: slice by pair, regime, session, holding period, day-of-week. Each slice is a separate
-  look at the data, and each look is a separate roll of the dice. If you don't account for how
-  many looks you took, you will regularly convince yourself that noise is signal, with a clean,
-  defensible-looking p-value in hand. This lesson gives you the machinery: how fast the
-  false-positive rate grows with the number of tests, and the two standard corrections
-  (Bonferroni and False Discovery Rate) for keeping it under control.
+    Exploring a trading idea naturally means slicing: by pair, regime, session, holding period, day of the week. Every slice is another look at the data. If you don't count your looks, you will regularly mistake noise for a signal, with a respectable-looking p-value to back it up. This lesson shows how fast the risk grows, and two standard ways to correct for it.
   </p>
 
   <div class="tl-box intuition"><div class="tl-icon-badge blue">💡</div><div class="tl-box-label">Plain-English intuition</div>
     <h3>The lottery-ticket analogy</h3>
     <p>
-    Imagine a lottery where each ticket has a 5% chance of winning, purely by chance. Buy one
-    ticket and a win is a small surprise, 1-in-20 odds. Buy seventy and you'd be a little unlucky
-    <em>not</em> to get at least one winner. Now suppose someone hands you a folder of seventy
-    tickets, shows you only the winning one, and says "look, I found a winner — this system
-    works." You'd rightly ask: how many tickets did you buy, and how many won? Backtesting many
-    pair/regime/parameter slices and reporting only the ones that cleared your significance bar
-    is the same move. The significant slice is not evidence of skill unless it survives after
-    accounting for how many tickets you bought.
-    </p>
+    Imagine a lottery where each ticket has a 5% chance of winning. Buy one, and a win is a small surprise. Buy seventy, and you'd be unlucky <em>not</em> to win at least once. Now someone shows you one winning ticket and says "my system works". You'd ask how many tickets they bought. Testing many slices and reporting only the good ones is the same trick. A significant slice means little until you allow for how many you tried.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 02</span></div>
@@ -227,25 +219,11 @@
     </div>
   </div>
   <p>
-  Start with a single hypothesis test. You have a <strong>null hypothesis</strong> — call it
-  \(H_0\) — which represents "nothing interesting is happening" (e.g. "this strategy's mean
-  return is zero," or "this slice has no edge"). You compute a <strong>p-value</strong>: the
-  probability, <em>if</em> \(H_0\) were actually true, of seeing a result at least as extreme as
-  the one you observed, purely from sampling noise. You then compare that p-value to a
-  significance threshold \(\alpha\) (commonly 0.05). If \(p < \alpha\), you call the result
-  "statistically significant" and reject \(H_0\).
+    Start with one test. The <strong>null hypothesis</strong>, \(H_0\), says nothing is happening: "this slice has no edge". The <strong>p-value</strong> is the chance of seeing a result at least as extreme as yours <em>if</em> \(H_0\) were true. You compare it with a threshold \(\alpha\), usually 0.05. If \(p &lt; \alpha\), you call the result "statistically significant" and reject \(H_0\).
   </p>
   <p>
-  Crucially, \(\alpha\) is <em>defined</em> as the false-positive rate of a single test: if \(H_0\)
-  is really true, the test still incorrectly rejects it with probability exactly \(\alpha\).
-  That is an acceptable, well-understood risk for one test. The question is what happens to
-  that risk when you run many tests at once.
+    So \(\alpha\) is the false-alarm rate of one test: when there is nothing there, the test still goes off with probability \(\alpha\). That is an acceptable risk once. What happens when you run many?
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>A p-value is basically asking: "if there's actually nothing going on here, how weird would it be to see a result this extreme just by luck?" If that would be pretty rare — say, less than a 1-in-20 shot — you call it significant. But a 1-in-20 shot happening once isn't spooky at all; it's just what a 1-in-20 shot occasionally does, even with nothing real behind it.</p>
-  </div>
 
   <div class="tl-symbols"><table>
     <tr><td>\(H_0\)</td><td>the null hypothesis for one test — "no real effect / no edge in this slice"</td></tr>
@@ -262,155 +240,74 @@
 
   <h3>Deriving the family-wise error rate</h3>
   <p>
-  Suppose you run \(m\) tests, each independently testing a true null hypothesis (nothing real
-  in any of them) at threshold \(\alpha\). Any one test avoids a false positive with probability
-  \(1-\alpha\). If the tests are independent, the probability that <em>all \(m\)</em> avoid one
-  is the product:
+    Suppose you run \(m\) independent tests and there is nothing to find in any of them. Each stays quiet with probability \(1-\alpha\). The chance that <em>all \(m\)</em> stay quiet is \((1-\alpha)^m\).
   </p>
-  <div class="tl-math">\[ P(\text{no false positives in } m \text{ tests}) = (1-\alpha)^m \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>1−α</code><span>chance one test avoids a false positive</span></div>
-    <div class="tl-eq-chip c4"><code>(1−α)^m</code><span>chance ALL m tests avoid one, if they're independent</span></div>
-  </div>
+
   <p>
-  The family-wise error rate (FWER) is the complement — the probability that <em>at least one</em>
-  of the \(m\) tests produces a false positive purely by chance:
+    The family-wise error rate (FWER) is the opposite case: the chance that <em>at least one</em> goes off by luck.
   </p>
   <div class="tl-math">\[ \text{FWER} = 1-(1-\alpha)^m \]</div>
 
-  <div class="tl-formula-parts">
-    <div class="tl-fp blue">
-      <div class="tl-fp-term">α</div>
-      <div class="tl-fp-name">Per-test false-positive rate</div>
-      <div class="tl-fp-desc">The risk you accept on any one test — never changes</div>
-    </div>
-    <div class="tl-fp amber">
-      <div class="tl-fp-term">m</div>
-      <div class="tl-fp-name">Number of tests</div>
-      <div class="tl-fp-desc">Every slice, regime, or parameter combination is one more roll of the dice</div>
-    </div>
-    <div class="tl-fp purple">
-      <div class="tl-fp-term">FWER</div>
-      <div class="tl-fp-name">Family-wise error rate</div>
-      <div class="tl-fp-desc">Chance at least one of the m tests is a false alarm — climbs toward 1 fast</div>
-    </div>
-  </div>
-
   <p>
-  This function grows toward 1 quickly as \(m\) increases, even though \(\alpha\) per test never
-  changed: you simply gave chance more opportunities to produce a fluke. This is the mathematical
-  core of the "look-elsewhere effect", a phrase from particle physics, where searching across
-  many bins of a histogram (many possible masses a new particle could appear at) for a bump
-  inflates the chance of finding a "significant" bump somewhere from statistical fluctuation
-  alone, with no new particle present. The 2012 Higgs boson discovery announcement is well known
-  partly <em>because</em> physicists were explicit about correcting for this effect before
-  claiming a discovery.
+    It climbs quickly as \(m\) grows, even though \(\alpha\) never changes. Physicists call this the "look-elsewhere effect". Search many bins of a histogram for a bump, one for each possible particle mass, and a chance bump somewhere becomes likely. The 2012 Higgs boson announcement is well known partly <em>because</em> the physicists corrected for this before claiming a discovery.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>If a fair coin has a 1-in-20 chance of landing perfectly on its edge on any single flip, flipping it once and seeing that would be surprising. But flip it seventy times and you'd almost expect it to happen at least once. Running lots of statistical tests is like flipping that coin lots of times: even if nothing real is going on in any of them, the odds that at least one comes up looking "special" climb fast, just from having so many chances.</p>
+    <p>
+    Roll a twenty-sided dice once and a 20 is a surprise. Roll it seventy times and you'd be surprised not to see one. The dice isn't magic. You just rolled it a lot.
+  </p>
   </div>
 
   <h3>The Bonferroni correction</h3>
   <p>
-  The simplest fix is to shrink the per-test threshold so that the <em>family-wise</em> error
-  rate, not the per-test error rate, is held at \(\alpha\). The Bonferroni correction sets the
-  per-test threshold to:
+    The simplest fix is to make each test stricter, so that the <em>whole family</em> has a false-alarm rate of \(\alpha\). The Bonferroni correction calls a test significant only if its p-value is below:
   </p>
   <div class="tl-math">\[ \alpha_{\text{Bonf}} = \frac{\alpha}{m} \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c2"><code>α_Bonf</code><span>the new, much stricter per-test bar</span></div>
-    <div class="tl-eq-chip c1"><code>α/m</code><span>the original threshold, divided by how many tests you ran</span></div>
-  </div>
+  
   <p>
-  and only calls a test significant if \(p < \alpha_{\text{Bonf}}\). This comes from a
-  simple inequality (Boole's inequality / the union bound): the probability of at least one
-  false positive across \(m\) tests is at most the sum of the individual probabilities, so
-  \(\text{FWER} \le m \cdot \alpha_{\text{Bonf}} = \alpha\) by construction. The bound holds
-  whether or not the tests are independent, which is Bonferroni's real virtue. The cost is
-  conservatism: as \(m\) grows the bar becomes very high, and Bonferroni can be needlessly strict
-  when the tests are <strong>correlated</strong>, as they usually are in FX. EURUSD, GBPUSD and
-  AUDUSD all move partly off a shared USD factor, so a macro surprise that moves the dollar can
-  make several "slices" light up together. The tests then carry less independent information
-  than \(m\) implies, and Bonferroni's worst-case correction, which takes no credit for that
-  overlap, over-punishes real, correlated effects.
+    It works because the chance of at least one false alarm is never more than the sum of the separate chances: \(\text{FWER} \le m \cdot \alpha_{\text{Bonf}} = \alpha\). That is true whether or not the tests are independent, which is its great strength. The cost is that the bar gets very high as \(m\) grows. It can be needlessly strict when tests are <strong>correlated</strong>, as they usually are in FX. EURUSD, GBPUSD and AUDUSD all share the dollar, so one surprise can move several slices together. Seventy such slices hold less than seventy tests' worth of separate information, but Bonferroni still charges for all seventy.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>If you know you're going to take a hundred shots instead of one, and you still only want a 1-in-20 chance of a fluke happening across the whole hundred, each individual shot has to clear a much stricter bar than it would on its own. Bonferroni is exactly that: divide your original strictness by however many shots you're taking, so the total risk across everything adds back up to roughly what you originally wanted.</p>
-  </div>
 
   <h3>False Discovery Rate (Benjamini-Hochberg)</h3>
   <p>
-  Bonferroni controls the probability of <em>any</em> false positive at all, a very strict bar
-  once \(m\) is large. For exploratory research across many slices, a more useful target is the
-  <strong>false discovery rate</strong> (FDR): not "never have a false positive," but "keep the
-  <em>proportion</em> of my discoveries that are false positives below some target \(q\)." If you
-  flag 10 slices and your FDR is controlled at 10%, on average roughly 1 of those 10 is expected
-  to be a false positive. It does not say any specific one is safe, nor that <em>zero</em> false
-  positives will occur across your whole research program.
+    Bonferroni guards against <em>any</em> false alarm. When you are exploring many slices, a more useful aim is to control the <strong>false discovery rate</strong> (FDR): the <em>share</em> of your findings that are false. Set a target \(q\), say 10%. If you then flag 10 slices, you expect roughly 1 of them to be false, on average. It does not tell you which one, and it does not promise that only one is false.
   </p>
   <p>
-  The standard procedure, from Benjamini &amp; Hochberg (1995):
+    Benjamini &amp; Hochberg (1995) gave the standard method (BH):
   </p>
   <ol>
-    <li>Run all \(m\) tests and collect their p-values.</li>
-    <li>Sort them from smallest to largest: \(p_{(1)} \le p_{(2)} \le \dots \le p_{(m)}\), so rank
-        \(k\) is the position of \(p_{(k)}\) in that sorted order.</li>
+    <li>
+    Run all \(m\) tests and collect the p-values.
+  </li>
+    <li>
+    Sort them from smallest to largest: \(p_{(1)} \le p_{(2)} \le \dots \le p_{(m)}\). The number \(k\) is a p-value's rank in that list.
+  </li>
     <li>Find the largest rank \(k\) such that:</li>
   </ol>
   <div class="tl-math">\[ p_{(k)} \le \frac{k}{m} \, q \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c3"><code>p_(k)</code><span>the k-th smallest p-value in the sorted list</span></div>
-    <div class="tl-eq-chip c2"><code>(k/m)q</code><span>a staircase threshold — more lenient the higher the rank k</span></div>
-  </div>
+  
   <ol start="4">
-    <li>Declare every test with rank \(1, 2, \dots, k\) (i.e. every p-value at or below that
-        cutoff p-value) significant. Everything ranked above \(k\) is not.</li>
+    <li>
+    Call every test ranked \(1, 2, \dots, k\) significant. The rest are not.
+  </li>
   </ol>
   <p>
-  The threshold each p-value has to clear scales up with its rank: the smallest only has to beat
-  \(q/m\) (close to Bonferroni's strictness), but the tenth-smallest gets the more lenient
-  \(10q/m\), and so on. This staircase lets BH flag more true effects than Bonferroni while still
-  keeping the <em>proportion</em> of false flags under control.
+    The bar rises with rank, like a staircase. The smallest p-value must beat \(q/m\), which is close to Bonferroni. The tenth-smallest only has to beat \(10q/m\). So BH finds more true effects than Bonferroni while keeping the <em>share</em> of false ones under control. The guarantee holds for independent or positively correlated tests, which is the usual case for FX slices sharing the dollar. Any other kind of dependence needs a stricter version, Benjamini–Yekutieli.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Instead of saying "I refuse to ever be fooled even once," the FDR approach says "I'm okay if a small, known fraction of my 'winners' turn out to be flukes, as long as I know roughly what that fraction is." It's like a food inspector who accepts that maybe 1 in 10 approved batches could quietly slip through with a defect, rather than insisting on catching literally every possible flaw — a looser, more practical bar that still keeps things honest.</p>
-  </div>
 
   <div class="tl-box example"><div class="tl-icon-badge purple">🧮</div><div class="tl-box-label">Worked example</div>
     <h3>Seventy slices, one significance threshold</h3>
     <p>
-    Suppose you slice your data 70 ways (say 7 pairs × 5 regimes × 2 holding periods) and test
-    each slice for "non-zero mean return" at the standard \(\alpha = 0.05\). Assume that in
-    truth <em>none</em> of the 70 slices has any real edge: every one is pure noise around zero.
-    Using the FWER formula with \(m=70\):
-    </p>
+    You slice your data 70 ways (say 7 pairs × 5 regimes × 2 holding periods) and test each slice for a non-zero average return at \(\alpha = 0.05\). Suppose <em>none</em> of the 70 has any real edge. Then:
+  </p>
     <div class="tl-math">\[ \text{FWER} = 1-(1-0.05)^{70} = 1 - (0.95)^{70} \approx 1 - 0.0276 \approx 0.972 \]</div>
     <p>
-    That is a <strong>97.2% chance</strong> that at least one of the 70 slices comes back
-    "statistically significant" at the 5% level purely from noise. The <em>expected
-    number</em> of false positives across 70 pure-noise slices is \(70 \times 0.05 = 3.5\), so
-    "3 out of 70 slices look significant" is not a discovery. It is almost exactly what
-    you'd expect with no edge anywhere at all.<!-- DESK:START --> This is the numeric backbone of the
-    house rule already written into this repo's own project memory: <em>"finding a few 'winners'
-    among 70 slices is what noise does."</em><!-- DESK:END -->
-    </p>
+    That is a <strong>97.2% chance</strong> that at least one slice looks significant by luck. The <em>expected number</em> is \(70 \times 0.05 = 3.5\), so "3 out of 70 look significant" is about what you'd get with no edge anywhere.<!-- DESK:START --> This is the arithmetic behind the house rule in this repo's project memory: <em>"finding a few 'winners' among 70 slices is what noise does."</em><!-- DESK:END -->
+  </p>
     <p>
-    Now apply the corrections. Bonferroni: \(\alpha_{\text{Bonf}} = 0.05 / 70 \approx 0.000714\) —
-    a slice's raw p-value would need to be below roughly 0.07% (about 70× stricter than the
-    uncorrected 5%). Given that FX pairs share common factors, that is probably stricter
-    than it needs to be. Benjamini-Hochberg is more forgiving: if, say, your smallest p-value among
-    the 70 slices is \(p_{(1)} = 0.0009\), it needs to beat \(\frac{1}{70}(0.10) \approx 0.00143\)
-    to survive at a 10% target FDR — a rank-1 test is held to nearly Bonferroni's bar (twice as loose here only because the target is 10% where Bonferroni used 5%) — but a
-    slice ranked 10th only needs to beat \(\frac{10}{70}(0.10) \approx 0.0143\), roughly 20× more
-    lenient than Bonferroni's flat bar. That staircase is the entire mechanical
-    difference between the two corrections.
-    </p>
+    Now correct for it. <strong>Bonferroni:</strong> \(\alpha_{\text{Bonf}} = 0.05 / 70 \approx 0.000714\), so a slice needs a p-value below roughly 0.07%. <strong>Benjamini-Hochberg</strong> with a target of \(q = 10\%\): if your smallest p-value is \(p_{(1)} = 0.0009\), it must beat \(\frac{1}{70}(0.10) \approx 0.00143\), and it does. The slice ranked 10th only has to beat \(\frac{10}{70}(0.10) \approx 0.0143\), a bar roughly 20× easier than Bonferroni's.
+  </p>
   </div>
 
   <div class="tl-box example">
@@ -418,11 +315,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>The same FWER/Bonferroni arithmetic, live — change either input below</h3>
     <p>
-      Starts on the worked example's exact numbers, \(m=70\) tests at
-      \(\alpha=0.05\) each. Edit either field and the family-wise error rate,
-      the Bonferroni-adjusted per-test threshold, and the expected number of
-      false positives recalculate instantly.
-    </p>
+    Starts on the worked example: \(m=70\) tests at \(\alpha=0.05\). Change either field and the results update.
+  </p>
     <div class="tl-predict" data-answer="64.2" data-tol="5" data-unit="%">
       <div class="tl-predict-q"><strong>Predict first.</strong> Seventy tests at \(\alpha = 0.05\) give a 97.2% chance of at least one false alarm. A smaller study runs just 20 tests of pure noise. What is the chance at least one of them comes back significant? Lock in a guess, then type 20 into the number-of-tests field below to check it.</div>
       <div class="tl-predict-reveal"><p><strong>About 64.2%.</strong> \(1 - 0.95^{20} = 1 - 0.358 \approx 0.642\). Twenty tests, a modest study, and a false alarm is already more likely than not. The expected number of false positives is \(20 \times 0.05 = 1\). Now try 14 tests, and see that a coin flip is reached far sooner than intuition suggests.</p></div>
@@ -513,14 +407,8 @@
       <span><i style="background:var(--blue)"></i>p &#8805; 0.05</span>
     </div>
     <div class="tl-chart-caption">
-    This is what 70 tests of <strong>nothing</strong> look like — pure noise, no real edge anywhere.
-    Under the null, p-values are uniformly distributed across 0 to 1, so each bin gets roughly the
-    same count; purely by chance, about 3-4 of the 70 land below \(\alpha=0.05\) and would read as
-    "significant" if reported alone.<!-- DESK:START --> That's exactly the "few winners among 70 slices" this repo's
-    own house rule warns about.<!-- DESK:END --> The histogram is illustrative/schematic, not drawn from an actual run.
-    Use the slider above to see how the family-wise error rate and expected false-positive count
-    change as \(m\) changes.
-    </div>
+    What 70 tests of <strong>nothing</strong> look like. With no real edge, p-values are spread evenly from 0 to 1, so each bin gets roughly the same count. By chance, about 3-4 of the 70 land below \(\alpha=0.05\) and would read as "significant" if shown alone.<!-- DESK:START --> These are the "few winners among 70 slices" of the house rule.<!-- DESK:END --> This is an illustration, not a real run. The slider changes the two figures below the chart.
+  </div>
   </div>
 
   <div class="tl-chart">
@@ -542,13 +430,8 @@
       <text x="340" y="234" text-anchor="middle" style="fill:var(--text3);font-family:'DM Mono',monospace;font-size:10px">number of tests m</text>
     </svg>
     <div class="tl-chart-caption">
-    The FWER curve, \(1-(0.95)^m\), for \(m\) from 1 to 100. It rises steeply at first — even a
-    handful of tests already carries meaningful false-positive risk — then flattens as it approaches
-    100%, because once a false positive is nearly certain, adding more tests can't push the
-    probability past 1. The dashed amber line marks \(m=70\), the worked example above: at that
-    point the curve has already climbed to roughly 97%, matching the interactive readout when the
-    slider above is set to 70.
-    </div>
+    The curve \(1-(0.95)^m\), for \(m\) from 1 to 100. It rises steeply, then flattens as it nears 100%. The dashed amber line marks the worked example: at \(m=70\) the chance is already about 97%.
+  </div>
   </div>
 
   <script>
@@ -583,33 +466,21 @@
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>It actually happened: the factor zoo<!-- DESK:START -->, and a 54% that was nothing<!-- DESK:END --></h2>
   <p>
-  The arithmetic in Section 02 is not a classroom hypothetical. It has played out across an entire academic field<!-- DESK:START -->, and on
-  this desk's own test bench<!-- DESK:END -->.
+    This has happened across a whole academic field<!-- DESK:START -->, and on this desk's own test bench<!-- DESK:END -->.
   </p>
 
   <div class="tl-story" id="story-1">
     <div class="tl-story-label">It actually happened</div>
     <h3>The factor zoo: hundreds of "discoveries" tested on one shared dataset</h3>
     <p>
-      Cheap data and fast computers made it easy to test a new idea against the same few decades of US stock returns: do
-      stocks with trait X earn more than stocks without it? Each paper ran its test honestly, at the usual bar of a
-      t-statistic around 2 (roughly the 5% level), and the ideas that cleared the bar were published. The ones that didn't
-      mostly weren't. In his 2011 presidential address to the American Finance Association, John Cochrane called what had
-      accumulated a "zoo" of factors.
-    </p>
+    Cheap data and fast computers made it easy to ask the same question of the same few decades of US stock returns: do stocks with trait X earn more than stocks without it? Each paper used the usual bar, a t-statistic around 2 (roughly the 5% level). Ideas that cleared it were published. The ones that failed mostly weren't. In 2011 John Cochrane, in his presidential address to the American Finance Association, called the result a "zoo" of factors.
+  </p>
     <p>
-      Campbell Harvey, Yan Liu and Heqing Zhu counted the zoo. In "…and the Cross-Section of Expected Returns"
-      (<em>Review of Financial Studies</em>, 2016) they catalogued <strong>316 factors</strong> proposed in published
-      research. Their argument is this lesson at the scale of a profession: when hundreds of tests are run on one shared
-      history, and the failed ones are invisible, a t-statistic of 2 is the bar for a single test, not for the
-      three-hundredth. Using a multiple-testing framework that allows for correlated tests and for the unpublished ones
-      nobody can see, they concluded that a newly proposed factor should clear a t-statistic of about
-      <strong>3.0</strong>, and that many published findings in the field are likely false.
-    </p>
+    Campbell Harvey, Yan Liu and Heqing Zhu counted it. In "…and the Cross-Section of Expected Returns" (<em>Review of Financial Studies</em>, 2016) they listed <strong>316 factors</strong> from published research. A t-statistic of 2 is the bar for one test, not for the three-hundredth on the same history. Allowing for correlated tests, and for failed ones nobody can see, they concluded that a new factor should clear a t-statistic of about <strong>3.0</strong>, and that many published findings are likely false.
+  </p>
     <p style="margin-bottom:0">
-      Nobody in that story had to cheat. Each test could be run correctly. The error lived exactly where this lesson says
-      it lives: in \(m\), the number of looks, which no single paper reported because no single paper knew it.
-    </p>
+    Nobody had to cheat. Each test could be run correctly. The error was in \(m\), the number of looks, which no single paper knew or reported.
+  </p>
   </div>
 
   <div class="tl-chain">
@@ -629,40 +500,27 @@
     <div class="tl-story-label">It actually happened here</div>
     <h3>This desk, 2026: the rates pivot that "led" the Nasdaq 54% of the time</h3>
     <p>
-      A teaching video walked through one afternoon on a 15-minute Nasdaq chart: a short-term rates series made a low, the
-      low was confirmed, and the Nasdaq rallied afterwards. The suggestion, offered explicitly as a hypothesis still to be
-      tested, was that you could confirm the turn in rates and then pre-position in the index.
-    </p>
+    A teaching video showed one afternoon on a 15-minute Nasdaq chart. A short-term rates series made a low, the low was confirmed, and the Nasdaq rallied. The suggestion, offered as a hypothesis still to be tested, was that you could confirm the turn in rates and then buy the index early.
+  </p>
     <p>
-      The desk pre-registered the test before writing any code, wrote its own expectation down as null, and ran it on 360
-      days of 15-minute bars: <strong>2,430 confirmed pivots</strong> in the US 2-year, with every measurement starting at
-      the bar on which the pivot could first be known. The headline a slide would have printed: <strong>after a confirmed
-      rates low, the Nasdaq rose 54.1% of the time.</strong> The number a slide usually leaves out: <strong>in the control
-      sample, with no pivot anywhere near, the Nasdaq rose 54.1% of the time.</strong> Identical to the decimal. The index
-      simply drifts up, and the setup inherited the drift.
-    </p>
+    The desk wrote down its test and its expectation (nothing there) before any code, then ran it on 360 days of 15-minute bars: <strong>2,430 confirmed pivots</strong> in the US 2-year, each measured from the first bar on which the pivot could be known. The headline: <strong>after a confirmed rates low, the Nasdaq rose 54.1% of the time.</strong> The number usually left out: <strong>with no pivot anywhere near, the Nasdaq also rose 54.1% of the time.</strong> The index simply drifts up, and the setup inherited the drift.
+  </p>
     <p style="margin-bottom:0">
-      The study scored 15 cells: three horizons, each pooled, by direction and by half of the sample. Had all 15 been tests
-      of nothing, you would expect \(15 \times 0.05 = 0.75\) false passes, and the chance of at least one is
-      \(1-(0.95)^{15}\), a little better than a coin flip. None passed. The pre-registered gate demanded agreement in
-      both directions and both halves, which is why a lone lucky cell could never have been written up as a finding.
-    </p>
+    The study scored 15 cells: three horizons, each pooled, by direction and by half of the sample. If all 15 were tests of nothing, you'd expect \(15 \times 0.05 = 0.75\) false passes, and the chance of at least one is \(1-(0.95)^{15}\), a little better than a coin flip. None passed. The rule set in advance needed both directions and both halves to agree, so one lucky cell could never have counted as a finding.
+  </p>
   </div>
 <!-- DESK:END -->
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Hundreds of scientists each flip a coin twenty times, hunting for a "magic" coin, and only the ones whose coins landed heads a lot write it up. Read only those write-ups and magic coins seem to be everywhere.<!-- DESK:START --> The desk's version: a setup "worked" 54 times in 100, but the market goes up 54 times in 100 anyway, so the setup added nothing at all.<!-- DESK:END --></p>
+    <p>
+    Hundreds of scientists each flip a coin twenty times, hunting for a "magic" coin, and only the ones who got lots of heads write it up. Read only those reports and magic coins seem to be everywhere.<!-- DESK:START --> The desk's version: a setup "worked" 54 times in 100, but the market goes up 54 times in 100 anyway.<!-- DESK:END -->
+  </p>
   </div>
 
   <h3>Where the textbook version breaks</h3>
   <p>
-  Every formula in Section 02 takes \(m\) as known: count your tests, then divide \(\alpha\) by \(m\) or rank the
-  p-values against \(\frac{k}{m}q\). In published research \(m\) is unknowable. The tests that failed belong to
-  other people and were never written up, and they were all run on the same shared history, so they are neither counted
-  nor independent. Harvey, Liu &amp; Zhu had to <em>estimate</em> the hidden tests to set their hurdle. A correction can
-  only be as honest as the count fed into it<!-- DESK:START -->, which is why this desk fixes its cells before a study runs and records the
-  nulls alongside the passes<!-- DESK:END -->.
+    Every formula in Section 02 assumes you know \(m\). In published research you can't. The failed tests belong to other people and were never written up, and they all used the same history, so they are neither counted nor independent. Harvey, Liu &amp; Zhu had to <em>estimate</em> them. A correction is only as honest as the count you feed it<!-- DESK:START -->, which is why this desk fixes its cells before a study runs and records the nulls alongside the passes<!-- DESK:END -->.
   </p>
 
   <p>
@@ -685,79 +543,60 @@
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-  In quantitative finance this problem is called <strong>backtest overfitting</strong>: trying
-  many strategy variants (parameter sets, entry rules, universes) against the same historical
-  data and reporting only the ones that looked good. Marcos López de Prado and collaborators
-  formalized this with the <strong>Probability of Backtest Overfitting (PBO)</strong> and the
-  <strong>Deflated Sharpe Ratio (DSR)</strong>, a Sharpe ratio adjustment that discounts for the
-  number of trials run and the variance across them: the same move as Bonferroni/BH, tailored to
-  Sharpe ratios instead of p-values. Four practical habits follow from this literature and from
-  the physics/biostatistics multiple-testing tradition:
+    In quantitative finance this is called <strong>backtest overfitting</strong>: trying many versions of a strategy on the same history and reporting the ones that looked good. Marcos López de Prado and co-authors built two tools for it. The <strong>Probability of Backtest Overfitting (PBO)</strong> estimates how likely it is that you have done this. The <strong>Deflated Sharpe Ratio (DSR)</strong> marks a Sharpe ratio down for the number of trials and how much they varied. Four habits follow:
   </p>
 
   <div class="tl-icard-grid">
     <div class="tl-icard">
       <div class="tl-icon-badge blue">📋</div>
       <h4>Log every test you run</h4>
-      <p>Including the ones that failed — a file of "here are the 70 slices I checked" is what lets you compute \(m\) honestly later.</p>
+      <p>
+    Include the ones that failed. A list of the 70 slices you checked is what lets you count \(m\) honestly later.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">📝</div>
       <h4>Pre-register the discovery rule</h4>
-      <p>Decide what counts as a discovery before looking at results, so you can't quietly redefine "significant" after seeing which slice won.</p>
+      <p>
+    Decide what counts as a finding before you see the results, so you can't move the bar afterwards.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge amber">🥇</div>
       <h4>Distrust the single best slice</h4>
-      <p>Judge it against the corrected bar and fresh data, never on its rank.</p>
+      <p>
+    Judge it against the corrected bar and fresh data, never on its rank.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">🔬</div>
       <h4>Prefer real out-of-sample confirmation</h4>
-      <p>Corrections manage the false-positive rate of searches you already ran — they don't manufacture the OOS evidence a real effect would produce on fresh data.</p>
+      <p>
+    Corrections control false alarms in searches you have already run. Only new data can show that an effect is real.
+  </p>
     </div>
-  </div>
-
-  <div class="tl-solid amber">
-    <strong>The trap:</strong> being #1 out of 70 slices is not, by itself, evidence of anything —
-    the best of many pure-noise draws is <em>expected</em> to look good. Rank alone never tells you
-    whether you found an edge or just found the winner of a lottery you didn't know you entered.
   </div>
 
   <div class="tl-box pitfall"><div class="tl-icon-badge red">⚠️</div><div class="tl-box-label">Common pitfalls</div>
     <h3>Where this goes wrong in practice</h3>
     <p>
-    <strong>Reporting only the winners.</strong> The most common failure is not disclosing
-    \(m\): showing the 3 significant slices without mentioning the study checked 70. Without
-    \(m\), a reader (including future-you) cannot tell a real finding from an expected noise
-    artifact.
-    </p>
+    <strong>Reporting only the winners.</strong> Showing the 3 significant slices without saying you checked 70. Without \(m\), nobody (including you, later) can tell a finding from noise.
+  </p>
     <div class="tl-eli5">
       <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-      <p>If seventy people each guess a coin flip's result and one of them happens to guess right five times in a row, that lucky person isn't secretly psychic — in a crowd that size the odds are about nine in ten that somebody gets a streak like that. Picking out the one "winner" after the fact and only telling that person's story, without mentioning the other sixty-nine, is exactly the mistake multiple testing warns against.</p>
+      <p>
+    If seventy people each guess five coin flips, the odds are about nine in ten that somebody gets all five right. That person isn't psychic. Telling only their story, and leaving out the other sixty-nine, is the mistake.
+  </p>
     </div>
     <p>
-    <strong>Applying Bonferroni honestly to correlated tests and getting nothing.</strong>
-    Bonferroni takes no account of how the tests depend on each other; FX slices sharing USD, EUR, risk-sentiment or a
-    volatility regime are far from independent. Applied to 70 heavily correlated slices it can
-    suppress real effects along with the noise: a safe but blunt instrument, not the uniquely
-    correct answer. This is why BH/FDR, or grouping correlated slices together first to cut the
-    slice count, is usually the more practical tool in FX work.
-    </p>
+    <strong>Using Bonferroni on heavily correlated tests and finding nothing.</strong> It ignores the overlap between tests, so on FX slices that share the dollar or a risk mood it can bury real effects along with the noise. BH, or grouping similar slices first so that you test fewer, is usually more practical.
+  </p>
     <p>
-    <strong>Re-running the same test after seeing the data ("p-hacking").</strong> Multiple
-    testing isn't only about slicing by pair or regime. Trying several lookback windows,
-    thresholds, or filters on the <em>same</em> slice until one clears significance inflates
-    \(m\) just as surely as adding more pairs does, even though it can feel like "refining one
-    idea."
-    </p>
+    <strong>Re-running after seeing the data ("p-hacking").</strong> Trying several lookbacks, thresholds or filters on the <em>same</em> slice until one works raises \(m\) just as adding more pairs does, even if it feels like "refining one idea".
+  </p>
     <p>
-    <strong>Confusing statistical significance with economic significance.</strong> Even a
-    correctly-FDR-controlled discovery only tells you the effect is unlikely to be pure noise. It
-    says nothing about whether the effect size survives realistic costs, is large enough to trade,
-    or remains stable outside the sample it was found in. This correction is necessary, not
-    sufficient<!-- DESK:START --> (see Lego Principle 5's cost/OOS discipline)<!-- DESK:END -->.
-    </p>
+    <strong>Confusing "significant" with "worth trading".</strong> Passing a correction only says the effect is unlikely to be pure noise. It says nothing about whether it survives costs, is big enough to trade, or lasts outside the sample<!-- DESK:START --> (see Lego Principle 5's cost/OOS discipline)<!-- DESK:END -->.
+  </p>
   </div>
 
   <div class="tl-drill">
@@ -776,46 +615,84 @@
   <div class="tl-section-mark"><span>Section 05</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Running more tests makes a false "significant" result likely, not surprising.</strong> \(\text{FWER}=1-(1-\alpha)^m\) climbs toward 1 fast — at \(m=70\) it's already ≈97.2%, even when nothing real is happening.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>"3 out of 70 slices look significant" is what noise does.</strong> The expected number of false positives among 70 pure-noise slices at \(\alpha=0.05\) is \(70\times0.05=3.5\) — matching that count is not a discovery.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Bonferroni (\(\alpha/m\)) is the strict, correlation-agnostic fix.</strong> It guarantees FWER ≤ α even in the worst case, at the cost of being needlessly harsh on correlated tests (like FX pairs sharing a USD factor).</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Benjamini-Hochberg (FDR) is the more forgiving alternative.</strong> Its rank-dependent staircase, \(p_{(k)}\le\frac{k}{m}q\), controls the expected proportion of false discoveries rather than banning any false positive outright — usually more useful for exploratory FX slicing. The guarantee holds for independent or positively correlated tests; arbitrary dependence needs the stricter Benjamini–Yekutieli version.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>The best of many is expected to look good, by construction.</strong> Being rank #1 of 70 tells you almost nothing on its own — someone has to be the minimum of 70 noise draws.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Surviving a correction is necessary, not sufficient.</strong> A statistically valid discovery still has to hold up in-sample consistently and on a genuine out-of-sample split with real costs before it's a tradeable edge<!-- DESK:START --> (Lego Principle 5)<!-- DESK:END -->.</span></div>
-    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>A hit rate without its base rate is a winning ticket shown alone<!-- DESK:START --> (rates-pivot-lead, NULL)<!-- DESK:END -->.</strong><!-- DESK:START --> Up 54.1% of the time after a confirmed rates low, against a 54.1% base rate; 0 of 15 cells real.<!-- DESK:END --> And when \(m\) is hidden, as in the 316-factor zoo, the honest bar rises to t ≈ 3.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>More tests make a false "significant" result likely.</strong> \(\text{FWER}=1-(1-\alpha)^m\) is already ≈97.2% at \(m=70\).</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>"3 out of 70 look significant" is what noise does.</strong> You'd expect \(70\times0.05=3.5\).</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Bonferroni (\(\alpha/m\)) is strict and always safe.</strong> It holds for any kind of dependence, but is needlessly harsh on correlated tests such as FX pairs sharing the dollar.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Benjamini-Hochberg is more forgiving.</strong> Its staircase, \(p_{(k)}\le\frac{k}{m}q\), controls the expected share of false findings. It is guaranteed for independent or positively correlated tests. Other dependence needs Benjamini–Yekutieli.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>The best of many is expected to look good.</strong> One of 70 noise results has to be the lowest.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Surviving a correction is necessary, not sufficient.</strong> The effect must still hold in sample and on fresh data, with real costs<!-- DESK:START --> (Lego Principle 5)<!-- DESK:END -->.</span>
+  </div>
+    <div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>A hit rate without its base rate is a winning ticket shown alone<!-- DESK:START --> (rates-pivot-lead, NULL)<!-- DESK:END -->.</strong><!-- DESK:START --> Up 54.1% of the time after a confirmed rates low, against a 54.1% base rate; 0 of 15 cells real.<!-- DESK:END --> And when \(m\) is hidden, as in the 316-factor zoo, the honest bar rises to t ≈ 3.</span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 06</span></div>
   <h2>Self-test</h2>
   <details class="tl-quiz"><summary>Q1. In your own words, what does \(\alpha = 0.05\) promise you for a single hypothesis test — and what does it NOT promise once you've run many tests?</summary>
-    <div class="tl-answer">It promises that <em>if</em> the null hypothesis is actually true, there is a 5% chance this one test will incorrectly reject it — a false-positive rate of 5% <em>per test</em>. It does not promise anything about the chance of a false positive across a whole batch of tests: run enough tests at \(\alpha=0.05\) and a false "significant" result becomes likely, even though each individual test is still exactly as reliable as advertised (5% per test never changed). The mistake is applying the single-test guarantee to a multi-test situation.</div>
+    <div class="tl-answer">
+    It promises that <em>if</em> there is nothing there, this one test has a 5% chance of a false alarm. It says nothing about a whole batch. Run enough tests and at least one false alarm becomes likely, even though each test is still as reliable as before.
+  </div>
   </details>
   <details class="tl-quiz"><summary>Q2. Derive, don't just state: why is the family-wise error rate \(1-(1-\alpha)^m\) rather than simply \(m\alpha\)?</summary>
-    <div class="tl-answer">For independent tests, the probability that all \(m\) tests avoid a false positive is the product of each one avoiding it: \((1-\alpha)^m\), since each test's outcome doesn't affect the others. FWER is "at least one false positive," which is the complement of "zero false positives," so \(\text{FWER} = 1-(1-\alpha)^m\). The simpler \(m\alpha\) is actually the Bonferroni union-bound approximation — it's an upper bound on the true FWER (via \(P(A \cup B) \le P(A)+P(B)\)) that holds even when tests are correlated, and it's close to \(1-(1-\alpha)^m\) when \(\alpha\) is small and \(m\) isn't huge, but they are not the same quantity and \(m\alpha\) can exceed 1 while a true probability cannot.</div>
+    <div class="tl-answer">
+    If the tests are independent, the chance that all \(m\) stay quiet is \((1-\alpha)^m\). "At least one false alarm" is the opposite, so \(\text{FWER} = 1-(1-\alpha)^m\). The simpler \(m\alpha\) is Bonferroni's upper limit. It holds even for correlated tests and is close when \(\alpha\) is small and \(m\) isn't huge. But it can go above 1, which a probability cannot.
+  </div>
   </details>
   <details class="tl-quiz"><summary>Q3. Why is Bonferroni often too strict when your 70 tests are correlated — for instance, when all your slices are FX pairs that share USD exposure?</summary>
-    <div class="tl-answer">Bonferroni's \(\alpha/m\) threshold is derived to guarantee FWER \(\le \alpha\) in the <em>worst case</em>: it makes no use of the dependence between tests and treats each of the \(m\) as carrying its own separate chance of a false alarm. When tests are correlated — as EURUSD, GBPUSD and AUDUSD are, sharing a common USD factor — a single macro shock can move several "independent-looking" slices together, so the effective number of independent pieces of information is less than \(m\). Bonferroni still divides by the full \(m\), producing a stricter (smaller) threshold than the correlation structure actually requires, which can bury a real, shared effect along with the noise.</div>
+    <div class="tl-answer">
+    Bonferroni is built for the <em>worst case</em> and makes no use of how the tests are related. EURUSD, GBPUSD and AUDUSD share the dollar, so one shock can move several slices together. There is less separate information than \(m\) suggests, but Bonferroni still divides by the full \(m\). The bar ends up stricter than it needs to be and can bury a real shared effect.
+  </div>
   </details>
   <details class="tl-quiz"><summary>Q4. What does controlling the False Discovery Rate at \(q=0.10\) actually guarantee — and what does it NOT guarantee?</summary>
-    <div class="tl-answer">It guarantees that, on average, no more than about 10% of the tests you flag as "significant" (your discoveries) are expected to be false positives — a bound on the expected <em>proportion</em> of false discoveries among your discoveries. It does NOT guarantee that any specific flagged slice is real, does not bound the absolute number of false positives (a large batch can still produce several false discoveries even at 10%), and does not say anything about tests you didn't flag. It's a rate guarantee over the discovered set, not a certificate on any individual result.</div>
+    <div class="tl-answer">
+    It guarantees that, on average, no more than about 10% of the slices you flag are false. It does NOT say that any particular slice is real, does not limit the number of false ones (a large batch can still contain several), and says nothing about the slices you didn't flag.
+  </div>
   </details>
   <details class="tl-quiz"><summary>Q5. Why doesn't a single very low p-value on your BEST slice out of 70 tell you anything on its own?</summary>
-    <div class="tl-answer">Even if all 70 slices are pure noise with no real effect, one of them has to be the minimum p-value of the batch — that's simple order statistics, not evidence. The expected minimum p-value among 70 independent noise draws is already fairly small purely by chance (roughly on the order of \(1/(m+1) \approx 0.014\) for the smallest of 70 uniform p-values under the null). Reporting only that one number, without disclosing it was chosen as the best of 70 candidates, hides exactly the information (the value of \(m\), and where this p-value ranked) needed to judge whether it's a real finding or the expected extreme of a noise distribution.</div>
+    <div class="tl-answer">
+    Because one of the 70 has to be the lowest, even if all are noise. The smallest of 70 noise p-values is expected to be about \(1/(m+1) \approx 0.014\), which already looks impressive. Unless you say it was the best of 70, nobody can judge whether it is a finding or just the expected extreme.
+  </div>
   </details>
   <details class="tl-quiz"><summary>Q6. You test 70 slices and find the smallest p-value is 0.0009. Using the worked example's Benjamini-Hochberg numbers, would this survive at rank 1 with a target FDR of \(q=0.10\)? What has to also be true for you to trust it beyond the statistics?</summary>
-    <div class="tl-answer">Rank 1's BH critical value is \(\frac{1}{70}(0.10) \approx 0.00143\). Since \(0.0009 < 0.00143\), it passes the BH cutoff at rank 1 (and, for reference, it also clears Bonferroni's flat \(0.000714\) bar only if it's below that — 0.0009 is actually just above Bonferroni's 0.000714, so it would fail the stricter Bonferroni test while passing BH, illustrating exactly how the two corrections can disagree). Passing either correction only means the result is unlikely to be pure multiple-testing noise. To actually trust it as a tradeable edge you still need it to be in-sample consistent (not carried by one lucky sub-period), to hold up on a genuine out-of-sample split with realistic costs, and to have an economically sensible mechanism — statistical survival is necessary, not sufficient.</div>
+    <div class="tl-answer">
+    Yes. Rank 1's bar is \(\frac{1}{70}(0.10) \approx 0.00143\), and \(0.0009 &lt; 0.00143\). It would fail Bonferroni's stricter \(0.000714\), so the two corrections can disagree. Passing only means it is unlikely to be pure multiple-testing noise. You still need it to be consistent in sample, to hold up on fresh data with realistic costs, and to have a sensible economic reason.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Yoav Benjamini &amp; Yosef Hochberg (1995), "Controlling the False Discovery Rate: A Practical and Powerful Approach to Multiple Testing," <em>Journal of the Royal Statistical Society, Series B</em> — the original BH procedure.</li>
-    <li>Carlo Emilio Bonferroni (1936), "Teoria statistica delle classi e calcolo delle probabilità" — the original inequality underlying the Bonferroni correction (the union bound applied to multiple comparisons).</li>
-    <li>Marcos López de Prado, <em>Advances in Financial Machine Learning</em> (Wiley, 2018) — chapters on backtest overfitting, the Probability of Backtest Overfitting (PBO), and the Deflated Sharpe Ratio; the standard finance-specific treatment of this problem.</li>
+    <li>
+    Yoav Benjamini &amp; Yosef Hochberg (1995), "Controlling the False Discovery Rate: A Practical and Powerful Approach to Multiple Testing," <em>Journal of the Royal Statistical Society, Series B</em>: the original BH method.
+  </li>
+    <li>
+    Carlo Emilio Bonferroni (1936), "Teoria statistica delle classi e calcolo delle probabilità": the inequality behind the Bonferroni correction.
+  </li>
+    <li>
+    Marcos López de Prado, <em>Advances in Financial Machine Learning</em> (Wiley, 2018): chapters on backtest overfitting, PBO and the Deflated Sharpe Ratio.
+  </li>
     <li>David H. Bailey &amp; Marcos López de Prado, "The Deflated Sharpe Ratio: Correcting for Selection Bias, Backtest Overfitting, and Non-Normality," <em>Journal of Portfolio Management</em> (2014).</li>
-    <li>David H. Bailey, Jonathan Borwein, Marcos López de Prado &amp; Qiji Jim Zhu, "Pseudo-Mathematics and Financial Charlatanism: The Effects of Backtest Overfitting on Out-of-Sample Performance," <em>Notices of the AMS</em> (2014) — a readable, non-technical entry point into PBO.</li>
-    <li>ATLAS &amp; CMS Collaborations' Higgs boson discovery papers (2012, <em>Physics Letters B</em>) — the canonical applied example of "look-elsewhere effect" correction in a real many-bins search.</li>
-    <li>Campbell R. Harvey, Yan Liu &amp; Heqing Zhu (2016), "…and the Cross-Section of Expected Returns," <em>Review of Financial Studies</em> — the 316-factor count and the case for a t-statistic hurdle near 3.0; John H. Cochrane (2011), "Presidential Address: Discount Rates," <em>Journal of Finance</em> — the "zoo" of factors.</li>
+    <li>
+    David H. Bailey, Jonathan Borwein, Marcos López de Prado &amp; Qiji Jim Zhu, "Pseudo-Mathematics and Financial Charlatanism: The Effects of Backtest Overfitting on Out-of-Sample Performance," <em>Notices of the AMS</em> (2014): a readable way in.
+  </li>
+    <li>
+    ATLAS &amp; CMS Collaborations' Higgs boson discovery papers (2012, <em>Physics Letters B</em>): the look-elsewhere correction in practice.
+  </li>
+    <li>
+    Campbell R. Harvey, Yan Liu &amp; Heqing Zhu (2016), "…and the Cross-Section of Expected Returns," <em>Review of Financial Studies</em>: the 316 factors and the t-statistic hurdle near 3.0. John H. Cochrane (2011), "Presidential Address: Discount Rates," <em>Journal of Finance</em>: the "zoo" of factors.
+  </li>
   </ul>
   </details>
 

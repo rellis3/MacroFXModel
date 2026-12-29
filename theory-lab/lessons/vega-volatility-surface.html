@@ -17,13 +17,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">The Greeks · Deep Dive 2 of 3</div>
   <h1 class="tl-title">Vega &amp; the Volatility Surface</h1>
-  <p class="tl-dek">Every option carries a bet on volatility itself, not just on direction — and the market's refusal to price that bet with one flat number, strike after strike and expiry after expiry, is what the "volatility surface" actually is.</p>
+  <p class="tl-dek">
+    Every option is also a bet on volatility: how much the price will move, not just which way. Markets do not price that bet with one number. They use a different one for each strike and each expiry, and that grid is the volatility surface.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT<!-- DESK:START -->; desk verdicts quoted where tested<!-- DESK:END --></span>
-    <span>~35 min read</span>
+    <span>~22 min read</span>
     <span>Prereqs: Black-Scholes-Merton Option Pricing, Gamma Exposure &amp; Dealer Hedging Flows</span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -38,12 +39,24 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>Vega is \(\nu = \partial C/\partial\sigma = S\varphi(d_1)\sqrt{T}\) — the dollar change in an option's value per unit change in implied volatility \(\sigma\). Unlike delta, it is <em>exactly</em> the same formula for a call and a put at the same strike and expiry, a direct consequence of put-call parity.</li>
-      <li>Vega grows roughly with \(\sqrt{T}\) for a fixed near-the-money strike (longer-dated options carry more absolute vega risk), and for a fixed expiry it peaks at-the-money and decays toward zero for deep in- or out-of-the-money strikes, because \(\varphi(d_1)\) is a bell curve centered at \(d_1=0\).</li>
-      <li>Real markets don't quote one \(\sigma\); they quote a different implied \(\sigma\) for every (strike, expiry) pair — the <strong>volatility surface</strong>. Its two axes are the strike-wise <strong>skew/smile</strong> (an empirical, post-1987 market fact Black-Scholes itself cannot produce) and the expiry-wise <strong>term structure</strong> (near-dated vol spikes around event risk; longer-dated vol is smoother, an averaging effect).</li>
-      <li>Vega is fundamentally different from delta in one crucial way: <strong>the underlying itself has zero vega</strong>, so a vega-exposed book can only be hedged by trading <em>other options</em>, never by trading more or less of the underlying. Delta is an underlying-hedging problem; vega is an options-against-options problem.</li>
-      <li>The genuine new-value piece here: an analogue of dealer gamma exposure, dollar <strong>vega</strong> exposure at a strike, \(\text{VegaExposure}_k = \nu_k\times\text{OI}_k\times100\) (with \(\nu_k\) the per-vol-point vega) — heavy open interest concentrates a dealer's vega risk exactly the way it concentrates gamma risk, but the fix looks completely different (buy/sell other options, not the underlying).</li>
-      <li><strong>Real-world episode:</strong> on 19 October 1987 "portfolio insurance", puts replicated by selling futures (a hedge with no vega), failed in a 20%+ one-day crash, and the index skew has existed ever since. In March 2020 the other axis bent: the VIX closed at a record 82.69 and the term structure inverted for weeks.<!-- DESK:START --> Tested here: an inverted VIX curve is followed by wider ranges (<code>vix-inversion</code>, validated; its month-long version <code>mv-vixterm-range</code> is too small to tell on its 2026-11-28 re-run), range only, never direction.<!-- DESK:END --></li>
+      <li>
+    Vega is how much an option's value changes when implied volatility \(\sigma\) changes: \(\nu = S\varphi(d_1)\sqrt{T}\). It is <em>exactly</em> the same for a call and a put at the same strike and expiry.
+  </li>
+      <li>
+    It is biggest at the money, and for a near-the-money option it grows roughly with \(\sqrt{T}\).
+  </li>
+      <li>
+    The <strong>volatility surface</strong> has two directions. Across strikes there is a <strong>skew</strong>: crash protection costs more. Across expiries there is a <strong>term structure</strong>: short-dated volatility jumps around events, longer-dated volatility is smoother.
+  </li>
+      <li>
+    <strong>The underlying has zero vega.</strong> You can only hedge vega with <em>other options</em>.
+  </li>
+      <li>
+    Add up vega across open interest and you get dollar vega exposure at a strike, \(\text{VegaExposure}_k = \nu_k\times\text{OI}_k\times100\), with \(\nu_k\) the vega per volatility point.
+  </li>
+      <li>
+    <strong>Real-world episode:</strong> on 19 October 1987 "portfolio insurance", puts copied by selling futures, failed in a one-day crash of about 20%, and index options have had a skew ever since. In March 2020 the VIX closed at a record 82.69 and the term structure inverted for weeks.<!-- DESK:START --> Tested here: an inverted VIX curve is followed by wider ranges (<code>vix-inversion</code>, validated; its month-long version <code>mv-vixterm-range</code> is too small to tell on its 2026-11-28 re-run), range only, never direction.<!-- DESK:END -->
+  </li>
     </ul>
   </div>
 
@@ -108,35 +121,10 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    The <a href="black-scholes.html">Black-Scholes-Merton</a> lesson derives
-    delta and gamma in full and names vega only in passing — "sensitivity to
-    \(\sigma\)" — because at that point in the curriculum \(\sigma\) is still
-    treated as a single constant input to one formula. The
-    <a href="gamma-exposure-dealer-hedging.html">Gamma Exposure &amp; Dealer
-    Hedging</a> lesson picks up gamma and shows what happens when you sum it
-    across an entire open-interest book: a real, mechanical source of dealer
-    hedging flow. Neither lesson stops to ask the two questions this one is
-    built around: what exactly is vega, as a formula and as a shape — and why
-    does the market that trades these options never actually agree on a
-    single \(\sigma\) in the first place?
+    The <a href="black-scholes.html">Black-Scholes-Merton</a> lesson treats volatility, \(\sigma\), as one fixed input. The <a href="gamma-exposure-dealer-hedging.html">Gamma Exposure &amp; Dealer Hedging</a> lesson adds up gamma across all open options. This lesson asks two more questions. How much does an option react when \(\sigma\) changes? And why does the market never agree on a single \(\sigma\)?
   </p>
   <p>
-    That second question turns out to matter more than it sounds. Every
-    option-pricing formula in the previous two lessons takes \(\sigma\) as a
-    given input. In practice, \(\sigma\) is never given — it is the one
-    number in the whole model that has to be <em>inferred</em> from the
-    price the market is already charging, and the market charges a
-    <em>different</em> implied \(\sigma\) for almost every strike and every
-    expiry on the same underlying, on the same day. That entire grid of
-    implied volatilities — the <strong>volatility surface</strong> — is the
-    market's honest admission that the flat-\(\sigma\) assumption underneath
-    Black-Scholes is false, priced directly into every quote. Understanding
-    vega properly, and understanding why the surface looks the way it does,
-    is the direct prerequisite for the two stochastic-volatility lessons
-    already in this curriculum (<a href="heston-model.html">The Heston
-    Model</a>, <a href="sabr-model.html">The SABR Model</a>) — both of which
-    exist specifically to generate a surface that a single constant
-    \(\sigma\) cannot.
+    In practice nobody hands you \(\sigma\). You work it out from the price the market is charging, and the answer is called <strong>implied volatility</strong>. It comes out <em>different</em> for almost every strike and expiry, on the same underlying on the same day. The whole grid is the <strong>volatility surface</strong>. It shows that the one-\(\sigma\) assumption in Black-Scholes is false.
   </p>
 
   <div class="tl-box intuition">
@@ -144,32 +132,11 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>Options are also a bet on "how much," not just "which way"</h3>
     <p>
-      Delta answers "if the underlying moves $1, how much does my option
-      move?" Vega answers a completely different question: "if the market's
-      collective opinion about how <em>volatile</em> this underlying will be
-      changes — with the underlying's price staying exactly where it is
-      right now — how much does my option move?" That's a strange thing to
-      have a price sensitivity to at all. Volatility isn't a price; it's a
-      forecast of how much a price will jump around. Yet options are worth
-      more when that forecast rises and worth less when it falls, holding
-      everything else fixed, because a wider range of plausible future prices
-      makes the option's asymmetric payoff (capped loss, open-ended gain for
-      a long call) more valuable. Vega is the size of that effect in dollars.
-    </p>
+    Delta asks: if the underlying moves $1, how much does my option move? Vega asks: if the market's view of how <em>volatile</em> it will be changes, and the price stays put, how much does my option move? A wider range of possible prices makes an option worth more, because a buyer's loss is capped at the premium while the gain can keep growing.
+  </p>
     <p style="margin-bottom:0">
-      Now stretch that idea across every strike and every expiry a market
-      trades at once, and a second, subtler fact emerges: the market doesn't
-      apply the <em>same</em> volatility forecast everywhere. It charges more
-      implied volatility for a strike that would only pay off in a crash than
-      for the mirror-image strike that would pay off in an equally-sized
-      rally. It charges more implied volatility for an option expiring right
-      after a central bank meeting than for one expiring a week later, once
-      the news is old. Both of those are real, tradable facts about how
-      option prices behave that a single flat \(\sigma\), the same number
-      everywhere, simply cannot produce. That gap between "one number" and
-      "the market's actual grid of numbers" is the volatility surface, and
-      it's the second half of this lesson.
-    </p>
+    The market also does not use the <em>same</em> forecast everywhere. On a stock index it charges more volatility for a strike that pays off in a crash than for one that pays off in an equal rally. It charges more for an option that expires just after a central bank meeting. One flat \(\sigma\) cannot do either.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 02</span></div>
@@ -194,47 +161,11 @@
       <p>Scale by the 100-share contract and the open interest at the strike. In the toy 90-day book the three strikes add up to about $266,265 per vol point, and only other options can offset it.</p>
     </div>
   </div>
-  <p>
-    Four pieces build on the Black-Scholes formula and its \(d_1, d_2\) (used
-    here exactly as defined in that lesson, not redefined): the closed-form
-    vega, why it's identical for calls and puts, its shape across time and
-    moneyness, and the two-dimensional surface real markets actually quote.
-  </p>
 
   <h3>Vega — the closed-form result</h3>
   <p>
-    As with delta and gamma, vega is simply a partial derivative of the
-    Black-Scholes call price with respect to one input — here, volatility
-    \(\sigma\) — with everything else held fixed. Differentiating
-    \(C = S_0N(d_1) - Ke^{-rT}N(d_2)\) with respect to \(\sigma\) (a
-    calculus step not carried out in full here, since it requires
-    differentiating through both \(d_1\) and \(d_2\) and a good deal of the
-    algebra cancels — this is a standard result, not derived from scratch, the
-    same way Black-Scholes' own \(d_1,d_2\) formulas were stated as results
-    rather than derived term-by-term) collapses to a remarkably clean closed
-    form:
+    Vega is the slope of the option price with respect to \(\sigma\), with everything else held still. Black-Scholes gives the short formula in the build-up above, \(\nu = S\varphi(d_1)\sqrt{T}\). (We state it rather than derive it.) It has three parts: the price \(S\), a bell curve \(\varphi(d_1)\) that is highest near the money, and time, \(\sqrt{T}\).
   </p>
-  <div class="tl-math">
-    \[ \nu \;=\; \frac{\partial C}{\partial \sigma} \;=\; S\,\varphi(d_1)\,\sqrt{T} \]
-  </div>
-
-  <div class="tl-formula-parts">
-    <div class="tl-fp blue">
-      <div class="tl-fp-term">S</div>
-      <div class="tl-fp-name">Underlying price</div>
-      <div class="tl-fp-desc">Scales vega up in dollar terms — a $1,000 underlying's options are worth more vega per point than a $10 underlying's</div>
-    </div>
-    <div class="tl-fp green">
-      <div class="tl-fp-term">φ(d₁)</div>
-      <div class="tl-fp-name">The moneyness weight</div>
-      <div class="tl-fp-desc">Standard normal density at d₁ — largest when d₁≈0 (at-the-money), shrinks toward zero the further away d₁ moves</div>
-    </div>
-    <div class="tl-fp purple">
-      <div class="tl-fp-term">√T</div>
-      <div class="tl-fp-name">Time scaling</div>
-      <div class="tl-fp-desc">Grows with time to expiry — over normal horizons, longer-dated near-the-money options carry more vega</div>
-    </div>
-  </div>
 
   <div class="tl-symbols"><table>
     <tr><td>\(\nu\)</td><td>(nu) Vega — not actually a Greek letter, market convention borrowed one anyway (as noted in the Black-Scholes lesson). The dollar change in an option's price per unit (1.00, i.e. 100 percentage points) change in \(\sigma\).</td></tr>
@@ -245,209 +176,69 @@
 
   <h3>Why vega is identical for a call and a put</h3>
   <p>
-    The Gamma Exposure lesson proved \(\Gamma_{\text{call}}=\Gamma_{\text{put}}\)
-    by differentiating put-call parity twice with respect to \(S\). The same
-    trick, differentiating once with respect to \(\sigma\) instead of
-    \(S\), proves the same fact for vega — and the argument is arguably even
-    cleaner, since \(\sigma\) doesn't appear on the right-hand side at all:
+    Put-call parity ties the two together: \(C\) is the call price, \(P\) the put price and \(K\) the strike. Ask how each side changes when \(\sigma\) changes:
   </p>
   <div class="tl-math">
     \[ C - P = S - Ke^{-rT} \quad\Longrightarrow\quad \frac{\partial C}{\partial\sigma} - \frac{\partial P}{\partial\sigma} = \frac{\partial}{\partial\sigma}\big(S - Ke^{-rT}\big) = 0 \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>S − Ke⁻ʳᵀ</code><span>no σ term anywhere in this expression</span></div>
-    <div class="tl-eq-chip c4"><code>∂/∂σ of a constant = 0</code><span>the right side vanishes completely</span></div>
-    <div class="tl-eq-chip c3"><code>ν_call = ν_put</code><span>exact, not approximate — holds at any strike/expiry</span></div>
-  </div>
+  
   <p>
-    Put-call parity's right-hand side, \(S - Ke^{-rT}\), doesn't contain
-    \(\sigma\) at all — \(S\), \(K\), and \(e^{-rT}\) are simply not
-    functions of volatility — so differentiating it with respect to
-    \(\sigma\) gives exactly zero, for <em>any</em> value of \(\sigma\), not
-    just approximately near some particular value. That's a stronger
-    statement than "a call and put usually have similar vega": vega is
-    <strong>identical</strong> for the two, always, at the same strike and
-    expiry. This is the flip side of the reason delta is <em>not</em> the
-    same for calls and puts: delta is the parity identity's <em>first</em>
-    derivative with respect to \(S\), and \(\partial(S-Ke^{-rT})/\partial S=1\),
-    not zero — so \(\Delta_{\text{call}}-\Delta_{\text{put}}=1\), a genuine
-    difference. Vega skips that difference entirely because \(\sigma\)
-    simply never enters the no-arbitrage relationship that defines parity in
-    the first place.
+    The right side, \(S - Ke^{-rT}\), has no \(\sigma\) in it, so changing \(\sigma\) does nothing to it. The gap between the call and the put therefore cannot change, so both must gain or lose the same amount. Their vegas are <strong>identical</strong>, not just close. Delta is different: the right side does contain \(S\), which is why \(\Delta_{\text{call}}-\Delta_{\text{put}}=1\).
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Vega is one of the few things a call and a put agree on completely, no exceptions. Delta differs between them because a call and a put bet on opposite directions, but "how much does this option's value react to the market getting more or less jumpy" doesn't care about direction at all — a call and a put on the same strike are equally exposed to that one.</p>
-  </div>
 
   <h3>Vega's shape — time and moneyness</h3>
   <p>
-    Two separate questions live inside the closed form \(\nu=S\varphi(d_1)
-    \sqrt{T}\): how does vega behave as expiry gets further away (for a fixed
-    strike near the money), and how does it behave across strikes (for a
-    fixed expiry)? They have different answers, and both matter for
-    different practical reasons.
+    The formula shows how vega changes with time and with strike.
   </p>
   <p>
-    <strong>Across time, for a fixed near-the-money strike:</strong> take
-    \(S=K\) (at-the-money) so \(\ln(S_0/K)=0\), leaving
-    \(d_1=(r+\sigma^2/2)\sqrt{T}/\sigma\). For realistic \(r\) and \(\sigma\)
-    and expiries out to a year or so, this stays close to zero, which means
-    \(\varphi(d_1)\) stays close to its maximum, roughly
-    \(\varphi(0)\approx0.3989\), across that whole range. With \(\varphi(d_1)\)
-    nearly constant, the entire time-dependence of vega comes from the
-    \(\sqrt{T}\) term alone: <strong>vega grows roughly proportionally to
-    \(\sqrt{T}\)</strong> for an at-the-money option as expiry lengthens. It
-    does not decay with more time to expiry over any realistic horizon, unlike gamma or theta — a
-    longer-dated option always carries more absolute dollar vega than a
-    shorter-dated one on the same strike, which is exactly why event-vol
-    traders describe far-dated options as "carrying more vega risk" even
-    though their gamma is comparatively tame.
+    <strong>With time, near the money.</strong> At the money \(d_1\) stays close to zero for expiries up to a year or so. So \(\varphi(d_1)\) stays near its maximum, about 0.3989, and only \(\sqrt{T}\) changes much. <strong>Vega grows roughly with \(\sqrt{T}\)</strong>: over normal horizons, a longer-dated option carries more vega.
   </p>
   <p>
-    <strong>Across strikes, for a fixed expiry:</strong> \(\varphi(\cdot)\)
-    is the standard normal bell curve, maximized at zero and monotonically
-    decreasing as its argument moves away from zero in either direction. So
-    vega is largest exactly where \(d_1\approx0\) — economically, close to
-    at-the-money — and shrinks toward zero the deeper an option gets, in
-    either direction. A deep in-the-money option behaves almost exactly like
-    owning the underlying outright (its value barely depends on the vol
-    forecast at all, since the outcome is nearly certain either way); a deep
-    out-of-the-money option is worth close to nothing regardless of the vol
-    forecast (there's so little chance of finishing in the money that a
-    change in that forecast barely moves the price). The at-the-money strike
-    is the one point where the outcome is genuinely uncertain, which is
-    exactly where the market's opinion about "how much" the underlying will
-    move matters most.
+    <strong>With strike, for one expiry.</strong> \(\varphi\) is a bell curve, highest at zero. So vega is biggest close to the money and shrinks towards zero on both sides. An option deep in the money behaves almost like the underlying itself. One far out of the money is worth almost nothing either way. In both cases a new volatility forecast barely matters.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Vega is biggest for options that could genuinely go either way, and smallest for options whose outcome already feels obvious. A coin flip that's still up in the air cares a lot about "how volatile is the situation" — a game that's already basically decided doesn't. That's why vega peaks right at the money and fades out as an option gets deep in or out of the money.</p>
+    <p>
+    Think of two football matches. One is level with everything to play for, so news that the game is about to get wild matters a lot. The other is already decided, so it hardly matters. An at-the-money option is the level match. That is where vega is biggest.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 02b</span></div>
   <h2>The volatility surface</h2>
   <p>
-    Black-Scholes assumes one constant \(\sigma\) — flat across every strike,
-    flat across every expiry. Real options markets do not quote one number.
-    They quote a different implied volatility for essentially every (strike,
-    expiry) pair on the same underlying, on the same day — a full
-    two-dimensional grid, \(\sigma(K,T)\), universally called the
-    <strong>volatility surface</strong>. It has two genuinely distinct axes,
-    and they come from different economics.
+    Black-Scholes assumes one constant \(\sigma\). Real markets quote a grid, \(\sigma(K,T)\), with a number for each strike \(K\) and expiry \(T\). The two directions of the grid have different causes.
   </p>
 
   <div class="tl-compare">
     <div class="tl-compare-card amber">
       <h4>Axis 1 — the skew / smile (across strikes, fixed expiry)</h4>
       <p>
-        Plot implied volatility against strike at one fixed expiry and, for
-        equity/index underlyings, it is <strong>not flat</strong>. Deep
-        out-of-the-money puts trade at persistently higher implied vol than
-        the mirror-image out-of-the-money calls — a downward-sloping curve
-        often called the <strong>volatility smirk</strong> (a lopsided
-        cousin of a symmetric "smile"). This is an <em>empirical, observed
-        market fact</em>, not something Black-Scholes predicts or can even
-        produce — the model's constant \(\sigma\) is, by construction, the
-        same number at every strike. The smirk has to be taken as a
-        real feature of how the market prices these contracts, layered on
-        top of the model rather than derived from it.
-      </p>
+    Take one expiry and plot implied volatility against strike. For stock indices it is <strong>not flat</strong>. Out-of-the-money puts have higher implied volatility than the matching calls. This lopsided curve is called the <strong>skew</strong> or <strong>smirk</strong> (a more even one is a "smile"). It is an <em>observed market fact</em>. Black-Scholes cannot produce it.
+  </p>
     </div>
     <div class="tl-compare-card blue">
       <h4>Axis 2 — the term structure (across expiries, fixed moneyness)</h4>
       <p>
-        Plot implied volatility against time-to-expiry at one fixed
-        moneyness (say, at-the-money) instead, and it also moves — but for a
-        different reason. Near-dated implied vol jumps around ahead of
-        concentrated event risk (earnings, a central bank meeting, an
-        election); longer-dated implied vol is comparatively smooth. This is
-        largely a dilution/averaging effect: a single high-impact
-        day contributes disproportionately to a <em>short</em> expiry's
-        average variance and gets diluted away inside a <em>long</em>
-        expiry's average variance, explained numerically below.
-      </p>
+    Now fix the strike at the money and plot implied volatility against time to expiry. Short-dated volatility jumps ahead of events such as earnings, a central bank meeting or an election. Longer-dated volatility is smoother, because one big day is averaged over many ordinary ones.
+  </p>
     </div>
   </div>
 
   <p>
-    Take the skew first. Before October 1987, index options traded close to
-    a flat smile — implied vol barely varied by strike. After the 1987 crash
-    (a single-day move far larger than a lognormal, constant-\(\sigma\) model
-    would ever assign meaningful probability to), the market's pricing
-    permanently changed: out-of-the-money puts have traded at a persistent
-    implied-vol premium over out-of-the-money calls ever since, on
-    essentially every major equity index. Mark Rubinstein's 1994 study
-    "Implied Binomial Trees" is the standard empirical documentation of this
-    shift — worth citing honestly here as evidence of <em>when</em> and
-    <em>how much</em> the market's pricing changed, not as a theoretical
-    derivation of why it had to. Two economic stories are commonly offered as
-    color for <em>why</em> the skew persists, and both are worth knowing
-    without treating either as proven: the <strong>leverage effect</strong>
-    (as an equity's price falls, its financial leverage ratio mechanically
-    rises, which itself raises the equity's volatility — a real, negative
-    price-volatility correlation that skew pricing reflects) and a
-    "crash-o-phobia" story (the market permanently re-priced tail risk higher
-    after 1987 taught it that far-left-tail moves are more real than a
-    lognormal model implies, so protection against them stays structurally
-    bid). Neither story is derived from Black-Scholes — both are read off
-    what the market actually charges.
+    <strong>Why the skew?</strong> Before October 1987 index options traded close to a flat smile. After the crash, out-of-the-money puts have carried a lasting premium over calls. Mark Rubinstein's 1994 study "Implied Binomial Trees" is the standard evidence for the change. Two explanations are common, and neither is proven. The <strong>leverage effect</strong>: when a share price falls, the company's debt weighs more against its value, so the share becomes more volatile. And "crash-o-phobia": 1987 taught the market to pay more for crash protection.
   </p>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Insurance against a car crash costs more than insurance against a minor scratch, even if both are "just insurance." The skew is the same idea: options that pay off in a crash (deep out-of-the-money puts) get priced with extra insurance premium baked in, because the market learned the hard way in 1987 that crashes really do happen and are worse than a calm, textbook model would predict.</p>
-  </div>
-
   <p>
-    The term structure's event-risk spikes have a cleaner, more mechanical
-    explanation. Treat variance as roughly additive across trading
-    days — each day contributes some expected variance to the total, and an
-    expiry's average annualized implied vol is, loosely, driven by the sum
-    of those daily contributions divided by the number of days. A single
-    event day (say, an FOMC decision) carries far more expected variance
-    than an ordinary trading day. If only five trading days remain before a
-    weekly expiry and that event day is expected to contribute variance
-    equivalent to three ordinary days, that one day accounts for roughly
-    <span class="tl-pill amber">43%</span> (3 of 7 day-equivalents) of the whole period's expected
-    variance — a huge share, and the near-dated implied vol reflects it
-    directly. The same event, priced into an expiry 60 trading days out,
-    contributes only a small fraction of that period's total expected
-    variance — the other 59-ish ordinary days swamp it, an averaging effect
-    that leaves longer-dated implied vol comparatively smooth. That's why
-    term-structure "humps" right around a known event date collapse quickly
-    once the event passes and that particular expiry is no longer the
-    near-dated one carrying it.
+    <strong>Why the bumps around events?</strong> Think of an expiry's variance (volatility squared) as the sum of its days. Say an FOMC day counts as much as three ordinary days. With five trading days left, that one day is 3 of 7 day-equivalents, or <span class="tl-pill amber">43%</span> of the total, so short-dated volatility jumps. With 60 trading days left it is only a small share. Once the event has passed, the bump collapses.
   </p>
   <p>
-    Neither axis is reproducible from a single constant \(\sigma\), which is
-    the entire point: a one-parameter model has exactly one degree of
-    freedom, and the surface needs (at minimum) one degree of freedom per
-    strike <em>and</em> a separate one per expiry. This is precisely why
-    stochastic-volatility models exist — models where \(\sigma\) itself
-    follows its own random process rather than sitting fixed. <a
-    href="heston-model.html">The Heston Model</a> lets variance mean-revert
-    around a long-run level with its own volatility-of-volatility and a
-    correlation with the underlying's return, which jointly generates both a
-    skew (through that correlation) and a term structure (through the mean
-    reversion) endogenously, rather than fitting one by hand. <a
-    href="sabr-model.html">The SABR Model</a> takes a related but distinct
-    stochastic-volatility approach (with a CEV-style backbone set by its \(\beta\) parameter), popular specifically because it
-    fits an observed smile/skew shape well and prices consistently across
-    nearby strikes — both lessons cover the formal machinery in full; this
-    page only needs the reader to know <em>why</em> that machinery is
-    necessary in the first place.
+    One constant \(\sigma\) cannot fit both directions at once. Stochastic-volatility models let \(\sigma\) move randomly instead. <a href="heston-model.html">The Heston Model</a> pulls variance back towards a long-run level and links it to the underlying's returns, which produces both a skew and a term structure. <a href="sabr-model.html">The SABR Model</a> is popular because it fits an observed smile well.
   </p>
 
   <h3>Portfolio vega — an options-against-options hedging problem</h3>
   <p>
-    A book's total vega is simply the sum of every position's vega, weighted
-    by the size (contracts × multiplier, signed long/short) of each
-    position — no different in principle from summing delta or gamma across
-    a book. What <em>is</em> different, and worth stating plainly because
-    it's frequently under-stated, is how that risk gets hedged.
+    A book's total vega is the sum of each position's vega times its size, plus for bought options and minus for sold ones. Hedging it is where it differs from delta.
   </p>
   <div class="tl-solid blue">
     <strong>The underlying itself has zero vega.</strong> A share of stock, a
@@ -464,21 +255,8 @@
     another options position, never by the underlying.
   </div>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Owning a plain share of stock is like owning a plain photograph — it has no opinion about how shaky the camera was, only about where the picture actually ended up. An option is like a bet on how shaky the camera will be. No amount of buying or selling plain photographs can hedge a bet about shakiness; you can only offset that bet with another bet of the same kind. That's why vega can only be hedged with other options, never with the underlying itself.</p>
-  </div>
-
   <p>
-    This is the single clearest way vega management differs from delta
-    management, and it's why an options desk that's badly vega-exposed
-    reaches for a different toolkit than one that's badly delta-exposed. A
-    delta problem is solved by trading the underlying — fast, liquid, cheap.
-    A vega problem is solved by trading more options — which themselves
-    carry their own new delta and gamma that then need managing, and which
-    are generally less liquid and more expensive to transact in size than
-    the underlying. Vega risk is, structurally, an options-against-options
-    hedging problem in a way delta and gamma simply are not.
+    So a delta problem is fixed by trading the underlying, which is fast and cheap. A vega problem is fixed by trading more options. Those cost more to trade and bring their own delta and gamma, which then need managing too.
   </p>
 
   <div class="tl-chart">
@@ -504,15 +282,8 @@
       <text x="335" y="212" font-size="10" font-family="'DM Sans',sans-serif" fill="var(--blue)">minimum, near ATM</text>
     </svg>
     <div class="tl-chart-caption">
-      A single flat \(\sigma\) would be a horizontal line on this chart. Real
-      equity/index markets instead show this lopsided "smirk": richer implied
-      vol on the downside-protection strikes (left), a minimum near the money,
-      and a gentler upward tilt on the upside strikes (right) — the strike
-      axis of the volatility surface. FX underlyings often show
-      a more symmetric smile rather than this one-sided equity smirk, since
-      the leverage-effect/crash-risk asymmetry that shapes equity skew is
-      weaker or absent in those markets.
-    </div>
+    A single flat \(\sigma\) would be a horizontal line here. Stock indices show this lopsided "smirk" instead: high on the left (crash protection), lowest near the money, and rising more gently on the right. FX markets often show a more even smile, because the leverage and crash effects are weaker or absent there.
+  </div>
   </div>
 
   <div class="tl-box example">
@@ -520,11 +291,8 @@
     <div class="tl-box-label">Worked example</div>
     <h3>Vega across three expiries, then across three strikes</h3>
     <p>
-      Fix \(S=100\), \(\sigma=20\%\), \(r=2\%\) throughout — the same
-      parameters as the Black-Scholes lesson's own worked example — using
-      \(\nu = S\varphi(d_1)\sqrt{T}\) with \(\varphi(x)=\frac{1}{\sqrt{2\pi}}
-      e^{-x^2/2}\).
-    </p>
+    Take \(S=100\), \(\sigma=20\%\) and \(r=2\%\), as in the Black-Scholes lesson. DTE means days to expiry. A "vol pt" is one volatility point, a move from 20% to 21%.
+  </p>
     <div class="tl-steps">
       <div class="tl-step">
         <div class="tl-step-num">1</div>
@@ -537,19 +305,8 @@
 365d   1.0000   0.2000   0.3910    39.10           0.3910</pre>
           </div>
           <p>
-            Going from 30 to 90 days, \(\sqrt{T}\) rises from 0.287 to 0.497
-            (a 1.73× ratio) and vega rises from 11.42 to 19.71 (a 1.73×
-            ratio) — an almost exact match, since \(\varphi(d_1)\) barely
-            moved (0.3983 → 0.3970). Going all the way out to 365 days,
-            vega has more than tripled to 39.10 — <strong>growing with
-            \(\sqrt{T}\), never decaying</strong>, unlike gamma or theta.
-            The small shortfall from a perfect \(\sqrt{T}\) ratio at the
-            longest expiry (3.42× actual vs. 3.49× predicted by \(\sqrt{T}\)
-            alone) is exactly the modest drift in \(\varphi(d_1)\) as
-            \(d_1\) itself grows away from zero at longer \(T\) — the
-            "roughly proportional to \(\sqrt{T}\)" claim is an
-            approximation, not an identity.
-          </p>
+    From 30 to 90 days, \(\sqrt{T}\) grows 1.73 times and so does vega, from 11.42 to 19.71. At a year vega reaches 39.10, which is 3.42 times the 30-day figure. \(\sqrt{T}\) alone would give 3.49 times. The small shortfall comes from \(\varphi(d_1)\) slipping as \(d_1\) moves away from zero.
+  </p>
         </div>
       </div>
       <div class="tl-step">
@@ -563,16 +320,8 @@
 110     −0.8604    0.2755    13.68           0.1368</pre>
           </div>
           <p style="margin-bottom:0">
-            Vega peaks at the 100 (at-the-money) strike and falls off in
-            <em>both</em> directions — down to 10.11 at the 90 strike (now
-            comfortably in the money) and to 13.68 at the 110 strike (out of
-            the money), exactly the \(\varphi(d_1)\) bell-curve shape
-            predicted above. Note the asymmetry: 90 and 110 are equally far
-            from spot in dollar terms, but not in \(d_1\) terms (which is
-            driven by log-moneyness), so their vegas aren't identical either
-            — a small, real reminder that "distance from the money" is a
-            log-scale concept in this model, not a linear dollar one.
-          </p>
+    Vega peaks at the 100 strike and falls on <em>both</em> sides, to 10.11 at 90 and 13.68 at 110. The two sides differ, although both strikes are 10 away, because the model measures distance in logs (percentage terms), not dollars.
+  </p>
         </div>
       </div>
     </div>
@@ -583,11 +332,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>Recompute vega live — change any input below</h3>
     <p>
-      Starts on the worked example's at-the-money, 30-day numbers. Edit any
-      field and \(d_1\), \(\varphi(d_1)\), and vega (both per 1.00 of
-      \(\sigma\) and per 1 vol point) recalculate instantly from
-      \(\nu = S\varphi(d_1)\sqrt{T}\).
-    </p>
+    Starts on the at-the-money, 30-day example. Change any field and \(d_1\), \(\varphi(d_1)\) and vega update.
+  </p>
     <div class="tl-predict" data-answer="22.72" data-tol="1" data-unit="">
       <div class="tl-predict-q"><strong>Predict first.</strong> At the money with 30 days left, vega is 11.42 per 1.00σ. Make it 120 days, four times as long. What is vega now? Lock in a guess, then type 120 into the days-to-expiry field below to check it.</div>
       <div class="tl-predict-reveal"><p><strong>About 22.72, roughly double.</strong> Vega grows with \(\sqrt{T}\), and \(\sqrt{4} = 2\), so four times the time doubles it; \(\varphi(d_1)\) barely moves at the money. Now set the strike to 90 or 110 and watch vega fall away from the at-the-money peak.</p></div>
@@ -646,41 +392,14 @@
     <div class="tl-box-label">Real-world trading scenario</div>
     <h3>A dealer's short-vega book heading into an FOMC week</h3>
     <p>
-      A dealer's book shows a large concentration of open interest at the
-      100-strike weekly options on an index, expiring two days after an
-      upcoming FOMC rate decision — the same 90-day-out-turned-near-dated
-      strike from the worked example, now sitting close to expiry with its
-      gamma and vega both elevated. The dealer wrote most of that open
-      interest to customers and is net short it, meaning short both gamma
-      and vega at that strike (as with put OI under the Gamma Exposure
-      lesson's standard convention).
-    </p>
+    A dealer has sold a lot of weekly options at the 100 strike of an index to customers. They expire two days after an FOMC decision. The dealer is therefore short both gamma and vega at that strike.
+  </p>
     <p>
-      Two separate questions land on the desk the same week. First: the
-      term-structure discussion above predicts near-dated implied vol should
-      richen ahead of the meeting — the desk has to judge whether the
-      current implied-vol premium on that near-dated strike is a fair price
-      for the event's actual expected variance contribution, or whether the
-      market has overpaid for an event that (as often happens) turns out to
-      be a non-event once it passes. That's a genuine trading judgment, not
-      a formula output — the term-structure math above explains
-      <em>why</em> near-dated vol moves, not whether today's specific level
-      is cheap or rich.
-    </p>
+    First question: is the volatility price fair? Short-dated implied volatility should rise before the meeting. Whether it has risen too much is a judgement. The maths explains <em>why</em> it moves, not whether today's level is cheap or dear.
+  </p>
     <p style="margin-bottom:0">
-      Second, and separately: whatever the desk decides about the event
-      itself, the concentrated short-vega position at that strike is a real
-      risk that has to be managed regardless. Unlike the delta/gamma risk at
-      the same strike — which the desk manages by trading the index future,
-      per the Gamma Exposure lesson's hedging mechanics — the vega risk
-      cannot be touched by trading the future at all. The desk instead has
-      to buy back options (the same strike, a different strike, or a
-      further-dated expiry — any option carries vega) to bring the book's
-      net vega down to a size it's willing to carry through the event. The
-      two risks at the identical strike are managed with two completely
-      different instruments, precisely because the underlying has zero
-      vega.
-    </p>
+    Second: how to cut the risk. The dealer can hedge delta by trading the index future. That does nothing for vega. To reduce the short vega, the dealer has to buy options: the same strike, another strike or a later expiry. Two risks at one strike need two different tools.
+  </p>
   </div>
 
   <!-- WB:vega_volatility_surface:START -->
@@ -692,52 +411,17 @@
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>Dollar vega exposure — the OI angle</h2>
   <p>
-    The Gamma Exposure lesson built \(\text{GEX}_k = \Gamma_k\times
-    \text{OI}_k\times100\times S^2\times0.01\) — dollar gamma exposure at a
-    strike, rescaled from "per $1 move" to "per 1% move" of the underlying.
-    Vega has a genuine analogue, and it's worth deriving rather than
-    memorizing, because the rescaling needed turns out to be much simpler
-    than gamma's — vega is already a dollar quantity.
+    The Gamma Exposure lesson added up gamma across the open interest (OI, the number of contracts outstanding) at each strike. You can do the same with vega, and it is simpler, because vega is already in dollars.
   </p>
   <p>
-    Start from the raw per-share vega, \(\nu = S\varphi(d_1)\sqrt{T}\),
-    a dollar figure <em>per 1.00 change in \(\sigma\)</em> (i.e. per 100
-    percentage points, since \(\sigma\) is expressed as a decimal). Implied
-    vol moves are quoted in <strong>vol points</strong> (a 1-percentage-point
-    move), so convert by dividing by 100: \(\nu_k = \nu/100\) is the dollar
-    sensitivity per one vol point, for one unit (one share) of the
-    underlying — the "per vol pt" column of the worked example. Multiply by
-    the standard 100-share contract multiplier, which numerically undoes the
-    division (\(\nu_k\times100=\nu\), dollars per vol point per contract),
-    then aggregate over the open interest sitting at that strike:
+    Raw vega, \(\nu\), is dollars per 1.00 change in \(\sigma\), which is 100 volatility points. Divide by 100 to get \(\nu_k\), the dollars per point for one share. Then multiply by 100 shares per contract and by the open interest at strike \(k\), as in the last step of the build-up.
   </p>
-  <div class="tl-math">
-    \[ \text{VegaExposure}_k \;=\; \underbrace{\left(\frac{\nu}{100}\right)}_{\nu_k:\ \text{per vol pt, per share}} \times\; \underbrace{100}_{\text{contract multiplier}} \;\times\; \text{OI}_k \;=\; \nu_k \times \text{OI}_k \times 100 \]
-  </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>ν/100 = νₖ</code><span>rescale from "per 1.00σ" to "per 1 vol point"</span></div>
-    <div class="tl-eq-chip c2"><code>×100</code><span>the contract multiplier numerically undoes the rescaling</span></div>
-    <div class="tl-eq-chip c4"><code>×OIₖ</code><span>aggregate over every outstanding contract at the strike</span></div>
-  </div>
+
   <p>
-    The clean cancellation is worth noticing explicitly: because vega is
-    already denominated in dollars (unlike gamma, which starts as a pure
-    "delta per $1 move" number with no dollar units at all), the per-vol-point
-    rescale and the per-contract multiplier undo each other numerically (per
-    contract, per vol point, the exposure is just the raw per-1.00σ vega),
-    leaving \(\text{VegaExposure}_k=\nu_k\times\text{OI}_k\times100\), with
-    \(\nu_k\) the per-vol-point vega, as the working formula — the dollar P&amp;L change, for the open interest sitting at
-    strike \(k\), from a 1-vol-point move in implied volatility. As with
-    dealer GEX, this number needs an assumed sign (\(s_k=-1\) where the
-    dealer wrote it and is net short, e.g. put OI under the standard convention) to say whether a rising
-    or falling vol environment helps or hurts the dealer at that strike —
-    the same unverifiable-assumption caveat from the Gamma Exposure lesson
-    applies here without modification.
+    The result, \(\nu_k\times\text{OI}_k\times100\), is how many dollars the open options at that strike gain or lose when implied volatility moves one point. To say who gains, you must assume which side the dealer is on, and open interest alone cannot tell you.
   </p>
   <p>
-    Reusing the fixed-90-day-expiry vegas from the worked example above
-    (0.1011, 0.1971, 0.1368 per vol point at strikes 90/100/110) with a toy
-    combined call+put open-interest distribution:
+    Use the 90-day vegas from the worked example, with made-up open interest for calls and puts together:
   </p>
   <div class="tl-math">
     <pre style="margin:0;text-align:left;font-family:'DM Mono',monospace;font-size:13px;color:var(--text2);white-space:pre-wrap;line-height:1.7">Strike   ν (per vol pt)   Combined OI   VegaExposure = ν·OI·100
@@ -747,78 +431,41 @@
                                         Total ≈ $266,265 per 1 vol point</pre>
   </div>
   <p>
-    The 100-strike again dominates the total, exactly as the 100-strike
-    dominated the toy dealer-GEX table in the Gamma Exposure lesson — and
-    for the identical underlying reason: vega itself is roughly 1.4–2× what
-    it is at the neighboring strikes, so the open-interest-weighted total
-    concentrates there even though its OI (8,500) isn't dramatically larger
-    than the other two strikes'. Heavy open interest at a strike concentrates
-    a dealer's vega risk the same way it concentrates gamma risk — the
-    difference, restated one more time because it's the point of this whole
-    section, is that the dealer fixes a concentrated <em>gamma</em> problem
-    by trading the underlying, and fixes a concentrated <em>vega</em>
-    problem by trading other options at that strike, a neighboring strike,
-    or a different expiry entirely.
+    The 100 strike dominates. It has the most open interest, and its vega is roughly 1.4 to 2 times that of its neighbours. Gamma piles up at busy strikes in the same way, but the remedy differs. The dealer trades the underlying to manage the delta that gamma keeps creating. For vega, only other options help.
   </p>
   <p>
-    Vega itself has second-order sensitivities, the same way price itself has
-    delta and gamma. How vega changes as the underlying moves is a named
-    cross-Greek, <strong>Vanna</strong> (\(\partial\nu/\partial S=
-    \partial\Delta/\partial\sigma\) — the same mixed partial derivative
-    either way it's taken); how delta itself decays purely with the passage
-    of time is <strong>Charm</strong>. Both are part of a broader family of
-    second-order "Greeks of Greeks" that this lesson doesn't derive — a
-    further deep-dive, <a href="second-order-greeks.html">Second-Order
-    Greeks: Vanna, Charm &amp; the Cross-Greeks</a>, covers them properly.
+    Vega itself moves too. How it changes when the underlying moves is called <strong>Vanna</strong>. How delta changes as time passes is called <strong>Charm</strong>. See <a href="second-order-greeks.html">Second-Order Greeks: Vanna, Charm &amp; the Cross-Greeks</a>.
   </p>
 
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>It actually happened: October 1987, the day the surface got its shape</h2>
   <p>
-    Section 02b says the skew is a post-1987 fact and leaves the crash itself offstage. Here is the crash, told through
-    the one idea this lesson keeps coming back to: <strong>the underlying has zero vega</strong>.
+    The skew dates from the 1987 crash. One idea from this lesson explains a lot of what went wrong that day: <strong>the underlying has zero vega</strong>.
   </p>
 
   <div class="tl-story" id="story-1">
     <div class="tl-story-label">It actually happened</div>
     <h3>19 October 1987: insurance that had no vega</h3>
     <p>
-      In the mid-1980s a strategy called <strong>portfolio insurance</strong> was sold to pension funds and other large
-      investors. Instead of buying put options, the insurer <em>replicated</em> a put by trading the underlying: selling
-      stock-index futures as the market fell and buying them back as it rose, tracking the delta of the put it was
-      copying. By October 1987 tens of billions of dollars of equity were covered this way.
-    </p>
+    In the mid-1980s a strategy called <strong>portfolio insurance</strong> was sold to pension funds and other large investors. Instead of buying puts, it <em>copied</em> a put by trading stock-index futures: selling as the market fell and buying back as it rose. By October 1987 tens of billions of dollars of shares were covered this way.
+  </p>
     <p>
-      On Monday 19 October 1987 the Dow fell 22.6% and the S&amp;P 500 about 20% in a single session, still the largest
-      one-day percentage falls in their history. Index futures traded at a deep discount to the stocks underneath them.
-      The presidential task force that studied the crash (the Brady Commission) found that portfolio insurers' futures
-      selling was a large part of the selling pressure that week; how much it <em>caused</em> the fall, rather than
-      accompanied it, is still debated.
-    </p>
+    On Monday 19 October 1987 the Dow fell 22.6% and the S&amp;P 500 about 20% in a single session, still the largest one-day percentage falls in their history. Index futures traded far below the stocks underneath them. The Brady Commission, which studied the crash, found that portfolio insurers' selling was a large part of the selling pressure that week. How much it <em>caused</em> the fall is still debated.
+  </p>
     <p>
-      Here is the part this lesson explains. A replicated put is a <strong>delta hedge only</strong>. It has no vega,
-      and it assumes the market moves smoothly enough to re-hedge along the way. When the market gapped, the replication
-      fell behind, and the insurance failed exactly when it was needed. Holders of <em>actual</em> puts held vega as well
-      as delta: their puts gained from the fall and again from the jump in implied volatility.
-    </p>
+    A copied put is a <strong>delta hedge only</strong>. It has no vega, and it needs prices to move smoothly enough to keep re-hedging. When the market gapped, the copy fell behind, and the insurance failed when it was needed. Holders of <em>real</em> puts gained from the fall, and again from the jump in implied volatility.
+  </p>
     <p style="margin-bottom:0">
-      The lasting change was in the price of that protection. Before the crash, index options traded close to a flat
-      smile. Afterwards, out-of-the-money puts have carried a persistent implied-vol premium (Rubinstein's 1994 study,
-      cited in Section 02b). The surface's strike axis is, in effect, the market charging ever since for the vega that
-      portfolio insurance did not have.
-    </p>
+    The price of protection changed for good. Since the crash, out-of-the-money index puts have carried a lasting premium (Rubinstein, 1994). In effect, the market has charged ever since for the vega that portfolio insurance did not have.
+  </p>
   </div>
 
   <div class="tl-story" id="story-2">
     <div class="tl-story-label">It actually happened</div>
     <h3>March 2020: the other axis turns upside down</h3>
     <p style="margin-bottom:0">
-      The expiry axis had its own extreme in March 2020. As the pandemic shut economies down, the S&amp;P 500 fell about
-      34% from its February high to its 23 March low, and on 16 March the VIX closed at <strong>82.69, its highest close
-      on record</strong>. Near-dated implied vol rose far above longer-dated implied vol, and the term structure stayed
-      inverted for weeks. In Section 02b's averaging terms, the market priced the next few weeks as the "event" and
-      treated the far months as the dilution.
-    </p>
+    In March 2020, as the pandemic shut economies down, the S&amp;P 500 fell about 34% from its February high to its 23 March low. On 16 March the VIX closed at <strong>82.69, its highest close on record</strong>. Short-dated implied volatility rose far above longer-dated, and the term structure stayed <strong>inverted</strong> (short above long) for weeks. The market was treating the next few weeks as the "event".
+  </p>
   </div>
 
   <div class="tl-chain">
@@ -832,15 +479,13 @@
     <div class="tl-chain-arrow">→</div>
     <div class="tl-chain-link end"><b>Outcome</b>A permanent skew: crash protection has cost more per unit of vega ever since</div>
   </div>
-  <p style="font-size:13px;color:var(--text3);margin-top:-6px">★ marks this lesson's concept: vega, and the surface's strike axis.</p>
+  <p style="font-size:13px;color:var(--text3);margin-top:-6px">
+    ★ marks this lesson's idea: vega, and the skew across strikes.
+  </p>
 
   <h3>Where the textbook version breaks</h3>
   <p>
-    Black-Scholes assumes <strong>one constant σ for every strike and a continuous path</strong>. Those two assumptions
-    are exactly what made a futures-replicated put look equivalent to a real one. October 1987 broke both: the path
-    gapped, and σ turned out to depend on strike. It also breaks the habit of reading vega as one number per option.
-    Vega measures a parallel shift in σ, but in a crash the put wing moves far more than the at-the-money point. A
-    book that is vega-flat in total can still be badly exposed to the <em>shape</em> of the surface.
+    Black-Scholes assumes <strong>one constant σ and a price that moves without jumps</strong>. Those assumptions made a copied put look as good as a real one. October 1987 broke both. It also showed the limit of a single vega number, which assumes every implied volatility moves by the same amount. In a crash, the volatility of far-out puts moves far more than at-the-money volatility. A book with zero total vega can still lose badly when the <em>shape</em> of the surface changes.
   </p>
 
   <!-- DESK:START -->
@@ -855,42 +500,40 @@
   <!-- DESK:START -->
   <div class="tl-verdict underpowered" data-evidence="mv-vixterm-range" data-evidence-date="2026-11-28">
     <span class="tl-verdict-tag">Desk test: too small to tell</span>
-    <span><strong>mv-vixterm-range: an inverted VIX curve leans toward a wider month, but this harness can no longer show it.</strong> Re-run 2026-11-28 (was held up): 10 de-clustered firings. Next-20-session range ratio against control: SPX500 <strong>+0.337 [+0.001, +0.726]</strong>, NQ +0.070 [−0.258, +0.450]. Direction null: 80% up against a 78% control. For the range read, lean on vix-inversion (86 inversions, its own study); this is no longer an independent reproduction.</span>
+    <span><strong>mv-vixterm-range: an inverted VIX curve leans toward a wider month, but this harness can no longer show it.</strong> Re-run 2026-11-28 (was held up): 10 de-clustered firings. Next-20-session range ratio against control: SPX500 <strong>+0.337 [+0.001, +0.726]</strong>, NQ +0.070 [−0.258, +0.450]. Direction null: 80% up against a 78% control. For the range read, lean on vix-inversion (86 inversions, its own study); this is no longer an independent reproduction. <em>A code audit on 2026-10-31 reopened this test, so treat the result as not settled.</em></span>
   </div>
   <div class="tl-desktool">🛠 On the desk: <a href="../../surface-lab.html">Surface Lab</a> has a vol term structure view of S&amp;P 500 options from 1 day to 6 months, rebuilt nightly; it is this lesson's expiry axis, and the place to see an inversion as it happens.</div>
   <!-- DESK:END -->
 <!-- DESK:START -->  <p>
-    So the term-structure axis carries real information here, about <em>size</em>. It says nothing about which way.
-    The strike axis, the skew that 1987 left behind, has not been tested as a forward signal on this desk: whether a
-    steeper skew predicts anything is still an open question here, not a finding.
+    So the term structure tells us something here about <em>size</em>, and nothing about which way. Whether a steeper skew predicts anything has not been tested on this desk. It is an open question.
   </p><!-- DESK:END -->
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>In 1987 lots of big investors thought they had insurance, but really they had a plan: "if prices fall, sell quickly." When prices fell so fast there was no time to sell, the plan didn't work. People who had bought real insurance were fine, and ever since, crash insurance has cost extra. In 2020 the price of insurance for the next few weeks went far above the price for next year<!-- DESK:START -->, and the desk found that when that happens, the coming weeks really are bumpier<!-- DESK:END -->.</p>
-  </div>
 
   <div class="tl-section-mark"><span>Section 05</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-    Vega and the surface show up constantly in how options desks actually
-    talk and trade, well beyond the single-Greek bookkeeping above:
+    Three ways options desks use this every day:
   </p>
   <div class="tl-icard-grid">
     <div class="tl-icard">
       <div class="tl-icon-badge blue">🗣️</div>
       <h4>The surface as the quoting language</h4>
-      <p>Traders quote and think in implied vol per strike/expiry, not dollar premiums — the surface itself, not any single option's price, is the object being traded and risk-managed.</p>
+      <p>
+    Traders quote implied volatility for each strike and expiry, not dollar prices.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">⚖️</div>
       <h4>Vega spreads, not underlying trades</h4>
-      <p>A desk expressing a view on volatility (or hedging an existing vega imbalance) trades calendar spreads, strangles, or straddles — combinations of options designed to isolate vega risk — precisely because the underlying can't do the job.</p>
+      <p>
+    To trade a view on volatility, or fix unwanted vega, a desk uses option combinations such as straddles, strangles and calendar spreads. The underlying cannot do the job.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">📅</div>
       <h4>Event-vol trading around the term structure</h4>
-      <p>Whether a near-dated implied-vol premium ahead of a known event (earnings, a central bank decision) is over- or under-priced relative to the event's plausible realized-variance contribution is a standing, actively debated trade at every options desk.</p>
+      <p>
+    Is the extra volatility priced in before earnings or a central bank decision too much or too little? Desks argue about this, and trade it, all the time.
+  </p>
     </div>
   </div>
 
@@ -899,45 +542,20 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where vega and the surface get misused</h3>
     <p>
-      <strong>Trying to hedge vega with the underlying.</strong> Stated
-      plainly because it bears repeating: the underlying has zero vega. No
-      amount of buying or selling stock, futures, or spot FX reduces a
-      book's vega exposure by even a cent. Only other options can do that.
-    </p>
+    <strong>Trying to hedge vega with the underlying.</strong> Stock, futures and spot FX have zero vega. Only other options can reduce it.
+  </p>
     <p>
-      <strong>Expecting a flat single-\(\sigma\) model to reproduce the
-      smile.</strong> Plain Black-Scholes, by construction, prices every
-      strike and expiry off the same \(\sigma\). It cannot generate a skew
-      or a term structure on its own — don't be surprised when a
-      constant-vol model's output doesn't match a market quote that has
-      both; that's not a bug in the model, it's the model's known,
-      documented limitation, which is exactly why the smile/skew has to be
-      taken as market data rather than derived.
-    </p>
+    <strong>Expecting one \(\sigma\) to fit every price.</strong> Plain Black-Scholes cannot produce a skew or a term structure. That is a known limit of the model, not a bug, so take the smile from market prices.
+  </p>
     <p>
-      <strong>Confusing implied vol with realized vol.</strong> A rich
-      near-dated implied vol ahead of an event is the market's forward-looking
-      <em>price</em> of volatility, not a guarantee of how much the
-      underlying will actually move. Implied volatility has historically
-      tended to run above subsequently realized volatility on average (often
-      discussed as a "variance risk premium") — being short vega structurally
-      collects that premium on average, at the cost of real tail risk when
-      realized volatility does spike beyond what was priced in.
-    </p>
+    <strong>Confusing implied with realised volatility.</strong> Implied volatility is a <em>price</em>, not a promise of how much the market will move. On average it has run above what then happened (the "variance risk premium"). Sellers of volatility collect that on average, but can lose heavily when a big move comes.
+  </p>
     <p>
-      <strong>Treating open interest's dealer sign as observed fact.</strong>
-      As with dealer GEX, "the dealer is net short this strike" is a standard
-      but unverifiable assumption layered on raw OI, not something read
-      directly off the data — every dollar-vega-exposure figure inherits
-      that same uncertainty.
-    </p>
+    <strong>Treating the dealer's side as fact.</strong> "The dealer is short this strike" is an assumption added to open interest. Every dollar vega figure depends on it.
+  </p>
     <p style="margin-bottom:0">
-      <strong>Extrapolating the surface past where options actually
-      trade.</strong> A model fit to the visible strikes/expiries can output
-      a number for a strike or expiry with no real liquidity — that output is
-      a mathematical extrapolation, not a tradable quote, and treating it as
-      one is a common, costly mistake.
-    </p>
+    <strong>Trusting the surface where nothing trades.</strong> A model can print a volatility for a strike or expiry with no real market. That is a guess, not a price you can trade.
+  </p>
   </div>
 
   <div class="tl-drill" data-date="1987-10-19">
@@ -957,13 +575,27 @@
   <div class="tl-section-mark"><span>Section 06</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Vega is \(\nu=S\varphi(d_1)\sqrt{T}\) — identical for a call and put.</strong> Put-call parity's right side has no \(\sigma\) term, so \(\partial C/\partial\sigma-\partial P/\partial\sigma=0\) exactly, not approximately.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Vega grows with \(\sqrt{T}\) and peaks at-the-money.</strong> Both fall directly out of the closed form: \(\sqrt{T}\) never decays, and \(\varphi(d_1)\) is a bell curve centered at \(d_1=0\).</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The volatility surface has two distinct axes with different causes.</strong> Strike-wise skew/smile is an empirical, post-1987 market fact; expiry-wise term structure is shaped mechanically by event risk being averaged in or diluted away (and by volatility mean-reverting toward a long-run level).</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Vega cannot be hedged with the underlying — ever.</strong> The underlying has exactly zero vega; only other options can offset a vega-exposed book, structurally unlike delta.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Dollar vega exposure at a strike, \(\nu_k\times\text{OI}_k\times100\), concentrates the same way GEX does.</strong> Heavy open interest near the money dominates a book's vega risk, but the fix is other options, not the underlying.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Implied vol is a price, not a forecast guarantee — and the dealer's assumed sign is still an assumption.</strong> A rich event-vol premium can be over- or under-priced either way, and every GEX-style figure here inherits the same unverifiable long/short assumption flagged in the Gamma Exposure lesson.</span></div>
-    <!-- DESK:START --><div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>An inverted term structure is a validated range signal here, never a direction (vix-inversion).</strong> It tells you the next week runs wider, not which way; the month-long version (mv-vixterm-range) is too small to tell on its 2026-11-28 re-run. October 1987 shows why the strike axis exists at all: a put replicated with futures has no vega, and it failed on a gap.</span></div><!-- DESK:END -->
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Vega is \(\nu=S\varphi(d_1)\sqrt{T}\), the same for a call and a put.</strong> Put-call parity's right side has no \(\sigma\) in it.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>It is biggest at the money and grows roughly with \(\sqrt{T}\).</strong></span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>The surface has two directions with different causes.</strong> The skew is a market fact since 1987. The term structure is shaped mainly by events being averaged over few or many days.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>You cannot hedge vega with the underlying.</strong> Only other options offset it.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Dollar vega exposure at a strike is \(\nu_k\times\text{OI}_k\times100\).</strong> Heavy open interest near the money dominates a book's vega.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Implied volatility is a price, not a promise.</strong> It can be too high or too low, and the dealer's side is always an assumption.</span>
+  </div>
+    <!-- DESK:START --><div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>An inverted term structure is a validated range signal here, never a direction (vix-inversion).</strong> The next week tends to run wider. The month-long version (mv-vixterm-range) is too small to tell on its 2026-11-28 re-run.</span>
+  </div><!-- DESK:END -->
   </div>
 
   <div class="tl-section-mark"><span>Section 07</span></div>
@@ -971,108 +603,61 @@
   <details class="tl-quiz">
     <summary>Q1. Why is vega exactly the same value for a call and a put at the same strike and expiry, and how does that argument differ from the one showing gamma is the same for both?</summary>
     <div class="tl-answer">
-      Both arguments start from put-call parity, \(C-P=S-Ke^{-rT}\), and
-      differentiate both sides. The gamma argument differentiates
-      <em>twice with respect to \(S\)</em>; since the right side is linear
-      in \(S\), its second derivative is zero, giving
-      \(\Gamma_{\text{call}}=\Gamma_{\text{put}}\). The vega argument
-      differentiates <em>once with respect to \(\sigma\)</em> instead; since
-      the right side (\(S-Ke^{-rT}\)) doesn't contain \(\sigma\) at all, that
-      derivative is zero on the first pass, giving
-      \(\nu_{\text{call}}=\nu_{\text{put}}\) even more directly than the
-      gamma case, which needed a second derivative to kill off the linear
-      term.
-    </div>
+    Both start from put-call parity, \(C-P=S-Ke^{-rT}\). For vega, you change \(\sigma\) once. The right side has no \(\sigma\), so it does not move, and \(\nu_{\text{call}}=\nu_{\text{put}}\). For gamma, you differentiate <em>twice</em> with respect to \(S\). The right side is a straight line in \(S\), so its second derivative is zero, and \(\Gamma_{\text{call}}=\Gamma_{\text{put}}\).
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. Why does vega grow roughly with \(\sqrt{T}\) for a fixed at-the-money strike, and why is that only an approximation rather than an exact relationship?</summary>
     <div class="tl-answer">
-      At the money, \(d_1=(r+\sigma^2/2)\sqrt{T}/\sigma\), which stays close
-      to zero for realistic \(r,\sigma\) over moderate expiries, so
-      \(\varphi(d_1)\) stays close to its maximum \(\varphi(0)\approx0.3989\)
-      and is roughly constant across different \(T\). With \(\varphi(d_1)\)
-      treated as fixed, \(\nu=S\varphi(d_1)\sqrt{T}\) scales with
-      \(\sqrt{T}\) alone. It's only approximate because \(d_1\) does grow
-      slowly away from zero as \(T\) grows (as the worked example shows:
-      d₁ rose from 0.057 at 30 days to 0.20 at 365 days), which nudges
-      \(\varphi(d_1)\) down slightly and makes the actual vega ratio between
-      a long-dated and short-dated option a little less than the pure
-      \(\sqrt{T}\) ratio would predict.
-    </div>
+    At the money \(d_1=(r+\sigma^2/2)\sqrt{T}/\sigma\) stays close to zero, so \(\varphi(d_1)\) stays near its maximum of about 0.3989. That leaves \(\sqrt{T}\) to do the work. It is only approximate because \(d_1\) does creep up with time, from 0.057 at 30 days to 0.20 at 365 in the worked example. That lowers \(\varphi(d_1)\) a little, so vega grows slightly less than \(\sqrt{T}\).
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. What are the two distinct axes of the volatility surface, and why does each one require a fundamentally different kind of explanation?</summary>
     <div class="tl-answer">
-      The strike axis (skew/smile, fixed expiry) is an empirical market
-      fact — out-of-the-money puts trading at persistently higher implied
-      vol than out-of-the-money calls on equity/index underlyings, a pattern
-      that emerged specifically after the 1987 crash and has to be taken as
-      observed market data, since Black-Scholes' constant \(\sigma\) cannot
-      produce a strike-dependent quantity at all. The expiry axis (term
-      structure, fixed moneyness) has a cleaner mechanical explanation: a
-      concentrated event's expected variance contribution is a much larger
-      share of a near-dated expiry's total expected variance than of a
-      far-dated expiry's, so near-dated implied vol spikes around event risk
-      while longer-dated implied vol, averaged over many more ordinary days,
-      stays comparatively smooth.
-    </div>
+    Across strikes there is the skew: out-of-the-money index puts have higher implied volatility than calls. That is an observed fact since the 1987 crash, and constant-\(\sigma\) Black-Scholes cannot produce it. Across expiries there is the term structure, which has a more mechanical cause. One event day is a large share of a short expiry's variance and a small share of a long one's.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. Why can't a dealer with a large, unwanted vega exposure at one strike simply trade the underlying to flatten it, the way they would for an unwanted delta or gamma exposure?</summary>
     <div class="tl-answer">
-      Vega measures sensitivity to a change in implied volatility, holding
-      the underlying's own price fixed. A position in the underlying itself
-      (shares, futures, spot FX) has no time value and no dependence on any
-      volatility input at all — its vega is exactly zero, not small. Trading
-      more or less of the underlying therefore cannot change a book's total
-      vega by any amount, no matter how much is traded. The only positions
-      with nonzero vega are other options, so the only way to offset an
-      unwanted vega exposure is to trade other options — at the same strike,
-      a different strike, or a different expiry — which is structurally
-      different from delta and gamma management, both of which reduce, one
-      way or another, to trading the underlying.
-    </div>
+    Vega measures the reaction to a change in implied volatility while the underlying's price stays put. Shares, futures and spot FX do not depend on implied volatility at all, so their vega is exactly zero. Trading any amount of them leaves the book's vega unchanged. Only other options have vega, at the same strike, another strike or another expiry.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. In the toy three-strike dollar-vega-exposure table, why does the 100 strike dominate the total even though its open interest (8,500) isn't overwhelmingly larger than the other two strikes' (3,000 and 5,000)?</summary>
     <div class="tl-answer">
-      Because vega itself, not just open interest, varies sharply across
-      strikes for a fixed expiry — the 100 strike's per-contract vega
-      (0.1971 per vol point) is about 1.4× the 110 strike's (0.1368) and
-      almost twice the 90 strike's (0.1011), since vega peaks at the money
-      per the \(\varphi(d_1)\) bell-curve shape. The dollar exposure at each
-      strike is the <em>product</em> of vega and OI, so a strike with both
-      moderately larger OI and substantially larger vega dominates the sum
-      by more than either factor would alone — exactly the same mathematical
-      reason the at-the-money strike dominated the toy dealer-GEX table in
-      the Gamma Exposure lesson.
-    </div>
+    The exposure is vega <em>times</em> open interest, and the 100 strike is highest on both. Its vega (0.1971 per point) is about 1.4 times that of the 110 strike (0.1368) and almost twice that of the 90 strike (0.1011), because vega peaks at the money. Multiply the two advantages and it dominates by more than either would alone.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q6. A near-dated option's implied vol is trading rich just ahead of a central bank meeting. Is that, by itself, evidence the market has mispriced the option? Why or why not?</summary>
     <div class="tl-answer">
-      Not by itself. The term-structure math in this lesson explains
-      <em>why</em> near-dated implied vol should rise ahead of a
-      concentrated event — it's the honest, expected mechanical consequence
-      of one high-variance day being a large share of a short expiry's total
-      expected variance. Whether that specific richening is a fair price for
-      the event's plausible realized-variance contribution, an overpay (the
-      event turns out calmer than priced), or an underpay (the event turns
-      out more volatile than priced) is a separate judgment the term-structure
-      formula alone cannot answer — it explains the shape of the effect, not
-      whether today's specific level is cheap or expensive.
-    </div>
+    Not by itself. Short-dated volatility should rise before a big event, because one high-variance day is a large share of a short expiry's total. Whether it has risen too much or too little depends on how much the market then moves. That is a separate judgement, and the term-structure maths does not answer it.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li><a href="black-scholes.html">Black-Scholes-Merton Option Pricing</a> — the \(d_1,d_2\) notation and closed-form price this lesson's vega is differentiated from.</li>
-    <li><a href="gamma-exposure-dealer-hedging.html">Gamma Exposure &amp; Dealer Hedging Flows</a> — the put-call-parity gamma argument this lesson's vega argument mirrors, and the dealer-sign assumption this lesson's dollar-vega-exposure figure inherits unchanged.</li>
-    <li><a href="heston-model.html">The Heston Model</a> and <a href="sabr-model.html">The SABR Model</a> — the formal stochastic-volatility machinery that generates a genuine surface, referenced here but not re-derived.</li>
-    <li>Sheldon Natenberg, <em>Option Volatility and Pricing</em>, 2nd ed., McGraw-Hill, 1994 — the standard practitioner reference specifically for vega, the volatility surface, and how real options desks trade and hedge implied volatility.</li>
-    <li>John C. Hull, <em>Options, Futures, and Other Derivatives</em>, Pearson — the standard textbook treatment of the Greeks, including vega's closed form and its role in hedging.</li>
-    <li>Mark Rubinstein, "Implied Binomial Trees," <em>The Journal of Finance</em>, 1994 — the standard empirical documentation of the post-1987 emergence of the equity-index volatility skew/smirk.</li>
+    <li>
+    <a href="black-scholes.html">Black-Scholes-Merton Option Pricing</a>: where \(d_1,d_2\) and the price formula come from.
+  </li>
+    <li>
+    <a href="gamma-exposure-dealer-hedging.html">Gamma Exposure &amp; Dealer Hedging Flows</a>: the same parity argument for gamma, and the assumption about the dealer's side.
+  </li>
+    <li>
+    <a href="heston-model.html">The Heston Model</a> and <a href="sabr-model.html">The SABR Model</a>: models that produce a real surface.
+  </li>
+    <li>
+    Sheldon Natenberg, <em>Option Volatility and Pricing</em>, 2nd ed., McGraw-Hill, 2014: the standard practitioner reference on vega and the volatility surface.
+  </li>
+    <li>
+    John C. Hull, <em>Options, Futures, and Other Derivatives</em>, Pearson: the standard textbook on the Greeks.
+  </li>
+    <li>
+    Mark Rubinstein, "Implied Binomial Trees," <em>The Journal of Finance</em>, 1994: evidence of the skew that appeared after 1987.
+  </li>
   </ul>
   </details>
 

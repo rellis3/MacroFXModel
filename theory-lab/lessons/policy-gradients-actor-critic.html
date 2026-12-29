@@ -17,13 +17,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Reinforcement Learning 3 of 4</div>
   <h1 class="tl-title">Policy Gradients &amp; Actor-Critic Methods</h1>
-  <p class="tl-dek">How to optimize a policy directly — including a continuous one, like a position size — by raising the probability of actions that turned out better than expected, and why this being a powerful optimizer says nothing about whether the thing being optimized is any good.</p>
+  <p class="tl-dek">
+    How to improve a policy directly, even one that outputs a position size: make actions that beat expectations more likely. It is a powerful optimiser, and that says nothing about whether the goal you gave it is any good.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT — explained here<!-- DESK:START -->, not built or tested anywhere in this repo<!-- DESK:END --></span>
-    <span>~23 min read</span>
+    <span>~17 min read</span>
     <span>Prereqs: Q-Learning &amp; Temporal-Difference Methods</span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -38,13 +39,25 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>Q-learning needs a \(\max_a\) over actions at every step — fine for a handful of discrete choices, awkward or impossible for a continuous action like a position size. Policy gradient methods sidestep this by directly parameterizing and optimizing a policy \(\pi_\theta(a|s)\).</li>
-      <li>The policy gradient theorem gives the exact gradient of expected return with respect to the policy's parameters: \(\nabla J(\theta) = E[\nabla_\theta \log \pi_\theta(a|s)\cdot Q^\pi(s,a)]\) — this is the REINFORCE / score-function estimator.</li>
-      <li>The intuition is one sentence: <strong>raise the probability of actions that led to higher-than-expected return, lower the probability of ones that led to lower-than-expected return.</strong></li>
-      <li>Actor-critic methods use a learned value function (the "critic") to build an advantage estimate \(A(s,a)=Q(s,a)-V(s)\), which replaces the raw, noisy return in the policy gradient — the actor is the policy being updated by that gradient; the critic is what makes the gradient estimate far less noisy.</li>
-      <li>The TD error from the previous lesson, \(r+\gamma V(s')-V(s)\), <em>is</em> a one-step estimate of the advantage — the two lessons converge on the same quantity from different directions.</li>
-      <li><strong>Mandatory honest framing:</strong> RL is a general-purpose optimizer, not a trading strategy. It will optimize whatever reward and environment you hand it — including a poorly specified reward or an unrealistic simulator — and "solve" it beautifully while still failing live. This lesson explains a method, not an edge.</li>
-      <li><strong>How it reached trading:</strong> Moody &amp; Saffell (1998–2001) trained trading rules by gradient ascent on a Sharpe-style reward, and Buehler et al.'s "Deep hedging" (2019) used the same direct approach to hedge with costs.</li>
+      <li>
+    Q-learning takes a \(\max_a\) over actions at every step. That is fine for a few choices and awkward for a continuous action such as a position size. Policy gradients skip it by adjusting the policy \(\pi_\theta(a|s)\) itself.
+  </li>
+      <li>
+    The gradient of expected return is \(\nabla J(\theta) = E[\nabla_\theta \log \pi_\theta(a|s)\cdot Q^\pi(s,a)]\). Estimating it from samples is called REINFORCE.
+  </li>
+      <li>
+    In words: <strong>make actions that did better than expected more likely, and actions that did worse less likely.</strong>
+  </li>
+      <li>
+    Actor-critic adds a second model. The actor is the policy. The critic learns what each state usually delivers, and the difference, the advantage \(A(s,a)=Q(s,a)-V(s)\), is a much less noisy signal. The TD error from the previous lesson, \(r+\gamma V(s')-V(s)\), is a one-step estimate of it.
+  </li>
+      
+      <li>
+    <strong>An optimiser, not an edge.</strong> RL will optimise whatever reward and environment you give it, including a bad reward or an unrealistic simulator, and still fail live.
+  </li>
+      <li>
+    <strong>In trading:</strong> Moody &amp; Saffell (1998–2001) trained trading rules on a Sharpe-style reward. Buehler et al.'s "Deep hedging" (2019) learned hedges with costs included.
+  </li>
     </ul>
   </div>
 
@@ -118,26 +131,10 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    Both previous lessons in this sequence solved for the best action by
-    taking a \(\max\) over a small, discrete set of choices — Stay versus
-    Open, Hold versus Close. Real position sizing isn't a menu of three
-    options; it's a continuous number, and computing \(\max_a Q(s,a)\) over
-    a continuous \(a\) is, in general, its own hard optimization problem
-    nested inside every single decision step. Policy gradient methods avoid
-    that nested optimization entirely by parameterizing the policy itself —
-    a function that outputs an action (or a distribution over actions)
-    directly from the state — and improving those parameters with gradient
-    ascent on expected return, the same general machinery used to train
-    almost every other model in this curriculum.
+    The last two lessons picked the best action from a short list: Stay or Open, Hold or Close. A real position size is not a list. It is any number, and finding \(\max_a Q(s,a)\) over every possible size is a hard problem of its own, repeated at every decision. Policy gradients avoid it. They write the policy as a function that turns the state into an action, or into probabilities over actions, and then improve that function's parameters step by step.
   </p>
   <p>
-    This lesson closes the loop on the whole sequence: lesson 1 defined what
-    "good" means for a state or an action (the value function); lesson 2
-    showed how to learn those values from experience without knowing the
-    model; this lesson shows how to use a value estimate to directly improve
-    a policy, including over a continuous action space — and then states
-    plainly, in the honest section below, why none of that machinery is
-    itself an edge.
+    This completes the sequence. Lesson 1 defined how good a state or action is. Lesson 2 learned those values from experience. This lesson uses them to improve a policy directly.
   </p>
 
   <div class="tl-box intuition">
@@ -145,28 +142,11 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>"Raise the probability of what worked" — and nothing more mysterious than that</h3>
     <p>
-      Picture a policy as a slot machine with a dial: turning the dial
-      changes how likely the machine is to pick each available action.
-      Start with the dial in a neutral position — every action equally
-      likely. Pull the lever once, observe which action got picked and what
-      return followed. If that return was better than what you generally
-      expect from this situation, turn the dial slightly <em>toward</em>
-      that action — make it a bit more likely next time. If it was worse
-      than expected, turn the dial slightly <em>away</em> from it. Repeat
-      this over and over, and the dial gradually settles on whichever
-      actions have actually been paying off.
-    </p>
+    Picture a slot machine with a dial that sets how likely it is to pick each action. Start with every action equally likely. Pull the lever and see which action came up and what it returned. If the return was better than you usually get here, turn the dial a little <em>towards</em> that action. If it was worse, turn it a little <em>away</em>. Repeat, and the dial drifts to whatever has been paying off.
+  </p>
     <p>
-      That's the entire idea behind the policy gradient theorem — it's just
-      that instead of a physical dial, the "dial" is a set of numerical
-      parameters \(\theta\) feeding into a probability distribution over
-      actions, and "turn it toward what worked" is precise calculus: nudge
-      \(\theta\) in the direction that increases the log-probability of the
-      action taken, scaled by how much better (or worse) than expected that
-      action's outcome was. No action ever needs to be the provably single
-      best one at any given moment — the policy just needs to keep shifting,
-      gradually and correctly, toward whatever has been working.
-    </p>
+    That is the whole idea. The "dial" is really a set of numbers, \(\theta\), that fix the probabilities. Each update nudges \(\theta\) in the direction that makes the chosen action more likely, by an amount that depends on how much better or worse than expected it turned out.
+  </p>
   </div>
 
   <div class="tl-origin">
@@ -174,29 +154,14 @@
     <h3>Choosing a position size, not picking from a menu</h3>
     <div class="tl-origin-who">Policy gradients · Moody &amp; Saffell's direct reinforcement (1998–2001); deep hedging, Buehler et al. (2019)</div>
     <p>
-    Value-based methods score a short list of actions. Real trading decisions are
-    continuous: how much to hold, what hedge ratio to run, how fast to trade. Instead of
-    valuing every possible size, a policy gradient parameterises the rule that outputs
-    the size and pushes its parameters uphill on the objective. The method came from
-    1980s and 1990s control and machine-learning research.
-    </p>
+    Real trading decisions are continuous: how much to hold, what hedge ratio to run, how fast to trade. Instead of scoring every possible size, a policy gradient adjusts the rule that outputs the size. The method came from control and machine-learning research in the 1980s and 1990s.
+  </p>
     <p>
-    John Moody and Matthew Saffell brought this "direct reinforcement" to trading in
-    papers from 1998 to 2001. Their trader's position was a smooth function of recent
-    returns, and its parameters were trained by gradient ascent on a running Sharpe ratio
-    net of costs, which they found more robust than Q-learning. In 2019 Hans Buehler,
-    Lukas Gonon, Josef Teichmann and Ben Wood, from J.P. Morgan and ETH Zurich,
-    published "Deep hedging". A neural network chose the hedge at each step and was
-    trained on simulated paths to minimise a risk measure of hedged P&amp;L, with
-    transaction costs included. It showed how to hedge where Black–Scholes delta has no
-    answer, such as with costs or with no perfect hedge available.
-    </p>
+    John Moody and Matthew Saffell brought this "direct reinforcement" to trading in papers from 1998 to 2001. Their trader's position was a smooth function of recent returns, trained on a running Sharpe ratio after costs. They found it more robust than Q-learning. In 2019 Hans Buehler, Lukas Gonon, Josef Teichmann and Ben Wood, from J.P. Morgan and ETH Zurich, published "Deep hedging". A neural network chose the hedge at each step, trained on simulated paths to minimise a risk measure of hedged P&amp;L with transaction costs included. It showed how to hedge where Black–Scholes delta has no answer, such as with costs or with no perfect hedge available.
+  </p>
     <p>
-    On desks the ideas now appear in hedging exotic books under costs, in
-    execution-schedule research and in allocation experiments with actor-critic methods
-    such as PPO. In every case the reward has to carry the risk, because the optimiser will
-    exploit any gap in it.
-    </p>
+    Desks now use these ideas for hedging exotic books under costs, in execution-schedule research and in allocation experiments. The reward always has to carry the risk, because the optimiser will exploit any gap in it.
+  </p>
     <div class="tl-role">
       <div class="tl-role-stages"><span class="tl-role-stage">Data</span><span class="tl-role-stage">Model</span><span class="tl-role-stage">Signal</span><span class="tl-role-stage">Test</span><span class="tl-role-stage on">Size &amp; risk</span><span class="tl-role-stage on">Execute</span></div>
       <dl>
@@ -234,155 +199,43 @@
     </div>
   </div>
   <p>
-    <strong>Setting up the objective.</strong> Parameterize a policy by
-    \(\theta\) — for a discrete action set, \(\pi_\theta(a|s)\) is commonly a
-    softmax over a set of learned scores; for a continuous action like a
-    position size, it's commonly a Gaussian whose mean and (log) standard
-    deviation are both output by \(\theta\). Either way, define the
-    objective as the expected return under that policy:
-  </p>
-  <div class="tl-math">\[ J(\theta) = E_{\pi_\theta}\big[\,G_0\,\big], \qquad G_0 = \sum_{t=0}^{\infty}\gamma^t r_t \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>J(θ)</code><span>the thing we want to maximize — expected total discounted return, under policy π_θ</span></div>
-    <div class="tl-eq-chip c2"><code>G₀</code><span>the actual discounted return from a single played-out trajectory</span></div>
-  </div>
-  <p>
-    The obstacle is that \(J(\theta)\) is an expectation over an entire
-    distribution of trajectories, and that distribution itself depends on
-    \(\theta\) (a different policy visits different states with different
-    probabilities) — so it isn't obvious how to differentiate \(J(\theta)\)
-    with respect to \(\theta\) at all without also having to differentiate
-    through the environment's own transition probabilities, which are
-    unknown (exactly the gap the previous lesson's model-free framing was
-    built to avoid re-introducing).
-  </p>
-  <p>
-    <strong>The score-function trick.</strong> The policy gradient theorem
-    resolves this with a clever algebraic identity that avoids ever needing
-    to differentiate the environment. Start from the identity
-    \(\nabla_\theta \pi_\theta(a|s) = \pi_\theta(a|s)\,\nabla_\theta \log
-    \pi_\theta(a|s)\) (which follows directly from the chain rule applied to
-    \(\log\), since \(\nabla_\theta \log f(\theta) = \nabla_\theta
-    f(\theta)/f(\theta)\)). This lets a gradient of a probability be
-    rewritten as that same probability times a gradient of its
-    <em>log</em> — and because the result is again multiplied by
-    \(\pi_\theta(a|s)\), it can be folded back inside an expectation over
-    actions sampled from \(\pi_\theta\) itself, which is exactly what makes
-    it usable with sampled experience instead of an exact sum over every
-    possible action.
-  </p>
-  <div class="tl-math">\[ \nabla_\theta J(\theta) = E_{\pi_\theta}\Big[\,\nabla_\theta \log \pi_\theta(a|s)\cdot Q^{\pi_\theta}(s,a)\,\Big] \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>∇J(θ)</code><span>the gradient we actually want — which direction to move θ to increase expected return</span></div>
-    <div class="tl-eq-chip c2"><code>∇log π_θ(a|s)</code><span>the "score function" — which direction in θ-space makes this specific action more likely</span></div>
-    <div class="tl-eq-chip c3"><code>Q^π(s,a)</code><span>how good that action actually was — the weight applied to the score direction</span></div>
-  </div>
-  <div class="tl-formula-parts">
-    <div class="tl-fp blue">
-      <div class="tl-fp-term">∇log π_θ(a|s)</div>
-      <div class="tl-fp-name">The direction</div>
-      <div class="tl-fp-desc">Which way to nudge θ to make this exact action more likely next time</div>
-    </div>
-    <div class="tl-fp amber">
-      <div class="tl-fp-term">Q^π(s,a)</div>
-      <div class="tl-fp-name">The weight</div>
-      <div class="tl-fp-desc">How much better (or worse) than nothing this action's outcome actually was</div>
-    </div>
-    <div class="tl-fp purple">
-      <div class="tl-fp-term">∇J(θ)</div>
-      <div class="tl-fp-name">The result</div>
-      <div class="tl-fp-desc">Average that weighted direction over experience — the gradient ascent step</div>
-    </div>
-  </div>
-  <p>
-    Read the whole expression exactly as the intuition box described: for
-    every sampled action, compute the direction in parameter space that
-    would have made that specific action more likely (\(\nabla_\theta \log
-    \pi_\theta(a|s)\)), then scale that direction by how good the action
-    actually turned out to be (\(Q^\pi(s,a)\)). Average this over many
-    sampled state-action pairs and you get an unbiased estimate of the true
-    gradient of expected return — this is the <strong>REINFORCE</strong>
-    algorithm (Williams, 1992), also called the score-function estimator.
-    Crucially, this gradient never required differentiating the environment
-    or computing a \(\max_a\) over actions at all — it only ever needs to
-    evaluate the policy's own log-probability and its gradient, both of
-    which are known exactly, since \(\theta\) is the modeler's own choice of
-    parameterization.
-  </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>REINFORCE is a simple rule: after you try something and see how it goes, ask "which direction would I need to nudge my habits to make me more likely to do that again?" — and then nudge in that direction, harder if the result was really good, softer if it was just okay, backward if it was bad. Do this over and over across many tries, and your habits drift toward whatever's been working, without ever needing to peek inside the "environment" that produced the outcome.</p>
-  </div>
-
-  <p>
-    <strong>Why this handles continuous actions for free.</strong> For a
-    Gaussian policy over a continuous action (mean \(\mu_\theta(s)\), std
-    \(\sigma_\theta(s)\)), \(\log \pi_\theta(a|s)\) and its gradient with
-    respect to \(\theta\) are both simple closed-form expressions — no
-    \(\max\) over an infinite action set ever appears anywhere in the
-    method. This is the direct answer to the motivating problem: value-based
-    methods need to search over actions to act (and, for Q-learning
-    specifically, to bootstrap); policy gradient methods only ever need to
-    evaluate and differentiate their own chosen probability distribution.
+    <strong>The policy.</strong> \(\pi_\theta(a|s)\) is the probability of action \(a\) in state \(s\), set by the parameters \(\theta\). For a few separate actions it is usually a softmax, which turns a score for each action into probabilities. For a continuous action like a position size it is usually a normal curve whose centre and spread both depend on \(\theta\). The goal \(J(\theta)\) is the average of \(G_0\), the total discounted reward from one run.
   </p>
 
   <p>
-    <strong>Actor-critic — reducing variance with a learned baseline.</strong>
-    Raw REINFORCE, using the actual sampled return \(G_t\) (or the true
-    \(Q^\pi(s,a)\), in practice always itself estimated) as the weight, works
-    but is noisy — the weight is an entire trajectory's worth of accumulated
-    randomness. The fix follows a general and useful fact about this
-    gradient estimator: subtracting <em>any</em> quantity that doesn't
-    depend on the action \(a\) from the weight leaves the gradient's
-    expectation unchanged (because \(E_{a\sim\pi_\theta}[\nabla_\theta \log
-    \pi_\theta(a|s)] = 0\) — the log-probability gradient averages to zero
-    over the policy's own action distribution), while it can dramatically
-    reduce the estimator's variance if the subtracted quantity is
-    well-chosen. The natural choice is the state's own value, \(V^\pi(s)\),
-    giving the <strong>advantage function</strong>:
+    <strong>The difficulty.</strong> Change \(\theta\) and you also change which states the policy visits. Working out that effect directly would need the environment's transition probabilities, which we do not know.
+  </p>
+  <p>
+    <strong>The trick.</strong> The policy gradient theorem gets round this. The slope of a probability equals that probability times the slope of its <em>log</em>: \(\nabla_\theta \pi_\theta(a|s) = \pi_\theta(a|s)\,\nabla_\theta \log \pi_\theta(a|s)\). That turns the gradient into an average over actions the policy itself samples, so you can estimate it from experience.
+  </p>
+
+  <p>
+    So for each sampled action, find the direction that would have made it more likely, \(\nabla_\theta \log \pi_\theta(a|s)\), and scale it by how good the action was, \(Q^\pi(s,a)\). Average over many samples and you have an unbiased estimate of the true gradient. This is <strong>REINFORCE</strong> (Williams, 1992), also called the score-function estimator. You only need your own policy's probabilities, which you know exactly.
+  </p>
+
+  <p>
+    <strong>Why continuous actions are easy.</strong> For a normal-curve policy with mean \(\mu_\theta(s)\) and spread \(\sigma_\theta(s)\), \(\log \pi_\theta(a|s)\) and its gradient are simple formulas. Nothing has to search over every possible size.
+  </p>
+
+  <p>
+    <strong>Cutting the noise: actor-critic.</strong> REINFORCE is noisy, because its weight carries all the luck of a whole run. The fix is to subtract a baseline. The score function averages to zero over the policy's own actions, so subtracting anything that does not depend on the action leaves the average gradient unchanged. A well-chosen baseline cuts the noise a lot. The natural choice is the state's own value, \(V^\pi(s)\), which gives the <strong>advantage</strong>:
   </p>
   <div class="tl-math">\[ A^\pi(s,a) = Q^\pi(s,a) - V^\pi(s) \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>A^π(s,a)</code><span>the advantage — how much better this specific action is than the state's average action</span></div>
-    <div class="tl-eq-chip c2"><code>Q^π(s,a)</code><span>value of this specific action</span></div>
-    <div class="tl-eq-chip c3"><code>V^π(s)</code><span>the baseline — average value of the state, over the policy's own action distribution</span></div>
-  </div>
+  
   <p>
-    The policy gradient becomes \(\nabla_\theta J(\theta) = E[\nabla_\theta
-    \log \pi_\theta(a|s)\cdot A^\pi(s,a)]\), which says something sharper
-    than the raw-return version: don't just reward actions that led to a
-    good outcome in absolute terms — reward actions that did
-    <strong>better than this state's own average</strong>. A state that's
-    generally excellent (every action pays off) shouldn't inflate every one
-    of its actions' gradient weight equally; only the actions that beat that
-    state's own baseline should get pushed up. This is precisely why
-    subtracting a baseline reduces variance without introducing bias: it
-    removes the part of the signal that's common to every action in a given
-    state (and therefore uninformative about <em>which</em> action to
-    prefer), leaving only the part that actually discriminates between
-    actions.
+    The advantage rewards an action for doing <strong>better than this state's own average</strong>, not for a good result as such. In an excellent state every action pays, which tells you nothing about <em>which</em> to prefer. Subtracting \(V^\pi(s)\) removes that shared part and keeps what separates the actions.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Imagine grading a student's test score not against zero, but against how well the class usually does on that particular test. A "good" score on an easy test and the same score on a hard test shouldn't count the same — what actually tells you something is how much better or worse than the usual result this particular answer was. The advantage does exactly that for actions: it compares an action's outcome against what this state usually delivers, so only the genuinely above- or below-average choices push the policy around.</p>
+    <p>
+    Think of marking a test score against how well the class usually does on that test. The same score means more on a hard test than on an easy one. The advantage marks actions the same way: only results above or below the usual push the policy around.
+  </p>
   </div>
 
   <p>
-    In practice \(V^\pi(s)\) is rarely known exactly, so it's learned
-    alongside the policy by its own separate function — the
-    <strong>critic</strong> — typically trained with exactly the TD(0) update
-    from the previous lesson: \(V(s) \leftarrow V(s) + \alpha[r+\gamma V(s')
-    - V(s)]\). The <strong>actor</strong> is the policy \(\pi_\theta\)
-    itself, updated by the policy gradient using the critic's advantage
-    estimate as the weight. This is where the two previous lessons meet:
+    \(V^\pi(s)\) is rarely known, so it is learned alongside the policy. The <strong>critic</strong> learns it, typically with the TD(0) update from the previous lesson: \(V(s) \leftarrow V(s) + \alpha[r+\gamma V(s') - V(s)]\). The <strong>actor</strong> is the policy \(\pi_\theta\), which makes the decisions and is updated using the critic's advantage estimate. The critic is like a coach who keeps an up-to-date view of how good each situation is. This is where the two lessons meet:
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Actor-critic is two roles working together. The actor is the one actually making decisions — placing the trade, choosing the position size. The critic is more like a coach standing on the sidelines, constantly updating an opinion of "how good is this situation, roughly?" so the actor has something honest to measure each individual decision against, instead of just reacting to raw, noisy outcomes.</p>
-  </div>
 
   <div class="tl-solid blue">
     <strong>The TD error and the advantage are, to a first approximation,
@@ -399,21 +252,17 @@
     <div class="tl-box-label">Worked example</div>
     <h3>One REINFORCE update on a two-action softmax policy</h3>
     <p>
-      Simplify to a single state with two actions — "small position"
-      (\(a_1\)) and "large position" (\(a_2\)) — so the update can be worked
-      by hand without a full trajectory. Use a softmax policy with logits
-      \(\theta_1,\theta_2\), starting at \(\theta_1=\theta_2=0\), which gives
-      \(\pi(a_1)=\pi(a_2)=0.5\). Suppose the critic currently estimates this
-      state's baseline value at \(V(s)=1\), the agent samples \(a_2\), and
-      observes a return of \(R=2\).
-    </p>
+    Take one state and two actions: "small position" (\(a_1\)) and "large position" (\(a_2\)). The policy is a softmax with scores (logits) \(\theta_1=\theta_2=0\), so \(\pi(a_1)=\pi(a_2)=0.5\). The critic expects \(V(s)=1\). The agent samples \(a_2\) and gets a return of \(R=2\).
+  </p>
     <div class="tl-steps">
       <div class="tl-step">
         <div class="tl-step-num">1</div>
         <div class="tl-step-body">
           <h4>Compute the advantage</h4>
           <div class="tl-math">\[ A = R - V(s) = 2 - 1 = +1 \]</div>
-          <p>The large position beat this state's own expectation by one full unit of return.</p>
+          <p>
+    The large position beat this state's usual result by 1.
+  </p>
         </div>
       </div>
       <div class="tl-step">
@@ -421,11 +270,8 @@
         <div class="tl-step-body">
           <h4>Compute the score function for a softmax policy</h4>
           <p>
-            For a softmax, \(\nabla_{\theta_i}\log\pi(a_2|s) = \mathbb{1}[i=2]
-            - \pi(a_i)\). With \(\pi(a_1)=\pi(a_2)=0.5\):
-            \(\nabla_{\theta_2}\log\pi(a_2)=1-0.5=0.5\) and
-            \(\nabla_{\theta_1}\log\pi(a_2)=0-0.5=-0.5\).
-          </p>
+    For a softmax, the score is \(\nabla_{\theta_i}\log\pi(a_2|s) = \mathbb{1}[i=2] - \pi(a_i)\), where \(\mathbb{1}[i=2]\) is 1 for the action taken and 0 for the other. So \(\nabla_{\theta_2}\log\pi(a_2)=1-0.5=0.5\) and \(\nabla_{\theta_1}\log\pi(a_2)=0-0.5=-0.5\).
+  </p>
         </div>
       </div>
       <div class="tl-step">
@@ -441,12 +287,8 @@
           <h4>Read off the new policy</h4>
           <div class="tl-math">\[ \pi(a_2) = \frac{e^{0.05}}{e^{0.05}+e^{-0.05}} \approx 0.525 \]</div>
           <p>
-            One update, from one better-than-expected sample, moved the
-            probability of choosing the large position from 50% to about
-            52.5%. Exactly the intuition-box story, made numeric: the action
-            that beat expectation got a little more likely; the one not
-            taken got a little less likely.
-          </p>
+    One better-than-expected result moved the large position from 50% to about 52.5%. The small position became a little less likely.
+  </p>
         </div>
       </div>
     </div>
@@ -474,12 +316,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>The same REINFORCE update, live — change any input below</h3>
     <p>
-      Starts on the worked example's exact numbers. Keeps the same setup —
-      starting logits \(\theta_1=\theta_2=0\) (so \(\pi(a_1)=\pi(a_2)=0.5\))
-      and action \(a_2\) sampled — and recalculates the advantage, both
-      updated logits, and the new probability of \(a_2\) as you edit the
-      return, baseline, or learning rate.
-    </p>
+    Starts on the worked example: \(\theta_1=\theta_2=0\) and action \(a_2\) sampled. Change the return, baseline or learning rate and the rest updates.
+  </p>
     <div class="tl-predict" data-answer="0.475" data-tol="0.005" data-unit="">
       <div class="tl-predict-q"><strong>Predict first.</strong> Keep the return at \(R = 2\), a profit, but suppose the critic expected more from this state: baseline \(V(s) = 3\). After one update, what is \(\pi(a_2)\), the probability of the large position? Lock in a guess, then set the baseline field below to 3.</div>
       <div class="tl-predict-reveal"><p><strong>About 0.475.</strong> The advantage is \(2 - 3 = -1\), so \(\theta_2\) falls to \(-0.05\) and \(\theta_1\) rises to \(+0.05\), and \(\pi(a_2) = e^{-0.05}/(e^{-0.05}+e^{0.05}) \approx 0.475\). The trade made money and still became less likely, because it did worse than this state usually delivers. Now set the baseline to 2: the advantage is 0 and nothing moves.</p></div>
@@ -525,13 +363,8 @@
       <text x="26" y="130" text-anchor="middle" fill="var(--text3)" font-size="11" font-family="'DM Mono',monospace" transform="rotate(-90 26 130)">π(large position)</text>
     </svg>
     <div class="tl-chart-caption">
-      A deliberate simplification — holding the advantage fixed at +1 across
-      every update, purely to isolate the policy-gradient mechanism. In a
-      real run the advantage itself shrinks as the critic's baseline catches
-      up and as the policy's own outcomes change, so this curve is
-      illustrative of the direction of the effect, not a claim about its
-      real-world speed.
-    </div>
+    A simplification: the advantage is held at +1 for every update. In a real run it shrinks as the critic catches up and the policy changes, so read the direction of this curve, not its speed.
+  </div>
   </div>
 
   <div class="tl-box scenario">
@@ -539,22 +372,8 @@
     <div class="tl-box-label">Real-world trading scenario</div>
     <h3>A continuous position-sizing policy, in the same language as this lesson</h3>
     <p>
-      Picture a policy that outputs a continuous position size directly —
-      say, a Gaussian with mean \(\mu_\theta(s)\) (the "center" size the
-      policy leans toward given the current state) and some spread
-      \(\sigma_\theta(s)\) (how much it randomizes around that center to keep
-      exploring). Each trade samples a size from that distribution, observes
-      a return, and updates \(\theta\) using the exact same actor-critic
-      machinery above: the critic estimates this state's baseline value, the
-      advantage compares the realized outcome to that baseline, and the
-      actor's parameters shift the distribution's mean toward sizes that
-      have been outperforming the baseline and away from ones that haven't.
-      Framed this way, position sizing and entry timing aren't two separate
-      problems bolted together — they're both just actions inside the same
-      policy, which is precisely why this framing is attractive on paper.
-      Whether it's attractive in practice depends entirely on the honest
-      section immediately below.
-    </p>
+    Picture a policy that outputs a position size from a normal curve. The mean \(\mu_\theta(s)\) is the size it leans towards in this state. The spread \(\sigma_\theta(s)\) is how much it varies around that size to keep exploring. For each trade it samples a size, sees the return and compares it with the critic's baseline. The mean then shifts towards sizes that have beaten the baseline and away from ones that have not. Position sizing and entry timing become actions inside one policy, which is why the idea is attractive on paper. Whether it works in practice depends on the next box.
+  </p>
   </div>
 
   <div class="tl-solid amber">
@@ -581,7 +400,9 @@
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Think of RL as an incredibly obedient genie: whatever wish (reward) you phrase, it will grant exactly and only that wish, as literally as possible, with zero judgment about whether the wish was a good idea. Ask it to maximize profit with no mention of risk, and it will happily find you the riskiest possible way to make money look great in a test environment — not because it misunderstood, but because it did precisely what it was asked, and nothing more.</p>
+    <p>
+    Think of RL as an obedient genie. It grants the exact wish you phrase and never asks whether the wish was a good idea. Ask for maximum profit with no mention of risk, and it will find the riskiest way to look great in a test.
+  </p>
   </div>
 
   <!-- WB:policy_gradients_actor_critic:START -->
@@ -593,31 +414,10 @@
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-    Modern policy gradient methods rarely use vanilla REINFORCE or a single
-    fixed critic directly — Proximal Policy Optimization (PPO, Schulman et
-    al. 2017) and Trust Region Policy Optimization (TRPO) constrain each
-    update to avoid moving the policy too far in one step (a large single
-    gradient step on a policy can catastrophically change the policy and the
-    data distribution used to estimate the next gradient, an instability
-    problem the raw theorem above doesn't address on its own), and
-    Generalized Advantage Estimation (GAE, Schulman et al. 2016) blends
-    multi-step returns with the critic's baseline to trade off bias and
-    variance in the advantage estimate more carefully than a single TD step.
-    All of them are elaborations on the exact same two ideas in this lesson:
-    a score-function gradient, and a learned baseline to cut its variance.
+    Few people use plain REINFORCE. One oversized step can wreck a policy, and with it the data used to estimate the next step. Proximal Policy Optimization (PPO, Schulman et al. 2017) and Trust Region Policy Optimization (TRPO) limit how far each update can move the policy. Generalized Advantage Estimation (GAE, Schulman et al. 2016) blends returns over several steps with the critic's baseline, to balance bias against noise. All of them build on the same two ideas: a score-function gradient and a learned baseline.
   </p>
   <p>
-    Outside of games and robotics, this exact machinery underlies RLHF
-    (reinforcement learning from human feedback), one of the standard methods
-    used to align large language models with human preferences — a reward
-    model trained from human comparisons stands in for the environment's
-    reward function, and a policy gradient (commonly PPO) updates the
-    language model's own output distribution against it. The core lesson —
-    the method optimizes whatever reward it's given, correctly and
-    faithfully, with no ability to notice that the reward itself might be a
-    flawed proxy for what's actually wanted — is exactly the same caution
-    that applies to a trading reward function, described in the honest
-    section above.
+    The same machinery sits behind RLHF (reinforcement learning from human feedback), one of the standard ways to align large language models with human preferences. A model trained on human comparisons supplies the reward, and a policy gradient, commonly PPO, updates the language model. The same caution applies: the method cannot notice that the reward is a flawed stand-in for what people want.
   </p>
 
   <div class="tl-box pitfall">
@@ -625,33 +425,14 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where policy gradient and actor-critic methods quietly go wrong</h3>
     <p>
-      <strong>Reward misspecification is invisible until it's too late.</strong>
-      A reward that rewards raw return with no drawdown or tail-risk penalty
-      will train a policy that looks excellent on the training environment's
-      own terms, right up until it encounters the tail event the reward
-      never penalized. This is the single most important, most repeated
-      failure mode in applied RL, and it is exactly why the honest section
-      above is mandatory rather than optional in this lesson.
-    </p>
+    <strong>A badly specified reward stays hidden until it is too late.</strong> Reward raw return with no penalty for drawdown or tail risk, and the policy looks excellent in training until the tail event arrives. This is the most important and most repeated failure in applied RL.
+  </p>
     <p>
-      <strong>An unrealistic simulated environment is optimized just as
-      eagerly as a realistic one.</strong> No transaction costs, no market
-      impact, or any form of look-ahead in a backtest-as-environment will get
-      exploited by a powerful enough optimizer precisely because it's
-      profitable <em>within that environment</em> — the same "free fills are
-      not honest" discipline this curriculum applies to ordinary backtests
-      applies with even more force here, since a policy gradient method will
-      actively search out and amplify whatever unrealistic edge the
-      simulator accidentally offers.
-    </p>
+    <strong>An unrealistic simulator gets exploited.</strong> If the backtest has no transaction costs, no market impact or any look-ahead, a strong optimiser will find that false edge and amplify it. Free fills are not honest in an ordinary backtest, and they do even more damage here.
+  </p>
     <p>
-      <strong>High variance and instability in the raw gradient estimator.</strong>
-      Even with a critic-based baseline, policy gradient estimates remain
-      noisier than value-based methods in many settings, and a single overly
-      large update can move the policy into a bad region it struggles to
-      recover from — precisely the instability problem PPO and TRPO exist to
-      constrain.
-    </p>
+    <strong>Noisy, unstable updates.</strong> Even with a critic, these gradient estimates are noisier than value-based methods in many settings. One update that is too large can push the policy somewhere it struggles to recover from. PPO and TRPO exist to limit this.
+  </p>
   </div>
 
   <div class="tl-drill">
@@ -670,13 +451,27 @@
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Policy gradients optimize \(\pi_\theta\) directly, avoiding the \(\max_a\) that value-based methods need.</strong> This is what makes continuous action spaces — like a position size — tractable without a nested optimization at every step.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>\(\nabla J(\theta)=E[\nabla_\theta\log\pi_\theta(a|s)\cdot Q^\pi(s,a)]\) is the whole idea:</strong> raise the probability of actions that led to higher-than-expected return, in exact proportion to how much better than expected they were.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Subtracting a state-dependent baseline never changes the gradient's expectation, only its variance.</strong> The advantage \(A(s,a)=Q(s,a)-V(s)\) is the natural, variance-reducing choice.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The TD error from the previous lesson is a one-step estimate of the advantage.</strong> Actor-critic methods are, in substance, TD learning's critic feeding a policy-gradient actor.</span></div>
-    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>None of this is a trading edge — it's an optimizer.</strong> RL will faithfully optimize a poorly specified reward or an unrealistic simulated environment and "solve" it beautifully while failing live. State this every time this machinery is proposed for a real strategy, not just once in a lesson.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Raw policy gradient estimates are noisy and updates can be unstable.</strong> Production methods (PPO, TRPO, GAE) exist specifically to constrain how far a single update is allowed to move the policy.</span></div>
-    <div class="tl-takeaway blue"><span class="tl-takeaway-icon">•</span><span><strong>On a desk, this is the tool for continuous decisions.</strong> It was used for position sizing by Moody &amp; Saffell and for hedge ratios by Buehler et al.'s deep hedging (2019). It is only as good as the risk built into its reward.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Policy gradients adjust \(\pi_\theta\) directly and never need \(\max_a\).</strong> That makes continuous actions, like a position size, manageable.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>\(\nabla J(\theta)=E[\nabla_\theta\log\pi_\theta(a|s)\cdot Q^\pi(s,a)]\) is the whole idea:</strong> make actions that turned out well more likely, in proportion to how well.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Subtracting a baseline that depends only on the state never changes the average gradient, only its noise.</strong> The usual result is the advantage \(A(s,a)=Q(s,a)-V(s)\).</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>The TD error is a one-step estimate of the advantage.</strong> The critic learns by TD and feeds the actor.</span>
+  </div>
+    <div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>None of this is a trading edge. It is an optimiser.</strong> Give it a poor reward or an unrealistic simulator and it will "solve" that beautifully and fail live.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Raw estimates are noisy and updates can be unstable.</strong> PPO and TRPO limit how far one update can move the policy, and GAE steadies the advantage estimate.</span>
+  </div>
+    <div class="tl-takeaway blue">
+    <span class="tl-takeaway-icon">•</span><span><strong>On a desk, this is the tool for continuous decisions.</strong> Moody &amp; Saffell used it for position sizing and Buehler et al. (2019) for hedge ratios. It is only as good as the risk built into its reward.</span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 05</span></div>
@@ -684,83 +479,52 @@
   <details class="tl-quiz">
     <summary>Q1. Why do value-based methods like Q-learning become awkward for a continuous action space, and how does a policy gradient method avoid that problem?</summary>
     <div class="tl-answer">
-      Q-learning's update, and acting greedily from a learned Q-function,
-      both require computing \(\max_a Q(s,a)\) — for a continuous action
-      space this is itself a nested optimization problem that has to be
-      solved at every single decision step, with no closed form in general.
-      A policy gradient method never computes this max at all: it directly
-      parameterizes a distribution over actions (e.g. a Gaussian for a
-      continuous action) and only ever needs to evaluate that distribution's
-      own log-probability and its gradient with respect to the parameters —
-      both available in closed form for common choices of policy, with no
-      search over actions required.
-    </div>
+    Q-learning needs \(\max_a Q(s,a)\), both to update and to act. With a continuous action that is a separate optimisation problem at every step, usually with no simple formula. A policy gradient method never computes it. It works with a probability distribution over actions, such as a normal curve, and only needs that distribution's log-probability and its gradient, which are simple formulas for common choices.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. In plain English, what does the policy gradient theorem actually tell you to do?</summary>
     <div class="tl-answer">
-      For every sampled state-action pair, nudge the policy's parameters in
-      whichever direction would have made that specific action more likely,
-      scaled by how good that action's outcome actually was (or, with a
-      baseline, how much better than the state's own average it was). Good
-      outcomes get their action's probability raised; poor outcomes get
-      theirs lowered — averaged over many samples, this produces an unbiased
-      estimate of the true gradient of expected return.
-    </div>
+    For each action you sampled, nudge the policy's parameters in the direction that makes that action more likely, scaled by how good it was (or, with a baseline, how much better than the state's average). Good results become more likely and poor ones less likely. Averaged over many samples, this is an unbiased estimate of the true gradient of expected return.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. Why does subtracting the state value V(s) from Q(s,a) reduce the variance of the policy gradient estimator without introducing bias?</summary>
     <div class="tl-answer">
-      Because the expected value of the score function itself, averaged over
-      actions sampled from the current policy, is exactly zero — subtracting
-      any quantity that doesn't depend on the action being taken (like
-      V(s), which only depends on the state) leaves the gradient's
-      expectation completely unchanged. What it does change is the spread of
-      the estimator: V(s) captures the part of the return that's common to
-      every action in that state and therefore uninformative about which
-      action to prefer, so removing it leaves only the action-discriminating
-      signal — the advantage — which is a much less noisy quantity to
-      average over samples.
-    </div>
+    The score function averages to exactly zero over the policy's own actions. So subtracting anything that does not depend on the action, such as V(s), leaves the average gradient unchanged: no bias. V(s) is the part of the return every action in that state shares. Removing it leaves only what separates the actions, which is much less noisy.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. What is the concrete link between the TD error from the Q-learning lesson and the advantage function used in actor-critic methods?</summary>
     <div class="tl-answer">
-      A one-step, sampled estimate of the advantage is A(s,a) ≈ r + γV(s') −
-      V(s) — which is exactly the TD error. The TD-learning lesson names this
-      quantity "how wrong the current value estimate turned out to be, given
-      one real sample"; actor-critic uses the identical computed number as
-      "how much better than this state's own baseline the action's outcome
-      was." They are the same expression serving two purposes across the two
-      lessons.
-    </div>
+    A one-step estimate of the advantage is A(s,a) ≈ r + γV(s') − V(s), which is exactly the TD error. TD learning reads it as "how wrong was my value estimate?". Actor-critic reads the same number as "how much better than usual was this action?".
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. Why is it wrong to treat "we successfully trained a policy that maximizes reward in our simulated trading environment" as evidence the strategy has real edge?</summary>
     <div class="tl-answer">
-      A policy-gradient method optimizes exactly and only what it is given —
-      the specified reward function inside the specified environment model —
-      with no ability to notice that either might be a flawed stand-in for
-      real trading. A reward with no risk penalty will train a policy that
-      takes on tail risk the reward never punished; an environment with no
-      realistic costs, slippage, or market impact will get exploited for
-      whatever unrealistic edge it happens to offer, precisely because the
-      optimizer is doing its job faithfully. Successfully optimizing a
-      simulated objective is evidence the method works as an optimizer; it
-      is not, by itself, evidence that the underlying reward and environment
-      were specified correctly, which is the actual determinant of whether
-      the result means anything live.
-    </div>
+    The method optimises exactly the reward and environment it is given and cannot tell whether either resembles real trading. With no risk penalty it will take tail risk. With no realistic costs, slippage or market impact it will exploit the gap. Success in the simulator shows that the optimiser works. It does not show that the reward and environment were right, and that is what decides the live result.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Ronald J. Williams, <em>"Simple Statistical Gradient-Following Algorithms for Connectionist Reinforcement Learning"</em>, Machine Learning, 1992 — the original REINFORCE paper and score-function gradient estimator.</li>
-    <li>Richard S. Sutton, David McAllester, Satinder Singh, and Yishay Mansour, <em>"Policy Gradient Methods for Reinforcement Learning with Function Approximation"</em>, NeurIPS, 1999 — the formal policy gradient theorem statement and proof.</li>
-    <li>Richard S. Sutton and Andrew G. Barto, <em>Reinforcement Learning: An Introduction</em> (2nd ed.), MIT Press, 2018 — Chapter 13 covers policy gradient methods and actor-critic architectures with the same notation used throughout this sequence.</li>
-    <li>John Schulman, Filip Wolski, Prafulla Dhariwal, Alec Radford, and Oleg Klimov, <em>"Proximal Policy Optimization Algorithms"</em>, arXiv, 2017 — the modern, widely-used constrained policy gradient method referenced in the practitioner section.</li>
-    <li>John Schulman, Philipp Moritz, Sergey Levine, Michael Jordan, and Pieter Abbeel, <em>"High-Dimensional Continuous Control Using Generalized Advantage Estimation"</em>, ICLR, 2016 — the GAE paper referenced above for blending multi-step returns with a learned baseline.</li>
+    <li>
+    Ronald J. Williams, <em>"Simple Statistical Gradient-Following Algorithms for Connectionist Reinforcement Learning"</em>, Machine Learning, 1992: the original REINFORCE paper.
+  </li>
+    <li>
+    Richard S. Sutton, David McAllester, Satinder Singh, and Yishay Mansour, <em>"Policy Gradient Methods for Reinforcement Learning with Function Approximation"</em>, NeurIPS, 1999: the policy gradient theorem and its proof.
+  </li>
+    <li>
+    Richard S. Sutton and Andrew G. Barto, <em>Reinforcement Learning: An Introduction</em> (2nd ed.), MIT Press, 2018: Chapter 13 covers policy gradients and actor-critic in the same notation.
+  </li>
+    <li>
+    John Schulman, Filip Wolski, Prafulla Dhariwal, Alec Radford, and Oleg Klimov, <em>"Proximal Policy Optimization Algorithms"</em>, arXiv, 2017: PPO, the widely used method that limits each update.
+  </li>
+    <li>
+    John Schulman, Philipp Moritz, Sergey Levine, Michael Jordan, and Pieter Abbeel, <em>"High-Dimensional Continuous Control Using Generalized Advantage Estimation"</em>, ICLR, 2016: the GAE paper.
+  </li>
   </ul>
   </details>
 

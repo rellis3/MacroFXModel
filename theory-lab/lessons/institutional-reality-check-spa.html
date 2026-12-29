@@ -17,13 +17,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Backtest &amp; Research Integrity 1 of 2</div>
   <h1 class="tl-title">White's Reality Check &amp; Hansen's SPA Test</h1>
-  <p class="tl-dek">The Deflated Sharpe Ratio corrects one reported Sharpe for an <em>estimate</em> of how many trials produced it. These two tests skip the estimate entirely — they bootstrap the full return history of every candidate strategy you actually ran, directly against each other.</p>
+  <p class="tl-dek">
+    You tried many strategies and one came out best. Is it real, or just the luckiest? These two tests replay your own return histories many times in a world where nothing has an edge, and see how good the luckiest one looks.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT<!-- DESK:START --> — this repo's own stationary block bootstrap (<code>statsCore.js</code>) is real, battle-tested machinery, but every use of it in this repo tests ONE strategy/statistic at a time; the one place a best-of-N correction exists (<code>volReversionCore.js</code>, best of 4 horizons) uses a parametric Bonferroni adjustment, not a bootstrap-of-the-max — and a sharper version of this exact problem (best of ~600 configs per pair) is named an unaddressed risk elsewhere in this repo. No White's Reality Check or Hansen's SPA machinery exists anywhere here<!-- DESK:END --></span>
-    <span>~31 min read</span>
+    <span>~21 min read</span>
     <span>Prereqs: <a href="sharpe-family-deflated.html">Sharpe, Sortino, Calmar &amp; the Deflated Sharpe Ratio</a>, <a href="bootstrapping-monte-carlo.html">Bootstrapping &amp; Monte Carlo Simulation</a></span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -38,12 +39,24 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>White's Reality Check (2000) tests whether the <strong>best</strong> of \(N\) candidate strategies truly beats a benchmark, or is just the luckiest of \(N\) noisy draws. The test statistic is \(\bar V = \max_k \bar d_k\), the largest of the \(N\) candidates' own sample mean excess returns.</li>
-      <li>Because strategy returns are autocorrelated over time and often cross-correlated with each other (variations on a theme share the same underlying bets), a textbook normal critical value for a max-of-\(N\) statistic is the wrong tool. WRC instead <strong>stationary block-bootstraps</strong> the whole panel — the exact machinery this series' own Bootstrapping &amp; Monte Carlo lesson builds, applied here to a <em>maximum across candidates</em> instead of to one series alone.</li>
-      <li>WRC has a known weakness: throwing a pile of obviously-bad candidates into the test widens its bootstrap null more than necessary, costing real statistical power. Hansen's SPA test (2005) fixes exactly that — studentizing each candidate by its own bootstrap-estimated spread, and stopping a clearly-inferior candidate from acting like it "could have won" in the bootstrap world — and is the field's preferred modern successor to WRC, not a rival idea.</li>
-      <li>In this lesson's worked panel of 5 toy strategies, one strategy's raw Sharpe (0.93) looks almost as strong as the genuine edge's (1.19) purely because it happened to realize very low variance — its actual mean edge is a third the size, and a bootstrap test shows it is nowhere close to distinguishable from noise (\(p\approx0.24\)), while the genuine edge survives comfortably.</li>
-      <li>Like the Deflated Sharpe Ratio, both tests are only as honest as the declared candidate set — quietly running 50 variants and only submitting the best 5 to the test defeats the entire exercise, and no formula catches that; it is a discipline problem, not a statistical one.</li>
-      <li><strong>How it reached trading:</strong> White's Reality Check (2000) and Hansen's SPA test (2005) were built for trading-rule data-snooping (Sullivan, Timmermann &amp; White tested about 7,800 technical rules), and they are how a team tests whether the best backtest is more than luck.</li>
+      <li>
+    White's Reality Check (WRC, 2000) asks whether the <strong>best</strong> of \(N\) strategies beats a benchmark, or is only the luckiest. It uses the largest average excess return, \(\bar V = \max_k \bar d_k\).
+  </li>
+      <li>
+    Ordinary t-test tables do not work for the best of many related strategies. So the test <strong>resamples the real returns in blocks</strong>, thousands of times, and records the best of \(N\) each time.
+  </li>
+      <li>
+    Clearly bad strategies make WRC less able to spot a real winner. Hansen's SPA test (2005) fixes that and is usually preferred today.
+  </li>
+      <li>
+    In the worked example a noise strategy has a Sharpe of 0.93, close to the real edge's 1.19. Its average return is only a third as big, and the Reality Check gives it \(p\approx0.24\): luck alone could easily do that.
+  </li>
+      <li>
+    Both tests are only as honest as the list you give them. Run 50 variants, submit the best 5, and the answer is worthless.
+  </li>
+      <li>
+    <strong>How it reached trading:</strong> the tests were built for trading rules. Sullivan, Timmermann &amp; White checked about 7,800 technical rules this way.
+  </li>
     </ul>
   </div>
 
@@ -134,44 +147,13 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    <a href="sharpe-family-deflated.html">Sharpe, Sortino, Calmar &amp; the Deflated
-    Sharpe Ratio</a> ends on a specific correction: a reported Sharpe ratio,
-    picked as the best of \(N\) variations tried during development, has to
-    clear a chance-inflated benchmark \(SR_0\) — not zero — before it means
-    anything. That correction is powerful, but notice exactly what it needs as
-    <strong>input</strong>: the count \(N\) of trials run, and the
-    <em>dispersion</em> of the \(N\) resulting Sharpe ratios, \(\sigma_{SR}\).
-    Neither of those inputs is the trials' actual return data. DSR takes a
-    statistical shortcut — model the best-of-\(N\) Sharpe as the maximum of
-    \(N\) roughly Gaussian numbers, plug in a count and a spread, and use
-    extreme value theory to work out what chance alone should produce.
+    <a href="sharpe-family-deflated.html">Sharpe, Sortino, Calmar &amp; the Deflated Sharpe Ratio</a> tackles the same problem with a formula. The best Sharpe of \(N\) tries must beat a bar set by luck, not zero. The formula needs only two <strong>inputs</strong>, the number of tries and how spread out their Sharpes were. It assumes those Sharpes roughly follow a bell curve.
   </p>
   <p>
-    White's Reality Check (Halbert White, 2000) and Hansen's SPA test (Peter
-    R. Hansen, 2005) attack the identical question — "did I just get lucky
-    searching over many strategies?" — from the opposite direction. Instead of
-    summarizing each trial down to one Sharpe ratio and then reasoning about
-    the shape of a maximum, they keep every candidate strategy's <strong>full
-    period-by-period return history</strong> and directly <strong>bootstrap
-    the whole panel</strong> — resampling all \(N\) return series together,
-    recomputing the same "who's best right now" statistic on each resample,
-    and building an actual empirical distribution of what the best-of-\(N\)
-    result looks like under pure luck, with zero real edge required anywhere.
-    No Gaussian approximation for the maximum, no extreme-value-theory
-    formula for \(SR_0\) — the bootstrap resampling does that job directly,
-    using the real data's own autocorrelation and cross-strategy correlation
-    instead of an assumed shape.
+    White's Reality Check (Halbert White, 2000) and Hansen's SPA test (Peter R. Hansen, 2005) take a more direct route. They keep every strategy's <strong>full return history</strong> and <strong>resample all of them together</strong>. Each replay asks "who is best?" in a world with no edge. The replays show what the best of \(N\) looks like from luck alone, with no bell curve assumed.
   </p>
   <p>
-    This is the direct reason both lessons are prerequisites here. DSR gave
-    this series the entire "best of \(N\) is inflated by the search itself"
-    framing and the \(N\), \(T\) notation this lesson reuses in the same
-    roles. <a href="bootstrapping-monte-carlo.html">Bootstrapping &amp; Monte
-    Carlo</a> already built the stationary block bootstrap this lesson leans
-    on directly — its own \(l\) (block length) and \(B\) (number of
-    resamples) notation carries over unchanged. What's new here is narrow but
-    consequential: the bootstrap gets pointed at a <em>maximum across many
-    candidate series</em>, not a single statistic computed on one series.
+    The resampling method comes from <a href="bootstrapping-monte-carlo.html">Bootstrapping &amp; Monte Carlo</a>. What is new is pointing it at the <em>best of many strategies</em> instead of at one series.
   </p>
 
   <div class="tl-box intuition">
@@ -179,49 +161,26 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>Don't guess how lucky the lottery could get — actually run the lottery again</h3>
     <p>
-      The Deflated Sharpe Ratio's approach is a bit like estimating how likely
-      it is that <em>someone</em> wins a big prize among 50 lottery players by
-      assuming ticket-winning amounts follow a bell curve and computing the
-      expected maximum from the formula for that curve. It's a reasonable
-      shortcut, and it works well when the bell-curve assumption is close
-      enough. White's Reality Check and Hansen's SPA test take a more direct
-      route: they still have all 50 players' actual, specific results sitting
-      right there, so instead of assuming a shape, they <strong>literally
-      replay the lottery draw over and over</strong> — reshuffling the 50
-      players' real ticket outcomes (in contiguous chunks, so any streaks of
-      luck within one player's ticket history survive the reshuffle), and each
-      time recording who "wins" — the biggest payout among the 50 — under a
-      world engineered so nobody has a real edge. Do that thousands of times
-      and count how often the replayed lottery's best result is at least as
-      good as what actually happened. That fraction <em>is</em> the answer to
-      "how suspicious should I be of this result" — no bell-curve assumption
-      required, because the real data supplied its own distribution.
-    </p>
+    Suppose 50 people play a lottery and you want to know if the winner was special. The Deflated Sharpe approach assumes winnings follow a bell curve and works out how big the top prize should be. These tests have all 50 players' real results, so they <strong>replay the lottery</strong>. They reshuffle the results in chunks, remove any real advantage, and note the biggest win. After thousands of replays, count how often the luckiest player did at least as well as the real winner. That share is your answer.
+  </p>
     <p>
-      Hansen's refinement adds one more piece of realism. Some of the 50
-      players clearly had terrible tickets — deep in last place, nowhere close
-      to winning. Letting their reshuffled outcomes still compete for "biggest
-      payout" in the replayed lottery, the way White's original method does,
-      wastes some of the test's sensitivity: it's spending statistical power
-      worrying about players who were never realistically going to be the
-      story. Hansen's fix quietly benches the clearly-terrible players from
-      that competition in the replay (while still counting them, honestly, as
-      part of the search that was run) and puts every remaining player's
-      payout on a common footing by dividing out how volatile each one's own
-      results tend to be. The question sharpens from "who had the single
-      biggest number" to "who beat their own normal range of outcomes by the
-      most, once the also-rans are stopped from padding the comparison" —
-      which is a more sensitive, harder-to-fool test of the exact same claim.
-    </p>
+    Hansen adds one refinement. Some players were clearly hopeless. In White's version they still get a fresh chance to win each replay, which raises the bar for everyone. Hansen keeps them at their own poor level, though they still count as part of the search. He also measures each player against how much their own results usually vary.
+  </p>
   </div>
 
   <div class="tl-origin">
     <div class="tl-origin-label">How it reached trading</div>
     <h3>Is the best backtest just the luckiest?</h3>
     <div class="tl-origin-who">Data-snooping tests · White, 2000; Hansen, 2005 → trading-rule research</div>
-    <p>Researchers test hundreds of trading rules on the same history and report the best one. Its backtest looks impressive, but the best of many noisy tries will always look good; before these tests there was no standard way to ask whether the winner beat the benchmark once the search itself was accounted for.</p>
-    <p>Halbert White's Reality Check (published in <em>Econometrica</em> in 2000) bootstrapped the whole set of tried rules. Sullivan, Timmermann &amp; White (1999) applied it to about 7,800 technical trading rules on a century of Dow Jones data and found the best rule's apparent edge did not survive out of sample. Peter Hansen's SPA test (2005) made the check more powerful by not letting obviously bad rules widen the null.</p>
-    <p>Today these tests, alongside deflated Sharpe ratios and false-discovery controls, are how a quant research team decides whether the best of many backtests is worth putting capital behind.</p>
+    <p>
+    Researchers test hundreds of trading rules on the same history and report the best. The best of many noisy tries always looks good. Before these tests there was no standard way to ask whether the winner still beat the benchmark once the whole search was counted.
+  </p>
+    <p>
+    Halbert White's Reality Check (<em>Econometrica</em>, 2000) resampled the whole set of rules. Sullivan, Timmermann &amp; White (1999) applied it to about 7,800 technical rules on a century of Dow Jones data, and the best rule's apparent edge did not survive out of sample. Peter Hansen's SPA test (2005) made the check more powerful by stopping clearly bad rules from raising the bar.
+  </p>
+    <p>
+    Today quant teams use these tests, along with deflated Sharpe ratios and false-discovery controls, to decide whether the best of many backtests deserves capital.
+  </p>
     <div class="tl-role">
       <div class="tl-role-stages"><span class="tl-role-stage">Data</span><span class="tl-role-stage">Model</span><span class="tl-role-stage">Signal</span><span class="tl-role-stage on">Test</span><span class="tl-role-stage">Size &amp; risk</span><span class="tl-role-stage">Execute</span></div>
       <dl>
@@ -259,208 +218,85 @@
     </div>
   </div>
   <p>
-    <strong>The setup.</strong> There are \(N\) candidate strategies (the
-    parameter sweep, the different lookbacks, the competing signal
-    variants — whatever the actual search produced), each with a return
-    series over the same \(T\) time periods. For each candidate \(k =
-    1,\dots,N\) and period \(t = 1,\dots,T\), define the excess return over
-    a fixed benchmark — buy-and-hold, zero, or an incumbent strategy already
-    in production:
+    <strong>The setup.</strong> You have \(N\) strategies: different lookbacks, filters or signals. Each has returns over the same \(T\) periods. For strategy \(k\) in period \(t\), the excess return \(d_{k,t}\) is its return minus a fixed benchmark's. The benchmark could be zero, buy-and-hold or the strategy you already run.
   </p>
-  <div class="tl-math">\[ d_{k,t} = R_{k,t} - R_{t}^{\,bench} \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>d_{k,t}</code><span>candidate k's excess return over the benchmark, period t</span></div>
-    <div class="tl-eq-chip c2"><code>R_{k,t}</code><span>candidate k's own realized return, period t</span></div>
-    <div class="tl-eq-chip c4"><code>R_t^bench</code><span>the fixed benchmark's return, same period t</span></div>
-  </div>
+
   <p>
-    Each candidate's own sample mean excess return is \(\bar d_k =
-    \frac{1}{T}\sum_{t=1}^{T} d_{k,t}\). White's null hypothesis is that the
-    <strong>best</strong> candidate's expected excess return is no better
-    than the benchmark's — i.e. every candidate's true, population mean
-    excess return is \(\le 0\), so any apparent winner is just the luckiest
-    draw among \(N\) noisy trials with nothing real behind it. The test
-    statistic is the largest of the \(N\) sample means:
+    Average each strategy's excess returns to get \(\bar d_k\). The test starts from the assumption that <strong>no</strong> strategy truly beats the benchmark (the null hypothesis), so any winner is luck. Its statistic \(\bar V\) is the largest of the \(N\) averages.
   </p>
-  <div class="tl-math">\[ \bar V = \max_{k=1,\dots,N} \bar d_k \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>V̄</code><span>WRC's test statistic — the best candidate's own sample mean excess return</span></div>
-    <div class="tl-eq-chip c3"><code>max_k</code><span>taken across every candidate actually run, not just the reported winner</span></div>
-  </div>
+
   <p>
-    <strong>Why an ordinary critical value is the wrong tool here.</strong>
-    A single strategy's mean excess return, on its own, could in principle be
-    tested with a textbook t-test — if its returns were independent over
-    time. Two things break that shortcut for \(\bar V\) specifically. First,
-    financial returns are typically autocorrelated (this series' own
-    stationarity, GARCH, and Hurst-exponent material all document exactly
-    this), so the usual \(\sqrt{T}\)-based standard error is wrong on a
-    single series before the max is even taken. Second — and this is the
-    genuinely new problem — \(\bar V\) is a <em>maximum</em> over \(N\)
-    correlated candidates, not one number: strategies built as variations on
-    a theme (adjacent lookback windows, closely related entry filters) share
-    much of the same underlying market exposure, so their sample means move
-    together, not independently. There is no simple closed-form distribution
-    for "the maximum of \(N\) autocorrelated, cross-correlated things" the
-    way there is for a single Gaussian mean. WRC's answer is to stop looking
-    for a formula and instead <strong>bootstrap the empirical distribution of
-    \(\bar V\) itself</strong>.
+    <strong>Why not use a t-test?</strong> There are two problems. Returns are often linked from one period to the next, which breaks the usual standard error. And \(\bar V\) is the <em>best of many</em>. Strategies built as variations on a theme rise and fall together, and there is no simple formula for the best of many linked series. So WRC <strong>builds the distribution of \(\bar V\) by resampling</strong>.
   </p>
   <p>
-    <strong>The stationary block bootstrap, applied to the max.</strong> This
-    is precisely the machinery <a href="bootstrapping-monte-carlo.html">Bootstrapping
-    &amp; Monte Carlo</a> already built — Politis &amp; Romano's (1994)
-    stationary bootstrap draws block lengths themselves at random from a
-    geometric distribution (mean block length \(l\)) rather than fixing one,
-    resampling contiguous runs so that whatever short-term serial dependence
-    exists inside a real block survives in the resample, exactly as that
-    lesson describes for a single series. WRC applies the identical
-    resampling idea with two specific changes:
+    <strong>The resampling.</strong> The stationary block bootstrap (Politis &amp; Romano, 1994) copies runs of consecutive periods, with random lengths averaging \(l\). Copying runs keeps short-term patterns intact. WRC adds two things:
   </p>
   <div class="tl-compare">
     <div class="tl-compare-card blue">
       <h4>1. One shared block-index path, applied to every candidate at once</h4>
       <p>
-        Rather than bootstrapping each candidate's series separately, WRC
-        draws a single sequence of resampled time-indices and applies it
-        <strong>jointly</strong> to all \(N\) candidates' returns for that
-        replicate. This preserves not just each candidate's own serial
-        correlation but the <em>cross-candidate</em> correlation too — if two
-        strategies both had a bad week because of the same market move, that
-        joint bad week stays joint in the resample, rather than being
-        scattered independently across candidates.
-      </p>
+    Each replay draws one list of periods and uses it for <strong>all</strong> \(N\) strategies. If two strategies had a bad week together, that week stays shared.
+  </p>
     </div>
     <div class="tl-compare-card purple">
       <h4>2. Recentered at zero, then a max is taken, not reported alone</h4>
       <p>
-        Each candidate's returns are first <strong>demeaned</strong> by its
-        own sample mean, \(d_{k,t} - \bar d_k\), before resampling — this
-        enforces the null hypothesis directly on the bootstrap world (every
-        candidate has exactly zero true edge in the resampled universe, by
-        construction). A replicate's mean is computed for every candidate
-        from that demeaned, resampled series, and the <strong>largest</strong>
-        of those \(N\) resampled means becomes one bootstrap replicate of
-        \(\bar V\) itself — matching the maximum-taking step in the real
-        statistic exactly.
-      </p>
+    Each strategy's own average is subtracted first, \(d_{k,t} - \bar d_k\). Now nobody has an edge. Each replay then averages every strategy and keeps only the <strong>largest</strong>, just as the real test does.
+  </p>
     </div>
   </div>
   <p>
-    Repeating this \(B\) times (the same \(B\) — number of bootstrap
-    replicates — as the Bootstrapping lesson, typically 1,000–10,000+) builds
-    up an empirical null distribution \(\{\bar V^*_1,\dots,\bar V^*_B\}\) for
-    the best-of-\(N\) statistic under "zero true edge everywhere." The
-    bootstrap p-value is the fraction of replicates at least as extreme as
-    the real observed \(\bar V\):
+    Do this \(B\) times, typically 1,000 to 10,000 or more. The p-value is the share of replays whose luckiest strategy did at least as well as your real winner. The formula in the build-up adds 1 to the top and bottom so that the p-value is never exactly zero.
   </p>
-  <div class="tl-math">\[ p_{WRC} = \frac{1 + \#\{b : \bar V^*_b \ge \bar V\}}{1 + B} \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>#{...}</code><span>how many of the B replicates matched or beat the real V̄</span></div>
-    <div class="tl-eq-chip c4"><code>+1 / +1</code><span>the Davison–Hinkley correction — keeps p from reading as exactly 0<!-- DESK:START -->, the same convention this repo's own block-bootstrap brick (statsCore.js) already uses<!-- DESK:END --></span></div>
-  </div>
+
   <p>
-    A small \(p_{WRC}\) means the best-of-\(N\) result observed in the real
-    data would be rare even under a world engineered so that no candidate has
-    any true edge at all — evidence the apparent winner is more than best-of-luck.
-    A large \(p_{WRC}\) means the observed "best" result is exactly the kind
-    of thing \(N\) noisy, edge-free candidates would produce anyway.
+    A small \(p_{WRC}\) means luck alone would rarely produce a winner this good. A large one means the "best" result is just what \(N\) strategies with no edge would often produce.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Imagine five kids each flip their own coin 16 times and you write down each kid's number of heads. One kid got the most heads — is that kid's coin secretly weighted? To check without any coin-flipping theory, you could literally hand out five completely fair coins, have five (make-believe) kids flip them the same number of times, write down the best score among THAT batch, and repeat that whole five-kid contest thousands of times. If the "winning" score from thousands of fair-coin contests is almost always at least as good as your real kid's winning score, your real result isn't suspicious — fair coins produce results that good all the time when five kids are competing. That's the entire idea: instead of doing the coin-flipping math by formula, just run the fair-coin contest for real, a lot of times, and see how often it beats what you actually saw.</p>
+    <p>
+    Five children each flip a coin 16 times and one gets the most heads. Is that coin loaded? Give five children fair coins, repeat the contest thousands of times, and write down the top score each time. If fair coins often match the real top score, there is nothing suspicious about it.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>WRC's weak spot, and how Hansen's SPA test fixes it</h2>
   <p>
-    White's Reality Check is correct, but it has a well-documented practical
-    weakness that shows up the moment a real candidate set includes obviously
-    bad strategies alongside a genuinely promising one — which is almost
-    always, since a real parameter sweep rarely produces \(N\) equally
-    plausible candidates.
+    White's test is correct, but it loses power when the list includes clearly bad strategies, which it nearly always does. Power is the ability to spot a real winner. Subtracting each strategy's average gives even the hopeless ones an equal chance to come top in a replay. The more of them there are, the higher luck's best score, and the harder it is for a real winner to stand out.
   </p>
-  <div class="tl-solid amber">
-    <strong>The problem: WRC's bootstrap null gets wider than it needs to be.</strong>
-    Demeaning <em>every</em> candidate at zero — including the ones whose real
-    performance was clearly, unambiguously terrible — gives every single one
-    of them, in the bootstrap replay, an equal shot at producing the largest
-    resampled mean. A strategy that was obviously dominated on the real data
-    still gets to act, in the resampled world, as if it might have tied for
-    best. The more junk candidates included, the wider the bootstrap
-    distribution of \(\bar V^*\) becomes, which raises the bar the real
-    \(\bar V\) has to clear — <strong>lower statistical power</strong> to
-    detect a genuinely good strategy, purely because it was tested alongside
-    a pile of obviously-bad ones.
-  </div>
+  
   <p>
-    Hansen's SPA test (2005) — "Superior Predictive Ability" — targets this
-    exact weakness with two specific changes, while keeping WRC's core
-    bootstrap machinery intact:
+    Hansen's SPA test (2005), short for "Superior Predictive Ability", makes two changes and keeps the rest:
   </p>
   <div class="tl-icard-grid">
     <div class="tl-icard">
       <div class="tl-icon-badge blue">📏</div>
       <h4>1. Studentize before taking the max</h4>
       <p>
-        Instead of comparing raw sample means directly, SPA divides each
-        candidate's mean by its own bootstrap-estimated standard error,
-        \(t_k = \bar d_k / s_k\), before taking the maximum across
-        candidates. This puts a low-volatility candidate and a high-volatility
-        candidate on a comparable footing — exactly the same reasoning a
-        Sharpe ratio applies to a single strategy, now applied across the
-        whole candidate set before the "who's best" comparison is made.
-      </p>
+    SPA divides each average by its own standard error, the typical error in that average: \(t_k = \bar d_k / s_k\). This is called studentising. It puts calm and jumpy strategies on the same scale before choosing the best.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">🚫</div>
       <h4>2. Don't let clearly-inferior candidates pad the null</h4>
       <p>
-        Rather than demeaning every candidate to exactly zero, SPA only gives
-        that "benefit of the doubt" recentering to candidates that weren't
-        clearly, convincingly bad on the real data. A candidate whose own
-        studentized statistic sits meaningfully below zero keeps something
-        closer to its own actual (negative) performance in the bootstrap
-        world instead — denying it the chance to drift up and pretend it
-        could have tied for best purely from resampling noise.
-      </p>
+    SPA resets a strategy to zero edge only if it was not clearly bad. A strategy well below zero keeps its own <em>negative</em> average in the replays, so it cannot drift up and pretend it might have won.
+  </p>
     </div>
   </div>
   <p>
-    Formally (in the simplified form this lesson uses — Hansen's own paper
-    derives a threshold that shrinks slowly with \(T\) via a law-of-the-
-    iterated-logarithm argument, tighter than the fixed cutoff used here for
-    clarity), each candidate gets its own recentering point \(g_k\):
+    In symbols, each strategy gets a reset point \(g_k\). This lesson uses a simple fixed cutoff, \(c=1\) standard error below zero. Hansen's own cutoff depends on \(T\):
   </p>
   <div class="tl-math">\[ g_k = \begin{cases} \bar d_k & \text{if } \bar d_k / s_k < -c \quad \text{(clearly inferior — keep its own mean)} \\[4pt] 0 & \text{otherwise (benefit of the doubt — recenter at zero, as WRC does for everyone)} \end{cases} \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>c</code><span>a fixed cutoff (this lesson uses c=1 own-standard-error below zero) — Hansen's real rule uses a threshold that shrinks with T</span></div>
-    <div class="tl-eq-chip c4"><code>g_k</code><span>where candidate k's bootstrap replicates get recentered — 0 for contenders, its own mean for clear losers</span></div>
-  </div>
+  
   <p>
-    and the bootstrap replicate for candidate \(k\) is its resampled
-    deviation from its own realized mean, shifted back by \(g_k\) and
-    studentized by \(s_k\):
+    In each replay, take the strategy's resampled average minus its real one, add \(g_k\), and divide by \(s_k\). The largest result across the strategies is \(Z^*_b\), the last formula in the build-up.
   </p>
-  <div class="tl-math">\[ Z^*_{k,b} = \frac{\big(\bar d^{\,*}_{k,b} - \bar d_k\big) + g_k}{s_k}\,, \qquad Z^*_b = \max_{k} Z^*_{k,b} \]</div>
+  
   <p>
-    Comparing the real observed studentized statistic \(Z = \max_k
-    \bar d_k / s_k\) against the empirical distribution of \(\{Z^*_1,\dots,
-    Z^*_B\}\) gives \(p_{SPA}\), computed the same way as \(p_{WRC}\) above.
-    Because obviously-inferior candidates no longer get to inflate the null
-    the way they do in WRC, \(p_{SPA}\) is typically smaller — more power to
-    detect a real winner — for the exact same underlying data. This is why
-    SPA is described as the modern, generally-preferred successor to WRC
-    rather than a competing, unrelated idea: it reuses WRC's entire bootstrap
-    engine and null-hypothesis framing, and repairs one specific, well-
-    understood source of lost power.
+    Compare the real statistic, \(Z = \max_k \bar d_k / s_k\), with those replays to get \(p_{SPA}\), counted the same way as \(p_{WRC}\). Clear losers no longer raise the bar, so SPA usually has more power on the same data. That is why it is seen as the successor to WRC and not a rival.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>If you're judging a footrace and three of the ten runners visibly tripped and walked the whole way, still counting their (terrible) times as "maybe they could have won" when you imagine the race being rerun is silly — they clearly couldn't have. Hansen's fix is exactly that: stop giving the obviously-last-place runners a fair shot at "winning" the imaginary rerun, since real evidence already says they weren't competitive, and put every remaining runner's finishing time in context of how consistent that particular runner normally is, not just the raw number of seconds.</p>
-  </div>
 
   <div class="tl-symbols"><table>
     <tr><td>\(N\)</td><td>Number of candidate strategies actually run — same role as the Deflated Sharpe lesson's \(N\).</td></tr>
@@ -481,11 +317,8 @@
     <div class="tl-box-label">Worked example</div>
     <h3>Five toy strategies, 16 periods, one real edge, one deceptively high Sharpe</h3>
     <p>
-      A small candidate panel — one genuinely edged strategy, three ordinary
-      noise strategies, and one noise strategy that happened to realize
-      unusually low variance (and therefore an eye-catching raw Sharpe)
-      purely by chance over this specific 16-period sample, benchmark = 0:
-    </p>
+    A made-up panel with a benchmark of 0. One strategy has a real edge and three are ordinary noise. The fifth is noise that happened to swing very little over these 16 periods, which gives it an eye-catching Sharpe:
+  </p>
     <div class="tl-symbols"><table>
       <tr><td>A — Momentum (real edge)</td><td>0.90, 0.10, 0.70, −0.20, 0.60, 1.00, 0.00, 0.80, 0.30, 0.90, −0.10, 0.70, 0.40, 0.20, 0.90, 0.30</td></tr>
       <tr><td>B — Mean-Reversion (noise)</td><td>0.30, −0.80, 0.60, −0.40, −0.10, 0.90, −0.60, 0.20, −0.90, 0.50, 0.70, −0.30, −0.50, 0.40, −0.20, 0.10</td></tr>
@@ -494,11 +327,8 @@
       <tr><td>E — Contrarian (noise, worst)</td><td>−0.50, 0.60, −0.90, 0.30, −0.20, −0.70, 0.40, −0.60, 0.10, −0.80, 0.50, −0.30, −0.60, 0.20, −0.40, 0.30</td></tr>
     </table></div>
     <p>
-      Every value is a percent return for that period. Computing each
-      candidate's sample mean \(\bar d_k\), standard deviation \(s_k\), raw
-      (unannualized) Sharpe \(\bar d_k / s_k\), and studentized statistic
-      \(\bar d_k / (s_k/\sqrt{T})\) directly from these 16 numbers each:
-    </p>
+    Each value is a percent return for one period. From them come the mean \(\bar d_k\), the standard deviation (here \(s\)), the raw Sharpe (mean divided by \(s\)) and the t-statistic, mean divided by the standard error \(s/\sqrt{T}\):
+  </p>
     <div class="tl-symbols"><table>
       <tr><td>A — Momentum</td><td>mean = 0.469, s = 0.394, raw Sharpe = 1.19, t = 4.75</td></tr>
       <tr><td>B — Mean-Reversion</td><td>mean = −0.006, s = 0.552, raw Sharpe = −0.01, t = −0.05</td></tr>
@@ -507,54 +337,21 @@
       <tr><td>E — Contrarian</td><td>mean = −0.163, s = 0.502, raw Sharpe = −0.32, t = −1.30</td></tr>
     </table></div>
     <p>
-      <strong>Notice the trap before running any bootstrap.</strong> Strategy
-      C's raw Sharpe (0.93) is the second-highest in the whole panel —
-      comfortably ahead of every other noise strategy and not far behind
-      Momentum's genuine 1.19 — purely because C's realized standard
-      deviation (0.168) happened to come out tiny over this short sample. Its
-      actual mean edge (0.156) is barely a third the size of Momentum's
-      (0.469). A researcher scanning for "best Sharpe" would notice C; the
-      test statistic that actually matters here is the mean, not the ratio.
-    </p>
+    <strong>Spot the trap first.</strong> C's Sharpe (0.93) is the second highest and not far behind Momentum's 1.19. That is only because C's swings happened to be tiny (0.168). Its average, 0.156, is a third of Momentum's 0.469.
+  </p>
     <p>
-      The observed WRC statistic is the largest of the five means:
-      \(\bar V = \max(0.469,\,-0.006,\,0.156,\,-0.013,\,-0.163) = 0.469\),
-      achieved by Momentum. The observed SPA statistic is the largest of the
-      five t-stats: \(Z = \max(4.75,\,-0.05,\,3.72,\,-0.05,\,-1.30) = 4.75\),
-      also Momentum — this time by a wider margin, since studentizing
-      shrinks Carry's apparent edge over the noise candidates rather than
-      inflating it.
-    </p>
+    WRC uses the largest mean: \(\bar V = \max(0.469,\,-0.006,\,0.156,\,-0.013,\,-0.163) = 0.469\), from Momentum. SPA uses the largest t-statistic: \(Z = \max(4.75,\,-0.05,\,3.72,\,-0.05,\,-1.30) = 4.75\), also Momentum. Carry is much closer on this second measure, because dividing by its tiny spread helps it.
+  </p>
     <p>
-      Running the stationary block bootstrap described above — mean block
-      length \(l=2\), demeaning every candidate before resampling, one shared
-      block-index path applied jointly to all five series, \(B=5{,}000\)
-      replicates — on this exact panel gives (one representative run;
-      genuinely fresh randomness each time will land close but not identical):
-    </p>
+    Now run the bootstrap with mean block length \(l=2\), one shared list of periods for all five, and \(B=5{,}000\) replays. One run gave the values below. Another run would be close but not identical:
+  </p>
     <div class="tl-math">\[ p_{WRC}(\bar V = 0.469) \approx 0.0028, \qquad p_{SPA}(Z = 4.75) \approx 0.0002 \]</div>
     <p>
-      Momentum's edge survives comfortably under both tests, and more
-      confidently under SPA — exactly the power-recovery SPA is built to
-      provide, on data where WRC already succeeds. E (Contrarian, \(t=-1.30\))
-      is the only candidate this cutoff flags as clearly inferior for SPA's
-      recentering rule; it keeps its own negative mean rather than getting
-      benched at zero, denying it any chance to drift upward in the replay.
-    </p>
+    Momentum passes both tests. E (Contrarian, \(t=-1.30\)) is the only strategy below SPA's cutoff, so it keeps its own negative mean in the replays.
+  </p>
     <p>
-      Now the punchline for Carry's tempting Sharpe: running that same
-      bootstrap procedure but asking whether <em>Carry's own</em> mean
-      (0.156) clears the best-of-five noise bar gives \(p \approx 0.24\) — not
-      remotely significant. Despite a raw Sharpe that looked almost as
-      strong as the real edge's, Carry's actual mean outperformance is
-      exactly the kind of thing five noise-driven candidates produce by
-      chance anyway. An impressive-looking Sharpe and a statistically real
-      edge are two different claims, and this is precisely the gap the
-      Deflated Sharpe lesson's worked example makes for a single reported
-      Sharpe — here it's made directly from the full candidate panel's own
-      return histories, with a genuine bootstrap standing in for that
-      lesson's extreme-value-theory formula.
-    </p>
+    What about Carry? Ask the Reality Check whether <em>Carry's</em> mean of 0.156 stands out from the best of five lucky strategies and the answer is \(p \approx 0.24\). Luck reaches that level about one time in four. A good-looking Sharpe and a mean that beats luck are two different claims. (That figure is the Reality Check's, which compares raw averages. SPA would judge Carry by its t of 3.72 and be much kinder to it.)
+  </p>
   </div>
 
   <div class="tl-fade">
@@ -579,16 +376,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>Run a real stationary block bootstrap on this panel, live</h3>
     <p>
-      Starts on the worked example's exact five return series. Edit any
-      series (comma-separated, any length ≥ 6 — series of different lengths
-      are trimmed to the shortest, so every candidate stays aligned on the
-      same time periods), change the mean block length or resamples per
-      click, and press <strong>Run</strong> — every click draws genuinely
-      new random resamples (not a replay of a fixed script) and adds them
-      to a running tally, so the bootstrap p-value keeps refining the more
-      you run. Toggle studentizing to switch between the WRC and SPA
-      statistics on the exact same panel.
-    </p>
+    Starts on the worked example's five series. Edit any of them (comma-separated, at least 6 values; longer series are cut to the shortest) or change the block length, then press <strong>Run</strong>. Every click draws new random replays and adds them to the tally. Turn studentising on to switch from WRC to SPA.
+  </p>
     <div class="tl-predict" data-answer="0.156" data-tol="0.01" data-unit="%">
       <div class="tl-predict-q"><strong>Predict first.</strong> Delete every number in the A (Momentum) box, so the real edge drops out of the panel. The readout's observed statistic switches to the new best candidate's mean. What will it read? Lock in a guess, then clear the A box to check.</div>
       <div class="tl-predict-reveal"><p><strong>About 0.156%, candidate C.</strong> With Momentum gone, Carry's mean is the largest left: 2.50 summed over 16 periods, so 0.156, a third of Momentum's 0.469. Now press Run a few times. The p-value settles near 0.25, far above 0.05: the best of four edge-free candidates reaches 0.156 about one replay in four. Carry's tidy Sharpe of 0.93 did not make it a real winner.</p></div>
@@ -685,15 +474,8 @@
       <text x="330" y="270" text-anchor="middle" fill="var(--text3)" font-size="11" font-family="'DM Mono',monospace">bootstrap replicate of max(mean)</text>
     </svg>
     <div class="tl-chart-caption">
-      Schematic, hand-drawn to illustrate the <em>shape</em> of the result, not
-      a plot of one specific bootstrap run's raw counts (the live widget above
-      draws the real thing). Top: Momentum's mean genuinely stands apart from
-      the pack, and Carry's tempting Sharpe corresponds to a modest, unremarkable
-      mean. Bottom: the bootstrap null — built entirely from a world with zero
-      true edge anywhere — piles up near zero, with only a thin tail reaching as
-      far out as the real observed \(\bar V = 0.469\), which is why \(p_{WRC}\)
-      comes out small.
-    </div>
+    A sketch of the <em>shape</em>, not one run's counts; the chart above it draws the real thing. Top: Momentum's mean stands apart, and Carry's is modest despite its Sharpe. Bottom: with no edge anywhere, the best of five usually lands near zero. Only a thin tail reaches the real \(\bar V = 0.469\), so \(p_{WRC}\) is small.
+  </div>
   </div>
 
   <div class="tl-box pitfall">
@@ -701,53 +483,17 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where WRC and SPA quietly get misapplied</h3>
     <p>
-      <strong>The declared candidate set has to be the real candidate set.</strong>
-      This is the single most important caveat, and it is identical in spirit
-      to the Deflated Sharpe lesson's warning about undercounting \(N\).
-      Running 50 variations, discarding the 45 that looked bad, and submitting
-      only the best 5 to a WRC or SPA test produces a test that is completely
-      worthless — not slightly optimistic, worthless — because the whole
-      method's honesty depends on the bootstrap seeing every candidate that
-      was genuinely in contention, junk included. A test correctly run on a
-      dishonestly curated candidate set will still return a confident-looking
-      p-value; nothing about the arithmetic can detect that the candidate set
-      itself was cherry-picked upstream. This is a discipline problem, not a
-      statistical one, and no later step in the pipeline can fix it after the
-      fact.
-    </p>
+    <strong>The list must be the real list.</strong> This matters most. If you ran 50 variants, dropped the 45 that looked bad and tested the best 5, the result is worthless, not just a little optimistic. The test must see everything you tried, including the failures. It will still print a confident p-value, and nothing in the arithmetic can tell that you hid the rest.
+  </p>
     <p>
-      <strong>Treating a small p-value as proof of a tradable edge.</strong>
-      Exactly as the Deflated Sharpe lesson insists a high DSR is evidence,
-      not proof — surviving WRC or SPA says a candidate's outperformance is
-      unlikely to be pure best-of-\(N\) luck on <em>this historical sample</em>.
-      It says nothing about transaction costs, regime shift, or whether the
-      strategy still works on data the whole search never touched at all —
-      a genuine out-of-sample bar<!-- DESK:START --> (this repo's own, Lego Principle 5)<!-- DESK:END --> remains a separate,
-      still-mandatory hurdle on top of a passed reality check, not a hurdle
-      it substitutes for.
-    </p>
+    <strong>A small p-value does not prove you can trade it.</strong> It says the result is unlikely to be best-of-\(N\) luck on <em>this history</em>. It says nothing about trading costs, a change in market conditions, or data the search never touched. A separate out-of-sample test<!-- DESK:START --> (this repo's Lego Principle 5)<!-- DESK:END --> is still required.
+  </p>
     <p>
-      <strong>Forgetting the benchmark is a choice that changes the answer.</strong>
-      \(d_{k,t} = R_{k,t} - R_t^{bench}\) is only as meaningful as the
-      benchmark chosen — zero, buy-and-hold, or an incumbent strategy already
-      running are three different, defensible questions ("is any candidate
-      better than nothing," "better than doing nothing active," "better than
-      what's already deployed"), and switching the benchmark can flip which
-      candidate is even eligible to be the observed maximum. Name the
-      benchmark up front<!-- DESK:START -->, exactly as this project's own working agreement
-      insists for any claimed improvement<!-- DESK:END -->.
-    </p>
+    <strong>The benchmark changes the answer.</strong> Better than nothing, better than buy-and-hold and better than what you already run are three different questions. Name your benchmark before you start<!-- DESK:START -->, as this project's working agreement requires<!-- DESK:END -->.
+  </p>
     <p>
-      <strong>Mistaking "not significant" for "definitely fake."</strong> A
-      genuinely modest, real edge over a short sample (16 periods, in this
-      lesson's own toy panel) can easily fail to clear a bootstrap bar simply
-      because there isn't yet enough data for the test to have real
-      statistical power — this is exactly why a sound validation rule<!-- DESK:START --> (this
-      repo's own included)<!-- DESK:END -->
-      insists on a non-trivial trade count (≥30) before treating an OOS result
-      as evidence either way. A null result from a short track record is a
-      "not yet distinguishable from noise," not an epitaph.
-    </p>
+    <strong>"Not significant" does not mean "fake".</strong> A small real edge can fail over a short sample, such as the 16 periods here, because there is too little data. That is why a sound rule<!-- DESK:START --> (this repo's included)<!-- DESK:END --> asks for enough trades (≥30) before reading a result either way. A short record that fails means "cannot tell yet".
+  </p>
   </div>
 
   <!-- WB:institutional_reality_check_spa:START -->
@@ -759,18 +505,7 @@
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-    WRC and SPA are gate-keeping tools, used the same way the Deflated Sharpe
-    Ratio is used — applied once, near the end of a research process, to the
-    full honest set of everything that was tried, not as a routine tearsheet
-    line computed on whatever happens to be reported. A quant research group
-    running a large parameter sweep treats "my best backtested variant beats
-    the incumbent" as an unverified claim until it clears exactly this kind
-    of test against the <em>entire</em> sweep, not just the reported winner.
-    SPA has effectively superseded WRC as the default choice in the
-    econometrics and quant-finance literature precisely because it recovers
-    power without sacrificing anything WRC already got right — there's
-    rarely a reason to reach for the older test once SPA is implemented,
-    beyond historical continuity or a specific paper's convention.
+    These tests are a gate near the end of research. You run them once, on <em>everything</em> that was tried, before believing "my best variant beats what we run now". SPA is usually the default today, because it has more power and keeps what WRC got right. WRC still appears for continuity, or where a paper uses it.
   </p>
   <!-- DESK:START -->
   <div class="tl-box scenario">
@@ -778,49 +513,14 @@
     <div class="tl-box-label">Real-world scenario</div>
     <h3>What this repo already has, and what it's still missing</h3>
     <p>
-      This repo's own <code>statsCore.js</code> ships a genuine, correct
-      stationary (Politis–Romano) block bootstrap — <code>blockResample</code>
-      and <code>blockBootstrapIC</code> — reused across
-      <code>backtestStats.js</code> (max-drawdown Monte Carlo), the frozen
-      expectation snapshot pipeline (<code>scripts/freeze_expectation.mjs</code>),
-      a live volatility-reversion significance test
-      (<code>js/volReversionCore.js</code>), and a Python COT factor test
-      (<code>analysis/cot_factor/factor_test.py</code>). This is real,
-      working machinery — the exact building block this lesson's bootstrap
-      needs — and it is already battle-tested in this codebase.
-    </p>
+    This repo already has a correct stationary block bootstrap in <code>statsCore.js</code> (<code>blockResample</code> and <code>blockBootstrapIC</code>). It is used in <code>backtestStats.js</code>, <code>scripts/freeze_expectation.mjs</code>, <code>js/volReversionCore.js</code> and <code>analysis/cot_factor/factor_test.py</code>.
+  </p>
     <p>
-      What it has never been pointed at is a genuine <em>multi-candidate</em>
-      test of the kind this lesson describes. Every one of those call sites
-      bootstraps <strong>one</strong> series or statistic at a time: one
-      strategy's Sharpe or drawdown confidence interval, one predictor's own
-      IC against its own serial-dependence null. The one place this repo
-      explicitly corrects for testing several things at once —
-      <code>js/volReversionCore.js</code>'s "best of 4 horizon tests" — uses a
-      parametric Bonferroni adjustment (multiply the raw p-value by the
-      number of horizons actually tested), not a bootstrap of the max
-      statistic across horizons. That is a real, honest correction, but it is
-      a different, more conservative tool than WRC or SPA, not an instance of
-      either.
-    </p>
+    Each of those tests <strong>one</strong> series or statistic at a time. The one place that corrects for several tests at once, the "best of 4 horizon tests" in <code>js/volReversionCore.js</code>, uses a Bonferroni adjustment: it multiplies the p-value by the number of tests. That is honest and more conservative, but it is not WRC or SPA.
+  </p>
     <p>
-      The sharper version of the exact problem this lesson exists to solve is
-      named directly, and flagged as unresolved, in this repo's own honest
-      self-assessment: <em>"The headline numbers (55–65% win rates, ~20–28%
-      CAGR, Sharpe &gt; 2 optimizer configs) are largely selected as
-      best-of-N (e.g. best of ~600 random configs per pair)... Best-of-N
-      ranked on the same data is multiple-comparisons bias: with enough
-      configs, something will look great on noise... Mitigation:
-      combinatorially-purged cross-validation... plus a deflated-Sharpe
-      adjustment for the number of trials run."</em> Purged CV and a deflated-
-      Sharpe adjustment are exactly the mitigations already named — a genuine
-      bootstrap test of the full ~600-candidate panel's own return histories,
-      the way this lesson describes, is not among them. The pieces to build
-      one — the stationary block bootstrap itself, plus the multiple-testing
-      instincts already documented throughout this repo's review docs — are
-      already sitting in this codebase; assembling them into an actual
-      WRC/SPA-style test of a full candidate panel has not been done.
-    </p>
+    The repo's own review names the problem: <em>"The headline numbers (55–65% win rates, ~20–28% CAGR, Sharpe &gt; 2 optimizer configs) are largely selected as best-of-N (e.g. best of ~600 random configs per pair)... with enough configs, something will look great on noise."</em> It proposes purged cross-validation and a deflated Sharpe. A WRC or SPA test across all ~600 configurations has not been built, though the bootstrap it needs is already here.
+  </p>
   </div>
   <div class="tl-desktool">🛠 On the desk: <a href="../../strategy-lab.html">Strategy Lab</a> runs twelve strategies through one harness and deflates the leader's Sharpe for the number of variants tried; that leaderboard is exactly the kind of candidate panel a Reality Check or SPA test would bootstrap.</div>
   <!-- DESK:END -->
@@ -841,14 +541,30 @@
   <div class="tl-section-mark"><span>Section 05</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>WRC and SPA test the full candidate set's real return histories directly,</strong> where the Deflated Sharpe Ratio corrects one reported Sharpe using an estimated trial count and dispersion.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The test statistic is a maximum across candidates,</strong> \(\bar V=\max_k \bar d_k\) for WRC — which is exactly why a textbook single-series critical value doesn't apply.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>A stationary block bootstrap, applied jointly across all candidates,</strong> builds the empirical null distribution of that maximum — the same machinery the Bootstrapping &amp; Monte Carlo lesson introduces, pointed at a max instead of one series.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>WRC is conservative when junk candidates are included</strong> — demeaning every candidate at zero lets obviously-bad ones widen the null and cost real power.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Hansen's SPA test studentizes and stops clearly-inferior candidates from padding the null,</strong> recovering power on the same data — the field's preferred modern successor, not a rival method.</span></div>
-    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>An impressive raw Sharpe is not the same claim as a statistically real edge.</strong> This lesson's worked example shows a noise strategy's Sharpe (0.93) looking nearly as good as a real edge's (1.19) while its own mean fails the bootstrap test outright (\(p\approx0.24\)).</span></div>
-    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>Both tests are worthless on a dishonestly curated candidate set.</strong> Submitting only the best-looking survivors of a larger, undisclosed search defeats the entire method — no formula can detect it after the fact.</span></div>
-    <div class="tl-takeaway blue"><span class="tl-takeaway-icon">ℹ</span><span><strong>On a desk it is the gate against data-snooping.</strong> Since Sullivan, Timmermann &amp; White (1999) found that the best of about 7,800 technical rules on the Dow did not keep its edge in later data, the best backtest of many has to beat a bootstrap of all the rules tried before it gets capital.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>WRC and SPA use every strategy's real returns.</strong> The Deflated Sharpe Ratio uses a formula, a trial count and a spread.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>They judge the best of many,</strong> \(\bar V=\max_k \bar d_k\) for WRC, so ordinary t-test tables do not apply.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Resample all strategies together, in blocks.</strong> The replays show how good the winner looks when nobody has an edge.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Clearly bad strategies weaken WRC.</strong> They raise luck's best score and hide real winners.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>SPA fixes that.</strong> It scales each strategy by its own standard error and keeps clear losers at their own poor average.</span>
+  </div>
+    <div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>A high Sharpe is not proof of an edge.</strong> In the example, noise had a Sharpe of 0.93 against the real edge's 1.19, but its mean failed the Reality Check (\(p\approx0.24\)).</span>
+  </div>
+    <div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>Hide your failures and the test is worthless.</strong> No formula can detect it afterwards.</span>
+  </div>
+    <div class="tl-takeaway blue">
+    <span class="tl-takeaway-icon">ℹ</span><span><strong>On a desk it guards against data-snooping.</strong> Sullivan, Timmermann &amp; White (1999) found the best of about 7,800 technical rules on the Dow did not keep its edge in later data.</span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 06</span></div>
@@ -856,104 +572,52 @@
   <details class="tl-quiz">
     <summary>Q1. What exactly is White's Reality Check's null hypothesis, and what is its test statistic?</summary>
     <div class="tl-answer">
-      The null hypothesis is that the <em>best</em> of \(N\) candidate
-      strategies has a true, population expected excess return over the
-      benchmark that is no better than the benchmark itself (\(\le 0\)) — i.e.
-      any apparent winner is just the luckiest of \(N\) noisy trials with no
-      real edge anywhere. The test statistic is \(\bar V = \max_k \bar d_k\),
-      the largest of the \(N\) candidates' own sample mean excess returns.
-    </div>
+    The null is that even the <em>best</em> of the \(N\) strategies has a true average excess return of zero or less, so any winner is just the luckiest. The statistic is \(\bar V = \max_k \bar d_k\), the largest of the \(N\) average excess returns.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. Why can't a textbook normal-distribution critical value be used to judge \(\bar V\) directly?</summary>
     <div class="tl-answer">
-      Two separate problems stack up. First, financial returns are typically
-      autocorrelated, so even a single candidate's own sample mean doesn't
-      have the simple i.i.d.-based standard error a textbook t-test assumes.
-      Second, and specific to this test, \(\bar V\) is a <em>maximum</em>
-      across \(N\) candidates that are usually cross-correlated with each
-      other (variations on a theme share underlying market exposure) — there
-      is no simple closed-form distribution for the maximum of many
-      autocorrelated, cross-correlated quantities. WRC sidesteps both
-      problems by bootstrapping the empirical distribution of \(\bar V\)
-      directly from the real, dependent data instead of assuming a shape.
-    </div>
+    There are two problems. Returns are often linked from one period to the next, so the usual standard error is wrong even for one strategy. And \(\bar V\) is the <em>best</em> of several strategies that tend to move together, which has no simple formula. WRC avoids both by resampling the real data to build the distribution of \(\bar V\).
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. What specific weakness in WRC does Hansen's SPA test fix, and how?</summary>
     <div class="tl-answer">
-      WRC demeans every candidate at zero before bootstrapping, including
-      candidates that were obviously, clearly bad on the real data — letting
-      them act, in the resampled world, as if they had an equal shot at
-      producing the largest resampled mean. The more junk candidates
-      included, the wider WRC's bootstrap null gets, costing statistical
-      power. SPA fixes this two ways: (1) studentizing each candidate's
-      statistic by its own bootstrap-estimated spread before taking the max,
-      putting different-volatility candidates on a comparable footing, and
-      (2) only recentering candidates that weren't clearly inferior at zero
-      — a clearly-inferior candidate keeps something closer to its own
-      actual (negative) performance in the bootstrap world, denying it a
-      chance to pad the null. Both changes recover power on the same
-      underlying data.
-    </div>
+    WRC gives every strategy zero edge in the replays, even clearly bad ones, so they get an equal chance to come top. That raises luck's best score and costs power. SPA does two things. It divides each average by its own standard error, so calm and jumpy strategies compare fairly. And it leaves clearly bad strategies at their own negative average, so they rarely win a replay.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. In this lesson's worked example, why did Strategy C ("Carry") — with the second-highest raw Sharpe in the whole panel — fail a bootstrap test of its own mean excess return?</summary>
     <div class="tl-answer">
-      Carry's raw Sharpe (0.93) looked strong specifically because its
-      realized standard deviation (0.168) happened to come out very small
-      over this short 16-period sample — a Sharpe ratio rewards low variance
-      as much as it rewards a genuine mean edge. Carry's actual mean
-      excess return (0.156) was barely a third the size of the genuinely
-      edged strategy's (0.469), and testing that mean against the same
-      best-of-five bootstrap null gave \(p\approx0.24\) — nowhere close to
-      significant. An impressive Sharpe purely from low realized variance is
-      exactly the kind of result five noise-driven candidates can produce by
-      chance, which is why the test looks at the mean (and, for SPA, the
-      studentized statistic) rather than trusting a raw Sharpe ranking
-      directly.
-    </div>
+    Its Sharpe (0.93) was high because its swings happened to be tiny (0.168) over 16 periods, not because it earned much. Its mean was 0.156, a third of Momentum's 0.469. Against the best-of-five replays that mean gives \(p\approx0.24\), so five strategies with no edge would often produce it.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. How does WRC/SPA's basic approach differ structurally from the Deflated Sharpe Ratio's, even though both correct for the same underlying "best of N" problem?</summary>
     <div class="tl-answer">
-      The Deflated Sharpe Ratio compresses each of the \(N\) trials down to a
-      single Sharpe ratio, then uses an extreme-value-theory formula — fed an
-      estimated trial count \(N\) and the dispersion \(\sigma_{SR}\) of those
-      \(N\) Sharpe ratios — to work out what the best-of-\(N\) Sharpe should
-      look like under pure luck. WRC and SPA instead keep every candidate's
-      full period-by-period return history and directly stationary-block-
-      bootstrap the entire panel, jointly resampling all \(N\) series and
-      recomputing the real "who's best" statistic on each resample to build
-      an actual empirical null distribution — no Gaussian-maximum
-      approximation and no separate dispersion estimate required, because the
-      bootstrap uses the real data's own autocorrelation and cross-candidate
-      correlation directly.
-    </div>
+    The Deflated Sharpe Ratio reduces each trial to one Sharpe ratio. It then uses a formula, the number of trials \(N\) and the spread of their Sharpes \(\sigma_{SR}\) to work out what luck should produce. WRC and SPA keep every strategy's full history and resample them all together. They need no bell-curve shortcut, because the real data already contains the links over time and between strategies.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q6. A researcher ran 50 variations of a strategy, quietly discarded the 45 that looked unpromising, and submitted only the remaining 5 (including the eventual "winner") to a Reality Check test, which came back with a small, significant p-value. Is that p-value trustworthy?</summary>
     <div class="tl-answer">
-      No. WRC and SPA are only honest when the candidate set fed into the
-      bootstrap is the complete, real set of everything that was actually
-      tried. Discarding the 45 unpromising variants before running the test
-      means the bootstrap never saw the true scale of the search — it
-      computed a correct answer to the wrong question ("is the best of these
-      5 real?" instead of "is the best of these 50 real?"). The resulting
-      p-value can look confidently significant while being completely
-      uninformative about the real, much larger search that actually
-      happened. This mirrors the Deflated Sharpe lesson's warning about
-      undercounting \(N\) exactly — it is a discipline failure the
-      arithmetic has no way to detect after the fact.
-    </div>
+    No. The test must see everything that was tried. With 45 variants removed, it answers "is the best of these 5 real?" when the question is "is the best of these 50 real?". The p-value can look strong and still say nothing about the real search. The arithmetic cannot detect this. It is the same mistake as undercounting \(N\) in the Deflated Sharpe lesson.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Halbert White, <em>"A Reality Check for Data Snooping,"</em> Econometrica, 68(5), 2000 — the original Reality Check: the max-of-N test statistic, the stationary bootstrap applied to it, and the data-snooping framing this lesson builds on directly.</li>
-    <li>Peter R. Hansen, <em>"A Test for Superior Predictive Ability,"</em> Journal of Business &amp; Economic Statistics, 23(4), 2005 — the SPA test: studentization and the inferior-candidate recentering rule that recovers power over White's original test.</li>
-    <li>Dimitris N. Politis &amp; Joseph P. Romano, <em>"The Stationary Bootstrap,"</em> Journal of the American Statistical Association, 89(428), 1994 — the random block-length bootstrap this lesson's resampling procedure is built on, already the basis for the Bootstrapping &amp; Monte Carlo lesson's own block bootstrap.</li>
+    <li>
+    Halbert White, <em>"A Reality Check for Data Snooping,"</em> Econometrica, 68(5), 2000: the original test.
+  </li>
+    <li>
+    Peter R. Hansen, <em>"A Test for Superior Predictive Ability,"</em> Journal of Business &amp; Economic Statistics, 23(4), 2005: the SPA test and its two changes.
+  </li>
+    <li>
+    Dimitris N. Politis &amp; Joseph P. Romano, <em>"The Stationary Bootstrap,"</em> Journal of the American Statistical Association, 89(428), 1994: the resampling method, with random block lengths, that both tests use.
+  </li>
   </ul>
   </details>
 

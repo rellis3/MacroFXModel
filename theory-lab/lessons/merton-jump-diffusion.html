@@ -17,13 +17,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Options &amp; Derivatives · Lesson 12 of 14</div>
   <h1 class="tl-title">The Merton Jump-Diffusion Model</h1>
-  <p class="tl-dek">Black-Scholes assumes price paths never tear — Merton's 1976 fix bolts a random-jump process onto ordinary diffusion so a model can finally admit that FX gaps on NFP day.</p>
+  <p class="tl-dek">
+    Black-Scholes assumes prices never skip a level. Merton's 1976 model adds random jumps to the ordinary wiggle, so it can describe a gap like the one FX makes on payrolls day.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT<!-- DESK:START --> — not yet built in this repo<!-- DESK:END --></span>
-    <span>~30 min read</span>
+    <span>~21 min read</span>
     <span>Prereqs: Black-Scholes-Merton Option Pricing, Extreme Value Theory helpful</span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -40,13 +41,23 @@
 <div class="tl-tldr">
   <div class="tl-tldr-label">TL;DR</div>
   <ul>
-    <li>Merton (1976) bolts a Poisson-driven jump term \(dJ_t\) onto ordinary geometric Brownian motion, so a price process can admit genuine discontinuities (like an NFP gap) instead of only continuous wiggling.</li>
-    <li>Three parameters drive the jump: \(\lambda\) (jump intensity — how often jumps arrive), and \(\mu_J,\sigma_J\) (the mean and standard deviation of the lognormal jump size once one occurs).</li>
-    <li>Mixing rare, wider jump outcomes into ordinary diffusion produces a taller, narrower center plus fatter tails than a single normal distribution — that's excess kurtosis (leptokurtosis) — and is one of the two classical explanations for the volatility smile in option markets.</li>
+    <li>
+    Merton (1976) added a jump term, \(dJ_t\), to the usual smooth random path (geometric Brownian motion), so a price can gap.
+  </li>
+    <li>
+    Three numbers drive the jumps: \(\lambda\) is how often they arrive, \(\mu_J\) is their average size and \(\sigma_J\) is how much the size varies.
+  </li>
+    <li>
+    Rare jumps on top of ordinary days give a taller, narrower middle and fatter tails than a normal curve (excess kurtosis). They are one of the two classical explanations for the volatility smile.
+  </li>
 <!-- DESK:START -->
-    <li>This repo doesn't fit a jump-diffusion model anywhere, but this project's own Tier-1 primitives for skewness, excess kurtosis, and historical VaR/CVaR already catch the same fat-tail symptom empirically in a trade-return series, without ever estimating \(\lambda, \mu_J, \sigma_J\).</li>
+    <li>
+    This repo doesn't fit a jump-diffusion model. Its skewness, excess kurtosis and historical VaR/CVaR measures pick up the same fat tails directly from trade returns.
+  </li>
 <!-- DESK:END -->
-    <li><strong>Real-world episode:</strong> on 15 January 2015 the Swiss National Bank dropped its 1.20 floor under EUR/CHF without warning. The rate fell below 0.90 within minutes, with almost nothing trading in between, before ending the day near parity. Three years of tiny diffusion \(\sigma\) had hidden one large jump.<!-- DESK:START --> The desk's own decomposition finds jumps are real and identifiable, but with a null forward payoff (<code>jump-diffusion</code>, CONTEXT).<!-- DESK:END --></li>
+    <li>
+    <strong>Real-world episode:</strong> on 15 January 2015 the Swiss National Bank dropped its 1.20 floor under EUR/CHF without warning. The rate fell below 0.90 within minutes, with almost nothing trading in between. Three calm years had hidden one large jump.<!-- DESK:START --> The desk's own decomposition finds jumps are real and identifiable, but with a null forward payoff (<code>jump-diffusion</code>, CONTEXT).<!-- DESK:END -->
+  </li>
   </ul>
 </div>
 
@@ -112,40 +123,13 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    The Black-Scholes-Merton model (the previous lesson) prices options by assuming
-    the underlying follows <strong>geometric Brownian motion</strong> — a
-    continuous-path random process. "Continuous" is doing a lot of work in that
-    sentence: it means that over any short enough interval of time, price can only
-    move by a small amount. Zoom in far enough on a GBM path and it never has a
-    literal break in it — no teleporting, no instantaneous double-digit-pip
-    vertical line. Mathematically, this is exactly why Black-Scholes assigns
-    <em>vanishingly small probability</em> to a large move happening in an
-    infinitesimally short window of time.
+    The Black-Scholes-Merton model (the previous lesson) assumes the price follows <strong>geometric Brownian motion</strong> (GBM), a random path with no breaks. Zoom in as far as you like and the line never skips a level. So the model gives a large move in a very short time <em>almost no chance</em>.
   </p>
   <p>
-    Real FX markets do not respect that assumption, and they violate it in a very
-    specific, very predictable way: <strong>scheduled macro releases.</strong>
-    Non-Farm Payrolls (NFP), CPI prints, and central bank rate decisions are
-    calendar events, known in advance down to the second, after which price can
-    — and routinely does — move 50, 100, even 200+ pips in a handful of seconds,
-    with no meaningful trading in between the pre-release price and the
-    post-release price. That is not "high volatility diffusion happening very
-    fast." It is a genuine discontinuity: the market re-prices to new information
-    essentially instantaneously, skipping over the intermediate price levels a
-    continuous process would have to pass through. A pure Black-Scholes world has
-    no mechanism to represent this at all — every path in that world is
-    continuous by construction, full stop.
+    Real FX markets break this assumption at <strong>scheduled macro releases</strong>. Payrolls (NFP), CPI and central bank decisions come at times known in advance. Price can then move 50, 100, even 200+ pips in seconds, with hardly any trading in between. That is not a smooth path moving fast. It is a gap, and Black-Scholes has no way to describe one.
   </p>
   <p>
-    Robert C. Merton's 1976 extension is the textbook fix: keep the continuous
-    Brownian motion for "normal" trading, and <em>add</em> a separate,
-    independent random process whose entire job is to occasionally inject a
-    sudden, discrete jump. The result is a model that can tell two different
-    stories about the same underlying at once — "most of the time, this diffuses
-    quietly" and "once in a while, without warning, it jumps" — and that
-    combination turns out to explain two things a flat-sigma Black-Scholes model
-    cannot: fat-tailed (leptokurtic) return distributions, and the volatility
-    smile actually observed in option markets.
+    Merton's 1976 fix keeps the smooth random path for normal trading and <em>adds</em> a second random process that occasionally causes a sudden jump. This explains two things that a single fixed volatility cannot: fat-tailed returns, and the volatility smile seen in option prices.
   </p>
 
   <div class="tl-box intuition">
@@ -153,32 +137,14 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>A calm river with the occasional flash flood</h3>
     <p>
-      Picture a river's water level. Most days it just drifts up and down a
-      little with rainfall and evaporation — small, smooth, continuous changes,
-      the kind you could plot as an unbroken wiggly line. That's the diffusion
-      part: Brownian motion, the same \(\sigma\,dW_t\) noise term from the
-      Black-Scholes and Ornstein-Uhlenbeck lessons.
-    </p>
+    Picture a river. Most days the water drifts up and down a little. You could draw its level as one unbroken wiggly line. That is the diffusion part, the \(\sigma\,dW_t\) noise from the Black-Scholes and Ornstein-Uhlenbeck lessons.
+  </p>
     <p>
-      Now suppose that river also has a dam upstream, and every so often — rarely,
-      unpredictably, but not never — the dam operators release a burst of water
-      without warning. The level doesn't drift up to the new height over an hour;
-      it jumps there in the space of the release. If you only ever modeled the
-      river with the "smooth drift" description, you would be shocked every time
-      a release happened and, worse, you would have priced any bet that depended
-      on the water level as if those releases could never occur.
-    </p>
+    Now add a dam upstream. Every so often it releases a burst of water without warning, and the level jumps. If you had only ever described the smooth drift, you would be shocked each time. Worse, you would have priced every bet on the water level as if a release could never happen.
+  </p>
     <p>
-      FX price around a scheduled data release is exactly this river. Between
-      releases, EUR/USD mostly diffuses — the ordinary tick-by-tick noise of a
-      liquid, continuously-traded market. At 8:30am ET on NFP Friday, the "dam"
-      opens: a number hits the wire, algos and humans reprice in an instant, and
-      the pair can gap through several pips of quoted spread and dozens of pips
-      of "normal" range before the next real two-sided market forms. Merton's
-      model is the formal acknowledgment that both of these regimes are real and
-      coexist in the same instrument — it doesn't replace the smooth-diffusion
-      story, it adds the flash-flood story on top of it.
-    </p>
+    FX around a scheduled release is this river. Most of the time EUR/USD just wiggles. At 8:30am ET on NFP Friday a number hits the wire, everyone reprices at once, and the pair can gap before buyers and sellers meet again. Merton's model keeps both stories: the smooth drift and the flash flood.
+  </p>
   </div>
 
   <div class="tl-chart interactive">
@@ -210,18 +176,8 @@
       <span><i style="background:var(--red)"></i>Jump-diffusion</span>
     </div>
     <div class="tl-chart-caption">
-      Both paths start at the same point and wiggle almost identically at first.
-      The blue path is what Black-Scholes assumes — continuous by construction,
-      so it can wiggle endlessly but never break, no matter how far you zoom in.
-      The red path shows what actually happens around a scheduled release like
-      NFP: a real discontinuity (the vertical step at the dashed line) that a
-      continuous-path model treats as effectively impossible — exactly the gap
-      jump-diffusion adds back in. Click "Trigger a jump" to resimulate: the
-      red path resets to track the blue one with no gap at all, then a new
-      jump — random location, random direction, random size — lands a moment
-      later, exactly the "when" and "how big" randomness \(\lambda\) and
-      \(Y_i\) describe above.
-    </div>
+    Both paths start together and wiggle almost identically. The blue path is what Black-Scholes assumes: it never breaks. The red path has a gap, the vertical step at the dashed line, like a release such as NFP. Click "Trigger a jump" and a new one lands at a random time, in a random direction, with a random size. Below, \(\lambda\) describes the "when" and \(Y_i\) the "how big".
+  </div>
   </div>
 
   <div class="tl-chart">
@@ -238,18 +194,8 @@
       <span><i style="background:var(--red)"></i>Jump-diffusion — peaked center + fat tails</span>
     </div>
     <div class="tl-chart-caption">
-      Mixing a low-probability jump component into ordinary daily diffusion
-      produces exactly this shape. The center is <strong>taller and
-      narrower</strong> than the normal curve, because most days have no jump
-      at all and cluster tighter around zero than a single flat-\(\sigma\)
-      model would predict. Out in both wings, the jump-diffusion curve sits
-      visibly <strong>above</strong> the normal curve — small bumps built from
-      the rare days a jump actually lands. High center, fat tails: that
-      combination is <strong>excess kurtosis</strong> (leptokurtosis)<!-- DESK:START -->, the
-      same signature this project's own skewness/excess-kurtosis primitives
-      already catch empirically in a real return
-      series without ever fitting \(\lambda, \mu_J, \sigma_J\)<!-- DESK:END -->.
-    </div>
+    The red curve's middle is <strong>taller and narrower</strong> than the normal curve, because most days have no jump and stay close to zero. Its tails sit <strong>above</strong> the normal curve, because of the rare days when a jump lands. A high middle with fat tails is called <strong>excess kurtosis</strong> (or leptokurtosis)<!-- DESK:START -->, which this project's skewness and excess-kurtosis measures already catch in real returns without fitting \(\lambda, \mu_J, \sigma_J\)<!-- DESK:END -->.
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 02</span></div>
@@ -279,60 +225,15 @@
     </div>
   </div>
   <p>
-    Recall the Black-Scholes world describes the underlying's price as geometric
-    Brownian motion — in words, "a constant drift plus continuous random noise,
-    both scaled by the current price level." Written as a stochastic differential
-    equation (an equation for how a random quantity changes over an
-    infinitesimally small instant of time \(dt\)):
+    The build-up above starts from the Black-Scholes world: a steady drift, \(\mu\,dt\), plus continuous noise, \(\sigma\,dW_t\), both scaled by the current price. Here \(dt\) is a tiny instant of time and \(dS_t/S_t\) is the percentage return over it.
   </p>
-  <div class="tl-math">
-    \[ \frac{dS_t}{S_t} = \mu\,dt + \sigma\,dW_t \]
-  </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>μdt</code><span>the ordinary continuous drift — a deterministic average direction</span></div>
-    <div class="tl-eq-chip c2"><code>σdW_t</code><span>continuous Brownian noise — smooth, never a break in the path</span></div>
-    <div class="tl-eq-chip c3"><code>dS_t/S_t</code><span>the instantaneous percentage return over \(dt\)</span></div>
-  </div>
-  <p>
-    Merton's move is to add one more term to the right-hand side — a jump term
-    \(dJ_t\) — that is zero almost all the time and occasionally, at random
-    moments, adds a sudden percentage jump to the return:
-  </p>
-  <div class="tl-math">
-    \[ \frac{dS_t}{S_{t^-}} = \mu\,dt + \sigma\,dW_t + dJ_t \]
-  </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>dJ_t</code><span>the jump term — zero almost always, a sudden jolt rarely</span></div>
-    <div class="tl-eq-chip c2"><code>λ</code><span>jump intensity — how often jumps arrive</span></div>
-    <div class="tl-eq-chip c3"><code>μ_J, σ_J</code><span>mean and spread of the lognormal jump size</span></div>
-    <div class="tl-eq-chip c4"><code>S_t⁻</code><span>the price just before a jump — returns measure off the pre-jump level</span></div>
-  </div>
-
-  <div class="tl-formula-parts">
-    <div class="tl-fp blue">
-      <div class="tl-fp-term">μdt + σdW_t</div>
-      <div class="tl-fp-name">Ordinary diffusion</div>
-      <div class="tl-fp-desc">The exact same continuous drift-plus-noise Black-Scholes already assumes — smooth, never a break</div>
-    </div>
-    <div class="tl-fp purple">
-      <div class="tl-fp-term">dJ_t</div>
-      <div class="tl-fp-name">The new jump term</div>
-      <div class="tl-fp-desc">Zero on almost every instant; a sudden multiplicative jolt on the rare instant a jump lands</div>
-    </div>
-    <div class="tl-fp amber">
-      <div class="tl-fp-term">λ, μ_J, σ_J</div>
-      <div class="tl-fp-name">What controls the jump</div>
-      <div class="tl-fp-desc">How often a jump arrives (λ), and its average size and variability once it does (μ_J, σ_J)</div>
-    </div>
-  </div>
 
   <p>
-    The only new object here is \(dJ_t\), and everything about the model's added
-    power lives in how that term is constructed. It is built from two separate
-    random ingredients stacked together: <strong>a process that decides
-    <em>when</em> jumps happen</strong>, and <strong>a distribution that decides
-    <em>how big</em> each jump is</strong> once it happens. Every symbol in the
-    full model, spelled out:
+    Merton adds one term, \(dJ_t\). It is zero almost all the time, and at rare random moments it adds a sudden percentage jump.
+  </p>
+
+  <p>
+    The jump term has two random parts: <strong>one decides <em>when</em> a jump happens</strong>, the other <strong>decides <em>how big</em> it is</strong>. Every symbol in the full model:
   </p>
   <div class="tl-symbols"><table>
     <tr><td>\(S_t\)</td><td>The underlying's price at time \(t\).</td></tr>
@@ -348,99 +249,35 @@
     <tr><td>\(dJ_t\)</td><td>The full jump term: \(dJ_t = \left(\prod_{i=N_{t^-}+1}^{N_t} (1+Y_i)\right) - 1\) in exact compound form, or more intuitively, "zero on almost every instant \(dt\), and equal to \(Y_i\) on the rare instant a jump numbered \(i\) actually occurs." This is what makes \(dJ_t\) a <strong>compound Poisson process</strong>: "compound" because each event carries its own random size (\(Y_i\)), not just a fixed unit increment like plain \(N_t\).</td></tr>
   </table></div>
   <p>
-    Put in one sentence: <em>the return over the next instant is the usual
-    Black-Scholes drift-plus-diffusion, plus — on the rare instants a Poisson
-    clock ticks — an extra multiplicative jolt of random size drawn from a
-    separate distribution.</em> Three independent sources of randomness are now
-    stacked together: <em>whether</em> a jump happens this instant (Poisson,
-    governed by \(\lambda\)), <em>how big</em> it is given that it happens
-    (lognormal, governed by \(\mu_J,\sigma_J\)), and the ordinary continuous
-    noise that's running the whole time regardless (\(\sigma\,dW_t\)).
+    So three independent sources of randomness are at work: <em>whether</em> a jump happens (a Poisson clock, set by \(\lambda\)), <em>how big</em> it is (lognormal, set by \(\mu_J\) and \(\sigma_J\)), and the ordinary noise that never stops (\(\sigma\,dW_t\)).
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>The jump term is a second, separate coin flip layered on top of the usual price wiggling. Most instants, nothing happens — it just contributes zero. But every so often, a "jump alarm" goes off (how often is λ), and when it does, the price jolts by some random amount (how big and which direction is μ_J and σ_J). It's not one process pretending to be two things — it's genuinely two independent sources of randomness added together.</p>
+    <p>
+    Every instant the price takes a tiny wobble. There is also an alarm that almost never rings. When it does, the price leaps, up or down, by a surprise amount. How often it rings is λ. How big the leap is comes from μ_J and σ_J.
+  </p>
   </div>
 
   <h3>Why this produces fat tails</h3>
   <p>
-    Under plain Black-Scholes, log-returns over any fixed interval are exactly
-    normally distributed — that is a direct consequence of GBM having only the
-    diffusion term. A normal distribution has thin tails: the probability of a
-    return many standard deviations from the mean is astronomically small and
-    shrinks off a cliff the further out you go.
+    Under plain Black-Scholes, log-returns over any fixed period follow a normal curve exactly. A normal curve has thin tails: moves many standard deviations from the average are almost impossible.
   </p>
   <p>
-    Add the jump term, and the return over a fixed interval is no longer a single
-    normal distribution. It is, informally, a <strong>mixture</strong>: with
-    probability roughly \((1-\lambda\,\Delta t)\) no jump occurred over an
-    interval of length \(\Delta t\) and the return is (approximately) the usual
-    normal diffusion outcome; with the remaining small probability
-    \(\lambda\,\Delta t\) one or more jumps occurred, and the return is the usual
-    normal diffusion outcome <em>plus</em> a jump drawn from a distribution with
-    its own, typically wider, spread. A mixture of "mostly a narrow normal" with
-    "occasionally a wider, shifted normal" is no longer normal at all — it has
-    extra mass out in the tails relative to a single normal with the same overall
-    variance. That extra tail mass is precisely what <strong>excess kurtosis</strong>
-    (a fatter-than-normal tail, also called leptokurtosis) measures: a kurtosis
-    number above the normal distribution's baseline of 3 (or, in "excess" form,
-    above 0). This is the direct mathematical reason jump-diffusion models
-    produce leptokurtic returns while pure GBM cannot, by construction, produce
-    anything but a normal one.
+    With jumps, the return is a <strong>mixture</strong>. Over a short time \(\Delta t\), the chance of no jump is roughly \((1-\lambda\,\Delta t)\), and the return is the usual normal one. With the small remaining chance, about \(\lambda\,\Delta t\), a jump is added on top. Mixing "mostly narrow" with "occasionally wide" does not give a normal curve. It puts more weight in the tails than a normal curve with the same variance. <strong>Excess kurtosis</strong> measures this: kurtosis above the normal curve's 3, or above 0 in "excess" form.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Imagine most days are calm and cluster tightly around "nothing much happened" — that makes the middle of the distribution taller and narrower than a plain bell curve. But every once in a while a jump day throws a return way out past where a normal bell curve would ever expect one — that's what puffs up the tails. Tall skinny middle plus fat tails is the signature of "usually calm, occasionally violent," which is exactly what real markets look like and a plain bell curve can't describe.</p>
-  </div>
 
   <h3>Why this produces the volatility smile</h3>
   <p>
-    In a pure Black-Scholes world, there is exactly one \(\sigma\) for a given
-    underlying and expiry, and it is supposed to price every strike consistently
-    — plug the same \(\sigma\) into the formula for a deep out-of-the-money put,
-    an at-the-money call, and a deep out-of-the-money call, and each gets a
-    theoretically consistent price. If you instead observe real option market
-    prices and back out the \(\sigma\) that would have produced each one (the
-    "implied volatility"), you do not get a flat line across strikes — you get a
-    curve, usually higher at the wings than at the money, called the
-    <strong>volatility smile</strong> (or, when asymmetric, the volatility
-    <strong>skew</strong>).
+    In a Black-Scholes world one \(\sigma\) prices every strike. In real markets it does not. Take each option's market price and work out the \(\sigma\) that would give that price. This is its implied volatility. Plot it across strikes and you usually see a curve, higher at the far ends (the wings) than in the middle. That is the <strong>volatility smile</strong>, or <strong>skew</strong> when it is lopsided.
   </p>
   <p>
-    Jump risk is one of the two classical explanations for why (the other being
-    stochastic volatility, a different repair to Black-Scholes not covered in
-    this lesson). Deep out-of-the-money options are exactly the payoffs that
-    only pay off if a <em>large, sudden</em> move happens before expiry — the
-    kind of move a pure diffusion process considers almost impossible over
-    typical horizons, but that jump risk explicitly assigns real probability to.
-    If the true underlying process has jump risk and you price it with plain
-    Black-Scholes at one flat \(\sigma\), you will systematically
-    <strong>underprice</strong> those far-out-of-the-money strikes relative to a
-    market that correctly prices in the chance of a jump — because the flat-sigma
-    model has no jump channel at all, only ordinary diffusion stretched thin. The
-    market corrects for this by demanding a higher implied volatility at the
-    wings to make the flat-sigma formula spit out the "correct," jump-aware
-    price. The smile is, in this reading, the options market's fingerprint of a
-    jump-diffusion (or similar fat-tailed) reality being forced through a
-    Black-Scholes-shaped pricing formula.
+    Jump risk is one of the two classical explanations. (The other is stochastic volatility, not covered here.) An option far out of the money pays only if there is a <em>large</em> move before expiry. A smooth path makes that almost impossible, so a flat \(\sigma\) <strong>underprices</strong> it compared with a market that allows for jumps. To get the higher market price out of the Black-Scholes formula, you must feed it a higher volatility at the wings. On this view, the smile is jump risk being pushed through a formula that has no jumps in it.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Far-out-of-the-money options are basically bets on a genuine surprise — the kind of move that only a jump, not ordinary wiggling, can produce. Plain Black-Scholes doesn't believe surprises like that can really happen, so it prices those bets too cheap. The market knows better and charges more for them anyway — and the only way to force the flat-Black-Scholes formula to spit out that higher, more honest price is to feed it an inflated volatility number. That inflation, visible as a "smile" when you plot it across strikes, is really the market quietly pricing in jump risk the formula itself doesn't know about.</p>
-  </div>
 
   <h3>The pricing formula, conceptually</h3>
   <p>
-    Merton's key result (not derived in full here — this is a conceptual
-    summary, and the original derivation relies on the diversifiability
-    assumption discussed in the pitfalls below) is that, when jump sizes are
-    lognormal and jump risk is idiosyncratic, the fair option price is a
-    <strong>Poisson-weighted mixture of ordinary Black-Scholes prices</strong>,
-    one for each possible number of jumps \(n = 0, 1, 2, \dots\) between now and
-    expiry, each computed at its own adjusted volatility:
+    Merton showed that, when jump sizes are lognormal and jump risk can be diversified away, the fair price is a <strong>weighted average of ordinary Black-Scholes prices</strong>. There is one price for each possible number of jumps, \(n = 0, 1, 2, \dots\), before expiry:
   </p>
   <div class="tl-math">
     \[ C_{\text{Merton}} = \sum_{n=0}^{\infty} \frac{e^{-\lambda' T}(\lambda' T)^n}{n!} \; C_{\text{BS}}\!\left(S, K, T, r_n, \sigma_n\right), \quad \sigma_n^2 = \sigma^2 + \frac{n\sigma_J^2}{T}, \quad r_n = r - \lambda k + \frac{n\ln(1+k)}{T} \]
@@ -452,84 +289,25 @@
     <div class="tl-eq-chip c4"><code>Σ over n</code><span>a probability-weighted average across every possible jump count</span></div>
   </div>
   <p>
-    Reading this without grinding through the derivation: the term
-    \(\frac{e^{-\lambda' T}(\lambda' T)^n}{n!}\) is just the ordinary Poisson
-    probability of exactly \(n\) jumps occurring over the option's remaining life
-    \(T\) (\(\lambda' = \lambda(1+k)\), with \(k = e^{\mu_J+\sigma_J^2/2}-1\) the
-    mean percentage jump — a detail of Merton's original derivation, as
-    presented in Hull, not something to re-derive here; no jump-risk premium
-    enters, because Merton assumes jump risk is diversifiable).
-    For each possible jump count \(n\), \(C_{\text{BS}}(\cdot,\sigma_n)\) is just
-    the plain, familiar Black-Scholes call price, but computed at a volatility
-    \(\sigma_n\) that has been bumped up to also account for the extra variance
-    those \(n\) jumps would have contributed (and at a rate \(r_n\) that keeps
-    the drift consistent with \(n\) jumps having occurred). The Merton price is the
-    <em>probability-weighted average</em> of "what would Black-Scholes say if
-    exactly \(n\) jumps happen" over every possible \(n\), weighted by how likely
-    that many jumps actually is. The practical takeaway, without the algebra: a
-    jump-diffusion price is <em>always at least as expensive</em> as the
-    zero-jump Black-Scholes price for the same \(\sigma\), because it is
-    explicitly paying for extra scenarios (jump paths) that the flat model
-    ignores entirely — and that extra payment is concentrated exactly where those
-    scenarios matter most: far out-of-the-money strikes, which is the smile
-    again from a different angle.
+    The fraction is the Poisson probability of exactly \(n\) jumps in the option's life \(T\). \(C_{\text{BS}}\) is the ordinary call price for spot \(S\) and strike \(K\), using a volatility \(\sigma_n\) raised to allow for \(n\) jumps and an interest rate \(r_n\) adjusted from \(r\) to match. So it asks "what would this option be worth if exactly \(n\) jumps happened?" for each \(n\), then averages the answers by how likely each is. The result is <em>never cheaper</em> than the no-jump Black-Scholes price at the same \(\sigma\), because it also pays for the jump scenarios. The extra matters most for far out-of-the-money strikes: the smile again.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Instead of one price, imagine averaging together a whole set of "what if" prices: what would this option be worth if zero jumps happen, what if exactly one jump happens, what if two happen, and so on — each "what if" weighted by how likely that many jumps actually is. Add them all up and you get the Merton price. Because it's honestly paying for jump scenarios that plain Black-Scholes pretends can't happen, it always comes out at least as expensive.</p>
-  </div>
 
   <div class="tl-box example">
     <div class="tl-icon-badge purple">🧮</div>
     <div class="tl-box-label">Worked example</div>
     <h3>NFP Friday versus an average Tuesday</h3>
     <p>
-      Consider two ways of thinking about the same pair, say GBP/USD, and how
-      \(\lambda\) — the jump intensity — should differ between them if you tried
-      to fit a jump-diffusion model honestly rather than assume one constant
-      \(\lambda\) all month.
-    </p>
+    Take one pair, say GBP/USD. How should the jump intensity \(\lambda\) differ between an ordinary day and a payrolls day?
+  </p>
     <p>
-      <strong>An average Tuesday with no major scheduled release.</strong> Price
-      moves are dominated by ordinary order flow, position adjustment, and
-      cross-market spillover — the diffusion term. Genuinely discontinuous
-      moves (a real gap through the spread with no intervening trades) are rare
-      enough that a jump-diffusion fit on this kind of day alone would want a
-      \(\lambda\) close to zero: jumps essentially don't happen, and the
-      diffusion-only Black-Scholes assumption is a reasonably honest description
-      of the day.
-    </p>
+    <strong>An average Tuesday with no major release.</strong> Prices move on ordinary order flow. True gaps are so rare that a model fitted to this day alone would want \(\lambda\) close to zero. Plain Black-Scholes describes the day reasonably well.
+  </p>
     <p>
-      <strong>The two-minute window around 8:30am ET on NFP Friday.</strong> The
-      calendar makes the timing of the news itself certain — everyone knows
-      <em>when</em> the number lands, down to the second — but the number's
-      value, and therefore the market's reaction, is genuinely unknown until it
-      prints. In the handful of seconds after release, a very large share of the
-      day's total realized variance can be concentrated into that one window,
-      often accompanied by a real, tradeable-liquidity-gap in price rather than a
-      smooth series of small ticks. A jump-diffusion model that is honest about
-      this reality would not treat \(\lambda\) as a single constant for the
-      whole day; it would want \(\lambda\) to spike sharply for the few minutes
-      around the release and sit near zero the rest of the time — an intensity
-      that is itself a (deterministic, calendar-driven) function of time rather
-      than a flat constant, a time-inhomogeneous (non-homogeneous Poisson)
-      extension of the base model.
-    </p>
+    <strong>The two minutes around 8:30am ET on NFP Friday.</strong> Everyone knows <em>when</em> the number lands, but nobody knows what it is. A very large share of the day's movement can happen in the seconds after it, often as a gap. An honest model would let \(\lambda\) spike for those few minutes and stay near zero otherwise. That extension, where \(\lambda\) changes with time, is called a non-homogeneous Poisson process.
+  </p>
     <p>
-      This is exactly the intuition behind why option desks price
-      <strong>"event vol"</strong> differently from ordinary daily vol, and why
-      a one-week option that happens to straddle an NFP print trades at a
-      noticeably higher implied volatility than a one-week option over a quiet
-      week with no scheduled releases — the market is pricing in the elevated
-      \(\lambda\) concentrated in that specific two-minute window, not smearing
-      the same expected jump risk evenly across all seven days. "Vol crush"
-      after the print — implied volatility dropping sharply right after the
-      release — is the mirror image: once the jump has either happened or the
-      window has passed without one, the near-term event risk is resolved, and
-      \(\lambda\) for the option's remaining life drops back toward its quiet,
-      no-event baseline, so the option is repriced accordingly cheaper.
-    </p>
+    Option desks do the same when they price <strong>"event vol"</strong>. A one-week option that covers an NFP print has a noticeably higher implied volatility than one over a quiet week. The extra risk belongs to that short window, not to all seven days. After the print the event risk is gone, \(\lambda\) for the rest of the option's life drops back, and implied volatility falls sharply. That fall is called "vol crush".
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 03</span></div>
@@ -539,26 +317,14 @@
     <div class="tl-story-label">It actually happened</div>
     <h3>Three calm years, then one jump no diffusion could produce</h3>
     <p>
-      In September 2011, with money pouring into the Swiss franc as a safe haven during the euro-area debt crisis,
-      the Swiss National Bank (SNB) set a <strong>minimum exchange rate of 1.20 francs per euro</strong> and said it
-      would buy foreign currency in unlimited quantities to defend it. The floor held for more than three years.
-      EUR/CHF sat just above 1.20, its day-to-day volatility shrank to almost nothing, and many traders came to treat
-      the floor as close to a guarantee, running leveraged long EUR/CHF positions with stop-losses just under 1.20. The SNB had said from the start that it would enforce the
-      floor with the utmost determination.
-    </p>
+    In September 2011, during the euro-area debt crisis, money was pouring into the Swiss franc as a safe haven. The Swiss National Bank (SNB) set a <strong>minimum exchange rate of 1.20 francs per euro</strong>, and said it would defend it with the utmost determination and buy unlimited foreign currency. The floor held for more than three years. EUR/CHF sat just above 1.20 and hardly moved. Many traders came to treat the floor as close to a guarantee, and ran leveraged long positions with stop-losses just under it.
+  </p>
     <p>
-      On the morning of Thursday <strong>15 January 2015</strong>, the SNB announced it was discontinuing the floor,
-      and at the same time cut its deposit rate to −0.75%. Within minutes EUR/CHF fell from 1.20 to below 0.90, before
-      recovering to around parity by the end of the day. Very little traded on the way down. Quotes vanished, and
-      stop-loss orders placed just under 1.20 were filled far below their levels, because there was no price in
-      between to fill them at.
-    </p>
+    On the morning of Thursday <strong>15 January 2015</strong> the SNB dropped the floor and cut its deposit rate to −0.75%. Within minutes EUR/CHF fell from 1.20 to below 0.90, then recovered to around parity by the end of the day. Very little traded on the way down. Stop-losses just under 1.20 were filled far below, because there was no price in between.
+  </p>
     <p style="margin-bottom:0">
-      The losses landed on whoever was positioned for the floor. Many retail clients lost more than their account
-      balance, leaving brokers to absorb the negative balances. FXCM, a large US retail FX broker, needed an emergency
-      $300 million loan to keep operating, and Alpari UK went into insolvency. Some hedge funds took heavy losses, and
-      at least one closed.
-    </p>
+    Many retail clients lost more than their account balance, and their brokers had to absorb the difference. FXCM, a large US retail broker, needed an emergency $300 million loan to keep operating. Alpari UK went into insolvency. Some hedge funds took heavy losses, and at least one closed.
+  </p>
   </div>
 
   <p>The causal chain, link by link. The starred link is this lesson's concept.</p>
@@ -575,20 +341,12 @@
   </div>
 
   <p>
-    Read through this lesson's notation, the floor years had a tiny diffusion \(\sigma\) because the SNB was
-    suppressing it. Nearly all the risk sat in \(\lambda\) and \(\mu_J\): a rare jump of enormous size in a
-    direction everyone could name. A jump-diffusion fitted to the 2012–2014 path alone would estimate both near zero,
-    because no jump happened in the sample (the identifiability pitfall below). On a pegged or floored rate,
-    unusually calm volatility is evidence <em>of</em> jump risk, not evidence against it.
+    In this lesson's terms, \(\sigma\) was tiny because the SNB was holding it down. Nearly all the risk was in \(\lambda\) and \(\mu_J\): a rare, enormous jump in a direction everyone could name. A model fitted to 2012–2014 alone would have put both near zero, because no jump had happened yet. On a pegged or floored rate, unusual calm is a sign <em>of</em> jump risk, not a sign of safety.
   </p>
 
   <h3>Where the textbook version breaks</h3>
   <p>
-    Even Merton's model assumes jumps arrive at a constant intensity \(\lambda\), independent of everything else,
-    with a lognormal size, and that jump risk is idiosyncratic enough to diversify away. Here \(\lambda\) was a
-    policy decision, the jump size was set by wherever liquidity reappeared, and the loss hit everyone positioned for
-    the floor at once. The stop-loss orders assumed something stronger still: a continuous path, which is the
-    Black-Scholes assumption this lesson exists to drop.
+    Merton's model would have struggled too. It assumes jumps arrive at a constant rate \(\lambda\), independent of everything else, with a lognormal size, and that the risk can be diversified away. Here \(\lambda\) was a policy decision, the size depended on where buyers reappeared, and everyone relying on the floor was hit at once. The stop-losses assumed even more: a path with no gaps.
   </p>
 
   <!-- DESK:START -->
@@ -602,11 +360,6 @@
   <!-- DESK:END -->
   <!-- DESK:START --><div class="tl-desktool">🛠 On the desk: <a href="../../jump-diffusion.html">Jump vs Diffusion</a> splits today's session-so-far move into its jump and diffusion parts, the decomposition this lesson's jump term describes.</div><!-- DESK:END -->
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>For three years a big bank promised one euro would always cost at least 1.20 francs, so the price hardly wiggled. People thought that meant it was safe. Then one morning the bank stopped promising, and the price fell off a cliff in minutes. The quiet years weren't proof of safety. They were what it looks like when someone is holding a door shut.</p>
-  </div>
-
   <!-- WB:jump:START -->
   <div class="wb" id="wb-jump" data-title="A smooth wander, then a jump">
     <script type="application/json">{"w":600,"h":910,"intro":"Merton's model in pictures: a price that wanders smoothly, then suddenly tears, and what that tear does to tails and option prices. Press play, or step through.","steps":[{"cap":"Merton's model stacks two kinds of randomness. A coin flipped every instant: the tiny, smooth wiggle σ·dW that Black-Scholes already has. And a lightning bolt that almost never strikes: the jump term dJ.","do":[{"icon":"coin","name":"coin","x":40,"y":4,"s":0.66,"tone":"blue","label":"σ·dW: wiggle","sym":"±","lsize":17},{"icon":"bolt","name":"bolt","x":186,"y":4,"s":0.66,"tone":"red","label":"dJ: rare jolt","lsize":17}]},{"cap":"First, diffusion alone, over an hour around a data release. The price wanders, but it never skips a level: zoom in as far as you like and the line never breaks. That is the only kind of path Black-Scholes allows.","do":[{"chart":"a","x":10,"y":130,"w":580,"h":240,"title":"Price, pips from 8:00 (illustrative)","xd":[0,60],"yd":[-40,140],"yt":[[0,"0"],[50,"+50"],[100,"+100"]],"xt":[[0,"8:00"],[30,"8:30"],[60,"9:00"]],"pl":56,"pr":26},{"series":"pa","chart":"a","pts":[[0,0.0],[1,-0.8],[2,0.8],[3,0.1],[4,-0.9],[5,-3.9],[6,-4.6],[7,-1.0],[8,0.3],[9,3.7],[10,4.5],[11,5.7],[12,6.3],[13,1.0],[14,3.7],[15,5.3],[16,6.9],[17,1.5],[18,-4.1],[19,-6.9],[20,-8.4],[21,-7.4],[22,-7.6],[23,-5.9],[24,-8.0],[25,-7.0],[26,-5.7],[27,-7.8],[28,-2.3],[29,-0.5],[30,3.3],[31,1.3],[32,-1.1],[33,-2.2],[34,-2.5],[35,-0.5],[36,0.3],[37,-1.1],[38,-4.2],[39,-5.9],[40,-1.9],[41,-4.5],[42,-3.7],[43,-2.4],[44,-7.2],[45,-7.0],[46,-2.8],[47,-9.3],[48,-10.3],[49,-10.6],[50,-13.2],[51,-11.7],[52,-11.9],[53,-16.5],[54,-13.9],[55,-11.7],[56,-8.7],[57,-4.1],[58,-3.0],[59,-2.6],[60,-6.7]],"tone":"blue","ms":1600,"label":"pure diffusion","lat":[60,-6.7],"ldx":-4,"ldy":20,"lanchor":"end"}]},{"cap":"Now 8:30am ET on NFP Friday. The number hits the wire and the price gaps: here 100 pips (the lesson says 50, 100, even 200+) in seconds, with nothing trading in between. Same path before, a tear at the release, then ordinary wiggling again.","do":[{"series":"rel","chart":"a","pts":[[30,-40],[30,140]],"tone":null,"dash":true,"ms":500},{"note":"rell","chart":"a","at":[30,128],"text":"NFP 8:30 ET","tone":null,"size":17,"anchor":"end","dx":-8,"dy":0},{"series":"ja","chart":"a","pts":[[0,0.0],[1,-0.8],[2,0.8],[3,0.1],[4,-0.9],[5,-3.9],[6,-4.6],[7,-1.0],[8,0.3],[9,3.7],[10,4.5],[11,5.7],[12,6.3],[13,1.0],[14,3.7],[15,5.3],[16,6.9],[17,1.5],[18,-4.1],[19,-6.9],[20,-8.4],[21,-7.4],[22,-7.6],[23,-5.9],[24,-8.0],[25,-7.0],[26,-5.7],[27,-7.8],[28,-2.3],[29,-0.5],[30,3.3],[30,103.3]],"tone":"red","ms":1100},{"series":"jb","chart":"a","pts":[[30,103.3],[31,101.3],[32,98.9],[33,97.8],[34,97.5],[35,99.5],[36,100.3],[37,98.9],[38,95.8],[39,94.1],[40,98.1],[41,95.5],[42,96.3],[43,97.6],[44,92.8],[45,93.0],[46,97.2],[47,90.7],[48,89.7],[49,89.4],[50,86.8],[51,88.3],[52,88.1],[53,83.5],[54,86.1],[55,88.3],[56,91.3],[57,95.9],[58,97.0],[59,97.4],[60,93.3]],"tone":"red","ms":900},{"note":"gapl","chart":"a","at":[30,53.3],"text":"← no trades\nin the gap","tone":"red","size":17,"anchor":"start","dx":14,"dy":0},{"pulse":"bolt"}]},{"cap":"Three new dials control the bolt. λ, the jump intensity: how often it strikes (say 0.05 jumps per trading day). μ_J and σ_J: how big each jump is on average, which way, and how much the size varies from one jump to the next.","do":[{"icon":"clock","name":"clock","x":330,"y":4,"s":0.62,"tone":"amber","label":"λ: how often","lsize":17},{"icon":"dice","name":"dice","x":470,"y":4,"s":0.62,"tone":"purple","label":"μ_J, σ_J: how big","lsize":17}]},{"cap":"The \"when\" is a Poisson clock. With λ = 2 jumps a year, over half a year you expect λT = 1 jump, and the chance of at least one is 1 − e^−1 = 63.2%. Turn λ down to zero and Merton collapses back to plain Black-Scholes.","do":[{"box":"pois","x":10,"y":384,"w":285,"h":70,"text":"λT = 2 × 0.5 = 1 jump","tone":"amber","sub":"P(≥1 jump) = 63.2%","size":19}]},{"cap":"What jumps do to returns. Most days have no jump, so they cluster tighter around zero than one flat-σ bell curve would say: a taller, narrower middle (red). Both curves here have the same overall variance.","do":[{"chart":"b","x":10,"y":468,"w":285,"h":214,"title":"Daily returns (illustrative)","xd":[-4.5,4.5],"yd":[0,0.56],"yt":[],"xt":[[0,"0"],[-3,"−3σ"],[3,"+3σ"]],"pl":16,"pr":10},{"series":"bn","chart":"b","pts":[[-4.5,0.0],[-4.35,0.0],[-4.2,0.0001],[-4.05,0.0001],[-3.9,0.0002],[-3.75,0.0004],[-3.6,0.0006],[-3.45,0.001],[-3.3,0.0017],[-3.15,0.0028],[-3.0,0.0044],[-2.85,0.0069],[-2.7,0.0104],[-2.55,0.0154],[-2.4,0.0224],[-2.25,0.0317],[-2.1,0.044],[-1.95,0.0596],[-1.8,0.079],[-1.65,0.1023],[-1.5,0.1295],[-1.35,0.1604],[-1.2,0.1942],[-1.05,0.2299],[-0.9,0.2661],[-0.75,0.3011],[-0.6,0.3332],[-0.45,0.3605],[-0.3,0.3814],[-0.15,0.3945],[0.0,0.3989],[0.15,0.3945],[0.3,0.3814],[0.45,0.3605],[0.6,0.3332],[0.75,0.3011],[0.9,0.2661],[1.05,0.2299],[1.2,0.1942],[1.35,0.1604],[1.5,0.1295],[1.65,0.1023],[1.8,0.079],[1.95,0.0596],[2.1,0.044],[2.25,0.0317],[2.4,0.0224],[2.55,0.0154],[2.7,0.0104],[2.85,0.0069],[3.0,0.0044],[3.15,0.0028],[3.3,0.0017],[3.45,0.001],[3.6,0.0006],[3.75,0.0004],[3.9,0.0002],[4.05,0.0001],[4.2,0.0001],[4.35,0.0],[4.5,0.0]],"tone":"blue","ms":1000,"label":"normal","lat":[-1.6,0.11],"ldx":-4,"ldy":-14,"lanchor":"end"},{"series":"bm","chart":"b","pts":[[-4.5,0.0016],[-4.35,0.0019],[-4.2,0.0022],[-4.05,0.0026],[-3.9,0.003],[-3.75,0.0035],[-3.6,0.004],[-3.45,0.0046],[-3.3,0.0052],[-3.15,0.006],[-3.0,0.007],[-2.85,0.0082],[-2.7,0.0099],[-2.55,0.0122],[-2.4,0.0156],[-2.25,0.0205],[-2.1,0.0276],[-1.95,0.0378],[-1.8,0.052],[-1.65,0.0713],[-1.5,0.0964],[-1.35,0.128],[-1.2,0.166],[-1.05,0.2097],[-0.9,0.2576],[-0.75,0.307],[-0.6,0.3548],[-0.45,0.3972],[-0.3,0.4308],[-0.15,0.4523],[0.0,0.4597],[0.15,0.4523],[0.3,0.4308],[0.45,0.3972],[0.6,0.3548],[0.75,0.307],[0.9,0.2576],[1.05,0.2097],[1.2,0.166],[1.35,0.128],[1.5,0.0964],[1.65,0.0713],[1.8,0.052],[1.95,0.0378],[2.1,0.0276],[2.25,0.0205],[2.4,0.0156],[2.55,0.0122],[2.7,0.0099],[2.85,0.0082],[3.0,0.007],[3.15,0.006],[3.3,0.0052],[3.45,0.0046],[3.6,0.004],[3.75,0.0035],[3.9,0.003],[4.05,0.0026],[4.2,0.0022],[4.35,0.0019],[4.5,0.0016]],"tone":"red","ms":1000,"label":"with jumps","lat":[0.5,0.42],"ldx":8,"ldy":-8,"lanchor":"start"}]},{"cap":"Out in the wings, zoomed in: the rare jump days pile up mass where the normal curve has almost none. Tall middle plus fat tails is excess kurtosis, not just a wider bell.","do":[{"chart":"bt","x":305,"y":468,"w":285,"h":214,"title":"Right tail, zoomed","xd":[2.6,5.1],"yd":[0,0.02],"yt":[],"xt":[[3,"3σ"],[4,"4σ"],[5,"5σ"]],"pl":16,"pr":14},{"gap":"tg","chart":"bt","top":[[3.0,0.00699],[3.1,0.00633],[3.2,0.00575],[3.3,0.00524],[3.4,0.00478],[3.5,0.00436],[3.6,0.00397],[3.7,0.00362],[3.8,0.00329],[3.9,0.00298],[4.0,0.0027],[4.1,0.00244],[4.2,0.0022],[4.3,0.00198],[4.4,0.00177],[4.5,0.00159],[4.6,0.00142],[4.7,0.00126],[4.8,0.00112],[4.9,0.00099],[5.0,0.00088]],"bot":[[3.0,0.00443],[3.1,0.00327],[3.2,0.00238],[3.3,0.00172],[3.4,0.00123],[3.5,0.00087],[3.6,0.00061],[3.7,0.00042],[3.8,0.00029],[3.9,0.0002],[4.0,0.00013],[4.1,9e-05],[4.2,6e-05],[4.3,4e-05],[4.4,2e-05],[4.5,2e-05],[4.6,1e-05],[4.7,1e-05],[4.8,0.0],[4.9,0.0],[5.0,0.0]],"tone":"red","op":0.25},{"series":"btn","chart":"bt","pts":[[2.6,0.01358],[2.7,0.01042],[2.8,0.00792],[2.9,0.00595],[3.0,0.00443],[3.1,0.00327],[3.2,0.00238],[3.3,0.00172],[3.4,0.00123],[3.5,0.00087],[3.6,0.00061],[3.7,0.00042],[3.8,0.00029],[3.9,0.0002],[4.0,0.00013],[4.1,9e-05],[4.2,6e-05],[4.3,4e-05],[4.4,2e-05],[4.5,2e-05],[4.6,1e-05],[4.7,1e-05],[4.8,0.0],[4.9,0.0],[5.0,0.0]],"tone":"blue","ms":900,"label":"normal","lat":[2.8,0.0125],"ldx":10,"ldy":0,"lanchor":"start"},{"series":"btm","chart":"bt","pts":[[2.6,0.01133],[2.7,0.00988],[2.8,0.00872],[2.9,0.00777],[3.0,0.00699],[3.1,0.00633],[3.2,0.00575],[3.3,0.00524],[3.4,0.00478],[3.5,0.00436],[3.6,0.00397],[3.7,0.00362],[3.8,0.00329],[3.9,0.00298],[4.0,0.0027],[4.1,0.00244],[4.2,0.0022],[4.3,0.00198],[4.4,0.00177],[4.5,0.00159],[4.6,0.00142],[4.7,0.00126],[4.8,0.00112],[4.9,0.00099],[5.0,0.00088]],"tone":"red","ms":900,"label":"fat tail","lat":[4.2,0.0035],"ldx":6,"ldy":-16,"lanchor":"start"}]},{"cap":"Now price options. Plain Black-Scholes uses one flat σ for every strike. But a deep out-of-the-money option is a bet on a surprise, the very move only a jump makes likely. Flat σ prices those bets too cheap.","do":[{"chart":"c","x":10,"y":696,"w":285,"h":206,"title":"Implied vol (illustrative)","xd":[-1.1,1.1],"yd":[0,1],"yt":[],"xt":[[-0.9,"OTM put"],[0,"ATM"],[0.9,"OTM call"]],"pl":16,"pr":10},{"series":"flat","chart":"c","pts":[[-1,0.42],[1,0.42]],"tone":"blue","dash":true,"ms":600,"label":"one flat σ","lat":[0,0.42],"ldy":20}]},{"cap":"The market charges for the jump anyway: back out the σ each traded price implies and the line bends up at the wings, the volatility smile. Merton's own price does it openly: a Poisson-weighted average of Black-Scholes prices for 0, 1, 2… jumps, so never cheaper than the no-jump price.","do":[{"series":"sm","chart":"c","pts":[[-1.0,0.84],[-0.9,0.76],[-0.8,0.689],[-0.7,0.626],[-0.6,0.571],[-0.5,0.525],[-0.4,0.487],[-0.3,0.458],[-0.2,0.437],[-0.1,0.424],[0.0,0.42],[0.1,0.424],[0.2,0.437],[0.3,0.458],[0.4,0.487],[0.5,0.525],[0.6,0.571],[0.7,0.626],[0.8,0.689],[0.9,0.76],[1.0,0.84]],"tone":"red","ms":1100,"label":"market smile","lat":[0.62,0.62],"ldx":-10,"ldy":-8,"lanchor":"end"},{"box":"mert","x":305,"y":384,"w":285,"h":70,"text":"C = Σ P(n jumps) × C_BS(σ_n)","tone":"purple","sub":"≥ the no-jump price","size":18},{"pulse":"bolt"}]},{"cap":"Jump risk is not spread evenly. λ spikes for the few minutes around a known release and sits near zero on a quiet stretch. So a one-week option that straddles NFP trades at a higher implied vol, and after the print it drops: vol crush.","do":[{"chart":"d","x":305,"y":696,"w":285,"h":206,"title":"λ through NFP morning","xd":[7,10.5],"yd":[0,1.08],"yt":[],"xt":[[7,"7am"],[8.5,"8:30"],[10,"10am"]],"pl":16,"pr":14},{"series":"lam","chart":"d","pts":[[7,0.05],[8,0.05],[8.4,0.06],[8.5,0.92],[8.6,0.06],[9,0.05],[10.5,0.05]],"tone":"amber","ms":1200},{"note":"ev","chart":"d","at":[8.6,0.84],"text":"event vol","tone":"amber","size":17,"anchor":"start","dx":8,"dy":0},{"note":"cr","chart":"d","at":[9.7,0.42],"text":"then\nvol crush","tone":"blue","size":17,"anchor":"middle","dx":0,"dy":0}]},{"cap":"The biggest jump of all. From September 2011 the Swiss National Bank held EUR/CHF above a 1.20 floor. For three years it sat just above 1.20 and its volatility shrank to almost nothing.","do":[{"hide":"pa"},{"hide":"ja"},{"hide":"jb"},{"hide":"rel"},{"hide":"rell"},{"hide":"gapl"},{"hide":"a"},{"chart":"e","x":10,"y":130,"w":580,"h":240,"title":"EUR/CHF, francs per euro (approx. shape)","xd":[2011.5,2015.4],"yd":[0.8,1.3],"yt":[[0.9,"0.90"],[1.0,"1.00"],[1.2,"1.20"]],"xt":[[2012,"2012"],[2013,"2013"],[2014,"2014"],[2015,"2015"]],"pl":56,"pr":14},{"series":"fl","chart":"e","pts":[[2011.5,1.2],[2015.4,1.2]],"tone":null,"dash":true,"ms":500},{"series":"eu","chart":"e","pts":[[2011.7,1.206],[2011.79,1.22],[2011.88,1.216],[2011.97,1.217],[2012.06,1.208],[2012.15,1.208],[2012.24,1.228],[2012.33,1.207],[2012.42,1.206],[2012.51,1.214],[2012.6,1.219],[2012.69,1.205],[2012.78,1.212],[2012.87,1.217],[2012.96,1.209],[2013.05,1.21],[2013.14,1.221],[2013.23,1.223],[2013.32,1.225],[2013.41,1.208],[2013.5,1.207],[2013.59,1.209],[2013.68,1.206],[2013.77,1.221],[2013.86,1.206],[2013.95,1.208],[2014.04,1.214],[2014.13,1.215],[2014.22,1.21],[2014.31,1.229],[2014.4,1.211],[2014.49,1.231],[2014.58,1.222],[2014.67,1.218],[2014.76,1.231],[2014.85,1.215],[2014.94,1.209],[2015.03,1.209],[2015.03,1.201]],"tone":"blue","ms":1600},{"note":"fll","chart":"e","at":[2012.2,1.2],"text":"SNB floor 1.20","tone":null,"size":17,"anchor":"middle","dx":0,"dy":18},{"chip":"stop","x":340.61538461536634,"y":228.79999999999998,"text":"stops just under 1.20","tone":"amber"}]},{"cap":"15 January 2015: the SNB dropped the floor without warning and cut its deposit rate to −0.75%. Within minutes EUR/CHF fell below 0.90, with almost nothing trading in between; it ended the day near parity. Stops under 1.20 were filled far below.","do":[{"series":"ej","chart":"e","pts":[[2015.03,1.201],[2015.04,0.87],[2015.06,1.0]],"tone":"red","ms":900},{"dot":"lo","chart":"e","at":[2015.04,0.87],"text":"below 0.90\nin minutes","tone":"red","dx":-12,"dy":-6,"anchor":"end"},{"dot":"par","chart":"e","at":[2015.06,1.0],"text":"≈ parity","tone":"red","dx":-12,"dy":-4,"anchor":"end"},{"move":"stop","x":222.9230769230792,"y":308.0,"ms":1300},{"pulse":"bolt"}]},{"cap":"The lesson: those calm years were not low risk. Tiny σ, with nearly all the risk sitting in λ and μ_J. A model fitted to 2012–2014 alone would have put both near zero. On a floored or pegged rate, calm is evidence of jump risk.","do":[{"note":"end","x":300,"y":116,"text":"calm on a floor = hidden jump risk","size":21,"anchor":"middle","tone":"green"},{"pulse":"clock"},{"pulse":"dice"}]}]}</script>
@@ -616,65 +369,38 @@
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-    Full closed-form Merton jump-diffusion pricing shows up less often in modern
-    practice than the underlying idea it stands for. In production option
-    desks, the two much more common tools that carry the same insight forward
-    are: (1) <strong>local/stochastic volatility models</strong> and
-    <strong>Lévy-process models</strong> (of which Merton's is one of the earliest and
-    simplest examples — a jump-diffusion process is a specific member of the
-    broader family of Lévy processes, which allow both continuous and jump
-    components) that are calibrated directly to the observed volatility
-    smile/skew rather than assumed from theory, and (2) simply
-    <strong>quoting and trading implied volatility itself</strong> as the
-    primary object — desks routinely mark separate implied vols for the days
-    surrounding known releases ("event vol") distinct from the base term
-    structure, which is a purely empirical, model-light way of respecting the
-    same jump-risk reality without ever fitting \(\lambda, \mu_J, \sigma_J\)
-    explicitly.
+    Few desks price options with Merton's full formula today, but the idea is everywhere. Production desks mostly use models fitted to the observed smile, or simply trade implied volatility itself and mark event days separately.
   </p>
 
   <div class="tl-icard-grid">
     <div class="tl-icard">
       <div class="tl-icon-badge blue">📐</div>
       <h4>Local / stochastic-vol &amp; Lévy models</h4>
-      <p>Calibrated directly to the observed smile/skew rather than assumed from theory — Merton's is one of the earliest, simplest members of the broader Lévy-process family that mixes continuous and jump components.</p>
+      <p>
+    Fitted directly to the observed smile. Lévy processes allow both smooth moves and jumps, and Merton's model is one of the earliest and simplest of them.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">🗣️</div>
       <h4>Quoting "event vol" directly</h4>
-      <p>Desks mark separate implied vols for the days around known releases versus the base term structure — a purely empirical, model-light way to respect jump risk without ever fitting \(\lambda,\mu_J,\sigma_J\).</p>
+      <p>
+    Desks mark separate implied vols for the days around known releases. This respects jump risk without fitting \(\lambda,\mu_J,\sigma_J\).
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">↕️</div>
       <h4>Kou's double-exponential model</h4>
-      <p>A widely cited 2002 refinement swapping Merton's symmetric lognormal jump size for an asymmetric double-exponential one — separate, independently tunable up-jump and down-jump parameters.</p>
+      <p>
+    A widely cited 2002 refinement. Up-jumps and down-jumps get their own separate size settings, which helps because many markets crash harder than they rally.
+  </p>
     </div>
   </div>
 
   <p>
-    Where the explicit jump-diffusion machinery is used directly: single-name
-    equity and index options around known binary events (earnings, drug-trial
-    results, court rulings) where a jump-diffusion or a related pure-jump model
-    gives a principled way to separate "ordinary daily variance" from "the
-    variance attributable to the specific event," which matters for pricing an
-    option that spans the event correctly rather than blending the two regimes
-    into one flat number. Kou's (2002) double-exponential jump model is a widely
-    cited refinement that replaced Merton's lognormal jump-size distribution
-    with an asymmetric double-exponential one, giving separate, independently
-    tunable parameters for the size of up-jumps versus down-jumps — useful
-    because many real markets (equities crashing harder than they melt up;
-    certain FX pairs selling off harder on bad news than they rally on good
-    news) are not symmetric the way Merton's original lognormal jump assumption
-    implies.
+    Jump models are used directly for single-stock and index options around known events such as earnings, drug-trial results and court rulings. There they separate ordinary daily movement from the movement caused by the event.
   </p>
   <p>
-    More broadly, jump-diffusion and Lévy-process thinking underpins the
-    academic and practitioner literature on <strong>tail risk and fat-tailed
-    return modeling</strong> generally — value-at-risk and expected-shortfall
-    estimation, stress testing, and risk-margin/haircut setting for leveraged
-    positions all draw on the same "returns are not normal, and the excess is
-    concentrated in occasional large jumps" framing, whether or not a full
-    option-pricing formula is ever fit.
+    The same thinking sits behind value-at-risk, expected shortfall, stress tests and margin setting for leveraged positions: returns are not normal, and the excess comes from occasional large jumps.
   </p>
 
   <div class="tl-box pitfall">
@@ -682,57 +408,20 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where jump-diffusion thinking is misused or overextended</h3>
     <p>
-      <strong>Treating \(\lambda\) as a single flat constant.</strong> Real jump
-      risk is not uniformly distributed across the calendar. A model that fits
-      one average \(\lambda\) across a whole month averages away exactly the
-      structure that matters — the NFP-Friday spike and the quiet-Tuesday
-      baseline blur into one number that describes neither day well. The worked
-      example above is deliberately built around this: naive constant-\(\lambda\)
-      fitting is the single most common misuse of the base model in practice.
-    </p>
+    <strong>Treating \(\lambda\) as one flat number.</strong> An average over the whole month blurs the NFP spike and the quiet Tuesday into a figure that describes neither. This is the most common misuse of the model.
+  </p>
     <p>
-      <strong>Parameter identifiability is genuinely hard.</strong> Separating
-      "a lot of small jumps" from "high diffusion volatility" from "a few large
-      jumps" using only a historical return series is a notoriously
-      ill-conditioned estimation problem — multiple very different
-      \((\sigma, \lambda, \mu_J, \sigma_J)\) combinations can produce
-      statistically similar-looking return distributions over realistic sample
-      sizes. Don't trust a single point-estimate fit of jump parameters without
-      checking stability across sub-periods and estimation methods.
-    </p>
+    <strong>Trusting one fit.</strong> Many small jumps, high ordinary volatility and a few large jumps can all produce similar-looking returns. Very different values of \((\sigma, \lambda, \mu_J, \sigma_J)\) may fit the same history about equally well. Check that the estimates hold across sub-periods and methods.
+  </p>
     <p>
-      <strong>The original derivation leans on a diversifiability assumption
-      that doesn't obviously hold for FX event risk.</strong> Merton's original
-      1976 pricing formula assumes jump risk is idiosyncratic — uncorrelated
-      with the broader market, and therefore diversifiable away in a large
-      portfolio, which is why it doesn't need its own risk premium in the
-      simplest version of the formula. A scheduled macro release moving one
-      currency pair is not obviously idiosyncratic in this sense — the same NFP
-      print that jolts EUR/USD can simultaneously move equity indices, rates,
-      and other pairs, i.e. it's closer to systematic than idiosyncratic. This
-      matters for whether the simplest version of the pricing formula is even
-      theoretically appropriate for FX event risk versus a single stock's
-      earnings surprise.
-    </p>
+    <strong>Assuming jump risk diversifies away.</strong> Merton's formula assumes jumps in one asset are unrelated to the wider market, so they need no extra risk premium. That may suit one company's earnings. An NFP print can move EUR/USD, share indices and rates together, so the simplest formula may not suit FX event risk.
+  </p>
     <p>
-      <strong>A discrete jump model is still an approximation of something
-      more continuous.</strong> Real post-release price action is often not one
-      clean instantaneous jump but a burst of extremely fast, wide-ranging
-      trading over a few seconds — a blur that a single discrete jump
-      approximates reasonably well at longer horizons but not perfectly at
-      sub-second resolution. Don't over-interpret a fitted jump size as "the
-      exact price the market teleported to."
-    </p>
+    <strong>Taking the jump too literally.</strong> After a release, price often moves in a burst of very fast trading over a few seconds, not in one clean leap. A single jump is a good approximation over longer horizons, less so below a second.
+  </p>
     <p>
-      <strong>Fat tails in a trade-return series are not proof a jump-diffusion
-      model would improve pricing or sizing.</strong> Seeing high
-      excess kurtosis or a large historical CVaR<!-- DESK:START --> in this
-      repo's metrics<!-- DESK:END --> confirms the empirical symptom jump risk would predict; it
-      is not, by itself, evidence that building a parametric jump model and
-      layering it into a strategy would improve anything OOS.<!-- DESK:START --> Per the Lego
-      Principle and this repo's validation discipline, that would need to be
-      tested, not assumed from the theory being a good story.<!-- DESK:END -->
-    </p>
+    <strong>Reading fat tails as proof that a jump model would help.</strong> High excess kurtosis or a large historical CVaR<!-- DESK:START --> in this repo's metrics<!-- DESK:END --> shows the symptom that jumps would cause. It does not show that a jump model would improve a strategy out of sample.<!-- DESK:START --> Under this repo's validation rules that would have to be tested.<!-- DESK:END -->
+  </p>
   </div>
 
   <div class="tl-drill" data-date="2015-01-14">
@@ -751,16 +440,32 @@
   <div class="tl-section-mark"><span>Section 05</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Merton bolts a jump onto GBM.</strong> A Poisson-driven jump term \(dJ_t\) is added to ordinary geometric Brownian motion so the model can finally admit real discontinuities — like an NFP gap — that a continuous-path process assigns near-zero probability.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Three parameters drive the jump.</strong> \(\lambda\) is jump intensity (how often), \(\mu_J\) and \(\sigma_J\) are the mean and spread of the lognormal jump size (how big, once one happens).</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Mixing jumps into diffusion produces excess kurtosis.</strong> A taller, narrower center (most days have no jump) plus fatter tails (the rare days that do) — leptokurtosis, not just a wider normal curve.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Jump risk is one of the two classical explanations for the volatility smile.</strong> A flat-\(\sigma\) Black-Scholes model underprices deep out-of-the-money strikes that only pay off on a genuine jump; the market corrects with higher implied vol at the wings.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Merton adds a jump to GBM.</strong> The term \(dJ_t\) lets the model gap, as prices do on an NFP print. A smooth path gives such a gap almost no chance.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Three numbers drive the jump.</strong> \(\lambda\) is how often. \(\mu_J\) and \(\sigma_J\) are the average and the spread of the (lognormal) size.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Jumps create excess kurtosis.</strong> A taller, narrower middle from the ordinary days, and fatter tails from the rare ones.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Jump risk is one of the two classical explanations for the smile.</strong> A flat \(\sigma\) underprices far out-of-the-money strikes, so the market quotes higher implied vol there.</span>
+  </div>
 <!-- DESK:START -->
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>This repo already catches the empirical symptom.</strong> This project's own skewness, excess-kurtosis, and historical VaR/CVaR primitives measure fat tails in a real trade-return series without ever fitting a parametric jump model.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>This repo does not fit a jump-diffusion model or price options anywhere.</strong> This lesson is concept-only — a theory background page, not a description of existing code.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>This repo already measures the symptom.</strong> Its skewness, excess-kurtosis and historical VaR/CVaR measures pick up fat tails without a jump model.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>This repo does not fit a jump-diffusion model or price options with one.</strong> This lesson is background theory.</span>
+  </div>
 <!-- DESK:END -->
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Fat tails alone are not proof a jump model would help.</strong> High excess kurtosis in a trade-return series confirms the symptom jump risk predicts; it is not, by itself, evidence that building a parametric jump model would improve anything OOS.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>A floored or pegged rate's calm is hidden jump risk, not low risk.</strong> EUR/CHF's 1.20 floor gave three years of tiny \(\sigma\), then a jump to below 0.90 on 15 January 2015 that stop-losses could not catch.<!-- DESK:START --> On this desk's data, jumps are identifiable but the decomposition carries no forward payoff (<code>jump-diffusion</code>, CONTEXT).<!-- DESK:END --></span></div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Fat tails do not prove a jump model would help.</strong> That needs an out-of-sample test.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Calm on a floored or pegged rate is hidden jump risk.</strong> EUR/CHF's 1.20 floor gave three years of tiny \(\sigma\), then a jump to below 0.90 on 15 January 2015 that stop-losses could not catch.<!-- DESK:START --> On this desk's data, jumps are identifiable but the decomposition carries no forward payoff (<code>jump-diffusion</code>, CONTEXT).<!-- DESK:END --></span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 06</span></div>
@@ -768,113 +473,54 @@
   <details class="tl-quiz">
     <summary>Q1. Why does a pure Black-Scholes model systematically underprice deep out-of-the-money options relative to a market that has genuine jump risk?</summary>
     <div class="tl-answer">
-      Deep out-of-the-money options only pay off on a large, sudden move before
-      expiry. A pure Black-Scholes world has only continuous diffusion — no
-      mechanism for a large move to happen in a short window, since paths must
-      pass through every intermediate price level. It therefore assigns those
-      large-move scenarios a near-vanishing probability under any single flat
-      \(\sigma\). A market that correctly prices in real jump risk assigns those
-      scenarios meaningfully more probability (and hence more value) than the
-      flat-diffusion model does, so the flat-sigma Black-Scholes price for that
-      strike comes out too low relative to the market. This gap is exactly what
-      forces implied volatility higher at the wings when you back it out of
-      market prices — the volatility smile.
-    </div>
+    These options pay only on a large move before expiry. In Black-Scholes the price has to pass through every level, so a large sudden move has almost no chance under any one flat \(\sigma\). A market that allows for jumps gives it more chance, so the option is worth more than the formula says. Working backwards from the market price then gives a higher implied volatility at the wings: the smile.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. What does each of \(\lambda\), \(\mu_J\), and \(\sigma_J\) control in the jump term, and what would it mean for one of them to be near zero?</summary>
     <div class="tl-answer">
-      \(\lambda\) is the jump intensity — how frequently jumps arrive on average
-      (jumps per unit time). \(\lambda \to 0\) means jumps essentially never
-      happen, and the model collapses back to plain Black-Scholes (no jump
-      term contributes anything). \(\mu_J\) is the mean of the log-jump-size —
-      the average direction and rough magnitude of a jump when one occurs;
-      \(\mu_J = 0\) means jumps are unbiased in direction on average (as likely
-      to be a gap up as a gap down). \(\sigma_J\) is the standard deviation of
-      the log-jump-size — how variable jump sizes are from one jump to the
-      next; \(\sigma_J \to 0\) means every jump, when it happens, is
-      approximately the same fixed size, while a large \(\sigma_J\) means jump
-      sizes range from negligible to violent.
-    </div>
+    \(\lambda\) is how often jumps arrive. Near zero, jumps almost never happen and you are back to plain Black-Scholes. \(\mu_J\) is the average jump size (in logs). At zero, up-jumps and down-jumps are equally likely. \(\sigma_J\) is how much the size varies. Near zero, every jump is about the same size.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. Why does mixing a normal diffusion outcome with an occasional jump produce a fat-tailed (leptokurtic) distribution instead of just a wider normal distribution?</summary>
     <div class="tl-answer">
-      The return over a fixed interval is a probability-weighted mixture: mostly
-      "no jump happened, return is approximately normal with the base variance,"
-      and rarely "a jump happened, return is that normal outcome plus an extra
-      jump-sized shift." A mixture of a narrow normal with a wider, shifted one
-      is not itself a single normal distribution — it has more probability mass
-      out in the tails than any single normal distribution with the same overall
-      variance would, because the rare-but-large jump scenarios pile extra mass
-      far from the center while the vast majority of ordinary (no-jump) outcomes
-      stay clustered near the mean. That combination — a tall, narrow center from
-      the frequent no-jump case plus extra far-out mass from the rare jump case —
-      is precisely what excess kurtosis measures.
-    </div>
+    The return is a mixture: usually an ordinary normal outcome, and rarely that outcome plus a jump. The ordinary days pile up near the average, which makes a tall, narrow middle. The rare jump days land far out, which makes fat tails. A single normal curve with the same variance cannot do both.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. Why should a jump-diffusion model in principle let \(\lambda\) vary through a trading day around a known scheduled release, rather than treating it as one flat constant for the whole day?</summary>
     <div class="tl-answer">
-      \(\lambda\) is meant to represent the true rate at which discontinuous
-      moves occur, and that rate is not remotely uniform across a day that
-      contains a scheduled macro release. In the minutes around NFP, CPI, or a
-      central bank decision, the chance of a genuine gap is far higher than
-      during an ordinary quiet stretch of trading, because the news itself is
-      concentrated at a known, calendar-fixed instant even though its content is
-      unknown until it prints. A single flat \(\lambda\) fit across the whole
-      day would either overstate jump risk on quiet stretches or understate it
-      around the release, misrepresenting both regimes. This is exactly why
-      option desks quote separate "event vol" for the specific window around a
-      known release rather than smearing the same implied jump risk evenly
-      across the full week.
-    </div>
+    Because the chance of a gap is not the same all day. Around NFP, CPI or a central bank decision it is far higher than in a quiet stretch. One flat \(\lambda\) would overstate the risk in quiet hours or understate it at the release. That is why option desks quote a separate "event vol" for the window around a release.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. Why does a fill-walker that assumes an intrabar take-profit was hit, without checking the actual bar's real path, risk exactly the same kind of error as ignoring jump risk in option pricing?</summary>
     <div class="tl-answer">
-      Both mistakes rest on the same false assumption: that price moved
-      continuously through every intermediate level between two known points
-      (the bar's open and close, or the pre- and post-jump price). Assuming a
-      resting limit or stop was filled at its exact quoted level on a coarse bar
-      implicitly assumes price had to pass through that level on its way from
-      open to close — exactly the continuity assumption a pure-diffusion
-      Black-Scholes path makes and a genuine jump violates. A real gap (a jump)
-      can skip straight over a resting order's price without ever trading there,
-      the same way Merton's \(dJ_t\) term lets the underlying skip over
-      intermediate price levels a continuous path would have been forced to
-      cross.<!-- DESK:START --> This repo's own anti-pattern warning against assuming intrabar TP
-      fills on a daily bar, and the fill-realism findings on the Per-Line
-      Volatility tearsheet's zero-duration trades, are a concrete, practical
-      instance of ignoring exactly this risk.<!-- DESK:END -->
-    </div>
+    Both assume price passed through every level between two known points. Assuming an order filled at its exact level on a coarse bar means assuming price traded there. A real gap can skip straight over the level without ever trading at it, which is what Merton's \(dJ_t\) term describes.<!-- DESK:START --> This repo's warning against assuming intrabar take-profit fills on a daily bar, and the fill-realism findings on the Per-Line Volatility tearsheet's zero-duration trades, are practical examples.<!-- DESK:END -->
+  </div>
   </details>
 <!-- DESK:START -->
   <details class="tl-quiz">
     <summary>Q6. Does this repo currently fit a jump-diffusion model or price options with one? If not, what does it have instead, and why does that still count as respecting jump/gap risk?</summary>
     <div class="tl-answer">
-      No — there is no \(\lambda, \mu_J, \sigma_J\) estimator and no option
-      pricing engine anywhere in this codebase; this lesson is a theory
-      background page, not a description of a built feature. What the repo does
-      have is the empirical, model-free alternative: this project's own
-      Tier-1 fat-tail primitives (skewness, excess kurtosis,
-      historical VaR, historical CVaR), already computed
-      on every trade-return series it summarizes. These
-      directly measure the empirical symptom jump risk predicts — a heavier
-      left tail and higher-than-Gaussian kurtosis — without requiring anyone to
-      first estimate a parametric jump process. That's a legitimate, already-built
-      way to respect the risk this lesson describes, even without a full Merton
-      model anywhere in the code.
-    </div>
+    No. Nothing in this codebase estimates \(\lambda, \mu_J, \sigma_J\) or prices options with a jump model. It has direct measures of fat tails instead: skewness, excess kurtosis, historical VaR and historical CVaR, computed on every trade-return series it summarises. These pick up the heavier tails that jumps would cause, without first fitting a jump model.
+  </div>
   </details>
 <!-- DESK:END -->
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Robert C. Merton, "Option Pricing When Underlying Stock Returns Are Discontinuous," <em>Journal of Financial Economics</em>, 1976 — the original paper defining the jump-diffusion model covered in this lesson.</li>
-    <li>S. G. Kou, "A Jump-Diffusion Model for Option Pricing," <em>Management Science</em>, 2002 — the widely cited double-exponential jump-size refinement, allowing separate, asymmetric parameters for up-jumps and down-jumps.</li>
-    <li>Rama Cont &amp; Peter Tankov, <em>Financial Modelling with Jump Processes</em>, Chapman &amp; Hall/CRC, 2004 — the standard modern graduate textbook treatment of Lévy processes, jump-diffusion, and the broader family of models this lesson's is the simplest member of.</li>
+    <li>
+    Robert C. Merton, "Option Pricing When Underlying Stock Returns Are Discontinuous," <em>Journal of Financial Economics</em>, 1976: the original paper.
+  </li>
+    <li>
+    S. G. Kou, "A Jump-Diffusion Model for Option Pricing," <em>Management Science</em>, 2002: separate sizes for up-jumps and down-jumps.
+  </li>
+    <li>
+    Rama Cont &amp; Peter Tankov, <em>Financial Modelling with Jump Processes</em>, Chapman &amp; Hall/CRC, 2004: the standard graduate textbook on Lévy processes and jump models.
+  </li>
   </ul>
   </details>
 

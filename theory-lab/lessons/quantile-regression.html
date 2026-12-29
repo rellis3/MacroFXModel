@@ -17,13 +17,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Risk Deep Dive 5 of 5</div>
   <h1 class="tl-title">Quantile Regression</h1>
-  <p class="tl-dek">OLS answers "what's the average outcome given these conditions?" Risk questions ask "what's the bad outcome given these conditions?" — a different question that needs a different loss function, not just a different confidence level.</p>
+  <p class="tl-dek">
+    Ordinary regression answers "what is the average outcome given these conditions?" Risk asks "what is the bad outcome given these conditions?" That needs a different penalty for being wrong, not just a different confidence level.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT<!-- DESK:START --> — explains a conditional-quantile estimation technique; not built or used anywhere in this repo<!-- DESK:END --></span>
-    <span>~22 min read</span>
+    <span>~18 min read</span>
     <span>Prereqs: <a href="regression-diagnostics.html">Regression Diagnostics</a> (OLS mechanics assumed) and <a href="cornish-fisher-expansion.html">Cornish-Fisher Expansion</a> (the contrasting static approach to the same question)</span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -38,12 +39,24 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>Ordinary least squares fits the <strong>conditional mean</strong>, \(E[Y\mid X]\) — the single fitted line that minimizes squared error. It has nothing to say about the 5th-percentile outcome given \(X\), only the average one.</li>
-      <li>Quantile regression (Koenker &amp; Bassett, 1978) replaces squared-error loss with the asymmetric <strong>pinball loss</strong> \(\rho_\tau(u) = u(\tau - \mathbb{1}\{u<0\})\), and minimizing its expectation over \(q\) provably recovers the <strong>conditional \(\tau\)-th quantile</strong> of \(Y\) given \(X\), not the mean.</li>
-      <li>Fitting at \(\tau=0.05\) directly models the conditional 5th-percentile return given predictors — a direct route to a conditional VaR that <a href="cornish-fisher-expansion.html">Cornish-Fisher</a> cannot offer, because CF only ever adjusts the unconditional distribution's own skew and kurtosis.</li>
-      <li><strong>The central contrast:</strong> Cornish-Fisher is a <em>static</em> adjustment — same correction every day, driven by the unconditional sample skew/kurtosis. Quantile regression is <em>conditional</em> — the fitted quantile moves with the predictors, directly capturing changing risk conditions (e.g. today's realized volatility) that a static moment-based correction cannot see.</li>
-      <li>The worked toy example below fits real quantile regression lines at \(\tau=0.1\) and \(\tau=0.9\) alongside an OLS mean line on the same heteroskedastic scatter — the two quantile lines have genuinely different slopes than the mean line and visibly fan apart as the spread widens, exactly what a single mean-regression line can't show.</li>
-      <li><strong>Real-world episode:</strong> "Vulnerable Growth" (Adrian, Boyarchenko &amp; Giannone, 2019) fitted quantile regressions of US GDP growth on financial conditions: as conditions tightened, as in 2008, the lower quantiles fell sharply while the median barely moved. The IMF built its Growth-at-Risk framework on it, though out-of-sample studies later found the tail signal weaker.</li>
+      <li>
+    Ordinary least squares (OLS) fits the <strong>conditional mean</strong>, \(E[Y\mid X]\): the average outcome given \(X\). It says nothing about the 5th-percentile outcome.
+  </li>
+      <li>
+    Quantile regression (Koenker &amp; Bassett, 1978) swaps squared error for the lopsided <strong>pinball loss</strong>, \(\rho_\tau(u) = u(\tau - \mathbb{1}\{u\lt 0\})\). Minimising it gives the <strong>\(\tau\)-th quantile</strong> of \(Y\) given \(X\), not the mean.
+  </li>
+      <li>
+    Fit it at \(\tau=0.05\) and you model the 5th-percentile return given today's conditions: a VaR (value at risk) that moves with them.
+  </li>
+      <li>
+    <strong>The main contrast:</strong> <a href="cornish-fisher-expansion.html">Cornish-Fisher</a> is <em>static</em>, the same correction every day from the full sample's skew and kurtosis. Quantile regression is <em>conditional</em>: its answer moves with predictors such as today's realised volatility.
+  </li>
+      <li>
+    In the toy example, lines at \(\tau=0.1\) and \(\tau=0.9\) fan apart as the data spreads out. A single mean line cannot show that.
+  </li>
+      <li>
+    <strong>Real-world episode:</strong> "Vulnerable Growth" (Adrian, Boyarchenko &amp; Giannone, 2019) found that when financial conditions tightened, as in 2008, the lower quantiles of US growth fell sharply while the median barely moved. Later out-of-sample studies found the tail signal weaker.
+  </li>
     </ul>
   </div>
 
@@ -143,18 +156,7 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-  <a href="regression-diagnostics.html">Regression Diagnostics</a> starts from a fact worth repeating here:
-  ordinary least squares gives a point estimate \(\hat\beta\) obtained purely by minimizing the sum of
-  squared residuals, with no distributional assumption required for that minimization itself. What that
-  lesson doesn't dwell on — because it's answering a different question — is <em>what</em>, exactly, OLS's
-  fitted line represents. The answer is the <strong>conditional mean</strong>: \(\hat{y} = x^\top\hat\beta\)
-  is an estimate of \(E[Y\mid X=x]\), the average value of \(Y\) you'd expect given \(X\). That's the right
-  quantity for a huge range of questions — "what's the expected return," "what's the expected hedge ratio."
-  It is exactly the <em>wrong</em> quantity for a risk question. "What's the 5th-percentile return given
-  today's volatility regime" is not a question about the average outcome at all; it's a question about one
-  specific tail quantile of the conditional distribution, and squared-error loss was never built to answer
-  it. Quantile regression exists because the fix isn't a different confidence interval bolted onto the mean
-  — it's a different loss function that targets the quantile directly.
+    <a href="regression-diagnostics.html">Regression Diagnostics</a> showed that OLS finds \(\hat\beta\) by minimising squared errors. Its line \(\hat{y} = x^\top\hat\beta\) (predictors times coefficients) estimates the <strong>conditional mean</strong>: the average \(Y\) for a given \(X\). That is right for "what is the expected return?". It is wrong for "what is the 5th-percentile return, given today's volatility?", which is about one point in the tail. A confidence band around the mean does not fix that. You need a loss that aims at the quantile directly.
   </p>
 
   <div class="tl-box intuition">
@@ -162,22 +164,8 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>Punishing a guess unevenly is what makes it aim for something other than the middle</h3>
     <p>
-    Imagine you have to guess a number, and you're told the penalty for guessing <em>too low</em> is nineteen
-    times worse than the penalty for guessing <em>too high</em>. What number should you guess? Not the
-    average of the possible outcomes — because the penalty isn't symmetric around the average, the
-    penalty-minimizing guess shifts upward, toward a number high enough that you're "too low" only rarely.
-    Push that logic all the way through and the guess that minimizes your expected penalty turns out to be a
-    specific point: the value below which only 5% of the actual outcomes fall — the 95th percentile.
-    Ordinary least squares is the special, perfectly symmetric case of this story: guessing too high and
-    guessing too low are penalized identically (squared error doesn't care about direction), and the
-    penalty-minimizing guess under that symmetric penalty is the plain average. Quantile regression is
-    exactly the asymmetric version of the same story, generalized to a full regression: instead of a flat
-    penalty split 50/50 between over- and under-guessing, you choose a split — say 5% versus 95% — and the
-    fitted line that minimizes that lopsided penalty is no longer the conditional mean, it's a specific
-    conditional quantile. Nothing about the mechanics of "fit a line that minimizes total penalty" changed;
-    only the shape of the penalty did, and that shape alone is what determines whether you're targeting the
-    middle of the distribution or one of its edges.
-    </p>
+    Suppose you must guess a number, and guessing <em>too low</em> costs nineteen times more than guessing <em>too high</em>. You would not guess the average. You would guess high, so that you are too low only rarely. The best guess turns out to be the value that only 5% of outcomes exceed: the 95th percentile. Flip the penalties and the best guess is the 5th percentile. With squared error, too high and too low cost the same, and the best guess is the plain average. Quantile regression keeps the idea of "fit the line with the smallest total penalty" and changes only the shape of the penalty. That shape decides whether you hit the middle or an edge.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 02</span></div>
@@ -209,47 +197,29 @@
 
   <h3>The pinball (check) loss function</h3>
   <p>
-  Fix a target quantile level \(\tau \in (0,1)\) (e.g. \(\tau=0.05\) for the 5th percentile). For a candidate
-  predicted value \(q\) and an actual outcome \(Y\), define the residual \(u = Y - q\) and the pinball loss:
-  </p>
-  <div class="tl-math">\[ \rho_\tau(u) = u\big(\tau - \mathbb{1}\{u < 0\}\big) \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>u</code><span>the residual, Y − q (actual minus predicted)</span></div>
-    <div class="tl-eq-chip c2"><code>τ</code><span>the target quantile level, e.g. 0.05</span></div>
-    <div class="tl-eq-chip c3"><code>𝟙{u&lt;0}</code><span>1 if the prediction overshot (q&gt;Y), else 0</span></div>
-  </div>
-  <p>
-  Unpacked, this is two different linear penalties depending on which side the error falls on:
-  </p>
-  <div class="tl-formula-parts">
-    <div class="tl-fp blue"><div class="tl-fp-term">u ≥ 0 → τ·u</div><div class="tl-fp-name">Under-prediction</div><div class="tl-fp-desc">Actual exceeded the guess (q too low) — penalized at weight τ</div></div>
-    <div class="tl-fp amber"><div class="tl-fp-term">u &lt; 0 → (1−τ)·|u|</div><div class="tl-fp-name">Over-prediction</div><div class="tl-fp-desc">Actual fell short of the guess (q too high) — penalized at weight 1−τ</div></div>
-    <div class="tl-fp purple"><div class="tl-fp-term">τ = 0.5</div><div class="tl-fp-name">The symmetric special case</div><div class="tl-fp-desc">Both sides weighted equally at 0.5 — this recovers median regression</div></div>
-  </div>
-  <p>
-  For a small \(\tau\) like 0.05, over-prediction is penalized nineteen times more heavily than
-  under-prediction (\(0.95\) vs. \(0.05\)). That lopsidedness is deliberate and is the entire mechanism —
-  it's what pulls the loss-minimizing \(q\) down toward the low tail of the distribution rather than sitting
-  at the center.
+    Pick a target quantile \(\tau\) between 0 and 1, such as 0.05 for the 5th percentile. Take a guess \(q\) and an outcome \(Y\), and call the miss \(u = Y - q\). The loss in the build-up above charges the two sides differently. (\(\mathbb{1}\{u\lt 0\}\) is 1 when the guess was too high and 0 otherwise.)
   </p>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Pinball loss is a penalty that's deliberately unfair on purpose. If you're trying to guess the 5th-percentile mark, guessing too high (saying "it won't get that bad") gets punished way harder than guessing too low (being overly cautious). Because the punishment is so lopsided, the smartest strategy shifts away from your normal best-guess average and creeps down toward the pessimistic, cautious end — exactly where a 5th-percentile answer should live.</p>
-  </div>
+  <p>
+    If the guess was too low, you pay \(\tau\) per unit of miss. If it was too high, you pay \(1-\tau\).
+  </p>
+  
+  <p>
+    At \(\tau = 0.05\), guessing too high costs nineteen times more than guessing too low (\(0.95\) vs. \(0.05\)). That is what pulls the best \(q\) down into the low tail. At \(\tau = 0.5\) both sides cost the same.
+  </p>
 
   <h3>Why minimizing expected pinball loss recovers exactly the τ-th quantile</h3>
   <p>
-  Let \(F\) be the cumulative distribution function of \(Y\). Consider choosing the single number \(q\) that
-  minimizes \(E[\rho_\tau(Y-q)]\) — the same kind of first-order argument that shows the mean minimizes
-  expected squared error, applied to this different, asymmetric loss instead.
+    Let \(F\) be the cumulative distribution function of \(Y\): \(F(q)\) is the chance that \(Y\) comes in at or below \(q\). We want the single number \(q\) with the lowest average loss, \(E[\rho_\tau(Y-q)]\).
   </p>
   <div class="tl-steps">
     <div class="tl-step">
       <div class="tl-step-num">1</div>
       <div class="tl-step-body">
         <h4>Split the expectation at q</h4>
-        <p>Separate the expectation into the "over" region (\(Y \ge q\)) and the "under" region (\(Y < q\)):</p>
+        <p>
+    Separate the outcomes above the guess (\(Y \ge q\)) from those below it (\(Y \lt q\)):
+  </p>
         <div class="tl-math">\[ E[\rho_\tau(Y-q)] = \tau\, E\big[(Y-q)\mathbb{1}\{Y\ge q\}\big] + (1-\tau)\, E\big[(q-Y)\mathbb{1}\{Y< q\}\big] \]</div>
       </div>
     </div>
@@ -257,7 +227,9 @@
       <div class="tl-step-num">2</div>
       <div class="tl-step-body">
         <h4>Differentiate with respect to q</h4>
-        <p>Each term's derivative with respect to \(q\) comes from how the boundary of its indicator region moves as \(q\) moves, giving:</p>
+        <p>
+    Raise \(q\) slightly. Every outcome above costs \(\tau\) less, and that is a share \(1-F(q)\) of them. Every outcome below costs \(1-\tau\) more, and that is a share \(F(q)\):
+  </p>
         <div class="tl-math">\[ \frac{d}{dq}E[\rho_\tau(Y-q)] = -\tau\big(1-F(q)\big) + (1-\tau)F(q) \]</div>
       </div>
     </div>
@@ -273,27 +245,20 @@
       <div class="tl-step-body">
         <h4>Read off the result</h4>
         <p>
-        The loss-minimizing \(q\) satisfies \(F(q)=\tau\), i.e. \(q = F^{-1}(\tau)\) — by definition, exactly
-        the \(\tau\)-th quantile of \(Y\). Nothing about \(F\) besides this one equation was used. The
-        asymmetric weights \(\tau\) and \(1-\tau\) are precisely what make the balance point land at the
-        \(\tau\)-quantile instead of the mean (\(\tau=0.5\) gives \(F(q)=0.5\), the median — the symmetric
-        special case).
-        </p>
+    So the best \(q\) satisfies \(F(q)=\tau\), or \(q = F^{-1}(\tau)\). That is the definition of the \(\tau\)-th quantile. No assumption about the shape of \(F\) was needed. At \(\tau=0.5\) you get \(F(q)=0.5\), the median.
+  </p>
       </div>
     </div>
   </div>
   <p>
-  <strong>Linear quantile regression</strong> applies this same loss conditionally: instead of a single
-  unconditional \(q\), fit \(q_\tau(x) = x^\top\beta_\tau\) by choosing \(\beta_\tau\) to minimize the sample
-  average of \(\rho_\tau(y_i - x_i^\top\beta_\tau)\) across observations. This is a linear program (the
-  pinball loss is piecewise-linear in \(\beta_\tau\)), solvable exactly with standard linear-programming
-  methods — the same Koenker &amp; Bassett (1978) result, extended from a single number to a full regression
-  line.
+    <strong>Linear quantile regression</strong> does the same for a line. Instead of one number \(q\), fit \(q_\tau(x) = x^\top\beta_\tau\), choosing \(\beta_\tau\) to give the lowest average \(\rho_\tau(y_i - x_i^\top\beta_\tau)\) over the data. The loss is made of straight pieces, so standard linear-programming methods solve it exactly.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Ordinary regression draws one line that tries to run right through the middle of all the dots. Quantile regression instead draws a line that tries to have only 5% of the dots below it (for τ=0.05) or only 10% below it (for τ=0.1) — a line that hugs the bottom edge of the scatter instead of its center, using that same lopsided penalty from before to decide exactly where "the edge" should sit.</p>
+    <p>
+    Ordinary regression draws a line through the middle of the dots. Quantile regression draws one that tries to leave only 5% of the dots below it (τ=0.05) or 10% (τ=0.1), so it hugs the bottom edge of the scatter.
+  </p>
   </div>
 
   <div class="tl-symbols">
@@ -311,41 +276,21 @@
 
   <h3>The central contrast: static adjustment vs. conditional, predictor-driven quantile</h3>
   <p>
-  <a href="cornish-fisher-expansion.html">Cornish-Fisher</a> and quantile regression both target the same
-  underlying question — "what's the bad-outcome threshold?" — from structurally different directions.
-  Cornish-Fisher starts from a single fitted Gaussian VaR and nudges the quantile using the
-  <em>unconditional</em> sample skewness and kurtosis: the same correction applies on every single day,
-  regardless of what's happening in the market right now, because \(S\) and \(K\) are properties of the
-  whole historical sample. Quantile regression instead fits \(q_\tau(x) = x^\top\beta_\tau\) directly against
-  live predictors \(x\) — so the fitted quantile <em>moves</em> as \(x\) moves, capturing changing risk
-  conditions (e.g. today's realized volatility, a regime indicator, a macro surprise) in a way a static,
-  once-computed moment-based correction structurally cannot.
+    <a href="cornish-fisher-expansion.html">Cornish-Fisher</a> and quantile regression both ask "where is the bad-outcome threshold?". They answer it differently:
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Cornish-Fisher is like a single umbrella-size recommendation printed once a year based on the average rainy season — you use the same umbrella every single day regardless of today's actual forecast. Quantile regression is like checking today's specific weather conditions and picking an umbrella size that adjusts on the spot — bigger on the days that actually look stormy, smaller on the days that look calm, instead of one fixed size forced onto every day alike.</p>
-  </div>
 
   <div class="tl-compare">
     <div class="tl-compare-card amber">
       <h4>Cornish-Fisher — static distributional adjustment</h4>
       <p>
-      Corrects the Gaussian quantile using the return series's own unconditional skewness \(S\) and excess
-      kurtosis \(K\). One adjustment, computed once from history, applied identically regardless of today's
-      conditions. Cheap, and a drop-in change to an existing Gaussian VaR formula — but blind to anything
-      that shifts risk day-to-day.
-      </p>
+    Starts from a normal-curve VaR and adjusts it with the whole sample's skewness \(S\) and excess kurtosis \(K\). The correction is computed once and is the same every day. It is cheap and easy to add to an existing VaR formula, but it cannot see risk changing from day to day.
+  </p>
     </div>
     <div class="tl-compare-card blue">
       <h4>Quantile regression — conditional, predictor-driven</h4>
       <p>
-      Fits the \(\tau\)-quantile directly as a function of live predictors, \(q_\tau(x)=x^\top\beta_\tau\).
-      The estimated quantile shifts with \(x\) — a period of elevated realized volatility can push the fitted
-      5th-percentile return further out automatically, without anyone re-estimating a moment by hand. Costs
-      more to build and validate (a real regression, with its own overfitting risk) than a two-number
-      moment adjustment.
-      </p>
+    Fits the \(\tau\)-quantile as a function of live predictors, \(q_\tau(x)=x^\top\beta_\tau\). When realised volatility is high, the fitted 5th-percentile return can move further out by itself. It costs more to build and check, because it is a real regression and can overfit.
+  </p>
     </div>
   </div>
 
@@ -414,11 +359,8 @@
       <span><i style="background:var(--amber)"></i>Quantile regression, τ=0.9</span>
     </div>
     <div class="tl-chart-caption">
-    All three lines are fit on the exact same 40 synthetic points (noise deliberately built to widen with
-    X). The τ=0.1 and τ=0.9 lines have genuinely different slopes than the OLS mean line and visibly fan
-    apart moving right — a single mean-regression line has no way to show that the spread of outcomes is
-    itself changing with X.
-    </div>
+    All three lines are fitted to the same 40 synthetic points, whose noise was built to widen with X. The τ=0.1 and τ=0.9 lines have different slopes from the OLS line and fan apart to the right. A single mean line cannot show that the spread is changing.
+  </div>
   </div>
 
   <div class="tl-box example">
@@ -426,12 +368,8 @@
     <div class="tl-box-label">Worked example</div>
     <h3>Fitting OLS and two quantile regressions on the same toy dataset</h3>
     <p>
-    40 synthetic \((x_i,y_i)\) points were generated with \(x\) spread over roughly 1 to 10 and
-    \(y = 2 + 1.5x + \varepsilon\), where the noise \(\varepsilon\)'s scale grows with \(x\) — a
-    deliberately heteroskedastic toy dataset. OLS was fit by minimizing squared error in closed form;
-    both quantile regressions were fit by solving the linear program that minimizes the sample average of
-    \(\rho_\tau(y_i - \beta_0-\beta_1 x_i)\) exactly, at \(\tau=0.1\) and \(\tau=0.9\).
-    </p>
+    The 40 points \((x_i,y_i)\) have \(x\) from roughly 1 to 10 and \(y = 2 + 1.5x + \varepsilon\), where the noise \(\varepsilon\) grows with \(x\). Data whose spread changes like this is called heteroskedastic. OLS minimised squared error. The quantile lines minimised the average of \(\rho_\tau(y_i - \beta_0-\beta_1 x_i)\) at \(\tau=0.1\) and \(\tau=0.9\).
+  </p>
     <div class="tl-steps">
       <div class="tl-step">
         <div class="tl-step-num">1</div>
@@ -449,9 +387,8 @@
         <div class="tl-step-body">
           <h4>The spread at the low end of X</h4>
           <p>
-          At \(x=1\): OLS predicts \(3.64\), \(\tau=0.1\) predicts \(3.26\), \(\tau=0.9\) predicts
-          \(4.05\) — an 80%-interval width of about \(0.80\).
-          </p>
+    At \(x=1\): OLS predicts \(3.64\), \(\tau=0.1\) predicts \(3.26\) and \(\tau=0.9\) predicts \(4.05\). The band between the two quantile lines, which should hold 80% of outcomes, is about \(0.80\) wide.
+  </p>
         </div>
       </div>
       <div class="tl-step">
@@ -459,9 +396,8 @@
         <div class="tl-step-body">
           <h4>The spread at the high end of X</h4>
           <p>
-          At \(x=10\): OLS predicts \(16.81\), \(\tau=0.1\) predicts \(14.00\), \(\tau=0.9\) predicts
-          \(18.98\) — an 80%-interval width of about \(4.97\), roughly six times wider.
-          </p>
+    At \(x=10\): OLS predicts \(16.81\), \(\tau=0.1\) predicts \(14.00\) and \(\tau=0.9\) predicts \(18.98\). The band is about \(4.97\) wide, roughly six times wider.
+  </p>
         </div>
       </div>
     </div>
@@ -495,13 +431,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>Recompute the pinball loss, live</h3>
     <p>
-      Starts on the exact numbers from Section 02's asymmetry claim: at
-      \(\tau=0.05\), a residual of \(u=-1\) (a $1 over-prediction) is
-      penalized \(0.95\), <em>nineteen times</em> more than the \(0.05\)
-      penalty an equal-sized under-prediction (\(u=+1\)) receives. Edit
-      \(\tau\) or the residual \(u=Y-q\) below and the pinball loss
-      \(\rho_\tau(u)\) recalculates instantly.
-    </p>
+    Starts at \(\tau=0.05\) with a miss of \(u=-1\), a guess $1 too high. It costs \(0.95\), <em>nineteen times</em> the \(0.05\) you would pay for a guess $1 too low (\(u=+1\)). Change \(\tau\) or \(u=Y-q\) and the loss \(\rho_\tau(u)\) updates.
+  </p>
     <div class="tl-predict" data-answer="0.2" data-tol="0.02" data-unit="">
       <div class="tl-predict-q"><strong>Predict first.</strong> Now aim at the top of the distribution: set \(\tau\) to 90% and the residual \(u\) to −2, a guess that came out 2 too high. What pinball loss does it get? Lock in a guess, then type 90 and −2 into the fields below to check.</div>
       <div class="tl-predict-reveal"><p><strong>0.2.</strong> The guess was too high, so the weight is \(1 - \tau = 0.10\), and \(\rho_{0.9}(-2) = 2 \times 0.10 = 0.2\). At \(\tau = 0.9\) the lopsidedness flips: guessing too low is now the expensive side. Change \(u\) to +2 and the loss is \(2 \times 0.90 = 1.8\), nine times more, which pushes the fitted line up toward the 90th percentile.</p></div>
@@ -531,18 +462,8 @@
     <div class="tl-box-label">Real-world trading scenario</div>
     <h3>A conditional VaR that moves with the volatility regime, instead of a fixed moment-based adjustment</h3>
     <p>
-    A risk desk currently reports a daily VaR using a Cornish-Fisher adjustment built from the FX pair's
-    full-sample skewness and kurtosis — one fixed correction, applied identically whether today is a quiet
-    range-bound session or a day sitting inside an elevated-volatility cluster. A quant on the desk instead
-    fits a quantile regression of next-day return on today's realized volatility and a short-horizon
-    momentum indicator, at \(\tau=0.05\). On an ordinary, low-volatility day, the fitted 5th-percentile
-    line sits close to what the Cornish-Fisher number already implied — but during a volatility cluster,
-    where today's realized vol is itself elevated, the quantile regression's fitted \(q_{0.05}(x)\)
-    widens automatically, because the fitted coefficient on realized volatility pulls the tail quantile
-    further out exactly when the predictor says conditions have changed. The Cornish-Fisher number, by
-    construction, cannot do this — it only updates when someone re-estimates the sample's unconditional
-    skew and kurtosis, typically on a slow, periodic basis, not day-to-day as conditions actually shift.
-    </p>
+    A risk desk reports a daily VaR for an FX pair using Cornish-Fisher with full-sample skewness and kurtosis. The correction is the same on a quiet day and in the middle of a volatility cluster. A quant on the desk instead fits a quantile regression at \(\tau=0.05\): next-day return on today's realised volatility and a short-term momentum indicator. On a calm day its 5th percentile sits close to the Cornish-Fisher number. In a volatility cluster it moves further out by itself, because realised volatility is one of its predictors. The Cornish-Fisher number only changes when someone re-estimates the skew and kurtosis, which is usually done slowly and periodically.
+  </p>
   </div>
 
   <!-- WB:quantile_regression:START -->
@@ -558,32 +479,17 @@
     <div class="tl-story-label">It actually happened</div>
     <h3>The middle of the forecast barely moved; the bottom fell away</h3>
     <p>
-      Economists forecasting US growth in 2007 and 2008 were mostly forecasting the <em>mean</em>, an OLS-style
-      \(E[Y\mid X]\). As the housing and credit crisis spread, those central forecasts were cut, but in steps,
-      and the recession that followed was far deeper than the central path had suggested. The fourth quarter of
-      2008 was the US economy's worst quarter in decades.
-    </p>
+    Economists forecasting US growth in 2007 and 2008 were mostly forecasting the <em>mean</em>, an OLS-style \(E[Y\mid X]\). As the housing and credit crisis spread, those central forecasts were cut, but in steps. The recession that followed was far deeper than they had suggested. The fourth quarter of 2008 was the US economy's worst quarter in decades.
+  </p>
     <p>
-      Almost a decade later Tobias Adrian, Nina Boyarchenko and Domenico Giannone, then at the New York Fed, asked the
-      question this lesson's pinball loss is built for. They ran <strong>quantile regressions</strong> of future
-      US GDP growth on current growth and the Chicago Fed's National Financial Conditions Index, which summarises
-      credit spreads, volatility and funding markets. Their paper, "Vulnerable Growth" (<em>American Economic
-      Review</em>, 2019), found a striking asymmetry. As financial conditions tightened, the fitted
-      <strong>lower quantiles</strong> of next year's growth fell sharply, while the median and upper quantiles
-      barely moved. Tight financial conditions mostly changed how bad things could get, not the typical outcome.
-    </p>
+    Almost a decade later Tobias Adrian, Nina Boyarchenko and Domenico Giannone, then at the New York Fed, ran <strong>quantile regressions</strong> of future US GDP growth. The predictors were current growth and the Chicago Fed's National Financial Conditions Index, which sums up credit spreads, volatility and funding markets. Their paper, "Vulnerable Growth" (<em>American Economic Review</em>, 2019), found that as conditions tightened, the <strong>lower quantiles</strong> of next year's growth fell sharply while the median and upper quantiles barely moved. Tight conditions mostly changed how bad things could get, not the typical outcome.
+  </p>
     <p>
-      The idea became policy. The IMF built its <strong>Growth-at-Risk</strong> framework on it, introduced in its
-      Global Financial Stability Report of October 2017, and central banks and the IMF now publish
-      "growth-at-risk" estimates: the 5th percentile of the growth forecast distribution, conditional on today's
-      financial conditions. That is \(q_{0.05}(x)\) from Section 02, with \(x\) the financial conditions index.
-    </p>
+    The IMF built its <strong>Growth-at-Risk</strong> framework on the idea, introduced in its Global Financial Stability Report of October 2017. Central banks and the IMF now publish such estimates: the 5th percentile of the growth forecast, given today's financial conditions. That is \(q_{0.05}(x)\) from Section 02, with the financial conditions index as \(x\).
+  </p>
     <p style="margin-bottom:0">
-      The honest postscript: later out-of-sample studies, including Plagborg-Møller, Reichlin, Ricco and Hasenzagl
-      ("When Is Growth at Risk?", 2020), found the tail signal weaker than in-sample fits suggested and mostly at
-      short horizons. The conditions index also tightens as a crisis unfolds, not years ahead of it. The method
-      reads a fatter left tail when the predictor moves; it cannot see a crisis the predictor hasn't registered.
-    </p>
+    There is a caveat. Later out-of-sample studies, including Plagborg-Møller, Reichlin, Ricco and Hasenzagl ("When Is Growth at Risk?", 2020), found the tail signal weaker than the in-sample fits suggested, and mostly at short horizons. The index also tightens as a crisis unfolds, not years ahead of it. The method cannot see a crisis its predictor has not registered.
+  </p>
   </div>
 
   <div class="tl-chain">
@@ -598,21 +504,19 @@
     <div class="tl-chain-link end"><b>Outcome</b>A recession far deeper than the central path; a decade later the IMF adopts Growth-at-Risk</div>
   </div>
   <p>
-    The link marked ★ is this lesson's concept: the same predictor moves \(q_{0.05}(x)\) and \(q_{0.5}(x)\) by
-    very different amounts, which a single mean regression cannot show.
+    The link marked ★ is this lesson's idea: one predictor moves \(q_{0.05}(x)\) far more than \(q_{0.5}(x)\), the median. A single mean regression cannot show that.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>When the roads get icy, the usual time for your drive to school hardly changes. What changes is the bad day: the chance of a really long trip goes way up. Looking only at the usual time would tell you nothing is wrong. Looking at the slowest days tells you to set off early.</p>
+    <p>
+    When the roads get icy, your usual drive to school hardly changes. What changes is the bad day: a really long trip becomes much more likely. The usual time tells you nothing is wrong. The slowest days tell you to set off early.
+  </p>
   </div>
 
   <h3>Where the textbook version breaks</h3>
   <p>
-    The textbook fit assumes the relationship between predictor and quantile is stable and that there is enough
-    tail data to pin the low-\(\tau\) line down. Severe recessions are rare: a fit at \(\tau=0.05\) on postwar US
-    data is anchored by a handful of episodes, which is the "extreme \(\tau\) needs data in the tail" pitfall below,
-    in its starkest form. And the predictor is only as early as the financial stress it measures.
+    The fit assumes the link between predictor and quantile is stable, and that there is enough tail data to pin down a low-\(\tau\) line. Severe recessions are rare, so a \(\tau=0.05\) fit on postwar US data rests on a handful of episodes. And the predictor is only as early as the financial stress it measures.
   </p>
 
   <!-- DESK:START -->
@@ -632,28 +536,17 @@
   <h2>How practitioners actually use this</h2>
   <ul>
     <li>
-    <strong>Directly modeling conditional VaR.</strong> Fitting \(q_\tau(x)\) at, say, \(\tau=0.01\) or
-    \(\tau=0.05\) against relevant predictors is a standard way to build a VaR estimate that responds to
-    current conditions instead of relying on a fixed unconditional distribution shape.
-    </li>
+    <strong>VaR that responds to conditions.</strong> Fitting \(q_\tau(x)\) at \(\tau=0.01\) or \(\tau=0.05\) is a standard way to build a VaR that reacts to today's market.
+  </li>
     <li>
-    <strong>A full set of τ values traces out a conditional distribution shape.</strong> Fitting the same
-    predictors at many \(\tau\) values (e.g. 0.05, 0.25, 0.5, 0.75, 0.95) builds up a picture of the entire
-    conditional distribution's shape — including how its spread and asymmetry themselves change with the
-    predictors — without ever assuming a specific parametric family for that distribution.
-    </li>
+    <strong>The whole distribution, not one line.</strong> Fit many \(\tau\) values (0.05, 0.25, 0.5, 0.75, 0.95) and you see how the spread and lopsidedness of outcomes change with the predictors, without assuming a particular shape.
+  </li>
     <li>
-    <strong>Widely used outside finance too.</strong> Quantile regression is standard in econometrics,
-    epidemiology, and ecology for exactly the same reason it matters here: whenever the relationship of
-    interest isn't well summarized by a single average effect, because the spread or shape of the outcome
-    changes across the predictor range.
-    </li>
+    <strong>Outside finance too.</strong> Econometrics, epidemiology and ecology use it whenever a single average effect hides a changing spread.
+  </li>
     <li>
-    <strong>Complements, rather than replaces, mean-based modeling.</strong> A desk reporting both an OLS
-    conditional-mean forecast and a quantile-regression-based conditional tail estimate gets two
-    genuinely different pieces of information from the same predictors — the expected outcome, and
-    separately, how bad the outcome could plausibly get.
-    </li>
+    <strong>Alongside the mean, not instead of it.</strong> OLS gives the expected outcome, and quantile regression gives how bad it could plausibly get. Those are two different pieces of information from the same predictors.
+  </li>
   </ul>
 
   <div class="tl-box pitfall">
@@ -672,29 +565,16 @@
       fit) address it, but the basic linear quantile regression described here doesn't guarantee it on its
       own.
 
-      <div class="tl-eli5">
-        <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-        <p>Imagine drawing three separate lines for "typically bad," "typical," and "typically great," each one fit completely independently. Nothing forces them to stay in the sensible order — occasionally, at the edges, the "typically bad" line can accidentally cross above the "typical" line, which would nonsensically claim a worse-case outcome is now higher than an average one. It's an honest side effect of fitting each line separately rather than as one coordinated system.</p>
-      </div>
       </li>
       <li>
-      <strong>Extreme τ needs data in the tail to fit well.</strong> A quantile regression at \(\tau=0.01\)
-      is, by definition, being pinned down mostly by the small fraction of observations near that extreme
-      tail — a modest sample can leave that specific fitted line poorly determined even when the median
-      (\(\tau=0.5\)) line is estimated comfortably from the same data.
-      </li>
+    <strong>Extreme τ needs data in the tail.</strong> A line at \(\tau=0.01\) is pinned down mostly by the few points near that extreme. A modest sample can leave it poorly determined even when the median line (\(\tau=0.5\)) is fine.
+  </li>
       <li>
-      <strong>A linear conditional-quantile model is still a linear model.</strong> Quantile regression
-      changes the loss function, not the assumption that the quantile is a linear function of the
-      predictors — a genuinely nonlinear relationship between predictors and the tail quantile will be
-      misfit by a linear quantile regression just as a nonlinear conditional mean would be misfit by OLS.
-      </li>
+    <strong>It is still a straight-line model.</strong> Quantile regression changes the loss, not the assumption that the quantile is linear in the predictors. If the true link is curved, it will fit badly, just as OLS would.
+  </li>
       <li>
-      <strong>More predictors, more overfitting surface.</strong> Unlike Cornish-Fisher's two-number
-      moment adjustment, quantile regression is a real regression with real overfitting risk — more
-      predictors and a small sample can produce a fitted tail quantile that looks sharp in-sample and
-      degrades out-of-sample, the same validation discipline any regression needs.
-      </li>
+    <strong>More predictors, more overfitting.</strong> Cornish-Fisher uses two numbers. This is a full regression, and with many predictors and a small sample the tail line can look sharp in-sample and get worse out-of-sample. Validate it like any other regression.
+  </li>
     </ul>
   </div>
 
@@ -714,13 +594,27 @@
   <div class="tl-section-mark"><span>Section 05</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>OLS fits the conditional mean; quantile regression fits a conditional quantile.</strong> The asymmetric pinball loss ρ_τ, not squared error, is what makes the loss-minimizing fit land on a specific quantile instead of the average.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The derivation is clean: minimizing E[ρ_τ(Y−q)] over q gives F(q)=τ exactly.</strong> The asymmetric τ vs. 1−τ weighting is the entire mechanism — no distributional assumption needed.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Cornish-Fisher is static; quantile regression is conditional.</strong> This is the lesson's central contrast — a CF adjustment is fixed from unconditional S and K, while a quantile-regression quantile moves with live predictors like today's realized volatility.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The toy example shows it concretely.</strong> The τ=0.1–τ=0.9 band width grew roughly sixfold from x=1 to x=10 — information a single OLS mean line structurally cannot carry.</span></div>
-    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>Quantile crossing is a real limitation, not an edge case.</strong> Separately-fit quantile lines aren't guaranteed to stay correctly ordered at every predictor value — the direct structural cousin of Cornish-Fisher's own non-monotonicity problem.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Conditions move the tail more than the middle, and the tail is thinly sampled.</strong> In "Vulnerable Growth" tighter financial conditions dropped the 5th percentile of future growth while the median barely moved, but rare recessions anchor that fit and out-of-sample tests found the signal weaker.<!-- DESK:START --> This desk's nearest test (vix-inversion, validated) also moves the range, not the direction.<!-- DESK:END --></span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>This lesson is conceptual.</strong> It explains the technique and its worked toy example precisely<!-- DESK:START -->; it is not a claim that quantile regression is fitted or used anywhere in this project<!-- DESK:END -->.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>OLS fits the conditional mean; quantile regression fits a conditional quantile.</strong> The lopsided pinball loss ρ_τ makes the difference.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Minimising E[ρ_τ(Y−q)] over q gives F(q)=τ exactly.</strong> The τ and 1−τ weights do all the work. No assumption about the distribution's shape is needed.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Cornish-Fisher is static; quantile regression is conditional.</strong> One uses fixed S and K, the other moves with predictors like today's realised volatility.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>In the toy example the band grew roughly sixfold from x=1 to x=10.</strong> A single mean line cannot carry that information.</span>
+  </div>
+    <div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>Quantile lines can cross.</strong> Lines fitted separately are not guaranteed to stay in order at every predictor value, much like Cornish-Fisher's own non-monotonicity problem.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Conditions move the tail more than the middle, and tail data is thin.</strong> In "Vulnerable Growth" the 5th percentile fell while the median barely moved, but rare recessions anchor that fit and out-of-sample tests found the signal weaker.<!-- DESK:START --> This desk's nearest test (vix-inversion, validated) also moves the range, not the direction.<!-- DESK:END --></span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>This lesson is conceptual.</strong> It explains the technique with a toy example<!-- DESK:START -->; quantile regression is not claimed to be fitted or used anywhere in this project<!-- DESK:END -->.</span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 06</span></div>
@@ -728,72 +622,52 @@
   <details class="tl-quiz">
     <summary>Q1. What quantity does OLS estimate, and what quantity does quantile regression at τ=0.05 estimate — in your own words?</summary>
     <div class="tl-answer">
-    OLS estimates the conditional mean, \(E[Y\mid X]\) — the average outcome given the predictors.
-    Quantile regression at \(\tau=0.05\) estimates the conditional 5th-percentile of \(Y\) given \(X\) — the
-    outcome level below which only 5% of the conditional distribution falls, a genuinely different quantity
-    from the average.
-    </div>
+    OLS estimates the conditional mean, \(E[Y\mid X]\): the average outcome given the predictors. Quantile regression at \(\tau=0.05\) estimates the conditional 5th percentile: the level that only 5% of outcomes fall below, given the same predictors.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. In the pinball loss ρ_τ(u) = u(τ − 𝟙{u&lt;0}), what happens to the relative penalty on over- vs. under-prediction as τ gets small (e.g. τ=0.05)?</summary>
     <div class="tl-answer">
-    Under-prediction (the actual value exceeds the guess) is penalized at weight τ, which shrinks toward
-    zero as τ→0. Over-prediction (the guess exceeds the actual value) is penalized at weight 1−τ, which
-    grows toward 1. So for a small τ, over-predicting is punished far more heavily than under-predicting —
-    at τ=0.05, nineteen times more heavily — which pulls the loss-minimizing prediction down toward the
-    low tail of the distribution.
-    </div>
+    Guessing too low is charged at τ, which shrinks towards zero. Guessing too high is charged at 1−τ, which grows towards 1. At τ=0.05, too high costs nineteen times more than too low. That pulls the best guess down into the low tail.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. Walk through, in words, why setting the derivative of E[ρ_τ(Y−q)] to zero produces F(q)=τ.</summary>
     <div class="tl-answer">
-    Splitting the expectation into the region where Y≥q (weighted τ) and Y&lt;q (weighted 1−τ) and
-    differentiating with respect to q gives −τ(1−F(q)) + (1−τ)F(q). Expanding and simplifying, the τ·F(q)
-    terms cancel, leaving −τ + F(q) = 0, i.e. F(q) = τ. Because F is the CDF, the q satisfying F(q)=τ is by
-    definition the τ-th quantile — so the asymmetric weighting directly forces the loss-minimizing q to be
-    that specific quantile rather than the mean.
-    </div>
+    Split the average loss into outcomes with Y≥q (weight τ) and Y&lt;q (weight 1−τ). The derivative with respect to q is −τ(1−F(q)) + (1−τ)F(q). The τ·F(q) terms cancel, leaving −τ + F(q) = 0, so F(q) = τ. F is the cumulative distribution, so that q is by definition the τ-th quantile.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. State the lesson's central contrast between Cornish-Fisher and quantile regression in one or two sentences.</summary>
     <div class="tl-answer">
-    Cornish-Fisher is a static adjustment: it corrects a Gaussian quantile using the unconditional sample
-    skewness and kurtosis of the whole historical return series, applying the identical correction
-    regardless of today's conditions. Quantile regression is conditional: it fits the target quantile as a
-    function of live predictors, so the estimated quantile moves as those predictors move, directly
-    capturing changing risk conditions that a static, once-computed moment adjustment cannot see.
-    </div>
+    Cornish-Fisher is static: it corrects a normal-curve quantile with the whole sample's skewness and kurtosis, the same way every day. Quantile regression is conditional: it fits the quantile to live predictors, so the estimate moves when conditions change.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. In the worked toy example, why does the gap between the τ=0.1 and τ=0.9 lines widen from x=1 to x=10, and why can't the OLS line show this?</summary>
     <div class="tl-answer">
-    The synthetic data was built with noise whose scale grows with x (deliberate heteroskedasticity), so
-    the true conditional spread of Y genuinely widens as x increases — and each quantile regression line
-    is fit to track its own specific quantile of that widening spread, so the τ=0.1 and τ=0.9 lines
-    separate as x grows. OLS fits a single conditional-mean line and reports only one number (the average)
-    at every x — it has no mechanism to represent how much spread surrounds that average, since squared-error
-    loss never distinguishes "the spread was wide" from "the spread was narrow but the mean guess was off."
-    </div>
+    The noise was built to grow with x, so the outcomes really do spread out. Each quantile line tracks its own edge of that spread, so the two lines separate. OLS gives only one number, the average, at every x. It has no way to show how widely outcomes scatter around it.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q6. What is quantile crossing, and why is it described in this lesson as the structural cousin of Cornish-Fisher's non-monotonicity problem?</summary>
     <div class="tl-answer">
-    Quantile crossing is when separately-fit quantile regression lines for different τ levels cross at some
-    predictor value, implying a higher quantile predicts a lower value than a lower quantile does at that
-    same x — a violation of what a valid quantile function must satisfy. It parallels Cornish-Fisher's
-    non-monotonicity failure because both are cases where a technique meant to describe an ordered quantile
-    structure can, under real conditions (extreme τ separation here, extreme skew/kurtosis there), produce
-    an output that is no longer validly ordered — a genuine limitation of the basic method in both cases,
-    not a hypothetical concern.
-    </div>
+    Lines for different τ are fitted separately, so at some x a higher quantile's line can fall below a lower quantile's. That is impossible for true quantiles, which must stay in order. Cornish-Fisher fails in a similar way when skew or kurtosis is extreme: its output also stops being in order. Both are real limits of the basic method.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Roger Koenker and Gilbert Bassett Jr., "Regression Quantiles," <em>Econometrica</em>, Vol. 46, No. 1, January 1978, pp. 33–50 — the foundational paper introducing the pinball loss and proving that minimizing it recovers conditional quantiles, the source this lesson's derivation is built on.</li>
-    <li>Roger Koenker, <em>Quantile Regression</em>, Econometric Society Monographs, Cambridge University Press, 2005 — the standard full-length reference covering estimation, inference, and the quantile-crossing problem in depth.</li>
-    <li>See also <a href="cornish-fisher-expansion.html">Cornish-Fisher Expansion</a> for the static, moment-based alternative to the same underlying VaR question, and <a href="regression-diagnostics.html">Regression Diagnostics</a> for the OLS mechanics and residual-validity checks this lesson contrasts against.</li>
+    <li>
+    Roger Koenker and Gilbert Bassett Jr., "Regression Quantiles," <em>Econometrica</em>, Vol. 46, No. 1, January 1978, pp. 33–50: the founding paper, which introduced the pinball loss.
+  </li>
+    <li>
+    Roger Koenker, <em>Quantile Regression</em>, Econometric Society Monographs, Cambridge University Press, 2005: the standard full-length reference, including quantile crossing.
+  </li>
+    <li>
+    <a href="cornish-fisher-expansion.html">Cornish-Fisher Expansion</a>: the static alternative for the same VaR question. <a href="regression-diagnostics.html">Regression Diagnostics</a>: how OLS works and how to check its residuals.
+  </li>
   </ul>
   </details>
 

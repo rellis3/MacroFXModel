@@ -18,18 +18,13 @@
   <div class="tl-kicker">Advanced Portfolio &amp; Market Structure · Lesson 2 of 5</div>
   <h1 class="tl-title">Fractional Brownian Motion &amp; Long Memory</h1>
   <p class="tl-dek">
-    The Hurst exponent lesson measured persistence with a slope fit to historical rescaled ranges — a descriptive
-    statistic, not a model of anything. This lesson gives \(H\) a real generating process: a Gaussian process with a
-    precisely defined covariance structure, fractional Brownian motion, plus its discrete-time econometric cousin
-    ARFIMA — and uses both to turn "long memory" from a loose adjective into a formally testable property that a
-    finite-order ARMA model can never possess, no matter how many parameters it is given.
+    The last lesson measured how persistent a series is with one number, the Hurst exponent \(H\). This one gives \(H\) a model: a random walk with a memory dial. It also pins down what "long memory" means, and why no ordinary ARMA model can have it.
   </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT — formalizes the Hurst exponent lesson's empirical statistic</span>
-    <span>~26 min read</span>
+    <span>~17 min read</span>
     <span>Prereqs: Hurst Exponent &amp; Variance Ratio Test, Stationarity, ACF &amp; PACF</span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -44,12 +39,24 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>Fractional Brownian motion (fBm) is a real generating model behind the Hurst exponent — a Gaussian process defined entirely by the covariance \(\operatorname{Cov}(B_H(s),B_H(t)) = \tfrac{1}{2}(|s|^{2H}+|t|^{2H}-|t-s|^{2H})\), which reduces exactly to ordinary Brownian motion at \(H=0.5\).</li>
-      <li>"Long memory" has a precise formal definition — the autocovariance \(\gamma(k)\) is not absolutely summable, \(\sum_k|\gamma(k)|=\infty\) — which holds for fractional Gaussian noise exactly when \(H>0.5\), and never holds for any finite-order ARMA process no matter how many lags it has.</li>
-      <li>Power-law decay (long memory) vs. exponential decay (short memory, e.g. AR(1)) is a categorical difference, not a matter of degree: \(H<0.5\) is anti-persistent but technically short memory, not "long memory with a minus sign."</li>
-      <li>ARFIMA is the discrete-time econometric tool that fits this behavior to real data, via the fractional differencing order \(d = H - 0.5\), so \(d\in(0,0.5)\) corresponds to genuine long memory.</li>
-      <li>A good ARFIMA/FIGARCH in-sample fit is a methodological upgrade over misspecified GARCH, not by itself evidence of tradeable edge — that still needs a costed, out-of-sample test.</li>
-      <li><strong>How it reached trading:</strong> Mandelbrot pushed long memory into finance in the 1960s–70s; Lo (1991) found little in returns, but the memory proved real in volatility, leading to FIGARCH, HAR and, from 2014, rough-volatility models.</li>
+      <li>
+    <strong>Fractional Brownian motion</strong> (fBm) is a random walk with memory built in. The dial is \(H\). At \(H=0.5\) it is ordinary Brownian motion, with no memory.
+  </li>
+      <li>
+    <strong>Long memory</strong> has a strict meaning: add up the correlations at every lag and the total never stops growing. For fBm's steps this happens exactly when \(H>0.5\).
+  </li>
+      <li>
+    Ordinary models such as AR(1) forget exponentially fast. Long memory fades as a power law, which is a different kind of thing. \(H&lt;0.5\) (steps that tend to reverse) counts as <em>short</em> memory.
+  </li>
+      <li>
+    ARFIMA is the model you fit to real data. Its fractional order is \(d = H - 0.5\), so \(H \approx 0.85\) means \(d \approx 0.35\).
+  </li>
+      <li>
+    A good ARFIMA or FIGARCH fit describes volatility better. It is not evidence of a trading edge until it passes a costed, out-of-sample test.
+  </li>
+      <li>
+    <strong>How it reached trading:</strong> Mandelbrot brought long memory to finance in the 1960s–70s. Lo (1991) found little of it in returns. It proved real in volatility, which led to FIGARCH, HAR and, from 2014, rough-volatility models.
+  </li>
     </ul>
   </div>
 
@@ -113,20 +120,7 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    The previous lesson in this series measured how "persistent" a price path has been using R/S analysis and the
-    variance ratio test — both are, deliberately, model-free: they estimate a single number, \(H\), directly from
-    historical data without ever committing to a specific mathematical process that could have generated that data.
-    That's a genuine strength (you don't need to believe a specific model to trust the measurement) but it is also a
-    limitation: a bare number with no generating model behind it is hard to reason about precisely. What, exactly,
-    does \(H = 0.7\) imply about the correlation between today's move and a move 50 days from now? Does that
-    correlation ever really vanish, or does it just get small? Is "persistence" the same thing as "long memory," or
-    only sometimes? None of those questions have crisp answers without a model. Fractional Brownian motion is that
-    model — a continuous-time stochastic process built so that its Hurst exponent is not fit after the fact but is a
-    parameter of its exact covariance structure, from which every one of those questions above has a precise,
-    derivable answer. This lesson builds that process from its defining formula, uses it to state "long memory"
-    exactly (a genuine mathematical distinction from mere autocorrelation), and introduces ARFIMA, the tool
-    econometricians actually reach for when they want to fit long-memory behavior to real, noisy, discretely-sampled
-    data like a daily volatility series.
+    The last lesson estimated \(H\) straight from the data, without assuming any model. That makes the number easy to trust but hard to interpret. What does \(H = 0.7\) say about the link between today's move and a move 50 days from now? Does that link ever vanish? Is "persistent" the same as "long memory"? You need a model to answer. Fractional Brownian motion is that model: \(H\) is built into its formula, so each question has an exact answer. The lesson then turns to ARFIMA, which is what people fit to real data such as daily volatility.
   </p>
 
   <div class="tl-box intuition">
@@ -134,29 +128,23 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>A random walk that never fully forgets</h3>
     <p>
-      Ordinary Brownian motion is amnesiac: at every instant, it draws a fresh, independent increment, with zero
-      regard for which direction it has been moving. Its whole future is statistically indifferent to its whole past,
-      given only where it stands right now. Fractional Brownian motion keeps the same rough visual texture — a
-      continuous, jagged, random path — but bakes in a controllable amount of memory. Turn the memory dial to
-      "persistent" (\(H>0.5\)) and the process behaves like a random walker who is subtly reluctant to reverse course:
-      having drifted up recently makes a further upward increment slightly more likely, and — this is the part that
-      makes it a genuinely different object from an AR(1) process — that subtle reluctance to reverse does not fade
-      away exponentially fast as you look further into the past; it fades so slowly that, added up over all lags, it
-      never stops mattering. Turn the dial to "anti-persistent" (\(H<0.5\)) and the walker becomes subtly
-      self-correcting, the drunk-on-a-leash from the previous lesson. Set the dial to exactly \(H=0.5\) and every trace
-      of memory vanishes and you are left with vanilla Brownian motion. The dial itself — a single real number between
-      0 and 1 — is built directly into the process's covariance function, which is the entire mathematical content of
-      this lesson.
-    </p>
+    Ordinary Brownian motion has no memory. Each step is a fresh coin flip, whatever came before. Fractional Brownian motion looks similar, a jagged random path, but it has a memory dial, \(H\), between 0 and 1. Above 0.5 the walker is a little stubborn: after a move up, another move up is slightly more likely. That stubbornness fades so slowly that, added up over all lags, it never stops mattering. Below 0.5 the walker corrects itself: moves tend to reverse, like the drunk on a leash in the last lesson. At exactly 0.5 the memory is gone and you have the ordinary random walk.
+  </p>
   </div>
 
   <div class="tl-origin">
     <div class="tl-origin-label">How it reached trading</div>
     <h3>Does volatility remember?</h3>
     <div class="tl-origin-who">Long memory · Mandelbrot, 1960s–71 → Lo, 1991 → long memory in volatility, 1990s → rough volatility, 2014–18</div>
-    <p>Benoit Mandelbrot brought scaling and long-range dependence to price data in the 1960s, starting with fat tails in cotton prices (1963), and warned in 1971 that long memory would put a limit on the random-walk model. Early rescaled-range studies seemed to find long memory in stock returns, which would have meant exploitable persistence.</p>
-    <p>Andrew Lo's 1991 modified R/S test, robust to ordinary short-term dependence, found little evidence of it in returns; the memory turned out to be in volatility. Ding, Granger &amp; Engle (1993) found absolute returns autocorrelated over very long lags, which led to long-memory GARCH (FIGARCH, 1996) and to ARFIMA and HAR models of realised volatility. Gatheral, Jaisson &amp; Rosenbaum's "Volatility is rough" (circulated 2014, published 2018) then found log-volatility behaving like fBm with \(H\) near 0.1, the basis of the rough-volatility models now studied and used on equity-derivatives desks.</p>
-    <p>On a desk: testing whether a "persistence" signal is genuine long memory or short-term dependence in disguise, and modelling how volatility shocks decay slowly, by a power law, rather than exponentially.</p>
+    <p>
+    Benoit Mandelbrot brought scaling and long memory to price data in the 1960s, starting with fat tails in cotton prices (1963). In 1971 he warned that long memory would limit the random-walk model. Early studies seemed to find it in stock returns, which would have meant persistence you could exploit.
+  </p>
+    <p>
+    Andrew Lo's 1991 test, which allows for ordinary short-term dependence, found little of it in returns. The memory was in volatility. Ding, Granger &amp; Engle (1993) found absolute returns correlated over very long lags. That led to long-memory GARCH (FIGARCH, 1996) and to ARFIMA and HAR models of realised volatility. Then Gatheral, Jaisson &amp; Rosenbaum's "Volatility is rough" (circulated 2014, published 2018) found log-volatility behaving like fBm with \(H\) near 0.1. That is the basis of the rough-volatility models now used on equity-derivatives desks.
+  </p>
+    <p>
+    Desks use it to test whether a "persistence" signal is long memory or short-term dependence in disguise, and to model volatility shocks that fade slowly.
+  </p>
     <div class="tl-role">
       <div class="tl-role-stages"><span class="tl-role-stage">Data</span><span class="tl-role-stage on">Model</span><span class="tl-role-stage">Signal</span><span class="tl-role-stage on">Test</span><span class="tl-role-stage">Size &amp; risk</span><span class="tl-role-stage">Execute</span></div>
       <dl>
@@ -191,118 +179,47 @@
     </div>
   </div>
   <p>
-    Four steps: (1) the precise definition of fractional Brownian motion via its covariance function, and the
-    algebra showing it collapses to ordinary Brownian motion at \(H=0.5\); (2) what non-independent increments mean
-    for \(H \ne 0.5\), split into the persistent and anti-persistent cases; (3) a rigorous definition of "long
-    memory" — the exact sense in which it is a different mathematical category from "somewhat autocorrelated," not
-    just a matter of degree; (4) ARFIMA, the discrete-time model practitioners actually fit, and its precise link
-    back to \(H\).
+    There are four steps: define fBm, see what \(H\) does to its steps, define long memory exactly, and meet ARFIMA.
   </p>
 
   <h3>1. Defining \(B_H(t)\) by its covariance</h3>
   <p>
-    Fractional Brownian motion (fBm), usually written \(B_H(t)\), is the unique (up to a scale constant) centered
-    Gaussian process with \(B_H(0)=0\) and covariance function
-  </p>
-  <div class="tl-math">
-    \[ \operatorname{Cov}\big(B_H(s), B_H(t)\big) = \tfrac{1}{2}\Big(|s|^{2H} + |t|^{2H} - |t-s|^{2H}\Big), \qquad
-    s, t \ge 0,\ H \in (0,1) \]
-  </div>
-  <div class="tl-formula-parts">
-    <div class="tl-fp blue">
-      <div class="tl-fp-term">Cov(B_H(s), B_H(t))</div>
-      <div class="tl-fp-name">The whole process</div>
-      <div class="tl-fp-desc">Everything about fBm is a consequence of this one covariance formula</div>
-    </div>
-    <div class="tl-fp amber">
-      <div class="tl-fp-term">H</div>
-      <div class="tl-fp-name">The Hurst index</div>
-      <div class="tl-fp-desc">A parameter of the process itself, not a slope fit after the fact</div>
-    </div>
-    <div class="tl-fp purple">
-      <div class="tl-fp-term">|t−s|^(2H)</div>
-      <div class="tl-fp-name">The memory term</div>
-      <div class="tl-fp-desc">Cancels exactly at H=0.5 — everywhere else it encodes real correlation</div>
-    </div>
-  </div>
-  <p>
-    This single formula is the entire definition — everything else in this lesson is a consequence of it. \(H\) is
-    called the <strong>Hurst index</strong> (or self-similarity index) of the process, and it is the same \(H\) the
-    previous lesson estimated empirically from real price data via R/S analysis: fBm is the generating model whose
-    parameter that estimation procedure is, whether or not the person running it realizes it, trying to recover.
-  </p>
-  <p>
-    <strong>The \(H=0.5\) reduction, checked exactly.</strong> Set \(H = 0.5\), so \(2H = 1\), and take \(0 \le s \le
-    t\) without loss of generality (so \(|t-s| = t-s\)):
-  </p>
-  <div class="tl-math">
-    \[ \operatorname{Cov}\big(B_{0.5}(s), B_{0.5}(t)\big) = \tfrac{1}{2}\Big(s + t - (t-s)\Big)
-    = \tfrac{1}{2}\big(2s\big) = s = \min(s,t) \]
-  </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>s + t − (t−s)</code><span>the −(t−s) term cancels t and reinforces s</span></div>
-    <div class="tl-eq-chip c2"><code>= min(s,t)</code><span>exactly ordinary Brownian motion's covariance</span></div>
-  </div>
-  <p>
-    That is exactly the covariance function of ordinary (standard) Brownian motion, \(\operatorname{Cov}(W(s),W(t)) =
-    \min(s,t)\). This is not a coincidence engineered for this lesson — it is the defining check that any claimed
-    formula for fBm must pass, and it is the precise sense in which "fBm generalizes Brownian motion" is a true
-    mathematical statement rather than a hand-wave: at \(H=0.5\), the general formula reduces algebraically, term for
-    term, to the special case everyone already knows. For any other value of \(H\), that cancellation does not happen
-    and the process is a genuinely different object with genuinely different correlation behavior, worked out next.
-  </p>
-  <p>
-    A second consequence of the same formula, obtained by setting \(s=t\) inside \(\operatorname{Var}(B_H(t)-B_H(s)) =
-    \operatorname{Var}(B_H(t)) + \operatorname{Var}(B_H(s)) - 2\operatorname{Cov}(B_H(s),B_H(t))\) and substituting the
-    covariance formula, is the increment-variance scaling law
-  </p>
-  <div class="tl-math">
-    \[ \operatorname{Var}\big(B_H(t) - B_H(s)\big) = |t-s|^{2H} \]
-  </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c3"><code>|t−s|^(2H)</code><span>increment variance over a span of n scales as n^H</span></div>
-  </div>
-  <p>
-    which says the standard deviation of an increment over a span of length \(n\) scales as \(n^H\) — exactly the
-    power law the previous lesson's R/S statistic was built to detect empirically. Fractional Brownian motion is, in
-    this precise sense, the continuous-time object whose existence R/S analysis and the variance ratio test were
-    always implicitly testing for.
+    Fractional Brownian motion, written \(B_H(t)\), starts at zero, is Gaussian (bell-curved) and averages zero. One thing defines it (up to scale): the covariance between its values at two times \(s\) and \(t\), shown in the build-up above. Covariance measures how closely the two values move together.
   </p>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Ordinary Brownian motion is a random walker with total amnesia — every step is a fresh coin flip, no matter what happened before. Fractional Brownian motion is the same kind of walker, but with a memory dial built right into its mathematical DNA: turn the dial and the walker becomes either subtly stubborn (keeps drifting the way it's been drifting) or subtly self-correcting (tends to reverse), and at the dial's exact midpoint it's back to plain amnesia. The whole process is defined by one formula that says precisely how strong that memory is, rather than being measured after the fact.</p>
-  </div>
+  <p>
+    \(H\) is called the <strong>Hurst index</strong>. It is the same \(H\) the last lesson estimated from price data. There it was a slope fitted afterwards. Here it is a setting of the process itself.
+  </p>
+  <p>
+    <strong>Check \(H=0.5\).</strong> Then \(2H = 1\). For \(0 \le s \le t\) the covariance is \(\tfrac{1}{2}\big(s + t - (t-s)\big) = \tfrac12(2s) = s\), the smaller of the two times, \(\min(s,t)\).
+  </p>
+
+  <p>
+    That is the covariance of ordinary Brownian motion, so fBm includes the ordinary random walk as a special case. For any other \(H\) the terms do not cancel, and what is left over is the memory.
+  </p>
+  <p>
+    <strong>How far it travels.</strong> The same formula gives the variance of the move between two times: \(\operatorname{Var}\big(B_H(t) - B_H(s)\big) = |t-s|^{2H}\).
+  </p>
+
+  <p>
+    So the typical size (standard deviation) of a move over \(n\) steps grows as \(n^H\). That is the power law the last lesson's R/S test looks for.
+  </p>
 
   <h3>2. What non-independent increments actually mean</h3>
   <p>
-    For ordinary Brownian motion, non-overlapping increments are independent — that is the entire content of
-    \(H=0.5\). For \(H \ne 0.5\), fBm's increments (the process is sometimes analyzed through its increments,
-    <strong>fractional Gaussian noise</strong>, \(X_i = B_H(i+1)-B_H(i)\)) are correlated, and the sign of that
-    correlation is exactly the fade/follow split the Hurst lesson introduced empirically:
+    The steps of an ordinary random walk are independent. When \(H \ne 0.5\) the steps of fBm are not. These steps, \(X_i = B_H(i+1)-B_H(i)\), have their own name: <strong>fractional Gaussian noise</strong>. Their correlation can go either way:
   </p>
   <ul>
-    <li><strong>\(H > 0.5\): persistent, positively correlated increments.</strong> A positive increment makes the
-      next increment more likely to also be positive. Correlations between increments decay — but, critically, they
-      decay as a <strong>power law</strong> in the lag, not exponentially. This is qualitatively different from the
-      short memory of an AR(1) process (covered in the Ornstein-Uhlenbeck and stationarity lessons), whose
-      autocorrelation decays as \(\phi^k\) — a geometric, exponentially fast decay that makes lag-60 correlation
-      numerically indistinguishable from zero for any \(|\phi|<1\). A persistent-fBm-consistent series can still show
-      a real, non-negligible correlation at lag 60 that no AR(1) fit, however carefully tuned, could ever produce.</li>
-    <li><strong>\(H < 0.5\): anti-persistent, negatively correlated increments.</strong> A positive increment makes
-      the next increment more likely to be negative — consistent with the Hurst lesson's \(H<0.5\) mean-reverting
-      case. Here the correlations are negative but, as the next section makes precise, they decay fast enough to sum
-      to a finite value — which matters for whether this case counts as "long memory" in the strict sense below.</li>
+    <li>
+    <strong>\(H > 0.5\): persistent.</strong> A step up makes the next step more likely to be up. The correlation fades with the lag \(k\) (the number of steps apart) as a <strong>power law</strong>, not exponentially. Compare an AR(1) model, where each value is \(\phi\) times the last one plus noise. Its correlation fades as \(\phi^k\). With \(\phi = 0.7\) it is almost gone by lag 10. A long-memory series can still show a clear correlation at lag 60.
+  </li>
+    <li>
+    <strong>\(H &lt; 0.5\): anti-persistent.</strong> A step up makes the next step more likely to be down. This is the mean-reverting case from the Hurst lesson. These negative correlations fade fast enough to add up to a finite total, which matters in the next section.
+  </li>
   </ul>
   <p>
-    Both cases stand in contrast to \(H=0.5\), where the increment autocorrelation is exactly zero at every nonzero
-    lag — no persistence, no anti-persistence, nothing to model.
+    At \(H=0.5\) steps at different times have exactly zero correlation.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Persistent (H&gt;0.5) means a streak tends to keep going, and the "keeps going" pull fades out so gradually that it can still matter decades later. Anti-persistent (H&lt;0.5) means a move tends to get reversed soon after, but that reversing pull fades out fast, the ordinary way. Both are real memory effects — they're just different in kind, not just in strength, which is the whole point of the next section.</p>
-  </div>
 
   <div class="tl-symbols">
     <table>
@@ -318,52 +235,37 @@
 
   <h3>3. Long memory, defined precisely — not just "somewhat persistent"</h3>
   <p>
-    "Long memory" has a specific formal meaning, and it is worth stating exactly because the phrase gets used loosely
-    in practice. A stationary process is said to have <strong>long memory</strong> (equivalently, <strong>long-range
-    dependence</strong>) if its autocovariance function \(\gamma(k)\) is <em>not absolutely summable</em>:
+    People use "long memory" loosely, but it has an exact meaning. Let \(\gamma(k)\) be the autocovariance: how strongly steps \(k\) apart move together. A stationary process (one with steady statistics) has <strong>long memory</strong> if the sizes of all its autocovariances add up to infinity, \(\sum_k |\gamma(k)| = \infty\). Mathematicians say \(\gamma(k)\) is <em>not absolutely summable</em>.
   </p>
-  <div class="tl-math">
-    \[ \sum_{k=-\infty}^{\infty} |\gamma(k)| = \infty \]
-  </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c4"><code>γ(k)</code><span>the autocovariance at lag k</span></div>
-    <div class="tl-eq-chip c1"><code>Σ = ∞</code><span>the sum diverges — this is the strict definition of long memory</span></div>
-  </div>
+
   <p>
-    For fractional Gaussian noise, \(\gamma(k)\) behaves asymptotically like \(H(2H-1)\,k^{2H-2}\) for large \(k\).
-    Whether that sum diverges or converges is a direct, checkable consequence of the exponent \(2H-2\): the sum
-    \(\sum_k k^{2H-2}\) diverges exactly when \(2H-2 \ge -1\), i.e. when \(H \ge 0.5\). This gives a precise,
-    non-obvious refinement of the persistent/anti-persistent split from the section above:
+    For the steps of fBm, \(\gamma(k)\) is close to \(H(2H-1)\,k^{2H-2}\) when \(k\) is large. A sum of powers \(k^{2H-2}\) stays finite only if the exponent is below \(-1\). So \(H\) decides:
   </p>
   <div class="tl-icard-grid">
     <div class="tl-icard">
       <div class="tl-icon-badge red">📉</div>
       <h4>H &gt; 0.5 — diverges</h4>
-      <p>\(2H-2 &gt; -1\): the autocovariance sum diverges. This is genuine long memory in the strict, formal sense.</p>
+      <p>
+    The exponent \(2H-2\) is above \(-1\), so the sum never stops growing. This is true long memory.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge amber">➖</div>
       <h4>H &lt; 0.5 — converges</h4>
-      <p>\(2H-2 &lt; -1\): the sum converges absolutely, even though correlations are negative and real. Genuine, useful, mean-reverting — but technically <em>short</em> memory, not long memory with a negative sign.</p>
+      <p>
+    The exponent is below \(-1\), so the sum is finite. The mean reversion is real, but strictly this is <em>short</em> memory.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">🧱</div>
       <h4>H = 0.5 — trivial</h4>
-      <p>\(\gamma(k)=0\) for all \(k \ne 0\) — no memory of any kind, the sum is trivially finite (it's zero).</p>
+      <p>
+    \(\gamma(k)=0\) for all \(k \ne 0\). There is no memory at all.
+  </p>
     </div>
   </div>
   <p>
-    Now contrast this with any finite-order, stationary ARMA process (the AR(1)/OU and ARIMA machinery from earlier
-    lessons in this Theory Lab). A stationary ARMA process's autocorrelation function is always a mixture of damped
-    exponentials/sinusoids — it decays geometrically, as \(\phi^k\) for the dominant root \(\phi\) with \(|\phi|<1\).
-    A geometric series is always absolutely summable, \(\sum_k |\phi|^k = \frac{1}{1-|\phi|} < \infty\), <strong>for
-    any finite \(\phi\) short of exactly 1</strong>. This is the crux of the whole lesson: no ARMA model, however
-    many autoregressive or moving-average terms you add, can ever produce a non-summable autocorrelation function —
-    exponential decay is exponential decay, and adding more lag terms only changes the rate and shape of that decay,
-    never its fundamentally summable character. Long memory in the strict sense above requires a genuinely different
-    kind of process — a power-law-decaying one like fBm/fractional Gaussian noise — not a bigger ARMA model. That is
-    a formal distinction, not a matter of degree, and it is the reason this lesson exists as a separate piece of
-    machinery rather than "just use a higher-order AR model."
+    Now compare any stationary ARMA model with a fixed number of terms (AR(1) is the simplest). Its correlations always fade exponentially, like \(\phi^k\) with \(|\phi|&lt;1\). Those always add up to a finite total: \(\sum_k |\phi|^k = \frac{1}{1-|\phi|}\). Adding terms changes the speed and shape of the fading, but the total stays finite.
   </p>
 
   <div class="tl-solid blue">
@@ -374,7 +276,9 @@
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Imagine an echo in a canyon (exponential decay) versus a rumor that keeps getting retold slightly weaker each time but never quite disappears (power-law decay). No matter how many times you add another canyon wall, an echo still eventually goes silent — that's what every AR/ARMA model does, however many lags you bolt on. A rumor that fades this slowly is a fundamentally different kind of thing than an echo, not just a louder or longer-lasting one — and that's exactly why "long memory" needs its own kind of model, not a bigger version of the echo model.</p>
+    <p>
+    An echo in a canyon fades and then goes silent. That is an ARMA model, however many canyon walls you add. A rumour that is retold a little more faintly each time, but never quite dies out, is long memory. It is a different kind of thing, not a louder echo.
+  </p>
   </div>
 
   <div class="tl-chart">
@@ -393,74 +297,32 @@
       <text x="20" y="140" font-size="12" fill="var(--text3)" transform="rotate(-90 20 140)">autocorrelation &#961;(k)</text>
     </svg>
     <div class="tl-chart-caption">
-      Both curves start at \(\rho(0)=1\) by construction. The blue curve is a stylized AR(1) autocorrelation,
-      \(\rho(k) = 0.7^k\) — essentially indistinguishable from zero by lag 10, exactly the exponential-decay
-      signature no finite ARMA order can escape. The red curve is a stylized long-memory autocorrelation,
-      \(\rho(k) \propto (k+1)^{-0.3}\) (consistent with an fBm/ARFIMA process around \(H \approx 0.85\)) — still at
-      roughly 0.3 by lag 50–60, a level an AR(1) fit would have long since forgotten. Summed to infinity, the blue
-      curve's tail contributes a finite, small amount; the red curve's tail, decaying as a power law, keeps adding up
-      forever — the formal divergence described above, made visible.
-    </div>
+    Both curves start at 1. The blue curve is an AR(1) with \(\rho(k) = 0.7^k\), where \(\rho(k)\) is the correlation at lag \(k\). It is almost zero by lag 10. The red curve is a long-memory shape, \((k+1)^{-0.3}\), which matches \(H \approx 0.85\). It is still about 0.3 at lag 50–60. Add up the blue curve for ever and you get a finite total. Add up the red one and it never stops growing.
+  </div>
   </div>
 
   <h3>4. ARFIMA — the discrete-time cousin practitioners actually fit</h3>
   <p>
-    Fractional Brownian motion is a continuous-time construction, which makes it awkward to fit directly to daily or
-    weekly bars. The ARIMA lesson elsewhere in this Theory Lab covers the standard discrete-time toolkit: an
-    ARIMA(\(p,d,q\)) model applies \(d\) rounds of first-differencing (\(d\) is a non-negative <em>integer</em> — 0,
-    1, or occasionally 2) to induce stationarity before fitting an ARMA(\(p,q\)) model to what's left.
-    <strong>ARFIMA</strong> (AutoRegressive Fractionally Integrated Moving Average) is the direct generalization: it
-    allows \(d\) to be any <em>real</em> number, not just an integer, via the fractional differencing operator
-    \((1-L)^d\) (where \(L\) is the lag operator), expanded as an infinite binomial series rather than the familiar
-    finite first-difference. The practical payoff is that ARFIMA can fit the slow, power-law-decaying
-    autocorrelation described above using ordinary discrete-time estimation methods (maximum likelihood, or the
-    Geweke–Porter-Hudak semiparametric estimator), without ever touching the continuous-time fBm machinery — an
-    econometrician's tool for a physicist's process.
+    fBm runs in continuous time, which is awkward for daily or weekly data. The usual tool there is ARIMA(\(p,d,q\)): difference the series \(d\) times (subtract the previous value from each one), then fit an ARMA(\(p,q\)) model. In ARIMA, \(d\) is a <em>whole</em> number. <strong>ARFIMA</strong> (AutoRegressive Fractionally Integrated Moving Average) lets \(d\) be a <em>fraction</em>. It does this with \((1-L)^d\), where \(L\) means "take the previous value". Written out, that is a long weighted sum over past values. So ARFIMA can match the slow, power-law fading using standard estimation methods, such as maximum likelihood or the Geweke–Porter-Hudak estimator.
   </p>
   <p>
-    The fractional order \(d\) is directly, exactly related to the Hurst index:
-  </p>
-  <div class="tl-math">
-    \[ d = H - 0.5 \]
-  </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c2"><code>d</code><span>ARFIMA's fractional differencing order — any real number, not just an integer</span></div>
-  </div>
-  <p>
-    so \(d \in (0, 0.5)\) corresponds to \(H \in (0.5, 1)\) — genuine long memory, positive \(d\) meaning the series
-    needs a fraction of a differencing pass to induce stationarity, less than the whole integer difference an
-    ordinary ARIMA model would apply. \(d \in (-0.5, 0)\) corresponds to \(H \in (0, 0.5)\) — the anti-persistent,
-    short-memory-but-negatively-correlated case from the section above. And \(d=0\) corresponds exactly to
-    \(H=0.5\): no fractional differencing needed at all, which is just an ordinary stationary ARMA model — the same
-    reduction-to-the-familiar-case check as the covariance formula's \(H=0.5\) reduction, now on the econometric
-    side of the same coin.
+    The fractional order and the Hurst index are the same dial, shifted: \(d = H - 0.5\).
   </p>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>ARFIMA is fBm's practical, spreadsheet-friendly cousin. Instead of a continuous, exotic process defined by a covariance formula, it lets an ordinary "difference the data until it's stationary" recipe use a fractional amount of differencing — like taking three-and-a-half steps instead of being stuck choosing between three or four. That one tweak is enough to fit the same slow, long-memory decay pattern using tools an econometrician already knows how to run on daily data.</p>
-  </div>
+  <p>
+    A \(d\) between 0 and 0.5 means \(H\) between 0.5 and 1: true long memory. A \(d\) between \(-0.5\) and 0 means \(H\) below 0.5: moves that tend to reverse, with short memory. At \(d=0\), \(H=0.5\), no differencing is applied and you are back to an ordinary ARMA model.
+  </p>
 
   <div class="tl-box example">
     <div class="tl-icon-badge purple">🧮</div>
     <div class="tl-box-label">Worked example</div>
     <h3>Converting between \(H\) and \(d\), and checking the covariance reduction numerically</h3>
     <p>
-      <strong>The \(H=0.5\) reduction, with numbers.</strong> Take \(s=2\), \(t=5\). Plugging into the general fBm
-      covariance formula at \(H=0.5\): \(\operatorname{Cov}(B_{0.5}(2), B_{0.5}(5)) = \tfrac{1}{2}(2^1 + 5^1 - 3^1) =
-      \tfrac{1}{2}(2+5-3) = \tfrac{1}{2}(4) = 2\), and \(\min(2,5)=2\) — they match exactly, as the general algebra
-      above guarantees for any \(s,t\).
-    </p>
+    <strong>The covariance at \(H=0.5\).</strong> Take \(s=2\), \(t=5\). Then \(\tfrac{1}{2}(2^1 + 5^1 - 3^1) = \tfrac{1}{2}(4) = 2\), and \(\min(2,5)=2\). They match.
+  </p>
     <p>
-      <strong>\(H \to d\) conversions.</strong> A researcher who has estimated \(H \approx 0.85\) from a volatility
-      series (strongly persistent, per the Hurst lesson's regimes) is, via \(d = H - 0.5\), looking at
-      \(d \approx 0.35\) in ARFIMA terms — a real, long-memory-consistent fractional order comfortably inside the
-      stationary-and-invertible range \(d \in (-0.5, 0.5)\). A different series estimated at \(H \approx 0.3\)
-      (mean-reverting) maps to \(d \approx -0.2\) — a legitimate, if less commonly discussed, negative fractional
-      order. Both conversions run in the other direction just as easily: an ARFIMA fit reporting \(\hat{d} = 0.4\)
-      is reporting \(H \approx 0.9\), i.e. very strong persistence, in exactly the language the previous lesson's
-      R/S regression would have used.
-    </p>
+    <strong>From \(H\) to \(d\) and back.</strong> A volatility series with \(H \approx 0.85\) (strongly persistent) has \(d = 0.85 - 0.5 \approx 0.35\). A mean-reverting series with \(H \approx 0.3\) has \(d \approx -0.2\). Going the other way, an ARFIMA fit of \(\hat{d} = 0.4\) means \(H \approx 0.9\).
+  </p>
   </div>
 
   <div class="tl-box example">
@@ -468,12 +330,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>Recompute the fBm covariance and the H&harr;d conversion, live</h3>
     <p>
-      Starts on the worked example's exact numbers, \(s=2\), \(t=5\),
-      \(H=0.5\) — where the general covariance formula collapses to ordinary
-      Brownian motion's \(\min(s,t)\). Change any input and the covariance,
-      the variance \(\mathrm{Var}[B_H(t)]=t^{2H}\), and the equivalent
-      ARFIMA order \(d\) recalculate instantly.
-    </p>
+    Starts on the worked example: \(s=2\), \(t=5\), \(H=0.5\). Change any input to see the covariance, the variance \(\mathrm{Var}[B_H(t)]=t^{2H}\) and the matching ARFIMA order \(d\).
+  </p>
 
     <div class="tl-predict" data-answer="6.10" data-tol="0.5" data-unit="">
       <div class="tl-predict-q"><strong>Predict first.</strong> At \(H = 0.5\), with \(s = 2\) and \(t = 5\), the covariance is 2, the same as ordinary Brownian motion. Keep \(s\) and \(t\), but make the process persistent, \(H = 0.85\). What is the covariance now? Lock in a guess, then type 0.85 into the Hurst field below.</div>
@@ -529,19 +387,7 @@
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-    In practice, almost nobody trades a literal simulated path of fractional Brownian motion — it shows up as the
-    theoretical justification behind two very practical activities. First, it is the formal backstop for exactly the
-    kind of Hurst-exponent regime-gating covered in the previous lesson: knowing that a real generating process
-    exists whose parameter <em>is</em> \(H\) is what makes "estimate \(H\), use it to gate fade vs. follow" a
-    principled thing to do rather than an ad hoc curve-fit. Second, and more concretely useful day to day, it
-    motivates fitting <strong>ARFIMA</strong> (or ARFIMA-GARCH hybrids, and specifically <strong>FIGARCH</strong> —
-    Fractionally Integrated GARCH — for volatility) whenever a series' own autocorrelation function refuses to decay
-    the way a standard, finite-order ARMA or GARCH model assumes it should. The tell is exactly the pattern in the
-    chart above: fit an AR(1) or a low-order ARMA, look at the residual ACF, and if it is still visibly elevated at
-    lags of 40, 50, 60+ where a correctly-specified short-memory model's residual ACF should be indistinguishable
-    from noise, that is the practical, empirical signature of long memory the formal definition above describes —
-    and the appropriate next model to reach for is ARFIMA, not a bigger ARMA order (per the point above, a bigger
-    ARMA order cannot fix this; only a different kind of process can).
+    Almost nobody trades a simulated fBm path. The idea is used in two ways. First, it backs up the Hurst lesson: estimating \(H\) makes more sense when a real process has \(H\) as its setting. Second, it tells you when to change model. Fit an AR(1), a small ARMA or a GARCH, then look at the correlations left in the errors (the residuals). If they are still clearly above noise at lags of 40, 50 or 60, that is the sign of long memory. A bigger ARMA cannot fix it. <strong>ARFIMA</strong> can, or for volatility <strong>FIGARCH</strong> (Fractionally Integrated GARCH).
   </p>
 
   <div class="tl-box scenario">
@@ -549,31 +395,11 @@
     <div class="tl-box-label">Real-world trading scenario</div>
     <h3>A GARCH residual that refuses to go away</h3>
     <p>
-      A researcher is modeling a currency pair's realized-volatility series and starts, reasonably, with a
-      short-memory approach: an AR(1) model on log-volatility, or the GARCH(1,1) framework covered in the next
-      lesson in this series, both of which capture volatility clustering — today's volatility being informative
-      about tomorrow's — through exponentially decaying persistence. The fit looks fine at short lags, but the
-      residual autocorrelation refuses to die out: even at 60-plus trading day lags, there is still a small but
-      persistent, clearly non-zero autocorrelation left over, well beyond what the GARCH(1,1) persistence parameter
-      can honestly explain at that horizon. This is not a sign the GARCH fit is broken — it is the well-documented
-      "long memory in volatility" stylized fact (see the Ding, Granger &amp; Engle reference below): realized
-      volatility across essentially every liquid market shows autocorrelation that decays as a slow power law, not
-      the fast geometric decay any finite-order GARCH's short memory implies, distinct from and layered on top of
-      GARCH's own (real, but short-range) clustering effect.
-    </p>
+    A researcher models a currency pair's realised volatility with AR(1) or GARCH(1,1), the next lesson's model. Both capture volatility clustering, but with memory that fades exponentially. The fit looks fine at short lags. Yet beyond 60 trading days the residuals still show a small, clearly non-zero correlation. The GARCH fit is not broken. This is the well-documented "long memory in volatility": in liquid markets, volatility's correlations fade as a slow power law (Ding, Granger &amp; Engle, below).
+  </p>
     <p>
-      Recognizing this as long memory — rather than concluding the GARCH model just needs another parameter or a
-      longer lag — motivates fitting an ARFIMA (or FIGARCH) specification instead. Suppose the fractional
-      differencing order comes back estimated at \(\hat{d} \approx 0.35\). Via \(H = d + 0.5\), that implies
-      \(H \approx 0.85\) — strongly persistent, in the same units as the Hurst lesson's regime split. The payoff for
-      taking this seriously rather than papering over it with a bigger short-memory model: an ARFIMA/FIGARCH fit
-      that has actually matched the series' true, slowly-decaying dependence structure supports forecasting
-      volatility meaningfully further out than a short-memory GARCH(1,1) could honestly justify, because the model
-      itself now encodes the correct rate of memory decay rather than truncating it exponentially fast by
-      construction. This is a genuinely different, better-specified model of a real, well-documented empirical
-      pattern — not a way of manufacturing extra predictive power out of nothing, and it still requires the same
-      out-of-sample validation discipline as any other model before its longer-horizon forecasts are trusted.
-    </p>
+    So the researcher fits ARFIMA (or FIGARCH) and gets \(\hat{d} \approx 0.35\), which means \(H \approx 0.85\): strongly persistent. A model with the right rate of fading can support longer volatility forecasts than GARCH(1,1) can justify. It does not create predictive power from nothing. Those longer forecasts still need an out-of-sample test before anyone trusts them.
+  </p>
   </div>
 
   <div class="tl-box pitfall">
@@ -581,33 +407,21 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where fBm and ARFIMA reasoning goes wrong in practice</h3>
     <ul>
-      <li><strong>fBm itself is not stationary (only its increments are).</strong> \(B_H(t)\) has variance
-        \(t^{2H}\), which grows with \(t\) — the process itself is a non-stationary random walk in the same sense
-        ordinary Brownian motion is. "Long memory," "stationary," and "fractional Gaussian noise" (the increment
-        process) are the objects with a well-defined ACF to discuss; the raw fBm level series is not one of them.
-        This mirrors the stationarity lesson's warning about running memory diagnostics on price levels instead of
-        returns.</li>
-      <li><strong>Structural breaks and regime switching can produce spurious long memory.</strong> A series made of
-        several genuinely short-memory regimes stitched together (e.g. calm-market AR(1) volatility alternating with
-        crisis-period AR(1) volatility at a different level) can show an aggregate autocorrelation function that
-        decays very slowly — visually identical to true long memory — purely as an artifact of the regime switching,
-        with no single long-memory process actually generating the data. This confound is itself well documented in
-        the time-series literature; it means "the ACF decays slowly" should prompt a check for regime instability
-        before concluding ARFIMA is the right model, not an automatic ARFIMA fit.</li>
-      <li><strong>\(d\) is estimated with real uncertainty, and different estimators disagree.</strong> Maximum
-        likelihood, the Geweke–Porter-Hudak log-periodogram regression, and other semiparametric estimators of \(d\)
-        can give meaningfully different point estimates on the same finite sample, especially with the heavy tails
-        typical of financial returns — a single reported \(\hat{d}\) deserves the same skepticism as a single point
-        estimate of \(H\) from R/S analysis in the previous lesson (small-sample bias, no free lunch just because
-        the model is fancier).</li>
-      <li><strong>Anti-persistence (\(H<0.5\), \(d<0\)) is not "long memory with a minus sign."</strong> As derived
-        above, the \(H<0.5\) case has a formally <em>summable</em> autocovariance — it is short memory by the strict
-        definition, even though it is real, negatively-correlated, mean-reverting structure. Calling it "long
-        memory" is a common looseness worth avoiding in precise writing.</li>
-      <li><strong>A good ARFIMA in-sample fit is not automatically forecast edge.</strong> As a working rule (a method is not a strategy), a better-specified statistical description of volatility's
-        dependence structure is a legitimate methodological improvement over a misspecified GARCH — it is not, by
-        itself, evidence that trading on the resulting longer-horizon forecast makes money. That still requires the
-        same honest, costed, out-of-sample test as anything else<!-- DESK:START --> in this repo<!-- DESK:END -->.</li>
+      <li>
+    <strong>Treating fBm itself as stationary.</strong> Its variance is \(t^{2H}\), which keeps growing. Only its <em>steps</em> are stationary, so memory tests belong on the steps. The stationarity lesson says the same about prices and returns.
+  </li>
+      <li>
+    <strong>Mistaking regime changes for long memory.</strong> Join up calm and crisis periods, each with short memory, and the correlations of the whole series can fade very slowly. It looks just like long memory. If you see slow fading, check for regime changes before you fit ARFIMA.
+  </li>
+      <li>
+    <strong>Trusting one estimate of \(d\).</strong> Different methods can give clearly different values on the same data, especially with the heavy tails of financial returns. Treat \(\hat{d}\) with the same caution as a single estimate of \(H\).
+  </li>
+      <li>
+    <strong>Calling anti-persistence "long memory with a minus sign".</strong> When \(H&lt;0.5\) (\(d&lt;0\)) the autocovariances add up to a finite total. By the strict definition that is short memory.
+  </li>
+      <li>
+    <strong>Reading a good fit as an edge.</strong> ARFIMA may describe volatility better than GARCH. Whether trading on its forecasts makes money needs the same costed, out-of-sample test as anything else<!-- DESK:START --> in this repo<!-- DESK:END -->.
+  </li>
     </ul>
   </div>
 
@@ -627,14 +441,30 @@
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>fBm gives H a real generating process.</strong> A Gaussian process defined entirely by its covariance function, which collapses exactly to ordinary Brownian motion at H=0.5.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Long memory has a precise formal definition.</strong> The autocovariance sum \(\sum_k|\gamma(k)|=\infty\) — not just "somewhat persistent" or "somewhat autocorrelated."</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>This is categorical, not a matter of degree.</strong> No finite-order ARMA model, however many lags it's given, can ever exhibit true long memory — exponential decay is always absolutely summable.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>ARFIMA is the discrete-time tool that fits this to real data.</strong> Its fractional order \(d = H - 0.5\), so \(d\in(0,0.5)\) corresponds exactly to genuine long memory.</span></div>
-    <!-- DESK:START --><div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>This repo's <code>computeHurst</code> is the descriptive statistic, not the generative model.</strong> fBm/ARFIMA is background theory here — not yet fit or wired into any live forecaster.</span></div><!-- DESK:END -->
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Anti-persistence (H&lt;0.5) is short memory, not "long memory with a minus sign."</strong> And structural breaks/regime switching can produce an ACF that looks identical to true long memory — check for regime instability first.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>A good ARFIMA/FIGARCH in-sample fit is a methodological upgrade, not evidence of edge.</strong> It's a better-specified model of volatility's dependence structure — trading on it still needs a real, costed, out-of-sample test.</span></div>
-    <div class="tl-takeaway blue"><span class="tl-takeaway-icon">ℹ</span><span><strong>The long memory is in volatility, not returns.</strong> Lo (1991) found weak evidence in stock returns once short-term dependence is allowed for; absolute returns and realised volatility show it clearly (Ding, Granger &amp; Engle, 1993). Test it, don't assume it.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>fBm gives H a real model.</strong> One covariance formula defines it, and at H=0.5 it is ordinary Brownian motion.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Long memory has an exact meaning.</strong> The autocovariances never stop adding up: \(\sum_k|\gamma(k)|=\infty\).</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>It is a different kind of thing, not just "more" memory.</strong> No finite ARMA model has it, because exponential fading always adds up to a finite total.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>ARFIMA fits it to real data.</strong> \(d = H - 0.5\), and \(d\) between 0 and 0.5 is true long memory.</span>
+  </div>
+    <!-- DESK:START --><div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>This repo's <code>computeHurst</code> only measures.</strong> fBm and ARFIMA are background theory here, not yet fitted or wired into any live forecaster.</span>
+  </div><!-- DESK:END -->
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Two look-alikes.</strong> H&lt;0.5 is short memory. And regime changes can fake long memory, so check for them first.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>A better fit is not an edge.</strong> Trading on it still needs a costed, out-of-sample test.</span>
+  </div>
+    <div class="tl-takeaway blue">
+    <span class="tl-takeaway-icon">ℹ</span><span><strong>The long memory is in volatility, not returns.</strong> Lo (1991) found weak evidence in stock returns. Absolute returns and realised volatility show it clearly (Ding, Granger &amp; Engle, 1993).</span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 05</span></div>
@@ -642,93 +472,52 @@
   <details class="tl-quiz">
     <summary>Q1. Why does fBm reduce to ordinary Brownian motion exactly at H = 0.5, algebraically?</summary>
     <div class="tl-answer">
-      Setting \(H=0.5\) makes \(2H=1\), so the general covariance formula
-      \(\tfrac{1}{2}(|s|^{2H}+|t|^{2H}-|t-s|^{2H})\) becomes \(\tfrac{1}{2}(s+t-(t-s))\) for \(0\le s\le t\). The
-      \(-(t-s)\) term cancels the \(t\) term and reinforces the \(s\) term: \(s+t-t+s = 2s\), and dividing by 2
-      gives exactly \(s = \min(s,t)\), which is the defining covariance function of ordinary Brownian motion. The
-      cancellation is exact and algebraic, not approximate — it is the formal check any candidate fBm covariance
-      formula must satisfy, confirming fBm is a strict generalization rather than merely "similar to" Brownian
-      motion at \(H=0.5\).
-    </div>
+    With \(H=0.5\), \(2H=1\), so the formula becomes \(\tfrac{1}{2}(s+t-(t-s))\) for \(0\le s\le t\). The \(t\) terms cancel and leave \(\tfrac12(2s) = s = \min(s,t)\). That is the covariance of ordinary Brownian motion. The match is exact, not approximate.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. What's the precise mathematical distinction between "long memory" and just "somewhat persistent" or "somewhat autocorrelated"?</summary>
     <div class="tl-answer">
-      Long memory has a specific formal definition: a stationary process's autocovariance function \(\gamma(k)\) is
-      not absolutely summable, \(\sum_k |\gamma(k)| = \infty\). This is a categorical, checkable property, not a
-      matter of degree. Any stationary finite-order ARMA process has geometrically (exponentially) decaying
-      autocorrelation, and a geometric series is always absolutely summable for any decay rate strictly between 0
-      and 1 — so no ARMA process, regardless of how "persistent" its autocorrelation looks at short lags, can ever
-      have long memory in this strict sense. Only a process whose autocorrelation decays as a power law slow enough
-      (exponent \(\ge -1\)) qualifies — which for fractional Gaussian noise happens precisely when \(H > 0.5\).
-      "Somewhat persistent" is a vague, comparative description; "long memory" is a specific claim about a divergent
-      infinite sum.
-    </div>
+    Long memory means the autocovariances are not absolutely summable: \(\sum_k |\gamma(k)| = \infty\). It is a yes-or-no property. Every stationary finite-order ARMA process fades exponentially, so its sum is finite however persistent it looks at short lags. The sum is infinite only if the fading is a slow enough power law, and for fractional Gaussian noise that means \(H > 0.5\). "Somewhat persistent" is just a vague comparison.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. Why aren't fBm's increments independent for H ≠ 0.5, and is the H < 0.5 case actually "long memory" too?</summary>
     <div class="tl-answer">
-      Independence of increments is a special property of \(H=0.5\) alone — it's the case where the covariance
-      formula's cross-terms cancel perfectly, leaving zero correlation between non-overlapping increments. For any
-      other \(H\), that cancellation does not happen, and the increment autocovariance \(\gamma(k)\) is nonzero and
-      decays as \(k^{2H-2}\). But \(H<0.5\) (anti-persistent) is technically <strong>not</strong> long memory in the
-      strict sense: the exponent \(2H-2 < -1\) makes the autocovariance sum converge absolutely, so it is
-      short-memory, negatively-correlated structure — real and useful for mean-reversion reasoning, but a formally
-      different category from the \(H>0.5\) long-memory case, where \(2H-2 \ge -1\) makes the sum diverge.
-    </div>
+    Independent steps are special to \(H=0.5\), where the terms in the covariance formula cancel. For any other \(H\) they don't, and \(\gamma(k)\) fades roughly as \(k^{2H-2}\). But \(H&lt;0.5\) is <strong>not</strong> long memory. The exponent is below \(-1\), so the sum is finite: short memory with negative correlation. Only \(H>0.5\) makes the sum infinite.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. What is the exact relationship between ARFIMA's fractional order d and the Hurst index H, and what happens at d = 0?</summary>
     <div class="tl-answer">
-      \(d = H - 0.5\), equivalently \(H = d + 0.5\). At \(d=0\), \(H=0.5\) — no fractional differencing is applied
-      at all, and the model collapses to an ordinary stationary ARMA process, the exact discrete-time analogue of
-      fBm's own reduction to ordinary Brownian motion at \(H=0.5\). Positive \(d \in (0,0.5)\) (equivalently
-      \(H\in(0.5,1)\)) is the genuine long-memory, persistent case; negative \(d \in (-0.5,0)\) (equivalently
-      \(H\in(0,0.5)\)) is the anti-persistent, short-memory case.
-    </div>
+    \(d = H - 0.5\), or \(H = d + 0.5\). At \(d=0\), \(H=0.5\): no fractional differencing is applied and the model is an ordinary stationary ARMA. A \(d\) between 0 and 0.5 is the long-memory case. A \(d\) between \(-0.5\) and 0 is the anti-persistent, short-memory case.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. Why can't a finite-order AR or ARMA model, no matter how many lags you add, ever exhibit true long memory?</summary>
     <div class="tl-answer">
-      A stationary ARMA(p,q) process's autocorrelation function is always built from a finite mixture of
-      geometrically decaying terms (powers of the model's characteristic roots, all with modulus less than 1 for
-      stationarity). A geometric series \(\sum_k |\phi|^k\) always converges to \(1/(1-|\phi|)\) for any \(|\phi|<1\),
-      regardless of how close \(\phi\) is to 1 or how many AR/MA terms are combined — adding more lag terms changes
-      the shape and rate of the decay but never removes its fundamentally summable, exponential character. Long
-      memory requires a slower, power-law decay rate that no finite combination of exponentials can replicate; it
-      requires a structurally different kind of process (fractional differencing / fBm), not a bigger version of
-      the same one.
-    </div>
+    Its correlations are always a finite mix of terms that shrink exponentially, like \(\phi^k\) with \(|\phi|&lt;1\). Such a sum always converges, to \(1/(1-|\phi|)\) for a single term, however close \(\phi\) is to 1. More lags change the speed and shape of the fading, never the finite total. Long memory needs power-law fading, which takes a different kind of process.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q6. A researcher sees a volatility series' residual autocorrelation still elevated at lag 60 after fitting GARCH(1,1), and estimates ARFIMA's d ≈ 0.35. Is fitting ARFIMA automatically the right next step, and is a good in-sample d estimate itself evidence of trading edge?</summary>
     <div class="tl-answer">
-      Not automatically on either count. First, slowly-decaying residual autocorrelation is also the signature of
-      structural breaks or regime switching stitched together from several genuinely short-memory regimes — a
-      well-documented confound that can mimic true long memory without any single long-memory process actually being
-      present, so it's worth checking for regime instability before committing to ARFIMA. Second, even a
-      well-estimated \(\hat{d}\approx 0.35\) (implying \(H\approx 0.85\)) is a statement about the series' dependence
-      structure being better described by ARFIMA than by GARCH(1,1) alone — a legitimate methodological improvement,
-      consistent with the well-documented "long memory in volatility" literature. It is not, by itself, evidence that
-      forecasting further out with that model produces a tradeable edge; <!-- DESK:START -->per this repo's working agreement, <!-- DESK:END -->that
-      claim still needs a real, costed, out-of-sample test before being treated as anything more than a
-      better-specified model.
-    </div>
+    No to both. Slow fading can also come from regime changes that join up several short-memory periods, so check for those before choosing ARFIMA. And \(\hat{d}\approx 0.35\) (\(H\approx 0.85\)) says ARFIMA describes the series better than GARCH(1,1) alone. That does not show that its longer forecasts make money. <!-- DESK:START -->Under this repo's working agreement, <!-- DESK:END -->that claim still needs a costed, out-of-sample test.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Benoit B. Mandelbrot &amp; John W. Van Ness, "Fractional Brownian Motions, Fractional Noises and
-      Applications," <em>SIAM Review</em>, 1968 — the foundational paper defining fBm via its covariance structure,
-      by the same Mandelbrot who applied Hurst's rescaled-range method to financial data (see the previous lesson).</li>
-    <li>C. W. J. Granger &amp; Roselyne Joyeux, "An Introduction to Long-Memory Time Series Models and Fractional
-      Differencing," <em>Journal of Time Series Analysis</em>, 1980 — the original ARFIMA paper, introducing
-      fractional differencing as a discrete-time model of long memory (developed independently and concurrently by
-      J. R. M. Hosking, "Fractional Differencing," <em>Biometrika</em>, 1981).</li>
-    <li>Zhuanxin Ding, Clive W. J. Granger &amp; Robert F. Engle, "A Long Memory Property of Stock Market Returns and
-      a New Model," <em>Journal of Empirical Finance</em>, 1993 — the widely-cited empirical documentation of long
-      memory in volatility (absolute and squared returns), and the paper that motivated the FIGARCH line of models.</li>
+    <li>
+    Benoit B. Mandelbrot &amp; John W. Van Ness, "Fractional Brownian Motions, Fractional Noises and Applications," <em>SIAM Review</em>, 1968: the paper that defined fBm through its covariance.
+  </li>
+    <li>
+    C. W. J. Granger &amp; Roselyne Joyeux, "An Introduction to Long-Memory Time Series Models and Fractional Differencing," <em>Journal of Time Series Analysis</em>, 1980: the original ARFIMA paper (J. R. M. Hosking developed the same idea independently in "Fractional Differencing," <em>Biometrika</em>, 1981).
+  </li>
+    <li>
+    Zhuanxin Ding, Clive W. J. Granger &amp; Robert F. Engle, "A Long Memory Property of Stock Market Returns and a New Model," <em>Journal of Empirical Finance</em>, 1993: the evidence for long memory in volatility, which motivated FIGARCH.
+  </li>
   </ul>
   </details>
 

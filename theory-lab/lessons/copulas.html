@@ -18,19 +18,13 @@
   <div class="tl-kicker">Applied Statistics &amp; Validation · Lesson 4 of 7</div>
   <h1 class="tl-title">Copulas — Modeling Dependence Beyond Correlation</h1>
   <p class="tl-dek">
-    Two currency pairs can carry the exact same correlation number in a
-    calm year and in a crisis year — copulas are the tool that separates
-    each series' own distribution from how the two of them move
-    <em>together</em>, and they expose a specific blind spot a single
-    correlation coefficient cannot see: whether the pair tends to crash
-    together far more often than that coefficient would ever suggest.
+    Two currency pairs can show the same correlation, yet one pair crashes together far more often than the other. A copula describes how two things move <em>together</em>, separately from how each behaves alone, so it can show that difference.
   </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT<!-- DESK:START --> — not yet built in this repo<!-- DESK:END --></span>
-    <span>~31 min read</span>
+    <span>~20 min read</span>
     <span>Prereqs: Correlation &amp; Linear Regression primer; Extreme Value Theory helpful</span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -47,12 +41,24 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>A single Pearson correlation number describes average linear co-movement only — it cannot tell you whether two series stay similarly linked in the tails or suddenly move almost as one during a crash.</li>
-      <li>Sklar's theorem says any joint distribution splits, without loss of information, into each variable's own marginal distribution plus a copula that captures only how the two are linked — so marginals and dependence can be modeled independently and then combined.</li>
-      <li>The Gaussian copula has zero tail dependence (\(\lambda_L=0\)) for any correlation below 1, meaning extreme joint crashes become asymptotically independent events; the Clayton copula is built to have nonzero, asymmetric lower-tail dependence (\(\lambda_L=2^{-1/\theta}\), \(\lambda_U=0\)) that matches "crash together, don't necessarily rally together."</li>
-      <li>Two dependence structures tuned to the same Kendall's \(\tau=0.40\) can imply wildly different joint-crash probabilities — asymptotically 0% (Gaussian) versus roughly 60% (Clayton) — while reporting an identical correlation-ish headline number.</li>
-      <li>The Gaussian copula's industry-wide use in CDO pricing (David X. Li, 2000), fit mostly on calm historical data, understated real mortgage-default tail dependence and is a widely documented factor in how badly those tranches performed once the 2007-2008 crisis hit.</li>
-      <li><strong>Real-world episode:</strong> the super-senior CDO tranche lost money only if most of a pool defaulted together, so a zero-tail-dependence model priced it as near riskless. When US house prices fell nationwide, banks holding it wrote down tens of billions.<!-- DESK:START --> Tail dependence on this desk's own instruments is untested.<!-- DESK:END --></li>
+      <li>
+    A correlation describes average, straight-line co-movement. It cannot tell you whether two series suddenly move as one in a crash.
+  </li>
+      <li>
+    Sklar's theorem: any joint distribution splits into each variable's own distribution (its <strong>marginal</strong>) plus a <strong>copula</strong>, which holds only the link between them.
+  </li>
+      <li>
+    The Gaussian copula has zero tail dependence (\(\lambda_L=0\)) for any correlation below 1: its crash link fades away in the far tail. The Clayton copula keeps a crash link (\(\lambda_L=2^{-1/\theta}\)) but no matching rally link (\(\lambda_U=0\)).
+  </li>
+      <li>
+    Set both to the same Kendall's \(\tau=0.40\) and the far-tail chance of crashing together is 0% for the Gaussian and roughly 60% for Clayton.
+  </li>
+      <li>
+    After a 2000 paper by David X. Li, the Gaussian copula became the industry's way to price CDOs. It was fitted mostly on calm data and understated how mortgage defaults cluster.
+  </li>
+      <li>
+    <strong>Real-world episode:</strong> in 2007–08 the "super-senior" CDO slice, priced as nearly riskless, cost banks tens of billions when US house prices fell nationwide.<!-- DESK:START --> Tail dependence on this desk's own instruments is untested.<!-- DESK:END -->
+  </li>
     </ul>
   </div>
 
@@ -115,38 +121,10 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    Every correlation number<!-- DESK:START --> this repo computes — the rolling Pearson
-    correlation in this project's own pair-ranking tooling, the correlation matrix
-    feeding the eigenvalue decomposition in this project's own diversification research,
-    every "how related are these two instruments" question anywhere in the
-    codebase —<!-- DESK:END --> is, underneath, the same single summary statistic: a number
-    between -1 and 1 that describes, on average, how linearly two series move
-    together. It is an extremely useful number. It is also, by construction,
-    blind to a specific and well-documented market phenomenon: two series can
-    have a modest, comfortable correlation most of the time and then move in
-    lockstep, far more tightly than that correlation implies, exactly when
-    markets are falling apart. "Correlations go to 1 in a crisis" is a cliché
-    for a reason — it is real, it is repeatedly observed across equity, credit,
-    and FX markets, and a linear correlation coefficient computed over a normal
-    period has no way to warn you it is coming.
+    A correlation is one number between -1 and 1. It says how closely two series follow a straight line together, on average.<!-- DESK:START --> Every correlation this repo computes, from pair ranking to the diversification research, is that same number.<!-- DESK:END --> It is very useful, but it has a blind spot. Two series can have a modest correlation most of the time and then move almost as one when markets fall apart. "Correlations go to 1 in a crisis" is a cliché because it keeps happening, in equities, credit and FX. A correlation measured in normal times gives no warning.
   </p>
   <p>
-    Pearson correlation is a single number built from a specific, restrictive
-    assumption: that the relationship between two variables is well
-    approximated by a straight line, and that departures from that line are
-    roughly symmetric — equally likely to happen on the upside as the
-    downside. Real market dependence is routinely neither. Two assets can be
-    "40% correlated" in the sense that a simple linear regression of one on
-    the other has an R of 0.4, while their true joint behavior in the extreme
-    tails — both crashing at once — is far stronger than a Gaussian
-    (bell-curve) world with that same correlation would predict, and their
-    joint behavior in the extreme rallies is comparatively unremarkable. A
-    single correlation number cannot represent that asymmetry; it was never
-    built to. <strong>Copulas</strong> are the mathematical machinery built
-    specifically to represent it: a way to model the full dependence
-    structure between two (or more) variables — including exactly this kind
-    of asymmetric, crisis-clustering tail behavior — completely separately
-    from what each variable's own individual distribution looks like.
+    Correlation also treats rallies and crashes alike. Real markets often don't: two assets may crash together strongly and rally together only loosely. <strong>Copulas</strong> are built to describe that. They model the link between variables, including its crash behaviour, separately from each variable on its own.
   </p>
 
   <div class="tl-box intuition">
@@ -154,34 +132,11 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>Same weather report, very different storm behavior</h3>
     <p>
-      Imagine two towns' daily temperatures. You could describe each town's
-      climate completely on its own — Town A's typical range, how often it
-      gets very hot, very cold, its full histogram of daily temperatures —
-      and separately do the same for Town B. That's the <strong>marginal</strong>
-      description of each: everything about one series, ignoring the other
-      entirely.
-    </p>
+    Take the daily temperatures of two towns. You can describe each town's climate alone: its usual range, and how often it gets very hot or very cold. That is each town's <strong>marginal</strong> distribution.
+  </p>
     <p>
-      Now ask a completely different question: on the days Town A has an
-      unusually cold snap, how likely is Town B to also be having one? That
-      question is not answered by either town's individual climate
-      description — you could know both towns' full individual histograms in
-      perfect detail and still have no idea how their <em>cold snaps</em>
-      relate to each other. Maybe they're on opposite sides of a mountain
-      range and their weather systems are almost independent, even on extreme
-      days. Maybe they're 20 miles apart and share every cold front that comes
-      through — in which case an extreme cold day in one is a near-certain
-      signal of an extreme cold day in the other. Both scenarios can produce
-      the exact same "how correlated are these two towns' temperatures on an
-      average day" number; they differ entirely in what happens specifically
-      in the joint extremes. A copula is the object that captures <em>that</em>
-      — the town-to-town relationship, isolated from each town's own weather —
-      and it is exactly this separation, applied to markets instead of
-      thermometers, that makes it possible to ask "given how bad an EM crisis
-      typically gets in currency A, how much worse does a simultaneous move in
-      currency B get?" as a question distinct from "how correlated are they on
-      an ordinary Tuesday."
-    </p>
+    Now ask a different question. When Town A has an extreme cold snap, does Town B have one too? Neither town's own climate can tell you. They might sit on opposite sides of a mountain range, or be 20 miles apart and share every cold front. Both cases could give the same "average day" correlation. They differ on the extreme days. A copula captures that link between the towns, apart from either town's own weather.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 02</span></div>
@@ -211,46 +166,17 @@
     </div>
   </div>
   <p>
-    This lesson deliberately does not derive the underlying theorem — that
-    proof is real analysis, not something worth re-deriving to use the idea —
-    but it does build the concept up carefully enough that the formulas below
-    are read with understanding, not just pattern-matched.
+    We won't prove the theorem behind copulas. The steps below explain what each line of the build-up means.
   </p>
 
   <h3>Step 1 — what a single correlation number actually assumes</h3>
   <p>
-    Pearson correlation between two series \(X\) and \(Y\) is a summary of
-    their <em>linear</em> co-movement: it is exactly the number that answers
-    "if I fit the best straight line through a scatter of \((X,Y)\) points, how
-    tight is the fit, and in which direction does it slope." That is a
-    meaningful, honest answer to a specific question. It is not, and was never
-    meant to be, an answer to "what happens in the joint extremes." A
-    correlation of 0.4 is fully consistent with two very different worlds:
-    one where the two series' relationship is roughly the same strength
-    everywhere in the distribution (calm days and crisis days alike), and one
-    where the two series are only weakly linked most of the time but move
-    almost as one during the rare days when both are deep in their own left
-    tails. Both worlds can produce identical Pearson \(r\). The difference
-    between them — <strong>tail dependence</strong> — is invisible to a single
-    correlation coefficient and is precisely what a copula is built to
-    describe.
+    Pearson correlation, \(r\), asks how well a straight line fits a scatter of two series. A correlation of 0.4 fits two very different worlds. In one, the link is about as strong on calm days as on crisis days. In the other, the two are weakly linked most of the time and move almost as one on the worst days. The difference is called <strong>tail dependence</strong>, and \(r\) cannot see it.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>A single correlation number is like asking "on a typical day, do these two things move together?" — it's an average over every day, calm and stormy alike. But two pairs can give the exact same average answer while behaving completely differently on the worst days: one pair might stay only loosely linked even during a crash, while the other suddenly moves almost in lockstep. The average number can't tell you which one you're looking at — you have to look specifically at what happens on the bad days.</p>
-  </div>
 
   <h3>Step 2 — Sklar's theorem: separating the marginals from the dependence</h3>
   <p>
-    The foundational result here, due to Abe Sklar (1959), states that
-    <em>any</em> joint distribution of two random variables can be split,
-    without loss of information, into two completely separate pieces: each
-    variable's own individual (marginal) distribution, and a function —
-    the <strong>copula</strong> — that captures only how the two are linked to
-    each other. Formally, for a joint cumulative distribution \(H(x,y)\) with
-    marginal CDFs \(F_X(x)\) and \(F_Y(y)\), there exists a copula function
-    \(C\) such that:
+    In 1959 Abe Sklar proved that <em>any</em> joint distribution of two variables can be split into two pieces without losing information: each variable's own distribution, and a <strong>copula</strong> \(C\) that links them.
   </p>
   <div class="tl-math">
     \[ H(x,y) = C\big(F_X(x),\, F_Y(y)\big) \]
@@ -273,163 +199,83 @@
     </div>
   </div>
   <p>
-    Read this as a recipe, not a proof: to build the full joint behavior of
-    \(X\) and \(Y\), take each variable's own marginal probability
-    (\(F_X(x)\) — "what fraction of the time is \(X\) below this value" — and
-    the same for \(Y\)), and feed those two probabilities, each a number
-    between 0 and 1, into the copula function \(C\). The copula's whole job is
-    to combine two probabilities into a joint probability in a way that
-    encodes the dependence between the variables and <em>nothing about what
-    the variables themselves look like</em>. That's the mechanism behind the
-    town-temperature intuition above: \(F_X\) and \(F_Y\) are each town's own
-    climate; \(C\) is the town-to-town relationship, and Sklar's theorem
-    guarantees this split is always possible and (for continuous variables,
-    the case that matters here) unique.
+    Read it as a recipe. \(F_X(x)\) is the chance that \(X\) is at or below \(x\), a number between 0 and 1, and \(F_Y(y)\) is the same for \(Y\). The copula takes those two chances and returns the chance of both happening. In the town example, \(F_X\) and \(F_Y\) are the climates and \(C\) is the link between the towns. For continuous variables there is only one such \(C\).
   </p>
   <p>
-    This separation is the entire reason copulas are useful in practice, not
-    a mathematical curiosity. It means you can build a joint model in two
-    independent stages: pick realistic marginals for each series — for
-    example, the fat-tailed, Extreme-Value-Theory-calibrated distribution from
-    the EVT lesson, which correctly captures how often a single FX pair alone
-    has an outsized move — and separately pick a copula that captures whatever
-    dependence structure is appropriate, including one with strong asymmetric
-    tail behavior that a plain multivariate-normal assumption would miss
-    entirely. Mix-and-match: realistic single-series tails from EVT, paired
-    with a dependence structure that can have realistic crash-clustering
-    behavior, combined through Sklar's theorem into one coherent joint model.
-    Neither piece alone gets you there.
+    This lets you build a model in two separate stages. First give each series a realistic distribution of its own, for example the fat-tailed one from the Extreme Value Theory (EVT) lesson. Then choose a copula that crashes together as much as the data suggests.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Sklar's theorem says you can always split "how these two things behave together" into two totally separate questions: "what does each one look like on its own" and "how are the two linked." That's genuinely useful, because it means you can mix and match — describe each series honestly on its own (including its own scary, fat-tailed bad days), and separately describe how tightly linked the two are, without one choice forcing your hand on the other.</p>
-  </div>
 
   <h3>Step 3 — the Gaussian copula: symmetric, no extra tail dependence</h3>
   <p>
-    The simplest and by far most widely used copula is the <strong>Gaussian
-    copula</strong>. Conceptually: take each variable's marginal probability
-    (\(u = F_X(x)\), \(v = F_Y(y)\), each a number in \([0,1]\)), pass each
-    through the inverse of the standard normal CDF to turn it into a standard
-    normal variable, and then treat those two normal variables as jointly
-    normal with correlation \(\rho\) — exactly the familiar bell-curve-shaped
-    relationship from a basic stats course. Formally:
+    The <strong>Gaussian copula</strong> is by far the most widely used. Take each variable's chance, \(u = F_X(x)\) and \(v = F_Y(y)\). Turn each into a bell-curve value with \(\Phi^{-1}\), the inverse of the normal distribution. Then join the two with an ordinary correlation \(\rho\):
   </p>
   <div class="tl-math">
     \[ C_\rho^{\text{Ga}}(u,v) = \Phi_\rho\big(\Phi^{-1}(u),\, \Phi^{-1}(v)\big) \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>u, v</code><span>each variable's marginal probability, in [0,1]</span></div>
-    <div class="tl-eq-chip c2"><code>Φ⁻¹</code><span>inverse standard normal CDF — turns u, v into normal variables</span></div>
-    <div class="tl-eq-chip c4"><code>ρ</code><span>the single correlation parameter driving the whole dependence structure</span></div>
-  </div>
+  
   <p>
-    where \(\Phi^{-1}\) is the inverse standard normal CDF and \(\Phi_\rho\) is
-    the joint CDF of a standard bivariate normal with correlation \(\rho\). The
-    single parameter \(\rho\) controls the entire dependence structure. The
-    critical property, the one this whole lesson is built around: the Gaussian
-    copula has <strong>zero tail dependence</strong> for any \(\rho\) strictly
-    less than 1 — in the extreme limit, knowing that \(X\) is in its most
-    extreme possible tail tells you asymptotically nothing extra about whether
-    \(Y\) is also in its extreme tail, beyond what the overall correlation
-    already implies at more moderate quantiles. The dependence the Gaussian
-    copula encodes is symmetric (upside and downside behave the same way) and
-    it does not thicken in the joint corners the way real crisis behavior
-    often does.
+    \(\Phi_\rho\) is the joint bell curve with correlation \(\rho\), so one number controls the whole link. The weakness is this: for any \(\rho\) below 1 it has <strong>zero tail dependence</strong>. The further out you go, the less one variable's extreme day tells you about the other's. It also treats rallies and crashes the same.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>The Gaussian copula is the "everything's a normal bell curve" assumption applied to how two things are linked, not just to each one individually. It's the mathematically convenient default — easy to compute, familiar, works fine most of the time — but it quietly assumes that no matter how extreme things get, the two variables never become <em>more</em> tightly linked than their everyday correlation would suggest. That assumption turns out to be the exact spot where real markets tend to disagree with the model.</p>
-  </div>
 
   <h3>Step 4 — tail dependence, defined precisely</h3>
   <p>
-    Before introducing an alternative, it's worth stating exactly what "tail
-    dependence" means, since the rest of the lesson leans on it. The
-    <strong>lower tail dependence coefficient</strong> asks: as you look
-    further and further into the joint lower tail, what fraction of the time
-    is \(Y\) also in its own lower tail, given that \(X\) is in its lower
-    tail?
+    The <strong>lower tail dependence</strong> \(\lambda_L\) puts a number on "crash together". Given that \(X\) is in its worst \(q\) share of days, how likely is \(Y\) to be in its own worst \(q\)? Then shrink \(q\) towards zero:
   </p>
   <div class="tl-math">
     \[ \lambda_L = \lim_{q \to 0^+} P\big(Y \le F_Y^{-1}(q) \mid X \le F_X^{-1}(q)\big) \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>q → 0⁺</code><span>look further and further into the joint lower tail</span></div>
-    <div class="tl-eq-chip c3"><code>λ_L</code><span>the limiting conditional probability — 0 (independent) to 1 (near-certain joint crash)</span></div>
-  </div>
+  
   <p>
-    (\(\lambda_U\), the upper tail dependence coefficient, is the mirror-image
-    definition at the top of the distribution.) \(\lambda_L\) ranges from 0
-    (the two variables become independent in the deep tail — the Gaussian
-    copula's case, for any \(\rho < 1\)) to 1 (an almost-certain joint crash
-    once either one is deep in its tail). This is the number a single
-    correlation coefficient cannot see: two dependence structures can have
-    identical overall correlation and completely different \(\lambda_L\).
+    \(\lambda_L\) runs from 0 (the crash link fades away in the far tail) to 1 (if one crashes, the other almost certainly does). \(\lambda_U\) is the same idea for rallies. Zero is a statement about the limit. At a real cut-off such as the worst 5% of days, a Gaussian copula still shows some joint crashes, and they get rarer the further out you look.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Tail dependence answers a very specific question: "given that thing A just had one of its worst days ever, what are the odds thing B also just had one of its worst days?" If the answer stays essentially zero no matter how extreme "worst day" gets, the two are tail-independent. If the answer stays meaningfully high — say, 50 or 60 out of 100 times — the two tend to crash together, and knowing one crashed is a real warning sign about the other.</p>
+    <p>
+    Thing A just had one of its worst days ever. What are the odds that thing B did too? If the answer shrinks towards zero as "worst" gets more extreme, there is no tail dependence. If it stays at, say, 50 or 60 out of 100, they crash together, and one crash is a real warning about the other.
+  </p>
   </div>
 
   <h3>Step 5 — a tail-dependent alternative: the Clayton copula</h3>
   <p>
-    The <strong>Clayton copula</strong> is one of the simplest copula families
-    built specifically to have nonzero, asymmetric tail dependence — lower
-    tail dependence without matching upper tail dependence, which happens to
-    map very naturally onto the market pattern this lesson opened with (crash
-    together, but do not necessarily rally together with equal intensity).
-    Formally, with parameter \(\theta > 0\):
+    The <strong>Clayton copula</strong> is a simple family built for "crash together, but don't necessarily rally together". It has one parameter, \(\theta > 0\):
   </p>
   <div class="tl-math">
     \[ C_\theta^{\text{Cl}}(u,v) = \big(u^{-\theta} + v^{-\theta} - 1\big)^{-1/\theta}, \qquad \lambda_L = 2^{-1/\theta}, \qquad \lambda_U = 0 \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c4"><code>θ &gt; 0</code><span>the dependence parameter — larger θ means stronger lower-tail clustering</span></div>
-    <div class="tl-eq-chip c3"><code>λ_L = 2^(-1/θ)</code><span>a fixed positive lower-tail dependence — doesn't shrink deep in the tail</span></div>
-    <div class="tl-eq-chip c2"><code>λ_U = 0</code><span>no matching upper-tail dependence — asymmetric by construction</span></div>
-  </div>
+  
   <p>
-    Read the qualitative shape, not the algebra: larger \(\theta\) means
-    stronger lower-tail clustering. Unlike the Gaussian copula, \(\lambda_L\)
-    here is a fixed positive number, not zero — it does not shrink away as you
-    look deeper into the tail. A different family, the <strong>Student-t
-    copula</strong>, is worth knowing about too: it behaves similarly to the
-    Gaussian copula in the body of the distribution but has nonzero tail
-    dependence in <em>both</em> tails (symmetric, unlike Clayton), controlled
-    by a "degrees of freedom" parameter — lower degrees of freedom means fatter
-    tails and stronger tail dependence on both the upside and downside. Which
-    family is realistic for a given pair of markets is an empirical question,
-    not something to assume; the point of introducing Clayton specifically is
-    that "crash together, don't necessarily rally together" is a real,
-    nameable, asymmetric pattern, and there is a specific, simple copula
-    family built to represent exactly that pattern rather than needing an ad
-    hoc fix.
+    A larger \(\theta\) means a stronger crash link, and that link does not fade in the far tail. The <strong>Student-t copula</strong> is another choice. It has tail dependence in <em>both</em> directions, set by its "degrees of freedom": fewer means stronger. Which family fits a given pair of markets is a question for the data.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Think of two people tied together with a bungee cord that only tightens when both are falling, but stays loose when both are climbing. That's the Clayton copula: it builds in extra togetherness specifically on the downside — crashing together — without assuming the same extra togetherness on the upside. That lopsided shape matches something real about markets: panics tend to spread and synchronize, while rallies usually don't synchronize nearly as tightly.</p>
+    <p>
+    Picture two people joined by a bungee cord that tightens only when both are falling and stays loose when both are climbing. That is the Clayton copula. It matches something real: panics tend to spread, while rallies usually line up less tightly.
+  </p>
   </div>
 
   <div class="tl-icard-grid">
     <div class="tl-icard">
       <div class="tl-icon-badge blue">📐</div>
       <h4>Gaussian copula</h4>
-      <p>Zero tail dependence for any ρ &lt; 1 — symmetric, tractable, the industry-standard baseline.</p>
+      <p>
+    No tail dependence for any ρ &lt; 1. Symmetric, simple, the standard baseline.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge amber">📉</div>
       <h4>Clayton copula</h4>
-      <p>Nonzero, asymmetric lower-tail dependence — built for "crash together, don't necessarily rally together."</p>
+      <p>
+    A crash link but no rally link: "crash together, don't necessarily rally together".
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">🎓</div>
       <h4>Student-t copula</h4>
-      <p>Nonzero tail dependence in <em>both</em> tails, symmetric, strength set by a degrees-of-freedom parameter.</p>
+      <p>
+    Tail dependence in <em>both</em> tails, equally. Strength is set by the degrees of freedom.
+  </p>
     </div>
   </div>
 
@@ -449,40 +295,17 @@
     <div class="tl-box-label">Worked example</div>
     <h3>Same overall dependence strength, very different tail behavior</h3>
     <p>
-      Suppose you want to compare a Gaussian copula and a Clayton copula that
-      are matched to have the <em>same overall dependence strength</em>, so
-      the comparison is fair — using Kendall's tau (\(\tau\)), a rank-based
-      dependence measure comparable in spirit to Pearson correlation, though
-      not numerically identical to it, since it measures agreement in
-      ranking rather than linear fit. Pick \(\tau = 0.40\) for both.
-    </p>
+    To compare the two fairly, give them the same overall strength. We use Kendall's tau (\(\tau\)), which measures how often two series agree in ranking. It is similar in spirit to correlation, but not the same number. Set \(\tau = 0.40\) for both.
+  </p>
     <p>
-      For the Gaussian copula, \(\tau\) and \(\rho\) are related by
-      \(\rho = \sin(\pi\tau/2)\), so \(\tau = 0.40\) implies
-      \(\rho = \sin(0.2\pi) \approx 0.588\). Its tail dependence:
-      \(\lambda_L = 0\) — exactly zero, asymptotically, for any \(\rho\) below
-      1.
-    </p>
+    <strong>Gaussian.</strong> The link is \(\rho = \sin(\pi\tau/2)\), so \(\rho = \sin(0.2\pi) \approx 0.588\). Its tail dependence is \(\lambda_L = 0\), as for any \(\rho\) below 1.
+  </p>
     <p>
-      For the Clayton copula, \(\tau\) and \(\theta\) are related by
-      \(\tau = \theta/(\theta+2)\), so \(\tau = 0.40\) implies
-      \(\theta = 2(0.40)/(1-0.40) = 1.333\). Its tail dependence:
-      \(\lambda_L = 2^{-1/1.333} = 2^{-0.75} \approx 0.595\).
-    </p>
+    <strong>Clayton.</strong> The link is \(\tau = \theta/(\theta+2)\), so \(\theta = 2(0.40)/(1-0.40) = 1.333\). Its tail dependence is \(\lambda_L = 2^{-1/1.333} = 2^{-0.75} \approx 0.595\).
+  </p>
     <p>
-      Put in plain terms: two dependence structures tuned to have the
-      <em>identical</em> overall rank-correlation strength (\(\tau=0.40\))
-      produce wildly different answers to "if \(X\) is in its worst 1% of
-      outcomes, how likely is \(Y\) also in its worst 1%?" — asymptotically 0%
-      under the Gaussian assumption, versus roughly 60% under the Clayton
-      assumption. A risk model built on the Gaussian copula would report these
-      two series as reasonably (and stably) diversified in the tail; a risk
-      model built on the Clayton copula would report them as behaving almost
-      as a single position exactly when things are going badly. Both are
-      consistent with the exact same "0.40 correlation-ish" headline number a
-      standard rolling-correlation calculation would report — the headline
-      number simply cannot distinguish between them.
-    </p>
+    So with the same \(\tau\), the far-tail answer to "if \(X\) crashes, does \(Y\) crash too?" is 0% for one and roughly 60% for the other. A Gaussian risk model calls the pair diversified in a crash. A Clayton model says it behaves almost like one position when things go badly. The headline number cannot tell you which is right.
+  </p>
   </div>
 
   <div class="tl-box example">
@@ -490,11 +313,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>Match Gaussian and Clayton on Kendall's tau, live</h3>
     <p>
-      Starts on the worked example's exact \(\tau = 0.40\). Change it and both
-      copulas' parameters, and both lower-tail dependence coefficients,
-      recalculate instantly — watch how far apart \(\lambda_L\) stays even
-      though both are always matched on the same \(\tau\).
-    </p>
+    It starts on the worked example, \(\tau = 0.40\). Change it and both copulas update. Notice how far apart the two \(\lambda_L\) values stay, even though \(\tau\) always matches.
+  </p>
     <div class="tl-predict" data-answer="0.79" data-tol="0.03" data-unit="">
       <div class="tl-predict-q"><strong>Predict first.</strong> At \(\tau = 0.40\) the Clayton copula's \(\lambda_L\) is 0.595. Raise the matched rank correlation to \(\tau = 0.60\). What is Clayton's \(\lambda_L\) now (a number between 0 and 1)? Lock in a guess, then type 0.60 into the field below to check it.</div>
       <div class="tl-predict-reveal"><p><strong>About 0.79.</strong> \(\theta = 2(0.60)/(1-0.60) = 3\), so \(\lambda_L = 2^{-1/3} \approx 0.794\). The Gaussian copula's \(\lambda_L\) is still exactly 0: a stronger correlation never gives it a crash link in the deep tail. Now try \(\tau = 0.10\): Clayton's link falls to about 0.04.</p></div>
@@ -535,7 +355,7 @@
   <div class="tl-chart">
     <div class="tl-chart-label">Same overall correlation, very different crash behavior</div>
     <svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two side-by-side scatter plots. The left panel, labeled Gaussian copula, shows a symmetric elliptical point cloud with roughly equal density in all four corners. The right panel, labeled tail-dependent Clayton copula, shows a very similar overall elliptical cloud shape and correlation, but with a visibly denser cluster of extra points specifically in the bottom-left corner, representing simultaneous crashes, that the Gaussian panel does not have">
-      <text x="150" y="14" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--text2)">Gaussian copula (&#961; &#8776; 0.4)</text>
+      <text x="150" y="14" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--text2)">Gaussian copula (Kendall's &#964; = 0.40)</text>
       <rect x="20" y="20" width="260" height="260" fill="none" style="stroke:var(--border)"/>
       <line x1="150" y1="20" x2="150" y2="280" style="stroke:var(--border);stroke-dasharray:3,3"/>
       <line x1="20" y1="150" x2="280" y2="150" style="stroke:var(--border);stroke-dasharray:3,3"/>
@@ -596,7 +416,7 @@
       <circle cx="181.6" cy="143.2" r="3.4" style="fill:var(--blue);opacity:.7"/>
       <circle cx="162.3" cy="117.9" r="3.4" style="fill:var(--blue);opacity:.7"/>
       </g>
-      <text x="470" y="14" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--text2)">Tail-dependent copula (Clayton, same &#961; &#8776; 0.4)</text>
+      <text x="470" y="14" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--text2)">Tail-dependent copula (Clayton, same &#964; = 0.40)</text>
       <rect x="340" y="20" width="260" height="260" fill="none" style="stroke:var(--border)"/>
       <line x1="470" y1="20" x2="470" y2="280" style="stroke:var(--border);stroke-dasharray:3,3"/>
       <line x1="340" y1="150" x2="600" y2="150" style="stroke:var(--border);stroke-dasharray:3,3"/>
@@ -681,18 +501,8 @@
       <span><i style="background:var(--red)"></i>joint lower-tail (crash) observations</span>
     </div>
     <div class="tl-chart-caption">
-      Both panels are simulated from a copula tuned to the same overall
-      dependence strength (Kendall's \(\tau = 0.40\)) and look, in the body of
-      the cloud, essentially identical — same overall shape, same rough
-      correlation. The only real difference is the bottom-left corner: the
-      right panel (Clayton, a tail-dependent copula) has a visibly denser
-      cluster of points where <em>both</em> variables are simultaneously deep
-      in their own lower tail — a simultaneous crash — than the left panel
-      (Gaussian copula) does. A rolling Pearson correlation computed on either
-      dataset would report a very similar number; only looking at the joint
-      extreme, or using a dependence model built to represent it, reveals the
-      difference in crash behavior.
-    </div>
+    Both panels use the same overall strength (Kendall's \(\tau = 0.40\)), and the main cloud looks much the same. The difference is the bottom-left corner, where <em>both</em> variables have a very bad day. The right panel (Clayton) has a visibly denser cluster there than the left panel (Gaussian). A rolling correlation would be very similar for both.
+  </div>
   </div>
 
   <!-- WB:copulas:START -->
@@ -708,33 +518,15 @@
     <div class="tl-story-label">It actually happened</div>
     <h3>The safest slice was the one that needed everything to default together</h3>
     <p>
-      A CDO pools many loans or bonds and slices the losses. The bottom slice takes the first defaults, the slices
-      above it take losses only once everything beneath them is gone, and the top, <strong>"super-senior"</strong>
-      slice loses money only if a large share of the pool defaults <em>at the same time</em>. Its price is therefore a
-      direct bet on the joint lower tail, the corner this lesson's worked example measured. Under a Gaussian copula with
-      a moderate correlation, \(\lambda_L=0\): mass simultaneous default is close to impossible, so the super-senior slice
-      looked close to riskless. It paid a thin spread, and the banks that built CDOs often kept that slice or bought
-      protection on it from insurers.
-    </p>
+    A CDO pools many loans or bonds and slices the losses. The bottom slice takes the first defaults. The top slice, called <strong>"super-senior"</strong>, loses money only if a large share of the pool defaults <em>at the same time</em>. So its price is a bet on the joint lower tail. With a Gaussian copula and a moderate correlation, \(\lambda_L=0\), and mass default looked close to impossible. The slice looked close to riskless and paid very little. Banks that built CDOs often kept it, or bought protection on it from insurers.
+  </p>
     <p>
-      The model's misfit was visible before the crisis. Dealers quoted tranches on the standard credit indices by their
-      <strong>implied correlation</strong>, and the junior and senior tranches of the <em>same</em> pool implied
-      <em>different</em> correlations. A single Gaussian copula cannot produce that pattern if it describes the pool
-      correctly. The market worked around it by quoting a separate correlation for each tranche rather than replacing
-      the model.
-    </p>
+    There was a warning before the crisis. Dealers quoted each slice by its <strong>implied correlation</strong>, the correlation that makes the model match the market price. Slices of the <em>same</em> pool gave <em>different</em> correlations, which cannot happen if one Gaussian copula describes the pool. The market kept the model and quoted a separate correlation for each slice.
+  </p>
     <p>
-      Then US house prices fell nationwide, a common shock to every region at once that had rarely appeared in the
-      history the correlation assumptions were calibrated on. Mortgage defaults rose together, the lower slices of
-      mortgage bonds inside CDOs were wiped out together, and losses reached the super-senior slices that the models had
-      treated as safe. Rating agencies downgraded top-rated CDO tranches in large numbers through 2007 and 2008. UBS,
-      Merrill Lynch and Citigroup took write-downs running to tens of billions of dollars, much of it on super-senior CDO
-      positions they had kept, and the chief executives of Merrill Lynch and Citigroup left in late 2007.
-    </p>
-    <p style="margin-bottom:0">
-      Section 04 below states the general lesson about calm-data calibration. The super-senior slice is where it bit
-      hardest, because that slice's value depended on almost nothing <em>except</em> the joint lower tail.
-    </p>
+    Then US house prices fell nationwide, hitting every region at once. That had rarely happened in the data the model was fitted on. Defaults rose together, and losses climbed to the super-senior slices. Rating agencies downgraded top-rated CDO slices in large numbers through 2007 and 2008. UBS, Merrill Lynch and Citigroup wrote down tens of billions of dollars, much of it on super-senior slices they had kept. The chief executives of Merrill Lynch and Citigroup left in late 2007.
+  </p>
+    
   </div>
 
   <div class="tl-chain">
@@ -749,16 +541,12 @@
     <div class="tl-chain-link end"><b>Banks holding super-senior</b>Forced to write down tens of billions; mass downgrades of top-rated tranches</div>
   </div>
   <p>
-    The link marked ★ is this lesson's concept: a dependence structure with zero tail dependence, used to price the
-    one instrument whose value depended on the tail and almost nothing else.
+    The ★ link is this lesson: a model with zero tail dependence, used to price the one slice whose value depended on almost nothing but the tail.
   </p>
 
   <h3>Where the textbook version breaks</h3>
   <p>
-    The convenient version uses one Gaussian copula with one flat \(\rho\) for the whole pool, calibrated on data from
-    calm years. Three of those assumptions failed. The joint tail was thicker than \(\lambda_L=0\) allows. One
-    \(\rho\) could not even fit the tranches of a single pool at the same time. And the stress state, a nationwide
-    house-price fall, was barely in the calibration sample, so no fitting method could have recovered it from that data.
+    The simple version uses one Gaussian copula with one \(\rho\), fitted on calm years. Three things failed. The joint tail was thicker than \(\lambda_L=0\) allows. One \(\rho\) could not even fit the slices of a single pool. And a nationwide house-price fall was barely in the data, so no fitting method could have learned it.
   </p>
 
   <!-- DESK:START -->
@@ -773,89 +561,22 @@
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-    Copulas show up wherever a joint model is needed but the honest
-    assumption is that the "how bad can it get together" question doesn't
-    behave like a textbook bell curve. The classic and most consequential
-    application is credit derivatives: pricing a basket instrument (a CDO
-    tranche, an index of many bonds/mortgages bundled together) fundamentally
-    requires a model of how many of the underlying names default
-    <em>together</em>, not just each one's individual default probability —
-    exactly a Sklar's-theorem-style separation of marginals (each name's own
-    default probability) from dependence (a copula linking them). In
-    portfolio and market risk more broadly, Monte Carlo simulation of a
-    multi-asset book's Value-at-Risk or Expected Shortfall is a natural
-    two-stage exercise: simulate realistic, fat-tailed marginal return
-    distributions for each instrument (the EVT lesson's territory), then link
-    them with a copula chosen to reflect how those instruments actually behave
-    together in stress — rather than the much more convenient, and much less
-    honest, assumption that a single multivariate-normal (equivalently,
-    Gaussian-copula) model with one correlation matrix describes calm markets
-    and crisis markets equally well.
+    Copulas are used when "how bad can it get together?" matters. In <strong>credit</strong>, pricing a pool needs a model of how many names default <em>together</em>: each name's own default chance, plus a copula to link them. In <strong>portfolio risk</strong>, you simulate fat-tailed returns for each instrument and join them with a copula that reflects how they behave in stress. The easier choice, one bell-curve model for calm and crisis alike, is less honest.
   </p>
   <p>
-    The historical cautionary tale here is genuinely instructive and worth
-    stating plainly rather than glossing over. David X. Li's 2000 paper "On
-    Default Correlation: A Copula Function Approach" introduced the Gaussian
-    copula as a tractable way to price CDO tranches from pairwise default
-    correlations, and it was adopted extremely widely across the structured-
-    credit market through the 2000s because it was simple, fast, and gave a
-    single clean correlation number desks could quote and trade against. The
-    approach became a standard industry tool well before the mortgage market
-    stress of 2007-2008 revealed its central weakness in practice: mortgage
-    defaults across different loans and regions turned out to be far more
-    tail-dependent — clustering together in a systemic downturn — than a
-    Gaussian copula, calibrated mostly on relatively calm historical data,
-    implied. Tranches priced and rated on the assumption that defaults were
-    "only 0.4 correlated, Gaussian-style" behaved, in the actual crisis, far
-    closer to "almost all defaulting together" — the exact zero-tail-
-    dependence blind spot this lesson opened with, at systemic scale and with
-    real consequences. This is not a claim that copulas as a mathematical tool
-    are unsound, or that Li's paper was fraudulent or wrong on its own terms —
-    it is a real, widely documented case study in what happens when a
-    convenient, thin-tailed dependence assumption is trusted well beyond the
-    regime it was calibrated on, and it is exactly why choosing a copula
-    family (Gaussian versus something with genuine tail dependence) is a
-    modeling decision that deserves the same scrutiny as any other assumption<!-- DESK:START -->
-    in this repo's honest-validation discipline<!-- DESK:END -->.
+    <strong>The cautionary tale.</strong> David X. Li's 2000 paper used a Gaussian copula to price CDO slices from default correlations. It was simple and fast and gave desks one number to quote, so it spread widely through the 2000s. Then mortgage defaults clustered far more than a model fitted on calm data implied. The maths of copulas was not wrong, and neither was Li's paper on its own terms. A convenient choice was trusted far outside the conditions it was fitted on. Which copula you pick is an assumption that needs testing like any other<!-- DESK:START --> in this repo<!-- DESK:END -->.
   </p>
-
-  <div class="tl-solid amber">
-    <strong>The real lesson from 2008:</strong> the failure wasn't that
-    copulas are unsound math — it's that a specific, thin-tailed (Gaussian)
-    dependence choice was trusted well past the calm regime it was
-    calibrated on. Any copula's parameter fit only on normal-market data can
-    make the same mistake, regardless of which family it is.
-  </div>
 
   <div class="tl-box scenario">
     <div class="tl-icon-badge amber">🎯</div>
     <div class="tl-box-label">Real-world trading scenario</div>
     <h3>A "diversified" book that isn't, exactly when it matters</h3>
     <p>
-      Suppose two FX pairs show a comfortable rolling-window correlation of
-      about 0.4 most of the time — the kind of number that, on a
-      correlation-based hedge score or diversification check<!-- DESK:START --> like this repo's
-      this project's own pair-ranking tooling<!-- DESK:END -->, reads as "meaningfully related but not
-      redundant": a portfolio holding both looks reasonably diversified,
-      not like two copies of the same bet.
-    </p>
+    Two FX pairs usually show a rolling correlation of about 0.4. On a correlation check<!-- DESK:START --> like this project's own pair-ranking tooling<!-- DESK:END -->, that reads as "related but not the same bet", so holding both looks reasonably diversified.
+  </p>
     <p>
-      Now suppose the pair's <em>true</em> dependence structure has strong
-      lower-tail dependence — during a risk-off shock, both pairs tend to move
-      sharply in the same direction far more often, and far more tightly, than
-      a 0.4 correlation would ever suggest, in exactly the asymmetric pattern
-      the Clayton copula above was built to describe. A book sized under the
-      assumption that 0.4 correlation holds everywhere is not, in fact,
-      carrying two 40%-linked positions during a crisis — it is carrying
-      something much closer to one position, doubled, exactly at the moment
-      the portfolio most needed the two legs to behave independently. The
-      diversification benefit the correlation number implied doesn't fail
-      randomly; it fails specifically during the risk-off shock, which is
-      precisely when a book relies on it most. This is the exact blind spot a
-      linear-correlation-only view creates, and it is invisible to any tool<!-- DESK:START --> —
-      in this repo or elsewhere —<!-- DESK:END --> that only ever computes a single rolling
-      Pearson number and stops there.
-    </p>
+    Now suppose the pair has strong lower tail dependence. In a risk-off shock both move sharply the same way, far more often than 0.4 suggests. In a crisis you are holding something close to one position, doubled. The diversification does not fail at random. It fails in the shock, when you need it most, and a single rolling correlation will not show it.
+  </p>
   </div>
 
   <div class="tl-box pitfall">
@@ -863,51 +584,17 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where copula modeling goes wrong in practice</h3>
     <p>
-      <strong>Fitting the dependence parameter on calm data and trusting it in
-      a crisis.</strong> This is the single largest lesson of the Gaussian-
-      copula/CDO history above, and it isn't specific to that one copula
-      family — any copula's parameter, fit on a historical window dominated by
-      normal market conditions, will understate how tail-dependent two series
-      really are if the true dependence structure shifts (or is simply more
-      tail-heavy than the fitting window revealed) under stress. The fix isn't
-      a different copula family alone; it's testing candidate models
-      specifically against crisis-period data, not just full-sample averages.
-    </p>
+    <strong>Fitting on calm data and trusting it in a crisis.</strong> This was the CDO mistake, and it applies to any copula. Changing the family is not enough. Test the model on crisis periods, not only on full-sample averages.
+  </p>
     <p>
-      <strong>Treating "same correlation" as "same risk."</strong> This
-      lesson's whole point, restated as a pitfall: a Pearson correlation
-      number, on its own, cannot tell you whether two series are Gaussian-
-      copula-like or Clayton-like in their tails. Reporting a correlation
-      figure as if it fully describes a pair's joint risk — without at least
-      asking whether tail dependence has been checked — silently imports the
-      Gaussian assumption by default, since that's what a plain correlation
-      calculation implicitly behaves like.
-    </p>
+    <strong>Treating "same correlation" as "same risk".</strong> If you report a correlation and never check the tails, you have quietly assumed the Gaussian case.
+  </p>
     <p>
-      <strong>Estimating tail dependence from too little tail data.</strong>
-      By definition, extreme joint events are rare, so estimating \(\lambda_L\)
-      directly and empirically (rather than through a fitted parametric
-      copula) requires either a very long history or accepting a wide
-      confidence interval on the estimate. A handful of joint crash
-      observations in a 10-year sample is not enough to distinguish
-      \(\lambda_L \approx 0.3\) from \(\lambda_L \approx 0.6\) with any real
-      precision — the same small-sample caution that applies throughout <!-- DESK:START -->this
-      repo's <!-- DESK:END -->tail-risk work (see the Extreme Value Theory lesson) applies
-      here with particular force, since a copula fit is trying to characterize
-      exactly the rarest part of the data.
-    </p>
+    <strong>Estimating the tail from a handful of days.</strong> Joint crashes are rare. A few of them in a 10-year sample cannot separate \(\lambda_L \approx 0.3\) from \(\lambda_L \approx 0.6\) with any precision. You need a very long history, or a wide margin of error.
+  </p>
     <p>
-      <strong>Choosing a copula family for mathematical convenience rather
-      than evidence.</strong> The Gaussian copula remains popular for the same
-      reasons it was popular before 2008: it's tractable, well-understood, and
-      easy to simulate from. That is a real, legitimate reason to use it as a
-      baseline — but it is not evidence that it's the right description of a
-      specific pair's tail behavior. Any copula choice is itself a modeling
-      assumption, and <!-- DESK:START -->per this repo's standard discipline (Lego Principle 5),
-      <!-- DESK:END -->a claim that a tail-dependent copula improves risk management for a
-      specific book needs its own honest out-of-sample validation, not an
-      appeal to the general reasonableness of the idea.
-    </p>
+    <strong>Picking a family because it is easy.</strong> The Gaussian copula is a fair baseline because it is simple. That is not evidence that it fits your pair. A claim that a tail-dependent copula improves your risk management also needs its own out-of-sample test<!-- DESK:START --> (Lego Principle 5)<!-- DESK:END -->.
+  </p>
   </div>
 
   <div class="tl-drill" data-date="2007">
@@ -926,15 +613,31 @@
   <div class="tl-section-mark"><span>Section 05</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Correlation only sees the average, roughly-linear relationship.</strong> It cannot tell you whether two series crash together far more often than that correlation number would ever suggest.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Sklar's theorem splits any joint distribution in two.</strong> Each variable's own marginal distribution, plus a copula capturing only the dependence — model them independently, then combine.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The Gaussian copula has zero tail dependence for any ρ &lt; 1.</strong> Extreme joint moves become asymptotically independent no matter how high the correlation runs.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The Clayton copula is built for crash clustering.</strong> Nonzero lower-tail dependence, zero upper-tail dependence — "crash together, don't necessarily rally together."</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Same headline number, very different tail risk.</strong> Two structures tuned to identical Kendall's τ=0.40 can imply 0% versus roughly 60% joint-crash probability.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>The 2008 Gaussian-copula/CDO history is a real cautionary tale.</strong> A thin-tailed model fit on calm historical data understated mortgage-default tail dependence at systemic scale.</span></div>
-    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>The "safest" slice was a pure bet on the joint tail.</strong> Super-senior CDO tranches looked near riskless under \(\lambda_L=0\). The model's misfit was already visible in tranche-by-tranche implied correlations, and the losses ran to tens of billions.<!-- DESK:START --> Whether this desk's own pairs are tail-dependent is untested.<!-- DESK:END --></span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Correlation sees the average link.</strong> It cannot tell you whether two series crash together far more often than it suggests.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Sklar's theorem splits a joint distribution in two.</strong> Each variable's own distribution, plus a copula that holds only the link.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>The Gaussian copula has zero tail dependence for any ρ &lt; 1.</strong> However high the correlation, its crash link fades in the far tail.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>The Clayton copula keeps a crash link.</strong> It has lower tail dependence and no upper tail dependence.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Same headline number, different crash risk.</strong> At Kendall's τ=0.40, the far-tail chance is 0% for one and roughly 60% for the other.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>The CDO story is a real warning.</strong> A thin-tailed model fitted on calm data understated how mortgage defaults cluster.</span>
+  </div>
+    <div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>The "safest" slice was a bet on the joint tail.</strong> Super-senior CDOs looked near riskless under \(\lambda_L=0\). The misfit already showed in the implied correlations, and losses ran to tens of billions.<!-- DESK:START --> Whether this desk's own pairs are tail-dependent is untested.<!-- DESK:END --></span>
+  </div>
     <!-- DESK:START -->
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>This is a flagged gap, not a built or validated tool.</strong> This repo has no copula implementation yet — any future module needs real crisis-period data and full OOS validation before it informs sizing.</span></div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>This is a known gap, not a built or validated tool.</strong> This repo has no copula yet. Any future one needs crisis-period data and full out-of-sample validation before it informs sizing.</span>
+  </div>
     <!-- DESK:END -->
   </div>
 
@@ -943,109 +646,61 @@
   <details class="tl-quiz">
     <summary>Q1. Why can two variable pairs have the exact same Pearson correlation but very different "crash together" behavior?</summary>
     <div class="tl-answer">
-      Pearson correlation is a single summary of the average, roughly linear
-      co-movement between two series across the whole distribution — it says
-      nothing specifically about what happens in the joint extremes. Two
-      dependence structures (for example, a Gaussian copula and a Clayton
-      copula) can be tuned to have identical overall dependence strength while
-      differing entirely in their tail dependence coefficient \(\lambda_L\) —
-      one asymptotically zero, the other a substantial positive number. The
-      correlation number averages over the whole distribution and simply
-      cannot distinguish between "same dependence everywhere" and "weak
-      dependence normally, near-total dependence in the crash."
-    </div>
+    Pearson correlation averages the link over all days, calm and stormy. Two links can match on overall strength and still differ in the tail: one has \(\lambda_L\) of zero, the other a large positive number. The average cannot tell "the same link everywhere" from "a weak link normally and a very strong one in a crash".
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. In plain terms, what does Sklar's theorem say, and why is the marginals/copula separation the whole point rather than a technical detail?</summary>
     <div class="tl-answer">
-      Sklar's theorem says any joint distribution can be split, without loss
-      of information, into each variable's own individual (marginal)
-      distribution and a copula function that captures only how the variables
-      are linked to each other. The separation matters practically because it
-      lets you build the two pieces independently and then combine them: pick
-      realistic, fat-tailed marginals for each series (from EVT, say), and
-      separately pick a copula with whatever dependence structure — including
-      asymmetric tail dependence — the data actually supports, rather than
-      being forced into a single joint distribution (like the multivariate
-      normal) that bundles both choices together and typically gets the tail
-      dependence wrong by assuming none.
-    </div>
+    Any joint distribution splits into each variable's own distribution and a copula that holds only the link between them. This matters because you can choose the two pieces separately. You can give each series realistic fat tails and then pick a link that crashes together as much as the data shows. A single joint bell curve forces both choices on you and assumes no tail dependence.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. What went wrong with the industry's reliance on the Gaussian copula in CDO pricing before 2008?</summary>
     <div class="tl-answer">
-      David X. Li's Gaussian copula approach to modeling default correlation
-      was widely adopted because it was simple and tractable, reducing a
-      complex joint-default problem to a single correlation number. Its
-      central weakness — zero tail dependence, meaning defaults become
-      asymptotically independent in the extreme tail for any correlation below
-      1 — was largely masked by fitting the model on relatively calm
-      historical periods. When the mortgage market actually entered a
-      systemic downturn, defaults clustered together far more tightly than
-      the Gaussian copula predicted, and CDO tranches priced and rated on that
-      assumption were mispriced accordingly. The lesson is not that copulas
-      are unsound; it's that a specific, thin-tailed copula choice was trusted
-      well past the regime it was calibrated on.
-    </div>
+    It was adopted widely because it was simple and boiled default risk down to one correlation. Its weakness was zero tail dependence, which was hidden because the model was fitted on mostly calm data. In the downturn, defaults clustered far more than it predicted, so CDO slices had been mispriced. Copulas in general were not the problem. One thin-tailed choice was trusted far beyond the conditions it was fitted on.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. Why does the Clayton copula have lower tail dependence but not upper tail dependence, and why does that asymmetry map naturally onto market crash behavior specifically?</summary>
     <div class="tl-answer">
-      The Clayton copula's mathematical construction produces a positive
-      \(\lambda_L = 2^{-1/\theta}\) but exactly \(\lambda_U = 0\) — it was
-      built, by its functional form, to concentrate extra joint probability
-      mass in the lower-lower corner without doing the same in the
-      upper-upper corner. That asymmetry happens to match a well-documented
-      real market pattern: risk-off shocks tend to hit many assets/pairs
-      together, in the same direction, far more forcefully than the mirror-
-      image "everything rallies together with equal intensity" scenario tends
-      to occur. Markets crash together more reliably than they melt up
-      together — the Clayton copula is a simple, nameable way to represent
-      exactly that asymmetry rather than needing a bespoke fix.
-    </div>
+    Its formula puts extra weight in the corner where both variables do badly (\(\lambda_L = 2^{-1/\theta}\)) and none in the corner where both do well (\(\lambda_U = 0\)). Markets behave in a similar way. Risk-off shocks tend to hit many assets together, while rallies usually line up less tightly. Clayton is a simple way to describe that lopsided pattern.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. The Gaussian copula's tail dependence coefficient is exactly zero for any \(\rho < 1\). Does that mean a real dataset following it would show literally zero joint crash observations at a practical threshold like the 5% tail?</summary>
     <div class="tl-answer">
-      No — \(\lambda_L = 0\) for the Gaussian copula is an asymptotic
-      statement, a limit as the quantile threshold \(q \to 0\). At a finite,
-      practically-used threshold like the 5% or 1% tail, a Gaussian copula
-      with a meaningfully positive \(\rho\) will still show some elevated
-      conditional probability of a joint tail observation — it's just smaller
-      than a true tail-dependent copula's, and it keeps shrinking toward zero
-      the further into the tail you look, whereas a tail-dependent copula's
-      elevated joint-tail probability does not shrink away in the same
-      manner. Confusing "asymptotically zero" with "zero at any practical
-      threshold" is itself a common misreading of this result.
-    </div>
+    No. \(\lambda_L = 0\) is a limit, reached as the cut-off \(q\) shrinks to zero. At a real cut-off like 5% or 1%, a Gaussian copula with a clearly positive \(\rho\) still shows some joint crashes. They become rarer the further out you look. With a tail-dependent copula, that chance does not fade away.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q6. In the diversified-book scenario, why does a rolling Pearson correlation of about 0.4 give false comfort, and what specifically would a tail-dependent copula analysis have revealed instead?</summary>
     <div class="tl-answer">
-      A 0.4 rolling correlation is computed largely from ordinary-day
-      behavior and reads, correctly, as "meaningfully linked but not
-      redundant" for that behavior. If the pair's true dependence structure
-      has strong lower-tail dependence, that same 0.4 correlation coexists
-      with a much higher conditional probability that both pairs crash
-      together specifically during a risk-off shock — exactly the scenario a
-      tail-dependent copula (fit to include, not average away, historical
-      crisis observations) would surface as a high \(\lambda_L\), even while
-      the overall correlation number stayed unremarkable. The diversification
-      benefit the correlation implied evaporates precisely during the shock,
-      which a copula-based tail dependence check would flag and a
-      correlation-only check structurally cannot.
-    </div>
+    The 0.4 comes mostly from ordinary days, and for those days it is right. If the pair also has strong lower tail dependence, both legs are likely to crash together in a shock, so the diversification disappears when you need it. A tail-dependent copula, fitted with crisis days included, would show this as a high \(\lambda_L\) while the correlation still looked unremarkable.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Abe Sklar, "Fonctions de répartition à \(n\) dimensions et leurs marges," <em>Publications de l'Institut de Statistique de l'Université de Paris</em>, 8, 1959 — the original theorem this lesson's entire marginals/copula split is built on.</li>
-    <li>David X. Li, "On Default Correlation: A Copula Function Approach," <em>Journal of Fixed Income</em>, 2000 — the paper that introduced the Gaussian copula to structured-credit pricing; widely, and fairly, cited as the paper whose industry-wide application underestimated tail dependence in mortgage-backed securities and CDO tranches before 2008. Worth reading as an instructive historical case study, not a hit piece — the mathematics is standard, the failure was in how broadly and uncritically the specific (thin-tailed) copula choice was trusted.</li>
-    <li>Alexander J. McNeil, Rüdiger Frey &amp; Paul Embrechts, "Correlation and Dependence in Risk Management: Properties and Pitfalls," in <em>Risk Management: Value at Risk and Beyond</em>, Cambridge University Press, 2002 — Embrechts's own detailed treatment of exactly this lesson's core warning: why correlation is an inadequate, and sometimes misleading, summary of dependence for risk management, with copulas presented as the proper alternative.</li>
-    <li>Paul Embrechts, Claudia Klüppelberg &amp; Thomas Mikosch, <em>Modelling Extremal Events for Insurance and Finance</em>, Springer, 1997 — the same standard EVT-for-risk textbook referenced in the Extreme Value Theory lesson; its later chapters extend into multivariate extremes and tail dependence, the natural bridge between that lesson and this one.</li>
-    <li>Alexander J. McNeil, Rüdiger Frey &amp; Paul Embrechts, <em>Quantitative Risk Management: Concepts, Techniques and Tools</em>, Princeton University Press, 2005 (revised ed. 2015) — the standard graduate-level reference textbook with a full, rigorous treatment of copulas, Sklar's theorem, and tail dependence in a risk-management context.</li>
-    <li>Felix Salmon, "Recipe for Disaster: The Formula That Killed Wall Street," <em>Wired</em>, 2009 — an accessible, widely-read journalistic account of the Gaussian copula's role in the 2008 crisis; useful as plain-English context on the historical episode, though it should be read alongside the McNeil/Frey/Embrechts academic treatment above rather than in place of it.</li>
+    <li>
+    Abe Sklar, "Fonctions de répartition à \(n\) dimensions et leurs marges," <em>Publications de l'Institut de Statistique de l'Université de Paris</em>, 8, 1959: the original theorem.
+  </li>
+    <li>
+    David X. Li, "On Default Correlation: A Copula Function Approach," <em>Journal of Fixed Income</em>, 2000: the paper that brought the Gaussian copula to structured credit. The mathematics is standard; the failure was in how widely and uncritically it was trusted.
+  </li>
+    <li>
+    Paul Embrechts, Alexander J. McNeil &amp; Daniel Straumann, "Correlation and Dependence in Risk Management: Properties and Pitfalls," in <em>Risk Management: Value at Risk and Beyond</em>, Cambridge University Press, 2002: why correlation can mislead, with copulas as the alternative.
+  </li>
+    <li>
+    Paul Embrechts, Claudia Klüppelberg &amp; Thomas Mikosch, <em>Modelling Extremal Events for Insurance and Finance</em>, Springer, 1997: the standard textbook from the Extreme Value Theory lesson.
+  </li>
+    <li>
+    Alexander J. McNeil, Rüdiger Frey &amp; Paul Embrechts, <em>Quantitative Risk Management: Concepts, Techniques and Tools</em>, Princeton University Press, 2005 (revised ed. 2015): the standard graduate textbook on all of this.
+  </li>
+    <li>
+    Felix Salmon, "Recipe for Disaster: The Formula That Killed Wall Street," <em>Wired</em>, 2009: a readable account for general readers. Read it alongside the academic sources above.
+  </li>
   </ul>
   </details>
 

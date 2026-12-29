@@ -17,13 +17,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Advanced Portfolio &amp; Market Structure · Lesson 5 of 5</div>
   <h1 class="tl-title">Merton's Continuous-Time Portfolio Problem</h1>
-  <p class="tl-dek">Where the Kelly Criterion's \(f^*=\mu/\sigma^2\) actually comes from: the Hamilton-Jacobi-Bellman equation, expected-utility maximization, and the single general formula that Kelly turns out to be one exact special case of.</p>
+  <p class="tl-dek">
+    How much of your wealth to hold in a risky asset, given how much you dislike risk. The answer is one simple formula, and the Kelly Criterion's \(f^*=\mu/\sigma^2\) is a special case of it.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT — the continuous-time generalization of Kelly sizing</span>
-    <span>~30 min read</span>
+    <span>~21 min read</span>
     <span>Prereqs: Kelly Criterion &amp; Position Sizing, Itô's Lemma</span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -38,12 +39,24 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>Merton's problem asks: choose consumption and a risky-asset allocation fraction continuously through time to maximize expected lifetime utility — solved via the Hamilton-Jacobi-Bellman (HJB) equation, which finds the value function \(J(W,t)\) (best-achievable utility from wealth \(W\) at time \(t\)) rather than a single number, because today's optimal choice depends on the value of every possible future wealth level.</li>
-      <li>For an investor with constant relative risk aversion \(\gamma\), the HJB equation solves out to a clean, wealth- and horizon-independent constant allocation: \(f^*=\mu/(\gamma\sigma^2)\) — the "Merton fraction."</li>
-      <li>Setting \(\gamma=1\) (log utility) reduces this exactly, term for term, to the Kelly Criterion's \(f^*=\mu/\sigma^2\) — not an approximation, but a literal algebraic identity, because maximizing expected log-wealth is identical, as an optimization problem, to expected-utility maximization under \(U(c)=\ln c\).</li>
-      <li>Fractional Kelly (e.g. half-Kelly for \(\gamma=2\)) is reframed as the exact utility-optimum for a more risk-averse investor, not a safety discount off one "true" answer.</li>
-      <li>This is the final lesson of the numbered Theory Lab curriculum, closing the loop by deriving the very first sizing formula the series introduced — and it still ends on the same discipline that governs everything<!-- DESK:START --> in this repo<!-- DESK:END -->: a piece of math is a tool, not a result, until it's proven on out-of-sample data with real costs.</li>
-      <li><strong>Real-world episode:</strong> LTCM, where Robert Merton was a partner, ran about 25-to-1 in 1998. At that leverage a constant fraction means a 1% fall in the positions forces selling about a quarter of the book, and after Russia's default the market knew the positions, so the rebalancing the model assumes free could not be done.<!-- DESK:START --> Sizing by the Merton fraction is untested on this desk.<!-- DESK:END --></li>
+      <li>
+    Merton asked how to choose spending and the share held in a risky asset, at every instant, to get the most lifetime satisfaction (expected utility). He solved it with the Hamilton-Jacobi-Bellman (HJB) equation.
+  </li>
+      <li>
+    For an investor with constant relative risk aversion \(\gamma\), the best share is a constant: \(f^*=\mu/(\gamma\sigma^2)\), the "Merton fraction".
+  </li>
+      <li>
+    Set \(\gamma=1\) (log utility) and you get Kelly's \(f^*=\mu/\sigma^2\) exactly, because maximising expected log-wealth is what Kelly does.
+  </li>
+      <li>
+    Half-Kelly is the exact best size for an investor with \(\gamma=2\), not a safety discount.
+  </li>
+      <li>
+    The formula is a tool, not a result<!-- DESK:START --> in this repo<!-- DESK:END -->. It only means something once an edge is proven on out-of-sample data with real costs.
+  </li>
+      <li>
+    <strong>Real-world episode:</strong> LTCM, where Merton was a partner, ran about 25-to-1 in 1998. At that leverage, holding a constant fraction means a 1% fall in the positions forces you to sell about a quarter of the book. After Russia's default that selling could not be done at the prices the model assumes.<!-- DESK:START --> Sizing by the Merton fraction is untested on this desk.<!-- DESK:END -->
+  </li>
     </ul>
   </div>
 
@@ -106,40 +119,10 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    The Kelly Criterion lesson derived a clean, practical formula —
-    \(f^*=\mu/\sigma^2\) — by asking a narrow question: what fraction of
-    bankroll maximizes the long-run compounded growth rate of a repeated bet?
-    That derivation worked by taking a Taylor expansion of expected log-wealth
-    and setting a derivative to zero. It is correct, and it is also, on its
-    own, a slightly unsatisfying place to stop, because it never asks the
-    question a real investor actually faces: <em>how much of my current
-    wealth should I hold in a risky asset, at every instant, given how much I
-    personally dislike risk</em> — not assuming I am, specifically, a
-    long-run-growth maximizer, but letting that be one possible answer among
-    many.
+    The Kelly Criterion lesson asked which bet size grows money fastest in the long run, and got \(f^*=\mu/\sigma^2\). It assumed that growth is all you care about. A real investor also asks: <em>given how much I dislike risk, how much of my wealth should I hold in a risky asset right now?</em>
   </p>
   <p>
-    That is exactly the question Robert Merton posed and solved in two papers,
-    in 1969 and 1971: choose, continuously through time, both a
-    <strong>consumption rate</strong> and a <strong>portfolio allocation
-    fraction</strong> to maximize expected lifetime utility, where wealth
-    evolves as a continuous stochastic process and the allocation fraction is
-    a <em>control variable</em> chosen at every instant, not just once. Solving
-    a problem shaped like that — optimize a running choice through time,
-    against uncertainty, where today's decision affects tomorrow's state —
-    requires a different mathematical tool than the plain calculus used in the
-    Kelly lesson: the <strong>Hamilton-Jacobi-Bellman (HJB) equation</strong>,
-    the continuous-time face of dynamic programming. This lesson is the
-    payoff for that machinery: Merton's classic result for an investor with
-    constant relative risk aversion \(\gamma\) is \(f^*=\mu/(\gamma\sigma^2)\)
-    — and setting \(\gamma=1\) recovers the Kelly formula from the previous
-    lesson <em>exactly</em>, term for term. Kelly's growth-optimal criterion
-    is not a separate, competing idea from utility-based portfolio theory — it
-    is the specific point on Merton's dial where an investor's risk aversion
-    happens to equal exactly one. This is also the closing lesson of the full
-    Theory Lab curriculum, and it closes the loop deliberately: the very last
-    piece of math in the series explains the very first sizing formula the
-    series introduced.
+    Robert Merton solved that in two papers, in 1969 and 1971. His investor chooses two things at every instant: a <strong>consumption rate</strong> (how much to spend) and a <strong>portfolio fraction</strong> (how much of the rest to hold in the risky asset). Today's choice affects tomorrow's wealth, so he needed a tool that looks ahead: the <strong>Hamilton-Jacobi-Bellman (HJB) equation</strong>. For constant risk aversion \(\gamma\) the answer is \(f^*=\mu/(\gamma\sigma^2)\). With \(\gamma=1\) it is the Kelly formula <em>exactly</em>. This last lesson of the curriculum explains its first sizing formula.
   </p>
 
   <div class="tl-box intuition">
@@ -147,37 +130,11 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>What a "value function" is, and why a GPS is the right analogy</h3>
     <p>
-      Imagine planning a road trip with real-time traffic and weather that
-      keep changing as you drive. Deciding the <em>entire</em> route in
-      advance, all at once, is a nightmare — you'd have to enumerate every
-      possible sequence of turns against every possible future traffic jam.
-      A GPS doesn't do that. Instead, for every location and every point in
-      time, it effectively knows one number: <em>the best possible remaining
-      travel time from here, if you drive optimally from this point
-      onward.</em> Call that number the "value" of being at this location, at
-      this time. Given that number at every nearby location one step ahead,
-      picking the single best next turn from where you are right now becomes
-      a trivial one-step comparison — no need to re-plan the whole trip.
-    </p>
+    Plan a road trip while the traffic keeps changing. Working out every possible route in advance is hopeless. A GPS needs only one number for each place and time: <em>the best remaining travel time from here, if you drive well from now on.</em> With that number for every nearby place, choosing the next turn is easy.
+  </p>
     <p>
-      A <strong>value function</strong> in Merton's problem is exactly that
-      GPS number, applied to wealth instead of location: \(J(W,t)\) is the
-      best-achievable expected (lifetime) utility an investor can get,
-      starting from wealth \(W\) at time \(t\), assuming they make every
-      future consumption and allocation decision optimally from here on. This
-      is Richard Bellman's "principle of optimality" — an optimal policy has
-      the property that, whatever the earlier decisions were, the remaining
-      decisions must still be optimal given the state that resulted — applied
-      to a continuous-time, continuously-uncertain wealth process. The HJB
-      equation is simply the mathematical statement of "today's best choice
-      equals today's payoff plus the value of wherever that choice leaves
-      you tomorrow," written as a differential equation instead of a
-      turn-by-turn comparison, because in continuous time there is no
-      discrete "next turn" — only an infinitesimal instant, and Itô's Lemma is
-      the tool that lets you correctly write down what happens to \(J\) over
-      that infinitesimal instant when wealth itself is jittering around
-      randomly.
-    </p>
+    A <strong>value function</strong> is that GPS number for wealth. \(J(W,t)\) is the best expected lifetime utility you can get from wealth \(W\) at time \(t\), if every later choice is made well. Richard Bellman's "principle of optimality" says that whatever you did before, the remaining decisions must be the best ones from where you are now. The HJB equation puts it in symbols: today's best choice balances what you get now against the value of where it leaves you. Wealth moves randomly, so Itô's Lemma is needed to track how \(J\) changes over an instant.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 02</span></div>
@@ -207,35 +164,11 @@
     </div>
   </div>
   <p>
-    <strong>Setting up the control problem.</strong> An investor holds wealth
-    \(W_t\), split between a riskless asset earning rate \(r\) and a risky
-    asset with expected excess return \(\mu\) (over \(r\)) and variance
-    \(\sigma^2\). At every instant they choose two things: a consumption rate
-    \(C_t\) (money withdrawn and spent, permanently leaving the portfolio) and
-    an allocation fraction \(f_t\) (the share of remaining wealth held in the
-    risky asset). Wealth then evolves as a stochastic differential equation —
-    the continuous-time, control-variable generalization of the same
-    geometric-Brownian-motion-style wealth process used in the Kelly lesson's
-    continuous form:
+    <strong>The set-up.</strong> An investor holds wealth \(W_t\). Part sits in a safe asset earning \(r\). The rest is in a risky asset that earns \(\mu\) more than \(r\) on average, with variance \(\sigma^2\). At every instant they choose how much to spend, \(C_t\), and what share of wealth to hold in the risky asset, \(f_t\). The build-up above shows how wealth then moves, where \(dZ_t\) is the random shock.
   </p>
-  <div class="tl-math">\[ dW_t = \big[(r + f_t\mu)W_t - C_t\big]\,dt + f_t\sigma W_t\,dZ_t \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>dWₜ</code><span>the instantaneous change in wealth</span></div>
-    <div class="tl-eq-chip c2"><code>(r+fₜμ)Wₜ−Cₜ</code><span>the deterministic drift: riskless plus risky return, minus consumption</span></div>
-    <div class="tl-eq-chip c4"><code>fₜσWₜ dZₜ</code><span>the random shock from holding the risky asset</span></div>
-  </div>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Unlike Kelly's lesson, where you pick one bet size and stick with it, Merton's investor gets to make two decisions fresh at every single instant forever: how much money to spend right now, and how much of what's left to risk. It's the difference between deciding your grocery budget once for the whole year versus re-deciding it, continuously, every moment, as your bank balance and the market both keep moving under you.</p>
-  </div>
 
   <p>
-    The investor's objective is to choose the entire future path of
-    \(\{C_t, f_t\}\) — not just their values right now, but the whole
-    strategy for every future instant — to maximize expected discounted
-    lifetime utility of consumption (plus, in the finite-horizon version, a
-    utility of whatever wealth is left at the terminal date \(T\)):
+    <strong>The goal</strong> is to choose the whole future plan of \(C\) and \(f\) that gives the most expected utility from spending, plus utility \(B\) from any wealth left at the end date \(T\). Later utility counts for less, at a discount rate \(\rho\):
   </p>
   <div class="tl-math">\[ \max_{\{C_s,f_s\}} \; E_t\!\left[\int_t^T e^{-\rho(s-t)}U(C_s)\,ds \;+\; e^{-\rho(T-t)}B(W_T)\right] \]</div>
   <div class="tl-eq-break">
@@ -244,198 +177,58 @@
     <div class="tl-eq-chip c2"><code>e^{-ρ(T-t)}B(W_T)</code><span>discounted utility of whatever wealth remains at the horizon</span></div>
   </div>
   <p>
-    <strong>The value function.</strong> Define \(J(W,t)\) as the value of
-    that maximized objective, starting from wealth \(W\) at time \(t\) — the
-    "best-achievable expected utility from here onward" described in the
-    intuition box above, now written precisely:
+    <strong>The value function</strong> \(J(W,t)\) is the largest value that expression can take, starting from wealth \(W\) at time \(t\).
   </p>
-  <div class="tl-math">\[ J(W,t) \;=\; \max_{\{C_s,f_s\}_{s\ge t}} \; E_t\!\left[\int_t^T e^{-\rho(s-t)}U(C_s)\,ds \;+\; e^{-\rho(T-t)}B(W_T)\;\middle|\; W_t=W\right] \]</div>
+  
   <p>
-    This single function \(J\) packages the entire remaining decision problem
-    — every possible future consumption path, every possible future
-    allocation path, every possible future random wealth outcome — into one
-    number per \((W,t)\) pair. That compression is the entire point of
-    dynamic programming: instead of solving one enormous problem over the
-    whole time horizon at once, Bellman's principle lets you solve a much
-    simpler problem — what to do <em>right now</em> — provided you already
-    know \(J\) an instant into the future.
+    So one number stands for the whole remaining problem. If you know \(J\) an instant from now, you only have to decide what to do <em>right now</em>.
   </p>
   <p>
-    <strong>The HJB equation, and what it's actually asking.</strong> Applying
-    Itô's Lemma to \(J(W,t)\) (necessary because \(W\) itself follows a
-    stochastic process — an ordinary Taylor expansion isn't valid once
-    Brownian noise is in the picture) and taking the dynamic-programming
-    recursion to its continuous-time limit produces the Hamilton-Jacobi-Bellman
-    equation for this problem:
+    <strong>The HJB equation.</strong> Apply Itô's Lemma to \(J(W,t)\) and look one instant ahead. The result is below. \(J_t\) and \(J_W\) are how fast \(J\) changes with time and with wealth, and \(J_{WW}\) is how \(J_W\) itself changes with wealth:
   </p>
   <div class="tl-math">\[ 0 = \max_{C,f}\left\{\, U(C) - \rho J + J_t + J_W\big[(r+f\mu)W - C\big] + \tfrac{1}{2}J_{WW}f^2\sigma^2 W^2 \,\right\} \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c3"><code>J, J_t, J_W, J_WW</code><span>the value function and its time/wealth derivatives</span></div>
-    <div class="tl-eq-chip c1"><code>U(C) − ρJ</code><span>flow utility of consuming now, minus discounting the future</span></div>
-    <div class="tl-eq-chip c2"><code>max_{C,f}{…}</code><span>choose consumption and allocation to make this zero-sum balance hold optimally</span></div>
-  </div>
+  
   <p>
-    This is a nonlinear partial differential equation in the unknown function
-    \(J(W,t)\), and it is exactly the calculus-textbook idea "set the
-    derivative to zero to find the max" — the same move the Kelly lesson used
-    on \(g(f)=p\ln(1+f)+q\ln(1-f)\) — except the thing being maximized inside
-    the braces at every instant is itself a function of \(J\) and its
-    derivatives, which is what makes this a genuinely harder problem than the
-    single-variable calculus in the Kelly derivation, and why it needs its own
-    named equation and its own solution technique (rather than being solvable
-    by direct substitution). You do not need to carry the full derivation
-    further than this to understand what's coming next; the important thing
-    to take away is <em>why</em> a problem like this needs an equation for a
-    whole function \(J\), rather than a single number: because the optimal
-    choice today depends on how valuable every possible future wealth level
-    will be, and that "value of every possible future wealth level" is
-    precisely what \(J\) encodes.
+    Read it as: choose spending \(C\) and fraction \(f\) to make the bracket as large as possible. This is still "set the derivative to zero to find the peak", as in the Kelly lesson. The difference is that the unknown is a whole function, \(J\), not one number. It has to be, because today's best choice depends on how valuable each possible future level of wealth would be.
+  </p>
+
+  <p>
+    Setting the derivative with respect to \(f\) to zero gives the third line of the build-up: Kelly's \(\mu/\sigma^2\), multiplied by \(-J_W/(W J_{WW})\).
+  </p>
+
+  <p>
+    That multiplier is the investor's <strong>relative risk tolerance</strong>: 1 divided by their relative risk aversion. To turn it into a number, you must say what kind of investor they are, which means choosing a utility function.
+  </p>
+  <p>
+    <strong>The investor Merton chose</strong> has <strong>constant relative risk aversion (CRRA)</strong>: \(U(c)=\dfrac{c^{1-\gamma}}{1-\gamma}\) for \(\gamma > 0,\; \gamma \ne 1\). As \(\gamma \to 1\) this becomes log utility, \(U(c)=\ln c\). The larger \(\gamma\), the more cautious the investor. Guess that \(J\) has the same power shape, put it back into the HJB equation, and the guess works (the full steps are not shown here). The risk tolerance becomes the constant \(1/\gamma\), which gives \(f^*=\mu/(\gamma\sigma^2)\).
+  </p>
+
+  <p>
+    For this investor the best share is a <strong>constant</strong>. It does not depend on how rich they are or how much time is left before \(T\). That is a surprising result, and it is special to CRRA. Other utility functions generally give a share that <em>does</em> change with wealth and time. The constant is called the <strong>Merton fraction</strong> or <strong>Merton ratio</strong>.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>The HJB equation is a formal way of writing down one sentence: "the best move right now equals what you get from that move immediately, plus how good your situation becomes right after." It's the GPS logic from the intuition box above, turned into an equation — instead of comparing a handful of next turns, it balances an instant's worth of decision against the value of wherever that instant leaves you, over and over, continuously.</p>
+    <p>
+    It works like a thermostat. You set one temperature, and it stays the right setting whether the house is big or small, morning or evening. This investor sets one share, and it stays the right share whether they are rich or poor, young or old.
+  </p>
   </div>
 
   <p>
-    Taking the first-order condition on \(f\) inside the braces (holding \(C\)
-    at its own optimum) gives a clean expression for the optimal allocation in
-    terms of \(J\)'s derivatives:
+    <strong>Why Kelly is the \(\gamma=1\) case.</strong> Put \(\gamma=1\) into the formula and it becomes \(\mu/\sigma^2\).
   </p>
-  <div class="tl-math">\[ f^* \;=\; -\,\frac{J_W}{W\,J_{WW}}\;\cdot\;\frac{\mu}{\sigma^2} \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c3"><code>−J_W/(W J_WW)</code><span>the investor's relative risk tolerance, implied by J</span></div>
-    <div class="tl-eq-chip c1"><code>μ/σ²</code><span>the same Sharpe-ratio-like edge term from the Kelly lesson</span></div>
-  </div>
+  
   <p>
-    The term \(-J_W/(W J_{WW})\) is the investor's <strong>relative risk
-    tolerance</strong> implied by their value function — the reciprocal of the
-    Arrow-Pratt coefficient of relative risk aversion, \(\gamma = -c\,U''(c)/U'(c)\),
-    evaluated along the optimal path. This is the point where a specific
-    choice of utility function is needed to go from "an expression involving
-    \(J\)'s derivatives" to "an actual number" — and this is exactly where
-    Merton's 1969/1971 results plug in a specific, tractable utility family.
-  </p>
-  <p>
-    <strong>Solving for CRRA utility.</strong> Merton's classic case uses
-    <strong>constant relative risk aversion (CRRA)</strong> utility,
-    \(U(c)=\dfrac{c^{1-\gamma}}{1-\gamma}\) for a risk-aversion parameter
-    \(\gamma > 0,\; \gamma \ne 1\) (with \(U(c)=\ln c\) as the exact limiting
-    case as \(\gamma \to 1\) — a standard, well-known limit of the CRRA family,
-    not a separate assumption bolted on). Guessing that \(J(W,t)\) itself takes
-    a power form matching \(U\) — the standard "guess and verify" technique for
-    solving HJB equations with CRRA utility, not something this lesson derives
-    in full — and substituting back into the HJB equation shows that this
-    guess does solve the PDE, and that for this utility family the risk-tolerance
-    term collapses to a constant: \(-J_W/(W J_{WW}) = 1/\gamma\), exactly. That
-    turns the general expression above into Merton's headline result:
-  </p>
-  <div class="tl-math">\[ f^* \;=\; \frac{\mu}{\gamma\,\sigma^2} \]</div>
-
-  <div class="tl-formula-parts">
-    <div class="tl-fp blue">
-      <div class="tl-fp-term">μ</div>
-      <div class="tl-fp-name">The edge</div>
-      <div class="tl-fp-desc">Expected excess return of the risky asset over the riskless rate</div>
-    </div>
-    <div class="tl-fp amber">
-      <div class="tl-fp-term">γ</div>
-      <div class="tl-fp-name">The risk-aversion dial</div>
-      <div class="tl-fp-desc">Constant relative risk aversion — bigger γ means a more cautious investor</div>
-    </div>
-    <div class="tl-fp purple">
-      <div class="tl-fp-term">σ²</div>
-      <div class="tl-fp-name">The risk</div>
-      <div class="tl-fp-desc">Variance of the risky asset's return — the same denominator Kelly uses</div>
-    </div>
-    <div class="tl-fp green">
-      <div class="tl-fp-term">f*</div>
-      <div class="tl-fp-name">The Merton fraction</div>
-      <div class="tl-fp-desc">The constant, wealth- and horizon-independent optimal risky-asset weight</div>
-    </div>
-  </div>
-
-  <p>
-    This is a genuinely notable result on its own, independent of anything to
-    do with Kelly: for CRRA utility, the optimal fraction of wealth held in
-    the risky asset is a <strong>constant</strong> — it does not depend on the
-    investor's current wealth level or on how much time remains until the
-    horizon \(T\). A CRRA investor holds the same risky-asset weight whether
-    they are wealthy or poor, young or old (a strong, somewhat surprising
-    implication that depends specifically on the CRRA assumption — other
-    utility functions, e.g. non-constant relative risk aversion, generally
-    produce allocation rules that <em>do</em> vary with wealth and horizon).
-    In the literature this constant is often called the <strong>Merton
-    fraction</strong> or <strong>Merton ratio</strong>.
+    This is not a coincidence. Kelly maximises expected log-wealth, \(E[\ln W_T]\), which he showed in 1956 gives the fastest long-run growth. That is the same problem as maximising expected utility when the utility is a logarithm, and log utility is \(\gamma=1\). Kelly and Merton are the <strong>same</strong> theory, and Kelly describes one particular investor.
   </p>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>You might expect a cautious investor to bet a smaller fraction of a big pile of money than a small one, or to pull back as retirement nears — but for this specific kind of investor (CRRA), that's not what happens: the right fraction to risk stays exactly the same dial setting no matter how rich you get or how much time is left. It's less like adjusting your grip as the rope gets longer, and more like a thermostat set to one temperature that doesn't care how big the house is.</p>
-  </div>
-
   <p>
-    <strong>The reduction to Kelly, made exact.</strong> Set \(\gamma=1\) — the
-    log-utility case, \(U(c)=\ln c\) — directly into Merton's formula:
-  </p>
-  <div class="tl-math">\[ f^*\Big|_{\gamma=1} \;=\; \frac{\mu}{1\cdot\sigma^2} \;=\; \frac{\mu}{\sigma^2} \]</div>
-  <p>
-    This is <em>exactly</em> the continuous-time Kelly formula derived in the
-    previous lesson — not an approximation, not a coincidence of similar
-    notation, but a literal algebraic identity once \(\gamma\) is set to 1.
-    And there is a clean reason it has to come out this way, not just a
-    numerical accident: maximizing expected log-wealth (Kelly's entire
-    objective, \(E[\ln W_T]\), the quantity Kelly (1956) proved maximizes
-    long-run compounded growth) is <em>identical</em>, as an optimization
-    problem, to expected-utility maximization under the specific utility
-    function \(U(\cdot)=\ln(\cdot)\). Kelly's growth-rate criterion and
-    Merton's expected-utility framework are not two different theories that
-    happen to agree at one point — they are the <strong>same</strong> theory,
-    and \(\gamma=1\) is simply the name, inside the more general utility
-    framework, for the specific investor Kelly's original derivation was
-    describing all along.
-  </p>
-
-  <div class="tl-solid green">
-    <strong>The key insight:</strong> Kelly and Merton were never two
-    different ideas that happen to line up — they are the same expected-utility
-    optimization, and "Kelly sizing" is simply Merton's framework evaluated at
-    the single risk-aversion value \(\gamma=1\).
-  </div>
-
-  <p>
-    <strong>What \(\gamma \ne 1\) means — fractional Kelly, justified rather
-    than assumed.</strong> The Kelly lesson introduced fractional Kelly
-    (betting some fraction \(c\) of \(f^*\), commonly \(c=0.5\)) as a practical
-    response to estimation error and drawdown pain — a sound argument, but one
-    that leaves \(f^*\) itself as "the growth-optimal answer" and treats
-    sizing below it as a deliberate compromise. Merton's framework reframes
-    that completely. Rewrite the CRRA result as a fraction of the Kelly
-    fraction:
+    <strong>What \(\gamma\) above 1 means.</strong> The Kelly lesson treated betting a fraction of \(f^*\) as a sensible compromise, because estimates are wrong and drawdowns hurt. Merton gives another reason. His formula is the Kelly fraction multiplied by \(1/\gamma\):
   </p>
   <div class="tl-math">\[ f^*(\gamma) \;=\; \frac{1}{\gamma}\cdot\frac{\mu}{\sigma^2} \;=\; \frac{1}{\gamma}\cdot f^*_{Kelly} \]</div>
   <p>
-    An investor with \(\gamma=2\) has a mathematically optimal allocation of
-    exactly \(\tfrac{1}{2}f^*_{Kelly}\) — half-Kelly, precisely, not
-    approximately. An investor with \(\gamma=4\) has an optimal allocation of
-    exactly \(\tfrac{1}{4}f^*_{Kelly}\) — quarter-Kelly. Fractional Kelly is
-    not, under this lens, a safety margin layered on top of "the" right
-    answer — it <em>is</em> the right answer, for any investor whose honestly
-    self-assessed relative risk aversion genuinely exceeds 1. Since \(\gamma=1\)
-    (log utility) is a specific, fairly aggressive risk preference — not the
-    typical one — and most empirical estimates of investors' revealed risk
-    aversion sit meaningfully above 1, Merton's framework says most real
-    investors' correct, personal, utility-maximizing bet size was never full
-    Kelly to begin with. Betting less than full Kelly is not a hedge against
-    being wrong about \(\mu\) and \(\sigma^2\) (though it also happens to help
-    with that, as the Kelly lesson covered) — for a genuinely more risk-averse
-    investor, it is what "correct" means.
+    With \(\gamma=2\) the best size is exactly half-Kelly. With \(\gamma=4\) it is exactly quarter-Kelly. For such an investor the smaller bet <em>is</em> the right answer. Log utility is a fairly aggressive preference, and most estimates of real investors' risk aversion are well above 1. So in this framework, full Kelly was never the right size for most people. Betting less also helps when your estimates of \(\mu\) and \(\sigma^2\) are wrong, but that is a separate reason.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Betting less than "full Kelly" used to sound like flinching — playing it safe out of fear that your numbers might be wrong. Merton's math says it can instead just be a different, equally correct answer to a different, equally honest question: not "how fast can this grow," but "how fast can this grow given how much stomach-churn I'm actually willing to sign up for." Neither investor is playing scared — they're solving for different people.</p>
-  </div>
 
   <div class="tl-symbols">
     <table>
@@ -457,41 +250,19 @@
     <div class="tl-box-label">Real-world trading scenario</div>
     <h3>Two traders, identical edge, different risk aversion — and two different, both-correct bet sizes</h3>
     <p>
-      Two traders run the exact same systematic FX strategy. It has been
-      honestly validated out-of-sample<!-- DESK:START --> (per this repo's own OOS-Sharpe
-      discipline)<!-- DESK:END -->, and both traders agree on its \(\mu\) (expected excess
-      return) and \(\sigma^2\) (variance) — there is no disagreement about the
-      edge itself, only about how much of their own capital they are willing
-      to put behind it.
-    </p>
+    Two traders run the same systematic FX strategy. It has been honestly validated out of sample<!-- DESK:START --> (per this repo's own OOS-Sharpe discipline)<!-- DESK:END -->. They agree on \(\mu\) and \(\sigma^2\). They differ only in how much risk they can live with.
+  </p>
     <p>
-      <strong>Trader A</strong> has, after honest self-assessment, a relative
-      risk aversion of \(\gamma=1\) — genuinely comfortable riding out the
-      depth and frequency of drawdown that full, log-utility-optimal growth
-      requires. Merton's formula says their mathematically optimal allocation
-      is:
-    </p>
+    <strong>Trader A</strong> has \(\gamma=1\) and honestly accepts the deep drawdowns that come with the fastest growth. The best size is:
+  </p>
     <div class="tl-math">\[ f^*_A = \frac{\mu}{1\cdot\sigma^2} = \frac{\mu}{\sigma^2} \]</div>
     <p>
-      <strong>Trader B</strong> runs the identical strategy but, honestly
-      assessed, has \(\gamma=2\) — meaningfully more risk-averse, not
-      comfortable with the same drawdown path Trader A accepts. Merton's exact
-      formula for Trader B is:
-    </p>
+    <strong>Trader B</strong> has \(\gamma=2\) and would not accept that ride. The best size is:
+  </p>
     <div class="tl-math">\[ f^*_B = \frac{\mu}{2\sigma^2} = \frac{1}{2}f^*_A \]</div>
     <p>
-      Trader B should rationally bet <strong>exactly half</strong> of what
-      Trader A bets — not as an arbitrary "half-Kelly for safety" rule of
-      thumb applied on top of a single "correct" answer, but as the precise,
-      mathematically optimal answer for Trader B's own, honestly-stated risk
-      aversion. Both traders are behaving <em>optimally</em>; they are simply
-      optimizing different utility functions, because they are, honestly,
-      different people. This reframes the perennial "why not just bet full
-      Kelly" question from a vague caution about drawdown pain into a precise,
-      personal, computable number — once an investor is honest with themselves
-      about \(\gamma\), Merton's formula tells them exactly what to do with it,
-      and the answer isn't the same for everyone by design.
-    </p>
+    Trader B should hold <strong>exactly half</strong> of what Trader A holds. This is not a rule of thumb added for safety. It is the best answer for B. Both are right, because they want different things. Once you are honest about \(\gamma\), the formula turns "why not bet full Kelly?" into a number, and the number differs from person to person.
+  </p>
   </div>
 
   <div class="tl-fade">
@@ -545,15 +316,12 @@
     <div class="tl-readout">
       f*(γ) = μ/(γσ²) = <b id="merton-fstar-val">1.00 × f*_Kelly</b> · <span id="merton-relation-label">exactly full Kelly (log utility)</span>
     </div>
-    <div class="tl-hint">Drag the slider to change γ. The curve itself is fixed (μ, σ don't change) — only which point on it you occupy does. Everything right of γ=1 is fractional Kelly, and it isn't a discount off the "true" answer — it's Merton's exact optimum for that investor's own risk aversion.</div>
+    <div class="tl-hint">
+    Drag the slider to change γ. The curve stays fixed, because μ and σ don't change. You only move along it. Everything to the right of γ=1 is fractional Kelly.
+  </div>
     <div class="tl-chart-caption">
-      The curve is \(f^*=\mu/(\gamma\sigma^2)\) for fixed \(\mu,\sigma\): a
-      smooth hyperbolic decline in \(\gamma\). At <strong>γ=1</strong> it
-      passes exactly through the Kelly fraction from the previous lesson.
-      Every point to the right is a mathematically exact fractional-Kelly
-      answer for a specific, more risk-averse investor — not an approximation
-      of one.
-    </div>
+    The curve is \(f^*=\mu/(\gamma\sigma^2)\) for fixed \(\mu,\sigma\). It falls quickly at first, then flattens. At <strong>γ=1</strong> it passes through the Kelly fraction. Each point to the right is the exact best size for a more cautious investor.
+  </div>
   </div>
   <script>
   (function(){
@@ -612,38 +380,21 @@
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>It actually happened: LTCM, 1998, and the rebalancing nobody could do</h2>
   <p>
-    The pitfalls box below says the constant-fraction result assumes continuous, frictionless rebalancing. That
-    sounds like a technicality. It is not, once \(f\) is large. The clearest case involves the author of this lesson's
-    model himself.
+    The formula assumes you can always rebalance at once, for free. That sounds like a technicality, but it is not when \(f\) is large. The clearest case involves Merton himself.
   </p>
 
   <div class="tl-story" id="story-1">
     <div class="tl-story-label">It actually happened</div>
     <h3>Holding a constant fraction at 25 to 1</h3>
     <p>
-      Robert Merton was a partner in Long-Term Capital Management, founded in 1994 by John Meriwether, alongside Myron
-      Scholes; the two shared the 1997 Nobel prize. The fund's trades were small, highly levered convergence bets, and
-      the full story, told through leverage and through spreads, is in <a href="kelly-criterion.html">Kelly Criterion
-      &amp; Position Sizing</a> and <a href="cointegration.html">Cointegration &amp; Statistical Arbitrage</a>. Nothing public says LTCM sized its
-      book with the formula in this lesson, so this is not a claim that Merton's model failed. It is about one assumption
-      this lesson's result shares with every levered book: that you can always rebalance back to your target fraction
-      at the current price.
-    </p>
+    Robert Merton was a partner in Long-Term Capital Management, founded in 1994 by John Meriwether, alongside Myron Scholes. The two shared the 1997 Nobel prize. The fund made small, highly leveraged bets that prices would converge. The full story is in <a href="kelly-criterion.html">Kelly Criterion &amp; Position Sizing</a> and <a href="cointegration.html">Cointegration &amp; Statistical Arbitrage</a>. Nothing public says LTCM used the formula in this lesson, so this does not show that Merton's model failed. It is about one assumption the formula shares with every leveraged book: that you can always get back to your target fraction at the current price.
+  </p>
     <p>
-      In early 1998 LTCM held well over $100 billion of balance-sheet assets on under $5 billion of capital, roughly 25
-      to 1. Run the constant-fraction rule at that leverage. If the positions fall 1% in value, wealth falls by about 25%, and to keep
-      the same fraction \(f\) the position must shrink to match: the fund must sell <strong>about a quarter of
-      everything it owns</strong>. With \(f&lt;1\) the same rule says "buy after a fall"; with \(f&gt;1\) it says "sell
-      after a fall", and the larger \(f\), the larger the sale relative to the move.
-    </p>
+    In early 1998 LTCM held well over $100 billion of assets on under $5 billion of capital, roughly 25 to 1. At that leverage, a 1% fall in the positions cuts wealth by about 25%. To keep the same fraction \(f\), the fund must then sell <strong>about a quarter of everything it owns</strong>. With \(f&lt;1\) the rule says "buy after a fall". With \(f&gt;1\) it says "sell after a fall", and the larger \(f\) is, the larger the sale.
+  </p>
     <p style="margin-bottom:0">
-      After Russia devalued and defaulted on 17 August 1998, investors fled to the most liquid bonds and LTCM's spreads
-      widened together. Its lenders wanted more collateral, which is the de-levering the rule demands, enforced from
-      outside. But much of the market knew roughly what LTCM held, so selling meant moving prices against itself, and
-      every sale deepened the next mark. By late September it had lost about $4.6 billion. On 23 September the New York
-      Fed brought together fourteen banks and brokers, who put in about $3.6 billion to take over the portfolio and wind
-      it down. Many of the trades did converge later, after the fund could no longer hold them.
-    </p>
+    Russia devalued and defaulted on 17 August 1998. Investors fled to the safest, easiest-to-sell bonds, and LTCM's trades lost money together. Its lenders demanded more collateral, which forced the selling the rule calls for. But much of the market knew roughly what LTCM held, so each sale pushed prices against it. By late September it had lost about $4.6 billion. On 23 September the New York Fed brought together fourteen banks and brokers, who put in about $3.6 billion to take over the portfolio and wind it down. Many of the trades did converge later, after the fund could no longer hold them.
+  </p>
   </div>
 
   <div class="tl-chain">
@@ -658,23 +409,12 @@
     <div class="tl-chain-link end"><b>Outcome</b>About $4.6bn lost; a $3.6bn consortium takeover on 23 Sept 1998</div>
   </div>
   <p>
-    The link marked ★ is this lesson's concept. \(f^*\) is a constant fraction of wealth, so whenever \(f&gt;1\) it is a
-    rule that sells into losses, and the sale scales with \(f-1\). Merton's derivation assumes that sale happens
-    instantly and costlessly at the quoted price. At 25 to 1, in a crowded market, it could not.
+    The link marked ★ is this lesson's concept. When \(f&gt;1\), holding a constant fraction means selling into losses, and the size of the sale grows with \(f-1\). Merton's maths assumes that sale happens instantly, at no cost, at the quoted price. At 25 to 1 in a crowded market, it could not.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Merton's rule is like always carrying the same share of your weight in a backpack. If you're carrying less than your own weight, that's easy to keep right. If you borrowed so much you're carrying 25 times your weight, every little stumble means you must drop a quarter of the load right now, and if everyone is watching you drop it, they won't pay you much for what you drop.</p>
-  </div>
 
   <h3>Where the textbook version breaks</h3>
   <p>
-    The constant-fraction result assumes continuous rebalancing, no transaction costs, no price impact from your own
-    trades and a return process with continuous paths and constant \(\sigma\). 1998 broke all four together: the
-    spreads gapped, volatility jumped, the trades needed to restore \(f\) were large enough to move the market, and
-    lenders forced the timing. The lesson's own pitfall about a "no-trade region" under costs is the mild version of
-    this; price impact at high leverage is the severe one.
+    The formula assumes continuous rebalancing, no trading costs, no effect of your own trades on the price, and a smooth price path with constant \(\sigma\). 1998 broke all four. Spreads gapped, volatility jumped, the sales were large enough to move the market, and lenders chose the timing.
   </p>
 
   <!-- DESK:START -->
@@ -695,37 +435,10 @@ noisy, which is itself an argument for \(\gamma\) well above 1.</div></span>
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-    Merton's 1969 and 1971 papers are foundational texts in continuous-time
-    finance — part of the body of work that, together with the Black-Scholes-Merton
-    option-pricing result built on the same stochastic-calculus toolkit, earned
-    Merton the 1997 Nobel Memorial Prize in Economic Sciences (shared with
-    Myron Scholes). This is the same Merton behind the Merton Jump-Diffusion
-    Model covered earlier in this curriculum — one researcher, two of the
-    field's foundational continuous-time results, a decade apart.
+    Merton shared the 1997 Nobel Memorial Prize in Economic Sciences with Myron Scholes, for the option-pricing work built on the same mathematics. He is also the Merton of the Merton Jump-Diffusion Model lesson.
   </p>
   <p>
-    In practice, the pure single-risky-asset CRRA solution is rarely used as a
-    literal, direct sizing formula, for reasons that echo the honesty
-    discipline already applied to Kelly: \(\gamma\) is not directly observable
-    any more than a strategy's true \(\mu\) and \(\sigma^2\) are. It is
-    typically elicited indirectly — through questionnaires, revealed choices
-    under real risk, or calibration to observed market risk premia (the
-    "equity premium puzzle" literature is largely a debate over what \(\gamma\)
-    would have to be to rationalize historically observed equity returns under
-    exactly this framework) — which layers a third estimation problem on top
-    of the two the Kelly lesson already flagged. What survives into everyday
-    practice is less the exact formula and more its <em>structure</em>: the
-    "Merton fraction" or "Merton share" language is genuinely used at
-    quantitative shops and in the academic asset-allocation literature as
-    shorthand for "the utility-optimal constant weight in the risky asset,"
-    and target-date and lifecycle fund glide paths are conceptually descended
-    from this framework even though real-world glide paths are built from
-    ad hoc age-based rules rather than a literal solved HJB equation with an
-    honestly elicited \(\gamma\). The rigorous version matters less for its
-    direct number and more because it is the reason the entire "how much
-    should I bet" question has a real mathematical floor underneath it at
-    all — one that the Kelly lesson's practical formula sits on top of, rather
-    than beside.
+    Few desks use this formula directly to size trades. The main reason is that you cannot observe \(\gamma\). It has to be inferred from questionnaires, from how people behave with real money, or from market prices. (The "equity premium puzzle" is largely an argument about how big \(\gamma\) would have to be to explain past share returns.) What survives is the idea. Quant desks and researchers say "Merton fraction" for the best constant weight in a risky asset. Target-date funds descend from the same framework, although their real rules are based on age and not on a solved HJB equation.
   </p>
 
   <div class="tl-box pitfall">
@@ -733,53 +446,17 @@ noisy, which is itself an argument for \(\gamma\) well above 1.</div></span>
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where the Merton framework quietly goes wrong</h3>
     <p>
-      <strong>Treating \(\gamma\) as knowable rather than elicited.</strong>
-      The entire clean result \(f^*=\mu/(\gamma\sigma^2)\) depends on plugging
-      in a specific number for \(\gamma\), but relative risk aversion is not
-      something an investor can look up — it must be elicited, and different
-      elicitation methods (survey questions, revealed behavior under real
-      losses, calibration to market risk premia) routinely disagree with each
-      other. An honestly-stated \(\gamma\) is a rough, uncertain input, the
-      same way a backtested \(\mu\) is — plugging in an over-precise \(\gamma\)
-      and treating the resulting \(f^*\) as exact repeats the Kelly lesson's
-      core caution one level up the stack.
-    </p>
+    <strong>Treating \(\gamma\) as known.</strong> Surveys, behaviour under real losses and market prices often give different answers. Your \(\gamma\) is a rough estimate, just like a backtested \(\mu\). An exact-looking \(f^*\) built on it is not exact.
+  </p>
     <p>
-      <strong>Assuming the constant-proportion result survives real market
-      frictions.</strong> The clean, wealth-and-horizon-independent constant
-      fraction is a direct consequence of assuming CRRA utility, continuous
-      frictionless rebalancing, and constant \(\mu,\sigma\). Add transaction
-      costs, and the optimal policy becomes a "no-trade region" around the
-      target rather than a single constant weight (rebalancing only when
-      allocation drifts far enough to be worth the cost) — a well-known result
-      in the continuous-time finance literature, but a genuinely different,
-      more complex policy than the clean formula above.
-    </p>
+    <strong>Ignoring trading costs.</strong> The constant share assumes free, continuous rebalancing. With costs, the best policy becomes a "no-trade region": leave the position alone until it drifts far enough from target to be worth the cost of trading.
+  </p>
     <p>
-      <strong>Assuming constant \(\mu\) and \(\sigma\) through time.</strong>
-      Merton's classic solution takes the risky asset's return distribution as
-      fixed. Real markets have regime shifts, volatility clustering, and
-      occasional discontinuous jumps — exactly the phenomena the Merton
-      Jump-Diffusion Model lesson, by the same author, was built to handle,
-      and exactly what a plain constant-\(\sigma\) CRRA solution does not
-      account for. A regime change in \(\mu\) or \(\sigma\) changes \(f^*\)
-      immediately in theory; in practice it means the "optimal constant
-      fraction" is only as stable as the underlying \(\mu,\sigma\) actually
-      are, which — as every other lesson in this curriculum involving
-      estimated volatility has stressed — is never perfectly stable.
-    </p>
+    <strong>Assuming \(\mu\) and \(\sigma\) never change.</strong> Real markets have regimes, clusters of volatility and jumps, which the Merton Jump-Diffusion lesson covers. When \(\mu\) or \(\sigma\) changes, so does \(f^*\). The "constant" is only as steady as they are.
+  </p>
     <p>
-      <strong>Choosing CRRA for its tractability rather than because it
-      describes the investor.</strong> CRRA utility is used throughout this
-      literature largely because it produces the clean, closed-form,
-      constant-fraction answer — a real mathematical convenience, not
-      necessarily an accurate description of how any specific person's risk
-      preferences actually behave as their wealth changes. Other utility
-      families (e.g. those exhibiting decreasing rather than constant relative
-      risk aversion) are arguably more realistic for many investors and do not
-      produce a constant \(f^*\) at all — a reminder that "the math is clean"
-      and "the math describes you" are different claims.
-    </p>
+    <strong>Choosing CRRA because the maths is easy.</strong> It is popular because it gives a neat constant answer. Many real investors arguably become less risk-averse as they get richer, and for them there is no constant \(f^*\). Neat maths may not describe you.
+  </p>
   </div>
 
   <div class="tl-drill" data-date="1998-08-17">
@@ -798,16 +475,32 @@ noisy, which is itself an argument for \(\gamma\) well above 1.</div></span>
   <div class="tl-section-mark"><span>Section 05</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Merton generalizes Kelly, it doesn't compete with it.</strong> Kelly's \(f^*=\mu/\sigma^2\) is the exact \(\gamma=1\) special case of Merton's \(f^*=\mu/(\gamma\sigma^2)\) — a literal algebraic identity, not an approximation.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The HJB equation solves for a whole function, not a number.</strong> \(J(W,t)\) is the best-achievable utility from wealth \(W\) at time \(t\) — the "GPS" that lets today's decision be made without re-solving the entire future.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>For CRRA utility, the optimal allocation is a constant fraction.</strong> \(f^*=\mu/(\gamma\sigma^2)\) doesn't depend on current wealth or time remaining — a strong, CRRA-specific result, often called the Merton fraction.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Fractional Kelly is a mathematically exact optimum, not a discount.</strong> An investor with \(\gamma=2\) betting half-Kelly isn't being cautious relative to "the" right answer — half-Kelly is their own personal, exact optimum.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>γ is elicited, not observed.</strong> Just like \(\mu\) and \(\sigma^2\) are estimates, an investor's risk aversion must be inferred indirectly (surveys, revealed behavior, risk-premia calibration) — plugging in an over-precise γ overstates confidence in \(f^*\).</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>The clean constant-fraction result assumes away real frictions.</strong> Transaction costs turn the optimal policy into a "no-trade region"; time-varying \(\mu,\sigma\) (regimes, jumps) mean the "optimal constant" is only as stable as the return distribution actually is.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Kelly is a special case of Merton.</strong> \(f^*=\mu/(\gamma\sigma^2)\) becomes \(f^*=\mu/\sigma^2\) exactly when \(\gamma=1\).</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>The HJB equation solves for a whole function.</strong> \(J(W,t)\) is the best utility you can still reach from wealth \(W\) at time \(t\), like a GPS's remaining travel time.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>For CRRA utility the best share is constant.</strong> It does not depend on wealth or time left. Other utility functions generally differ.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Fractional Kelly can be the exact best size.</strong> For an investor with \(\gamma=2\), half-Kelly is the right answer, not a discount.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>γ is an estimate too.</strong> Like \(\mu\) and \(\sigma^2\), it has to be inferred, so don't treat \(f^*\) as precise.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>The formula ignores costs and change.</strong> Costs create a "no-trade region". Changing \(\mu\) and \(\sigma\) move the target.</span>
+  </div>
 <!-- DESK:START -->
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Nothing here is built or validated in this repo.</strong> This lesson closes a theoretical loop; a sizing layer only ever gets applied on top of a signal that has already proven itself on real OOS Sharpe with a non-trivial trade count.</span></div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Nothing here is built or validated in this repo.</strong> Sizing only matters on top of a signal already proven out of sample on enough trades.</span>
+  </div>
 <!-- DESK:END -->
-    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>Above \(f=1\), the constant fraction sells into losses, and the sale scales with \(f-1\) (LTCM, 1998).</strong> At roughly 25 to 1, a 1% fall in the positions demands selling about a quarter of the book; after Russia's default that rebalancing could not be done at quoted prices.<!-- DESK:START --> Sizing by the Merton fraction is untested on this desk.<!-- DESK:END --></span></div>
+    <div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>Above \(f=1\), a constant fraction sells into losses (LTCM, 1998).</strong> At roughly 25 to 1, a 1% fall in the positions means selling about a quarter of the book, and after Russia's default that could not be done at quoted prices.<!-- DESK:START --> Sizing by the Merton fraction is untested on this desk.<!-- DESK:END --></span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 06</span></div>
@@ -815,95 +508,58 @@ noisy, which is itself an argument for \(\gamma\) well above 1.</div></span>
   <details class="tl-quiz">
     <summary>Q1. Why does Merton's formula \(f^*=\mu/(\gamma\sigma^2)\) reduce exactly to Kelly's \(f^*=\mu/\sigma^2\) when \(\gamma=1\), rather than just approximately?</summary>
     <div class="tl-answer">
-      Setting \(\gamma=1\) in \(f^*=\mu/(\gamma\sigma^2)\) is a direct
-      algebraic substitution: \(\mu/(1\cdot\sigma^2)=\mu/\sigma^2\), the exact
-      Kelly formula, term for term. This is not a coincidence of similar
-      formulas — \(\gamma=1\) in the CRRA family corresponds exactly to log
-      utility, \(U(c)=\ln c\), and maximizing expected log-wealth (Kelly's
-      entire objective, proven by Kelly in 1956 to maximize long-run
-      compounded growth) is identical, as an optimization problem, to
-      maximizing expected utility under \(U(\cdot)=\ln(\cdot)\). Kelly's
-      criterion and Merton's expected-utility framework are the same theory;
-      \(\gamma=1\) is simply where they meet.
-    </div>
+    Because it is a direct substitution: \(\mu/(1\cdot\sigma^2)=\mu/\sigma^2\). There is a reason behind it too. In the CRRA family, \(\gamma=1\) is log utility, \(U(c)=\ln c\). Kelly maximises expected log-wealth, which is the same problem as maximising expected log utility. Kelly is Merton's formula for one particular investor.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. What does the Hamilton-Jacobi-Bellman equation actually solve for, conceptually, and why does this problem need it instead of ordinary calculus?</summary>
     <div class="tl-answer">
-      The HJB equation solves for the value function \(J(W,t)\) — the
-      best-achievable expected (discounted) utility obtainable from wealth
-      \(W\) at time \(t\), assuming every future decision is made optimally.
-      Ordinary calculus (as used in the Kelly lesson) finds the maximum of a
-      single fixed function of one variable. Here, the quantity being
-      maximized at every instant depends on how valuable every possible future
-      wealth level will turn out to be — which is exactly what \(J\) encodes
-      — so the "maximize" step and the "figure out the value of the future"
-      step have to be solved together, as one differential equation for an
-      entire function, rather than as a single derivative-equals-zero
-      calculation.
-    </div>
+    It solves for the value function \(J(W,t)\): the best expected utility you can still get from wealth \(W\) at time \(t\) if every later choice is made well. Ordinary calculus finds the peak of one known function. Here today's best choice depends on the value of every possible future wealth, and that value depends on later choices. Both have to be found together, as one equation for a whole function.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. Why is \(f^*=\mu/(\gamma\sigma^2)\) a constant fraction that doesn't depend on wealth or time remaining, and is that a general property of all utility functions?</summary>
     <div class="tl-answer">
-      It is a specific consequence of choosing constant relative risk aversion
-      (CRRA) utility — solving the HJB equation with a CRRA guess for
-      \(J(W,t)\) causes the wealth- and time-dependent terms to cancel out of
-      the risk-tolerance ratio \(-J_W/(WJ_{WW})\), leaving a pure constant,
-      \(1/\gamma\). It is not a general property of expected-utility
-      maximization — other utility functions (e.g. those with decreasing
-      rather than constant relative risk aversion) produce optimal allocations
-      that do vary with wealth and/or the time remaining to the horizon.
-    </div>
+    It comes from choosing constant relative risk aversion (CRRA). With that utility, wealth and time cancel out of the risk tolerance \(-J_W/(WJ_{WW})\), which leaves the constant \(1/\gamma\). It is not general. Other utility functions, such as those where people become less risk-averse as they get richer, give a share that changes with wealth, time left, or both.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. Two investors have the same edge (μ, σ) but genuinely different risk aversion, γ=1 and γ=2. Is one of them "wrong" to bet less?</summary>
     <div class="tl-answer">
-      No — under Merton's framework each is doing the mathematically optimal
-      thing for their own, honestly-stated risk aversion. The γ=2 investor's
-      optimal fraction is exactly half the γ=1 investor's (f* scales as
-      1/γ), not a discount applied to a single "correct" answer that only the
-      γ=1 investor achieves. Full Kelly (γ=1) is optimal only for an investor
-      whose true risk aversion genuinely is 1; for anyone more risk-averse
-      than that, betting less than full Kelly is what "optimal" means, not a
-      compromise away from it.
-    </div>
+    No. Each is choosing the best size for their own risk aversion. Because f* scales with 1/γ, the γ=2 investor's best share is exactly half of the γ=1 investor's. Full Kelly is best only for someone whose γ really is 1.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. Name two assumptions behind Merton's classic constant-fraction result that don't hold in real markets, and what breaks when they're relaxed.</summary>
     <div class="tl-answer">
-      (1) Frictionless, continuous rebalancing at no cost — with real
-      transaction costs, the optimal policy becomes a "no-trade region" around
-      a target weight rather than a single constant fraction rebalanced
-      continuously. (2) Constant μ and σ through time — real markets have
-      volatility clustering, regime shifts, and occasional jumps (exactly what
-      the Merton Jump-Diffusion lesson addresses), so the "optimal constant"
-      is only as stable as the underlying return distribution actually is,
-      which in practice it is not.
-    </div>
+    (1) Free, continuous rebalancing. With real costs, the best policy is a "no-trade region" around the target, and you trade only when you drift out of it. (2) Constant μ and σ. Real markets have volatility clusters, regime shifts and jumps, so the "best constant" moves whenever they do.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q6. Why does this lesson call γ (risk aversion) an "estimation problem" in the same way the Kelly lesson called μ and σ² estimation problems?</summary>
     <div class="tl-answer">
-      Just as a backtested μ and σ² are estimates of a true, unobservable edge
-      and variance — with real sampling error — an investor's γ is not
-      directly observable either. It must be elicited through indirect means
-      (questionnaires, revealed behavior under real losses, or calibration to
-      market risk premia), and these methods routinely disagree. Plugging a
-      falsely precise γ into f*=μ/(γσ²) produces an overconfident bet size in
-      exactly the same way plugging an inflated backtested μ into the Kelly
-      formula does — the formula is only as honest as its least honest input.
-    </div>
+    Because you cannot observe it. A backtested μ or σ² is an estimate of a hidden true value, and so is γ, which has to be inferred from surveys, behaviour under real losses or market prices. Those methods often disagree. Too precise a γ gives an overconfident bet size, just as an inflated μ does.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Robert C. Merton, <em>"Lifetime Portfolio Selection under Uncertainty: The Continuous-Time Case"</em>, Review of Economics and Statistics, 1969 — the original continuous-time consumption/portfolio problem, and the paper that introduces the constant-fraction CRRA result derived in this lesson.</li>
-    <li>Robert C. Merton, <em>"Optimum Consumption and Portfolio Rules in a Continuous-Time Model"</em>, Journal of Economic Theory, 1971 (erratum 1973) — the fuller, more rigorous treatment of the same problem, including the HJB derivation in detail and extensions beyond the single-risky-asset case.</li>
-    <li>Robert C. Merton, <em>Continuous-Time Finance</em>, Blackwell, 1990 (revised ed. 1992) — Merton's own textbook, collecting this result alongside the option-pricing and jump-diffusion work from the same body of research; the comprehensive treatment referenced throughout this lesson.</li>
-    <li>Paul A. Samuelson, <em>"Lifetime Portfolio Selection by Dynamic Stochastic Programming"</em>, Review of Economics and Statistics, 1969 — the discrete-time counterpart published the same year, useful for seeing the same optimal-constant-fraction result emerge without continuous-time machinery.</li>
-    <li>John Y. Campbell and Luis M. Viceira, <em>Strategic Asset Allocation: Portfolio Choice for Long-Term Investors</em>, Oxford University Press, 2002 — a modern, applied extension of the Merton framework to realistic long-horizon investing questions, including time-varying investment opportunities.</li>
+    <li>
+    Robert C. Merton, <em>"Lifetime Portfolio Selection under Uncertainty: The Continuous-Time Case"</em>, Review of Economics and Statistics, 1969: the original paper, with the constant-fraction result.
+  </li>
+    <li>
+    Robert C. Merton, <em>"Optimum Consumption and Portfolio Rules in a Continuous-Time Model"</em>, Journal of Economic Theory, 1971 (erratum 1973): the fuller treatment, with the HJB derivation in detail.
+  </li>
+    <li>
+    Robert C. Merton, <em>Continuous-Time Finance</em>, Blackwell, 1990 (revised ed. 1992): his textbook, which also covers option pricing and jump-diffusion.
+  </li>
+    <li>
+    Paul A. Samuelson, <em>"Lifetime Portfolio Selection by Dynamic Stochastic Programming"</em>, Review of Economics and Statistics, 1969: the discrete-time version, with the same constant-fraction result.
+  </li>
+    <li>
+    John Y. Campbell and Luis M. Viceira, <em>Strategic Asset Allocation: Portfolio Choice for Long-Term Investors</em>, Oxford University Press, 2002: a modern extension to long-horizon investing.
+  </li>
   </ul>
   </details>
 

@@ -17,13 +17,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Advanced Stochastic Calculus &amp; Derivatives · Lesson 3 of 4</div>
   <h1 class="tl-title">The Heston Model</h1>
-  <p class="tl-dek">Black-Scholes prices every option off one fixed \(\sigma\) forever — Heston's 1993 fix is to stop treating volatility as a constant at all and instead let it be its own random process, mean-reverting and correlated with price, the same way GARCH already treats it in discrete time.</p>
+  <p class="tl-dek">
+    Black-Scholes prices every option off one fixed \(\sigma\). Heston's 1993 model lets volatility move: it becomes its own random process, pulled back toward an average and linked to the price.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT<!-- DESK:START --> — not yet built in this repo<!-- DESK:END --></span>
-    <span>~26 min read</span>
+    <span>~19 min read</span>
     <span>Prereqs: GARCH &amp; Volatility Clustering, Black-Scholes-Merton Option Pricing</span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -38,12 +39,24 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>Heston (1993) replaces Black-Scholes' one constant \(\sigma\) with a second stochastic process \(v_t\) for the instantaneous variance, mean-reverting toward a long-run level \(\theta\) at speed \(\kappa\) with its own noise \(\xi\sqrt{v_t}\,dW_t^2\) — a CIR-type process.</li>
-      <li>The two Brownian motions driving price and variance are allowed to correlate (\(\rho\)); empirically \(\rho\) is usually negative in equities, the "leverage effect" where volatility spikes when price falls (in FX its sign depends on the pair and which way it is quoted).</li>
-      <li>That negative \(\rho\) is exactly what generates a realistic volatility smile/skew — it makes large down-moves disproportionately likely to coincide with a vol spike, so low-strike puts price with higher implied vol than at-the-money, something flat-\(\sigma\) Black-Scholes structurally cannot produce.</li>
-      <li>The variance SDE is the same OU "rubber band" mean-reversion this Theory Lab already covers, just pointed at variance instead of price — informally the continuous-time cousin of GARCH(1,1)'s discrete-time "variance depends on yesterday's shock and yesterday's forecast" recursion<!-- DESK:START -->, already running in this project's own volatility research<!-- DESK:END -->.</li>
-      <li>Prices come from a semi-closed-form solution via the model's characteristic function, not a simple algebraic formula<!-- DESK:START --> — this repo has no options-pricing module of any kind, so this lesson is pure theory background<!-- DESK:END -->.</li>
-      <li>How it reached trading: the permanent post-1987 skew broke Black-Scholes; Heston (1993) gave desks a correlated stochastic-vol model with near-closed-form prices, covering currency options from the start, and it is now a base for many FX and equity exotics models.</li>
+      <li>
+    Heston (1993) replaces the one constant \(\sigma\) of Black-Scholes with a variance \(v_t\) that moves at random. It is pulled back toward a long-run level \(\theta\) at speed \(\kappa\), with its own noise of size \(\xi\).
+  </li>
+      <li>
+    Price shocks and variance shocks can be correlated (\(\rho\)). In equities \(\rho\) is usually negative: volatility jumps when price falls, the "leverage effect". In FX the sign depends on the pair and which way it is quoted.
+  </li>
+      <li>
+    A negative \(\rho\) produces the skew seen in real markets. Big falls tend to arrive with volatility spikes, so low-strike puts have a higher implied volatility than at-the-money options. One flat \(\sigma\) cannot do that.
+  </li>
+      <li>
+    The variance equation is the "rubber band" pull of an Ornstein-Uhlenbeck (OU) process, applied to variance instead of price. It is, informally, a continuous-time cousin of GARCH(1,1)<!-- DESK:START -->, already running in this project's own volatility research<!-- DESK:END -->.
+  </li>
+      <li>
+    Prices come from a formula that needs a numerical step, not simple algebra<!-- DESK:START -->. This repo has no options-pricing module of any kind, so this lesson is pure theory background<!-- DESK:END -->.
+  </li>
+      <li>
+    After the 1987 crash, index options kept a permanent skew that Black-Scholes could not explain. Heston's model could produce it, and it is now a base for many FX and equity exotics models.
+  </li>
     </ul>
   </div>
 
@@ -110,40 +123,13 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    The Black-Scholes-Merton model prices an option by assuming the underlying
-    follows geometric Brownian motion with one fixed volatility parameter,
-    \(\sigma\), held constant for the life of the option. The GARCH lesson in
-    this Theory Lab already spent an entire lesson establishing, empirically,
-    that this is not how real markets behave: volatility clusters, it has its
-    own memory, calm regimes and turbulent regimes persist and decay over time
-    rather than sitting at one flat level. A GARCH(1,1) forecast for tomorrow's
-    variance depends on yesterday's shock and yesterday's variance forecast —
-    volatility is <em>itself</em> a process with dynamics, not a fixed input you
-    look up once.
+    Black-Scholes assumes one volatility, \(\sigma\), fixed for the life of the option. The GARCH lesson showed that real markets do not behave like that. Volatility comes in clusters: calm and wild spells persist, then fade.
   </p>
   <p>
-    Black-Scholes, taken literally, has no room for that idea at all. Every
-    application of the formula bakes in a single number and treats it as known
-    and unchanging from now until expiry. That assumption is directly falsified
-    by the same evidence the GARCH lesson covered — realized volatility visibly
-    rises and falls over any option's life, sometimes dramatically, and options
-    markets price this in: two options on the same underlying with different
-    expiries or struck at different levels routinely trade at meaningfully
-    different implied volatilities, something a single true constant \(\sigma\)
-    could never produce.
+    Option prices show it too. Two options on the same market, at different strikes or expiries, routinely trade at different <em>implied volatilities</em> (the \(\sigma\) that makes Black-Scholes match the market price). One true constant \(\sigma\) could never produce that.
   </p>
   <p>
-    Steven Heston's 1993 paper is, informally, GARCH's core insight — "variance
-    is itself a stochastic process with its own mean-reverting dynamics" —
-    carried across from discrete-time econometrics into the continuous-time
-    stochastic calculus that option pricing runs on. Instead of one fixed
-    \(\sigma\), Heston's model describes the underlying's <em>instantaneous
-    variance</em> as a second random process running alongside the price, with
-    its own drift, its own noise term, and — critically — a noise term that is
-    allowed to be correlated with the noise driving price itself. That single
-    added correlation parameter turns out to be exactly what's needed to
-    generate a realistic volatility smile, something flat-\(\sigma\)
-    Black-Scholes structurally cannot produce.
+    Steven Heston's 1993 model carries the GARCH idea into the continuous-time maths used to price options. The variance becomes a second random process running alongside the price. Its shocks may be correlated with the price's shocks, and that one link creates a realistic skew.
   </p>
 
   <div class="tl-box intuition">
@@ -151,38 +137,26 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>Weather that has its own weather</h3>
     <p>
-      Black-Scholes treats volatility the way a very naive forecaster treats
-      tomorrow's weather: "the average temperature this month is 20°C, so I'll
-      just assume every single day is exactly 20°C." That's obviously wrong in a
-      specific, structured way — some days are much hotter, some much colder,
-      and crucially, hot spells and cold spells tend to <em>cluster</em>: a hot
-      day is more likely to be followed by another hot day than by a random draw
-      from the whole month's temperature distribution. That clustering is
-      exactly the GARCH lesson's "volatility has memory" idea, applied to
-      temperature instead of returns.
-    </p>
+    Black-Scholes is like a forecaster who says: "the average temperature this month is 20°C, so I'll assume every day is 20°C." In fact some days are much hotter or colder, and hot and cold spells tend to <em>cluster</em>.
+  </p>
     <p>
-      Heston's model says: fine, let's stop pretending the temperature is fixed.
-      Let's build a second little model, running alongside the main one, whose
-      entire job is to describe how "today's temperature" itself drifts and
-      wiggles and reverts back toward a seasonal average over time — hot spells
-      fade, cold spells fade, but there's real random weather-of-the-weather in
-      between. Now bolt one more realistic detail on: on days the temperature is
-      unusually low, storms (turbulence) tend to be more likely too — the two
-      processes are not independent, they're correlated. That's the whole model:
-      price has its usual random wiggle, but the <em>size</em> of that wiggle is
-      itself randomly wiggling and mean-reverting, and it tends to get bigger
-      exactly when price falls.
-    </p>
+    Heston adds a second small model for the temperature itself. It wanders at random but drifts back toward a seasonal average. Then one more link: on unusually cold days, storms are more likely. In market terms, the price wiggles at random, the <em>size</em> of the wiggle also moves at random, and it tends to get bigger when price falls.
+  </p>
   </div>
 
   <div class="tl-origin">
     <div class="tl-origin-label">How it reached trading</div>
     <h3>After the 1987 crash, a skew that would not go away</h3>
     <div class="tl-origin-who">Stochastic volatility · Heston, 1993; jumps for FX options, Bates, 1996</div>
-    <p>Before October 1987, implied volatility on index options was fairly flat across strikes; afterwards out-of-the-money puts stayed richer, and the skew became permanent. Black-Scholes, with one constant \(\sigma\), cannot produce it, and earlier stochastic-volatility models (Hull &amp; White, 1987; Stein &amp; Stein, 1991) lacked either price–volatility correlation or fast pricing.</p>
-    <p>Steven Heston (1993) took the square-root process Cox, Ingersoll &amp; Ross had used for interest rates, correlated it with the price, and priced options through a characteristic function and numerical integration. His title names bond and currency options, and Bates (1996) added jumps to fit Deutsche mark options, so FX was part of the model's story from the start.</p>
-    <p>On desks it became the reference stochastic-volatility model: a base for the local-stochastic-volatility models used on FX and equity exotics, a benchmark for model risk, and the standard test case for Fourier pricing methods such as Carr–Madan.</p>
+    <p>
+    Before October 1987, implied volatility on index options was fairly flat across strikes. Afterwards out-of-the-money puts stayed richer, and the skew became permanent. Earlier models with random volatility (Hull &amp; White, 1987; Stein &amp; Stein, 1991) lacked either the link between price and volatility or fast pricing.
+  </p>
+    <p>
+    Heston (1993) took the square-root process Cox, Ingersoll &amp; Ross had used for interest rates, correlated it with the price, and found a fast way to price options. His title names bond and currency options, and Bates (1996) added jumps to fit Deutsche mark options, so FX was there from the start.
+  </p>
+    <p>
+    It became the reference model for random volatility: a base for models used on FX and equity exotics, a benchmark for model risk, and the standard test case for Fourier pricing methods such as Carr–Madan.
+  </p>
     <div class="tl-role">
       <div class="tl-role-stages"><span class="tl-role-stage">Data</span><span class="tl-role-stage on">Model</span><span class="tl-role-stage">Signal</span><span class="tl-role-stage">Test</span><span class="tl-role-stage">Size &amp; risk</span><span class="tl-role-stage">Execute</span></div>
       <dl>
@@ -220,65 +194,23 @@
       <p>Tie the two shocks together. With \(\rho &lt; 0\), falls in price come with rises in variance, and the smile tilts into a skew. The price equation, the variance equation and \(\rho\) together are the Heston model.</p>
     </div>
   </div>
+
   <p>
-    Recall plain Black-Scholes describes the underlying with one stochastic
-    differential equation and a single constant \(\sigma\):
-  </p>
-  <div class="tl-math">
-    \[ dS_t = \mu S_t\,dt + \sigma S_t\,dW_t \]
-  </div>
-  <p>
-    Heston's model keeps the same basic shape for the price equation but
-    replaces the constant \(\sigma\) with the square root of a second,
-    <em>time-varying</em>, randomly evolving quantity \(v_t\) — the
-    instantaneous variance:
-  </p>
-  <div class="tl-math">
-    \[ dS_t = \mu S_t\,dt + \sqrt{v_t}\,S_t\,dW_t^{1} \]
-  </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>√v_t</code><span>replaces the constant σ — now itself a random process</span></div>
-    <div class="tl-eq-chip c2"><code>dW_t¹</code><span>the Brownian shock driving price</span></div>
-  </div>
-  <p>
-    That one change of notation — \(\sigma \to \sqrt{v_t}\) — is the entire
-    conceptual leap. Volatility is no longer a parameter you plug in once; it is
-    the square root of a variable that itself moves randomly through time and
-    needs its own equation of motion. Heston supplies exactly that second
-    equation, describing how \(v_t\) itself evolves:
+    The build-up ends with the full model. The price equation keeps the Black-Scholes shape, but \(\sigma\) becomes \(\sqrt{v_t}\). The variance \(v_t\) then needs its own equation:
   </p>
   <div class="tl-math">
     \[ dv_t = \kappa(\theta - v_t)\,dt + \xi\sqrt{v_t}\,dW_t^{2} \]
   </div>
-  <div class="tl-formula-parts">
-    <div class="tl-fp blue">
-      <div class="tl-fp-term">κ(θ − v_t)</div>
-      <div class="tl-fp-name">Mean reversion</div>
-      <div class="tl-fp-desc">Pulls variance back toward its long-run level θ at speed κ</div>
-    </div>
-    <div class="tl-fp amber">
-      <div class="tl-fp-term">ξ√v_t</div>
-      <div class="tl-fp-name">Vol of vol</div>
-      <div class="tl-fp-desc">How large variance's own random wiggles are, scaled by √v_t (CIR)</div>
-    </div>
-    <div class="tl-fp purple">
-      <div class="tl-fp-term">dW_t²</div>
-      <div class="tl-fp-name">Variance's own shock</div>
-      <div class="tl-fp-desc">Separate randomness from price's dW_t¹ — but correlated via ρ</div>
-    </div>
-  </div>
+  
   <p>
-    and, tying the two equations together, specifies that the two Brownian
-    motions driving them are correlated:
+    and the two sources of random shocks are linked:
   </p>
   <div class="tl-math">
     \[ \mathrm{Corr}(dW_t^{1}, dW_t^{2}) = \rho \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c4"><code>ρ</code><span>the leverage-effect parameter — usually negative in equities; in FX the sign depends on the pair and quote direction</span></div>
-  </div>
+  
   <p>
-    Every symbol, spelled out:
+    What each symbol means:
   </p>
   <div class="tl-symbols"><table>
     <tr><td>\(S_t\)</td><td>The underlying's price at time \(t\) — same role as in plain Black-Scholes.</td></tr>
@@ -293,57 +225,17 @@
     <tr><td>\(\rho\)</td><td>(rho) The <strong>correlation</strong> between the price shock \(dW_t^1\) and the variance shock \(dW_t^2\). This is the parameter with no Black-Scholes or plain-OU analogue at all, and it is what makes the model capable of generating a realistic smile/skew — see below.</td></tr>
   </table></div>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Black-Scholes treats "how jumpy is the price" as one fixed number you look up once and never revisit. Heston's one big idea is to stop doing that and instead give jumpiness its own little life story — its own equation describing how jumpy-ness itself wanders up and down over time. The price still bounces around randomly, same as before; it's just that the size of the bounces is now allowed to bounce around too.</p>
-  </div>
-
   <h3>The variance process is an Ornstein-Uhlenbeck process — applied to variance instead of price</h3>
   <p>
-    It is worth being explicit about how directly this connects to the
-    Ornstein-Uhlenbeck lesson already in this Theory Lab. Strip the
-    square-root-scaled noise term off the variance SDE for a moment and look at
-    the drift alone:
+    Look at the drift, the part of the variance equation that is not random:
   </p>
   <div class="tl-math">
     \[ dv_t = \kappa(\theta - v_t)\,dt + (\text{noise}) \]
   </div>
-  <p>
-    Compare this to the OU process from that lesson, written with its own
-    reversion-speed and long-run-mean parameters:
-  </p>
-  <div class="tl-math">
-    \[ dX_t = \kappa(\mu - X_t)\,dt + \sigma\,dW_t \]
-  </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>κ(μ−X_t)</code><span>same "rubber band" pull toward a long-run mean μ</span></div>
-    <div class="tl-eq-chip c3"><code>X_t</code><span>here a generic price/spread — variance is just a different X_t</span></div>
-  </div>
-  <p>
-    The structure is identical: a term that pulls the process back toward a
-    long-run level, at a rate proportional to how far away it currently is.
-    When \(v_t > \theta\) (variance is currently elevated), the drift term
-    \(\kappa(\theta - v_t)\) is negative, pulling \(v_t\) back down; when
-    \(v_t < \theta\), the drift is positive, pulling it back up. This is exactly
-    the "rubber band" intuition the OU lesson built for mean-reverting price
-    spreads, applied here to a completely different quantity — variance instead
-    of price or a price spread. Heston's only structural addition on top of
-    plain OU is the \(\sqrt{v_t}\) scaling on the noise term (so variance can
-    never diffuse into negative territory, unlike an unconstrained OU process,
-    which technically can wander arbitrarily low) — this specific variant of a
-    mean-reverting square-root diffusion is called a <strong>CIR process</strong>
-    (Cox-Ingersoll-Ross, originally built for interest rates, another quantity
-    that shouldn't go negative). The headline takeaway: <strong>Heston did not
-    invent a new kind of randomness for variance — it reuses the OU-style
-    mean-reversion story this Theory Lab already covers, just pointed at a
-    different variable</strong>, with one technical tweak to keep that variable
-    non-negative.
-  </p>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Picture a rubber band tied between "today's variance" and "the long-run average variance" — stretch it far in either direction (a calm spell, a turbulent spell) and it keeps tugging back toward the middle, harder the further it's stretched. That's mean reversion, and it's the exact same rubber-band idea this Theory Lab already uses for mean-reverting spreads, just now tied to volatility instead of price. The one new wrinkle: the band is built so it can never pull variance below zero, since "negative jumpiness" doesn't mean anything.</p>
-  </div>
+  <p>
+    When \(v_t\) is above \(\theta\) the drift is negative and pulls variance down. When \(v_t\) is below \(\theta\) it pulls variance up. The further away, the harder the pull. That is the same "rubber band" as in the Ornstein-Uhlenbeck lesson, where a price or spread \(X_t\) is pulled toward its mean \(\mu\) by \(\kappa(\mu - X_t)\,dt\). Heston adds one change: the noise is scaled by \(\sqrt{v_t}\), so it fades as variance nears zero and variance cannot go negative. This version is called a <strong>CIR process</strong> (Cox-Ingersoll-Ross), first used for interest rates.
+  </p>
 
   <div class="tl-fade">
     <div class="tl-fade-label">✎ Your turn · the same calculation, less help each round</div>
@@ -364,59 +256,26 @@
 
   <h3>Why the correlation \(\rho\) is the whole story behind the skew</h3>
   <p>
-    In equity markets, and in many FX pairs, empirically estimated \(\rho\) is very often
-    <strong>negative</strong> (in FX the sign depends on the pair and which
-    currency is the base: inverting the quote flips it). This has a well-known name: the
-    <strong>leverage effect</strong> — the tendency for volatility to rise
-    precisely when prices fall (originally explained, for equities, by a
-    falling stock price mechanically raising a firm's leverage ratio and
-    therefore its equity-return volatility; the empirical pattern is observed
-    far more broadly than that original story, including in FX, where there is
-    no literal corporate leverage mechanism, but the same "down move, vol
-    spike" co-movement shows up in the data regardless).
+    In equity markets, and in many FX pairs, estimated \(\rho\) is very often <strong>negative</strong>: volatility tends to rise when prices fall. (In FX the sign flips if you quote the pair the other way round.) This is called the <strong>leverage effect</strong>. The first explanation was that a falling share price makes a company more indebted relative to its value, and so riskier. But the pattern also shows up where no company debt is involved, including in FX.
   </p>
   <p>
-    A negative \(\rho\) means the shock that pushes price down and the shock
-    that pushes variance up are correlated — when \(dW_t^1\) draws a large
-    negative value (price falls), \(dW_t^2\) tends to also draw a positive value
-    (variance rises) more often than chance alone would produce. The practical
-    consequence for the shape of the return distribution: large down-moves are
-    disproportionately likely to be <em>accompanied</em> by a simultaneous vol
-    spike, which fattens the left tail of the return distribution specifically
-    — a different distributional distortion, from a different mechanism, than
-    the Merton jump-diffusion lesson's fat tails (there, a discontinuous jump
-    process injects rare large moves directly; here, a continuous but
-    correlated stochastic-variance process makes ordinary diffusion itself wider
-    exactly when price is falling) — but the observable symptom, a heavier left
-    tail than a symmetric normal distribution would predict, rhymes with that
-    earlier lesson's discussion from a different angle entirely.
+    With a negative \(\rho\), a shock that pushes price down tends to come with a shock that pushes variance up. So big falls often arrive together with a volatility spike, which makes them bigger. The left tail of returns gets fatter than the right. No jumps are needed, unlike in the Merton jump-diffusion lesson: the moves are continuous, only larger when price is falling.
   </p>
   <p>
-    This is the mechanism that lets Heston generate a genuine volatility
-    <strong>smile</strong>, or more precisely in equity/FX markets a
-    <strong>skew</strong> (asymmetric smile): because down-moves and vol-spikes
-    tend to co-occur under negative \(\rho\), the model assigns more probability
-    to a large downside move than a symmetric, zero-correlation model would —
-    which is exactly the scenario that makes low-strike (out-of-the-money put)
-    options worth more than flat-\(\sigma\) Black-Scholes would say. Back out
-    the implied volatility that would make Black-Scholes match Heston's
-    (correlation-aware) price at each strike, and low strikes come out with
-    higher implied volatility than at-the-money — a skew, generated purely from
-    model specification, with no jump term anywhere in the equations. Set
-    \(\rho = 0\) and \(\xi \to 0\) (no correlation, no vol-of-vol) and the model
-    collapses back toward flat Black-Scholes, with no smile at all — the smile
-    is not free: \(\xi \neq 0\) (variance actually moves) is what curves it
-    into a symmetric smile, and \(\rho \neq 0\) (that movement is linked to
-    price direction) is what tilts it into a skew.
+    A put with a low strike pays off after exactly those big falls, so it is worth more than flat-\(\sigma\) Black-Scholes says. Turn each Heston price back into a Black-Scholes implied volatility and the low strikes come out higher: a <strong>skew</strong>. The two parameters do different jobs. \(\xi \neq 0\), variance that really moves, bends the flat line into a symmetric <strong>smile</strong>. \(\rho \neq 0\) tilts that smile into a skew. Set \(\rho = 0\) and let \(\xi \to 0\), and you are back to Black-Scholes with no smile.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Negative ρ is a fancy way of saying "storms and price crashes tend to show up together." Because a big drop and a spike in turbulence tend to arrive as a package deal, insurance against a big drop (an out-of-the-money put) has to price in that a payout is more likely to land exactly when things are already going haywire — so it costs more than a model that pretends storms and crashes are unrelated would ever charge.</p>
+    <p>
+    Negative ρ means "storms and price crashes tend to show up together." So insurance against a big drop is more likely to pay out just when things are already going haywire. It costs more than it would if storms and crashes had nothing to do with each other.
+  </p>
   </div>
 
   <div class="tl-chart">
-    <div class="tl-chart-label">What a flat-σ model versus stochastic vol implies about the smile</div>
+    <div class="tl-chart-label">
+    Implied volatility by strike: one flat σ against volatility that moves
+  </div>
 
     <div class="tl-predict">
       <div class="tl-predict-q"><strong>Predict first.</strong> The solid curve below is the skew a negative \(\rho\) produces. Keep the vol of vol \(\xi\) as it is, but set the correlation \(\rho\) to zero. What shape is left?</div>
@@ -446,101 +305,31 @@
       <span><i style="background:var(--blue)"></i>Heston-implied smile/skew (from stochastic vol + negative correlation ρ)</span>
     </div>
     <div class="tl-chart-caption">
-      Black-Scholes assumes one flat \(\sigma\) for every strike — the dashed
-      line, by construction perfectly horizontal, because the model has no
-      parameter that could make it slope. The solid curve is the shape
-      typically implied when the true underlying process is Heston with a
-      negative \(\rho\): implied volatility is <strong>higher for low
-      strikes</strong> (out-of-the-money puts) than for at-the-money or
-      high-strike options, because the negative correlation between price and
-      variance shocks makes a large down-move disproportionately likely to
-      coincide with a vol spike, fattening the left side of the return
-      distribution relative to the right. This is a stylized illustration of
-      the shape, not a fitted curve from real market data or real Heston
-      parameters.
-    </div>
+    The dashed line is Black-Scholes: one flat \(\sigma\) for every strike. The solid curve is the typical shape under Heston with a negative \(\rho\). Implied volatility is <strong>higher for low strikes</strong> (out-of-the-money puts) than at the money or at high strikes. This is an illustration of the shape, not a curve fitted to market data.
+  </div>
   </div>
 
   <h3>The pricing formula — semi-closed-form, not derived here</h3>
   <p>
-    Having two correlated stochastic processes instead of one constant makes
-    the option-pricing problem considerably harder than plain Black-Scholes.
-    Heston's genuinely important 1993 contribution was proving that, despite
-    this added complexity, European option prices under this model still admit
-    a <strong>semi-closed-form solution</strong> — not a simple algebraic
-    formula like Black-Scholes, but an expression built from the model's
-    <strong>characteristic function</strong> (the Fourier transform of the
-    underlying's log-price distribution), which can be evaluated by numerically
-    integrating that characteristic function rather than by Monte Carlo
-    simulation or a full partial-differential-equation solve. This is what
-    "semi-closed-form" means here: there is a precise formula, but it requires
-    a numerical Fourier/characteristic-function step to evaluate, unlike
-    Black-Scholes' fully closed-form cumulative-normal expression.
+    Two linked random processes are harder to price than one. Heston showed that European options still have a <strong>semi-closed-form solution</strong>: an exact formula, but one that needs a computer to work out an integral numerically. The formula is built from the model's <strong>characteristic function</strong>, the Fourier transform of the distribution of the log price. No simulation is needed.
   </p>
   <p>
-    That derivation — solving the associated pricing PDE via a characteristic-function
-    ansatz, handling the branch-cut numerical subtleties that later research
-    found in naive implementations — is genuinely technical and is
-    <strong>not derived here</strong>. It is not needed to understand what the
-    model is, why it exists, or why it can generate a smile. The point of this
-    lesson is the <strong>model specification</strong> — two correlated SDEs,
-    mean-reverting variance, the mechanism connecting \(\rho\) to skew — not
-    reproducing the closed-form pricing machinery, which is a substantial piece
-    of applied mathematics in its own right and belongs in a dedicated
-    numerical-methods treatment, not a conceptual model-specification lesson.
+    The derivation is technical and is <strong>not given here</strong>. You do not need it to understand what the model is or why it makes a skew.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Black-Scholes' price comes from a formula simple enough to type into a calculator. Heston's price comes from a formula that's precise and correct, but instead of a calculator you need a computer to crunch through a specific numerical recipe (integrating a "characteristic function") to get the actual number out. It's not guesswork or approximation — it's just a formula that happens to need more machinery to evaluate.</p>
-  </div>
 
   <div class="tl-box scenario">
     <div class="tl-icon-badge amber">🎯</div>
     <div class="tl-box-label">Real-world trading scenario</div>
     <h3>Why out-of-the-money puts are structurally more expensive than a flat-σ model says they should be</h3>
     <p>
-      An options desk pulls up an implied-volatility curve for a given expiry
-      and notices what shows up on almost every equity index, almost all of
-      the time (FX smiles are skewed too, but toward whichever side of the pair
-      the market fears): out-of-the-money puts (low strikes) are
-      trading at a meaningfully <em>higher</em> implied volatility than
-      at-the-money options. A trader reasoning purely from flat-\(\sigma\)
-      Black-Scholes has no way to make sense of this at all — that model has
-      exactly one \(\sigma\) per underlying and expiry, and it is supposed to
-      price every strike consistently off that same number. A flat-\(\sigma\)
-      world literally cannot produce a sloped implied-vol curve; if the market
-      shows one, either the model is misspecified or there is something the
-      flat-\(\sigma\) story is missing.
-    </p>
+    An options desk looks at implied volatilities for one expiry. As on almost every equity index, almost all of the time, out-of-the-money puts trade at a clearly <em>higher</em> implied volatility than at-the-money options. (FX smiles are skewed too, but toward whichever side of the pair the market fears.) Flat-\(\sigma\) Black-Scholes cannot explain this: it has one \(\sigma\) for every strike.
+  </p>
     <p>
-      A Heston-consistent explanation is available, and it does not require
-      assuming the market is "wrong" or mispriced: volatility itself is
-      stochastic, and it tends to spike <em>exactly when prices fall</em>
-      (negative \(\rho\), the leverage effect). That means a big down-move is
-      more likely to arrive <em>together with</em> a volatility explosion than
-      a symmetric up-move of the same size is — the joint event "price falls a
-      lot AND volatility spikes" is more probable under Heston's correlated
-      dynamics than the joint event "price rises a lot AND volatility spikes."
-      An out-of-the-money put only pays off in exactly that first, more likely
-      scenario. Priced honestly under a process where that scenario has
-      elevated probability, the put is worth more than a symmetric,
-      zero-correlation (or flat-\(\sigma\)) model would say — and that is
-      precisely what shows up as a persistently higher implied volatility at
-      low strikes.
-    </p>
+    Heston can, without calling the market wrong. Volatility tends to spike <em>when prices fall</em>. So "price falls a lot and volatility spikes" is more likely than "price rises a lot and volatility spikes". An out-of-the-money put pays off in the first case, so it is worth more.
+  </p>
     <p>
-      The desk's takeaway is not "puts are overpriced, sell them" — it's the
-      opposite: this is a <strong>structural feature of how price and
-      volatility actually co-move</strong>, not a mispricing to be arbitraged
-      away. Downside protection commanding a persistent premium (sometimes
-      called the "volatility risk premium" when discussed in the context of
-      systematically selling that protection) is a market correctly reflecting
-      a real statistical asymmetry, not a free lunch — and any strategy built
-      to harvest that premium is taking on exactly the tail risk the premium
-      compensates for, which is a separate question from whether the premium
-      exists.
-    </p>
+    The lesson is not "puts are overpriced, sell them". The skew is a <strong>structural feature of how price and volatility move together</strong>. Sellers of this protection may collect a premium, sometimes called the "volatility risk premium", but they take on exactly the tail risk it pays for.
+  </p>
   </div>
 
   <!-- WB:heston_model:START -->
@@ -552,35 +341,10 @@
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-    Heston is one of the most widely implemented stochastic-volatility models
-    in production option-pricing systems, precisely because the semi-closed-form
-    solution makes calibration to an observed implied-volatility surface fast
-    enough to run repeatedly through a trading day. Desks fit
-    \((\kappa, \theta, \xi, \rho, v_0)\) to match observed option prices across
-    strikes and expiries, then use the calibrated model to price and hedge
-    options that aren't directly quoted in the market, and to compute
-    model-consistent Greeks that account for the fact that volatility itself
-    moves (an additional "vega-like" sensitivity to changes in \(v_t\), on top
-    of the Black-Scholes Greeks).
+    Heston is one of the most widely used stochastic-volatility models, because its prices are fast enough to refit through the trading day. Desks choose \((\kappa, \theta, \xi, \rho, v_0)\), where \(v_0\) is today's variance, to match observed option prices. Then they price and hedge options that are not quoted, and measure the risk that volatility itself moves.
   </p>
   <p>
-    Heston is not the last word, and real desks are honest that no single
-    stochastic-volatility model perfectly reproduces every observed smile at
-    every expiry simultaneously. Two directions extend it further, and this
-    lesson names them without deriving either: <strong>stochastic-vol-plus-jumps
-    models</strong> (sometimes called Bates' model, which is literally Heston's
-    two SDEs with a Merton-style jump term from the previous lesson added on
-    top of the price process) combine both smile-generating mechanisms —
-    continuous stochastic volatility for the "shape" of the smile and
-    discontinuous jumps for extra short-dated tail risk that pure diffusion,
-    however correlated, still can't fully capture at very short expiries. And
-    <strong>local-volatility</strong> and <strong>local-stochastic-volatility</strong>
-    models take a more purely empirical route, calibrating a volatility surface
-    directly to match observed option prices exactly at a point in time, at the
-    cost of less clean forward-looking dynamics than Heston's parametric SDEs.
-    Which of these a given desk reaches for is a practical trade-off between fit
-    quality, calibration speed, and how the model needs to behave for hedging
-    purposes — not a claim that any one of them is universally "correct."
+    No single model fits every smile at every expiry. There are two common extensions. <strong>Bates' model</strong> adds Merton-style jumps to Heston, which gives very short-dated options the extra tail risk they need. <strong>Local-volatility</strong> and <strong>local-stochastic-volatility</strong> models fit today's option prices exactly, but describe less cleanly how volatility will move from here. The choice is a trade-off between fit, speed and hedging behaviour.
   </p>
 
   <div class="tl-box pitfall">
@@ -588,55 +352,20 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where Heston-style thinking is misused or overextended</h3>
     <p>
-      <strong>Treating calibrated parameters as physically meaningful,
-      time-invariant constants.</strong> \((\kappa,\theta,\xi,\rho)\) fitted to
-      today's option surface are a snapshot, and risk-neutral (\(\mathbb{Q}\))
-      values at that: Heston's market price of volatility risk shifts \(\kappa\)
-      and \(\theta\) away from the real-world (\(\mathbb{P}\)) dynamics — not
-      physical laws; refitting the
-      same model a week later, especially after a regime shift, routinely
-      produces materially different parameter values. Don't treat one
-      calibration as a permanent description of "how this underlying's
-      volatility works."
-    </p>
+    <strong>Treating fitted parameters as fixed facts.</strong> \((\kappa,\theta,\xi,\rho)\) are a snapshot of today's option prices. Refit a week later, especially after a change of regime, and they are often quite different. They are also risk-neutral values: option prices include a charge for volatility risk, which shifts \(\kappa\) and \(\theta\) away from how variance behaves in the real world.
+  </p>
     <p>
-      <strong>The Feller condition and parameter admissibility.</strong> The
-      CIR-type variance process technically requires \(2\kappa\theta \geq
-      \xi^2\) (the Feller condition) to guarantee \(v_t\) never hits exactly
-      zero; many real calibrations to option data land outside this region in
-      practice, which has real numerical and interpretive consequences that a
-      careless implementation can miss entirely.
-    </p>
+    <strong>Ignoring the Feller condition.</strong> Variance is only guaranteed never to touch zero if \(2\kappa\theta \geq \xi^2\). Many real fits break this, and careless code can then go wrong.
+  </p>
     <p>
-      <strong>A single correlation \(\rho\) is a simplification, not a
-      complete description of the price-vol relationship.</strong> Real
-      markets can show a more complex, regime-dependent relationship between
-      price moves and volatility than one constant correlation coefficient
-      captures — the leverage effect's strength itself is not obviously
-      constant across calm and crisis regimes.
-    </p>
+    <strong>Treating one \(\rho\) as the whole story.</strong> The link between price and volatility can differ between calm and crisis. One constant correlation is a simplification.
+  </p>
     <p>
-      <strong>Semi-closed-form is not the same as fast in every implementation.</strong>
-      Naive numerical implementations of the Heston characteristic-function
-      integral are known to hit branch-cut discontinuities in the complex
-      logarithm that produce silently wrong prices for some parameter
-      combinations — a well-documented practical trap in the numerical-methods
-      literature, and exactly the kind of subtlety this lesson flags but does
-      not attempt to resolve, since deriving or debugging that integral is out
-      of scope here.
-    </p>
+    <strong>Trusting any code for the formula.</strong> Simple versions of the pricing integral can hit breaks in the complex logarithm and give wrong prices, with no warning, for some parameters. This is a well-documented trap.
+  </p>
     <p>
-      <strong>A good smile fit does not validate a trading edge.</strong>
-      Calibrating Heston to match today's observed option prices is a
-      curve-fitting exercise by construction — it will fit reasonably well
-      almost by definition, since that is what calibration optimizes for. It
-      says nothing, by itself, about whether a strategy built on top of that
-      calibration (e.g. trading realized vs. implied variance, or a
-      volatility-risk-premium harvesting strategy) would show a real edge
-      out-of-sample. Under an honest validation discipline, that would need to
-      be tested on data the calibration didn't see, not assumed from a tight
-      in-sample fit.
-    </p>
+    <strong>Reading a good smile fit as a trading edge.</strong> Fitting Heston to today's prices is curve-fitting, so it will match them reasonably well almost by definition. Whether a strategy built on it makes money has to be tested on data the fit did not see.
+  </p>
   </div>
 
   <div class="tl-drill" data-date="1987-10-19">
@@ -655,24 +384,48 @@
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Heston replaces one constant σ with a second random process \(v_t\).</strong> Instantaneous variance mean-reverts toward θ at speed κ, with its own noise \(\xi\sqrt{v_t}\,dW_t^2\) — a CIR-type process.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The variance SDE is OU mean-reversion, just pointed at variance.</strong> Same "rubber band" drift as the Ornstein-Uhlenbeck lesson, with one tweak (√v_t scaling) that keeps variance non-negative.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The correlation ρ is the whole story behind the skew.</strong> A negative ρ (the leverage effect) makes down-moves disproportionately likely to coincide with a vol spike, fattening the left tail and pricing OTM puts higher than at-the-money.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Set ρ=0 and ξ→0 and Heston collapses back to flat Black-Scholes.</strong> ξ≠0 (variance actually moves) curves the smile; ρ≠0 (that movement is linked to price direction) tilts it into a skew.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Prices need a semi-closed-form numerical step, not simple algebra.</strong> Naive characteristic-function implementations are known to hit branch-cut discontinuities that silently misprice for some parameter combinations.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>A good smile fit is curve-fitting by construction, not a validated edge.</strong> Calibrating Heston to today's option prices says nothing, by itself, about whether a strategy built on it would show real edge out-of-sample.</span></div>
-    <!-- DESK:START --><div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>This repo has no options-pricing module at all.</strong> This lesson is pure theory background — a continuous-time cousin of the GARCH sigma already running in this project's own volatility research, not a description of existing code.</span></div><!-- DESK:END -->
-    <div class="tl-takeaway blue"><span class="tl-takeaway-icon">ℹ</span><span><strong>Heston became the desk's reference stochastic-vol model.</strong> Built in 1993 for the post-1987 skew and extended with jumps for FX options by Bates (1996), it now anchors local-stochastic-vol exotics pricing and Fourier methods such as Carr–Madan.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Heston replaces one constant σ with a random variance \(v_t\).</strong> It is pulled toward θ at speed κ, with its own noise.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>The variance equation is OU mean reversion, applied to variance.</strong> Scaling the noise by √v_t keeps it from going negative.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>The correlation ρ creates the skew.</strong> With a negative ρ, big falls tend to arrive with volatility spikes, so out-of-the-money puts carry a higher implied volatility.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>ξ bends the line into a smile; ρ tilts it into a skew.</strong> With ρ=0 and ξ→0, Heston becomes Black-Scholes again.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>The price needs a numerical step.</strong> Simple versions of the integral can give wrong prices without warning for some parameters.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>A good smile fit is not an edge.</strong> It is curve-fitting. A strategy built on it still needs testing on unseen data.</span>
+  </div>
+    <!-- DESK:START --><div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>This repo has no options-pricing module at all.</strong> This lesson is theory: a continuous-time cousin of the GARCH sigma in this project's own volatility research, not a description of existing code.</span>
+  </div><!-- DESK:END -->
+    <div class="tl-takeaway blue">
+    <span class="tl-takeaway-icon">ℹ</span><span><strong>Heston became the desk's reference stochastic-volatility model.</strong> Bates (1996) added jumps for FX options, and it is now a base for exotics pricing and a test case for Fourier methods.</span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 05</span></div>
   <h2 id="where-it-breaks">Where it breaks</h2>
   <div class="tl-breaks">
-    <p>Heston is the classic step beyond constant volatility, and the starting point for rough volatility. Here is where it stops fitting the market. Knowing a result is the first step. Knowing where it fails is what mastery looks like.</p>
+    <p>
+    Heston is the classic step beyond constant volatility. Here is where it stops fitting the market.
+  </p>
     <ul class="tl-breaks-list">
-      <li><span class="tl-breaks-assume">Assumes: Volatility follows a smooth diffusion.</span><span class="tl-breaks-real">In practice: Measured from high-frequency data, volatility is much rougher than a diffusion: the Hurst exponent of log-volatility is around 0.1, not 0.5 (Gatheral, Jaisson &amp; Rosenbaum, 2018).</span><span class="tl-breaks-so">So: This is the starting point of rough volatility models (rough Heston and its relatives), which replace the diffusion with a fractional kernel.</span></li>
-      <li><span class="tl-breaks-assume">Assumes: One set of parameters fits short and long expiries.</span><span class="tl-breaks-real">In practice: In Heston the at-the-money skew levels off as expiry shrinks. In S&amp;P options the short-dated skew keeps steepening, roughly like a power of 1/T, so a calibration that fits one-month options misses one-week options, and very short-dated options even more.</span><span class="tl-breaks-so">So: Check the fit expiry by expiry, not just the total error. A large miss at the short end is the model's known limit, not noise.</span></li>
-      <li><span class="tl-breaks-assume">Assumes: Calibrated parameters describe a sensible process.</span><span class="tl-breaks-real">In practice: Fitted parameters often break the Feller condition 2κθ ≥ ξ², so the variance process can reach zero. And the fitted parameters often move a lot from one day to the next.</span><span class="tl-breaks-so">So: Track the calibrated parameters over time. If they jump around from day to day, the model is being bent to fit, not describing the market.</span></li>
+      <li>
+    <span class="tl-breaks-assume">Assumes: Volatility follows a smooth diffusion.</span><span class="tl-breaks-real">In practice: Measured from high-frequency data, volatility is much rougher: the Hurst exponent of log-volatility, a measure of roughness, is around 0.1, not 0.5 (Gatheral, Jaisson &amp; Rosenbaum, 2018).</span><span class="tl-breaks-so">So: Rough volatility models, such as rough Heston, start from this gap.</span>
+  </li>
+      <li>
+    <span class="tl-breaks-assume">Assumes: One set of parameters fits short and long expiries.</span><span class="tl-breaks-real">In practice: Heston's at-the-money skew levels off as expiry shrinks. In S&amp;P options it keeps steepening, roughly like a power of 1/T, so a fit to one-month options misses one-week options.</span><span class="tl-breaks-so">So: Check the fit expiry by expiry, not just the total error.</span>
+  </li>
+      <li>
+    <span class="tl-breaks-assume">Assumes: Fitted parameters describe a sensible process.</span><span class="tl-breaks-real">In practice: They often break the Feller condition 2κθ ≥ ξ², so variance can reach zero, and they often move a lot from one day to the next.</span><span class="tl-breaks-so">So: Track them over time. If they jump around, the model is being bent to fit, not describing the market.</span>
+  </li>
     </ul>
     <p class="tl-breaks-src">Sources: Gatheral, Jaisson &amp; Rosenbaum (2018), "Volatility is rough", <em>Quantitative Finance</em>; Gatheral, Jusselin &amp; Rosenbaum (2020), "The quadratic rough Heston model and the joint S&amp;P 500/VIX smile calibration problem", <em>Risk</em>.</p>
   </div>
@@ -681,99 +434,58 @@
   <details class="tl-quiz">
     <summary>Q1. Why can constant-σ Black-Scholes never generate a volatility smile at all, structurally, regardless of what σ value is chosen?</summary>
     <div class="tl-answer">
-      Because the model has exactly one free parameter, \(\sigma\), and it is
-      applied identically to every strike and every expiry for a given
-      underlying — there is no mechanism in the model by which the "correct"
-      \(\sigma\) could differ by strike. Backing out an implied volatility from
-      market prices at different strikes and finding they differ is, by
-      construction, evidence that the true underlying process is not
-      flat-\(\sigma\) geometric Brownian motion; it is not something any choice
-      of a single \(\sigma\) could reproduce, no matter how it's chosen.
-    </div>
+    It has one volatility number, \(\sigma\), and uses it for every strike. Nothing in the model lets \(\sigma\) differ by strike. So if implied volatilities do differ, the market does not follow constant-\(\sigma\) geometric Brownian motion, and no other choice of a single \(\sigma\) can fix that.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. What roles do κ and θ play in Heston's variance SDE, and how do they map onto the Ornstein-Uhlenbeck lesson's parameters?</summary>
     <div class="tl-answer">
-      \(\kappa\) is the speed of mean reversion — how quickly \(v_t\) gets
-      pulled back toward its long-run level after a shock, the same role
-      played by the reversion-speed parameter in the OU lesson. \(\theta\) is
-      the long-run (unconditional) variance level that \(v_t\) reverts toward
-      — the variance-process analogue of the OU lesson's long-run mean
-      \(\mu\). The drift term \(\kappa(\theta - v_t)\) is structurally
-      identical to the OU process's \(\kappa(\mu - X_t)\) drift, just applied
-      to variance instead of price: when variance is above its long-run level
-      the drift pulls it down, and vice versa.
-    </div>
+    \(\kappa\) is the speed at which \(v_t\) is pulled back after a shock, the same job as the reversion speed in the OU lesson. \(\theta\) is the long-run variance it returns to, like the OU mean \(\mu\). The drift \(\kappa(\theta - v_t)\) has the same form as the OU drift \(\kappa(\mu - X_t)\), applied to variance instead of price.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. What does a negative correlation ρ between the price process's Brownian motion and the variance process's Brownian motion actually produce, and what is this phenomenon usually called?</summary>
     <div class="tl-answer">
-      A negative \(\rho\) means the random shock pushing price down and the
-      random shock pushing variance up tend to occur together more often than
-      chance alone would predict. This is called the leverage effect — the
-      empirical tendency for volatility to rise when prices fall. The
-      consequence for the return distribution is a fatter left tail than a
-      symmetric (zero-correlation) model would produce, because large
-      down-moves are disproportionately likely to coincide with a volatility
-      spike.
-    </div>
+    Shocks that push price down and shocks that push variance up tend to happen together, more often than chance. This is called the leverage effect. It gives returns a fatter left tail than a model with zero correlation, because big falls tend to arrive with volatility spikes.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. Why does negative ρ specifically make out-of-the-money puts command higher implied volatility than at-the-money options, rather than just making the whole curve shift up uniformly?</summary>
     <div class="tl-answer">
-      An out-of-the-money put only pays off in the specific scenario of a large
-      downside move. Negative \(\rho\) raises the probability of exactly that
-      scenario — a large downside move co-occurring with a volatility spike —
-      relative to a symmetric, zero-correlation model, without proportionally
-      raising the probability of a large upside move co-occurring with a vol
-      spike. Because the effect is concentrated in the downside-move scenario
-      specifically, it raises the fair value (and hence the backed-out implied
-      volatility) of low-strike puts more than it does at-the-money or
-      high-strike options, producing a sloped skew rather than a uniform
-      upward shift of the whole curve.
-    </div>
+    An out-of-the-money put pays off only after a large fall. Negative \(\rho\) makes "large fall plus volatility spike" more likely, without doing the same for large rises. So it raises the value of low-strike puts more than that of at-the-money or high-strike options. The curve slopes instead of shifting up evenly.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. Heston's actual option-pricing formula is described as "semi-closed-form." What does that mean, and why doesn't this lesson derive it?</summary>
     <div class="tl-answer">
-      It means there is a precise pricing expression, but evaluating it
-      requires numerically integrating the model's characteristic function
-      (its Fourier transform), rather than plugging into a simple algebraic
-      formula the way Black-Scholes' cumulative-normal expression works.
-      Deriving that characteristic-function solution and handling its known
-      numerical subtleties (branch-cut issues in the complex logarithm) is
-      substantial applied mathematics in its own right. This lesson's goal is
-      understanding the model specification — the two correlated SDEs, the
-      mean-reverting variance, why ρ produces a smile — not reproducing the
-      closed-form pricing machinery, which is explicitly out of scope here.
-    </div>
+    The price is an exact expression, but you have to integrate the model's characteristic function numerically to get a number. Black-Scholes needs only normal probabilities. The derivation, and the numerical traps in the complex logarithm, are a large topic of their own. This lesson is about what the model says and why ρ creates a skew.
+  </div>
   </details>
   <!-- DESK:START --><details class="tl-quiz">
     <summary>Q6. Does this repo have an options-pricing module or a Heston implementation? What does it have instead that connects to this lesson's theory, and how exactly are the two related?</summary>
     <div class="tl-answer">
-      No — this repo has no options-pricing module of any kind, and this
-      lesson is pure theory background, not a description of existing code.
-      What it does have is GARCH(1,1) as one of three sigma estimators,
-      which treats variance as a process
-      with its own memory (today's forecast depends on yesterday's shock and
-      yesterday's forecast) in discrete time. Heston's variance SDE
-      formalizes essentially the same insight — mean-reverting variance with
-      its own source of randomness — in continuous time, with the added
-      feature (not present in this repo's plain GARCH(1,1)) of an explicit
-      correlation between the variance shocks and the price shocks. The two
-      are conceptual cousins sharing the same core idea, not the same model
-      and not code that has been ported between them.
-    </div>
+    No. This repo has no options-pricing module, and this lesson is theory. It does have GARCH(1,1) as one of three sigma estimators, where today's variance forecast depends on yesterday's shock and yesterday's forecast. Heston expresses much the same idea in continuous time and adds a correlation between variance shocks and price shocks, which plain GARCH(1,1) lacks. They are cousins, not the same model.
+  </div>
   </details><!-- DESK:END -->
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Steven L. Heston, "A Closed-Form Solution for Options with Stochastic Volatility with Applications to Bond and Currency Options," <em>Review of Financial Studies</em>, 1993 — the original paper. Notably, it explicitly covers currency options as one of its applications<!-- DESK:START -->, directly relevant to this repo's FX focus<!-- DESK:END -->.</li>
-    <li>David S. Bates, "Jumps and Stochastic Volatility: Exchange Rate Processes Implicit in Deutsche Mark Options," <em>Review of Financial Studies</em>, 1996 — the widely cited stochastic-vol-plus-jumps extension combining Heston's variance process with a Merton-style jump term, and, like Heston's own paper, built on FX/currency option data.</li>
-    <li>Rama Cont &amp; Peter Tankov, <em>Financial Modelling with Jump Processes</em>, Chapman &amp; Hall/CRC, 2004 — the same standard reference cited in the Merton jump-diffusion lesson, covering stochastic volatility and combined jump/stochastic-vol models in the broader Lévy/affine-process framework.</li>
-    <li>Jim Gatheral, <em>The Volatility Surface: A Practitioner's Guide</em>, Wiley, 2006 — a standard practitioner-level treatment of Heston, local volatility, and the empirical shape of the smile/skew, written by a working quant.</li>
-    <li>See also the GARCH &amp; Volatility Clustering lesson in this Theory Lab for the full derivation of the discrete-time GARCH(1,1) sigma estimator this lesson's variance SDE is the continuous-time cousin of.</li>
+    <li>
+    Steven L. Heston, "A Closed-Form Solution for Options with Stochastic Volatility with Applications to Bond and Currency Options," <em>Review of Financial Studies</em>, 1993: the original paper, which covers currency options<!-- DESK:START -->, directly relevant to this repo's FX focus<!-- DESK:END -->.
+  </li>
+    <li>
+    David S. Bates, "Jumps and Stochastic Volatility: Exchange Rate Processes Implicit in Deutsche Mark Options," <em>Review of Financial Studies</em>, 1996: Heston plus jumps, built on currency-option data.
+  </li>
+    <li>
+    Rama Cont &amp; Peter Tankov, <em>Financial Modelling with Jump Processes</em>, Chapman &amp; Hall/CRC, 2004: the standard reference on jump models, also covering stochastic volatility.
+  </li>
+    <li>
+    Jim Gatheral, <em>The Volatility Surface: A Practitioner's Guide</em>, Wiley, 2006: Heston, local volatility and the real shape of the smile, by a working quant.
+  </li>
+    <li>
+    See also the GARCH &amp; Volatility Clustering lesson in this Theory Lab, the discrete-time cousin of this lesson's variance equation.
+  </li>
   </ul>
   </details>
 

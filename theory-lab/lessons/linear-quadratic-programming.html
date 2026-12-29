@@ -17,13 +17,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Numerical Methods · Lesson 3 of 4</div>
   <h1 class="tl-title">Linear &amp; Quadratic Programming</h1>
-  <p class="tl-dek">The two specific, extremely well-studied families of convex problem that turn "portfolio construction with real-world constraints" from a research question into a solved, off-the-shelf computation.</p>
+  <p class="tl-dek">
+    Two kinds of problem that computers solve reliably, and the reason a portfolio with real-world limits is worked out by software, not by a formula.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT<!-- DESK:START --> — not built or tested in this repo<!-- DESK:END --></span>
-    <span>~24 min read</span>
+    <span>~17 min read</span>
     <span>Prereqs: Convex Optimization</span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -38,12 +39,24 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>A <strong>linear program (LP)</strong> minimizes (or maximizes) a linear objective subject to linear constraints: \(\min c^\top x\) s.t. \(Ax \le b\). A <strong>quadratic program (QP)</strong> is the same, but with a quadratic objective — and Markowitz mean-variance, \(\min w^\top\Sigma w\) s.t. \(w^\top\mu=\text{target},\ \sum w_i=1\), is exactly a QP.</li>
-      <li>An LP's optimum is always found at a <strong>vertex</strong> of the feasible region — a direct consequence of the convexity established in the previous lesson. The <strong>simplex method</strong> exploits this by walking from vertex to adjacent vertex, always improving the objective, until no neighboring vertex is better.</li>
-      <li>Markowitz's textbook closed-form solution (pure linear algebra — invert a matrix, done) only works for the <em>equality</em>-constrained version. The moment you add box constraints — no shorting (\(w_i\ge0\)), position caps (\(w_i\le0.1\)) — you don't know in advance which constraints will bind, and the clean formula breaks.</li>
-      <li>Real portfolio construction always has box constraints, which is exactly why practitioners hand the problem to a QP solver rather than plugging numbers into the closed-form Markowitz formula.</li>
-      <li>The worked example solves a tiny 2-variable LP by evaluating every vertex of its feasible region, and separately writes out a fully-specified 3-asset Markowitz QP with box constraints \(0\le w_i\le0.4\) — a solver's actual input, not something meant to be solved by hand.</li>
-      <li>How it reached trading: Markowitz's portfolio problem is a QP (Wolfe's 1959 algorithm solved it), and LPs entered finance through bond cash-flow matching and, from 2000, expected-shortfall optimisation (Rockafellar &amp; Uryasev).</li>
+      <li>
+    A <strong>linear program (LP)</strong> has a straight-line goal and straight-line limits: \(\min c^\top x\) subject to \(Ax \le b\).
+  </li>
+      <li>
+    An LP's best answer is always at a <strong>corner</strong> of the allowed region. The <strong>simplex method</strong> walks from corner to better corner until none is better.
+  </li>
+      <li>
+    A <strong>quadratic program (QP)</strong> keeps the straight limits but has a bowl-shaped goal, such as portfolio variance. Its best point can be anywhere in the region. Markowitz portfolio choice is a QP.
+  </li>
+      <li>
+    With only a budget and a target return, Markowitz has a one-step formula. Add no shorting or position caps and it breaks, because you don't know in advance which limits will matter. So real portfolios use a QP solver.
+  </li>
+      <li>
+    Worked example: a 2-variable LP solved by checking five corners (best: \((2,6)\), worth 36), then a 3-asset QP written out the way a solver takes it.
+  </li>
+      <li>
+    <strong>How it reached trading:</strong> Wolfe's 1959 algorithm solved Markowitz's QP. LPs came in through bond cash-flow matching and, from 2000, expected-shortfall optimisation (Rockafellar &amp; Uryasev).
+  </li>
     </ul>
   </div>
 
@@ -106,34 +119,30 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    The previous lesson established that convex problems come with a
-    powerful guarantee — local optimum equals global optimum — but that
-    guarantee is abstract until it's attached to an actual, solvable family
-    of problems. Linear and quadratic programming are that family: two of
-    the most thoroughly studied, most reliably solvable classes of convex
-    optimization problem in existence, with decades of dedicated solver
-    engineering behind them. Anywhere a real trading or portfolio-management
-    workflow needs "the best allocation subject to a list of real-world
-    limits" — capital limits, position caps, no-shorting rules, factor
-    exposure bands — the underlying math is almost always an LP or a QP, not
-    a bespoke algorithm built from scratch.
+    The previous lesson showed that in a convex problem, any local best is the global best. LPs and QPs are the two convex problems you will meet most, and both have fast, reliable solvers. "Find the best allocation within these limits" is almost always one of the two.
   </p>
 
   <div class="tl-icard-grid">
     <div class="tl-icard">
       <div class="tl-icon-badge blue">📊</div>
       <h4>Markowitz mean-variance, constrained</h4>
-      <p>The moment realistic box constraints are added to the Markowitz problem from this curriculum's Markowitz &amp; Black-Litterman lesson, the clean closed-form solution stops applying and a QP solver takes over — this lesson is exactly that transition.</p>
+      <p>
+    Add position limits to the problem in the Markowitz &amp; Black-Litterman lesson and its formula stops working. A QP solver takes over.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">🧮</div>
       <h4>Convex Optimization (previous lesson)</h4>
-      <p>LP and QP are the two most important special cases of the convex problems the previous lesson built the general theory for — the KKT conditions derived there apply directly to both.</p>
+      <p>
+    LPs and QPs are the two main special cases of the convex problems in that lesson. Its KKT conditions, the tests a best point must pass, apply to both.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">⚖️</div>
       <h4>Index replication &amp; basis trading</h4>
-      <p>Minimizing tracking error subject to a turnover budget, or finding the cheapest basket that replicates a set of cash-flow targets, are both routinely formulated and solved as LPs.</p>
+      <p>
+    Tracking an index within a trading limit, or finding the cheapest basket that pays a set of cash flows, can be written as an LP.
+  </p>
     </div>
   </div>
 
@@ -142,41 +151,26 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>The best corner of the room, and the best point in a bowl-shaped bucket</h3>
     <p>
-      Imagine a room whose walls are all flat (every constraint is a straight
-      line or flat plane) — that's the feasible region of a linear program.
-      If you're trying to maximize something that itself changes linearly as
-      you move around the room — walk toward one wall and the quantity
-      increases steadily, walk the other way and it decreases steadily,
-      always at a constant rate — there is never a reason for the best point
-      to be somewhere in the open middle of the floor. You can always do
-      better by continuing to walk in the direction that's improving things,
-      and because the room's walls are flat, that walk only ever gets stopped
-      by a wall, and ultimately by a <strong>corner</strong> where two or
-      more walls meet. That's the entire intuition behind why an LP's optimal
-      answer is always found at a vertex, and why the classic solution method
-      (the simplex method, below) works by hopping from corner to corner,
-      never bothering to check the empty space in between.
-    </p>
+    Picture a room with flat walls. The walls are your rules, and the floor is every plan you are allowed. You want something, say profit, that rises at a steady rate as you walk one way. There is never a reason to stop in the middle of the floor. You walk until a wall stops you, slide along it, and end up in a <strong>corner</strong>, also called a vertex. That is why an LP's answer is at a corner.
+  </p>
     <p>
-      A quadratic program is the same flat-walled room, but instead of a
-      perfectly linear quantity you're optimizing a <em>bowl-shaped</em> one
-      (a convex quadratic, from the previous lesson) — variance, say. Now the
-      best point is <em>not</em> automatically forced to a corner: a bowl's
-      true lowest point might sit comfortably in the open middle of the
-      room, only getting pushed toward a wall if the bowl's own natural
-      minimum happens to sit outside the room's boundary. That's the
-      structural reason QPs need a genuinely different algorithm than "check
-      the corners" — the answer could be anywhere, not just at a vertex.
-    </p>
+    A quadratic program has the same flat walls but a <em>bowl-shaped</em> goal, such as variance, and you want the bowl's lowest point. That point may sit in the open middle of the room. It only presses against a wall if the bowl's true bottom lies outside. So checking the corners is not enough.
+  </p>
   </div>
 
   <div class="tl-origin">
     <div class="tl-origin-label">How it reached trading</div>
     <h3>Making the optimiser fast enough for a real universe</h3>
     <div class="tl-origin-who">LP &amp; QP in finance · Wolfe, 1959; Sharpe, 1963; Rockafellar &amp; Uryasev, 2000</div>
-    <p>Markowitz's problem is a quadratic program, and in the late 1950s and early 1960s solving it for hundreds of securities with a full covariance matrix strained the computers of the day. Philip Wolfe's 1959 simplex method for quadratic programming gave a general algorithm, and Sharpe's 1963 single-index model was explicitly a way to cut the computation down.</p>
-    <p>Linear programming, developed for planning problems by Kantorovich and Dantzig in 1939–47, found its own finance jobs: matching a pension fund's liability cash flows with the cheapest bond portfolio, the mean-absolute-deviation portfolio model of Konno and Yamazaki (1991), and Rockafellar and Uryasev's result (2000) that minimising expected shortfall (CVaR) over scenarios is a linear program.</p>
-    <p>On desks today QP solvers run index tracking, factor-neutral portfolio construction and rebalancing with transaction costs, and LPs handle cash-flow matching and scenario-based tail-risk limits.</p>
+    <p>
+    Around 1960, solving Markowitz's problem for hundreds of securities strained the computers of the day. Philip Wolfe's 1959 simplex method for quadratic programming gave a general algorithm. Sharpe's 1963 single-index model was explicitly a way to cut the computation down.
+  </p>
+    <p>
+    Linear programming came from planning problems (Kantorovich and Dantzig, 1939–47). Finance used it to match a pension fund's payments with the cheapest bonds, and in Konno and Yamazaki's portfolio model (1991). In 2000 Rockafellar and Uryasev showed that minimising expected shortfall (CVaR, the average loss in the worst cases) over scenarios is a linear program.
+  </p>
+    <p>
+    Today QP solvers run index tracking, factor-neutral portfolios and rebalancing with transaction costs. LPs handle cash-flow matching and tail-risk limits based on scenarios.
+  </p>
     <div class="tl-role">
       <div class="tl-role-stages"><span class="tl-role-stage">Data</span><span class="tl-role-stage">Model</span><span class="tl-role-stage">Signal</span><span class="tl-role-stage">Test</span><span class="tl-role-stage on">Size &amp; risk</span><span class="tl-role-stage">Execute</span></div>
       <dl>
@@ -206,145 +200,55 @@
       <p>Swap the ramp for a bowl by adding a quadratic term with a positive semi-definite \(H\). This is a quadratic program: same walls, but the bottom can sit anywhere inside them.</p>
     </div>
     <div class="tl-eqbuild-step">
-      <div class="tl-math">\[ \min_{w} \; \color{#fbbf24}{w^\top \Sigma w} \quad \text{subject to} \quad \textstyle\sum w_i = 1, \;\; w^\top \mu = R^\* \]</div>
+      <div class="tl-math">\[ \min_{w} \; \color{#fbbf24}{w^\top \Sigma w} \quad \text{subject to} \quad \textstyle\sum w_i = 1, \;\; w^\top \mu = R^* \]</div>
       <p>Markowitz is this template with \(H = 2\Sigma\) and no linear term. With only these two equality rules there is a closed-form answer: one matrix inversion.</p>
     </div>
     <div class="tl-eqbuild-step">
-      <div class="tl-math">\[ \min_{w} \; w^\top \Sigma w \quad \text{subject to} \quad \textstyle\sum w_i = 1, \;\; w^\top \mu = R^\*, \;\; \color{#10b981}{0 \le w_i \le 0.40} \]</div>
+      <div class="tl-math">\[ \min_{w} \; w^\top \Sigma w \quad \text{subject to} \quad \textstyle\sum w_i = 1, \;\; w^\top \mu = R^*, \;\; \color{#10b981}{0 \le w_i \le 0.40} \]</div>
       <p>Add the box rules every real mandate has: no shorting and a 40% cap. Now nobody knows in advance which rules bind, the closed form is gone, and this is the input you hand to a QP solver.</p>
     </div>
   </div>
 
   <h3>Linear programming — standard form</h3>
   <p>
-    A <strong>linear program</strong> minimizes a linear objective subject to
-    linear inequality constraints (and, optionally, nonnegativity on the
-    variables):
+    A <strong>linear program</strong> minimises a straight-line goal (the <strong>objective</strong>) subject to straight-line limits:
   </p>
   <div class="tl-math">
     \[ \min_{x} \; c^\top x \quad \text{subject to} \quad Ax \le b, \quad x \ge 0 \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>x</code><span>the decision variables — what you're solving for</span></div>
-    <div class="tl-eq-chip c2"><code>c</code><span>the objective's coefficients — c^Tx is the linear quantity being minimized (or, with a sign flip, maximized)</span></div>
-    <div class="tl-eq-chip c3"><code>A, b</code><span>the constraint matrix and right-hand side — Ax≤b packs every linear limit into one matrix inequality</span></div>
-  </div>
+  
   <p>
-    Everything in an LP — the objective and every constraint — is a straight
-    line (in two dimensions) or a flat plane (in higher dimensions). The
-    region of points satisfying every constraint simultaneously is a
-    <strong>polytope</strong> — a many-dimensional generalization of a
-    polygon, bounded by flat faces and sharp vertices, exactly the "flat-walled
-    room" of the intuition above.
+    \(x\) holds the unknowns, such as how much to put in each strategy. \(c\) says how much each unit adds to the total. Each row of \(Ax \le b\) is one limit. To maximise instead, flip the sign of \(c\). The allowed region has flat sides and sharp corners. It is called a <strong>polytope</strong>, which in two dimensions is just a polygon.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>A linear program is like a room with only flat walls, floor and ceiling — every rule you have to obey is a straight boundary. The shape of allowed answers, all squeezed together, is called a polytope: think of a diamond or a many-sided gem instead of a room with curved walls.</p>
-  </div>
 
   <h3>Quadratic programming — standard form</h3>
   <p>
-    A <strong>quadratic program</strong> keeps the same linear constraints but
-    replaces the objective with a quadratic (still convex, per the previous
-    lesson, whenever its Hessian \(H\) is PSD):
+    A <strong>quadratic program</strong> keeps the same limits but adds a squared term to the goal:
   </p>
   <div class="tl-math">
     \[ \min_{x} \; \tfrac{1}{2}x^\top H x + c^\top x \quad \text{subject to} \quad Ax \le b \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>H</code><span>the (PSD) Hessian of the quadratic objective</span></div>
-    <div class="tl-eq-chip c2"><code>c^Tx</code><span>an optional linear term, alongside the quadratic one</span></div>
-    <div class="tl-eq-chip c4"><code>Ax≤b</code><span>the same flat, linear-constraint structure as an LP</span></div>
-  </div>
+  
   <p>
-    Markowitz mean-variance is exactly this template with \(H = 2\Sigma\), no
-    linear term, and the constraints \(w^\top\mu = R^\*\) (target return, an
-    equality, which can be written as two opposing inequalities to fit the
-    \(\le\) form) and \(\sum w_i = 1\) (budget) — the worked example below
-    writes the full 3-asset version out explicitly, with box constraints
-    added on top.
+    \(H\) sets the shape of the bowl. The problem is convex when \(H\) is positive semi-definite (PSD), meaning the surface never curves downwards. Markowitz fits this template with \(H = 2\Sigma\), where \(\Sigma\) is the covariance matrix of the assets, and no linear term. Its two basic rules are \(w^\top\mu = R^*\) (hit the target return) and \(\sum w_i = 1\) (weights add up to 1).
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>A quadratic program is the same flat-walled room, but now you're trying to find the lowest point of a bowl sitting somewhere inside it, instead of walking toward whichever wall is best. The bowl's true bottom might comfortably sit in the middle of the room, not shoved against a wall — a genuinely different kind of search than an LP needs.</p>
-  </div>
 
   <h3>Why an LP's optimum always sits at a vertex</h3>
   <p>
-    This follows directly from the convexity result proven in the previous
-    lesson, applied to a linear objective over a polytope. A linear function
-    has no curvature at all — it's convex and concave simultaneously (a flat
-    plane satisfies the convexity inequality with equality, not just \(\le\)).
-    Take any point in the feasible region that is <em>not</em> a vertex — it
-    can always be written as a combination of two other feasible points
-    further apart (walk in either direction along some line through it,
-    inside the polytope, until you hit the boundary in both directions). Because
-    the objective is linear, its value changes at a constant rate along that
-    line — so it must be at least as good at one of the two endpoints as it
-    is in the middle. Repeating this argument pushes any candidate optimum
-    outward, along straight lines, until it can go no further — which happens
-    exactly at a vertex, where multiple constraint boundaries meet and there's
-    no direction left to walk without leaving the feasible region. The
-    <strong>simplex method</strong> (George Dantzig, 1947) turns this fact
-    into an algorithm: start at any vertex, look at each adjacent vertex
-    (reachable by moving along a single edge of the polytope), move to
-    whichever adjacent vertex improves the objective the most, and repeat.
-    Because there are only finitely many vertices and each move strictly
-    improves the objective (barring a technical edge case called
-    degeneracy), the walk is guaranteed to terminate at the true optimal
-    vertex in a finite number of steps — no need to ever inspect a
-    non-vertex point at all.
+    Take any allowed point that is not a corner. You can draw a line through it that stays inside the region both ways. The goal is linear, so along that line it rises steadily one way and falls the other, or stays flat. One end of the line is therefore at least as good as where you stand. Repeat this and you are pushed out to a corner. Two corners can tie, but no other point can beat the best corner. The <strong>simplex method</strong> (George Dantzig, 1947) uses this. Start at a corner, move along an edge to a better neighbour, and stop when no neighbour is better. The number of corners is finite, so (apart from a rare technical case called degeneracy) it must finish at the best one.
   </p>
-  <div class="tl-solid blue">
-    <strong>Why this isn't needed for a QP:</strong> a quadratic objective
-    does curve, so the same "always push to the boundary" argument doesn't
-    apply — an unconstrained quadratic minimum can sit anywhere, including
-    deep in the interior of the feasible region. QP solvers (active-set
-    methods, or the interior-point methods mentioned in the practitioner
-    section) are built to search the interior as well as the boundary,
-    which is a structurally different algorithm from simplex's vertex-hopping.
-  </div>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>If you're maximizing something that only ever changes at a steady rate as you walk (a straight-line objective), there's never a reason to stop in the open middle of the room — you can always do better by continuing toward whichever wall helps you, and you only truly stop once you're wedged into a corner. That's why an LP's best answer always sits at a corner of the room, never floating in open space.</p>
+    <p>
+    Think of a marble on a tilted, flat tray. It never rests in the middle. It rolls to an edge, then along the edge into a corner. A QP is a marble in a bowl: it can settle in the middle.
+  </p>
   </div>
 
   <h3>Why real portfolio construction needs a QP solver, not the closed-form formula</h3>
   <p>
-    The classical Markowitz minimum-variance-for-target-return problem, with
-    <em>only</em> the two equality constraints (budget and target return),
-    has a clean closed-form answer reachable with ordinary linear algebra:
-    write the stationarity condition from the Lagrangian as a system of
-    linear equations in the weights and the multipliers, and solve it
-    directly by matrix inversion — no iteration required, because you know in
-    advance exactly which equations must hold. The moment a box constraint
-    like \(w_i \ge 0\) (no shorting) or \(w_i \le 0.1\) (a position cap) is
-    added, that certainty disappears: you do <em>not</em> know in advance
-    whether any particular box constraint will end up binding at the true
-    optimum — whether asset 7 will want to be negative badly enough that its
-    no-shorting constraint kicks in, for instance — and the constraints that
-    turn out to bind (recall <strong>complementary slackness</strong> from
-    the previous lesson) determine which system of equations you'd even need
-    to solve. There is no single fixed matrix to invert, because the correct
-    matrix depends on information (which constraints bind) that is only known
-    once you've already solved the problem. A QP solver handles this
-    correctly by iterating — an active-set method repeatedly guesses which
-    constraints are binding, solves the resulting equality-constrained
-    sub-problem, checks whether the guess was self-consistent (no negative
-    multiplier on a supposedly-binding constraint, no violated constraint
-    among the ones left out), and updates the guess until it is. This is
-    exactly why every practical portfolio optimizer with box constraints —
-    which is to say, essentially every real one — runs on a QP solver, never
-    on the textbook closed-form matrix formula alone.
+    With <em>only</em> the budget and target-return rules, both always hold exactly. That gives a fixed set of linear equations, solved in one matrix inversion. Now add no shorting (\(w_i \ge 0\)) or a cap (\(w_i \le 0.1\)). Some of these limits will <strong>bind</strong>, meaning the answer sits right on them. The rest will have slack and play no part (the last lesson called this <strong>complementary slackness</strong>). The equations depend on which limits bind, and you only learn that by solving the problem. So a QP solver works by trial. One common way, the active-set method, guesses which limits bind, solves that easier problem, checks the guess and updates it until it fits.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>With no extra rules, finding the minimum-risk portfolio is a one-shot calculation — plug numbers into a formula, done. The moment you add a real-world rule like "no shorting," you don't know in advance which assets will actually want to go negative and get stopped by that rule — so there's no single formula to plug into anymore, and a computer has to try, check, and adjust its way to the answer instead.</p>
-  </div>
 
   <div class="tl-symbols"><table>
     <tr><td>\(x\)</td><td>The decision variable vector being solved for (an LP's or QP's unknowns).</td></tr>
@@ -398,11 +302,15 @@
       <div class="tl-control">
         <div class="tl-control-head"><span>Objective level Z (maximize 3x + 5y = Z)</span><span class="tl-live" id="lp-z-val">Z = 20</span></div>
         <input type="range" id="lp-z-slider" min="0" max="42" step="1" value="20">
-        <div class="tl-hint">Drag right: the level line 3x+5y=Z sweeps up and to the right. It keeps touching the shaded feasible region until Z=36 — its last contact point is the optimal vertex (2,6) — then it sweeps off the region entirely.</div>
+        <div class="tl-hint">
+    Drag right: the line 3x+5y=Z sweeps up and to the right. It last touches the shaded region at Z=36, at the corner (2,6). Past that, no allowed plan reaches it.
+  </div>
       </div>
     </div>
     <div class="tl-readout" id="lp-readout">At Z=20, the line 3x+5y=20 cuts through the interior of the feasible region — not yet optimal.</div>
-    <div class="tl-chart-caption">The shaded pentagon is the feasible region for x≤4, y≤6, 3x+2y≤18, x,y≥0. Every vertex is a candidate optimum; evaluating 3x+5y at each one (worked example below) finds the true maximum at (2,6), Z=36 — exactly where the purple sweep line last touches the region before leaving it for good.</div>
+    <div class="tl-chart-caption">
+    The shaded pentagon holds every plan that obeys x≤4, y≤6, 3x+2y≤18 and x,y≥0. The purple line joins all plans with the same Z. The best plan is the last corner it touches: (2,6), where Z=36.
+  </div>
   </div>
 
   <div class="tl-box example">
@@ -410,10 +318,8 @@
     <div class="tl-box-label">Worked example</div>
     <h3>Solving a tiny LP by evaluating every vertex, then specifying a real 3-asset QP</h3>
     <p>
-      <strong>Part 1 — the LP.</strong> A desk splits risk-capital between two
-      strategies, allocating \(x\) units to Strategy A and \(y\) units to
-      Strategy B, and wants to maximize expected P&amp;L (in \$ thousands):
-    </p>
+    <strong>Part 1: the LP.</strong> A desk splits its capital between two strategies: \(x\) units of A and \(y\) units of B. It wants the highest expected P&amp;L, \(Z\), in \$ thousands:
+  </p>
     <div class="tl-math">
       \[
       \begin{aligned}
@@ -426,12 +332,8 @@
       \]
     </div>
     <p>
-      The feasible region is the pentagon shown in the chart above, with
-      vertices \((0,0)\), \((4,0)\), \((4,3)\) (where \(x=4\) meets the margin
-      line), \((2,6)\) (where the margin line meets \(y=6\)), and \((0,6)\).
-      Per the vertex argument above, the optimum must be at one of these five
-      points — evaluate \(Z\) at each:
-    </p>
+    These limits make the pentagon in the chart. Its corners are \((0,0)\), \((4,0)\), \((4,3)\) (where \(x=4\) meets the margin line), \((2,6)\) (where the margin line meets \(y=6\)) and \((0,6)\). The best plan is at one of them, so work out \(Z\) at each:
+  </p>
     <div class="tl-math">
       \[
       \begin{aligned}
@@ -443,26 +345,14 @@
       \end{aligned}
       \]
     </div>
-    <div class="tl-eq-break">
-      <div class="tl-eq-chip c3"><code>(2,6), Z=36</code><span>the optimal allocation — 2 units to Strategy A, 6 to Strategy B</span></div>
-    </div>
+    
     <p>
-      The optimal allocation is \(x=2\), \(y=6\), for a maximum expected P&amp;L
-      of 36 (\$36,000) — both the operational cap on Strategy B (\(y\le6\))
-      and the shared margin budget (\(3x+2y\le18\)) are binding at this
-      vertex simultaneously (check: \(y=6\) exactly, and
-      \(3(2)+2(6)=18\) exactly), while Strategy A's own cap (\(x\le4\)) has
-      slack (\(x=2<4\)) and, per complementary slackness, contributes nothing
-      to pinning down the answer.
-    </p>
+    The best plan is 2 units of A and 6 of B, for an expected P&amp;L of \$36,000. Two limits bind there: B's cap (\(y=6\)) and the margin budget (\(3(2)+2(6)=18\)). A's cap has slack (\(x=2\), below 4), so it has no effect on the answer.
+  </p>
 
     <p style="margin-top:16px">
-      <strong>Part 2 — the fully-specified QP.</strong> A 3-asset Markowitz
-      minimum-variance problem, targeting a 5% expected return, with a
-      no-shorting and a 40%-position-cap box constraint on every weight —
-      exactly the fully-specified input a real QP solver would take (not
-      something meant to be solved by hand):
-    </p>
+    <strong>Part 2: the QP.</strong> Three assets with expected returns \(\mu\) and covariance matrix \(\Sigma\), below. Find the lowest variance with a 5% expected return, no shorting and at most 40% in any asset:
+  </p>
     <div class="tl-math">
       \[
       \mu = \begin{pmatrix} 0.05 \\ 0.07 \\ 0.03 \end{pmatrix}, \qquad
@@ -479,23 +369,10 @@
       \end{aligned}
       \]
     </div>
-    <div class="tl-eq-break">
-      <div class="tl-eq-chip c1"><code>Σ</code><span>the 3×3 covariance matrix — variances on the diagonal (4%², 6.25%², 2.25%²), covariances off it</span></div>
-      <div class="tl-eq-chip c2"><code>μ</code><span>expected returns (5%, 7%, 3%) — the target-return equality constraint</span></div>
-      <div class="tl-eq-chip c4"><code>0 ≤ wᵢ ≤ 0.40</code><span>the box constraints that push this out of closed-form territory</span></div>
-    </div>
+    
     <p>
-      This is precisely the input a QP solver expects: a PSD Hessian
-      (\(2\Sigma\)), two linear equality constraints, and six linear
-      inequality constraints (a lower and upper bound for each of the three
-      weights). Solving it numerically is exactly the solver's job, not a
-      pencil-and-paper exercise — the point of writing it out in full is to
-      make concrete exactly how little changes in the problem's
-      <em>specification</em> between the closed-form-solvable version (drop
-      the box constraints) and the QP-solver-required version (keep them):
-      two extra inequality constraints per asset, and the guaranteed
-      closed-form solve is gone.
-    </p>
+    This is what you hand to a solver: a bowl (\(H = 2\Sigma\)), two equality rules, and six limits (a floor and a cap for each of three weights). It is not meant to be solved by hand. Drop the six limits and the one-step formula works again. Keep them and you need the solver.
+  </p>
   </div>
 
   <div class="tl-box example">
@@ -503,12 +380,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>Evaluate the objective at every vertex, live</h3>
     <p>
-      Starts on Part 1's exact numbers: maximize \(Z=3x+5y\) over the same
-      fixed pentagon (vertices \((0,0)\), \((4,0)\), \((4,3)\), \((2,6)\),
-      \((0,6)\)). Change either coefficient and \(Z\) at every vertex — and
-      which vertex wins — recompute instantly, the same vertex-enumeration
-      argument from the worked example, just re-run on a different objective.
-    </p>
+    Starts on Part 1's numbers. Change either payoff: \(Z\) at each of the five corners updates, and so does the winner. The region itself stays the same.
+  </p>
     <div class="tl-predict" data-answer="47" data-tol="0.5" data-unit="">
       <div class="tl-predict-q"><strong>Predict first.</strong> With \(Z = 3x + 5y\) the best corner is \((2,6)\) with \(Z = 36\). Suppose Strategy A's payoff jumps from 3 to 8 per unit, and B stays at 5. What is the new best \(Z\)? Lock in a guess, then type 8 into the first field below to check it.</div>
       <div class="tl-predict-reveal"><p><strong>47, at the corner \((4,3)\).</strong> Check the corners: \((4,0)\) gives 32, \((4,3)\) gives \(8(4) + 5(3) = 47\), \((2,6)\) gives \(16 + 30 = 46\) and \((0,6)\) gives 30. The walls did not move, but a steeper objective tips the winner to a different corner, still a corner. Now try 7.5 and watch two corners tie.</p></div>
@@ -554,32 +427,11 @@
     <div class="tl-box-label">Real-world trading scenario</div>
     <h3>A risk-parity fund's overnight rebalance, and why it runs a QP every single day</h3>
     <p>
-      A systematic multi-asset fund rebalances its portfolio every evening:
-      new return forecasts and a refreshed covariance matrix come in, and the
-      fund needs new target weights that minimize risk for whatever return
-      target the mandate specifies, subject to fixed rules — no instrument
-      may exceed a 15% position, no single asset class may go net short, and
-      the fund's prime broker imposes its own margin-based position caps that
-      can shift day to day as volatility changes.
-    </p>
+    A systematic multi-asset fund rebalances every evening. New return forecasts and a new covariance matrix come in. It needs the lowest-risk weights for its target return, under fixed rules: no instrument above 15%, no asset class net short, and the prime broker's own caps, which can change daily with volatility.
+  </p>
     <p>
-      Every one of those rules is a box or linear constraint, and the
-      covariance matrix guarantees convexity — so the problem is, every
-      single night, a fresh QP. Because which constraints will bind changes
-      from one night to the next (a volatile day might push several
-      positions toward their margin-driven caps; a calm day might leave every
-      box constraint slack, quietly reducing to something close to the
-      closed-form unconstrained answer), there is no fixed formula the
-      operations team could hard-code once and reuse — the solver has to run
-      fresh each night, and its output is only as trustworthy as the
-      correctness of that night's constraint set. A stale or misconfigured
-      position cap (last quarter's margin limit, not today's) doesn't
-      produce an error message — it produces a QP solution that is
-      internally consistent and "optimal," just optimal with respect to the
-      wrong constraints, a failure mode that's silent unless someone checks
-      the constraint inputs against what the mandate and the prime broker
-      actually require that day.
-    </p>
+    Every rule is a linear limit, so each night is a fresh QP. On a volatile day several positions may hit their caps; on a calm day perhaps none do. No fixed formula covers both. The danger is a wrong input. Feed the solver last quarter's cap and there is no error message. It returns an "optimal" answer to the wrong problem. Someone has to check the limits against what the mandate and the broker require that day.
+  </p>
   </div>
 
   <!-- WB:linear_quadratic_programming:START -->
@@ -591,43 +443,30 @@
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-    Almost nobody implements simplex or a QP active-set method from scratch
-    in production — both problem types are served by mature, heavily
-    optimized solver libraries (open-source options like OSQP, CVXOPT, and
-    the GLPK/CLP family for LPs; commercial solvers like Gurobi and CPLEX for
-    large-scale or mixed-integer problems), and a quant researcher's actual
-    job is almost always <em>formulating</em> the business problem correctly
-    as an LP or QP — getting the objective, the constraint matrix, and the
-    bounds right — and handing that specification to the solver, rather than
-    writing solver internals. For large problems (thousands of variables and
-    constraints, common in index-replication or large multi-asset
-    portfolios), <strong>interior-point methods</strong> are the dominant
-    modern algorithm for both LPs and QPs — rather than walking vertex to
-    vertex like simplex, they cut directly through the interior of the
-    feasible region, using a barrier function that penalizes getting close
-    to a constraint boundary, and converge to the optimum along a smooth
-    path; for the largest, sparsest problems they generally scale better
-    than simplex, though simplex remains highly competitive and is still
-    widely used, particularly when a "warm start" from a previous day's
-    solution is available (a common situation in exactly the daily-rebalance
-    workflow described above).
+    Almost nobody writes these algorithms from scratch. The researcher's job is to <em>state</em> the problem correctly: the goal, the limits and the bounds. For very large problems, solvers often use <strong>interior-point methods</strong>. These cut through the middle of the region instead of walking the corners, with a penalty that keeps them off the walls until the end. They generally scale better on the largest problems. Simplex is still widely used, especially when yesterday's answer gives it a good starting corner (a "warm start").
   </p>
 
   <div class="tl-icard-grid">
     <div class="tl-icard">
       <div class="tl-icon-badge blue">📦</div>
       <h4>Off-the-shelf solvers, not hand-rolled code</h4>
-      <p>OSQP, CVXOPT, Gurobi, CPLEX — the practitioner's job is formulating the objective and constraints correctly, not implementing simplex or an interior-point method from scratch.</p>
+      <p>
+    Open-source: OSQP, CVXOPT and, for LPs, GLPK and CLP. Commercial: Gurobi and CPLEX, for very large problems or ones with whole-number variables.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">🏦</div>
       <h4>Daily portfolio rebalancing</h4>
-      <p>Any systematic multi-asset fund with position caps, sector limits, or no-shorting rules re-solves a QP on a real schedule, not once at inception.</p>
+      <p>
+    Any systematic fund with position caps, sector limits or no-shorting rules solves a QP again on a regular schedule.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">📉</div>
       <h4>Index &amp; basis-trade replication</h4>
-      <p>Minimizing tracking error to a benchmark, or finding the cheapest basket matching a set of cash-flow or exposure targets, are routine LP/QP formulations away from portfolio-variance problems specifically.</p>
+      <p>
+    Staying close to a benchmark, or finding the cheapest basket that matches set cash flows, are routine LPs and QPs too.
+  </p>
     </div>
   </div>
 
@@ -636,41 +475,17 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where this goes wrong in practice</h3>
     <p>
-      <strong>Forgetting to check the problem is even feasible.</strong> A
-      badly specified or overly aggressive set of constraints (target return
-      too high for the box-constrained universe to reach, say) can have
-      <em>no</em> feasible region at all — an empty polytope. A solver
-      reporting "infeasible" is telling you the constraints themselves
-      contradict each other, not that the search failed for some other
-      reason; the fix is to relax a constraint, not to tune the solver.
-    </p>
+    <strong>Limits that contradict each other.</strong> Ask for a return the capped assets cannot reach and <em>no</em> plan is allowed. The solver says "infeasible". The fix is to relax a limit, not to tune the solver.
+  </p>
     <p>
-      <strong>An unbounded objective with no error until it's too late.</strong>
-      If a maximization LP's feasible region is genuinely unbounded in the
-      direction the objective improves (a missing upper-limit constraint,
-      for instance), the "optimal" value is infinite — a modeling bug, not a
-      numerical one, and one that's easy to miss if a constraint that should
-      have capped a variable was accidentally omitted or mis-signed.
-    </p>
+    <strong>A missing limit.</strong> Leave out a cap, or get its sign wrong, and the goal may improve forever. The "best" value is then infinite. That is a mistake in the set-up, not in the arithmetic.
+  </p>
     <p>
-      <strong>Degenerate vertices confusing the interpretation of a solution.</strong>
-      When more constraints than strictly necessary are binding at the same
-      vertex simultaneously (a coincidence of the specific numbers chosen),
-      the Lagrange multipliers on the tied constraints are not uniquely
-      determined, even though the optimal \(x\) itself is well defined — a
-      subtlety that matters when trying to read economic meaning ("how much
-      would loosening this cap help?") off a solver's reported multipliers.
-    </p>
+    <strong>Reading too much into multipliers.</strong> A solver also reports multipliers: how much loosening each limit would help. If more limits than needed meet at the same corner (a "degenerate" corner), those numbers are not unique, even though the best \(x\) is.
+  </p>
     <p>
-      <strong>A near-singular Hessian in a QP causing numerical trouble.</strong>
-      A covariance matrix built from highly correlated or nearly redundant
-      assets can be PSD in theory but numerically very close to singular in
-      practice — small floating-point errors can then produce a solver output
-      that's technically "converged" but numerically unstable, sensitive to
-      tiny input perturbations in a way a well-conditioned problem would not
-      be. Regularizing the covariance matrix (shrinkage, a small ridge term
-      added to the diagonal) is a standard practical fix.
-    </p>
+    <strong>A covariance matrix that is nearly singular.</strong> If assets are almost copies of each other, tiny input changes can swing the weights a lot. The usual fix is to steady the matrix: shrinkage, or adding a small amount to the diagonal.
+  </p>
   </div>
 
   <div class="tl-drill">
@@ -689,13 +504,27 @@
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>An LP is a linear objective over linear constraints; a QP swaps in a quadratic objective.</strong> Markowitz mean-variance, \(\min w^\top\Sigma w\), is exactly a QP.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>An LP's optimum is always at a vertex of the feasible polytope.</strong> A direct consequence of a linear objective having no curvature — the simplex method exploits this by walking vertex to vertex.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>A QP's optimum need not sit at a vertex.</strong> A quadratic objective curves, so its unconstrained minimum can land anywhere in the feasible region — a structurally different search than simplex's vertex-hopping.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Box constraints are exactly why real portfolios need a QP solver, not the closed-form Markowitz formula.</strong> You can't know in advance which constraints will bind, so there's no single fixed matrix to invert.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Interior-point methods are the dominant modern algorithm for large LPs and QPs.</strong> They cut through the interior via a barrier function rather than hopping vertex to vertex, and generally scale better on the largest, sparsest problems.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>An "optimal" solver output can be optimal with respect to the wrong constraints.</strong> A stale or misconfigured position cap doesn't error out — it silently changes what "optimal" means for that solve.</span></div>
-    <div class="tl-takeaway blue"><span class="tl-takeaway-icon">ℹ</span><span><strong>Portfolio construction runs on LP and QP solvers.</strong> Mean-variance is a QP (Wolfe, 1959; Sharpe's 1963 shortcut existed because it was costly to solve); cash-flow matching and CVaR minimisation (Rockafellar &amp; Uryasev, 2000) are LPs.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>An LP has a straight-line goal; a QP has a bowl-shaped one.</strong> Both have straight-line limits. Markowitz, \(\min w^\top\Sigma w\), is a QP.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>An LP's best answer is at a corner.</strong> Simplex walks from corner to better corner.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>A QP's best answer can be anywhere in the region,</strong> so checking corners is not enough.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Caps and no-shorting rules are why real portfolios need a solver.</strong> You can't know in advance which limits will bind.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Interior-point methods cut through the middle.</strong> They generally scale better than simplex on the largest problems.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>"Optimal" can mean optimal for the wrong limits.</strong> A stale cap gives no error message.</span>
+  </div>
+    <div class="tl-takeaway blue">
+    <span class="tl-takeaway-icon">ℹ</span><span><strong>In finance:</strong> mean-variance is a QP (Wolfe, 1959; Sharpe's 1963 shortcut). Cash-flow matching and CVaR minimisation (Rockafellar &amp; Uryasev, 2000) are LPs.</span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 05</span></div>
@@ -703,91 +532,49 @@
   <details class="tl-quiz">
     <summary>Q1. Why is an LP's optimal solution always found at a vertex of the feasible region, never at some interior point?</summary>
     <div class="tl-answer">
-      Because the objective is linear, it has no curvature — moving along
-      any straight line inside the feasible region changes the objective at
-      a constant rate. For any interior (non-vertex) point, you can always
-      walk further in whichever direction improves the objective until you
-      hit the boundary — so an interior point can never be strictly better
-      than every point reachable by continuing that walk. Repeating this
-      argument along the boundary itself eventually reaches a vertex, where
-      no further improving direction remains inside the feasible region. A
-      quadratic objective, by contrast, does curve, so this "always push
-      further" argument breaks down and a QP's optimum can genuinely sit in
-      the interior.
-    </div>
+    The goal changes at a constant rate along any straight line. So from an inside point you can always walk in the improving direction until a wall stops you, then along the wall to a corner. No inside point can beat the best corner. A quadratic goal curves, so the argument fails and a QP's best point can sit inside.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. Why does adding a no-shorting constraint (wᵢ≥0) to the classical Markowitz problem eliminate the closed-form solution?</summary>
     <div class="tl-answer">
-      The closed-form Markowitz solution comes from solving a fixed system
-      of linear equations (the stationarity conditions from the Lagrangian
-      with only equality constraints) by direct matrix inversion — which
-      only works because you know in advance exactly which equations must
-      hold. Adding wᵢ≥0 introduces an inequality constraint whose binding
-      status (does the unconstrained optimum actually want a negative weight
-      here, or not) is not known until after solving the problem — different
-      assets might or might not have their constraint active depending on
-      the specific μ and Σ. Since the correct system of equations to solve
-      depends on which constraints turn out to bind, there's no single fixed
-      matrix to invert in advance; an iterative solver that discovers the
-      active set is required instead.
-    </div>
+    The formula solves a fixed set of equations, which works only when you know which rules hold exactly. With wᵢ≥0 you don't know which assets will end up at zero until you have solved the problem, and that depends on μ and Σ. So there is no single matrix to invert. A solver has to find out which limits bind.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. In the worked 2-variable LP, why are both y≤6 and 3x+2y≤18 binding at the optimal vertex (2,6), while x≤4 is not?</summary>
     <div class="tl-answer">
-      A constraint is binding exactly when it's satisfied with equality at
-      the optimal point. At (2,6): y=6 exactly, so y≤6 is binding; and
-      3(2)+2(6)=18 exactly, so 3x+2y≤18 is binding too — this vertex is
-      precisely where those two constraint boundaries intersect. Meanwhile
-      x=2, which is strictly less than the x≤4 cap, so that constraint has
-      slack and is not binding — by complementary slackness, its multiplier
-      is zero, meaning it contributes nothing to determining the optimal
-      point; Strategy A's operational capacity was simply never the limiting
-      factor in this particular solution.
-    </div>
+    A limit binds when it holds exactly at the best point. At (2,6), y=6 and 3(2)+2(6)=18, so both of those bind; the corner is where the two lines cross. But x=2 is below the cap of 4, so that limit has slack. Its multiplier is zero, and it plays no part in fixing the answer.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. What's the practical difference between simplex and an interior-point method, and why does it matter for a large real-world LP?</summary>
     <div class="tl-answer">
-      Simplex walks from vertex to adjacent vertex along the edges of the
-      feasible polytope, improving the objective at each step, and never
-      examines any point in the polytope's interior. An interior-point
-      method instead moves through the interior of the feasible region,
-      using a barrier function that discourages getting too close to any
-      constraint boundary, and converges to the optimum along a smooth path
-      rather than a sequence of discrete vertex hops. For very large,
-      sparse problems (thousands of variables and constraints, typical of
-      large-scale portfolio or index-replication problems), interior-point
-      methods generally scale better; simplex remains highly competitive and
-      is often preferred when a "warm start" from a nearby previous solution
-      is available, since it can resume close to the new optimal vertex
-      rather than restarting the interior-point search from scratch.
-    </div>
+    Simplex walks along the edges from corner to corner. An interior-point method moves through the middle, kept off the walls by a penalty, and closes in on the best point. With thousands of variables and limits, interior-point methods generally scale better. Simplex is often preferred when a similar problem was just solved, because it can start from that answer.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. A QP solver reports a solution to a nightly portfolio rebalance, and it looks internally consistent (all constraints satisfied, KKT conditions hold). Does that guarantee the portfolio is actually appropriate for that day? Why or why not?</summary>
     <div class="tl-answer">
-      No — it only guarantees the solution is the true optimum <em>with
-      respect to whatever objective and constraints were actually fed into
-      the solver that night</em>. If a position cap, margin limit, or return
-      target was stale, mis-specified, or simply wrong for that day's actual
-      mandate, the solver will still return a mathematically optimal,
-      internally consistent answer — just optimal for the wrong problem. The
-      KKT conditions holding confirm the math was solved correctly; they say
-      nothing about whether the inputs handed to the solver were the correct
-      inputs, which is a separate, non-mathematical check that has to happen
-      before trusting the output.
-    </div>
+    No. It only shows the answer is best <em>for the goal and limits the solver was given that night</em>. If a cap, margin limit or return target was stale or wrong, the solver still returns a consistent answer, to the wrong problem. The KKT conditions check the maths, not the inputs. The inputs need their own check.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>George B. Dantzig, <em>Linear Programming and Extensions</em>, Princeton University Press, 1963 — the foundational text by the inventor of the simplex method, developed originally in 1947 for U.S. Air Force logistics planning.</li>
-    <li>Stephen Boyd &amp; Lieven Vandenberghe, <em>Convex Optimization</em>, Cambridge University Press, 2004 — covers LP and QP as specific, extensively developed special cases of the general convex framework, including interior-point methods.</li>
-    <li>Robert J. Vanderbei, <em>Linear Programming: Foundations and Extensions</em>, 5th ed., Springer, 2020 — a clear, applied treatment of simplex and interior-point methods with worked numerical examples.</li>
-    <li>Bartolomeo Stellato, Goran Banjac, Paul Goulart, Alberto Bemporad &amp; Stephen Boyd, "OSQP: An Operator Splitting Solver for Quadratic Programs," <em>Mathematical Programming Computation</em>, 2020 — the paper behind one of the most widely used open-source QP solvers in modern quantitative finance and robotics.</li>
+    <li>
+    George B. Dantzig, <em>Linear Programming and Extensions</em>, Princeton University Press, 1963: by the inventor of the simplex method, which he developed in 1947 for U.S. Air Force planning.
+  </li>
+    <li>
+    Stephen Boyd &amp; Lieven Vandenberghe, <em>Convex Optimization</em>, Cambridge University Press, 2004: LPs and QPs as special cases of convex problems, plus interior-point methods.
+  </li>
+    <li>
+    Robert J. Vanderbei, <em>Linear Programming: Foundations and Extensions</em>, 5th ed., Springer, 2020: a clear, applied treatment with worked numbers.
+  </li>
+    <li>
+    Bartolomeo Stellato, Goran Banjac, Paul Goulart, Alberto Bemporad &amp; Stephen Boyd, "OSQP: An Operator Splitting Solver for Quadratic Programs," <em>Mathematical Programming Computation</em>, 2020: the paper behind a widely used open-source QP solver.
+  </li>
   </ul>
   </details>
 

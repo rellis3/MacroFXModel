@@ -17,13 +17,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">State Space Extensions 4 of 4</div>
   <h1 class="tl-title">Change-Point Detection</h1>
-  <p class="tl-dek">A narrower question than the full regime models before it: not "which regime, at every point in history," just "has something changed, and roughly when" — answered as new data arrives, not by modeling every regime's dynamics at once.</p>
+  <p class="tl-dek">
+    Has something changed, and roughly when? These tools answer that as new data arrive, without modelling every market regime.
+  </p>
   <div class="tl-meta">
-    <span class="tl-status concept">CONCEPT<!-- DESK:START --> — not built or tested anywhere in this repo<!-- DESK:END --></span>
-    <span>~27 min read</span>
+    <span class="tl-status concept">CONCEPT<!-- DESK:START --> — no desk test of these alarms yet<!-- DESK:END --></span>
+    <span>~20 min read</span>
     <span>Prereqs: Hidden Markov Models &amp; Regime Detection, Regime-Switching State Space Models</span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -38,22 +39,24 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li><strong>CUSUM</strong> (Page, 1954) is a running total: \(S_t = \max(0,\, S_{t-1} + (x_t - \mu_0 - k))\),
-        flagging a change the moment \(S_t\) crosses a threshold \(h\) — one accumulator, one alarm.</li>
-      <li>Two knobs, one tradeoff: the allowance \(k\) (how much deviation is tolerated before it accumulates) and
-        the threshold \(h\) (how much accumulated evidence triggers an alarm). Smaller \(k\)/\(h\) catches smaller,
-        faster shifts but raises false alarms; larger \(k\)/\(h\) is more conservative but slower to react.</li>
-      <li>The worked example's mean shifts at \(t=8\); \(S_t\) doesn't cross \(h=3.5\) until \(t=9\) — a one-step
-        detection delay, not a flaw, the honest cost of the tradeoff above.</li>
-      <li><strong>Bayesian Online Changepoint Detection</strong> (Adams &amp; MacKay, 2007) replaces the single
-        running number with a full posterior over the <em>run length</em> \(r_t\) — how long it's been since the
-        last changepoint — updated at every new observation via a predictive likelihood and a hazard rate \(H\). A
-        constant \(H\) implies an exponential (geometric, in discrete time) prior on the gap between changepoints.</li>
-      <li>Both tools answer a narrower, more operational question than the two lessons before this one: they ask
-        "has a change occurred, and roughly when," typically as a real-time monitor — not "what are all the regimes
-        and their transition probabilities," which is what the Hidden Markov Model and regime-switching state-space
-        lessons build in full.</li>
-      <li><strong>Real-world episode:</strong> February–March 2020. An offline fit puts the break at February 20–24, a cliff on the chart. An online detector tuned to stay quiet through calm 2019 needed several large days to accumulate, and by February 27 the S&amp;P 500 was already more than 10% off its record. Change points are easy in hindsight and late in real time.</li>
+      <li>
+    <strong>CUSUM</strong> (Page, 1954) keeps one running total of surprises, \(S_t\). It never goes below zero, and it raises an alarm when it passes a threshold \(h\).
+  </li>
+      <li>
+    The allowance \(k\) is how much surprise is forgiven each step. The threshold \(h\) is how much must build up. Smaller values react faster but give more false alarms; larger ones are calmer but slower.
+  </li>
+      <li>
+    In the worked example the mean shifts at \(t=8\) and the alarm comes at \(t=9\). That one-step delay is the price of ignoring noise.
+  </li>
+      <li>
+    <strong>Bayesian Online Changepoint Detection</strong> (BOCPD; Adams &amp; MacKay, 2007) gives a probability to every possible answer to "how long since the last change?"
+  </li>
+      <li>
+    Both answer a narrower question than the Hidden Markov Model and regime-switching lessons, which model every regime in full.
+  </li>
+      <li>
+    <strong>Real-world episode:</strong> looking back, the 2020 break sits at February 20–24. A live detector tuned to stay quiet through calm 2019 needed several large days first, and by February 27 the S&amp;P 500 was already more than 10% off its record.
+  </li>
     </ul>
   </div>
 
@@ -117,24 +120,10 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    The two lessons immediately before this one both build a <em>generative</em> model of the entire regime
-    structure. The Hidden Markov Model lesson infers a full transition matrix \(A\) between \(N\) discrete regimes,
-    and produces filtered or smoothed regime probabilities at <em>every</em> point in the series. The
-    regime-switching state-space lesson fuses that same discrete regime with a continuous Kalman state, at the cost
-    of Kim's filter's approximate collapse just to keep the computation tractable. Both are answering "what is the
-    complete regime picture, past and present" — a rich but heavy question.
+    The two lessons before this one build a full picture. The Hidden Markov Model works out the chance of moving between every pair of regimes, and which regime you were in at <em>every</em> point. The regime-switching lesson adds a Kalman filter on top. That is rich, but heavy.
   </p>
   <p>
-    A large share of real monitoring problems never need that much. A trading desk watching a strategy's rolling
-    P&amp;L, a risk system watching a spread's realized volatility, an execution algorithm watching fill quality — all
-    of these usually just need to know: <strong>has something changed recently, and if so, roughly when did it
-    start?</strong> That's a strictly narrower question than "model every regime and every transition probability
-    forever." <strong>Change-point detection</strong> answers exactly that narrower question, typically as a
-    real-time monitoring tool rather than a full generative model of the whole series — and because the question is
-    narrower, the tools that answer it can be far lighter than a full HMM or a Kim's-filter fusion. This lesson
-    covers the two classical answers: <strong>CUSUM</strong>, a decades-old sequential test built for exactly this,
-    and <strong>Bayesian Online Changepoint Detection (BOCPD)</strong>, a more modern, fully probabilistic version of
-    the same idea.
+    Many monitoring jobs need less. Someone watching a strategy's P&amp;L, a spread's volatility or the quality of trade fills mostly wants to know: <strong>has something changed recently, and if so, roughly when?</strong> That is <strong>change-point detection</strong>. Because the question is narrower, the tools are much lighter. This lesson covers two: <strong>CUSUM</strong>, a classic running-total test, and <strong>BOCPD</strong>, a newer version built on probabilities.
   </p>
 
   <div class="tl-box intuition">
@@ -142,16 +131,8 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>A tripwire, not a weather model</h3>
     <p>
-      The Hidden Markov Model lesson's guessing game asks "which of these known regimes am I in, right now, and how
-      confident am I, at every single step of history?" Change-point detection asks something much blunter: "keep a
-      running tally of how surprising the data has looked lately, relative to what I expected before — and tell me
-      the moment that tally gets too large to be a coincidence." CUSUM is the simplest version of that tally: add up
-      how much each new point exceeds what's tolerable, but reset the running total to zero the instant it would go
-      negative, so only a <em>sustained</em> run of surprising values can ever build up enough to trip the alarm. A
-      single outlier can't trigger it; a genuine, sustained shift eventually will. BOCPD keeps the same spirit but
-      replaces the single running number with a full distribution over "how long has it been since the last change,"
-      updated fresh with every new data point — a probabilistic tripwire instead of a hard one.
-    </p>
+    Think of a tripwire. Keep a running tally of how surprising the data have been, and raise an alarm when the tally gets too big. CUSUM is the simplest version. Each step it adds how far the new point is above what is tolerable, and it resets to zero instead of going negative. So one modest odd day fades away, while a <em>lasting</em> shift keeps adding up. BOCPD replaces the single tally with a set of probabilities for how long ago the last change was.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 02</span></div>
@@ -182,75 +163,44 @@
   </div>
   <h3>CUSUM — Page's cumulative sum control chart</h3>
   <p>
-    CUSUM was introduced by E. S. Page in "Continuous Inspection Schemes" (Biometrika, 1954, cited below) as a
-    sequential test for detecting a shift in a process's mean, originally built for industrial quality control — is
-    the machine still producing parts at the target mean, or has something drifted? Let \(x_t\) be the observed
-    value at time \(t\), and \(\mu_0\) the in-control (pre-shift) mean the process is expected to sit at. Page's
-    one-sided upper CUSUM statistic is:
+    E. S. Page introduced CUSUM in "Continuous Inspection Schemes" (Biometrika, 1954) for factories: is the machine still making parts at the target size, or has it drifted? The build-up above gives the whole rule. \(x_t\) is the value at time \(t\), and \(\mu_0\) is the normal mean before any change. \(S_t\) is the running total, starting from \(S_0 = 0\). This version watches for a rise in the mean.
   </p>
-  <div class="tl-math">\[
-    S_t = \max\bigl(0,\; S_{t-1} + (x_t - \mu_0 - k)\bigr), \qquad S_0 = 0
-  \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>S_t</code><span>the running accumulated statistic at time t — never allowed to go below zero</span></div>
-    <div class="tl-eq-chip c2"><code>x_t</code><span>the observed value at time t</span></div>
-    <div class="tl-eq-chip c3"><code>μ_0</code><span>the in-control (pre-shift) mean — the baseline the process is expected to sit at</span></div>
-    <div class="tl-eq-chip c4"><code>k</code><span>the allowance (slack) — how much of each deviation from μ_0 is forgiven before it starts accumulating</span></div>
-  </div>
+
   <p>
-    A detected change is flagged the first time \(S_t\) exceeds a decision threshold \(h\). The formula's three
-    moving pieces, read as one mechanism:
+    The two settings, \(k\) and \(h\), pull against each other:
   </p>
-  <div class="tl-formula-parts">
-    <div class="tl-fp blue"><div class="tl-fp-term">x_t − μ_0 − k</div><div class="tl-fp-name">This step's evidence</div><div class="tl-fp-desc">How far above the allowance the newest point sits — negative for a typical in-control point, positive once the mean has genuinely moved up</div></div>
-    <div class="tl-fp amber"><div class="tl-fp-term">S_{t-1} + (…)</div><div class="tl-fp-name">Accumulate it</div><div class="tl-fp-desc">Add this step's evidence onto everything accumulated so far — sustained small deviations build up even if no single point is extreme</div></div>
-    <div class="tl-fp purple"><div class="tl-fp-term">max(0, ·)</div><div class="tl-fp-name">The floor</div><div class="tl-fp-desc">Reset to zero whenever the running total would go negative — an ordinary in-control run can never carry a "credit" toward a false alarm</div></div>
-  </div>
-  <p>
-    The two tunable parameters trade off directly against each other, and neither can be shrunk toward zero for
-    free:
-  </p>
+
   <div class="tl-compare">
     <div class="tl-compare-card blue">
       <h4>Small k, small h</h4>
       <p>
-        Less allowance is forgiven per step and less evidence is needed to trip the alarm, so genuine shifts —
-        especially small ones — are caught faster. The cost: ordinary noise accumulates more easily too, so false
-        alarms happen more often. This setting is "twitchy."
-      </p>
+    Less is forgiven and less evidence is needed, so real shifts, especially small ones, are caught faster. The cost: noise builds up more easily too, so there are more false alarms.
+  </p>
     </div>
     <div class="tl-compare-card amber">
       <h4>Large k, large h</h4>
       <p>
-        More deviation is tolerated per step and more accumulated evidence is required before flagging, so false
-        alarms on ordinary noise are rare. The cost: a genuine shift takes longer to accumulate enough evidence to
-        cross the threshold — real changes are detected later. This setting is "conservative."
-      </p>
+    More is forgiven and more evidence is needed, so false alarms are rare. The cost: a real shift takes longer to build up and is caught later.
+  </p>
     </div>
   </div>
   <p>
-    There is no parameter-free way out of this: every choice of \(k\) and \(h\) sits somewhere on the same
-    false-alarm-rate-versus-detection-delay curve, and picking a point on it is a genuine, unavoidable decision, not
-    a bug to engineer away.
+    No setting avoids this trade. You have to choose how many false alarms you will accept for how much delay.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Picture a jar you drop a coin into every time something seems a little off, but you empty the jar back to zero the moment things look fine again. One weird day never fills the jar — it gets emptied right back out. Only a genuine run of "off" days keeps piling coins in without a reset, and you sound the alarm once the jar gets heavy enough. A stingier jar (small k, small h) sounds the alarm sooner but also empties less easily on noise; a more forgiving jar (large k, large h) is calmer but slower to notice a real problem.</p>
+    <p>
+    Drop a coin in a jar each time something seems a little off, and take coins out when things look fine. One odd day never fills the jar. A run of odd days keeps adding coins, and you sound the alarm when the jar gets heavy.
+  </p>
   </div>
 
   <h3>Bayesian Online Changepoint Detection (BOCPD)</h3>
   <p>
-    Adams &amp; MacKay, "Bayesian Online Changepoint Detection" (arXiv:0710.3742, 2007, cited below), reframes the
-    same underlying question in fully Bayesian terms. Instead of one running number, BOCPD maintains a probability
-    distribution over the <strong>run length</strong> \(r_t\) — how many steps it has been since the last
-    changepoint — and updates that entire distribution online, one new observation at a time. Where CUSUM asks "has
-    the accumulated evidence crossed a line," BOCPD asks "given everything seen so far, what is the full posterior
-    probability that the last change happened exactly \(r\) steps ago, for every possible \(r\)?"
+    BOCPD, from Adams &amp; MacKay (arXiv:0710.3742, 2007), asks the question with probabilities. The <strong>run length</strong> \(r_t\) is how many steps it has been since the last change. BOCPD holds a probability for every possible run length: maybe the change was 1 step ago, maybe 5, maybe 20. It updates all of them with each new observation.
   </p>
   <p>
-    The update at each new observation \(x_t\) combines two ingredients: how well the new point fits what's been
-    seen since each hypothesized run began, and a prior belief about how often changes happen at all:
+    Each update combines two things: how well the new point \(x_t\) fits the data since each possible change, and how often changes are expected at all. In symbols:
   </p>
   <div class="tl-math">\[
     P(r_t,\, x_{1:t}) = \sum_{r_{t-1}} P(r_t \mid r_{t-1})\; P\bigl(x_t \mid r_{t-1},\, x_t^{(r)}\bigr)\; P(r_{t-1},\, x_{1:t-1})
@@ -261,8 +211,7 @@
     <div class="tl-eq-chip c3"><code>P(r_t | r_{t-1})</code><span>the hazard-based transition: does the run continue (r_t = r_{t-1}+1) or does a changepoint reset it (r_t = 0)?</span></div>
   </div>
   <p>
-    The hazard rate \(H\) sets exactly that transition — the prior probability, at any given step, that a
-    changepoint occurs right now:
+    The second ingredient is the hazard rate \(H\): the chance, set in advance, that a change happens at any given step. With probability \(H\) the run length drops to 0. Otherwise it grows by 1:
   </p>
   <div class="tl-math">\[
     P(r_t = 0 \mid r_{t-1}) = H, \qquad\qquad P(r_t = r_{t-1}+1 \mid r_{t-1}) = 1 - H
@@ -271,34 +220,12 @@
     <div class="tl-eq-chip c4"><code>H</code><span>the hazard rate — the constant, memoryless prior probability of a changepoint occurring at any single step, independent of how long the current run has already lasted</span></div>
   </div>
   <p>
-    Because \(H\) is held constant — the odds of a change happening right now don't depend on how long it's been
-    since the last one — this hazard function implies an <strong>exponential prior on the time between
-    changepoints</strong> (its exact discrete-time analogue is the geometric distribution, \(P(\text{gap}=g) =
-    H(1-H)^{g-1}\)): the same memorylessness property that gives a constant-rate Poisson process exponentially
-    distributed waiting times. That's a clean, citable modeling fact, and it's also a real assumption — it says
-    changepoints are no more or less likely just because it's "been a while," which may or may not match how change
-    actually arrives in the series being monitored.
+    Because \(H\) is constant, a change is just as likely tomorrow whether the calm has lasted 3 days or 300. Like a coin, it has no memory. The gaps between changes then follow an <strong>exponential distribution</strong>, or strictly, in discrete steps, the geometric one, \(P(\text{gap}=g) = H(1-H)^{g-1}\). That is an assumption, and real changes may not behave that way.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>A constant hazard rate is like a coin that has no memory of its past flips: even if it's landed heads ten times in a row, the next flip is still exactly a 50/50 shot, not "due" for tails. Applied here, it means BOCPD assumes a change is exactly as likely to happen tomorrow whether the current calm stretch has lasted 3 days or 300 — no sense of "it's been quiet for a while, so a change feels overdue." That's a clean assumption to work with, but it's worth noticing it's an assumption, not a fact about how change actually behaves in the real world.</p>
-  </div>
 
   <p>
-    Normalizing the joint distribution above by the evidence \(P(x_{1:t})\) yields the actual object BOCPD reports:
-    \(P(r_t \mid x_{1:t})\), the full posterior distribution over "how long since the last change," updated fresh
-    after every single observation. This is the central contrast with CUSUM worth holding onto: <strong>CUSUM is a
-    simple threshold test on one accumulated number</strong> — it either has or hasn't crossed \(h\). <strong>BOCPD
-    produces a complete, principled posterior</strong> over exactly when the last change most likely happened,
-    including its own uncertainty about that estimate — richer, but requiring a model of what "normal" data looks
-    like within a run (the predictive term above), not just a mean and an allowance.
+    Scale these numbers so they add up to 1, and you get what BOCPD reports: \(P(r_t \mid x_{1:t})\), the chance of each run length given all the data so far. That is the main contrast. <strong>CUSUM is one number against one threshold.</strong> It has crossed, or it has not. <strong>BOCPD gives a full spread of probabilities</strong> for when the last change happened, so it also shows how unsure it is. In return it needs a model of what normal data look like within a run.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Instead of one tripwire that's either sprung or not, imagine keeping a running list of hunches: "maybe the change happened 1 step ago... maybe 5 steps ago... maybe 20 steps ago," each hunch with its own probability attached, and updating every single hunch's odds the instant a new data point arrives. That whole live-updating list of hunches is the run-length posterior — it never has to commit to one hard answer, it just keeps track of how plausible each possible answer currently is.</p>
-  </div>
 
   <div class="tl-symbols">
     <table>
@@ -370,11 +297,8 @@
       <span><i style="background:var(--amber)"></i>threshold h</span>
     </div>
     <div class="tl-chart-caption">
-      The mean genuinely shifts at \(t=8\) (dashed red line, both panels). \(S_t\) stays pinned at 0 through
-      \(t=7\) because every pre-shift deviation is fully absorbed by the allowance \(k=1.0\) and floored back to
-      zero. From \(t=8\) it climbs every step, crossing the threshold \(h=3.5\) at \(t=9\) — one step after the
-      true change, the concrete detection delay this pair of \((k,h)\) buys.
-    </div>
+    The mean shifts at \(t=8\) (dashed red line). \(S_t\) stays at 0 through \(t=7\) because the allowance \(k=1.0\) absorbs every ordinary point. From \(t=8\) it climbs, and it crosses the threshold \(h=3.5\) at \(t=9\), one step after the true change.
+  </div>
   </div>
 
   <div class="tl-box example">
@@ -382,9 +306,8 @@
     <div class="tl-box-label">Worked example</div>
     <h3>Walking S_t step by step through the shift at t = 8</h3>
     <p>
-      Take \(\mu_0 = 0\), allowance \(k = 1.0\), threshold \(h = 3.5\), and the twelve observations plotted above —
-      hovering near 0 for the first seven steps, then jumping to hover near 3.1 from \(t=8\) onward:
-    </p>
+    Take \(\mu_0 = 0\), \(k = 1.0\), \(h = 3.5\) and the twelve values plotted above. They hover near 0 for seven steps, then near 3.1 from \(t=8\) on:
+  </p>
     <div class="tl-math">\[
       \begin{array}{c|cccccccccccc}
       t          & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 & 11 & 12 \\ \hline
@@ -394,14 +317,8 @@
       \end{array}
     \]</div>
     <p>
-      Through \(t=7\), every observation sits below the allowance-adjusted line (\(x_t - \mu_0 - k\) is negative
-      every time), so \(S_t\) floors back to zero at each step — this is CUSUM correctly ignoring ordinary
-      pre-shift noise, exactly as designed. At \(t=8\) the mean has genuinely moved: \(x_8-\mu_0-k=2.2\) is
-      positive, and \(S_8=\max(0,0+2.2)=2.2\) starts accumulating. It keeps growing every step after — \(S_9 =
-      2.2+1.8=4.0\), the first value to exceed \(h=3.5\) — so the change is flagged at \(t=9\), one step after the
-      true changepoint at \(t=8\). That one-step lag is not a bug in the arithmetic; it is the honest detection
-      delay this specific \((k,h)\) pair buys in exchange for not tripping on the pre-shift noise.
-    </p>
+    Through \(t=7\) every value of \(x_t - \mu_0 - k\) is negative, so \(S_t\) resets to zero each time. At \(t=8\) the mean has moved: \(x_8-\mu_0-k=2.2\), so \(S_8=\max(0,0+2.2)=2.2\). That is not enough. At \(t=9\), \(S_9 = 2.2+1.8=4.0\), which is above \(h=3.5\), so the alarm sounds. The change came at \(t=8\) and was flagged at \(t=9\). That delay is what these settings cost in return for staying quiet on the first seven points.
+  </p>
   </div>
 
   <div class="tl-fade">
@@ -426,14 +343,11 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>Recompute one CUSUM step, live — change any input below</h3>
     <p>
-      Starts on the worked example's \(t=9\) step exactly: the running statistic going into it,
-      \(S_{t-1}=2.2\), and the observation that pushes it past the threshold, \(x_t=2.8\). Edit any field
-      and the allowance-adjusted deviation, the new \(S_t\), and whether it flags a change all recalculate
-      instantly from the one-step CUSUM update.
-    </p>
+    Starts on the \(t=9\) step: \(S_{t-1}=2.2\) and \(x_t=2.8\). Change any field to see the new \(S_t\) and whether it raises an alarm.
+  </p>
     <div class="tl-predict" data-answer="3.5" data-tol="0.05" data-unit="">
       <div class="tl-predict-q"><strong>Predict first.</strong> With the allowance at \(k = 1.0\), this step gives \(S_t = 4.0\) and flags a change. Keep everything else the same but raise the allowance to \(k = 1.5\). What is the new \(S_t\), and does it still flag? Lock in a guess, then type 1.5 into the allowance field below to check it.</div>
-      <div class="tl-predict-reveal"><p><strong>3.5, and no flag.</strong> The deviation is \(2.8 - 0 - 1.5 = 1.3\), so \(S_t = \max(0,\, 2.2 + 1.3) = 3.5\). That lands exactly on \(h = 3.5\), and the rule needs \(S_t\) to <em>exceed</em> \(h\), so the alarm stays quiet this step. Half a unit more allowance bought you one more step of delay. Now set \(k = 0.5\) and see how much earlier the tally would have crossed.</p></div>
+      <div class="tl-predict-reveal"><p><strong>3.5, and no flag.</strong> The deviation is \(2.8 - 0 - 1.5 = 1.3\), so \(S_t = \max(0,\, 2.2 + 1.3) = 3.5\). That lands exactly on \(h = 3.5\), and the rule needs \(S_t\) to <em>exceed</em> \(h\), so the alarm stays quiet this step. Half a unit more allowance bought you one more step of delay. Now set \(k = 0.5\): this step gives 4.5, further over the line. A smaller allowance lets the tally climb faster, but it also lets more ordinary noise add up.</p></div>
     </div>
     <div class="tl-controls">
       <div class="tl-control">
@@ -472,19 +386,8 @@
     <div class="tl-box-label">A named scenario</div>
     <h3>A monitor flagging a strategy's rolling P&amp;L statistics</h3>
     <p>
-      Consider a monitoring system tracking a running strategy's daily P&amp;L, watching for a shift in its rolling
-      mean relative to its historical baseline — the kind of tripwire that sits quietly in the background rather
-      than a full regime model rerun every morning. A CUSUM on daily P&amp;L (or on a normalized version of it, e.g.
-      P&amp;L divided by a rolling volatility estimate) would accumulate evidence of a sustained shift and raise a flag
-      once \(S_t\) crosses \(h\) — cheap to compute, easy to explain to a risk committee, and immune to single bad
-      (or good) days by construction. What it would <em>not</em> do on its own is tell anyone <em>why</em> the shift
-      happened: whether the market's genuine regime changed underneath the strategy (in which case the Hidden Markov
-      Model or regime-switching lessons' machinery is the right next step to characterize the new regime) or the
-      flag is a false alarm from an unlucky run of correlated days (in which case a wider \(h\) or a BOCPD posterior
-      that stays diffuse across several plausible run lengths would have said so). This is presented purely as an
-      illustration of what the tool is <em>for</em> — it is explicitly not a claim that this monitor has been built,
-      backtested, or shown to add value over simply eyeballing a rolling P&amp;L chart<!-- DESK:START --> in this repo<!-- DESK:END -->.
-    </p>
+    Suppose a system watches a strategy's daily P&amp;L for a shift in its average. A CUSUM on the P&amp;L, perhaps divided by recent volatility, adds up evidence of a lasting shift and raises a flag when \(S_t\) passes \(h\). It is cheap and easy to explain to a risk committee. It would <em>not</em> say <em>why</em>. The market's regime may have changed, in which case the Hidden Markov Model or regime-switching tools can describe the new one. Or it may be a false alarm from an unlucky run of linked days. This only shows what the tool is <em>for</em>. It is not a claim that such a monitor has been built, tested, or shown to beat simply looking at a P&amp;L chart<!-- DESK:START --> in this repo<!-- DESK:END -->.
+  </p>
   </div>
 
   <!-- WB:change_point_detection:START -->
@@ -500,32 +403,17 @@
     <div class="tl-story-label">It actually happened</div>
     <h3>The clearest change point in modern markets, and when a detector could have seen it</h3>
     <p>
-      On <strong>February 19, 2020</strong> the S&amp;P 500 closed at a record high, and the VIX sat in the
-      low teens. Over the following weekend the coronavirus outbreak in northern Italy made it clear the virus
-      had spread well beyond China. Markets fell hard from Monday, February 24. By February 27 the S&amp;P 500
-      was more than 10% below its record, the fastest correction from an all-time high on record, in six trading
-      days. On March 16 it fell about 12% in a single session and the VIX closed above 82, a record. By March 23
-      the index was roughly a third below its February high.
-    </p>
+    On <strong>February 19, 2020</strong> the S&amp;P 500 closed at a record high, with the VIX (expected volatility) in the low teens. Over the following weekend an outbreak in northern Italy made it clear the coronavirus had spread well beyond China. Markets fell hard from Monday, February 24. By February 27 the S&amp;P 500 was more than 10% below its record, the fastest correction from an all-time high on record, in six trading days. On March 16 it fell about 12% in one session and the VIX closed above 82, a record. By March 23 the index was roughly a third below its February high.
+  </p>
     <p>
-      Run any offline method (one that sees the whole year at once) over 2020's daily returns, and it puts a
-      break in volatility, and in the mean, right around February 20–24. On a chart it looks like a cliff. That is
-      the trap. An offline segmentation uses data from <em>after</em> the break to decide where the break was.
-    </p>
+    An <strong>offline</strong> method sees the whole year at once. Run one on 2020's daily returns and it puts a break, in both volatility and the mean, right around February 20–24. On a chart it looks like a cliff. That is the trap: the method used data from <em>after</em> the break to decide where the break was.
+  </p>
     <p>
-      An online detector, the kind this lesson builds, has to decide on each day using only what has arrived so
-      far. A CUSUM tuned with \(k\) and \(h\) wide enough to stay quiet through calm 2019, when the market had
-      plenty of single bad days that led nowhere, cannot cross \(h\) on the first big down day. It needs several
-      large deviations to accumulate. By the time those had arrived, the index was already in a correction. A
-      BOCPD with a small hazard rate \(H\), the natural choice after a calm year, faces the same thing: its
-      run-length posterior moves toward \(r_t=0\) only as the evidence piles up.
-    </p>
+    An <strong>online</strong> detector must decide each day using only what has arrived so far. Suppose a CUSUM has \(k\) and \(h\) wide enough to stay quiet through calm 2019, when single bad days led nowhere. It cannot sound on the first big down day. It needs several, and by then the index was already in a correction. A BOCPD with a small hazard rate \(H\), the natural choice after a calm year, has the same problem.
+  </p>
     <p style="margin-bottom:0">
-      The second change point teaches the same lesson in reverse. The Fed cut rates to near zero on March 15 and
-      announced open-ended asset purchases on March 23, the day of the low, and the S&amp;P 500 was back at a
-      record by <strong>August 18, 2020</strong>. A detector that had finally flagged the crash regime then needed
-      weeks of calmer data before it could flag the recovery.
-    </p>
+    The recovery was just as hard to catch. The Fed cut rates to near zero on March 15 and announced open-ended asset purchases on March 23, the day of the low. The S&amp;P 500 was back at a record by <strong>August 18, 2020</strong>. A detector that had finally flagged the crash then needed weeks of calmer data before it could flag the recovery.
+  </p>
   </div>
 
   <div class="tl-chain">
@@ -540,23 +428,19 @@
     <div class="tl-chain-link end"><b>Outcome</b>The alarm confirms what the P&amp;L already shows; the hindsight chart makes the break look tradeable</div>
   </div>
   <p>
-    The link marked ★ is this lesson's concept: the detection delay from the worked example, at market scale. A
-    one-step lag at \(t=9\) for a shift at \(t=8\) becomes several sessions and a double-digit drawdown when
-    each step is a trading day.
+    The link marked ★ is this lesson's concept at market scale. In the worked example the delay was one step. Here it is several trading days and a fall of more than 10%.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>A smoke alarm that goes off every time you make toast is useless, so you set it to wait for real smoke. Then when there is a real fire, it waits too, until there's enough smoke. Afterwards, looking at the burnt kitchen, anyone can point to exactly when the fire started. The alarm couldn't.</p>
+    <p>
+    A smoke alarm that goes off every time you make toast is useless, so you set it to wait for real smoke. When there is a real fire, it waits too. Afterwards anyone can look at the burnt kitchen and say when the fire started. The alarm could not.
+  </p>
   </div>
 
   <h3>Where the textbook version breaks</h3>
   <p>
-    The textbook detector assumes a clean shift in one parameter (here, the mean) with independent noise before
-    and after, and judges itself by average detection delay. March 2020 shifted the mean and the variance at once,
-    with clustered, correlated days, so a mean-shift CUSUM calibrated on a calm year was watching the wrong
-    statistic with the wrong noise level. And the constant-hazard prior in BOCPD says nothing about the fact that
-    the change, once it came, was violent: the costliest part of the move came inside the detection delay.
+    The textbook detector assumes a clean shift in one thing (here, the mean), with independent noise before and after. In March 2020 the mean and the volatility shifted together, and wild days came in clusters. A CUSUM set up for the mean in a calm year was using the wrong noise level. And average delay is the wrong score when the costliest part of the move comes inside the delay.
   </p>
 
   <!-- DESK:START -->
@@ -572,30 +456,13 @@
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-    CUSUM's roots are in industrial statistical process control — is a production line still centered on target —
-    and that same "is this process still behaving" framing carries over cleanly to monitoring a live trading system:
-    a strategy's realized Sharpe, a hedge ratio's residuals, a spread's realized volatility, or fill-quality metrics
-    on an execution algorithm are all series a CUSUM-style tripwire can watch cheaply and continuously, without
-    needing a full model of every possible regime. Because it's just a running sum and a comparison against a fixed
-    threshold, it costs almost nothing to compute per step and is trivial to explain to a non-technical stakeholder:
-    "the accumulated evidence crossed the line."
+    CUSUM began in factories, and the question carries over to trading systems: is this still behaving as it did? It can watch a strategy's results, a hedge's leftover errors, a spread's volatility or fill quality. It is one sum and one comparison per step, and easy to explain: "the evidence crossed the line."
   </p>
   <p>
-    BOCPD is reached for when the single threshold-crossing answer isn't enough — when what's actually wanted is a
-    calibrated sense of <em>how confident</em> the system is that a change happened and roughly when, especially
-    when that posterior needs to feed into a downstream decision (e.g. how much to discount older data when
-    re-estimating a model's parameters, weighting recent observations more heavily the more likely a recent
-    changepoint looks). Because it maintains a full distribution rather than one number, it naturally handles the
-    case where the evidence is genuinely ambiguous — the posterior simply stays spread across several plausible run
-    lengths instead of being forced into a hard yes/no call the way a CUSUM threshold is.
+    BOCPD is used when a yes or no is not enough and you want to know <em>how confident</em> to be. That can feed another decision, such as how much weight to give older data when re-estimating a model. If the evidence is unclear, its probabilities stay spread out instead of forcing a call.
   </p>
   <p>
-    Both tools deliberately stop short of the two lessons before this one. Neither CUSUM nor BOCPD tries to say
-    "and here is the full model of every regime the process can be in, with a transition matrix between all of
-    them" — that richer question is exactly what the Hidden Markov Model and regime-switching state-space lessons
-    take on, at real added cost (parameter count, computational tractability, or both). Change-point detection is
-    the right tool when the actual question is narrower and more operational: not "characterize the whole regime
-    structure," just "tell me if and roughly when things changed."
+    Neither tool describes the regimes themselves. For that you need the Hidden Markov Model or regime-switching lessons, at a higher cost.
   </p>
 
   <div class="tl-box pitfall">
@@ -603,41 +470,17 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where change-point detection gets over-trusted</h3>
     <p>
-      <strong>Ignoring the false-alarm/detection-delay tradeoff.</strong> There is no parameter-free choice of
-      \(k\) and \(h\) (or, for BOCPD, the hazard rate \(H\)) — tightening either to catch smaller or faster shifts
-      mechanically raises the false-alarm rate on ordinary noise, and loosening either to cut false alarms
-      mechanically slows real detections. The worked example's one-step lag between the true changepoint (\(t=8\))
-      and the flagged step (\(t=9\)) is that tradeoff made concrete, not an implementation flaw to be tuned away for
-      free.
-    </p>
+    <strong>Expecting no trade-off.</strong> Set \(k\) and \(h\) lower (or BOCPD's \(H\) higher) to catch changes sooner and you get more false alarms. Go the other way and you catch real changes later.
+  </p>
     <p>
-      <strong>Treating a detected changepoint as certain.</strong> A CUSUM crossing \(h\) is a threshold event, not
-      a probability — it says the accumulated evidence exceeded a chosen bar, not "there is a 99% chance a change
-      occurred here." BOCPD is more honest about this by construction, since it reports a full posterior rather than
-      a binary flag, but that posterior is still a model output conditioned on the assumed hazard rate and predictive
-      model — both of which can be wrong. Especially for BOCPD, read the run-length posterior as a probabilistic
-      call the underlying model is making, not a fact about the world.
-    </p>
+    <strong>Treating an alarm as certain.</strong> A CUSUM alarm means the evidence passed a bar you chose. It does not mean "there is a 99% chance a change occurred here". BOCPD does give probabilities, but they depend on its assumed hazard rate and its model of normal data, and either can be wrong.
+  </p>
     <p>
-      <strong>A constant hazard rate is an assumption, not a law.</strong> BOCPD's constant \(H\) implies an
-      exponential prior on the gap between changepoints — memoryless, meaning a change is exactly as likely on any
-      given step regardless of how long the current run has lasted. If changes in the actual series being monitored
-      tend to cluster, or become more likely the longer a stable period has run, a constant-hazard BOCPD is quietly
-      mis-specified in a way that will bias its run-length posterior.
-    </p>
+    <strong>Forgetting that the constant hazard rate is an assumption.</strong> Real changes may cluster, or become more likely the longer a calm lasts. Then a constant \(H\) skews BOCPD's probabilities.
+  </p>
     <p>
-      <strong>Confusing "detects a change" with "explains a change."</strong> Neither tool says anything about
-      <em>why</em> a shift happened, or what the new regime actually looks like going forward — that's exactly the
-      gap the Hidden Markov Model and regime-switching state-space lessons' fuller machinery is built to fill, once
-      a change-point monitor has flagged that it's worth looking.
-    </p>
-  </div>
-
-  <div class="tl-solid amber">
-    <strong>Worth remembering:</strong> CUSUM and BOCPD trade the Hidden Markov Model and regime-switching
-    lessons' full generative regime picture for a much lighter, narrower, real-time question. That's a genuine
-    strength for live monitoring, not a lesser version of the same thing — but it means neither tool ever tells you
-    what the new regime actually is, only that something changed and roughly when.
+    <strong>Confusing "detects a change" with "explains a change".</strong> Neither tool says <em>why</em> things shifted or what the new regime looks like.
+  </p>
   </div>
 
   <div class="tl-drill" data-date="2020-02-24">
@@ -656,14 +499,28 @@
   <div class="tl-section-mark"><span>Section 05</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>CUSUM (Page, 1954) is one running accumulator and one threshold.</strong> \(S_t = \max(0, S_{t-1} + (x_t - \mu_0 - k))\), flagging a change the moment \(S_t\) exceeds \(h\).</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>k and h trade off directly</strong> — smaller values catch smaller/faster shifts at the cost of more false alarms; larger values are more conservative but slower to detect a real change. There is no free lunch on this curve.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>BOCPD (Adams &amp; MacKay, 2007) replaces the single number with a full posterior</strong> over the run length \(r_t\), updated online via a predictive likelihood and a hazard rate \(H\) — a constant \(H\) implies an exponential (geometric) prior on the gap between changepoints.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The central contrast of this lesson:</strong> change-point detection asks a narrower, operational question — has a change occurred, and roughly when — as opposed to the Hidden Markov Model and regime-switching state-space lessons' fuller job of modeling every regime and every transition probability throughout history.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>A detected changepoint is a model output, not a certainty.</strong> CUSUM's threshold crossing is a binary call at a chosen bar; BOCPD's posterior is only as honest as its assumed hazard rate and predictive model — both should be treated as probabilistic, especially BOCPD's run-length estimate.</span></div>
-    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>Hindsight finds the break; real time finds it late (2020).</strong> An offline fit places the COVID break at February 20–24. An online detector quiet enough for 2019 needed several big days first, and the S&amp;P 500 fell more than 10% in six sessions.<!-- DESK:START --> Whether an alarm leaves time to act is untested here.<!-- DESK:END --></span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>CUSUM is one running total and one threshold.</strong> \(S_t = \max(0, S_{t-1} + (x_t - \mu_0 - k))\), with an alarm when \(S_t\) exceeds \(h\).</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>\(k\) and \(h\) trade speed against false alarms.</strong> Smaller values are faster but noisier; larger values are calmer but later.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>BOCPD gives probabilities, not one number.</strong> It tracks every possible time since the last change, using a hazard rate \(H\).</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Change-point detection asks a narrow question.</strong> Has something changed, and roughly when? Regime models describe every regime in full.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>An alarm is a model's output, not a certainty.</strong> It depends on the threshold, hazard rate and model you chose.</span>
+  </div>
+    <div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>Hindsight finds the break; real time finds it late (2020).</strong> A detector quiet enough for 2019 needed several big days first, and the S&amp;P 500 fell more than 10% in six sessions.<!-- DESK:START --> Whether an alarm leaves time to act is untested here.<!-- DESK:END --></span>
+  </div>
     <!-- DESK:START -->
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Concept lesson only.</strong> Nothing here — CUSUM, BOCPD, or the P&amp;L-monitor scenario — is built, tested, or validated anywhere in this repo. Explaining the mechanism is not a claim that either tool has been shown to add value here.</span></div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>This lesson explains how the tools work.</strong> It has no evidence that either one adds value in trading.</span>
+  </div>
     <!-- DESK:END -->
   </div>
 
@@ -672,72 +529,55 @@
   <details class="tl-quiz">
     <summary>Q1. Write Page's CUSUM formula from memory and name both of its tunable parameters.</summary>
     <div class="tl-answer">
-      \(S_t = \max(0, S_{t-1} + (x_t - \mu_0 - k))\), flagging a change once \(S_t\) exceeds a threshold \(h\). The
-      two tunable parameters are the allowance \(k\) (how much deviation from \(\mu_0\) is tolerated before it
-      starts accumulating) and the threshold \(h\) (how much accumulated evidence triggers the alarm).
-    </div>
+    \(S_t = \max(0, S_{t-1} + (x_t - \mu_0 - k))\), with an alarm when \(S_t\) exceeds \(h\). The two settings are the allowance \(k\), which is how much deviation from \(\mu_0\) is forgiven each step, and the threshold \(h\), which is how much evidence must build up.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. In the worked example, why does S_t stay at exactly zero for every step from t=1 through t=7?</summary>
     <div class="tl-answer">
-      Because every one of those observations, once the allowance \(k=1.0\) is subtracted, produces a negative
-      value (\(x_t - \mu_0 - k < 0\) for all of them) — adding a negative number to \(S_{t-1}=0\) would take the
-      running total below zero, and the \(\max(0, \cdot)\) floor resets it back to exactly zero at every one of
-      those steps. This is CUSUM correctly absorbing ordinary in-control noise without ever starting to accumulate.
-    </div>
+    Every one of those values is negative once \(k=1.0\) is subtracted. Adding a negative number to zero would take the total below zero, so the \(\max(0, \cdot)\) resets it to zero each time. CUSUM is ignoring ordinary noise, as it should.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. Why does the worked example's flag come at t=9 rather than exactly at t=8, the true changepoint?</summary>
     <div class="tl-answer">
-      The mean genuinely shifts at \(t=8\), and \(S_8\) does start accumulating that step (\(S_8=2.2\)), but that
-      single step's evidence isn't yet enough to cross \(h=3.5\) on its own. Only after a second post-shift
-      observation adds more evidence does the running total (\(S_9=4.0\)) exceed the threshold. This one-step gap
-      is the concrete detection delay bought by choosing this particular \((k,h)\) pair, not an error.
-    </div>
+    At \(t=8\) the total starts to build, but \(S_8=2.2\) is below \(h=3.5\). The second shifted point takes it to \(S_9=4.0\), which is above. The one-step delay is the cost of these settings, not an error.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. What does BOCPD's run length r_t represent, and how does its output differ fundamentally from CUSUM's?</summary>
     <div class="tl-answer">
-      \(r_t\) is how many steps have elapsed since the most recent changepoint. BOCPD's output is a full posterior
-      probability distribution \(P(r_t \mid x_{1:t})\) over every possible value of \(r_t\), updated after each new
-      observation — a genuine probability distribution over "when did the last change happen." CUSUM, in contrast,
-      is a single accumulated number compared against one fixed threshold: a binary crossed/not-crossed test, not a
-      distribution.
-    </div>
+    \(r_t\) is how many steps it has been since the last change. BOCPD gives a probability for every possible \(r_t\), written \(P(r_t \mid x_{1:t})\), and updates it with each observation. CUSUM is one number that has or has not crossed a line.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. Why does a constant hazard rate H imply an exponential prior on the time between changepoints?</summary>
     <div class="tl-answer">
-      A constant \(H\) means the probability of a changepoint occurring at any given step doesn't depend on how long
-      the current run has already lasted — the process is memoryless. That exact memorylessness property is what
-      characterizes the exponential distribution in continuous time (and its discrete-time analogue, the geometric
-      distribution): the same reasoning that gives a constant-rate Poisson process exponentially distributed
-      waiting times between events.
-    </div>
+    A constant \(H\) means the chance of a change does not depend on how long the current run has lasted: the process has no memory. Waiting times with no memory follow the exponential distribution, or the geometric distribution when time moves in steps.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q6. How does this lesson's scope differ from the Hidden Markov Model and regime-switching state-space lessons, in one sentence?</summary>
     <div class="tl-answer">
-      Those two lessons build a full generative model of every regime and every transition probability between all
-      of them, producing filtered or smoothed regime probabilities throughout the entire history; change-point
-      detection asks the narrower, more operational question of whether a change has occurred and roughly when,
-      typically as a real-time monitoring tool rather than a complete model of the whole series.
-    </div>
+    Those two lessons model every regime and the chance of moving between them, across the whole history; this one only asks whether a change has happened and roughly when, usually in real time.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>E. S. Page, <em>"Continuous Inspection Schemes,"</em> Biometrika, Vol. 41, No. 1/2, 1954 — the original paper
-      introducing the CUSUM control chart covered in this lesson.</li>
-    <li>Ryan Prescott Adams &amp; David J. C. MacKay, <em>"Bayesian Online Changepoint Detection,"</em> arXiv:0710.3742,
-      2007 — the original BOCPD paper, deriving the run-length posterior recursion and the hazard-rate framing
-      covered in this lesson.</li>
-    <li>See <a href="hidden-markov-models.html">Hidden Markov Models &amp; Regime Detection</a> for the full
-      discrete-regime generative model this lesson's narrower question is contrasted against.</li>
-    <li>See <a href="regime-switching-state-space.html">Regime-Switching State Space Models</a> for the fused
-      discrete-regime/continuous-state generative model and Kim's filter, the heavier machinery this lesson's
-      change-point tools deliberately avoid needing.</li>
+    <li>
+    E. S. Page, <em>"Continuous Inspection Schemes,"</em> Biometrika, Vol. 41, No. 1/2, 1954: the original CUSUM paper.
+  </li>
+    <li>
+    Ryan Prescott Adams &amp; David J. C. MacKay, <em>"Bayesian Online Changepoint Detection,"</em> arXiv:0710.3742, 2007: the original BOCPD paper.
+  </li>
+    <li>
+    <a href="hidden-markov-models.html">Hidden Markov Models &amp; Regime Detection</a>: the full regime model.
+  </li>
+    <li>
+    <a href="regime-switching-state-space.html">Regime-Switching State Space Models</a>: regimes combined with a Kalman filter.
+  </li>
   </ul>
   </details>
 

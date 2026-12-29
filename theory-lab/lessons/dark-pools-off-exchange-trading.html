@@ -17,10 +17,12 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Market Microstructure · Lesson 7 of 7</div>
   <h1 class="tl-title">Dark Pools &amp; Off-Exchange Trading</h1>
-  <p class="tl-dek">"Nobody can see the order" is half right. A dark pool hides an order before it trades, borrows its price from the lit exchanges, and still prints every fill on the public tape seconds later. What hiding buys a big order, what it costs, and the bank that was fined for lying about who was swimming in its pool.</p>
+  <p class="tl-dek">
+    A dark pool hides an order before it trades. It does not hide the trade. Here is what hiding buys a big order, what it costs, and how one bank was fined for misleading clients about who was in its pool.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT<!-- DESK:START --> — not built or tested in this repo<!-- DESK:END --></span>
-    <span>~28 min read</span>
+    <span>~23 min read</span>
     <span>Prereqs: <a href="limit-order-books.html">Limit Order Books</a>, <a href="market-microstructure.html">Market Microstructure</a></span>
   </div>
 
@@ -37,12 +39,24 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>A <strong>dark pool</strong> is a trading venue that does not show its resting orders to anyone. In the US most are <strong>alternative trading systems (ATSs)</strong> under Regulation ATS (1998), run by broker-dealers rather than exchanges.</li>
-      <li>It hides orders <strong>before</strong> they trade, not after. Every fill is reported to a FINRA Trade Reporting Facility within 10 seconds and printed on the consolidated tape, flagged as off-exchange. FINRA also publishes each ATS's weekly volume, two weeks later for the biggest stocks and four weeks later for the rest.</li>
-      <li>Dark pools do not discover prices. Most cross at the <strong>midpoint of the lit market's best bid and offer</strong>, so the price still comes from the exchanges. The big order saves the half-spread and the impact of showing its size.</li>
-      <li>The cost is that a fill is never guaranteed, and the fills you do get are often against faster or better-informed traders (<strong>adverse selection</strong>). Worked example: a $100m sell that fills 30% in the dark saves about 3.3 basis points against going all-lit, but below about a 14% fill the attempt costs money.</li>
-      <li>"Off-exchange" is bigger than dark pools. In 2025 about half of US share volume traded away from exchanges, but most of that was <strong>wholesalers</strong> filling retail orders; ATSs were roughly a fifth of the off-exchange total, about a tenth of all volume.</li>
-      <li><strong>Real-world episode:</strong> New York sued Barclays in June 2014 for misleading clients about high-frequency traders in its dark pool, LX. In January 2016 Barclays admitted wrongdoing and paid $70 million, and Credit Suisse paid $84.3 million over its pool, Crossfinder, the same day.<!-- DESK:START --> The retail claim that dark-pool prints predict index moves is <strong>untested</strong> on this desk, which has no dark-pool data.<!-- DESK:END --></li>
+      <li>
+    A <strong>dark pool</strong> is a trading venue that shows its waiting orders to no one. In the US most are <strong>alternative trading systems (ATSs)</strong>, run by broker-dealers rather than exchanges.
+  </li>
+      <li>
+    Only the order is hidden. Every fill is reported within 10 seconds and printed on the public tape. Each pool's weekly volume is published two or four weeks later.
+  </li>
+      <li>
+    Dark pools copy their price from the exchanges, usually the <strong>midpoint</strong> of the best bid and offer. A big order saves half the spread and the impact of showing its size.
+  </li>
+      <li>
+    The cost: a fill is never guaranteed, and the other side may know more than you (<strong>adverse selection</strong>). Worked example: a $100m sell that fills 30% in the dark saves about 3.3 basis points; below about a 14% fill the attempt loses money.
+  </li>
+      <li>
+    "Off-exchange" is not the same as "dark pool". In 2025 about half of US share volume traded off-exchange, but most was <strong>wholesalers</strong> filling retail orders. ATSs were about a tenth of all volume.
+  </li>
+      <li>
+    <strong>Real-world episode:</strong> New York sued Barclays in June 2014 for misleading clients about high-frequency traders in its pool, LX. In January 2016 Barclays admitted wrongdoing and paid $70 million. Credit Suisse paid $84.3 million over its pool, Crossfinder, the same day.<!-- DESK:START --> The retail claim that dark-pool prints predict index moves is <strong>untested</strong> on this desk, which has no dark-pool data.<!-- DESK:END -->
+  </li>
     </ul>
   </div>
 
@@ -104,20 +118,10 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    Asked "what's a dark pool?" in a trading Discord, a trader answered roughly this: orders that aren't publicly
-    available. If a big firm wants to short a million shares of a stock through a public exchange, everyone can see the
-    order, so they use a dark pool and nobody can see it. Asked whether dark pools "hide data from the DOM" (the depth of
-    market, the visible order book), he agreed.
+    Asked "what's a dark pool?" in a trading Discord, a trader said roughly this: on a public exchange everyone can see a big firm's order to short a million shares, so it uses a dark pool and nobody can. Asked whether dark pools "hide data from the DOM" (the depth of market, the visible order book), he agreed.
   </p>
   <p>
-    That is a good first sentence, and it is where most people stop. It leaves out three things that change how you
-    should read any claim about dark pools. The order is hidden <strong>before</strong> it trades, but the trade is
-    <strong>public</strong> seconds after it happens. The dark pool does not set the price: it copies it from the lit
-    exchanges. And hiding is not free: you may not get filled at all, and when you do, the person on the other side
-    may know more than you. This lesson fills in all three, puts numbers on the trade-off, and finishes the
-    microstructure series where the previous lessons left off: the <a href="limit-order-books.html">order book</a>
-    is the lit market, and <a href="market-impact-almgren-chriss.html">market impact</a> is why big orders want to
-    leave it.
+    That leaves out three things. The trade itself is <strong>public</strong> seconds later. The pool copies its price from the exchanges. And hiding is not free: you may not get filled, and whoever fills you may know more than you. The <a href="limit-order-books.html">order book</a> is the "lit", or visible, market. <a href="market-impact-almgren-chriss.html">Market impact</a> is why big orders want to leave it.
   </p>
 
   <div class="tl-box intuition">
@@ -125,18 +129,11 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>A sealed back room next to a public auction</h3>
     <p>
-      Picture a busy public auction for one item. Everyone shouts bids and offers, and everyone hears them. If you
-      walk in with a thousand items to sell and say so, the bidders drop their prices before you have sold the first one.
-      That is the lit exchange, and the drop is <strong>market impact</strong>.
-    </p>
+    Picture a busy public auction. If you walk in and say you have a thousand items to sell, the bidders drop their prices before you have sold one. That is the lit exchange, and the drop is <strong>market impact</strong>.
+  </p>
     <p>
-      Next door is a back room with a slot in the door. You post a note saying "I'll sell up to a thousand at whatever
-      the middle price out there is right now." Nobody in the auction hall sees your note. If a buyer slips in a
-      matching note, you trade at the hall's middle price and both of you skip the auctioneer's cut. That is a
-      <strong>dark pool</strong>. Two catches. Maybe no buyer ever comes. And the buyer who does come may be the one who
-      has just heard, faster than you, that the price in the hall is about to fall. Afterwards, the trade is still
-      written on the board in the hall, marked "done in the back room." The note was secret. The deal is not.
-    </p>
+    Next door is a back room with a slot in the door. You post a note: "I'll sell up to a thousand at the middle price out there right now." Nobody in the hall sees it. If a buyer posts a matching note, you trade. That is a <strong>dark pool</strong>. Two catches: maybe no buyer comes, or the buyer who comes has just heard, before you, that the price is about to fall. Afterwards the trade goes on the board in the hall. The note was secret. The deal is not.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 02</span></div>
@@ -146,125 +143,56 @@
   <div class="tl-compare">
     <div class="tl-compare-card blue">
       <h4>Lit exchange (Nasdaq, NYSE, Cboe…)</h4>
-      <p>Shows its order book: every resting limit order's price and size, to anyone with a data feed. That book is
-      where prices are <strong>discovered</strong>: the best bid and offer across all exchanges form the national best
-      bid and offer, the <strong>NBBO</strong>. Showing your size is the price of taking part in discovery, and for a
-      large order it is expensive, because others trade ahead of you.</p>
+      <p>
+    Shows the price and size of every waiting limit order. This is where prices are <strong>discovered</strong>. The best bid and offer across all exchanges form the national best bid and offer, the <strong>NBBO</strong>. Showing a large order is expensive, because others trade ahead of you.
+  </p>
     </div>
     <div class="tl-compare-card amber">
       <h4>Dark pool (an ATS)</h4>
-      <p>Shows <strong>no</strong> resting orders, to anyone. Orders are matched inside, usually at the NBBO midpoint,
-      sometimes at the bid or offer or at a limit inside them. Subscribers learn only of their own fills. In the US, a
-      dark pool is normally a broker-dealer operating an <strong>alternative trading system</strong> under Regulation
-      ATS, adopted by the SEC in December 1998: it matches buyers and sellers like an exchange but is regulated as a
-      broker-dealer, not as an exchange.</p>
+      <p>
+    Shows <strong>no</strong> waiting orders. It matches them inside, usually at the NBBO midpoint. You learn only of your own fills. In the US it is normally an <strong>alternative trading system</strong> under the SEC's Regulation ATS (December 1998): it matches orders like an exchange but is regulated as a broker-dealer.
+  </p>
     </div>
-  </div>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>The lit exchange is a shop window with price tags on everything. A dark pool is a shop with the blinds down: you can still buy, at the same prices as the shop window next door, but nobody walking past can see what's on the shelves.</p>
   </div>
 
   <h3>2. Hidden before the trade, public after it</h3>
   <p>
-    This is the part the Discord answer missed. "Dark" describes <strong>pre-trade</strong> transparency only. In US
-    equities, every trade that happens away from an exchange, including every dark-pool fill, must be reported to a
-    FINRA <strong>Trade Reporting Facility</strong> (TRF) as soon as practicable and no later than 10 seconds after it
-    executes. The TRF passes it to the consolidated tape, where it appears with the rest of the day's trades, marked as
-    reported through FINRA rather than on an exchange. Anyone watching the tape sees the print: the stock, the size,
-    the price, the time. They do not see which dark pool it was, or who traded.
+    In US shares, every trade away from an exchange must be reported to a FINRA <strong>Trade Reporting Facility</strong> (TRF) as soon as practicable, and within 10 seconds. (FINRA regulates US brokers.) The TRF passes it to the public tape. Anyone can see the stock, size, price and time, and that it was off-exchange. They cannot see which pool it was, or who traded.
   </p>
   <p>
-    On top of that, FINRA publishes how much each ATS traded in each stock every week. For the largest stocks (Tier 1:
-    the S&amp;P 500, the Russell 1000 and some exchange-traded products) the figures appear two weeks after the week ends;
-    for every other stock, four weeks after. So "nobody can see the order" is true for the order and false for the
-    trade. A dark pool hides your <em>intention</em> while you are still working it. It does not hide the fact that you
-    traded.
+    FINRA also publishes each ATS's weekly volume in each stock: two weeks later for the largest stocks (Tier 1: the S&amp;P 500, the Russell 1000 and some exchange-traded products), four weeks later for the rest. A dark pool hides your <em>intention</em> while you are still trading, not the fact that you traded.
   </p>
-  <div class="tl-solid amber">
-    <strong>The correction in one line:</strong> dark pools hide orders from the depth of market <em>before</em> they
-    trade. Fills are printed on the public tape within 10 seconds, flagged as off-exchange, and each pool's weekly volume
-    is published two or four weeks later.
-  </div>
 
   <h3>3. Why big orders hide: leakage and impact</h3>
   <p>
-    The <a href="market-impact-almgren-chriss.html">market-impact lesson</a> showed that a large order moves the price
-    against itself, roughly in proportion to the square root of its size relative to daily volume. Part of that impact is
-    mechanical (walking the <a href="limit-order-books.html">book</a>) and part of it is <strong>information
-    leakage</strong>: once other traders see, or infer, that a big seller is working, they sell first, pull their bids,
-    or wait for a cheaper price. A 1,000,000-share sell order shown on a lit book is a signal to every algorithm
-    watching. Hiding it removes the signal for the part of the order that can be filled in the dark.
+    A large order moves the price against itself (see the <a href="market-impact-almgren-chriss.html">market-impact lesson</a>). Part of that is mechanical: the order eats through the <a href="limit-order-books.html">book</a>. Part is <strong>information leakage</strong>: once others see or guess that a big seller is at work, they sell first, pull their bids or wait. Hiding the order removes that signal for the part that fills in the dark.
   </p>
 
   <h3>4. Where the price comes from: borrowed from the lit market</h3>
   <p>
-    A dark pool has no visible book, so it cannot discover a price of its own. Most dark trades are
-    <strong>reference-priced</strong>: they cross at the midpoint of the NBBO, or are pegged to the bid or offer.
-    US rules keep them inside the lit quotes. Regulation NMS, adopted in 2005, includes the Order Protection Rule (Rule
-    611), which requires every trading centre, exchange or not, to have policies that prevent trading through a better
-    displayed quote elsewhere. A dark pool cannot fill you at 99.98 while 100.00 is bid on Nasdaq.
+    Most dark trades cross at the midpoint of the NBBO, or are pegged to the bid or offer. US rules keep them inside the lit quotes. The Order Protection Rule (Rule 611 of Regulation NMS, 2005) makes every venue have policies that prevent trading through a better displayed quote elsewhere. A dark pool cannot fill you at 99.98 while 100.00 is bid on Nasdaq.
   </p>
   <p>
-    That has a consequence worth stating plainly: <strong>a dark pool's price is only as good as the lit market's.</strong>
-    If too much volume leaves the lit exchanges, fewer orders set the price everyone else copies. Research finds both
-    sides. Haoxiang Zhu (2014) shows in a model that informed traders, who all want the same side, find dark pools hard
-    to fill, so they stay on the exchange, and adding a dark pool can actually sharpen price discovery while thinning lit
-    liquidity. Comerton-Forde and Putniņš (2015), using Australian data, find that low levels of dark trading are harmless
-    or even helpful, high levels hurt price discovery, and dark block trades show no harm.
+    So <strong>a dark pool's price is only as good as the lit market's.</strong> If too much volume leaves the exchanges, fewer orders set the price everyone copies. Research finds both sides. In Haoxiang Zhu's model (2014), informed traders fill badly in the dark because they all want the same side. They stay on the exchange, which can sharpen its prices. Comerton-Forde and Putniņš (2015), using Australian data, find low levels of dark trading harmless or even helpful, but high levels harmful to price discovery.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>The back room doesn't have its own price tag. It peeks through the door at the auction hall and uses the price halfway between the best bid and the best offer. If everyone moved into the back room, there'd be nobody left in the hall to make that price.</p>
-  </div>
 
   <h3>5. The cost: no fill promised, and who you fill against</h3>
   <p>
-    Two costs come with the saving. First, <strong>execution risk</strong>: a dark order trades only if someone happens to
-    want the other side. A big order may fill 10%, 40% or nothing, and the rest has to go to the lit market anyway, later
-    and possibly at a worse price. Second, <strong>adverse selection</strong>: the orders most likely to meet yours in the
-    dark are sometimes the ones that know something. A faster trader who has seen the lit price start to fall will happily
-    buy your midpoint offer a moment before the midpoint drops. You "saved" the half-spread and lost more on the next tick.
-    Desks measure this with <strong>markouts</strong>: how far the price moves in the seconds and minutes after each fill,
-    venue by venue. Good venues show small markouts; toxic ones show fills that are consistently followed by moves
-    against you. The <a href="vpin-order-flow-toxicity.html">order-flow toxicity lesson</a> treats the same problem from the
-    lit side.
+    The first cost is <strong>execution risk</strong>. You trade only if someone wants the other side. A big order may fill 10%, 40% or nothing, and the rest goes to the lit market later, possibly at a worse price. The second is <strong>adverse selection</strong>. A faster trader who sees the lit price start to fall will happily buy from you at the midpoint just before it drops. You saved half the spread and lost more on the next tick.
   </p>
 
   <h3>6. Who runs them</h3>
   <p>
-    Many of the largest US dark pools have been run by banks and brokers to cross their own clients' orders: Credit
-    Suisse's Crossfinder, Barclays' LX, UBS's ATS, and others. Some are run by independents or agency brokers. IEX began
-    in 2013 as a dark pool built to blunt speed advantages, then won SEC approval as a public exchange in June 2016 and
-    wound down its dark pool once exchange trading began that September. Rules the SEC adopted in 2018 require every ATS trading NMS stocks
-    to file a public <strong>Form ATS-N</strong> describing how it works, who can trade in it and how orders are
-    ranked, a direct response to the cases in the story below.
+    Many of the largest US pools have been run by banks and brokers: Credit Suisse's Crossfinder, Barclays' LX, UBS's ATS and others. Some are independent. IEX began in 2013 as a dark pool and became a public exchange in 2016. Under rules adopted in 2018, every ATS trading NMS stocks (US exchange-listed shares) must file a public <strong>Form ATS-N</strong> saying how it works, who can trade and how orders are ranked.
   </p>
 
   <h3>7. Dark pools versus wholesalers: both "off-exchange"</h3>
   <p>
-    "Off-exchange" covers more than dark pools. When a retail broker routes your market order for 50 shares, it usually
-    sends it to a <strong>wholesaler</strong> (Citadel Securities and Virtu are the largest), which fills it from its own
-    inventory, often at a price slightly better than the NBBO, and may pay the retail broker for the flow
-    (<strong>payment for order flow</strong>, PFOF). That is <strong>internalisation</strong>: one dealer trading against
-    customers, not a pool matching many. It reports to the same TRFs, so on the tape a wholesaler fill and a dark-pool fill
-    look alike: off-exchange.
+    A retail order for 50 shares usually goes to a <strong>wholesaler</strong> (Citadel Securities and Virtu are the largest). It fills the order from its own inventory, often slightly better than the NBBO, and may pay the broker for it (<strong>payment for order flow</strong>). This is <strong>internalisation</strong>: one dealer trading against customers, not a pool matching many. On the tape it looks the same as a dark-pool fill: off-exchange.
   </p>
   <p>
-    The sizes are easy to mix up, so here they are with dates. Cboe's 2025 review puts trades reported to the TRFs at
-    <strong>50.6%</strong> of all US share volume for 2025, up 3.6 points on the year. Of that off-exchange volume,
-    <strong>18.7%</strong> was on ATS platforms and 81.3% through principal dealers, mostly wholesalers. That makes ATSs
-    roughly <strong>9 to 10%</strong> of all US share volume. Broader counts of "dark" volume, which add single-dealer
-    platforms and similar, come out nearer 17 to 18% (Rosenblatt Securities put it at about 17.7% for 2025). Nasdaq's
-    chief economist noted that November 2024 was the first month in which more US volume traded off-exchange than on,
-    and that dark pools' share had stayed in a range since about 2019. The growth was the wholesalers.
+    Cboe's 2025 review puts off-exchange trades at <strong>50.6%</strong> of US share volume in 2025. Of that, <strong>18.7%</strong> was on ATSs and 81.3% through principal dealers, mostly wholesalers. So ATSs were roughly <strong>9 to 10%</strong> of all volume. Broader counts of "dark" volume, which add single-dealer platforms, come out nearer 17 to 18%. Nasdaq's chief economist noted that dark pools' share had stayed in a range since about 2019. The growth was the wholesalers.
   </p>
-  <div class="tl-solid red">
-    <strong>The trap:</strong> "half of all trading is dark, so institutions are secretly buying" mixes up two things.
-    Most off-exchange volume is retail orders filled by wholesalers. Dark pools proper are about a tenth.
-  </div>
 
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>The maths: when hiding pays</h2>
@@ -296,62 +224,23 @@
 
   <h3>The midpoint saving on its own</h3>
   <p>
-    Start with the simplest number. A stock is bid at 100.00 and offered at 100.04: a 4-cent spread, so the midpoint is
-    100.02. A fund wants to sell \(Q\) = 1,000,000 shares. Hitting the bid gets 100.00; crossing at the midpoint gets
-    100.02. The saving, if the whole order filled at the midpoint and nothing else changed, is half the spread times the
-    shares:
+    A stock is bid at 100.00 and offered at 100.04, so the spread \(s\) is 4 cents and the midpoint is 100.02. A fund sells \(Q\) = 1,000,000 shares. If the whole order filled at the midpoint instead of the bid, it would save half the spread on every share:
   </p>
   <div class="tl-math">\[ \text{saving} = \frac{s}{2} \times Q = \frac{0.04}{2} \times 1{,}000{,}000 = \$20{,}000 \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>s</code><span>the quoted spread, offer minus bid: $0.04 here</span></div>
-    <div class="tl-eq-chip c2"><code>s/2</code><span>half-spread: what a seller gives up by hitting the bid instead of trading at the middle</span></div>
-    <div class="tl-eq-chip c3"><code>Q</code><span>shares traded at the midpoint</span></div>
-  </div>
+  
   <p>
-    On a $100m order, $20,000 is 2 basis points (1 bp of $100m is $10,000). That is the half-spread \(h\) below. It is
-    real but small. The bigger prize is the impact the order avoids by not showing itself, and the bigger risk is
-    that most of it doesn't fill.
+    On a $100m order that is 2 basis points (1 bp is a hundredth of a percent, here $10,000). This is the half-spread \(h\) in the formula. The bigger prize is the impact avoided by not showing the order. The bigger risk is that most of it does not fill.
   </p>
 
   <h3>The blended cost of a dark-first strategy</h3>
-  <div class="tl-math">\[ C(f) = f \cdot a + (1-f)\,(h + I + L) \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>C(f)</code><span>expected cost of the whole order, in basis points of its value</span></div>
-    <div class="tl-eq-chip c2"><code>f</code><span>fraction filled in the dark pool (0 to 1)</span></div>
-    <div class="tl-eq-chip c3"><code>a</code><span>adverse-selection cost per dark fill: how far price moves against you after it</span></div>
-    <div class="tl-eq-chip c4"><code>h + I + L</code><span>cost per share of the lit remainder: half-spread, impact, and the extra from leakage and delay</span></div>
-  </div>
-  <div class="tl-formula-parts">
-    <div class="tl-fp purple">
-      <div class="tl-fp-term">f · a</div>
-      <div class="tl-fp-name">Dark leg</div>
-      <div class="tl-fp-desc">The share that filled at the midpoint pays no spread and no impact, only the adverse-selection markout a</div>
-    </div>
-    <div class="tl-fp amber">
-      <div class="tl-fp-term">(1 − f)(h + I + L)</div>
-      <div class="tl-fp-name">Lit remainder</div>
-      <div class="tl-fp-desc">Whatever didn't fill pays the full lit cost, plus a leakage penalty L for having waited and been sniffed out</div>
-    </div>
-    <div class="tl-fp red">
-      <div class="tl-fp-term">C_lit = h + I</div>
-      <div class="tl-fp-name">Benchmark</div>
-      <div class="tl-fp-desc">Going all-lit from the start. The dark attempt is worth it only if C(f) is below this</div>
-    </div>
-  </div>
+
   <p>
-    Setting \(C(f) = h + I\) and solving gives the breakeven fill rate:
+    The build-up above gives the cost of the whole order when a fraction \(f\) fills in the dark: \(C(f) = f \cdot a + (1-f)(h + I + L)\). The filled part pays only adverse selection \(a\). The rest pays the half-spread \(h\), the impact \(I\) and a penalty \(L\) for having waited. Set this equal to the all-lit cost \(h + I\) and you get the breakeven fill rate:
   </p>
   <div class="tl-math">\[ f^{*} = \frac{L}{h + I + L - a} \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>f*</code><span>the fill fraction at which trying the dark pool exactly breaks even</span></div>
-    <div class="tl-eq-chip c2"><code>L</code><span>the leakage penalty: with none, any dark fill helps (as long as a &lt; h + I)</span></div>
-    <div class="tl-eq-chip c3"><code>h + I + L − a</code><span>what each dark fill saves compared with sending that share lit after the wait</span></div>
-  </div>
+  
   <p>
-    Read it as a ratio of what the attempt risks to what each fill saves. If waiting in the dark costs nothing
-    (\(L = 0\)), any fill is a gain. If dark fills come with heavy adverse selection (\(a\) close to \(h + I + L\)),
-    you need almost everything to fill. The inputs here are illustrative, chosen to be in a plausible range for a
-    large order in a liquid US stock; real desks estimate \(a\) and \(L\) from their own fills.
+    The top is what the attempt risks; the bottom is what each fill saves. If waiting costs nothing (\(L = 0\)), any fill helps, as long as \(a\) is below \(h + I\). If \(a\) is close to \(h + I\), you need almost everything to fill. The inputs here are illustrative; real desks estimate \(a\) and \(L\) from their own fills.
   </p>
 
   <div class="tl-symbols"><table>
@@ -420,12 +309,12 @@
       </div>
     </div>
     <div class="tl-readout">Dark first: <b id="dp-c-out">18.7</b> bp &emsp; All-lit: <b id="dp-lit-out">22.0</b> bp &emsp; Saving: <b id="dp-save-out">3.3</b> bp (<b id="dp-usd-out">$33,000</b> on $100m) &emsp; Breakeven fill: <b id="dp-be-out">14.3%</b></div>
-    <div class="tl-hint">Half-spread h is fixed at 2 bp (a 4-cent spread on a $100 stock). Push adverse selection a up towards the lit cost and watch the breakeven fill climb.</div>
+    <div class="tl-hint">
+    The half-spread h is fixed at 2 bp. Push adverse selection a up towards the lit cost and watch the breakeven fill climb.
+  </div>
     <div class="tl-chart-caption">
-      The purple line is \(C(f)\): at zero fill you pay the full lit cost plus the leakage, at full fill only the
-      adverse selection. Where it crosses the red all-lit line is the breakeven fill \(f^{*}\). Left of it, the dark
-      attempt cost money. The inputs are illustrative, not estimates for any real stock or venue.
-    </div>
+    The purple line is \(C(f)\). At zero fill you pay the full lit cost plus the leakage; at full fill, only the adverse selection. It crosses the red all-lit line at the breakeven fill \(f^{*}\). Left of that point the dark attempt costs money.
+  </div>
   </div>
 
   <div class="tl-box example">
@@ -433,12 +322,8 @@
     <div class="tl-box-label">Worked example</div>
     <h3>Selling $100m of stock: dark first, or straight to the lit market?</h3>
     <p>
-      A fund must sell 1,000,000 shares of a $100 stock, a $100m order. The NBBO is 100.00 / 100.04. The execution desk
-      estimates (illustrative numbers) that working the whole block on the lit market will cost the half-spread of 2 bp
-      plus about 20 bp of impact. If it first rests the order at the midpoint in a dark pool for an hour, it expects
-      dark fills to carry about 4 bp of adverse selection, and the unfilled remainder to cost about 3 bp extra for the
-      delay and leakage. The broker's experience says about 30% will fill.
-    </p>
+    A fund must sell 1,000,000 shares of a $100 stock, quoted 100.00 / 100.04. All on the lit market, the desk estimates the 2 bp half-spread plus about 20 bp of impact. Or it can first rest the order in a dark pool for an hour. It expects about 30% to fill, with about 4 bp of adverse selection on those fills. The rest would cost about 3 bp extra for the delay and leakage. (All illustrative.)
+  </p>
     <div class="tl-predict" data-answer="3.3" data-tol="0.3" data-unit=" bp">
       <div class="tl-predict-q"><strong>Predict first.</strong> With a 30% dark fill, how many basis points does the dark-first route save against going all-lit? Lock in a guess, then check it on the chart's readout above (the sliders start on these numbers).</div>
       <div class="tl-predict-reveal"><p><strong>3.3 bp, about $33,000.</strong> Dark first costs \(0.3 \times 4 + 0.7 \times (2 + 20 + 3) = 1.2 + 17.5 = 18.7\) bp; all-lit costs 22 bp. Now drag the fill slider down to 10% and see the saving turn into a loss: the breakeven is about 14.3%.</p></div>
@@ -449,10 +334,7 @@
         <div class="tl-step-body">
           <h4>The benchmark: all-lit</h4>
           <div class="tl-math">\[ C_{\text{lit}} = h + I = 2 + 20 = 22 \text{ bp} = \$220{,}000 \]</div>
-          <div class="tl-eq-break">
-            <div class="tl-eq-chip c1"><code>h = 2</code><span>half of the 4-cent spread on a $100 stock</span></div>
-            <div class="tl-eq-chip c2"><code>I = 20</code><span>assumed impact of working the block in public</span></div>
-          </div>
+          
         </div>
       </div>
       <div class="tl-step">
@@ -460,10 +342,7 @@
         <div class="tl-step-body">
           <h4>The dark leg: 30% at the midpoint</h4>
           <div class="tl-math">\[ f \cdot a = 0.3 \times 4 = 1.2 \text{ bp} \]</div>
-          <div class="tl-eq-break">
-            <div class="tl-eq-chip c1"><code>f = 0.3</code><span>300,000 shares cross in the dark</span></div>
-            <div class="tl-eq-chip c2"><code>a = 4</code><span>average markout against those fills</span></div>
-          </div>
+          
         </div>
       </div>
       <div class="tl-step">
@@ -471,11 +350,10 @@
         <div class="tl-step-body">
           <h4>The lit remainder: 70%, a little more expensive for the wait</h4>
           <div class="tl-math">\[ (1-f)(h + I + L) = 0.7 \times 25 = 17.5 \text{ bp} \]</div>
-          <div class="tl-eq-break">
-            <div class="tl-eq-chip c1"><code>1 − f = 0.7</code><span>700,000 shares still to sell on the lit market</span></div>
-            <div class="tl-eq-chip c2"><code>L = 3</code><span>extra cost from the hour's delay and any leakage</span></div>
-          </div>
-          <p>For simplicity the impact per share is held at 20 bp even though the lit order is smaller. In a square-root impact model it would be lower, which makes the dark route look better still; keeping it flat is the cautious choice.</p>
+          
+          <p>
+    For simplicity the impact stays at 20 bp a share even though the lit order is smaller. In a square-root impact model it would be lower, so this is the cautious choice.
+  </p>
         </div>
       </div>
       <div class="tl-step">
@@ -483,11 +361,10 @@
         <div class="tl-step-body">
           <h4>Blend, compare, and find the breakeven</h4>
           <div class="tl-math">\[ C = 1.2 + 17.5 = 18.7 \text{ bp} = \$187{,}000, \qquad f^{*} = \frac{3}{2 + 20 + 3 - 4} = \frac{3}{21} \approx 14.3\% \]</div>
-          <div class="tl-eq-break">
-            <div class="tl-eq-chip c1"><code>18.7</code><span>expected cost of dark first, against 22 all-lit: a saving of 3.3 bp, $33,000</span></div>
-            <div class="tl-eq-chip c2"><code>f* ≈ 14.3%</code><span>fill below which the attempt loses money</span></div>
-          </div>
-          <p>The pure midpoint saving on the filled shares is only 2 bp × 30%. Most of the gain is the impact the hidden 300,000 shares never caused. And the whole gain depends on the fill rate, which nobody can promise.</p>
+          
+          <p>
+    Dark first saves 3.3 bp, or $33,000. Most of that is the impact the hidden 300,000 shares never caused. It all depends on the fill rate, which nobody can promise.
+  </p>
         </div>
       </div>
     </div>
@@ -521,18 +398,11 @@
     <div class="tl-box-label">Real-world trading scenario</div>
     <h3>The same order, routed by two desks</h3>
     <p>
-      Two pension funds each need to sell 2% of a mid-cap stock's daily volume over a day. Desk A sends child orders to
-      every dark pool its broker connects to and never checks what happens after its fills. Desk B rests the same orders
-      at the midpoint, but its broker reports markouts by venue every week. After a month, Desk B sees that fills in one
-      pool are followed, on average, by a move of several basis points against it within a minute, while fills in two
-      others show almost none. It drops the first pool and keeps the others.
-    </p>
+    An illustrative scenario. Two pension funds each sell 2% of a mid-cap stock's daily volume over a day, resting orders in several dark pools. Desk A never checks what happens after its fills. Desk B gets <strong>markouts</strong> every week: how far the price moves in the seconds and minutes after each fill, pool by pool. After a month it sees that fills in one pool are followed, on average, by a move of several basis points against it within a minute. It drops that pool and keeps the others.
+  </p>
     <p>
-      Both desks "used dark pools." Desk A traded with whoever was in the pool, including traders who were only there
-      because they could see the lit price move first. Desk B used the dark to hide its size from the people it was
-      hiding from, and measured whether it worked. The fill rate and the markout, not the word "dark," decide whether
-      the route saved money. (This is an illustrative scenario, not a documented case.)
-    </p>
+    Desk A traded with whoever was in the pool, including traders who were there only because they could see the lit price move first. The fill rate and the markout, not the word "dark", decide whether the route saved money. The <a href="vpin-order-flow-toxicity.html">order-flow toxicity lesson</a> looks at the same problem from the lit side.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 04</span></div>
@@ -542,36 +412,17 @@
     <div class="tl-story-label">It actually happened</div>
     <h3>The pool that said it kept the sharks out</h3>
     <p>
-      By 2014 Barclays' dark pool, LX, was one of the largest in the US; weekly FINRA data had it the second-largest in
-      mid-June. Its pitch to institutional clients was protection. A feature called <strong>Liquidity Profiling</strong>
-      sorted the traders in the pool by how aggressive they were, and clients were told it would continuously police the
-      pool for predatory high-frequency trading and let them avoid it. In March 2014 Michael Lewis's book
-      <em>Flash Boys</em> had made high-frequency traders in dark pools a front-page subject.
-    </p>
+    By 2014 Barclays' pool, LX, was one of the largest in the US. Its pitch to big clients was protection. A feature called <strong>Liquidity Profiling</strong> sorted traders by how aggressive they were. Clients were told it would continuously police the pool for predatory high-frequency trading and let them avoid it.
+  </p>
     <p>
-      On <strong>25 June 2014</strong> New York's Attorney General sued Barclays under the state's Martin Act, alleging it
-      had misled clients about how much aggressive high-frequency trading there was in LX and about how the pool protected
-      them, while favouring high-frequency firms. Clients and brokers left fast. Deutsche Bank, Credit Suisse, RBC and ITG
-      were among those reported to have stopped routing orders to LX. FINRA's weekly figures showed LX volume down about
-      37% in the week of the suit, from around 312 million shares to around 197 million, and by the week of 30 June it was
-      the twelfth-largest pool.
-    </p>
+    On <strong>25 June 2014</strong> New York's Attorney General sued Barclays, alleging it had misled clients about how much aggressive high-frequency trading there was in LX and how the pool protected them. Brokers left fast. FINRA's figures showed LX volume down about 37% in the week of the suit, from around 312 million shares to around 197 million. It had been the second-largest pool in mid-June; by the week of 30 June it was twelfth.
+  </p>
     <p>
-      On <strong>31 January 2016</strong> the SEC and the New York Attorney General announced settlements. Barclays
-      <strong>admitted wrongdoing</strong> and paid <strong>$70 million</strong>, $35 million to each. The SEC found it had
-      not continuously policed the pool or run the surveillance it described, and had moved some subscribers between
-      aggressiveness categories without telling clients. The same day <strong>Credit Suisse</strong> agreed to pay
-      <strong>$84.3 million</strong> ($30 million to each regulator plus $24.3 million of disgorgement and interest) over
-      its pool Crossfinder and a second venue, without admitting or denying the findings. The SEC said Crossfinder had
-      accepted more than 117 million illegal sub-penny orders and had not kept subscribers' order information
-      confidential.
-    </p>
+    On <strong>31 January 2016</strong> Barclays <strong>admitted wrongdoing</strong> and paid <strong>$70 million</strong>, half to the SEC and half to New York. The SEC found it had not continuously policed the pool as it described, and had moved some subscribers between aggressiveness categories without telling clients. The same day <strong>Credit Suisse</strong> agreed to pay <strong>$84.3 million</strong> over Crossfinder and a second venue, without admitting or denying the findings. The SEC said Crossfinder had accepted more than 117 million illegal sub-penny orders and had not kept subscribers' order information confidential.
+  </p>
     <p style="margin-bottom:0">
-      Notice which half of the Discord answer this story turns on. Nobody could see LX's orders: that was the product.
-      What clients could not check was <em>who they were trading against in the dark</em>, which is the adverse-selection
-      term \(a\) in this lesson's formula. And the speed of the exodus is visible only because FINRA publishes each
-      pool's volume after the fact. The orders were dark; the trades and the totals were not.
-    </p>
+    What clients could not check was <em>who they were trading against</em>: the adverse-selection term \(a\) in this lesson's formula. And we can see how fast they left only because FINRA publishes each pool's volume.
+  </p>
   </div>
 
   <div class="tl-chain">
@@ -593,12 +444,7 @@
 
   <h3>Where the textbook version breaks</h3>
   <p>
-    The formula treats \(a\), the adverse-selection cost of a dark fill, as a number you know. In practice it is a property
-    of <em>who else is in the pool</em>, which you cannot see, and which the operator controls and may describe wrongly.
-    The textbook says "the dark pool saves the spread and the impact." The LX case says the saving is only as good as the
-    pool's honesty about its participants, and the only check a client has is its own markouts after the fact. Fill rates
-    are also not stable: when a venue's reputation breaks, its liquidity can leave in days, so last month's fill rate is
-    not this month's.
+    The formula treats \(a\) as a number you know. In practice it depends on <em>who else is in the pool</em>. You cannot see that, and the operator may describe it wrongly. Your only check is your own markouts after the fact. Fill rates are not stable either: when a pool's reputation breaks, its traders can leave in days, so last month's fill rate is not this month's.
   </p>
 
   <!-- DESK:START -->
@@ -626,59 +472,59 @@
     <div class="tl-icard">
       <div class="tl-icon-badge blue">🧭</div>
       <h4>Dark first, lit for the remainder</h4>
-      <p>Execution algorithms commonly rest part of a large order at the midpoint in several dark pools while working the
-      rest on lit venues, adjusting the mix as fills come in. The worked example is a one-shot version of that policy.</p>
+      <p>
+    Trading algorithms commonly rest part of a large order at the midpoint in several dark pools while working the rest on lit venues.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">📏</div>
       <h4>Markouts by venue</h4>
-      <p>Desks measure the price move after each fill, venue by venue, and stop routing to pools whose fills are followed
-      by moves against them. This is how \(a\) is estimated in practice.</p>
+      <p>
+    Desks measure the price move after each fill and stop using pools whose fills are followed by moves against them. This is how \(a\) is estimated.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">🧱</div>
       <h4>Minimum fill sizes</h4>
-      <p>Many pools let an order set a minimum quantity per fill, so it only trades with another large order rather than
-      being pinged by small orders probing for hidden size.</p>
+      <p>
+    Many pools let an order set a minimum quantity per fill, so small orders cannot probe it for hidden size.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge amber">📑</div>
       <h4>Reading the rulebook</h4>
-      <p>Since 2018, Form ATS-N shows how each NMS-stock pool ranks orders, who can trade there and what the operator's
-      own desks can see. Buy-side desks read it before turning a venue on.</p>
+      <p>
+    Since 2018, Form ATS-N shows how a pool ranks orders, who can trade there and what the operator's own desks can see.
+  </p>
     </div>
   </div>
 
   <h3>An FX and futures note</h3>
   <p>
-    "Dark pool" is an equity-market idea and does not carry over cleanly. <strong>Spot FX</strong> is already mostly
-    over-the-counter: clients trade with dealers directly or on multi-dealer platforms, and dealers trade with each other on
-    interdealer venues and ECNs. There is no single exchange book and no consolidated tape, so there is no one "lit"
-    price to be dark relative to. Much of FX is "dark" in the equity sense by default. That is part of why the
-    <a href="fx-fixings-wm-reuters.html">4pm fix</a> matters so much: it is one of the few published reference prices.
+    "Dark pool" is a stock-market idea. <strong>Spot FX</strong> already trades mostly over the counter, with dealers. There is no single book and no public tape, so there is no one "lit" price to hide from. That is part of why the <a href="fx-fixings-wm-reuters.html">4pm fix</a> matters so much: it is one of the few published reference prices.
   </p>
   <p>
-    <strong>Futures</strong> are the other way round. A contract such as the Nasdaq-100 future on CME trades on a single
-    central limit order book that everyone sees. The off-book channel is the <strong>block trade</strong>: a privately
-    negotiated trade above a minimum size set by the exchange for each contract, executed away from the public book and
-    then reported to the exchange, which publishes it. Like a dark-pool fill, a block hides the negotiation, not the
-    trade.
+    <strong>Futures</strong> are the opposite. The Nasdaq-100 future on CME trades on one central order book that everyone sees. The off-book route is the <strong>block trade</strong>: privately negotiated, above a minimum size, then reported to the exchange, which publishes it. A block hides the negotiation, not the trade.
   </p>
 
   <div class="tl-box pitfall">
     <div class="tl-icon-badge red">⚠️</div>
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where this goes wrong in practice</h3>
-    <p><strong>"Nobody can see the trade."</strong> They can. Every US off-exchange fill is on the tape within 10 seconds,
-    and each pool's weekly volume is published two or four weeks later. Only the order, before it trades, is hidden.</p>
-    <p><strong>Treating a midpoint fill as free money.</strong> The half-spread saved is real, but a fill that is followed by a
-    move against you can cost more than it saved. Without markouts you cannot tell which kind of fill you got.</p>
-    <p><strong>Counting only the filled shares.</strong> The unfilled part pays too: in time, in leakage, in a worse lit
-    price later. A dark-first plan that fills 5% can cost more than going lit at once.</p>
+    <p>
+    <strong>"Nobody can see the trade."</strong> They can, within 10 seconds. Only the order, before it trades, is hidden.
+  </p>
+    <p>
+    <strong>Treating a midpoint fill as free money.</strong> If the price then moves against you, the fill can cost more than it saved. Without markouts you cannot tell.
+  </p>
+    <p>
+    <strong>Counting only the filled shares.</strong> The unfilled part pays too, in time, leakage and a worse lit price. In the worked example, a dark-first plan that fills 5% costs more than going lit at once.
+  </p>
     <p><strong>Calling all off-exchange volume "dark pools."</strong> Most of it is wholesalers filling retail orders.
     Dark pools proper were roughly a tenth of US volume in 2025.</p>
-    <p><strong>Reading a big off-exchange print as a directional signal.</strong> A print says a trade happened, not who
-    initiated it or why. It may be one side of a hedge, a portfolio transition or a retail bundle.</p>
+    <p>
+    <strong>Reading a big off-exchange print as a directional signal.</strong> A print says a trade happened, not who started it or why. It may be one side of a hedge, a portfolio transition or a retail bundle.
+  </p>
   </div>
 
   <div class="tl-drill" data-date="2014-06-25">
@@ -697,11 +543,19 @@
   <div class="tl-section-mark"><span>Section 06</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>A dark pool hides the order, not the trade.</strong> Orders are invisible before they trade; fills are on the public tape within 10 seconds, flagged off-exchange, and each pool's weekly volume is published two or four weeks later.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The price is borrowed.</strong> Most dark trades cross at the midpoint of the lit NBBO, and Reg NMS keeps them inside the lit quotes. Dark pools depend on lit markets for their prices.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Hiding saves the half-spread and the impact of showing size.</strong> Selling 1m shares at the midpoint of a 4-cent spread saves $20,000 on the filled shares; the larger gain is the impact never caused.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>A dark pool hides the order, not the trade.</strong> Fills are on the public tape within 10 seconds, and each pool's weekly volume is published two or four weeks later.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>The price is borrowed.</strong> Most dark trades cross at the midpoint of the NBBO, and Reg NMS keeps them inside the lit quotes.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Hiding saves the half-spread and the impact of showing size.</strong> On 1m shares and a 4-cent spread the midpoint saves $20,000. The larger gain is the impact never caused.</span>
+  </div>
     <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>It only pays if enough fills.</strong> \(C = fa + (1-f)(h+I+L)\). In the worked example a 30% fill saves 3.3 bp; below about 14% the attempt loses money.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>"Off-exchange" is mostly not dark pools.</strong> About half of US volume traded off-exchange in 2025, but ATSs were about a fifth of that, roughly a tenth of all volume; most was wholesalers filling retail orders.</span></div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>"Off-exchange" is mostly not dark pools.</strong> About half of US volume traded off-exchange in 2025, but ATSs were roughly a tenth of all volume. Most was wholesalers filling retail orders.</span>
+  </div>
     <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>You cannot see who fills you.</strong> Barclays admitted misleading clients about high-frequency traders in LX and paid $70m in 2016; Credit Suisse paid $84.3m over Crossfinder. Measure your own markouts.<!-- DESK:START --> Whether dark-pool prints predict index moves is untested on this desk, which has no dark-pool data.<!-- DESK:END --></span></div>
   </div>
 
@@ -710,71 +564,67 @@
   <details class="tl-quiz">
     <summary>Q1. "Dark pools hide data from the DOM, so nobody can see the trade." What is right and what is wrong in that sentence?</summary>
     <div class="tl-answer">
-      Right: a dark pool's resting orders are not displayed anywhere, so they never appear in the depth of market. Wrong:
-      the trade is not hidden. In the US every off-exchange fill is reported to a FINRA Trade Reporting Facility within 10
-      seconds and printed on the consolidated tape, flagged as off-exchange, and FINRA publishes each ATS's weekly volume
-      per stock two weeks later for Tier 1 stocks and four weeks later for the rest. Dark means no pre-trade transparency,
-      not no post-trade transparency.
-    </div>
+    Right: a dark pool's waiting orders never appear in the depth of market. Wrong: the trade is not hidden. In the US every off-exchange fill is reported within 10 seconds and printed on the public tape. FINRA also publishes each ATS's weekly volume per stock, two weeks later for Tier 1 stocks and four weeks later for the rest.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. Why can't a dark pool set its own prices, and what would happen if most trading moved into dark pools?</summary>
     <div class="tl-answer">
-      It has no displayed orders, so there is nothing for the market to discover a price from. It copies the price from the
-      lit market, usually the NBBO midpoint, and Reg NMS's Order Protection Rule keeps it from trading through better
-      displayed quotes. If most volume left the lit exchanges, fewer orders would set the reference price everyone copies,
-      so quotes could become wider and less informative. Comerton-Forde and Putniņš (2015) find that low levels of dark
-      trading are harmless, but high levels harm price discovery.
-    </div>
+    It has no displayed orders, so there is nothing to discover a price from. It copies the lit market's price, usually the NBBO midpoint. If most volume left the exchanges, fewer orders would set the price everyone copies, so quotes could become wider and less informative. Comerton-Forde and Putniņš (2015) find low levels of dark trading harmless but high levels harmful.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. A fund sells 400,000 shares at the midpoint of a 100.00 / 100.06 market instead of hitting the bid. What does it save, and why might that understate or overstate the real gain?</summary>
     <div class="tl-answer">
-      Half the spread is $0.03, so 0.03 × 400,000 = $12,000. It understates the gain if hiding the order also avoided
-      impact the lit market would have charged. It overstates the gain if the fills were adversely selected (the price kept
-      falling after the fills, so the fund would have sold higher by waiting) or if the dark attempt delayed the rest of the
-      order and the remainder sold lower.
-    </div>
+    Half the spread is $0.03, so 0.03 × 400,000 = $12,000. That understates the gain if hiding also avoided impact on the lit market. It overstates the gain if the price kept falling after the fills (adverse selection), or if the delay meant the rest of the order sold lower.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. With h = 2, I = 20, a = 4 and L = 3 basis points, what fill rate makes trying the dark pool break even? What happens to it if adverse selection rises to a = 10?</summary>
     <div class="tl-answer">
-      \(f^{*} = L/(h + I + L - a) = 3/(25 - 4) = 3/21 \approx 14.3\%\). With \(a = 10\), \(f^{*} = 3/(25 - 10) = 3/15 = 20\%\).
-      More toxic dark fills mean each fill saves less, so more of the order has to fill before the attempt pays for its
-      leakage.
-    </div>
+    \(f^{*} = L/(h + I + L - a) = 3/(25 - 4) = 3/21 \approx 14.3\%\). With \(a = 10\), \(f^{*} = 3/(25 - 10) = 3/15 = 20\%\). Each dark fill now saves less, so more of the order has to fill before the attempt pays for its leakage.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. About half of US share volume traded off-exchange in 2025. Why is "half the market is now dark pools" wrong?</summary>
     <div class="tl-answer">
-      Off-exchange includes wholesalers internalising retail orders, which are not dark pools: a single dealer trades against
-      its customers, often paying for the flow. Cboe's 2025 review puts ATS platforms at 18.7% of off-exchange volume and
-      principal dealers at 81.3%, so ATSs were roughly 9 to 10% of all volume. Broader definitions of dark volume come out
-      nearer 17 to 18%, still nowhere near half.
-    </div>
+    Off-exchange includes wholesalers filling retail orders: one dealer trading against its customers, not a dark pool. Cboe's 2025 review puts ATSs at 18.7% of off-exchange volume, so roughly 9 to 10% of all volume. Broader definitions of dark volume come out nearer 17 to 18%, still nowhere near half.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q6. Why doesn't the "dark pool" idea carry over cleanly to spot FX or to futures?</summary>
     <div class="tl-answer">
-      Spot FX has no single exchange book or consolidated tape: it is mostly traded over the counter, dealer to client and on
-      dealer platforms and ECNs, so there is no one lit price for a venue to be dark against, and much of it is already
-      non-displayed. Futures are the opposite: a contract like the Nasdaq-100 future trades on one central order book that
-      everyone sees, and the off-book channel is the block trade, a privately negotiated trade above a minimum size that is
-      reported to the exchange and published afterwards.
-    </div>
+    Spot FX has no single book or public tape, so there is no one lit price for a venue to be dark against. Futures are the opposite: one central order book that everyone sees. The off-book route is the block trade, privately negotiated above a minimum size, then reported to the exchange and published.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>US Securities and Exchange Commission, <em>Regulation of Exchanges and Alternative Trading Systems</em>, Release No. 34-40760, December 1998 — the rule that created the ATS category most dark pools operate under.</li>
-    <li>US Securities and Exchange Commission, <em>Regulation NMS</em>, Release No. 34-51808, June 2005 — the national market system rules, including the Order Protection Rule (Rule 611) that keeps off-exchange trades inside the lit quotes.</li>
-    <li>FINRA, <em>OTC Transparency Data</em> (finra.org) and FINRA Rule 6183 — weekly volume by ATS and stock, published two weeks after the week for Tier 1 NMS stocks and four weeks for others.</li>
-    <li>Haoxiang Zhu, "Do Dark Pools Harm Price Discovery?", <em>Review of Financial Studies</em> 27(3), 2014, pp. 747–789 — a model in which informed traders avoid dark pools because their orders cluster on one side and fill less, so adding a dark pool can sharpen price discovery.</li>
-    <li>Carole Comerton-Forde &amp; Tālis Putniņš, "Dark trading and price discovery", <em>Journal of Financial Economics</em> 118(1), 2015, pp. 70–92 — Australian evidence that low levels of dark trading are benign and high levels harm price discovery, while dark blocks do not.</li>
-    <li>SEC press release 2016-16, "Barclays, Credit Suisse Charged With Dark Pool Violations", 31 January 2016 — the settlement findings in the story above.</li>
-    <li>Michael Lewis, <em>Flash Boys: A Wall Street Revolt</em>, W. W. Norton, 2014 — the popular account of high-frequency trading, dark pools and the founding of IEX. A story, not a neutral study.</li>
-    <li>Cboe, "2025 U.S. Equities Year in Review" — the 2025 off-exchange share (50.6% of volume) and its split between ATSs and principal dealers.</li>
+    <li>
+    US Securities and Exchange Commission, <em>Regulation of Exchanges and Alternative Trading Systems</em>, Release No. 34-40760, December 1998: the rule that created the ATS category.
+  </li>
+    <li>
+    US Securities and Exchange Commission, <em>Regulation NMS</em>, Release No. 34-51808, June 2005: includes the Order Protection Rule (Rule 611).
+  </li>
+    <li>
+    FINRA, <em>OTC Transparency Data</em> (finra.org) and FINRA Rule 6183: weekly volume by ATS and stock.
+  </li>
+    <li>
+    Haoxiang Zhu, "Do Dark Pools Harm Price Discovery?", <em>Review of Financial Studies</em> 27(3), 2014, pp. 747–789: the model in which adding a dark pool can sharpen price discovery.
+  </li>
+    <li>
+    Carole Comerton-Forde &amp; Tālis Putniņš, "Dark trading and price discovery", <em>Journal of Financial Economics</em> 118(1), 2015, pp. 70–92: the Australian evidence.
+  </li>
+    <li>
+    SEC press release 2016-16, "Barclays, Credit Suisse Charged With Dark Pool Violations", 31 January 2016: the settlement findings in the story above.
+  </li>
+    <li>
+    Michael Lewis, <em>Flash Boys: A Wall Street Revolt</em>, W. W. Norton, 2014: the popular account of high-frequency trading, dark pools and the founding of IEX. A story, not a neutral study.
+  </li>
+    <li>
+    Cboe, "2025 U.S. Equities Year in Review": the 2025 off-exchange share and its split between ATSs and principal dealers.
+  </li>
   </ul>
   </details>
 

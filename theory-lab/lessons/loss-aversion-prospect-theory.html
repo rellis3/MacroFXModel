@@ -35,10 +35,12 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">The Human Side · Lesson 1 of 6</div>
   <h1 class="tl-title">Why a Loss Hurts Twice as Much</h1>
-  <p class="tl-dek">Prospect theory in plain English: why you play safe when you are winning, gamble when you are losing, and why "I'll just wait until it gets back to even" has ended careers and, once, a 233-year-old bank.</p>
+  <p class="tl-dek">
+    Why you play safe when you are winning, gamble when you are losing, and why "I'll just wait until it gets back to even" once ended a 233-year-old bank.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT — explained here<!-- DESK:START -->; desk verdicts quoted where tested<!-- DESK:END --></span>
-    <span>~20 min read</span>
+    <span>~21 min read</span>
     <span>Prereqs: <a href="primer-probability.html">Probability primer</a> (expected value)</span>
   </div>
 
@@ -56,13 +58,25 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>You do not judge outcomes by how much money you end up with. You judge them as <strong>gains or losses from a reference point</strong>, usually your entry price or your account high. Kahneman and Tversky built this into <strong>prospect theory</strong> (1979).</li>
-      <li>The value you feel is an <strong>S-shaped curve</strong>: concave for gains (you lock them in), convex for losses (you gamble to avoid them), and <strong>steeper for losses</strong>. Tversky and Kahneman's 1992 estimate of that steepness, the loss-aversion coefficient, was <strong>λ ≈ 2.25</strong>: a loss weighs roughly twice a gain of the same size.</li>
-      <li>People also <strong>bend probabilities</strong>: small chances feel bigger than they are (lottery tickets, far out-of-the-money options) and near-certainties feel less sure than they are.</li>
-      <li>On a trading screen this shows up as <strong>moving the stop, refusing to take a small loss, and adding size when behind</strong> to "get back to even". The maths says a losing position makes you risk-seeking at exactly the moment your judgement is worst.</li>
-      <li><strong>It actually happened:</strong> Nick Leeson hid losses in Barings' error account 88888 and kept doubling down. After the Kobe earthquake in January 1995 the losses passed the bank's capital and Barings collapsed in February 1995.</li>
+      <li>
+    You judge results as <strong>gains or losses from a starting point</strong>, usually your entry price, not by how much money you end up with. Kahneman and Tversky built this into <strong>prospect theory</strong> (1979).
+  </li>
+      <li>
+    Losses hurt more. In Tversky and Kahneman's 1992 experiments a loss weighed about twice as much as an equal gain: <strong>λ ≈ 2.25</strong>.
+  </li>
+      <li>
+    When ahead, you take the sure gain. When behind, you gamble to avoid a sure loss. You also <strong>overrate small chances</strong>, such as lottery tickets.
+  </li>
+      <li>
+    At a trading screen this looks like <strong>moving the stop, refusing a small loss, and adding size when behind</strong>.
+  </li>
+      <li>
+    <strong>It actually happened:</strong> Nick Leeson hid losses in Barings' account 88888 and kept betting bigger. After the Kobe earthquake in January 1995 the losses passed the bank's capital, and Barings collapsed in February.
+  </li>
 <!-- DESK:START -->
-      <li><strong>Desk verdict: untested.</strong> No ledger entry measures loss aversion in trading results. The desk's guard is procedural: write the exit rule and the kill criterion <em>before</em> the trade or test, so the curve never gets a vote.</li>
+      <li>
+    <strong>Desk verdict: untested.</strong> Nothing in the desk's records measures loss aversion in trading results. The guard is a habit: write the exit rule <em>before</em> the trade.
+  </li>
 <!-- DESK:END -->
     </ul>
   </div>
@@ -124,17 +138,10 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    Most of this curriculum is about markets.
-    This six-lesson sequence is about the other half of every trade, the <strong>person at the screen</strong>.
-    You can own a validated edge and still lose money with it if you exit winners early, sit in losers, and size up
-    when you are behind. Those are not random mistakes: they follow a pattern mapped in the
-    1970s, with a shape you can draw.
+    Most lessons here are about markets. This one starts a set of six about the <strong>person at the screen</strong>. You can have a real edge and still lose money if you sell winners early, sit in losers and bet bigger when behind. These mistakes follow a pattern, and you can draw it.
   </p>
   <p>
-    That shape is prospect theory's value function. "Cut your losses and let your winners run" is advice to do the opposite of what the curve pulls you
-    toward. The next lesson, <a href="disposition-effect.html">Selling Winners, Holding Losers</a>, measures that
-    pull in real brokerage accounts. The later ones (overconfidence, herding, drawdowns and the risk of ruin,
-    judging a decision separately from its outcome) all build on the curve on this page.
+    "Cut your losses and let your winners run" is hard because it is the opposite of what the curve on this page pulls you towards. The next lesson, <a href="disposition-effect.html">Selling Winners, Holding Losers</a>, measures that pull in real brokerage accounts.
   </p>
 
   <div class="tl-box intuition">
@@ -142,21 +149,11 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>Your brain keeps score from where you started, and losses count double</h3>
     <p>
-      Finding $100 in a coat pocket feels good. Losing $100 out of your wallet feels <em>worse</em> than the
-      find felt good. Most people, asked to bet on a coin flip that loses them $100 on tails, want to win about
-      $200 on heads before they will play. That gap is loss aversion.
-    </p>
+    Finding $100 in a coat pocket feels good. Losing $100 from your wallet feels <em>worse</em> than the find felt good. Offer people a coin flip that loses $100 on tails, and most want about $200 on heads before they will play. That gap is <strong>loss aversion</strong>.
+  </p>
     <p style="margin-bottom:0">
-      Two more things follow. Because the first $100 of a gain feels better than the next $100, you are happy to
-      <strong>bank a sure gain</strong> rather than gamble for a bigger one. And because the first $100 of a loss
-      hurts more than the next $100, you are willing to <strong>gamble to avoid a sure loss</strong>, even when the
-      gamble is worse on average. Safe when winning, reckless when losing: exactly backwards for a trader.
-    </p>
-  </div>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>If someone gives you a sticker you feel a bit happy. If someone takes a sticker away you feel very sad, much sadder than the sticker made you happy. And if you've already lost one sticker, you'll do almost anything to win it back, even a silly bet that will probably lose you two more.</p>
+    Two more things follow. The first $100 you win feels better than the next $100, so you <strong>bank a sure gain</strong> rather than gamble for more. The first $100 you lose hurts more than the next $100, so you <strong>gamble to avoid a sure loss</strong>, even when the gamble is worse on average. Safe when winning, reckless when losing: backwards for a trader.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 02</span></div>
@@ -189,44 +186,22 @@
 
   <h3>1. Outcomes are gains and losses from a reference point</h3>
   <p>
-    Classical expected-utility theory says you value <em>final wealth</em>: a portfolio worth $100,000 is worth
-    $100,000 to you whether it was $90,000 or $110,000 yesterday. Daniel Kahneman and Amos Tversky's 1979 paper
-    <em>Prospect Theory: An Analysis of Decision under Risk</em> showed that people do not behave that way. They code
-    each outcome as a <strong>change</strong> from a reference point \(r\), so what matters is
+    The classical theory says only your <em>final wealth</em> matters: $100,000 is worth the same whether you had $90,000 or $110,000 yesterday. In 1979 Daniel Kahneman and Amos Tversky showed that people don't behave that way. They feel the <strong>change</strong> from a reference point \(r\):
   </p>
   <div class="tl-math">\[ x = W_{\text{outcome}} - r \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>x</code><span>the gain (x &gt; 0) or loss (x &lt; 0) you actually feel</span></div>
-    <div class="tl-eq-chip c3"><code>W</code><span>the money you end up with</span></div>
-    <div class="tl-eq-chip c2"><code>r</code><span>the reference point: entry price, yesterday's balance, the account high</span></div>
-  </div>
+  
   <p>
-    For a trader the reference point is almost always the <strong>entry price</strong>. Your P&amp;L column shows
-    \(x\) directly, in red or green. That is convenient, and it is also how the bias gets in.
+    \(W\) is the money you end up with, and \(x\) is the gain or loss you feel. For a trader, \(r\) is almost always the <strong>entry price</strong>. Your P&amp;L column shows \(x\) in red or green, which is how the bias gets in.
   </p>
 
   <h3>2. The value function: S-shaped and kinked at zero</h3>
   <p>
-    Kahneman and Tversky proposed a value function \(v(x)\) with three properties. Tversky and Kahneman's 1992
-    follow-up, <em>Advances in Prospect Theory: Cumulative Representation of Uncertainty</em>, gave it the power
-    form that is still the standard textbook version:
+    The value function \(v(x)\) says how good or bad a gain or loss feels. The build-up above put it together. This is the 1992 version, still the standard one:
   </p>
   <div class="tl-math">\[ v(x) = \begin{cases} x^{\alpha} & x \ge 0 \\[4pt] -\lambda\,(-x)^{\beta} & x &lt; 0 \end{cases} \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>α</code><span>curvature for gains; below 1 means each extra dollar of gain feels smaller</span></div>
-    <div class="tl-eq-chip c2"><code>β</code><span>curvature for losses; below 1 means each extra dollar of loss hurts a little less</span></div>
-    <div class="tl-eq-chip c4"><code>λ</code><span>loss aversion: how many times more a loss weighs than an equal gain</span></div>
-  </div>
-  <div class="tl-formula-parts">
-    <div class="tl-fp blue"><div class="tl-fp-term">x<sup>α</sup>, α &lt; 1</div><div class="tl-fp-name">Concave for gains</div><div class="tl-fp-desc">Risk-averse when ahead: a sure gain beats a gamble with the same average</div></div>
-    <div class="tl-fp purple"><div class="tl-fp-term">−(−x)<sup>β</sup>, β &lt; 1</div><div class="tl-fp-name">Convex for losses</div><div class="tl-fp-desc">Risk-seeking when behind: a gamble beats a sure loss with the same average</div></div>
-    <div class="tl-fp amber"><div class="tl-fp-term">λ &gt; 1</div><div class="tl-fp-name">Steeper for losses</div><div class="tl-fp-desc">The kink at zero: a 50/50 bet needs a much bigger win than loss before it feels fair</div></div>
-  </div>
+
   <p>
-    The 1992 paper's median estimates from its experiments were \(\alpha = \beta = 0.88\) and
-    \(\lambda = 2.25\). That λ is where the slogan "losses hurt about twice as much" comes from. Treat the numbers as
-    a typical person in a laboratory, not a law: later studies find λ anywhere from a little above 1 to well above 2
-    depending on the stakes, the people and how the question is framed.
+    Three parts do three jobs. \(\alpha\) below 1 flattens the gain side (the shape is called concave), so you prefer the sure gain. \(\beta\) below 1 flattens the loss side (convex), so you prefer the gamble. \(\lambda\) makes the whole loss side steeper. The typical (median) estimates were \(\alpha = \beta = 0.88\) and \(\lambda = 2.25\). They describe a typical person in a laboratory, not a law. Later studies find λ from a little above 1 to well above 2, depending on the stakes, the people and the question.
   </p>
 
   <div class="tl-chart interactive">
@@ -272,16 +247,15 @@
     <div class="tl-readout">Sure −$500 vs 50% chance of −$1,000: <b id="vf-choice-loss">takes the gamble</b> (v = <span id="vf-sure">−534</span> vs <span id="vf-gamble">−491</span>)</div>
     <div class="tl-readout">Coin flip: win $150 or lose $100 (average +$25): <b id="vf-choice-mixed">rejects it</b></div>
     <div class="tl-chart-caption">
-      Real maths, no probability weighting in this chart, so you can see each parameter's job on its own. <strong>Curvature</strong>
-      alone decides the sure-loss question: any α below 1 makes the coin flip for −$1,000 feel less bad than a certain
-      −$500, whatever λ is. Push α to 1 and the preference disappears. <strong>λ</strong> alone decides the mixed bet:
-      the +$25-average coin flip is accepted only when \(150^{\alpha} &gt; \lambda\cdot 100^{\alpha}\), which at the default curvature means λ below about 1.4.
-    </div>
+    This chart leaves out bent probabilities (section 3 below), so you can see each part's job. <strong>Curvature</strong> alone decides the sure-loss question: with any α below 1, a coin flip for −$1,000 feels less bad than a certain −$500. At α = 1 the preference disappears. In the +$25 coin flip, <strong>λ</strong> does most of the work: at the default curvature it is accepted only when λ is below about 1.4.
+  </div>
   </div>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>The purple line is how you feel. On the right side (winning) it gets flatter, so the second cookie is nice but not as exciting as the first. On the left side (losing) it drops twice as fast, so losing a cookie feels like a big deal, but losing a second one doesn't feel much worse than losing one.</p>
+    <p>
+    The purple line is how you feel. On the winning side it gets flatter: the second cookie is nice, but less exciting than the first. On the losing side it drops about twice as fast. Losing one cookie is a big deal; losing a second doesn't feel much worse.
+  </p>
   </div>
 
   <!-- WB:lossav:START -->
@@ -292,20 +266,12 @@
 
   <h3>3. Probabilities get bent too</h3>
   <p>
-    People also do not weigh outcomes by their true probability \(p\) but by a
-    <strong>decision weight</strong> \(w(p)\). The 1992 paper's one-parameter form is
+    People also don't use the true probability \(p\). They act as if it were a <strong>decision weight</strong> \(w(p)\). The 1992 paper's formula is:
   </p>
   <div class="tl-math">\[ w(p) = \frac{p^{\gamma}}{\big(p^{\gamma} + (1-p)^{\gamma}\big)^{1/\gamma}} \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>p</code><span>the true probability of the outcome</span></div>
-    <div class="tl-eq-chip c3"><code>w(p)</code><span>the weight it gets in your head</span></div>
-    <div class="tl-eq-chip c4"><code>γ</code><span>how bent the curve is; 1 = no distortion, the 1992 estimates were 0.61 for gains, 0.69 for losses</span></div>
-  </div>
+  
   <p>
-    With γ below 1, small probabilities are <strong>overweighted</strong> and large ones <strong>underweighted</strong>.
-    A 1% chance gets a weight of about 5.5%, and a 99% chance only about 91%. That is the lottery ticket and the
-    insurance policy in one curve, and on a screen it is the pull of the far out-of-the-money option that "could"
-    go ten times.
+    \(\gamma\) sets how bent the curve is. At 1 there is no bend; the 1992 estimates were 0.61 for gains and 0.69 for losses. Small chances get <strong>too much weight</strong> and near-certainties too little: 1% feels like about 5.5%, and 99% like about 91%. That is the pull of a lottery ticket, or of a far out-of-the-money option that "could" go ten times.
   </p>
 
   <div class="tl-chart interactive">
@@ -332,22 +298,19 @@
       </div>
     </div>
     <div class="tl-readout">w(0.01) = <b id="pw-01">0.055</b> · w(0.50) = <b id="pw-50">0.421</b> · w(0.99) = <b id="pw-99">0.912</b></div>
-    <div class="tl-chart-caption">The dashed diagonal is "probabilities as they are". The default γ = 0.61 is Tversky and Kahneman's 1992 estimate for gains.</div>
+    <div class="tl-chart-caption">
+    The dashed diagonal is "probabilities as they are". The default γ = 0.61 is the 1992 estimate for gains.
+  </div>
   </div>
 
   <h3>4. Putting it together</h3>
   <p>
-    A prospect with outcomes \(x_i\) at probabilities \(p_i\) is valued as weighted feelings, not as weighted dollars:
+    To score a bet, multiply each outcome's <em>feeling</em> by its <em>decision weight</em>, then add up. Compare that with the plain average in dollars:
   </p>
   <div class="tl-math">\[ V = \sum_i w(p_i)\, v(x_i) \qquad \text{versus} \qquad EV = \sum_i p_i\, x_i \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>V</code><span>how good the prospect feels: what you actually choose by</span></div>
-    <div class="tl-eq-chip c2"><code>EV</code><span>expected value in dollars: what a long series of such bets pays on average</span></div>
-  </div>
+  
   <p>
-    (The 1992 "cumulative" version applies the weights to ranked outcomes rather than one by one. For the
-    two-outcome bets on this page, with at most one gain and one loss, the two versions give the same answer.)
-    Every trading mistake in this lesson lives in the gap between \(V\) and \(EV\).
+    \(V\) is what you choose by. \(EV\), the expected value, is what many such bets pay on average. The trading mistakes in this lesson live in the gap between them. (The full 1992 method weights ranked outcomes. For the simple bets on this page it gives the same answer.)
   </p>
 
   <div class="tl-symbols"><table>
@@ -366,8 +329,7 @@
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>Try it: the gamble chooser</h2>
   <p>
-    Four choices. Answer with your gut, not a calculator: the point is to catch your own curve in the act.
-    After each pick you see both expected values and what prospect theory predicts a typical person picks.
+    Four choices. Answer with your gut, not a calculator. After each one you see both expected values and what prospect theory predicts most people pick.
   </p>
 
   <div class="tl-chart interactive" id="gc">
@@ -394,14 +356,14 @@
       <button type="button" class="tl-btn" id="gc-restart">Start over</button>
     </div>
     <div class="tl-readout" id="gc-tally" style="display:none"></div>
-    <div class="tl-chart-caption">Prospect values use α = β = 0.88, λ = 2.25, γ = 0.61 (gains), 0.69 (losses). The numbers are unitless "felt value"; only which side is bigger matters.</div>
+    <div class="tl-chart-caption">
+    Uses α = β = 0.88, λ = 2.25, γ = 0.61 (gains) and 0.69 (losses). The numbers are "felt value" with no unit; only which is bigger matters.
+  </div>
   </div>
 
   <h3>Find your own λ</h3>
   <p>
-    A coin flip: tails, you lose $100. What is the smallest win on heads that would make you <em>happy</em> to play,
-    not merely willing? Drag until it feels right. If your value function were straight (α = 1), your loss
-    aversion would be that amount divided by 100.
+    A coin flip: tails, you lose $100. What is the smallest win on heads that would make you <em>happy</em> to play? Drag until it feels right. If your curve had no bend (α = 1), your λ would be that amount divided by 100.
   </p>
   <div class="tl-chart interactive">
     <div class="tl-controls">
@@ -414,11 +376,6 @@
     <div class="tl-readout" id="lam-note"></div>
   </div>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>If you'd only flip a coin for "lose 1 sweet or win 2 sweets", your loss number is 2. A robot that only cared about averages would flip for "lose 1, win a tiny bit more than 1". Most people are not robots.</p>
-  </div>
-
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>Worked example and the trading version</h2>
 
@@ -426,19 +383,27 @@
     <div class="tl-icon-badge purple">🧮</div>
     <div class="tl-box-label">Worked example</div>
     <h3>The same $500, framed two ways</h3>
-    <p>Use the 1992 parameters: \(v(x)=x^{0.88}\) for gains, \(-2.25(-x)^{0.88}\) for losses, \(w_+(0.5)=0.421\), \(w_-(0.5)=0.454\).</p>
+    <p>
+    Use the 1992 numbers: \(v(x)=x^{0.88}\) for gains and \(-2.25(-x)^{0.88}\) for losses. A 50% chance gets the weight \(w_+(0.5)=0.421\) for a gain and \(w_-(0.5)=0.454\) for a loss.
+  </p>
     <div class="tl-steps">
       <div class="tl-step"><div class="tl-step-num">1</div><div class="tl-step-body">
         <h4>Gain frame: sure +$500 or 50% of +$1,000</h4>
-        <p>Both have EV = +$500. Sure: \(500^{0.88} = 237.2\). Gamble: \(0.421 \times 1000^{0.88} = 0.421 \times 436.5 = 183.8\). The sure thing feels better: <strong>risk-averse</strong>.</p>
+        <p>
+    Both average +$500. Sure: \(500^{0.88} = 237.2\). Gamble: \(0.421 \times 1000^{0.88} = 0.421 \times 436.5 = 183.8\). The sure gain feels better, so you play safe (<strong>risk-averse</strong>).
+  </p>
       </div></div>
       <div class="tl-step"><div class="tl-step-num">2</div><div class="tl-step-body">
         <h4>Loss frame: sure −$500 or 50% of −$1,000</h4>
-        <p>Both have EV = −$500. Sure: \(-2.25\times 237.2 = -533.7\). Gamble: \(0.454 \times (-2.25 \times 436.5) = -445.9\). The gamble feels less bad: <strong>risk-seeking</strong>.</p>
+        <p>
+    Both average −$500. Sure: \(-2.25\times 237.2 = -533.7\). Gamble: \(0.454 \times (-2.25 \times 436.5) = -445.9\). The gamble feels less bad, so you take it (<strong>risk-seeking</strong>).
+  </p>
       </div></div>
       <div class="tl-step"><div class="tl-step-num">3</div><div class="tl-step-body">
         <h4>The flip is the lesson</h4>
-        <p>Only the sign changed, and the preferred choice reversed. Kahneman and Tversky called this the <strong>reflection effect</strong>, and their 1979 paper showed it in experiment after experiment: a large majority took the sure gain, and a large majority took the gamble once the same numbers were losses.</p>
+        <p>
+    Only the sign changed, and the choice reversed. This is the <strong>reflection effect</strong>. In the 1979 experiments a large majority took the sure gain, and a large majority took the gamble once the same numbers were losses.
+  </p>
       </div></div>
     </div>
   </div>
@@ -465,66 +430,47 @@
     <div class="tl-box-label">Real-world trading scenario</div>
     <h3>Down $1,000, and the stop is right there</h3>
     <p>
-      You are long, the trade is down $1,000, and price is sitting just above your stop. Your options: let the stop
-      take you out (a certain −$1,000), or pull the stop and hold through tomorrow's data, where you judge it 50/50
-      between getting back to breakeven and being taken out at −$2,200. The hold has EV = −$1,100, worse than the
-      stop's −$1,000.
-    </p>
+    You are long and down $1,000, with price just above your stop. Let the stop work and you lose a certain $1,000. Or pull it and hold through tomorrow's data. You judge that 50/50 between getting back to breakeven and losing $2,200. Holding averages −$1,100, worse than the stop.
+  </p>
     <p>
-      Measured from your <strong>entry price</strong>, prospect theory scores the stop at \(v(-1000) = -982\) and the
-      hold at \(0.454 \times v(-2200) = -892\). The worse bet feels better, so you move the stop. Measured from
-      <strong>today's price</strong>, with the −$1,000 already accepted, the hold is a fresh coin flip for +$1,000 or
-      −$1,200, scored at \(-340\) against \(0\) for walking away. Now it is obviously a bad bet.
-    </p>
+    Measured from your <strong>entry price</strong>, the stop scores \(v(-1000) = -982\) and the hold scores \(0.454 \times v(-2200) = -892\). The worse bet feels better, so you move the stop. Now measure from <strong>today's price</strong>, with the $1,000 already accepted as lost. Holding is a fresh coin flip for +$1,000 or −$1,200. It scores \(-340\), against \(0\) for walking away: plainly a bad bet.
+  </p>
     <p style="margin-bottom:0">
-      Same position, same odds: the only thing that changed is <strong>where you measure from</strong>. That is why
-      the professional habit is to ask "would I open this trade, at this size, right now?" It moves the reference point
-      to today, where the curve stops lying.
-    </p>
+    Same position, same odds. Only <strong>where you measure from</strong> changed. That is why professionals ask: "would I open this trade, at this size, right now?"
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 05</span></div>
   <h2>It actually happened: "getting back to even"</h2>
   <p>
-    Richard Thaler and Eric Johnson gave the pattern a name in 1990: the <strong>break-even effect</strong>. After a
-    loss, people become unusually drawn to gambles that offer a chance to get back to where they started. Here is
-    the most expensive example on record.
+    Richard Thaler and Eric Johnson named this the <strong>break-even effect</strong> in 1990: after a loss, people are drawn to gambles that offer a way back to where they started. Here is a very expensive example.
   </p>
 
   <div class="tl-story" id="story-1">
     <div class="tl-story-label">It actually happened</div>
     <h3>Barings, 1992–1995: account 88888</h3>
     <p>
-      Nick Leeson ran Barings' futures operation in Singapore, trading on the Singapore exchange (SIMEX) and in Osaka.
-      Unusually, he controlled both the trading and the back office that settled and recorded those trades. In 1992
-      an error account numbered <strong>88888</strong> was set up, and Leeson began using it to park losing positions,
-      first small errors, then his own losing trades. London saw a profitable star trader, apparently running low-risk
-      arbitrage between the two exchanges. The account held the truth.
-    </p>
+    Nick Leeson ran Barings' futures operation in Singapore, trading there (on SIMEX) and in Osaka. Unusually, he controlled both the trading and the back office that recorded it. In 1992 an error account numbered <strong>88888</strong> was set up. He began hiding losing trades in it. London saw a star trader making money from low-risk arbitrage between the two exchanges.
+  </p>
     <p>
-      A small loss could have been booked and explained, but
-      booking it meant a certain, visible loss; hiding it and trading bigger offered a chance of getting back to even.
-      The hidden losses grew, and so did the size needed to recover them. Leeson sold large amounts of Nikkei options
-      (straddles, which pay as long as the index stays in a range) and built a large long position in Nikkei 225
-      futures.
-    </p>
+    Booking a small loss meant a certain, visible loss. Hiding it and betting bigger offered a way back to even. So the hidden losses grew, and so did the bets. He sold large amounts of Nikkei options (straddles, which pay the seller if the index stays in a range) and built a large long position in Nikkei 225 futures.
+  </p>
     <p>
-      On <strong>17 January 1995</strong> the Kobe earthquake struck and the Nikkei fell sharply. The short options and
-      the long futures lost money together. Leeson bought more futures, as if to hold the market up. Margin calls from
-      the exchange were met with funds wired from Barings in London, which still believed the business was hedged.
-    </p>
+    On <strong>17 January 1995</strong> the Kobe earthquake struck and the Nikkei fell sharply. The options and the futures lost money together. Leeson bought more futures. London still believed the business was hedged, and wired the money for the exchange's margin calls.
+  </p>
     <p style="margin-bottom:0">
-      In late February 1995 Leeson left Singapore. The losses, roughly <strong>£827 million</strong>, were more than
-      the bank's capital. Barings, founded in 1762, was placed into administration on <strong>26 February 1995</strong>
-      and sold to the Dutch group ING for <strong>£1</strong>. Leeson was arrested in Frankfurt, extradited, and
-      sentenced in Singapore to six and a half years in prison.
-    </p>
+    In late February Leeson left Singapore. The losses, roughly <strong>£827 million</strong>, were more than the bank's capital. Barings, founded in 1762, was placed into administration on <strong>26 February 1995</strong> and sold to the Dutch group ING for <strong>£1</strong>. Leeson was sentenced in Singapore to six and a half years in prison.
+  </p>
   </div>
 
   <div class="tl-chain">
-    <div class="tl-chain-link concept"><b>★ This lesson · loss aversion</b>A realised loss feels worse than a hidden one; hiding it keeps the reference point at "even"</div>
+    <div class="tl-chain-link concept">
+    <b>★ This lesson · loss aversion</b>A booked loss feels worse than a hidden one, so he keeps measuring from "even"
+  </div>
     <div class="tl-chain-arrow">→</div>
-    <div class="tl-chain-link"><b>Leeson</b>Parks losses in account 88888; behind, so the convex side of the curve pulls him to bigger bets</div>
+    <div class="tl-chain-link">
+    <b>Leeson</b>Hides losses in account 88888; being behind pulls him to bigger bets
+  </div>
     <div class="tl-chain-arrow">→</div>
     <div class="tl-chain-link shock"><b>Kobe earthquake</b>17 Jan 1995: the Nikkei falls; short straddles and long futures lose together</div>
     <div class="tl-chain-arrow">→</div>
@@ -532,26 +478,21 @@
     <div class="tl-chain-arrow">→</div>
     <div class="tl-chain-link end"><b>Outcome</b>~£827m loss, more than the bank's capital; Barings sold to ING for £1</div>
   </div>
-  <p style="font-size:13px;color:var(--text3);margin-top:-6px">★ marks this lesson's concept: the pull to gamble rather than book a loss.</p>
+  <p style="font-size:13px;color:var(--text3);margin-top:-6px">
+    ★ marks this lesson's idea: the pull to gamble rather than book a loss.
+  </p>
 
   <div class="tl-story" id="story-2">
     <div class="tl-story-label">It actually happened</div>
     <h3>Boston condos in the 1990s: sellers who would not sell below what they paid</h3>
     <p style="margin-bottom:0">
-      Loss aversion is not only a trading-floor story. David Genesove and Christopher Mayer studied the downtown Boston
-      condominium market after prices fell in the early 1990s (published 2001). Owners whose flats were now worth
-      less than they had paid set <strong>higher asking prices</strong> than comparable owners who were not facing a
-      loss, and their flats <strong>took longer to sell</strong>. The purchase price, a number that had nothing to do
-      with what the flat was now worth, acted as the reference point. Ordinary people, real money, the same kink.
-    </p>
+    David Genesove and Christopher Mayer studied Boston flats after prices fell in the early 1990s (published 2001). Owners facing a loss on what they had paid <strong>asked higher prices</strong> than similar owners who were not, and their flats <strong>took longer to sell</strong>. The purchase price said nothing about what the flat was now worth. It was still their reference point.
+  </p>
   </div>
 
   <h3>Where the textbook version breaks</h3>
   <p>
-    Prospect theory describes how people <em>choose</em>; it does not say every trader who holds a loser is biased.
-    Sometimes holding is right: the thesis is intact and the stop was badly placed. The diagnosis is not "you held a
-    loser" but "you changed the rule <em>because</em> you were losing". Leeson's case also needed a control failure;
-    the bias supplied the motive, and the missing separation of duties supplied the opportunity.
+    Holding a loser is not always bias. Sometimes the idea is still good and the stop was badly placed. The warning sign is changing the rule <em>because</em> you are losing. Leeson's case also needed a control failure: the bias gave him the motive, and running both trading and settlement gave him the opportunity.
   </p>
 
   <!-- DESK:START -->
@@ -569,47 +510,46 @@
   </div>
   <!-- DESK:END -->
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>A man lost some of his bank's money and was too scared to say so. He hid it and made bigger and bigger bets to win it back before anyone noticed. Then an earthquake made his bets go wrong all at once, and the whole bank, which was over 200 years old, ran out of money.</p>
-  </div>
-
   <div class="tl-section-mark"><span>Section 06</span></div>
   <h2>How it shows up at your screen, and what professionals do about it</h2>
   <div class="tl-icard-grid">
     <div class="tl-icard">
       <div class="tl-icon-badge red">🛑</div>
       <h4>Moving the stop</h4>
-      <p>The stop is a sure loss; moving it buys a gamble. The convex loss side of the curve makes that gamble feel cheaper than it is.</p>
+      <p>
+    The stop is a sure loss; moving it buys a gamble. When you are behind, that gamble feels better than it is.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge red">📉</div>
       <h4>Averaging down without a plan</h4>
-      <p>Adding to a loser lowers the break-even price, which feels like progress. It is often just a bigger bet placed while on the steep side of the curve.</p>
+      <p>
+    Adding to a loser lowers your break-even price, which feels like progress. Often it is just a bigger bet made while you are behind.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge amber">💸</div>
       <h4>Banking winners too early</h4>
-      <p>Concave for gains: a small sure profit beats a larger uncertain one. This is the "selling winners" half of the next lesson.</p>
+      <p>
+    A small sure profit feels better than a larger uncertain one. This is the "selling winners" half of the next lesson.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">🎰</div>
       <h4>Lottery-ticket trades</h4>
-      <p>Overweighted small probabilities make far out-of-the-money options and "this could 10×" setups feel better value than they are.</p>
+      <p>
+    Small chances feel bigger than they are, so far out-of-the-money options and "this could 10×" set-ups look like better value than they are.
+  </p>
     </div>
   </div>
   <p>
-    The professional answer is not willpower; it is to <strong>decide before the curve is active</strong>. Exits and
-    maximum loss are set when the trade is opened, flat, and sit with someone or something other than the person in
-    the trade: a hard stop with the broker, a risk manager, a daily loss limit that closes the screen. Banks
-    separate trading from settlement precisely because of cases like Barings. Shlomo Benartzi and Richard Thaler
-    (1995) argued that checking results more often makes loss aversion bite harder, because more frequent
-    looks mean more small losses to feel, and experiments since (Gneezy &amp; Potters, 1997) bore it out.
-    Looking at the P&amp;L less often is a real, evidence-based tool.
+    Professionals don't rely on willpower. They <strong>decide before the trade is on</strong>. The exit and the maximum loss are set at the start, and held by something other than the person in the trade: a hard stop with the broker, a risk manager, or a daily loss limit. Banks keep trading and settlement apart because of cases like Barings. Checking your P&amp;L less often helps too. Benartzi and Thaler (1995) argued that frequent looks mean more small losses to feel, and experiments (Gneezy &amp; Potters, 1997) backed that up.
   </p>
 
   <h3>Exercise: before you touch a stop</h3>
-  <p>Keep this next to the screen. If you cannot tick every box, the stop stays where it is.</p>
+  <p>
+    Keep this next to the screen. Unless every box is ticked, the stop stays where it is.
+  </p>
   <ul class="hs-check" id="stop-check">
     <li><input type="checkbox" id="sc1"><label for="sc1">I would open this trade, at this size, at today's price, if I were flat.</label></li>
     <li><input type="checkbox" id="sc2"><label for="sc2">The reason for moving the stop is new information, not the size of the loss.</label></li>
@@ -624,10 +564,8 @@
     <div class="tl-icon-badge green">🧩</div>
     <div class="tl-box-label">Where this connects to MacroFXModel</div>
     <p style="margin-bottom:0">
-      Nothing here is built as a model. The relevant habit is procedural: each desk study is pre-registered and nulls are kept on the record, the same
-      "decide while flat" principle applied to research. See <a href="research-pipeline-hypothesis-to-backtest.html">Research
-      Pipeline</a> and <a href="multiple-testing.html">Multiple Testing</a>.
-    </p>
+    Nothing here is built as a model. The matching habit is that each desk study fixes its rules before the data is seen, and failed tests stay on the record. See <a href="research-pipeline-hypothesis-to-backtest.html">Research Pipeline</a> and <a href="multiple-testing.html">Multiple Testing</a>.
+  </p>
   </div>
   <!-- DESK:END -->
 
@@ -635,13 +573,20 @@
     <div class="tl-icon-badge red">⚠️</div>
     <div class="tl-box-label">Common pitfalls</div>
     <ul>
-      <li><strong>Treating λ = 2.25 as a constant of nature.</strong> It is a median from lab experiments with modest stakes. Your own number may be higher or lower, and it changes with mood, fatigue and recent results.</li>
-      <li><strong>Thinking knowing about the bias removes it.</strong> It does not. Rules set in advance work; good intentions in the moment mostly do not.</li>
-      <li><strong>Over-correcting into "never hold a loser".</strong> The goal is that exits follow the plan, not that every red trade is closed instantly.</li>
-      <li><strong>Forgetting the house-money effect.</strong> Thaler and Johnson also found the mirror image: after a gain, people take more risk with "the house's money". A hot streak can loosen discipline as much as a loss can.</li>
+      <li>
+    <strong>Treating λ = 2.25 as a law of nature.</strong> It is a median from lab experiments with modest stakes. Yours may differ, and it shifts with mood, tiredness and recent results.
+  </li>
+      <li>
+    <strong>Thinking that knowing about the bias removes it.</strong> It does not. Rules set in advance work better than good intentions in the moment.
+  </li>
+      <li>
+    <strong>Over-correcting into "never hold a loser".</strong> The goal is that exits follow the plan, not that every red trade is closed at once.
+  </li>
+      <li>
+    <strong>Forgetting the house-money effect.</strong> Thaler and Johnson also found the mirror image: after a gain, people take more risk with "the house's money".
+  </li>
     </ul>
   </div>
-
 
   <div class="tl-drill" data-date="1995-01-17">
     <div class="tl-drill-label">Scenario drill · 17 January 1995</div>
@@ -659,13 +604,25 @@
   <div class="tl-section-mark"><span>Section 07</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>You feel changes, not levels.</strong> Gains and losses are measured from a reference point, and for a trader that is usually the entry price.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The value curve is S-shaped and kinked.</strong> Concave for gains (bank them), convex for losses (gamble to avoid them), and steeper for losses: λ ≈ 2.25 in Tversky and Kahneman (1992).</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Small probabilities feel bigger than they are.</strong> That is the pull of lottery-ticket trades.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Move the reference point to today.</strong> "Would I open this trade now?" turns a break-even gamble back into the bad bet it is.</span></div>
-    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>Getting back to even is how small losses become fatal ones.</strong> Barings went from hidden errors to a ~£827m loss and collapse in February 1995 by repeating that one choice.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>You feel changes, not levels.</strong> For a trader, the starting point is usually the entry price.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>You bank gains and gamble on losses, and losses weigh more:</strong> λ ≈ 2.25 in Tversky and Kahneman (1992).</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Small chances feel bigger than they are.</strong> That is the pull of lottery-ticket trades.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Measure from today.</strong> "Would I open this trade now?" shows a break-even gamble for the bad bet it is.</span>
+  </div>
+    <div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>Chasing "back to even" turns small losses into fatal ones.</strong> Barings went from hidden errors to a ~£827m loss and collapse in February 1995.</span>
+  </div>
 <!-- DESK:START -->
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Untested on this desk.</strong> No ledger entry measures loss aversion in trading results; the desk's guard is pre-registered rules, not a measured edge.</span></div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Untested on this desk.</strong> The guard is rules written in advance, not a measured edge.</span>
+  </div>
 <!-- DESK:END -->
   </div>
 
@@ -673,41 +630,67 @@
   <h2>Self-test</h2>
   <details class="tl-quiz">
     <summary>Q1. Why does the same person take a sure +$500 over a coin flip for +$1,000, but take a coin flip for −$1,000 over a sure −$500?</summary>
-    <div class="tl-answer">The value function is concave for gains, so half the feeling of $1,000 is less than the feeling of $500, and convex for losses, so half the pain of losing $1,000 is less than the pain of losing $500. Same expected values, opposite preferences: the reflection effect. Loss aversion λ is not needed for this; curvature does it.</div>
+    <div class="tl-answer">
+    Winning $1,000 does not feel twice as good as winning $500, so a 50% chance of it feels worth less than the sure $500. Losing $1,000 does not hurt twice as much as losing $500, so a 50% chance of it feels less bad than the sure loss. This is the reflection effect. The bend in the curve causes it; λ is not needed.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. What does λ = 2.25 mean in plain words, and where does the number come from?</summary>
-    <div class="tl-answer">A loss weighs about 2.25 times as much as a gain of the same size, so a 50/50 bet needs a win roughly twice the loss before it feels fair. It is the median estimate from Tversky and Kahneman's 1992 paper on cumulative prospect theory, from laboratory choices, not a universal constant.</div>
+    <div class="tl-answer">
+    A loss weighs about 2.25 times as much as an equal gain. So a 50/50 bet needs a win of roughly twice the loss before it feels fair. It is the median from Tversky and Kahneman's 1992 laboratory experiments, not a universal constant.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. A trade is down $1,000. Holding offers 50% back to even and 50% a total loss of $2,200. Why does holding feel right, and what single question fixes it?</summary>
-    <div class="tl-answer">From the entry price, holding is a gamble between 0 and −$2,200 versus a sure −$1,000. On the convex loss side, the gamble scores −892 against −982, so it feels better despite its worse expected value (−$1,100). Asking "would I open this trade now?" moves the reference point to today, where holding is a coin flip for +$1,000 or −$1,200, plainly a bad bet.</div>
+    <div class="tl-answer">
+    From the entry price, the choice is a sure −$1,000 or a gamble between 0 and −$2,200. The gamble scores −892 against −982, so it feels better, although it averages −$1,100. Ask "would I open this trade now?" From today it is a coin flip for +$1,000 or −$1,200, plainly a bad bet.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. How does probability weighting explain the appeal of buying far out-of-the-money options?</summary>
-    <div class="tl-answer">With γ below 1, small probabilities get decision weights larger than their true size (a 1% chance feels like about 5.5% with γ = 0.61). A small chance of a large payoff therefore feels more valuable than its expected value, the same reason lottery tickets sell.</div>
+    <div class="tl-answer">
+    Small chances get more weight than they deserve: with γ = 0.61, a 1% chance feels like about 5.5%. So a small chance of a big payoff feels worth more than its expected value. Lottery tickets sell for the same reason.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. In the Barings collapse, what did loss aversion supply and what did it not?</summary>
-    <div class="tl-answer">It supplied the motive: booking a visible loss felt worse than hiding it and betting bigger to get back to even, and each larger loss pushed further down the convex side of the curve. It did not supply the opportunity: that came from one person controlling both trading and settlement, the control failure the Bank of England's inquiry highlighted.</div>
+    <div class="tl-answer">
+    It supplied the motive. Booking a visible loss felt worse than hiding it and betting bigger to get back to even. It did not supply the opportunity. That came from one person controlling both trading and settlement, the control failure the Bank of England's inquiry highlighted.
+  </div>
   </details>
 <!-- DESK:START -->
   <details class="tl-quiz">
     <summary>Q6. Has this desk shown that loss aversion costs traders money?</summary>
-    <div class="tl-answer">No. The verdict is untested: there is no ledger entry on trader behaviour. The desk applies the remedy procedurally (rules and kill criteria fixed before results are seen), which is a guard, not evidence of a measured effect.</div>
+    <div class="tl-answer">
+    No, it is untested. Nothing in the desk's records measures trader behaviour. The desk fixes its rules before it sees results, which is a guard, not evidence of an effect.
+  </div>
   </details>
 <!-- DESK:END -->
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Daniel Kahneman and Amos Tversky, "Prospect Theory: An Analysis of Decision under Risk", <em>Econometrica</em> 47(2), 1979 — the original paper: reference points, the reflection effect, the S-shaped value function.</li>
-    <li>Amos Tversky and Daniel Kahneman, "Advances in Prospect Theory: Cumulative Representation of Uncertainty", <em>Journal of Risk and Uncertainty</em> 5, 1992 — the power value function, λ = 2.25, and the probability weighting function used on this page.</li>
-    <li>Richard Thaler and Eric Johnson, "Gambling with the House Money and Trying to Break Even", <em>Management Science</em> 36(6), 1990 — the break-even and house-money effects.</li>
-    <li>Shlomo Benartzi and Richard Thaler, "Myopic Loss Aversion and the Equity Premium Puzzle", <em>Quarterly Journal of Economics</em> 110(1), 1995 — why looking at results more often makes loss aversion worse.</li>
-    <li>David Genesove and Christopher Mayer, "Loss Aversion and Seller Behavior: Evidence from the Housing Market", <em>Quarterly Journal of Economics</em> 116(4), 2001 — the Boston condominium study.</li>
-    <li>Bank of England, Board of Banking Supervision, <em>Report of the Inquiry into the Circumstances of the Collapse of Barings</em>, July 1995 — the official account of the Barings failure.</li>
-    <li>Daniel Kahneman, <em>Thinking, Fast and Slow</em>, 2011 — the accessible book-length version, written by the surviving author (Tversky died in 1996; Kahneman received the 2002 economics Nobel for this work).</li>
+    <li>
+    Daniel Kahneman and Amos Tversky, "Prospect Theory: An Analysis of Decision under Risk", <em>Econometrica</em> 47(2), 1979: the original paper.
+  </li>
+    <li>
+    Amos Tversky and Daniel Kahneman, "Advances in Prospect Theory: Cumulative Representation of Uncertainty", <em>Journal of Risk and Uncertainty</em> 5, 1992: the value function, λ = 2.25 and the probability weights used here.
+  </li>
+    <li>
+    Richard Thaler and Eric Johnson, "Gambling with the House Money and Trying to Break Even", <em>Management Science</em> 36(6), 1990: the break-even and house-money effects.
+  </li>
+    <li>
+    Shlomo Benartzi and Richard Thaler, "Myopic Loss Aversion and the Equity Premium Puzzle", <em>Quarterly Journal of Economics</em> 110(1), 1995: why looking more often makes loss aversion worse.
+  </li>
+    <li>
+    David Genesove and Christopher Mayer, "Loss Aversion and Seller Behavior: Evidence from the Housing Market", <em>Quarterly Journal of Economics</em> 116(4), 2001: the Boston study.
+  </li>
+    <li>
+    Bank of England, Board of Banking Supervision, <em>Report of the Inquiry into the Circumstances of the Collapse of Barings</em>, July 1995: the official account.
+  </li>
+    <li>
+    Daniel Kahneman, <em>Thinking, Fast and Slow</em>, 2011: the readable book-length version. Kahneman received the 2002 economics Nobel for this work; Tversky had died in 1996.
+  </li>
   </ul>
   </details>
 

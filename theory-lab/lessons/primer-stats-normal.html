@@ -17,13 +17,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Math Primer · Primer 1 of 4</div>
   <h1 class="tl-title">Descriptive Statistics &amp; the Normal Distribution</h1>
-  <p class="tl-dek">Mean, variance, standard deviation, z-scores and the bell curve — the five ideas every other lesson in this series quietly assumes you already have.</p>
+  <p class="tl-dek">
+    Average, spread, z-scores and the bell curve: the ideas every other lesson assumes you know.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">PRIMER — start here if you're new to statistics</span>
-    <span>~29 min read</span>
+    <span>~20 min read</span>
     <span>Prereqs: none</span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -40,12 +41,24 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>Standard deviation squares deviations from the mean instead of averaging them raw (which always sums to zero) or taking their absolute value. Squaring makes every term positive and penalizes big deviations disproportionately (2× the deviation ⇒ 4× the contribution), which is why it's the default risk measure.</li>
-      <li>Sample variance divides by \(n-1\), not \(n\) (Bessel's correction), because the sample mean is estimated from the same data and by construction minimizes the squared deviations. Dividing by \(n\) would systematically understate the true variance, most of all on small samples.</li>
-      <li>A z-score, \(z=(x-\mu)/\sigma\), is a unitless "how many standard deviations from the mean" number. It lets you compare moves across instruments or timeframes on one ruler, and it's the building block behind rolling z-score gates, Bollinger Bands, and VaR-style statements.</li>
-      <li>For a normal distribution, about 68% of values fall within ±1σ of the mean, 95% within ±2σ, and 99.7% within ±3σ — but real FX/equity returns have fatter tails than normal, so extreme z-scores happen more often than that rule predicts.</li>
-      <li>The worked example (returns +1, +2, −1, +3, 0, +1%) gets mean = 1.0%, sample variance = 2.0 (%)² (dividing by \(n-1=5\)), σ ≈ 1.414%, and a z-score of ≈1.41 for the best day: between the ±1σ and ±2σ bands, not an extreme outlier.</li>
-      <li><strong>How it reached trading:</strong> Bachelier (1900) modelled Paris bond-price changes as normal, Mandelbrot (1963) showed real prices have fatter tails, and the normal survives on desks as the baseline for z-scores and value-at-risk.</li>
+      <li>
+    <strong>Standard deviation</strong> (\(\sigma\)) says how far values typically stray from their average. Bigger means wilder.
+  </li>
+      <li>
+    To find it: take each distance from the average, square it, add them up, divide by \(n-1\) (the number of values, less one), then take the square root.
+  </li>
+      <li>
+    A <strong>z-score</strong>, \(z=(x-\mu)/\sigma\), counts how many standard deviations a value is from the average. It puts any move, in any market, on the same ruler.
+  </li>
+      <li>
+    On a <strong>normal</strong> (bell) curve about 68% of values are within ±1σ, 95% within ±2σ and 99.7% within ±3σ. Real market returns have fatter tails, so extreme days come more often than that.
+  </li>
+      <li>
+    Worked example: six daily returns have an average of 1.0% and σ ≈ 1.414%. The best day, +3%, has a z-score of about 1.41, which is not rare.
+  </li>
+      <li>
+    <strong>In trading:</strong> Bachelier (1900) treated bond-price changes as normal. Mandelbrot (1963) showed real prices have fatter tails. Desks still use the bell curve as a baseline.
+  </li>
     </ul>
   </div>
 
@@ -122,39 +135,42 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    Every later lesson in this series talks about \(\sigma\) (sigma, the
-    standard deviation), variance, and "standard deviations away from the
-    mean" without re-explaining them. This page explains what a standard
-    deviation is and why it is computed the way it is, starting from nothing.
+    Later lessons use \(\sigma\) (sigma, the standard deviation) and variance without stopping to explain them. This page explains both from nothing.
   </p>
 
   <div class="tl-icard-grid">
     <div class="tl-icard">
       <div class="tl-icon-badge blue">📉</div>
       <h4>Prices that pull back to an average</h4>
-      <p>A later lesson on <a href="ou-mean-reversion.html">mean reversion</a> measures how far such a price wanders using a variance, which means nothing until you know what variance is.</p>
+      <p>
+    A later lesson on <a href="ou-mean-reversion.html">mean reversion</a> uses variance to measure how far such a price wanders.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">📊</div>
       <h4>Forecasting how wild tomorrow is</h4>
-      <p>A later lesson on <a href="garch-volatility.html">volatility forecasting</a> predicts \(\sigma\) itself, one day at a time: a machine for predicting this page's central number.</p>
+      <p>
+    A later lesson on <a href="garch-volatility.html">volatility forecasting</a> predicts \(\sigma\) itself, one day at a time.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">📈</div>
       <h4>Trend or noise?</h4>
-      <p>A later lesson on <a href="hurst-variance-ratio.html">telling trends from noise</a> is built on how variance grows with time, so it needs this page's vocabulary first.</p>
+      <p>
+    A later lesson on <a href="hurst-variance-ratio.html">telling trends from noise</a> looks at how variance grows with time.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge amber">🧭</div>
       <h4>Every "is this move unusual?" check</h4>
-      <p>Bands drawn on a price chart, loss estimates, unusual-move filters: all reuse this page's z-score.</p>
+      <p>
+    Bands on a price chart, loss estimates and unusual-move filters all use the z-score from this page.
+  </p>
     </div>
   </div>
 
   <p>
-    This is not a strategy page and it doesn't reference a trading edge. It is
-    the vocabulary and the arithmetic underneath it. Read it once, slowly, and
-    the rest of the Theory Lab gets easier to read.
+    There is no strategy here, only the words and sums that later lessons are built on. Take it slowly once and the rest gets easier.
   </p>
 
   <div class="tl-box intuition">
@@ -162,29 +178,26 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>A number that answers "how spread out is this data, in one summary figure?"</h3>
     <p>
-      Suppose you track a currency pair's daily percentage move for a week. The
-      <strong>mean</strong> answers "where is the center of these numbers?"
-      But two very different weeks can share the same mean: five calm +0.1%
-      days average the same as +5%, -4%, +3%, -3%, -0.5%, though the second
-      week was obviously wilder. The mean throws that difference away.
-    </p>
+    Suppose you note a currency pair's move every day for a week. The <strong>mean</strong> is the ordinary average: it tells you where the middle is. But five calm days of +0.1% have the same mean as +5%, −4%, +3%, −3%, −0.5%. The second week was far wilder, and the mean cannot see it.
+  </p>
     <p>
-      <strong>Standard deviation</strong> captures what the mean threw away:
-      how far, typically, does a value stray from the center? Small means the
-      data hugs the mean, a calm series. Large means it swings wide, a
-      volatile one. Together the two numbers summarise a dataset's location
-      and spread, and for data shaped like the "bell curve" this page ends
-      with, they describe the whole distribution.
-    </p>
+    <strong>Standard deviation</strong> can. It says how far a value typically strays from the middle. Small means the values stay close. Large means they swing widely. Together the two numbers tell you where the data sits and how spread out it is.
+  </p>
   </div>
 
   <div class="tl-origin">
     <div class="tl-origin-label">How it reached trading</div>
     <h3>How big is a normal day?</h3>
     <div class="tl-origin-who">Normal price changes · Bachelier, 1900 — fat tails · Mandelbrot, 1963 — RiskMetrics, 1994</div>
-    <p>A trader needs to say whether today's move is ordinary or extreme, and how much a position could lose on a bad day. Both need a model of how price changes are spread out.</p>
-    <p>In his 1900 thesis <em>Théorie de la spéculation</em>, Louis Bachelier modelled price changes of French government bonds (rentes) on the Paris Bourse as normally distributed and used that to price options on them, the start of mathematical finance. The thesis was largely overlooked until economists rediscovered it in the 1950s. In 1963 Benoit Mandelbrot showed that cotton price changes had far fatter tails than the normal curve allows, and the October 1987 crash, a move of many standard deviations, made the point impossible to ignore.</p>
-    <p>The bell curve still does a lot of desk work. Z-scores flag unusual moves, and J.P. Morgan's RiskMetrics (1994) made normal-based value-at-risk an industry standard. The normal is the baseline; fat-tail corrections start from it.</p>
+    <p>
+    A trader needs to know whether today's move is ordinary or extreme, and how much a position could lose on a bad day. Both need a picture of how price changes are spread out.
+  </p>
+    <p>
+    In his 1900 thesis <em>Théorie de la spéculation</em>, Louis Bachelier treated price changes of French government bonds as normal and used that to price options on them. It was the start of mathematical finance, but was largely overlooked until the 1950s. In 1963 Benoit Mandelbrot showed that cotton prices had far fatter tails than the bell curve allows. The crash of October 1987, a move of many standard deviations, made the point impossible to ignore.
+  </p>
+    <p>
+    The bell curve still does a lot of work. Z-scores flag unusual moves. J.P. Morgan's RiskMetrics (1994) made value-at-risk, a loss estimate based on the normal curve, an industry standard. People start from the bell and then correct for fat tails.
+  </p>
     <div class="tl-role">
       <div class="tl-role-stages">
         <span class="tl-role-stage">Data</span><span class="tl-role-stage">Model</span><span class="tl-role-stage on">Signal</span><span class="tl-role-stage">Test</span><span class="tl-role-stage on">Size &amp; risk</span><span class="tl-role-stage">Execute</span>
@@ -215,7 +228,9 @@
       <span class="tl-pill blue">σ ≈ 0.08%</span>
       <span class="tl-pill amber">σ ≈ 3.8%</span>
     </div>
-    <div class="tl-chart-caption">Both weeks can share the exact same mean (≈0.1%) — the mean alone can't tell them apart. Only σ, the width of the curve, captures the difference between a calm week and a wild one.</div>
+    <div class="tl-chart-caption">
+    Both weeks have the same mean (about 0.1%). Only σ, the width of the curve, tells the calm week from the wild one.
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 02</span></div>
@@ -245,183 +260,119 @@
     </div>
   </div>
   <p>
-    Start with the mean, because everything else is built on it. Given
-    \(n\) numbers \(x_1, x_2, \dots, x_n\) — for us, usually daily percentage
-    returns — the (arithmetic) <strong>mean</strong> \(\bar{x}\) is the
-    ordinary average: add everything up, divide by how many there are.
+    Start with the <strong>mean</strong>, written \(\bar{x}\) ("x-bar"). You have \(n\) numbers \(x_1, x_2, \dots, x_n\), usually daily returns. Add them all up (that is what \(\sum\) means) and divide by how many there are:
   </p>
   <div class="tl-math">
     \[ \bar{x} = \frac{1}{n}\sum_{i=1}^{n} x_i \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>x̄</code><span>the mean — what we're solving for</span></div>
-    <div class="tl-eq-chip c2"><code>n</code><span>how many numbers you have</span></div>
-    <div class="tl-eq-chip c3"><code>xᵢ</code><span>each individual data point</span></div>
-    <div class="tl-eq-chip c4"><code>Σ</code><span>"add up every one of them"</span></div>
-  </div>
+  
   <p>
-    The mean is a measure of <em>central tendency</em>: one number for "the
-    typical value." It says nothing about how much the individual \(x_i\)
-    vary around it. Variance and standard deviation fill that gap.
+    The mean gives you the middle. Next we need the spread.
   </p>
 
   <h3>Why not just average the distances from the mean?</h3>
   <p>
-    The natural first guess at "typical spread": measure how far each point is
-    from the mean, \(x_i - \bar{x}\), then average those distances. It breaks
-    immediately. By the definition of the mean, the positive and negative
-    deviations exactly cancel — <em>algebraically guaranteed</em>, not a
-    coincidence of one dataset:
+    The obvious idea is to average each value's distance from the mean, \(x_i - \bar{x}\). It does not work. The values above the mean cancel the values below it, every time:
   </p>
   <div class="tl-math">
     \[ \sum_{i=1}^{n} (x_i - \bar{x}) = 0 \quad \text{always, for any dataset} \]
-  </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>xᵢ − x̄</code><span>one point's signed distance from the mean</span></div>
-    <div class="tl-eq-chip c4"><code>= 0</code><span>the positives and negatives always cancel exactly</span></div>
-  </div>
-  <div class="tl-solid red">
-    <strong>The trap:</strong> the plain average deviation is always exactly
-    zero, however spread out the data is, so it is useless as a measure of
-    spread. Two fixes are possible, and both are used in practice:
   </div>
 
   <div class="tl-compare">
     <div class="tl-compare-card amber">
       <h4>Fix 1 — take the absolute value first</h4>
-      <p>Average \(|x_i - \bar{x}|\) instead of \(x_i - \bar{x}\). A real, valid statistic called the <strong>mean absolute deviation</strong> (MAD) — used in robust-statistics contexts precisely because it does <em>not</em> treat a huge deviation as far worse than a merely large one.</p>
-      <p style="margin-top:8px">Cost: absolute value has a sharp corner at zero, which is awkward for the calculus later lessons use to fit models to data (methods called least squares and maximum likelihood; <a href="primer-correlation-regression.html">Correlation &amp; Linear Regression</a> introduces the first) — one reason MAD lost out to variance as the default.</p>
+      <p>
+    Drop the minus signs, then average. This is called the <strong>mean absolute deviation</strong>. It is a perfectly good measure, and it does not let one huge value dominate.
+  </p>
+      <p style="margin-top:8px">
+    The drawback: it has a sharp corner at zero, which makes the maths of fitting models harder (<a href="primer-correlation-regression.html">Correlation &amp; Linear Regression</a> shows one such method).
+  </p>
     </div>
     <div class="tl-compare-card purple">
       <h4>Fix 2 — square the deviations first</h4>
-      <p>Average \((x_i - \bar{x})^2\) instead. This is <strong>variance</strong> — the standard choice, for the two reasons below.</p>
-      <p style="margin-top:8px">Bonus: the square function is smooth everywhere (no sharp corner), which is why those model-fitting methods build on variance rather than MAD.</p>
+      <p>
+    Average the squares, \((x_i - \bar{x})^2\). This is <strong>variance</strong>, the usual choice.
+  </p>
+      <p style="margin-top:8px">
+    Squares have no sharp corner, so model-fitting methods work well with them.
+  </p>
     </div>
   </div>
 
-  <p>Why variance wins:</p>
+  <p>
+    Squaring does two things:
+  </p>
   <ul>
     <li>
-      <strong>Squaring makes every term positive</strong> (or zero), just as
-      absolute value does, so the cancellation problem is fixed.
-    </li>
+    <strong>It makes every distance positive</strong> (or zero), so nothing cancels.
+  </li>
     <li>
-      <strong>Squaring also penalizes large deviations disproportionately
-      more than small ones.</strong> A deviation twice as large contributes
-      four times as much to the sum (since \(2^2 = 4\)). A deviation of 1%
-      contributes 1 to the sum of squares; a deviation of 5% contributes 25.
-      That makes variance especially sensitive to outliers and large moves,
-      which is the right property for risk: a trading strategy usually cares
-      far more about the one day it moved 5% against you than about five
-      separate 1% days, because a single large loss can be catastrophic in a
-      way that many small ones aren't.
-    </li>
+    <strong>It makes big distances count for much more.</strong> A 1% distance adds 1 to the total. A 5% distance adds 25. That suits risk: one day that goes 5% against you usually hurts more than five separate days of 1%.
+  </li>
   </ul>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Imagine everyone in your class writes down how far off their guess was from the right answer — some guessed too high, some too low. If you just add those misses up as they are, the too-high ones and too-low ones cancel out, and it looks like nobody was ever wrong, which is silly. So instead, everyone squares their miss first — that makes every number positive, and it also makes a really wild guess count a lot more than a tiny one, the way missing by 10 feels way worse than missing by 2, not just twice as bad.</p>
+    <p>
+    Everyone in class writes down how far off their guess was. Some were too high, some too low. Add those up and they cancel, as if nobody was wrong. So square each miss first. Now every miss counts, and a wild guess counts much more than a near one.
+  </p>
   </div>
 
   <h3>Population variance vs. sample variance — why divide by \(n-1\)?</h3>
   <p>
-    There are two versions of the variance formula, and mixing them up is a
-    common mistake.
+    There are two versions of the formula, and people often mix them up.
   </p>
 
   <div class="tl-compare">
     <div class="tl-compare-card blue">
       <h4>Population variance, \(\sigma^2\)</h4>
-      <p>Used only if you somehow had <strong>every single value in the entire population</strong> — every trading day that will ever occur — and knew the true mean \(\mu\) exactly. Impossible in practice.</p>
+      <p>
+    For when you have <strong>every value there is</strong> and know the true mean \(\mu\) ("mu") exactly. With markets you never do.
+  </p>
     </div>
     <div class="tl-compare-card green">
       <h4>Sample variance, \(s^2\)</h4>
-      <p>Used whenever you have a <strong>sample</strong> drawn from the population (e.g. the last 100 trading days) and only an estimate \(\bar{x}\) of the true mean — which is nearly always the finance case.</p>
+      <p>
+    For when you have a <strong>sample</strong>, such as the last 100 trading days, and only an estimate \(\bar{x}\) of the mean. In finance this is nearly always the case.
+  </p>
     </div>
   </div>
 
-  <p>With the whole population and its true mean \(\mu\) known exactly, the <strong>population variance</strong> is:</p>
+  <p>
+    With every value and the true mean, the <strong>population variance</strong> is:
+  </p>
   <div class="tl-math">
     \[ \sigma^2 = \frac{1}{n}\sum_{i=1}^{n} (x_i - \mu)^2 \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>σ²</code><span>population variance — the true, usually-unknowable number</span></div>
-    <div class="tl-eq-chip c3"><code>μ</code><span>(mu) the true population mean, known exactly here</span></div>
-  </div>
+  
   <p>
-    With a sample you don't know the true \(\mu\); you only have the sample
-    mean \(\bar{x}\) as an estimate of it. Plug \(\bar{x}\) into the
-    population formula and divide by \(n\), and the result is slightly
-    <em>too small</em> on average: it systematically underestimates the true
-    variance. The fix is <strong>Bessel's correction</strong>: divide by
-    \(n-1\) instead of \(n\). This is the <strong>sample variance</strong>,
-    written \(s^2\):
+    With a sample you use \(\bar{x}\) instead of \(\mu\). Divide by \(n\) and the answer is, on average, a little <em>too small</em>. So divide by \(n-1\). This is called <strong>Bessel's correction</strong>, and it gives the <strong>sample variance</strong>:
   </p>
   <div class="tl-math">
     \[ s^2 = \frac{1}{n-1}\sum_{i=1}^{n} (x_i - \bar{x})^2 \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c2"><code>s²</code><span>sample variance — what you can actually compute</span></div>
-    <div class="tl-eq-chip c4"><code>n−1</code><span>Bessel's correction — one "used up" degree of freedom</span></div>
-  </div>
+  
   <p>
-    <strong>Why \(n-1\), intuitively.</strong> The sample mean \(\bar{x}\) is
-    an estimate computed <em>from the same data</em> you're now measuring
-    spread around. By construction, \(\bar{x}\) is the number that makes the
-    sum of squared deviations <em>as small as possible</em> for this sample
-    (a property called least squares) — smaller than it would be around the
-    true \(\mu\), unless \(\bar{x}\) happens to equal \(\mu\) exactly. So
-    measuring spread around \(\bar{x}\) always understates the true variance
-    a little. Dividing by \(n-1\) instead of \(n\) inflates the result just
-    enough to cancel that understatement, on average across many samples.
+    <strong>Why is it too small?</strong> Because \(\bar{x}\) was worked out from the same numbers. It sits exactly in the middle of <em>your</em> sample, closer to those values than the true mean usually is. So the distances come out a little short. Dividing by \(n-1\) makes up for that, on average.
   </p>
   <p>
-    More formally: once you've computed \(\bar{x}\) from \(n\) data points,
-    only \(n-1\) of the deviations \((x_i - \bar{x})\) are free to vary — the
-    last one is forced, because all \(n\) must sum to exactly zero (shown
-    above). You "used up" one piece of independent information — one
-    <strong>degree of freedom</strong> — computing \(\bar{x}\), so only
-    \(n-1\) remain to estimate spread.
+    Another way to see it: the distances must add up to zero, so once you know all but one, the last is fixed. Only \(n-1\) of them are free. Statisticians call this \(n-1\) <strong>degrees of freedom</strong>.
   </p>
   <p>
-    The practical rule: divide by \(n-1\) whenever you compute variance from
-    a <em>sample</em> and estimate the mean from that same sample, which is
-    nearly always the case in finance. It matters most with small samples;
-    as \(n\) grows large, the difference shrinks toward nothing.
+    The rule: if you worked out the mean from the same sample, divide by \(n-1\). It matters most for small samples.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Imagine you only get to see 5 kids out of a whole classroom of 30, and you use those 5 kids to guess the average height for everybody. Because your "average" was built out of the very same 5 kids you're now measuring, your guess is automatically a little too cozy with them. Dividing by one less than the number of kids you saw is a small correction that makes up for peeking at the same kids twice.</p>
-  </div>
 
   <h3>Standard deviation — back to the original units</h3>
   <p>
-    Variance is in <em>squared</em> units: for percentage returns that is
-    "percent squared," which nobody can interpret (what is 4
-    "percent-squared"?). <strong>Standard deviation</strong> fixes this by
-    taking the square root, returning to the original units:
+    Variance is in squared units. "Percent squared" means nothing to anyone, so take the square root and you are back to percent. That is the <strong>standard deviation</strong>:
   </p>
   <div class="tl-math">
     \[ s = \sqrt{s^2} = \sqrt{\frac{1}{n-1}\sum_{i=1}^{n} (x_i - \bar{x})^2} \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c2"><code>s</code><span>standard deviation — variance's square root, back in real units</span></div>
-  </div>
+  
   <p>
-    This is the \(\sigma\) referenced everywhere else in this series.
-    Strictly, the population version is written \(\sigma\) and the sample
-    version \(s\), but since a sample is nearly always what you have,
-    "\(\sigma\)" in casual usage almost always means the sample standard
-    deviation computed with Bessel's correction. A standard deviation of
-    "1.4% per day" is directly interpretable the way "2 percent-squared" is
-    not.
+    This is the \(\sigma\) you will see everywhere. Strictly, \(\sigma\) is for the whole population and \(s\) for a sample, but in everyday use people write \(\sigma\) for both. You can read "1.4% a day" directly: that is how far a day typically strays from the average.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Variance is like measuring a room in "squared feet" when you really just want to know how wide it is. Taking the square root undoes the squaring and gets you back to a number you can actually picture and compare, in the same units you started with.</p>
-  </div>
 
   <div class="tl-symbols"><table>
     <tr><td>\(x_i\)</td><td>The \(i\)-th individual data point — for us, usually a single day's percentage return.</td></tr>
@@ -438,103 +389,31 @@
 
   <h3>The normal distribution</h3>
   <p>
-    The <strong>normal distribution</strong> (also called the Gaussian
-    distribution, or "the bell curve") is a symmetric, bell-shaped
-    probability distribution defined entirely by two numbers: its mean
-    \(\mu\) (where the peak sits) and its standard deviation \(\sigma\) (how
-    wide the bell is). It shows up constantly because, informally, when you
-    add up or average many small, independent random effects, the result
-    tends to look approximately normal whatever the shape of the individual
-    effects. That fact is called the Central Limit Theorem, and
-    <a href="primer-probability.html">Probability &amp; Random Variables</a>
-    covers it. For this page, treat the normal as the reference shape that
-    "typical," well-behaved random noise is compared against. Its probability
-    density function (PDF) — the formula for the curve's height at any point
-    \(x\) — is:
+    The <strong>normal distribution</strong>, or bell curve, is a symmetric hump. Two numbers fix it completely: the mean \(\mu\), where the peak sits, and the standard deviation \(\sigma\), how wide it is. It turns up often because adding many small independent effects tends to give a bell shape, whatever the effects look like. (<a href="primer-probability.html">Probability &amp; Random Variables</a> covers why.) The height of the curve at any point \(x\) is:
   </p>
   <div class="tl-math">
     \[ f(x) = \frac{1}{\sigma\sqrt{2\pi}}\, e^{-\frac{(x-\mu)^2}{2\sigma^2}} \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>f(x)</code><span>the curve's height at point x — not a probability itself</span></div>
-    <div class="tl-eq-chip c3"><code>μ</code><span>where the peak of the bell sits</span></div>
-    <div class="tl-eq-chip c2"><code>σ</code><span>how wide the bell is</span></div>
-    <div class="tl-eq-chip c4"><code>e</code><span>Euler's number, ≈2.718 — creates the curve's fast-decaying tails</span></div>
-  </div>
+  
   <p>
-    You don't need calculus to use this formula, only to know what its two
-    pieces do. The exponential term, \(e^{-(x-\mu)^2 / 2\sigma^2}\), creates
-    the bell shape: at \(x = \mu\) the exponent is zero, so \(e^0 = 1\) — the
-    curve's peak. As \(x\) moves away from \(\mu\) in either direction,
-    \((x-\mu)^2\) grows (it's squared, so direction doesn't matter and the
-    curve is symmetric), the exponent gets more negative, and
-    \(e^{(\text{negative number})}\) falls toward zero very quickly — which
-    is why the tails fall off fast rather than gently. The leading fraction,
-    \(\frac{1}{\sigma\sqrt{2\pi}}\), doesn't affect the shape at all: it's a
-    fixed scaling constant (a "normalizing constant") chosen so the total
-    area under the curve equals exactly 1, as it must for any valid
-    probability distribution (the probability that \(x\) lands
-    <em>somewhere</em> has to be 100%). Take that on faith here; verifying it
-    needs an integral (the Gaussian integral,
-    \(\int_{-\infty}^{\infty} e^{-t^2}dt = \sqrt{\pi}\)), which is standard
-    calculus but not needed to use the distribution.
+    You do not need to calculate this by hand. Just see what the pieces do. The part with \(e\) (about 2.718) makes the shape. It is largest at \(x = \mu\), the peak, and drops quickly towards zero as \(x\) moves away on either side. The fraction in front only sets the scale, so that the total area under the curve is 1, meaning 100% of outcomes.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>The bell curve is what you get when most things land close to the middle and fewer and fewer things land way out at the edges — like the heights of kids in a class: lots of average-height kids, a few pretty tall or pretty short ones, and almost nobody who's a giant or a tiny mouse. The formula is just a precise recipe for drawing that exact shape.</p>
-  </div>
 
   <h3>Z-scores — putting any value on the same universal ruler</h3>
   <p>
-    A "1.4% move" is meaningless in isolation: big or small depends on how
-    volatile the instrument normally is. The <strong>z-score</strong> answers
-    the right question instead: <em>how many standard deviations away from
-    the mean is this value?</em>
+    Is a 1.4% move big? It depends on how much that market usually moves. The <strong>z-score</strong> asks a better question: <em>how many standard deviations from the mean is it?</em>
   </p>
   <div class="tl-math">
     \[ z = \frac{x - \mu}{\sigma} \]
   </div>
 
-  <div class="tl-formula-parts">
-    <div class="tl-fp blue">
-      <div class="tl-fp-term">x − μ</div>
-      <div class="tl-fp-name">The deviation</div>
-      <div class="tl-fp-desc">How far the value sits from the mean, in original units</div>
-    </div>
-    <div class="tl-fp amber">
-      <div class="tl-fp-term">σ</div>
-      <div class="tl-fp-name">The yardstick</div>
-      <div class="tl-fp-desc">Also in original units — dividing by it cancels the units out</div>
-    </div>
-    <div class="tl-fp purple">
-      <div class="tl-fp-term">z</div>
-      <div class="tl-fp-name">The result</div>
-      <div class="tl-fp-desc">A pure, unitless "how many sigmas away" number</div>
-    </div>
-  </div>
-
   <p>
-    \(z = 0\) means exactly at the mean. \(z = 1\) means one standard
-    deviation above the mean; \(z = -2\) means two below. Because a z-score
-    is unitless, it lets you compare a currency pair's daily return to a
-    completely different instrument's daily return, or to its own weekly
-    return, on the same scale — which is why z-scores are the standard tool
-    for "is this move unusual" gates and filters (more in the practitioner
-    section below).
+    \(z = 0\) is exactly average. \(z = 1\) is one standard deviation above, and \(z = -2\) is two below. The units cancel, so you can compare a currency pair with a share, or a daily move with a weekly one, on the same scale.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>A z-score answers one simple question: "is this a big deal, or not really?" It counts how many of your "usual wobbles" away from normal something is. Zero wobbles away means totally normal. Two wobbles away means it's starting to look unusual — the bigger the number, the weirder the day.</p>
-  </div>
 
   <h3>The 68/95/99.7 rule</h3>
   <p>
-    For data that is (approximately) normally distributed, the share of
-    outcomes falling within a given number of standard deviations of the
-    mean follows a fixed pattern — the single most useful fact to memorize
-    from this page:
+    If data is roughly normal, these shares hold, roughly. They are the most useful numbers on this page (\(|z|\) means ignore the sign):
   </p>
   <div class="tl-math">
     \[ P(|z| < 1) \approx 68\% \qquad P(|z| < 2) \approx 95\% \qquad P(|z| < 3) \approx 99.7\% \]
@@ -559,17 +438,8 @@
   </div>
 
   <p>
-    Equivalently, a value with \(|z| > 2\) is already in roughly the rarest
-    5% of outcomes if the data really is normal, and \(|z| > 3\) is roughly
-    the rarest 0.3%. This is the ruler every z-score, every VaR estimate, and
-    every "how unusual was this move" question elsewhere in this series gets
-    measured against.
+    So, on a normal curve, a value with \(|z| > 2\) is among the rarest 5% or so, and \(|z| > 3\) among the rarest 0.3%.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>If a whole class lined up by test score, about 68 kids out of 100 would land pretty close to the middle score. About 95 out of 100 would land somewhere in a wider circle around the middle. And almost everybody — 997 out of 1000 — would land somewhere in an even wider circle still. Only a tiny few would be way out at the extreme ends.</p>
-  </div>
 
   <div class="tl-chart interactive">
     <div class="tl-chart-label">The normal distribution &amp; the 68/95/99.7 rule</div>
@@ -603,11 +473,15 @@
       <div class="tl-control">
         <div class="tl-control-head"><span>z-score</span><span class="tl-live" id="stats-z-val">z = 1.00</span></div>
         <input type="range" id="stats-z-slider" min="-300" max="300" step="5" value="100">
-        <div class="tl-hint">Drag the slider to move the marker along the curve and see the percentile and tail probability update for a standard normal distribution.</div>
+        <div class="tl-hint">
+    Drag to move the marker along the curve. The readout shows what share of a normal distribution lies below and beyond that point.
+  </div>
       </div>
     </div>
     <div class="tl-readout">≈ <b id="stats-pct-val">84.1</b>th percentile · about <b id="stats-tail-val">15.9</b>% of a normal distribution lies beyond this point</div>
-    <div class="tl-chart-caption">Illustrative, not fitted to real data. About 68% of a normal distribution's mass falls within ±1σ of the mean (darkest band), 95% within ±2σ, 99.7% within ±3σ — this is the ruler every z-score, VaR estimate, and "how unusual was this move" question in later lessons is measured against.</div>
+    <div class="tl-chart-caption">
+    An illustration, not real data. The darkest band is ±1σ (about 68%), then ±2σ (95%), then ±3σ (99.7%).
+  </div>
   </div>
 
   <div class="tl-chart">
@@ -627,7 +501,9 @@
       <rect x="562" y="186" width="36" height="14" style="fill:var(--s3);stroke:var(--border)"/>
       <path style="fill:none;stroke:var(--blue);stroke-width:2" d="M30,199.06 L45,198.46 L60,197.53 L75,196.14 L90,194.12 L105,191.26 L120,187.33 L135,182.08 L150,175.29 L165,166.75 L180,156.37 L195,144.16 L210,130.29 L225,115.11 L240,99.18 L255,83.20 L270,68.02 L285,54.55 L300,43.64 L315,36.05 L330,32.33 L345,32.75 L360,37.28 L375,45.58 L390,57.06 L405,70.95 L420,86.36 L435,102.39 L450,118.23 L465,133.18 L480,146.74 L495,158.60 L510,168.61 L525,176.78 L540,183.25 L555,188.21 L570,191.91 L585,194.59 L600,196.47"/>
     </svg>
-    <div class="tl-chart-caption">This is a plausible histogram for a modest real sample — say, a few hundred daily returns — with the normal curve fitted to the same mean and standard deviation drawn on top. Notice the bars are lumpy: they don't fall in a perfectly smooth staircase around the curve, some are a little too tall, some a little too short, the way real data always looks next to an idealized curve. That lumpiness is expected sampling noise, not evidence the underlying distribution isn't approximately normal — a small sample from a genuinely normal population will still look bumpy like this. Telling "just sampling noise" apart from "this isn't actually normal" needs either a much larger sample (the bars smooth out as <em>n</em> grows) or a formal goodness-of-fit test (e.g. Jarque-Bera, referenced elsewhere in this series' residual-diagnostics guidance), not a visual read of one modest histogram.</div>
+    <div class="tl-chart-caption">
+    This is what a few hundred daily returns might look like, with a normal curve of the same mean and standard deviation drawn on top. The bars are lumpy: some too tall, some too short. That happens even when the data really is normal, because a small sample is never smooth. One bumpy chart cannot tell you whether the data is normal. You need far more data, or a formal test such as Jarque-Bera.
+  </div>
   </div>
 
   <div class="tl-box example">
@@ -635,16 +511,17 @@
     <div class="tl-box-label">Worked example</div>
     <h3>Mean, variance, standard deviation and a z-score, by hand</h3>
     <p>
-      Suppose a currency pair's last six daily returns, in percent, were:
-      \(+1.0,\ +2.0,\ -1.0,\ +3.0,\ 0.0,\ +1.0\). Walk through every step.
-    </p>
+    A currency pair's last six daily returns, in percent, were \(+1.0,\ +2.0,\ -1.0,\ +3.0,\ 0.0,\ +1.0\).
+  </p>
 
     <div class="tl-steps">
       <div class="tl-step">
         <div class="tl-step-num">1</div>
         <div class="tl-step-body">
           <h4>The mean</h4>
-          <p>Sum the six values and divide by \(n=6\):</p>
+          <p>
+    Add the six values and divide by \(n=6\):
+  </p>
           <div class="tl-math">
             \[ \bar{x} = \frac{1.0+2.0+(-1.0)+3.0+0.0+1.0}{6} = \frac{6.0}{6} = 1.0\% \]
           </div>
@@ -654,14 +531,15 @@
         <div class="tl-step-num">2</div>
         <div class="tl-step-body">
           <h4>Deviations from the mean</h4>
-          <p>Subtract 1.0 from each value:</p>
+          <p>
+    Subtract 1.0 from each value:
+  </p>
           <div class="tl-math">
             \[ 1.0-1.0=0,\quad 2.0-1.0=1,\quad -1.0-1.0=-2,\quad 3.0-1.0=2,\quad 0.0-1.0=-1,\quad 1.0-1.0=0 \]
           </div>
           <p>
-            Check: these six deviations, \(0, 1, -2, 2, -1, 0\), sum to zero,
-            as they always must. A good sign the arithmetic so far is correct.
-          </p>
+    Check: \(0, 1, -2, 2, -1, 0\) add up to zero, as they always must.
+  </p>
         </div>
       </div>
       <div class="tl-step">
@@ -677,24 +555,24 @@
         <div class="tl-step-num">4</div>
         <div class="tl-step-body">
           <h4>Sample variance</h4>
-          <p>Divide the sum of squared deviations by \(n-1 = 5\) (Bessel's
-          correction: the mean was estimated from this same sample):</p>
+          <p>
+    Divide by \(n-1 = 5\), because the mean came from the same sample:
+  </p>
           <div class="tl-math">
             \[ s^2 = \frac{10}{6-1} = \frac{10}{5} = 2.0\ (\%)^2 \]
           </div>
           <p>
-            For contrast, the population formula dividing by \(n=6\)
-            (incorrect here) would give \(10/6 \approx 1.667\ (\%)^2\) — a
-            smaller number, exactly the understatement Bessel's correction
-            exists to fix.
-          </p>
+    Dividing by 6 would give \(10/6 \approx 1.667\), which is too small.
+  </p>
         </div>
       </div>
       <div class="tl-step">
         <div class="tl-step-num">5</div>
         <div class="tl-step-body">
           <h4>Standard deviation</h4>
-          <p>Take the square root to get back to percent units:</p>
+          <p>
+    Take the square root to get back to percent:
+  </p>
           <div class="tl-math">
             \[ s = \sqrt{2.0} \approx 1.414\% \]
           </div>
@@ -704,22 +582,15 @@
         <div class="tl-step-num">6</div>
         <div class="tl-step-body">
           <h4>A z-score</h4>
-          <p>The best day in the sample was \(+3.0\%\). How unusual was it
-          relative to this pair's recent typical behavior?</p>
+          <p>
+    The best day was \(+3.0\%\). How unusual was it?
+  </p>
           <div class="tl-math">
             \[ z = \frac{3.0 - 1.0}{1.414} = \frac{2.0}{1.414} \approx 1.41 \]
           </div>
           <p>
-            A z-score of about 1.41 sits between the \(\pm1\sigma\) band
-            (about 68% of outcomes) and the \(\pm2\sigma\) band (about 95%):
-            noticeably above average, but well short of the roughly
-            98th-percentile territory of a full \(z=2\), and nowhere close to
-            \(z\approx3\) tail-event territory. With only 6 data points this
-            is a toy illustration, not a real volatility estimate — a real
-            z-score gate would use a
-            much longer rolling window<!-- DESK:START -->, exactly what this project's own
-            rolling z-score code does<!-- DESK:END --> (next section).
-          </p>
+    A z-score of 1.41 is well above average but not rare. It lies outside the ±1σ band (about 68% of outcomes) and inside the ±2σ band (about 95%). Six days is far too few for a real estimate. Real z-score filters use a much longer window<!-- DESK:START -->, as this project's own rolling z-score code does<!-- DESK:END -->.
+  </p>
         </div>
       </div>
     </div>
@@ -747,11 +618,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>Recompute the mean, s and z-score, live</h3>
     <p>
-      Starts on the worked example's exact six returns. Edit any value and the
-      mean, sample standard deviation, and the z-score of the sample's best
-      day (its maximum) recalculate instantly, along with the percentile that
-      z-score implies if the returns were exactly normal.
-    </p>
+    Starts on the worked example. Change any day and the mean, the standard deviation and the best day's z-score update. The percentile is what that z-score would mean if returns were exactly normal.
+  </p>
     <div class="tl-predict" data-answer="1.85" data-tol="0.15" data-unit="">
       <div class="tl-predict-q"><strong>Predict first.</strong> The best day, +3.0%, scores \(z \approx 1.41\). Suppose that day had been +6.0% instead, twice as big a move. What z-score would it get? Lock in a guess, then change Day 4 below to 6 and read z.</div>
       <div class="tl-predict-reveal"><p><strong>About 1.85</strong>, not the 3.5 or so most people guess. The mean rises to 1.5% and \(s\) jumps from 1.41% to 2.43%, because the big day is part of the sample it is measured against: \(z = (6.0 - 1.5)/2.43 \approx 1.85\). With only six days, one big move stretches its own yardstick. That is why real z-score gates use a much longer window. Try 10 for Day 4 and watch z barely move.</p></div>
@@ -801,44 +669,38 @@
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-    Z-scores are a standard building block of quantitative signal design: "is
-    the current value of X unusually high or low relative to its own recent
-    history?" A rolling z-score turns any raw series (a spread, a price
-    deviation from a moving average, an indicator reading) into a comparable,
-    mean-zero, unit-variance number that can be thresholded consistently. The
-    recipe:
+    Traders use z-scores to ask "is this value unusual, compared with its own recent past?" It works for a price gap, a distance from a moving average or any indicator. The recipe:
   </p>
 
   <div class="tl-steps">
     <div class="tl-step">
       <div class="tl-step-num">1</div>
-      <div class="tl-step-body"><h4>Pick a rolling window \(N\)</h4><p>e.g. the last 20 or 100 observations — long enough to estimate \(\bar{x}\) and \(s\) reliably, short enough to track a changing regime.</p></div>
+      <div class="tl-step-body"><h4>Pick a rolling window \(N\)</h4><p>
+    For example, the last 20 or 100 values. Long enough to be reliable, short enough to keep up with change.
+  </p></div>
     </div>
     <div class="tl-step">
       <div class="tl-step-num">2</div>
-      <div class="tl-step-body"><h4>Recompute the mean and \(s\) over that window</h4><p>Slide the window forward one observation at a time — this is what makes it "rolling," not a single fixed-sample statistic.</p></div>
+      <div class="tl-step-body"><h4>Recompute the mean and \(s\) over that window</h4><p>
+    Move the window along one step at a time. That is why it is called "rolling".
+  </p></div>
     </div>
     <div class="tl-step">
       <div class="tl-step-num">3</div>
-      <div class="tl-step-body"><h4>Score the newest observation</h4><p>\(z = (x_{\text{new}} - \bar{x}) / s\), using the just-computed rolling mean and standard deviation.</p></div>
+      <div class="tl-step-body"><h4>Score the newest observation</h4><p>
+    \(z = (x_{\text{new}} - \bar{x}) / s\), with the mean and standard deviation you just worked out.
+  </p></div>
     </div>
     <div class="tl-step">
       <div class="tl-step-num">4</div>
-      <div class="tl-step-body"><h4>Threshold consistently</h4><p>"Only act when \(|z| > 2\)" is a literature-standard way of saying "only on moves genuinely unusual for this instrument lately" — one rule that adapts as volatility changes, instead of a fixed raw-price cutoff.</p></div>
+      <div class="tl-step-body"><h4>Threshold consistently</h4><p>
+    A common rule is "only act when \(|z| > 2\)", meaning only on moves that are unusual for this market lately. It adapts as volatility changes; a fixed price level does not.
+  </p></div>
     </div>
   </div>
 
   <p>
-    This is also the statistical backbone of Bollinger Bands (price bands
-    drawn at \(\pm2\sigma\) from a moving average — a z-score gate drawn on a
-    chart), of most simple mean-reversion entry filters, and of
-    Value-at-Risk-style risk statements ("a 2-sigma daily loss" is shorthand
-    for "roughly a 1-in-40-ish day event, if returns were normal" — with the
-    heavy caveat, covered in the pitfalls below, that real returns usually
-    aren't). Standard deviation of returns is also the most common starting
-    definition of "volatility" in finance: it's what \(\sigma\) means
-    throughout this series before any GARCH or Yang-Zhang refinement is
-    layered on top.
+    Bollinger Bands are the same idea drawn on a chart: lines at \(\pm2\sigma\) from a moving average. Value-at-Risk uses it too. "A 2-sigma daily loss" means roughly a 1-in-40 day, if returns were normal, and they usually are not. And when finance people say "volatility", they most often mean the standard deviation of returns.
   </p>
 
   <div class="tl-box pitfall">
@@ -846,41 +708,17 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where this goes wrong in practice</h3>
     <p>
-      <strong>Confusing standard deviation with standard error.</strong>
-      Standard deviation measures spread in the <em>data itself</em>. Standard
-      error measures the uncertainty in an <em>estimate</em> (like the mean)
-      computed from a sample, and it shrinks as the sample gets larger
-      (\(\text{SE} = \sigma/\sqrt{n}\)): a larger sample gives a more precise
-      mean, but does not make the data any less spread out. Reporting one
-      where the other was meant is a common, misleading mix-up.
-    </p>
+    <strong>Mixing up standard deviation and standard error.</strong> Standard deviation is the spread of the data. Standard error is how unsure you are about an estimate, such as the mean: \(\text{SE} = \sigma/\sqrt{n}\). More data makes the standard error smaller. It does not make the data less spread out.
+  </p>
     <p>
-      <strong>Assuming real financial returns are normally distributed.</strong>
-      The 68/95/99.7 rule is exact for a true normal distribution, but real
-      daily FX and equity returns are well documented to have "fat tails":
-      extreme moves happen meaningfully more often than a normal distribution
-      would predict, so a \(z=3\) move that "should" happen roughly 0.3% of
-      the time can happen noticeably more often. Two later lessons,
-      <a href="extreme-value-theory.html">Extreme Value Theory</a> and
-      <a href="merton-jump-diffusion.html">Merton Jump-Diffusion</a>, exist
-      because the plain normal/Gaussian assumption underestimates tail risk.
-    </p>
+    <strong>Assuming market returns are normal.</strong> Daily FX and share returns have "fat tails". A \(z=3\) move should happen about 0.3% of the time and can happen noticeably more often. <a href="extreme-value-theory.html">Extreme Value Theory</a> and <a href="merton-jump-diffusion.html">Merton Jump-Diffusion</a> deal with this.
+  </p>
     <p>
-      <strong>Forgetting Bessel's correction on small samples.</strong> The
-      gap between dividing by \(n\) and by \(n-1\) is largest when \(n\) is
-      small: with 5 observations, \(n=5\) versus \(n-1=4\) is a 25%
-      difference in variance, versus a rounding error at
-      \(n=1000\). Backtests with thin trade counts<!-- DESK:START --> (this repo's own
-      OOS-trade-count discipline exists partly for a related reason)<!-- DESK:END --> are
-      where getting this wrong matters most.
-    </p>
+    <strong>Dividing by \(n\) with a small sample.</strong> With 5 values, dividing by 4 instead of 5 changes the variance by 25%. With 1,000 values you would not notice. Take most care with backtests that have few trades<!-- DESK:START --> (this repo's OOS trade-count rule exists partly for a related reason)<!-- DESK:END -->.
+  </p>
     <p>
-      <strong>Treating a z-score threshold as a probability guarantee.</strong>
-      "\(|z|>2\) happens about 5% of the time" is a statement about a
-      hypothetical normal distribution, not a promise about the real,
-      non-normal series being measured. Use z-score gates as a consistent,
-      comparable filter, not as a probability forecast.
-    </p>
+    <strong>Reading a z-score as a probability.</strong> "\(|z|>2\) happens about 5% of the time" is true of a normal curve, not of your data. Use z-scores to compare moves, not to predict how often they will come.
+  </p>
   </div>
 
   <div class="tl-drill" data-date="1987-10-19">
@@ -900,23 +738,45 @@
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Square deviations, don't average them raw.</strong> Raw deviations from the mean always sum to zero. Squaring (variance) fixes that and punishes big moves disproportionately, the risk behavior you want.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Divide by \(n-1\) for a sample, not \(n\).</strong> Bessel's correction: the sample mean was estimated from the same data, and understates spread if you don't correct for it.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>A z-score is a universal ruler.</strong> \(z=(x-\mu)/\sigma\) turns any move, on any instrument, into "how many sigmas away" — the one number every rolling z-score gate, Bollinger Band, and VaR statement is built from.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>68/95/99.7 is the ruler's scale.</strong> About 68% of a normal distribution sits within ±1σ, 95% within ±2σ, 99.7% within ±3σ — memorize this once, use it everywhere.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Real FX/equity returns are fatter-tailed than normal.</strong> A "should happen 0.3% of the time" \(z=3\) move happens more often than that in practice — the 68/95/99.7 rule is a normal-distribution idealization, not a guarantee.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Standard deviation ≠ standard error.</strong> One measures spread in the data; the other measures uncertainty in an estimate, and shrinks as the sample grows.</span></div>
-    <div class="tl-takeaway blue"><span class="tl-takeaway-icon">ℹ</span><span><strong>Markets adopted the normal curve, then learned where it breaks.</strong> Bachelier (1900) priced options with it and RiskMetrics (1994) built value-at-risk on it; Mandelbrot (1963) and the 1987 crash showed the tails are fatter.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Square the distances before you average them.</strong> Raw distances from the mean always add up to zero. Squaring fixes that and makes big moves count more.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Divide by \(n-1\) for a sample.</strong> The mean came from the same data, so dividing by \(n\) understates the spread.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>A z-score puts any move on one ruler.</strong> \(z=(x-\mu)/\sigma\) counts how many sigmas away it is.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>68, 95, 99.7.</strong> Those are the percentages of a normal curve within ±1σ, ±2σ and ±3σ.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Real returns have fatter tails.</strong> Extreme days come more often than the normal curve says.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Standard deviation is not standard error.</strong> One is the spread of the data; the other is how unsure you are of an estimate.</span>
+  </div>
+    <div class="tl-takeaway blue">
+    <span class="tl-takeaway-icon">ℹ</span><span><strong>Markets adopted the bell curve, then learned where it breaks.</strong> Bachelier (1900) and RiskMetrics (1994) used it; Mandelbrot (1963) and the 1987 crash showed its limits.</span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 05</span></div>
   <h2 id="where-it-breaks">Where it breaks</h2>
   <div class="tl-breaks">
-    <p>The normal curve and the central limit theorem are the right place to start and the wrong place to stop. Each line below is an assumption the textbook result needs, and what markets did to it. Knowing a result is the first step. Knowing where it fails is what mastery looks like.</p>
+    <p>
+    The normal curve is a good place to start and a bad place to stop. Each line below is something it assumes, and what markets did instead.
+  </p>
     <ul class="tl-breaks-list">
-      <li><span class="tl-breaks-assume">Assumes: Returns are independent draws from one fixed distribution.</span><span class="tl-breaks-real">In practice: Volatility clusters: calm weeks follow calm weeks and wild days follow wild days, so today's draw is not independent of yesterday's and the distribution itself shifts over time.</span><span class="tl-breaks-so">So: Treat σ as something that changes. Measure it over a recent window, and check whether a result holds in calm and stressed periods separately.</span></li>
-      <li><span class="tl-breaks-assume">Assumes: The tails thin out as fast as the bell curve says.</span><span class="tl-breaks-real">In practice: On 19 October 1987 the S&amp;P 500 fell 20.5% in one day. With daily volatility of about 1%, a normal model puts that move about 20 standard deviations out, an event it says should essentially never happen in the life of the universe. Mandelbrot pointed out fat tails in cotton prices back in 1963.</span><span class="tl-breaks-so">So: Use the normal for the middle of the distribution, never for the tails. For tail risk, look at the empirical tail or use a fat-tailed model.</span></li>
-      <li><span class="tl-breaks-assume">Assumes: With enough data the sample mean is normal, so you can trust it.</span><span class="tl-breaks-real">In practice: The CLT says how the <em>average</em> behaves, not how one bad day behaves, and it needs finite variance and enough independent data. Thirty correlated, clustered observations are not thirty independent ones.</span><span class="tl-breaks-so">So: Know what the CLT does and does not tell you: it is about averages. Count your effective sample size, not just the number of rows.</span></li>
+      <li>
+    <span class="tl-breaks-assume">Assumes: Each return is a fresh, independent draw from one fixed curve.</span><span class="tl-breaks-real">In practice: Volatility clusters. Calm weeks follow calm weeks and wild days follow wild days, so the curve itself keeps changing.</span><span class="tl-breaks-so">So: Measure σ over a recent window, and check a result in calm and stressed periods separately.</span>
+  </li>
+      <li>
+    <span class="tl-breaks-assume">Assumes: Extremes are as rare as the bell curve says.</span><span class="tl-breaks-real">In practice: On 19 October 1987 the S&amp;P 500 fell 20.5% in one day. With daily volatility of about 1%, that is about 20 standard deviations, which a normal model says should essentially never happen in the life of the universe.</span><span class="tl-breaks-so">So: Use the normal curve for ordinary days, never for the tails. For those, look at past extremes or use a fat-tailed model.</span>
+  </li>
+      <li>
+    <span class="tl-breaks-assume">Assumes: With enough data the average is normal, so you can trust it.</span><span class="tl-breaks-real">In practice: That rule (the Central Limit Theorem) is about <em>averages</em>, not about one bad day. It also needs finite variance and enough independent data. Thirty values that move together are not thirty independent ones.</span><span class="tl-breaks-so">So: Count how many independent observations you really have, not the number of rows.</span>
+  </li>
     </ul>
     <p class="tl-breaks-src">Sources: Mandelbrot (1963), "The Variation of Certain Speculative Prices", <em>Journal of Business</em>; Cont (2001), "Empirical properties of asset returns: stylized facts and statistical issues", <em>Quantitative Finance</em>.</p>
   </div>
@@ -925,87 +785,46 @@
   <details class="tl-quiz">
     <summary>Q1. Why do we square deviations from the mean instead of just averaging \(|x_i - \bar{x}|\)?</summary>
     <div class="tl-answer">
-      Averaging the raw deviations \(x_i - \bar{x}\) always gives exactly
-      zero, since positive and negative deviations are algebraically
-      guaranteed to cancel — it's useless as a spread measure. Squaring (like
-      taking the absolute value) fixes that by making every term positive.
-      Squaring specifically also penalizes large deviations disproportionately
-      more than small ones (a deviation twice as big contributes four times as
-      much, not twice as much), which is a desirable property for measuring
-      risk, and the square function is smooth everywhere, which makes it far
-      more convenient for the calculus-based estimation methods (least
-      squares, maximum likelihood) built on top of variance. The absolute-value
-      alternative (mean absolute deviation) is a valid statistic too, just a
-      different, less commonly used one, partly because it lacks that
-      smoothness.
-    </div>
+    The plain distances always add up to zero, so you must get rid of the signs. Absolute values, \(|x_i - \bar{x}|\), do that, and they give a valid measure. Squares do two more things. They make big distances count for much more, which suits risk. And they have no sharp corner, which makes the maths of fitting models easier.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. Why does sample variance divide by \(n-1\) instead of \(n\)?</summary>
     <div class="tl-answer">
-      Because the sample mean \(\bar{x}\) used in the formula is itself
-      estimated from the same data, and by construction it's the value that
-      minimizes the sum of squared deviations for that specific sample —
-      making the resulting sum of squares a little smaller, on average, than
-      it would be around the true (unknown) population mean \(\mu\). Dividing
-      by the smaller number \(n-1\) instead of \(n\) exactly corrects for that
-      systematic understatement. Equivalently: only \(n-1\) of the \(n\)
-      deviations are free to vary once \(\bar{x}\) is fixed, because all \(n\)
-      deviations must sum to zero — one degree of freedom was used up
-      estimating the mean, so dividing by the remaining \(n-1\) degrees of
-      freedom is the more honest denominator.
-    </div>
+    Because the sample mean \(\bar{x}\) comes from the same data. It sits in the middle of that sample, so the distances from it come out a little smaller, on average, than distances from the true mean \(\mu\). Dividing by \(n-1\) corrects for this. Put another way, the distances must add up to zero, so only \(n-1\) of them are free.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. What does a z-score of 2.5 tell you about an observation?</summary>
     <div class="tl-answer">
-      It tells you the observation sits 2.5 standard deviations above its
-      reference mean. If the underlying data is approximately normally
-      distributed, that puts it beyond the \(\pm2\sigma\) band (which covers
-      about 95% of outcomes) but inside the \(\pm3\sigma\) band (about 99.7%)
-      — a genuinely unusual, moderately-rare value, roughly in the outer 0.6%
-      of the distribution on that side. It does not, by itself, guarantee the
-      observation is a "true" outlier in the real-world data-generating
-      process — real financial return distributions are fatter-tailed than
-      normal, so a \(z=2.5\) event can occur more often in practice than the
-      normal-distribution math alone would suggest.
-    </div>
+    The value is 2.5 standard deviations above its mean. If the data is roughly normal, that is unusual: outside the ±2σ band, inside ±3σ, and in about the top 0.6%. But real returns have fatter tails, so a move like this can happen more often than the normal curve says.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. Two datasets have the same mean but different standard deviations. What does that tell you, and what doesn't it tell you?</summary>
     <div class="tl-answer">
-      It tells you the two datasets are centered at the same typical value but
-      differ in how spread out they are around that center — the one with the
-      larger standard deviation has values that swing further from the mean
-      on average (more volatile, less predictable), while the one with the
-      smaller standard deviation clusters more tightly. It does NOT tell you
-      anything about the shape of either distribution (skewed vs. symmetric,
-      normal vs. fat-tailed), about which dataset is "better" or "worse"
-      without more context, or about any relationship (correlation) between
-      the two datasets — mean and standard deviation alone are a two-number
-      summary, not a full description.
-    </div>
+    Both have the same middle, but the one with the larger standard deviation swings further from it. That is all you know. You do not know the shape (lopsided? fat tails?), which one is "better", or whether the two are related.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. A dataset has \(n=4\) observations. Roughly how different will population variance (÷4) and sample variance (÷3) be, and why does the sample size matter here?</summary>
     <div class="tl-answer">
-      Dividing the same sum of squared deviations by 3 instead of 4 inflates
-      the result by a factor of \(4/3 \approx 1.33\) — a 33% difference,
-      which is large. This gap shrinks as \(n\) grows: at \(n=100\), dividing
-      by 99 instead of 100 changes the result by only about 1%. Bessel's
-      correction matters most exactly when data is scarce, which is common in
-      finance with short backtests or thin trade counts — using the wrong
-      denominator on a small sample is a bigger, more consequential error than
-      doing it on a large one.
-    </div>
+    Dividing the same total by 3 instead of 4 makes it \(4/3 \approx 1.33\) times as big, a 33% difference. At \(n=100\) the difference is only about 1%. So the correction matters most when you have little data, such as a backtest with few trades.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>David Freedman, Robert Pisani &amp; Roger Purves, <em>Statistics</em>, 4th ed., W. W. Norton, 2007 — a widely used, notably careful and non-mathematical introductory statistics textbook; its treatment of the standard deviation and the normal approximation is the standard "start from zero" reference this primer follows in spirit.</li>
-    <li>Abraham de Moivre, <em>Approximatio ad Summam Terminorum Binomii (a+b)<sup>n</sup> in Seriem Expansi</em>, 1733 (in English in <em>The Doctrine of Chances</em>, 2nd ed., 1738) — the earliest known derivation of the normal curve, as an approximation to the binomial distribution for large numbers of coin flips, predating Gauss by roughly three-quarters of a century.</li>
-    <li>Carl Friedrich Gauss, <em>Theoria Motus Corporum Coelestium</em>, 1809 — Gauss's development of the normal distribution as the error law of astronomical measurement, in service of predicting orbits from imprecise observations; the distribution bears his name from this work, though de Moivre's result came first in a different context.</li>
+    <li>
+    David Freedman, Robert Pisani &amp; Roger Purves, <em>Statistics</em>, 4th ed., W. W. Norton, 2007: a careful introduction with little maths, a good place to start from zero.
+  </li>
+    <li>
+    Abraham de Moivre, <em>Approximatio ad Summam Terminorum Binomii (a+b)<sup>n</sup> in Seriem Expansi</em>, 1733 (in English in <em>The Doctrine of Chances</em>, 2nd ed., 1738): the earliest known derivation of the normal curve, from large numbers of coin flips.
+  </li>
+    <li>
+    Carl Friedrich Gauss, <em>Theoria Motus Corporum Coelestium</em>, 1809: used the curve for errors in measuring orbits. It carries his name, though de Moivre came first.
+  </li>
   </ul>
   </details>
 

@@ -17,13 +17,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Time Series &amp; Regimes · Lesson 5 of 14</div>
   <h1 class="tl-title">The Hurst Exponent &amp; Variance Ratio Test</h1>
-  <p class="tl-dek">Two different ways to ask the same question of a price series — is it wandering randomly, drifting with momentum, or snapping back toward a mean? — and why the second, less famous method is the one to trust more.</p>
+  <p class="tl-dek">
+    Two ways to ask the same question of a price series: is it wandering at random, trending, or snapping back? And why the second, less famous one deserves more trust.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT<!-- DESK:START --> — a feature used elsewhere in this project's entry-bias research<!-- DESK:END --></span>
-    <span>~28 min read</span>
+    <span>~20 min read</span>
     <span>Prereqs: Ornstein-Uhlenbeck &amp; Mean Reversion</span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -40,12 +41,24 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>R/S analysis estimates the Hurst exponent \(H\) as the slope of \(\log(R/S)_n\) regressed on \(\log n\) — the rescaled range of a chunk's cumulative mean-deviations, measured across several window lengths.</li>
-      <li>\(H\) partitions into three regimes: \(H<0.5\) is anti-persistent/mean-reverting, \(H=0.5\) is a random walk (range grows as \(\sqrt{n}\)), and \(H>0.5\) is persistent/trending.</li>
-      <li>The variance ratio test (Lo &amp; MacKinlay 1988) asks the same question more rigorously: under a random walk, \(VR(q)=\operatorname{Var}(r_t^{(q)})/(q\cdot\operatorname{Var}(r_t^{(1)}))\) should equal exactly 1, and it comes with an actual standard error/z-statistic instead of an eyeballed regression slope.</li>
-      <!-- DESK:START --><li>This isn't just theory here — this project's own entry-bias logic already runs live R/S analysis (lags 2/4/8/16) as one of five entry-bias features, treating \(H&lt;0.45\) as confirming a fade and \(H&gt;0.55\) as confirming a follow, shared across its live entry logic and its backtest engine. The server-side conviction score dropped it in July 2026, after an out-of-sample benchmark across 10 instruments found no usable predictive relationship.</li><!-- DESK:END -->
-      <li>Both statistics are biased in small samples and say nothing about direction — they only license which strategy family (fade vs. follow) has a right to work right now.</li>
-      <li><strong>Real-world episode:</strong> trend following's fat and lean years. Managed-futures funds finished 2008 up by double digits and had a very strong 2022 as inflation drove months of one-way moves in bonds and the dollar, but much of the 2010s was lean for the same rules.<!-- DESK:START --> This desk's FX-only trend test was banked null (<code>trend-following-fx</code>), and what was banked validated was persistence of tape speed, not direction (<code>tape-speed-persistence</code>); a code audit could not trace either, so both are unverified.<!-- DESK:END --></li>
+      <li>
+    The Hurst exponent \(H\) measures how fast a price path's range grows as you look at longer windows. The method is called rescaled range, or R/S, analysis.
+  </li>
+      <li>
+    \(H=0.5\) is a random walk. \(H&lt;0.5\) means moves tend to be undone (mean-reverting). \(H>0.5\) means moves tend to reinforce each other (trending).
+  </li>
+      <li>
+    The variance ratio test (Lo &amp; MacKinlay 1988) asks the same question more rigorously. For a random walk \(VR(q)=1\), and the test comes with a proper standard error.
+  </li>
+      <!-- DESK:START --><li>
+    This project's own entry-bias logic runs live R/S analysis (lags 2/4/8/16) as one of five features: \(H&lt;0.45\) supports a fade and \(H&gt;0.55\) a follow. The server-side conviction score dropped it in July 2026, after an out-of-sample benchmark across 10 instruments found no usable predictive relationship.
+  </li><!-- DESK:END -->
+      <li>
+    Neither number predicts direction, and both are unreliable on small samples. They only suggest which kind of strategy, fade or follow, suits the recent path.
+  </li>
+      <li>
+    <strong>Real-world episode:</strong> trend following's fat and lean years. Managed-futures funds finished 2008 up by double digits and had a very strong 2022, but much of the 2010s was lean for the same rules.<!-- DESK:START --> This desk's FX-only trend test was banked null (<code>trend-following-fx</code>), and what was banked validated was persistence of tape speed, not direction (<code>tape-speed-persistence</code>); a code audit could not trace either, so both are unverified.<!-- DESK:END -->
+  </li>
     </ul>
   </div>
 
@@ -112,15 +125,7 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    Almost every trading decision<!-- DESK:START --> in this repo<!-- DESK:END --> boils down to one binary question asked over and over: at this level,
-    right now, should the system <strong>fade</strong> the move (bet on reversion) or <strong>follow</strong> it (bet on
-    continuation)? <!-- DESK:START -->This project's own day-type classifier answers a version of this with a drift-vs-diffusion score; this lesson
-    covers a different, older, and in some ways more fundamental way to answer it: measure how "persistent" the recent
-    path itself has been, independent of any particular price model. <!-- DESK:END -->That is what the Hurst exponent and the variance
-    ratio test are for. Neither one predicts direction — both measure a property of the <em>path</em>: does the series
-    have memory that reinforces past moves (trending), memory that undoes past moves (mean-reverting), or no memory at
-    all (random walk)? That property changes which family of strategy — fade or follow — has any right to work in the
-    current regime.
+    Many trading decisions<!-- DESK:START --> in this repo<!-- DESK:END --> come down to one question: <strong>fade</strong> the move (bet it reverses) or <strong>follow</strong> it (bet it continues)? <!-- DESK:START -->This project's own day-type classifier answers a version of this with a drift-vs-diffusion score. <!-- DESK:END -->The Hurst exponent and the variance ratio help by measuring the <em>path</em>. Do past moves tend to be reinforced (trending), undone (mean-reverting) or neither (a random walk)? They do not tell you which way price goes next.
   </p>
 
   <div class="tl-box intuition">
@@ -128,19 +133,8 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>A drunk person's walk vs. a drunk person on a leash</h3>
     <p>
-      Picture three people leaving a bar. The first is a textbook random walker: each step is an independent coin flip,
-      left or right, with no memory of the last step. Given enough time, they could end up anywhere — their distance
-      from the bar door grows with the <em>square root</em> of the number of steps, and that's it, that's the whole
-      story. The second person is drunk in a way that reinforces itself: stumble left, and the next stumble is more
-      likely to also go left — momentum, overcorrection into overcorrection. They wander further, faster, than pure
-      chance would predict; their distance from the door grows <em>faster</em> than the square root of time. The third
-      person is drunk but tied to a leash held by a very patient friend standing at the door: stumble left, and the
-      leash tension makes the next stumble more likely to go right, back toward center. They stay closer to the door
-      than pure chance would predict; their distance grows <em>slower</em> than the square root of time. The Hurst
-      exponent is a single number, extracted purely from the historical wandering pattern, that tells you which of the
-      three people you are watching — no model of "why," just a measurement of how the distance-from-start has scaled
-      with time in the past.
-    </p>
+    Three people leave a bar. The first steps left or right at random, with no memory. Their distance from the door grows with the <em>square root</em> of the number of steps. The second keeps stumbling the same way, so they get further, <em>faster</em> than that. The third is on a leash held by a friend at the door. Each stumble gets pulled back, so their distance grows more <em>slowly</em>. The Hurst exponent is one number that tells you which of the three you are watching.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 02</span></div>
@@ -170,86 +164,21 @@
     </div>
   </div>
   <p>
-    We'll build this in three passes: (1) the rescaled-range statistic and how it's used to estimate <em>H</em>, the
-    Hurst exponent; (2) what values of <em>H</em> mean; (3) the variance ratio test, a statistically cleaner way to ask
-    the identical question.
+    First, how \(H\) is estimated. Second, how to read it. Third, the variance ratio, a cleaner test of the same thing.
   </p>
 
   <h3>1. Rescaled range (R/S) analysis</h3>
   <p>
-    Take a series of <em>n</em> observations — say, daily price changes or daily log returns,
-    \(X_1, X_2, \ldots, X_n\). The R/S method asks: if I track the cumulative sum of deviations from the mean of this
-    chunk of data, how wide a range does that cumulative path swing through, relative to how volatile the chunk was?
-    Concretely, for a chunk of length <em>n</em>:
-  </p>
-  <div class="tl-math">
-    \[ \bar{X} = \frac{1}{n}\sum_{i=1}^{n} X_i \]
-  </div>
-  <div class="tl-math">
-    \[ Y_t = \sum_{i=1}^{t} (X_i - \bar{X}), \quad t = 1, \ldots, n \]
-  </div>
-  <div class="tl-math">
-    \[ R(n) = \max_{1 \le t \le n} Y_t \;-\; \min_{1 \le t \le n} Y_t \]
-  </div>
-  <div class="tl-math">
-    \[ S(n) = \sqrt{\frac{1}{n}\sum_{i=1}^{n} (X_i - \bar{X})^2} \]
-  </div>
-  <div class="tl-math">
-    \[ \left(\frac{R}{S}\right)_n = \frac{R(n)}{S(n)} \]
-  </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>Y_t</code><span>detrended cumulative walk built from the chunk</span></div>
-    <div class="tl-eq-chip c2"><code>R(n)</code><span>that walk's total swing — max minus min</span></div>
-    <div class="tl-eq-chip c3"><code>S(n)</code><span>the chunk's own standard deviation — puts R on a scale-free footing</span></div>
-  </div>
-  <p>
-    \(Y_t\) is a "detrended cumulative walk" built from the chunk — start at zero, and at each step add that day's
-    deviation from the chunk's own mean. \(R(n)\) is simply the highest point that walk reaches minus the lowest point
-    it reaches — its total swing. \(S(n)\) is the ordinary (population) standard deviation of the same chunk, used to
-    put the swing on a scale-free footing: a chunk of 1% daily moves and a chunk of 0.1% daily moves should give
-    comparable R/S values once you divide out their own volatility. Hurst's empirical finding, and the reason this
-    procedure exists, is that for a huge range of natural time series (river flood heights, in his original work),
-    \(\left(R/S\right)_n\) scales as a power law in <em>n</em>:
-  </p>
-  <div class="tl-math">
-    \[ \left(\frac{R}{S}\right)_n \approx c \cdot n^{H} \]
-  </div>
-  <p>
-    where <em>c</em> is some constant and <em>H</em> is the Hurst exponent, a number typically between 0 and 1. Taking
-    logs turns the power law into a straight line, which is the practical way <em>H</em> is estimated:
-  </p>
-  <div class="tl-math">
-    \[ \log\left(\frac{R}{S}\right)_n = \log c + H \log n \]
-  </div>
-  <div class="tl-formula-parts">
-    <div class="tl-fp blue">
-      <div class="tl-fp-term">log(R/S)ₙ</div>
-      <div class="tl-fp-name">The y-axis</div>
-      <div class="tl-fp-desc">Rescaled range for window length n, on a log scale</div>
-    </div>
-    <div class="tl-fp amber">
-      <div class="tl-fp-term">H</div>
-      <div class="tl-fp-name">The slope</div>
-      <div class="tl-fp-desc">The regression slope IS the Hurst exponent — the whole point of taking logs</div>
-    </div>
-    <div class="tl-fp purple">
-      <div class="tl-fp-term">log n</div>
-      <div class="tl-fp-name">The x-axis</div>
-      <div class="tl-fp-desc">Window length, on a log scale</div>
-    </div>
-  </div>
-  <p>
-    In practice you don't estimate this from one chunk. You split the series into windows of several different lengths
-    <em>n</em> (say 8, 16, 32, 64 bars), compute the average \((R/S)_n\) across all windows of each length, plot
-    \(\log(R/S)_n\) against \(\log n\), and fit a straight line through those points. The slope of that line is your
-    estimate of <em>H</em>.<!-- DESK:START --> This is exactly what this project's own live Hurst estimator does with its
-    ordinary-least-squares step.<!-- DESK:END -->
+    Take \(n\) observations, such as daily returns, \(X_1, X_2, \ldots, X_n\). The build-up above turns them into a walk \(Y_t\) by adding up each day's deviation from the average \(\bar{X}\).
   </p>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Take a chunk of daily price moves and walk a little dot up or down by each day's move, starting from zero. R/S just measures how far that dot's path swings from its highest point to its lowest point, adjusted for how jumpy the days were. Do that for short chunks and long chunks, plot the results, and the steepness of the resulting line — the Hurst exponent — tells you whether longer stretches of time make the swing grow the "normal" amount, faster than normal (trending), or slower than normal (mean-reverting).</p>
-  </div>
+  <p>
+    The range \(R(n)\) is the walk's highest point minus its lowest. Dividing by the standard deviation \(S(n)\) lets you compare a calm chunk with a wild one. Hurst found that for many natural records, including river flood heights, \((R/S)_n\) grows roughly like \(n^{H}\). The \(c\) in the formula is just a constant.
+  </p>
+
+  <p>
+    One chunk is not enough. Split the series into windows of several lengths, say 8, 16, 32 and 64 bars. Average \((R/S)_n\) for each length, plot \(\log(R/S)_n\) against \(\log n\), and fit a straight line. Its slope is your estimate of \(H\).<!-- DESK:START --> This project's own live Hurst estimator does exactly this.<!-- DESK:END -->
+  </p>
 
   <div class="tl-symbols">
     <table>
@@ -267,90 +196,49 @@
 
   <h3>2. Reading H</h3>
   <p>
-    <em>H</em> is a statement about how a series' variability scales with the length of the window you measure it over,
-    and it partitions into three regimes:
+    \(H\) falls into three cases:
   </p>
   <ul>
-    <li><strong>\(H = 0.5\)</strong>: this is the pure random walk / Brownian motion case. Increments are independent of
-      each other, and the classic result that a random walk's range grows with \(\sqrt{n}\) (not <em>n</em>, not
-      \(n^{0.3}\)) is exactly \(n^{0.5}\) — matching the R/S power law with \(H=0.5\). This is the "no edge to be
-      found in the path shape" baseline.</li>
-    <li><strong>\(H < 0.5\)</strong>: <strong>anti-persistent / mean-reverting.</strong> An up-move is, on average,
-      more likely to be followed by a down-move than pure chance would predict. The series' range grows more slowly
-      than \(\sqrt{n}\) — it keeps "coming back." This is the drunk person on the leash. \(H\) near 0 is strongly
-      mean-reverting.</li>
-    <li><strong>\(H > 0.5\)</strong>: <strong>persistent / trending.</strong> An up-move is, on average, more likely to
-      be followed by another up-move than pure chance predicts. The range grows faster than \(\sqrt{n}\) — momentum
-      reinforcing itself. \(H\) near 1 is strongly trending (in the limit, a straight line).</li>
+    <li>
+    <strong>\(H = 0.5\)</strong>: <strong>a random walk.</strong> Each move is independent of the last, and the range grows with \(\sqrt{n}\).
+  </li>
+    <li>
+    <strong>\(H &lt; 0.5\)</strong>: <strong>anti-persistent, or mean-reverting.</strong> An up-move is more likely than chance to be followed by a down-move, on average. The range grows more slowly than \(\sqrt{n}\). This is the person on the leash.
+  </li>
+    <li>
+    <strong>\(H > 0.5\)</strong>: <strong>persistent, or trending.</strong> An up-move is more likely than chance to be followed by another up-move, on average. The range grows faster than \(\sqrt{n}\).
+  </li>
   </ul>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Think of H as a single dial that reports "does this series have a memory, and what kind." Dial at 0.5: no memory, pure coin-flip wandering. Dial pushed above 0.5: a stubborn memory that reinforces itself — an up day makes another up day slightly more likely, so moves compound into trends. Dial pushed below 0.5: a contrarian memory — an up day makes a down day slightly more likely, so moves keep getting undone, which is mean reversion.</p>
-  </div>
-
   <p>
-    This is worth pausing on because it's the same fade/follow question that Ornstein-Uhlenbeck mean reversion and
-    trend-day classification ask from different angles — <em>H</em> is a third, model-free lens on it: it doesn't
-    assume any particular generative process (no OU equation, no drift/diffusion decomposition), it just measures how
-    the empirical range has scaled historically.
+    The Ornstein-Uhlenbeck lesson asks the same fade-or-follow question by assuming a model. \(H\) assumes no particular model. It only measures how the range has grown in the past.
   </p>
   <p>
-    Two historical notes worth knowing, because they explain both the name and why this shows up in finance at all.
-    Harold Edwin Hurst was a British hydrologist who spent decades studying the Nile river's flood and drought records
-    while working on dam design for the Aswan reservoir; he needed to know how large a reservoir had to be to smooth
-    out runs of unusually wet or dry years, and found empirically that the Nile's records had
-    \(H\) well above 0.5 (estimates run from about 0.7 to 0.9) — strong long-run persistence, wet years clustering with wet years — very much not a random walk,
-    which had real engineering consequences for how much storage capacity a dam needed. Decades later, Benoit
-    Mandelbrot picked up Hurst's rescaled-range method and applied it to financial time series as part of his broader
-    argument (developed further in fractal geometry and his critique of the standard Gaussian/random-walk finance
-    models) that market returns show long-range dependence and "wild" statistical behavior that a pure random walk
-    understates — this is the direct lineage from a Nile River engineering problem to a line of code in a forex
-    entry-bias feature.
+    The name comes from Harold Edwin Hurst, a British hydrologist who studied the Nile's records while working out how large a reservoir had to be. He found \(H\) well above 0.5 (estimates run from about 0.7 to 0.9): wet years clustered with wet years, so a dam needed more storage than chance would suggest. Decades later Benoit Mandelbrot applied the method to markets, arguing that returns are wilder than a random walk allows.
   </p>
 
   <h3>3. The variance ratio test — the cleaner alternative</h3>
   <p>
-    R/S analysis has real statistical weaknesses (detailed in the pitfalls box below), which motivated Andrew Lo and A.
-    Craig MacKinlay to formalize a more direct, testable version of the exact same underlying question in their 1988
-    paper. Their insight: a defining, precisely falsifiable property of a true random walk is that the
-    <strong>variance of its returns scales exactly linearly with the time horizon</strong>. If one-day returns have
-    variance \(\sigma^2\), then non-overlapping <em>q</em>-day returns — being the sum of <em>q</em> independent
-    one-day returns — must have variance exactly \(q\sigma^2\), because variance is additive across independent
-    increments. No stronger assumption than "increments are uncorrelated" is required. So define the variance ratio:
+    R/S has real statistical weaknesses, covered in the pitfalls below. In 1988 Andrew Lo and A. Craig MacKinlay tested the question more directly. In a random walk, one-day moves are unrelated, so their variances simply add up. If one-day returns have variance \(\sigma^2\), then \(q\)-day returns have variance \(q\sigma^2\). So divide the real figure by that yardstick:
   </p>
   <div class="tl-math">
     \[ VR(q) = \frac{\operatorname{Var}(r_t^{(q)})}{q \cdot \operatorname{Var}(r_t^{(1)})} \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>r_t^(q)</code><span>the q-period return, e.g. 5-day</span></div>
-    <div class="tl-eq-chip c2"><code>q·Var(r_t^(1))</code><span>what variance should be under a random walk</span></div>
-    <div class="tl-eq-chip c4"><code>VR(q)</code><span>= 1 under the random-walk null; deviations are directly interpretable</span></div>
-  </div>
+  
   <p>
-    where \(r_t^{(q)}\) is the <em>q</em>-period return (e.g. the 5-day return) and \(r_t^{(1)}\) is the 1-period
-    return (the daily return). Under the random-walk null hypothesis, \(VR(q) = 1\) for every <em>q</em>, exactly.
-    Deviations from 1 are directly interpretable:
+    Here \(r_t^{(q)}\) is the \(q\)-day return and \(r_t^{(1)}\) is the daily return. A random walk has \(VR(q) = 1\) for every \(q\). Otherwise:
   </p>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>If daily moves were truly independent coin flips, a 5-day return's "wobble" should be exactly 5 times a single day's wobble — no more, no less, because independent wobbles just add up. The variance ratio is a straightforward "actual wobble ÷ expected wobble" check. Above 1 means the days are teaming up to wobble more than expected (trending); below 1 means the days are canceling each other out more than expected (mean-reverting).</p>
-  </div>
-
   <ul>
-    <li><strong>\(VR(q) > 1\)</strong>: <em>q</em>-day variance is larger than the random-walk prediction — returns are
-      positively autocorrelated — <strong>trending</strong>, the same story as \(H>0.5\).</li>
-    <li><strong>\(VR(q) < 1\)</strong>: <em>q</em>-day variance is smaller than the random-walk prediction — returns
-      are negatively autocorrelated — <strong>mean-reverting</strong>, the same story as \(H<0.5\).</li>
+    <li>
+    <strong>\(VR(q) > 1\)</strong>: the \(q\)-day variance is larger than expected. The days are teaming up: <strong>trending</strong>, like \(H>0.5\).
+  </li>
+    <li>
+    <strong>\(VR(q) &lt; 1\)</strong>: the \(q\)-day variance is smaller than expected. The days are cancelling out: <strong>mean-reverting</strong>, like \(H&lt;0.5\).
+  </li>
   </ul>
   <p>
-    Lo &amp; MacKinlay also derived the statistic's asymptotic distribution under the null, which is what makes this
-    "more statistically rigorous" than R/S: you get an actual standard error and a z-statistic for how far \(VR(q)\)
-    is from 1, so you can ask "is this deviation statistically significant, or noise?" rather than eyeballing a
-    log-log regression slope. In practice, with finite samples and possible heteroskedasticity in returns (which real
-    FX and equity returns have — see <code>GARCH &amp; Volatility Clustering</code>, the next lesson in this series),
-    a heteroskedasticity-robust version of the test statistic is preferred over the simple homoskedastic one.
+    Lo and MacKinlay also worked out the test's standard error. So you can ask whether \(VR(q)\) is really different from 1 or just noise, which a fitted slope does not tell you. Real returns have calm and wild spells (see <code>GARCH &amp; Volatility Clustering</code>, the next lesson), so use the version of the test that allows for changing volatility.
   </p>
 
   <div class="tl-chart interactive">
@@ -371,17 +259,14 @@
       <div class="tl-control">
         <div class="tl-control-head"><span>Hurst exponent H</span><span class="tl-live" id="hurst-h-val">H = 0.50</span></div>
         <input type="range" id="hurst-h-slider" min="10" max="90" step="1" value="50">
-        <div class="tl-hint">Drag to move the middle line's slope — steeper toward H=0.9 (trending), shallower toward H=0.1 (mean-reverting), bounded by the two static reference lines.</div>
+        <div class="tl-hint">
+    Drag to tilt the middle line: steeper is trending, shallower is mean-reverting. The two outer lines stay fixed.
+  </div>
       </div>
     </div>
     <div class="tl-chart-caption">
-      Because \((R/S)_n \approx c \cdot n^H\), taking logs of both sides turns the power law into a straight line —
-      and the <strong>slope</strong> of that line is the Hurst exponent \(H\) itself, which is exactly why the
-      log-log regression is how \(H\) gets estimated in practice. A steeper slope means a stronger trending
-      tendency, a shallower slope means stronger mean reversion, and a slope of exactly 0.5 (45° here, because the vertical axis is drawn at twice the horizontal scale, so every
-      drawn slope is proportional to \(H\)) is the random-walk value. The axes carry no data values: this is a schematic of the three regimes, not a fit to
-      real data.
-    </div>
+    The <strong>slope</strong> of the line is \(H\). Steeper means a stronger tendency to trend; shallower means stronger mean reversion. At 0.5, a random walk, the line is drawn at 45° because the vertical axis is stretched to twice the horizontal scale. This is a sketch of the three cases, not real data.
+  </div>
   </div>
 
   <div class="tl-chart">
@@ -398,15 +283,8 @@
       <polyline points="440,190 460,185 480,170 500,150 520,155 540,130 560,110 580,115 600,90 620,70 630,60" fill="none" style="stroke:var(--red);stroke-width:2" />
     </svg>
     <div class="tl-chart-caption">
-      Same underlying idea as the log-log chart above, just seen as a chart instead of a regression slope. The
-      left panel snaps back toward a flat level over and over (small, frequent reversals) — that tight snapping
-      is what a low, anti-persistent \(H\) looks like on a screen, not just a shallow line in log-log space. The
-      middle panel wanders with no consistent tendency to reverse or extend — the visual signature of \(H
-      \approx 0.5\). The right panel shows fewer, longer, smoother swings that persist in one direction before
-      eventually reversing — that's what a high, persistent \(H\) looks like: momentum that keeps compounding
-      instead of getting undone. The abstract slope above and the path shape here are the same measurement,
-      described two different ways.
-    </div>
+    The same three cases as price paths. On the left, a low \(H\): the path keeps snapping back to a flat level. In the middle, \(H \approx 0.5\): it wanders with no clear habit. On the right, a high \(H\): fewer, longer, smoother swings.
+  </div>
   </div>
 
   <div class="tl-box example">
@@ -414,39 +292,23 @@
     <div class="tl-box-label">Worked example</div>
     <h3>A tiny variance-ratio calculation by hand</h3>
     <p>
-      Suppose we have 10 daily log returns (in percent, for readability): 0.4, -0.2, 0.6, 0.1, -0.5, 0.3, -0.1, 0.5,
-      -0.4, 0.2. Mean is 0.09%, close enough to zero that we'll treat deviations as the returns themselves for this toy
-      example.
-    </p>
+    Take 10 daily returns, in percent: 0.4, -0.2, 0.6, 0.1, -0.5, 0.3, -0.1, 0.5, -0.4, 0.2. Their mean is 0.09%.
+  </p>
     <p>
-      <strong>Step 1 — variance of 1-day returns.</strong> Variance (population formula, using the 10 raw
-      values mean-centered on their mean of 0.09) is \(\operatorname{Var}(r^{(1)}) = 0.1289\) (in \(\%^2\)).
-    </p>
+    <strong>Step 1: the variance of 1-day returns.</strong> Average the squared deviations from 0.09: \(\operatorname{Var}(r^{(1)}) = 0.1289\) (in \(\%^2\)).
+  </p>
     <p>
-      <strong>Step 2 — build 5-day returns.</strong> Split into two non-overlapping 5-day blocks and sum each block's
-      returns: block 1 = 0.4 - 0.2 + 0.6 + 0.1 - 0.5 = 0.4; block 2 = 0.3 - 0.1 + 0.5 - 0.4 + 0.2 = 0.5. (In a real
-      test you'd want dozens of non-overlapping 5-day blocks, not two — this toy example only has 10 days to work
-      with, so treat it as illustrating the arithmetic, not a real test.)
-    </p>
+    <strong>Step 2: build 5-day returns.</strong> Add up each block of five days. Block 1 = 0.4 - 0.2 + 0.6 + 0.1 - 0.5 = 0.4. Block 2 = 0.3 - 0.1 + 0.5 - 0.4 + 0.2 = 0.5. A real test needs dozens of blocks, so this only shows the arithmetic.
+  </p>
     <p>
-      <strong>Step 3 — compare.</strong> If daily returns were independent, the variance of a 5-day sum should be
-      \(5 \times \operatorname{Var}(r^{(1)}) = 5 \times 0.1289 = 0.6445\). Suppose the actual sample variance of 5-day
-      block returns, computed from many such blocks in a longer real dataset, comes out to \(0.45\) instead. Then:
-    </p>
+    <strong>Step 3: compare.</strong> If the days were independent, the 5-day variance would be \(5 \times 0.1289 = 0.6445\). Suppose a longer data set gave an actual 5-day variance of \(0.45\). Then:
+  </p>
     <div class="tl-math">
       \[ VR(5) = \frac{0.45}{0.6445} \approx 0.70 \]
     </div>
     <p>
-      A ratio of 0.70 — meaningfully below 1 — says 5-day variance is <em>smaller</em> than 5× the 1-day variance:
-      the series is damping itself over a 5-day horizon relative to what independence would predict. That's the
-      signature of mean reversion — down days are, on net, being partly offset by up days within the same week more
-      often than chance alone would produce. If instead the 5-day sample variance came out to \(0.95\), giving
-      \(VR(5) = 0.95/0.6445 \approx 1.47\), that would say the opposite: 5-day variance is 47% larger than
-      independence predicts, i.e. daily moves are reinforcing each other within the week — trending. Whether either of
-      these hypothetical numbers is <em>statistically</em> different from 1, rather than sampling noise from a true
-      random walk, is exactly what Lo &amp; MacKinlay's asymptotic standard error answers — with only 10 raw
-      observations behind it, this toy example has nowhere near enough data to make that call.
-    </p>
+    That is below 1, so 5-day moves are smaller than independent days would give. Ups and downs partly cancel within the week: mean reversion. If the 5-day variance were \(0.95\) instead, \(VR(5) = 0.95/0.6445 \approx 1.47\). That is 47% larger than expected: trending. Whether either number is <em>statistically</em> different from 1 needs the standard error, and 10 days are far too few to tell.
+  </p>
   </div>
 
   <div class="tl-box example">
@@ -454,11 +316,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>Recompute VR(q), live</h3>
     <p>
-      Starts on the worked example's exact numbers. Edit any field and both
-      the random-walk-implied variance and \(VR(q)\) recalculate instantly —
-      watch how far below or above 1 the ratio moves as you change the actual
-      q-day variance.
-    </p>
+    Starts on the worked example. Change any field and watch \(VR(q)\) move above or below 1.
+  </p>
     <div class="tl-predict" data-answer="1.47" data-tol="0.03" data-unit="">
       <div class="tl-predict-q"><strong>Predict first.</strong> Keep the 1-day variance at 0.1289 and the horizon at 5 days. If the actual 5-day variance came out at 0.95 instead of 0.45, what would VR(5) be? Lock in a guess, then type 0.95 into the third field below to check it.</div>
       <div class="tl-predict-reveal"><p><strong>About 1.47.</strong> The random-walk yardstick is \(5 \times 0.1289 = 0.6445\), and \(0.95 / 0.6445 \approx 1.474\). Five-day variance is 47% bigger than independent days would give, so the days are teaming up: trending. Now try 0.6445 and watch the ratio land on exactly 1, the random walk.</p></div>
@@ -513,37 +372,21 @@
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>It actually happened: trend following's fat years and lean years</h2>
   <p>
-    Mandelbrot had a name for the persistence Hurst found in the Nile: the <em>Joseph effect</em>, after the
-    biblical seven fat years followed by seven lean years. Trend following is a strategy that bets on that
-    effect in markets, a bet that \(VR(q) &gt; 1\) at horizons of weeks to months. Its own track record has
-    fat years and lean years too.
+    Mandelbrot called the persistence Hurst found in the Nile the <em>Joseph effect</em>, after the biblical seven fat years and seven lean years. Trend following bets on the same effect in markets: that \(VR(q) &gt; 1\) over weeks to months. Its own record has fat and lean years too.
   </p>
 
   <div class="tl-story" id="story-1">
     <div class="tl-story-label">It actually happened</div>
     <h3>2008, the 2010s and 2022: when persistence switched on and off</h3>
     <p>
-      <strong>2008.</strong> As the financial crisis deepened, markets moved the same way month after month:
-      equities down, government bond yields down, commodities collapsing in the second half. The S&amp;P 500
-      lost about 37% including dividends. Broad managed-futures indices, which track funds that mostly follow
-      trends across futures markets, finished the year up by double digits. Moskowitz, Ooi and Pedersen's
-      study of time-series momentum in 58 liquid futures and forwards found that an asset's own past 12-month
-      return tended to predict its next month, and that the strategy did best in extreme markets like this one.
-    </p>
+    <strong>2008.</strong> Markets moved the same way month after month: shares down, government bond yields down, commodities collapsing in the second half. The S&amp;P 500 lost about 37% including dividends. Broad managed-futures indices, which track funds that mostly follow trends, finished up by double digits. A study of 58 liquid futures and forwards by Moskowitz, Ooi and Pedersen found that an asset's past 12-month return tended to predict its next month, and that the strategy did best in extreme markets.
+  </p>
     <p>
-      <strong>The 2010s.</strong> Much of the following decade was a long, lean stretch for the same funds. A common
-      explanation is that with rates pinned near zero and central banks stepping in after sell-offs, moves
-      often reversed before trend rules had built a position. A monthly variance ratio near 1, or below it, is exactly the world in which a
-      trend rule buys late and sells late.
-    </p>
+    <strong>The 2010s.</strong> Much of the next decade was lean for the same funds. A common explanation is that rates were pinned near zero and central banks stepped in after sell-offs, so moves often reversed before trend rules had built a position. When the monthly variance ratio is near 1 or below it, a trend rule buys late and sells late.
+  </p>
     <p style="margin-bottom:0">
-      <strong>2022.</strong> Inflation surged; US CPI peaked at 9.1% year on year in June. The Fed raised rates
-      from near zero, with four 75bp hikes between June and November. Bond yields rose for most of the year, and
-      by late September the dollar had reached its strongest level in about two decades. Trend followers, short
-      bonds and long the dollar, had a very strong year while a conventional stock-and-bond portfolio had one of
-      its worst. The strategy was the same throughout. What changed was whether the market's monthly moves were
-      persistent.
-    </p>
+    <strong>2022.</strong> US CPI inflation peaked at 9.1% year on year in June. The Fed raised rates from near zero, with four 75bp hikes between June and November. Bond yields rose for most of the year, and by late September the dollar was at its strongest in about two decades. Trend followers, short bonds and long the dollar, had a very strong year. The rules were the same throughout. What changed was whether monthly moves persisted.
+  </p>
   </div>
 
   <div class="tl-chain">
@@ -553,7 +396,9 @@
     <div class="tl-chain-arrow">→</div>
     <div class="tl-chain-link"><b>Bond holders</b>Reprice to a higher rate path again and again, so yields climb for most of the year and the dollar strengthens</div>
     <div class="tl-chain-arrow">→</div>
-    <div class="tl-chain-link concept"><b>★ This lesson · VR(q) &gt; 1</b>Monthly moves keep pointing the same way, so multi-week variance exceeds q × daily variance: persistence, H &gt; 0.5, at the horizon trend rules trade</div>
+    <div class="tl-chain-link concept">
+    <b>★ This lesson · VR(q) &gt; 1</b>Monthly moves keep pointing the same way, so multi-week variance is larger than q × daily variance: H &gt; 0.5 at the horizon trend rules trade
+  </div>
     <div class="tl-chain-arrow">→</div>
     <div class="tl-chain-link"><b>Trend followers</b>Their rules hold and add to short-bond, long-dollar positions as the moves extend</div>
     <div class="tl-chain-arrow">→</div>
@@ -561,18 +406,14 @@
   </div>
 
   <p>
-    <strong>Where the textbook version breaks.</strong> Both statistics treat persistence as one fixed property
-    of a series: a single \(H\), a single \(VR(q)\) per horizon. Trend following's history says persistence
-    is episodic. It switches on when one macro force pushes the same way for months, then switches off for
-    years. A full-sample \(H\) can sit near 0.5 while hiding long stretches above and below it, and a rolling
-    estimate only confirms a trend once much of it has already happened. There is a second trap. Persistence in
-    the <em>size</em> of moves (volatility clustering) is far more reliable than persistence in their
-    <em>direction</em>, and the two are easy to mix up.
+    <strong>Where the textbook version breaks.</strong> One \(H\), or one \(VR(q)\), treats persistence as fixed. Trend following's history says it comes and goes. An \(H\) for the whole sample can sit near 0.5 while hiding long stretches above and below, and a rolling one confirms a trend only after much of it has happened. There is a second trap. The <em>size</em> of moves persists far more reliably than their <em>direction</em>, and the two are easy to mix up.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Trend following is like betting that a rainy week will be followed by another rainy week. Some years the weather really does come in long wet spells and the bet pays well. Other years the weather flips every couple of days and the bet loses a little, again and again. Measuring "how streaky has the weather been" tells you about the past, not which kind of year you are about to get.</p>
+    <p>
+    Trend following is like betting that a rainy week will be followed by another. Some years the wet spells are long and the bet pays well. Other years the weather flips every couple of days and the bet loses a little, again and again. Measuring how streaky the weather has been doesn't tell you which kind of year comes next.
+  </p>
   </div>
 
   <p>
@@ -586,7 +427,7 @@
     <span><strong>trend-following-fx: trend following works on FX.</strong> FX-only basket: <strong>null, verified
     not-a-bug with an independent rebuild</strong>. Broad multi-asset: modest (<strong>~0.3 out of sample</strong>),
     barely beating buy-and-hold. Fading retail positioning is about as null as trend following on FX. A trend
-    chip on an FX card describes the past 20 days, not the next 20.</span>
+    chip on an FX card describes the past 20 days, not the next 20. <em>A code audit on 2026-10-31 did not confirm this result, so treat it as unverified.</em></span>
   </div>
   <!-- DESK:END -->
 
@@ -596,7 +437,7 @@
     <span><strong>tape-speed-persistence: what does persist is pace, not direction.</strong> A slow 15-minute approach
     is followed by a slow hour, a fast one by a fast hour: next-hour dwell is <strong>monotonic in 68 of 68
     cells across 17 pairs</strong>, and the effect is the same at random prices, so it is a property of the tape.
-    That is persistence in the size of moves. It says nothing about which way the next move goes.</span>
+    That is persistence in the size of moves. It says nothing about which way the next move goes. <em>A code audit on 2026-10-31 did not confirm this result, so treat it as unverified.</em></span>
   </div>
   <!-- DESK:END -->
   <!-- DESK:START --><div class="tl-desktool">🛠 On the desk: <a href="../../hurst-bench.html">Hurst Estimator A/B</a> runs the live R/S Hurst reading against DFA on real data and asks whether either predicts forward trendiness, with a proper in-sample and out-of-sample split.</div><!-- DESK:END -->
@@ -604,69 +445,36 @@
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-    Neither the Hurst exponent nor the variance ratio is, by itself, a trading signal — both are diagnostic /
-    classification tools that sit upstream of a strategy choice. The most common real use is as a <strong>regime
-    gate</strong>: compute \(H\) or \(VR(q)\) on a rolling window of recent price history, and use the reading to
-    decide which strategy family is even allowed to trade right now — mean-reversion strategies (fading extremes,
-    range trades) are switched on when the reading says anti-persistent, and trend/breakout strategies are switched on
-    when the reading says persistent, with the strategy standing aside (or reducing size) near \(H \approx 0.5\) /
-    \(VR \approx 1\) where the path is statistically indistinguishable from noise and neither family has a
-    demonstrated edge.<!-- DESK:START --> This is precisely the same "score → choice" selector pattern this repo's own
-    <code>dayTypeScore → selectStrategy</code> brick implements, just computed a different mathematical way.<!-- DESK:END --> A second
-    common use is diagnostic rather than tactical: some practitioners compute \(H\) across different asset classes or
-    across different multi-year periods purely to characterize how "random-walk-like" a market has been, independent
-    of any specific strategy, as part of general market-structure research (this is closer to Mandelbrot's original
-    use than to a live trading rule).
+    Neither number is a trading signal on its own. The most common use is as a <strong>regime gate</strong>. Compute \(H\) or \(VR(q)\) on recent prices. Allow mean-reversion strategies when it says anti-persistent and trend strategies when it says persistent. Near \(H \approx 0.5\) or \(VR \approx 1\), stand aside or trade smaller.<!-- DESK:START --> This repo's own <code>dayTypeScore → selectStrategy</code> brick follows the same "score → choice" pattern with different maths.<!-- DESK:END --> Some people also use \(H\) simply to describe how close to random different markets have been.
   </p>
   <p>
-    A crucial caveat that shows up repeatedly in the literature and is worth internalizing before trusting either
-    statistic: both are estimated from a finite, noisy, non-stationary sample of history, and — like every regime
-    read discussed in this series — they say something about the recent past, with no guarantee the same persistence
-    or mean-reversion property holds going forward. A window that measured \(H = 0.35\) last month can measure
-    \(H = 0.55\) this month with no structural change in the market at all, just estimation noise on a short window.
-    Treat a rolling \(H\) or \(VR\) reading as a noisy, decaying prior about the current regime, not a fact about the
-    market's permanent nature.
+    Both numbers describe the recent past, from a short and noisy sample. \(H\) can read 0.35 one month and 0.55 the next with no change in the market at all. Treat a rolling reading as a weak hint about now, not a fact about the market.
   </p>
 
   <div class="tl-box pitfall">
     <div class="tl-icon-badge red">⚠️</div>
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where R/S and variance-ratio estimates go wrong</h3>
-    <div class="tl-solid red">
-      <strong>The trap:</strong> R/S is systematically biased toward finding
-      \(H > 0.5\) on data from a true random walk when the sample is short — and
-      a live feature computed on lags of 2–16 bars over 20–60 daily bars is
-      squarely in that small-sample regime. A single reading of \(H=0.55\) from
-      a short window is much weaker evidence than the same number from thousands
-      of observations.
-    </div>
+    
     <ul>
-      <li><strong>R/S is biased in small samples.</strong> The classical R/S estimator is known (from the
-        small-sample expected value of R/S worked out by Anis &amp; Lloyd in 1976, and simulation studies since) to be biased toward finding \(H > 0.5\) even on data
-        generated by a true random walk when the sample is short, because the expected R/S of short windows does not
-        yet follow the asymptotic \(\sqrt{n}\) law. Lo (1991) added a second problem: ordinary short-range
-        autocorrelation also inflates classical R/S. A handful of windows of length 8–16, as used in a live feature computed
-        on maybe 20–60 daily bars, is exactly the small-sample regime where this bias is largest — a reading of
-        \(H = 0.55\) from a short window carries much less evidence than the same number from thousands of
-        observations.</li>
-      <li><strong>Both statistics are sensitive to short-term autocorrelation you didn't intend to measure.</strong>
-        Bid-ask bounce, stale/asynchronous quotes, or a single large jump inside the window can inject spurious
-        autocorrelation that has nothing to do with genuine trending or mean-reverting behavior in the underlying
-        price process.</li>
-      <li><strong>Overlapping windows are not independent observations.</strong> A variance ratio test computed
-        with overlapping <em>q</em>-day windows (common because it uses more of the data) needs the Lo–MacKinlay
-        overlapping-sample standard error — treating the overlapping <em>q</em>-day returns as if they were
-        independent observations will overstate statistical significance.</li>
-      <li><strong>H near 0.5 does not mean "definitely a random walk."</strong> It means the sample gave no strong
-        evidence against a random walk — absence of evidence, not evidence of absence, especially given the
-        small-sample bias above. Likewise a single point estimate of 0.6 without a confidence interval or a
-        significance test says less than it sounds like it says.</li>
-      <li><strong>Neither statistic tells you the sign of the next move.</strong> A high \(H\) says "moves have
-        recently reinforced each other," not "the market is going up." It licenses a trend-following approach to
-        whatever direction is already in motion — it does not forecast a direction.</li>
-      <li><strong>Regime instability.</strong> Both statistics are computed on rolling historical windows and will
-        drift as the window rolls forward, sometimes flipping sides of 0.5 / 1.0 on estimation noise alone rather
-        than a genuine regime change — see the caveat above.</li>
+      <li>
+    <strong>R/S is biased in small samples.</strong> On short windows it tends to find \(H > 0.5\) even in a true random walk (Anis &amp; Lloyd, 1976, and simulation studies since). Lo (1991) added that ordinary short-range autocorrelation, where one day's move is linked to the next few, also pushes it up. So \(H = 0.55\) from windows of 8–16 bars on 20–60 daily bars is much weaker evidence than the same number from thousands of observations.
+  </li>
+      <li>
+    <strong>Both pick up patterns you did not mean to measure.</strong> Bid-ask bounce, stale quotes or one large jump can look like trending or mean reversion when nothing of the kind is there.
+  </li>
+      <li>
+    <strong>Overlapping windows are not independent.</strong> Overlapping \(q\)-day returns use more of the data, but they share days. Without the Lo–MacKinlay standard error for overlapping samples, the result looks more significant than it is.
+  </li>
+      <li>
+    <strong>H near 0.5 does not prove a random walk.</strong> It means the sample gave no strong evidence against one. In the same way, a single 0.6 with no significance test says less than it seems to.
+  </li>
+      <li>
+    <strong>Neither number tells you the next direction.</strong> A high \(H\) says recent moves have reinforced each other, not that the market is going up.
+  </li>
+      <li>
+    <strong>Readings drift.</strong> As the window rolls forward they can cross 0.5 or 1.0 on noise alone, with no real change of regime.
+  </li>
     </ul>
   </div>
 
@@ -686,13 +494,27 @@
   <div class="tl-section-mark"><span>Section 05</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>H is the slope of log(R/S)ₙ regressed on log n.</strong> \(H<0.5\) is anti-persistent/mean-reverting, \(H=0.5\) is a random walk, \(H>0.5\) is persistent/trending.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The variance ratio test asks the identical question more rigorously.</strong> Under a random walk \(VR(q)=1\) exactly, and Lo &amp; MacKinlay's asymptotic distribution gives you an actual standard error and z-statistic, not an eyeballed slope.</span></div>
-    <!-- DESK:START --><div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>This isn't just theory here.</strong> This project's own entry-bias logic already runs live R/S analysis (lags 2/4/8/16) as one of five entry-bias features, shared across its live entry logic and its backtest engine; the server-side conviction score dropped it in July 2026 after it showed no usable out-of-sample relationship.</span></div><!-- DESK:END -->
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Neither statistic predicts direction.</strong> Both only measure whether the recent path has memory that reinforces (trending) or undoes (mean-reverting) past moves — that licenses which strategy family has a right to work, not which way price goes next.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>R/S is biased toward finding H&gt;0.5 in small samples</strong> — exactly the regime a live feature computed on a few dozen daily bars sits in.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>A single H or VR reading is noisy and can flip on estimation noise alone.</strong> Treat it as a decaying prior about the current regime, never a fact about the market's permanent nature.</span></div>
-    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>Persistence is episodic, and direction persists far less than pace.</strong> Trend followers thrived in 2008 and 2022 and struggled through much of the 2010s with the same rules.<!-- DESK:START --> On this desk, trend following on an FX-only basket was null (broad multi-asset ~0.3 out of sample); what validated was persistence of tape <em>speed</em> (68 of 68 cells), which says nothing about direction.<!-- DESK:END --></span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>\(H\) is the slope of log(R/S)ₙ against log n.</strong> Below 0.5 is mean-reverting, 0.5 is a random walk, above 0.5 is trending.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>The variance ratio asks the same question more rigorously.</strong> A random walk has \(VR(q)=1\), and the test gives you a standard error.</span>
+  </div>
+    <!-- DESK:START --><div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>It is in use here.</strong> This project's entry-bias logic runs live R/S analysis (lags 2/4/8/16) as one of five features. The server-side conviction score dropped it in July 2026 after it showed no usable out-of-sample relationship.</span>
+  </div><!-- DESK:END -->
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Neither number predicts direction.</strong> They only say whether recent moves were reinforced or undone.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>R/S leans toward H&gt;0.5 in small samples,</strong> such as a few dozen daily bars.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>One reading is noisy.</strong> It can flip on noise alone, so treat it as a weak hint about now.</span>
+  </div>
+    <div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>Persistence comes and goes, and direction persists far less than pace.</strong> Trend followers thrived in 2008 and 2022 and struggled through much of the 2010s with the same rules.<!-- DESK:START --> On this desk, trend following on an FX-only basket was null (broad multi-asset ~0.3 out of sample). What was banked validated was persistence of tape <em>speed</em> (68 of 68 cells), which says nothing about direction. A code audit could not trace either, so both are unverified.<!-- DESK:END --></span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 06</span></div>
@@ -700,86 +522,55 @@
   <details class="tl-quiz">
     <summary>Q1. What Hurst exponent would a pure, noiseless sine wave have, versus pure white noise?</summary>
     <div class="tl-answer">
-      A pure sine wave is maximally persistent in the sense that matters to R/S: it has strong, deterministic
-      autocorrelation over any window shorter than its period, so its rescaled range grows very fast with window
-      length and its estimated \(H\) is close to 1 (in the idealized deterministic limit, R/S analysis on a smooth
-      periodic signal tends toward the top of the range, often reported near 1). Pure white noise — independent draws
-      with no memory at all — is the textbook random-walk-increment case, giving \(H \approx 0.5\) when you accumulate
-      it into a walk (note: white noise itself, un-accumulated, isn't quite the R/S setup; R/S is normally applied to
-      a series whose cumulative sum is the object of interest, matching \(H=0.5\) for a driftless random walk built
-      from i.i.d. increments).
-    </div>
+    A sine wave is smooth, so over any window shorter than its period, moves keep going the same way. Its range grows very fast with window length and \(H\) comes out close to 1. White noise is a string of independent draws. R/S adds them up into a random walk, which gives \(H \approx 0.5\).
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. Why is R/S analysis known to be biased in small samples, and what does that mean for a Hurst feature computed on a few dozen daily bars?</summary>
     <div class="tl-answer">
-      The range statistic \(R(n)\) (max minus min of a cumulative walk) has a skewed, heavy-tailed small-sample
-      distribution, and its small-sample expected value (Anis &amp; Lloyd 1976) and later simulation studies show the
-      classical R/S estimator systematically overestimates \(H\) — finds spurious persistence — even on data
-      simulated from a true random walk, when the window is short. A feature computed with lags of only 2–16 bars on
-      a rolling window of daily bars is squarely in this small-sample regime, so an individual reading should be
-      treated as noisier and more biased toward "trending" than the same math would suggest on a long, clean sample —
-      exactly the kind of claim an out-of-sample A/B test, not the formula alone, needs to settle.
-    </div>
+    On short windows the average R/S does not yet follow the square-root law, so the method overestimates \(H\) even for a true random walk (Anis &amp; Lloyd 1976). A feature using lags of only 2–16 daily bars is in that zone. Its readings are noisy and lean toward "trending". Whether it is any use has to be settled by an out-of-sample test, not by the formula.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. What's the practical advantage of the variance ratio test over Hurst / R-S analysis?</summary>
     <div class="tl-answer">
-      The variance ratio test has a rigorously derived asymptotic distribution under the random-walk null (Lo &amp;
-      MacKinlay 1988), so a computed \(VR(q)\) comes with an actual standard error and z-statistic — you can say "this
-      deviation from 1 is statistically significant at the 5% level" rather than just eyeballing how far a log-log
-      regression slope sits from 0.5. R/S analysis gives you a point estimate of \(H\) with a much less
-      well-behaved (and small-sample-biased) sampling distribution, making formal significance testing on it harder
-      to trust.
-    </div>
+    It has a known distribution for a random walk (Lo &amp; MacKinlay 1988). So \(VR(q)\) comes with a standard error, and you can say whether a deviation from 1 is statistically significant. R/S gives one estimate of \(H\) that is biased in small samples and much harder to test.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. Why does variance scale exactly linearly with horizon under the random-walk null — where does the \(q\sigma^2\) come from?</summary>
     <div class="tl-answer">
-      Variance is additive across independent random variables: if \(r^{(1)}_1, r^{(1)}_2, \ldots, r^{(1)}_q\) are
-      \(q\) independent one-period returns each with variance \(\sigma^2\), then their sum \(r^{(q)} = \sum r^{(1)}_i\)
-      has variance \(\operatorname{Var}(r^{(q)}) = \sum \operatorname{Var}(r^{(1)}_i) = q\sigma^2\), because the
-      covariance cross-terms in the variance-of-a-sum formula are all zero under independence. This is a direct
-      consequence of the random-walk assumption (independent, identically distributed increments), which is exactly
-      why any measured deviation of \(VR(q)\) from 1 is direct evidence against that assumption.
-    </div>
+    Variances of independent returns add up. A \(q\)-day return is the sum of \(q\) one-day returns, each with variance \(\sigma^2\), so \(\operatorname{Var}(r^{(q)}) = q\sigma^2\). Any link between the days would add extra terms, which is why a \(VR(q)\) away from 1 is evidence against a random walk.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. If a rolling 20-day Hurst reading flips from 0.4 to 0.6 between yesterday and today with no major news, has the market's fundamental character actually changed?</summary>
     <div class="tl-answer">
-      Not necessarily, and often not at all. Both \(H\) and \(VR(q)\) are estimated from a short, overlapping-ish
-      rolling window, and both are known to have meaningful sampling variance on realistic sample sizes — a single new
-      bar entering the window (and an old one leaving it) can shift the estimate noticeably even when the underlying
-      data-generating process hasn't changed. Per the "regime instability" pitfall above, a single-day flip across the
-      0.5 boundary is much more likely to be estimation noise than a genuine regime shift; it should raise the bar
-      for confirming evidence, not be acted on alone.
-    </div>
+    Probably not. On a short window, one new bar coming in and one old bar dropping out can move the estimate noticeably, even if nothing about the market has changed. A one-day flip across 0.5 is much more likely to be noise. Look for other evidence before acting on it.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q6. Why is it inappropriate to run R/S or variance-ratio analysis directly on raw price levels instead of returns?</summary>
     <div class="tl-answer">
-      Price levels are generally non-stationary and trend upward or downward over long stretches for reasons (interest
-      rate differentials, secular economic trends) that have nothing to do with short-horizon persistence or reversion
-      in the return-generating process. Feeding raw levels into R/S will pick up that long-run drift and mechanically
-      report high persistence regardless of the actual microstructure of returns. Both techniques are properly applied
-      to returns (or mean-deviations within a window, as the R/S procedure explicitly does), which strips out the
-      trend and isolates the increment-to-increment dependence structure that \(H\) and \(VR(q)\) are meant to
-      measure.
-    </div>
+    Price levels can drift for years because of interest rates or long economic trends. Feed them in directly and you measure that drift, so the answer will look persistent whatever the daily moves are doing. Returns, or deviations from the window's mean, strip the drift out and show whether one move is linked to the next.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Harold Edwin Hurst, "Long-Term Storage Capacity of Reservoirs," <em>Transactions of the American Society of
-      Civil Engineers</em>, 1951 — the original Nile-flood rescaled-range analysis this whole method is named for.</li>
-    <li>Benoit Mandelbrot &amp; Richard L. Hudson, <em>The (Mis)Behavior of Markets: A Fractal View of Financial
-      Turbulence</em>, 2004 — the popular-audience case for long-range dependence and fat tails in financial data,
-      building on Mandelbrot's earlier academic application of Hurst's method to cotton prices and other markets.</li>
-    <li>Andrew W. Lo &amp; A. Craig MacKinlay, "Stock Market Prices Do Not Follow Random Walks: Evidence from a Simple
-      Specification Test," <em>The Review of Financial Studies</em>, 1988 — the original variance ratio test paper.</li>
-    <li>Andrew W. Lo, "Long-Term Memory in Stock Market Prices," <em>Econometrica</em>, 1991 — the paper showing
-      classical R/S analysis is biased by short-range dependence and proposing a modified R/S statistic robust to it.</li>
+    <li>
+    Harold Edwin Hurst, "Long-Term Storage Capacity of Reservoirs," <em>Transactions of the American Society of Civil Engineers</em>, 1951: the original Nile study.
+  </li>
+    <li>
+    Benoit Mandelbrot &amp; Richard L. Hudson, <em>The (Mis)Behavior of Markets: A Fractal View of Financial Turbulence</em>, 2004: the popular case for long memory and extreme moves in markets.
+  </li>
+    <li>
+    Andrew W. Lo &amp; A. Craig MacKinlay, "Stock Market Prices Do Not Follow Random Walks: Evidence from a Simple Specification Test," <em>The Review of Financial Studies</em>, 1988: the original variance ratio test.
+  </li>
+    <li>
+    Andrew W. Lo, "Long-Term Memory in Stock Market Prices," <em>Econometrica</em>, 1991: shows how short-range links bias classical R/S, and proposes a modified version.
+  </li>
   </ul>
   </details>
 

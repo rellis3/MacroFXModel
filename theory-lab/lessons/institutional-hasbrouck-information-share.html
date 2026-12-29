@@ -17,13 +17,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Price Discovery &amp; Lead-Lag 3 of 3</div>
   <h1 class="tl-title">Hasbrouck Information Share &amp; Price Discovery</h1>
-  <p class="tl-dek">A VECM tells you which of two prices does more of the correcting when they drift apart. Hasbrouck's Information Share asks the sharper question underneath that: when brand-new information hits, how much of the resulting price-variance actually showed up first in venue A versus venue B? The answer turns out to depend, uncomfortably, on a modeling choice nobody's economics forces you to make.</p>
+  <p class="tl-dek">
+    The same asset often trades in two places. When news arrives, which price moves first? Hasbrouck's Information Share puts a number on it. The catch is that the number depends on a modelling choice that nothing in the economics settles.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT<!-- DESK:START --> — no Hasbrouck Information Share, variance decomposition, or Cholesky-orthogonalization code exists anywhere in this repo, verified by grepping <code>Hasbrouck</code>, <code>information.share</code>, <code>price.discovery</code>, and <code>Cholesky</code> across every <code>.js</code> and <code>.py</code> file (zero hits). This lesson builds conceptually on the sibling <a href="institutional-vecm.html">VECM</a> lesson's genuinely live, single-equation <code>js/arma.js</code> <code>fitVECM</code> — but nothing here is wired into that code, and no two-equation VECM or IS decomposition runs anywhere in this repo today.<!-- DESK:END --></span>
-    <span>~27 min read</span>
+    <span>~18 min read</span>
     <span>Prereqs: <a href="institutional-vecm.html">Vector Error Correction Models (VECM)</a>, <a href="institutional-granger-causality.html">Granger Causality &amp; Lead-Lag Analysis</a></span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -40,12 +41,24 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>When the "same" asset trades in more than one place — spot vs. futures, or a pair vs. a tightly correlated proxy — and the two prices are cointegrated around one common efficient price, the question is <em>which venue's price moves first</em> when new information arrives. The sibling <a href="institutional-vecm.html">VECM</a> lesson gave an informal answer (compare \(|\alpha_Y|\) and \(|\alpha_X|\)); Hasbrouck's Information Share (IS) makes it rigorous by decomposing <em>variance</em>, not just adjustment speed.</li>
-      <li>The pipeline: fit the same two-equation VECM, invert it into its Wold/vector-moving-average representation, extract the long-run impact matrix \(\Psi(1)\) — whose rows come out identical here, because both venues track one common efficient price by construction — and read off a shared common-factor loading vector \(\psi=(\psi_Y,\psi_X)\), derivable directly from the VECM's own \(\alpha_Y,\alpha_X\).</li>
-      <li>Hasbrouck's actual trick: the two venues' shocks are correlated, so their contribution to the common factor's variance can't just be split additively. Cholesky-decompose the residual covariance matrix \(\Omega\) to manufacture orthogonal shocks, then attribute variance venue by venue. The venue ordered <strong>first</strong> in the Cholesky decomposition claims the entire shared, correlated portion of the variance for itself; the venue ordered <strong>second</strong> only gets what's left over.</li>
-      <li>That ordering is arbitrary — nothing in the economics says which venue goes first — and the split can swing dramatically depending on it. This lesson's own worked numeric example: the same fitted system gives venue Y a 57.1% information share when Y is ordered first, and only 10.7% when X is ordered first instead. This is <em>the</em> standard critique of Hasbrouck IS.</li>
-      <li>Two standard responses exist: Hasbrouck's own suggested fix — compute IS both ways and report the midpoint or the range — and alternative measures, Gonzalo &amp; Granger's (1995) Component Share and Putniņš' (2013) Information Leadership Share, that don't hinge on an arbitrary ordering the same way. All three are covered below, with a live calculator that computes both Cholesky orderings from any inputs you enter.</li>
-      <li><strong>How it reached trading:</strong> Hasbrouck (1995) gave a way to measure where price discovery happens, and it became the standard tool for asking whether futures lead cash, CDS lead bonds, or one venue leads another.</li>
+      <li>
+    <strong>The question:</strong> two prices, such as spot and futures, track one true price that nobody sees. Which one <em>moves first</em> on new information? The <a href="institutional-vecm.html">VECM</a> lesson compared how hard each price gets pulled back. Information Share (IS) splits up <em>variance</em> instead.
+  </li>
+      <li>
+    <strong>The method:</strong> fit the same two-equation VECM, then turn its adjustment speeds \(\alpha_Y,\alpha_X\) into weights \(\psi=(\psi_Y,\psi_X)\). The weights say how much of each venue's shock is permanent.
+  </li>
+      <li>
+    <strong>The problem:</strong> the two venues' shocks are correlated, so part of the variance belongs to both. Hasbrouck puts the venues in an order. The one listed <strong>first</strong> takes the whole shared part; the <strong>second</strong> gets what is left.
+  </li>
+      <li>
+    <strong>The order is arbitrary, and it matters.</strong> In the worked example venue Y gets 57.1% when listed first and only 10.7% when listed second, from the same fitted model.
+  </li>
+      <li>
+    <strong>What people do about it:</strong> compute both orders and report the range or midpoint, or use a measure that does not depend on order, such as Gonzalo &amp; Granger's (1995) Component Share or Putniņš' (2013) Information Leadership Share.
+  </li>
+      <li>
+    <strong>How it reached trading:</strong> since Hasbrouck (1995) it has been the standard tool for asking whether futures lead cash, or credit default swaps (CDS) lead bonds.
+  </li>
     </ul>
   </div>
 
@@ -110,36 +123,10 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    The <a href="institutional-vecm.html">VECM</a> lesson built the two-equation
-    error-correction system \(\Delta Y_t = \alpha_Y Z_{t-1} + \dots +
-    \epsilon_{Y,t}\), \(\Delta X_t = \alpha_X Z_{t-1} + \dots + \epsilon_{X,t}\)
-    and pointed out, in passing, that comparing \(|\alpha_Y|\) and
-    \(|\alpha_X|\) is an informal first pass at "which price is leading."
-    A large \(|\alpha_Y|\) paired with an \(\alpha_X\) near zero says \(Y\)
-    absorbs almost all of the correction when the spread drifts — \(X\)
-    behaves like the anchor, \(Y\) like the follower. That comparison is real
-    and useful, but it's a statement about <strong>adjustment speed</strong>,
-    not about <strong>where new information actually shows up first</strong>.
-    Those two questions turn out to be closely related but genuinely distinct,
-    and Joel Hasbrouck's 1995 "One Security, Many Markets" paper is the paper
-    that made the distinction precise and gave it a rigorous answer.
+    The <a href="institutional-vecm.html">VECM</a> lesson fitted two equations, \(\Delta Y_t = \alpha_Y Z_{t-1} + \dots + \epsilon_{Y,t}\) and \(\Delta X_t = \alpha_X Z_{t-1} + \dots + \epsilon_{X,t}\), where \(Z_{t-1}\) is last period's gap between the prices. If \(|\alpha_Y|\) is large and \(\alpha_X\) is near zero, \(Y\) does the correcting and \(X\) looks like the anchor. That is about <strong>adjustment speed</strong>. It does not say <strong>where new information shows up first</strong>. Joel Hasbrouck's 1995 paper, "One Security, Many Markets", separated the two questions and answered the second.
   </p>
   <p>
-    The setting is deliberately narrow, and the narrowness is the point: the
-    "same" underlying asset trades in two (or more) venues or forms — spot FX
-    vs. FX futures, a currency pair vs. a tightly cointegrated proxy built
-    from interest-rate differentials, a stock's price on two competing
-    exchanges. Both quoted prices bounce around a single, unobserved
-    <strong>common efficient price</strong> — the "true" value the asset would
-    trade at if markets processed information instantly and perfectly — and
-    each venue's observed price is that common price plus its own transitory,
-    venue-specific noise. Cointegration is exactly what makes this framework
-    valid at all: the two observed prices being cointegrated is the formal
-    statement that they share one common stochastic trend rather than
-    wandering off independently forever. Hasbrouck's Information Share asks:
-    of the variance in the shock that moves the common efficient price each
-    period, how much of that variance is attributable to information that
-    first showed up in venue \(Y\) versus venue \(X\)?
+    The setting is narrow: one asset, two or more venues. Think of spot FX and FX futures, or one stock on two exchanges. Behind both quotes sits one unseen <strong>common efficient price</strong>, the "true" value. Each venue shows that price plus some noise of its own. This only works if the two prices are cointegrated, meaning they share one long-run path and never drift apart for good. Information Share then asks: of the variance in the shocks that move the true price, how much came through venue \(Y\) and how much through venue \(X\)?
   </p>
 
   <div class="tl-box intuition">
@@ -147,33 +134,26 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>Two clocks, one true time, and a question about which one you'd trust</h3>
     <p>
-      Imagine two clocks in the same room, both supposedly showing the same
-      true time, but each running slightly fast or slow at any given moment
-      and each getting corrected back toward the true time periodically. The
-      VECM's \(\alpha_Y\) and \(\alpha_X\) tell you how hard each clock gets
-      yanked back toward agreement whenever they drift apart — useful, but it
-      doesn't tell you which clock's readings you'd actually want to consult
-      <em>right now</em> if you needed to know the true time this instant.
-    </p>
+    Two clocks in a room try to show the same true time. Each runs a little fast or slow and gets corrected now and then. The VECM's \(\alpha_Y\) and \(\alpha_X\) tell you how hard each clock is pulled back when they disagree. They do not tell you which clock to look at <em>right now</em>.
+  </p>
     <p>
-      Hasbrouck's Information Share answers that sharper question instead:
-      if the true time just changed (new information arrived), which clock's
-      reading moved first, and by how much of the total movement? If Clock A
-      almost always changes first and Clock B just follows along a beat
-      later, most of the informational "news" is showing up in Clock A —
-      it has a high information share, and it's functionally the reference
-      clock everyone else is chasing, whether or not it's the one doing more
-      of the eventual self-correcting.
-    </p>
+    Information Share asks which clock moved first when the true time changed, and by how much of the total move. If Clock A nearly always moves first and Clock B follows, the news is showing up in Clock A. It has the high information share, whichever clock does more of the correcting later.
+  </p>
   </div>
 
   <div class="tl-origin">
     <div class="tl-origin-label">How it reached trading</div>
     <h3>Which market moves first?</h3>
     <div class="tl-origin-who">Information share · Hasbrouck, 1995 → futures vs cash, venue vs venue</div>
-    <p>Once the same asset traded in several places (the NYSE and regional exchanges, the cash index and its futures, bonds and credit default swaps) traders and regulators wanted to know where prices are actually formed. Correlations and simple lead-lag regressions could not answer that cleanly when the prices are cointegrated and react within seconds of each other.</p>
-    <p>Joel Hasbrouck's 1995 Journal of Finance paper, <em>One Security, Many Markets: Determining the Contributions to Price Discovery</em>, split the variance of the common efficient price by venue and found the NYSE dominated price discovery for the Dow stocks it studied. His 2003 study of US index markets found the E-mini futures led the S&amp;P 500, and Blanco, Brennan &amp; Marsh (2005) used it to show credit default swaps tend to lead corporate bonds.</p>
-    <p>Today it is the standard tool in price-discovery studies of fragmented markets, from equity venues to FX and crypto exchanges, and it guides which market a desk watches as the leading signal and where it chooses to trade.</p>
+    <p>
+    Once the same asset traded in several places (the NYSE and regional exchanges, the cash index and its futures, bonds and credit default swaps), traders and regulators wanted to know where its price is really set. Correlations and simple lead-lag tests could not say cleanly, because the prices are tied together and react within seconds of each other.
+  </p>
+    <p>
+    Joel Hasbrouck's 1995 Journal of Finance paper, <em>One Security, Many Markets: Determining the Contributions to Price Discovery</em>, split the variance of the common price by venue. It found the NYSE dominated for the Dow stocks it studied. His 2003 study of US index markets found E-mini futures leading the S&amp;P 500. Blanco, Brennan &amp; Marsh (2005) used the method to show that credit default swaps tend to lead corporate bonds.
+  </p>
+    <p>
+    It is now the standard tool for studying markets split across venues, from shares to FX and crypto. It helps a desk decide which market to watch and where to trade.
+  </p>
     <div class="tl-role">
       <div class="tl-role-stages"><span class="tl-role-stage">Data</span><span class="tl-role-stage on">Model</span><span class="tl-role-stage on">Signal</span><span class="tl-role-stage">Test</span><span class="tl-role-stage">Size &amp; risk</span><span class="tl-role-stage">Execute</span></div>
       <dl>
@@ -186,7 +166,9 @@
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>The VECM lesson asked "when the two prices drift apart, which one snaps back harder?" This lesson asks a different question: "when something genuinely new happens in the world, which price hears about it and reacts first?" A price can be a slow, lazy corrector (small α) and still be the one that always reacts to news first — being quick to react to news and being quick to self-correct afterward are not automatically the same trait, and Hasbrouck's Information Share is built specifically to measure the first one.</p>
+    <p>
+    The VECM lesson asked: "when the two prices drift apart, which one snaps back harder?" This lesson asks: "when something new happens in the world, which price hears about it first?" Those are two different habits. A price can be slow to correct itself and still be the first to react to news. Information Share measures the second habit.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 02</span></div>
@@ -216,12 +198,7 @@
     </div>
   </div>
   <p>
-    Four steps get from the VECM's own residuals to a number for each venue's
-    Information Share. The first two steps are mechanical bookkeeping; the
-    third step — pinning down the common-factor loading vector \(\psi\) — is
-    where the VECM's own \(\alpha_Y, \alpha_X\) come back in explicitly; the
-    fourth step is Hasbrouck's actual contribution and the source of the
-    ordering problem covered right after it.
+    Four steps lead from the fitted VECM to an Information Share for each venue. Step 4 is Hasbrouck's own idea, and it is where the ordering problem comes from.
   </p>
 
   <div class="tl-symbols"><table>
@@ -235,181 +212,60 @@
     <tr><td>\(\text{IS}_j\)</td><td>Venue \(j\)'s Hasbrouck Information Share under one specific Cholesky ordering — a number in \([0,1]\), summing to 1 across both venues for a given ordering.</td></tr>
   </table></div>
 
-  <p><strong>Step 1 — the same VECM, unchanged.</strong> Nothing about the
-  starting point differs from the VECM lesson at all:</p>
+  <p>
+    <strong>Step 1: fit the VECM.</strong> These are the same two equations as before:
+  </p>
   <div class="tl-math">\[ \Delta Y_t = \alpha_Y Z_{t-1} + (\text{short-run lags}) + \epsilon_{Y,t}, \qquad \Delta X_t = \alpha_X Z_{t-1} + (\text{short-run lags}) + \epsilon_{X,t} \]</div>
   <p>
-    Fitting this system (by OLS, exactly as the VECM lesson describes) hands
-    you three things this lesson actually uses: the adjustment coefficients
-    \(\alpha_Y, \alpha_X\), and the residual covariance matrix \(\Omega\) —
-    how large each equation's own leftover shock is, and how correlated the
-    two equations' shocks are with each other. That correlation,
-    \(\sigma_{YX}\), turns out to be the single most important number in this
-    entire lesson.
+    You need two things from the fit. One is the adjustment speeds, \(\alpha_Y\) and \(\alpha_X\). The other is \(\Omega\), a small table holding the variance of each venue's leftover shock and their covariance, \(\sigma_{YX}\). That covariance causes all the trouble later.
   </p>
 
-  <p><strong>Step 2 — the Wold/vector-moving-average representation.</strong>
-  Any stationary system (which \(\Delta Y_t, \Delta X_t\) are, being the
-  first differences of a cointegrated pair) admits an equivalent
-  representation purely in terms of current and past shocks — no lagged
-  levels, no error-correction term, just an infinite weighted sum of
-  \(\epsilon\)'s:</p>
-  <div class="tl-math">\[ \Delta P_t = \Psi(L)\,\epsilon_t = \sum_{i=0}^{\infty} \Psi_i\, \epsilon_{t-i}, \qquad \Psi_0 = I \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>Ψ_i</code><span>a 2×2 matrix — how a shock from \(i\) periods ago is still moving today's \(\Delta Y_t, \Delta X_t\)</span></div>
-    <div class="tl-eq-chip c2"><code>Ψ(1)=ΣΨ_i</code><span>the cumulative, long-run effect of a single shock, once every lag's contribution is added up</span></div>
-  </div>
   <p>
-    Every VECM has a Wold representation of this form — it's a standard,
-    purely mechanical inversion of the same fitted system, not a new
-    modeling assumption. This lesson doesn't re-derive that inversion in
-    full; the object that actually matters for everything below is just
-    \(\Psi(1)\), the long-run impact matrix.
+    <strong>Step 2: find the long-run effect of a shock.</strong> The same system can be rewritten as a sum of past shocks only (the Wold, or moving-average, form). Add up everything one shock does over time and you get the long-run impact matrix, \(\Psi(1)\). The rewriting is mechanical and adds no new assumption, so it is not worked through here.
   </p>
 
-  <p><strong>Step 3 — the common-factor loading vector \(\psi\).</strong>
-  Because \(Y_t\) and \(X_t\) are cointegrated on a price-parity relationship
-  — they're alternate observations of essentially one asset's price, not
-  merely two correlated series — any permanent shock has to move both
-  venues' prices by the <em>same</em> amount in the long run, or the
-  cointegrating relationship between them would itself break down. That
-  economic fact forces \(\Psi(1)\) into a very specific, low-rank shape: its
-  two rows come out <strong>identical</strong>, both equal to one shared row
-  vector \(\psi' = (\psi_Y, \psi_X)\):</p>
+  <p>
+    <strong>Step 3: get the weights \(\psi\).</strong> Both venues price the same asset. So a permanent shock must move both prices by the <em>same</em> amount in the long run, or they would drift apart. That forces the two rows of \(\Psi(1)\) to be <strong>identical</strong>, both equal to \(\psi' = (\psi_Y, \psi_X)\):
+  </p>
   <div class="tl-math">\[ \Psi(1) = \iota\,\psi', \qquad \iota = \begin{pmatrix}1\\1\end{pmatrix} \]</div>
   <p>
-    This is exactly the permanent-transitory decomposition Gonzalo &amp;
-    Granger (1995) formalize (building on the common-trends idea in Stock
-    &amp; Watson, 1988): every cointegrated system decomposes into one
-    permanent common factor plus purely transitory deviations from it, and
-    \(\psi\) is precisely the vector of weights saying how much of each
-    venue's own shock feeds into that one permanent factor. Its innovation
-    each period is the scalar
+    So each period the common price moves by \(\psi_Y \epsilon_{Y,t} + \psi_X \epsilon_{X,t}\), the first line of the build-up. Everything else is temporary. Gonzalo &amp; Granger (1995) set out this split into permanent and temporary parts, building on Stock &amp; Watson (1988).
   </p>
-  <div class="tl-math">\[ \Delta f_t = \psi'\epsilon_t = \psi_Y \epsilon_{Y,t} + \psi_X \epsilon_{X,t} \]</div>
+  
   <p>
-    and this lesson derives \(\psi\) directly from the VECM's own \(\alpha\)
-    vector, using the standard result that the long-run impact matrix is
-    built from \(\alpha\)'s orthogonal complement. For the two-venue,
-    price-parity case specifically, that reduces to a clean closed form:
+    For two venues the weights come straight from the adjustment speeds, as in the second line of the build-up, and they add up to 1. The less a venue corrects, the more weight it gets. Take the extreme case \(\alpha_X=0\): X never reacts to the gap, so it is the anchor that Y chases. The formulas then give \(\psi_X=1\) and \(\psi_Y=0\), as they should.
   </p>
-  <div class="tl-math">\[ \psi_Y = \frac{\alpha_X}{\alpha_X-\alpha_Y}, \qquad \psi_X = \frac{-\alpha_Y}{\alpha_X-\alpha_Y}, \qquad \psi_Y+\psi_X=1 \]</div>
-  <div class="tl-solid blue">
-    <strong>A sanity check worth internalizing before moving on.</strong>
-    Plug in the VECM lesson's own "weak exogeneity" case, \(\alpha_X=0\):
-    \(\psi_Y = 0/(0-\alpha_Y) = 0\) and \(\psi_X = -\alpha_Y/(0-\alpha_Y)=1\).
-    The venue that never responds to disequilibrium ends up carrying <em>all</em>
-    of the common-factor weight. That's exactly the right answer economically
-    — a venue that ignores the spread entirely is behaving like the anchor,
-    the reference price the other venue is chasing, and the math correctly
-    assigns it the entire permanent component. This lesson derives and
-    verifies this two-venue formula explicitly; Gonzalo &amp; Granger (1995)
-    is the source for the fully general, many-venue version of the same
-    construction and should be consulted directly for that algebra.
-  </div>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Imagine the "true price" is a weighted average of what venue Y says and what venue X says. If venue X never budges no matter how out-of-line it gets (α_X = 0), the only sensible weighted average that behaves like the true price <em>is</em> venue X itself — so X gets 100% of the weight (ψ_X = 1) and Y gets none. If both venues respond somewhat, the weight splits between them according to how little each one reacts to disequilibrium — the less a venue reacts, the more it looks like the fixed reference everyone else is adjusting toward, and the more weight ψ gives it.</p>
-  </div>
-
-  <p><strong>Step 4 — Hasbrouck's trick: Cholesky-orthogonalize, then attribute
-  variance.</strong> The total variance of the common factor's own innovation
-  is a well-defined, ordering-free quantity:</p>
-  <div class="tl-math">\[ \sigma_w^2 = \text{Var}(\Delta f_t) = \psi'\Omega\psi = \psi_Y^2\sigma_Y^2 + 2\psi_Y\psi_X\sigma_{YX} + \psi_X^2\sigma_X^2 \]</div>
   <p>
-    The problem is splitting \(\sigma_w^2\) into "venue \(Y\)'s share" and
-    "venue \(X\)'s share." If \(\sigma_{YX}=0\) — the two venues' shocks are
-    genuinely uncorrelated — the split is unambiguous: \(\psi_Y^2\sigma_Y^2\)
-    and \(\psi_X^2\sigma_X^2\) already add up to \(\sigma_w^2\) with nothing
-    left over. But whenever the venues share <em>any</em> contemporaneous
-    information — which is nearly always true at anything but the coarsest
-    sampling frequency — \(\sigma_{YX}\neq 0\), and the cross term
-    \(2\psi_Y\psi_X\sigma_{YX}\) is jointly owned by both venues at once, with
-    no natural rule for splitting it.
+    <strong>Step 4: split the variance.</strong> The common price's total variance is \(\sigma_w^2 = \psi_Y^2\sigma_Y^2 + 2\psi_Y\psi_X\sigma_{YX} + \psi_X^2\sigma_X^2\). It does not depend on any ordering.
+  </p>
+  
+  <p>
+    If the two venues' shocks are uncorrelated (\(\sigma_{YX}=0\)), the split is easy: \(\psi_Y^2\sigma_Y^2\) belongs to Y and \(\psi_X^2\sigma_X^2\) to X. But the venues nearly always share some news, so \(\sigma_{YX}\) is not zero. The middle term, \(2\psi_Y\psi_X\sigma_{YX}\), then belongs to both, and there is no natural way to divide it.
   </p>
   <p>
-    Hasbrouck's fix: Cholesky-decompose the residual covariance matrix,
-    \(\Omega = FF'\) with \(F\) lower-triangular, to build new shocks that
-    <em>are</em> mutually orthogonal by construction — no cross term left at
-    all. But a Cholesky factorization requires choosing which variable goes
-    "first": the first-ordered venue's new orthogonal shock is just its own
-    raw shock, unchanged; the second-ordered venue's new shock is its own
-    raw shock with whatever's linearly explained by the first venue's shock
-    netted out — its <strong>orthogonalized residual variance</strong>. Once
-    the shocks are orthogonal, each venue's Information Share is simply its
-    squared common-factor loading, projected through the ordering-specific
-    Cholesky factor, times its own orthogonalized innovation variance,
-    divided by the total variance \(\sigma_w^2\). Worked out explicitly for
-    two venues, with venue "1" ordered first and venue "2" ordered second:
+    Hasbrouck's answer is a Cholesky decomposition, \(\Omega = FF'\). It turns the two correlated shocks into two uncorrelated ones, but you must put the venues in order. The first venue keeps its whole shock, shared part included. The second keeps only the part of its shock that the first cannot explain. Call the first venue 1 and the second venue 2:
   </p>
   <div class="tl-math">\[ \text{IS}_1 = \frac{(\psi_1\sigma_1^2+\psi_2\sigma_{12})^2}{\sigma_1^2\,\sigma_w^2}, \qquad \text{IS}_2 = \frac{\psi_2^2\,(\sigma_1^2\sigma_2^2-\sigma_{12}^2)}{\sigma_1^2\,\sigma_w^2} \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>IS_1</code><span>the share claimed by whichever venue is ordered <em>first</em> — it gets the entire shared/correlated portion of the variance</span></div>
-    <div class="tl-eq-chip c4"><code>IS_2</code><span>the share left for the venue ordered <em>second</em> — only its variance net of anything correlated with venue 1</span></div>
-    <div class="tl-eq-chip c2"><code>σ₁²σ₂² − σ₁₂²</code><span>the determinant of Ω restricted to these two venues — venue 2's leftover, orthogonalized variance once venue 1's shock is netted out</span></div>
-  </div>
+  
   <p>
-    This closed form is derived directly from the Cholesky factorization
-    above (and is verified, by direct matrix computation, in this lesson's
-    own worked example below) — swap the labels 1 and 2 throughout to get
-    the formulas for the opposite ordering. \(\text{IS}_1+\text{IS}_2=1\)
-    holds for either ordering by construction, since both formulas are just
-    two different ways of exactly re-partitioning the same \(\sigma_w^2\).
+    In \(\text{IS}_2\), \(\sigma_1^2\sigma_2^2-\sigma_{12}^2\) measures what is left of venue 2's variance once the shared part is taken out. The two shares always add up to 1. Swap the labels to get the other order. <strong>This is the standard criticism of the method:</strong> whenever \(\sigma_{YX}\neq 0\), the two orders usually give different answers, sometimes very different, and no rule in the data says which venue should go first.
   </p>
-
-  <div class="tl-solid amber">
-    <strong>The ordering-ambiguity problem — the standard critique of
-    Hasbrouck IS.</strong> Compare the two formulas above: swapping which
-    venue is ordered first swaps which one gets to claim the shared,
-    correlated portion of the variance for itself. Whenever \(\sigma_{YX}\neq
-    0\) — which is the normal case, not an edge case — \(\text{IS}_Y\) and
-    \(\text{IS}_X\) computed under the two orderings will differ, sometimes
-    dramatically, even though nothing about the underlying economics changed
-    at all. There is no principled, data-driven rule that says which venue
-    "should" go first in the Cholesky decomposition — it is a purely
-    algebraic bookkeeping choice, and the worked example below shows just how
-    large the resulting swing can be with entirely ordinary-looking numbers.
-    This single issue is the most-cited limitation of the entire Hasbrouck IS
-    framework, and it's the reason the two literature responses below exist
-    at all.
-  </div>
 
   <div class="tl-icard-grid">
     <div class="tl-icard">
       <div class="tl-icon-badge blue">↔️</div>
-      <h4>Response 1 — Hasbrouck's own fix: report both, or the midpoint</h4>
+      <h4>Response 1 — the usual fix: report both orders, or the midpoint</h4>
       <p>
-        Hasbrouck's own 1995 paper suggests the direct, practical fix:
-        compute \(\text{IS}_Y\) and \(\text{IS}_X\) under <em>both</em>
-        orderings and report the full range each venue's share can take, or
-        their midpoint as a single summary number. It doesn't remove the
-        ambiguity, but it makes it visible and bounded rather than hiding
-        behind one arbitrarily chosen ordering — the standard practical
-        convention this lesson's own calculator implements below.
-      </p>
+    Compute \(\text{IS}_Y\) and \(\text{IS}_X\) under <em>both</em> orders and report the range, or the midpoint as one number. The ambiguity does not go away, but the reader can see how big it is. The calculator below does this.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">🧭</div>
       <h4>Response 2 — alternative measures without the same ordering problem</h4>
       <p>
-        Gonzalo &amp; Granger's own (1995) <strong>Component Share</strong>
-        measure works from the same permanent-transitory decomposition and
-        common-factor loadings \(\psi\) used above, but attributes variance
-        using each venue's <em>raw</em>, non-orthogonalized shock variance
-        rather than a Cholesky-ordered split — sidestepping the arbitrary
-        ordering step entirely, at the cost of not fully accounting for the
-        shared, correlated variance the way Hasbrouck's decomposition
-        explicitly tries to. Putniņš (2013), <em>"What do price discovery
-        metrics really measure?"</em>, studies exactly where Hasbrouck IS and
-        Component Share disagree and proposes an <strong>Information
-        Leadership Share</strong> that combines the two into a single
-        measure designed to behave sensibly in both directions. This lesson
-        describes both at the conceptual level intentionally — consult
-        Gonzalo &amp; Granger (1995) and Putniņš (2013) directly for their
-        precise algebraic definitions rather than treating any specific
-        formula reconstructed secondhand as authoritative.
-      </p>
+    Gonzalo &amp; Granger's (1995) <strong>Component Share</strong> uses the same weights \(\psi\) but skips the ordering step. The price is that it does not fully account for the variance the venues share. Putniņš (2013), <em>"What do price discovery metrics really measure?"</em>, studies where the two measures disagree and combines them into an <strong>Information Leadership Share</strong>. Both are described here in outline only, so go to the papers for the exact formulas.
+  </p>
     </div>
   </div>
 
@@ -418,26 +274,16 @@
     <div class="tl-box-label">Worked example</div>
     <h3>The same fitted system, two orderings, two very different answers</h3>
     <p>
-      A fitted VECM (illustrative numbers, not a real historical estimate)
-      gives \(\alpha_Y=-0.40\), \(\alpha_X=0.10\) — Y does more of the
-      error-correcting, similar in spirit to the VECM lesson's own AUD/USD
-      example — and a residual covariance matrix
-      \(\Omega=\begin{pmatrix}4 & 1\\ 1 & 1\end{pmatrix}\) (so
-      \(\sigma_Y^2=4\), \(\sigma_X^2=1\), \(\sigma_{YX}=1\), a correlation of
-      \(1/\sqrt{4\cdot1}=0.5\) between the two equations' shocks).
-    </p>
+    A fitted VECM (illustrative numbers, not a real estimate) gives \(\alpha_Y=-0.40\) and \(\alpha_X=0.10\), so Y does more of the correcting. Its shocks have \(\Omega=\begin{pmatrix}4 & 1\\ 1 & 1\end{pmatrix}\): \(\sigma_Y^2=4\), \(\sigma_X^2=1\) and \(\sigma_{YX}=1\), a correlation of \(1/\sqrt{4\cdot1}=0.5\).
+  </p>
     <div class="tl-steps">
       <div class="tl-step">
         <div class="tl-step-num">1</div>
         <div class="tl-step-body">
           <h4>Common-factor loadings from α</h4>
           <p>
-            \(\psi_Y = \dfrac{0.10}{0.10-(-0.40)} = \dfrac{0.10}{0.50}=0.20\),
-            \(\psi_X = \dfrac{0.40}{0.50}=0.80\) (sum to 1, as required). X —
-            the smaller-\(|\alpha|\), closer-to-anchor venue — carries the
-            larger share of the common factor, exactly as the sanity check
-            above predicts.
-          </p>
+    \(\psi_Y = \dfrac{0.10}{0.10-(-0.40)} = \dfrac{0.10}{0.50}=0.20\) and \(\psi_X = \dfrac{0.40}{0.50}=0.80\), which add up to 1. X corrects less, so it carries more of the common price.
+  </p>
         </div>
       </div>
       <div class="tl-step">
@@ -474,18 +320,8 @@
       </div>
     </div>
     <p>
-      The exact same fitted VECM — same \(\alpha\)'s, same \(\Omega\) — hands
-      venue Y anywhere from <strong>10.7% to 57.1%</strong> of the
-      information share, purely as a function of which venue is listed first
-      in the Cholesky decomposition. Hasbrouck's own suggested fix, the
-      midpoint of the two orderings, gives \(\text{IS}_Y\approx(0.5714+0.1071)/2=0.3393\)
-      (33.9%) and \(\text{IS}_X\approx(0.4286+0.8929)/2=0.6607\) (66.1%) — a
-      single number, but one that visibly papers over a genuinely wide range
-      rather than resolving it. Both closed-form results above were verified
-      against a direct numerical Cholesky decomposition of \(\Omega\) as part
-      of building this lesson; the arithmetic is exact, the inputs are
-      illustrative.
-    </p>
+    Nothing changed except which venue was listed first, yet Y's share runs from <strong>10.7% to 57.1%</strong>. The midpoints are \(\text{IS}_Y\approx(0.5714+0.1071)/2=0.3393\) (33.9%) and \(\text{IS}_X\approx(0.4286+0.8929)/2=0.6607\) (66.1%). A midpoint is tidy, but it hides how wide the range is.
+  </p>
   </div>
 
   <div class="tl-chart">
@@ -510,12 +346,8 @@
       <span><i style="background:var(--purple)"></i>Venue X's information share</span>
     </div>
     <div class="tl-chart-caption">
-      Nothing about the underlying VECM changed between the two bars — same
-      \(\alpha_Y=-0.40\), \(\alpha_X=0.10\), same \(\Omega\). Y's information
-      share swings from 57.1% down to 10.7% purely because of which venue was
-      listed first in the Cholesky decomposition — the concrete shape of the
-      ordering-ambiguity problem.
-    </div>
+    Both bars come from the same model: \(\alpha_Y=-0.40\), \(\alpha_X=0.10\), same \(\Omega\). Y's share (blue) drops from 57.1% to 10.7% only because X is listed first instead.
+  </div>
   </div>
 
   <div class="tl-box example">
@@ -523,11 +355,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>Compute the Information Share under both orderings, live</h3>
     <p>
-      Starts on the worked example's exact numbers. Change \(\alpha_Y\),
-      \(\alpha_X\), or any entry of \(\Omega\) and every downstream quantity
-      — \(\psi_Y,\psi_X\), \(\sigma_w^2\), both orderings' IS splits, and the
-      midpoint — recomputes instantly.
-    </p>
+    Starts on the worked example. Change \(\alpha_Y\), \(\alpha_X\) or any entry of \(\Omega\), and the weights, both orders and the midpoint update.
+  </p>
     <div class="tl-predict" data-answer="0.2" data-tol="0.03" data-unit="">
       <div class="tl-predict-q"><strong>Predict first.</strong> With the worked example's numbers, Y's share is 0.5714 with Y first and 0.1071 with X first. Now suppose the two venues' shocks were uncorrelated: set \(\sigma_{YX}\) to 0 and leave everything else alone. What will \(\text{IS}_Y\) be, as a decimal? Lock in a guess, then type 0 into the \(\sigma_{YX}\) field below and read both orderings.</div>
       <div class="tl-predict-reveal"><p><strong>0.20, under both orderings.</strong> With no correlation there is no shared part to fight over. \(\sigma_w^2 = (0.2)^2(4) + (0.8)^2(1) = 0.16 + 0.64 = 0.80\), and Y's share is \(0.16/0.80 = 0.20\) whichever venue goes first. The whole ordering problem lives in \(\sigma_{YX}\). Now try \(\sigma_{YX} = 1.9\), close to the largest the variances allow, and watch the two orderings pull apart.</p></div>
@@ -592,32 +421,11 @@
     <div class="tl-box-label">Real-world trading scenario</div>
     <h3>Spot FX vs. the exchange-traded futures contract on the same pair</h3>
     <p>
-      Suppose a desk trades both spot EUR/USD and a cointegrated,
-      exchange-listed EUR/USD futures contract, and wants to know which
-      venue's price to treat as the reference when the two briefly disagree.
-      A VECM fit on the pair might already show something like the sanity
-      check above: futures with a smaller-magnitude \(\alpha\) (closer to
-      weakly exogenous), spot doing more of the visible correcting — an
-      informal signal that futures leads. Hasbrouck's Information Share
-      makes that claim precise and quantitative: computing IS under both
-      Cholesky orderings and reporting the midpoint gives a genuine number
-      — "futures carries roughly two-thirds of the price-discovery variance
-      share" — rather than a directional impression from comparing two
-      adjustment coefficients. That number is directly actionable: if
-      futures genuinely leads price discovery, a desk pricing off a lagging
-      spot feed during fast-moving news is effectively trading on stale
-      information relative to what futures has already absorbed.
-    </p>
+    A desk trades spot EUR/USD and the listed EUR/USD futures contract. When they briefly disagree, which price should it trust? Suppose a VECM shows spot doing more of the correcting. That hints that futures leads. Information Share, computed under both orders, turns the hint into a number, such as "futures carries roughly two-thirds of price discovery at the midpoint". If futures does lead, a desk pricing off spot during fast news is working from an old price.
+  </p>
     <p>
-      Nothing above should be read as an actual historical finding for any
-      specific FX pair or contract — it's illustrative of how a desk would
-      use the number<!-- DESK:START -->, not a claim this repo has run this analysis on real
-      data<!-- DESK:END -->. What genuinely matters here is that the VECM lesson's own
-      informal \(\alpha_Y\)-vs-\(\alpha_X\) comparison and this lesson's
-      Information Share can point in compatible directions (as in this
-      example) but are answering different questions, and a desk relying on
-      only the informal comparison is skipping a real, well-established step.
-    </p>
+    This is an illustration, not a finding about any real pair or contract<!-- DESK:START -->, and this repo has not run the analysis on real data<!-- DESK:END -->. Here the \(\alpha\) comparison and the Information Share point the same way, but they answer different questions, so check both.
+  </p>
   </div>
 
   <!-- WB:institutional_hasbrouck_information_share:START -->
@@ -629,39 +437,36 @@
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-    In practice, Hasbrouck IS is used almost exclusively as a <strong>relative,
-    comparative</strong> tool — "which of these two (or more) venues carries
-    more of the price-discovery variance" — rather than as a precise,
-    stand-alone percentage to be trusted to the decimal point, precisely
-    because of the ordering sensitivity covered above. The standard workflow
-    is: confirm genuine cointegration first (the same Engle-Granger or
-    Johansen test the VECM lesson assumes as a precondition), fit the VECM,
-    compute IS under both orderings, and report either the full range or the
-    midpoint as the headline number — treating a wide range between the two
-    orderings itself as a meaningful diagnostic (a narrow range means the
-    conclusion is robust; a wide range, as in this lesson's own worked
-    example, means the ordering choice is doing more work than the data is).
+    Information Share is used to <strong>compare</strong> venues, not as an exact percentage. First confirm the prices are cointegrated (an Engle-Granger or Johansen test). Then fit the VECM, compute both orders, and report the range or the midpoint. The width of the range is useful in itself. If it is narrow, the conclusion is solid. If it is wide, as in the worked example, the ordering is doing more work than the data.
   </p>
   <div class="tl-icard-grid">
     <div class="tl-icard">
       <div class="tl-icon-badge blue">🔀</div>
       <h4>Venue selection for execution</h4>
-      <p>A venue with a consistently high information share is where genuinely new information shows up first — a natural candidate for the "reference" feed a signal or hedge should react off of first.</p>
+      <p>
+    A venue with a steadily high share is where news tends to show up first. That makes it a natural reference price for a signal or a hedge.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">🧭</div>
       <h4>Regime and market-structure monitoring</h4>
-      <p>Re-estimating IS periodically and watching which venue's share is rising or falling over time can flag a genuine structural shift in where price discovery is happening — e.g., a lit venue losing share to a newer, faster one.</p>
+      <p>
+    Re-estimate the shares from time to time. If one venue's share keeps falling, price discovery may be moving, for example to a newer, faster venue.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">📐</div>
       <h4>A rigorous upgrade path from the VECM's own α comparison</h4>
-      <p>Where the VECM lesson's informal α_Y-vs-α_X comparison is a cheap first pass, IS is the version an academic paper or a serious internal research note would actually cite — same underlying VECM, formalized variance attribution.</p>
+      <p>
+    Comparing \(\alpha_Y\) and \(\alpha_X\) is a cheap first look. Information Share is the version a paper or a serious research note would quote. Both come from the same VECM.
+  </p>
     </div>
     <!-- DESK:START --><div class="tl-icard">
       <div class="tl-icon-badge amber">🛠️</div>
       <h4>Not built anywhere in this repo</h4>
-      <p>Unlike the VECM lesson's genuine <code>js/arma.js</code> <code>fitVECM</code>, no Information Share, variance-decomposition, or Cholesky-orthogonalization code exists in this codebase today — this lesson is conceptual throughout.</p>
+      <p>
+    The repo has a VECM (<code>js/arma.js</code> <code>fitVECM</code>), but no Information Share, variance-decomposition or Cholesky code. This lesson is concept only.
+  </p>
     </div><!-- DESK:END -->
   </div>
 
@@ -670,52 +475,17 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where Hasbrouck IS quietly goes wrong</h3>
     <p>
-      <strong>The ordering-ambiguity problem, restated as a checklist item.</strong>
-      Never report a single Cholesky-ordered IS split without either computing
-      both orderings or explicitly justifying why one venue's ordering is
-      more defensible than the other (which is rare — usually neither is).
-      A wide gap between the two orderings is itself informative and should
-      be reported, not hidden behind a single midpoint number.
-    </p>
+    <strong>Reporting one ordering.</strong> Compute both, unless you can defend one venue going first, which is rare. If the two are far apart, say so. Do not hide it behind a midpoint.
+  </p>
     <p>
-      <strong>Running this on series that were never actually shown to be
-      cointegrated.</strong> Exactly as the VECM lesson warns about its own
-      \(\alpha\) coefficients, the entire common-factor framework here — the
-      claim that \(\Psi(1)\) has identical, rank-deficient rows — is only
-      valid for genuinely cointegrated, price-parity-linked series. Two
-      merely-correlated but economically unrelated assets do not have a
-      shared common efficient price to attribute variance to at all;
-      computing an "Information Share" between them is not meaningful,
-      regardless of how clean the arithmetic looks.
-    </p>
+    <strong>Using series that are not cointegrated.</strong> The method assumes both prices follow one true price. Two assets that are only correlated have no such price, so an "Information Share" between them means nothing, however tidy the arithmetic.
+  </p>
     <p>
-      <strong>Sensitivity to sampling frequency.</strong> Whether a given
-      venue "leads" price discovery can flip depending on whether the VECM
-      is fit on tick-level data, one-minute bars, or daily closes. At very
-      high frequency, bid-ask bounce and other microstructure noise inflate
-      each venue's own apparent shock variance and distort the residual
-      correlation the whole decomposition depends on; at low frequency,
-      genuine intraday leadership by one venue can average out or even
-      reverse in the aggregated data. A price-discovery conclusion reached at
-      one sampling frequency is not automatically valid at another, and this
-      lesson does not derive the correct frequency to use for any specific
-      question — that choice has to match what the underlying research
-      question actually needs.
-    </p>
+    <strong>Ignoring the sampling frequency.</strong> The leader can change between tick data, one-minute bars and daily closes. At very high frequency, noise such as bid-ask bounce distorts the variances and their correlation. At low frequency a real intraday lead can average out or even reverse. A result at one frequency may not hold at another, so pick the one that fits your question.
+  </p>
     <p>
-      <strong>Information Share answers a variance question, not a liquidity
-      question.</strong> A high IS says a venue's price moves first when new
-      information arrives — it does not say that venue is more liquid, has
-      tighter spreads, or is cheaper to trade in. Those are related but
-      genuinely distinct questions, addressed by the existing
-      microstructure lessons — <a href="institutional-glosten-milgrom.html">Glosten-Milgrom</a>,
-      <a href="institutional-pin.html">PIN</a>, and
-      <a href="institutional-roll-spread-estimator.html">Roll's Spread Estimator</a> —
-      rather than by anything in this lesson. A venue can lead price
-      discovery and simultaneously be the less liquid, more expensive venue
-      to actually execute in; nothing here should be read as a liquidity or
-      execution-cost recommendation.
-    </p>
+    <strong>Reading it as liquidity.</strong> A high share says a venue's price moves first. It does not say the venue has tighter spreads or is cheaper to trade. A leading venue can be the more expensive one. For trading costs see <a href="institutional-glosten-milgrom.html">Glosten-Milgrom</a>, <a href="institutional-pin.html">PIN</a> and <a href="institutional-roll-spread-estimator.html">Roll's Spread Estimator</a>.
+  </p>
   </div>
 
   <div class="tl-drill">
@@ -725,7 +495,7 @@
     <ol class="tl-drill-options">
       <li data-verdict="bad">Nothing. 57% is above half, so spot leads.<div class="tl-drill-why">With correlated shocks, the venue ordered first claims the whole shared part of the variance. A 57% share from that ordering alone could fall to 11% with the other ordering, as in the lesson's worked example. The number reflects the ordering as much as the market.</div></li>
       <li data-verdict="bad">Re-run with futures first and report that number instead.<div class="tl-drill-why">Swapping one arbitrary ordering for the other is the same mistake facing the other way. Neither ordering is right, and choosing the one that tells the story you prefer is worse.</div></li>
-      <li data-verdict="good">Report both orderings as a range with the midpoint, and add a measure that does not depend on ordering, such as the component share.<div class="tl-drill-why">This is Hasbrouck's own advice plus the standard literature response. If the range is wide, the honest conclusion is that this sample cannot say which venue leads, and the note should say so.</div></li>
+      <li data-verdict="good">Report both orderings as a range with the midpoint, and add a measure that does not depend on ordering, such as the component share.<div class="tl-drill-why">Reporting both orderings is Hasbrouck's own advice. The midpoint and the second measure are the standard follow-ups in later papers. If the range is wide, the honest conclusion is that this sample cannot say which venue leads, and the note should say so.</div></li>
       <li data-verdict="ok">Drop the information share and compare the two adjustment speeds from the VECM instead.<div class="tl-drill-why">It avoids the ordering problem, but it answers a different question: who gets pulled back harder, not where news shows up first. Useful as a cross-check, not a replacement.</div></li>
     </ol>
     <div class="tl-drill-outcome"><p><strong>The point.</strong> This is an illustrative situation, not a real study or a real result for EUR/USD. Whenever the venues' shocks are correlated, a single-ordering information share is half an answer. The range between the two orderings is the result; its width tells you how much the data can really say.</p></div>
@@ -734,13 +504,27 @@
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Hasbrouck IS decomposes variance, not just adjustment speed.</strong> It builds on the same two-equation VECM as the sibling lesson but asks a sharper question: of the variance in the shock moving the common efficient price, how much is attributable to each venue?</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The common-factor loading vector ψ derives directly from the VECM's α.</strong> For two price-parity-cointegrated venues, \(\psi_Y=\alpha_X/(\alpha_X-\alpha_Y)\), \(\psi_X=-\alpha_Y/(\alpha_X-\alpha_Y)\) — the less a venue adjusts to disequilibrium, the more common-factor weight it carries.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Cholesky ordering is arbitrary and the split can swing hard.</strong> This lesson's own worked example: 57.1% vs. 10.7% for the same venue, same fitted VECM, only the ordering changed. This is the standard, most-cited critique of Hasbrouck IS.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Two standard responses exist.</strong> Hasbrouck's own fix — report both orderings or their midpoint — and alternative measures, Gonzalo &amp; Granger's (1995) Component Share and Putniņš' (2013) Information Leadership Share, that avoid the same ordering dependence.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Requires genuine cointegration and matters at what frequency you measure it.</strong> The whole framework is invalid for non-cointegrated series, and conclusions about which venue leads can flip between tick-level and lower-frequency data.</span></div>
-    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>A high Information Share is not the same claim as "more liquid."</strong> It answers where variance is attributed, not where it's cheaper or easier to trade — a related but distinct question, covered by the existing Glosten-Milgrom, PIN, and Roll's Spread Estimator lessons instead.</span></div>
-    <div class="tl-takeaway blue"><span class="tl-takeaway-icon">ℹ</span><span><strong>On a desk it says which market to watch.</strong> Information share studies found E-mini futures leading the S&amp;P 500 (Hasbrouck, 2003) and CDS leading bonds (Blanco, Brennan &amp; Marsh, 2005); the leading market is the signal, the lagging one is where the trade happens.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Information Share splits variance, not adjustment speed.</strong> It asks how much of the common price's movement came through each venue.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>The weights come from the VECM.</strong> \(\psi_Y=\alpha_X/(\alpha_X-\alpha_Y)\) and \(\psi_X=-\alpha_Y/(\alpha_X-\alpha_Y)\). The less a venue corrects, the more weight it carries.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>The ordering is arbitrary and can swing the answer.</strong> In the worked example the same venue gets 57.1% or 10.7%.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>There are two standard responses.</strong> Report both orders or their midpoint, or use Component Share or Information Leadership Share.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>The prices must be cointegrated, and frequency matters.</strong> The leader can change between tick data and slower data.</span>
+  </div>
+    <div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>A high share does not mean "more liquid".</strong> It says where news shows up first, not where trading is cheap.</span>
+  </div>
+    <div class="tl-takeaway blue">
+    <span class="tl-takeaway-icon">ℹ</span><span><strong>On a desk it says which market to watch.</strong> Studies found E-mini futures leading the S&amp;P 500 (Hasbrouck, 2003) and CDS leading bonds (Blanco, Brennan &amp; Marsh, 2005).</span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 05</span></div>
@@ -748,90 +532,55 @@
   <details class="tl-quiz">
     <summary>Q1. How does the question Hasbrouck's Information Share answers differ from the question the VECM lesson's α_Y-vs-α_X comparison answers?</summary>
     <div class="tl-answer">
-      Comparing \(|\alpha_Y|\) and \(|\alpha_X|\) is about adjustment speed —
-      which venue does more of the correcting once a spread has already
-      opened up. Information Share is about variance attribution at the
-      moment new information arrives — of the variance in the shock moving
-      the shared common efficient price, how much is attributable to each
-      venue. A venue can adjust slowly (small \(|\alpha|\)) and still be the
-      one where information shows up first; the two questions are related
-      but not the same, and IS is the rigorous answer to the second one.
-    </div>
+    Comparing \(|\alpha_Y|\) and \(|\alpha_X|\) is about adjustment speed: which venue does more of the correcting once a gap has opened. Information Share is about news: how much of the variance in the common price's shocks came through each venue. A venue can correct slowly and still be the first to show new information.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. Why does the long-run impact matrix Ψ(1) have identical rows in this specific setup, and what economic fact forces that?</summary>
     <div class="tl-answer">
-      Because \(Y_t\) and \(X_t\) are cointegrated on a price-parity
-      relationship — they're alternate observed prices for essentially one
-      asset — any genuinely permanent shock has to move both venues' prices
-      by the same amount in the long run, or the cointegrating relationship
-      linking them would itself be violated. That forces \(\Psi(1)\) to be
-      rank-1 and expressible as \(\iota\psi'\) with \(\iota=(1,1)'\), which
-      makes both of its rows equal to the one shared vector \(\psi'\).
-    </div>
+    \(Y_t\) and \(X_t\) are two prices for essentially one asset. A permanent shock must therefore move both by the same amount in the long run, or they would drift apart and no longer be cointegrated. So both rows of \(\Psi(1)\) equal the same vector \(\psi'\), which is written \(\Psi(1)=\iota\psi'\) with \(\iota=(1,1)'\).
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. Mechanically, what causes the Cholesky-ordering sensitivity of Hasbrouck IS?</summary>
     <div class="tl-answer">
-      The two venues' VECM residuals are correlated (\(\sigma_{YX}\neq0\))
-      whenever they share contemporaneous information, which is the normal
-      case. Splitting the common factor's total variance additively into
-      "venue Y's part" and "venue X's part" leaves a jointly-owned cross
-      term with no natural rule for dividing it. Cholesky-decomposing \(\Omega\)
-      resolves this by manufacturing orthogonal shocks — but doing so
-      requires arbitrarily choosing which venue is listed first, and
-      whichever venue goes first claims the entire shared, correlated
-      variance for itself while the second-ordered venue only gets what's
-      left over.
-    </div>
+    The two venues' shocks are correlated (\(\sigma_{YX}\neq0\)), so part of the variance belongs to both and has no natural split. Cholesky makes the shocks uncorrelated, but only after you list one venue first. That venue takes the whole shared part and the other gets what is left. Change the order and the shares change.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. Given ψ_Y=0.5, ψ_X=0.5, σ_Y²=2, σ_X²=2, σ_YX=0, compute σ_w² and explain why the ordering doesn't matter here.</summary>
     <div class="tl-answer">
-      \(\sigma_w^2=\psi_Y^2\sigma_Y^2+2\psi_Y\psi_X\sigma_{YX}+\psi_X^2\sigma_X^2
-      = 0.25(2)+2(0.25)(0)+0.25(2)=0.5+0+0.5=1.0\). Because
-      \(\sigma_{YX}=0\), there is no shared, correlated variance to divide
-      between orderings in the first place — plugging \(\sigma_{YX}=0\) into
-      either ordering's formula collapses both to the same unambiguous split,
-      \(\text{IS}_Y=\psi_Y^2\sigma_Y^2/\sigma_w^2=0.5\) and
-      \(\text{IS}_X=0.5\), regardless of which venue is listed first.
-    </div>
+    \(\sigma_w^2=\psi_Y^2\sigma_Y^2+2\psi_Y\psi_X\sigma_{YX}+\psi_X^2\sigma_X^2 = 0.25(2)+2(0.25)(0)+0.25(2)=0.5+0+0.5=1.0\). With \(\sigma_{YX}=0\) there is no shared part to argue over. Both orders give \(\text{IS}_Y=\psi_Y^2\sigma_Y^2/\sigma_w^2=0.5\) and \(\text{IS}_X=0.5\).
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. Name Hasbrouck's own suggested fix for the ordering problem, and name one alternative measure the literature offers instead.</summary>
     <div class="tl-answer">
-      Hasbrouck's own fix: compute the Information Share under both
-      Cholesky orderings and report the midpoint (or the full range) rather
-      than a single ordering's number. Alternative measures that avoid the
-      same ordering dependence: Gonzalo &amp; Granger's (1995) Component
-      Share (built from the same \(\psi\) loadings but using raw,
-      non-orthogonalized variances) and Putniņš' (2013) Information
-      Leadership Share, which combines Hasbrouck IS and Component Share into
-      one measure designed to reconcile cases where they disagree.
-    </div>
+    Hasbrouck's fix is to compute the share under both orders and report the range. Many papers add the midpoint. One alternative is Gonzalo &amp; Granger's (1995) Component Share, which uses the same weights \(\psi\) without the ordering step. Another is Putniņš' (2013) Information Leadership Share, which combines the two.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q6. A venue has a consistently high Hasbrouck Information Share relative to a second venue for the same asset. Does this, by itself, mean that venue is more liquid or cheaper to trade in?</summary>
     <div class="tl-answer">
-      No. A high Information Share means new information tends to show up in
-      that venue's price first — a statement about variance attribution in
-      price discovery. It says nothing directly about bid-ask spreads,
-      depth, or execution cost, which are the domain of the
-      Glosten-Milgrom, PIN, and Roll's Spread Estimator lessons. A venue can
-      lead price discovery and still be the more expensive, less liquid
-      venue to actually trade in — the two questions are related in
-      practice but are not the same claim, and conflating them is a common
-      pitfall.
-    </div>
+    No. A high share means new information tends to show up in that venue's price first. It says nothing directly about spreads, depth or trading cost. A venue can lead and still be the less liquid, more expensive place to trade.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Joel Hasbrouck, <em>"One Security, Many Markets: Determining the Contributions to Price Discovery,"</em> Journal of Finance, 1995 — the seminal paper defining Information Share, the Wold/VECM-based common-factor construction, and the Cholesky-orthogonalization approach this lesson builds on directly.</li>
-    <li>Jesús Gonzalo and Clive W.J. Granger, <em>"Estimation of Common Long-Memory Components in Cointegrated Systems,"</em> Journal of Business &amp; Economic Statistics, 1995 — the permanent-transitory decomposition and Component Share measure referenced conceptually above; consult it directly for the precise general algebra rather than this lesson's two-venue special case.</li>
-    <li>Tālis J. Putniņš, <em>"What Do Price Discovery Metrics Really Measure?,"</em> Journal of Empirical Finance, 2013 — studies where Hasbrouck IS and Component Share disagree and proposes the Information Leadership Share as a reconciling measure; described here only conceptually.</li>
-    <li>Robert F. Engle and Clive W.J. Granger, <em>"Co-integration and Error Correction: Representation, Estimation, and Testing,"</em> Econometrica, 1987 — the Granger Representation Theorem underlying the VECM/Wold-representation link this lesson relies on, already cited in full in the sibling VECM lesson.</li>
+    <li>
+    Joel Hasbrouck, <em>"One Security, Many Markets: Determining the Contributions to Price Discovery,"</em> Journal of Finance, 1995: the original Information Share paper.
+  </li>
+    <li>
+    Jesús Gonzalo and Clive W.J. Granger, <em>"Estimation of Common Long-Memory Components in Cointegrated Systems,"</em> Journal of Business &amp; Economic Statistics, 1995: the split into permanent and temporary parts, Component Share, and the many-venue version of the weights.
+  </li>
+    <li>
+    Tālis J. Putniņš, <em>"What Do Price Discovery Metrics Really Measure?,"</em> Journal of Empirical Finance, 2013: where the measures disagree, and the Information Leadership Share.
+  </li>
+    <li>
+    Robert F. Engle and Clive W.J. Granger, <em>"Co-integration and Error Correction: Representation, Estimation, and Testing,"</em> Econometrica, 1987: the theorem behind the VECM and its moving-average form.
+  </li>
   </ul>
   </details>
 

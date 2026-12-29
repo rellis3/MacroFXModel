@@ -39,10 +39,12 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Options in Practice · Lesson 7 of 8</div>
   <h1 class="tl-title">Short Premium: Risk, Margin &amp; Sizing</h1>
-  <p class="tl-dek">Selling options pays small amounts often and loses large amounts rarely. This lesson is about the large amounts: how to measure them before they arrive, and how to size a short-premium book so that one bad night is survivable.</p>
+  <p class="tl-dek">
+    Selling options pays small amounts often and loses large amounts rarely. This lesson is about the large amounts: how to measure them in advance, and how to size a book so that one bad night is survivable.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT — a risk and sizing framework, not a strategy to copy</span>
-    <span>~35 min read</span>
+    <span>~29 min read</span>
     <span>Prereqs: <a href="options-four-positions.html">The Four Option Positions</a>, <a href="payoff-shape-vs-greek-signs.html">Same Greeks, Different Risk</a>, <a href="theta-decay.html">Theta Decay</a></span>
   </div>
 
@@ -63,13 +65,25 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>A short-premium trade has a gain capped at the credit and a loss that can be many times larger. On this lesson's example, one short strangle collects <strong>$198</strong> and its worst square on the scenario grid loses <strong>$1,651</strong>, about <strong>8.4×</strong> the credit.</li>
-      <li><strong>Defined risk</strong> (spreads, condors) caps the loss per contract at width minus credit. <strong>Undefined risk</strong> (a naked put or call, a strangle) does not. Defined risk caps the loss per contract, not the number of contracts you open.</li>
-      <li><strong>Margin is a collateral rule, not your worst case.</strong> Half the account used as margin buys 29 strangles, which lose 47.9% of the account in the worst square. A portfolio-style margin lets the same account hold 220.</li>
-      <li><strong>Size by the worst square, not by margin.</strong> Contracts = risk budget divided by worst-case loss per contract. A 2% budget on a $100,000 account is 1 strangle or 5 iron condors.</li>
-      <li>Greeks are a local map, so use them as warning lights. For a 20% fall with volatility up 20 points the Greek estimate is $2,056 and a full re-pricing says $1,347. Put the limit on the full scenario loss.</li>
-      <li>"Diversified" short-vol books are less diversified in a crash. Ten positions with correlation 0.25 behave like 3.1 independent bets, and at correlation 0.8 like 1.2.</li>
-      <li><strong>Real-world episode:</strong> on 15 January 2015 the Swiss National Bank dropped its 1.20 floor for EUR/CHF with immediate effect. At one point the franc was up about 30% against the euro, stop orders skipped, and brokers failed: Alpari UK went into insolvency and FXCM needed a $300 million rescue.</li>
+      <li>
+    The most you can gain is the premium you collect (the credit). The loss can be many times larger. Our example strangle collects <strong>$198</strong>, and its worst scenario loses <strong>$1,651</strong>, about <strong>8.4×</strong> as much.
+  </li>
+      <li>
+    <strong>Defined risk</strong> (spreads, condors) caps the loss per contract. <strong>Undefined risk</strong> (a naked put or call, a strangle) does not. Neither caps how many contracts you open.
+  </li>
+      <li>
+    <strong>Margin is collateral, not your worst case.</strong> Half the account used as margin buys 29 strangles, which lose 47.9% of the account in the worst square.
+  </li>
+      <li>
+    <strong>Size by the worst square.</strong> Contracts = risk budget ÷ worst-case loss per contract. A 2% budget on $100,000 is 1 strangle or 5 iron condors.
+  </li>
+      <li>
+    Greeks give poor estimates for big moves. For a 20% fall with volatility up 20 points they say $2,056; a full re-pricing says $1,347.
+  </li>
+      
+      <li>
+    <strong>Real-world episode:</strong> on 15 January 2015 the Swiss National Bank dropped its 1.20 floor for EUR/CHF. At one point the franc was up about 30% against the euro. Stop orders were skipped, Alpari UK became insolvent and FXCM needed a $300 million rescue.
+  </li>
     </ul>
   </div>
 
@@ -129,24 +143,13 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    Selling an option feels like running a toll booth. You collect the premium now. Most of the time the option expires
-    worthless and you keep all of it. A seller who runs the same trade month after month will see a long run of small wins,
-    a high win rate and a smooth equity curve. That is not an illusion. It is what a short-premium payoff looks like on
-    almost every day.
+    Selling options feels like running a toll booth. You collect the premium now, and most of the time the option expires worthless. You see small wins, a high win rate and a smooth account curve.
   </p>
   <p>
-    The trouble is the other days. The gain is capped at the credit, and the loss is not. When the loss comes it arrives
-    in one lump, often in one session, and it is measured in multiples of everything you collected. Experienced traders
-    say that the strategies which feel safest are the ones that hurt most. The reason is arithmetic, not bad luck, and it
-    can be computed before you trade.
+    The trouble is the other days. Your gain is capped at the credit, but your loss is not. It often comes in one session and can be many times what you collected. This is arithmetic, not bad luck, and you can work it out before you trade.
   </p>
   <p>
-    The earlier lessons gave you the pieces. <a href="options-four-positions.html">The Four Option Positions</a> showed what a
-    short option owes. <a href="payoff-shape-vs-greek-signs.html">Same Greeks, Different Risk</a> showed that the Greeks cannot see the tail.
-    <a href="theta-decay.html">Theta Decay</a> showed what the seller is paid for. This lesson puts them together into the question a
-    seller has to answer before every trade: <em>what is the worst thing that can happen, how big is it against my account,
-    and how many contracts does that allow?</em> Later in this series, the variance risk premium lesson asks why sellers are paid at all.
-    This one asks what it costs to collect.
+    Three earlier lessons gave you the pieces: <a href="options-four-positions.html">The Four Option Positions</a> (what a short option owes), <a href="payoff-shape-vs-greek-signs.html">Same Greeks, Different Risk</a> (why the Greeks miss the extremes) and <a href="theta-decay.html">Theta Decay</a> (what the seller is paid for). This lesson asks one question: <em>what is the worst that can happen, how big is it against my account, and how many contracts does that allow?</em>
   </p>
 
   <div class="tl-box intuition">
@@ -154,16 +157,11 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>You are the insurance company, and insurers fail in one bad year</h3>
     <p>
-      A flood insurer collects small premiums from thousands of households. Year after year it pays out little and shows a
-      profit. Its risk is not in the average year. It is in the year when one storm floods a whole region at once, because
-      then the claims arrive together and are far larger than the premiums of many years. A careful insurer decides how
-      many policies to write by asking what the worst storm costs, not by asking how much cash a regulator lets it hold.
-    </p>
+    A flood insurer collects small premiums from thousands of homes and makes a profit most years. Its danger is the one storm that floods a whole region, when all the claims arrive together. A careful insurer decides how many policies to write by asking what the worst storm costs, not how little cash the regulator lets it hold.
+  </p>
     <p>
-      A short option is a small insurance policy that you wrote on a price. The premium is the credit. The storm is a big
-      move in the underlying, or a jump in volatility, or both. The skill is the same as the insurer's: price the storm,
-      cap how many policies you write, and never confuse "the broker lets me" with "I can survive it".
-    </p>
+    A short option is a small insurance policy on a price. The storm is a big price move, a jump in volatility, or both. So price the storm, limit how many policies you write, and never confuse "the broker lets me" with "I can survive it".
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 02</span></div>
@@ -194,8 +192,7 @@
   </div>
 
   <p>
-    <strong>Defined and undefined risk.</strong> Start with what each structure can lose at most. Per share, with credit
-    \(c\) and strikes as shown:
+    <strong>Defined and undefined risk.</strong> Start with the most each structure can lose. Here \(c\) is the credit per share and \(w\) is the distance between the strikes of a spread:
   </p>
   <div class="sp-wrap"><table class="sp-table">
     <tr><th>Structure</th><th>Maximum loss per share</th><th>Capped?</th></tr>
@@ -205,63 +202,38 @@
     <tr><td>Put credit spread, width \(w\)</td><td>\(w - c\)</td><td>Yes</td></tr>
     <tr><td>Iron condor, widest wing \(w\)</td><td>\(w - c\) (only one wing can finish in the money)</td><td>Yes</td></tr>
   </table></div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>c</code><span>total credit received per share, net of any long options bought</span></div>
-    <div class="tl-eq-chip c2"><code>w</code><span>distance between the short and long strike of a spread</span></div>
-    <div class="tl-eq-chip c3"><code>w − c</code><span>the cap on a defined-risk structure: what you lose if it finishes beyond the long strike</span></div>
-  </div>
+  
   <p>
-    On the lesson's inputs the 95/90 put spread collects $0.67 and risks $5.00, so its cap is $4.33 per share, $433 per
-    contract. The iron condor adds a call spread, collects $1.47 and has a cap of $3.53, $353 per contract. The
-    short strangle has no cap, so for it \(\ell^*\) has to come from the grid.
+    In our example the 95/90 put spread collects $0.67 and is $5.00 wide, so its cap is $4.33 per share, or $433 per contract. The iron condor adds a call spread, collects $1.47 and is capped at $3.53, or $353 per contract. The short strangle has no cap, so its worst case \(\ell^*\) comes from the scenario grid below.
   </p>
 
   <p>
-    <strong>The break-even win rate.</strong> If you win the credit \(c\) with probability \(p\) and lose \(L\) otherwise,
-    you break even when \(p\,c = (1-p)\,L\):
+    <strong>The win rate you need to break even.</strong> Suppose you win the credit \(c\) with probability \(p\) and otherwise lose \(L\). You break even when \(p\,c = (1-p)\,L\), which gives:
   </p>
   <div class="tl-math">\[ p_{BE} = \frac{L}{L + c} \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>p_BE</code><span>the win rate you need just to break even</span></div>
-    <div class="tl-eq-chip c2"><code>L</code><span>the loss on a losing trade</span></div>
-    <div class="tl-eq-chip c3"><code>c</code><span>the credit won on a winning trade</span></div>
-  </div>
+  
   <p>
-    If every losing strangle lost the worst-square amount, \(L = $1,651\) and \(c = $198\), so you would need to win
-    89.3% of the time. Most losers are smaller, so this is the harsh end. It still shows why a 90% win rate can sit
-    beside a losing strategy, and why a win rate by itself tells you almost nothing about a short-premium book.
+    For the strangle, if every loss were the worst one, \(L = $1,651\) and \(c = $198\). You would need to win 89.3% of the time just to break even. Most losses are smaller, so this is the harsh end. But it shows why a 90% win rate tells you almost nothing by itself.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Imagine you win one sweet every day, but once in a long while you have to hand over a whole bag. If the bag holds eight months of sweets, you can win every day for seven months and still be behind. The win rate looks great. The bag is what matters.</p>
+    <p>
+    You win one sweet every day, but once in a long while you must hand over a whole bag. If the bag holds eight months of sweets, you can win every day for seven months and still end up behind.
+  </p>
   </div>
 
   <p>
-    <strong>Margin is a rule, not a bound.</strong> Brokers and clearing houses ask for collateral against short options.
-    The formula depends on the product and the broker. A common US equity-option rule of thumb for a naked short option is
-    20% of the underlying price, less the amount the option is out of the money, plus the premium, with a floor of 10%
-    of the underlying (10% of the strike for a put). Defined-risk spreads usually need collateral equal to the cap.
-    <em>Portfolio-style</em> margin instead revalues the whole book under a small set of spot shocks, with
-    volatility held fixed or moved a little, and asks for the worst loss. Rules differ by broker and exchange, and they can
-    be raised at short notice, usually in a crisis. They are designed to protect the lender over a day or two. They are
-    not designed to keep you in the game.
+    <strong>Margin is a rule, not a limit on losses.</strong> Margin is the collateral your broker asks for. A common US rule of thumb for a naked short option is 20% of the underlying price, minus the amount the option is out of the money, plus the premium. The minimum is 10% of the underlying (10% of the strike for a put). A defined-risk spread usually needs collateral equal to its cap. <em>Portfolio-style</em> margin re-prices the whole book under a few price shocks, with volatility fixed or moved a little. Rules differ and can be raised at short notice, usually in a crisis. They protect the lender, not you.
   </p>
 
   <p>
-    <strong>Greeks as a local map.</strong> The Greeks give a quick estimate of a scenario loss, the second-order
-    expansion you met in <a href="payoff-shape-vs-greek-signs.html">Same Greeks, Different Risk</a>:
+    <strong>Greeks work only close to home.</strong> They give a quick estimate of a loss, using the sum from <a href="payoff-shape-vs-greek-signs.html">Same Greeks, Different Risk</a>:
   </p>
   <div class="tl-math">\[ \Delta\text{P\&L} \approx \Delta\,\Delta S + \tfrac{1}{2}\,\Gamma\,\Delta S^{2} + \nu\,\Delta\sigma + \Theta\,h \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>Δ ΔS</code><span>delta times the spot move: the straight-line part</span></div>
-    <div class="tl-eq-chip c2"><code>½ Γ ΔS²</code><span>gamma times half the move squared: the curve</span></div>
-    <div class="tl-eq-chip c3"><code>ν Δσ</code><span>vega times the change in volatility</span></div>
-    <div class="tl-eq-chip c4"><code>Θ h</code><span>theta times days elapsed: the seller's income</span></div>
-  </div>
+  
   <p>
-    For the short strangle at entry, per contract: delta \(-6.53\) shares, gamma \(-8.79\) shares per $1, vega \(-21.67\) per
-    volatility point, theta \(+4.85\) per day. The table compares this estimate with a full re-pricing after one day:
+    The four pieces are the price move (\(\Delta\)), its curve (\(\Gamma\)), the volatility move (\(\nu\)) and the income from \(h\) days passing (\(\Theta\)). For one short strangle at the start: delta \(-6.53\) shares, gamma \(-8.79\) shares per $1, vega \(-21.67\) per volatility point, theta \(+4.85\) per day. Here is that estimate against a full re-pricing after one day:
   </p>
   <div class="sp-wrap"><table class="sp-table">
     <tr><th>Scenario (spot, vol)</th><th>Greek estimate</th><th>Full re-pricing</th><th>Estimate ÷ full</th></tr>
@@ -272,10 +244,7 @@
     <tr><td>+20%, +20 pts</td><td>−$2,317</td><td>−$1,499</td><td>1.55</td></tr>
   </table></div>
   <p>
-    The estimate is close for small moves and wrong for large ones: here too gloomy by half at \(-20\%/+20\) points,
-    because gamma and vega fade once an option is deep in the money. In other books the error runs the other way. The
-    safe habit is not to trust a Greek-based loss for a big move at all, but to re-price the position in each scenario.
-    Greek limits are still useful as early warnings. They are not a substitute for the ladder below.
+    The estimate is close for small moves and wrong for big ones. At \(-20\%/+20\) points it is too gloomy by half, because gamma and vega fade once an option is deep in the money. In other books the error goes the other way. So for big moves, re-price the position in full. Use Greeks as early warnings only.
   </p>
 
   <div class="tl-symbols">
@@ -295,7 +264,9 @@
   </div>
 
   <div class="tl-chart interactive">
-    <div class="tl-chart-label">The scenario ladder: profit or loss for one contract, by how far spot moves and how far volatility jumps</div>
+    <div class="tl-chart-label">
+    The scenario ladder (our grid): profit or loss for one contract, by spot move and volatility change
+  </div>
     <div class="tl-controls">
       <div class="tl-control">
         <div class="tl-control-head"><span>Position</span></div>
@@ -315,7 +286,9 @@
       </div>
     </div>
     <div class="sp-scroll"><table class="sp-grid" aria-label="Scenario ladder: profit or loss in dollars for one contract"><thead><tr><th>vol pts ↓</th><th>−20%</th><th>−10%</th><th>−5%</th><th>0%</th><th>+5%</th><th>+10%</th><th>+20%</th></tr></thead><tbody id="sp-grid-body"><tr><th>−5</th><td id="sp-c-0-0" class="r2">−1,268</td><td id="sp-c-0-1" class="a2">−311</td><td id="sp-c-0-2" class="g">+11</td><td id="sp-c-0-3" class="g">+103</td><td id="sp-c-0-4" class="a1">−44</td><td id="sp-c-0-5" class="a2">−391</td><td id="sp-c-0-6" class="r2">−1,341</td></tr><tr><th>0</th><td id="sp-c-1-0" class="r2">−1,270</td><td id="sp-c-1-1" class="a2">−359</td><td id="sp-c-1-2" class="a1">−74</td><td id="sp-c-1-3" class="g">+5</td><td id="sp-c-1-4" class="a1">−133</td><td id="sp-c-1-5" class="a2">−447</td><td id="sp-c-1-6" class="r2">−1,347</td></tr><tr><th>+10</th><td id="sp-c-2-0" class="r2">−1,290</td><td id="sp-c-2-1" class="a2 x">−496</td><td id="sp-c-2-2" class="a2">−279</td><td id="sp-c-2-3" class="a2">−228</td><td id="sp-c-2-4" class="a2">−344</td><td id="sp-c-2-5" class="r1">−603</td><td id="sp-c-2-6" class="r2">−1,396</td></tr><tr><th>+20</th><td id="sp-c-3-0" class="r2 x">−1,347</td><td id="sp-c-3-1" class="r1">−675</td><td id="sp-c-3-2" class="a2">−510</td><td id="sp-c-3-3" class="a2">−481</td><td id="sp-c-3-4" class="a2">−584</td><td id="sp-c-3-5" class="r1">−804</td><td id="sp-c-3-6" class="r2">−1,499</td></tr><tr><th>+30</th><td id="sp-c-4-0" class="r2">−1,443</td><td id="sp-c-4-1" class="r1">−880</td><td id="sp-c-4-2" class="r1">−754</td><td id="sp-c-4-3" class="r1">−742</td><td id="sp-c-4-4" class="r1">−839</td><td id="sp-c-4-5" class="r1">−1,033</td><td id="sp-c-4-6" class="r2">−1,651</td></tr></tbody></table></div>
-    <div class="sp-key">Dollars per contract. Entry: index 100, 45 days to expiry, implied volatility 20%, rate 3%, no dividends, Black-Scholes prices with no bid-ask. Green is a gain, amber a loss under one credit, red a loss over three. Rows: change in implied volatility, in points. Columns: spot move. Outlined cells are the crash pairing: spot down, volatility up.</div>
+    <div class="sp-key">
+    Dollars per contract. Start: index 100, 45 days to expiry, implied volatility 20%, rate 3%, no dividends, Black-Scholes prices with no bid-ask. Green is a gain, amber a loss under one credit, red a loss over three. Rows: change in volatility, in points. Columns: spot move. Outlined cells: spot down and volatility up together, as in a crash.
+  </div>
     <svg viewBox="0 0 480 270" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Profit and loss of the chosen short position against the spot move from minus 25 percent to plus 25 percent. Three curves: at expiry, one day after the shock with volatility unchanged, and one day after with volatility up 20 points. For a short strangle all three curves are a hump with a flat credit-sized top and two falling arms, and the volatility-shocked curve sits far below the others.">
       <line x1="52" y1="16" x2="52" y2="224" style="stroke:var(--border)"/>
       <line id="sp-zero" x1="52" y1="36.2" x2="470" y2="36.2" style="stroke:var(--text3);stroke-dasharray:3,3"/>
@@ -333,12 +306,12 @@
     <div class="tl-readout">
       Credit: <b id="sp-credit">$198</b> &middot; Worst case: <b id="sp-worst">−$1,651</b> (<b id="sp-mult">8.4×</b> the credit) &middot; Cap: <b id="sp-cap">none</b> &middot; Win rate needed if every loss were that big: <b id="sp-be">89.3%</b>
     </div>
-    <div class="tl-hint">Switch to the iron condor and the ladder flattens: the long wings stop the loss. Switch to the short put and the upside column turns green while the downside column turns red. The crash cells (outlined) are where a short-vol book really lives.</div>
+    <div class="tl-hint">
+    Switch to the iron condor: the long options stop the loss. Switch to the short put: the upside turns green and the downside red. The outlined crash cells matter most for this kind of book.
+  </div>
     <div class="tl-chart-caption">
-      The grid is the sizing tool. Each cell is one scenario, re-priced in full. The worst cell sets the loss per
-      contract that goes into \(n^* = \lfloor B/\ell^* \rfloor\). A flat-volatility grid is itself a model: in a real crash the skew steepens,
-      spreads widen and you cannot trade at model prices, so treat the worst cell as a floor on the damage, not a ceiling.
-    </div>
+    This grid is the sizing tool. Each cell is one scenario, priced in full. The worst cell, which we call the worst square, is the loss per contract, \(\ell^*\), in \(n^* = \lfloor B/\ell^* \rfloor\). In a real crash, spreads widen and you cannot trade at model prices. So the true loss may be larger than the worst cell.
+  </div>
   </div>
 
   <div class="tl-box example">
@@ -346,29 +319,19 @@
     <div class="tl-box-label">Worked example</div>
     <h3>One $100,000 account, one 2% budget, four different structures</h3>
     <p>
-      Inputs: index at 100, multiplier 100, 45 days to expiry, implied volatility 20%, rate 3%, no dividends. Strikes:
-      short put 95, strangle 95/105, put spread 95/90, iron condor 90/95/105/110. The risk budget is
-      \(B = 2\% \times \$100{,}000 = \$2{,}000\).
-    </p>
+    Inputs: index at 100, multiplier 100, 45 days to expiry, implied volatility 20%, rate 3%, no dividends. Strikes: short put 95, strangle 95/105, put spread 95/90, iron condor 90/95/105/110. The risk budget is \(B = 2\% \times \$100{,}000 = \$2{,}000\).
+  </p>
     <p>
-      <strong>Step 1, the credit.</strong> Black-Scholes gives a 95 put at $0.846 and a 105 call at $1.130, so the strangle
-      collects $1.976 per share, $198 per contract.
-    </p>
+    <strong>Step 1, the credit.</strong> Black-Scholes prices the 95 put at $0.846 and the 105 call at $1.130. Together that is $1.976 per share, or $198 per contract.
+  </p>
     <p>
-      <strong>Step 2, the worst square.</strong> Re-price the strangle in every cell. The worst is spot up 20% with volatility
-      up 30 points, one day later: the call you sold costs about $17.75 to buy back and the put about $0.73, together $18.48 per share against the $1.976 you collected, a loss of
-      $1,651 per contract. The crash cell, spot down 20% and volatility up 20 points, loses $1,347.
-    </p>
+    <strong>Step 2, the worst square.</strong> Re-price the strangle in every cell. The worst is spot up 20% with volatility up 30 points, one day later. Buying back the call costs about $17.75 and the put about $0.73, or $18.48 per share. You collected $1.976, so you lose $1,651 per contract. (Spot down 20% with volatility up 20 points loses $1,347.) Divide the budget by the worst loss and round down:
+  </p>
     <div class="tl-math">\[ n^* = \Big\lfloor \frac{2{,}000}{1{,}651} \Big\rfloor = \lfloor 1.21 \rfloor = 1 \]</div>
-    <div class="tl-eq-break">
-      <div class="tl-eq-chip c1"><code>B = 2,000</code><span>2% of the $100,000 account</span></div>
-      <div class="tl-eq-chip c2"><code>ℓ* = 1,651</code><span>worst grid cell per strangle</span></div>
-      <div class="tl-eq-chip c3"><code>n* = 1</code><span>one strangle fits the budget</span></div>
-    </div>
+    
     <p>
-      <strong>Step 3, repeat for the other structures.</strong> For the spread and the condor the worst case is the cap, because a
-      long option can never lose more than it cost. Compare sizing by the budget with sizing by half the account as margin:
-    </p>
+    <strong>Step 3, the other structures.</strong> For the spread and the condor the worst case is the cap. The table compares sizing by the 2% budget with sizing by half the account as margin:
+  </p>
     <div class="sp-wrap"><table class="sp-table">
       <tr><th>Structure</th><th>Credit</th><th>Worst case per contract</th><th>Contracts at 2% budget</th><th>Premium per cycle</th><th>Contracts at 50% margin</th><th>Worst-case loss at 50% margin</th></tr>
       <tr><td>Short put 95</td><td>$85</td><td>$1,514</td><td><b>1</b></td><td>$85</td><td>31</td><td>$46,942 (46.9%)</td></tr>
@@ -377,11 +340,8 @@
       <tr><td>Iron condor 90/95/105/110</td><td>$147</td><td>$353</td><td><b>5</b></td><td>$736</td><td>141</td><td>$49,742 (49.7%)</td></tr>
     </table></div>
     <p style="margin-bottom:0">
-      Two lessons sit in that table. First, at the same budget the condor collects $736 of premium against the strangle's
-      $198, because the long wings cap the loss and let you hold more contracts. Second, the margin column is a trap in both
-      directions: it is far too many strangles, and for the defined-risk structures it hands you a loss of about half the
-      account, because the cap per contract is small but the number of contracts is huge.
-    </p>
+    Two lessons. For the same budget, the condor collects $736 against the strangle's $198, because its cap lets you hold more contracts. And sizing by margin is a trap either way. It buys far too many strangles. For the capped structures it risks about half the account, because each loss is small but there are so many contracts.
+  </p>
   </div>
 
   <div class="tl-box example">
@@ -389,10 +349,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>Size a short-premium position two ways, live</h3>
     <p>
-      Starts on the worked example: a $100,000 account, a short strangle, half the account used as margin, a 2% worst-case
-      budget. Change any field and the contracts, the premium and the worst-case loss under each sizing method recalculate.
-      Margin basis "portfolio-style" shocks spot from −8% to +6% with volatility unchanged, and asks for the worst loss.
-    </p>
+    Starts on the worked example: a $100,000 account, a short strangle, half the account as margin, a 2% worst-case budget. Change any field to compare the two ways of sizing. "Portfolio-style" margin moves spot from −8% to +6% with volatility unchanged, and asks for the worst loss.
+  </p>
     <div class="tl-predict" data-answer="47.9" data-tol="2" data-unit="%">
       <div class="tl-predict-q"><strong>Predict first.</strong> With the default inputs, the margin-sized book holds as many strangles as half the account allows as margin. If the worst square on the grid then happens, what percentage of the account is lost? Lock in a guess, then read the "sized by margin" line below.</div>
       <div class="tl-predict-reveal"><p><strong>About 47.9%.</strong> Margin is $1,698 per strangle, so half the account buys $50,000 / $1,698 = 29 contracts. Each loses $1,651 in the worst square, so 29 × $1,651 = $47,866. Now switch the margin basis to portfolio-style and watch the contract count and the loss explode, then switch the position to the iron condor and see that a capped loss per contract still adds up to about half the account when you size by margin.</p></div>
@@ -436,7 +394,9 @@
     <div class="tl-readout">
       <strong>Sized by worst case:</strong> <b id="sz-nw">1</b> contracts, premium per cycle <b id="sz-incw">$198</b>. The worst square loses <b id="sz-lossw">$1,651</b>, which is <b id="sz-losswp">1.7%</b> of equity.
     </div>
-    <div class="tl-hint">The second sizing is smaller and earns less. That is the point: the premium you give up is the price of being able to take the worst square and still trade next month.</div>
+    <div class="tl-hint">
+    The second sizing earns less. That is the price of surviving the worst square and still trading next month.
+  </div>
   </div>
 
   <div class="tl-fade">
@@ -459,14 +419,11 @@
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>Beyond the grid: four other ways a short position hurts you</h2>
   <p>
-    The ladder deals with spot and volatility. Short-premium books are also hurt by time, by the rules of exercise, by
-    gaps and by each other. Each of the four below has a number you can compute.
+    The grid covers price and volatility. Four other things can hurt a seller: time, early exercise, gaps, and positions that all lose together.
   </p>
 
   <p>
-    <strong>1. Gamma gets bigger as expiry nears.</strong> The seller's income, theta, grows near expiry, which is why
-    short-dated selling looks so good. Gamma grows faster. For one at-the-money short straddle at the lesson's volatility
-    of 20%, per contract:
+    <strong>1. Gamma grows near expiry.</strong> Theta, the seller's daily income, also grows, which makes short-dated selling look attractive. But the loss from a move grows too. Here is one at-the-money short straddle at 20% volatility, per contract:
   </p>
   <div class="sp-wrap"><table class="sp-table">
     <tr><th>Days to expiry</th><th>Gamma per share</th><th>Theta earned per day</th><th>Loss from a 1% move</th><th>Loss from a 2% move</th></tr>
@@ -475,56 +432,29 @@
     <tr><td>1</td><td>0.3811</td><td>+$41.76</td><td>$38.11</td><td>$152.42</td></tr>
   </table></div>
   <p>
-    Gamma scales with \(1/(\sigma\sqrt{\tau})\), so from 45 days to one day it rises by \(\sqrt{45} \approx 6.7\) times. The
-    loss from a move grows with the square of the move, so a 2% move costs four times a 1% move. Day to day, theta pays for
-    a move of only about \(\sigma/\sqrt{365} \approx 1.05\%\). Anything bigger than that loses, and the last day is where
-    a large move does the most damage.
+    Gamma scales with \(1/(\sigma\sqrt{\tau})\), so from 45 days to one day it rises by \(\sqrt{45} \approx 6.7\) times. The loss grows with the square of the move, so a 2% move costs four times as much as a 1% move. Each day's theta pays for a move of only about \(\sigma/\sqrt{365} \approx 1.05\%\). Anything bigger loses, and a big move hurts most on the last day.
   </p>
 
   <p>
-    <strong>2. Early assignment.</strong> A listed US equity or ETF option is American: the buyer can exercise at any time,
-    and you, the seller, are assigned at random. Two cases are worth knowing. A call on a stock that is about to pay a
-    dividend, deep in the money with almost no time value left, is often exercised the day before the stock goes
-    ex-dividend, because the holder then gets the dividend. With the stock at 100, a 90 call and 10 days to expiry, Black-Scholes
-    gives a value of $10.08 against intrinsic value of $10.00, so only $0.08 of time value remains. A $1.00 dividend is
-    far bigger than that, so exercising is rational. (Merton showed in 1973 that without a dividend an American call is never worth
-    exercising early.) A deep in-the-money put is the other case: with the stock at 100, a 120 put and 30 days, the European value is
-    $19.72, below the $20.00 you would get by exercising now, because exercising earns the interest on the strike. When
-    the option is worth less than exercise value, early exercise is optimal.
+    <strong>2. Early assignment.</strong> US equity and ETF options are American, so the buyer can exercise at any time and you may be assigned. Two cases matter. <strong>A deep in-the-money call just before a dividend.</strong> With the stock at 100, a 90 call with 10 days left is worth $10.08 by Black-Scholes. Exercising gives $10.00, so only $0.08 of time value is lost, while a $1.00 dividend is gained. Exercising makes sense. (Merton showed in 1973 that without a dividend an American call is never worth exercising early.) <strong>A deep in-the-money put.</strong> With the stock at 100, a 120 put with 30 days left is worth $19.72 as a European option, less than the $20.00 from exercising now, because exercising earns interest on the strike.
   </p>
   <p>
-    Assignment has side effects. You learn of it the next morning. A short put becomes long stock, a short call becomes short
-    stock, and your margin and risk change overnight. In a spread, only the short leg is assigned, so for a moment you hold a naked stock
-    position with a long option you now have to exercise yourself. <em>Pin risk</em> is the expiry version: if the underlying finishes right on
-    your strike you do not know whether you will be assigned, and a weekend can move the price before you find out. Index
-    options such as the S&amp;P 500 (SPX) are European and cash-settled, so early assignment does not arise. Their risks are
-    the expiry settlement price and gaps.
+    You learn of assignment the next morning. A short put becomes long stock, a short call becomes short stock, and your risk and margin change overnight. In a spread only the short option is assigned, so you briefly hold stock against your long option. <em>Pin risk</em> is the expiry version: if the price finishes right on your strike, you do not know whether you will be assigned until later. Index options such as the S&amp;P 500 (SPX) are European and settle in cash, so early assignment does not arise.
   </p>
 
   <p>
-    <strong>3. Gap risk.</strong> A stop-loss and a delta hedge both assume you can trade on the way down. A gap removes the
-    way down. Prices jump on overnight news, on earnings, over weekends and on central bank decisions, and an option
-    seller's loss is worst when the gap is large and volatility jumps with it. A stop is an instruction to sell once a level
-    trades, and after a gap the fill is wherever the market next trades, which can be far below the stop. A delta hedge has the
-    same problem: you hedge at the new price, not the old one. The clearest FX case is the Swiss franc in January 2015, the
-    subject of Section 04.
+    <strong>3. Gap risk.</strong> Stop-losses and delta hedges assume you can trade on the way down. A gap skips the way down. Prices can jump on overnight news, earnings, weekends and central bank decisions. After a gap your stop is filled wherever the market next trades, which may be far below your level. A delta hedge has the same problem. Section 04 shows the clearest FX case, the Swiss franc in January 2015.
   </p>
 
   <p>
-    <strong>4. Correlation: the effective number of bets.</strong> Ten short strangles on ten different underlyings look
-    diversified. They are, on a calm day. In a crash the underlyings fall together and volatility jumps together, so the
-    book behaves like fewer positions. For \(N\) equal positions with average correlation \(\rho\), the number of independent
-    bets giving the same variance is:
+    <strong>4. Positions that lose together.</strong> Ten strangles on ten different assets look diversified, and on a calm day they are. In a crash the assets fall together and volatility jumps in all of them. For \(N\) equal positions with average correlation \(\rho\), this formula gives the number of truly independent bets with the same variance:
   </p>
   <div class="tl-math">\[ N_{\text{eff}} = \frac{N}{1 + (N-1)\,\rho} \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>N</code><span>number of equal-sized positions</span></div>
-    <div class="tl-eq-chip c2"><code>ρ</code><span>average correlation between them</span></div>
-    <div class="tl-eq-chip c3"><code>N_eff</code><span>how many truly independent bets the book is worth</span></div>
-  </div>
 
   <div class="tl-chart interactive">
-    <div class="tl-chart-label">Ten positions, but how many independent bets? Effective number of bets against the number of positions</div>
+    <div class="tl-chart-label">
+    Ten positions, but how many independent bets?
+  </div>
     <svg viewBox="0 0 480 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Line chart of the effective number of independent bets against the number of positions from 1 to 30, for correlation 0.25, correlation 0.8 and a correlation you choose. A dashed line shows full independence up to 10 bets. At correlation 0.8 the curve flattens near 1.2 however many positions you add.">
       <line x1="52" y1="16" x2="52" y2="220" style="stroke:var(--border)"/>
       <line x1="52" y1="220" x2="470" y2="220" style="stroke:var(--border)"/>
@@ -541,16 +471,20 @@
       <text x="466" y="139.8" fill="var(--blue)" font-size="12" font-family="'DM Mono',monospace" text-anchor="end">ρ 0.25</text>
       <text x="466" y="188.7" fill="var(--red)" font-size="12" font-family="'DM Mono',monospace" text-anchor="end">ρ 0.80</text>
     </svg>
-    <div class="sp-key">Vertical axis: effective independent bets. Dashed: fully independent positions (one bet each).</div>
+    <div class="sp-key">
+    Vertical axis: effective independent bets, \(N_{\text{eff}}\). Dashed: fully independent positions (one bet each).
+  </div>
     <div class="tl-controls"><div class="tl-control"><div class="tl-control-head"><span>Your correlation ρ</span><span class="tl-live" id="nf-rho-val">ρ = 0.50</span></div>
       <input type="range" id="nf-rho" min="0" max="0.95" step="0.05" value="0.5"></div></div>
     <div class="tl-readout">
       With 10 positions: <b id="nf-calm">3.08</b> independent bets at ρ = 0.25 (calm) &middot; <b id="nf-stress">1.22</b> at ρ = 0.80 (stress) &middot; <b id="nf-you">1.82</b> at your ρ (amber)
     </div>
-    <div class="tl-hint">Correlations of 0.25 and 0.80 are illustrative round numbers, not estimates for any market. The shape is the lesson: past a handful of positions, adding more adds almost nothing once correlation is high.</div>
+    <div class="tl-hint">
+    The correlations 0.25 and 0.80 are round numbers for illustration, not estimates. Once correlation is high, adding more positions adds almost nothing.
+  </div>
     <div class="tl-chart-caption">
-      The risk that matters for a short-premium book is the joint loss on the worst day. With correlation near 1 that is simply the sum of the single-position losses.
-    </div>
+    What matters is the whole book's loss on the worst day. With correlation near 1, that is simply all the single losses added up.
+  </div>
   </div>
   <script>
   (function(){
@@ -584,22 +518,18 @@
     <div class="tl-box-label">Real-world trading scenario (illustrative)</div>
     <h3>Ten short puts on ten stocks, "diversified" by sector</h3>
     <p>
-      A trader sells one 95-strike put, 45 days out, on each of ten stocks from different sectors, each priced like the lesson's
-      index. Each put collects $85, so the book earns about $846 per cycle. Each put on its own has a worst square of $1,514,
-      which looks small against a $100,000 account. The book's risk report, built from average correlations of 0.25,
-      reads like three independent bets.
-    </p>
+    A trader sells one 95 put, 45 days out, on each of ten stocks from different sectors, each priced like our index. Each put collects $85, so the book earns about $846 per cycle. Each has a worst square of $1,514, which looks small against $100,000. With average correlation of 0.25, the risk report reads like three independent bets.
+  </p>
     <p style="margin-bottom:0">
-      Then a market-wide shock arrives. The ten stocks fall together and volatility rises in all of them at once. The
-      losses do not diversify, they add: ten puts × $1,514 = $15,143, which is about 17.9 cycles of premium in one night. The trader sized each
-      leg by itself, and the book was sized by nobody. The fix is to run the ladder on the whole book, with all underlyings moved together, and
-      size the book to that one number.
-    </p>
+    Then the whole market falls and volatility jumps in every stock at once. The losses add up: ten puts × $1,514 = $15,143, about 17.9 cycles of premium in one night. The trader had sized each position but not the book. The fix is to run the grid on the whole book, with everything moved together, and size to that number.
+  </p>
   </div>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>If you put your eggs in ten baskets and the ten baskets are all on the same wobbly table, one shake of the table breaks the lot. Ten baskets only help if they sit on ten different tables.</p>
+    <p>
+    Put your eggs in ten baskets, but stand all ten on the same wobbly table, and one shake breaks the lot. Ten baskets help only if they sit on ten different tables.
+  </p>
   </div>
 
   <!-- WB:short_premium_risk_and_sizing:START -->
@@ -611,36 +541,21 @@
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>It actually happened: the Swiss franc gap, 15 January 2015</h2>
   <p>
-    The cleanest FX picture of a gap meeting a short position is the day the Swiss National Bank (SNB) stopped defending
-    its exchange-rate floor. It was not an options event in the first place. It was a leveraged-position event, and
-    that is why it is useful: the same gap lands on any short option, and the sizing question is identical.
+    The clearest FX picture is the day the Swiss National Bank (SNB) stopped defending its exchange-rate floor. The headline losses came from leveraged currency positions, not options. But the same gap hits a short option, and the sizing question is the same.
   </p>
 
   <div class="tl-story" id="story-1">
     <div class="tl-story-label">It actually happened</div>
     <h3>A promise that capped nothing</h3>
     <p>
-      In September 2011 the SNB set a minimum of CHF 1.20 per euro as an emergency measure, and defended it by buying
-      foreign currency in whatever size was needed. For more than three years EUR/CHF could barely trade below 1.20. For
-      anyone selling EUR/CHF downside, a put struck below the floor looked like premium on a move the central bank had
-      promised to prevent, and a leveraged long EUR/CHF position looked like a trade with a floor under it. Both were short a
-      policy decision, and no model with a floor in it priced that.
-    </p>
+    In September 2011 the SNB set a minimum of CHF 1.20 per euro and defended it by buying foreign currency in whatever size was needed. For more than three years EUR/CHF could barely trade below 1.20. Selling a put below the floor looked like easy premium. A leveraged long EUR/CHF position looked safe. Both depended on a policy decision that could change.
+  </p>
     <p>
-      On 15 January 2015 the SNB discontinued the minimum rate "with immediate effect", stopped the foreign-currency purchases
-      that enforced it, and cut the rate on sight deposits to &minus;0.75% (effective 22 January). It held a press
-      conference at short notice. The franc surged: at one point on the day it was up about 30% against the euro, and
-      later EUR/CHF was down about 13% to 14%, near 1.04 (the Federal Reserve's New York noon rate was about 1.04; on 16 January it was about 0.98). Wire reports called the extreme move "about 30%" for the franc; measured as the fall in EUR/CHF from 1.20 to a low near 0.85 it is about 29%. In the first minutes liquidity vanished, so stop-losses
-      and other resting orders were often filled far from their levels.
-    </p>
+    On 15 January 2015 the SNB ended the minimum rate "with immediate effect", stopped the currency purchases, and cut the rate on sight deposits to &minus;0.75% (effective 22 January). At one point that day the franc was up about 30% against the euro, on wire reports. (Measured as the fall in EUR/CHF from 1.20 to a low near 0.85, it is about 29%.) Later EUR/CHF was down about 13% to 14%, near 1.04. With almost no one to trade with at first, stop-losses were often filled far from their levels.
+  </p>
     <p style="margin-bottom:0">
-      The damage was done by leverage on a gap. Alpari UK, a London retail broker, entered insolvency after client losses
-      that exceeded their account equity were passed to the firm. Global Brokers NZ said it could not resume business. FXCM,
-      a large US retail broker, said on 15 January that client losses had created negative balances owed to it of about $225 million and that it might be in breach of
-      regulatory capital requirements, and on 16 January it announced a $300 million
-      financing from Leucadia National. The clients had been sized by margin. The market closed the gap in
-      minutes and the margin did not.
-    </p>
+    Leverage did the damage. At Alpari UK, a London retail broker, clients lost more than they had in their accounts, the losses passed to the firm, and it entered insolvency. Global Brokers NZ could not resume business. FXCM, a large US retail broker, said clients owed it about $225 million, and on 16 January it announced a $300 million financing from Leucadia National. The clients had been sized by margin.
+  </p>
   </div>
 
   <div class="tl-box example">
@@ -648,25 +563,16 @@
     <div class="tl-box-label">Worked example (illustrative premium, approximate levels)</div>
     <h3>A short EUR/CHF put through the gap</h3>
     <p>
-      Spot 1.20. You sell a one-month put struck at 1.15 on EUR 1,000,000 and collect an illustrative CHF 1,000 (0.0010 per euro).
-      That is a put 4% below a floor that the central bank said it would defend. At expiry the payout you owe is
-      \(N\,(K - S_T)^+\), where \(N\) is the notional:
-    </p>
+    Spot is 1.20. You sell a one-month put struck at 1.15 on EUR 1,000,000 and collect an illustrative CHF 1,000. The strike is 4% below a floor the central bank said it would defend. At expiry you owe \(N\,(K - S_T)^+\): the amount \(N\) times however far the final price \(S_T\) is below the strike \(K\). At 1.04, where the rate stood later that day, and at the extreme of 0.85:
+  </p>
     <div class="tl-math">\[ \text{loss} = 1{,}000{,}000 \times (1.15 - 1.04) = \text{CHF } 110{,}000 \qquad\text{and}\qquad 1{,}000{,}000 \times (1.15 - 0.85) = \text{CHF } 300{,}000 \]</div>
-    <div class="tl-eq-break">
-      <div class="tl-eq-chip c1"><code>1.04</code><span>roughly where EUR/CHF stood later on the day (about 13% to 14% down)</span></div>
-      <div class="tl-eq-chip c2"><code>0.85</code><span>roughly the extreme, about 30% down on a few screens</span></div>
-      <div class="tl-eq-chip c3"><code>110×, 300×</code><span>the payout as a multiple of the CHF 1,000 premium</span></div>
-    </div>
+    
     <p>
-      On a CHF 500,000 account that sold two of these (EUR 2,000,000 notional), the payout at 1.04 is CHF 220,000, which is 44% of
-      the account. At 0.85 it is CHF 600,000, more than the account. The level later in the day, a fall of 13% to 14%, sits between
-      the ladder's &minus;10% and &minus;20% columns. The extreme is beyond the grid, which is the reason to make the grid reach
-      farther than anything in your sample, and to size the book on the extreme cell.
-    </p>
+    Those are 110 and 300 times the premium. Now take a CHF 500,000 account that sold two of these. At 1.04 it owes CHF 220,000, or 44% of the account. At 0.85 it owes CHF 600,000, more than the account. The 0.85 extreme is beyond our grid's &minus;20% column. So make your grid reach further than anything in your own data, and size to its worst cell.
+  </p>
     <p style="margin-bottom:0">
-      Nobody picks the day. Everybody picks the notional in the trade when it arrives.
-    </p>
+    You cannot pick the day. You can pick the size.
+  </p>
   </div>
 
   <div class="tl-chain">
@@ -681,7 +587,7 @@
     <div class="tl-chain-link end"><b>Outcome</b>Alpari UK insolvent; FXCM rescued with $300m</div>
   </div>
   <p>
-    The starred link is this lesson's rule. Everything after it is the worst square arriving.
+    ★ marks this lesson's rule. Everything after it is the worst square arriving.
   </p>
 
   <div class="tl-box pitfall">
@@ -689,44 +595,32 @@
     <div class="tl-box-label">Where the textbook version breaks</div>
     <h3>The model assumed a path, and a promise is not a payoff cap</h3>
     <p style="margin-bottom:0">
-      A scenario grid assumes you can trade at model prices once the shock arrives, and Black-Scholes assumes the price moves
-      continuously. A gap is a jump, and a policy floor is an exposure to a decision, not a boundary on the payoff. The
-      real loss, with no bids and a stop filled at the next price, is larger than the grid says. That is why the budget in
-      \(n^* = \lfloor B/\ell^* \rfloor\) should be small, why the grid should reach farther than your sample, and why any
-      position that depends on a "can't happen" needs the can't-happen row in the grid.
-    </p>
-  </div>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Imagine a river that everyone believed a wall would hold at one level, so they built houses just below the wall and sold flood insurance for almost nothing. One morning the wall's owner said it was gone, and the river dropped to the new level in minutes. The people who had borrowed the most to build the houses lost them, and a few of the insurance shops closed.</p>
+    The grid assumes you can trade at model prices after a shock, and Black-Scholes assumes prices move smoothly. A gap breaks both, so the real loss is larger than the grid says. And a policy floor is somebody's decision, not a cap on your loss. So keep the budget in \(n^* = \lfloor B/\ell^* \rfloor\) small, and put the "can't happen" scenario in the grid.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 05</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-    Professional option sellers run the same loop at larger scale. A risk system re-prices the whole book on a grid of
-    spot and volatility shocks, including combinations that look unlikely, and flags the worst cell. The size of the
-    book is set by that cell against a loss limit, not by margin. Greeks sit alongside, as limits that act as early
-    warnings, because they are cheap to compute and easy to watch intraday. A typical limit sheet has four lines:
+    Professional option sellers do the same at a larger scale. A risk system re-prices the whole book on a grid of price and volatility shocks and flags the worst cell. That cell, not margin, sets the size. Greeks are watched during the day as early warnings. A typical limit sheet has four lines:
   </p>
   <ul>
-    <li><strong>Scenario loss</strong>: the worst grid cell must be no more than the budget. This is the binding limit.</li>
-    <li><strong>Vega</strong>: a floor on dollars per volatility point, set so that a shock of 20 points costs no more than the budget. For a $2,000 budget that is $100 per point.</li>
+    <li>
+    <strong>Scenario loss</strong>: the worst cell must stay within the budget. This is the limit that decides the size.
+  </li>
+    <li>
+    <strong>Vega</strong>: a jump of 20 volatility points must cost no more than the budget. For a $2,000 budget that is $100 per point.
+  </li>
     <li><strong>Gamma</strong>: a cap on the loss from a move of a stated size, such as 5%.</li>
-    <li><strong>Concentration</strong>: a cap per underlying, per expiry and per event, so that one gap cannot take more than its share.</li>
+    <li>
+    <strong>Concentration</strong>: a cap for each underlying, expiry and event, so one gap cannot take too much.
+  </li>
   </ul>
   <p>
-    On this lesson's strangle, a vega floor of $100 per point alone would allow 4 contracts ($2,000 / ($21.67 × 20) = 4.61).
-    The full scenario grid allows 1. The Greek limit is useful, but it is about four times too generous.
-    Sellers who rely on Greeks alone are using the weaker of two measures.
+    For our strangle, the vega limit alone would allow 4 contracts ($2,000 / ($21.67 × 20) = 4.61). The full grid allows 1. Relying on the Greek alone is about four times too generous.
   </p>
   <p>
-    Risk reports are also only as honest as the people who write them. In a 2022 case about an options fund called
-    Structured Alpha, the SEC alleged that a modelled crash loss of about 42% in a risk report had been altered to about 4%, and said
-    investors lost over $5 billion when volatility spiked in March 2020. Allianz Global Investors U.S. agreed in May 2022 to plead
-    guilty to one count of securities fraud. Those are allegations and a plea about one case. The general lesson stands:
-    the scenario grid has to be written by the person who bears the loss, and it has to be allowed to show a bad number.
+    A risk report is only as honest as the people who write it. In a 2022 case about an options fund called Structured Alpha, the SEC alleged that a modelled crash loss of about 42% had been altered to about 4% in a risk report. It said investors lost over $5 billion when volatility spiked in March 2020. Allianz Global Investors U.S. agreed in May 2022 to plead guilty to one count of securities fraud. This is one case, but the grid must be allowed to show a bad number.
   </p>
 
   <div class="tl-box pitfall">
@@ -734,15 +628,8 @@
     <div class="tl-box-label">Product mechanics</div>
     <h3>Short-volatility funds and notes: a floor at zero, and a trapdoor</h3>
     <p>
-      Inverse-volatility exchange-traded products such as XIV and SVXY aim to return the opposite (&minus;1&times;) of the
-      daily return of an index of short-dated VIX futures. An exact &minus;1&times; daily product cannot lose more than 100%, but it
-      can be terminated well before: Credit Suisse's terms for XIV let it redeem the notes early if the intraday indicative value
-      fell to 20% or less of the previous day's closing value (a fall of 80% or more), and that happened on 5 February 2018, when the note lost about 96% of its value and was paid out at about
-      $6. The issuer said it hedged by trading VIX futures, and an academic study of XIV and SVXY argues that the rebalancing of these
-      products in futures fed a feedback loop that pushed futures higher. The lesson for sizing is the same as for options: the
-      loss is the allocation times the move, and a holder who was right a week later was already out. (The VIX figures for that
-      episode are in the variance risk premium lesson later in this series.)
-    </p>
+    Products such as XIV and SVXY aimed to return the opposite (&minus;1&times;) of the daily return of short-dated VIX futures. An exact &minus;1&times; daily product cannot lose more than 100%, but it can be shut down first. Credit Suisse could redeem XIV early if its value during the day fell to 20% or less of the previous close. That happened on 5 February 2018. The note lost about 96% of its value and was paid out at about $6. An academic study argues that these products' own trading in futures fed the spike. Your loss is the size of your holding times the move, and a holder who was right a week later was already out.
+  </p>
     <div class="sp-wrap"><table class="sp-table">
       <tr><th>Share of the account held in the note</th><th>Loss on a 96.1% day</th></tr>
       <tr><td>10%</td><td>9.6% of the account</td></tr>
@@ -751,8 +638,8 @@
       <tr><td>100%</td><td>96.1% of the account</td></tr>
     </table></div>
     <p style="margin-bottom:0">
-      The 96.1% is \(4.2217 / 108.3681 - 1\), from the note's closing indicative values as quoted in the issuer's announcement and in court filings.
-    </p>
+    The 96.1% comes from \(4.2217 / 108.3681 - 1\), the note's closing indicative values in the issuer's announcement and court filings.
+  </p>
   </div>
 
   <div class="tl-box pitfall">
@@ -760,32 +647,23 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where short-premium sizing quietly goes wrong</h3>
     <p>
-      <strong>Sizing by margin or buying power.</strong> The broker's number answers "what do I need to hold", not "what can I
-      lose". Using half the account as margin, the strangle book loses about 47.9% in the worst square. The rule can also change after
-      the shock.
-    </p>
+    <strong>Sizing by margin.</strong> The broker's number answers "what must I post?", not "what can I lose?" With half the account as margin, the strangle book loses about 47.9% in the worst square.
+  </p>
     <p>
-      <strong>Treating defined risk as small risk.</strong> A condor cannot lose more than its cap, but 141 condors at 50% margin
-      can lose about half the account. Defined risk limits the loss per contract. Only your contract count limits the total.
-    </p>
+    <strong>Treating defined risk as small risk.</strong> A condor cannot lose more than its cap, but 141 condors can lose about half the account. Only your contract count limits the total.
+  </p>
     <p>
-      <strong>Testing only spot, not volatility.</strong> A grid with spot moves alone misses the largest part of the
-      short-vol loss. The ladder's rows are as important as its columns.
-    </p>
+    <strong>Testing price moves but not volatility.</strong> You then miss a large part of the loss. The grid's rows matter as much as its columns.
+  </p>
     <p>
-      <strong>Sizing from calm-sample volatility.</strong> This is the same error as the Kelly lesson's LTCM example. A
-      quiet year says almost nothing about the width of the tail.
-    </p>
+    <strong>Sizing from a calm period.</strong> This is the LTCM mistake from the Kelly lesson. A quiet year says almost nothing about how bad a bad day can be.
+  </p>
     <p>
-      <strong>Rolling a loser for a credit.</strong> Closing a losing short option and opening a later one for a net credit makes
-      the account feel better and the risk larger. The loss has not gone anywhere, and a bigger position is now tied to the same
-      view. Judge the new position as a fresh trade against the budget.
-    </p>
+    <strong>Rolling a loser for a credit.</strong> Closing a losing option and opening a later one feels better, but the loss has not gone away and the position is often bigger. Judge the new position as a fresh trade against the budget.
+  </p>
     <p>
-      <strong>Mistaking the carry for an edge.</strong> A high win rate and a smooth curve can come from collecting insurance
-      premium at a fair price, with the cost arriving later. Whether sellers are paid more than the risk costs is the
-      question of the variance risk premium, taken up later in this series. Until you have an answer, size as if the premium may only just pay for the tail.
-    </p>
+    <strong>Mistaking the income for an edge.</strong> A high win rate can come from collecting a fair insurance premium, with the cost still to come. Whether sellers are paid more than the risk costs is the question of the variance risk premium lesson, later in this series. Until you have an answer, size as if the premium only just pays for the bad days.
+  </p>
   </div>
 
   <div class="tl-drill" data-date="2015-01-14">
@@ -804,13 +682,27 @@
   <div class="tl-section-mark"><span>Section 06</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Know the worst square before you trade.</strong> Re-price the position on a grid of spot and volatility shocks and read off the worst cell. The strangle's worst cell is about 8.4× its credit.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Size from the worst case, not from margin.</strong> Contracts = risk budget ÷ worst-case loss per contract, rounded down. At 2% of $100,000 that is one strangle or five iron condors.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Defined risk lets you hold more contracts for the same worst case.</strong> The condor collected $736 per cycle against the strangle's $198 at the same budget.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Put the limit on full scenario loss, and keep Greeks as warning lights.</strong> The Greek estimate was off by about half for a 20% move.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Mind the days around expiry, assignment and gaps.</strong> Gamma rises about 6.7 times between 45 days and one day, early assignment arrives overnight, and gaps skip every stop.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Diversification fades in a crash.</strong> Ten positions at correlation 0.8 are worth about 1.2 independent bets. Run the ladder on the whole book, with everything moved together.</span></div>
-    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>A high win rate, or a promise, is not safety.</strong> On 15 January 2015 the franc was up about 30% against the euro at one point after a floor that had held for over three years was dropped. Stops skipped and brokers failed. Sellers collect for a long time and pay in one night.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Know the worst square before you trade.</strong> Re-price the position across price and volatility shocks. The strangle's worst cell is about 8.4× its credit.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Size from the worst case, not from margin.</strong> Contracts = risk budget ÷ worst-case loss per contract, rounded down.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Defined risk lets you hold more contracts for the same worst case.</strong> At the same budget the condor collected $736 per cycle, the strangle $198.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Set limits on the full scenario loss.</strong> The Greek estimate was off by about half for a 20% move, so use Greeks as warning lights.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Watch expiry, assignment and gaps.</strong> Gamma rises about 6.7 times between 45 days and one day, assignment arrives overnight, and gaps skip stops.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Diversification fades in a crash.</strong> Ten positions at correlation 0.8 are worth about 1.2 independent bets. Test the whole book, with everything moved together.</span>
+  </div>
+    <div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>A high win rate, or a promise, is not safety.</strong> A floor that had held for over three years was dropped on 15 January 2015. Stops were skipped and brokers failed.</span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 07</span></div>
@@ -818,66 +710,73 @@
   <details class="tl-quiz">
     <summary>Q1. A short strangle collects $198 per contract and loses $1,651 in its worst square. What win rate does it need just to break even if every loss were that large, and why does the answer matter?</summary>
     <div class="tl-answer">
-      \(p_{BE} = L/(L+c) = 1{,}651/(1{,}651 + 198) \approx 89.3\%\). If every losing cycle lost the worst-square amount,
-      the seller would need to win nearly nine cycles in ten to break even. Most losing cycles are smaller, so the real threshold is
-      lower, but the example shows why a 90% win rate by itself says very little about whether a short-premium strategy makes money.
-      The payoff shape, not the win rate, decides it.
-    </div>
+    \(p_{BE} = L/(L+c) = 1{,}651/(1{,}651 + 198) \approx 89.3\%\), or nearly nine wins in ten. Most losses are smaller, so the real figure is lower. But it shows that a 90% win rate alone does not tell you whether the strategy makes money. You also need the size of the losses.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. Your broker requires $1,698 of margin per strangle and you have $100,000. Why is "use half the account as margin" a poor sizing rule?</summary>
     <div class="tl-answer">
-      Half the account buys 29 strangles. In the worst grid square each loses $1,651, so the book loses about $47,866, nearly half the account.
-      Margin is a collateral rule set by the broker. It answers "how much must I post today?", not "how much can I lose?", and it can be raised after a shock.
-      Under a portfolio-style margin that shocks spot by only −8% to +6% with volatility fixed, the requirement is about $226, which would allow 220 strangles and a loss several times the account.
-      Sizing from the worst case, a 2% budget gives one strangle.
-    </div>
+    Half the account buys 29 strangles. In the worst square each loses $1,651, so the book loses about $47,866, nearly half the account. Margin says how much you must post today, not how much you can lose, and it can be raised after a shock. Portfolio-style margin needs only about $226 each, which would allow 220 strangles and a loss several times the account. A 2% worst-case budget gives one.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. An iron condor has a maximum loss of $353 per contract. Does that make a book of 141 condors safe?</summary>
     <div class="tl-answer">
-      No. Defined risk caps the loss per contract, not the number of contracts. 141 condors × $353 is about $49,742, close to half the account if all of them
-      finish beyond the long strikes. The right sizing divides the risk budget by the cap: 2% of $100,000 is $2,000, so \(\lfloor 2{,}000/353 \rfloor = 5\) condors.
-    </div>
+    No. The cap is per contract. 141 condors × $353 is about $49,742, close to half the account if all of them finish beyond the long strikes. Divide the budget by the cap instead: \(\lfloor 2{,}000/353 \rfloor = 5\) condors.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. For a 20% fall with volatility up 20 points, the Greek estimate for the strangle is about $2,056 and a full re-pricing gives $1,347. Which do you use for a limit, and why?</summary>
     <div class="tl-answer">
-      Use the full re-pricing. The Greeks are a local Taylor expansion around today's price. Gamma and vega change as the option moves in or out of the money,
-      so for large moves the expansion can be wrong by half, as here, or can be wrong in the other direction in other books. A full re-pricing at each grid cell is the better limit measure.
-      Greeks are still a good, cheap early warning during the day.
-    </div>
+    The full re-pricing. Greeks are estimates around today's price, and gamma and vega change as the option moves. For a big move the estimate can be wrong by half, as here, and in other books it can be wrong the other way. Greeks are still a cheap early warning during the day.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. You are short a deep in-the-money call on a stock that goes ex-dividend tomorrow. When is early assignment likely?</summary>
     <div class="tl-answer">
-      When the dividend is larger than the time value left in the call. With the stock at 100, a 90 call and 10 days left, the call has about $0.08 of time value,
-      and a $1.00 dividend is far larger, so a holder gains by exercising the day before ex-dividend and capturing the dividend. Without a dividend, early exercise of an American call is never optimal (Merton, 1973).
-      Index options such as SPX are European, so this does not apply to them.
-    </div>
+    When the dividend is larger than the time value left in the call. In the lesson's example, a 90 call with the stock at 100 and 10 days left has about $0.08 of time value. A $1.00 dividend is far larger, so the holder gains by exercising the day before the ex-dividend date. Without a dividend, early exercise of an American call is never optimal (Merton, 1973).
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q6. EUR/CHF is at 1.20 and the central bank has promised to defend that floor. You sell a put struck at 1.15 on EUR 1,000,000 for CHF 1,000. After the floor is dropped EUR/CHF is at 1.04. What do you owe, and what does that say about the floor?</summary>
     <div class="tl-answer">
-      You owe 1,000,000 × (1.15 − 1.04) = CHF 110,000, which is 110 times the premium. At the extreme near 0.85 it would be CHF 300,000. A policy floor
-      is an exposure to a decision, not a cap on the payoff, so the put was short that decision. Size the position on the can't-happen scenario: put a gap of 15% to 30% into the
-      grid, assume stops do not fill near their level, and divide the loss budget by that loss.
-    </div>
+    You owe 1,000,000 × (1.15 − 1.04) = CHF 110,000, or 110 times the premium. At the extreme near 0.85 it would be CHF 300,000. The floor was a decision, not a cap on your loss. So put a gap of 15% to 30% in the grid, assume stops will not fill near their level, and divide your budget by that loss.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>John C. Hull, <em>Options, Futures, and Other Derivatives</em>, Pearson (many editions) — the standard text on the Greeks, scenario analysis and margin for options positions.</li>
-    <li>Nassim Nicholas Taleb, <em>Dynamic Hedging: Managing Vanilla and Exotic Options</em>, Wiley, 1997 — a practitioner's book on the risks of running an options book, including gamma and gap risk.</li>
-    <li>Joshua D. Coval and Tyler Shumway, "Expected Option Returns", <em>Journal of Finance</em> 56(3), 2001, 983–1009 — evidence on the returns to option positions, including short index options.</li>
-    <li>Oleg Bondarenko, "Why Are Put Options So Expensive?", <em>Quarterly Journal of Finance</em> 4(3), 2014 — a study of the returns to selling S&amp;P 500 put options and why they look so high.</li>
-    <li>Robert C. Merton, "Theory of Rational Option Pricing", <em>Bell Journal of Economics and Management Science</em> 4(1), 1973, 141–183 — the result that an American call on a non-dividend-paying stock is not exercised early.</li>
-    <li>Patrick Augustin, Ing-Haw Cheng and Ludovic Van den Bergen, "Volmageddon and the Failure of Short Volatility Products", <em>Financial Analysts Journal</em> 77(3), 2021, 35–51 — an academic account of XIV and SVXY in February 2018.</li>
-    <li>Options Clearing Corporation, <em>Characteristics and Risks of Standardized Options</em> — the risk disclosure document every US options account receives, covering exercise, assignment and margin.</li>
-    <li>FINRA, Rule 4210 (Margin Requirements) — the US rule that governs margin for listed options, including strategy-based and portfolio margin.</li>
-    <li>Thomas Jordan, "The rationale for discontinuing the minimum exchange rate and lowering interest rates", introductory remarks at the SNB press conference of 15 January 2015, reprinted in the BIS central bankers' speeches review — the primary account of the decision.</li>
-    <li>U.S. Securities and Exchange Commission, press release 2022-84 on Allianz Global Investors U.S. and the Structured Alpha funds, May 2022 — the allegations about options-fund risk reporting.</li>
+    <li>
+    John C. Hull, <em>Options, Futures, and Other Derivatives</em>, Pearson (many editions): the standard text on Greeks, scenarios and margin.
+  </li>
+    <li>
+    Nassim Nicholas Taleb, <em>Dynamic Hedging: Managing Vanilla and Exotic Options</em>, Wiley, 1997: a practitioner's book on gamma and gap risk.
+  </li>
+    <li>
+    Joshua D. Coval and Tyler Shumway, "Expected Option Returns", <em>Journal of Finance</em> 56(3), 2001, 983–1009: evidence on option returns, including short index options.
+  </li>
+    <li>
+    Oleg Bondarenko, "Why Are Put Options So Expensive?", <em>Quarterly Journal of Finance</em> 4(3), 2014: the returns to selling S&amp;P 500 puts.
+  </li>
+    <li>
+    Robert C. Merton, "Theory of Rational Option Pricing", <em>Bell Journal of Economics and Management Science</em> 4(1), 1973, 141–183: why an American call without a dividend is not exercised early.
+  </li>
+    <li>
+    Patrick Augustin, Ing-Haw Cheng and Ludovic Van den Bergen, "Volmageddon and the Failure of Short Volatility Products", <em>Financial Analysts Journal</em> 77(3), 2021, 35–51: XIV and SVXY in February 2018.
+  </li>
+    <li>
+    Options Clearing Corporation, <em>Characteristics and Risks of Standardized Options</em>: the risk document every US options account receives.
+  </li>
+    <li>
+    FINRA, Rule 4210 (Margin Requirements): the US margin rule for listed options.
+  </li>
+    <li>
+    Thomas Jordan, "The rationale for discontinuing the minimum exchange rate and lowering interest rates", introductory remarks at the SNB press conference of 15 January 2015, reprinted in the BIS central bankers' speeches review: the SNB's own account.
+  </li>
+    <li>
+    U.S. Securities and Exchange Commission, press release 2022-84 on Allianz Global Investors U.S. and the Structured Alpha funds, May 2022: the allegations about risk reporting.
+  </li>
   </ul>
   </details>
 

@@ -17,13 +17,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Macro &amp; FX Theory · Lesson 3 of 10</div>
   <h1 class="tl-title">The Taylor Rule</h1>
-  <p class="tl-dek">A formula that turns two macro numbers — how far inflation sits from target, and how hot the economy is running — into what a central bank's policy rate "should" be, and why the GAP between that number and what a central bank is actually doing is one of the most closely watched signals in FX.</p>
+  <p class="tl-dek">
+    A formula that turns two numbers, how far inflation is from target and how hot the economy is running, into what a central bank's interest rate "should" be. Traders watch the gap between that and what the bank is actually doing.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT<!-- DESK:START --> — the mechanism behind this repo's yield-spread/FX lead-lag notes<!-- DESK:END --></span>
-    <span>~28 min read</span>
+    <span>~22 min read</span>
     <span>Prereqs: None required — Interest Rate Parity helpful for framing</span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -40,12 +41,24 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>The Taylor Rule prescribes a policy rate as \(i = r^{*} + \pi + a(\pi-\pi^{*}) + b(y-y^{*})\): a neutral baseline plus a correction for the inflation gap and a correction for the output gap.</li>
-      <li>Worked example: \(r^{*}=2\%\), \(\pi=3\%\), \(\pi^{*}=2\%\), output gap \(=+1\%\), \(a=b=0.5\) → \(i = 2+3+0.5(1)+0.5(1) = 6\%\).</li>
-      <li>What traders actually watch isn't the level of \(i\) itself but the gap between the Taylor-implied rate and the actual policy rate.</li>
-      <li>"Behind the curve" means actual policy sits below the implied rate (looser than the data justify, hawkish-repricing risk); "ahead of the curve" means actual policy sits above it (tighter than justified, cut risk).</li>
-      <!-- DESK:START --><li>The desk terminal has a Taylor-rule board. It sets the Fed's neutral real rate \(r^{*}\) at 1.0, where this lesson uses Taylor's original 2, so its implied rates sit a point below the worked examples here.</li><!-- DESK:END -->
-      <li><strong>Real-world episode:</strong> in 2021 the Fed held 0–0.25% and called inflation "transitory" while the rule, on this lesson's coefficients, pointed to several percentage points higher. The gap stayed open for a year, then closed with 75bp hikes and a 20-year-high dollar.<!-- DESK:START --> The Taylor gap as a signal is untested here, and the yields-lead-FX step is <code>yields-to-fx-direction</code>: NULL, and still null when re-run on 2026-11-28 with the audit's two faults fixed.<!-- DESK:END --></li>
+      <li>
+    The Taylor Rule is \(i = r^{*} + \pi + a(\pi-\pi^{*}) + b(y-y^{*})\): a neutral starting point, plus a correction for inflation, plus a correction for how hot the economy is.
+  </li>
+      <li>
+    Worked example: \(r^{*}=2\%\), \(\pi=3\%\), \(\pi^{*}=2\%\), output gap \(=+1\%\), \(a=b=0.5\) → \(i = 2+3+0.5(1)+0.5(1) = 6\%\).
+  </li>
+      <li>
+    Traders watch the gap between the rule's rate and the actual rate, not the rule's number on its own.
+  </li>
+      <li>
+    "Behind the curve": the actual rate is below the rule, so the pressure is towards higher rates. "Ahead of the curve": it is above the rule, so the pressure is towards cuts.
+  </li>
+      <!-- DESK:START --><li>
+    The desk terminal has a Taylor-rule board. It sets the Fed's neutral real rate \(r^{*}\) at 1.0, where this lesson uses Taylor's original 2, so its rates sit a point below the examples here.
+  </li><!-- DESK:END -->
+      <li>
+    <strong>Real-world episode:</strong> in 2021 the Fed held 0–0.25% and called inflation "transitory" while the rule, on this lesson's numbers, pointed several percentage points higher. The gap stayed open for about a year, then closed with 75bp hikes and a 20-year-high dollar.<!-- DESK:START --> The Taylor gap as a signal is untested here, and the yields-lead-FX step is <code>yields-to-fx-direction</code>: NULL, and still null when re-run on 2026-11-28 with the audit's two faults fixed.<!-- DESK:END -->
+  </li>
     </ul>
   </div>
 
@@ -124,25 +137,10 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    Every "rates drive FX" story — carry trades, yield-spread momentum, hawkish/dovish repricing, the whole
-    apparatus<!-- DESK:START --> this project's own prior research notes spend two lessons on<!-- DESK:END --> — takes one
-    thing as given: that a central bank sets its policy rate in response to inflation and the state of the real
-    economy. That response is not just a vague tendency traders intuit from experience; economists have a specific,
-    almost embarrassingly simple formula for it, published by the Stanford economist John B. Taylor in 1993, that
-    describes — and, remarkably often, roughly predicts — how a rate-setting committee actually behaves. It is not a
-    law of physics and no central bank is bound by it, but it is close enough to how real committees think that
-    the Fed publishes several versions of it, financial media quotes it during every hiking or cutting
-    cycle, and trading desks recompute it the moment a CPI or GDP print lands.
+    Every "interest rates drive currencies" story assumes that central banks raise and cut rates in response to inflation and the economy. The Stanford economist John B. Taylor wrote that response down as a simple formula in 1993. No central bank is bound by it, but it is close to how rate-setters think. The Fed publishes several versions, the financial press quotes it, and trading desks recompute it when new inflation or growth data arrive.
   </p>
 <!-- DESK:START -->  <p>
-    The reason a builder on this repo should care is specific: the Transatlantic Yield Spread lesson
-    (this project's own prior research notes, Lesson 2) treats the US 10-year vs Bund spread — and the Fed
-    vs ECB rate paths behind it — as an observed input, something you read off a screen and trade the lead-lag
-    relationship of. It never asks the prior question: what actually generates a central bank's rate path in the
-    first place? The Taylor Rule is the textbook answer to that prior question. It is the mechanism underneath the
-    mechanism — not a replacement for the yield-spread work already in this repo, but the theory that explains why
-    the spread moves the way it does, and gives you a way to ask, independently, whether the current rate path looks
-    "caught up" with the data or not.
+    The rule asks what drives a central bank's rate in the first place, and gives you your own way to judge whether today's rate has caught up with the data.
   </p><!-- DESK:END -->
 
   <div class="tl-box intuition">
@@ -150,16 +148,8 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>A thermostat for the economy</h3>
     <p>
-      Think of a central bank as running a thermostat with two sensors instead of one. The first sensor reads
-      "room temperature" — current inflation compared with the target temperature the central bank has publicly
-      committed to (2% for the Fed, ECB, BoE, and most developed-market inflation-targeters). The second sensor
-      reads "how hard the furnace/AC is already working relative to what the room can comfortably handle" — the
-      output gap, how far the economy is running above or below its sustainable capacity. When the room is too hot
-      (inflation above target) <em>or</em> the system is already straining above capacity (positive output gap), the
-      thermostat calls for more cooling: raise the policy rate. When the room is too cold or slack, it calls for
-      less cooling, or active heating: cut the rate. The Taylor Rule is just that thermostat's control law written
-      down as an equation, with two dials (one per sensor) and one lever (the policy rate).
-    </p>
+    Think of a thermostat with two sensors. The first reads the temperature: inflation, compared with the target (2% for the Fed, ECB, BoE and most developed-market central banks). The second reads how hard the system is straining: the <em>output gap</em>, how far the economy is running above or below what it can sustain. Too hot on either one, and the thermostat calls for cooling: raise the rate. Too cold or slack, and it calls for a cut. The Taylor Rule is that thermostat written as an equation: two dials and one lever, the policy rate.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 02</span></div>
@@ -185,49 +175,13 @@
     </div>
   </div>
   <p>
-    Taylor's 1993 paper (formally titled "Discretion versus Policy Rules in Practice," presented at a
-    Carnegie-Rochester conference and built around observed Fed behavior in the years just prior) proposed a single
-    linear equation for the short-term nominal policy rate:
+    Taylor's 1993 paper, "Discretion versus Policy Rules in Practice", was built around how the Fed had behaved in the years just before. It proposed one equation for the short-term policy rate:
   </p>
   <div class="tl-math">\[ i = r^{*} + \pi + a(\pi - \pi^{*}) + b(y - y^{*}) \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>r*+π</code><span>neutral baseline, expressed in today's inflation terms</span></div>
-    <div class="tl-eq-chip c2"><code>a(π−π*)</code><span>inflation-gap dial — extra tightening if inflation runs hot</span></div>
-    <div class="tl-eq-chip c3"><code>b(y−y*)</code><span>output-gap dial — extra tightening if the economy overheats</span></div>
-    <div class="tl-eq-chip c4"><code>i</code><span>the prescribed policy rate — the rule's single output</span></div>
-  </div>
 
-  <div class="tl-formula-parts">
-    <div class="tl-fp blue">
-      <div class="tl-fp-term">r*+π</div>
-      <div class="tl-fp-name">The baseline</div>
-      <div class="tl-fp-desc">Neutral real rate, expressed in today's inflation terms (the Fisher relation)</div>
-    </div>
-    <div class="tl-fp green">
-      <div class="tl-fp-term">a(π−π*)</div>
-      <div class="tl-fp-name">Inflation dial</div>
-      <div class="tl-fp-desc">Adds tightening when inflation overshoots target, subtracts when it undershoots</div>
-    </div>
-    <div class="tl-fp amber">
-      <div class="tl-fp-term">b(y−y*)</div>
-      <div class="tl-fp-name">Output-gap dial</div>
-      <div class="tl-fp-desc">Adds tightening pre-emptively when the economy runs above potential</div>
-    </div>
-    <div class="tl-fp purple">
-      <div class="tl-fp-term">i</div>
-      <div class="tl-fp-name">Prescribed rate</div>
-      <div class="tl-fp-desc">Baseline plus whichever way the two dials are currently pushing</div>
-    </div>
-  </div>
   <p>
-    Every symbol here is a real, publicly trackable quantity (or an estimate of one) — that observability is the
-    whole reason the rule is so widely used outside academia, not just inside it.
+    Each symbol is something you can look up, or an estimate of it. That is why the rule is so widely used outside universities.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Think of the formula as a recipe: start with a "normal" interest rate (what you'd charge if everything in the economy were perfectly fine), then add a bit more if prices are rising faster than the central bank wants, and add a bit more still if the economy is running hotter than it can comfortably sustain. Every ingredient in that recipe is something you can actually look up — that's why it's so easy for anyone with a spreadsheet to compute their own version.</p>
-  </div>
 
   <div class="tl-symbols"><table>
     <tr><td>\(i\)</td><td>The <strong>policy rate</strong> the rule prescribes — the short-term nominal interest rate a central bank should set (e.g. the Fed funds rate, the ECB deposit rate). This is the rule's single output.</td></tr>
@@ -241,75 +195,46 @@
 
   <h3>Reading the rule: two dials, one lever</h3>
   <p>
-    Read the equation as a baseline plus two independent corrections. The baseline, \(r^{*}+\pi\), is roughly "the
-    real neutral rate, expressed in today's inflation terms" — an application of the (approximate) Fisher relation
-    that a nominal rate is a real rate plus expected inflation. On top of that baseline sit two additive dials:
+    The starting point, \(r^{*}+\pi\), is the neutral real rate plus today's inflation (roughly, a nominal rate is a real rate plus inflation: the Fisher relation). Two dials sit on top:
   </p>
   <ul>
-    <li><strong>The inflation dial, \(a(\pi-\pi^{*})\).</strong> Positive when inflation runs above target — the
-    rule adds extra tightening on top of the baseline. Negative when inflation runs below target — it subtracts,
-    calling for easier policy.</li>
-    <li><strong>The output-gap dial, \(b(y-y^{*})\).</strong> Positive when the economy is running above potential —
-    add tightening pre-emptively, on the logic that an overheating economy tends to generate inflation pressure
-    before it fully shows up in the \(\pi\) term itself (tight labor markets, capacity constraints pushing up wages
-    and prices). Negative when there is slack — add easing.</li>
+    <li>
+    <strong>The inflation dial, \(a(\pi-\pi^{*})\).</strong> It adds to the rate when inflation is above target and subtracts when it is below.
+  </li>
+    <li>
+    <strong>The output-gap dial, \(b(y-y^{*})\).</strong> It adds when the economy runs above what it can sustain, because tight labour markets and stretched capacity tend to push prices up later. It subtracts when there is slack.
+  </li>
   </ul>
   <p>
-    Either dial alone can push the rate up; both can reinforce each other (as in the worked example below), or they
-    can partially offset (self-test Q3 works through exactly that case). The rule never asks the committee to
-    look at anything beyond these two gaps — that minimalism is precisely why it is treatable as a simple, publicly
-    replicable benchmark rather than a black box.
+    The dials can push the same way, as in the worked example, or partly cancel, as in self-test Q3.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Picture two separate warning lights on a dashboard. One lights up if prices are climbing faster than the target — turn it up, tighten policy. The other lights up if the economy is working harder than it sustainably can — turn it up too, for the same reason. Both lights can be on at once, pushing the rate up together, or one can be on while the other is off, partly canceling out. The rule just adds up however many lights are lit and by how much.</p>
-  </div>
 
   <h3>The neutral case: what the rule collapses to when nothing is out of line</h3>
   <p>
-    Set \(\pi=\pi^{*}\) and \(y=y^{*}\) — inflation exactly on target, output exactly at potential. Both correction
-    terms vanish, and the rule reduces to:
+    Suppose inflation is exactly on target and the economy is exactly at its potential. Both dials read zero, and the rule becomes:
   </p>
   <div class="tl-math">\[ i = r^{*} + \pi^{*} \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>r*</code><span>neutral real rate</span></div>
-    <div class="tl-eq-chip c4"><code>π*</code><span>the inflation target — both gap terms have vanished</span></div>
-  </div>
+  
   <p>
-    This is the <strong>neutral nominal rate</strong> — the rate the rule says to hold at when the economy needs
-    neither tightening nor easing. It is a genuinely useful anchor: any live policy rate can be read as "the neutral
-    nominal rate, plus whatever the two gaps are currently adding or subtracting."
+    This is the <strong>neutral nominal rate</strong>: the setting for when nothing needs correcting.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>The neutral rate is the "everything's fine" setting on the thermostat — not too hot, not too cold, no correction needed. Whenever both warning lights are off, that's exactly where the rule says to sit. It's a useful reference point precisely because it's the baseline every other reading gets compared against.</p>
-  </div>
 
   <div class="tl-box example">
     <div class="tl-icon-badge purple">🧮</div>
     <div class="tl-box-label">Worked example</div>
     <h3>Taylor's own coefficients, applied to a clean set of numbers</h3>
     <p>
-      Take \(r^{*}=2\%\), current inflation \(\pi=3\%\), target \(\pi^{*}=2\%\), and an output gap of
-      \(y-y^{*}=+1\%\) (the economy running one percentage point above potential), with Taylor's original
-      \(a=b=0.5\). First, the inflation gap:
-    </p>
+    Take \(r^{*}=2\%\), inflation \(\pi=3\%\), target \(\pi^{*}=2\%\) and an output gap of \(y-y^{*}=+1\%\) (the economy is 1% above potential), with Taylor's \(a=b=0.5\). First, the inflation gap:
+  </p>
     <div class="tl-math">\[ \pi - \pi^{*} = 3\% - 2\% = 1\text{pp} \]</div>
-    <p>Now plug everything into the rule:</p>
+    <p>
+    Now put everything into the rule:
+  </p>
     <div class="tl-math">\[ i = r^{*} + \pi + a(\pi-\pi^{*}) + b(y-y^{*}) = 2 + 3 + 0.5(1) + 0.5(1) \]</div>
     <div class="tl-math">\[ i = 2 + 3 + 0.5 + 0.5 = 6\% \]</div>
     <p>
-      Notice what each piece contributed. The neutral nominal rate here would be only
-      \(r^{*}+\pi^{*} = 2+2 = 4\%\) — the rate consistent with inflation sitting right at target and no output gap
-      at all. The rule prescribes 6%, a full two points higher, because <em>both</em> dials are active in the same
-      direction at once: the 1pp inflation overshoot adds \(0.5\times1=0.5\)pp, and the 1pp positive output gap adds
-      another \(0.5\times1=0.5\)pp — together lifting the baseline neutral rate of 4% up to 5% via the two 0.5pp
-      corrections... plus the fact that the baseline itself already embeds the higher \(\pi=3\%\) rather than
-      \(\pi^{*}=2\%\) (that's the extra point between 4% and 6%). Every one of those three additions is doing
-      separate, identifiable work — none of it is a fudge factor.
-    </p>
+    The neutral nominal rate would be \(r^{*}+\pi^{*} = 2+2 = 4\%\). The rule says 6%, two points higher. One point comes from the starting point, which uses actual inflation of 3% and not the 2% target. The inflation dial adds \(0.5\times1=0.5\)pp, and the output-gap dial adds \(0.5\times1=0.5\)pp. (A pp is a percentage point.)
+  </p>
   </div>
 
   <div class="tl-box example">
@@ -317,11 +242,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>The same rule, live — change any input below</h3>
     <p>
-      Starts on the worked example's exact numbers, with Taylor's original
-      \(a=b=0.5\) reaction coefficient applied symmetrically to both gaps.
-      Edit any field and the inflation gap and the prescribed policy rate
-      recalculate instantly.
-    </p>
+    Starts on the worked example, with one setting for both dials (\(a=b=0.5\)). Edit any field and the inflation gap and the rule's rate update.
+  </p>
     <div class="tl-predict" data-answer="8.5" data-tol="0.3" data-unit="%">
       <div class="tl-predict-q"><strong>Predict first.</strong> The defaults give 6%. Now try early 2022 on the same coefficients: set inflation \(\pi\) to 5% and the output gap to 0, keeping \(r^{*} = 2\%\), \(\pi^{*} = 2\%\) and \(a = b = 0.5\). What rate does the rule prescribe? Lock in a guess, then change those two fields below.</div>
       <div class="tl-predict-reveal"><p><strong>8.5%.</strong> \(2 + 5 + 0.5(5 - 2) + 0.5(0) = 2 + 5 + 1.5 = 8.5\%\), against an actual Fed rate of 0–0.25% at the time. Notice inflation counts twice: once in the baseline and again through the dial, so each extra point of inflation lifts the rule by 1.5 points. Now set \(r^{*}\) to 0.5%: the rule still says 7%.</p></div>
@@ -376,47 +298,34 @@
   </div>
 
   <h3>The number that moves markets isn't \(i\) — it's \(i_{\text{implied}} - i_{\text{actual}}\)</h3>
-  <div class="tl-solid blue">
-    <strong>The key insight:</strong> no desk trades the Taylor Rule's level in
-    isolation — they trade the GAP between what the rule prescribes and what
-    the central bank is actually doing. That gap is a measure of unresolved
-    pressure on the policy rate, not a forecast of the next meeting.
-  </div>
+  
   <p>
-    No real central bank is bound by this formula. Actual committees weigh dual or multiple mandates, financial
-    stability, forward-guidance credibility already given to markets, and — especially since late 2008 — an effective
-    lower bound on rates that the rule itself knows nothing about. So actual policy rates routinely sit away from
-    whatever a plugged-in Taylor Rule spits out. That gap is not noise to be ignored — it is precisely what desks
-    and macro traders watch, because history shows deviations tend to get corrected as the underlying data force
-    the committee's hand, even if the correction takes months to arrive. Two names describe the two directions:
+    No central bank follows this formula exactly. Committees also weigh other mandates, financial stability and what they have already told markets, and rates have a practical floor the rule knows nothing about. So the actual rate is often some way from the rule. That gap is what traders watch: it shows pressure on the policy rate that has not been resolved. In the past such gaps have tended to close as the data forced the committee's hand, though it can take months or longer. The two directions have names:
   </p>
   <ul>
-    <li><strong>"Behind the curve"</strong> — the actual policy rate sits <em>below</em> the Taylor-implied rate.
-    Policy is looser than the inflation/output-gap data would justify. Markets read this as a signal that more
-    tightening (or a slower pace of cuts) is likely still needed to bring policy back in line — hawkish repricing
-    risk skewed higher than what is currently priced.</li>
-    <li><strong>"Ahead of the curve"</strong> — the actual policy rate sits <em>above</em> the Taylor-implied rate.
-    Policy is already tighter than the gaps justify, which commonly happens late in a hiking cycle once growth and
-    inflation cool faster than the policy rate itself is cut. Markets read this as disinflationary/cut risk skewed
-    higher than what is currently priced.</li>
+    <li>
+    <strong>"Behind the curve":</strong> the actual rate is <em>below</em> the rule. Policy is looser than the data justify. Markets read this as a risk of more hikes, or slower cuts, than is priced in ("hawkish repricing").
+  </li>
+    <li>
+    <strong>"Ahead of the curve":</strong> the actual rate is <em>above</em> the rule. Policy is tighter than the data justify, which is common late in a hiking cycle, when growth and inflation cool faster than rates are cut. Markets read this as a risk of more cuts than is priced in.
+  </li>
   </ul>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Imagine the formula tells you a movie theater should charge $15 a ticket given how popular the movie is, but the theater is actually charging $12. That gap doesn't mean the price changes today — it means there's pressure building toward a price hike sooner or later. "Behind the curve" is the central bank charging less than the formula says it should; "ahead of the curve" is charging more. Traders watch that gap, not the sticker price itself, because the gap is where the pressure is.</p>
+    <p>
+    A formula says a cinema should charge $15 for a popular film, but it charges $12. That does not mean the price changes today. It means pressure is building for a rise. "Behind the curve" is charging less than the formula says; "ahead of the curve" is charging more.
+  </p>
   </div>
 
   <p>
-    This is not an abstract distinction. Taylor himself argued in his widely cited 2007 Jackson Hole paper
-    ("Housing and Monetary Policy") that the Fed held rates well below the rule-implied level from roughly
-    2003–2005, and the phrase "behind the curve" was in constant use across financial media in 2021–2022 as CPI
-    accelerated sharply while policy rates sat near zero. Whichever direction it runs, the point traders act on is
-    the same: the gap is a measure of <em>unresolved pressure</em> on the policy rate, not a claim about this
-    week's meeting specifically.
+    There are real cases. In a widely cited 2007 paper, "Housing and Monetary Policy", Taylor argued that the Fed held rates well below the rule from roughly 2003–2005. And "behind the curve" was everywhere in the financial press in 2021–2022, when inflation rose sharply while rates sat near zero.
   </p>
 
   <div class="tl-chart">
-    <div class="tl-chart-label">Taylor-implied rate vs. actual policy rate — a stylized hiking/cutting cycle</div>
+    <div class="tl-chart-label">
+    The Taylor rate against the actual rate: a made-up hiking and cutting cycle
+  </div>
     <svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A stylized line chart over twelve quarters comparing a Taylor Rule implied policy rate (blue) against an actual policy rate (amber). In the first half, the implied rate rises quickly above the actual rate as inflation and the output gap pick up, shaded red and labeled behind the curve, meaning the central bank is holding rates below what the rule prescribes. In the second half, as the implied rate falls back down during a disinflation phase, the actual rate stays elevated above it for a stretch, shaded purple and labeled ahead of the curve. A dashed horizontal reference line marks the neutral nominal rate of about four percent.">
       <text x="20" y="14" fill="var(--text3)" font-size="11" font-family="'DM Mono',monospace">Policy rate (%)</text>
       <text x="620" y="14" fill="var(--text3)" font-size="10" font-family="'DM Mono',monospace" text-anchor="end">quarters →</text>
@@ -440,57 +349,41 @@
       <span><i style="background:var(--purple);opacity:.5"></i>Actual above implied (ahead of the curve)</span>
     </div>
     <div class="tl-chart-caption">
-      Stylized illustration, not fitted to any real economy's data. In the red zone the implied rate races ahead
-      of the actual rate as inflation and the output gap both pick up during a hiking cycle — the central bank
-      is behind the curve, and the gap keeps widening for several quarters before the actual rate catches up. In
-      the purple zone, once inflation and the output gap start cooling, the implied rate falls faster than the
-      actual policy rate is cut — a common late-cycle pattern where the bank is, briefly, ahead of the curve. By
-      the final quarters the two lines converge again as the economy reheats slightly, illustrating that "behind"
-      and "ahead" are not permanent states of a bank, but a gap that opens and closes as the underlying data move.
-    </div>
+    A sketch, not real data. In the red zone inflation and the output gap pick up, and the rule's rate races ahead of the actual rate: the bank is behind the curve. In the purple zone they cool, and the rule's rate falls faster than the bank cuts: it is briefly ahead of the curve. By the final quarters the two lines meet again.
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-    The Taylor Rule's appeal to practitioners is exactly its minimalism: anyone with a CPI/PCE print, a GDP or
-    unemployment-based output-gap proxy, and a calculator can reproduce a rough version of it in real time, which is
-    why regional Federal Reserve banks (the Atlanta Fed's live "Taylor Rule Utility" and the Cleveland Fed's
-    "Simple Monetary Policy Rules" tracker) and sell-side economists maintain running estimates. The Fed itself goes further: its
-    semiannual <em>Monetary Policy Report</em> to Congress includes a section of "reference rules," presenting
-    several Taylor-style variants side by side — the classic rule above, a "first-difference" version that sets
-    the <em>change</em> in the rate from its previous level (earlier reports showed an "inertial" version that
-    partially anchors on the previous rate), and a "balanced approach" rule that doubles the output-gap
-    coefficient (\(b=1\) instead of 0.5), reflecting a heavier weight on labor-market slack. The Fed publishing
-    several competing rules rather than one is itself the practitioner's central caveat: there is no single
-    "correct" Taylor Rule, only a family of them, and which one a given desk quotes depends on its choice of
-    inflation measure, output-gap proxy, and coefficients.
+    Anyone with an inflation figure, an estimate of the output gap and a calculator can work out a rough version. The Atlanta Fed ("Taylor Rule Utility") and the Cleveland Fed ("Simple Monetary Policy Rules") keep running estimates, and so do bank economists. The Fed's own <em>Monetary Policy Report</em> to Congress, twice a year, sets several versions side by side, including the three below. That is the main caveat: there is no single "correct" Taylor Rule, only a family. The answer depends on the inflation measure, the output-gap estimate and the coefficients you choose.
   </p>
 
   <div class="tl-icard-grid">
     <div class="tl-icard">
       <div class="tl-icon-badge blue">📐</div>
       <h4>Classic rule</h4>
-      <p>Taylor's original 1993 specification — \(a=b=0.5\), the version derived above.</p>
+      <p>
+    Taylor's original from 1993, with \(a=b=0.5\). This is the version used in this lesson.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">🐢</div>
       <h4>First-difference / inertial rules</h4>
-      <p>Anchor on the previous policy rate (moving it by a rule-set step, or only part of the way) to avoid abrupt jumps meeting to meeting.</p>
+      <p>
+    Start from the last policy rate and move it by a set step, or only part of the way, to avoid sudden jumps. (The first-difference rule is the current version; earlier reports showed the inertial one.)
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge amber">⚖️</div>
       <h4>Balanced-approach rule</h4>
-      <p>Doubles the output-gap coefficient (\(b=1\)), leaning more heavily on labor-market slack.</p>
+      <p>
+    Doubles the output-gap dial (\(b=1\)), so slack in the job market counts for more.
+  </p>
     </div>
   </div>
   <p>
-    On a trading desk, the rule's real use is comparative and dynamic, not a single-country snapshot: computing
-    (even roughly) a Taylor-implied rate for two economies at once — say the US and the euro area — turns directly
-    into an expected relative rate-path story, which is the theoretical engine behind the rate-differential /
-    yield-spread trades<!-- DESK:START --> this repo's own education notes already study empirically<!-- DESK:END -->. A widening gap between one
-    country's implied-minus-actual rate and another's is a candidate <em>leading</em> explanation for why a yield
-    spread between the two might be about to move, before the spread itself has visibly shifted.
+    On a trading desk the rule is mostly used to compare. Work out a rough Taylor rate for two economies, say the US and the euro area, and you have a view on which one's rates are under more pressure to move. That is the theory behind trades on interest-rate differences<!-- DESK:START --> that this repo's own education notes study with data<!-- DESK:END -->. If the gap between the rule and the actual rate widens in one country and not the other, it is a possible early explanation for a move in the yield spread between them.
   </p>
 
   <div class="tl-box scenario">
@@ -498,66 +391,50 @@
     <div class="tl-box-label">Real-world trading scenario</div>
     <h3>A hot CPI print reprices the front end</h3>
     <p>
-      Pick up the worked example exactly where it left off: \(r^{*}=2\%\), \(\pi^{*}=2\%\), output gap
-      \(y-y^{*}=+1\%\), \(a=b=0.5\), and inflation currently at \(\pi=3\%\), giving a Taylor-implied rate of 6% (as
-      derived above). Suppose the central bank's current policy rate sits at 4.50%, and the front end of the rate
-      curve — the short-dated OIS/futures strip the market actually trades — is pricing a terminal rate of about
-      4.75% over the next few meetings (the market already expects roughly one more quarter-point move, then a
-      pause). Even before any new data, there is an existing gap: \(6\% - 4.75\% = 1.25\)pp of Taylor-implied
-      tightening that the market is not yet pricing.
-    </p>
-    <p>Now the scenario: a CPI print lands hotter than expected, and headline inflation jumps from 3% to 4%,
-      while the output gap is unchanged at +1% (the labor market hasn't cooled). A trader who has internalized the
-      rule recomputes the implied rate in the seconds after the print — that is the entire point of a formula this
-      simple:
-    </p>
+    Continue the worked example: \(r^{*}=2\%\), \(\pi^{*}=2\%\), output gap \(y-y^{*}=+1\%\), \(a=b=0.5\) and inflation \(\pi=3\%\), so the rule says 6%. Suppose the actual policy rate is 4.50%, and the market is pricing a peak of about 4.75% over the next few meetings: roughly one more quarter-point hike, then a pause. (That pricing sits in short-dated rate contracts, known as the front end.) There is already a gap: \(6\% - 4.75\% = 1.25\)pp.
+  </p>
+    <p>
+    Now inflation comes in hotter than expected, jumping from 3% to 4%. The output gap is still +1%. A trader can recompute the rule in seconds:
+  </p>
     <div class="tl-math">\[ i_{\text{new}} = r^{*} + \pi + a(\pi-\pi^{*}) + b(y-y^{*}) = 2 + 4 + 0.5(2) + 0.5(1) = 2+4+1+0.5 = 7.5\% \]</div>
-    <p>The inference chain from there is concrete and mechanical:</p>
+    <p>
+    The reasoning, step by step.
+  </p>
     <div class="tl-steps">
       <div class="tl-step">
         <div class="tl-step-num">1</div>
-        <div class="tl-step-body"><h4>Recompute, don't re-guess</h4><p>The Taylor-implied rate jumps from 6% to 7.5% purely
-        from the inflation-gap term growing (\(0.5\times2=1\)pp instead of \(0.5\times1=0.5\)pp) — a full extra point,
-        derived, not felt.</p></div>
+        <div class="tl-step-body"><h4>Recompute, don't re-guess</h4><p>
+    The rule's rate jumps from 6% to 7.5%, a rise of 1.5 points. One point is the higher inflation in the starting point. The other half point is the inflation dial, now \(0.5\times2=1\)pp instead of \(0.5\times1=0.5\)pp.
+  </p></div>
       </div>
       <div class="tl-step">
         <div class="tl-step-num">2</div>
-        <div class="tl-step-body"><h4>Compare against what's actually priced</h4><p>Not against the current policy rate alone.
-        The front end still shows a 4.75% terminal rate — nothing has repriced yet in the minutes after the print.</p></div>
+        <div class="tl-step-body"><h4>Compare against what's actually priced</h4><p>
+    Compare with what the market is pricing, not only with today's policy rate. In the minutes after the release the front end still shows a 4.75% peak.
+  </p></div>
       </div>
       <div class="tl-step">
         <div class="tl-step-num">3</div>
-        <div class="tl-step-body"><h4>The gap has more than doubled overnight</h4><p>From \(6\%-4.75\%=1.25\)pp to
-        \(7.5\%-4.75\%=2.75\)pp. The implied rate now sits meaningfully above what the front end has priced in.</p></div>
+        <div class="tl-step-body"><h4>The gap has more than doubled overnight</h4><p>
+    It goes from \(6\%-4.75\%=1.25\)pp to \(7.5\%-4.75\%=2.75\)pp.
+  </p></div>
       </div>
       <div class="tl-step">
         <div class="tl-step-num">4</div>
-        <div class="tl-step-body"><h4>Read the gap as a signal, not a forecast of the next meeting</h4><p>A 2.75pp
-        implied-minus-priced gap says the central bank looks more behind the curve than the market currently
-        reflects — the data now justify materially more tightening than is priced, so the risk to the front end of
-        the curve is skewed toward a hawkish repricing (the market catching up to the same 7.5% conclusion the
-        trader just computed), not a certainty about the very next decision.</p></div>
+        <div class="tl-step-body"><h4>Read the gap as a signal, not a forecast of the next meeting</h4><p>
+    On this rule, the central bank now looks further behind the curve than the market reflects. The risk leans towards the market pricing in more hikes. It says nothing certain about the very next decision.
+  </p></div>
       </div>
       <div class="tl-step">
         <div class="tl-step-num">5</div>
-        <div class="tl-step-body"><h4>Connect it to the currency</h4><p>Per the same rate-differential mechanism<!-- DESK:START --> the
-        Transatlantic Yield Spread lesson documents (this project's own prior research notes, Lesson 2, §2.2–2.3)<!-- DESK:END -->:
-        capital flows toward the higher, or the higher-<em>expected</em>, yield. If the front end is under-pricing
-        how much tightening the data justify, the trader's view is that yields here are more likely to rise than
-        fall from current levels relative to a peer currency whose own Taylor gap didn't just move — which, all
-        else equal, is currency-supportive. A trader acting on this either leans long the currency outright, or
-        expresses the rate view more directly (e.g. positioned for front-end yields to rise, such as being short
-        short-dated rate-future duration), rather than the FX view alone.</p></div>
+        <div class="tl-step-body"><h4>Connect it to the currency</h4><p>
+    Money tends to flow towards the higher <em>expected</em> yield. If markets are pricing too few hikes, yields here are more likely to rise relative to a country whose Taylor gap did not move, which, all else equal, supports the currency. That is the theory; a trader could express it through the currency or, more directly, through short-dated rates.
+  </p></div>
       </div>
     </div>
     <p>
-      Nothing in this chain claims the central bank will hike at the very next meeting, nor does it say the
-      currency rallies immediately — the yield-spread lesson's own lead-lag table (§2.4) is explicit that
-      institutional repricing after a shift like this can take anywhere from hours (fast money) to months (real
-      money, reserve managers). What the Taylor Rule gives the trader is a fast, mechanical way to size <em>how
-      large</em> the unresolved gap just became, the moment the data changed — before waiting for the yield
-      spread itself to visibly move.
-    </p>
+    None of this says the bank will hike at the next meeting or that the currency rallies at once. Large investors can take anywhere from hours to months to adjust. What the rule offers is a quick way to see <em>how large</em> the gap has just become.
+  </p>
   </div>
 
   <!-- WB:taylor:START -->
@@ -571,82 +448,45 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where the Taylor Rule gets over-trusted</h3>
     <p>
-      <strong>Treating \(r^{*}\) and the output gap as observed facts.</strong> Neither is directly measurable —
-      both are model-based estimates. Different proxies (Laubach-Williams \(r^{*}\), CBO potential GDP vs. an
-      Okun's-law unemployment-gap proxy vs. an HP-filtered GDP trend) can move the implied rate by a full
-      percentage point or more from the exact same CPI print. Never treat one desk's Taylor number as <em>the</em>
-      number without checking which proxies it used.
-    </p>
+    <strong>Treating \(r^{*}\) and the output gap as facts.</strong> Neither can be measured directly. Different methods can move the rule's rate by a full percentage point or more from the same inflation figure. Before trusting anyone's Taylor number, check which estimates went into it.
+  </p>
 
-    <div class="tl-eli5">
-      <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-      <p>\(r^{*}\) and the output gap aren't things anyone can directly measure, the way you can read a thermometer — they're estimates, more like a doctor's guess at your "ideal" resting heart rate rather than a number stamped on your body. Different economists' guesses can disagree by a fair amount, and that disagreement alone can shift the formula's answer by a full percentage point, even when everyone's looking at the exact same inflation data.</p>
-    </div>
     <p>
-      <strong>Ignoring real-time data revisions.</strong> GDP and the output gap are substantially revised after
-      the fact; a well-known critique (Athanasios Orphanides' real-time analysis of Fed policy history) shows the
-      same historical episode can look very different in a Taylor Rule computed with the data as it was known in
-      real time versus the data as later revised. A backward-looking Taylor Rule chart quietly assumes information
-      the committee did not actually have on the day.
-    </p>
+    <strong>Forgetting that data get revised.</strong> GDP and the output gap are often revised a lot later. Athanasios Orphanides showed that the same period can look very different using the data known at the time. A Taylor Rule chart of the past may use numbers the committee did not have.
+  </p>
     <p>
-      <strong>Treating the rule as a binding reaction function.</strong> Dual/multiple mandates, financial-stability
-      concerns, the effective lower bound, and forward-guidance credibility all cause real, deliberate, communicated
-      deviations from any single formula — which is exactly why the Fed itself publishes several competing
-      reference rules rather than treating one as gospel.
-    </p>
+    <strong>Treating the rule as binding.</strong> Several mandates, financial stability, the floor on rates and earlier promises to markets all cause deliberate departures from it. That is why the Fed publishes several rules and not one.
+  </p>
     <p>
-      <strong>Assuming \(a=b=0.5\) is universal.</strong> Taylor's original coefficients were illustrative of
-      observed 1980s–90s Fed behavior, not a law; other specifications (the Fed's own "balanced approach" rule uses
-      \(b=1\)) use different weights, and the implied rate is sensitive to which set is chosen. State the
-      coefficients being used before quoting a number.
-    </p>
+    <strong>Assuming \(a=b=0.5\) is universal.</strong> Taylor's numbers illustrated how the Fed behaved in the 1980s–90s. The "balanced approach" uses \(b=1\). Always say which coefficients you used.
+  </p>
     <p>
-      <strong>Confusing "the gap is wide" with "a move is imminent."</strong> As the yield-spread lesson's own
-      lead-lag table shows, institutional repricing after a shift in rate expectations can take anywhere from hours
-      to months depending on market conditions. A wide Taylor gap says pressure is building and unresolved — it is
-      not a dated forecast of the next policy meeting.
-    </p>
+    <strong>Confusing "the gap is wide" with "a move is imminent".</strong> A wide gap says pressure is building. It does not come with a date.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>It actually happened: 2021–22, the widest gap in a generation</h2>
   <p>
-    Section 02 mentions in passing that "behind the curve" was everywhere in the financial press in 2021–22. This
-    is that episode in full. It is the clearest modern case of a Taylor gap opening wide, staying open for a year, and
-    then closing violently.
+    This is the clearest modern case of a Taylor gap opening wide, staying open for a year, and then closing violently.
   </p>
 
   <div class="tl-story" id="story-1">
     <div class="tl-story-label">It actually happened</div>
     <h3>From "transitory" to the fastest hiking cycle in four decades</h3>
     <p>
-      Through 2021, US inflation climbed as economies reopened and supply chains jammed. The FOMC's statements
-      described the rise as largely reflecting <strong>transitory</strong> factors. The policy rate stayed at
-      0–0.25%, and the Fed was still buying Treasuries and mortgage bonds every month. Its own guidance said asset
-      purchases would wind down before rates rose, so even once tapering began in November 2021, a hike had to
-      wait for the purchases to end. On 30 November 2021, Chair Powell told the Senate it was probably time to
-      retire the word "transitory".
-    </p>
+    Through 2021, US inflation climbed as economies reopened and supply chains jammed. The Fed's rate-setting committee, the FOMC, said the rise largely reflected <strong>transitory</strong> factors. The policy rate stayed at 0–0.25%, and the Fed was still buying Treasuries and mortgage bonds every month. Its own guidance said those purchases would wind down before rates rose. So even once the wind-down ("tapering") began in November 2021, a hike had to wait. On 30 November 2021, Chair Powell told the Senate it was probably time to retire the word "transitory".
+  </p>
     <p>
-      Now plug early-2022 numbers into the rule from Section 02, using this lesson's coefficients. Core PCE
-      inflation was running above 5%. Take \(\pi = 5\%\), \(\pi^{*}=2\%\), \(r^{*}=2\%\), \(a=b=0.5\), and
-      generously set the output gap to zero, even though unemployment was below 4%:
-    </p>
+    Now put early-2022 numbers into the rule. Core PCE, the Fed's preferred kind of inflation measure, was running above 5%. Take \(\pi = 5\%\), \(\pi^{*}=2\%\), \(r^{*}=2\%\), \(a=b=0.5\), and generously set the output gap to zero, even though unemployment was below 4%:
+  </p>
     <div class="tl-math">\[ i = 2 + 5 + 0.5(5-2) + 0.5(0) = 8.5\% \quad\text{vs. an actual rate of } 0\text{–}0.25\% \]</div>
     <p>
-      That is an illustrative calculation with the lesson's own inputs, not an official Fed figure. Even with a much
-      lower \(r^{*}\) of 0.5%, the rule says 7%. Every reasonable version of the rule put the gap at several
-      percentage points. John Taylor was among those arguing publicly that policy sat far below what his rule
-      implied.
-    </p>
+    That uses this lesson's own inputs; it is not an official Fed figure. Even with an \(r^{*}\) of 0.5%, the rule says 7%. Every reasonable version put the gap at several percentage points, and John Taylor was among those saying so publicly.
+  </p>
     <p style="margin-bottom:0">
-      The Fed raised rates on 16 March 2022, by a quarter point. US CPI inflation peaked at 9.1% in June 2022. That
-      month the FOMC raised by 75 basis points, the largest single move since 1994, and three more 75s followed.
-      By July 2023 the target range was 5.25–5.50%, more than five percentage points in about sixteen months. The
-      currency side looked like the lesson's scenario at scale: EUR/USD fell below parity in July 2022 for the first
-      time in about twenty years, and the dollar index reached a twenty-year high that September.
-    </p>
+    The Fed raised rates on 16 March 2022, by a quarter point. US CPI inflation peaked at 9.1% in June 2022. That month the FOMC raised by 75 basis points (0.75 of a point), the largest single move since 1994, and three more 75s followed. By July 2023 the target range was 5.25–5.50%, more than five percentage points higher in about sixteen months. In currencies, EUR/USD fell below parity in July 2022 for the first time in about twenty years, and the dollar index reached a twenty-year high that September.
+  </p>
   </div>
 
   <div class="tl-chain">
@@ -663,8 +503,7 @@
     <div class="tl-chain-link end"><b>Outcome</b>The dollar reaches a 20-year high; EUR/USD below parity</div>
   </div>
   <p>
-    The starred link is the gap from Section 02. It was visible to anyone with a calculator for most of a year
-    before the first hike. The gap told you which way the pressure ran, not when it would be released.
+    The starred link is this lesson's concept. Anyone with a calculator could see the gap for most of a year before the first hike. It told you which way the pressure ran, not when it would be released.
   </p>
 
   <div class="tl-box pitfall">
@@ -672,18 +511,12 @@
     <div class="tl-box-label">Where the textbook version breaks</div>
     <h3>The rule reacts to today's numbers; the committee reacted to its forecast</h3>
     <p style="margin-bottom:0">
-      The Taylor Rule assumes the bank responds mechanically, each period, to current inflation and output gaps. In
-      2021 the Fed responded to its <em>forecast</em> that inflation would fade. It was also bound by its own
-      forward guidance on sequencing, and it faced a post-pandemic output gap and \(r^{*}\) that were unusually
-      hard to estimate. None of those are in the formula. The rule was right about the direction and silent on the
-      timing, which is the "a wide gap is not a dated forecast" caveat, at full size.
-    </p>
+    The rule assumes the bank reacts to today's inflation and output gap. In 2021 the Fed reacted to its <em>forecast</em> that inflation would fade. It was also tied to its own guidance, and after the pandemic the output gap and \(r^{*}\) were unusually hard to estimate. None of that is in the formula. The rule was right about the direction and silent on the timing.
+  </p>
   </div>
 
   <p>
-    The tempting trading claim in this lesson is <em>a wide Taylor gap means hawkish repricing is coming, so lean
-    long the currency.</em><!-- DESK:START --> This desk has not tested the Taylor gap itself. It has tested the last link of that
-    chain: whether a move in yields tells you where FX goes next.<!-- DESK:END -->
+    The tempting trading claim is <em>a wide Taylor gap means hawkish repricing is coming, so lean long the currency.</em><!-- DESK:START --> This desk has not tested the Taylor gap itself. It has tested the last link of that chain: whether a move in yields tells you where FX goes next.<!-- DESK:END -->
   </p>
 
   <!-- DESK:START -->
@@ -714,11 +547,6 @@
   <div class="tl-desktool">🛠 On the desk: <a href="../../fed-path.html">Fed path odds</a> shows the policy rate the futures market expects, meeting by meeting; set it beside this lesson's rule-implied rate to see how much of the gap the market already prices.</div>
   <!-- DESK:END -->
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>In 2021 the formula was shouting that the Fed's interest rate should be much higher, like a thermostat reading 30 degrees while the heating stayed on. The Fed thought the heat would pass by itself, so it waited. It didn't pass, and in 2022 the Fed had to turn the heating off very hard and very fast. The formula was right that a change was coming. It just couldn't say when.</p>
-  </div>
-
   <div class="tl-drill" data-date="2021-11-30">
     <div class="tl-drill-label">Scenario drill · 30 November 2021</div>
     <h3>The Fed retires "transitory"</h3>
@@ -736,14 +564,28 @@
   <div class="tl-section-mark"><span>Section 05</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The rule is a baseline plus two dials.</strong> \(i = r^{*}+\pi+a(\pi-\pi^{*})+b(y-y^{*})\) — a neutral rate, corrected for how far inflation and output sit from target/potential.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Both gaps can reinforce or offset.</strong> In the worked example, a hot inflation gap and a positive output gap both add tightening (neutral 4% → 6%, with the higher inflation level in the baseline adding the rest); they can just as easily pull in opposite directions.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>What moves markets is the GAP, not the level.</strong> Traders watch \(i_{\text{implied}} - i_{\text{actual}}\) — a measure of unresolved policy pressure, not the rule's raw output in isolation.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>"Behind the curve" vs. "ahead of the curve."</strong> Actual policy below the implied rate signals more tightening still needed (hawkish-repricing risk); above it signals cut risk.</span></div>
-    <!-- DESK:START --><div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The desk's Taylor-rule board uses a different \(r^{*}\).</strong> It sets the Fed's neutral real rate at 1.0, where this lesson uses Taylor's original 2, so its implied rates sit a point below the worked examples here.</span></div><!-- DESK:END -->
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>\(r^{*}\) and the output gap are estimates, not observed facts.</strong> Different proxies can shift the implied rate by a full percentage point or more from the same CPI print.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>A wide gap is not a dated forecast.</strong> The Fed itself publishes several competing reference rules — real deviations from any one of them can persist for years before correcting.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>2021–22: the gap was right about direction and silent on timing.</strong> It sat open for about a year before the first hike.<!-- DESK:START --> The Taylor gap as an FX signal is untested here, and the desk found no forward link from a yield move to FX direction.<!-- DESK:END --></span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>The rule is a starting point plus two dials.</strong> \(i = r^{*}+\pi+a(\pi-\pi^{*})+b(y-y^{*})\).</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>The dials can add up or cancel out.</strong> In the example both push up, and with inflation above target the rule goes from a neutral 4% to 6%.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Traders watch the gap, not the level.</strong> \(i_{\text{implied}} - i_{\text{actual}}\) measures pressure on the policy rate that has not been resolved.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Behind the curve: actual rate below the rule, risk of more hikes. Ahead of the curve: above it, risk of cuts.</strong></span>
+  </div>
+    <!-- DESK:START --><!-- DESK:END -->
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>\(r^{*}\) and the output gap are estimates.</strong> Different ones can shift the answer by a full percentage point or more.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>A wide gap has no date on it.</strong> Actual rates can stay away from the rule for years.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>2021–22: right about direction, silent on timing.</strong> The gap sat open for about a year before the first hike.<!-- DESK:START --> The Taylor gap as an FX signal is untested here, and the desk found no forward link from a yield move to FX direction.<!-- DESK:END --></span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 06</span></div>
@@ -751,72 +593,55 @@
   <details class="tl-quiz">
     <summary>Q1. What does a positive output gap (\(y-y^{*}\)) mean, and why does the rule respond to it?</summary>
     <div class="tl-answer">
-      A positive output gap means actual real GDP is running above the economy's estimated potential/full-employment
-      level — the economy is "overheating." Historically this tends to build inflationary pressure before it fully
-      shows up in current inflation itself (tight labor markets and capacity constraints push wages and prices up).
-      The rule responds to it directly through the \(b(y-y^{*})\) term so that policy leans against overheating
-      pre-emptively, rather than waiting for the inflation print itself to confirm the pressure.
-    </div>
+    The economy is producing more than its estimated sustainable level: it is overheating. Tight labour markets and stretched capacity tend to push up wages and prices before it shows in the inflation figures. The \(b(y-y^{*})\) term lets policy lean against that early.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. Why does the rule use the inflation GAP, \(\pi-\pi^{*}\), rather than responding to the level of \(\pi\) alone?</summary>
     <div class="tl-answer">
-      Inflation already enters once as a level, in the \(r^{*}+\pi\) baseline — that term is what keeps the real
-      policy rate hovering near \(r^{*}\) whenever inflation is on target. The \(a(\pi-\pi^{*})\) term is the
-      <em>additional</em> correction layered on top of that baseline, and it should only activate to the extent
-      inflation is running away from (or below) the explicit target — not every time inflation is simply nonzero,
-      which would double-count the baseline term for no reason.
-    </div>
+    The level of inflation is already in the starting point, \(r^{*}+\pi\), which keeps the real rate near \(r^{*}\) when inflation is on target. The dial \(a(\pi-\pi^{*})\) is an <em>extra</em> correction, so it should only act when inflation is away from target, not whenever inflation is above zero.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. Using the worked-example parameters (\(r^{*}=2\%\), \(\pi^{*}=2\%\), \(a=b=0.5\), output gap \(+1\%\)), what does the rule imply if inflation cools to 1.5%? Show the arithmetic.</summary>
     <div class="tl-answer">
-      \(i = r^{*}+\pi+a(\pi-\pi^{*})+b(y-y^{*}) = 2 + 1.5 + 0.5(1.5-2) + 0.5(1) = 2+1.5-0.25+0.5 = 3.75\%\).
-      Cooling inflation below target pulls the implied rate down through a now-<em>negative</em> inflation-gap term
-      (\(-0.25\)pp), even while the still-positive output gap keeps pulling it back up somewhat (\(+0.5\)pp) — the
-      two dials can partially offset rather than always reinforcing each other.
-    </div>
+    \(i = r^{*}+\pi+a(\pi-\pi^{*})+b(y-y^{*}) = 2 + 1.5 + 0.5(1.5-2) + 0.5(1) = 2+1.5-0.25+0.5 = 3.75\%\). Inflation is now below target, so its dial <em>subtracts</em> 0.25pp, while the output gap still adds 0.5pp. The two partly offset.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. Why might traders care more about the GAP between the Taylor-implied rate and actual policy than about the rule's level on its own?</summary>
     <div class="tl-answer">
-      The level alone says nothing about whether current policy already reflects the data — it's the deviation
-      between what the data justify and what the bank is actually doing (and what the curve has already priced)
-      that signals unresolved pressure. A bank sitting well below its own implied rate signals unfinished
-      tightening, skewing hawkish-repricing risk higher than what's priced; sitting above it signals unfinished
-      easing. The gap is the tradable information; the raw level in isolation tells you comparatively little.
-    </div>
+    The level does not tell you whether policy already reflects the data. The gap does. A bank well below the rule may have more hikes to do than the market is pricing; a bank above it may have cuts to come.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. What's the difference between a central bank being "behind the curve" and "ahead of the curve," and what does each typically imply for the currency?</summary>
     <div class="tl-answer">
-      Behind the curve: the actual policy rate sits below the Taylor-implied rate — policy is looser than the data
-      justify, so more tightening (or slower cuts) is likely still needed, skewing hawkish-repricing risk higher —
-      typically currency-supportive as expected yields rise. Ahead of the curve: the actual rate sits above the
-      implied rate — policy is already tighter than the gaps justify, skewing cut risk higher — typically a drag on
-      the currency as expected yields fall, via the same rate-differential mechanism<!-- DESK:START --> documented in the Transatlantic
-      Yield Spread lesson<!-- DESK:END -->.
-    </div>
+    Behind the curve: the actual rate is below the rule, so more hikes, or slower cuts, are the risk. That typically supports the currency, because expected yields rise. Ahead of the curve: the actual rate is above the rule, so cuts are the risk, which is typically a drag on the currency as expected yields fall.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q6. Why should the Taylor Rule be treated as a diagnostic benchmark rather than a mechanical prediction of what a central bank will do next?</summary>
     <div class="tl-answer">
-      Because \(r^{*}\) and the output gap are unobservable estimates that vary meaningfully by proxy and get
-      revised after the fact, real central banks weigh mandates and considerations beyond any single formula (the
-      Fed itself publishes several competing reference rules rather than committing to one), and historically,
-      real deviations from the rule have persisted for years before correcting. The rule tells you the direction
-      and rough size of unresolved policy pressure — it is not a dated, certain forecast of the committee's next
-      decision.
-    </div>
+    Two of its inputs, \(r^{*}\) and the output gap, are estimates that differ by method and get revised. Real central banks weigh more than one formula, and actual rates have stayed away from the rule for years. It shows the direction and rough size of the pressure, not what the committee will do next or when.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>John B. Taylor, "Discretion versus Policy Rules in Practice," <em>Carnegie-Rochester Conference Series on Public Policy</em>, 39, 1993 — the original paper introducing the rule and its illustrative \(a=b=0.5\), \(r^{*}=2\%\) coefficients.</li>
-    <li>John B. Taylor, "Housing and Monetary Policy," Federal Reserve Bank of Kansas City's Jackson Hole Economic Symposium, 2007 — Taylor's own argument that the Fed held rates well below the rule-implied level in 2003–2005, an example of the "behind the curve" gap discussed above.</li>
-    <li>Board of Governors of the Federal Reserve System, <em>Monetary Policy Report</em> (submitted semiannually to Congress) — see the section on "Monetary Policy Rules and Their Role in the Federal Reserve's Policy Process," which publishes and compares the classic rule alongside the "balanced approach" and other reference-rule variants.</li>
-    <li>Athanasios Orphanides, "Monetary Policy Rules Based on Real-Time Data," <em>American Economic Review</em>, 91(4), 2001 — the standard critique showing how large a difference real-time vs. later-revised output-gap estimates make to a computed Taylor Rule.</li>
+    <li>
+    John B. Taylor, "Discretion versus Policy Rules in Practice," <em>Carnegie-Rochester Conference Series on Public Policy</em>, 39, 1993: the original paper, with \(a=b=0.5\) and \(r^{*}=2\%\).
+  </li>
+    <li>
+    John B. Taylor, "Housing and Monetary Policy," Federal Reserve Bank of Kansas City's Jackson Hole Economic Symposium, 2007: his case that the Fed was too loose in 2003–2005.
+  </li>
+    <li>
+    Board of Governors of the Federal Reserve System, <em>Monetary Policy Report</em> (submitted semiannually to Congress): see "Monetary Policy Rules and Their Role in the Federal Reserve's Policy Process" for the versions side by side.
+  </li>
+    <li>
+    Athanasios Orphanides, "Monetary Policy Rules Based on Real-Time Data," <em>American Economic Review</em>, 91(4), 2001: how much the answer changes with the data known at the time.
+  </li>
   </ul>
   </details>
 

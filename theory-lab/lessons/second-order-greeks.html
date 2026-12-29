@@ -17,13 +17,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">The Greeks · Deep Dive 3 of 3 (final)</div>
   <h1 class="tl-title">Second-Order Greeks: Vanna, Charm, Vomma &amp; More</h1>
-  <p class="tl-dek">Gamma already asks how Delta responds to price. Six more named Greeks ask the same question for every other pair of inputs — and two of them generalize the dealer-hedging mechanism from a price-driven flow into a volatility-driven and a pure-time-driven one.</p>
+  <p class="tl-dek">
+    Gamma asks how Delta changes when price moves. Six more Greeks ask what changes when volatility moves or time passes. Two of them explain why dealers trade on days when the price barely moves.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT — explained here<!-- DESK:START -->, not built or tested anywhere in this repo<!-- DESK:END --></span>
-    <span>~30 min read</span>
+    <span>~21 min read</span>
     <span>Prereqs: Black-Scholes-Merton Option Pricing, Gamma Exposure &amp; Dealer Hedging Flows</span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -38,13 +39,25 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>Second-order Greeks ask how a <em>first-order</em> Greek (Delta, Gamma, Vega) itself responds to price, volatility, or time — one derivative deeper than the Black-Scholes lesson went.</li>
-      <li><strong>Vanna</strong> (\(\partial\Delta/\partial\sigma = \partial\nu/\partial S\)) and <strong>Charm</strong> (\(\partial\Delta/\partial t\)) are the two that show up most in real dealer-flow discussion — they generalize the gamma-exposure mechanism from "price move triggers rehedging" to "a vol move alone triggers rehedging" and "time passing alone triggers rehedging."</li>
-      <li><strong>Vomma</strong> (\(\partial\nu/\partial\sigma\)) is vega's own convexity — the formal basis for "volga trades" and other vol-of-vol positioning.</li>
-      <li><strong>Speed, Color, and Zomma</strong> are gamma's sensitivities to price, time, and vol respectively — genuinely niche in daily practice, but real for very large books or fast-moving vol regimes.</li>
-      <li>Vanna and vega are literally the same mixed partial derivative computed two different ways — \(\partial^2C/\partial S\partial\sigma = \partial^2C/\partial\sigma\partial S\) — a non-trivial, testable symmetry (Clairaut's/Schwarz's theorem), not a coincidence of notation.</li>
-      <li>Aggregated across open interest, Vanna and Charm exposure generalize dealer-GEX into "vanna flows" and "charm flows" — real, mechanically sound, and typically <em>smaller in dollar magnitude</em> than gamma flows, not a claim that they're separately tradeable on their own.</li>
-      <li><strong>Real-world episode:</strong> on 15 January 2015 the Swiss franc floor went and EUR/CHF gapped by close to 30% in minutes while implied vol jumped from very low levels. Price and vol moved hugely <em>together</em>, so the Vanna and Vomma terms a risk report treats as rounding errors became the P&amp;L, and then the expansion itself stopped meaning anything.<!-- DESK:START --> The popular claim that vanna/charm flows push prices around options expiry is <strong>untested</strong> here.<!-- DESK:END --></li>
+      <li>
+    Second-order Greeks measure how a first-order Greek, such as Delta or Vega, itself changes. The three built on Gamma go one step further.
+  </li>
+      <li>
+    <strong>Vanna</strong> is how Delta moves when volatility moves. <strong>Charm</strong> is how Delta moves as time passes. Both can force a dealer to rehedge with no price move at all.
+  </li>
+      <li>
+    <strong>Vomma</strong> is how Vega moves when volatility moves. <strong>Speed, Color and Zomma</strong> are how Gamma changes with price, time and volatility. Those three are rarely watched day to day.
+  </li>
+      
+      <li>
+    Vanna can be worked out two ways, from Delta or from Vega, and both always give the same number.
+  </li>
+      <li>
+    Added up across open interest, they describe "vanna flows" and "charm flows". These are usually <em>smaller in dollars</em> than gamma flows, and are not a trading signal on their own.
+  </li>
+      <li>
+    <strong>Real-world episode:</strong> on 15 January 2015 the Swiss franc floor was removed. EUR/CHF fell close to 30% in minutes while implied vol jumped. Price and vol moved together, so terms a risk report treats as rounding errors became the P&amp;L.<!-- DESK:START --> The popular claim that vanna/charm flows push prices around options expiry is <strong>untested</strong> here.<!-- DESK:END -->
+  </li>
     </ul>
   </div>
 
@@ -114,29 +127,10 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    The <a href="black-scholes.html">Black-Scholes-Merton</a> lesson derives
-    Delta, Gamma, Theta, Vega, and Rho as the option-pricing formula's first
-    partial derivatives with respect to price, price again, time, volatility,
-    and rate. The <a href="gamma-exposure-dealer-hedging.html">Gamma Exposure
-    &amp; Dealer Hedging Flows</a> lesson then took exactly one of those —
-    Gamma — and showed what happens when you aggregate it across an entire
-    open-interest book: a real, mechanical forecast of how much forced buying
-    or selling a price move will trigger from dealers rehedging.
+    The <a href="black-scholes.html">Black-Scholes-Merton</a> lesson introduced Delta, Gamma, Theta, Vega and Rho. The <a href="gamma-exposure-dealer-hedging.html">Gamma Exposure &amp; Dealer Hedging Flows</a> lesson then added up Gamma across all open options, to estimate how much dealers must buy or sell when <em>price</em> moves.
   </p>
   <p>
-    That lesson only ever asked "what happens when <em>price</em> moves?"
-    Price is not the only thing that moves. Implied volatility moves — often
-    sharply, around macro data releases, central bank decisions, or earnings —
-    independent of where spot itself sits. And time passes, every single day,
-    with total certainty, regardless of what price or volatility do. Gamma
-    tells you nothing about either of those. The six Greeks in this lesson
-    fill that gap: they are the second derivatives that answer "how does the
-    dealer's hedge respond to a vol move alone, or to a day passing alone,"
-    generalizing the exact same rehedging mechanism the gamma lesson
-    established into two more dimensions. Two of the six — Vanna and Charm —
-    are genuinely important for anyone reading real options-flow commentary;
-    the other four are covered honestly, including an honest statement of how
-    rarely they come up in daily practice.
+    But price is not the only thing that moves. Implied volatility can jump around a data release or a central bank decision while spot sits still. And time passes every day. Gamma says nothing about either. The Greeks in this lesson do. Vanna and Charm are worth knowing well if you read options-flow commentary. The other four come up much less often.
   </p>
 
   <div class="tl-box intuition">
@@ -144,33 +138,11 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>The same question, asked one level further</h3>
     <p>
-      Gamma is Delta's sensitivity to price: "if the underlying moves $1, how
-      much does my hedge ratio itself need to change?" That's already a
-      second derivative of the option's price — but it only asks about price
-      moving twice. These six Greeks ask the same <em>kind</em> of question
-      about every other pair of inputs the option cares about: how does
-      <strong>Delta</strong> respond to a <em>volatility</em> move, or to
-      <em>time</em> passing? How does <strong>Vega</strong> respond to a
-      further volatility move? How does <strong>Gamma itself</strong> —
-      already a rate of change — keep changing as price moves further, as
-      time passes, or as volatility shifts?
-    </p>
+    Gamma asks: "if the price moves $1, how much must my hedge change?" The Greeks here ask the same kind of question about other inputs. How does <strong>Delta</strong> respond to volatility, or to a day passing? How does <strong>Vega</strong> respond to volatility? How does <strong>Gamma</strong> itself change?
+  </p>
     <p style="margin-bottom:0">
-      None of this is exotic new math. Every one of these six is just another
-      partial derivative of the exact same Black-Scholes formula, taken with
-      respect to a different pair of variables than Delta or Gamma used. What
-      makes two of them — Vanna and Charm — worth knowing well is that they
-      describe real forces on a dealer's hedge that have nothing to do with
-      price moving at all: a vol spike alone, or a day passing alone, each
-      force a dealer to trade, exactly the way a price move forces gamma
-      hedging. The other four are genuinely more of a curiosity for most
-      traders — worth knowing they exist, rarely worth tracking daily.
-    </p>
-  </div>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Gamma already asks "if price moves, how much does my hedge ratio need to change?" These six Greeks ask that same kind of question about the other two things that can also change on their own — how jumpy the market feels (volatility) and how much time is left. Two of them, Vanna and Charm, matter because they explain real trading that happens even on a day when the price itself barely moved at all.</p>
+    Vanna and Charm matter most because they force a dealer to trade without any price move. A jump in volatility changes the hedge. So does a day going by.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 02</span></div>
@@ -200,19 +172,7 @@
     </div>
   </div>
   <p>
-    Each of these six is a standard, published closed form for a
-    non-dividend European option — none of them are derived from first
-    principles here (that would mean re-deriving the Black-Scholes PDE's
-    higher-order sensitivities from the integral, which is outside this
-    lesson's scope, exactly as the original Greeks were presented as derived
-    results in the Black-Scholes lesson). What <em>is</em> shown explicitly
-    for each is the definitional relationship — which first-order Greek,
-    differentiated with respect to which variable, produces it — since that
-    relationship is what makes each one meaningful rather than an arbitrary
-    formula to memorize. All six reuse \(d_1\) and \(d_2\) exactly as defined
-    in the Black-Scholes lesson, and \(\varphi(\cdot)\) is the standard normal
-    <em>density</em> (not the CDF \(N(\cdot)\) used there) — the height of the
-    bell curve at a point, \(\varphi(x) = \frac{1}{\sqrt{2\pi}}e^{-x^2/2}\).
+    All six come from the same Black-Scholes formula, using the same \(d_1\) and \(d_2\). We quote the standard published results for an option on an asset with no dividends, rather than deriving them. What matters is which Greek is changing, and what is changing it. \(C\) is the price of a call. The symbol \(\varphi(\cdot)\) is the height of the bell curve at a point, not the area under it, \(N(\cdot)\).
   </p>
 
   <div class="tl-chart">
@@ -275,18 +235,8 @@
       <text x="395" y="221" text-anchor="middle" font-size="10.5" font-family="'DM Mono',monospace" fill="var(--green)">&#8706;/&#8706;&#963;</text>
     </svg>
     <div class="tl-chart-caption">
-      Delta feeds Vanna (via &sigma;) and Charm (via t); Vega feeds Vanna
-      (via S — the same box Delta feeds, which is the point) and Vomma (via
-      &sigma;); Gamma feeds Speed, Color, and Zomma (via S, t, and &sigma;
-      respectively). Delta's own &sigma;-derivative and S-derivative
-      converging on the same Vanna box <em>is</em> the mixed-partial symmetry
-      derived below — it isn't a drawing coincidence. Gamma's own
-      price-derivative (the classic second-order Greek from the prior lesson)
-      isn't re-shown here since it's already covered. Theta and Rho have
-      lesser-known second derivatives of their own (sometimes called Veta and
-      Vera/Rhova) that aren't in scope for this deep dive — shown greyed out
-      only for completeness of the first-order layer.
-    </div>
+    Follow the arrows. Delta leads to Vanna (when vol moves) and Charm (when time passes). Vega leads to Vanna (when price moves) and Vomma (when vol moves). Gamma leads to Speed, Color and Zomma. Two arrows meet at Vanna because both routes give the same number. Theta and Rho have further derivatives of their own, which are greyed out and not covered here.
+  </div>
   </div>
 
   <div class="tl-icard-grid">
@@ -294,74 +244,62 @@
       <div class="tl-icon-badge blue">🔄</div>
       <h4>Vanna</h4>
       <div class="tl-math">\[ \text{Vanna} = \frac{\partial \Delta}{\partial \sigma} = \frac{\partial \nu}{\partial S} = \frac{\partial^2 C}{\partial S\,\partial\sigma} = -\varphi(d_1)\frac{d_2}{\sigma} \]</div>
-      <p>How much Delta shifts per unit change in implied vol (×0.01 for a 1-vol-point change) — equivalently, how much Vega shifts for a $1 move in the underlying. Why it matters: a delta hedge computed at one implied-vol level can drift out of hedge purely from a <em>vol</em> move, with the underlying not having moved at all — an often-overlooked hedging fact.</p>
+      <p>
+    How much Delta shifts when implied vol moves (multiply by 0.01 for one vol point). It is also how much Vega shifts for a $1 price move. So a hedge can go wrong just because <em>vol</em> moved.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge blue">⏳</div>
       <h4>Charm (delta decay)</h4>
       <div class="tl-math">\[ \text{Charm} = \frac{\partial \Delta}{\partial t} = -\varphi(d_1)\left[\frac{2r\tau - d_2\sigma\sqrt{\tau}}{2\tau\sigma\sqrt{\tau}}\right] \]</div>
-      <p>How much Delta drifts from one day passing alone, all else fixed. Matters for dealers deciding overnight or weekend hedge rebalancing, and — mirroring Gamma's own late-life acceleration — is especially large in the last few days before expiry.</p>
+      <p>
+    How much Delta drifts as time passes, with all else fixed. It matters for overnight and weekend hedging, and is especially large in the last few days before expiry.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">📈</div>
       <h4>Vomma (Volga)</h4>
       <div class="tl-math">\[ \text{Vomma} = \frac{\partial \nu}{\partial \sigma} = \frac{\partial^2 C}{\partial \sigma^2} = \nu\,\frac{d_1 d_2}{\sigma} \]</div>
-      <p>Vega's own sensitivity to vol — Vega's convexity. A position with positive Vomma (e.g. a long strangle) gains Vega disproportionately as vol itself rises, the formal basis of "volga trades" and other vol-of-vol positioning.</p>
+      <p>
+    How much Vega changes when vol moves. A position with positive Vomma, such as a long strangle, gains Vega as vol rises. "Volga trades" are built on this.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">🚀</div>
       <h4>Speed</h4>
       <div class="tl-math">\[ \text{Speed} = \frac{\partial \Gamma}{\partial S} = -\frac{\Gamma}{S}\left(\frac{d_1}{\sigma\sqrt{\tau}} + 1\right) \]</div>
-      <p>Gamma's own rate of change with price — a third derivative of the option's price. Honestly: rarely actively traded or quoted day to day, but matters for very large gamma books, or in extreme/gap moves where Gamma itself changes fast enough within a single move to become non-negligible.</p>
+      <p>
+    How fast Gamma changes with price. Rarely quoted, but it can matter for very large books or in extreme moves.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">🎨</div>
       <h4>Color</h4>
       <div class="tl-math">\[ \text{Color} = \frac{\partial \Gamma}{\partial t} \]</div>
-      <p>Gamma's decay over calendar time — tells a gamma-scalper how their gamma exposure itself will evolve day to day even with no price move, which matters for planning a multi-day gamma-scalping strategy.</p>
+      <p>
+    How Gamma changes as time passes. Useful to someone trading Gamma over several days, who needs to know how it will evolve without a price move.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">🌀</div>
       <h4>Zomma</h4>
       <div class="tl-math">\[ \text{Zomma} = \frac{\partial \Gamma}{\partial \sigma} \]</div>
-      <p>Gamma's sensitivity to vol. Relevant when vol itself is moving fast (e.g. a vol regime shift) — the Gamma a delta-hedger thought they had can change materially before any price move, purely from implied vol repricing.</p>
+      <p>
+    How Gamma changes with vol. When vol reprices quickly, a hedger's Gamma can change before the price has moved.
+  </p>
     </div>
   </div>
 
   <h3>Vanna's symmetry — a genuinely elegant, testable fact</h3>
   <p>
-    Vanna is defined two different ways in the formula above: as Delta's
-    sensitivity to vol, <em>and</em> as Vega's sensitivity to price. These
-    read like two different quantities that happen to share a name. They are
-    not — they are the exact same number, computed two different ways:
+    Vanna has two definitions: how Delta responds to vol, and how Vega responds to price. They sound different but are always the same number. Clairaut's theorem (also called Schwarz's theorem) says that for a smooth function, the order in which you take the two derivatives does not matter. The Black-Scholes price is smooth in this sense.
   </p>
-  <div class="tl-math">
-    \[ \text{Vanna} = \frac{\partial}{\partial \sigma}\!\left(\frac{\partial C}{\partial S}\right) = \frac{\partial}{\partial S}\!\left(\frac{\partial C}{\partial \sigma}\right) = \frac{\partial^2 C}{\partial S\,\partial\sigma} = \frac{\partial^2 C}{\partial \sigma\,\partial S} \]
-  </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>&part;(&part;C/&part;S)/&part;&sigma;</code><span>shift Delta, see how it changes with vol</span></div>
-    <div class="tl-eq-chip c2"><code>&part;(&part;C/&part;&sigma;)/&part;S</code><span>shift Vega, see how it changes with price</span></div>
-    <div class="tl-eq-chip c3"><code>identical result</code><span>not a coincidence — a theorem</span></div>
-  </div>
-  <div class="tl-solid blue">
-    <strong>Why this is guaranteed, not lucky:</strong> Clairaut's theorem
-    (also called Schwarz's theorem) states that for any function with
-    continuous second partial derivatives, mixed partial derivatives are
-    equal regardless of the order you differentiate in. The Black-Scholes
-    price \(C(S,\sigma,t)\) is smooth enough (a standard, checkable property
-    of the closed-form formula) for the theorem to apply, so
-    \(\partial^2C/\partial S\partial\sigma\) and
-    \(\partial^2C/\partial\sigma\partial S\) are guaranteed equal, not merely
-    observed to be equal in this one case. Practically: you can compute
-    Vanna by asking "how does my hedge ratio move if vol jumps a point" or by
-    asking "how does my vol exposure move if the underlying jumps a dollar,"
-    and you are guaranteed to get the same number either way — which is
-    exactly why Vanna is worth a single name rather than two.
-  </div>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>If you climb a hill and measure "how much does my altitude change per step north" versus "how much does my altitude change per step east," those are naturally different questions. But there's a special, provably-true fact about smooth hills: how your northward slope changes as you walk east always equals how your eastward slope changes as you walk north. Vanna is exactly that fact applied to option prices — asking it two different ways is guaranteed to land on the same number.</p>
+    <p>
+    Picture a smooth hill. How does the northward slope change as you walk east? How does the eastward slope change as you walk north? The two answers are always equal. Vanna is that fact applied to option prices.
+  </p>
   </div>
 
   <div class="tl-symbols"><table>
@@ -381,44 +319,29 @@
     <div class="tl-box-label">Worked example</div>
     <h3>Computing Vanna by hand for a slightly out-of-the-money call</h3>
     <p>
-      Take \(S=100\), \(K=105\) (a call struck a bit above spot — out of the
-      money), \(r=0.02\), \(\sigma=0.25\), \(T=0.5\) years (6 months). First,
-      \(d_1\) and \(d_2\), using the exact same formula as the Black-Scholes
-      lesson:
-    </p>
+    Take a call slightly out of the money: spot \(S=100\), strike \(K=105\), interest rate \(r=0.02\), implied vol \(\sigma=0.25\), time left \(T=0.5\) years. First find \(d_1\) and \(d_2\):
+  </p>
     <div class="tl-math">
       \[ d_1 = \frac{\ln(100/105) + (0.02+0.25^2/2)(0.5)}{0.25\sqrt{0.5}} = \frac{-0.04879 + 0.02563}{0.17678} \approx -0.1310 \]
       \[ d_2 = d_1 - \sigma\sqrt{T} = -0.1310 - 0.17678 \approx -0.3078 \]
     </div>
-    <div class="tl-eq-break">
-      <div class="tl-eq-chip c1"><code>d&#8321; &asymp; &minus;0.1310</code><span>slightly negative — the call is out of the money</span></div>
-      <div class="tl-eq-chip c2"><code>d&#8322; &asymp; &minus;0.3078</code><span>more negative than d&#8321;, as always</span></div>
-    </div>
-    <p>Next, the standard normal density at \(d_1\):</p>
+    
+    <p>
+    Next, the height of the bell curve at \(d_1\):
+  </p>
     <div class="tl-math">
       \[ \varphi(-0.1310) = \frac{1}{\sqrt{2\pi}}e^{-(-0.1310)^2/2} \approx 0.3989 \times 0.9914 \approx 0.3955 \]
     </div>
-    <p>Now assemble Vanna:</p>
+    <p>
+    Now put Vanna together:
+  </p>
     <div class="tl-math">
       \[ \text{Vanna} = -\varphi(d_1)\frac{d_2}{\sigma} = -(0.3955)\left(\frac{-0.30782}{0.25}\right) = -(0.3955)(-1.2313) \approx 0.4870 \]
     </div>
-    <div class="tl-eq-break">
-      <div class="tl-eq-chip c3"><code>Vanna &asymp; 0.4870</code><span>positive — makes sense for an OTM call, below</span></div>
-    </div>
+    
     <p style="margin-bottom:0">
-      The sign is worth checking, not just accepting: \(d_2\) here is
-      negative, so the two minus signs in \(-\varphi(d_1)(d_2/\sigma)\)
-      cancel to a positive Vanna. Economically, that's the right direction —
-      this call is out of the money, so a <em>rise</em> in implied vol raises
-      the probability of finishing in the money, which raises Delta; Vanna
-      being positive says exactly "Delta goes up when vol goes up" for this
-      option. As with Vega, this raw number is per 1.00 (a full 100 vol
-      points) of \(\sigma\); multiplying by 0.01 rescales it to "per 1 vol
-      point," the convention used below: \(0.4870 \times 0.01 \approx
-      0.00487\) — roughly half a delta-point of shift for every 1-point move
-      in implied vol (e.g. 25% &rarr; 26%), with the underlying not having
-      moved a cent.
-    </p>
+    Does a positive answer make sense? Yes. This call is out of the money, so more volatility gives it a better chance of finishing in the money, and its Delta rises. The raw number is per 1.00 of \(\sigma\), which is 100 vol points. Multiply by 0.01 to get one vol point: \(0.4870 \times 0.01 \approx 0.00487\). So if vol goes from 25% to 26%, Delta rises by about half a delta-point, with no price move.
+  </p>
   </div>
 
   <div class="tl-box example">
@@ -426,11 +349,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>Recompute Vanna live — change any input below</h3>
     <p>
-      Starts on the worked example's exact numbers. Edit any field and
-      \(d_1\), \(d_2\), \(\varphi(d_1)\), and Vanna (both per 1.00 of
-      \(\sigma\) and per 1 vol point) recalculate instantly from
-      \(\text{Vanna} = -\varphi(d_1)\,d_2/\sigma\).
-    </p>
+    Starts on the worked example. Change any field and \(d_1\), \(d_2\), \(\varphi(d_1)\) and Vanna update.
+  </p>
     <div class="tl-predict">
       <div class="tl-predict-q"><strong>Predict first.</strong> At the 105 strike, out of the money, Vanna is about +0.4870. Move the strike to 95, so the call is in the money, and keep everything else the same. What happens to Vanna? Pick one, then type 95 into the strike field below to check.</div>
       <ul class="tl-predict-options">
@@ -494,128 +414,57 @@
     <div class="tl-box-label">Real-world trading scenario</div>
     <h3>A vol spike into a macro event, with spot barely moving</h3>
     <p>
-      A dealer desk is short a large book of slightly out-of-the-money
-      calls on a major currency pair heading into a closely watched central
-      bank decision two days out. In the hours before the announcement,
-      implied volatility on the front-week options climbs sharply — traders
-      bidding up vol in anticipation of a large move, a completely normal
-      pre-event pattern — while spot itself drifts in a tight 20-pip range,
-      barely moving at all.
-    </p>
+    A dealer is short many slightly out-of-the-money calls on a major currency pair, two days before a central bank decision. In the hours before the announcement, traders bid implied volatility up sharply. That is a normal pattern. Spot stays in a tight 20-pip range.
+  </p>
     <p>
-      Per the worked example above, this book's positive Vanna means Delta on
-      those calls is rising purely because implied vol rose, with no price
-      move behind it. The desk's automated hedging system flags a growing
-      short-delta position (the short calls' delta is rising) it needs to buy
-      underlying against to stay flat — and to
-      whoever's watching the tape, that produces real, observable order flow
-      into the underlying on a day when price has barely moved. Anyone
-      reading that flow as "someone thinks the pair is about to break out
-      directionally" would be reading it wrong: it's a vanna flow, not a
-      gamma flow, and it says nothing about direction — it's a mechanical
-      consequence of vol repricing, not a directional signal at all.
-    </p>
+    Those calls have positive Vanna, so their Delta rises as vol rises. The dealer is short them, so it must buy the currency pair to stay hedged. Someone watching the market sees real buying on a quiet day and may think a breakout is coming. It is only a vanna flow: a mechanical result of vol moving, which says nothing about direction.
+  </p>
     <p style="margin-bottom:0">
-      Then the announcement lands, vol richly priced beforehand collapses
-      immediately afterward (the standard post-event "vol crush"), and the
-      same Vanna mechanism runs in reverse: Delta drifts back down purely
-      from vol falling, forcing the desk to sell back some of what it just
-      bought — again with no requirement that price itself has moved much
-      either way. A desk that only watches Gamma would have missed both legs
-      of this flow entirely, because neither leg was triggered by price.
-    </p>
+    After the announcement, vol usually collapses (the "vol crush"). The same thing now runs in reverse: Delta falls, and the dealer sells back some of what it bought. A desk watching only Gamma would have missed both flows, because price caused neither.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>Aggregating Vanna and Charm across open interest — a second, distinct flow mechanism</h2>
   <p>
-    The dealer-GEX lesson built one formula, \(\text{GEX}_k = \Gamma_k \times
-    \text{OI}_k \times 100 \times S^2 \times 0.01\), that turns a single
-    option's Greek into a dollar figure describing an entire strike's
-    open-interest-driven hedging pressure. Vanna and Charm generalize
-    <em>exactly</em> the same aggregation logic — the difference is which
-    market variable is assumed to move.
+    The gamma lesson turned one option's Gamma into a dollar figure for a whole strike: \(\text{GEX}_k = \Gamma_k \times \text{OI}_k \times 100 \times S^2 \times 0.01\). Vanna and Charm can be added up the same way. The difference is what moves: vol or time instead of price.
   </p>
 
   <h3>Dollar Vanna exposure</h3>
   <p>
-    The dollar delta-shift per 1-vol-point move, aggregated across the open
-    interest sitting at strike \(k\):
+    The dollar change in Delta when vol moves, for all the open interest at strike \(k\):
   </p>
   <div class="tl-math">
     \[ \text{VannaExp}_k = \text{Vanna}_k \times \text{OI}_k \times 100 \times S \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>Vanna&#8342;&times;OI&#8342;&times;100</code><span>shares' worth of delta-shift per unit &sigma;, aggregated across the strike</span></div>
-    <div class="tl-eq-chip c2"><code>&times;S</code><span>converts shares to dollars, mirroring dealer-GEX's own &times;S step</span></div>
-  </div>
+  
   <p>
-    One scaling note worth being explicit about, the same way the dealer-GEX
-    lesson was explicit about its own \(S^2 \times 0.01\) term: computed from
-    the raw closed form with \(\sigma\) as a decimal, this quantity is "per
-    1.00 (100 vol points) of \(\sigma\)." To read it as "per 1-vol-point
-    move" — the convention this formula is stated in, and the way
-    options-flow analytics quote it — multiply by 0.01, exactly as
-    dealer-GEX rescales from "per $1 move" to "per 1% move."
+    As written, this is per 1.00 of \(\sigma\), or 100 vol points. Multiply by 0.01 to get the usual figure, per one vol point.
   </p>
   <p>
-    The mechanism this dollar figure describes is genuinely distinct from
-    gamma-driven hedging. Recall from the dealer-GEX lesson: for OI the
-    dealer is net short (calls customers bought, say), the dealer holds a long hedge position exactly matching the
-    customers' aggregate Delta. If that OI carries positive Vanna (as the
-    worked example's out-of-the-money call did), a rise in implied vol alone
-    — <strong>with spot unchanged</strong> — raises the customers' aggregate
-    Delta, which means the dealer's required hedge grows too, forcing genuine
-    buying with no price move behind it at all. This is what practitioners
-    call a <strong>vanna flow</strong>: a real, actively discussed phenomenon
-    in modern options-flow analysis, particularly relevant on days with large
-    implied-vol swings — heading into or out of major macro events — even
-    when spot itself has barely moved, exactly like the scenario above.
+    Suppose customers bought calls, so dealers are net short them and hold the underlying as a hedge. If those calls have positive Vanna and vol rises, their Delta rises, and dealers must buy more, <strong>with spot unchanged</strong>. Traders call this a <strong>vanna flow</strong>. It matters most on days with large vol swings, such as around major macro events.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>A vanna flow is dealer buying or selling that gets triggered purely because the market suddenly feels more nervous or calmer — not because the price actually went anywhere. If you saw a stock get bought up on a day it barely moved, that's not proof someone knows a rally is coming; it might just be dealers rebalancing because volatility itself ticked up.</p>
-  </div>
 
   <h3>Dollar Charm exposure</h3>
   <p>
-    The delta-shift per day passing, in shares of the underlying, aggregated
-    across the open interest at strike \(k\) (multiply by \(S\) for dollars,
-    as VannaExp does):
+    The change in Delta as time passes, in shares, for all the open interest at strike \(k\) (multiply by \(S\) for dollars):
   </p>
   <div class="tl-math">
     \[ \text{CharmExp}_k = \text{Charm}_k \times \text{OI}_k \times 100 \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c3"><code>Charm&#8342;&times;OI&#8342;&times;100</code><span>delta-shift in shares of underlying (×S for dollars) — a pure time effect, no vol-point rescale</span></div>
-  </div>
+  
   <p>
-    A similar scaling note applies here: the closed form for Charm above uses
-    \(t\)/\(\tau\) in <em>years</em>, so the raw output is an annualized rate.
-    Dividing by 365 converts it to "per calendar day," the convention this
-    exposure formula assumes and the way a desk actually plans day-to-day
-    rebalancing.
+    The Charm formula measures time in <em>years</em>, so divide by 365 to get the change per calendar day.
   </p>
   <p>
-    The mechanism: as expiry approaches, aggregate dealer Delta exposure
-    shifts purely from time passing — no price or vol move required at all —
-    forcing a predictable, time-driven rebalancing flow practitioners call a
-    <strong>charm flow</strong>. This mirrors, through a different partial
-    derivative, exactly the late-life acceleration the dealer-GEX lesson
-    established for Gamma itself: Gamma for an at-the-money option scales
-    roughly as \(1/\sqrt{T}\) and explodes as expiry nears (the lesson's own
-    worked example showed roughly a 5.5&times; jump from 30 days to 1 day out).
-    Charm shows the same acceleration in the same regime, for the same
-    reason — both are driven by \(T\) shrinking toward zero — so charm flows
-    tend to be largest in the final few days before expiry, the identical
-    calendar window the dealer-GEX lesson flagged for gamma-driven pinning
-    and squeeze effects.
+    As expiry nears, dealers' total Delta shifts simply because time passes, and they must rebalance. Traders call this a <strong>charm flow</strong>. It tends to be largest in the last few days before expiry, the same window in which Gamma grows fastest. For an at-the-money option Gamma scales roughly as \(1/\sqrt{T}\), and the gamma lesson's example rose about 5.5&times; from 30 days to 1 day out.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>A charm flow is dealer buying or selling that happens purely because a day went by — no price move, no volatility move, just the calendar ticking forward. It's like a parking meter that keeps draining even while your car sits perfectly still; time alone is enough to force the dealer to adjust their hedge, and that effect gets stronger the closer expiry gets.</p>
+    <p>
+    A charm flow is like a parking meter that keeps draining while your car sits still. Nothing moved except the clock, yet the dealer still has to adjust the hedge.
+  </p>
   </div>
 
   <div class="tl-box example">
@@ -623,17 +472,8 @@
     <div class="tl-box-label">Worked example</div>
     <h3>A toy three-strike dollar Vanna aggregation</h3>
     <p>
-      Fix \(S=100\) (so \(S \times 0.01 = 1\), simplifying the arithmetic
-      exactly the way the dealer-GEX lesson's own toy example picked
-      \(S=100\)) and, for simple arithmetic, use the dealer-GEX lesson's cruder
-      "dealers net short every strike" simplification (\(s_k=-1\)) rather
-      than its standard long-calls/short-puts convention. Vanna at the 105 strike
-      is the 0.4870 derived above; the 95 and 100 strikes use smaller,
-      made-up round figures purely to show the arithmetic. (With the same
-      inputs, Black-Scholes Vanna is actually about −0.375 at 95 and +0.05 at
-      100: Vanna changes sign as the strike moves through the money, so a real
-      book's strikes partly offset each other.)
-    </p>
+    Take \(S=100\), so \(S \times 0.01 = 1\), and assume dealers are net short every strike (\(s_k=-1\)). That is cruder than the gamma lesson's usual long-calls, short-puts convention. Vanna at 105 is the 0.4870 from above. The figures at 95 and 100 are made up to keep the sums easy. (With the same inputs, true Vanna is about −0.375 at 95 and +0.05 at 100. It changes sign through the money, so strikes in a real book partly offset each other.)
+  </p>
     <div class="tl-math">
       <pre style="margin:0;text-align:left;font-family:'DM Mono',monospace;font-size:13px;color:var(--text2);white-space:pre-wrap;line-height:1.7">Strike   Vanna    Combined OI   DealerVannaExp = -Vanna x OI x 100 x (S x 0.01)
 95       0.10     5,000         -0.10 x 5,000 x 100 x 1  = -$50,000
@@ -642,20 +482,8 @@
                                 Total Dealer Vanna Exposure  ~ -$661,000</pre>
     </div>
     <p style="margin-bottom:0">
-      Read this as: under that short-everything simplification, a full 1-point
-      rise in implied volatility across this toy book forces roughly
-      $661,000 of net delta-hedge rebalancing (here, buying, driven by the
-      negative sign and positive Vanna at every strike) — with spot
-      unchanged. Set this next to the dealer-GEX lesson's own three-strike
-      toy example, which under the same short-everything simplification gives roughly <strong>$17.0 million</strong> for
-      comparable open interest: dollar Vanna exposure scales with \(S\), not
-      \(S^2\) the way dollar Gamma exposure does, which is one genuine
-      mechanical reason vanna flows run smaller in typical dollar magnitude
-      than gamma flows for similar-sized books (how much smaller also depends
-      on the shocks compared, 1 vol point against a 1% move) — a
-      consequence of the exponent difference between the two
-      formulas.
-    </p>
+    Under that simplification, a 1-point rise in vol forces dealers to buy about $661,000, with spot unchanged. The gamma lesson's similar toy example gives roughly <strong>$17.0 million</strong> for a 1% price move. One reason for the gap is that dollar Vanna scales with \(S\), while dollar Gamma scales with \(S^2\). The size of the gap also depends on the two moves being compared: 1 vol point against a 1% price move.
+  </p>
   </div>
 
   <div class="tl-solid amber">
@@ -680,48 +508,28 @@
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>It actually happened: 15 January 2015, when the small terms became the P&amp;L</h2>
   <p>
-    Honest framing first. "Vanna and charm flows" are mostly a practitioner narrative: there is no well-documented public
-    episode in which they can be shown to have moved a market. What <em>is</em> well documented is a day on which the
-    second-order terms themselves, on an ordinary short-option book, stopped being second order.
+    "Vanna and charm flows" are mostly a story practitioners tell. There is no well-documented public episode in which they can be shown to have moved a market. There is, however, a well-documented day when the second-order terms on an ordinary short-option book stopped being small.
   </p>
 
   <div class="tl-story" id="story-1">
     <div class="tl-story-label">It actually happened</div>
     <h3>15 January 2015: the Swiss franc floor, seen through a risk report</h3>
     <p>
-      From September 2011 the Swiss National Bank held a floor at 1.20 francs per euro, promising to buy unlimited euros
-      to defend it. For more than three years EUR/CHF sat just above the line, realised volatility collapsed, and implied
-      volatility on EUR/CHF options fell to very low levels. Selling out-of-the-money EUR/CHF puts, options that pay only
-      if the floor breaks, looked like collecting rent on an event the central bank had promised would not happen.
-    </p>
+    From September 2011 the Swiss National Bank held a floor of 1.20 francs per euro and promised to buy unlimited euros to defend it. For more than three years EUR/CHF sat just above that line, and implied volatility fell to very low levels. Selling out-of-the-money EUR/CHF puts, which pay only if the floor breaks, looked like collecting rent on something the central bank had promised would not happen.
+  </p>
     <p>
-      On the morning of 15 January 2015 the SNB removed the floor without warning and cut its deposit rate to −0.75%.
-      EUR/CHF traded as low as about 0.85 within minutes, a fall of close to 30%, before recovering part of the way the
-      same day, and many orders were filled far from where they had been placed. The broker losses (FXCM's rescue loan of
-      about $300 million from Leucadia, the insolvency of Alpari's UK arm) are told in
-      <a href="options-four-positions.html">The Four Option Positions</a>. This lesson's angle is what the Greeks on a
-      short-put book said that morning.
-    </p>
+    On the morning of 15 January 2015 the SNB removed the floor without warning and cut its deposit rate to −0.75%. EUR/CHF traded as low as about 0.85 within minutes, a fall of close to 30%, before recovering part of the way that day. Many orders were filled far from where they had been placed. <a href="options-four-positions.html">The Four Option Positions</a> covers the broker losses. Here we look at what the Greeks said.
+  </p>
     <p>
-      A Greek-by-Greek risk report is a Taylor expansion of the book's value:
-    </p>
-    <div class="tl-math">
-      \[ \Delta V \approx \Delta\,dS + \tfrac12\Gamma\,dS^2 + \nu\,d\sigma + \text{Vanna}\,dS\,d\sigma + \tfrac12\text{Vomma}\,d\sigma^2 + \Theta\,dt \]
-    </div>
+    A risk report adds up the terms from the build-up above. On a normal day \(dS\) and \(d\sigma\) are small, so \(\text{Vanna}\,dS\,d\sigma\) and \(\text{Vomma}\,d\sigma^2\) are tiny beside Delta and Vega.
+  </p>
+    
     <p>
-      On a normal day \(dS\) and \(d\sigma\) are small, so the cross term \(\text{Vanna}\,dS\,d\sigma\) and the
-      \(\text{Vomma}\,d\sigma^2\) term are tiny next to delta and vega. That is the premise of this lesson's own aggregation
-      section. On 15 January both \(dS\) and \(d\sigma\) were enormous <strong>at the same time</strong>, so their product
-      was not small any more. For a <em>short</em> out-of-the-money put both terms work against the seller: as vol rises,
-      Vanna makes the position's long delta grow while spot is falling, and Vomma makes its short vega grow, so each
-      further vol point costs more than the last. A book hedged flat on delta and vega was, by construction, unhedged
-      against exactly these terms.
-    </p>
+    That morning both moves were enormous <strong>at the same time</strong>, so their product was no longer small. For someone <em>short</em> an out-of-the-money put, both terms hurt. As vol rose, Vanna made the position longer while spot was falling. Vomma made it shorter Vega, so each extra vol point cost more than the last. A book with zero Delta and zero Vega was not hedged against either.
+  </p>
     <p style="margin-bottom:0">
-      Then the move went further than any expansion can follow. Options that were far out of the money at breakfast were
-      deep in the money minutes later, past every strike in between, with no tradeable prices along the way. At that point
-      even the second-order terms describe a market that no longer exists.
-    </p>
+    Then the move went further still. Options far out of the money at breakfast were deep in the money minutes later, with no tradeable prices in between. At that point even the second-order terms no longer describe the book.
+  </p>
   </div>
 
   <div class="tl-chain">
@@ -731,21 +539,21 @@
     <div class="tl-chain-arrow">→</div>
     <div class="tl-chain-link"><b>Implied vol</b>Jumps from very low levels as the "impossible" move happens</div>
     <div class="tl-chain-arrow">→</div>
-    <div class="tl-chain-link concept"><b>★ Short-put books · this lesson</b>Vanna: delta grows because vol rose. Vomma: short vega grows as vol rises. The cross terms that were rounding errors become the P&amp;L</div>
+    <div class="tl-chain-link concept">
+    <b>★ Short-put books · this lesson</b>Vanna: delta grows because vol rose. Vomma: short vega grows as vol rises. The "rounding errors" become the P&amp;L
+  </div>
     <div class="tl-chain-arrow">→</div>
     <div class="tl-chain-link"><b>Brokers</b>Client losses exceed deposits; brokers must absorb the shortfall</div>
     <div class="tl-chain-arrow">→</div>
     <div class="tl-chain-link end"><b>Outcome</b>FXCM needs a ~$300m rescue loan; Alpari's UK arm is insolvent</div>
   </div>
-  <p style="font-size:13px;color:var(--text3);margin-top:-6px">★ marks this lesson's concept: Vanna and Vomma, the cross and curvature terms in σ.</p>
+  <p style="font-size:13px;color:var(--text3);margin-top:-6px">
+    ★ marks this lesson's concept: Vanna and Vomma.
+  </p>
 
   <h3>Where the textbook version breaks</h3>
   <p>
-    Second-order Greeks are coefficients of a Taylor expansion, valid for <strong>small, simultaneous moves</strong> in
-    price, vol and time along <strong>continuous paths</strong> that can be re-hedged. A peg removal moves spot by more
-    than a quarter and vol by multiples in a single repricing. The expansion is then being evaluated far outside the
-    range where it works: the third-order terms this lesson calls niche (Speed, Zomma) are not small, and nothing can be
-    re-hedged in between.
+    These Greeks work for <strong>small moves</strong> along <strong>continuous paths</strong>, where you can rehedge as you go. Here spot moved by more than a quarter and vol by multiples, in one jump. That is far outside the range where the sum works. Even the niche terms, Speed and Zomma, are not small, and there is no chance to rehedge on the way.
   </p>
 
   <!-- DESK:START -->
@@ -758,16 +566,8 @@
   </div>
   <!-- DESK:END -->
 <!-- DESK:START -->  <p>
-    The nearest thing the desk has measured is a gamma result, not a vanna or charm one. In its dealer-gamma study
-    (<code>gex-range</code>) the vol-matched range effect was +0.306 on non-event days and +0.306 on event days, with
-    options expiry among the event days, so expiry added nothing to the <em>gamma</em> range effect. That neither supports
-    nor rules out a charm-driven <em>direction</em> into expiry, and it should not be quoted as if it did.
+    The nearest thing the desk has measured is about gamma, not vanna or charm. In its dealer-gamma study (<code>gex-range</code>) the vol-matched range effect was +0.306 on non-event days and +0.306 on event days, with options expiry among the event days. So expiry added nothing to the <em>gamma</em> range effect. That neither supports nor rules out a charm-driven <em>direction</em> into expiry.
   </p><!-- DESK:END -->
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>A risk report is like a weather forecast that says "a bit windier, a bit wetter." It works when the weather changes a little. On the day the Swiss franc jumped, the wind and the rain both went off the scale at the same moment, and the bits the forecast normally ignores, like what happens when it's windy <em>and</em> wet, turned out to be the whole story.</p>
-  </div>
 
   <div class="tl-section-mark"><span>Section 05</span></div>
   <h2>How practitioners actually use this</h2>
@@ -775,22 +575,30 @@
     <div class="tl-icard">
       <div class="tl-icon-badge blue">📊</div>
       <h4>Vol-event flow commentary</h4>
-      <p>Options-flow analytics that already publish dealer GEX estimates increasingly publish a Vanna and Charm read alongside it, specifically to explain rebalancing flow on days when spot barely moved but implied vol did.</p>
+      <p>
+    Services that publish dealer GEX increasingly add Vanna and Charm, to explain hedging on days when vol moved but spot did not.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">🧭</div>
       <h4>Explaining, not predicting</h4>
-      <p>Vanna/Charm exposure is mostly used after the fact, to explain <em>why</em> a hedging flow occurred on a quiet-price day — closer to a forensic tool than a forward-looking entry signal.</p>
+      <p>
+    Mostly used after the fact, to explain <em>why</em> hedging happened on a quiet day. It is not mainly an entry signal.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">📐</div>
       <h4>Volga trades on the Vomma side</h4>
-      <p>A trading desk with a view that realized vol-of-vol will rise (not just vol itself) can build a position with deliberately positive Vomma — e.g. a long strangle — to profit disproportionately as implied vol itself becomes more volatile.</p>
+      <p>
+    A desk that expects volatility itself to become more volatile can build a position with positive Vomma, such as a long strangle.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge amber">🗓️</div>
       <h4>Charm in overnight/weekend risk</h4>
-      <p>A desk deciding how much to rebalance before a weekend (when no trading can happen but time still passes) uses Charm directly to estimate how stale its Delta hedge will be by Monday open, purely from time decay.</p>
+      <p>
+    Before a weekend, a desk can use Charm to estimate how far its Delta hedge will have drifted by Monday's open.
+  </p>
     </div>
   </div>
 
@@ -799,36 +607,17 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where people get this wrong</h3>
     <p>
-      <strong>Assuming every desk actively monitors all six.</strong> Speed,
-      Color, and Zomma are genuinely niche in daily practice — most trading
-      desks never quote them and most retail options-flow tools don't publish
-      them. Vanna and Charm are the two that actually show up in real
-      dealer-flow discussion; treating all six as equally important overstates
-      how much of this is actively used day to day.
-    </p>
+    <strong>Assuming every desk watches all six.</strong> Most desks never quote Speed, Color or Zomma, and most retail tools don't publish them. Vanna and Charm are the two that come up in dealer-flow discussion.
+  </p>
     <p>
-      <strong>Confusing a vanna/charm flow with a directional signal.</strong>
-      Exactly like dealer GEX, these are descriptions of mechanical hedging
-      pressure, not forecasts of where price is going. A vanna-driven buy
-      order says "vol moved and dealers had to rehedge," not "the market
-      expects the pair to rally."
-    </p>
+    <strong>Reading a vanna or charm flow as a direction signal.</strong> It means "vol moved, or time passed, and dealers had to rehedge". It does not mean "the market expects the pair to rally".
+  </p>
     <p>
-      <strong>Forgetting the dealer-sign assumption travels with every one of
-      these.</strong> \(s_k\) — whether the dealer is actually net long or
-      short a given strike — is exactly as unverifiable here as it was for
-      Gamma. Every Vanna/Charm exposure estimate inherits that same
-      uncertainty; it doesn't get more certain just because the formula looks
-      more sophisticated.
-    </p>
+    <strong>Forgetting the dealer-sign assumption.</strong> \(s_k\), whether dealers are net long or short a strike, cannot be verified from open interest. Every Vanna and Charm exposure figure carries that doubt, just as GEX does.
+  </p>
     <p style="margin-bottom:0">
-      <strong>Treating vanna/charm flows as comparable in size to gamma
-      flows.</strong> The toy aggregation above showed roughly $661,000 of
-      Vanna-driven flow against roughly $17.0 million of Gamma-driven flow (same short-everything simplification) for
-      comparable open interest — roughly 26× apart, a little over one order of magnitude (and quoted per different shocks: a 1-point vol move against a 1% price move). Vanna and
-      Charm explain real, distinct flow on days gamma alone can't account
-      for, but they are not a comparably sized force in typical markets.
-    </p>
+    <strong>Treating these flows as being as large as gamma flows.</strong> The toy example gave roughly $661,000 for Vanna against roughly $17.0 million for Gamma, about 26 times smaller (for a 1-point vol move against a 1% price move). Vanna and Charm explain flows Gamma cannot, but they are typically smaller.
+  </p>
   </div>
 
   <div class="tl-drill" data-date="2015-01-15">
@@ -847,14 +636,30 @@
   <div class="tl-section-mark"><span>Section 06</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Second-order Greeks ask how a first-order Greek itself responds to price, vol, or time.</strong> Gamma already asked this for Delta-vs-price; these six extend the same question to every other pair of inputs.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Vanna and Charm are the two that matter most in practice.</strong> They generalize the gamma-hedging mechanism into a vol-driven flow and a pure-time-driven flow, respectively — each real and mechanically distinct from price-triggered gamma hedging.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Vanna's two definitions are the same mixed partial derivative, guaranteed equal by Clairaut's/Schwarz's theorem.</strong> Not a coincidence — computing it via Delta's vol-sensitivity or Vega's price-sensitivity must give the same number.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Charm mirrors Gamma's own late-life acceleration.</strong> Both blow up as expiry nears because both are driven by \(T\to0\) — charm flows concentrate in the same final days the dealer-GEX lesson flagged for gamma effects.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Speed, Color, and Zomma are genuinely niche.</strong> Real, correctly derived, and rarely tracked by real desks day to day — don't overstate their practical relevance relative to Vanna and Charm.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Vanna/charm flows are a second-order effect on top of gamma exposure, not a comparably sized force.</strong> The toy example showed it roughly 26× (a little over one order of magnitude) smaller in dollar terms — this lesson explains the mechanism, it is not a claim of a specific tradeable edge.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Every dollar exposure figure here still inherits the dealer-sign assumption from the GEX lesson.</strong> Whether dealers are actually net long or short any given strike remains unverifiable from open interest alone.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Second-order terms matter most exactly when price and vol jump together, and then the expansion fails.</strong> On 15 January 2015 EUR/CHF fell close to 30% in minutes as vol jumped; a delta- and vega-flat short-put book was unhedged against Vanna and Vomma, and then against the gap itself.<!-- DESK:START --> "Vanna/charm flows into expiry" is untested on this desk.<!-- DESK:END --></span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>These Greeks measure how other Greeks change.</strong> Gamma does it for Delta and price; these six cover vol, time and more.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Vanna and Charm matter most in practice.</strong> They force dealers to rehedge when vol moves or time passes, with no price move.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Vanna's two definitions always agree.</strong> Clairaut's/Schwarz's theorem guarantees it.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Charm, like Gamma, speeds up near expiry.</strong> Charm flows concentrate in the same final days.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Speed, Color and Zomma are niche.</strong> They are real, but few desks track them day to day.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Vanna and charm flows are usually smaller than gamma flows.</strong> About 26 times smaller in the toy example. This explains a mechanism; it does not claim a trading edge.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Every exposure figure rests on a guess about dealers.</strong> Open interest alone cannot tell you whether they are long or short a strike.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>These terms matter most when price and vol jump together, and then the sum fails.</strong> On 15 January 2015 a short-put book with zero delta and vega was unhedged against Vanna and Vomma, and then against the gap itself.<!-- DESK:START --> "Vanna/charm flows into expiry" is untested on this desk.<!-- DESK:END --></span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 07</span></div>
@@ -862,48 +667,58 @@
   <details class="tl-quiz">
     <summary>Q1. Why are Vanna computed as \(\partial\Delta/\partial\sigma\) and Vanna computed as \(\partial\nu/\partial S\) guaranteed to give the same number, rather than just happening to agree in the worked example?</summary>
     <div class="tl-answer">
-      Both are the mixed second partial derivative of the option price \(C(S,\sigma,t)\) with respect to \(S\) and \(\sigma\), just taken in opposite orders: \(\partial^2C/\partial S\partial\sigma\) versus \(\partial^2C/\partial\sigma\partial S\). Clairaut's theorem (also called Schwarz's theorem) guarantees that for any function with continuous second partial derivatives — a property the closed-form Black-Scholes price has — mixed partials are equal regardless of differentiation order. It's a general theorem about smooth multivariable functions, not a special property of this one worked example; any correctly computed pair of numbers for Vanna, from either direction, must agree.
-    </div>
+    Both are the same second derivative of the option price \(C\), taken in opposite orders: \(\partial^2C/\partial S\partial\sigma\) and \(\partial^2C/\partial\sigma\partial S\). Clairaut's theorem (also called Schwarz's theorem) says the order does not matter when the second derivatives are continuous, as they are for the Black-Scholes price. So it holds for every option priced this way, not just this example.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. In the worked example (\(S=100\), \(K=105\), \(\sigma=0.25\), \(T=0.5\)), Vanna came out positive (\(\approx0.4870\)). Explain in plain English why a positive sign makes economic sense for this specific option.</summary>
     <div class="tl-answer">
-      The option is out of the money (\(K=105 > S=100\)). Raising implied volatility increases the probability that the underlying ends up above the strike at expiry, which raises the option's Delta (it becomes more like a real long-stock position). Vanna being positive says exactly that: "Delta increases as \(\sigma\) increases" for this option. Had the option instead been deep in the money, its Delta would already be near its ceiling of 1.0, leaving much less room for vol to push it higher — a very different, and often much smaller or negative, Vanna value.
-    </div>
+    The option is out of the money (\(K=105 > S=100\)). Higher vol raises the chance of finishing above the strike, so Delta rises, which is what a positive Vanna says. A deep in-the-money call is different. Its Delta is already near 1.0, so vol has little room to push it up, and Vanna is often much smaller or negative.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. Why does dollar Vanna exposure scale with \(S\) while dollar Gamma exposure (GEX) scales with \(S^2\) — and what does that difference in exponent actually explain?</summary>
     <div class="tl-answer">
-      Dollar Gamma exposure is built to answer "how many dollars does the hedge position change by, per 1% move in \(S\)" — converting a per-$1-move share quantity to dollars requires one factor of \(S\), and converting from "per $1 move" to "per 1%-of-S move" requires a second factor of \(S\) (via \(S\times0.01\)), giving \(S^2\) overall. Dollar Vanna exposure answers a different question — "how many dollars does the hedge position change by, per 1-vol-point move" — and a vol-point isn't itself expressed in units of \(S\), so only the first \(S\) factor (converting shares to dollars) appears; there's no second \(S\)-scaled term. That one fewer power of \(S\) is exactly why, for comparable open interest, dollar Vanna exposure figures run structurally smaller than dollar Gamma exposure figures — a mechanical consequence of the units involved, not a claim about which flow is "more important."
-    </div>
+    Dollar Gamma exposure is per 1% price move. One factor of \(S\) turns shares into dollars, and a second turns "per $1" into "per 1%", giving \(S^2\). Dollar Vanna exposure is per vol point, which has nothing to do with \(S\), so only the first factor appears. That is one reason Vanna figures run smaller for similar open interest. It comes from the units, and does not say which flow is "more important".
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. Why does Charm's magnitude accelerate as expiry approaches, in the same way Gamma's does — and why does that matter for a dealer specifically in the final days before expiry?</summary>
     <div class="tl-answer">
-      Both Gamma and Charm are driven by the same \(T\to0\) behavior baked into the Black-Scholes formula's \(d_1,d_2\) terms — Gamma roughly as \(1/\sqrt{T}\) for an at-the-money option, and Charm through the same \(\sigma\sqrt{\tau}\) terms in its own closed form. As \(T\) shrinks toward zero, both blow up, and — as the dealer-GEX lesson's worked example showed numerically for Gamma (roughly 5.5&times; from 30 to 1 day to expiry) — the effect is not linear in calendar days lost; it accelerates. For a dealer, this means the pure-time-driven rebalancing that Charm describes (no price or vol move required) gets materially larger exactly in the last few days before expiry — the same calendar window where gamma-driven pinning and squeeze effects are already most intense, compounding rather than replacing that risk.
-    </div>
+    Both depend on the time left, which appears in the formulas through \(\sigma\sqrt{\tau}\). As that shrinks towards zero, both grow faster and faster; at-the-money Gamma scales roughly as \(1/\sqrt{T}\). For a dealer, the rehedging caused by time alone is therefore largest in the last few days before expiry. That is also when gamma-driven pinning and squeezes are strongest, so the two risks add up.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. A commentator claims "large positive dealer Vanna exposure at a strike means the market is bullish." What's wrong with that claim?</summary>
     <div class="tl-answer">
-      It conflates a mechanical hedging description with a directional forecast — exactly the same category error the dealer-GEX lesson flags for Gamma. Dealer Vanna exposure describes how much delta-hedge rebalancing a change in implied volatility will force, given the current open interest and an assumed dealer-sign convention; it says nothing about which direction the underlying is expected to move. A large Vanna figure means "a vol move at this strike will force a large hedging flow," not "the market expects price to rise." Reading it as a bullish/bearish signal repeats the same mistake the Black-Scholes and dealer-GEX lessons both warn against: treating a hedging-consistent mechanical quantity as if it were a market forecast.
-    </div>
+    It treats a hedging figure as a forecast. Vanna exposure says how much hedging a vol move would force, given the open interest and an assumed dealer sign. It does not say which way price will go. A large figure means "a vol move here would force a large hedging flow", not "the market is bullish".
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q6. Why are Speed, Color, and Zomma described as "genuinely niche" rather than being given the same practical weight as Vanna and Charm in this lesson?</summary>
     <div class="tl-answer">
-      Speed, Color, and Zomma are all third-order derivatives of the option price (each is a first derivative of Gamma, which is itself already a second derivative) — mathematically valid and correctly derivable, but describing progressively smaller, harder-to-observe effects that matter mainly for very large gamma books or extreme, fast-moving markets. In ordinary daily practice, most trading desks and options-flow tools don't quote or monitor them, unlike Vanna and Charm, which show up regularly in real dealer-flow commentary because they explain observable rebalancing flow on quiet-price, high-vol-move or fast-approaching-expiry days. The honest distinction isn't that the other four are wrong or unimportant in principle — it's that Vanna and Charm are the two with genuine, regular practical relevance, and pretending all six are equally watched would overstate how this material is actually used.
-    </div>
+    They are each a derivative of Gamma, so third derivatives of the option price. Their effects are smaller and matter mainly for very large gamma books or extreme moves. Most desks and flow tools do not quote them. Vanna and Charm come up regularly, because they explain hedging on days when price was quiet.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li><a href="black-scholes.html">Black-Scholes-Merton Option Pricing</a> — the derivation of \(d_1\), \(d_2\), and the five first-order Greeks every formula on this page builds on.</li>
-    <li><a href="gamma-exposure-dealer-hedging.html">Gamma Exposure &amp; Dealer Hedging Flows</a> — the dealer-GEX formula, the dealer-sign convention, and the gamma-late-life-acceleration finding this lesson extends to Vanna and Charm.</li>
-    <li><a href="vega-volatility-surface.html">Vega &amp; the Volatility Surface</a> — the prerequisite lesson on Vega and implied-vol surfaces that Vomma's "vega's own convexity" framing builds directly on.</li>
-    <li>Espen Gaarder Haug, <em>The Complete Guide to Option Pricing Formulas</em>, 2nd ed., McGraw-Hill, 2007 — the standard reference that names and tabulates Vanna, Charm, Vomma, Speed, Color, and Zomma in exactly this form; the correctly attributed source for these closed forms.</li>
-    <li>John C. Hull, <em>Options, Futures, and Other Derivatives</em>, Pearson — the standard textbook treatment of the Greeks and their higher-order extensions that most quant/trading desks point newcomers to first.</li>
+    <li>
+    <a href="black-scholes.html">Black-Scholes-Merton Option Pricing</a>: where \(d_1\), \(d_2\) and the five first-order Greeks come from.
+  </li>
+    <li>
+    <a href="gamma-exposure-dealer-hedging.html">Gamma Exposure &amp; Dealer Hedging Flows</a>: the GEX formula and the dealer-sign convention used here.
+  </li>
+    <li>
+    <a href="vega-volatility-surface.html">Vega &amp; the Volatility Surface</a>: the background for Vomma.
+  </li>
+    <li>
+    Espen Gaarder Haug, <em>The Complete Guide to Option Pricing Formulas</em>, 2nd ed., McGraw-Hill, 2007: the standard reference for all six formulas.
+  </li>
+    <li>
+    John C. Hull, <em>Options, Futures, and Other Derivatives</em>, Pearson: the standard textbook on the Greeks.
+  </li>
   </ul>
   </details>
 

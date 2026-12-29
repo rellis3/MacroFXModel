@@ -17,13 +17,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Fixed Income Mathematics · Lesson 2 of 5</div>
   <h1 class="tl-title">Duration &amp; Convexity</h1>
-  <p class="tl-dek">Duration is a bond's average cash-flow timing, in disguise — and, in a completely different disguise, the first term of a Taylor expansion of price around yield. Convexity is the second term, and it's the reason a duration-only estimate always underestimates an option-free bond's true price after a yield move.</p>
+  <p class="tl-dek">
+    Duration tells you how far a bond's price moves when its yield changes. Convexity corrects that estimate, because the real price curve bends and duration is only a straight line.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT<!-- DESK:START --> — not built or tested in this repo<!-- DESK:END --></span>
-    <span>~28 min read</span>
+    <span>~21 min read</span>
     <span>Prereqs: Bond Pricing &amp; Yield to Maturity</span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -38,13 +39,25 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>Macaulay duration \(D_{Mac}\) is the weighted-average time to a bond's cash flows, where each cash flow's weight is its present value divided by the bond's total price — a "center of mass" for the bond's payment schedule, measured in years.</li>
-      <li>Modified duration \(D_{mod} = D_{Mac}/(1+y)\) converts that timing measure into a direct price-sensitivity number: \(\frac{\Delta P}{P} \approx -D_{mod}\,\Delta y\) — the first-order (linear) Taylor term of price as a function of yield.</li>
-      <li>Convexity \(C\) is the second-order Taylor term, giving the fuller approximation \(\frac{\Delta P}{P} \approx -D_{mod}\Delta y + \frac{1}{2}C(\Delta y)^2\) — and because \(C>0\) always for a plain bond, this term is always positive, meaning duration alone always underestimates the bond's true price after any yield move, up or down.</li>
-      <li>DV01 (dollar value of a basis point, also called PVBP) is duration expressed in dollars per 1bp of yield move — the practical, position-sizing version of the same sensitivity.</li>
-      <li>The worked example reuses Lesson 1's 5-year, 4% coupon, $1,000 face bond at 5% YTM (\(P=\$956.71\)): Macaulay duration ≈ 4.62 years, modified duration ≈ 4.40 years. For a 100bp yield rise, duration-only predicts \$914.61; duration+convexity predicts \$915.78; the exact re-priced value (at 6% YTM) is \$915.75 — convexity closes nearly the entire \$1.14 gap.</li>
-      <li>The interactive chart overlays the true price-yield curve with the duration-only tangent line and the duration+convexity quadratic, both recomputed live as you drag the current-yield slider.</li>
-      <li><strong>Real-world episode:</strong> Silicon Valley Bank, March 2023. A long-duration bond book bought while rates sat near zero fell about $15 billion below its book value as the Fed hiked. When SVB sold securities to raise cash, depositors pulled about $42 billion in one day and the bank failed.<!-- DESK:START --> Whether a duration-matched book is safe is <em>untested</em> on this desk.<!-- DESK:END --></li>
+      <li>
+    <strong>Macaulay duration</strong> \(D_{Mac}\) is the average time you wait for a bond's payments, in years. Each payment counts by its share of the bond's price.
+  </li>
+      <li>
+    <strong>Modified duration</strong> \(D_{mod} = D_{Mac}/(1+y)\) turns that into price sensitivity: \(\frac{\Delta P}{P} \approx -D_{mod}\,\Delta y\).
+  </li>
+      <li>
+    <strong>Convexity</strong> \(C\) adds a correction, \(+\frac{1}{2}C(\Delta y)^2\). For a plain bond it is always positive, so duration alone underestimates the price whether yields rise or fall.
+  </li>
+      <li>
+    <strong>DV01</strong> (also called PVBP) is the same sensitivity in dollars, for a yield move of one basis point (0.01%).
+  </li>
+      <li>
+    Worked example: a 5-year, 4% bond priced at \$956.71. If its yield rises from 5% to 6%, duration alone predicts \$914.61, adding convexity gives \$915.78, and the exact price is \$915.75.
+  </li>
+      
+      <li>
+    <strong>Real-world episode:</strong> Silicon Valley Bank, March 2023. Its long-dated bonds fell about $15 billion below book value as the Fed raised rates. When it sold some to raise cash, depositors pulled about $42 billion in one day and the bank failed.<!-- DESK:START --> Whether a duration-matched book is safe is <em>untested</em> on this desk.<!-- DESK:END -->
+  </li>
     </ul>
   </div>
 
@@ -109,25 +122,10 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    Lesson 1 established that bond prices move opposite to yields, and that
-    the relationship curves rather than running straight. That lesson left
-    two questions unanswered on purpose: <em>how much</em> does price move for
-    a given yield change, and how good is a straight-line estimate of that
-    move? Duration answers the first question to a first approximation;
-    convexity answers exactly how wrong that first approximation is, and
-    fixes most of the error. Together they are the single most-used risk
-    measure in fixed income — every bond, bond fund, and bond futures
-    position on a rates desk is sized and hedged primarily in duration terms,
-    long before anyone reaches for a full re-pricing model.
+    Lesson 1 showed that bond prices fall when yields rise, and that the relationship is a curve. It left two questions open. <em>How much</em> does the price move? And how good is a straight-line estimate? Duration answers the first. Convexity answers the second, and fixes most of the error. Bond desks size and hedge their positions mainly in duration terms.
   </p>
   <p>
-    This lesson also connects directly to this curriculum's calculus
-    material: duration and convexity are not a bond-specific invention, they
-    are literally the first two terms of the <strong>Taylor series</strong>
-    expansion of the pricing function \(P(y)\) around the current yield —
-    the exact same "linear approximation, then a curvature correction" idea
-    covered generally elsewhere in this curriculum's foundation mathematics,
-    applied here to one specific, very consequential function.
+    Both ideas come from ordinary calculus. They are the first two terms of a <strong>Taylor series</strong>: start with a straight line, then correct for the bend. Here the function is \(P(y)\), the bond's price at yield \(y\).
   </p>
 
   <div class="tl-box intuition">
@@ -135,30 +133,11 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>Duration is "how long, on average, do you have to wait to get your money back?"</h3>
     <p>
-      Imagine two bonds, both maturing in 10 years. One is a zero-coupon
-      bond — you get nothing until year 10, then one lump sum. The other
-      pays a generous coupon every year along the way. Which one is more
-      sensitive to a change in interest rates? The zero-coupon bond, clearly
-      — every dollar of its value is tied up ten years out, fully exposed to
-      whatever happens to rates between now and then. The coupon bond gets
-      some of its money back earlier, so less of its value is exposed to
-      that far-off uncertainty. Duration is the number that captures exactly
-      this: it's the payment-weighted average time you wait to receive the
-      bond's cash flows. A zero-coupon bond's duration equals its maturity
-      exactly (all the weight sits at one single date); a coupon bond's
-      duration is always shorter than its maturity, because some cash
-      arrives earlier and pulls the average forward.
-    </p>
+    Take two bonds that both mature in 10 years. One is a zero-coupon bond: nothing until year 10, then one lump sum. The other pays a generous coupon every year. The zero-coupon bond is more sensitive to interest rates, because all its value sits ten years away. The coupon bond hands some money back sooner. Duration measures this. It is the average wait for your money, with bigger payments counting for more. For a zero-coupon bond it equals the maturity. For a coupon bond it is always shorter.
+  </p>
     <p>
-      Convexity answers a subtler, related question: does that "average
-      wait time" sensitivity estimate stay accurate for a big rate move, or
-      only a tiny one? It doesn't stay accurate for a big move — and
-      convexity is the number that says by how much, and in which direction,
-      duration alone gets it wrong. It turns out bonds are always a little
-      bit better than a simple duration estimate predicts, in both
-      directions (yields up or down) — an asymmetry worth understanding
-      precisely, not just memorizing.
-    </p>
+    That estimate works for a small rate move but drifts for a big one. Convexity tells you by how much. For a plain bond the error is always in your favour: the price ends up a little higher than duration predicted, whether yields go up or down.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 02</span></div>
@@ -191,191 +170,79 @@
 
   <h3>Macaulay duration — a weighted-average payment date</h3>
   <p>
-    Recall from Lesson 1 that a bond's price is the sum of the present values
-    of its individual cash flows. Each cash flow \(CF_t\) (a coupon, or the
-    final coupon-plus-face-value payment at maturity) contributes some share
-    of the bond's total price — specifically, \(PV(CF_t)/P\). Macaulay
-    duration weights each cash flow's <em>timing</em> \(t\) by that share, and
-    sums:
+    A bond's price \(P\) is the sum of the present values of its payments, each written \(PV(CF_t)\) for the payment \(CF_t\) made in year \(t\). So each payment makes up a share of the price, \(PV(CF_t)/P\). Macaulay duration multiplies each payment's date \(t\) by its share, then adds up:
   </p>
   <div class="tl-math">
     \[ D_{Mac} = \sum_{t=1}^{n} t \cdot \frac{PV(CF_t)}{P} = \frac{1}{P}\sum_{t=1}^{n} \frac{t \cdot CF_t}{(1+y)^t} \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>D_Mac</code><span>Macaulay duration — a weighted-average payment time, in years</span></div>
-    <div class="tl-eq-chip c2"><code>PV(CF_t)/P</code><span>the weight — what fraction of the bond's total value this cash flow represents</span></div>
-    <div class="tl-eq-chip c3"><code>t</code><span>how far in the future (in years) that cash flow arrives</span></div>
-  </div>
+  
   <p>
-    Every weight \(PV(CF_t)/P\) is a genuine probability-like weight — all the
-    weights are positive and, by construction, sum to exactly 1 (since they
-    partition the bond's total price into shares). \(D_{Mac}\) is therefore a
-    true weighted average, in exactly the same sense as the sample mean from
-    this curriculum's statistics primer is a weighted average of data points
-    — here the "data points" are payment dates, and the "weights" are each
-    payment's share of present value instead of \(1/n\) each.
+    The shares are all positive and add up to 1. So \(D_{Mac}\) is a true weighted average of the payment dates.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Macaulay duration is like finding the balance point of a seesaw where each of the bond's payments sits at its own future date, weighted by how big a chunk of the bond's value it represents. A bond that pays you a little bit every year balances closer to today than one that pays you nothing until the very last year — because more of its value shows up early.</p>
+    <p>
+    Picture a seesaw with each payment sitting at its own date. The more a payment is worth today, the heavier it is. Macaulay duration is the balance point. A bond that pays something every year balances closer to today than one that pays nothing until the end.
+  </p>
   </div>
 
   <h3>Modified duration — turning timing into price sensitivity</h3>
   <p>
-    Macaulay duration is measured in years — a statement about timing, not
-    yet directly a statement about price sensitivity. <strong>Modified
-    duration</strong> rescales it by one factor of \((1+y)\) to convert it
-    into exactly that: a direct measure of how much the bond's price moves,
-    in percentage terms, for a small change in yield.
+    Macaulay duration is a time, in years. <strong>Modified duration</strong> divides it by \((1+y)\), which turns it into the percentage price move for a small change in yield:
   </p>
   <div class="tl-math">
     \[ D_{mod} = \frac{D_{Mac}}{1+y} \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c4"><code>1+y</code><span>rescales a timing measure into a direct yield-sensitivity measure</span></div>
-  </div>
+  
   <p>
-    This rescaling isn't arbitrary — it falls directly out of differentiating
-    the price formula with respect to \(y\). Take the pricing formula from
-    Lesson 1, \(P = \sum_t CF_t (1+y)^{-t}\), and differentiate term by term:
+    Where does the \((1+y)\) come from? It appears when you find the slope of the price formula, \(P = \sum_t CF_t (1+y)^{-t}\):
   </p>
   <div class="tl-math">
     \[ \frac{dP}{dy} = \sum_{t=1}^{n} -t\, CF_t (1+y)^{-t-1} = -\frac{1}{1+y}\sum_{t=1}^{n} t \cdot \frac{CF_t}{(1+y)^t} = -\frac{1}{1+y}\left(D_{Mac}\cdot P\right) = -D_{mod}\cdot P \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>dP/dy</code><span>the exact slope of the price-yield curve at the current yield</span></div>
-    <div class="tl-eq-chip c3"><code>= −D_mod · P</code><span>duration is nothing but that slope, rescaled to be a percentage rather than a dollar figure</span></div>
-  </div>
+  
   <p>
-    Rearranged, \(dP/P = -D_{mod}\,dy\), or, for a small but non-infinitesimal
-    move \(\Delta y\):
+    So the slope of the price curve is \(-D_{mod}\cdot P\). Divide by \(P\) to get a percentage. For a small yield move \(\Delta y\):
   </p>
   <div class="tl-math">
     \[ \frac{\Delta P}{P} \approx -D_{mod}\,\Delta y \]
   </div>
 
-  <div class="tl-formula-parts">
-    <div class="tl-fp blue">
-      <div class="tl-fp-term">−D_mod</div>
-      <div class="tl-fp-name">The slope</div>
-      <div class="tl-fp-desc">How many percent the price moves per unit of yield change, near the current yield</div>
-    </div>
-    <div class="tl-fp amber">
-      <div class="tl-fp-term">Δy</div>
-      <div class="tl-fp-name">The yield move</div>
-      <div class="tl-fp-desc">How far yield actually moves from where duration was measured</div>
-    </div>
-    <div class="tl-fp purple">
-      <div class="tl-fp-term">ΔP/P</div>
-      <div class="tl-fp-name">The estimate</div>
-      <div class="tl-fp-desc">The predicted percentage price change — exact only in the limit of an infinitesimal move</div>
-    </div>
-  </div>
-
-  <div class="tl-solid blue">
-    <strong>This is a Taylor series, not a bond-specific trick.</strong> A
-    first-order Taylor expansion of any smooth function \(f(y)\) around a
-    point \(y_0\) is \(f(y_0+\Delta y) \approx f(y_0) + f'(y_0)\Delta y\).
-    Apply that generic formula to the bond pricing function \(P(y)\), and
-    \(f'(y_0) = dP/dy = -D_{mod}\cdot P\) is exactly the derivative computed
-    above. Duration <em>is</em> the first-order Taylor term of the bond
-    pricing function — nothing more exotic than that. This curriculum's
-    Taylor series lesson (foundation mathematics tier) derives the general
-    result; this page is one specific, high-stakes application of it.
-  </div>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Modified duration answers one question: if yields nudge up or down just a little, roughly what percent does the bond's price move? It's exactly like using a hill's current steepness to guess how much you'll climb or drop after one small step forward — accurate for a small step, but only a guess, not the exact truth.</p>
-  </div>
-
   <h3>Why the linear approximation isn't enough — convexity as the second Taylor term</h3>
   <p>
-    A first-order Taylor term is only exact in the limit of an infinitesimally
-    small \(\Delta y\). For any real, finite yield move, the true function
-    \(P(y)\) deviates from its tangent line by an amount that grows with the
-    <em>square</em> of the distance moved — precisely the curvature Lesson 1's
-    chart showed visually. The second-order Taylor term captures that
-    curvature using the function's second derivative:
+    A straight line is only right for tiny moves. For a bigger move the real price curve bends away from the line, and the gap grows with the <em>square</em> of the move.
   </p>
-  <div class="tl-math">
-    \[ \frac{d^2P}{dy^2} = \sum_{t=1}^{n} t(t+1)\, CF_t (1+y)^{-t-2} \]
-  </div>
+  
   <p>
-    <strong>Convexity</strong> is defined as this second derivative, rescaled
-    (analogously to how modified duration rescaled the first derivative) so
-    that it plugs cleanly into a percentage-price-change formula:
+    <strong>Convexity</strong> measures that bend. It is the second derivative of the price, meaning how fast the slope itself changes, divided by the price:
   </p>
   <div class="tl-math">
     \[ C = \frac{1}{P}\frac{d^2P}{dy^2} = \frac{1}{P(1+y)^2}\sum_{t=1}^{n} t(t+1)\cdot\frac{CF_t}{(1+y)^t} \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c2"><code>C</code><span>convexity — the curvature of the price-yield relationship, rescaled to be usable directly</span></div>
-    <div class="tl-eq-chip c4"><code>t(t+1)</code><span>weights later cash flows even more heavily than duration's plain t does</span></div>
-  </div>
+  
   <p>
-    A full second-order Taylor expansion of \(P(y)\) around the current
-    yield \(y_0\) is \(P(y_0+\Delta y) \approx P(y_0) + P'(y_0)\Delta y +
-    \frac{1}{2}P''(y_0)(\Delta y)^2\). Dividing through by \(P(y_0)\) and
-    substituting \(P'/P=-D_{mod}\) and \(P''/P = C\) gives the fuller
-    approximation this lesson is built around:
+    The weight \(t(t+1)\) makes distant payments count even more than they do in duration. Half of \(C\) times the squared yield move is the correction to add:
   </p>
   <div class="tl-math">
     \[ \frac{\Delta P}{P} \approx -D_{mod}\,\Delta y + \frac{1}{2}\,C\,(\Delta y)^2 \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>−D_mod Δy</code><span>the linear (first-order) term — same as before</span></div>
-    <div class="tl-eq-chip c3"><code>½C(Δy)²</code><span>the curvature (second-order) correction — always non-negative for a plain bond</span></div>
-  </div>
+  
   <p>
-    Notice the correction term is always <strong>positive</strong>, because
-    it's one-half times a positive number \(C\) times a squared quantity
-    \((\Delta y)^2\), which can never be negative — and \(C\) itself is
-    always positive for an ordinary fixed-coupon bond with no embedded
-    options, because every term inside its defining sum is a positive cash
-    flow, a positive discount factor, and a positive \(t(t+1)\) weight. This
-    is the precise, mechanical reason duration alone always
-    <strong>underestimates</strong> a plain bond's true price after any yield
-    move, whether yields rise or fall: the true price-yield curve always
-    lies on or above its own tangent line (this is exactly what "convex"
-    means geometrically), so the straight-line duration estimate is always a
-    lower bound on the truth, and the convexity term is precisely the
-    missing piece that closes most of that gap.
+    The correction is always <strong>positive</strong> for a plain bond with fixed coupons and no embedded options. \(C\) is built only from positive numbers, and a square cannot be negative. So the true curve always lies on or above the straight line, and duration alone <strong>underestimates</strong> the price after any yield move, up or down.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>If duration is "guess how far you'll go using the hill's steepness right where you're standing," convexity is the correction for the fact that hills curve — the ground itself starts sloping differently the further you walk. Because a bond's price curve bends in a friendly direction, that correction is always a bonus: the bond ends up worth slightly more than the simple straight-line guess predicted, whether yields went up or down.</p>
-  </div>
 
   <h3>DV01 / PVBP — the practical dollar version</h3>
   <p>
-    Trading desks rarely think in percentage sensitivity; they think in
-    dollars per basis point, because that's what position sizing and hedging
-    actually require. <strong>DV01</strong> (dollar value of a basis point,
-    also called <strong>PVBP</strong>, price value of a basis point) is
-    exactly modified duration, restated as a dollar figure for a one
-    basis-point (0.01%) yield move:
+    Traders usually think in dollars. <strong>DV01</strong> (dollar value of a basis point, also called <strong>PVBP</strong>, price value of a basis point) restates modified duration as the dollar change for a yield move of one basis point, 0.01%:
   </p>
   <div class="tl-math">
     \[ DV01 \approx D_{mod}\cdot P \cdot 0.0001 \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c4"><code>0.0001</code><span>one basis point, expressed as a decimal (0.01%)</span></div>
-  </div>
+  
   <p>
-    DV01 answers the question a trader actually asks — "if yields move 1bp,
-    how many dollars does this position gain or lose?" — directly, without
-    requiring anyone on the desk to re-derive the percentage math each time.
-    It's the same information as modified duration, just denominated the way
-    a risk book is actually managed.
+    It answers the question a trader asks: if yields move 1bp, how many dollars does this position gain or lose?
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>DV01 just translates duration into a language traders actually think in: real dollars. Instead of saying "this bond moves about 4.4% for a 1-percentage-point yield move," DV01 says "this bond gains or loses about this many dollars for every tiny 0.01% wiggle in yield" — the same fact, just priced out in cash instead of percent.</p>
-  </div>
 
   <div class="tl-symbols"><table>
     <tr><td>\(D_{Mac}\)</td><td>Macaulay duration — the payment-weighted average time (in years) to a bond's cash flows.</td></tr>
@@ -410,11 +277,15 @@
       <div class="tl-control">
         <div class="tl-control-head"><span>Current yield (tangent point)</span><span class="tl-live" id="dc-y0-val">y₀ = 5.00%</span></div>
         <input type="range" id="dc-y0-slider" min="100" max="1100" step="5" value="500">
-        <div class="tl-hint">Drag to move the tangent point. Both approximation lines recompute live from the exact duration and convexity formulas above, evaluated at whatever yield you pick.</div>
+        <div class="tl-hint">
+    Drag to change today's yield. Both estimates are redrawn from the duration and convexity at that yield.
+  </div>
       </div>
     </div>
     <div class="tl-readout">At y₀: \(D_{mod}\) = <b id="dc-dmod-val">4.40</b> years, \(C\) = <b id="dc-conv-val">24.47</b> — true price $<b id="dc-p0-val">956.71</b></div>
-    <div class="tl-chart-caption">The blue curve is the exact price from Lesson 1's formula. The dashed amber line is the duration-only linear approximation — accurate very close to the tangent point, but it visibly peels away from the true curve as yield moves further in either direction, always sitting below the true (convex) curve. The dotted purple curve adds the convexity correction and hugs the true curve far more closely over a wider range.</div>
+    <div class="tl-chart-caption">
+    Blue is the exact price. The dashed amber line is duration only: accurate close to today's yield, then further and further below the true curve. The dotted purple curve adds convexity and stays close to the blue one for much longer.
+  </div>
   </div>
 
   <div class="tl-box example">
@@ -422,19 +293,16 @@
     <div class="tl-box-label">Worked example</div>
     <h3>Duration, convexity, and a 100bp shock — using Lesson 1's exact bond</h3>
     <p>
-      Same bond as Lesson 1: 5-year, $1,000 face, 4% annual coupon
-      (\(C=\$40\)), currently priced at \(P=\$956.71\) at a 5% YTM
-      (\(y=0.05\)). Its five discounted cash flows (from Lesson 1) were
-      \$38.10, \$36.28, \$34.55, \$32.91, and a final \$814.87 (the last
-      coupon plus face value, \$1,040, discounted five years: Lesson 1's
-      \$31.34 coupon plus \$783.53 face). The sums below use unrounded values.
-    </p>
+    The bond from Lesson 1: 5 years, $1,000 face value, a 4% coupon (\$40 a year), priced at \(P=\$956.71\) when its yield is 5% (\(y=0.05\)). Its five payments are worth \$38.10, \$36.28, \$34.55, \$32.91 and \$814.87 today. The last one is the final coupon plus the face value, \$1,040, discounted five years. The sums below use unrounded values.
+  </p>
     <div class="tl-steps">
       <div class="tl-step">
         <div class="tl-step-num">1</div>
         <div class="tl-step-body">
           <h4>Weight each cash flow's timing by its share of price</h4>
-          <p>Multiply each cash flow's present value by its own \(t\), then sum: \(1\times38.10 + 2\times36.28 + 3\times34.55 + 4\times32.91 + 5\times814.87\).</p>
+          <p>
+    Multiply each present value by its year \(t\) and add up: \(1\times38.10 + 2\times36.28 + 3\times34.55 + 4\times32.91 + 5\times814.87\).
+  </p>
           <div class="tl-math">
             \[ 38.10 + 72.56 + 103.66 + 131.63 + 4074.34 = 4420.29 \]
           </div>
@@ -447,7 +315,9 @@
           <div class="tl-math">
             \[ D_{Mac} = \frac{4420.29}{956.71} \approx 4.62\ \text{years} \]
           </div>
-          <p>Sanity check: 4.62 years is comfortably less than the bond's 5-year maturity, exactly as expected for any coupon-paying bond — some value arrives before the final year, which pulls the weighted average forward from 5.00.</p>
+          <p>
+    That is a little under the bond's 5 years, as it should be, because the coupons arrive early.
+  </p>
         </div>
       </div>
       <div class="tl-step">
@@ -463,7 +333,9 @@
         <div class="tl-step-num">4</div>
         <div class="tl-step-body">
           <h4>Compute convexity</h4>
-          <p>Weight each cash flow's present value by \(t(t+1)\) this time — \(2\times38.10+6\times36.28+12\times34.55+20\times32.91+30\times814.87 = 25{,}812.70\) — then divide by \(P\cdot(1+y)^2\):</p>
+          <p>
+    This time weight each present value by \(t(t+1)\): \(2\times38.10+6\times36.28+12\times34.55+20\times32.91+30\times814.87 = 25{,}812.70\). Then divide by \(P\cdot(1+y)^2\):
+  </p>
           <div class="tl-math">
             \[ C = \frac{25{,}812.70}{956.71 \times 1.05^2} = \frac{25{,}812.70}{1054.77} \approx 24.47 \]
           </div>
@@ -494,15 +366,21 @@
         <div class="tl-step-num">7</div>
         <div class="tl-step-body">
           <h4>Compare both estimates to the exact re-priced value</h4>
-          <p>Plugging \(y=0.06\) directly into Lesson 1's exact pricing formula gives \(P(0.06) = \$915.75\) — the true value, no approximation.</p>
+          <p>
+    Put \(y=0.06\) into Lesson 1's exact formula and you get \(P(0.06) = \$915.75\). That is the true value.
+  </p>
           <div class="tl-compare">
             <div class="tl-compare-card amber">
               <h4>Duration only: $914.61</h4>
-              <p>Off by about \$1.15 (understates the true price) — the straight-line tangent estimate misses the curvature entirely.</p>
+              <p>
+    Too low by about \$1.14. The straight line misses the bend.
+  </p>
             </div>
             <div class="tl-compare-card purple">
               <h4>Duration + convexity: $915.78</h4>
-              <p>Off by only about \$0.03 — the second-order correction closes nearly the entire gap left by the linear estimate.</p>
+              <p>
+    Off by only about \$0.03. The correction closes nearly the whole gap.
+  </p>
             </div>
           </div>
         </div>
@@ -538,14 +416,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>Recompute duration and convexity, live</h3>
     <p>
-      Starts on the worked example's exact bond, \(F=\$1{,}000\), 4% coupon,
-      \(n=5\) years, \(y=5\%\). Unlike a level $1-per-period annuity, this
-      bond's cash flows aren't uniform — the final period carries the coupon
-      <em>plus</em> the face value — so Macaulay duration, modified duration,
-      and convexity are all computed here directly from each individual
-      discounted cash flow, exactly as in the steps above, rather than from
-      a level-annuity closed form.
-    </p>
+    Starts on the worked example: \(F=\$1{,}000\), 4% coupon, \(n=5\) years, \(y=5\%\). Change any field and everything is recalculated from the individual payments, as in the steps above.
+  </p>
     <div class="tl-predict" data-answer="7.96" data-tol="0.4" data-unit=" years">
       <div class="tl-predict-q"><strong>Predict first.</strong> This 5-year bond has a modified duration of 4.40 years. Keep everything else the same and make it a 10-year bond. What is the new modified duration? Lock in a guess, then type 10 into the years field below to check it.</div>
       <div class="tl-predict-reveal"><p><strong>About 7.96 years, not 8.80.</strong> Doubling the maturity less than doubles duration, because the extra coupons hand money back along the way and pull the average wait forward. The price drops to $922.78, and convexity more than triples, from 24.47 to 78.29: longer bonds bend much more. Now try a 0% coupon at 5 years and watch Macaulay duration land on exactly 5.00.</p></div>
@@ -589,83 +461,34 @@
     <div class="tl-box-label">Real-world trading scenario</div>
     <h3>Hedging a bond book with futures, and getting the size wrong without convexity</h3>
     <p>
-      A fixed-income desk holds a large position in a 30-year Treasury bond
-      — a maturity where both duration and convexity are large — and wants
-      to hedge against a surprise rate move using Treasury futures. The
-      standard approach is a <strong>duration-neutral hedge</strong>: size
-      the futures position so the portfolio's total DV01 nets to roughly
-      zero, meaning a small parallel shift in yields produces close to no
-      P&amp;L either way.
-    </p>
+    A desk holds a large position in a 30-year Treasury bond, where both duration and convexity are large. It wants protection against a surprise rate move, so it sells Treasury futures. The standard method is a <strong>duration-neutral hedge</strong>: choose the futures position so that total DV01 is about zero. A small move that shifts all yields equally then makes almost no profit or loss.
+  </p>
     <p>
-      That hedge works well for the kind of small, everyday yield wiggle it
-      was sized for. It works far less well for a large, sudden shock — say,
-      a surprise 75bp move in a single session, of the kind that can occur
-      around an unexpected central bank decision. Because the desk's actual
-      bond position has meaningfully more convexity than the futures
-      contract used to hedge it (convexity itself varies by instrument and
-      isn't automatically matched just because DV01 is), the portfolio isn't
-      truly flat for a large move — it has a residual, positive convexity
-      exposure that shows up as a P&amp;L gain in <em>either</em> direction
-      once the move is big enough for the second-order term to matter, an
-      effect a duration-only (DV01) hedge is blind to by construction. This
-      is exactly why credit and mortgage-derivatives desks in particular
-      quote and trade convexity explicitly as its own risk factor, not merely
-      as a footnote to duration — a large book that is duration-neutral but
-      convexity-mismatched has real, quantifiable exposure to how big a rate
-      move turns out to be, not just which direction it goes.
-    </p>
+    That works for everyday wiggles. Now suppose yields jump 75bp in one session after an unexpected central bank decision. The desk's bond has more convexity than the futures, and matching DV01 does not match convexity. So the position is not flat for a big move. Here it makes a gain in <em>either</em> direction, which a DV01 figure cannot show you. This is why some desks, credit and mortgage derivatives in particular, treat convexity as a risk of its own.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>It actually happened: Silicon Valley Bank, March 2023</h2>
   <p>
-    The scenario above is a hedge that works for small moves and fails for big ones. The most
-    expensive duration lesson of recent years was simpler: a bank that owned a lot of duration, did
-    not hedge it, and then had to sell.
+    The most expensive duration lesson of recent years was simpler. A bank owned a lot of duration, did not hedge it, and then had to sell.
   </p>
 
   <div class="tl-story" id="story-1">
     <div class="tl-story-label">It actually happened</div>
     <h3>2020–2023: a bond book bought at the bottom of rates</h3>
     <p>
-      During the tech boom of 2020 and 2021, deposits at Silicon Valley Bank, the main bank for many US
-      start-ups and venture funds, roughly tripled. Loans grew far more slowly, so the bank put much of the
-      new cash into securities: US Treasuries and, above all, agency mortgage-backed securities. They paid
-      little, but more than cash, and the longer the maturity the more they paid. A large part of the
-      portfolio was classified as <strong>held to maturity</strong>. That accounting label keeps falls in
-      market value out of reported earnings and regulatory capital, on the premise that the bank will never
-      need to sell.
-    </p>
+    In 2020 and 2021 deposits roughly tripled at Silicon Valley Bank, the main bank for many US start-ups and venture funds. Loans grew far more slowly, so the bank put much of the cash into US Treasuries and, above all, agency mortgage-backed securities. The longer the maturity, the more they paid. Much of the portfolio was labelled <strong>held to maturity</strong>. That accounting label keeps falls in market value out of reported earnings and regulatory capital, on the premise that the bank will never need to sell.
+  </p>
     <p>
-      Then rates rose. The Fed lifted its target range from near zero in March 2022 to 4.50–4.75% by
-      February 2023. This lesson's first-order formula says what that does to a bond book:
-      \(\Delta P/P \approx -D_{mod}\,\Delta y\). As illustrative arithmetic only (these are not SVB's own
-      figures), a book with \(D_{mod}=6\) facing a 2.5 percentage-point rise in yields loses about
-      \(6\times2.5\%=15\%\) of its value on duration alone. The mortgage bonds made it worse through the
-      negative convexity flagged in this lesson's pitfalls. As rates rose, homeowners stopped refinancing,
-      prepayments slowed, and the bonds' duration lengthened just as yields went up. By the end of 2022,
-      SVB's held-to-maturity securities were worth about <strong>$15 billion less than their book
-      value</strong>, against total shareholders' equity of about <strong>$16 billion</strong>.
-    </p>
+    Then the Fed raised its target range from near zero in March 2022 to 4.50–4.75% by February 2023. What does \(\Delta P/P \approx -D_{mod}\,\Delta y\) say about that? As an illustration only (not SVB's own figures), a book with \(D_{mod}=6\) loses about \(6\times2.5\%=15\%\) when yields rise 2.5 percentage points. The mortgage bonds made it worse. As rates rose, homeowners stopped refinancing, so the bonds' duration got longer just as yields went up. That is negative convexity. By the end of 2022 the held-to-maturity securities were worth about <strong>$15 billion less than their book value</strong>, against total shareholders' equity of about <strong>$16 billion</strong>.
+  </p>
     <p>
-      On March 8, 2023, SVB said it had sold about $21 billion of securities at a loss of about
-      $1.8 billion, and that it would raise new capital. Most of its deposits were above the FDIC's insurance
-      limit, and its depositors were a small, closely connected group. On March 9 they withdrew about
-      <strong>$42 billion in a single day</strong>. On March 10 California regulators closed the bank and
-      appointed the FDIC as receiver. At the time it was the second-largest bank failure in US history. The
-      Fed's emergency response is covered in <a href="fed-corridor-iorb-srf-discount-window.html">The Fed's
-      Corridor</a>.
-    </p>
+    On March 8, 2023, SVB said it had sold about $21 billion of securities at a loss of about $1.8 billion and would raise new capital. Most of its deposits were above the FDIC's insurance limit, and its depositors were a small, closely connected group. On March 9 they withdrew about <strong>$42 billion in a single day</strong>. On March 10 California regulators closed the bank. At the time it was the second-largest bank failure in US history. The Fed's emergency response is covered in <a href="fed-corridor-iorb-srf-discount-window.html">The Fed's Corridor</a>.
+  </p>
     <p style="margin-bottom:0">
-      Six months earlier the same arithmetic had hit UK pension funds through leverage. Many used
-      liability-driven investment (LDI) funds that held more duration than their capital, by borrowing
-      against gilts and using swaps, so each basis point cost more DV01 per pound of capital. After the UK
-      government's "mini-budget" of 23 September 2022, long-dated gilt yields rose by more than a full
-      percentage point within days. Collateral calls forced LDI funds to sell gilts, which pushed yields
-      higher still. On 28 September the Bank of England announced temporary purchases of long-dated gilts
-      to stop the spiral.
-    </p>
+    Six months earlier the same arithmetic had hit UK pension funds. Many used liability-driven investment (LDI) funds, which borrowed against gilts (UK government bonds) and used swaps to hold more duration than their capital. After the UK government's "mini-budget" of 23 September 2022, long-dated gilt yields rose by more than a full percentage point within days. Demands for collateral forced LDI funds to sell gilts, which pushed yields higher still. On 28 September the Bank of England announced temporary purchases of long-dated gilts to stop the spiral.
+  </p>
   </div>
 
   <div class="tl-chain">
@@ -685,13 +508,7 @@
   </div>
 
   <p>
-    <strong>Where the textbook version breaks.</strong> Duration tells you what a bond book is worth after a
-    rate move. It says nothing about whether you will be forced to sell at that price. "Held to maturity"
-    and duration matching (immunization) both assume the liabilities stay put, that deposits or a pension
-    fund's collateral are as patient as the assets. SVB's deposits behaved like overnight money, and the LDI
-    funds' collateral calls arrived daily. The formula was right about the size of the loss. The assumption
-    that nobody would ever have to realise it was wrong. And the "convexity is always a gift" result never
-    covered SVB's mortgage bonds, whose convexity was negative.
+    <strong>Where the textbook version breaks.</strong> Duration tells you what a bond book is worth after a rate move. It does not tell you whether you will be forced to sell at that price. "Held to maturity" and duration matching both assume that depositors, or lenders asking for collateral, will be patient. SVB's depositors were not, and the LDI funds faced collateral calls daily. The formula was right about the size of the loss. The assumption that nobody would have to take it was wrong. And "convexity always helps" never applied to SVB's mortgage bonds.
   </p>
 
   <div class="tl-eli5">
@@ -711,46 +528,16 @@
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-    <strong>Duration is the primary risk-sizing unit on every fixed-income
-    desk.</strong> Positions, portfolios, and even entire fund mandates are
-    routinely quoted and constrained in duration terms ("this fund runs
-    roughly 6 years of duration," "we're currently 0.5 years short of
-    benchmark duration") well before anyone re-prices a single bond off its
-    full cash-flow schedule. DV01 is the trade-level version of the exact
-    same idea, used to size hedges: a trader who is long \$50,000 of DV01 in
-    cash bonds sells futures with a matching \$50,000 DV01 to flatten rate
-    exposure.
+    <strong>Duration is the main unit of risk on bond desks.</strong> Whole funds are described by it: "this fund runs roughly 6 years of duration." DV01 is the version used for single trades. A trader who is long \$50,000 of DV01 in bonds sells futures with \$50,000 of DV01 to cancel the rate exposure.
   </p>
   <p>
-    <strong>Duration matching / immunization</strong> is a classic
-    liability-driven-investing technique: a pension fund or insurer with
-    known future cash obligations builds a bond portfolio whose duration
-    matches the duration of those liabilities, so that a parallel shift in
-    rates moves the value of assets and liabilities by roughly the same
-    amount, protecting the fund's net funding position against exactly the
-    first-order risk this lesson quantifies.
+    <strong>Duration matching (immunization).</strong> A pension fund or insurer knows what it must pay out in future. It buys bonds with the same duration as those payments. If all yields then shift equally by a small amount, both sides move by about the same amount.
   </p>
   <p>
-    <strong>Convexity is bought and sold as its own factor</strong>,
-    particularly in mortgage-backed securities (where prepayment behavior
-    can make convexity <em>negative</em> — a crucial exception to the "always
-    positive for a plain bond" result derived above, because an embedded
-    prepayment option changes the cash-flow schedule itself as yields move)
-    and in the options market, where a long options position is engineered
-    to have large positive convexity ("long gamma," the options-pricing
-    cousin of this same second-order idea). Desks that are structurally
-    short convexity (many mortgage originators, for instance) actively hedge
-    that exposure rather than simply reporting a DV01 and calling the risk
-    fully described.
+    <strong>Convexity is traded in its own right.</strong> Buying options gives you large positive convexity, which options traders call "long gamma". Mortgage-backed securities can have <em>negative</em> convexity, because homeowners can repay early and that changes the payments. Desks that are short convexity, such as many mortgage originators, hedge it separately rather than relying on DV01.
   </p>
   <p>
-    <strong>Barbell vs. bullet portfolio construction</strong> uses convexity
-    explicitly: a "barbell" (combining very short- and very long-maturity
-    bonds) can be built to match the same duration as a "bullet" (a single
-    intermediate maturity) while carrying meaningfully higher convexity,
-    because convexity grows faster with maturity than duration does — a
-    standard relative-value lever fixed-income portfolio managers use even
-    when two portfolios look identical on a duration-only basis.
+    <strong>Barbell or bullet.</strong> A "bullet" holds bonds of one middle maturity. A "barbell" mixes very short and very long ones. Both can have the same duration, but the barbell has more convexity, because convexity grows faster with maturity than duration does.
   </p>
 
   <div class="tl-box pitfall">
@@ -758,45 +545,17 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where this goes wrong in practice</h3>
     <p>
-      <strong>Using duration alone for a large or fast-moving yield shock.</strong>
-      The whole point of this lesson's worked example is that the linear
-      approximation's error grows with the square of the yield move — fine
-      for a 5-10bp daily wiggle, increasingly wrong for a 100bp+ shock. Any
-      stress test or scenario analysis covering a large hypothetical rate
-      move needs the convexity term (or, better, full re-pricing) to be
-      taken seriously.
-    </p>
+    <strong>Using duration alone for a big move.</strong> The error grows with the square of the yield move. It is fine for a 5-10bp day and increasingly wrong at 100bp or more. A stress test needs the convexity term or, better, a full recalculation of the price.
+  </p>
     <p>
-      <strong>Assuming convexity is always positive.</strong> It is, for a
-      plain-vanilla, option-free bond — but mortgage-backed securities and
-      any bond with an embedded call option can have <em>negative</em>
-      convexity, because the issuer's option to call/prepay changes the
-      bond's actual cash-flow schedule as yields move, breaking the fixed-CF
-      assumption this lesson's formulas rely on. Applying this lesson's
-      "always underestimates the price" conclusion to a callable or
-      mortgage instrument without checking for negative convexity first is a
-      real, common mistake.
-    </p>
+    <strong>Assuming convexity is always positive.</strong> That holds for a plain bond with no options. Mortgage-backed securities, and bonds the issuer can repay early (callable bonds), can have <em>negative</em> convexity, because their payments change as yields move. For those, "duration underestimates the price" may be false.
+  </p>
     <p>
-      <strong>Treating duration and convexity as accurate for a
-      non-parallel yield curve move.</strong> Both measures, as derived here,
-      assume every point on the yield curve shifts by the same \(\Delta y\)
-      (a "parallel shift"). Real yield curve moves usually aren't parallel —
-      short rates and long rates often move by different amounts, sometimes
-      in different directions (a curve steepening or flattening). A
-      portfolio can be perfectly duration-neutral to a parallel shift and
-      still lose money on a steepening or flattening move; this is exactly
-      why Lesson 3's bootstrapped curve, and key-rate ("partial") durations
-      built on it, exist as a finer-grained tool.
-    </p>
+    <strong>Assuming all yields move together.</strong> Both measures assume every maturity's yield shifts by the same \(\Delta y\), called a parallel shift. In practice short and long rates often move by different amounts, so the curve steepens or flattens. A duration-neutral portfolio can still lose money then. Key-rate durations, built on the curve in Lesson 3, measure each part of the curve separately.
+  </p>
     <p>
-      <strong>Forgetting duration and convexity are themselves yield-dependent.</strong>
-      Both are computed <em>at</em> a specific current yield and change as
-      yield moves — the interactive chart above makes this visible directly:
-      drag the tangent point and both \(D_{mod}\) and \(C\) recompute to
-      different values. A duration figure quoted today is a local snapshot,
-      not a fixed property of the bond.
-    </p>
+    <strong>Treating duration as fixed.</strong> Both numbers belong to one yield. Drag the slider in the chart and watch \(D_{mod}\) and \(C\) change. Today's duration is a snapshot.
+  </p>
   </div>
 
   <div class="tl-drill" data-date="2022-03-16">
@@ -815,14 +574,30 @@
   <div class="tl-section-mark"><span>Section 05</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Macaulay duration is a payment-weighted average time.</strong> Each cash flow's weight is its share of the bond's present value — a genuine weighted average, in years.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Modified duration IS the first-order Taylor term of price w.r.t. yield.</strong> \(D_{mod}=D_{Mac}/(1+y)\) and \(\Delta P/P \approx -D_{mod}\Delta y\) — nothing more exotic than a tangent-line approximation.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Convexity is the second-order term, and it's always positive for a plain bond.</strong> The true price-yield curve always sits on or above its own tangent line — duration alone always underestimates price, in either direction of yield move.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Duration + convexity beats duration alone, by a lot, for a real-sized shock.</strong> The worked example's 100bp move: duration-only missed by \$1.15; adding convexity closed the gap to \$0.03.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>DV01/PVBP is duration in dollars-per-basis-point.</strong> Same information, denominated the way trading desks actually size hedges.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Both measures assume a parallel yield-curve shift.</strong> Real curve moves are rarely perfectly parallel — a duration-neutral book can still lose money on a steepening or flattening.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Convexity can be negative for callable/mortgage instruments.</strong> An embedded prepayment or call option changes the bond's cash-flow schedule as yields move, which can flip the "always positive" result this lesson derives for a plain bond.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Duration sizes the loss; it can't tell you whether you'll have to take it.</strong> SVB, March 2023: a bond book about $15bn below book value, against about $16bn of equity, became a real loss once depositors left. Held-to-maturity accounting and immunization both assume patient liabilities.<!-- DESK:START --> Whether a duration-matched book is safe is untested on this desk.<!-- DESK:END --></span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Macaulay duration is an average wait, in years.</strong> Each payment counts by its share of the bond's present value.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Modified duration is a straight-line estimate.</strong> \(D_{mod}=D_{Mac}/(1+y)\), and \(\Delta P/P \approx -D_{mod}\Delta y\). It is the first term of the Taylor series.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Convexity corrects for the bend, and is always positive for a plain bond.</strong> Duration alone underestimates the price in both directions.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>The correction matters for big moves.</strong> For the 100bp rise, duration alone missed by \$1.14. With convexity the miss was \$0.03.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>DV01 is duration in dollars per basis point.</strong> Desks use it to size hedges.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Both measures assume all yields shift equally.</strong> A duration-neutral book can still lose money when the curve steepens or flattens.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Convexity can be negative for callable and mortgage bonds.</strong> Their payments change as yields move.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Duration sizes the loss, but can't tell you whether you'll have to take it.</strong> SVB's bonds were about $15bn below book value, against about $16bn of equity. The loss became real once depositors left.<!-- DESK:START --> Whether a duration-matched book is safe is untested on this desk.<!-- DESK:END --></span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 06</span></div>
@@ -830,85 +605,49 @@
   <details class="tl-quiz">
     <summary>Q1. Why is a coupon-paying bond's Macaulay duration always less than its time to maturity?</summary>
     <div class="tl-answer">
-      Because Macaulay duration is a weighted average of every cash flow's
-      timing, weighted by each cash flow's share of present value, and a
-      coupon-paying bond has cash flows arriving before maturity (the
-      coupons themselves) in addition to the final maturity payment. Those
-      earlier cash flows pull the weighted average forward from the final
-      maturity date. Only a zero-coupon bond, with a single cash flow at
-      maturity and 100% of the weight on that one date, has Macaulay
-      duration exactly equal to its maturity.
-    </div>
+    Macaulay duration averages the dates of all the payments, each weighted by its share of the present value. A coupon bond pays some money before maturity, and those early payments pull the average forward. Only a zero-coupon bond, with one payment at the end, has a duration equal to its maturity.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. In what precise sense is duration "the first-order Taylor term" of the bond pricing function?</summary>
     <div class="tl-answer">
-      A first-order Taylor expansion of any function \(f(y)\) around \(y_0\)
-      is \(f(y_0+\Delta y)\approx f(y_0)+f'(y_0)\Delta y\). Differentiating
-      the bond pricing function \(P(y) = \sum_t CF_t(1+y)^{-t}\) term by term
-      gives \(dP/dy = -D_{mod}\cdot P\) exactly — so the linear
-      price-sensitivity formula \(\Delta P/P \approx -D_{mod}\Delta y\) is
-      literally the generic first-order Taylor formula applied to this one
-      specific function, with \(-D_{mod}\cdot P\) playing the role of
-      \(f'(y_0)\). There is no separate "duration mathematics" — it is
-      calculus's linear approximation, applied to price-as-a-function-of-yield.
-    </div>
+    A first-order Taylor expansion says \(f(y_0+\Delta y)\approx f(y_0)+f'(y_0)\Delta y\): start at a point and follow the slope. For the bond price \(P(y)\) the slope is exactly \(dP/dy = -D_{mod}\cdot P\). Put that in and divide by \(P\), and you get \(\Delta P/P \approx -D_{mod}\Delta y\). So duration is the standard straight-line approximation, applied to a bond's price.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. Why does duration alone always underestimate a plain bond's true price after a yield move, regardless of whether yields rose or fell?</summary>
     <div class="tl-answer">
-      Because the full approximation is \(\Delta P/P \approx -D_{mod}\Delta y
-      + \frac{1}{2}C(\Delta y)^2\), and the correction term \(\frac12
-      C(\Delta y)^2\) is always non-negative — \(C\) is positive for a plain
-      bond, and \((\Delta y)^2\) can never be negative regardless of which
-      direction yield moved. Geometrically, this is exactly what it means
-      for the price-yield curve to be convex: it always lies on or above its
-      own tangent line at every point, so the tangent-line (duration-only)
-      estimate is always a lower bound on the true price, whether the yield
-      shock is up or down.
-    </div>
+    The fuller formula adds \(\frac12 C(\Delta y)^2\). For a plain bond \(C\) is positive, and a square is never negative, so the correction always adds to the price. In a picture, the price curve is convex: it lies on or above its tangent line everywhere. The duration estimate is that line, so it is never above the true price.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. What does it mean for a mortgage-backed security to have negative convexity, and why does it break the "always positive" result derived in this lesson?</summary>
     <div class="tl-answer">
-      This lesson's convexity formula assumes the bond's cash flows
-      \(CF_t\) are fixed, contractual amounts that don't change as yield
-      moves — true for a plain bond, false for a mortgage security, where
-      falling yields trigger more homeowner prepayment/refinancing, which
-      shortens the actual expected cash-flow schedule right when the bond
-      would otherwise be gaining the most value. That schedule-shortening
-      effect works against the bondholder exactly when it matters most,
-      which can make the security's actual price-yield curve bend the
-      "wrong" way (concave rather than convex) over some yield range —
-      negative convexity. The derivation in this lesson assumes fixed \(CF_t\)
-      throughout, so it simply doesn't apply once the cash flows themselves
-      are yield-dependent.
-    </div>
+    The convexity formula assumes the payments \(CF_t\) are fixed. A mortgage security's are not. When yields fall, more homeowners refinance and repay early, so the payments shorten just when the bond would otherwise gain most. That can make the price curve bend the wrong way over some range of yields, which is negative convexity. The "always positive" result does not apply once payments depend on yields.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. A portfolio is built to be exactly duration-neutral (net DV01 ≈ 0) to a parallel yield curve shift. Is it necessarily protected against all realistic yield curve moves? Why or why not?</summary>
     <div class="tl-answer">
-      No. Duration-neutrality, as derived in this lesson, specifically
-      protects against a <em>parallel</em> shift — every maturity's yield
-      moving by the same \(\Delta y\). Real yield curve moves are frequently
-      non-parallel (a steepening, where long rates move more than short
-      rates, or a flattening, the reverse), and a portfolio can be perfectly
-      duration-neutral to a parallel shift while still having real, unhedged
-      exposure to a steepening or flattening, since duration is a single
-      number summarizing sensitivity to one uniform shift, not to the shape
-      of the curve. Finer tools — key-rate or "partial" durations, built on
-      the bootstrapped zero curve from Lesson 3 — are needed to hedge
-      non-parallel curve risk.
-    </div>
+    No. It is protected only against a small <em>parallel</em> shift, where every maturity's yield moves by the same \(\Delta y\). Real curves often steepen (long rates rise more than short ones) or flatten. Duration is one number, so it cannot describe a change in the curve's shape. Key-rate durations, built on the zero curve from Lesson 3, are needed for that.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Frank J. Fabozzi, <em>Bond Markets, Analysis, and Strategies</em>, 9th ed., Pearson, 2016 — the standard treatment of duration, convexity, and DV01/PVBP, including the immunization and barbell/bullet applications referenced above.</li>
-    <li>Bruce Tuckman &amp; Angel Serrat, <em>Fixed Income Securities: Tools for Today's Markets</em>, 3rd ed., Wiley, 2011 — derives duration and convexity rigorously as derivatives of the pricing function, the same approach this lesson takes.</li>
-    <li>Frederick Macaulay, <em>Some Theoretical Problems Suggested by the Movements of Interest Rates, Bond Yields and Stock Prices in the United States since 1856</em>, NBER, 1938 — the original source of the duration concept that bears Macaulay's name.</li>
-    <li>Lakhbir S. Hayre (ed.), <em>Salomon Smith Barney Guide to Mortgage-Backed and Asset-Backed Securities</em>, Wiley, 2001 — a standard reference for negative convexity in mortgage securities, referenced in the pitfalls above.</li>
+    <li>
+    Frank J. Fabozzi, <em>Bond Markets, Analysis, and Strategies</em>, 9th ed., Pearson, 2016: the standard treatment of duration, convexity and DV01, including immunization and barbells.
+  </li>
+    <li>
+    Bruce Tuckman &amp; Angel Serrat, <em>Fixed Income Securities: Tools for Today's Markets</em>, 3rd ed., Wiley, 2011: derives both measures from the price formula, as this lesson does.
+  </li>
+    <li>
+    Frederick Macaulay, <em>Some Theoretical Problems Suggested by the Movements of Interest Rates, Bond Yields and Stock Prices in the United States since 1856</em>, NBER, 1938: the original source of duration.
+  </li>
+    <li>
+    Lakhbir S. Hayre (ed.), <em>Salomon Smith Barney Guide to Mortgage-Backed and Asset-Backed Securities</em>, Wiley, 2001: a standard reference on negative convexity in mortgages.
+  </li>
   </ul>
   </details>
 

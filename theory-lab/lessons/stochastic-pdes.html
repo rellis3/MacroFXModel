@@ -17,13 +17,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Stochastic Differential Equations · SDEs 6 of 7</div>
   <h1 class="tl-title">Stochastic PDEs</h1>
-  <p class="tl-dek">Every SDE in this sequence describes one number, or a small vector of numbers, evolving randomly through time. An SPDE is what happens when the thing evolving randomly is an entire curve or field instead — and it is the rigorous object the whole-forward-curve HJM/Musiela framework and continuous-time nonlinear filtering both literally are.</p>
+  <p class="tl-dek">
+    An SDE describes one number, or a short list of numbers, moving randomly through time. A stochastic PDE (SPDE) describes a whole curve moving randomly, such as the entire forward interest-rate curve.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT — the infinite-dimensional generalization the curve models and filters elsewhere in this curriculum simplify</span>
-    <span>~30 min read</span>
+    <span>~19 min read</span>
     <span>Prereqs: Existence &amp; Uniqueness of SDE Solutions, Multivariate &amp; Correlated SDEs, Short-Rate Models: Vasicek, CIR &amp; Hull-White</span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -38,13 +39,25 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>An SDE describes a single point (or, per <code>multivariate-correlated-sdes.html</code>, a finite vector) evolving randomly in <em>time</em>. An SPDE describes a whole <strong>field</strong> \(u(t,x)\) — a function of both time <em>and</em> space — evolving randomly, where the randomness itself is spread across space too, not just time.</li>
-      <li>The canonical example, the stochastic heat equation \(\partial u/\partial t = \tfrac12\partial^2u/\partial x^2 + \sigma\dot{W}(t,x)\), is driven by space-time white noise \(\dot{W}(t,x)\) — a distribution, not a pointwise function, which is exactly why SPDEs need more careful infinite-dimensional machinery than ordinary SDEs.</li>
-      <li>Making that rigorous needs a <strong>cylindrical/Q-Wiener process</strong> and a <strong>mild solution</strong> built from a stochastic convolution, \(u(t)=S(t)u(0)+\int_0^t S(t-s)\,dW(s)\) — the direct infinite-dimensional generalization of the variation-of-constants representation <code>sde-existence-uniqueness.html</code> already uses for ordinary SDEs.</li>
-      <li>The <strong>HJM/Musiela SPDE</strong> models an entire forward interest-rate curve \(f(t,x)\) at once; the Vasicek, CIR and Hull-White short-rate models in <code>short-rate-models-vasicek-cir-hull-white.html</code> are each the finite-dimensional special case of tracking only the single point \(x=0\) of that curve.</li>
-      <li>The <strong>Zakai equation</strong> is the specific linear SPDE the unnormalized conditional density in continuous-time nonlinear filtering literally evolves by — the Kalman filter (<code>kalman-smoother-ekf-ukf.html</code>) is its exact closed-form solution in the linear-Gaussian case, and the particle filter (<code>particle-filter.html</code>) is a Monte Carlo method for solving it approximately in general.</li>
-      <li><strong>Say this plainly:</strong> full SPDE machinery is genuinely rare outside specialist term-structure modelling and academic filtering research — most practitioners work with the finite-dimensional simplifications this curriculum already covers in detail. This lesson explains the general, rigorous object those simplifications are simplifications <em>of</em>, not a claim that full SPDE machinery belongs on a desk.</li>
-      <li>How it reached trading: Heath, Jarrow &amp; Morton (1992) modelled the whole forward curve, Musiela (1993) wrote it as an SPDE, and its LIBOR-market-model descendant (1997) became a standard for swaptions and exotic rates.</li>
+      <li>
+    An SDE moves a point, or a finite list of numbers, randomly in <em>time</em>. An SPDE moves a whole <strong>field</strong> \(u(t,x)\), which depends on time <em>and</em> space, and the randomness is spread across space too.
+  </li>
+      <li>
+    The standard example is the stochastic heat equation, \(\partial u/\partial t = \tfrac12\partial^2u/\partial x^2 + \sigma\dot{W}(t,x)\). Its noise \(\dot{W}(t,x)\) is so rough that it has no value at a single point.
+  </li>
+      <li>
+    The usual solution is the <strong>mild solution</strong>, \(u(t)=S(t)u(0)+\int_0^t S(t-s)\,dW(s)\): carry the start forward, then add every past burst of noise, also carried forward.
+  </li>
+      <li>
+    The <strong>HJM/Musiela SPDE</strong> models the whole forward curve \(f(t,x)\) at once. Short-rate models such as Vasicek, CIR and Hull-White track only the point \(x=0\).
+  </li>
+      <li>
+    The <strong>Zakai equation</strong> is the SPDE behind filtering (estimating something hidden from noisy data). The Kalman filter solves it exactly in the linear-Gaussian case; the particle filter approximates it in general.
+  </li>
+      <li>
+    <strong>Full SPDE models are rare</strong> outside specialist curve modelling and academic filtering research. Most people use the simpler, finite versions. This lesson shows what those are simplified <em>from</em>.
+  </li>
+      
     </ul>
   </div>
 
@@ -113,30 +126,10 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    <code>short-rate-models-vasicek-cir-hull-white.html</code> builds three
-    models of a single number — the instantaneous short rate \(r_t\) — and
-    ends with Hull-White fitting today's observed yield curve by letting one
-    parameter, \(\theta(t)\), vary with time. That lesson never quite says
-    what \(r_t\) is a simplification <em>of</em>: the entire forward curve, at
-    every maturity simultaneously, is itself a random object evolving through
-    time, and a full model of it is an SPDE, not an SDE. <code>neural-sdes-spdes.html</code>,
-    later in this sequence, reaches for "Neural SPDEs" applied to an
-    implied-volatility surface, but only after a brief, application-focused
-    mention — it assumes the reader already knows what a classical SPDE is
-    before layering a neural network on top. This lesson is the missing
-    prerequisite: what an SPDE actually is, stated rigorously (citing Giuseppe
-    Da Prato &amp; Jerzy Zabczyk, <em>Stochastic Equations in Infinite
-    Dimensions</em>, Cambridge University Press, 2nd ed. 2014, as the standard
-    reference throughout), before either the whole-curve HJM/Musiela framework
-    or the neural extension can make full sense.
+    <a href="short-rate-models-vasicek-cir-hull-white.html">Short-rate models</a> describe one number, the short rate \(r_t\). But the market has a rate for every maturity, and the whole curve moves at random. A full model of that is an SPDE. <a href="neural-sdes-spdes.html">Neural SDEs &amp; SPDEs</a>, later in this sequence, assumes you already know what one is.
   </p>
   <p>
-    It also closes a second loop. <code>particle-filter.html</code> and
-    <code>kalman-smoother-ekf-ukf.html</code> both describe algorithms for
-    tracking a hidden state from noisy observations, but neither names the
-    single mathematical object both algorithms are — in different senses —
-    solving. That object is the Zakai equation, another SPDE, covered in full
-    below.
+    SPDEs also sit behind filtering. The <a href="particle-filter.html">particle filter</a> and the Kalman filter both track a hidden state from noisy observations. Both are solving, in different ways, the same SPDE: the Zakai equation.
   </p>
 
   <div class="tl-box intuition">
@@ -144,38 +137,26 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>From one number, to a handful of numbers, to a whole curve</h3>
     <p>
-      Everything so far in this sequence has been one number, or a small
-      vector of numbers, evolving randomly through time. A stock price is one
-      number. A price-and-variance pair in the Heston model is two numbers.
-      A basket of correlated FX pairs in <code>multivariate-correlated-sdes.html</code>
-      is \(n\) numbers, however large \(n\) is — but still a finite list. This
-      lesson is what happens when the thing evolving randomly stops being a
-      finite list of numbers and becomes an entire <em>curve</em> or
-      <em>field</em> instead: not "the 1-year rate and the 10-year rate,"
-      but the rate at <em>every</em> maturity, all at once, as one continuous
-      object.
-    </p>
+    A stock price is one number. Price and variance in the Heston model are two. A basket of correlated FX pairs is \(n\) numbers, which is still a finite list. Now replace the list with a <em>curve</em>: not "the 1-year rate and the 10-year rate" but the rate at <em>every</em> maturity, all at once.
+  </p>
     <p>
-      Picture the whole forward interest-rate curve as a wiggling rubber
-      band stretched from "today" out to "30 years from now" — instead of one
-      point on that band bouncing around (a short-rate SDE), imagine the
-      <em>entire band</em> flexing and rippling randomly along its whole
-      length, with the ripples at nearby points on the band correlated but not
-      identical. That whole-band random motion is what an SPDE describes.
-      Formally, an SDE lives in a finite-dimensional space (\(\mathbb{R}^n\));
-      an SPDE lives in an infinite-dimensional space (a space of functions) —
-      and infinite dimensions is precisely why the machinery below needs more
-      care than the vector-SDE case already built in this sequence.
-    </p>
+    Picture the forward curve as a rubber band stretched from today out to 30 years. A short-rate SDE follows one point on the band. An SPDE describes the <em>whole band</em> rippling at random, with nearby points moving alike but not identically. A list of \(n\) numbers has \(n\) dimensions. A curve has infinitely many, which is why the maths below needs more care.
+  </p>
   </div>
 
   <div class="tl-origin">
     <div class="tl-origin-label">How it reached trading</div>
     <h3>Moving the whole yield curve at once</h3>
     <div class="tl-origin-who">Forward-curve dynamics · Heath, Jarrow &amp; Morton, 1992; Musiela's SPDE form, 1993</div>
-    <p>Early term-structure models (Vasicek, 1977; Cox, Ingersoll &amp; Ross, 1985) modelled one short rate and derived the rest of the curve from it. They could not match today's curve exactly, and with one factor every point on the curve moved in lockstep, which is no use to a desk hedging a curve steepener.</p>
-    <p>Heath, Jarrow and Morton (1992) took the whole observed forward curve as the starting point and modelled how every forward rate moves, with the drifts pinned down by no-arbitrage. Marek Musiela (1993) rewrote it in time-to-maturity, which turns HJM into one stochastic PDE for the curve; the same line of work produced the LIBOR market model (Brace, Gatarek &amp; Musiela, 1997), long a standard for swaptions and exotic rates. Much of the SPDE theory itself was built in physics and filtering; the forward curve is its main use in finance.</p>
-    <p>On a rates desk the forward-curve view underlies how curve risk is bucketed, how level, slope and curvature factors are simulated, and how callable and Bermudan rate products are priced.</p>
+    <p>
+    Early models (Vasicek, 1977; Cox, Ingersoll &amp; Ross, 1985) modelled one short rate and derived the rest of the curve from it. They could not match today's curve exactly. With one factor, every point on the curve also moved in lockstep, which is no use to a desk hedging a curve steepener.
+  </p>
+    <p>
+    Heath, Jarrow and Morton (1992) started from the whole observed forward curve and modelled how every forward rate moves, with the drifts fixed by no-arbitrage. Marek Musiela (1993) rewrote it in time-to-maturity, which turns it into one SPDE. The same line of work gave the LIBOR market model (Brace, Gatarek &amp; Musiela, 1997), long a standard for swaptions and exotic rates. Much of the SPDE theory came from physics and filtering; the forward curve is its main use in finance.
+  </p>
+    <p>
+    On a rates desk this view shapes how curve risk is split into buckets, how level, slope and curvature factors are simulated, and how callable and Bermudan rate products are priced.
+  </p>
     <div class="tl-role">
       <div class="tl-role-stages"><span class="tl-role-stage">Data</span><span class="tl-role-stage on">Model</span><span class="tl-role-stage">Signal</span><span class="tl-role-stage">Test</span><span class="tl-role-stage">Size &amp; risk</span><span class="tl-role-stage">Execute</span></div>
       <dl>
@@ -209,157 +190,60 @@
     </div>
   </div>
 
-
   <h3>1. What an SPDE actually is</h3>
   <p>
-    The canonical, simplest possible SPDE is the <strong>stochastic heat
-    equation</strong>, for a field \(u(t,x)\) depending on time \(t\) and one
-    spatial coordinate \(x\):
+    The simplest SPDE is the <strong>stochastic heat equation</strong>, for a field \(u(t,x)\) that depends on time \(t\) and one position \(x\):
   </p>
   <div class="tl-math">
     \[ \frac{\partial u}{\partial t} = \frac{1}{2}\frac{\partial^2 u}{\partial x^2} + \sigma\,\dot{W}(t,x) \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>u(t,x)</code><span>the field itself — a real number for every combination of time t and spatial position x</span></div>
-    <div class="tl-eq-chip c3"><code>½∂²u/∂x²</code><span>the deterministic diffusion (heat-spreading) term — the ordinary heat equation's right-hand side, with no randomness</span></div>
-    <div class="tl-eq-chip c4"><code>σ Ẇ(t,x)</code><span>the stochastic forcing — random noise injected at every point in space and every instant in time, scaled by σ</span></div>
-  </div>
+  
   <p>
-    The deterministic part, \(\tfrac12\partial^2u/\partial x^2\), is the
-    ordinary heat equation — the same equation that describes how heat
-    diffuses along a metal rod, with no randomness at all. The new object is
-    \(\dot{W}(t,x)\), <strong>space-time white noise</strong>: independent
-    randomness at every point in space, at every instant in time. This is the
-    single hardest conceptual jump in the whole subject, worth stating
-    plainly rather than glossing over: \(\dot{W}(t,x)\) is <em>not</em> a
-    well-defined function you can evaluate at a specific \((t,x)\) — pointwise,
-    it is infinitely rough, with no meaningful numerical value at any single
-    point. It is rigorously defined only through what it does when
-    <em>integrated</em> against a smooth test function \(\varphi(x)\): the
-    quantity \(\int \varphi(x)\,\dot{W}(t,x)\,dx\) is a genuine, well-defined
-    random variable (in fact a Gaussian one), even though \(\dot{W}(t,x)\)
-    itself is not a function in the ordinary sense — it is a
-    <em>distribution</em> (a generalized function, in the same technical
-    sense as the Dirac delta), and distributions are defined by their action
-    on test functions, not by pointwise values.
+    The first term on the right is the ordinary heat equation: heat spreading along a metal rod, with no randomness. The new part is \(\dot{W}(t,x)\), <strong>space-time white noise</strong>: independent randomness at every point in space, at every instant, scaled by \(\sigma\). It is infinitely rough, so asking for its value at one exact \((t,x)\) makes no sense. It only has meaning once it is <em>integrated</em> (averaged) against a smooth weighting function \(\varphi(x)\), called a test function. Then \(\int \varphi(x)\,\dot{W}(t,x)\,dx\) is an ordinary Gaussian random quantity. An object defined this way is called a <em>distribution</em>, in the same sense as the Dirac delta (not a probability distribution).
   </p>
   <p>
-    That single fact — the driving noise is a distribution, not a function —
-    is precisely why SPDEs cannot be handled by simply writing "add a
-    Brownian increment at every point" the way an ordinary SDE adds
-    \(\sigma\,dW_t\) at each time step. The randomness has to be built into an
-    infinite-dimensional object carefully enough that integrating it against
-    anything sensible still makes sense. That object is the subject of the
-    next section.
+    So you cannot just "add a Brownian step at every point", as an ordinary SDE adds \(\sigma\,dW_t\) at each time step. The noise has to be built more carefully, which is the next step.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>An SDE is one number wiggling randomly over time — like one buoy bobbing on the water. An SPDE is an entire ROW of numbers — like a whole yield curve — all wiggling randomly at once, where some of the wiggle spreads between neighboring points too. The "space-time white noise" driving it is so jagged that it doesn't even have a sensible value at any single point in space and time; it only makes sense once you average it over a little neighborhood, the same way "how loud was that instant of static" only means something once averaged over a short stretch of time.</p>
+    <p>
+    An SDE is one buoy bobbing on the water. An SPDE is the whole surface. The noise driving it is like static on a radio: "how loud was that exact instant?" has no answer, but "how loud was it over this short stretch?" does.
+  </p>
   </div>
 
   <h3>2. The cylindrical / Q-Wiener process</h3>
   <p>
-    The proper infinite-dimensional generalization of a Brownian motion —
-    the object needed to make "noise at every point in space, evolving in
-    time" rigorous — is a <strong>Q-Wiener process</strong> (or, in the
-    space-time-white-noise case above, a <em>cylindrical</em> Wiener process,
-    a limiting case of it). The working picture, without a full
-    functional-analysis derivation:
+    To build noise that acts at every point in space, use a <strong>Q-Wiener process</strong>. It extends Brownian motion from one number to a whole curve.
   </p>
   <p>
-    Fix a countable set of basis functions \(e_1(x), e_2(x), e_3(x),\ldots\)
-    spanning the space the field \(u(t,\cdot)\) lives in — think of these as
-    the spatial equivalent of sine and cosine waves of increasing frequency
-    (a Fourier basis is the standard concrete choice). A Q-Wiener process is
-    then built as a countable sum:
+    Pick a list of fixed wave shapes \(e_1(x), e_2(x), e_3(x),\ldots\), for example sine and cosine waves of rising frequency. Add them up, each with its own random size:
   </p>
   <div class="tl-math">
     \[ W^Q(t,x) = \sum_{k=1}^{\infty} \sqrt{q_k}\; \beta_k(t)\; e_k(x) \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>β_k(t)</code><span>a countable family of independent, ordinary 1-D Brownian motions — one per basis function, each behaving exactly like the Brownian motions already used throughout this curriculum</span></div>
-    <div class="tl-eq-chip c3"><code>e_k(x)</code><span>the k-th spatial basis function — fixed, deterministic, not random</span></div>
-    <div class="tl-eq-chip c4"><code>q_k</code><span>the k-th eigenvalue of the covariance operator Q — controls how much "energy" (variance) is allowed at that spatial frequency</span></div>
-  </div>
+  
   <p>
-    Every spatial frequency \(k\) gets its own independent 1-D Brownian
-    motion \(\beta_k(t)\) driving it in time, multiplied by that frequency's
-    basis function \(e_k(x)\) in space, and weighted by \(\sqrt{q_k}\) — a
-    single number per frequency that says how much randomness that frequency
-    is allowed to carry. The covariance operator \(Q\) (with eigenvalues
-    \(q_k\)) is the whole infinite-dimensional generalization of the single
-    number \(\sigma^2\) in an ordinary SDE: it controls how rough or smooth
-    the resulting random field is. The space-time white noise \(\dot{W}(t,x)\)
-    from step 1 is the special (and technically most delicate) limiting case
-    where \(Q=I\) — every frequency gets equal weight, \(q_k=1\) for all
-    \(k\) — which is exactly what makes it a distribution rather than a
-    genuine function: no decay in the weights at higher frequencies means the
-    sum above does not converge to an ordinary function of \(x\), only to
-    something that behaves sensibly once integrated against a test function.
+    Each wave \(e_k(x)\) gets its own independent Brownian motion \(\beta_k(t)\) and a weight \(\sqrt{q_k}\), which sets how much randomness that frequency carries. The weights \(q_k\) belong to the <strong>covariance operator</strong> \(Q\), which plays the role \(\sigma^2\) plays for a single number: it controls how rough or smooth the noise is. If every \(q_k=1\) (written \(Q=I\)), high frequencies are never damped and the sum does not settle to an ordinary function. That limiting case, a <em>cylindrical</em> Wiener process, gives the white noise of step 1.
   </p>
-  <div class="tl-solid blue">
-    <strong>Stated plainly, matching this curriculum's established practice
-    of citing rigor rather than reproducing every step</strong> (the same way
-    <code>black-scholes.html</code> states Delta and Gamma's closed forms as
-    results rather than deriving the full integral): the full, measure-theoretic
-    construction of a Q-Wiener process — including exactly which function
-    spaces it lives in, and the technical conditions on \(Q\) that make the
-    sum above converge — is genuine graduate-level functional analysis. Da
-    Prato &amp; Zabczyk (2014), Chapter 4, is the standard rigorous reference.
-    What's given here is the working picture: enough to understand what an
-    HJM/Musiela curve model or a Zakai equation is actually built on, not a
-    substitute for the full construction.
-  </div>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Instead of one random wiggle, imagine an entire orchestra of independent random wiggles, one per musical note (spatial frequency). Each note gets its own volume knob (\(q_k\)) controlling how much that particular note contributes to the overall random noise. Turn all the low notes up and the high notes down, and you get smooth, gentle randomness; turn every note up equally (the space-time white noise case) and you get the roughest, jaggedest noise possible — too rough to even listen to at a single instant, only meaningful as a blend.</p>
+    <p>
+    Imagine an orchestra where each note has its own random player and its own volume knob, \(q_k\). Turn the high notes down and you get smooth, gentle noise. Turn every note up equally and you get the harshest noise possible. (This is the working picture. The full construction is graduate-level maths: see Da Prato &amp; Zabczyk, 2014, Chapter 4.)
+  </p>
   </div>
 
   <h3>3. Mild solutions via the stochastic convolution</h3>
   <p>
-    The standard practical way an SPDE is actually solved treats the linear
-    part of the equation — the \(\tfrac12\partial^2/\partial x^2\) operator
-    in the stochastic heat equation, or its analogue in any other linear SPDE
-    — as generating a <strong>semigroup operator</strong> \(S(t)\): a family
-    of operators, one for every \(t\ge0\), such that \(S(t)u_0\) is exactly
-    the deterministic (noise-free) solution of the PDE at time \(t\), starting
-    from initial condition \(u_0\). For the heat equation specifically,
-    \(S(t)\) is the classical heat kernel convolution — the same smoothing
-    operator that describes ordinary (non-stochastic) heat diffusion. The
-    <strong>mild solution</strong> of the SPDE is then written:
+    Start with the noise switched off. The <strong>semigroup</strong> \(S(t)\) is the rule that carries a starting field \(u_0\) forward to time \(t\) without noise. For the heat equation it is simply the usual smoothing of heat. The <strong>mild solution</strong> then adds the noise back:
   </p>
   <div class="tl-math">
     \[ u(t) = S(t)\,u(0) + \int_0^t S(t-s)\,dW(s) \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>S(t)u(0)</code><span>the deterministic part — how the initial condition alone would evolve with zero noise, under the semigroup</span></div>
-    <div class="tl-eq-chip c3"><code>∫₀ᵗ S(t−s) dW(s)</code><span>the stochastic convolution — the accumulated effect of noise injected at every past instant s, each contribution then propagated forward to time t by the semigroup S(t−s)</span></div>
-  </div>
+  
   <p>
-    This is the direct infinite-dimensional generalization of a
-    representation already used earlier in this sequence, and it is worth
-    making the parallel completely concrete rather than asserting it.
-    <code>sde-existence-uniqueness.html</code> constructs a strong solution
-    of an ordinary SDE via Picard iteration, and for the simplest linear case
-    — constant-coefficient drift and diffusion — that construction reduces to
-    the familiar variation-of-constants (Itô-integral) formula: for
-    \(dX_t = aX_t\,dt + \sigma\,dW_t\), the explicit solution is
-    \(X_t = e^{at}X_0 + \int_0^t e^{a(t-s)}\sigma\,dW_s\). Compare the two
-    formulas directly: \(e^{at}\) in the finite-dimensional case plays exactly
-    the role \(S(t)\) plays here, and \(\int_0^t e^{a(t-s)}\sigma\,dW_s\) is
-    exactly the finite-dimensional stochastic convolution — a single number
-    \(a\) generating a scalar exponential instead of an operator generating a
-    semigroup. The mild-solution formula above is that same object, with
-    "multiply by \(e^{at}\)" replaced by "apply the semigroup \(S(t)\)" and
-    the ordinary Itô integral replaced by a stochastic integral against the
-    Q-Wiener process \(W(s)\) from step 2. <code>multivariate-correlated-sdes.html</code>'s
-    vector SDE, \(dX_t=\mu\,dt+\Sigma\,dW_t\), sits exactly in between: a
-    finite-dimensional \(\Sigma\Sigma^T\) covariance structure is the
-    finite-dimensional analogue of the covariance operator \(Q\) here — the
-    same idea (a covariance object controlling how noise enters), just scaled
-    from an \(n\times n\) matrix up to an infinite-dimensional operator.
+    The first term is where the starting field would go on its own. The second, the <strong>stochastic convolution</strong>, adds up every past burst of noise, each carried forward from its time \(s\) to now by \(S(t-s)\). The one-number version has the same shape. For \(dX_t = aX_t\,dt + \sigma\,dW_t\) the solution is \(X_t = e^{at}X_0 + \int_0^t e^{a(t-s)}\sigma\,dW_s\). Swap "multiply by \(e^{at}\)" for "apply \(S(t)\)" and you have the formula above. The vector SDE in <a href="multivariate-correlated-sdes.html">Multivariate &amp; Correlated SDEs</a> sits in between: its covariance matrix \(\Sigma\Sigma^T\) does the job \(Q\) does here.
   </p>
   <div class="tl-symbols"><table>
     <tr><td>\(u(t,x)\)</td><td>The field — the SPDE's unknown, a real number for every time \(t\) and spatial position \(x\).</td></tr>
@@ -371,146 +255,58 @@
     <tr><td>Stochastic convolution</td><td>\(\int_0^t S(t-s)\,dW(s)\) — the accumulated, semigroup-propagated effect of noise injected at every past instant.</td></tr>
   </table></div>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>For an ordinary SDE, "where does a starting value end up" is answered by multiplying by a growth factor and adding up all the little random pushes along the way. The mild solution does the exact same bookkeeping for an entire field instead of one number — replace "multiply by a growth factor" with "apply the semigroup," and replace "add up the random pushes" with "add up the random pushes at every point in space at once." Same idea, just done for a whole curve instead of a single point.</p>
-  </div>
-
   <h3>4. The HJM/Musiela SPDE for the whole forward curve</h3>
   <p>
-    The most directly finance-relevant application of everything above is the
-    Heath-Jarrow-Morton (HJM) framework, in its <strong>Musiela
-    parametrization</strong> (Marek Musiela, "Stochastic PDEs and term
-    structure models," 1993 conference proceedings) — the standard way of
-    writing the entire forward interest-rate curve's dynamics as a single
-    SPDE. Instead of indexing the forward curve by calendar maturity date,
-    Musiela's parametrization indexes it by \(x\) = <strong>time-to-maturity</strong>
-    (so \(x=0\) is the instantaneous short rate, \(x=10\) is the forward rate
-    for a loan starting 10 years from now, and so on) — a re-indexing that
-    turns the classical HJM equations into a genuine SPDE of exactly the mild-solution
-    form built in step 3:
+    The main use in finance is the Heath-Jarrow-Morton (HJM) framework in Musiela's form. It labels each point on the forward curve by \(x\), its <strong>time to maturity</strong>: \(x=0\) is the short rate, and \(x=10\) is the forward rate for a loan starting 10 years from now. The whole curve \(f(t,x)\) then follows one SPDE:
   </p>
   <div class="tl-math">
     \[ df(t,x) = \left[\frac{\partial f}{\partial x} + \alpha(t,x)\right]dt + \sigma(t,x)\,dW(t) \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>f(t,x)</code><span>the forward curve itself — the forward rate, at calendar time t, for a loan starting x years from now</span></div>
-    <div class="tl-eq-chip c3"><code>∂f/∂x</code><span>the "curve-slide" term — present even with zero randomness and zero risk premium, purely a consequence of re-indexing by time-to-maturity instead of calendar date</span></div>
-    <div class="tl-eq-chip c4"><code>α(t,x)</code><span>the risk-neutral drift correction — not free, pinned down by the no-arbitrage condition below</span></div>
-    <div class="tl-eq-chip c2"><code>σ(t,x)</code><span>the volatility structure — how much randomness each tenor point x carries, and how those points' shocks correlate with each other</span></div>
-  </div>
+  
   <p>
-    Two genuinely different sources of drift are bundled into that bracket,
-    and keeping them conceptually separate matters. The \(\partial f/\partial
-    x\) term is <em>not</em> a risk premium or a model choice at all — it is
-    a bookkeeping consequence of the change of variables from calendar
-    maturity to time-to-maturity: as calendar time \(t\) rolls forward by
-    \(dt\), a fixed tenor point \(x\) years out is now looking at a slightly
-    different point on the original curve, purely from "aging" — the same
-    effect traders call <strong>rolling down the curve</strong>. It would be
-    present even in a world with zero risk premium and zero randomness at
-    all. \(\alpha(t,x)\), by contrast, is the actual economic content: the
-    risk-neutral drift correction demanded by no-arbitrage, given whatever
-    volatility structure \(\sigma(t,x)\) has been specified. The
-    <strong>HJM drift condition</strong> (see Damir Filipović,
-    <em>Consistency Problems for Heath-Jarrow-Morton Interest Rate Models</em>,
-    Springer, 2001, for the full derivation and the consistency questions it
-    raises) pins \(\alpha\) down completely, for a single Brownian driver
-    under the risk-neutral measure, as:
+    \(\sigma(t,x)\) is how much each maturity moves at random. The drift in the bracket has two separate parts. The first, \(\partial f/\partial x\), is the slope of the curve. It is only bookkeeping: as time passes, a point fixed at \(x\) years out looks at a slightly later part of the original curve. Traders call this <strong>rolling down the curve</strong>, and it happens even with no risk premium and no randomness. The second, \(\alpha(t,x)\), is the drift that no-arbitrage demands. With a single source of noise, under the risk-neutral measure, the <strong>HJM drift condition</strong> fixes it completely:
   </p>
   <div class="tl-math">
     \[ \alpha(t,x) = \sigma(t,x)\int_0^x \sigma(t,u)\,du \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c3"><code>∫₀ˣ σ(t,u) du</code><span>the accumulated volatility from the short end of the curve out to tenor x — the drift at any point is forced to depend on the entire volatility structure between there and the short rate</span></div>
-  </div>
+  
   <p>
-    In words: once a modeller has specified the curve's <em>volatility</em>
-    structure \(\sigma(t,x)\), the <em>drift</em> \(\alpha(t,x)\) is no longer
-    a free choice at all — no-arbitrage forces it to be exactly the integral
-    above. This is the whole-curve generalization of the same logic behind
-    risk-neutral pricing anywhere else in this curriculum: specify the
-    diffusion, and the no-arbitrage drift follows, it doesn't get chosen
-    independently.
+    The integral adds up volatility from the short end out to maturity \(x\). So once you choose the volatility \(\sigma(t,x)\), the drift is no longer yours to choose. This is the usual logic of risk-neutral pricing applied to a whole curve. Filipović (2001) gives the full derivation.
   </p>
   <p>
-    The genuinely illuminating point, worth stating explicitly rather than
-    leaving implicit: <code>short-rate-models-vasicek-cir-hull-white.html</code>'s
-    Vasicek, CIR and Hull-White models are each nothing more than a
-    <strong>finite-dimensional special case</strong> of this full
-    infinite-dimensional curve dynamic — specifically, the case where the
-    only tenor point being tracked is \(x=0\), the short rate \(r_t=f(t,0)\),
-    with everything else about the curve's shape either ignored or collapsed
-    into that one model's specific mean-reversion assumption. The whole curve
-    is the SPDE; a single short-rate SDE is what's left after choosing to
-    track only one point of it. Section 4's worked example below makes this
-    collapse completely concrete with real numbers. The practitioner
-    curve-fitting tools built earlier in this Theory Lab —
-    <code>yield-curve-construction.html</code> (bootstrapping a curve from
-    market instruments) and <code>nelson-siegel-svensson.html</code>
-    (a parametric fit to a curve snapshot) — are neither of these; they fit a
-    single <em>static snapshot</em> of \(f(t,\cdot)\) at one moment in time,
-    approximating what the underlying SPDE's realized path looks like at that
-    instant, without modelling how the curve moves from one day to the next
-    at all.
+    Vasicek, CIR and Hull-White are the case where you track only \(x=0\), the short rate \(r_t=f(t,0)\), and let the model's own mean-reversion assumption stand in for the rest of the curve. The worked example below shows this with numbers. Curve-fitting tools such as <code>yield-curve-construction.html</code> and <code>nelson-siegel-svensson.html</code> do something different again: they fit one <em>snapshot</em> of the curve and say nothing about how it moves tomorrow.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Picture the entire forward interest-rate curve as a long, flexible ruler stretching from "right now" out to 30 years from now, and the whole ruler flexes and ripples randomly along its length. The HJM/Musiela equation describes how the whole ruler moves. A short-rate model like Vasicek only ever watches one single point on that ruler — the very near end — and describes how just that one point bounces around, throwing away everything happening further out.</p>
-  </div>
 
   <h3>5. The Zakai equation</h3>
   <p>
-    The second concrete, well-motivated application ties directly to the
-    filtering lessons already in this curriculum. In continuous-time
-    nonlinear filtering — estimating a hidden state \(x_t\) from a noisy,
-    continuously-observed process \(y_t\), the setting <code>particle-filter.html</code>
-    and <code>kalman-smoother-ekf-ukf.html</code> both build algorithms for —
-    the <strong>unnormalized</strong> conditional density of the hidden state
-    given the observation history, call it \(\pi_t\), does not merely get
-    <em>estimated</em> by some clever algorithm: it literally
-    <strong>evolves according to a specific linear SPDE</strong>, the
-    <strong>Zakai equation</strong> (Moshe Zakai, "On the optimal filtering of
-    diffusion processes," <em>Zeitschrift für Wahrscheinlichkeitstheorie und
-    Verwandte Gebiete</em>, 1969):
+    The second use is filtering: estimating a hidden state \(x_t\) from a noisy stream of observations \(y_t\). What you know at any moment is not one number but a whole curve \(\pi_t\), showing how likely each value of the hidden state is. (It is "unnormalised", meaning its area need not equal 1.) In continuous time that curve follows a linear SPDE, the <strong>Zakai equation</strong> (Moshe Zakai, 1969):
   </p>
   <div class="tl-math">
     \[ d\pi_t = \mathcal{L}^*\pi_t\,dt + \pi_t\,h(x_t)\,dy_t \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>π_t</code><span>the unnormalized conditional density — a whole function of the hidden state x at every time t, i.e. exactly the kind of field-valued object step 1 introduced</span></div>
-    <div class="tl-eq-chip c3"><code>L*π_t dt</code><span>the deterministic evolution term — how the density would spread and drift purely from the hidden state's own dynamics, with no new observations</span></div>
-    <div class="tl-eq-chip c4"><code>π_t h(x_t) dy_t</code><span>the observation-update term — how each new noisy observation dy_t reshapes the density, weighted by the observation model h</span></div>
-  </div>
+  
   <p>
-    This is stated here to convey what it does conceptually and to attribute
-    it correctly — not re-derived in full; the complete derivation (via the
-    Kallianpur-Striebel formula and a change of measure) is exactly the kind
-    of infinite-dimensional stochastic-calculus argument the machinery in
-    steps 1–3 above exists to support. The genuinely illuminating point is
-    what this equation reveals about two pieces of machinery already built
-    elsewhere in this curriculum: they are each solving a special or
-    approximate case of this one general infinite-dimensional object.
+    The first term, with the operator \(\mathcal{L}^*\), spreads and shifts the curve as the hidden state moves on its own. The second reshapes it each time a new observation \(dy_t\) arrives, where \(h\) says how the observation depends on the hidden state. We state the equation here and do not derive it. The two filters you may already know are two ways of solving it.
   </p>
   <div class="tl-compare">
     <div class="tl-compare-card blue">
       <h4>Kalman filter — the exact closed-form solution</h4>
-      <p>When the hidden-state dynamics are linear and every noise term is Gaussian, the Zakai equation's solution \(\pi_t\) stays Gaussian at every instant, fully described by just a mean and a covariance — collapsing an infinite-dimensional density-evolution problem down to a small, finite system of ODEs for those two quantities. That finite system <em>is</em> the Kalman filter's update equations, covered in <code>kalman-smoother-ekf-ukf.html</code>. Nothing approximate happens here; it is the exact solution in this one special case.</p>
+      <p>
+    If the hidden state moves linearly and all the noise is Gaussian, \(\pi_t\) stays a bell curve. Two things describe it fully, a mean and a covariance, so the infinite problem shrinks to a small finite one. Those finite equations <em>are</em> the Kalman filter. In this special case nothing is approximated.
+  </p>
     </div>
     <div class="tl-compare-card purple">
       <h4>Particle filter — a numerical Monte Carlo approximation</h4>
-      <p>Outside the linear-Gaussian case, \(\pi_t\) generally has no closed form at all — it is a genuinely infinite-dimensional object with no finite sufficient statistic. The particle filter, built in <code>particle-filter.html</code>, approximates \(\pi_t\) numerically with a weighted swarm of simulated "particles" (sample hidden-state trajectories), whose weighted empirical distribution converges, as the number of particles grows, to the true solution of the Zakai equation. It is a Monte Carlo method for solving this SPDE approximately, not a different problem.</p>
+      <p>
+    Otherwise \(\pi_t\) generally has no neat formula. The <a href="particle-filter.html">particle filter</a> stands in for it with a weighted crowd of simulated guesses, called particles. As the number of particles grows, the crowd closes in on the true solution. It is a way of solving this SPDE approximately, not a different problem.
+  </p>
     </div>
   </div>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>The Zakai equation is the master recipe for "how confident am I about where a hidden thing is, given the noisy hints I've seen so far" — and that confidence is itself a whole curve (a probability density), not a single number. When the world is simple and Gaussian, that whole curve collapses down to just tracking its center and width, which is all the Kalman filter needs to do. When the world is messier, there's no such shortcut, and the particle filter instead approximates the whole curve with a big crowd of simulated guesses.</p>
-  </div>
-
   <div class="tl-chart">
-    <div class="tl-chart-label">A single realized draw of the forward curve at three fixed tenor points, evolving over calendar time</div>
+    <div class="tl-chart-label">
+    One simulated year of the forward curve, followed at three fixed maturities
+  </div>
     <svg viewBox="0 0 640 280" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A chart showing three simulated forward-rate paths over time, one for each fixed tenor point on the curve (front tenor near zero years, mid tenor near five years, long tenor near ten years), illustrating a two-dimensional field evolving stochastically rather than a single path. The front-tenor path is visibly the most jagged and wide-ranging, the mid-tenor path less so, and the long-tenor path is the smoothest and narrowest, consistent with short-end rates carrying more volatility than long-end rates on a real forward curve.">
       <line x1="50" y1="230" x2="610" y2="230" style="stroke:var(--text3);stroke-dasharray:4,3"/>
       <text x="16" y="234" font-size="10.5" font-family="'DM Mono',monospace" fill="var(--text3)">2.5%</text>
@@ -532,26 +328,17 @@
       <polyline points="50.00,94.00 59.49,94.12 68.98,95.80 78.47,96.01 87.97,94.66 97.46,95.48 106.95,93.98 116.44,93.38 125.93,92.85 135.42,92.45 144.92,93.73 154.41,96.67 163.90,95.63 173.39,94.65 182.88,94.97 192.37,94.23 201.86,93.69 211.36,94.22 220.85,91.60 230.34,90.79 239.83,89.92 249.32,91.59 258.81,93.26 268.31,93.63 277.80,91.03 287.29,91.72 296.78,92.40 306.27,93.25 315.76,94.47 325.25,93.13 334.75,92.96 344.24,92.67 353.73,92.27 363.22,90.12 372.71,90.07 382.20,90.31 391.69,89.62 401.19,89.08 410.68,89.18 420.17,89.76 429.66,90.25 439.15,90.08 448.64,90.15 458.14,88.70 467.63,88.45 477.12,87.45 486.61,86.78 496.10,88.32 505.59,86.17 515.08,88.09 524.58,87.28 534.07,88.67 543.56,88.22 553.05,88.24 562.54,87.67 572.03,87.53 581.53,86.00 591.02,84.82 600.51,84.67 610.00,83.88" style="stroke:var(--green);stroke-width:2" fill="none"/>
     </svg>
     <div class="tl-legend">
-      <span><i style="background:var(--blue)"></i>Front tenor, x≈0 (the short rate), starting at 3.00% — visibly the noisiest</span>
-      <span><i style="background:var(--purple)"></i>Mid tenor, x≈5y, starting at 3.80% — intermediate roughness</span>
-      <span><i style="background:var(--green)"></i>Long tenor, x≈10y, starting at 4.20% — the smoothest, narrowest path</span>
-    </div>
+    <span><i style="background:var(--blue)"></i>Front, x≈0 (the short rate), starts at 3.00%: the noisiest</span> <span><i style="background:var(--purple)"></i>Middle, x≈5y, starts at 3.80%: in between</span> <span><i style="background:var(--green)"></i>Long, x≈10y, starts at 4.20%: the smoothest and narrowest</span>
+  </div>
     <div class="tl-chart-caption">
-      One simulated realization of \(f(t,x)\) sliced at three fixed tenor
-      points and followed forward through calendar time — this is a
-      two-dimensional field, not three unrelated single-variable SDEs: every
-      point on the real forward curve moves with correlated (not identical)
-      shocks, and nearby tenor points move more alike than distant ones. The
-      front-tenor path is deliberately built noisier than the long-tenor path
-      here (vol 5.5 bp/step vs. 1.4 bp/step, with faster mean reversion at the
-      front), matching a real, well-documented stylized fact of interest-rate
-      curves: short-end rates carry substantially more volatility than
-      long-end rates.
-    </div>
+    These are three slices of one moving curve, not three unrelated SDEs. On a real curve, shocks at nearby maturities are more alike than shocks at distant ones. The front path was built noisier on purpose (5.5 bp a step against 1.4 bp for the long one, with faster mean reversion), because short-end rates usually move more than long-end rates.
+  </div>
   </div>
 
   <div class="tl-chart">
-    <div class="tl-chart-label">What the Zakai equation is the general object behind</div>
+    <div class="tl-chart-label">
+    What the Zakai equation is the general version of
+  </div>
     <svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A flow diagram with the Zakai equation at the top as the general infinite-dimensional SPDE governing the unnormalized filtering density, with one arrow down to the Kalman filter labelled as its exact closed-form solution in the linear-Gaussian case, and another arrow down to the particle filter labelled as a Monte Carlo approximation to it in the general nonlinear, non-Gaussian case.">
       <rect x="220" y="20" width="200" height="56" rx="6" fill="var(--red-bg)" stroke="var(--red-bd)"/>
       <text x="320" y="44" font-size="13" fill="var(--text)" text-anchor="middle" font-family="'DM Mono',monospace">Zakai equation</text>
@@ -575,13 +362,8 @@
       </defs>
     </svg>
     <div class="tl-chart-caption">
-      Two practical algorithms already built in this Theory Lab, shown as
-      what they actually are relative to one general infinite-dimensional
-      object: the Kalman filter is the exact, finite-dimensional solution of
-      the Zakai equation in the one special case where the density stays
-      Gaussian; the particle filter is a numerical method for approximating
-      the same equation's solution when it doesn't.
-    </div>
+    One general equation, two ways to solve it. The Kalman filter is exact, but only while the density stays Gaussian. The particle filter approximates the answer when it does not.
+  </div>
   </div>
 
   <div class="tl-box example">
@@ -589,10 +371,8 @@
     <div class="tl-box-label">Worked example</div>
     <h3>Discretizing the Musiela SPDE collapses it toward a Hull-White-style finite system</h3>
     <p>
-      Take a snapshot forward curve, sampled at tenor points \(x=0,5,10,15\)
-      years (\(\Delta x=5\)) — an upward-sloping curve, plausible for a normal
-      market:
-    </p>
+    Take an upward-sloping forward curve, read at four maturities, \(x=0,5,10,15\) years, so the spacing is \(\Delta x=5\):
+  </p>
     <div class="tl-symbols"><table>
       <tr><td>f(t,0)</td><td>3.00% — the instantaneous short rate</td></tr>
       <tr><td>f(t,5)</td><td>3.80%</td></tr>
@@ -600,38 +380,19 @@
       <tr><td>f(t,15)</td><td>4.35%</td></tr>
     </table></div>
     <p>
-      Approximate \(\partial f/\partial x\) at each grid point with a forward
-      finite difference, \(\bigl[f(t,x+\Delta x)-f(t,x)\bigr]/\Delta x\):
-    </p>
+    Estimate the slope \(\partial f/\partial x\) at each point as the rise to the next point divided by the gap, \(\bigl[f(t,x+\Delta x)-f(t,x)\bigr]/\Delta x\):
+  </p>
     <div class="tl-symbols"><table>
       <tr><td>∂f/∂x at x=0</td><td>(3.80−3.00)/5 = 0.16 percentage points per year of tenor</td></tr>
       <tr><td>∂f/∂x at x=5</td><td>(4.20−3.80)/5 = 0.08 percentage points per year of tenor</td></tr>
       <tr><td>∂f/∂x at x=10</td><td>(4.35−4.20)/5 = 0.03 percentage points per year of tenor</td></tr>
     </table></div>
     <p>
-      Plugging these into the discretized Musiela equation at each grid
-      point turns the single SPDE into exactly four coupled SDEs —
-      \(df(t,x_i) = \bigl[(f(t,x_i+\Delta x)-f(t,x_i))/\Delta x + \alpha(t,x_i)\bigr]dt
-      + \sigma(t,x_i)\,dW(t)\) for \(i=0,1,2,3\) — which is precisely the
-      finite-dimensional vector SDE \(dX_t=\mu(X_t,t)dt+\Sigma(X_t,t)dW_t\)
-      from <code>multivariate-correlated-sdes.html</code>, with
-      \(X_t=(f(t,0),f(t,5),f(t,10),f(t,15))\). This is the sanity check made
-      concrete: a discretized SPDE <em>is</em> a coupled multivariate SDE, the
-      exact machinery already built two lessons prior in this sequence.
-    </p>
+    Put these slopes into the Musiela equation at each point and the one SPDE becomes four linked SDEs: \(df(t,x_i) = \bigl[(f(t,x_i+\Delta x)-f(t,x_i))/\Delta x + \alpha(t,x_i)\bigr]dt + \sigma(t,x_i)\,dW(t)\) for \(i=0,1,2,3\). (The last point also needs the curve one step further out, which you have to supply.) That is an ordinary vector SDE, the kind built in <a href="multivariate-correlated-sdes.html">Multivariate &amp; Correlated SDEs</a>. An SPDE sampled on a grid <em>is</em> a set of linked SDEs.
+  </p>
     <p>
-      Now go one step further and keep only the \(x=0\) grid point, dropping
-      every other tenor. The bracket \([(f(t,5)-f(t,0))/5 + \alpha(t,0)]\)
-      collapses into whatever single mean-reverting drift term best
-      summarizes "how the short rate pulls back toward the rest of the
-      curve" — and a single equation of the form \(dr_t = [\theta(t)-a\,r_t]dt
-      + \sigma\,dW_t\) is exactly what's left. That is Hull-White, unchanged,
-      from <code>short-rate-models-vasicek-cir-hull-white.html</code>. Nothing
-      about this is a coincidence: it is the literal statement, worked
-      through with numbers rather than only asserted, that a single-point
-      short-rate SDE is what remains of the full curve SPDE once every tenor
-      but one has been thrown away.
-    </p>
+    Now keep only \(x=0\) and drop the rest. The bracket \([(f(t,5)-f(t,0))/5 + \alpha(t,0)]\) has to be replaced by one drift term that sums up how the short rate is pulled back towards the rest of the curve. Use a mean-reverting one and you have \(dr_t = [\theta(t)-a\,r_t]dt + \sigma\,dW_t\), where \(a\) is the speed of the pull and \(\theta(t)\) moves over time to fit today's curve. That is Hull-White: what remains of the curve model when every maturity but one is thrown away.
+  </p>
   </div>
 
   <div class="tl-box example">
@@ -639,11 +400,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>Re-discretize the forward curve, live</h3>
     <p>
-      Starts on the worked example's exact tenor points, \(x=0,5,10,15\)
-      with \(\Delta x=5\). Change any rate and the three forward
-      finite-difference slopes \(\partial f/\partial x\) recalculate
-      instantly.
-    </p>
+    Starts on the worked example, with \(\Delta x=5\). Change any rate and the three slopes \(\partial f/\partial x\) update.
+  </p>
     <div class="tl-predict" data-answer="0.06" data-tol="0.01" data-unit=" pp per year">
       <div class="tl-predict-q"><strong>Predict first.</strong> The front slope is 0.16 percentage points per year of tenor. If the short rate \(f(t,0)\) rises from 3.00% to 3.50% and nothing else moves, what does the slope at \(x=0\) become? Lock in a guess, then type 3.50 into the first field below to check it.</div>
       <div class="tl-predict-reveal"><p><strong>0.06.</strong> \((3.80 - 3.50)/5 = 0.06\). The front of the curve flattens, so the roll-down term at the short end shrinks to under half. Now type 4.00: the slope turns negative, \(-0.04\), an inverted front end.</p></div>
@@ -698,43 +456,8 @@
     <div class="tl-box-label">Real-world trading scenario</div>
     <h3>A rates-desk quant explains why Hull-White is a deliberate simplification — and when that stops being safe</h3>
     <p>
-      A rates-desk quant is asked why the desk's swaption book is priced off
-      a single-factor Hull-White model instead of something closer to the
-      "real" HJM/Musiela curve dynamics. The honest answer given above: a
-      one-factor model is a deliberate, useful simplification — it collapses
-      the full infinite-dimensional curve down to a single mean-reverting
-      factor, which is enough when every trade in the book is exposed mainly
-      to the curve's overall <em>level</em> moving up or down together. It
-      breaks down the moment the desk needs to hedge a trade whose payoff
-      depends on the curve's <em>shape</em>, not just its level — a classic
-      2s10s steepener, or a 2s10s30s butterfly. A single-factor model, by
-      construction, moves every point of the curve by the same underlying
-      shock (scaled by a fixed, deterministic volatility term structure), so
-      it cannot represent the short end steepening while the long end stays
-      flat, or vice versa — exactly the risk a steepener or butterfly trade
-      is built to express. Hedging that shape risk honestly needs multiple,
-      <em>imperfectly correlated</em> risk factors — level, slope, and
-      curvature, echoing the same factors <code>nelson-siegel-svensson.html</code>
-      fits cross-sectionally and <code>multivariate-correlated-sdes.html</code>'s
-      Cholesky machinery would correlate if simulated forward — not a bigger
-      single number bolted onto the same one-factor model.
-    </p>
-  </div>
-
-  <div class="tl-solid amber">
-    <strong>Say this plainly, as this lesson's honest closing framing:</strong>
-    SPDEs are used rigorously in two places that matter to this curriculum —
-    academic and specialist term-structure modelling (the HJM/Musiela
-    framework) and continuous-time nonlinear filtering theory (the Zakai
-    equation) — but full SPDE-based implementation is genuinely rare outside
-    specialist interest-rate-curve modelling desks and academic filtering
-    research. Most practitioners, on most desks, work with the
-    finite-dimensional simplifications this curriculum already covers in
-    detail: Vasicek/CIR/Hull-White short-rate models for the curve, and the
-    Kalman filter or particle filter for state estimation. This lesson
-    explains the general, rigorous object those finite-dimensional tools are
-    simplifications <em>of</em> — it is not a suggestion that full SPDE
-    machinery belongs<!-- DESK:START --> in this repo, or<!-- DESK:END --> on most trading desks at all.
+    A rates quant is asked why the swaption book is priced with a one-factor Hull-White model and not the full curve model. The answer: it is a deliberate simplification, and it is enough when the book is mainly exposed to the <em>level</em> of rates. It fails for trades on the curve's <em>shape</em>, such as a 2s10s steepener (the gap between 2-year and 10-year rates) or a 2s10s30s butterfly. A one-factor model moves every point with the same shock, only scaled, so it cannot show the short end moving while the long end stays put. Shape risk needs several factors that are <em>imperfectly correlated</em>: level, slope and curvature.
+  </p>
   </div>
 
   <!-- WB:stochastic_pdes:START -->
@@ -749,17 +472,23 @@
     <div class="tl-icard">
       <div class="tl-icon-badge blue">🏦</div>
       <h4>Specialist rates and curve-modelling desks</h4>
-      <p>The HJM/Musiela framework is genuinely used, in its full or near-full generality, by specialist interest-rate-curve modelling groups — where a book's exposure to curve shape (not just level) is large enough that a multi-factor, near-SPDE treatment earns its complexity.</p>
+      <p>
+    Specialist interest-rate groups do use HJM/Musiela in full or nearly full form. It is worth the complexity when a book has a lot of exposure to the shape of the curve, not only its level.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">📚</div>
       <h4>Academic and research filtering theory</h4>
-      <p>The Zakai equation is standard machinery in the nonlinear-filtering research literature, and the practical algorithms it motivates — the Kalman filter, the particle filter, and their extensions — are what actually reach production, not a direct SPDE solve.</p>
+      <p>
+    The Zakai equation is standard in nonlinear-filtering research. What reaches production is the algorithms it leads to, the Kalman and particle filters and their extensions, not a direct solution of the SPDE.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">🧭</div>
       <h4>A frontier worth knowing about, not a default tool</h4>
-      <p>Understanding the SPDE framing is most useful for correctly evaluating when a finite-dimensional simplification (a one-factor short-rate model, a Kalman filter) is adequate versus when its assumptions are genuinely being stretched — the judgment call the scenario above illustrates.</p>
+      <p>
+    For most people the value is judgement: knowing when a simple model (one-factor short rate, Kalman filter) is good enough, and when its assumptions are being stretched, as in the steepener example.
+  </p>
     </div>
   </div>
 
@@ -768,42 +497,17 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where this gets misapplied</h3>
     <p>
-      <strong>Confusing the HJM drift condition with a claim that the drift
-      is freely chosen.</strong> \(\alpha(t,x)=\sigma(t,x)\int_0^x\sigma(t,u)\,du\)
-      is a no-arbitrage <em>constraint</em> on \(\alpha\), forced entirely by
-      whatever volatility structure \(\sigma(t,x)\) was already specified —
-      not a separate modelling choice a practitioner gets to make
-      independently. Specifying \(\sigma\) and then choosing \(\alpha\)
-      arbitrarily produces an arbitrage, not a valid model.
-    </p>
+    <strong>Thinking the HJM drift is a free choice.</strong> \(\alpha(t,x)=\sigma(t,x)\int_0^x\sigma(t,u)\,du\) is a no-arbitrage <em>constraint</em>. Pick \(\sigma\), then pick \(\alpha\) as you like, and the model contains an arbitrage.
+  </p>
     <p>
-      <strong>Trying to evaluate space-time white noise pointwise.</strong>
-      \(\dot{W}(t,x)\) is not a function with a well-defined value at a
-      specific \((t,x)\) — it is a distribution, defined only through
-      integration against test functions. Any derivation or piece of code
-      that treats it as an ordinary function to be sampled pointwise (rather
-      than integrated, or approximated on a finite grid with an
-      appropriately scaled discrete noise term) has skipped the one
-      conceptual step this entire subject is built around.
-    </p>
+    <strong>Reading white noise at a point.</strong> \(\dot{W}(t,x)\) has no value at a specific \((t,x)\). Code must integrate it, or approximate it on a grid with noise scaled to suit the grid.
+  </p>
     <p>
-      <strong>Treating "resolution-invariant" grid discretizations as
-      automatically correct.</strong> Discretizing the Musiela SPDE (as the
-      worked example above does) is a legitimate practical technique, but the
-      resulting finite system's behaviour depends on the grid spacing
-      \(\Delta x\) chosen — a coarser grid changes the finite-difference
-      approximation to \(\partial f/\partial x\) and therefore changes the
-      dynamics of the discretized system, not just its computational cost.
-    </p>
+    <strong>Assuming any grid will do.</strong> Putting the Musiela SPDE on a grid is a fair technique, but the result depends on the spacing \(\Delta x\). A coarser grid changes the slopes, so it changes how the model behaves, not only how fast it runs.
+  </p>
     <p>
-      <strong>Assuming "the Zakai equation exists" means nonlinear filtering
-      is solved.</strong> The Zakai equation states precisely what \(\pi_t\)
-      solves — it does not, by itself, hand over a way to compute that
-      solution outside the linear-Gaussian case. The particle filter's whole
-      reason to exist is that the general case has no closed form; knowing
-      the governing equation and being able to solve it are separate
-      accomplishments.
-    </p>
+    <strong>Thinking the Zakai equation "solves" filtering.</strong> It says what \(\pi_t\) must satisfy. Outside special cases such as the linear-Gaussian one, it does not hand you the answer. That is why the particle filter exists.
+  </p>
   </div>
 
   <div class="tl-drill">
@@ -822,13 +526,27 @@
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>An SPDE describes a whole field u(t,x) evolving randomly, not a point or a finite vector.</strong> The direct generalization of everything else in this SDE sequence, from one number, to a finite vector, to an infinite-dimensional object.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Space-time white noise Ẇ(t,x) is a distribution, not a function.</strong> It has no pointwise value — it is rigorously defined only through integration against a test function, which is precisely why SPDEs need the Q-Wiener process and mild-solution machinery ordinary SDEs don't.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The mild solution u(t)=S(t)u(0)+∫S(t−s)dW(s) is the direct infinite-dimensional variation-of-constants formula.</strong> The same structure as sde-existence-uniqueness.html's closed-form Itô-integral solution, with a semigroup replacing a scalar exponential.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The HJM/Musiela SPDE models the whole forward curve at once; Vasicek/CIR/Hull-White are its x=0-only special case.</strong> Confirmed concretely: discretizing the SPDE and keeping only one tenor point collapses it to a Hull-White-shaped equation.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The Zakai equation is the SPDE the unnormalized filtering density literally solves.</strong> The Kalman filter is its exact solution in the linear-Gaussian case; the particle filter is a Monte Carlo approximation of it in general.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Full SPDE implementation is genuinely rare outside specialist curve modelling and academic filtering research.</strong> Most practitioners use the finite-dimensional simplifications this curriculum already covers — this lesson explains what those tools are simplifications of, not a case for building the general machinery here.</span></div>
-    <div class="tl-takeaway blue"><span class="tl-takeaway-icon">ℹ</span><span><strong>In finance, an SPDE is a moving yield curve.</strong> HJM (1992) evolves every forward rate from today's curve; Musiela's 1993 form makes it one SPDE, and the LIBOR market model (1997) carried it onto rates desks.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>An SPDE moves a whole field u(t,x) at random,</strong> not a point or a finite list of numbers.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Space-time white noise Ẇ(t,x) is a distribution, not a function.</strong> It has no value at a point and only makes sense once integrated.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>The mild solution is u(t)=S(t)u(0)+∫S(t−s)dW(s).</strong> It is the one-number formula with the semigroup in place of the exponential.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>HJM/Musiela models the whole forward curve; Vasicek, CIR and Hull-White track only x=0.</strong></span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>The Zakai equation is the SPDE behind filtering.</strong> The Kalman filter solves it exactly in the linear-Gaussian case; the particle filter approximates it in general.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Full SPDE models are rare</strong> outside specialist curve desks and filtering research. This lesson explains what the simpler tools simplify; it is not a case for building the full thing.</span>
+  </div>
+    <div class="tl-takeaway blue">
+    <span class="tl-takeaway-icon">ℹ</span><span><strong>In finance, think of an SPDE as a moving yield curve.</strong> HJM (1992), Musiela's SPDE form (1993) and the LIBOR market model (1997) carried it onto rates desks.</span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 05</span></div>
@@ -836,52 +554,70 @@
   <details class="tl-quiz">
     <summary>Q1. What is the fundamental structural difference between an SDE (as in the rest of this sequence) and an SPDE?</summary>
     <div class="tl-answer">
-      An SDE describes a process X_t living in a finite-dimensional space (a single number, or a finite vector as in multivariate-correlated-sdes.html) evolving randomly through time. An SPDE describes a field u(t,x) — a function of both time t and a spatial (or spatial-like) coordinate x — evolving randomly, where the randomness is distributed across space as well as time. An SPDE's solution lives in an infinite-dimensional space (a space of functions), not R^n.
-    </div>
+    An SDE moves a single number, or a finite list of numbers, randomly through time. An SPDE moves a field u(t,x), a function of time and of a space-like coordinate x, with randomness spread across x as well as time. Its solution lives in an infinite-dimensional space of functions, not in Rⁿ.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. Why can't space-time white noise Ẇ(t,x) be evaluated at a specific point (t,x), and why does that matter?</summary>
     <div class="tl-answer">
-      Ẇ(t,x) is rigorously a distribution (a generalized function, in the same sense as the Dirac delta), not an ordinary function — it is defined only through what it does when integrated against a smooth test function, not through a pointwise value. It matters because it is precisely this fact that forces the more careful infinite-dimensional machinery (Q-Wiener processes, mild solutions via stochastic convolution) that this lesson builds — an ordinary SDE's dW_t increment has no such issue, since it is a well-defined, if rough, stochastic process at each time.
-    </div>
+    Ẇ(t,x) is a distribution, like the Dirac delta. It is defined only by what it does when integrated against a smooth test function, so it has no value at a point. That is why SPDEs need extra tools, the Q-Wiener process and the mild solution, that an ordinary SDE does not.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. Write the mild-solution formula for an SPDE and explain what each of its two terms represents.</summary>
     <div class="tl-answer">
-      u(t) = S(t)u(0) + ∫₀ᵗ S(t−s) dW(s). The first term, S(t)u(0), is the deterministic part — the semigroup S(t) applied to the initial condition, exactly the noise-free solution the equation's linear part would produce. The second term, the stochastic convolution ∫₀ᵗ S(t−s) dW(s), is the accumulated effect of noise injected at every past instant s ≤ t, with each contribution propagated forward to time t by the semigroup S(t−s). It is the direct infinite-dimensional generalization of the variation-of-constants (Itô-integral) formula used for a linear ordinary SDE.
-    </div>
+    u(t) = S(t)u(0) + ∫₀ᵗ S(t−s) dW(s). The first term is the starting field carried forward with no noise. The second, the stochastic convolution, adds up the noise from every past instant s, each piece carried forward to time t by S(t−s). It has the same form as the solution of a linear ordinary SDE.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. In the HJM/Musiela SPDE, what specifically does the HJM drift condition constrain, and what is it not free to do?</summary>
     <div class="tl-answer">
-      The HJM drift condition, α(t,x) = σ(t,x)∫₀ˣ σ(t,u)du, pins the drift term α(t,x) down completely as a function of whatever volatility structure σ(t,x) has already been specified — it is a no-arbitrage constraint, not a separate free modelling choice. A modeller specifies σ(t,x); the drift α(t,x) is then forced by no-arbitrage, not chosen independently. Confusing this constraint with freedom to pick any α is a common point of confusion flagged explicitly in this lesson's pitfalls.
-    </div>
+    It fixes the drift: α(t,x) = σ(t,x)∫₀ˣ σ(t,u)du (for a single source of noise, under the risk-neutral measure). You choose the volatility σ(t,x), and no-arbitrage then decides α(t,x). The drift is not free to be chosen separately.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. Explain concretely how discretizing the Musiela SPDE at a single tenor point (x=0) relates to the Hull-White short-rate model.</summary>
     <div class="tl-answer">
-      Discretizing the Musiela SPDE over several tenor points turns it into a finite system of coupled SDEs (exactly the multivariate-correlated-sdes.html vector-SDE machinery). Keeping only the x=0 grid point — the short rate r_t=f(t,0) — and collapsing the finite-difference/no-arbitrage bracket into a single mean-reverting drift term produces exactly dr_t=[θ(t)−a r_t]dt+σ dW_t, which is Hull-White. This is the concrete confirmation that a single-point short-rate SDE is the finite-dimensional special case of the full curve SPDE, obtained by tracking only one tenor point and discarding the rest of the curve.
-    </div>
+    Sampling the SPDE at several tenor points gives a finite set of linked SDEs. Keep only x=0, the short rate r_t=f(t,0), and replace the bracket with a single mean-reverting drift. That gives dr_t=[θ(t)−a r_t]dt+σ dW_t, which is Hull-White: one point of the curve, with the rest thrown away.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q6. What role does the Kalman filter play relative to the Zakai equation, and what role does the particle filter play?</summary>
     <div class="tl-answer">
-      The Zakai equation is the general SPDE governing the unnormalized conditional density π_t of the hidden state given the observation history. In the special case where the state dynamics are linear and the noise is Gaussian, π_t stays Gaussian at every instant, and the Kalman filter's update equations are the exact, closed-form solution of the Zakai equation in that case. In the general nonlinear/non-Gaussian case, π_t has no closed form, and the particle filter is a numerical Monte Carlo method that approximates the Zakai equation's solution with a weighted swarm of simulated particles, converging to the true solution as the particle count grows.
-    </div>
+    The Zakai equation describes how the unnormalised density π_t of the hidden state evolves as observations arrive. If the state is linear and the noise Gaussian, π_t stays Gaussian and the Kalman filter is the exact solution. In general there is no closed form, and the particle filter approximates the solution with a weighted crowd of simulated particles, getting closer as the number of particles grows.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Giuseppe Da Prato &amp; Jerzy Zabczyk, <em>Stochastic Equations in Infinite Dimensions</em>, Cambridge University Press, 2nd ed., 2014 — the standard rigorous reference for Q-Wiener processes, semigroups, and mild solutions cited throughout this lesson.</li>
-    <li>Marek Musiela, "Stochastic PDEs and term structure models," presented at the <em>Journées Internationales de Finance</em>, IGR-AFFI, La Baule, June 1993 — the original Musiela-parametrization reformulation of HJM as an SPDE.</li>
-    <li>Damir Filipović, <em>Consistency Problems for Heath-Jarrow-Morton Interest Rate Models</em>, Lecture Notes in Mathematics, Springer, 2001 — the rigorous treatment of the HJM/Musiela SPDE and the HJM drift condition used in step 4.</li>
-    <li>Moshe Zakai, "On the optimal filtering of diffusion processes," <em>Zeitschrift für Wahrscheinlichkeitstheorie und Verwandte Gebiete</em>, Vol. 11, 1969 — the original paper deriving the Zakai equation used in step 5.</li>
-    <li><code>sde-existence-uniqueness.html</code> in this Theory Lab — the finite-dimensional variation-of-constants representation the mild-solution formula in step 3 directly generalizes.</li>
-    <li><code>multivariate-correlated-sdes.html</code> in this Theory Lab — the finite-dimensional vector-SDE machinery the discretized Musiela system in the worked example reduces to.</li>
-    <li><code>short-rate-models-vasicek-cir-hull-white.html</code> in this Theory Lab — the x=0-only special case of the HJM/Musiela SPDE built in step 4.</li>
-    <li><code>yield-curve-construction.html</code> and <code>nelson-siegel-svensson.html</code> in this Theory Lab — practitioner tools for fitting a single static snapshot of the forward curve, as distinct from modelling how it moves over time.</li>
-    <li><code>particle-filter.html</code> and <code>kalman-smoother-ekf-ukf.html</code> in this Theory Lab — the two practical filtering algorithms shown in step 5 to be, respectively, an exact solution and a Monte Carlo approximation of the Zakai equation.</li>
+    <li>
+    Giuseppe Da Prato &amp; Jerzy Zabczyk, <em>Stochastic Equations in Infinite Dimensions</em>, Cambridge University Press, 2nd ed., 2014: the standard rigorous reference.
+  </li>
+    <li>
+    Marek Musiela, "Stochastic PDEs and term structure models," presented at the <em>Journées Internationales de Finance</em>, IGR-AFFI, La Baule, June 1993: HJM rewritten as an SPDE.
+  </li>
+    <li>
+    Damir Filipović, <em>Consistency Problems for Heath-Jarrow-Morton Interest Rate Models</em>, Lecture Notes in Mathematics, Springer, 2001: the HJM drift condition in full.
+  </li>
+    <li>
+    Moshe Zakai, "On the optimal filtering of diffusion processes," <em>Zeitschrift für Wahrscheinlichkeitstheorie und Verwandte Gebiete</em>, Vol. 11, 1969: the original Zakai equation.
+  </li>
+    <li>
+    <code>sde-existence-uniqueness.html</code> in this Theory Lab: the one-number version of the mild solution.
+  </li>
+    <li>
+    <code>multivariate-correlated-sdes.html</code> in this Theory Lab: the vector SDEs in the worked example.
+  </li>
+    <li>
+    <code>short-rate-models-vasicek-cir-hull-white.html</code> in this Theory Lab: the x=0 models.
+  </li>
+    <li>
+    <code>yield-curve-construction.html</code> and <code>nelson-siegel-svensson.html</code> in this Theory Lab: fitting one snapshot of the curve.
+  </li>
+    <li>
+    <code>particle-filter.html</code> and <code>kalman-smoother-ekf-ukf.html</code> in this Theory Lab: the two filters from step 5.
+  </li>
   </ul>
   </details>
 

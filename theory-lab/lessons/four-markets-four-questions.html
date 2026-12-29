@@ -27,10 +27,12 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">How Markets Talk to Each Other · Lesson 5 of 6</div>
   <h1 class="tl-title">Four Markets, Four Questions</h1>
-  <p class="tl-dek">Stocks, Treasuries, options and currencies aren't four opinions on the same question — each answers a different one. Ask each market its own question, read the answers side by side, and the interesting days are the ones where they disagree.</p>
+  <p class="tl-dek">
+    Stocks, Treasuries, options and currencies each answer a different question. Ask each one its own question and read the answers side by side. The interesting days are the ones where they disagree.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT — explained here<!-- DESK:START -->; desk verdicts quoted where tested<!-- DESK:END --></span>
-    <span>~18 min read</span>
+    <span>~21 min read</span>
     <span>Prereqs: lessons 1–4 of this sequence</span>
   </div>
 
@@ -47,11 +49,21 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li><strong>Equities</strong> answer "how do investors feel about growth and earnings?" — mood. <strong>Treasuries</strong> answer "how much do people want safety, and what rate path is expected?" <strong>Options (the VIX)</strong> answer "how uncertain is everyone?" — size, not sign. <strong>FX</strong> answers "whose money do people want?" — relative rates and flows.</li>
-      <li>A yield rise is ambiguous until you split it: <strong>nominal = real + breakeven inflation</strong>. Which leg moved tells you whether it's a growth/policy story or an inflation story.</li>
-      <li>On most days the four answers agree. The days worth studying are the disagreements — stocks and bonds falling together, or the "safe" Treasury being sold in a crash.</li>
-      <li><strong>Read them in the same moment, not in sequence.</strong><!-- DESK:START --> This desk tested the "one market leads the other" claims: <code>rates-pivot-lead</code> came back null; <code>front-end-shock</code> and <code>curve-inversion</code> were banked null but are reopened by a code audit (2026-10-31), so not settled.<!-- DESK:END --></li>
-      <!-- DESK:START --><li>What did survive testing is <em>range</em>, read inside a market: <code>vix-inversion</code> and <code>breadth-all-down</code> are validated, and neither says which way.</li><!-- DESK:END -->
+      <li>
+    <strong>Equities</strong>: how do investors feel about growth and earnings? <strong>Treasuries</strong>: how much safety do people want, and where are rates heading? <strong>Options (the VIX)</strong>: how uncertain is everyone? That is a size, not a direction. <strong>FX</strong>: whose money do people want?
+  </li>
+      <li>
+    A rise in yields can mean two things, so split it: <strong>nominal = real + breakeven inflation</strong>. The part that moved more names the story: growth and policy, or inflation.
+  </li>
+      <li>
+    On most days the four answers agree. Study the days they don't, such as stocks and bonds falling together.
+  </li>
+      <li>
+    <strong>Read them at the same moment, not in a queue.</strong><!-- DESK:START --> This desk tested the "one market leads the other" claims: <code>rates-pivot-lead</code> came back null; <code>front-end-shock</code> and <code>curve-inversion</code> were banked null but are reopened by a code audit (2026-10-31), so not settled.<!-- DESK:END -->
+  </li>
+      <!-- DESK:START --><li>
+    What did survive testing is <em>range</em>, read inside one market: <code>vix-inversion</code> and <code>breadth-all-down</code> are validated, and neither says which way.
+  </li><!-- DESK:END -->
     </ul>
   </div>
 
@@ -114,25 +126,10 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    This is the capstone of <strong>How Markets Talk to Each Other</strong>.
-    Lesson 1 followed <a href="domino-chain-cross-asset.html">one shock as it
-    dominoes across the board</a>; lesson 2 looked at
-    <a href="investor-mood-forced-selling.html">mood and forced selling</a> in
-    equities; lesson 3 showed that <a href="vix-uncertainty-not-fear.html">the
-    VIX measures uncertainty, not fear</a>; lesson 4 read
-    <a href="yield-curve-growth-expectations.html">the yield curve as a growth
-    forecast</a>. Each lesson took one market and asked what it was really
-    saying. This one puts them on one board.
+    This lesson pulls together <strong>How Markets Talk to Each Other</strong>. Lesson 1 followed <a href="domino-chain-cross-asset.html">one shock as it dominoes across the board</a>. Lesson 2 looked at <a href="investor-mood-forced-selling.html">mood and forced selling</a> in equities. Lesson 3 showed that <a href="vix-uncertainty-not-fear.html">the VIX measures uncertainty, not fear</a>. Lesson 4 read <a href="yield-curve-growth-expectations.html">the yield curve as a growth forecast</a>. Here we put all of them on one board.
   </p>
   <p>
-    The trap on a busy screen is to treat every number as a vote on the same
-    question — "is today good or bad?" — and then get confused when the votes
-    don't line up. They aren't supposed to line up, because they aren't
-    answering the same question. A stock index prices future earnings; a
-    Treasury yield prices the path of interest rates and the demand for a safe
-    asset; an option prices the size of future moves; an exchange rate prices
-    one country's money against another's. Once you know which question each
-    one answers, disagreement stops being noise and becomes information.
+    On a busy screen it is easy to treat every number as a vote on one question: is today good or bad? Then you get confused when the votes don't line up. They don't have to, because they answer different questions. A stock index prices future earnings. A Treasury yield prices the path of interest rates and the demand for a safe asset. An option prices the size of future moves. An exchange rate prices one country's money against another's.
   </p>
 
   <div class="tl-box intuition">
@@ -140,19 +137,11 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>Four witnesses, each an expert on one thing</h3>
     <p>
-      Picture four witnesses to the same event. One is a mood reader, one a
-      banker who knows where interest rates are heading, one an insurer who
-      prices risk, and one a money-changer who sees which currencies people
-      are queuing for. Ask the insurer "is it going up or down?" and you'll
-      get a useless answer — that isn't their expertise. Ask them "how big a
-      move should I insure against?" and they're the best witness you have.
-    </p>
+    Picture four witnesses to the same event: a mood reader, a banker who knows where interest rates are heading, an insurer who prices risk, and a money-changer who sees which currencies people are queuing for. Ask the insurer "is it going up or down?" and the answer is useless. Ask "how big a move should I insure against?" and they are your best witness.
+  </p>
     <p style="margin-bottom:0">
-      Most of the time the four tell compatible stories. When one contradicts
-      the rest — the banker selling the safest asset in the room while the
-      mood reader panics — that's the witness to listen to most closely,
-      because something unusual is forcing their hand.
-    </p>
+    Most days the four stories fit together. Sometimes one doesn't: the banker is selling the safest asset in the room while the mood reader panics. Listen hardest to that one, because something unusual is forcing their hand.
+  </p>
   </div>
 
   <div class="tl-eli5">
@@ -172,17 +161,7 @@
   </table>
   </div>
   <p>
-    Two more witnesses are worth knowing. <strong>Gold</strong> answers more
-    than one question at once, which is exactly why it's hard to read<!-- DESK:START --> — this
-    desk's own breakdown found gold is driven by real rates in some periods,
-    the dollar in others, and by neither almost half the time (see Section
-    06)<!-- DESK:END -->. <strong>Credit spreads</strong> — what companies pay over Treasuries
-    — answer "how worried are lenders about getting paid back?"<!-- DESK:START -->; this desk
-    has a first, marginal reading on them but nothing to act on yet<!-- DESK:END -->. And
-    there's a fifth kind of market people sometimes add: <strong>prediction
-    markets</strong>, which quote explicit probabilities. The idea is
-    appealing, but the macro contracts there are thin — a "probability" from
-    a handful of trades isn't a consensus — so they're not on this board.
+    Two more witnesses help. <strong>Gold</strong> answers several questions at once, so it is hard to read<!-- DESK:START -->: this desk found it driven by real rates in some periods, by the dollar in others, and by neither almost half the time (Section 06)<!-- DESK:END -->. <strong>Credit spreads</strong>, the extra yield companies pay over Treasuries, answer "how worried are lenders about getting paid back?"<!-- DESK:START --> This desk has a first, marginal reading on them but nothing to act on yet.<!-- DESK:END --> <strong>Prediction markets</strong> quote probabilities directly, but their macro contracts are thin. A handful of trades is not a consensus, so they are not on this board.
   </p>
 
   <div class="tl-section-mark"><span>Section 03</span></div>
@@ -213,76 +192,29 @@
     </div>
   </div>
   <p>
-    Very little arithmetic is needed to read the four answers properly, but
-    three pieces do real work.
+    You need very little arithmetic, but three pieces do real work.
   </p>
 
   <h3>1. Splitting a yield move: real vs inflation</h3>
   <p>
-    The classic ambiguity: "yields are up — is that because growth is
-    strong, or because inflation is coming?" You can't tell from the nominal
-    yield alone. But the US also issues inflation-protected Treasuries
-    (TIPS), whose yield is a <em>real</em> yield. The gap between the two is
-    the market's <em>breakeven</em> inflation rate:
-  </p>
-  <div class="tl-math">
-    \[ y^{\text{nom}}_{10} \;\approx\; y^{\text{real}}_{10} \;+\; \text{BEI}_{10} \qquad\Rightarrow\qquad \Delta y^{\text{nom}} \approx \Delta y^{\text{real}} + \Delta\text{BEI} \]
-  </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>yⁿᵒᵐ₁₀</code><span>the ordinary 10-year Treasury yield</span></div>
-    <div class="tl-eq-chip c2"><code>yʳᵉᵃˡ₁₀</code><span>the 10-year TIPS yield — compensation after inflation; moves with growth and the expected policy path</span></div>
-    <div class="tl-eq-chip c4"><code>BEI₁₀</code><span>breakeven inflation — the inflation rate at which the two bonds would pay the same</span></div>
-  </div>
-  <p>
-    The split turns a guess into arithmetic: whichever leg moved more is the
-    driver. If the real yield did most of the moving, it's a growth or
-    policy-path story; if breakevens did, it's an inflation-expectations
-    story. (Strictly, the breakeven also carries an inflation risk premium
-    and a liquidity difference between the two bonds — it's market-implied
-    expectations plus noise, not a survey.)
+    Yields are up. Is growth strong, or is inflation coming? The ordinary (nominal) yield can't tell you. But the US also issues inflation-protected Treasuries (TIPS), and their yield is a <em>real</em> yield, after inflation. The gap between the two is <em>breakeven</em> inflation (BEI). The build-up above shows the split.
   </p>
 
-  <div class="tl-formula-parts">
-    <div class="tl-fp blue"><div class="tl-fp-term">|Δreal| ≥ |ΔBEI|</div><div class="tl-fp-name">Real-rate driven</div><div class="tl-fp-desc">Growth or the expected policy path is moving the yield</div></div>
-    <div class="tl-fp amber"><div class="tl-fp-term">|ΔBEI| &gt; |Δreal|</div><div class="tl-fp-name">Inflation driven</div><div class="tl-fp-desc">Expected inflation is moving the yield</div></div>
-    <div class="tl-fp purple"><div class="tl-fp-term">same day?</div><div class="tl-fp-name">Check the dates</div><div class="tl-fp-desc">Only compare legs that printed on the same day</div></div>
-  </div>
+  <p>
+    The part that moved more is the driver. If it was the real yield, the story is growth or the policy path. If it was the breakeven, the story is expected inflation. Only compare the two when both numbers are from the same day. (The breakeven is not a clean survey of expectations: it also contains an inflation risk premium and a liquidity difference between the two bonds.)
+  </p>
 
   <h3>2. The curve: what the front end and the long end each answer</h3>
-  <div class="tl-math">
-    \[ \text{10s2s} = y_{10} - y_{2} \]
-  </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>y₂</code><span>the 2-year yield — mostly the expected policy rate over the next two years</span></div>
-    <div class="tl-eq-chip c3"><code>y₁₀</code><span>the 10-year yield — the longer path plus a term premium</span></div>
-    <div class="tl-eq-chip c2"><code>10s2s &lt; 0</code><span>an inverted curve — the market expects rates to be lower later than now</span></div>
-  </div>
+
   <p>
-    The Treasury market's two questions live at different ends. The front end
-    answers "what will the central bank do?"; the long end mixes that with
-    growth, inflation and the demand for safety. Lesson 4 covers the curve
-    in depth<!-- DESK:START --> — including the desk's verdict that the inversion's famous
-    equity signal doesn't survive a control<!-- DESK:END -->.
+    The curve's slope is \(\text{10s2s} = y_{10} - y_{2}\), the 10-year yield minus the 2-year. The 2-year mostly answers "what will the central bank do over the next two years?" The 10-year mixes that with growth, inflation and the demand for safety. If the slope is below zero the curve is <strong>inverted</strong>: the market expects rates to be lower later than now. Lesson 4 covers this in depth.
   </p>
 
   <h3>3. Options: turning uncertainty into a size</h3>
-  <div class="tl-math">
-    \[ \sigma_{\text{1m}} \approx \frac{\text{VIX}}{\sqrt{12}} \qquad \sigma_{\text{1d}} \approx \frac{\text{VIX}}{16} \]
-  </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>σ₁ₘ</code><span>the one-month, one-standard-deviation S&amp;P move in %</span></div>
-    <div class="tl-eq-chip c4"><code>÷16</code><span>√252 trading days — the "rule of 16" for a one-day move</span></div>
-  </div>
-  <p>
-    The options witness answers in percent, not in up or down. See
-    <a href="vix-uncertainty-not-fear.html">lesson 3</a> for the full
-    derivation and a calculator.
-  </p>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>When the price of borrowing money for ten years goes up, it could be because people think things will cost more later (inflation), or because the economy is zooming and the bank will keep rates high (growth). There's a special bond that strips out the "things cost more" part. Compare the two, and you can see which one moved — like checking whether a cake got bigger because of more flour or more icing.</p>
-  </div>
+  <p>
+    The options market answers with a size in percent, not with up or down. For a typical (one-standard-deviation, or 1σ) S&amp;P move over a month, \(\sigma_{\text{1m}} \approx \text{VIX}/\sqrt{12}\). For one day, use the "rule of 16": \(\sigma_{\text{1d}} \approx \text{VIX}/16\), because there are about 252 trading days in a year and \(\sqrt{252}\) is close to 16. <a href="vix-uncertainty-not-fear.html">Lesson 3</a> has the full derivation and a calculator.
+  </p>
 
   <div class="tl-symbols"><table>
     <tr><td>\(y^{\text{nom}}_{10}\)</td><td>Nominal 10-year Treasury yield.</td></tr>
@@ -300,10 +232,7 @@
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>The board: what each market should say</h2>
   <p>
-    Pick a scenario. Each panel lights up with the answer that market
-    <em>typically</em> gives — a stylised textbook pattern, not a forecast —
-    and the strip underneath names where the markets disagree, which is
-    usually where the information is.
+    Pick a scenario. Each panel shows the answer that market <em>typically</em> gives. This is a simplified textbook pattern, not a forecast. The strip underneath names where the markets disagree.
   </p>
 
   <div class="tl-chart interactive">
@@ -337,8 +266,8 @@
       <span><i style="background:var(--blue)"></i>neutral / mixed</span>
     </div>
     <div class="tl-chart-caption">
-      These are the conventional textbook answers, used here to teach what each question sounds like. They are <strong>same-moment descriptions</strong>, not predictions<!-- DESK:START -->: this desk tested several "one market leads the next" links and found them null (Section 06)<!-- DESK:END -->. Real days are messier, and the markets don't always pick a scenario cleanly.
-    </div>
+    These textbook answers teach you what each question sounds like. They are <strong>same-moment descriptions</strong>, not predictions<!-- DESK:START --> (Section 06 shows what this desk found when it tested "one market leads the next")<!-- DESK:END -->. Real days are messier and don't always fit one scenario.
+  </div>
   </div>
 
   <div class="tl-box example">
@@ -346,31 +275,38 @@
     <div class="tl-box-label">Worked example</div>
     <h3>Reading one (hypothetical) day, question by question</h3>
     <p>
-      An illustrative day, made up for practice: S&amp;P 500 −1.8%; 10-year
-      yield +12bp, of which the real yield +10bp and breakeven +2bp; 2-year
-      +14bp; VIX 16 → 21 with VIX3M at 22; the dollar up against most
-      currencies; the yen flat.
-    </p>
+    A made-up day: S&amp;P 500 −1.8%. The 10-year yield is +12bp, of which the real yield is +10bp and the breakeven +2bp. The 2-year is +14bp. The VIX goes from 16 to 21, with VIX3M at 22. The dollar is up against most currencies and the yen is flat.
+  </p>
     <div class="tl-steps">
       <div class="tl-step"><div class="tl-step-num">1</div><div class="tl-step-body">
         <h4>Equities — mood?</h4>
-        <p>Down 1.8%: mood soured. On its own that's all it tells you.</p>
+        <p>
+    Down 1.8%: the mood soured. That is all it tells you.
+  </p>
       </div></div>
       <div class="tl-step"><div class="tl-step-num">2</div><div class="tl-step-body">
         <h4>Treasuries — safety and the rate path?</h4>
-        <p>Yields <em>up</em> on a down day for stocks: no flight to safety. Split it: |Δreal| = 10 ≥ |ΔBEI| = 2 → <strong>real-rate driven</strong>. The 2-year rose most (+14bp) → the market priced a more hawkish policy path. This is a rates repricing, not an inflation scare.</p>
+        <p>
+    Yields went <em>up</em> on a down day for stocks, so there was no rush to safety. Split it: |Δreal| = 10 ≥ |ΔBEI| = 2, so it is <strong>real-rate driven</strong>. The 2-year rose most (+14bp), so the market priced higher policy rates. This is not an inflation scare.
+  </p>
       </div></div>
       <div class="tl-step"><div class="tl-step-num">3</div><div class="tl-step-body">
         <h4>Options — how uncertain?</h4>
-        <p>VIX 21 → one-month 1σ ≈ 21/√12 ≈ 6.1%. But 21 &lt; 22: still contango, so the validated inversion flag hasn't fired. More uncertainty, not a "something is happening now" signal.</p>
+        <p>
+    VIX 21 means a one-month 1σ move of about 21/√12 ≈ 6.1%. The VIX (21) is still below VIX3M (22), the normal state called contango, so the validated inversion flag has not fired. There is more uncertainty, but no sign it is concentrated in the next few weeks.
+  </p>
       </div></div>
       <div class="tl-step"><div class="tl-step-num">4</div><div class="tl-step-body">
         <h4>FX — whose money?</h4>
-        <p>The dollar up broadly while the yen is flat: consistent with relative rates (US yields rising) rather than a haven scramble, where the yen would usually be bid too.</p>
+        <p>
+    The dollar is up broadly and the yen is flat. That fits rising US yields. In a rush for havens the yen would usually be up too.
+  </p>
       </div></div>
       <div class="tl-step"><div class="tl-step-num">5</div><div class="tl-step-body">
         <h4>Put it together — and stop there</h4>
-        <p>Four answers, one story: a hawkish rates shock, not a panic. What you should <em>not</em> do is forecast from it<!-- DESK:START -->: this desk found a 2-year shock is not followed by a volatile FX week (if anything, calmer), and yield moves don't predict the next move in FX or indices<!-- DESK:END -->.</p>
+        <p>
+    Four answers, one story: a hawkish rates shock, not a panic. Do <em>not</em> turn it into a forecast<!-- DESK:START -->: this desk's tests of a 2-year shock leading the FX week, and of yields leading FX, showed no such lead as run, and both have been reopened by a code audit (Section 06)<!-- DESK:END -->.
+  </p>
       </div></div>
     </div>
   </div>
@@ -395,11 +331,7 @@
   <div class="tl-section-mark"><span>Section 05</span></div>
   <h2>When the markets disagree</h2>
   <p>
-    The most informative disagreement is the Treasury market refusing to act
-    as a haven. In an ordinary risk-off move, investors sell stocks and buy
-    Treasuries, so yields fall. When stocks and Treasuries are sold
-    <em>together</em>, someone is being forced to raise cash from everything
-    they own — and the safest, most liquid asset is the easiest to sell.
+    The most telling disagreement is when Treasuries stop acting as a haven. Normally in a fright, investors sell stocks and buy Treasuries, so yields fall. When stocks and Treasuries are sold <em>together</em>, someone may be forced to raise cash from everything they own. The safest, most liquid asset is the easiest to sell.
   </p>
   <div class="tl-chain">
     <div class="tl-chain-link shock"><b>Shock</b>A sudden, global need for cash</div>
@@ -419,48 +351,22 @@
     <div class="tl-story-label">It actually happened</div>
     <h3>March 2020: the bond market told the truth</h3>
     <p>
-      As the pandemic hit, stocks fell hard and the VIX closed at a record
-      82.69 on 16 March 2020. The options market's answer was clear: extreme
-      uncertainty. The equity market's answer was clear: terrible mood. But for
-      several days in mid-March the Treasury market gave the "wrong" answer —
-      the 10-year yield <em>rose</em> while stocks fell, and the dollar surged
-      against almost every currency.
-    </p>
+    As the pandemic hit, stocks fell hard and the VIX closed at a record 82.69 on 16 March 2020. Equities said terrible mood. Options said extreme uncertainty. But for several days in mid-March Treasuries gave the "wrong" answer: the 10-year yield <em>rose</em> while stocks fell. The dollar surged against almost every currency.
+  </p>
     <p>
-      That disagreement was the most important reading on the board. It said
-      this wasn't an ordinary flight to safety; it was a scramble for cash and
-      for dollars, so severe that even Treasuries were being sold to raise it.
-      The policy response targeted exactly that: on 15 March the Federal
-      Reserve cut rates to near zero and announced large purchases of
-      Treasuries and mortgage securities, and enhanced its dollar swap lines
-      with other central banks; within days the swap lines were extended to
-      more central banks, and on 23 March the purchases were made open-ended.
-      The S&amp;P 500's closing low of that crash came on 23 March.
-    </p>
+    That disagreement was the most important reading on the board. This was a scramble for cash and dollars, so severe that even Treasuries were sold to raise it. The policy response targeted exactly that. On 15 March the Federal Reserve cut rates to near zero, announced large purchases of Treasuries and mortgage securities, and enhanced its dollar swap lines with other central banks. Within days the swap lines reached more central banks. On 23 March the purchases were made open-ended. The S&amp;P 500's closing low of the crash came that same day.
+  </p>
     <p style="margin-bottom:0">
-      The lesson isn't that bonds predicted the bottom. It's that the Treasury
-      market answered its own question — "how much do people want safety, and
-      can they get it?" — and its odd answer correctly identified a
-      <em>liquidity</em> problem, which needed a liquidity fix.
-    </p>
+    Bonds did not predict the bottom. They answered their own question, and the odd answer correctly pointed to a <em>liquidity</em> problem, which needed a liquidity fix.
+  </p>
   </div>
 
   <div class="tl-story" id="story-2">
     <div class="tl-story-label">It actually happened</div>
     <h3>August 2019: bonds and stocks answered different questions</h3>
     <p style="margin-bottom:0">
-      In mid-August 2019 the 10-year yield dipped below the 2-year for the
-      first time since 2007, and US stocks fell sharply that day. The bond
-      market was answering <em>its</em> question — "where is the policy rate
-      heading?" — with "lower". It was right that a recession followed: the
-      NBER later dated a peak to February 2020, though the cause was a
-      pandemic no yield curve could have forecast. The equity market was
-      answering a different question — "what are future earnings worth?"<!-- DESK:START --> —
-      and on this desk's own count the Nasdaq-100 rose 48.5% over the following
-      year<!-- DESK:END -->. Both markets were right about their own question. Anyone who
-      treated the curve's answer as an answer to the stock market's question
-      was badly wrong.
-    </p>
+    In mid-August 2019 the 10-year yield dipped below the 2-year for the first time since 2007, and US stocks fell sharply that day. The bond market was answering "where is the policy rate heading?" with "lower". A recession did follow: the NBER later dated a peak to February 2020, though the cause was a pandemic no yield curve could have forecast. The stock market was answering "what are future earnings worth?"<!-- DESK:START --> On this desk's own count the Nasdaq-100 rose 48.5% over the following year.<!-- DESK:END --> Anyone who used the curve's answer for the stock market's question was badly wrong.
+  </p>
   </div>
 
   <!-- WB:fourmarkets:START -->
@@ -473,15 +379,14 @@
   <div class="tl-section-mark"><span>Section 06</span></div>
   <h2>What this desk found when it tested the links</h2>
   <p>
-    Five verdicts used across this sequence bear directly on how the four
-    markets relate. Read them together and a pattern jumps out.
+    Five verdicts from this sequence bear on how the four markets relate. Note which ones held up.
   </p>
   <!-- DESK:END -->
 
   <!-- DESK:START -->
   <div class="tl-verdict null" data-evidence="curve-inversion" data-evidence-date="2026-10-01">
     <span class="tl-verdict-tag">Desk test: nothing found</span>
-    <span><strong>Treasuries → equities: the inverted curve</strong> (<code>curve-inversion</code>). 12,581 daily observations 1976–2026 collapse to TEN inversion episodes. Recession within 24 months followed 6 of 10 — 60%, 95% CI [31%, 83%], an interval that contains a coin flip; within 12 months only 3 of 10. Forward Nasdaq against a month-matched control: +12m +10.5% vs +13.0% (p=0.33). The mirror killed it: steepening episodes returned −1.1% at +12m on n=6, worse than inversions. 2019-08: right about the recession, and +48.5% on the Nasdaq-100 over the following year.</span>
+    <span><strong>Treasuries → equities: the inverted curve</strong> (<code>curve-inversion</code>). 12,581 daily observations 1976–2026 collapse to TEN inversion episodes. Recession within 24 months followed 6 of 10 — 60%, 95% CI [31%, 83%], an interval that contains a coin flip; within 12 months only 3 of 10. Forward Nasdaq against a month-matched control: +12m +10.5% vs +13.0% (p=0.33). The mirror killed it: steepening episodes returned −1.1% at +12m on n=6, worse than inversions. 2019-08: right about the recession, and +48.5% on the Nasdaq-100 over the following year. <em>A code audit on 2026-10-31 reopened this test, so treat the result as not settled.</em></span>
   </div>
   <!-- DESK:END -->
 
@@ -495,7 +400,7 @@
   <!-- DESK:START -->
   <div class="tl-verdict null" data-evidence="front-end-shock" data-evidence-date="2026-09-17">
     <span class="tl-verdict-tag">Desk test: nothing found</span>
-    <span><strong>Treasuries → FX: "a front-end shock means a volatile FX week"</strong> (<code>front-end-shock</code>). Null on EUR/USD, USD/JPY and GBP/USD (~211 shocks each). After a 2Y UP shock EUR/USD and GBP/USD ran <em>calmer</em> (−0.34 and −0.28 ATR, CIs clear of zero); after a 2Y DOWN shock USD/JPY was marginally wider (+0.33).</span>
+    <span><strong>Treasuries → FX: "a front-end shock means a volatile FX week"</strong> (<code>front-end-shock</code>). Null on EUR/USD, USD/JPY and GBP/USD (~211 shocks each). After a 2Y UP shock EUR/USD and GBP/USD ran <em>calmer</em> (−0.34 and −0.28 ATR, CIs clear of zero); after a 2Y DOWN shock USD/JPY was marginally wider (+0.33). <em>A code audit on 2026-10-31 reopened this test, so treat the result as not settled.</em></span>
   </div>
   <!-- DESK:END -->
 
@@ -515,14 +420,7 @@
 
   <!-- DESK:START -->
   <p>
-    Two more entries round out the picture: stocks and bonds falling together
-    is recorded only as <strong>context</strong> (<code>stock-bond-flip</code>:
-    71 episodes since 2008, median 5 sessions, only 36 clean flips — too few
-    to test what follows), and gold is <strong>context</strong> too
-    (<code>which-gold</code>: across 689 rolling windows, rates gold 19%,
-    dollar gold 18%, both 16%, neither 45%). "Fear buys gold" was tested
-    directly and is <strong>underpowered</strong> after a 2026-11-28 re-run: no fear bid shown, none ruled out (<code>fear-gold</code>, see
-    lesson 3).
+    Two more entries, both <strong>context</strong>. Stocks and bonds falling together (<code>stock-bond-flip</code>): 71 episodes since 2008, median 5 sessions, only 36 clean flips, too few to test what follows. What drives gold (<code>which-gold</code>): across 689 rolling windows, rates 19%, the dollar 18%, both 16%, neither 45%. "Fear buys gold" was tested directly and is <strong>underpowered</strong> after a 2026-11-28 re-run: no fear bid shown, none ruled out (<code>fear-gold</code>, see lesson 3).
   </p>
 
   <div class="tl-compare">
@@ -530,28 +428,43 @@
       <h4>What the desk learned: validated</h4>
       <p><strong>Range, read inside one market.</strong></p>
       <ul>
-        <li><code>vix-inversion</code> — VIX above VIX3M → a wider week (SPX500 +0.76 ATR, 86 entries)</li>
-        <li><code>mv-vixterm-range</code> — reproduced over a month as run (+0.52 [0.38, 0.88] SPX500); reopened by a code audit 2026-10-31 (re-run CI [−0.02, +0.70]), not settled</li>
-        <li><code>iv-over-rv-wider</code> — implied far above realised → wider, not calmer</li>
-        <li><code>breadth-all-down</code> — every index down → a wider week (+0.31 [+0.17, +0.45])</li>
+        <li>
+    <code>vix-inversion</code>: VIX above VIX3M → a wider week (SPX500 +0.76 ATR, 86 entries)
+  </li>
+        <li>
+    <code>mv-vixterm-range</code>: held over a month as run (+0.52 [0.38, 0.88] SPX500); reopened by a code audit 2026-10-31 (re-run CI [−0.02, +0.70]), not settled
+  </li>
+        <li>
+    <code>iv-over-rv-wider</code>: implied far above realised → wider, not calmer
+  </li>
+        <li>
+    <code>breadth-all-down</code>: every index down → a wider week (+0.31 [+0.17, +0.45])
+  </li>
       </ul>
     </div>
     <div class="tl-compare-card amber">
       <h4>What the desk learned: null</h4>
       <p><strong>One market forecasting another, or forecasting direction.</strong></p>
       <ul>
-        <li><code>curve-inversion</code> — no forward equity edge as run; 6 of 10, CI [31%, 83%]; reopened by a code audit 2026-10-31 (underpowered, not null)</li>
-        <li><code>rates-pivot-lead</code> — 54.1% hit rate, 54.1% base rate</li>
-        <li><code>front-end-shock</code> — FX calmer, not wilder, after a hawkish 2Y shock as run; reopened by a code audit 2026-10-31 (ATR matching absorbs the effect tested), not settled</li>
-        <li><code>yields-to-fx-direction</code> — forward coupling null as run; real only in the same bar; reopened by a code audit 2026-10-31 (lag over-applied, FX dates a day off), not settled</li>
-        <li><code>fear-gold</code> — no fear bid in gold shown on average; underpowered after the 2026-11-28 re-run</li>
+        <li>
+    <code>curve-inversion</code>: no forward equity edge as run; 6 of 10, CI [31%, 83%]; reopened by a code audit 2026-10-31 (underpowered, not null)
+  </li>
+        <li>
+    <code>rates-pivot-lead</code>: 54.1% hit rate, 54.1% base rate
+  </li>
+        <li>
+    <code>front-end-shock</code>: FX calmer, not wilder, after a hawkish 2Y shock as run; reopened by a code audit 2026-10-31 (ATR matching absorbs the effect tested), not settled
+  </li>
+        <li>
+    <code>yields-to-fx-direction</code>: forward link null as run, real only in the same bar; reopened by a code audit 2026-10-31 (lag over-applied, FX dates a day off), not settled
+  </li>
+        <li>
+    <code>fear-gold</code>: no fear bid in gold shown on average; underpowered after the 2026-11-28 re-run
+  </li>
       </ul>
     </div>
   </div>
 
-  <div class="tl-solid blue">
-    <strong>The capstone finding:</strong> markets talk to each other <em>at the same moment</em>, not in a queue. Read all four answers together to understand today. Don't use one market's answer to forecast another's next move — every time this desk tested that, it came back null. What does carry forward is <em>range</em>, read inside a market, and it never says which way.
-  </div>
   <!-- DESK:END -->
 
   <div class="tl-section-mark"><span>Section 07</span></div>
@@ -560,22 +473,30 @@
     <div class="tl-icard">
       <div class="tl-icon-badge blue">🗂️</div>
       <h4>Label the question, not just the number</h4>
-      <p>Next to each market on a dashboard, write the question it answers. It stops "VIX up" being read as "stocks down", and "yields up" being read as "good news" or "bad news" without the split.</p>
+      <p>
+    Next to each market, write the question it answers. It stops you reading "VIX up" as "stocks down", or "yields up" as "good news" without the split.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge amber">🔍</div>
       <h4>Hunt for the disagreement</h4>
-      <p>Agreement is the boring case. The first question each morning: which market is telling a different story from the others, and what would force it to?</p>
+      <p>
+    Agreement tells you little. Ask each morning: which market tells a different story, and what would force it to?
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">✂️</div>
       <h4>Always split the yield</h4>
-      <p>A 10-year move without its real/breakeven split is half a reading. Growth story and inflation story call for very different conclusions about everything else.</p>
+      <p>
+    A 10-year move without the real/breakeven split is half a reading.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">📏</div>
       <h4>Use range, not direction</h4>
-      <p><!-- DESK:START -->The tested, carry-forward signals here are range signals — a first-day VIX inversion, a breadth wipe-out. <!-- DESK:END -->Size positions for a wider week; don't turn them into a call on which way.</p>
+      <p>
+    <!-- DESK:START -->The signals that held up here are range signals: a first-day VIX inversion, and every index falling together. <!-- DESK:END -->A wider week is a reason to think about size. It is not a call on which way.
+  </p>
     </div>
   </div>
 
@@ -584,8 +505,8 @@
     <div class="tl-icon-badge green">🧩</div>
     <div class="tl-box-label">Where this connects to MacroFXModel</div>
     <p style="margin-bottom:0">
-      Every verdict quoted here is an entry in <code>js/deskEvidence.js</code>. The real/breakeven split is already computed on the rates page, which names the dominant leg and refuses to compare legs that printed on different days. Labelling each market on the board with the question it answers is an open presentation idea, not yet built. Prediction markets are not wired in at all.
-    </p>
+    Every verdict quoted here is an entry in <code>js/deskEvidence.js</code>. The rates page already computes the real/breakeven split, names the larger part and refuses to compare numbers from different days. Labelling each market on the board with its question is an open idea, not yet built. Prediction markets are not wired in.
+  </p>
   </div>
   <!-- DESK:END -->
   <!-- DESK:START --><div class="tl-desktool">🛠 On the desk: <a href="../../rates.html">Rates &amp; Policy</a> splits today's 10-year move into its real (TIPS) and breakeven legs, the same split as Section 03; <a href="../../market-view.html">Market View</a> puts the four witnesses on one board.</div><!-- DESK:END -->
@@ -594,14 +515,23 @@
     <div class="tl-icon-badge red">⚠️</div>
     <div class="tl-box-label">Common pitfalls</div>
     <ul>
-      <li><strong>Asking a market the wrong question.</strong> The VIX can't tell you direction; the curve can't tell you what stocks will do next year.</li>
-      <li><strong>Reading a yield move without the split.</strong> "Yields up" is a growth story or an inflation story, and they mean different things for every other market.</li>
-      <li><strong>Treating one market as a leading indicator of another.</strong><!-- DESK:START --> Tested here three ways for rates → equities and rates → FX; null each time.<!-- DESK:END --> They move together in the same bar.</li>
-      <li><strong>Assuming Treasuries always rally in a crash.</strong> In a scramble for cash, the safest asset is sold too — March 2020.</li>
-      <li><strong>Quoting a thin market's "probability".</strong> A price from a handful of trades isn't a consensus.</li>
+      <li>
+    <strong>Asking a market the wrong question.</strong> The VIX can't tell you direction. The curve can't tell you what stocks will do next year.
+  </li>
+      <li>
+    <strong>Reading a yield move without the split.</strong> Growth and inflation stories mean different things for every other market.
+  </li>
+      <li>
+    <strong>Treating one market as an early signal for another.</strong> Rates, stocks and currencies tend to move in the same bar.<!-- DESK:START --> No lead was shown in the desk's tests of rates → equities and rates → FX, though the FX ones are reopened and not settled.<!-- DESK:END -->
+  </li>
+      <li>
+    <strong>Assuming Treasuries always rally in a crash.</strong> In a scramble for cash even the safest asset is sold, as in March 2020.
+  </li>
+      <li>
+    <strong>Quoting a thin market's "probability".</strong> A handful of trades is not a consensus.
+  </li>
     </ul>
   </div>
-
 
   <div class="tl-drill" data-date="2020-03">
     <div class="tl-drill-label">Scenario drill · mid-March 2020</div>
@@ -619,42 +549,64 @@
   <div class="tl-section-mark"><span>Section 08</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Each market answers its own question.</strong> Equities: mood. Treasuries: safety demand and the rate path. Options: uncertainty (size). FX: whose money people want.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Each market answers its own question.</strong> Equities: mood. Treasuries: safety and the rate path. Options: uncertainty (size). FX: whose money people want.</span>
+  </div>
     <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Split the yield: nominal ≈ real + breakeven.</strong> Whichever leg moved more is the driver.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Disagreement is the signal.</strong> Treasuries sold in a crash means a scramble for cash, not ordinary risk-off.</span></div>
-    <!-- DESK:START --><div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Range read inside a market is validated.</strong> First-day VIX inversion: SPX500 +0.76 ATR next week. Every index down: +0.31 [+0.17, +0.45]. Neither says which way.</span></div><!-- DESK:END -->
-    <!-- DESK:START --><div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>The inverted curve's equity signal is null.</strong> 6 of 10 inversions followed by recession within 24 months, CI [31%, 83%]; forward Nasdaq no different from a matched control.</span></div><!-- DESK:END -->
-    <!-- DESK:START --><div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>Rates don't lead equities or FX.</strong> rates-pivot-lead: 54.1% hit rate against a 54.1% base rate. front-end-shock: FX was calmer, not wilder, after a hawkish 2Y shock (banked null; reopened by a code audit 2026-10-31, not settled).</span></div><!-- DESK:END -->
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Look for the disagreement.</strong> Treasuries sold in a crash point to a scramble for cash, not an ordinary fright.</span>
+  </div>
+    <!-- DESK:START --><div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Range read inside one market is validated.</strong> First-day VIX inversion: SPX500 +0.76 ATR next week. Every index down: +0.31 [+0.17, +0.45]. Neither says which way.</span>
+  </div><!-- DESK:END -->
+    <!-- DESK:START --><div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>The inverted curve showed no equity signal as run.</strong> Recession followed 6 of 10 inversions within 24 months, CI [31%, 83%], and the forward Nasdaq return was no different from a matched control. A code audit has reopened it: underpowered, not settled.</span>
+  </div><!-- DESK:END -->
+    <!-- DESK:START --><div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>Rates were not shown to lead equities or FX.</strong> rates-pivot-lead: 54.1% hit rate against a 54.1% base rate. front-end-shock: FX was calmer, not wilder, after a hawkish 2Y shock (banked null; reopened by a code audit 2026-10-31, not settled).</span>
+  </div><!-- DESK:END -->
   </div>
 
   <div class="tl-section-mark"><span>Section 09</span></div>
   <h2>Self-test</h2>
   <details class="tl-quiz">
     <summary>Q1. Match each market to its question: equities, Treasuries, options, FX.</summary>
-    <div class="tl-answer">Equities: how investors feel about growth and earnings (mood). Treasuries: how much safety is wanted and what rate path is expected. Options/VIX: how uncertain everyone is — the size of coming moves. FX: whose money people want — relative rates and flows.</div>
+    <div class="tl-answer">
+    Equities: how investors feel about growth and earnings (mood). Treasuries: how much safety is wanted and what rate path is expected. Options/VIX: how uncertain everyone is, meaning the size of coming moves. FX: whose money people want, which reflects relative rates and flows.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. The 10-year yield rose 15bp. The real yield rose 3bp. What drove it?</summary>
-    <div class="tl-answer">Breakevens rose about 12bp (15 − 3), so |ΔBEI| &gt; |Δreal|: an inflation-expectations story, not a growth or policy-path story.</div>
+    <div class="tl-answer">
+    The breakeven rose about 12bp (15 − 3), so |ΔBEI| &gt; |Δreal|. It is an inflation story, not a growth or policy story.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. Stocks are down 4% and the 10-year yield is up. Why is that unusual, and what might it mean?</summary>
-    <div class="tl-answer">In ordinary risk-off, Treasuries are bought as a haven and yields fall. Yields rising in a crash means Treasuries are being sold too — either an inflation/rates scare (check the split) or, in an extreme, a scramble for cash where even the safest asset is sold, as in March 2020.</div>
+    <div class="tl-answer">
+    In an ordinary fright Treasuries are bought as a haven and yields fall. If yields rise, Treasuries are being sold too. It may be an inflation or rates scare (check the split). In an extreme case it is a scramble for cash where even the safest asset is sold, as in March 2020.
+  </div>
   </details>
   <!-- DESK:START -->
   <details class="tl-quiz">
     <summary>Q4. A trader says: "The 2-year just put in a confirmed low — Nasdaq will rally next, get in now." What did this desk find?</summary>
-    <div class="tl-answer">Null. Across 2,010 de-clustered events the signed Nasdaq return at 1h was −0.005% vs control [−0.021, +0.012]; a confirmed rates low was followed by an up-move 54.1% of the time, exactly the 54.1% base rate. Rates and equities move in the same bar, not in sequence.</div>
+    <div class="tl-answer">
+    Nothing. Across 2,010 de-clustered events the signed Nasdaq return at 1h was −0.005%, against a control of [−0.021, +0.012]. A confirmed rates low was followed by an up-move 54.1% of the time, exactly the 54.1% base rate. Rates and equities move in the same bar, not in sequence.
+  </div>
   </details>
   <!-- DESK:END -->
   <details class="tl-quiz">
     <summary>Q5. In August 2019 the curve inverted and the Nasdaq-100 then rose 48.5% over the year. Was the bond market "wrong"?</summary>
-    <div class="tl-answer">No — it answered a different question. The curve priced a lower future policy rate, and a recession did follow (driven by the pandemic). It never answered "what will stocks do?".<!-- DESK:START --> Over fifty years the desk found inversions' forward equity returns don't separate from a matched control.<!-- DESK:END --></div>
+    <div class="tl-answer">
+    No. It answered a different question. The curve priced a lower policy rate ahead, and a recession did follow, though the pandemic caused it. It never answered "what will stocks do?"<!-- DESK:START --> Over fifty years, equity returns after inversions did not separate from a matched control in the desk's test (reopened by a code audit, not settled).<!-- DESK:END -->
+  </div>
   </details>
   <!-- DESK:START -->
   <details class="tl-quiz">
     <summary>Q6. Which of this desk's cross-market findings survived testing, and what do they have in common?</summary>
-    <div class="tl-answer">The validated ones — vix-inversion, iv-over-rv-wider, breadth-all-down — are all <em>range</em> findings read inside a market, and none says which way (mv-vixterm-range belongs with them but is reopened by a code audit, not settled). The nulls — rates-pivot-lead, the underpowered fear-gold, and the reopened, not settled curve-inversion, front-end-shock and yields-to-fx-direction — are all one market forecasting another's direction or behaviour.</div>
+    <div class="tl-answer">
+    The validated ones are vix-inversion, iv-over-rv-wider and breadth-all-down. All three are <em>range</em> findings read inside one market, and none says which way. (mv-vixterm-range is similar but reopened by a code audit, not settled.) The ones that did not survive all have one market forecasting another: rates-pivot-lead is null, fear-gold is underpowered, and curve-inversion, front-end-shock and yields-to-fx-direction are reopened and not settled.
+  </div>
   </details>
   <!-- DESK:END -->
 
@@ -663,9 +615,15 @@
   <ul class="tl-refs">
     <li>The sequence: <a href="domino-chain-cross-asset.html">The Domino Effect</a> · <a href="investor-mood-forced-selling.html">Mood, the Quote and Forced Selling</a> · <a href="vix-uncertainty-not-fear.html">The VIX Is an Uncertainty Index</a> · <a href="yield-curve-growth-expectations.html">What the Yield Curve Says About Growth</a>.</li>
     <li>Related lessons: <a href="central-bank-policy.html">Central Bank Policy</a> · <a href="bond-pricing-ytm.html">Bond Pricing &amp; YTM</a> · <a href="collateral-margin-repo-markets.html">Collateral, Margin &amp; Repo Markets</a>.</li>
-    <li>Board of Governors of the Federal Reserve System, press releases of 15, 19 and 23 March 2020 — the rate cut, asset purchases and dollar swap-line actions described in the March 2020 story.</li>
-    <li>Bank for International Settlements, <em>Annual Economic Report</em>, 2020 — an account of the March 2020 dash for cash and the strains in the Treasury market.</li>
-    <li>Arturo Estrella &amp; Frederic S. Mishkin, "The Yield Curve as a Predictor of U.S. Recessions", <em>Current Issues in Economics and Finance</em>, Federal Reserve Bank of New York, 1996 — the classic case for the curve as a recession signal (contrast with the desk's equity null).</li>
+    <li>
+    Board of Governors of the Federal Reserve System, press releases of 15, 19 and 23 March 2020: the rate cut, asset purchases and dollar swap lines in the March 2020 story.
+  </li>
+    <li>
+    Bank for International Settlements, <em>Annual Economic Report</em>, 2020: the March 2020 dash for cash and the strains in the Treasury market.
+  </li>
+    <li>
+    Arturo Estrella &amp; Frederic S. Mishkin, "The Yield Curve as a Predictor of U.S. Recessions", <em>Current Issues in Economics and Finance</em>, Federal Reserve Bank of New York, 1996: the classic case for the curve as a recession signal.
+  </li>
   </ul>
   </details>
 

@@ -17,13 +17,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Time Series &amp; Regimes · Lesson 4 of 14</div>
   <h1 class="tl-title">The Ornstein-Uhlenbeck Process &amp; Mean Reversion</h1>
-  <p class="tl-dek">A price that "wants" to go somewhere and a price that just wanders are different mathematical objects — the OU process is the equation that tells them apart, and gives mean reversion an actual speed.</p>
+  <p class="tl-dek">
+    Some prices get pulled back towards a normal level. Others just wander. The OU process is the equation that tells them apart and measures how fast the pull works.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT<!-- DESK:START --> — not yet validated in this repo<!-- DESK:END --></span>
-    <span>~29 min read</span>
+    <span>~20 min read</span>
     <span>Prereqs: none required, EMH lesson helpful for framing</span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -40,11 +41,21 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>OU process: \(dX_t = \theta(\mu - X_t)\,dt + \sigma\,dW_t\) — a drift term that pulls back toward \(\mu\) at speed \(\theta\), plus random noise scaled by \(\sigma\); setting \(\theta = 0\) collapses it to a plain random walk.</li>
-      <li>Half-life of mean reversion is \(t_{1/2} = \ln(2)/\theta\), derived by solving the drift-only decay \(\mathbb{E}[X_t-\mu] = (X_0-\mu)e^{-\theta t}\) for the time the expected deviation shrinks by half.</li>
-      <li>To fit this to daily data you regress an AR(1), \(X_t = \mu(1-\phi) + \phi X_{t-1} + \epsilon_t\), then convert \(\phi \to \theta\) via \(\theta = -\ln(\phi)/\Delta t\); the worked example uses \(\phi = 0.90 \Rightarrow \theta \approx 0.105\)/day \(\Rightarrow\) half-life \(\approx 6.58\) days (and contrasts \(\phi=0.98 \Rightarrow \approx 34.3\) days).</li>
-      <li>The interactive slider defaults to \(\theta = 0.15\), showing a half-life of \(\approx 4.6\) days for the simulated mean-reverting path.</li>
-      <li><strong>Real-world episode:</strong> the August 2007 "quant quake". Crowded mean-reversion books lost heavily on 7–9 August as forced selling pushed prices further from fair value, then the reversion arrived on 10 August, too late for funds already forced out.<!-- DESK:START --> This desk's OU-band test was underpowered (<code>ou-bands-fx-crosses</code>: only 4 of 68 trades reached the target) and its daily band fade was null (<code>daily-band-fade</code>).<!-- DESK:END --></li>
+      <li>
+    The OU process is \(dX_t = \theta(\mu - X_t)\,dt + \sigma\,dW_t\): a pull back to the mean \(\mu\) at speed \(\theta\), plus random noise of size \(\sigma\). With \(\theta = 0\) it is a plain random walk.
+  </li>
+      <li>
+    The half-life is the time for the expected gap to shrink by half: \(t_{1/2} = \ln(2)/\theta\).
+  </li>
+      <li>
+    To fit it to daily data, regress today's value on yesterday's to get \(\phi\), then use \(\theta = -\ln(\phi)/\Delta t\). With \(\phi = 0.90\) the half-life is about 6.58 days; with \(\phi=0.98\) it is about 34.3 days.
+  </li>
+      <li>
+    A half-life describes the average path. Any single path can widen before it narrows.
+  </li>
+      <li>
+    <strong>Real-world episode:</strong> the August 2007 "quant quake". Crowded mean-reversion funds lost heavily on 7–9 August as forced selling pushed prices further from fair value. The rebound came on 10 August, too late for funds already forced out.<!-- DESK:START --> This desk's OU-band test was underpowered (<code>ou-bands-fx-crosses</code>: only 4 of 68 trades reached the target) and its daily band fade was null (<code>daily-band-fade</code>).<!-- DESK:END -->
+  </li>
     </ul>
   </div>
 
@@ -103,26 +114,10 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    Half of trading-strategy design boils down to one question asked over and over
-    at different timescales: <em>if price is away from "normal," does it tend to come
-    back, and if so how fast?</em> "Fade the move" and "follow the move" are opposite
-    bets on the answer. <!-- DESK:START -->Right now in this codebase that question is answered by a
-    same-day heuristic — this project's own trend-day-ness score
-    <code>T</code> = drift ÷ diffusion, blended from several rolling-window
-    estimators (efficiency ratio, variance ratio, Hurst exponent, and friends).
-    Those are all reasonable proxies, but none of them produce a number you can
-    say out loud to a non-quant: "this pair tends to revert halfway back to its
-    mean every <em>N</em> days."<!-- DESK:END -->
+    Many trading ideas come down to one question: <em>if price is away from "normal", does it tend to come back, and how fast?</em> "Fade the move" and "follow the move" are opposite bets on the answer.<!-- DESK:START --> This project currently answers it with a same-day score, <code>T</code> = drift ÷ diffusion, blended from several rolling estimators. None of them gives a plain number such as "this pair reverts halfway to its mean every <em>N</em> days".<!-- DESK:END -->
   </p>
   <p>
-    The Ornstein-Uhlenbeck (OU) process is the textbook model that answers it with
-    one number you can say out loud: how many days price takes to get halfway back to its mean. It is not a trading strategy by itself — it is a precise
-    mathematical description of "mean reversion" that lets you (a) test whether a
-    series reverts at all, (b) measure how fast, in real time units, and (c)
-    compute a half-life you can compare across instruments and horizons. It shows
-    up constantly in the literature<!-- DESK:START --> this repo already leans on<!-- DESK:END --> for regime and
-    reversion-vs-continuation logic, so it is worth having the actual equation in
-    your head rather than just the word "mean-reverting" as a vibe.
+    The Ornstein-Uhlenbeck (OU) process answers it with one number: how many days it takes to get halfway back to the mean. It is not a trading strategy. It is a description of mean reversion that lets you test whether a series reverts at all, measure how fast, and compare that speed across markets.
   </p>
 
   <div class="tl-box intuition">
@@ -130,26 +125,11 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>A rubber band attached to a moving average</h3>
     <p>
-      Picture a ball tied to a fixed post by a rubber band, sitting in a tub of
-      water that's constantly being jostled by random currents. Two things act on
-      the ball every instant: the rubber band, which pulls it back toward the post
-      in proportion to how far away it currently is (the further away, the harder
-      the pull), and the random jostling, which pushes it in an unpredictable
-      direction by an unpredictable amount. The ball never sits still at the post —
-      the jostling keeps knocking it away — but it also never wanders off to
-      infinity, because the rubber band always drags it back. Its position over
-      time traces out a wobbly path that hovers around the post forever.
-    </p>
+    Picture a ball tied to a post by a rubber band, floating in choppy water. The band pulls it back, harder the further away it is. The water knocks it about at random. So the ball never settles at the post, but it never drifts away for good either.
+  </p>
     <p>
-      That is an OU process. The "post" is the long-run mean \(\mu\) (mu). The
-      "stiffness of the rubber band" is the mean-reversion speed \(\theta\) (theta)
-      — a bigger \(\theta\) means a stiffer band, meaning the price snaps back
-      faster. The "random jostling" is Brownian noise scaled by \(\sigma\) (sigma)<!-- DESK:START -->,
-      the same volatility concept used everywhere else in this repo<!-- DESK:END -->. A plain random
-      walk (ordinary Brownian motion, the model behind "prices don't have memory")
-      is the special case where you cut the rubber band entirely: \(\theta = 0\),
-      nothing pulls the ball back, and it really can wander off forever.
-    </p>
+    The post is the long-run mean \(\mu\) (mu). The stiffness of the band is the mean-reversion speed \(\theta\) (theta): a stiffer band snaps back faster. The choppiness of the water is \(\sigma\) (sigma)<!-- DESK:START -->, the same volatility used everywhere else in this repo<!-- DESK:END -->. Cut the band and \(\theta = 0\). Now nothing pulls the ball back and it can wander off for ever. That is a random walk.
+  </p>
   </div>
 
   <div class="tl-chart">
@@ -172,7 +152,9 @@
           <span class="tl-live" id="ou-theta-val">&#952; = 0.15</span>
         </div>
         <input type="range" id="ou-theta-slider" min="0" max="50" step="1" value="15">
-        <div class="tl-hint">Fixed shock sequence each redraw — only &#952; changes. The path uses the exact OU step, so its half-life matches the readout at any &#952;.</div>
+        <div class="tl-hint">
+    The random shocks are the same on every redraw; only &#952; changes. The path uses the exact OU step, so its half-life matches the readout.
+  </div>
       </div>
     </div>
     <div class="tl-readout">Half-life = ln(2)/&#952; &#8776; <b id="ou-halflife-val">4.6</b> days</div>
@@ -217,13 +199,8 @@
     })();
     </script>
     <div class="tl-chart-caption">
-      Both paths start at the same point and wander with similar-looking noise
-      bar to bar. The difference only shows up over time: the OU path
-      (\(\theta &gt; 0\)) keeps getting reeled back toward its long-run mean
-      \(\mu\) every time it strays far, while the random walk (\(\theta = 0\))
-      has nothing pulling it back and drifts arbitrarily far away. That
-      pull-back, not the noise, is the entire visual signature of \(\theta &gt; 0\).
-    </div>
+    Both paths start at the same point with similar-looking noise. The difference shows only over time. The OU path (\(\theta &gt; 0\)) keeps being pulled back towards \(\mu\). The random walk (\(\theta = 0\)) has nothing to pull it back.
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 02</span></div>
@@ -253,40 +230,11 @@
     </div>
   </div>
   <p>
-    The OU process is defined by a stochastic differential equation (SDE) — an
-    equation that describes how a random quantity changes over an infinitesimally
-    small instant of time \(dt\). If SDE notation is new to you, read it exactly
-    like a normal differential equation ("the rate of change of \(X\) equals...")
-    except one of the terms is explicitly random noise instead of a deterministic
-    force. Here it is:
+    The first two steps of the build-up give the full OU equation. Read it like this: the next tiny move, \(dX_t\), is a <em>predictable</em> pull back towards \(\mu\) (the drift) plus a <em>random</em> jolt (the diffusion).
   </p>
-  <div class="tl-math">
-    \[ dX_t = \theta(\mu - X_t)\,dt + \sigma\,dW_t \]
-  </div>
-
-  <div class="tl-formula-parts">
-    <div class="tl-fp amber">
-      <div class="tl-fp-term">θ(μ − Xₜ)</div>
-      <div class="tl-fp-name">The drift</div>
-      <div class="tl-fp-desc">The predictable pull back toward μ, stronger the further away you are</div>
-    </div>
-    <div class="tl-fp purple">
-      <div class="tl-fp-term">σ dWₜ</div>
-      <div class="tl-fp-name">The diffusion</div>
-      <div class="tl-fp-desc">The random, unpredictable jostle<!-- DESK:START --> — same σ as everywhere else in this repo's vol math<!-- DESK:END --></div>
-    </div>
-    <div class="tl-fp blue">
-      <div class="tl-fp-term">dXₜ</div>
-      <div class="tl-fp-name">The result</div>
-      <div class="tl-fp-desc">The next tiny move — predictable nudge plus random shock</div>
-    </div>
-  </div>
 
   <p>
-    Read this left to right: <code>dX_t</code> is the tiny change in the process's
-    value \(X\) that happens over the next tiny instant of time. The right-hand
-    side says that change is the sum of two pieces — a predictable "drift" piece
-    and a random "diffusion" piece. Every symbol, spelled out:
+    Every symbol, spelled out:
   </p>
   <div class="tl-symbols"><table>
     <tr><td>\(X_t\)</td><td>The value of the process at time \(t\) — think "today's price," or more precisely a price-like quantity such as a spread, a z-scored deviation from a moving average, or a log-price. OU is usually applied to something that plausibly has a stable center, not to a raw trending price level.</td></tr>
@@ -299,190 +247,72 @@
     <tr><td>\(W_t\)</td><td>A Wiener process (standard Brownian motion) — the formal name for "pure random-walk noise with independent, normally distributed increments and no memory." \(dW_t\) is its infinitesimal increment: mean zero, variance \(dt\), unpredictable direction.</td></tr>
     <tr><td>\(\sigma\,dW_t\)</td><td>The <strong>diffusion term</strong>: the random, unpredictable part of the next instant's move, scaled by how volatile the process is.</td></tr>
   </table></div>
-  <p>
-    So the whole equation says, in one sentence: <em>the next tiny move in \(X\) is
-    a predictable nudge back toward \(\mu\), sized by how far away you currently
-    are and how fast you revert, plus an unpredictable random shock sized by
-    volatility.</em> Contrast this directly with plain Brownian motion / a random
-    walk, which is the special case \(\theta = 0\):
-  </p>
-  <div class="tl-math">
-    \[ dX_t = \sigma\,dW_t \quad (\text{random walk: no drift term, no memory of } \mu) \]
-  </div>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Every tiny step, the price does two things at once: it gets a little shove back toward "normal" (bigger shove if it's currently far from normal), and it gets a random jolt in some unpredictable direction. Drift is the shove; diffusion is the jolt. A random walk is what's left if you remove the shove entirely — nothing but jolts, so there's nothing keeping it near any particular level.</p>
-  </div>
 
   <div class="tl-compare">
     <div class="tl-compare-card blue">
       <h4>OU process (θ &gt; 0)</h4>
-      <p>Has both a drift term pulling back toward \(\mu\) and a diffusion term. Bounded variance over time — settles into a stable, stationary distribution.</p>
+      <p>
+    Pull plus noise. The spread of possible values stops growing and settles into a stable range.
+  </p>
     </div>
     <div class="tl-compare-card amber">
       <h4>Random walk (θ = 0)</h4>
-      <p>Diffusion only, no drift — nothing "knows" where \(\mu\) is. Variance grows without bound as \(t\to\infty\); the process can wander arbitrarily far from any starting point.</p>
+      <p>
+    Noise only. Nothing "knows" where \(\mu\) is, and the spread of possible values grows without limit.
+  </p>
     </div>
   </div>
 
   <p>
-    With no drift term, there is nothing in the equation that "knows" where \(\mu\)
-    is or pulls back toward it. A random walk can wander arbitrarily far from any
-    starting point — its variance grows without bound as \(t \to \infty\). This is
-    the standard stylized model behind the weak-form Efficient Market
-    Hypothesis (strictly, the EMH requires only that price changes be
-    unpredictable — a martingale): prices, if efficient, should behave like this term alone, with no
-    exploitable pull back to a mean. Whether real FX prices behave more like the
-    full OU equation (some \(\theta > 0\)) or the pure random walk (\(\theta = 0\))
-    at a given horizon is exactly the empirical question mean-reversion strategies
-    are trying to answer — and exactly what a Hurst exponent or variance-ratio test
-    (the next lesson) is designed to detect.
+    The random walk is the usual simple model behind the weak-form Efficient Market Hypothesis, which says price changes cannot be predicted from past prices. (Strictly, it needs only unpredictable changes, called a martingale.) Whether a real price behaves like OU or like a random walk is a question for data. The next lesson, on the Hurst exponent and variance-ratio test, covers ways to check.
   </p>
 
   <h3>The stationary distribution — where does \(X\) settle?</h3>
   <p>
-    Because the drift term always pulls back toward \(\mu\), an OU process does not
-    blow up over time the way a random walk does. Instead, given long enough, its
-    distribution converges to a stable, unchanging (stationary) normal
-    distribution centered at \(\mu\):
+    A random walk spreads out for ever. An OU process does not. Leave it long enough and it settles into a fixed normal distribution around \(\mu\), called the stationary distribution:
   </p>
   <div class="tl-math">
     \[ X_\infty \sim \mathcal{N}\!\left(\mu,\ \frac{\sigma^2}{2\theta}\right) \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>μ</code><span>the settled-in distribution's center — same long-run mean as before</span></div>
-    <div class="tl-eq-chip c2"><code>σ²/2θ</code><span>the stationary variance — how wide the resting spread is</span></div>
-  </div>
+  
   <p>
-    The stationary variance \(\sigma^2/(2\theta)\) tells you how far \(X\)
-    typically wanders from \(\mu\) once it has "settled in": more noise
-    (\(\sigma\)) widens the resting spread, but a stronger pull-back
-    (\(\theta\)) tightens it — a stiffer rubber band keeps the ball closer to the
-    post even with the same amount of jostling. This is the formal reason "high
-    vol" and "fast mean reversion" are not opposites: a process can be both loud
-    (large \(\sigma\)) and quick to revert (large \(\theta\)), and the two combine
-    into how wide its resting range actually is.
+    The variance \(\sigma^2/(2\theta)\) says how far \(X\) typically sits from \(\mu\). Rougher water (bigger \(\sigma\)) widens the range. A stiffer band (bigger \(\theta\)) narrows it. So "high volatility" and "fast mean reversion" can both be true at once.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Leave the ball on its rubber band jiggling long enough, and it settles into a stable "typical range" around the post — not a fixed point, since the jostling never stops, but a predictable cloud of likely positions. A stronger rubber band (\(\theta\)) squeezes that cloud tighter; rougher jostling (\(\sigma\)) spreads it wider. So "high volatility" and "fast mean reversion" can both be true at once — loud jostling plus a strong band still keeps the ball fairly close to home.</p>
-  </div>
 
   <h3>Deriving the half-life</h3>
   <p>
-    The single most useful number that falls out of this equation is the
-    <strong>half-life of mean reversion</strong>: how long it takes for the
-    <em>expected</em> deviation from \(\mu\) to shrink to half its current size.
-    Ignoring the random noise term for a moment (it averages to zero in
-    expectation) and solving the drift-only ODE
-    \( \frac{d}{dt}\mathbb{E}[X_t - \mu] = -\theta\,\mathbb{E}[X_t - \mu] \)
-    gives an exponential decay of the expected deviation:
+    The <strong>half-life</strong> is how long it takes the <em>expected</em> gap to \(\mu\) to halve. The build-up above derives it: the noise averages to zero, so the expected gap shrinks as \(e^{-\theta t}\), and setting that to one half gives \(t_{1/2} = \ln(2)/\theta\). The constant \(\ln(2)\) is about 0.6931.
   </p>
-  <div class="tl-math">
-    \[ \mathbb{E}[X_t - \mu] = (X_0 - \mu)\,e^{-\theta t} \]
-  </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c3"><code>X₀ − μ</code><span>the deviation you start with, right now</span></div>
-    <div class="tl-eq-chip c4"><code>e^(−θt)</code><span>exponential decay factor — shrinks toward 0 as t grows</span></div>
-  </div>
+
   <p>
-    This says: whatever the initial deviation \((X_0 - \mu)\) is, its expected
-    size shrinks exponentially over time, at rate \(\theta\). To find the
-    half-life \(t_{1/2}\) — the time at which the expected deviation has shrunk
-    to exactly half — set the decay factor equal to \( \tfrac{1}{2}\) and solve
-    for \(t\):
-  </p>
-  <div class="tl-math">
-    \[ e^{-\theta\,t_{1/2}} = \frac{1}{2} \quad\Longrightarrow\quad -\theta\,t_{1/2} = \ln\!\left(\frac{1}{2}\right) = -\ln(2) \quad\Longrightarrow\quad t_{1/2} = \frac{\ln(2)}{\theta} \]
-  </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>ln(2) ≈ 0.693</code><span>a fixed constant — same one in radioactive-decay half-life formulas</span></div>
-    <div class="tl-eq-chip c2"><code>t₁/₂ = ln(2)/θ</code><span>time for the expected deviation to shrink by half</span></div>
-  </div>
-  <p>
-    Walking through that: take the natural log of both sides of
-    \(e^{-\theta t_{1/2}} = 1/2\). The left side becomes \(-\theta t_{1/2}\)
-    (log undoes the exponential). The right side, \(\ln(1/2)\), equals
-    \(-\ln(2)\) by the log rule \(\ln(1/x) = -\ln(x)\). The two negative signs
-    cancel, leaving \(\theta t_{1/2} = \ln(2)\), and dividing both sides by
-    \(\theta\) isolates the half-life. \(\ln(2) \approx 0.6931\) is just a
-    constant that falls out of the algebra — it is the same constant that shows
-    up in radioactive-decay half-life and drug-elimination half-life formulas,
-    because they are the same exponential-decay math applied to a different
-    physical quantity.
-  </p>
-  <p>
-    <strong>Intuitively:</strong> a half-life is not "the time until the
-    deviation is fully gone" — under continuous exponential decay it's never
-    exactly zero, only asymptotically closer. It's "the time until you'd expect
-    the current gap to \(\mu\) to be cut in half." A short half-life (say, 1 day)
-    describes a snappy, fast-reverting series where a deviation today is mostly
-    gone within a couple of days. A long half-life (say, 60 days) describes a
-    lazy reversion — technically present, but far too slow to trade on a
-    multi-day horizon; by the time it pulls back, the world has moved on. As
-    \(\theta \to 0\), \(t_{1/2} = \ln(2)/\theta \to \infty\): the half-life
-    blows up to infinity, consistent with the random-walk limit having no
-    reversion at all — there is no time by which a deviation is "expected" to
-    shrink, because nothing is pulling it back.
+    A half-life of 1 day means a gap is mostly gone within a couple of days. A half-life of 60 days means the pull is there but far too slow for a trade lasting a few days. As \(\theta \to 0\) the half-life goes to infinity, because a random walk has no pull at all.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Half-life answers one question: "how long until this gap to normal is cut in half?" It's the same idea as a radioactive substance's half-life, just applied to a price gap instead of atoms decaying. A short half-life means a snappy series that closes gaps fast; a long half-life means a lazy one where today's gap is still mostly there weeks from now.</p>
+    <p>
+    A radioactive substance has a half-life: the time for half of it to decay. This is the same idea for a price gap. After one half-life you expect half the gap to be left, after two a quarter. It never quite reaches zero.
+  </p>
   </div>
 
   <h3>The discrete-time analogue: AR(1)</h3>
   <p>
-    You almost never fit the continuous-time SDE directly to daily bars — instead
-    you fit its well-known discrete-time twin, the first-order autoregressive
-    model AR(1), and convert. If you sample an OU process at regular intervals
-    \(\Delta t\) (e.g. \(\Delta t = 1\) day), the exact solution to the SDE is:
+    With daily bars you do not fit the continuous equation directly. You fit its daily twin, the first-order autoregression or AR(1), which predicts today's value from yesterday's. For samples \(\Delta t\) apart (\(\Delta t = 1\) day here), the two match exactly:
   </p>
   <div class="tl-math">
     \[ X_t = \mu(1-\phi) + \phi\,X_{t-1} + \epsilon_t, \qquad \phi = e^{-\theta \Delta t} \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>φ</code><span>the AR(1) coefficient — an ordinary regression estimate</span></div>
-    <div class="tl-eq-chip c3"><code>ε_t</code><span>the regression's noise term — discrete-time stand-in for σdWₜ</span></div>
-  </div>
+  
   <p>
-    Here \(\phi\) (phi) is the AR(1) autoregressive coefficient — the ordinary
-    "regress today's value on yesterday's value" coefficient you'd get from a
-    linear regression of \(X_t\) on \(X_{t-1}\) — and \(\epsilon_t\) is the
-    regression's noise term (the discrete-time stand-in for \(\sigma\,dW_t\)).
-    This equation should look familiar: it's exactly the AR(1) form<!-- DESK:START --> behind
-    this project's own framing of drift versus
-    diffusion<!-- DESK:END -->, just written out with the mean term made explicit. The relationship
-    \(\phi = e^{-\theta \Delta t}\) is the bridge between "a regression
-    coefficient you can estimate from data" and "a mean-reversion speed with
-    physical time units," and inverting it gives you \(\theta\) from a fitted
-    \(\phi\):
+    \(\phi\) (phi) is the slope from regressing \(X_t\) on \(X_{t-1}\), and \(\epsilon_t\) is the leftover noise.<!-- DESK:START --> It is the AR(1) form behind this project's own drift-versus-diffusion framing.<!-- DESK:END --> Turn \(\phi = e^{-\theta \Delta t}\) around and a fitted \(\phi\) gives you the speed:
   </p>
   <div class="tl-math">
     \[ \theta = -\frac{\ln(\phi)}{\Delta t} \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c2"><code>−ln(φ)</code><span>negative log of the fitted persistence coefficient</span></div>
-    <div class="tl-eq-chip c4"><code>Δt</code><span>the sampling interval — e.g. 1 day for daily bars</span></div>
-  </div>
+  
   <p>
-    Reading the map between the two worlds: \(\phi\) close to 1 means today's
-    value is almost entirely explained by yesterday's value with little pull back
-    to \(\mu\) — slow reversion, small \(\theta\), long half-life. \(\phi\) close
-    to 0 means almost no persistence — the series snaps back to \(\mu\) almost
-    immediately, large \(\theta\), short half-life. \(\phi \geq 1\) is not
-    mean-reverting at all (\(\phi = 1\) is exactly the random walk; \(\phi > 1\)
-    is explosive) — the log in \(\theta = -\ln(\phi)/\Delta t\) is undefined or
-    negative there, which is the algebra's way of telling you the OU model doesn't
-    apply.
+    A \(\phi\) near 1 means today is almost all yesterday: a weak pull and a long half-life. A \(\phi\) near 0 means yesterday barely matters: a strong pull and a short half-life. At \(\phi = 1\) you have a random walk, and above 1 the series is explosive.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>You almost never fit the fancy continuous-time equation directly — instead you run the simplest regression there is, "predict today's value from yesterday's," and then translate the result into the rubber-band language. A coefficient close to 1 means yesterday almost fully explains today (weak pull-back, slow reversion); a coefficient close to 0 means yesterday barely matters (strong pull-back, fast reversion).</p>
-  </div>
 
   <div class="tl-solid red">
     <strong>The trap:</strong> a fitted \(\phi \ge 1\) doesn't mean "very slow mean
@@ -496,51 +326,24 @@
     <div class="tl-box-label">Worked example</div>
     <h3>From a fitted AR(1) coefficient to a half-life in days</h3>
     <p>
-      Suppose you take a candidate mean-reverting series — say, a z-scored spread
-      or a deviation-from-moving-average series on daily closes — and run the
-      simplest possible regression: today's value against yesterday's value,
-      \(X_t = c + \phi X_{t-1} + \epsilon_t\). Suppose the fit comes back with
-      \(\phi = 0.90\) (a plausible, moderately-persistent daily value; a pure
-      noise series would fit closer to \(\phi = 0\), a near-random-walk series
-      closer to \(\phi = 1\)).
-    </p>
+    Take a series that might revert, such as the gap between price and its moving average on daily closes. Regress today's value on yesterday's: \(X_t = c + \phi X_{t-1} + \epsilon_t\). Suppose \(\phi = 0.90\).
+  </p>
     <p>
-      Step 1 — convert to the continuous-time reversion speed, with \(\Delta t = 1\)
-      day since the data is daily:
-    </p>
-    <div class="tl-math">
-      \[ \theta = -\frac{\ln(0.90)}{1} \]
-    </div>
-    <p>
-      \(\ln(0.90) \approx -0.10536\) (the natural log of a number just under 1 is
-      a small negative number — you can sanity-check this because \(\ln(1) = 0\)
-      exactly, and \(\ln\) is a smooth, slowly-changing function near 1). Negating
-      that gives:
-    </p>
+    Step 1: convert to a speed. The data is daily, so \(\Delta t = 1\), and \(\ln(0.90) \approx -0.10536\):
+  </p>
+
     <div class="tl-math">
       \[ \theta \approx 0.10536 \ \text{per day} \]
     </div>
     <p>
-      Step 2 — convert \(\theta\) to a half-life using the formula derived above:
-    </p>
+    Step 2: convert the speed to a half-life:
+  </p>
     <div class="tl-math">
       \[ t_{1/2} = \frac{\ln(2)}{\theta} \approx \frac{0.6931}{0.10536} \approx 6.58 \ \text{days} \]
     </div>
     <p>
-      So a daily AR(1) fit of \(\phi = 0.90\) implies a half-life of roughly
-      6.6 trading days: if this series is 40 pips away from its estimated
-      long-run mean today, the OU model's expectation is that the deviation
-      will be down to roughly 20 pips in about 6–7 trading days (assuming
-      \(\mu\) itself doesn't move — a real fair-value or moving-average mean
-      typically does drift, which is a limitation covered in the pitfalls
-      below), roughly 10 pips after another 6–7 days, and so on. For
-      comparison, if the same regression had come back with \(\phi = 0.98\)
-      (much more persistent), the half-life would stretch to
-      \(\ln(2)/(-\ln(0.98)) \approx 0.6931/0.0202 \approx 34.3\) days — a
-      genuinely slow reversion, far too sluggish to be the basis of a
-      multi-day fade trade, even though the series is still technically
-      mean-reverting in the statistical sense.
-    </p>
+    So if the series is 40 pips from its mean today, the model expects about 20 pips in 6 to 7 trading days and about 10 pips after another 6 to 7. That assumes \(\mu\) stays put, which a real mean often does not. With \(\phi = 0.98\) the half-life would be \(\ln(2)/(-\ln(0.98)) \approx 0.6931/0.0202 \approx 34.3\) days. It still reverts, but far too slowly for a multi-day fade.
+  </p>
   </div>
 
   <div class="tl-fade">
@@ -565,11 +368,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>From a fitted &phi; to &theta; to half-life, live</h3>
     <p>
-      Starts on the worked example's exact numbers, \(\phi=0.90\),
-      \(\Delta t=1\) day. Edit either field and both \(\theta\) and the
-      half-life recalculate instantly from \(\theta=-\ln(\phi)/\Delta t\) and
-      \(t_{1/2}=\ln(2)/\theta\).
-    </p>
+    Starts on the worked example. Change either field and \(\theta\) and the half-life update.
+  </p>
     <div class="tl-predict" data-answer="13.5" data-tol="1.5" data-unit=" days">
       <div class="tl-predict-q"><strong>Predict first.</strong> A daily fit of \(\phi = 0.90\) gives a half-life of 6.58 days. Suppose the fit had come back at \(\phi = 0.95\) instead. What is the half-life now, in days? Lock in a guess, then type 0.95 into the \(\phi\) field below to check it.</div>
       <div class="tl-predict-reveal"><p><strong>About 13.5 days.</strong> \(\theta = -\ln(0.95) \approx 0.0513\) per day, so \(t_{1/2} \approx 0.6931/0.0513 \approx 13.51\) days. Halving the distance from 1, from 0.10 to 0.05, roughly doubled the half-life. Near 1, small changes in \(\phi\) make big changes in the half-life. Now try 0.99, and then 1.00, where the model stops applying.</p></div>
@@ -603,49 +403,37 @@
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>It actually happened: the August 2007 "quant quake"</h2>
   <p>
-    The pitfalls box below warns that a half-life describes the <em>expected</em> path, and that a single path
-    can widen before it narrows. In one week of August 2007 that happened to a whole industry at once, and it
-    happened because many funds were running the same rubber band.
+    A half-life describes the <em>expected</em> path, and one path can widen before it narrows. In August 2007 that happened to many funds at once, because they were all relying on the same rubber band.
   </p>
 
   <div class="tl-story" id="story-1">
     <div class="tl-story-label">It actually happened</div>
     <h3>7–10 August 2007: mean reversion runs backwards for three days</h3>
     <p>
-      By the summer of 2007, losses on US subprime mortgages were spreading through credit markets. In the
-      week of 6 August, a different corner of the market broke: quantitative long/short equity funds. These
-      funds held large, diversified, market-neutral books built partly on short-horizon mean reversion. They
-      bought stocks that had fallen too far relative to their peers and sold stocks that had risen too far, and
-      waited for the drift term \(\theta(\mu - X_t)\) to close the gap. Without any obvious news in the stocks
-      themselves, many of these funds suffered sudden, severe losses over a few days. One large bank's flagship
-      quant fund took in about $3 billion of new capital in mid-August after its losses.
-    </p>
+    In the summer of 2007, losses on US subprime mortgages were spreading through credit markets. In the week of 6 August, quantitative long/short equity funds broke too. They bought stocks that had fallen too far against their peers, sold stocks that had risen too far, and waited for the gap to close. With no obvious news in the stocks, many suffered sudden, severe losses in a few days. One large bank's flagship quant fund took in about $3 billion of new capital in mid-August after its losses.
+  </p>
     <p>
-      Amir Khandani and Andrew Lo reconstructed the week with a deliberately simple strategy: each day, buy the
-      previous day's losers and sell the previous day's winners, which is a pure bet on short-horizon reversion.
-      In their simulation it <strong>lost heavily on 7, 8 and 9 August and then rebounded sharply on 10
-      August</strong>. Their explanation, which they offered as a hypothesis, not a proven fact: at least one
-      large fund unwound a quant equity book quickly, probably to raise cash or cut risk after losses
-      elsewhere. Its selling pushed the same stocks the same way for days. Other funds holding similar positions
-      took losses, hit their own risk limits, and had to sell too. They also documented that the simple
-      strategy's returns had been shrinking for years as more money chased it, which pushed funds to use more
-      leverage to keep returns up.
-    </p>
+    Amir Khandani and Andrew Lo replayed the week with a simple strategy: each day, buy yesterday's losers and sell yesterday's winners. In their simulation it <strong>lost heavily on 7, 8 and 9 August and then rebounded sharply on 10 August</strong>. Their explanation is a hypothesis, not a proven fact. At least one large fund sold a quant equity book quickly, probably to raise cash or cut risk after losses elsewhere. That pushed the same stocks the same way for days, so similar funds lost money, hit their risk limits and had to sell too. The strategy's returns had also been shrinking for years as more money chased it, which pushed funds to use more leverage.
+  </p>
     <p style="margin-bottom:0">
-      The reversion did come, on Friday 10 August. Funds that had been forced to cut on the Wednesday and
-      Thursday sold near the bottom and missed it. That is the pitfall in the box below, "stopped out right
-      before the expected reversion would have arrived", happening to an industry rather than to one trade.
-    </p>
+    The reversion did come, on Friday 10 August. Funds forced to cut on the Wednesday and Thursday sold near the bottom and missed it.
+  </p>
   </div>
 
   <div class="tl-chain">
-    <div class="tl-chain-link shock"><b>Credit turmoil, summer 2007</b>Subprime losses spread; funds exposed to credit need cash or less risk</div>
+    <div class="tl-chain-link shock">
+    <b>Credit turmoil, summer 2007</b>Subprime losses spread; funds exposed to credit need cash or less risk
+  </div>
     <div class="tl-chain-arrow">→</div>
     <div class="tl-chain-link"><b>A large fund (hypothesised)</b>Raises cash fast by unwinding its most liquid book, a quant long/short equity portfolio</div>
     <div class="tl-chain-arrow">→</div>
-    <div class="tl-chain-link"><b>Prices</b>Its longs fall and its shorts rise, so the stocks crowded books own move away from "fair" together</div>
+    <div class="tl-chain-link">
+    <b>Prices</b>Its longs fall and its shorts rise, so stocks in crowded books move away from "fair" together
+  </div>
     <div class="tl-chain-arrow">→</div>
-    <div class="tl-chain-link concept"><b>★ This lesson · θ(μ − X)</b>Reversion books read the gap as a bargain the drift term will close. But the push is a steady stream of selling, not random noise, so the gap widens for three days</div>
+    <div class="tl-chain-link concept">
+    <b>★ This lesson · θ(μ − X)</b>Reversion books expect the gap to close. But the push is steady selling, not random noise, so it widens for three days
+  </div>
     <div class="tl-chain-arrow">→</div>
     <div class="tl-chain-link"><b>Similar quant funds</b>Losses hit risk limits, so they are forced to cut the same positions, which feeds the move</div>
     <div class="tl-chain-arrow">→</div>
@@ -653,23 +441,18 @@
   </div>
 
   <p>
-    <strong>Where the textbook version breaks.</strong> The OU model assumes that whatever pushes \(X\) away
-    from \(\mu\) is \(\sigma\,dW_t\): mean zero, no memory, independent of everyone's positions. In August 2007
-    the push was a large, persistent, one-directional flow, so it behaved like a drift <em>away</em> from
-    \(\mu\) for as long as it lasted. The model also treats \(\theta\) as a constant of nature. In practice the
-    pull-back is supplied by traders with capital to buy what others are selling. When those traders are the
-    ones being forced out, \(\theta\) drops toward zero exactly when the deviation is largest.
+    <strong>Where the textbook version breaks.</strong> The model says whatever pushes \(X\) away from \(\mu\) is random noise with no memory. In August 2007 it was steady selling in one direction, which acted like a drift <em>away</em> from \(\mu\). The model also treats \(\theta\) as fixed. In practice the pull comes from traders with money to buy what others are selling. When they are the ones forced out, \(\theta\) drops towards zero just when the gap is largest.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>The rubber band pulling the ball back to the post was really a lot of people each holding a bit of the band. In August 2007 some of them had to let go all at once, and someone else was dragging the ball away on purpose. The ball went a long way from the post before everyone grabbed the band again, and by then many of the people who'd let go had already lost.</p>
+    <p>
+    The rubber band was really a lot of people each holding a bit of it. In August 2007 some had to let go at once, while someone else dragged the ball away. The ball went a long way from the post before everyone grabbed the band again. By then, many of those who had let go had already lost.
+  </p>
   </div>
 
   <p>
-    The tempting trading claim is the one this lesson invites: <em>fit θ, put bands around μ, and fade price
-    when it is stretched, holding for about a half-life.</em><!-- DESK:START --> This desk has tested both a literal OU-band version
-    and a plainer band fade.<!-- DESK:END -->
+    The tempting trading idea is this: <em>fit θ, put bands around μ, fade price when it is stretched, and hold for about a half-life.</em><!-- DESK:START --> This desk has tested both a literal OU-band version and a plainer band fade.<!-- DESK:END -->
   </p>
 
   <!-- DESK:START -->
@@ -680,7 +463,7 @@
     test the idea at daily frequency. Pooled OU +0.67 vs ±2σ −0.07 out of sample, but +0.07 vs +0.46 in sample.
     The telling number: <strong>of 68 closed OU trades, 46 (68%) ended on the 3-half-life time stop, 18 on the stop,
     and only 4 (6%) reached the OU target.</strong> These crosses mostly drifted part of the way back and rarely
-    finished the reversion.</span>
+    finished the reversion. <em>A code audit on 2026-10-31 did not confirm this result, so treat it as unverified.</em></span>
   </div>
   <!-- DESK:END -->
 
@@ -699,41 +482,13 @@
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-    OU fitting shows up most visibly in <strong>statistical arbitrage / pairs
-    trading</strong>: you construct a spread between two related instruments
-    (e.g. a hedge ratio between two correlated FX crosses, or a cointegrated
-    equity pair), then fit an OU process to that spread's history. The fitted
-    \(\theta\) tells you whether the spread mean-reverts fast enough to trade,
-    the half-life tells you a sane holding-period expectation, and the
-    stationary standard deviation \(\sqrt{\sigma^2/2\theta}\) gives you natural
-    entry/exit thresholds in the same way a Bollinger Band or z-score gives
-    thresholds — e.g. enter when the spread is 2 stationary-standard-deviations
-    from \(\mu\), exit near \(\mu\). Avellaneda &amp; Lee's statistical
-    arbitrage paper (cited below) is the standard reference for exactly this
-    workflow applied to equity residuals.
+    The main use is <strong>pairs trading</strong>, or statistical arbitrage. You build a spread between two related markets and fit OU to its history. \(\theta\) tells you whether it reverts fast enough to trade. The half-life suggests a holding period. The stationary standard deviation, \(\sqrt{\sigma^2/2\theta}\), gives entry and exit levels: for example, enter 2 of them from \(\mu\) and exit near \(\mu\). Avellaneda &amp; Lee (below) do this with US shares.
   </p>
   <p>
-    More generally, quant desks use the half-life as a <em>horizon filter</em>
-    before anything else: if a signal's estimated half-life is 2 days, a strategy
-    that holds for 3 weeks is fighting the wrong timescale, and a strategy that
-    exits in 10 minutes never lets the edge play out. The half-life is a
-    principled way to pick "how long should I hold this trade" instead of
-    guessing or hand-tuning it. It's also used diagnostically: if you fit OU to a
-    series and get \(\phi \geq 1\) (or a negative/undefined \(\theta\)), that's
-    evidence the series is behaving like a random walk rather than
-    mean-reverting — a useful, humbling null result rather than something to
-    explain away.
+    The half-life is also a check on your holding period. If a signal's half-life is 2 days, holding for 3 weeks is too long and exiting in 10 minutes is too short. And if the fit gives \(\phi \geq 1\), the series looks like a random walk. Accept that result rather than explaining it away.
   </p>
   <p>
-    A standard caveat practitioners build in from day one: real \(\phi\)
-    estimates from short, noisy financial samples are themselves noisy and
-    biased downward, away from 1, in finite samples (the known Hurwicz/Kendall
-    small-sample bias in AR(1) estimation), which makes reversion look faster than it is. A single point estimate of \(\theta\) or a
-    half-life should come with a confidence interval or a bootstrap, not be
-    treated as a fixed physical constant<!-- DESK:START --> — and per this repo's validation
-    discipline, any resulting trading rule needs the same in-sample/out-of-sample
-    split and minimum trade count as everything else here, not just a good-looking
-    in-sample fit<!-- DESK:END -->.
+    Estimates of \(\phi\) from short samples are noisy and tend to come out too low, a known bias (Hurwicz/Kendall). That makes reversion look faster than it is. So give \(\theta\) and the half-life a confidence interval, not just one number<!-- DESK:START -->, and hold any trading rule to this repo's usual in-sample/out-of-sample split and minimum trade count<!-- DESK:END -->.
   </p>
 
   <div class="tl-box pitfall">
@@ -741,50 +496,20 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where OU fitting goes wrong in practice</h3>
     <p>
-      <strong>Treating \(\mu\) as fixed when it isn't.</strong> The whole
-      derivation assumes a constant long-run mean. Real fair-value levels,
-      moving averages, and cointegrating relationships drift over time. Fitting
-      OU to a series whose "true" mean has quietly shifted will misestimate
-      \(\theta\) — often making reversion look stronger (or weaker) than it
-      really is, because some of what looks like "pulling back to the old mean"
-      is actually "chasing a new mean." Re-estimate \(\mu\) on a rolling basis
-      and check it isn't the dominant source of the fit.
-    </p>
+    <strong>Treating \(\mu\) as fixed when it isn't.</strong> Fair values and moving averages drift. If the true mean has moved, your \(\theta\) is wrong, because some of the "pull back" is really the series following a new mean. Re-estimate \(\mu\) on a rolling basis.
+  </p>
     <p>
-      <strong>Small-sample bias in \(\phi\).</strong> OLS estimates of AR(1)
-      coefficients on short, noisy samples are biased downward, away from 1 (toward "looks
-      more mean-reverting than it is"), which pushes the implied half-life
-      artificially low. This gets worse the more autocorrelated and the shorter
-      the sample. Don't trust a single-sample point estimate; check stability
-      across sub-periods or use a bias-corrected estimator.
-    </p>
+    <strong>Trusting a short sample.</strong> The bias in \(\phi\) makes the half-life look too short, and it is worse in shorter samples. Check that the estimate holds across sub-periods, or use a bias-corrected estimator.
+  </p>
     <p>
-      <strong>Confusing "the null can't be rejected" with "it's a random walk."</strong>
-      Failing to statistically distinguish \(\phi\) from 1 in a small sample is
-      not the same as proving \(\theta = 0\) — it may just mean you don't have
-      enough data to tell a slow-but-real reversion from none at all. This is the
-      same logic as failing to reject the EMH lesson's null: absence of evidence
-      isn't evidence of absence.
-    </p>
+    <strong>Reading "cannot rule out a random walk" as "it is a random walk".</strong> You may just have too little data to see a slow but real reversion.
+  </p>
     <p>
-      <strong>Regime dependence.</strong> \(\theta\), \(\mu\), and \(\sigma\) are
-      all assumed constant in the basic OU model, but real market reversion speed
-      changes across regimes — a spread might revert briskly in calm markets and
-      barely at all in a trending or crisis regime. A single full-sample \(\theta\)
-      averages across regimes and can be a poor guide to what's happening right
-      now<!-- DESK:START -->, echoing this repo's general caution about pooled-sample nulls hiding
-      subset behavior<!-- DESK:END -->.
-    </p>
+    <strong>Ignoring regimes.</strong> A spread may revert briskly in calm markets and hardly at all in a crisis. One \(\theta\) for the whole history averages the two and can mislead you about today<!-- DESK:START --> (this repo's general caution about pooled samples hiding subsets)<!-- DESK:END -->.
+  </p>
     <p>
-      <strong>Half-life is an expectation about the mean path, not a promise
-      about any one trade.</strong> \(t_{1/2}\) describes how the <em>expected
-      value</em> of the deviation decays; any individual path is still buffeted
-      by \(\sigma\,dW_t\) and can widen before it narrows, or never fully revert
-      within your holding period. Sizing a stop or a max-hold purely off the
-      half-life without accounting for the noise term's dispersion is a common
-      way to get stopped out right before the "expected" reversion would have
-      arrived.
-    </p>
+    <strong>Treating the half-life as a promise.</strong> It describes the average path. Your trade can widen first, or never revert while you hold it. Set a stop from the half-life alone and you may be stopped out just before the reversion arrives.
+  </p>
   </div>
 
   <div class="tl-drill" data-date="2007-08-09">
@@ -804,14 +529,30 @@
   <div class="tl-section-mark"><span>Section 05</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The OU equation is drift plus diffusion.</strong> \(dX_t = \theta(\mu-X_t)dt + \sigma dW_t\) — a predictable pull back toward \(\mu\), sized by \(\theta\), plus unpredictable noise sized by \(\sigma\).</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>A random walk is the special case θ = 0.</strong> Cut the "rubber band" entirely and OU collapses to plain Brownian motion — the weak-form EMH's baseline model.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Half-life turns θ into a number you can say out loud.</strong> \(t_{1/2}=\ln(2)/\theta\) — the time for an expected deviation to shrink by half, comparable across instruments and horizons.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Fit it via AR(1), not the raw SDE.</strong> Regress \(X_t\) on \(X_{t-1}\) to get \(\phi\), then convert with \(\theta=-\ln(\phi)/\Delta t\) — the worked example's \(\phi=0.90\) implies a ≈6.6-day half-life.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>φ ≥ 1 means the model doesn't apply, not "very slow reversion."</strong> The half-life formula breaks down (undefined or negative θ) — that's the algebra telling you to stop, not to force a number.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>θ, μ and σ are all assumed constant — real markets don't cooperate.</strong> A drifting "true" mean, small-sample bias in φ (downward, so reversion looks faster), and regime-dependent reversion speed can all distort a single full-sample fit.</span></div>
-    <!-- DESK:START --><div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Nothing here is validated in this repo.</strong> The one OU-band test on real prices (ou-bands-fx-crosses) was underpowered — this is a research candidate, not a validated feature.</span></div><!-- DESK:END -->
-    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>A crowded rubber band can run backwards.</strong> In August 2007 forced selling pushed quant books' stocks away from fair value for three days before the reversion came.<!-- DESK:START --> On this desk, OU bands on FX crosses were untestable (22 OOS trades; only 4 of 68 trades, 6%, reached the OU target) and a daily band fade was null (t 0.85).<!-- DESK:END --></span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>OU is a pull plus noise.</strong> \(dX_t = \theta(\mu-X_t)dt + \sigma dW_t\): the further from \(\mu\), the harder the pull.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>A random walk is the special case θ = 0.</strong> Cut the rubber band and nothing pulls the price back.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>The half-life turns θ into days.</strong> \(t_{1/2}=\ln(2)/\theta\) is the time for the expected gap to halve.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Fit it with an AR(1).</strong> Regress \(X_t\) on \(X_{t-1}\) to get \(\phi\), then \(\theta=-\ln(\phi)/\Delta t\). \(\phi=0.90\) gives about 6.6 days.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>φ ≥ 1 means the model does not apply.</strong> It does not mean "very slow reversion", so do not force a half-life out of it.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>θ, μ and σ are assumed constant, and real markets change.</strong> Short samples also make reversion look faster than it is.</span>
+  </div>
+    <!-- DESK:START --><div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Nothing here is validated in this repo.</strong> The one OU-band test on real prices (ou-bands-fx-crosses) was underpowered.</span>
+  </div><!-- DESK:END -->
+    <div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>A crowded rubber band can run backwards.</strong> In August 2007 forced selling pushed stocks away from fair value for three days before the reversion came.<!-- DESK:START --> On this desk, OU bands on FX crosses were untestable (22 OOS trades; only 4 of 68 trades, 6%, reached the OU target) and a daily band fade was null (t 0.85).<!-- DESK:END --></span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 06</span></div>
@@ -819,98 +560,55 @@
   <details class="tl-quiz">
     <summary>Q1. What happens to the OU process, and to its half-life, as \(\theta \to 0\)?</summary>
     <div class="tl-answer">
-      As \(\theta \to 0\), the drift term \(\theta(\mu - X_t)\,dt\) shrinks toward
-      zero regardless of how far \(X\) is from \(\mu\) — the "rubber band" goes
-      slack. The SDE collapses to \(dX_t = \sigma\,dW_t\), pure Brownian motion
-      with no pull back to any mean: a random walk. Correspondingly, the half-life
-      \(t_{1/2} = \ln(2)/\theta\) grows without bound (division by a number
-      approaching zero) — there is no finite time by which the deviation is
-      expected to halve, consistent with there being no reversion at all.
-    </div>
+    The pull \(\theta(\mu - X_t)\,dt\) fades to nothing, so the equation becomes \(dX_t = \sigma\,dW_t\), a random walk. The half-life \(\ln(2)/\theta\) grows without limit. With no pull, there is no time by which you expect the gap to halve.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. Why is a random walk considered a limiting (degenerate) case of the OU process rather than a completely different model?</summary>
     <div class="tl-answer">
-      Because it falls directly out of the same SDE by setting one parameter,
-      \(\theta\), to zero — nothing else about the equation's structure changes.
-      This means OU strictly generalizes the random walk: every random walk is an
-      OU process with \(\theta = 0\), but not every OU process is a random walk.
-      Practically, this is why fitting OU (or its AR(1) analogue) to data and
-      finding \(\phi \approx 1\) (equivalently \(\theta \approx 0\)) is exactly
-      the statistical signature of "this series doesn't detectably mean-revert" —
-      you're not switching models, you're finding the fitted parameter sitting at
-      the edge of the same model's parameter space.
-    </div>
+    It is the same equation with one number, \(\theta\), set to zero. So every random walk is an OU process with \(\theta = 0\), but not every OU process is a random walk. In practice, if you fit an AR(1) and find \(\phi \approx 1\), you have not switched models. The data simply shows no detectable pull.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. A spread has an estimated half-life of 3 trading days. What does that actually tell a trader about holding period, and what does it NOT tell them?</summary>
     <div class="tl-answer">
-      It tells them that, on average, the current deviation from the estimated
-      mean is expected to shrink by half roughly every 3 trading days — so a
-      trade betting on reversion to \(\mu\) has a natural timescale of a few days
-      to a couple of weeks, not minutes and not months; holding much longer than
-      several half-lives captures rapidly diminishing expected benefit since the
-      deviation is expected to already be mostly gone. It does NOT tell them that
-      any individual trade will actually revert on that schedule — the diffusion
-      term \(\sigma\,dW_t\) means any specific path can widen further before
-      narrowing, revert faster, or fail to revert within a reasonable window at
-      all. Nor does it account for the mean \(\mu\) itself potentially drifting
-      during the trade.
-    </div>
+    On average, the gap should halve about every 3 trading days. So the natural holding period is a few days to a couple of weeks, and after several half-lives there is little left to gain. It does not say that any one trade will follow that schedule: noise can widen the gap first, or it may not close at all. It also assumes the mean \(\mu\) does not move.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. If an AR(1) regression on daily data returns \(\phi = 1.02\), what does that mean for the OU half-life formula, and what should a careful analyst conclude?</summary>
     <div class="tl-answer">
-      \(\phi = 1.02 > 1\) implies \(\ln(\phi) > 0\), which makes
-      \(\theta = -\ln(\phi)/\Delta t\) negative — a negative mean-reversion
-      speed, which is nonsensical in the OU model (it would imply the "restoring
-      force" pushes away from the mean, i.e. explosive, not mean-reverting). The
-      half-life formula breaks down because the model no longer applies: a
-      careful analyst should conclude the series shows no evidence of stationary
-      mean reversion in this sample (it looks explosive or at best like a random
-      walk with estimation noise pushing the point estimate slightly above 1),
-      not attempt to force a half-life number out of it. This is also a strong
-      cue to check for small-sample bias and re-estimate rather than trust a
-      single point estimate near the \(\phi = 1\) boundary.
-    </div>
+    If \(\phi\) is above 1, \(\ln(\phi)\) is positive and \(\theta\) comes out negative: a "pull" that pushes away from the mean. The half-life formula no longer applies. Conclude that this sample shows no evidence of mean reversion, and do not force a number out of it. The true value may be close to 1 with some estimation noise, so check it on more data.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. Why does the stationary variance formula \(\sigma^2/(2\theta)\) make intuitive sense — specifically, why does a bigger \(\theta\) mean a SMALLER resting spread?</summary>
     <div class="tl-answer">
-      \(\theta\) sits in the denominator, so increasing it decreases the
-      stationary variance. Intuitively, \(\theta\) is how hard the process gets
-      pulled back toward \(\mu\) whenever noise knocks it away. A stiffer
-      restoring force (larger \(\theta\)) corrects deviations faster, so the
-      process doesn't have time to wander as far from \(\mu\) before being pulled
-      back in, even though the noise (\(\sigma\)) hitting it every instant is the
-      same size. Conversely, for fixed \(\theta\), more noise (larger \(\sigma\))
-      widens the resting spread because there's simply more random energy pushing
-      the ball away from the post for the same rubber band to fight against.
-    </div>
+    \(\theta\) is how hard the process is pulled back. A stiffer band corrects each knock sooner, so the ball has less time to wander, even if the water is just as rough. That is why \(\theta\) is on the bottom of the fraction. For the same band, rougher water (bigger \(\sigma\)) widens the range.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q6. Why can't you just fit \(\theta\) once and treat it as a fixed, permanent property of an instrument or spread?</summary>
     <div class="tl-answer">
-      Because the constant-parameter assumption is itself a modeling
-      simplification, not a fact about markets. Reversion speed plausibly
-      changes across volatility regimes, changes if the underlying relationship
-      driving the mean reversion (e.g. a hedge ratio, a cointegration link, a
-      macro relationship) weakens or breaks, and is estimated with small-sample
-      noise and bias in any given fit. A single \(\theta\) from one sample window
-      is a snapshot, not a law<!-- DESK:START --> — this repo's discipline around disaggregating
-      pooled nulls and re-validating out-of-sample applies directly here<!-- DESK:END -->: a fit
-      that looked stable in one period needs to be checked again in fresh data,
-      not assumed to persist.
-    </div>
+    Constant parameters are a simplification. Reversion speed can change with the volatility regime, or when the link behind a spread weakens or breaks. Each estimate also carries noise and bias. So one \(\theta\) is a snapshot, to be checked again on fresh data<!-- DESK:START --> (the repo's out-of-sample rule applies here)<!-- DESK:END -->.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>G. E. Uhlenbeck &amp; L. S. Ornstein, "On the Theory of the Brownian Motion," <em>Physical Review</em>, 1930 — the original paper defining the process (in a physics context, not finance).</li>
-    <li>James D. Hamilton, <em>Time Series Analysis</em>, Princeton University Press, 1994 — the standard graduate econometrics reference covering AR(1) estimation, unit roots, and the discrete/continuous-time mapping used in this lesson.</li>
-    <li>Evan Gatev, William N. Goetzmann &amp; K. Geert Rouwenhorst, "Pairs Trading: Performance of a Relative-Value Arbitrage Rule," <em>Review of Financial Studies</em>, 2006 — the widely-cited empirical study of distance-based pairs trading that the OU-based approach is often contrasted with.</li>
-    <li>Marco Avellaneda &amp; Jeong-Hyun Lee, "Statistical Arbitrage in the U.S. Equities Market," <em>Quantitative Finance</em>, 2010 — explicitly fits an OU process to cointegration-residual spreads and uses the half-life as a trading-horizon filter; the direct template for the "fit OU, use the half-life" workflow described above.</li>
+    <li>
+    G. E. Uhlenbeck &amp; L. S. Ornstein, "On the Theory of the Brownian Motion," <em>Physical Review</em>, 1930: the original paper, from physics.
+  </li>
+    <li>
+    James D. Hamilton, <em>Time Series Analysis</em>, Princeton University Press, 1994: the standard graduate reference for AR(1) estimation and unit roots.
+  </li>
+    <li>
+    Evan Gatev, William N. Goetzmann &amp; K. Geert Rouwenhorst, "Pairs Trading: Performance of a Relative-Value Arbitrage Rule," <em>Review of Financial Studies</em>, 2006: a widely cited study of simpler, distance-based pairs trading.
+  </li>
+    <li>
+    Marco Avellaneda &amp; Jeong-Hyun Lee, "Statistical Arbitrage in the U.S. Equities Market," <em>Quantitative Finance</em>, 2010: fits an OU process to residual spreads and uses the half-life to choose which to trade.
+  </li>
   </ul>
   </details>
 

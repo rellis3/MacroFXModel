@@ -17,13 +17,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Risk &amp; Sizing · Lesson 13 of 14</div>
   <h1 class="tl-title">The Kelly Criterion &amp; Position Sizing</h1>
-  <p class="tl-dek">The formula for the bet size that maximizes long-run growth rate — and why betting exactly that size, on purpose, is usually a mistake.</p>
+  <p class="tl-dek">
+    The bet size that grows an account fastest over the long run, and why betting that much is usually a mistake.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT — a sizing framework, only valid once a real edge exists</span>
-    <span>~34 min read</span>
+    <span>~20 min read</span>
     <span>Prereqs: Bayesian Inference</span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -40,12 +41,24 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>For an even-money bet with win probability \(p\), the growth-optimal bet size is \(f^* = 2p - 1\) — bet a fraction of bankroll equal to your edge over 50/50.</li>
-      <li>For a continuous return stream with drift \(\mu\) and variance \(\sigma^2\), the same logic gives \(f^* = \mu/\sigma^2\): optimal leverage is edge divided by variance, not volatility.</li>
-      <li>Compounding costs you: the geometric growth rate is approximately \(g \approx \mu - \sigma^2/2\) (volatility drag), which is why a bumpy return stream compounds slower than a steady one with the same average return.</li>
-      <li>Overbetting isn't just riskier, it's provably worse — growth rises up to \(f^*\), then falls, hitting zero at about \(2f^*\) and going negative beyond it, even though every individual bet still has positive expected value.</li>
-      <li>Worked example in this lesson: \(p=0.55\) gives full Kelly \(f^*=10\%\) of bankroll; half-Kelly (5%) captures ~75% of full Kelly's growth rate while cutting typical drawdown by roughly half or more.</li>
-      <li><strong>Real-world episode:</strong> LTCM in 1998 sized tiny convergence edges against variance measured in calm years, at roughly 25 to 1. When Russia defaulted, the spreads widened together, margin calls forced selling, and it lost $1.8 billion of its $4.8 billion capital in August alone. On illustrative numbers, tripling σ cuts \(f^*\) ninefold and turns the same leverage's growth negative.<!-- DESK:START --> Kelly sizing itself is untested on this desk.<!-- DESK:END --></li>
+      <li>
+    For an even-money bet you win with probability \(p\), the best size is \(f^* = 2p - 1\): bet your edge.
+  </li>
+      <li>
+    For a stream of returns, \(f^* = \mu/\sigma^2\): edge divided by variance, not by volatility.
+  </li>
+      <li>
+    Bumpy returns compound more slowly than steady ones with the same average: \(g \approx \mu - \sigma^2/2\). The gap is called volatility drag.
+  </li>
+      <li>
+    Betting past \(f^*\) lowers your growth. At about \(2f^*\) it is zero, and beyond that you shrink, even though every bet still has an edge.
+  </li>
+      <li>
+    Worked example: with \(p=0.55\), full Kelly is 10% of your bankroll. Half-Kelly (5%) keeps about 75% of the growth and cuts the typical drawdown by roughly half or more.
+  </li>
+      <li>
+    <strong>Real-world episode:</strong> LTCM in 1998 ran small edges at roughly 25 to 1, sized on calm years. When Russia defaulted it lost $1.8 billion of its $4.8 billion capital in August alone.<!-- DESK:START --> Kelly sizing itself is untested on this desk.<!-- DESK:END -->
+  </li>
     </ul>
   </div>
 
@@ -101,38 +114,13 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    Every strategy<!-- DESK:START --> in this repo<!-- DESK:END --> eventually produces the same two outputs: a
-    direction (fade or follow, long or short) and a size. Most lessons in
-    this series are almost entirely about the
-    first output. This page is about the second, and it deserves the same
-    rigor, because sizing is not a footnote to a strategy — it is a
-    mathematical decision with its own optimum, its own failure modes, and
-    its own literature, independent of whatever entry signal is feeding it.
+    Every strategy<!-- DESK:START --> in this repo<!-- DESK:END --> gives you two things: a direction and a size. Most lessons are about direction. This one is about size.
   </p>
   <p>
-    The question the Kelly criterion answers is deceptively narrow: if you
-    have a bet with a genuine, known edge that you can repeat many times, what
-    fraction of your current bankroll should you risk on each repetition to
-    grow your bankroll <em>as fast as possible over the long run</em>? Not "as
-    fast as possible on this one bet" (that would usually mean betting
-    everything) — as fast as possible <em>compounded over many bets</em>,
-    which turns out to be a different, smaller, and more interesting number.
-    The gap between those two questions — expected value of one bet versus
-    long-run compounded growth — is the entire subject of this lesson, and it
-    is the same gap that separates arithmetic returns from geometric returns
-    anywhere in finance.
+    The question is narrow. You have a real edge and can repeat the bet many times. What fraction of your bankroll should you risk each time to grow it <em>as fast as possible over many bets</em>? The answer is much smaller than the size that makes the most on one bet.
   </p>
   <p>
-    This lesson sits under "Risk &amp; Sizing" rather than "Signals" on
-    purpose. Kelly sizing cannot manufacture an edge that isn't there, and
-    used carelessly it will happily size up a fake or overestimated edge into
-    a ruinous bet.<!-- DESK:START --> It is a formalization of a question this repo's own
-    working philosophy already raises — it states plainly that
-    "volatility-based position sizing, cutting losers and letting winners run
-    are powerful drivers of results — worth building and validating alongside
-    an entry signal." Kelly is the textbook version of the first half of that
-    sentence.<!-- DESK:END --> Read this lesson as "how to size a real edge correctly," never
-    as "how to make a mediocre signal look better."
+    Kelly cannot create an edge. Feed it a fake or overestimated one and it will happily give you a ruinous bet.<!-- DESK:START --> The repo's working philosophy calls volatility-based sizing a powerful driver of results, worth building alongside an entry signal; Kelly is the textbook version.<!-- DESK:END --> Read this as how to size a real edge, not how to rescue a weak one.
   </p>
 
   <div class="tl-box intuition">
@@ -140,29 +128,11 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>Why "always bet everything" is wrong even with a real edge</h3>
     <p>
-      Suppose someone offers you a coin that lands heads 55% of the time, and
-      pays even money — bet $1, win $1 on heads, lose your $1 on tails. This
-      is a genuine edge: on average you make money every time you play. So
-      how much of your bankroll should you bet each round?
-    </p>
+    A coin lands heads 55% of the time and pays even money: bet $1, win $1 on heads, lose $1 on tails. On average you make money. How much of your bankroll should you bet each round?
+  </p>
     <p>
-      Betting everything, every time, feels aggressive but tempting — more
-      money at risk means more expected profit per round, right? It's also a
-      guaranteed way to go broke. Bet 100% of your bankroll and the very first
-      tails (which happens 45% of the time) wipes you out completely — you
-      have $0, and $0 stays $0 forever no matter how good the coin is. Betting
-      too little is safe but leaves growth on the table: bet 1% per round and
-      you'll basically never go broke, but you'll also barely benefit from a
-      genuinely strong edge. Somewhere between "bet nothing" and "bet
-      everything" there is a size that grows your bankroll <em>the fastest,
-      compounded over many rounds</em> — not the size that maximizes the
-      expected dollar profit of a single round. That size is the Kelly
-      fraction, and the reason it isn't "bet everything" is that a single
-      catastrophic loss doesn't just cost you money — it costs you a
-      percentage of everything you have left to compound with, and there is
-      no coming back from losing 100%. The math below makes this trade-off
-      exact instead of just intuitive.
-    </p>
+    Bet everything and the first tails, a 45% chance each round, leaves you with $0 for good. Bet 1% and you will almost never go broke, but you barely use the edge. Somewhere in between is the size that <em>compounds the fastest</em>. That is the Kelly fraction.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 02</span></div>
@@ -189,62 +159,16 @@
   </div>
 
   <p>
-    <strong>Setting up the objective — why maximize the log of wealth, not
-    wealth itself.</strong> Call your current bankroll \(W_0\). If you bet a
-    fraction \(f\) of it on a favorable coin and win, your new bankroll is
-    \(W_0(1+f)\); if you lose, it's \(W_0(1-f)\). Play this game \(n\) times
-    in a row, and because each round multiplies your bankroll by a factor
-    (rather than adding a fixed amount), your wealth after \(n\) rounds is a
-    <em>product</em> of all those per-round factors, not a sum:
+    <strong>Why growth, not average profit?</strong> Each round multiplies your bankroll: by \(1+f\) on a win, by \(1-f\) on a loss. After \(n\) rounds you hold a <em>product</em>, not a sum:
   </p>
   <div class="tl-math">\[ W_n = W_0 \prod_{i=1}^{n} (1 + f X_i) \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>Wₙ</code><span>bankroll after n rounds — a product, not a sum</span></div>
-    <div class="tl-eq-chip c2"><code>f</code><span>the fraction of current bankroll risked each round</span></div>
-    <div class="tl-eq-chip c3"><code>Xᵢ</code><span>round i's outcome: +1 on a win, −1 on a loss</span></div>
-  </div>
+  
   <p>
-    where each \(X_i\) is \(+1\) on a win and \(-1\) on a loss for that round.
-    Maximizing the plain <em>expected value</em> of \(W_n\) is exactly the
-    trap from the intuition box: since each winning round multiplies wealth
-    by \((1+f)\) and the expected value of a product of independent factors
-    grows fastest the larger \(f\) is (up to \(f=1\)), naively maximizing
-    \(E[W_n]\) pushes you toward betting everything, every round — and a
-    strategy that bets everything hits \(f=1\) and a single loss eventually,
-    with probability approaching 1 over enough rounds, which sends \(W_n\) to
-    zero. Expected value doesn't "see" that a single wipeout is
-    catastrophic and irreversible; it just averages over all paths, including
-    the astronomically lucky all-wins path that pulls the average up while
-    contributing nothing to what almost every actual realized path looks
-    like. This is the core reason Kelly's insight had to reach for a
-    different objective function entirely.
+    Aim for the highest <em>average</em> \(W_n\) and the maths tells you to bet everything. That average is held up by the one lucky path that never loses. Almost every real path hits a loss and goes to zero.
   </p>
+
   <p>
-    Because wealth compounds <em>multiplicatively</em>, the natural quantity
-    to maximize is not wealth itself but the <strong>growth rate</strong> — and
-    logarithms turn products into sums, which is exactly the tool for
-    analyzing a multiplicative process. Take the log of both sides of the
-    wealth equation:
-  </p>
-  <div class="tl-math">\[ \ln W_n = \ln W_0 + \sum_{i=1}^{n} \ln(1 + f X_i) \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>ln Wₙ</code><span>log of ending wealth — turns the product above into a sum</span></div>
-    <div class="tl-eq-chip c4"><code>Σ ln(1+fXᵢ)</code><span>sum of each round's log-growth contribution</span></div>
-  </div>
-  <p>
-    Dividing by \(n\), the average per-round log-growth is
-    \(\frac{1}{n}\sum \ln(1+fX_i)\), and by the law of large numbers this
-    converges, as \(n\) grows, to its expected value \(E[\ln(1+fX)]\). This
-    quantity is called the bet's <strong>expected log-growth rate</strong>,
-    and it is what Kelly (1956) proved is the right thing to maximize if your
-    goal is to grow a repeatedly-compounded bankroll as fast as possible in
-    the long run — not because "log" is an arbitrary preference, but because
-    it is the unique quantity whose expectation, maximized round by round,
-    also maximizes the bankroll's actual long-run compounded growth rate with
-    probability 1. (In economics language: log wealth is the utility function
-    under which maximizing expected utility is provably equivalent to
-    maximizing long-run geometric growth — this is a mathematical fact about
-    compounding, not a subjective preference for log-shaped utility.)
+    So maximise the <strong>expected log-growth rate</strong>, \(E[\ln(1+fX)]\), instead. Logs turn the product into a sum, and over many bets your actual growth settles on this number. Kelly showed in 1956 that the size which maximises it grows a bankroll fastest in the long run.
   </p>
   <div class="tl-symbols">
     <table>
@@ -258,68 +182,13 @@
       <tr><td>\(\mu, \sigma^2\)</td><td>Expected return (drift) and variance of a continuous return stream, in the trading form of Kelly.</td></tr>
     </table>
   </div>
-  <p>
-    <strong>Deriving the even-money formula.</strong> For the simple coin
-    (win probability \(p\), lose probability \(q=1-p\), even-money payoff),
-    the expected log-growth as a function of \(f\) is:
-  </p>
-  <div class="tl-math">\[ g(f) = p \ln(1+f) + q \ln(1-f) \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>g(f)</code><span>expected log-growth rate as a function of bet size f</span></div>
-    <div class="tl-eq-chip c2"><code>p ln(1+f)</code><span>win branch — probability p, bankroll multiplies by (1+f)</span></div>
-    <div class="tl-eq-chip c3"><code>q ln(1-f)</code><span>loss branch — probability q, bankroll multiplies by (1-f)</span></div>
-  </div>
-  <p>
-    This says: with probability \(p\) your bankroll multiplies by \((1+f)\)
-    and contributes \(\ln(1+f)\) to the expected log-growth; with probability
-    \(q\) it multiplies by \((1-f)\) and contributes \(\ln(1-f)\). To find the
-    \(f\) that maximizes \(g(f)\), take the derivative with respect to \(f\)
-    and set it to zero — the standard calculus move for finding a maximum of
-    a smooth, single-peaked function (and \(g(f)\) is single-peaked here,
-    concave on \((-1,1)\), so this really does find the maximum, not just a
-    flat spot):
-  </p>
-  <div class="tl-math">\[ g'(f) = \frac{p}{1+f} - \frac{q}{1-f} = 0 \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c4"><code>g'(f)=0</code><span>setting the derivative to zero to locate g(f)'s peak</span></div>
-  </div>
-  <p>
-    Cross-multiply to clear the denominators — \(p(1-f) = q(1+f)\) — then
-    expand and collect the \(f\) terms:
-  </p>
-  <div class="tl-math">\[ p - pf = q + qf \quad\Longrightarrow\quad p - q = pf + qf = f(p+q) \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c4"><code>clearing denominators</code><span>cross-multiplying, then collecting the f terms to isolate f</span></div>
-  </div>
-  <p>
-    Since \(p+q=1\) by definition (win and lose are the only two outcomes),
-    this collapses immediately to:
-  </p>
-  <div class="tl-math">\[ f^* = p - q = p - (1-p) = 2p - 1 \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>f*</code><span>Kelly-optimal fraction of bankroll to bet</span></div>
-    <div class="tl-eq-chip c2"><code>p</code><span>win probability</span></div>
-    <div class="tl-eq-chip c3"><code>q</code><span>loss probability, q = 1−p</span></div>
-    <div class="tl-eq-chip c4"><code>p−q</code><span>the edge over 50/50 — how far above breakeven you sit</span></div>
-  </div>
-  <p>
-    This is the classic even-money Kelly formula: bet a fraction equal to
-    your <strong>edge</strong> (\(p-q\), how far your win probability sits
-    above the 50/50 breakeven point). At \(p=0.5\) (no edge), \(f^*=0\) — bet
-    nothing, correctly. As \(p \to 1\), \(f^* \to 1\) — bet everything, also
-    correctly, because a certain win has no downside to protect against.
-  </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>The formula f* = 2p − 1 is just "bet your edge." If you win 55% of the time on a fair coin, your edge over a true 50/50 coin is 5 percentage points, doubled to 10% — bet 10% of your bankroll. No edge (p=0.5) means bet nothing; a sure thing (p→1) means go all in, because there's nothing left to protect.</p>
-  </div>
 
   <p>
-    <strong>The general-odds version.</strong> Real bets rarely pay even
-    money. If a win pays \(b\) units per unit staked (so \(b=1\) recovers the
-    coin-flip case) and a loss costs the full stake, the same derivative-and-set-to-zero
-    procedure on \(g(f) = p\ln(1+bf) + q\ln(1-f)\) yields:
+    <strong>Reading the even-money answer.</strong> The build-up above ends at \(f^* = 2p-1\), which is the same as \(p-q\): your <strong>edge</strong>, the gap between winning and losing. With no edge (\(p=0.5\)) you bet nothing. As \(p\) nears 1 you bet nearly everything, because there is almost nothing left to protect against.
+  </p>
+
+  <p>
+    <strong>Other odds.</strong> Most bets do not pay even money. If a win pays \(b\) for every 1 staked, the same steps give:
   </p>
   <div class="tl-math">\[ f^* = \frac{bp - q}{b} = p - \frac{q}{b} \]</div>
   <div class="tl-eq-break">
@@ -328,33 +197,12 @@
     <div class="tl-eq-chip c3"><code>bp−q</code><span>expected value per unit staked — the bet's true edge</span></div>
   </div>
   <p>
-    Read this as "edge over odds": the numerator \(bp-q\) is the bet's
-    expected value per unit staked (win \(b\) with probability \(p\), lose 1
-    with probability \(q\)) — if this is negative, there is no edge and
-    \(f^*\) is negative, meaning don't take the bet at all (or bet the other
-    side, if that's available). Dividing by \(b\) rescales the edge by how
-    big the payoff swings are, which is the bridge to the continuous form
-    below: a bet with a larger payoff-to-risk ratio needs a <em>smaller</em>
-    fraction of bankroll to extract the same growth, because each unit
-    staked already buys more upside.
+    The top line, \(bp-q\), is your average profit per 1 staked. If it is negative there is no edge, so do not take the bet. People remember the formula as "edge over odds".
   </p>
   <p>
-    <strong>The continuous-time / Sharpe-ratio form.</strong> Markets don't
-    offer discrete win/lose coin flips — they offer a continuous stream of
-    returns with some expected excess return (drift) \(\mu\) and some
-    variance \(\sigma^2\) per period. Applying the same log-growth-maximization
-    logic to a position sized at fraction \(f\) of capital in an asset with
-    return distribution \((\mu, \sigma^2)\), and using a second-order (Taylor)
-    approximation of the log around the mean — valid when per-period returns
-    are not too large, which is standard for a diversified continuous-return
-    setting — gives the continuous-time Kelly fraction:
+    <strong>The trading version.</strong> Markets pay a stream of returns, not wins and losses. Call the average excess return \(\mu\) and the variance \(\sigma^2\). For returns that are not too large in any one period, the same reasoning gives:
   </p>
   <div class="tl-math">\[ f^* = \frac{\mu}{\sigma^2} \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>f*</code><span>Kelly-optimal fraction of capital to allocate</span></div>
-    <div class="tl-eq-chip c2"><code>μ</code><span>expected excess return (drift) per period</span></div>
-    <div class="tl-eq-chip c3"><code>σ²</code><span>variance of the return stream per period</span></div>
-  </div>
 
   <div class="tl-formula-parts">
     <div class="tl-fp blue">
@@ -375,39 +223,15 @@
   </div>
 
   <p>
-    This is the form actually used in trading and portfolio theory: the
-    optimal leverage is <strong>expected excess return divided by
-    variance</strong>. It has a direct, important relationship to the Sharpe
-    ratio, \(S = \mu/\sigma\) (excess return divided by <em>standard
-    deviation</em>, not variance). Substitute \(\mu = S\sigma\):
+    The Sharpe ratio is \(S = \mu/\sigma\), return per unit of volatility. Put \(\mu = S\sigma\) into the formula:
   </p>
   <div class="tl-math">\[ f^* = \frac{S\sigma}{\sigma^2} = \frac{S}{\sigma} \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>S</code><span>Sharpe ratio, μ/σ — return per unit of volatility</span></div>
-    <div class="tl-eq-chip c2"><code>σ</code><span>standard deviation of returns (not variance) — the denominator here</span></div>
-    <div class="tl-eq-chip c3"><code>f*=S/σ</code><span>optimal leverage rises with Sharpe, falls with volatility</span></div>
-  </div>
+  
   <p>
-    In words: the Kelly-optimal leverage on a strategy is its Sharpe ratio
-    divided by its volatility. A higher Sharpe ratio justifies more leverage;
-    a higher-volatility instrument, at the same Sharpe ratio, justifies
-    <em>less</em> leverage, because variance sits in the denominator of the
-    fraction and enters it squared relative to \(\mu\)'s linear term — doubling
-    volatility while holding the edge \(\mu\) fixed cuts the optimal size by
-    a factor of four, not two. This is the same reason a vol-targeting
-    position-sizing rule (scale position size inversely with recent realized
-    volatility<!-- DESK:START -->, exactly the kind of thing this project's own working
-    philosophy calls out as worth
-    building<!-- DESK:END -->) is, in substance, a rolling approximation of Kelly sizing even
-    when nobody explicitly names it that.
+    A better Sharpe ratio earns more leverage; a more volatile market earns less. If the edge \(\mu\) stays the same and volatility doubles, the right size falls to a quarter, not a half. Volatility targeting, where you cut size as volatility rises<!-- DESK:START --> (something this project's own philosophy says is worth building)<!-- DESK:END -->, is a rough everyday version of Kelly.
   </p>
   <p>
-    <strong>Volatility drag: why the geometric mean is always below the
-    arithmetic mean.</strong> Take that same second-order approximation one
-    step further and it produces one of the most important, most
-    underappreciated facts in return compounding: for a return stream with
-    mean \(\mu\) and variance \(\sigma^2\), the long-run <em>compounded</em>
-    (geometric) growth rate is approximately:
+    <strong>Volatility drag.</strong> Lose 50%, then gain 50%, and you are down 25%, not level: $100 falls to $50, then rises to $75 (\(0.5 \times 1.5 = 0.75\)). Swings cost you, even when the average return is zero. For a stream of returns the cost is roughly half the variance:
   </p>
   <div class="tl-math">\[ g \approx \mu - \frac{\sigma^2}{2} \]</div>
   <div class="tl-eq-break">
@@ -416,157 +240,42 @@
     <div class="tl-eq-chip c4"><code>σ²/2</code><span>volatility drag — the compounding cost of variance</span></div>
   </div>
   <p>
-    The arithmetic mean \(\mu\) is what you'd compute by averaging returns
-    directly — it answers "what's the average return per period?" The
-    geometric mean \(g\) is what actually determines how your compounded
-    wealth grows over many periods — it answers "what constant per-period
-    return would have produced the same ending wealth?" These are different
-    numbers whenever there is any variance at all, and the gap between them —
-    the \(\sigma^2/2\) term — is called <strong>volatility drag</strong> (or
-    variance drag). It is a real, mechanical cost of variance on compounded
-    wealth, not a pessimistic adjustment or a modeling artifact: a return
-    stream that averages +10% per period but swings wildly compounds slower
-    than a steadier stream averaging the same +10%, because a −50% period
-    followed by a +50% period does not net to zero on a compounding base — it
-    nets to a 25% loss (\(0.5 \times 1.5 = 0.75\)). This single fact is why
-    "more leverage always means more expected profit" is true for arithmetic
-    expectation and false for what a levered account actually experiences
-    over time.
+    \(\mu\) is the average return you would calculate. \(g\) is what your account actually grows at. The wilder the ride, the bigger the gap.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Lose 50% then gain 50% and you might think you're back to even — but you're not: you're down 25%, because the 50% gain is calculated on a smaller pile of money than the 50% loss was. Volatility drag is just the name for that tax bumpiness charges you on compounding — the wilder the ride, the more of your average return gets eaten up just from the arithmetic of ups and downs not canceling out symmetrically.</p>
-  </div>
 
   <p>
-    Volatility drag is also the mechanism behind full Kelly's most
-    counterintuitive property: <strong>overbetting past \(f^*\) doesn't just
-    reduce growth, it can make growth negative even on a genuinely
-    positive-expectancy bet.</strong> Position size scales \(\mu\) linearly
-    (bet twice as big, your drift roughly doubles) but scales \(\sigma^2\)
-    quadratically (bet twice as big, your variance roughly quadruples,
-    because variance scales with the square of position size). So the
-    growth-rate function \(g(f) \approx f\mu - \frac{f^2\sigma^2}{2}\) is an
-    inverted parabola in \(f\) — it rises from zero, peaks exactly at
-    \(f^*=\mu/\sigma^2\) (the same formula derived above, from setting this
-    quadratic's derivative to zero), and then <em>falls back down</em>,
-    crossing zero again at \(f = 2f^*\) and going negative for any \(f\)
-    beyond that. At exactly double the Kelly-optimal size, the drag term
-    exactly cancels the drift term — the growth rate that reaches zero even
-    though the underlying bet's edge never changed. Bet larger still and the
-    compounded account shrinks toward zero over time despite every individual
-    bet still having positive expected value. This is the mathematically
-    precise version of "more size is not always better," and it is why the
-    curve's shape — not just its peak — matters for the next topic.
+    <strong>Why too big a bet shrinks you.</strong> Double your size and the edge doubles, but the variance quadruples. So growth, \(g(f) \approx f\mu - \frac{f^2\sigma^2}{2}\), is a hill. It climbs to a peak at \(f^*=\mu/\sigma^2\), falls back to zero at \(2f^*\), and goes negative after that.
   </p>
-  <div class="tl-solid red">
-    <strong>Overbetting isn't just riskier, it's provably worse.</strong>
-    Growth rises with bet size only up to \(f^*\). Bet \(2f^*\) — twice
-    the growth-optimal size — and in the quadratic approximation the drag term cancels the drift
-    term, so the long-run growth rate falls to zero (for the 55% coin the exact figure is already slightly negative). Bet any larger
-    and compounded wealth shrinks toward zero over time, even though every
-    single bet in isolation still has positive expected value. The edge never
-    changed; only the size did.
-  </div>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Doubling your bet size doubles your expected winnings, but it quadruples how wildly your results swing — because variance grows with the square of bet size, not just in step with it. Push size far enough and the wild swings start eating your compounded returns faster than the bigger bet earns them, so the account actually shrinks over time, even though each individual coin flip is still, in isolation, a good bet.</p>
-  </div>
 
   <p>
-    <strong>Fractional Kelly.</strong> Because \(g(f)\) is a smooth peaked
-    curve (a parabola in the approximation above, and single-peaked exactly
-    in the discrete derivation too), it is <em>flat near its own peak</em> —
-    a basic property of any smooth maximum, where the first derivative is
-    zero right at \(f^*\). That means betting slightly less than \(f^*\)
-    costs you very little growth rate, because you're moving along a nearly
-    horizontal part of the curve. But your bet-to-bet volatility, and with it
-    your realized drawdowns, keep shrinking at least linearly as you scale
-    \(f\) down (variance falls with \(f^2\)) — no flat spot, just steady reduction. That asymmetry — growth
-    given up is small and second-order near the peak, risk given up is large
-    and first-order everywhere — is the entire argument for
-    <strong>fractional Kelly</strong>: deliberately betting some fraction
-    \(c \in (0,1)\) of the full Kelly size, most commonly \(c=0.5\)
-    ("half-Kelly"). It is the standard practical response across the
-    literature (Thorp's writing on this is the canonical source) precisely
-    because full Kelly is growth-optimal only under the assumption that you
-    know \(p\), \(b\), \(\mu\), and \(\sigma^2\) exactly — and in any real
-    application those are estimated, not given, which means full Kelly is
-    also the size most exposed to estimation error. Sizing down trades a
-    little bit of theoretical best-case growth for a large amount of
-    protection against both realized variance and the near-certainty that
-    your edge estimate is at least somewhat wrong.
+    <strong>Fractional Kelly.</strong> The top of the hill is nearly flat, so betting a little less than \(f^*\) costs little growth. Your swings keep shrinking all the way down. That trade is why people bet a fraction \(c\) of full Kelly, most often half. There is a second reason: \(p\), \(\mu\) and \(\sigma^2\) are estimates. If you have overestimated your edge, full Kelly is already too big.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Right at the very best bet size, the growth curve is nearly flat — like standing at the top of a gently rounded hill instead of a sharp peak. So stepping back a little (betting half of "optimal") barely costs you any height, but it moves you well away from the steep drop-off on the other side. That's the whole case for half-Kelly: give up a little of the best-case upside in exchange for a lot less exposure to being wrong about your own edge.</p>
-  </div>
 
   <div class="tl-box example">
     <div class="tl-icon-badge purple">🧮</div>
     <div class="tl-box-label">Worked example</div>
     <h3>A 55%-edge coin flip: full Kelly, half-Kelly, and what half-Kelly buys you</h3>
     <p>
-      Take the coin from the intuition box: win probability \(p=0.55\), even
-      money (\(b=1\)). Using the derived formula:
-    </p>
+    Take the 55% coin at even money (\(b=1\)):
+  </p>
     <div class="tl-math">\[ f^* = 2p - 1 = 2(0.55) - 1 = 0.10 \]</div>
-    <div class="tl-eq-break">
-      <div class="tl-eq-chip c1"><code>p=0.55</code><span>55% win probability, even-money payoff</span></div>
-      <div class="tl-eq-chip c2"><code>f*=10%</code><span>full-Kelly stake as a fraction of bankroll</span></div>
-    </div>
+    
     <p>
-      Full Kelly says bet <strong>10% of your current bankroll</strong> on
-      each flip. Note "current bankroll," not "starting bankroll" — Kelly
-      sizing is inherently a percentage-of-equity rule, resized after every
-      win and loss, which is itself the reason it can never fully bankrupt
-      you (you can never bet more than 100% of what's currently there, and
-      \(f^*<1\) whenever there's a real chance of losing) but also why a long
-      losing streak still shrinks your stake precipitously in dollar terms,
-      even though it never literally reaches zero.
-    </p>
+    Full Kelly is <strong>10% of your current bankroll</strong> on each flip, resized after every win and loss. That resizing is why it never quite reaches zero, though a long losing streak still shrinks you badly.
+  </p>
     <p>
-      <strong>Half-Kelly</strong> is simply \(c=0.5\) applied to \(f^*\):
-    </p>
+    <strong>Half-Kelly</strong> is \(c=0.5\) of that:
+  </p>
     <div class="tl-math">\[ f_{half} = 0.5 \times 0.10 = 0.05 \]</div>
-    <div class="tl-eq-break">
-      <div class="tl-eq-chip c3"><code>c=0.5</code><span>the fraction of full Kelly being taken</span></div>
-      <div class="tl-eq-chip c4"><code>5%</code><span>half-Kelly stake as a fraction of bankroll</span></div>
-    </div>
+    
     <p>
-      Bet 5% instead of 10%. What does that trade away, and what does it buy?
-      Using the quadratic approximation from above, \(g(f) \approx f\mu -
-      f^2\sigma^2/2\), and noting that at the true optimum \(g(f^*) =
-      \mu^2/(2\sigma^2)\), a standard result for this family of problems is
-      that betting a fraction \(c\) of full Kelly captures a fraction
-      \(2c - c^2\) of the maximum achievable growth rate. At \(c=0.5\):
-    </p>
+    What does that give up? In the approximation above, a fraction \(c\) of full Kelly keeps \(2c - c^2\) of the maximum growth:
+  </p>
     <div class="tl-math">\[ 2(0.5) - (0.5)^2 = 1 - 0.25 = 0.75 \]</div>
-    <div class="tl-eq-break">
-      <div class="tl-eq-chip c2"><code>2c−c²</code><span>fraction of full-Kelly growth rate captured at scale c</span></div>
-      <div class="tl-eq-chip c4"><code>75%</code><span>growth retained at half-Kelly (c=0.5)</span></div>
-    </div>
+    
     <p>
-      Half-Kelly captures roughly <strong>75% of full Kelly's growth
-      rate</strong> — giving up about a quarter of the theoretical best-case
-      compounding — while cutting bet size, and therefore per-bet volatility,
-      in half (per-bet variance falls to a quarter). Because typical drawdown depth for a Kelly-family betting
-      scheme scales with bet size in a way that's considerably worse than
-      linear (it's driven by the variance of cumulative log-wealth, which
-      scales with \(f^2\)), halving the bet size does not just halve typical
-      drawdown — it is well known in the Kelly literature (Thorp's applied
-      writing on this, and the "Kelly and drawdown" folklore that grew out of
-      it) that it roughly halves it <em>or more</em>, a very favorable
-      trade: give up about a quarter of the best-case growth rate, get back
-      roughly half (or better) of the typical peak-to-trough drawdown pain.
-      That asymmetry — a modest, disciplined haircut to growth in exchange
-      for a large cut to variance and drawdown — is exactly why half-Kelly
-      (or even quarter-Kelly) is the practitioner default rather than a
-      compromise nobody actually uses.
-    </p>
+    So half-Kelly keeps about <strong>75% of the growth</strong>. In return your swings halve, and the typical peak-to-trough drawdown falls by roughly half or more. That is why half-Kelly, or less, is the usual choice.
+  </p>
   </div>
 
   <div class="tl-box example">
@@ -574,11 +283,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>Recompute f*, half-Kelly, and growth retained — live</h3>
     <p>
-      Starts on the worked example's exact numbers, \(p=55\%\), \(b=1\) (even
-      money). Edit any field and the full-Kelly fraction \(f^*\), the
-      scaled-down stake at fraction \(c\) of full Kelly, and the share of
-      full-Kelly growth that stake captures all recalculate instantly.
-    </p>
+    Starts on the worked example. Change any field and the rest updates.
+  </p>
     <div class="tl-predict" data-answer="20" data-tol="2" data-unit="%">
       <div class="tl-predict-q"><strong>Predict first.</strong> At \(p = 55\%\) full Kelly is 10%. If the coin landed heads 60% of the time instead, still at even money, what would full Kelly be? Lock in a guess, then type 60 into the first field below to check it.</div>
       <div class="tl-predict-reveal"><p><strong>20%.</strong> \(f^* = 2(0.60) - 1 = 0.20\). The edge over 50/50 doubled, from 5 points to 10, so the bet doubled with it. Kelly is linear in the edge: a small error in your win rate becomes the same-sized error in your bet. Now try 52.5% and see why an overestimated edge is so dangerous.</p></div>
@@ -657,17 +363,12 @@
     <div class="tl-readout">
       Full Kelly f* = 2p−1 = <b id="kelly-fstar-val">10%</b> of bankroll · Half-Kelly = <b id="kelly-half-val">5%</b>
     </div>
-    <div class="tl-hint">Drag the slider to change the win probability. In the quadratic approximation the curve's shape never changes — it always peaks at f* and crosses zero at 2f* (the exact even-money curve agrees closely for small edges, but drops to −∞ as f approaches 100%) — only what f* is worth as a percentage of bankroll (above) changes with the edge.</div>
+    <div class="tl-hint">
+    Drag the slider to change the win probability. The peak stays at f* and zero growth at 2f*; only the value of f* changes. (This is the approximation. The exact even-money curve agrees closely for small edges, but falls to −∞ as f approaches 100%.)
+  </div>
     <div class="tl-chart-caption">
-      Growth rate rises with bet size only up to <strong>f*</strong> — betting
-      more than that doesn't just add risk, it actively makes the long-run
-      growth rate <em>worse</em>, hitting zero at exactly <strong>2f*</strong>
-      and going negative beyond it, even though every individual bet still has
-      positive expected value. <strong>Half-Kelly</strong> sits on the
-      flatter part of the rising curve: it gives up only a little growth (the
-      curve is nearly flat near the peak) in exchange for a much smaller bet
-      size, and therefore much shallower drawdowns.
-    </div>
+    Growth rises only as far as <strong>f*</strong>. Past it, a bigger bet means slower growth: zero at <strong>2f*</strong>, then negative. <strong>Half-Kelly</strong> sits near the flat top, so it gives up little.
+  </div>
   </div>
   <script>
   (function(){
@@ -754,39 +455,24 @@
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>It actually happened: LTCM, 1998</h2>
   <p>
-    The derivation above shows that past \(2f^*\) a real edge compounds toward zero. The best-known case of a
-    sophisticated firm finding that out is Long-Term Capital Management. Its partners understood this mathematics
-    as well as anyone alive.
+    The best-known case of a sophisticated firm betting past \(2f^*\) is Long-Term Capital Management. Its partners understood this maths as well as anyone alive.
   </p>
 
   <div class="tl-story" id="story-1">
     <div class="tl-story-label">It actually happened</div>
     <h3>Small edges, measured in calm years, levered until they broke</h3>
     <p>
-      LTCM was founded in 1994 by John Meriwether. Its partners included Myron Scholes and Robert Merton, who
-      shared the 1997 Nobel prize in economics. Its core trades were <strong>convergence</strong> bets: buy a slightly
-      cheap bond, sell a near-identical slightly rich one, and wait for the small price gap between them to close.
-      Each gap was tiny, so each trade earned very little unlevered. It also looked very stable, because in the
-      calm years those spreads barely moved. The fund made roughly 40% a year after fees in 1995 and 1996.
-    </p>
+    LTCM was founded in 1994 by John Meriwether, with Myron Scholes and Robert Merton, who shared the 1997 Nobel prize in economics, among its partners. Its main trades were <strong>convergence</strong> bets: buy a slightly cheap bond, sell a near-identical dearer one, and wait for the gap to close. Each trade earned very little but looked very steady. The fund made roughly 40% a year after fees in 1995 and 1996.
+  </p>
     <p>
-      A tiny edge with tiny measured variance is exactly the case where \(f^*=\mu/\sigma^2\) recommends enormous
-      leverage. In early 1998 LTCM held well over $100 billion of balance-sheet assets on under $5 billion of
-      capital, roughly 25 to 1, with far larger derivative exposures on top. It had handed capital back to outside
-      investors at the end of 1997, which put more leverage on the same positions.
-    </p>
+    A tiny edge with a tiny measured variance is exactly where \(f^*=\mu/\sigma^2\) recommends enormous leverage. In early 1998 LTCM held well over $100 billion of assets on under $5 billion of capital, roughly 25 to 1, with far larger derivative positions on top.
+  </p>
     <p>
-      On 17 August 1998 Russia devalued the rouble and defaulted on its domestic debt. Investors everywhere ran to
-      the safest, most liquid assets. Spreads that LTCM was betting would narrow widened instead, across markets and
-      countries that had looked unrelated, all at the same time. Its lenders and counterparties demanded more
-      collateral. Much of the market knew roughly what LTCM held, so selling into it was expensive.
-    </p>
+    On 17 August 1998 Russia devalued the rouble and defaulted on its domestic debt. Investors rushed to the safest assets, and gaps LTCM expected to narrow widened instead, in many markets at once. Its lenders demanded more collateral. Much of the market knew roughly what it held, so selling was expensive.
+  </p>
     <p style="margin-bottom:0">
-      By late September the fund had lost about $4.6 billion, most of its capital. On 23 September 1998 the New York
-      Fed brought together fourteen banks and brokers, who put in about $3.6 billion to take over the portfolio and
-      wind it down in an orderly way, rather than see it dumped on the market. Many of the convergence trades did
-      eventually converge, but after the fund could no longer hold them.
-    </p>
+    By late September the fund had lost about $4.6 billion, most of its capital. On 23 September the New York Fed brought together fourteen banks and brokers, who put in about $3.6 billion to take over the portfolio and wind it down. Many of the trades did converge in the end, but too late for the fund.
+  </p>
   </div>
 
   <div class="tl-box example">
@@ -794,21 +480,16 @@
     <div class="tl-box-label">Worked example (illustrative numbers, not LTCM's books)</div>
     <h3>Same edge, two variance estimates, one leverage choice</h3>
     <p>
-      Take a convergence trade with an unlevered drift of \(\mu = 1\%\) a year. Measured over calm years, its
-      volatility is \(\sigma = 1\%\). The continuous Kelly formula says:
-    </p>
+    A convergence trade earns \(\mu = 1\%\) a year without leverage. In calm years its volatility is \(\sigma = 1\%\). Kelly says:
+  </p>
     <div class="tl-math">\[ f^* = \frac{\mu}{\sigma^2} = \frac{0.01}{0.0001} = 100\times \]</div>
     <p>
-      On that estimate, 25&times; leverage looks conservative: about a quarter-Kelly. Its expected growth is
-      \(g(25) \approx 25(0.01) - 25^2(0.01)^2/2 = 0.25 - 0.031 = 21.9\%\) a year. Now suppose the true volatility,
-      including the crisis states the calm sample left out, is \(\sigma = 3\%\). Then \(f^* = 0.01/0.0009 \approx
-      11\times\), so \(2f^* \approx 22\times\), and the same 25&times; is past the zero-growth point:
-    </p>
+    On that estimate 25&times; leverage looks cautious, about a quarter-Kelly, and should grow at \(25(0.01) - 25^2(0.01)^2/2 = 0.25 - 0.031 = 21.9\%\) a year. Now suppose the true volatility, crises included, is \(\sigma = 3\%\). Then \(f^* = 0.01/0.0009 \approx 11\times\) and \(2f^* \approx 22\times\). The same 25&times; is past the zero-growth point:
+  </p>
     <div class="tl-math">\[ g(25) \approx 25(0.01) - \frac{25^2 (0.03)^2}{2} = 0.25 - 0.281 = -3.1\% \]</div>
     <p style="margin-bottom:0">
-      The edge did not change. Only the variance estimate did, and tripling \(\sigma\) cut \(f^*\) by a factor of
-      nine. That is the red callout in Section 02 happening to a real book, before counting the margin calls.
-    </p>
+    The edge did not change. Only the volatility estimate did: tripling \(\sigma\) cut \(f^*\) by a factor of nine.
+  </p>
   </div>
 
   <div class="tl-chain">
@@ -824,22 +505,14 @@
     <div class="tl-chain-arrow">→</div>
     <div class="tl-chain-link end"><b>Outcome</b>About $4.6bn lost; the NY Fed brokers a $3.6bn bank takeover</div>
   </div>
-  <p>
-    The starred link is this lesson's formula, fed a variance estimate from the calm part of the sample. Every
-    later link is the true variance arriving.
-  </p>
 
   <div class="tl-box pitfall">
     <div class="tl-icon-badge red">⚠️</div>
     <div class="tl-box-label">Where the textbook version breaks</div>
     <h3>Known odds, independent bets, and the right to keep playing</h3>
     <p style="margin-bottom:0">
-      Kelly's derivation assumes you know \(\mu\) and \(\sigma^2\), that the bets are independent repetitions, and
-      that you can keep betting after a loss: Kelly never bets the whole bankroll, so in theory it never hits zero.
-      LTCM broke all three. Its variance came from a calm sample. Its positions turned out to be one correlated bet
-      in a crisis, the book-level double-counting from the pitfalls above. And margin calls meant a large drawdown
-      forced it out before the "long run" ever arrived. In practice, ruin is a level above zero, set by your lenders.
-    </p>
+    Kelly assumes you know \(\mu\) and \(\sigma^2\), that bets are independent, and that you can always keep playing. LTCM broke all three. Its variance came from calm years, its many positions became one bet in the crisis, and margin calls forced it out before the "long run" arrived. In practice ruin is a level above zero, set by your lenders.
+  </p>
   </div>
 
   <!-- DESK:START -->
@@ -856,53 +529,24 @@
 <!-- DESK:START --><div class="tl-desktool">🛠 On the desk: <a href="../../position-sizer.html">Position sizer</a> sizes each trade to risk a fixed % of equity off the vol forecast; that fixed % is the \(c \times f^*\) this lesson says should sit well under full Kelly.</div><!-- DESK:END -->
 <!-- DESK:START -->
   <p>
-    For a sense of how wide the error bars on an edge are here: the desk's carry-basket test
-    (<code>fx-factor-book-v2</code>, underpowered) reports that 5.7 years out of sample on 7 USD crosses gives a
-    Sharpe ratio standard error of 0.41. An edge known only to within a few tenths of a Sharpe point is exactly the
-    input that makes full Kelly dangerous.
+    How uncertain is an edge? The desk's carry-basket test (<code>fx-factor-book-v2</code>, underpowered) had 5.7 years out of sample on 7 USD crosses, and its Sharpe ratio still carries a standard error of 0.41. That is far too vague to feed into full Kelly.
   </p>
 <!-- DESK:END -->
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>LTCM found lots of tiny, very safe-looking bets, like picking up coins that hardly ever rolled away. Because they looked so safe, the fund borrowed enormous amounts to pick up more of them. Then one day all the coins rolled the same way at once. The bets weren't bad, but the borrowed money had to be paid back right then, so the fund lost almost everything before the coins rolled back.</p>
+    <p>
+    LTCM found lots of tiny, very safe-looking bets, like picking up coins that hardly ever rolled away. It borrowed enormous amounts to pick up more. Then one day all the coins rolled the same way at once, the borrowed money had to be paid back, and the fund lost almost everything before the coins rolled back.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-    Kelly's original 1956 paper wasn't about gambling or investing at all —
-    John Kelly, working at Bell Labs, was solving a problem in information
-    theory: how fast could a gambler with a private information channel (a
-    "noisy" edge over the true odds) grow their bankroll, framed in terms of
-    the channel's bit rate. Ed Thorp is the figure who carried it from theory
-    into practice twice over: first into blackjack (using card-counting to
-    estimate a real, computable edge and applying fractional-Kelly-style
-    sizing to it — the subject of <em>Beat the Dealer</em>), and later into
-    quantitative investing at Princeton/Newport Partners, where he argued
-    explicitly for fractional Kelly as a practical risk control, not just a
-    theoretical nicety.
+    John Kelly was not writing about investing. At Bell Labs in 1956 he was working out how fast a gambler with private information could grow a bankroll. Ed Thorp took it into practice, first in blackjack (<em>Beat the Dealer</em>), then in investing, where he argued for betting only a fraction of Kelly.
   </p>
   <p>
-    In institutional trading and portfolio management today, full Kelly is
-    almost never used directly — it is treated as a theoretical
-    <em>ceiling</em>, not a target. Position sizes at most systematic desks
-    are set well below the Kelly-implied level, both because \(\mu\) and
-    \(\sigma^2\) are estimated with real uncertainty (an overestimated
-    \(\mu\) or underestimated \(\sigma^2\) makes the Kelly formula recommend
-    a size that is too large for the true, unobservable edge) and because
-    institutions face constraints Kelly's math doesn't model at all —
-    mark-to-market drawdown limits, investor redemption risk, margin calls,
-    correlation across positions that a single-bet Kelly derivation ignores
-    entirely. The Sharpe-ratio form \(f^*=\mu/\sigma^2\) is genuinely useful
-    even outside strict Kelly betting, though, because it's the cleanest
-    available answer to "how much leverage does this strategy's own risk-adjusted
-    return justify" — and vol targeting (scaling a position inversely with a
-    rolling estimate of realized volatility, so that dollar risk stays roughly
-    constant as market volatility rises and falls) is the practical, robust
-    cousin of full Kelly sizing that most systematic desks actually run,
-    trading some of Kelly's precision for much greater robustness to
-    estimation error and regime change.
+    Professionals treat full Kelly as a <em>ceiling</em>, not a target. Their estimates of \(\mu\) and \(\sigma^2\) are uncertain, and the formula ignores drawdown limits, investors pulling money out, margin calls and positions that move together. Most systematic desks use volatility targeting instead: hold less when volatility rises, so the money at risk stays about constant. It is less exact than Kelly but copes far better with bad estimates.
   </p>
 
   <div class="tl-box pitfall">
@@ -910,56 +554,17 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where Kelly sizing quietly goes wrong</h3>
     <p>
-      <strong>Plugging in a backtested win rate or Sharpe ratio as if it were
-      the true, known \(p\) or \(\mu\).</strong> The Kelly formula assumes you
-      know your edge exactly. A backtested edge is an <em>estimate</em>, with
-      its own sampling error, and<!-- DESK:START --> — as this project's own OOS discipline
-      exists specifically to catch —<!-- DESK:END --> a backtested in-sample number is
-      systematically optimistic relative to what a strategy will actually
-      realize going forward. Kelly amplifies whatever number you feed it into
-      a bet size; feeding it an inflated edge produces an inflated,
-      overconfident bet size, and the resulting overbetting is exactly the
-      regime, derived above, where growth can turn negative even though the
-      true underlying edge (smaller than the backtest suggested, but still
-      real) is positive.
-    </p>
+    <strong>Using a backtested win rate as if it were the truth.</strong> A backtest is an estimate, and usually a flattering one.<!-- DESK:START --> The project's out-of-sample checks exist to catch exactly this.<!-- DESK:END --> Kelly turns an inflated edge into an inflated bet, which can push you past the point where growth turns negative.
+  </p>
     <p>
-      <strong>Treating \(f^*\) as a single number for a book, not a single
-      bet.</strong> The classic Kelly derivation is for one repeated,
-      independent bet. Real portfolios hold multiple positions
-      simultaneously, often correlated. Sizing each one to its own
-      standalone Kelly fraction, then holding all of them at once, ignores
-      the shared variance between them and can push the combined book's
-      effective risk well past what any single-position Kelly calculation
-      intended — the same "correlated evidence gets double-counted" failure
-      mode this series flags for naive multi-signal confluence scoring shows
-      up here as correlated risk getting double-counted.
-    </p>
+    <strong>Giving every position its own full Kelly size.</strong> The formula is for one independent bet. Positions that move together share risk, so adding up separate Kelly sizes makes the whole book far too big.
+  </p>
     <p>
-      <strong>Forgetting that "optimal growth rate" is not the same objective
-      as "acceptable drawdown."</strong> Full Kelly is growth-optimal by
-      construction, but growth-optimal paths still routinely include
-      drawdowns of 50% or worse purely from the ordinary variance of a
-      winning strategy — this is not a bug, it is what the geometric-growth-maximizing
-      path actually looks like along the way. An investor, a fund with
-      redemption risk, or a trader who will simply stop following the system
-      after a large loss is optimizing for something Kelly's objective
-      function doesn't include at all. Fractional Kelly narrows this gap; it
-      doesn't eliminate the tension between "fastest compounding" and
-      "survivable to a human."
-    </p>
+    <strong>Forgetting about drawdown.</strong> The fastest-growing path still routinely includes drawdowns of 50% or worse. If you, or your investors, would stop after a loss like that, full Kelly is not your best size.
+  </p>
     <p>
-      <strong>Using variance/volatility inputs that don't reflect the fat
-      tails real return distributions have.</strong> Both the derivation of
-      \(f^*=\mu/\sigma^2\) and the volatility-drag approximation
-      \(g\approx\mu-\sigma^2/2\) rest on a Gaussian-like second-order
-      approximation. Real FX and macro returns have fatter tails and
-      occasional regime shocks that a plain historical \(\sigma\) understates
-      — a reason to size meaningfully below whatever the formula outputs,
-      not just to trust the point estimate, and a direct link forward to
-      <a href="extreme-value-theory.html">Extreme Value Theory</a>, which is specifically about
-      quantifying that tail risk the Gaussian approximation here misses.
-    </p>
+    <strong>Trusting a normal-curve volatility.</strong> The formulas assume well-behaved returns. Real FX and macro returns have more extreme days than that, so size well below the output. See <a href="extreme-value-theory.html">Extreme Value Theory</a>.
+  </p>
   </div>
 
   <div class="tl-drill" data-date="1998-08-21">
@@ -978,24 +583,48 @@
   <div class="tl-section-mark"><span>Section 05</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Maximize expected log growth, not raw expected value.</strong> Wealth compounds multiplicatively, so betting everything (which maximizes plain expected value) eventually meets a loss and wipes you out with probability 1 — log-growth is the objective whose maximization actually tracks long-run compounded wealth.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>\(f^*=2p-1\) (even money) and \(f^*=\mu/\sigma^2\) (continuous) are both "edge over variance."</strong> Bet a fraction proportional to how far your true edge sits above breakeven, scaled down by how much variance that edge has to survive.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Volatility drag, \(g\approx\mu-\sigma^2/2\), is a real, mechanical cost.</strong> The geometric (compounded) growth rate always sits below the arithmetic mean whenever there's variance — a bumpy return stream compounds slower than a steady one with the same average return.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Growth goes negative past \(2f^*\), even with positive edge.</strong> Drift scales linearly with bet size but variance drag scales quadratically — overbet enough and a genuinely profitable bet compounds your account toward zero.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Half-Kelly captures ~75% of full Kelly's growth at much lower drawdown.</strong> Because \(g(f)\) is flat near its peak, sizing down costs little growth but cuts variance (and typical drawdown) by roughly half or more — the standard practitioner default.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Kelly needs an honestly out-of-sample edge, not a backtested one.</strong> Plugging an in-sample win rate or Sharpe ratio into the formula produces a confidently oversized bet — the formula does exactly what it's told, and an inflated \(p\) or \(\mu\) is exactly the overbetting regime where growth turns negative.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Correlated book-level positions shouldn't each get standalone Kelly sizing.</strong> Sizing every position to its own independent \(f^*\) and holding them all at once ignores shared variance across the book — the combined portfolio ends up overbet relative to what any single position's Kelly calculation intended.</span></div>
-    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>Kelly fed a calm-sample variance is a recipe for ruin.</strong> LTCM's ~25-to-1 leverage on small edges looked conservative until the 1998 crisis showed the real σ. Because \(f^*\) scales with \(1/\sigma^2\), tripling σ cuts it ninefold. Margin calls make ruin a level above zero.<!-- DESK:START --> Kelly sizing is untested on this desk.<!-- DESK:END --></span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Maximise long-run growth, not average profit.</strong> Wealth multiplies, so betting everything ends at zero sooner or later.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>The sizes: \(f^*=2p-1\) for an even-money bet, \(f^*=\mu/\sigma^2\) for a stream of returns.</strong></span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Volatility drag is a real cost.</strong> Your account grows at about \(\mu-\sigma^2/2\), not at the average return \(\mu\).</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Past \(2f^*\) you shrink, even with an edge.</strong> The edge grows in step with your size; the drag grows with its square.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Half-Kelly keeps about 75% of the growth</strong> with roughly half the drawdown, or less.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Feed it an out-of-sample edge, not a backtested one.</strong> An inflated edge gives an oversized bet.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Size the whole book, not each position alone.</strong> Positions that move together share risk.</span>
+  </div>
+    <div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>Calm-year volatility is a recipe for ruin.</strong> Triple σ and the right size falls ninefold. LTCM's 25 to 1 looked cautious until 1998.<!-- DESK:START --> Kelly sizing is untested on this desk.<!-- DESK:END --></span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 06</span></div>
   <h2 id="where-it-breaks">Where it breaks</h2>
   <div class="tl-breaks">
-    <p>Kelly is optimal only when its inputs are true. In practice they never are. Knowing a result is the first step. Knowing where it fails is what mastery looks like.</p>
+    <p>
+    Kelly is the best size only when its inputs are true. In practice they never quite are.
+  </p>
     <ul class="tl-breaks-list">
-      <li><span class="tl-breaks-assume">Assumes: You know your edge and your odds exactly.</span><span class="tl-breaks-real">In practice: Edges are estimated with noise, and overbetting costs far more than underbetting: bet on an edge you overestimated by 50% and you give up a quarter of your growth rate; overestimate it by 100% (betting twice Kelly) and expected log growth falls to zero.</span><span class="tl-breaks-so">So: Bet a fraction of Kelly (a half or a quarter), sized to how unsure you are about the edge.</span></li>
-      <li><span class="tl-breaks-assume">Assumes: Drawdowns along the way are acceptable.</span><span class="tl-breaks-real">In practice: Even with the edge known exactly, full Kelly gives about a 50% chance of falling to half your starting bankroll at some point, and about a 20% chance of falling to a fifth (in the continuous approximation).</span><span class="tl-breaks-so">So: Decide the drawdown you can live with first, then pick the fraction that fits it.</span></li>
-      <li><span class="tl-breaks-assume">Assumes: Bets are independent and outcomes are as modelled.</span><span class="tl-breaks-real">In practice: Correlated positions and fat tails make the real distribution worse than the one Kelly was computed on: several "independent" bets can fail on the same day.</span><span class="tl-breaks-so">So: Size on the combined portfolio, not bet by bet, and stress-test the result.</span></li>
+      <li>
+    <span class="tl-breaks-assume">Assumes: You know your edge exactly.</span><span class="tl-breaks-real">In practice: It is an estimate. Overestimate it by 50% and you give up a quarter of your growth; overestimate it by 100% (twice Kelly) and growth falls to zero.</span><span class="tl-breaks-so">So: Bet a half or a quarter of Kelly, less the less sure you are.</span>
+  </li>
+      <li>
+    <span class="tl-breaks-assume">Assumes: Drawdowns along the way are acceptable.</span><span class="tl-breaks-real">In practice: Even with a known edge, full Kelly has about a 50% chance of halving your bankroll at some point, and about a 20% chance of cutting it to a fifth (in the continuous approximation).</span><span class="tl-breaks-so">So: Decide the drawdown you can live with first, then pick the fraction that fits.</span>
+  </li>
+      <li>
+    <span class="tl-breaks-assume">Assumes: Bets are independent.</span><span class="tl-breaks-real">In practice: Several "independent" bets can fail on the same day, and extreme days are more common than the model says.</span><span class="tl-breaks-so">So: Size on the combined portfolio, then stress-test it.</span>
+  </li>
     </ul>
     <p class="tl-breaks-src">Sources: MacLean, Thorp &amp; Ziemba (2010), "Long-term capital growth: the good and bad properties of the Kelly and fractional Kelly capital growth criteria", <em>Quantitative Finance</em>.</p>
   </div>
@@ -1004,99 +633,58 @@
   <details class="tl-quiz">
     <summary>Q1. Why does betting exactly full Kelly, repeatedly, still produce large, painful drawdowns even though it's growth-optimal?</summary>
     <div class="tl-answer">
-      Growth-optimal means fastest expected <em>compounded</em> growth over
-      the long run — it says nothing about the smoothness of the path getting
-      there. Kelly sizing still risks a real fraction of bankroll on every
-      bet, so ordinary variance in outcomes (a losing streak, which will
-      happen with a real, computable probability even under a genuine edge)
-      still produces large percentage drawdowns. Full Kelly is simply the
-      bet size at which the growth rate is maximal — it is not a claim that the ride there is gentle, and in fact
-      it's typically one of the roughest growth-optimal sizes you could
-      choose, since any smaller size gives up little expected growth (the
-      curve is flat near the peak) while noticeably reducing variance.
-    </div>
+    "Growth-optimal" means the fastest growth in the end. It says nothing about a smooth ride. You still risk a real share of your bankroll on every bet, so a normal losing streak causes a large drawdown. A smaller size gives up little growth and is much calmer.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. What happens to the geometric growth rate if you bet exactly 2× the full-Kelly fraction on a genuinely positive-edge bet?</summary>
     <div class="tl-answer">
-      The growth rate falls to zero. In the continuous approximation
-      \(g(f)\approx f\mu - f^2\sigma^2/2\), the drift term scales linearly
-      with \(f\) but the variance-drag term scales with \(f^2\); at
-      \(f=2f^*=2\mu/\sigma^2\) the two terms exactly cancel. Bet any larger
-      than \(2f^*\) and the compounded growth rate goes negative — the
-      account shrinks toward zero over time on average — even though every
-      individual bet still has positive expected value in isolation. This is
-      the sharpest illustration in the lesson of why "more size" is not
-      automatically "more profit" once compounding is accounted for.
-    </div>
+    It falls to about zero. In \(g(f)\approx f\mu - f^2\sigma^2/2\) the edge grows with \(f\) but the drag grows with \(f^2\), and at \(f=2f^*\) the two cancel. Bet more and the account shrinks over time, even though each bet still has a positive average.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. Why is a backtested win rate a risky number to plug directly into the Kelly formula?</summary>
     <div class="tl-answer">
-      The Kelly formula assumes \(p\) (or \(\mu\)) is known exactly; a
-      backtested win rate is an estimate with sampling error, and in-sample
-      backtest performance is systematically optimistic relative to true
-      forward performance<!-- DESK:START --> — exactly the gap this repo's IS/OOS split exists
-      to expose<!-- DESK:END -->. Feeding an inflated edge estimate into Kelly produces an
-      inflated, overconfident bet size, which is precisely the overbetting
-      regime where growth rate can turn negative even though the smaller,
-      true edge is still positive.
-    </div>
+    Kelly assumes \(p\) is known exactly. A backtested win rate is an estimate, and usually too good<!-- DESK:START -->, which is the gap this repo's in-sample and out-of-sample split exists to expose<!-- DESK:END -->. An inflated edge gives an oversized bet, and that can turn growth negative even when a smaller, real edge exists.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. What does fractional (e.g. half) Kelly actually trade away, and what does it buy in return?</summary>
     <div class="tl-answer">
-      Because the growth-rate curve \(g(f)\) is flat near its own peak (a
-      basic property of any smooth maximum), betting somewhat below \(f^*\)
-      gives up only a modest amount of theoretical growth rate — half-Kelly
-      captures roughly 75% of full Kelly's growth rate in the standard
-      approximation. In exchange, per-bet volatility falls linearly with bet
-      size (variance with its square) and typical drawdown depth falls by roughly half or more, since
-      drawdown severity is driven by the variance of cumulative log-wealth,
-      which scales with \(f^2\). The trade is a modest, controlled haircut to
-      best-case growth for a large reduction in realized risk and estimation-error
-      exposure.
-    </div>
+    You give up some growth: half-Kelly keeps about 75% of it, because the curve is flat near its peak. You get half the swings, a typical drawdown smaller by roughly half or more, and protection against having overestimated your edge.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. Why does the continuous form \(f^*=\mu/\sigma^2\) imply that a higher-volatility instrument should be traded with less leverage, at the same Sharpe ratio?</summary>
     <div class="tl-answer">
-      Rewrite \(f^*=\mu/\sigma^2\) using the Sharpe ratio \(S=\mu/\sigma\):
-      substituting \(\mu=S\sigma\) gives \(f^*=S/\sigma\). At a fixed Sharpe
-      ratio, \(f^*\) is inversely proportional to volatility \(\sigma\), not
-      to \(\sigma^2\) directly, so doubling volatility halves it; but the deeper reason is that variance enters
-      the original formula's denominator as \(\sigma^2\) while drift \(\mu\)
-      enters linearly — so doubling volatility while holding the edge itself
-      fixed cuts the safe optimal position size by four, not by two. This is
-      the same logic underlying volatility-targeted position sizing: scale
-      exposure down as realized volatility rises to keep dollar risk roughly
-      constant.
-    </div>
+    Put \(\mu=S\sigma\) into the formula and you get \(f^*=S/\sigma\). With the same Sharpe ratio, doubling volatility halves the right size. (If the edge \(\mu\) itself stays the same, doubling volatility cuts it to a quarter.) Volatility targeting follows the same logic.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q6. Why is it wrong to size every position in a multi-instrument book to its own standalone Kelly fraction and simply hold all of them at once?</summary>
     <div class="tl-answer">
-      The Kelly derivation assumes the variance term reflects the actual bet
-      being sized. In a book of several correlated positions, each sized
-      independently, the combined portfolio's true variance is understated by
-      treating each position's risk as if it existed in isolation — correlated
-      positions move together, so the book's realized risk is larger than the
-      sum of each position's standalone-Kelly-implied risk would suggest.
-      Kelly sizing at the portfolio level needs to account for the covariance
-      structure across positions, not just each position's own \((\mu,\sigma^2)\)
-      in isolation — otherwise the combined book ends up overbet relative to
-      what any single position's Kelly calculation intended.
-    </div>
+    The formula treats each bet as if it stood alone. Positions that move together share risk, so the book is riskier than each separate calculation assumes. Adding up the separate Kelly sizes leaves the whole book overbet. Size on the combined variance instead.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>John L. Kelly Jr., <em>"A New Interpretation of Information Rate"</em>, Bell System Technical Journal, 1956 — the original paper, framed in information-theory terms (channel capacity and a gambler's optimal growth rate) rather than as investment advice; the source of the formula's name.</li>
-    <li>Edward O. Thorp, <em>"The Kelly Criterion in Blackjack, Sports Betting, and the Stock Market"</em>, in <em>Handbook of Asset and Liability Management</em>, Vol. 1, Elsevier, 2006 (widely circulated earlier as a standalone paper) — the applied bridge from Kelly's information-theory result to real betting and investing, including the case for fractional Kelly in practice.</li>
-    <li>Edward O. Thorp, <em>Beat the Dealer</em>, Random House, 1962 — the first rigorous application of a computable edge (blackjack card counting) combined with Kelly-style bankroll management, the origin story for taking this math out of the lab and into practice.</li>
-    <li>William Poundstone, <em>Fortune's Formula</em>, Hill and Wang, 2005 — an accessible narrative history of the Kelly criterion, from Bell Labs through Thorp's blackjack and Wall Street careers; a good on-ramp before returning to the primary sources above.</li>
-    <li>Leonard C. MacLean, Edward O. Thorp, and William T. Ziemba (eds.), <em>The Kelly Capital Growth Investment Criterion: Theory and Practice</em>, World Scientific, 2011 — the comprehensive academic anthology, including the drawdown-versus-fractional-Kelly analysis referenced in the worked example above.</li>
+    <li>
+    John L. Kelly Jr., <em>"A New Interpretation of Information Rate"</em>, Bell System Technical Journal, 1956: the original paper, written as information theory rather than investment advice.
+  </li>
+    <li>
+    Edward O. Thorp, <em>"The Kelly Criterion in Blackjack, Sports Betting, and the Stock Market"</em>, in <em>Handbook of Asset and Liability Management</em>, Vol. 1, Elsevier, 2006: from Kelly's theory to real betting, with the case for fractional Kelly.
+  </li>
+    <li>
+    Edward O. Thorp, <em>Beat the Dealer</em>, Random House, 1962: a computable edge in blackjack, sized with care.
+  </li>
+    <li>
+    William Poundstone, <em>Fortune's Formula</em>, Hill and Wang, 2005: a readable history, from Bell Labs to Wall Street.
+  </li>
+    <li>
+    Leonard C. MacLean, Edward O. Thorp, and William T. Ziemba (eds.), <em>The Kelly Capital Growth Investment Criterion: Theory and Practice</em>, World Scientific, 2011: the full academic collection.
+  </li>
   </ul>
   </details>
 

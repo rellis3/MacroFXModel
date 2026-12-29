@@ -17,13 +17,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Advanced Stochastic Calculus &amp; Derivatives · Lesson 1 of 4</div>
   <h1 class="tl-title">Itô's Lemma</h1>
-  <p class="tl-dek">Ordinary calculus's chain rule quietly assumes a curve is smooth enough that its own squared wiggle vanishes in the limit. A Brownian path is not that smooth, and the term ordinary calculus throws away turns out to be exactly the \(\sigma^2/2\) the Black-Scholes lesson uses in its \(d_1\)/\(d_2\) formula without ever deriving it. This lesson derives it.</p>
+  <p class="tl-dek">
+    The ordinary chain rule assumes a curve is so smooth that its squared wiggle can be ignored. A Brownian path is not that smooth. The term you would normally throw away turns out to be the \(\sigma^2/2\) that the Black-Scholes lesson uses in \(d_1\) and \(d_2\) without explaining. This lesson derives it.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT — the derivation Black-Scholes assumed</span>
-    <span>~27 min read</span>
+    <span>~18 min read</span>
     <span>Prereqs: Calculus for Finance, Black-Scholes-Merton Option Pricing</span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -38,12 +39,24 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>Flagged up front as the most mathematically demanding lesson in this curriculum — the result is one line, but getting there requires accepting a genuinely strange fact about Brownian motion.</li>
-      <li>The ordinary chain rule works because a smooth function's increment \(\Delta x\) is order \(\Delta t\), so its square is order \(\Delta t^2\) and vanishes in the limit — Brownian motion breaks this, since \(dW_t\) is order \(\sqrt{dt}\), making \((dW_t)^2\) order \(dt\), not negligible.</li>
-      <li>That single fact is written as the identity \((dW_t)^2 = dt\) (a quadratic-variation statement about the aggregate, not any one random draw), and it forces an extra term into the Taylor expansion that ordinary calculus is entitled to drop — this extra term is Itô's Lemma.</li>
-      <li>Applying Itô's Lemma to \(\ln S_t\) under geometric Brownian motion makes every \(S_t\) cancel and leaves \(d(\ln S_t) = (\mu - \sigma^2/2)\,dt + \sigma\,dW_t\) — the mechanical, non-arbitrary origin of the \((r\pm\sigma^2/2)\) terms inside Black-Scholes's \(d_1\)/\(d_2\), which that lesson simply asserted.</li>
-      <li>The same \(\sigma^2/2\) correction also appears informally elsewhere in this curriculum (volatility drag in the Kelly Criterion and Returns &amp; Compounding lessons) — three independent appearances of one underlying piece of mathematics.</li>
-      <li>How it reached trading: Merton's continuous-time work (1969–73) and Black &amp; Scholes (1973) made Itô's lemma the step that turns a continuously rebalanced hedge into an option price, and it is still where every Greek comes from.</li>
+      <li>
+    This is the most mathematically demanding lesson in the curriculum. The result is one line, but it rests on one strange fact about random paths.
+  </li>
+      <li>
+    A smooth curve's change over a small step is about as big as the step, so its square is tiny and can be dropped. A Brownian change \(dW_t\) is about \(\sqrt{dt}\), so its square is about \(dt\) and must be kept.
+  </li>
+      <li>
+    That fact is written \((dW_t)^2 = dt\). It describes the sum of many squared steps, not any one random draw. Keeping it adds one term to the chain rule: <strong>Itô's Lemma</strong>.
+  </li>
+      <li>
+    Applied to \(\ln S_t\), it gives \(d(\ln S_t) = (\mu - \sigma^2/2)\,dt + \sigma\,dW_t\). This is where the \((r\pm\sigma^2/2)\) terms in Black-Scholes come from.
+  </li>
+      <li>
+    The same \(\sigma^2/2\) appears as volatility drag in the Kelly Criterion and Returns &amp; Compounding lessons.
+  </li>
+      <li>
+    Merton (1969–73) and Black &amp; Scholes (1973) used the lemma to turn a continuously rebalanced hedge into an option price.
+  </li>
     </ul>
   </div>
 
@@ -118,32 +131,10 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    Say this plainly up front: this is the most mathematically demanding
-    lesson in this curriculum so far. It is not demanding because the final
-    result is complicated — it fits in one line — but because getting there
-    requires accepting a genuinely strange fact about Brownian motion that has
-    no counterpart anywhere in ordinary calculus. There is no shortcut around
-    that strangeness; the honest thing to do is derive it carefully rather
-    than wave at it.
+    The final result fits on one line. The hard part is accepting a fact about Brownian motion that ordinary calculus has nothing like. We will build up to it slowly.
   </p>
   <p>
-    <code>black-scholes.html</code>, elsewhere in this Theory Lab, builds the
-    entire option-pricing model on the assumption that the underlying follows
-    geometric Brownian motion, \(dS_t = \mu S_t\,dt + \sigma S_t\,dW_t\), and
-    then states — without deriving it — that "solving this SDE (a standard
-    but non-trivial step using Itô's Lemma, which is outside this lesson's
-    scope) shows that \(\ln S_t\) is normally distributed." That same lesson's
-    closed-form formula contains a term, \(r + \sigma^2/2\) inside \(d_1\) and
-    \(r - \sigma^2/2\) inside \(d_2\), that is simply asserted. Anyone reading
-    carefully should ask: where does that \(\sigma^2/2\) actually come from?
-    It is not an arbitrary correction, not a risk premium, not a fudge factor
-    calibrated to make the model fit — it is the direct, mechanical
-    consequence of applying the chain rule <em>correctly</em> to a random
-    process, and "correctly" here requires a genuinely different piece of
-    calculus than the one taught in an ordinary calculus course. That piece is
-    Itô's Lemma, named for the Japanese mathematician Kiyosi Itô, who
-    published the result in 1944. This lesson builds it from first principles,
-    starting from the ordinary calculus chain rule everyone already knows.
+    The Black-Scholes lesson (<code>black-scholes.html</code>) assumes the price follows geometric Brownian motion (GBM), \(dS_t = \mu S_t\,dt + \sigma S_t\,dW_t\): a steady drift plus random shocks. It then states, without proof, that \(\ln S_t\) is normally distributed, and its formula contains \(r + \sigma^2/2\) in \(d_1\) and \(r - \sigma^2/2\) in \(d_2\). Where does that \(\sigma^2/2\) come from? It is not a risk premium or a fudge factor. It is what the chain rule gives when applied <em>correctly</em> to a random process. That version of the chain rule is Itô's Lemma, named after the Japanese mathematician Kiyosi Itô, who published it in 1944.
   </p>
 
   <div class="tl-box intuition">
@@ -151,41 +142,26 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>A coastline that never gets straighter, no matter how far you zoom in</h3>
     <p>
-      Mathematician Benoit Mandelbrot popularized a famous observation about
-      measuring the coastline of Britain: the closer you look, the more
-      jagged detail you find — bays within bays, inlets within inlets — so
-      the "length" of the coastline keeps growing the finer your ruler gets,
-      rather than converging to a fixed number the way it would for a smooth
-      curve. A smooth curve behaves the opposite way: zoom in far enough on
-      any point of a smooth curve (a parabola, a sine wave, the trajectory of
-      a thrown ball) and it looks, for practical purposes, like a straight
-      line. That "it becomes a straight line under a microscope" property is
-      not a minor technical footnote — it is the entire justification for
-      differential calculus. The derivative \(f'(x)\) is defined as the slope
-      of that straight line, and the chain rule works because a composition
-      of two "eventually straight under a microscope" objects is itself
-      "eventually straight under a microscope."
-    </p>
+    Zoom in on a smooth curve, such as the path of a thrown ball, and it soon looks like a straight line. Ordinary calculus depends on that: the derivative \(f'(x)\) is the slope of that line. The coastline of Britain is different. As Benoit Mandelbrot famously noted, the closer you look, the more bays and inlets you find.
+  </p>
     <p>
-      A Brownian motion path is the coastline, not the parabola. However far
-      you zoom in on a Brownian path, it never looks like a straight line —
-      it stays exactly as jagged, at every scale, all the way down. This
-      isn't poetic exaggeration; it is a precise mathematical property
-      (Brownian paths are, with probability one, continuous everywhere but
-      differentiable nowhere), and it is the single fact that forces a
-      different calculus. The chart below shows this directly: a smooth curve
-      and a Brownian-motion-style path, both zoomed in progressively — watch
-      what happens to each.
-    </p>
+    A Brownian path is the coastline. However far you zoom in, it stays just as jagged. (In maths terms, it is continuous everywhere but, with probability one, differentiable nowhere.) That is why it needs a different calculus. The chart below zooms in on both kinds of path.
+  </p>
   </div>
 
   <div class="tl-origin">
     <div class="tl-origin-label">How it reached trading</div>
     <h3>A hedge you can only derive with the right chain rule</h3>
     <div class="tl-origin-who">Itô calculus · Merton, 1969–73; Black &amp; Scholes, 1973</div>
-    <p>Before 1969, option and warrant models (Sprenkle, 1961; Samuelson, 1965) needed an expected return on the stock and a discount rate for the option, and nobody could observe either. Without a calculus for random paths there was no exact way to say how an option's value changes over one small step of a random price, so there was no exact hedge.</p>
-    <p>Robert Merton brought Itô's calculus into finance in his continuous-time portfolio papers from 1969, and by 1973 used it to derive option prices from a continuously rebalanced hedge. Black and Scholes published their formula the same year, the year the Chicago Board Options Exchange opened. Itô's lemma is the step that shows the right delta cancels the random \(dW\) term of stock and option together, leaving a riskless portfolio and therefore a price.</p>
-    <p>On a desk it is still where every Greek comes from. Delta, gamma and theta are the three terms of Itô's lemma inside the Black-Scholes PDE, and the daily trade-off of an options book (earn theta, pay for gamma, or the reverse) is the \(\tfrac12\sigma^2\) correction read as money.</p>
+    <p>
+    Before 1969, option and warrant models (Sprenkle, 1961; Samuelson, 1965) needed the stock's expected return and a discount rate for the option. Nobody could observe either. Without a calculus for random paths, there was no exact way to say how an option's value changes over one small step, so there was no exact hedge.
+  </p>
+    <p>
+    Robert Merton brought Itô's calculus into finance in papers from 1969, and by 1973 used it to derive option prices from a continuously rebalanced hedge. Black and Scholes published their formula the same year, the year the Chicago Board Options Exchange opened. Itô's Lemma shows that the right delta cancels the random \(dW\) term of stock and option together. What is left is riskless, and that gives a price.
+  </p>
+    <p>
+    The Greeks still come from it. Delta, gamma and theta are the three terms of Itô's Lemma inside the Black-Scholes equation. An options book that earns theta and pays for gamma, or the reverse, is trading the \(\tfrac12\sigma^2\) correction as money.
+  </p>
     <div class="tl-role">
       <div class="tl-role-stages"><span class="tl-role-stage">Data</span><span class="tl-role-stage on">Model</span><span class="tl-role-stage">Signal</span><span class="tl-role-stage">Test</span><span class="tl-role-stage">Size &amp; risk</span><span class="tl-role-stage">Execute</span></div>
       <dl>
@@ -223,124 +199,54 @@
     </div>
   </div>
   <p>
-    Four steps: (1) recall exactly what the ordinary chain rule assumes, by
-    re-deriving it from a Taylor expansion; (2) identify precisely which of
-    that derivation's assumptions Brownian motion violates; (3) redo the
-    Taylor expansion honestly, keeping the term ordinary calculus is entitled
-    to drop; (4) apply the result to \(\ln S_t\) under geometric Brownian
-    motion and watch the Black-Scholes \(\sigma^2/2\) term fall out.
+    The build-up above shows the whole route. The four steps below explain why each move is allowed.
   </p>
 
   <h3>1. Ordinary calculus's chain rule — and the assumption hiding inside it</h3>
   <p>
-    Everyone learns the chain rule as a rule to apply, rarely as something
-    with an assumption baked in. For a smooth, ordinary (deterministic)
-    function of time \(x(t)\), and a smooth function \(f\) applied to it:
+    Take a smooth function of time \(x(t)\), and a smooth function \(f\) of it. The ordinary chain rule says:
   </p>
   <div class="tl-math">
     \[ \frac{d}{dt}f(x(t)) = f'(x(t))\,\frac{dx}{dt} \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>f'(x(t))</code><span>ordinary derivative of f, evaluated at the current point</span></div>
-    <div class="tl-eq-chip c4"><code>dx/dt</code><span>how fast x itself is changing — nothing stochastic yet</span></div>
-  </div>
+  
   <p>
-    Here is where that comes from. Taylor-expand \(f\) around the current
-    point \(x\), for a small change \(\Delta x\):
+    It comes from a Taylor expansion. For a small change \(\Delta x\):
   </p>
   <div class="tl-math">
     \[ f(x+\Delta x) = f(x) + f'(x)\Delta x + \tfrac{1}{2}f''(x)(\Delta x)^2 + O(\Delta x^3) \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>f'(x)Δx</code><span>first-order term — order Δt, survives the limit</span></div>
-    <div class="tl-eq-chip c2"><code>½f''(x)(Δx)²</code><span>second-order term — order Δt² for a smooth x(t), vanishes</span></div>
-  </div>
+  
   <p>
-    Now let \(\Delta x\) be the change in \(x(t)\) over a small time step
-    \(\Delta t\): to leading order, \(\Delta x \approx x'(t)\Delta t\). Plug
-    that in and look at the size of each term as \(\Delta t \to 0\): the
-    first term, \(f'(x)\Delta x\), is order \(\Delta t\) (it shrinks
-    proportionally to \(\Delta t\)). The second term, \(\tfrac{1}{2}f''(x)
-    (\Delta x)^2\), is order \((\Delta t)^2\) — because \(\Delta x\) itself is
-    order \(\Delta t\), squaring it gives order \(\Delta t^2\), which shrinks
-    <em>much</em> faster than \(\Delta t\) as \(\Delta t \to 0\) (if \(\Delta
-    t = 0.01\), \(\Delta t^2 = 0.0001\) — a hundred times smaller). Dividing
-    the whole expansion by \(\Delta t\) and taking the limit, every term of
-    order \(\Delta t\) or smaller vanishes except the very first — which is
-    exactly the chain rule above. <strong>The ordinary chain rule is really a
-    statement that the second-order (and higher) Taylor terms are negligible
-    in the limit, because a smooth function's own increment \(\Delta x\) is
-    itself order \(\Delta t\), so its square is order \(\Delta t^2\).</strong>
-    That is the assumption. It holds for every differentiable function you
-    meet in an ordinary calculus course. It does not hold for Brownian motion.
+    Over a small time step \(\Delta t\), a smooth \(x\) changes by about \(x'(t)\Delta t\). So the first term, \(f'(x)\Delta x\), is about the size of \(\Delta t\). We say it is "order \(\Delta t\)". The second term contains \((\Delta x)^2\), so it is order \(\Delta t^2\). If \(\Delta t = 0.01\), then \(\Delta t^2 = 0.0001\), a hundred times smaller. As the step shrinks, the second term vanishes next to the first. <strong>The ordinary chain rule works because a smooth function's squared change is negligible.</strong> For Brownian motion it is not.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Picture measuring a gently curving road with a tape measure. Over a short stretch, the road strays from perfectly straight by only a tiny amount — and that stray-ness, squared, is so much tinier still that you can safely ignore it and just measure as if the road were straight. The ordinary chain rule is built on that "safely ignore it" habit. It works great for roads, curves, and every smooth thing calculus normally deals with — it just quietly assumes the wiggle shrinks fast enough to not matter, and Brownian motion is about to break that assumption.</p>
+    <p>
+    Measure a gently curving road with a tape measure. Over a short stretch it bends so little that you can treat it as straight. The ordinary chain rule makes the same shortcut. A Brownian path never gets straight, so the shortcut fails.
+  </p>
   </div>
 
   <h3>2. Why Brownian motion breaks the assumption: \((dW_t)^2 = dt\)</h3>
   <p>
-    A Wiener process (standard Brownian motion) \(W_t\) has independent,
-    mean-zero increments with \(\text{Var}(W_{t+\Delta t} - W_t) = \Delta t\)
-    over any interval of length \(\Delta t\). That variance fact is the whole
-    story. It means a Brownian increment \(\Delta W\) is <em>typically</em> of
-    size \(\sqrt{\Delta t}\) (its standard deviation), not of size \(\Delta t\)
-    the way a smooth function's increment is. Consequently, its <em>square</em>
-    is typically of size \(\Delta t\) — not \(\Delta t^2\). This single
-    difference in scaling is the entire reason ordinary calculus fails for
-    Brownian motion.
+    A Wiener process (standard Brownian motion) \(W_t\) moves in independent random steps with mean zero. Over a time step \(\Delta t\), the variance of its change is \(\Delta t\). So a <em>typical</em> change is about \(\sqrt{\Delta t}\), its standard deviation, and its <em>square</em> is about \(\Delta t\), not \(\Delta t^2\). That is the whole difference.
   </p>
   <p>
-    Make this precise the way stochastic calculus does, via <strong>quadratic
-    variation</strong>. Take a partition of \([0,T]\) into \(n\) small
-    subintervals of length \(\Delta t = T/n\), and sum the squared increments
-    of \(W_t\) across the whole partition:
+    To make this exact, split the time from 0 to \(T\) into \(n\) small steps of length \(\Delta t = T/n\) and add up the squared changes. This sum is called the <strong>quadratic variation</strong>:
   </p>
   <div class="tl-math">
     \[ \sum_{i=0}^{n-1}\left(W_{t_{i+1}} - W_{t_i}\right)^2 \]
   </div>
   <p>
-    Each term in that sum has expectation \(\Delta t\) (since each increment
-    has variance \(\Delta t\)), and there are \(n = T/\Delta t\) terms, so the
-    sum's expectation is exactly \(T\) — for <em>every</em> partition, no
-    matter how fine. As the partition is refined (\(n \to \infty\), \(\Delta t
-    \to 0\)), this sum doesn't just have expectation \(T\); it converges (in
-    mean-square, a standard but technical mode of convergence covered rigorously
-    in any stochastic calculus text — cited here rather than proven) to the
-    fixed number \(T\) itself. Compare this to the same construction for an
-    ordinary smooth function \(x(t)\): each term
-    \((x(t_{i+1})-x(t_i))^2 \approx (x'(t_i))^2(\Delta t)^2\), so the whole sum
-    is bounded by (a constant) \(\times \Delta t \times T \to 0\) as \(\Delta t
-    \to 0\). <strong>A smooth function's quadratic variation is zero. Brownian
-    motion's quadratic variation over \([0,T]\) is \(T\) — not zero.</strong>
-    This is the single fact from which all of Itô calculus follows, and it is
-    written, as shorthand, as the identity:
+    Each term averages \(\Delta t\) and there are \(T/\Delta t\) terms, so the sum averages exactly \(T\), however fine the steps. As the steps shrink, the sum also stops being random: it converges to \(T\) itself (in mean square; we state this here without proof). For a smooth function each term is order \(\Delta t^2\), so the sum shrinks to zero. <strong>A smooth function's quadratic variation is zero. Brownian motion's over \([0,T]\) is \(T\).</strong> The shorthand is:
   </p>
   <div class="tl-math">
     \[ (dW_t)^2 = dt \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c3"><code>(dW_t)²</code><span>squared Brownian increment — not negligible, unlike ordinary calculus</span></div>
-    <div class="tl-eq-chip c4"><code>= dt</code><span>quadratic variation accumulates at exactly this rate — "Itô's multiplication table"</span></div>
-  </div>
+  
   <p>
-    Read this carefully for what it is and isn't. It is <strong>not</strong> a
-    claim that any single random increment \(dW_t\), squared, literally equals
-    the deterministic number \(dt\) — \(dW_t\) is still random, mean zero,
-    with actual outcomes scattered on both sides of zero. It is shorthand for
-    the quadratic-variation fact just derived: <em>summed up over an interval,
-    the squared increments accumulate at exactly rate \(dt\) per unit time,
-    with no randomness surviving in the limit</em> — sometimes called "Itô's
-    multiplication table," alongside the companion (and far less surprising)
-    facts \(dt \cdot dt = 0\) and \(dt \cdot dW_t = 0\), which say that terms
-    with a \(dt\) factor are always negligible next to terms of pure order
-    \(dt\). This is exactly why the chart below shows a jagged Brownian-style
-    path staying jagged at every zoom level while a smooth curve visibly
-    straightens: "staying jagged under magnification" and "having positive
-    quadratic variation" are the same underlying fact viewed two ways, one
-    visual and one algebraic.
+    This does <strong>not</strong> say that one random step, squared, equals \(dt\). Each \(dW_t\) is still random. It says that <em>squared steps, added up over an interval, build up at rate \(dt\), with no randomness left in the limit</em>. Two companion rules, \(dt \cdot dt = 0\) and \(dt \cdot dW_t = 0\), say those products are too small to matter. Together the three are called "Itô's multiplication table".
   </p>
 
   <div class="tl-chart">
@@ -388,78 +294,35 @@
       <span><i style="background:var(--amber)"></i>Window the next panel zooms into</span>
     </div>
     <div class="tl-chart-caption">
-      Same underlying pair of curves, re-plotted (with the y-axis autoscaled
-      to fill each panel) at three successive 16× zoom levels, each nested
-      inside the dashed window of the previous panel. The <strong>blue smooth
-      curve</strong> visibly straightens with each zoom — by 256×, it is
-      indistinguishable from a straight line, exactly as ordinary calculus
-      assumes. The <strong>red Brownian-style path</strong> is generated by a
-      midpoint-displacement construction whose displacement variance scales
-      with segment length — the same variance-scales-with-time property real
-      Brownian motion has — and it stays exactly as jagged at 256× as it was
-      at 1×. It never resolves into a straight line, at any zoom level,
-      because its quadratic variation over any interval is nonzero however
-      small the interval — this is the visual content of \((dW_t)^2 = dt\).
-    </div>
+    The same two curves at three zoom levels, each 16× closer and set inside the dashed window of the panel before. The <strong>blue smooth curve</strong> straightens, and by 256× you cannot tell it from a straight line. The <strong>red Brownian-style path</strong> is built so that its variance scales with time, as in real Brownian motion. It is as jagged at 256× as at 1×. That is what \((dW_t)^2 = dt\) looks like.
   </div>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Flip a coin thousands of times: any single flip is unpredictable, but the total number of heads across all those flips settles into a very predictable number close to half. \((dW_t)^2=dt\) is that same idea for Brownian motion's jaggedness — no single wiggle is predictable, but add up enough squared wiggles and the randomness washes out, leaving a fixed, non-random total. That's why this "coastline that never straightens" keeps contributing to the math even after zooming in forever — its raggedness accumulates at a steady, knowable rate.</p>
   </div>
 
   <h3>3. Building Itô's Lemma: the same Taylor expansion, one extra term</h3>
   <p>
-    Now redo the derivation from step 1, honestly, for a random process
-    instead of a smooth function. Let \(X_t\) follow a general <strong>Itô
-    process</strong> (this is the same form as the GBM in the Black-Scholes
-    lesson, just written for a generic \(X_t\) rather than specifically the
-    price \(S_t\)):
+    Now repeat step 1 for a random process. Let \(X_t\) be an <strong>Itô process</strong>, a drift part plus a random part:
   </p>
   <div class="tl-math">
     \[ dX_t = \mu\,dt + \sigma\,dW_t \]
   </div>
   <p>
-    Take a twice-differentiable function \(f(X_t)\) and Taylor-expand it —
-    exactly the same second-order expansion used in step 1, and the same one
-    used to derive volatility drag in the Calculus for Finance lesson and the
-    Kelly Criterion lesson:
+    Take a function \(f(X_t)\) that can be differentiated twice, and expand it as before:
   </p>
   <div class="tl-math">
     \[ df = f'(X_t)\,dX_t + \tfrac{1}{2}f''(X_t)\,(dX_t)^2 + \cdots \]
   </div>
   <p>
-    Everything so far is identical to ordinary calculus. The difference is
-    entirely in what happens to \((dX_t)^2\). Expand it:
+    The only difference from ordinary calculus is \((dX_t)^2\). Multiply it out:
   </p>
   <div class="tl-math">
     \[ (dX_t)^2 = \mu^2(dt)^2 + 2\mu\sigma\,dt\,dW_t + \sigma^2(dW_t)^2 \]
   </div>
   <p>
-    Apply Itô's multiplication table to each of the three terms. \((dt)^2\) is
-    order \(dt^2\) — negligible, exactly as in ordinary calculus. \(dt\,dW_t\)
-    is also negligible (a \(dt\) factor multiplying anything vanishes faster
-    than order \(dt\)). But the last term, \(\sigma^2(dW_t)^2\), is where
-    Brownian motion refuses to cooperate with the ordinary-calculus habit of
-    dropping second-order terms: by the quadratic-variation fact from step 2,
-    \((dW_t)^2 = dt\), so this term equals \(\sigma^2\,dt\) — <strong>order
-    \(dt\), the same order as the drift term, not negligible.</strong>
+    By the multiplication table, the first two terms are negligible. The last is not: \((dW_t)^2 = dt\), so it equals \(\sigma^2\,dt\), <strong>the same order as the drift term</strong>.
   </p>
-  <div class="tl-math">
-    \[ (dX_t)^2 = \sigma^2\,dt \]
-  </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c2"><code>(dX_t)²</code><span>order dt — the same order as the drift term, not negligible</span></div>
-  </div>
+
   <p>
-    Substitute that back into the Taylor expansion:
-  </p>
-  <div class="tl-math">
-    \[ df = f'(X_t)\big(\mu\,dt + \sigma\,dW_t\big) + \tfrac{1}{2}f''(X_t)\,\sigma^2\,dt \]
-  </div>
-  <p>
-    Collect the \(dt\) terms together and the \(dW_t\) term separately. This
-    is <strong>Itô's Lemma</strong>:
+    Put \((dX_t)^2 = \sigma^2\,dt\) back in and collect the \(dt\) terms. This is <strong>Itô's Lemma</strong>:
   </p>
   <div class="tl-math">
     \[ df = \left(f'(X_t)\mu + \tfrac{1}{2}f''(X_t)\sigma^2\right)dt + f'(X_t)\sigma\,dW_t \]
@@ -490,109 +353,53 @@
     <tr><td>\(\tfrac{1}{2}f''(X_t)\sigma^2\,dt\)</td><td>The <strong>Itô correction term</strong> — the entire content of this lesson. It is the ordinary second-order Taylor term, \(\tfrac{1}{2}f''(x)(\Delta x)^2\), evaluated with \((\Delta x)^2 \to \sigma^2 dt\) instead of \(\to 0\). Everything else in the formula (the \(f'(X_t)\mu\,dt\) drift term and the \(f'(X_t)\sigma\,dW_t\) diffusion term) is exactly what the ordinary chain rule would have produced.</td></tr>
   </table></div>
   <p>
-    It is worth restating the entire point of this derivation in one sentence,
-    because it's easy to lose in the algebra: <strong>Itô's Lemma is the
-    Taylor expansion you already know, applied to a random process instead of
-    a deterministic one, plus exactly one extra term that ordinary calculus is
-    entitled to throw away and stochastic calculus is not.</strong> There is
-    no additional machinery beyond that one substitution — no new kind of
-    derivative, no new function, nothing conceptually exotic. The entire
-    apparent strangeness of "stochastic calculus" reduces to accepting that
-    \((dW_t)^2 = dt\) rather than \(0\), and then doing completely standard
-    algebra with that one fact in hand.
+    <strong>Itô's Lemma is the Taylor expansion you already know, plus one extra term that ordinary calculus can drop and random processes cannot.</strong> Everything else is ordinary algebra.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Think of Itô's Lemma as the ordinary chain rule with a warning label bolted on: "when the thing you're tracking is genuinely random, its own random jiggling adds an extra push that a smooth, predictable quantity would never have." The chain rule you already know still does most of the work — Itô's Lemma just adds one honest correction term for the fact that randomness itself has a texture, and that texture doesn't disappear no matter how finely you zoom in.</p>
-  </div>
 
   <h3>4. Applying Itô's Lemma to \(\ln S_t\) — where Black-Scholes's \(\sigma^2/2\) actually comes from</h3>
   <p>
-    Now do exactly what <code>black-scholes.html</code> deferred. Let \(X_t =
-    S_t\), following geometric Brownian motion \(dS_t = \mu S_t\,dt + \sigma
-    S_t\,dW_t\), and apply Itô's Lemma with \(f(x) = \ln x\). Its derivatives
-    are \(f'(x) = 1/x\) and \(f''(x) = -1/x^2\). Plug \(X_t = S_t\), \(f'(S_t)
-    = 1/S_t\), \(f''(S_t) = -1/S_t^2\), drift \(\mu S_t\), and diffusion
-    \(\sigma S_t\) into the formula from step 3:
+    Now do what the Black-Scholes lesson left out. Let the price follow \(dS_t = \mu S_t\,dt + \sigma S_t\,dW_t\) and take \(f(x) = \ln x\). Then \(f'(x) = 1/x\) and \(f''(x) = -1/x^2\). The drift is now \(\mu S_t\) and the random part is \(\sigma S_t\). Put them into the lemma:
   </p>
   <div class="tl-math">
     \[ d(\ln S_t) = \left(\frac{1}{S_t}\cdot \mu S_t + \tfrac{1}{2}\cdot\left(-\frac{1}{S_t^2}\right)\cdot(\sigma S_t)^2\right)dt + \frac{1}{S_t}\cdot\sigma S_t\,dW_t \]
   </div>
   <p>
-    Every \(S_t\) cancels cleanly (the \(1/S_t\) in \(f'\) against the \(S_t\)
-    in the drift and diffusion; the \(1/S_t^2\) in \(f''\) against the
-    \(S_t^2\) from squaring the diffusion). What's left:
+    Every \(S_t\) cancels, which leaves:
   </p>
   <div class="tl-math">
     \[ d(\ln S_t) = \left(\mu - \frac{\sigma^2}{2}\right)dt + \sigma\,dW_t \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>μ − σ²/2</code><span>the drift of ln S_t — not μ itself</span></div>
-    <div class="tl-eq-chip c4"><code>σ dW_t</code><span>the diffusion term, unchanged from ordinary calculus</span></div>
-  </div>
+  
   <p>
-    <strong>There it is.</strong> The instantaneous drift of \(\ln S_t\) is
-    not \(\mu\) — the price's own drift — it is \(\mu - \sigma^2/2\). The
-    \(\sigma^2/2\) did not appear because of risk, discounting, or any
-    financial argument; it appeared purely because \(f''(x) = -1/x^2\) is
-    negative and \((dX_t)^2 = \sigma^2 dt\) is positive, so the Itô correction
-    term \(\tfrac{1}{2}f''(S_t)\sigma^2 S_t^2\,dt\) is <em>always negative</em>
-    for the log function — a direct, mechanical consequence of applying the
-    chain rule correctly, not an assumption bolted on afterward. (This also
-    explains, precisely, the black-scholes.html claim quoted at the top of
-    this lesson: since \(\mu\) and \(\sigma\) are constants, integrating
-    \(d(\ln S_t)\) over \([0,T]\) gives \(\ln S_T - \ln S_0 = (\mu -
-    \sigma^2/2)T + \sigma W_T\), so \(\ln S_T\) is normal — hence \(S_T\) is
-    lognormal.)
+    <strong>There it is.</strong> The drift of \(\ln S_t\) is \(\mu - \sigma^2/2\), not \(\mu\). No argument about risk or discounting was needed. The correction is negative because \(f''(x) = -1/x^2\) is negative. Since \(\mu\) and \(\sigma\) are constant, adding this up from 0 to \(T\) gives \(\ln S_T - \ln S_0 = (\mu - \sigma^2/2)T + \sigma W_T\). So \(\ln S_T\) is normal, which makes \(S_T\) lognormal.
   </p>
   <p>
-    Now take the same replication argument the Black-Scholes lesson builds —
-    the one that swaps the real-world drift \(\mu\) for the risk-free rate
-    \(r\) for pricing purposes (formally, a change of probability measure —
-    the subject of the next lesson in this sequence, Girsanov's theorem, not
-    derived here). Substituting \(\mu \to r\):
+    To price an option, Black-Scholes swaps the real-world drift \(\mu\) for the risk-free rate \(r\). The next lesson, on Girsanov's theorem, explains why that is allowed. With \(\mu \to r\):
   </p>
   <div class="tl-math">
     \[ d(\ln S_t) = \left(r - \frac{\sigma^2}{2}\right)dt + \sigma\,dW_t \quad\Longrightarrow\quad \ln\frac{S_T}{S_0} = \left(r-\frac{\sigma^2}{2}\right)T + \sigma\sqrt{T}\,Z,\ \ Z\sim N(0,1) \]
   </div>
   <p>
-    This is the exact quantity Black-Scholes needs to compute \(N(d_2)\), the
-    risk-neutral probability that the option finishes in the money
-    (\(S_T > K\)):
+    Black-Scholes needs \(N(d_2)\), the risk-neutral probability that the option finishes in the money (\(S_T > K\)). From the line above:
   </p>
   <div class="tl-math">
     \[ P(S_T>K) = P\!\left(\ln\tfrac{S_T}{S_0} > \ln\tfrac{K}{S_0}\right) = P\!\left(Z > \frac{\ln(K/S_0)-(r-\sigma^2/2)T}{\sigma\sqrt{T}}\right) = N(d_2),\qquad d_2 = \frac{\ln(S_0/K)+\left(r-\dfrac{\sigma^2}{2}\right)T}{\sigma\sqrt{T}} \]
   </div>
   <p>
-    That is <em>exactly</em> the \(d_2\) formula from <code>black-scholes.html</code>,
-    with \((r-\sigma^2/2)\) sitting in the numerator precisely because that is
-    the risk-neutral drift of \(\ln S_t\) — derived above, term for term, from
-    Itô's Lemma applied to \(f(S)=\ln S\). \(d_1\) then follows from \(d_2\) by
-    a further algebraic shift, \(d_1 = d_2 + \sigma\sqrt{T}\), which turns
-    \((r-\sigma^2/2)\) into \((r+\sigma^2/2)\):
+    That is <em>exactly</em> the Black-Scholes \(d_2\), and \((r-\sigma^2/2)\) is the risk-neutral drift of \(\ln S_t\). Adding \(\sigma\sqrt{T}\) gives \(d_1\), and turns \((r-\sigma^2/2)\) into \((r+\sigma^2/2)\):
   </p>
   <div class="tl-math">
     \[ d_1 = \frac{\ln(S_0/K)+\left(r-\dfrac{\sigma^2}{2}\right)T}{\sigma\sqrt{T}} + \sigma\sqrt{T} = \frac{\ln(S_0/K)+\left(r+\dfrac{\sigma^2}{2}\right)T}{\sigma\sqrt{T}} \]
   </div>
   <p>
-    matching the black-scholes.html formula exactly. Be precise about what
-    has and hasn't been derived here: the \((r-\sigma^2/2)\) drift term inside
-    \(d_2\) is a direct Itô's Lemma output, shown above line by line. The
-    further shift from \(d_2\) to \(d_1\) by \(\sigma\sqrt{T}\) is a real,
-    well-established result (it reflects pricing \(N(d_1)\) under a different
-    probability measure — the "stock measure" rather than the risk-neutral
-    money-market measure), but justifying <em>that</em> shift rigorously
-    requires Girsanov's theorem, which is genuinely the next lesson's job, not
-    this one's. What this lesson delivers in full is the piece
-    black-scholes.html explicitly skipped: the \(\sigma^2/2\) is not asserted,
-    it is derived, and it is derived from exactly one fact — \((dW_t)^2=dt\)
-    — that ordinary calculus doesn't have.
+    One caution. The \((r-\sigma^2/2)\) in \(d_2\) comes straight from Itô's Lemma. The shift from \(d_2\) to \(d_1\) is also a well-established result, but proving it needs a change of probability measure (the "stock measure"). That is Girsanov's theorem, the next lesson.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Imagine a stock that goes up 10% one day and down 10% the next. The average of those two moves is 0% — but multiply the two together (\(1.10 \times 0.90 = 0.99\)) and you actually end up down 1%. That gap between "average of the moves" and "what you actually end up with after compounding them" is exactly the \(\sigma^2/2\) this section derives: taking a logarithm (which is what compounding really is, added up) quietly taxes a growth rate for how much it bounces around, and Itô's Lemma is what proves precisely how big that tax is.</p>
+    <p>
+    A stock goes up 10% one day and down 10% the next. The average move is 0%, but \(1.10 \times 0.90 = 0.99\), so you are down 1%. Bouncing around costs growth. The \(\sigma^2/2\) says how much.
+  </p>
   </div>
 
   <div class="tl-box example">
@@ -600,36 +407,23 @@
     <div class="tl-box-label">Worked example</div>
     <h3>Reprising the Black-Scholes worked example, now with the algebra shown</h3>
     <p>
-      <code>black-scholes.html</code>'s worked example uses \(S_0=K=100\),
-      \(r=0.02\), \(\sigma=0.20\), \(T=1\), and simply states \(d_1=0.20\),
-      \(d_2=0.00\). Reconstruct those two numbers from the Itô-derived
-      formulas above, term by term.
-    </p>
+    The Black-Scholes lesson uses \(S_0=K=100\), \(r=0.02\), \(\sigma=0.20\), \(T=1\) and states \(d_1=0.20\), \(d_2=0.00\). Here are the same numbers step by step.
+  </p>
     <p>
-      \(d_2\) first, since it's the one this lesson directly derives:
-      \(\ln(S_0/K) = \ln(100/100) = \ln(1) = 0\) (spot equals strike). The
-      risk-neutral drift term is \(\left(r-\sigma^2/2\right)T = (0.02 -
-      0.20^2/2)(1) = 0.02 - 0.02 = 0\) — in this particular example the
-      Itô correction \(\sigma^2/2 = 0.02\) exactly cancels the risk-free rate
-      \(r=0.02\), a coincidence of the chosen round numbers, not a general
-      property. So the numerator of \(d_2\) is \(0+0=0\), and:
-    </p>
+    Start with \(d_2\). Spot equals strike, so \(\ln(S_0/K) = \ln(1) = 0\). The drift term is \(\left(r-\sigma^2/2\right)T = (0.02 - 0.20^2/2)(1) = 0.02 - 0.02 = 0\). The correction happens to cancel the rate exactly here, because of the round numbers chosen. So:
+  </p>
     <div class="tl-math">
       \[ d_2 = \frac{0 + 0}{0.20\sqrt{1}} = 0.00 \]
     </div>
     <p>
-      Then \(d_1\) is just \(d_2\) shifted by \(\sigma\sqrt{T} = 0.20\sqrt{1}
-      = 0.20\):
-    </p>
+    Then add \(\sigma\sqrt{T} = 0.20\sqrt{1} = 0.20\):
+  </p>
     <div class="tl-math">
       \[ d_1 = d_2 + \sigma\sqrt{T} = 0.00 + 0.20 = 0.20 \]
     </div>
     <p>
-      Both numbers match the Black-Scholes worked example exactly — the
-      difference is that here, \(d_2=0.00\) is visibly the risk-neutral drift
-      of \(\ln S_T\) (which happens to be zero at this exact parameter
-      combination), rather than a number that appears from nowhere.
-    </p>
+    Both match. You can now see why \(d_2\) is zero: the risk-neutral drift of \(\ln S\) is zero for these inputs.
+  </p>
   </div>
 
   <div class="tl-box example">
@@ -637,11 +431,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>Rebuild d&#8321; and d&#8322; from the Itô correction term, live</h3>
     <p>
-      Starts on the worked example's exact numbers, \(S_0=K=100\), \(r=2\%\),
-      \(\sigma=20\%\), \(T=1\). Change any input and the Itô correction term
-      \(\sigma^2/2\), the risk-neutral drift \(r-\sigma^2/2\), and both
-      \(d_2\), \(d_1\) recalculate instantly from the formulas derived above.
-    </p>
+    Starts on the worked example: \(S_0=K=100\), \(r=2\%\), \(\sigma=20\%\), \(T=1\). Change any input to see the correction \(\sigma^2/2\), the drift \(r-\sigma^2/2\), \(d_2\) and \(d_1\) update.
+  </p>
     <div class="tl-predict" data-answer="-0.08" data-tol="0.01" data-unit="">
       <div class="tl-predict-q"><strong>Predict first.</strong> At \(\sigma = 20\%\) the Itô correction cancels the 2% rate and \(d_2 = 0.00\). Keep \(S_0 = K = 100\), \(r = 2\%\), \(T = 1\), but raise volatility to 30%. What is \(d_2\) now? Lock in a guess, then type 30 into the vol field below to check it.</div>
       <div class="tl-predict-reveal"><p><strong>About −0.08.</strong> The correction is now \(0.30^2/2 = 0.045\), so the risk-neutral drift of \(\ln S\) is \(0.02 - 0.045 = -0.025\). Then \(d_2 = -0.025/0.30 \approx -0.08\), and \(d_1 = d_2 + 0.30 \approx 0.22\). More volatility drags the log drift below zero even though the rate has not changed. Now try \(\sigma = 10\%\) and watch the drift turn positive.</p></div>
@@ -700,45 +491,11 @@
     <div class="tl-box-label">Real-world trading scenario</div>
     <h3>The correction term shows up three times in this curriculum — that's not a coincidence</h3>
     <p>
-      Picture a quant re-deriving why a stock's risk-neutral drift is
-      \(r - \sigma^2/2\) rather than simply \(r\) — the exact question this
-      lesson has just answered. Without Itô's Lemma, that \(\sigma^2/2\) looks
-      like an arbitrary adjustment, the kind of thing a junior quant might
-      suspect was reverse-engineered to make historical option prices fit, or
-      a "volatility haircut" someone added by convention and everyone since
-      has copied without questioning. <strong>With Itô's Lemma, it is not an
-      adjustment at all — it is what the chain rule, applied correctly to a
-      random process, mechanically produces</strong> the moment you take the
-      log of anything that follows geometric Brownian motion. There is
-      nothing to calibrate and nothing to justify empirically; it falls out
-      of \(f''(x) = -1/x^2\) for \(f(x)=\ln x\) and the one substitution
-      \((dW_t)^2=dt\), as derived step by step above.
-    </p>
+    A quant is asked why a stock's risk-neutral log drift is \(r - \sigma^2/2\) and not simply \(r\). Without Itô's Lemma, the \(\sigma^2/2\) looks like a "volatility haircut" someone added to make prices fit. <strong>With it, there is nothing to calibrate.</strong> It follows from taking the log of anything that follows geometric Brownian motion.
+  </p>
     <p>
-      Here is the part worth sitting with: <strong>this same \(\sigma^2/2\)
-      term already appeared twice earlier in this curriculum, informally,
-      before this lesson ever named Itô.</strong> The Returns &amp;
-      Compounding primer (<code>primer-returns-compounding.html</code>)
-      derives "volatility drag," \(g \approx \bar{R} - \sigma^2/2\) — the gap
-      between a strategy's arithmetic average return and its actual compounded
-      growth rate — using a second-order Taylor expansion of \(\ln(1+R)\)
-      around zero. The Kelly Criterion lesson (<code>kelly-criterion.html</code>)
-      derives the identical \(g \approx \mu - \sigma^2/2\) for a continuous
-      return stream, by the same Taylor-expansion logic, to explain why
-      overbetting past the Kelly-optimal fraction can turn a positive-drift
-      strategy into a long-run loser. Both of those derivations are doing,
-      informally and in discrete time, exactly the Taylor expansion this
-      lesson made rigorous in continuous time: \(f(x+\Delta x) \approx f(x) +
-      f'(x)\Delta x + \tfrac{1}{2}f''(x)(\Delta x)^2\) with \(f=\ln\), and
-      \((\Delta x)^2\) standing in, informally, for what Itô's Lemma makes
-      precise as \(\sigma^2\,dt\). Three different parts of this curriculum —
-      option pricing, position sizing, and basic compounding — independently
-      run into the identical correction term, because all three are really
-      asking the same underlying question: "what happens to a growth rate
-      when you take the logarithm of something random?" Itô's Lemma is the
-      one piece of machinery that answers that question rigorously, once,
-      for all three.
-    </p>
+    <strong>You have met this term twice already.</strong> The Returns &amp; Compounding primer (<code>primer-returns-compounding.html</code>) finds volatility drag, \(g \approx \bar{R} - \sigma^2/2\): the gap between the average return \(\bar{R}\) and the growth rate \(g\) you actually get. The Kelly Criterion lesson (<code>kelly-criterion.html</code>) finds \(g \approx \mu - \sigma^2/2\) and uses it to show why betting too big can turn a winning strategy into a long-run loser. Both use a second-order Taylor expansion of a logarithm in discrete time. Itô's Lemma does the same thing exactly, in continuous time. All three ask what happens to growth when you take the log of something random.
+  </p>
   </div>
 
   <!-- WB:ito_lemma:START -->
@@ -750,28 +507,30 @@
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-    No trading desk re-derives Itô's Lemma from scratch before pricing a
-    trade — it is baked, permanently, into every derivatives pricing library
-    in use anywhere, the way ordinary calculus is baked into a physics
-    simulation without anyone re-deriving \(F=ma\) each time. Where it matters
-    directly, constantly, to a working quant:
+    Desks do not re-derive Itô's Lemma for each trade. It is built into their pricing libraries. A quant uses it directly in three places:
   </p>
 
   <div class="tl-icard-grid">
     <div class="tl-icard">
       <div class="tl-icon-badge blue">📐</div>
       <h4>Deriving the governing PDE for a new payoff</h4>
-      <p>Every exotic option's pricing PDE — barriers, Asians, lookbacks — is derived the same way as Black-Scholes: apply Itô's Lemma to the payoff's value function, build the hedged portfolio, set its return to the risk-free rate.</p>
+      <p>
+    Barriers, Asians and lookbacks all start the same way: apply Itô's Lemma to the option's value, build the hedged portfolio, and set its return to the risk-free rate.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">🔗</div>
       <h4>Multivariate and correlated extensions</h4>
-      <p>Pricing a basket or spread option needs the multivariate form (Itô-Doeblin), adding a covariance cross-term \(\rho\sigma_1\sigma_2\) alongside each asset's own \(\sigma^2/2\) term.</p>
+      <p>
+    Basket and spread options need the version for several assets (Itô-Doeblin). It adds a cross-term, \(\rho\sigma_1\sigma_2\), for how the assets move together (\(\rho\) is their correlation).
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">📊</div>
       <h4>Convexity adjustments</h4>
-      <p>Futures-vs-forward convexity, CMS convexity, XVA — anywhere a desk needs the expected value of a nonlinear function of a random rate, Itô's Lemma (via Feynman-Kac) makes the adjustment rigorous.</p>
+      <p>
+    When a desk needs the average of a curved function of a random rate, as in futures-vs-forward, CMS or XVA adjustments, Itô's Lemma (via Feynman-Kac) gives the size of the adjustment.
+  </p>
     </div>
   </div>
 
@@ -780,49 +539,17 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where this result is misunderstood or misapplied</h3>
     <p>
-      <strong>Treating \((dW_t)^2=dt\) as a statement about one random draw.</strong>
-      It is not saying a single Brownian increment, squared, literally equals
-      the deterministic number \(dt\) every time — any individual \(dW_t\) is
-      still random and can be larger or smaller than \(\sqrt{dt}\) in
-      magnitude. The identity is a statement about the limit of a sum of many
-      squared increments (quadratic variation), which converges to \(T\) with
-      no remaining randomness. Treating it as a single-draw fact rather than a
-      limiting/aggregate one is the single most common source of confusion
-      when first meeting Itô calculus.
-    </p>
+    <strong>Reading \((dW_t)^2=dt\) as a statement about one draw.</strong> Any single \(dW_t\) is random and can be larger or smaller than \(\sqrt{dt}\). The identity is about the sum of many squared steps.
+  </p>
     <p>
-      <strong>Confusing "\(\ln S_T\) drifts at \(\mu-\sigma^2/2\)" with "the
-      stock is expected to be worth less because of volatility."</strong>
-      This is exactly the volatility-drag confusion flagged in the Kelly
-      Criterion and Returns &amp; Compounding lessons: \(E[S_T]\) under GBM
-      still grows at the raw rate \(\mu\) (or \(r\), risk-neutrally) — that
-      is unaffected by \(\sigma\). What shrinks by \(\sigma^2/2\) is the drift
-      of the <em>log</em>, equivalently the median/typical path, not the
-      mean. The gap between the two exists because \(E[e^X] \ne e^{E[X]}\) for
-      a random \(X\) (Jensen's inequality, since \(e^x\) is convex) — a higher
-      \(\sigma\) widens that gap without lowering the arithmetic mean at all.
-    </p>
+    <strong>Thinking volatility lowers the expected price.</strong> Under GBM, \(E[S_T]\) still grows at \(\mu\) (or \(r\), risk-neutrally), whatever \(\sigma\) is. What falls by \(\sigma^2/2\) is the drift of the <em>log</em>, which describes the median path. The two differ because \(E[e^X] \ne e^{E[X]}\) for a random \(X\). This is Jensen's inequality.
+  </p>
     <p>
-      <strong>Applying the single-variable form of Itô's Lemma to a function
-      of two correlated random processes.</strong> The formula derived in this
-      lesson, \(df = (f'\mu+\tfrac12f''\sigma^2)dt+f'\sigma\,dW_t\), is for a
-      function of <em>one</em> Itô process. A function of two correlated
-      processes (a spread, a basket, a ratio of two prices) needs the
-      multivariate version, which adds a cross-partial-derivative term
-      weighted by the covariance between the two processes' \(dW\)'s. Using
-      the single-variable formula on a genuinely two-asset payoff silently
-      drops that cross term and misprices the correlation risk.
-    </p>
+    <strong>Using the one-variable formula on two correlated prices.</strong> A spread, a basket or a ratio of two prices needs the multivariate version. The one-variable formula silently drops the covariance term and misprices the correlation risk.
+  </p>
     <p>
-      <strong>Thinking the \(\tfrac12f''\sigma^2\) correction is specific to
-      \(\ln(\cdot)\).</strong> It is not — it appears for <em>any</em>
-      twice-differentiable \(f\) with \(f''\ne0\) applied to a diffusion; the
-      log function is simply the case this lesson (and Black-Scholes) needs.
-      A convex \(f\) (\(f''>0\), like \(f(x)=x^2\)) gets a <em>positive</em>
-      Itô correction instead — the sign of the correction always matches the
-      sign of \(f''\), which is worth checking explicitly rather than assuming
-      it's always a downward \(\sigma^2/2\)-style adjustment.
-    </p>
+    <strong>Thinking the correction belongs only to logs.</strong> Any \(f\) with \(f''\ne0\) gets one, with the same sign as \(f''\). For \(f(x)=x^2\), where \(f''>0\), the correction is <em>positive</em>.
+  </p>
   </div>
 
   <div class="tl-drill">
@@ -841,14 +568,30 @@
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The ordinary chain rule drops a term that isn't negligible for Brownian motion.</strong> A smooth function's increment is order Δt, so its square vanishes; a Brownian increment is order √dt, so its square, \((dW_t)^2\), is order dt — not negligible.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>\((dW_t)^2=dt\) is a quadratic-variation statement, not a single-draw fact.</strong> Summed over a partition, squared increments converge to a fixed number — with no randomness surviving in the limit.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Itô's Lemma is the same Taylor expansion, plus one extra term.</strong> \(df = (f'\mu+\tfrac12f''\sigma^2)dt+f'\sigma\,dW_t\) — everything but the \(\tfrac12f''\sigma^2\) correction is what ordinary calculus would have produced.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Applying it to ln S_t derives Black-Scholes's σ²/2, mechanically.</strong> \(d(\ln S_t)=(\mu-\sigma^2/2)dt+\sigma\,dW_t\) — not asserted, not a fudge factor, a direct consequence of \(f''(x)=-1/x^2\) being negative.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The same σ²/2 term appears three times in this curriculum</strong> — Black-Scholes's \(d_1\)/\(d_2\), Kelly Criterion's volatility drag, and Returns &amp; Compounding's log-return approximation — one piece of mathematics, not three coincidences.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>σ²/2 shrinks the drift of the log, not the mean of the price.</strong> \(E[S_T]\) under GBM is unaffected by σ — the gap exists because \(E[e^X]\ne e^{E[X]}\) (Jensen's inequality), not because volatility literally destroys expected value.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>The single-variable formula doesn't cover correlated processes.</strong> A basket, spread, or ratio of two correlated underlyings needs the multivariate Itô-Doeblin form with a covariance cross-term — using the plain version silently drops correlation risk.</span></div>
-    <div class="tl-takeaway blue"><span class="tl-takeaway-icon">ℹ</span><span><strong>It reached trading as a hedging argument.</strong> Merton (1969–73) and Black &amp; Scholes (1973) used Itô's lemma to cancel an option's random term with a delta hedge; the theta-versus-gamma trade-off on every options book is the same σ²/2 term.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>The ordinary chain rule drops a term that Brownian motion needs.</strong> A Brownian step is order √dt, so its square is order dt.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>\((dW_t)^2=dt\) is about a sum, not a single draw.</strong> Added up, the squared steps converge to a fixed number.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Itô's Lemma is the Taylor expansion plus one extra term:</strong> \(df = (f'\mu+\tfrac12f''\sigma^2)dt+f'\sigma\,dW_t\). The extra term is \(\tfrac12f''\sigma^2\).</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Applied to ln S_t, it gives the σ²/2 in Black-Scholes:</strong> \(d(\ln S_t)=(\mu-\sigma^2/2)dt+\sigma\,dW_t\).</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>The same σ²/2 appears three times in this curriculum:</strong> in \(d_1\)/\(d_2\), in Kelly's volatility drag, and in compounding.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>σ²/2 lowers the drift of the log, not the mean of the price.</strong> Under GBM, \(E[S_T]\) does not depend on σ.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Two correlated prices need the multivariate form.</strong> The plain version drops the covariance term.</span>
+  </div>
+    <div class="tl-takeaway blue">
+    <span class="tl-takeaway-icon">ℹ</span><span><strong>It reached trading as a hedging argument.</strong> Merton (1969–73) and Black &amp; Scholes (1973) used it to cancel an option's random term with a delta hedge.</span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 05</span></div>
@@ -856,104 +599,61 @@
   <details class="tl-quiz">
     <summary>Q1. Why doesn't the ordinary calculus chain rule work for a function of Brownian motion, in precise terms?</summary>
     <div class="tl-answer">
-      The ordinary chain rule comes from a second-order Taylor expansion,
-      \(f(x+\Delta x)\approx f(x)+f'(x)\Delta x+\tfrac12 f''(x)(\Delta x)^2\),
-      in which the second-order term is dropped because, for a smooth
-      deterministic function, \(\Delta x\) is itself order \(\Delta t\), so
-      \((\Delta x)^2\) is order \((\Delta t)^2\) — negligible next to the
-      order-\(\Delta t\) first term as \(\Delta t\to 0\). For Brownian motion,
-      an increment \(dW_t\) has variance \(dt\), so it is typically of size
-      \(\sqrt{dt}\), not \(dt\) — meaning \((dW_t)^2\) is order \(dt\), the
-      <em>same</em> order as the first-order term, not negligible. Dropping
-      it, as the ordinary chain rule does, throws away a real, same-order
-      contribution.
-    </div>
+    The chain rule is a Taylor expansion with the second-order term, \(\tfrac12 f''(x)(\Delta x)^2\), dropped. For a smooth function that is fine: \(\Delta x\) is order \(\Delta t\), so its square is order \((\Delta t)^2\). A Brownian step has variance \(dt\), so it is about \(\sqrt{dt}\) and its square is order \(dt\), the <em>same</em> order as the drift term. Dropping it throws away something that matters.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. Where does the \(\tfrac12 f''\sigma^2\) term in Itô's Lemma actually come from — is it a new kind of derivative, or something else?</summary>
     <div class="tl-answer">
-      It is nothing more exotic than the second-order term of an ordinary
-      Taylor expansion, \(\tfrac12 f''(X_t)(dX_t)^2\), with \((dX_t)^2\)
-      expanded out to \(\sigma^2(dW_t)^2\) (the \(\mu^2(dt)^2\) and
-      \(2\mu\sigma\,dt\,dW_t\) cross terms vanish as negligible), and then
-      \((dW_t)^2\) replaced with \(dt\) via the quadratic-variation fact from
-      step 2. No new derivative or new function is introduced — it is
-      completely standard calculus, applied to one substitution
-      \((dX_t)^2=\sigma^2 dt\) that ordinary calculus never needs to make
-      because ordinary functions have \((dx)^2\to 0\) instead.
-    </div>
+    It is the second-order term of an ordinary Taylor expansion, \(\tfrac12 f''(X_t)(dX_t)^2\). Multiply out \((dX_t)^2\): the terms with \((dt)^2\) and \(dt\,dW_t\) are negligible, which leaves \(\sigma^2(dW_t)^2 = \sigma^2\,dt\). No new kind of derivative is involved.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. Someone claims "(dW_t)^2 = dt means every single Brownian increment, squared, equals dt exactly." Is that a correct reading of the identity?</summary>
     <div class="tl-answer">
-      No. Any individual increment \(dW_t\) is still a random draw from a
-      mean-zero distribution with variance \(dt\) — its square, for one
-      particular draw, is not exactly \(dt\). The identity is shorthand for
-      quadratic variation: summed over a partition of an interval, the
-      squared increments \(\sum_i(W_{t_{i+1}}-W_{t_i})^2\) converge, as the
-      partition is refined, to the fixed number \(T\) — with the randomness
-      of individual terms averaging out in the limit. It is a statement about
-      an aggregate/limiting quantity, not about any single increment.
-    </div>
+    No. A single \(dW_t\) is a random draw with mean zero and variance \(dt\), so its square is not exactly \(dt\). The identity is shorthand for quadratic variation: the sum \(\sum_i(W_{t_{i+1}}-W_{t_i})^2\) converges to the fixed number \(T\) as the steps shrink. The randomness averages out only in the sum.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. Derive \(d(\ln S_t)\) from Itô's Lemma applied to geometric Brownian motion, and state its drift term precisely.</summary>
     <div class="tl-answer">
-      With \(f(x)=\ln x\), \(f'(x)=1/x\), \(f''(x)=-1/x^2\), and \(dS_t=\mu
-      S_t\,dt+\sigma S_t\,dW_t\), Itô's Lemma gives \(d(\ln S_t) =
-      \left(\tfrac{1}{S_t}\mu S_t + \tfrac12\left(-\tfrac{1}{S_t^2}\right)
-      (\sigma S_t)^2\right)dt + \tfrac{1}{S_t}\sigma S_t\,dW_t\). Every
-      \(S_t\) cancels, leaving \(d(\ln S_t) = \left(\mu-\tfrac{\sigma^2}
-      {2}\right)dt+\sigma\,dW_t\). The drift of \(\ln S_t\) is
-      \(\mu-\sigma^2/2\), strictly less than the price's own drift \(\mu\) —
-      a direct consequence of \(f''(x)=-1/x^2\) being negative, which makes
-      the Itô correction term always subtract for the log function.
-    </div>
+    Take \(f(x)=\ln x\), so \(f'(x)=1/x\) and \(f''(x)=-1/x^2\), with \(dS_t=\mu S_t\,dt+\sigma S_t\,dW_t\). Itô's Lemma gives \(d(\ln S_t) = \left(\tfrac{1}{S_t}\mu S_t + \tfrac12\left(-\tfrac{1}{S_t^2}\right) (\sigma S_t)^2\right)dt + \tfrac{1}{S_t}\sigma S_t\,dW_t\). Every \(S_t\) cancels, leaving \(d(\ln S_t) = \left(\mu-\tfrac{\sigma^2} {2}\right)dt+\sigma\,dW_t\). The drift is \(\mu-\sigma^2/2\), below the price's own drift \(\mu\), because \(f''\) is negative.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. How does the \((r-\sigma^2/2)\) drift term derived in this lesson relate to the \((r-\sigma^2/2)\) inside Black-Scholes's \(d_2\) and the \((r+\sigma^2/2)\) inside \(d_1\)?</summary>
     <div class="tl-answer">
-      Substituting the risk-neutral drift \(r\) for \(\mu\) in the Itô result
-      gives \(\ln(S_T/S_0)=(r-\sigma^2/2)T+\sigma\sqrt{T}\,Z\). Computing
-      \(P(S_T>K)\) from that normal distribution produces exactly \(d_2 =
-      [\ln(S_0/K)+(r-\sigma^2/2)T]/(\sigma\sqrt{T})\) — the \((r-\sigma^2/2)\)
-      is the risk-neutral drift of \(\ln S_t\), derived term-by-term from
-      Itô's Lemma. \(d_1\) is then \(d_2+\sigma\sqrt{T}\) by definition, and
-      adding \(\sigma\sqrt{T}\) to the \((r-\sigma^2/2)T\) numerator term
-      turns it into \((r+\sigma^2/2)T\) algebraically. So \(d_2\)'s term comes
-      directly from this lesson's Itô derivation; \(d_1\)'s term is that same
-      quantity shifted by a probability-measure change (Girsanov's theorem,
-      the next lesson), not a separate Itô computation.
-    </div>
+    Replace \(\mu\) with \(r\) and the Itô result gives \(\ln(S_T/S_0)=(r-\sigma^2/2)T+\sigma\sqrt{T}\,Z\). Working out \(P(S_T>K)\) from it gives \(d_2 = [\ln(S_0/K)+(r-\sigma^2/2)T]/(\sigma\sqrt{T})\), so that term comes straight from this lesson. Then \(d_1 = d_2+\sigma\sqrt{T}\), and the shift turns \((r-\sigma^2/2)T\) into \((r+\sigma^2/2)T\). The reason for the shift is a change of probability measure (Girsanov's theorem, the next lesson).
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q6. The \(\sigma^2/2\) term also shows up in the Kelly Criterion lesson's "volatility drag" and the Returns &amp; Compounding primer's log-return approximation. Is that the same term, or just a coincidental resemblance?</summary>
     <div class="tl-answer">
-      It's the same term, arrived at by the same underlying mathematics at
-      different levels of formality. Both the Kelly Criterion and Returns
-      &amp; Compounding lessons derive \(g\approx \mu-\sigma^2/2\) (or
-      \(\bar R-\sigma^2/2\)) informally, using a discrete-time second-order
-      Taylor expansion of \(\ln(1+R)\) around zero — the same
-      \(f(x+\Delta x)\approx f(x)+f'(x)\Delta x+\tfrac12 f''(x)(\Delta x)^2\)
-      expansion this lesson uses, with \(f=\ln\). Itô's Lemma is the
-      continuous-time, rigorous version of exactly that expansion, with
-      \((\Delta x)^2\) made precise as \(\sigma^2\,dt\) rather than
-      approximated informally. All three appearances trace back to the same
-      fact: taking the logarithm of something random subtracts a
-      variance/2 term from its drift, whether you derive that once rigorously
-      (Itô's Lemma) or arrive at it informally three separate times.
-    </div>
+    It is the same term. Those lessons get \(g\approx \mu-\sigma^2/2\) (or \(\bar R-\sigma^2/2\)) from a second-order Taylor expansion of \(\ln(1+R)\) in discrete time. Itô's Lemma is the exact, continuous-time version of that expansion. In each case, taking the log of something random subtracts half the variance from its drift.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Kiyosi Itô, "Stochastic Integral," <em>Proceedings of the Imperial Academy</em>, Vol. 20, No. 8, 1944 — the original paper defining the Itô integral and the calculus built on it.</li>
-    <li>Steven E. Shreve, <em>Stochastic Calculus for Finance II: Continuous-Time Models</em>, Springer, 2004 — the standard quantitative-finance graduate textbook; Chapter 4 derives Itô's formula carefully and applies it directly to the Black-Scholes-Merton PDE.</li>
-    <li>Bernt Øksendal, <em>Stochastic Differential Equations: An Introduction with Applications</em>, Springer — a more mathematically rigorous treatment, including the quadratic-variation argument behind \((dW_t)^2=dt\) in full.</li>
-    <li>Paul Wilmott, <em>Paul Wilmott on Quantitative Finance</em>, Wiley — a practitioner-oriented derivation connecting Itô's Lemma directly to the Black-Scholes PDE, in the style this curriculum's own Black-Scholes lesson follows.</li>
-    <li><code>black-scholes.html</code> in this Theory Lab — the lesson whose GBM-solution and \(d_1\)/\(d_2\) claims this lesson derives.</li>
-    <li><code>kelly-criterion.html</code> and <code>primer-returns-compounding.html</code> in this Theory Lab — the two places the same \(\sigma^2/2\) correction already appears informally, discussed in the scenario box above.</li>
+    <li>
+    Kiyosi Itô, "Stochastic Integral," <em>Proceedings of the Imperial Academy</em>, Vol. 20, No. 8, 1944: the original paper.
+  </li>
+    <li>
+    Steven E. Shreve, <em>Stochastic Calculus for Finance II: Continuous-Time Models</em>, Springer, 2004: the standard graduate textbook. Chapter 4 derives Itô's formula and applies it to Black-Scholes-Merton.
+  </li>
+    <li>
+    Bernt Øksendal, <em>Stochastic Differential Equations: An Introduction with Applications</em>, Springer: more rigorous, with the full argument behind \((dW_t)^2=dt\).
+  </li>
+    <li>
+    Paul Wilmott, <em>Paul Wilmott on Quantitative Finance</em>, Wiley: a practitioner's route from Itô's Lemma to the Black-Scholes equation.
+  </li>
+    <li>
+    <code>black-scholes.html</code> in this Theory Lab: the lesson whose \(d_1\)/\(d_2\) this one derives.
+  </li>
+    <li>
+    <code>kelly-criterion.html</code> and <code>primer-returns-compounding.html</code> in this Theory Lab: where the same \(\sigma^2/2\) appears informally.
+  </li>
   </ul>
   </details>
 

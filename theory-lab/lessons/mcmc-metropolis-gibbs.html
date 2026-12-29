@@ -17,13 +17,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Bayesian Extensions 2 of 3</div>
   <h1 class="tl-title">MCMC: Metropolis-Hastings &amp; Gibbs Sampling</h1>
-  <p class="tl-dek">When no conjugate prior exists, the posterior can't be written down in closed form — but you can still build a random walk that visits every point in proportion to how likely it is, and let the visit frequencies stand in for the distribution itself.</p>
+  <p class="tl-dek">
+    Most Bayesian models give a posterior with no formula. MCMC gets the answer anyway: a random walk that visits each value as often as it is likely.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT — explained here<!-- DESK:START -->, not a claim this repo has built or validated it<!-- DESK:END --></span>
-    <span>~17 min read</span>
+    <span>~16 min read</span>
     <span>Prereqs: Conjugate Priors &amp; Bayesian Updating in Practice</span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -38,12 +39,24 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>Conjugate updating (previous lesson) only works for a short list of matched prior/likelihood pairs. Almost every realistic posterior has no closed form at all — MCMC computes it anyway, by simulation.</li>
-      <li><strong>Metropolis-Hastings:</strong> propose \(\theta' \sim q(\theta'\mid\theta)\), accept with probability \(\alpha=\min\!\big(1,\ \tfrac{p(\theta')q(\theta\mid\theta')}{p(\theta)q(\theta'\mid\theta)}\big)\); repeat. The resulting chain's long-run visit frequencies converge to the target distribution \(p(\theta)\), because the accept/reject rule is built to satisfy detailed balance.</li>
-      <li><strong>Gibbs sampling</strong> is the special case where you always propose a parameter directly from its true full conditional distribution — the acceptance probability algebraically collapses to exactly 1, so every proposal is accepted.</li>
-      <li>Worked example: five explicit steps of a 1-D random-walk Metropolis chain sampling from a bimodal (double-well) target, computed by hand — two accepts, one reject, two automatic uphill accepts.</li>
-      <li>A chain isn't trustworthy until it's diagnosed: trace plots, burn-in, effective sample size, and the Gelman-Rubin \(\hat{R}\) statistic are the standard checks, and the interactive chart below lets you watch mixing quality change with proposal step size.</li>
-      <li>How it reached trading: Jacquier, Polson &amp; Rossi (1994) used MCMC to fit stochastic-volatility models whose likelihood has no closed form, and it became the standard way to fit latent-volatility, regime and hierarchical models.</li>
+      <li>
+    The shortcut in the previous lesson works only for a few matched prior and likelihood pairs. For almost everything else, <strong>MCMC</strong> finds the posterior by simulation.
+  </li>
+      <li>
+    <strong>Metropolis-Hastings:</strong> propose a nearby value. If it is more likely, move there. If it is less likely, move only sometimes. Over many steps, the time spent at each value matches the target distribution.
+  </li>
+      <li>
+    <strong>Gibbs sampling</strong> updates one parameter at a time, drawing it straight from its exact distribution given the others. Every move is accepted.
+  </li>
+      <li>
+    Worked example: five steps by hand on a target with two peaks. Two moves go uphill, two go downhill and are accepted, and one is rejected.
+  </li>
+      <li>
+    Don't trust a chain until you have checked it: trace plot, burn-in, effective sample size, and \(\hat{R}\) across several chains.
+  </li>
+      <li>
+    <strong>How it reached trading:</strong> Jacquier, Polson &amp; Rossi (1994) used MCMC to fit models where volatility is hidden and random. It became the standard tool for hidden-volatility, regime and hierarchical models.
+  </li>
     </ul>
   </div>
 
@@ -103,33 +116,10 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    The <a href="bayesian-conjugate-priors.html">Conjugate Priors &amp; Bayesian
-    Updating in Practice</a> lesson showed that Beta-Binomial and Normal-Normal
-    updates have a clean closed form — the posterior is a known distribution
-    family, computed with a few lines of algebra. That's the exception, not
-    the rule. The moment a model has more than one parameter interacting
-    nonlinearly, or a likelihood that isn't matched to any standard prior
-    family, the posterior distribution can still be written down as "prior
-    times likelihood, renormalized" — but the renormalizing constant (the
-    denominator \(P(E)\) from <a href="bayesian-inference.html">Bayesian
-    Inference &amp; Updating</a>'s derivation) becomes a high-dimensional
-    integral with no closed-form answer. You can't evaluate the posterior's
-    density directly, and you often can't even compute it up to a
-    normalizing constant in a form you can integrate.
+    The posterior is what you believe about a parameter after seeing the data. In <a href="bayesian-conjugate-priors.html">Conjugate Priors &amp; Bayesian Updating in Practice</a> it came out as a neat formula, because the prior and likelihood were a matched (<strong>conjugate</strong>) pair. That is the exception. In most realistic models you can still work out "prior times likelihood" at any point. But to turn it into probabilities you must divide by the total, the \(P(E)\) in <a href="bayesian-inference.html">Bayesian Inference &amp; Updating</a>. That total is called the <strong>normalising constant</strong>, and with several parameters it is usually an integral with no exact solution.
   </p>
   <p>
-    <strong>Markov Chain Monte Carlo (MCMC)</strong> sidesteps the integral
-    entirely. Instead of computing the posterior's shape analytically, it
-    builds a random walk — a sequence of proposed and accepted/rejected
-    parameter values — engineered so that, after enough steps, the *frequency*
-    with which the walk visits each region of parameter space matches the
-    posterior's actual probability there. You never compute the normalizing
-    constant; you only ever need the posterior's shape <em>up to</em> that
-    constant, because the constant cancels out of every ratio the algorithm
-    computes. This is the single idea that unlocked Bayesian statistics for
-    realistic, multi-parameter models — hierarchical models (next lesson),
-    <a href="hidden-markov-models.html">Hidden Markov Models</a>, and
-    essentially all modern Bayesian machine learning depend on it.
+    <strong>Markov Chain Monte Carlo (MCMC)</strong> never needs the total. It walks through the possible values so that, after enough steps, the <em>share of time</em> it spends in each place matches the posterior. The walk only compares two places at a time, and in a comparison the unknown total cancels. Hierarchical models (the next lesson) and many other modern Bayesian models rely on it. It is also one way to fit <a href="hidden-markov-models.html">Hidden Markov Models</a>.
   </p>
 
   <div class="tl-box intuition">
@@ -137,31 +127,23 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>A random walk that prefers high ground, but doesn't refuse to go downhill</h3>
     <p>
-      Imagine the posterior distribution as a landscape — hills where the
-      parameter is plausible, valleys where it isn't. You're a hiker dropped
-      somewhere on this landscape who wants to spend time at each spot in
-      proportion to its height (its plausibility), without ever being handed
-      a map. The strategy: from where you stand, propose a random nearby step.
-      If it's uphill (more plausible), always take it. If it's downhill (less
-      plausible), take it anyway <em>sometimes</em> — specifically, with
-      probability equal to how much less plausible the new spot is compared
-      to the current one. Never refusing all downhill moves is essential:
-      without it, you'd walk straight to the nearest hilltop and get stuck
-      there forever, never exploring the rest of the landscape or discovering
-      a second, separate hill somewhere else. Take enough steps this way, and
-      a histogram of everywhere you've stood becomes an accurate picture of
-      the entire landscape's shape — even though you never once computed its
-      exact height at any point, only ever compared two heights to each other.
-    </p>
+    Picture the posterior as a landscape. Hills are likely values, valleys are unlikely ones. You are a hiker with no map, and you want to spend time at each spot in proportion to its height. From where you stand, pick a random nearby step. If it is uphill, take it. If it is downhill, take it <em>sometimes</em>: the chance is the new height divided by the old one. If you never went downhill, you would climb the nearest hill and stay there, and never find the second one. Take enough steps, and a tally of where you stood gives the shape of the whole landscape.
+  </p>
   </div>
 
   <div class="tl-origin">
   <div class="tl-origin-label">How it reached trading</div>
   <h3>Volatility you can never observe directly</h3>
   <div class="tl-origin-who">MCMC · into statistics via Gelfand &amp; Smith, 1990; into finance via Jacquier, Polson &amp; Rossi, 1994</div>
-  <p>Stochastic-volatility models treat volatility as a hidden process with its own randomness — closer to how markets behave than a fixed σ. The catch is that the likelihood requires integrating over every possible hidden volatility path, which has no closed form. Through the 1980s, researchers fell back on approximations such as quasi-maximum likelihood, which can be poor in exactly the cases that matter.</p>
-  <p>Built for physics simulations in 1953 and brought into mainstream statistics by Gelfand and Smith in 1990, MCMC changed that. Jacquier, Polson and Rossi (1994) sampled the hidden volatilities and the parameters together with a Markov chain, giving full posteriors for stochastic-volatility models; Kim, Shephard and Chib (1998) made it faster. Gibbs samplers were likewise used to fit Markov regime-switching models with uncertain parameters (Albert &amp; Chib, 1993).</p>
-  <p>On a desk today MCMC is a research-stage tool: it fits latent-volatility, regime and hierarchical models whose posteriors have no formula, and it returns draws rather than a single number, so parameter uncertainty can be carried into forecasts and risk.</p>
+  <p>
+    In stochastic-volatility models, volatility is hidden and moves randomly, which is closer to real markets than a fixed σ. To score such a model you must add up over every path the hidden volatility could have taken, and there is no formula for that. Through the 1980s researchers used approximations, which can be poor.
+  </p>
+  <p>
+    MCMC was built for physics in 1953, and Gelfand and Smith brought it into mainstream statistics in 1990. Jacquier, Polson and Rossi (1994) then sampled the hidden volatilities and the parameters together. Kim, Shephard and Chib (1998) made it faster. Albert and Chib (1993) used Gibbs sampling for models that switch between regimes.
+  </p>
+  <p>
+    On a desk today it is a research tool. It gives many possible values, not one number, so uncertainty about the parameters can be carried into forecasts and risk.
+  </p>
   <div class="tl-role">
     <div class="tl-role-stages">
       <span class="tl-role-stage">Data</span><span class="tl-role-stage on">Model</span><span class="tl-role-stage">Signal</span><span class="tl-role-stage">Test</span><span class="tl-role-stage">Size &amp; risk</span><span class="tl-role-stage">Execute</span>
@@ -199,125 +181,32 @@
 
   <h3>Metropolis-Hastings</h3>
   <p>
-    Let \(p(\theta)\) denote the target distribution — the posterior you want
-    samples from, known only up to a constant (write \(p(\theta) \propto
-    f(\theta)\) where \(f\) is computable but the true normalizing integral
-    isn't). At each step, given the chain's current position \(\theta\), a
-    <strong>proposal distribution</strong> \(q(\theta' \mid \theta)\)
-    generates a candidate next point \(\theta'\) — commonly a Normal
-    distribution centered at \(\theta\) (a "random walk" proposal). Accept the
-    candidate with probability:
+    \(\theta\) is where the chain stands now. \(p(\theta)\) is the target, usually the posterior. You can't compute \(p\), but you can compute \(f\), which has the same shape without the unknown total. A <strong>proposal distribution</strong> \(q(\theta' \mid \theta)\) suggests the next point, \(\theta'\). Usually it is a Normal curve centred on \(\theta\), so nearby points are most likely. The build-up above gives the chance of accepting it:
   </p>
   <div class="tl-math">\[ \alpha(\theta,\theta') = \min\!\left(1,\ \frac{p(\theta')\,q(\theta \mid \theta')}{p(\theta)\,q(\theta' \mid \theta)}\right) \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>p(θ')/p(θ)</code><span>how much more (or less) plausible the proposed point is</span></div>
-    <div class="tl-eq-chip c2"><code>q(θ∣θ')/q(θ'∣θ)</code><span>correction for an asymmetric proposal — how easy it is to propose the reverse move</span></div>
-  </div>
+  
   <p>
-    If accepted, the chain moves to \(\theta'\); if rejected, the chain stays
-    at \(\theta\) (this counts as a repeat of the current value — it is not
-    discarded). Because \(p\) only appears as a <em>ratio</em>
-    \(p(\theta')/p(\theta)\), any normalizing constant in \(p\) cancels
-    exactly — the algorithm only ever needs the unnormalized
-    \(f(\theta') / f(\theta)\), never the true \(p(\theta)\) itself. When the
-    proposal is symmetric (\(q(\theta'\mid\theta) = q(\theta\mid\theta')\), as
-    for a Normal random walk centered at the current point), the \(q\) terms
-    cancel too, and the rule collapses to the original 1953
-    <strong>Metropolis</strong> algorithm's simpler acceptance probability,
-    \(\alpha = \min(1,\ p(\theta')/p(\theta))\) — exactly the ratio used in
-    the worked example below. Hastings' 1970 generalization keeps the \(q\)
-    correction term, allowing asymmetric proposals.
+    If you accept, move to \(\theta'\). If you reject, stay at \(\theta\) and <strong>count it again</strong>; the repeat is part of the answer. When a step is as likely one way as the other, as with the Normal curve, the \(q\) terms cancel. That leaves the original 1953 <strong>Metropolis</strong> rule: \(\alpha = \min(1,\ p(\theta')/p(\theta))\), which equals \(\min(1,\ f(\theta')/f(\theta))\). The worked example uses it. Hastings added the \(q\) terms in 1970 so that lopsided proposals work too.
   </p>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Think of exploring a dark room by randomly wandering: at each step you try a random nearby spot. If it feels more interesting than where you're standing, you always move there. If it feels less interesting, you still sometimes move there anyway — how often depends on just how much less interesting it is. That "sometimes wander somewhere worse" habit is what stops you from getting stuck pacing back and forth on the single most interesting spot you happen to find first, and it's the entire accept/reject rule above, in one sentence.</p>
-  </div>
-
-  <div class="tl-formula-parts">
-    <div class="tl-fp blue">
-      <div class="tl-fp-term">θ' ~ q(θ'∣θ)</div>
-      <div class="tl-fp-name">Propose</div>
-      <div class="tl-fp-desc">Draw a candidate next point from the proposal distribution</div>
-    </div>
-    <div class="tl-fp amber">
-      <div class="tl-fp-term">α = min(1, ratio)</div>
-      <div class="tl-fp-name">Compute acceptance probability</div>
-      <div class="tl-fp-desc">Always accept uphill moves; accept downhill moves with probability α</div>
-    </div>
-    <div class="tl-fp purple">
-      <div class="tl-fp-term">u ~ Uniform(0,1)</div>
-      <div class="tl-fp-name">Draw a coin flip</div>
-      <div class="tl-fp-desc">Accept if u &lt; α, else reject and repeat the current value</div>
-    </div>
-    <div class="tl-fp green">
-      <div class="tl-fp-term">θ₁, θ₂, …</div>
-      <div class="tl-fp-name">The chain</div>
-      <div class="tl-fp-desc">After enough steps, its visit frequencies approximate p(θ)</div>
-    </div>
-  </div>
-
   <p>
-    <strong>Why this converges to the target — detailed balance, conceptually.</strong>
-    A Markov chain has \(p(\theta)\) as its long-run, stationary distribution
-    if the rate of probability flowing from any state \(\theta\) to any other
-    state \(\theta'\) exactly equals the rate flowing back — a symmetry
-    condition called <strong>detailed balance</strong>:
-    \(p(\theta)\,T(\theta \to \theta') = p(\theta')\,T(\theta' \to \theta)\),
-    where \(T\) is the chain's transition probability (proposal times
-    acceptance). The Metropolis-Hastings acceptance rule is deliberately
-    constructed so this equation holds automatically for the specific
-    \(\alpha\) formula above — plug the acceptance rule into both sides and
-    the proposal densities and the min() terms cancel out to leave an
-    identity. Detailed balance is a <em>sufficient</em> condition for
-    \(p(\theta)\) to be a stationary distribution of the chain (not the only
-    possible one, but the one MCMC is built around): once you're sampling from
-    \(p\), one more accept/reject step keeps you sampling from \(p\).
-    Combined with the chain being able to eventually reach any region of
-    positive probability (a separate technical condition called
-    irreducibility), this guarantees that regardless of where the chain
-    starts, its distribution converges toward \(p(\theta)\) as the number of
-    steps grows — which is precisely why a histogram of a long enough chain
-    approximates the target distribution, without ever computing its
-    normalizing constant.
+    <strong>Why it works: detailed balance.</strong> Picture two towns joined by a road. If as many people move from A to B each day as from B to A, both populations stay steady, although people keep moving. The accept rule makes that true for every pair of points: the flow from \(\theta\) to \(\theta'\) equals the flow back. So once the chain's visits match \(p(\theta)\), they keep matching it. If the chain can also reach every possible region, then wherever it starts, its visits settle towards \(p(\theta)\) as the steps add up.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Detailed balance just means "as much traffic flows from A to B as flows back from B to A." Picture two neighboring towns connected by a road, with people moving back and forth every day. If the flow in each direction is perfectly balanced, the populations of both towns stay steady over time, even though individual people keep moving. The accept/reject rule is designed so that kind of two-way balance holds between every pair of spots in parameter space — which is exactly why the chain settles into a stable, unchanging pattern of visit frequencies that matches the target distribution.</p>
-  </div>
 
   <h3>Gibbs sampling — the special case with 100% acceptance</h3>
   <p>
-    Gibbs sampling applies when the target has multiple parameters,
-    \(\theta = (\theta_1,\dots,\theta_k)\), and each parameter's
-    <strong>full conditional distribution</strong> — its distribution with
-    every other parameter held fixed at their current values,
-    \(p(\theta_j \mid \theta_{-j}, \text{data})\) — is itself something you
-    <em>can</em> sample from directly (often because it's conjugate, one
-    parameter at a time). Gibbs sampling cycles through the parameters,
-    updating one at a time by drawing directly from its full conditional:
+    Suppose there are several parameters, \(\theta_1,\dots,\theta_k\). The whole set may be hard to sample. But each parameter on its own, with the others held fixed, may be easy. That distribution is called its <strong>full conditional</strong>. Gibbs sampling goes round the parameters, drawing each one from its full conditional using the latest values of the rest:
   </p>
   <div class="tl-math">\[ \theta_j^{(t+1)} \sim p\big(\theta_j \mid \theta_1^{(t+1)},\dots,\theta_{j-1}^{(t+1)},\theta_{j+1}^{(t)},\dots,\theta_k^{(t)},\ \text{data}\big) \quad \text{for } j=1,\dots,k \]</div>
   <p>
-    This is Metropolis-Hastings with the proposal distribution \(q\) chosen to
-    equal the true full conditional itself. Substitute
-    \(q(\theta_j' \mid \theta) = p(\theta_j' \mid \theta_{-j})\) into the
-    general acceptance ratio: \(p(\theta') = p(\theta_j'\mid\theta_{-j})\,p(\theta_{-j})\),
-    and \(q(\theta_j \mid \theta') = p(\theta_j \mid \theta_{-j})\) (the reverse
-    move's proposal density, at the same fixed \(\theta_{-j}\)); the
-    \(p(\theta_{-j})\) and full-conditional terms all cancel exactly, leaving
-    the ratio identically equal to 1 — <strong>the proposal is always
-    accepted</strong>. This is why Gibbs sampling is normally described
-    separately from "generic" Metropolis-Hastings even though it's
-    mathematically a special case: there's no accept/reject step to tune at
-    all, only the choice of which full conditional to derive and sample from
-    next.
+    The \((t)\) counts rounds: parameters already updated use their new value, the rest use the old one. Gibbs is Metropolis-Hastings with a perfect proposal. Because \(q\) is the exact conditional distribution, everything in the acceptance ratio cancels and leaves 1. So <strong>every proposal is accepted</strong>, and there is no step size to tune.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Regular Metropolis-Hastings is like guessing where to step next and then checking whether that guess was any good. Gibbs sampling skips the guessing part entirely — for each parameter in turn, it draws directly from the exact right answer for "given everything else is fixed, what should this one be." There's nothing to double-check, so nothing ever gets rejected; it's the difference between guessing a friend's exact address and simply being handed it.</p>
+    <p>
+    Metropolis-Hastings guesses where to step, then checks the guess. Gibbs skips the guess. For each parameter it draws straight from the right answer to "given everything else, what could this one be?" It is the difference between guessing a friend's address and being handed it.
+  </p>
   </div>
 
   <div class="tl-symbols">
@@ -372,24 +261,16 @@
     <div class="tl-box-label">Worked example</div>
     <h3>Five explicit steps of random-walk Metropolis, by hand</h3>
     <p>
-      Target (unnormalized): \(f(\theta) = \exp(-\theta^4/4 + \theta^2/2)\),
-      the same bimodal shape used in the chart above. Start at
-      \(\theta_0 = 0\), where \(f(0) = e^0 = 1\). At each step, a proposed
-      increment \(\Delta\) is given (standing in for a draw from the
-      proposal), and a uniform draw \(u\) decides accept/reject whenever the
-      move is downhill.
-    </p>
+    The target is \(f(\theta) = \exp(-\theta^4/4 + \theta^2/2)\), the two-peaked shape from the chart. (A peak is also called a <strong>mode</strong>.) Start in the dip, at \(\theta_0 = 0\), where \(f(0) = e^0 = 1\). Each step gives a proposed move and, for downhill moves, a random number \(u\) between 0 and 1. Accept if \(u\) is below \(\alpha\).
+  </p>
     <div class="tl-steps">
       <div class="tl-step">
         <div class="tl-step-num">1</div>
         <div class="tl-step-body">
           <h4>Propose θ′ = 0 + 0.8 = 0.8 (uphill)</h4>
           <p>
-            \(f(0.8) = \exp(-0.8^4/4 + 0.8^2/2) = \exp(-0.1024+0.32) =
-            \exp(0.2176) = 1.2431\). Ratio \(=1.2431/1=1.2431 > 1\), so
-            \(\alpha=\min(1,1.2431)=1\) — <strong>automatic accept</strong>,
-            no coin flip needed. New state: \(\theta_1 = 0.8\).
-          </p>
+    \(f(0.8) = \exp(-0.8^4/4 + 0.8^2/2) = \exp(-0.1024+0.32) = \exp(0.2176) = 1.2431\). Ratio \(=1.2431/1=1.2431 > 1\), so \(\alpha=1\): <strong>automatic accept</strong>. New state: \(\theta_1 = 0.8\).
+  </p>
         </div>
       </div>
       <div class="tl-step">
@@ -397,11 +278,8 @@
         <div class="tl-step-body">
           <h4>Propose θ′ = 0.8 − 1.5 = −0.7 (downhill)</h4>
           <p>
-            \(f(-0.7) = \exp(-0.7^4/4+0.7^2/2) = \exp(-0.060025+0.245) =
-            \exp(0.184975) = 1.2032\). Ratio \(=1.2032/1.2431=0.9679\), so
-            \(\alpha=0.9679\). Draw \(u=0.55\): since \(u<\alpha\),
-            <strong>accept</strong>. New state: \(\theta_2=-0.7\).
-          </p>
+    \(f(-0.7) = \exp(-0.7^4/4+0.7^2/2) = \exp(-0.060025+0.245) = \exp(0.184975) = 1.2032\). Ratio \(=1.2032/1.2431=0.9679\), so \(\alpha=0.9679\). Draw \(u=0.55\), which is below \(\alpha\): <strong>accept</strong>. New state: \(\theta_2=-0.7\).
+  </p>
         </div>
       </div>
       <div class="tl-step">
@@ -409,12 +287,8 @@
         <div class="tl-step-body">
           <h4>Propose θ′ = −0.7 + 0.3 = −0.4 (downhill)</h4>
           <p>
-            \(f(-0.4) = \exp(-0.4^4/4+0.4^2/2) = \exp(-0.0064+0.08) =
-            \exp(0.0736) = 1.0764\). Ratio \(=1.0764/1.2032=0.8946\), so
-            \(\alpha=0.8946\). Draw \(u=0.93\): since \(u>\alpha\),
-            <strong>reject</strong> — the chain repeats its current value.
-            New state: \(\theta_3=-0.7\) (unchanged).
-          </p>
+    \(f(-0.4) = \exp(-0.4^4/4+0.4^2/2) = \exp(-0.0064+0.08) = \exp(0.0736) = 1.0764\). Ratio \(=1.0764/1.2032=0.8946\), so \(\alpha=0.8946\). Draw \(u=0.93\), which is above \(\alpha\): <strong>reject</strong> and count \(-0.7\) again. New state: \(\theta_3=-0.7\).
+  </p>
         </div>
       </div>
       <div class="tl-step">
@@ -422,11 +296,8 @@
         <div class="tl-step-body">
           <h4>Propose θ′ = −0.7 − 0.9 = −1.6 (downhill)</h4>
           <p>
-            \(f(-1.6) = \exp(-1.6^4/4+1.6^2/2) = \exp(-1.6384+1.28) =
-            \exp(-0.3584) = 0.6988\). Ratio \(=0.6988/1.2032=0.5808\), so
-            \(\alpha=0.5808\). Draw \(u=0.21\): since \(u<\alpha\),
-            <strong>accept</strong>. New state: \(\theta_4=-1.6\).
-          </p>
+    \(f(-1.6) = \exp(-1.6^4/4+1.6^2/2) = \exp(-1.6384+1.28) = \exp(-0.3584) = 0.6988\). Ratio \(=0.6988/1.2032=0.5808\), so \(\alpha=0.5808\). Draw \(u=0.21\), which is below \(\alpha\): <strong>accept</strong>. New state: \(\theta_4=-1.6\).
+  </p>
         </div>
       </div>
       <div class="tl-step">
@@ -434,26 +305,14 @@
         <div class="tl-step-body">
           <h4>Propose θ′ = −1.6 + 0.5 = −1.1 (uphill)</h4>
           <p>
-            \(f(-1.1) = \exp(-1.1^4/4+1.1^2/2) = \exp(-0.366025+0.605) =
-            \exp(0.238975) = 1.2699\). Ratio \(=1.2699/0.6988=1.8175 > 1\), so
-            \(\alpha=1\) — <strong>automatic accept</strong>. New state:
-            \(\theta_5=-1.1\).
-          </p>
+    \(f(-1.1) = \exp(-1.1^4/4+1.1^2/2) = \exp(-0.366025+0.605) = \exp(0.238975) = 1.2699\). Ratio \(=1.2699/0.6988=1.8175 > 1\), so \(\alpha=1\): <strong>automatic accept</strong>. New state: \(\theta_5=-1.1\).
+  </p>
         </div>
       </div>
     </div>
     <p>
-      After five steps: two automatic uphill accepts, one downhill accept, one
-      rejection, and the chain has drifted from \(\theta_0=0\) (the dip
-      between the two modes) toward \(\theta_5=-1.1\), right next to the left
-      mode at \(\theta=-1\). Notice it never "knew" the modes were at
-      \(\pm1\) — it only ever compared \(f\) at two nearby points, over and
-      over, and that alone was enough to pull it toward high ground. A
-      genuine risk visible even in this tiny run: the chain has now spent its
-      time near the <em>left</em> mode only — it hasn't yet demonstrated it
-      can also visit the right mode near \(\theta=+1\), which is exactly the
-      kind of mixing problem the diagnostics below exist to catch.
-    </p>
+    Five steps: two uphill accepts, two downhill accepts and one rejection. The chain started in the dip and ended next to the left peak at \(-1\). It never "knew" where the peaks were; it only compared two heights at a time. Five steps prove nothing, though. The chain stopped once on the right-hand hill, at 0.8, and spent the other four steps on the left. You need far more steps, and the checks below, before the tally means anything.
+  </p>
   </div>
 
   <div class="tl-box example">
@@ -461,13 +320,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>Run a single Metropolis step, live</h3>
     <p>
-      Starts on the worked example's Step 2 exactly: current \(\theta=0.8\),
-      proposed increment \(\Delta=-1.5\) (so \(\theta'=-0.7\), a downhill
-      move), and a uniform draw \(u=0.55\) deciding whether to accept it.
-      Change any field and \(f(\theta)\), \(f(\theta')\), the ratio, and
-      \(\alpha\) all recalculate instantly, with the accept/reject outcome
-      updating too.
-    </p>
+    Starts on Step 2: current \(\theta=0.8\), proposed step \(\Delta=-1.5\) (so \(\theta'=-0.7\), downhill) and \(u=0.55\). Change any field and the heights, the ratio, \(\alpha\) and the decision all update.
+  </p>
     <div class="tl-predict" data-answer="0.109" data-tol="0.02" data-unit="">
       <div class="tl-predict-q"><strong>Predict first.</strong> Stay at \(\theta = 0.8\), on the right-hand hill, but take a big step: \(\Delta = +1.2\), so \(\theta' = 2.0\), far out on the hill's outer slope. What is the acceptance probability \(\alpha\)? Lock in a guess, then type 1.2 into the proposed-step field below to check it.</div>
       <div class="tl-predict-reveal"><p><strong>About 0.109.</strong> \(f(2.0) = \exp(-16/4 + 4/2) = \exp(-2) = 0.1353\), and \(0.1353/1.2431 = 0.1089\). With the default draw \(u = 0.55\) the move is rejected, and roughly nine proposals in ten like it would be. That is why a step size that is too large makes the chain stall. Now try \(\Delta = -1.8\) to land on the other hill at \(\theta' = -1.0\).</p></div>
@@ -517,25 +371,8 @@
     <div class="tl-box-label">Real-world scenario</div>
     <h3>A researcher fitting a nonlinear volatility model</h3>
     <p>
-      Suppose a researcher wants a Bayesian posterior over the parameters of
-      a nonlinear stochastic-volatility model — say a mean-reversion speed,
-      a long-run variance level, and a vol-of-vol parameter, all interacting
-      multiplicatively inside a likelihood that has no algebraic closed form.
-      There is no conjugate prior for this likelihood — the Beta-Binomial and
-      Normal-Normal tricks from the previous lesson simply don't apply here.
-      The researcher instead writes code that can evaluate the unnormalized
-      posterior density (prior × likelihood) at any candidate parameter
-      vector, builds a Metropolis-Hastings sampler with a multivariate Normal
-      random-walk proposal, runs several independent chains from different
-      starting points for tens of thousands of iterations, discards an
-      initial burn-in period, and checks trace plots and \(\hat{R}\) before
-      trusting the output as a genuine sample from the posterior over the
-      three parameters jointly — including their correlations with each
-      other, which a simpler method fitting each parameter separately would
-      have missed entirely. This describes the mechanics of the method<!-- DESK:START -->, not
-      a claim that such a model has been built, fit, or validated anywhere
-      in this repo<!-- DESK:END -->.
-    </p>
+    A researcher has a volatility model with three unknowns: how fast volatility returns to normal, its long-run level, and how much it jumps about. They interact, and there is no formula for the posterior. But code can work out prior × likelihood for any three values. So the researcher runs a Metropolis-Hastings sampler, with several chains from different starting points and tens of thousands of steps each. The early steps are thrown away. Trace plots and \(\hat{R}\) are checked before anything is used. The result shows all three unknowns <em>together</em>, including how they relate, which fitting each one separately would miss.<!-- DESK:START --> This describes the method; no such model has been built or validated in this repo.<!-- DESK:END -->
+  </p>
   </div>
 
   <!-- WB:mcmc_metropolis_gibbs:START -->
@@ -547,64 +384,54 @@
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-    Running an MCMC sampler is only step one — a chain that hasn't been
-    diagnosed is not yet a trustworthy sample from the posterior. Four checks
-    are standard practice:
+    Running the sampler is only the first step. Four checks are standard:
   </p>
 
   <div class="tl-icard-grid">
     <div class="tl-icard">
       <div class="tl-icon-badge blue">📉</div>
       <h4>Trace plots</h4>
-      <p>A plot of the sampled value against iteration number, like the chart above. A healthy chain looks like noisy static around a stable band ("hairy caterpillar"); a chain that drifts, gets stuck flat for long stretches, or shows an obvious trend hasn't converged or is mixing poorly.</p>
+      <p>
+    Plot the value at each step, as in the chart above. A healthy chain looks like steady fuzz around a level band (a "hairy caterpillar"). Drifting, or long flat stretches, means trouble.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">✂️</div>
       <h4>Burn-in</h4>
-      <p>The first chunk of iterations, taken before the chain has settled into the target distribution's typical region, is discarded — those early samples reflect the (arbitrary) starting point more than the posterior itself.</p>
+      <p>
+    Throw away the first stretch of steps. They say more about where you happened to start than about the posterior.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">🔗</div>
       <h4>Effective sample size (ESS)</h4>
-      <p>MCMC samples are autocorrelated — each draw resembles the one before it, unlike truly independent samples. ESS estimates how many independent draws the chain's correlated samples are actually "worth" for estimating a quantity like the posterior mean; a chain of 10,000 correlated draws might carry the information of only a few hundred independent ones.</p>
+      <p>
+    Each draw resembles the one before, so 10,000 draws may tell you no more than a few hundred independent ones. ESS estimates that smaller number.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge amber">📐</div>
       <h4>Gelman-Rubin R̂</h4>
-      <p>Run several chains from different, deliberately over-dispersed starting points. If they've all converged to the same target, the variance <em>between</em> chains should be no larger than the variance <em>within</em> each one; R̂ formalizes that ratio and should sit close to 1.00 (commonly, below about 1.01) before the chains are trusted.</p>
+      <p>
+    Run several chains from widely spread starting points. If they have settled on the same target, they should agree. R̂ measures this and should be close to 1.00, commonly below about 1.01.
+  </p>
     </div>
   </div>
 
   <p>
-    The Gelman-Rubin statistic, precisely: with \(m\) chains each of length
-    \(n\) (after discarding burn-in), let \(\bar{\theta}_j\) be chain
-    \(j\)'s mean and \(\bar{\theta}\) the grand mean across all chains. The
-    <strong>between-chain variance</strong> is
-    \(B = \frac{n}{m-1}\sum_j(\bar{\theta}_j-\bar{\theta})^2\); the
-    <strong>within-chain variance</strong> is \(W = \frac{1}{m}\sum_j s_j^2\)
-    (the average of each chain's own sample variance \(s_j^2\)). A pooled
-    variance estimate, \(\widehat{\text{Var}}^+ = \frac{n-1}{n}W + \frac{1}{n}B\),
-    is compared to \(W\) alone:
+    Here is the formula. There are \(m\) chains, each with \(n\) steps after burn-in. \(W\) is the average variance <em>within</em> each chain. \(B\) measures how far apart the chains' averages are: \(B = \frac{n}{m-1}\sum_j(\bar{\theta}_j-\bar{\theta})^2\), where \(\bar{\theta}_j\) is chain \(j\)'s average and \(\bar{\theta}\) is the average of them all. Combine the two as \(\widehat{\text{Var}}^+ = \frac{n-1}{n}W + \frac{1}{n}B\), then compare with \(W\):
   </p>
   <div class="tl-math">\[ \hat{R} = \sqrt{\frac{\widehat{\text{Var}}^+}{W}} \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c2"><code>W</code><span>average within-chain variance — how much each chain wiggles on its own</span></div>
-    <div class="tl-eq-chip c4"><code>B</code><span>between-chain variance — how much the chains' overall levels disagree with each other</span></div>
-  </div>
+  
   <p>
-    If every chain has converged to the same target distribution, \(B\) is
-    small relative to \(W\), and \(\hat{R}\to 1\). If chains are still stuck
-    exploring different regions (e.g. one chain trapped near
-    \(\theta=+1\) and another near \(\theta=-1\) in the bimodal example
-    above, neither having mixed across), \(B\) is large, inflating
-    \(\widehat{\text{Var}}^+\) well above \(W\), and \(\hat{R}\) sits
-    noticeably above 1 — a direct, quantitative flag that the chains
-    disagree about where the posterior actually is.
+    If the chains agree, \(B\) is small and \(\hat{R}\) is close to 1. If one chain is stuck near \(\theta=+1\) and another near \(\theta=-1\), \(B\) is large and \(\hat{R}\) is clearly above 1.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>R̂ is a sanity check that asks several independent chains, "did you all end up describing the same place?" It's like sending several search parties out from different starting points to map the same forest — if they all come back with roughly the same map, you can trust it. If one party keeps describing a totally different forest, something went wrong, and R̂ well above 1.00 is the number that tells you so.</p>
+    <p>
+    Send several search parties into the same forest from different sides. If they all come back with roughly the same map, you can start to trust it. If one describes a different forest, something went wrong. R̂ well above 1.00 is the number that says so.
+  </p>
   </div>
 
   <div class="tl-box pitfall">
@@ -612,39 +439,17 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where MCMC quietly goes wrong</h3>
     <p>
-      <strong>Mistaking "it ran without error" for "it converged."</strong>
-      A sampler with a badly tuned step size, a multimodal target, or too few
-      iterations will happily produce ten thousand numbers that look like a
-      posterior sample and are actually garbage — biased toward whichever
-      region the chain happened to wander into first. The worked example
-      above is a small, deliberately visible instance: five steps is nowhere
-      near enough to have explored both modes of the target.
-    </p>
+    <strong>Thinking "it ran" means "it worked".</strong> A badly tuned chain will still give you ten thousand numbers. They may only describe the region it wandered into first.
+  </p>
     <p>
-      <strong>Tuning the proposal step size wrong in either direction.</strong>
-      Too small, and the chain crawls, taking a very long time to traverse
-      the full distribution (high autocorrelation, low ESS). Too large, and
-      almost every downhill proposal gets rejected, so the chain barely moves
-      at all — also high autocorrelation, for the opposite reason. Both look
-      like "it's running" without producing a useful sample; a moderate
-      acceptance rate (often targeted around 20-50% depending on
-      dimensionality) is the standard rule of thumb, not a coincidence.
-    </p>
+    <strong>A bad step size.</strong> Too small and the chain crawls. Too large and most proposals land far downhill and are rejected, so it hardly moves. Either way the draws are nearly copies of each other, which is called poor <strong>mixing</strong>. A common rule of thumb is to accept around 20-50% of proposals, depending on how many parameters there are.
+  </p>
     <p>
-      <strong>Running only one chain.</strong> A single chain can look
-      perfectly well-behaved in its own trace plot while having converged to
-      the wrong mode entirely, in a multimodal posterior — there's nothing
-      inside that one chain's history to reveal the mistake. This is
-      precisely why R̂ requires multiple, independently started chains: it's
-      a check that different starting points end up agreeing.
-    </p>
+    <strong>Running only one chain.</strong> One chain can look perfect while stuck on the wrong peak, and nothing in its own history shows it. That is why R̂ needs several.
+  </p>
     <p>
-      <strong>Treating R̂≈1 as proof, not evidence.</strong> R̂ close to 1
-      means the chains agree with each other — it does not prove they've
-      found the true posterior if all of them share the same blind spot (a
-      region of parameter space none of them was ever likely to propose a
-      move into). Diagnostics reduce risk; they don't eliminate it.
-    </p>
+    <strong>Treating R̂≈1 as proof.</strong> It shows the chains agree with each other. They could all have missed the same region.
+  </p>
   </div>
 
   <div class="tl-drill">
@@ -663,13 +468,27 @@
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>MCMC replaces an intractable integral with a random walk.</strong> The chain's long-run visit frequencies approximate the target distribution — the normalizing constant is never computed, only ratios of the unnormalized density.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Detailed balance is why it works.</strong> The Metropolis-Hastings accept/reject rule is built so probability flow between any two states balances exactly, which makes the target distribution stationary for the chain.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Gibbs sampling always accepts</strong> because proposing directly from a parameter's true full conditional makes the Metropolis-Hastings ratio algebraically equal to 1 — no tuning, but it requires those conditionals to be sampleable in closed form.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>A chain that runs is not automatically a chain that converged.</strong> Trace plots, burn-in, ESS, and R̂ across multiple chains are the standard, non-optional checks before trusting any MCMC output.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Proposal step size is a real tuning problem.</strong> Too small or too large both produce poor mixing, just for opposite reasons — the interactive chart above makes this failure mode directly visible.</span></div>
-    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>This lesson explains a computational method, not a trading signal.</strong> MCMC is a way to compute a posterior that has no closed form — whatever model it's applied to still has to earn its keep OOS, exactly like every other idea in this curriculum.</span></div>
-    <div class="tl-takeaway blue"><span class="tl-takeaway-icon">ℹ</span><span><strong>How it reached trading: fitting volatility you can't see.</strong> Jacquier, Polson &amp; Rossi (1994) used MCMC to estimate stochastic-volatility models with no tractable likelihood; regime-switching and hierarchical models followed.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>MCMC replaces a sum you can't solve with a random walk.</strong> The time spent at each value approximates the target. Only ratios are needed, so the unknown total cancels.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Detailed balance is why it works.</strong> The flow between any two points is equal both ways, so the right pattern of visits stays put.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Gibbs sampling always accepts,</strong> but you must be able to draw each parameter exactly, given the others.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>A chain that ran may not have settled.</strong> Check the trace plot, burn-in, ESS and R̂ across several chains.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Step size matters.</strong> Too small crawls; too large gets rejected.</span>
+  </div>
+    <div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>This is a way to compute, not a trading signal.</strong> Whatever model you fit with it still has to prove itself on data it has not seen.</span>
+  </div>
+    <div class="tl-takeaway blue">
+    <span class="tl-takeaway-icon">ℹ</span><span><strong>In trading:</strong> Jacquier, Polson &amp; Rossi (1994) used it to fit volatility you can't see. Regime and hierarchical models use it too.</span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 05</span></div>
@@ -677,71 +496,52 @@
   <details class="tl-quiz">
     <summary>Q1. Why doesn't Metropolis-Hastings need to know the posterior's normalizing constant?</summary>
     <div class="tl-answer">
-      Because the acceptance probability only ever uses the ratio
-      p(θ')/p(θ) (times a proposal-density correction). Any normalizing
-      constant that divides both p(θ') and p(θ) cancels exactly in that
-      ratio, so the algorithm only needs the unnormalized density — prior
-      times likelihood, without ever computing the integral that would
-      normalize it into a true probability distribution.
-    </div>
+    The accept rule uses only the ratio p(θ')/p(θ) (and the proposal correction). The unknown constant divides both the top and the bottom, so it cancels. Prior times likelihood is enough.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. In the worked example, why was the move from θ=0 to θ′=0.8 accepted automatically, with no coin flip?</summary>
     <div class="tl-answer">
-      Because f(0.8)=1.2431 is larger than f(0)=1 — the proposed point is
-      uphill (more plausible than the current point), so the ratio
-      f(θ')/f(θ) exceeds 1, and α=min(1, ratio)=1. An acceptance probability
-      of exactly 1 means the move is always taken; there's nothing for a
-      uniform draw u to compare against, since u≤1 always holds.
-    </div>
+    f(0.8)=1.2431 is higher than f(0)=1, so the move is uphill and the ratio is above 1. That makes α=min(1, ratio)=1, so the move is always taken. The random draw u can't be above 1, so there is nothing to decide.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. Why is Gibbs sampling's acceptance probability always exactly 1?</summary>
     <div class="tl-answer">
-      Because Gibbs sampling's proposal distribution is chosen to be the
-      parameter's own true full conditional distribution. Substituting that
-      choice into the general Metropolis-Hastings ratio makes the forward and
-      reverse move probabilities cancel algebraically against the target
-      density's own conditional structure, collapsing the ratio to exactly
-      1 — so every proposed move is accepted, with no separate accept/reject
-      step needed.
-    </div>
+    Gibbs draws each parameter from its exact distribution given the others. Put that in as the proposal and every term in the acceptance ratio cancels, leaving 1. So every move is accepted and no accept/reject step is needed.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. What does a Gelman-Rubin R̂ well above 1 (e.g. 1.3) tell you, and what should you do about it?</summary>
     <div class="tl-answer">
-      It means the between-chain variance B is large relative to the
-      within-chain variance W — the independently started chains disagree
-      about where the posterior's mass actually is, which is a strong signal
-      they have not converged (e.g. each may be stuck near a different mode
-      of a multimodal target). The standard response is to run the chains
-      much longer, improve the proposal (e.g. tune its step size or use a
-      smarter proposal shape), or reconsider the model — not to report the
-      current samples as a trustworthy posterior.
-    </div>
+    The chains disagree: the variance between them, B, is large compared with the variance within them, W. They have not settled on one target, perhaps because each is stuck on a different peak. Run them much longer, improve the proposal (its step size, for example) or rethink the model. Don't report these samples as the posterior.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. Why can a proposal step size that's too large produce a poorly mixing chain, given that large steps sound like they'd explore more?</summary>
     <div class="tl-answer">
-      Because a large step is very likely to land somewhere with much lower
-      target density than the current point — the acceptance ratio
-      p(θ')/p(θ) becomes small, so most proposals get rejected and the chain
-      repeats its current value over and over. The chain is technically
-      "capable" of large jumps, but in practice accepts so few of them that it
-      barely moves at all — the opposite failure mode from a too-small step
-      size (which moves constantly but only by tiny amounts), yet with the
-      same symptom: high autocorrelation and low effective sample size.
-    </div>
+    A large step usually lands somewhere much less likely than the current point, so p(θ')/p(θ) is small and most proposals are rejected. The chain repeats the same value again and again. Too small a step fails the other way, moving often but only a little. Both give nearly identical draws and a low effective sample size.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Nicholas Metropolis, Arianna W. Rosenbluth, Marshall N. Rosenbluth, Augusta H. Teller, Edward Teller, <em>"Equation of State Calculations by Fast Computing Machines"</em>, Journal of Chemical Physics, 1953 — the original Metropolis algorithm (symmetric proposals), developed for statistical physics simulations.</li>
-    <li>W.K. Hastings, <em>"Monte Carlo Sampling Methods Using Markov Chains and Their Applications"</em>, Biometrika, 1970 — the generalization to asymmetric proposal distributions.</li>
-    <li>Stuart Geman &amp; Donald Geman, <em>"Stochastic Relaxation, Gibbs Distributions, and the Bayesian Restoration of Images"</em>, IEEE Transactions on Pattern Analysis and Machine Intelligence, 1984 — introduced Gibbs sampling and the "Gibbs distribution" name.</li>
-    <li>Andrew Gelman &amp; Donald B. Rubin, <em>"Inference from Iterative Simulation Using Multiple Sequences"</em>, Statistical Science, 1992 — the original Gelman-Rubin R̂ convergence diagnostic.</li>
-    <li>Andrew Gelman, John B. Carlin, Hal S. Stern, David B. Dunson, Aki Vehtari, Donald B. Rubin, <em>Bayesian Data Analysis</em>, 3rd ed., CRC Press, 2013 — Chapters 10-11 cover MCMC theory, Gibbs sampling, and convergence diagnostics in full, with the same R̂ formula used above.</li>
+    <li>
+    Nicholas Metropolis, Arianna W. Rosenbluth, Marshall N. Rosenbluth, Augusta H. Teller, Edward Teller, <em>"Equation of State Calculations by Fast Computing Machines"</em>, Journal of Chemical Physics, 1953: the original Metropolis algorithm.
+  </li>
+    <li>
+    W.K. Hastings, <em>"Monte Carlo Sampling Methods Using Markov Chains and Their Applications"</em>, Biometrika, 1970: extends it to lopsided proposals.
+  </li>
+    <li>
+    Stuart Geman &amp; Donald Geman, <em>"Stochastic Relaxation, Gibbs Distributions, and the Bayesian Restoration of Images"</em>, IEEE Transactions on Pattern Analysis and Machine Intelligence, 1984: introduced Gibbs sampling.
+  </li>
+    <li>
+    Andrew Gelman &amp; Donald B. Rubin, <em>"Inference from Iterative Simulation Using Multiple Sequences"</em>, Statistical Science, 1992: the original R̂.
+  </li>
+    <li>
+    Andrew Gelman, John B. Carlin, Hal S. Stern, David B. Dunson, Aki Vehtari, Donald B. Rubin, <em>Bayesian Data Analysis</em>, 3rd ed., CRC Press, 2013: Chapters 10-11 cover MCMC, Gibbs sampling and these checks.
+  </li>
   </ul>
   </details>
 

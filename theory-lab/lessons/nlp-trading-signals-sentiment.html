@@ -17,10 +17,12 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Deep Learning &amp; Modern ML for Trading · Lesson 6 of 6 (final)</div>
   <h1 class="tl-title">NLP for Trading Signals: Sentiment, Embeddings &amp; FinBERT</h1>
-  <p class="tl-dek">Central bank statements, headlines, and earnings calls carry information in text, not just numbers — this lesson is the computational formalization of the hawkish/dovish reading a human analyst already does by eye.</p>
+  <p class="tl-dek">
+    Central bank statements, headlines and earnings calls carry information in words, not just numbers. This lesson shows how a model reads those words and turns them into a score.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT<!-- DESK:START -->; desk verdicts quoted where tested<!-- DESK:END --></span>
-    <span>~18 min read</span>
+    <span>~16 min read</span>
     <span>Prereqs: <a href="central-bank-policy.html">Central Bank Policy</a> for the qualitative hawkish/dovish vocabulary this lesson formalizes; <a href="taylor-rule.html">The Taylor Rule</a> helpful for the quantitative reaction-function view</span>
   </div>
 
@@ -38,13 +40,25 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li><a href="central-bank-policy.html">Central Bank Policy</a> already builds the qualitative vocabulary — hawkish, dovish, hedged, data-dependent — a human analyst uses to read a statement. This lesson asks how a model reads the same text and turns it into a number.</li>
-      <li><strong>Word2Vec</strong> (Mikolov, Chen, Corrado &amp; Dean, 2013) represents words as dense vectors positioned so words used in similar contexts end up close together in vector space, trained via <strong>skip-gram</strong> (predict surrounding context words from a target word) or <strong>CBOW</strong> (predict a target word from its surrounding context).</li>
-      <li><strong>BERT</strong> (Devlin, Chang, Lee &amp; Toutanova, 2019) reads a whole sentence bidirectionally at once via the transformer architecture, producing context-aware representations rather than one fixed vector per word regardless of context.</li>
-      <li><strong>FinBERT</strong> (Araci, 2019) is BERT further trained on financial text specifically, producing a sentiment score (e.g. hawkish/dovish, or positive/negative/neutral) directly from raw text — the direct computational analogue of a human analyst's read.</li>
-      <li>A FinBERT-style sentiment score, tracked across successive central bank meetings, could serve as one additional input alongside the dot-plot reading in <a href="central-bank-policy.html">Central Bank Policy</a> and the Taylor Rule's formal reaction function in <a href="taylor-rule.html">The Taylor Rule</a><!-- DESK:START --> — a sketch, not a claim this has been built or validated here<!-- DESK:END -->.</li>
-      <li><strong>Mandatory honest framing:</strong> sentiment scores are noisy, can misread sarcasm and hedged language, and are not calibrated probabilities of anything real-world. This is a widely-used real industry technique<!-- DESK:START --> — explicitly not a claim it is validated for any specific use in this repo<!-- DESK:END -->.</li>
-      <li><strong>Real-world episode:</strong> "Twitter mood predicts the stock market" (Bollen, Mao &amp; Zeng, 2011) reported 87.6% accuracy on the Dow's daily direction from one of six tweet "moods", tested on a few weeks of data. A fund launched on it closed within about a year, and a 2017 replication could not recover the result.<!-- DESK:START --> A simple lexicon test of Fed statement tone on this desk is null for the next day (cb-tone-direction).<!-- DESK:END --></li>
+      <li>
+    <a href="central-bank-policy.html">Central Bank Policy</a> teaches a person to read a statement as hawkish (leaning towards higher rates) or dovish (leaning towards lower ones). This lesson asks how a model does the same and gives a number.
+  </li>
+      <li>
+    <strong>Word2Vec</strong> (Mikolov, Chen, Corrado &amp; Dean, 2013) gives each word a list of numbers, a vector. Words used in similar contexts end up close together.
+  </li>
+      <li>
+    <strong>BERT</strong> (Devlin, Chang, Lee &amp; Toutanova, 2019) reads the whole sentence at once, so the same word can mean different things in different sentences.
+  </li>
+      <li>
+    <strong>FinBERT</strong> (Araci, 2019) is BERT trained further on financial text. It turns raw text into a sentiment score.
+  </li>
+      
+      <li>
+    <strong>Be careful:</strong> scores are noisy, can misread sarcasm and hedged language, and are not real-world probabilities. The technique is widely used in industry<!-- DESK:START -->, which is not a claim that it is validated in this repo<!-- DESK:END -->.
+  </li>
+      <li>
+    <strong>Real-world episode:</strong> "Twitter mood predicts the stock market" (Bollen, Mao &amp; Zeng, 2011) reported 87.6% accuracy on the Dow's daily direction, tested on a few weeks of data. A fund that launched to trade Twitter sentiment closed within about a year, and a 2017 replication could not recover the result.<!-- DESK:START --> A simple word-list test of Fed statement tone on this desk is null for the next day (cb-tone-direction).<!-- DESK:END -->
+  </li>
     </ul>
   </div>
 
@@ -112,15 +126,7 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-  <a href="central-bank-policy.html">Central Bank Policy</a> spends an entire lesson on vocabulary precisely
-  because a central bank's real signal lives in language, not just in the headline rate decision: whether
-  guidance is "firm" or "data-dependent," whether a hold reads as a hawkish surprise, whether the committee's
-  tone shifted from the previous statement even though the rate itself didn't move. A trained human reader
-  picks all of this up by eye, fluently, from the words themselves. Central bank statements are only one
-  example of a much broader category — news headlines, earnings-call transcripts, analyst notes, and social
-  media all carry information in raw text that a purely numeric feed (the policy rate, the reported EPS number)
-  does not capture on its own. This lesson is about the machinery that lets a model do computationally what
-  that human reader already does qualitatively: turn text into a number a trading system can actually consume.
+    A central bank can leave rates unchanged and still move markets, because the wording changed. Was the guidance "firm" or "data-dependent"? Did the tone shift since last time? A trained reader spots this by eye. News headlines, earnings-call transcripts, analyst notes and social media carry the same kind of information, and a feed of numbers misses it. This lesson covers the tools that turn text into a number a trading system can use.
   </p>
 
   <div class="tl-box intuition">
@@ -128,16 +134,8 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>From "read it and get a feeling" to "read it and get a number"</h3>
     <p>
-    An experienced FX analyst reading a Fed statement doesn't consciously diagram every sentence — they get a
-    fast, holistic impression: "this reads more hawkish than last time," or "that hedge phrase wasn't in the
-    previous statement." The whole arc of this lesson is turning that impression into an explicit, reproducible
-    computation. First, teach a model what individual words mean by how they're typically used (word
-    embeddings). Then, teach a model to read a whole sentence at once, the way a human does, rather than word
-    by word in isolation (transformers, BERT). Finally, specialize that reading skill specifically for finance,
-    where "asset" doesn't mean the same thing as in general English, and where "the committee remains attentive
-    to inflation risks" is a loaded, specific phrase, not a bland aside (FinBERT). Each step is closer to the
-    fluent, context-aware read a human analyst does automatically.
-    </p>
+    An experienced analyst reads a Fed statement and gets a quick impression: "more hawkish than last time". The aim is to turn that impression into a calculation anyone can repeat. It takes three steps. First, learn what words mean from how they are used (Word2Vec). Next, read whole sentences, not single words (BERT). Last, learn finance language, where "the committee remains attentive to inflation risks" is a loaded phrase, not filler (FinBERT).
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 02</span></div>
@@ -164,93 +162,45 @@
   </div>
   <h3>Word embeddings — Word2Vec</h3>
   <p>
-  Tomas Mikolov, Kai Chen, Greg Corrado &amp; Jeffrey Dean introduced Word2Vec in "Efficient Estimation of Word
-  Representations in Vector Space," arXiv:1301.3781, 2013 (cited in full below). The core idea, stated
-  precisely: represent every word in a vocabulary as a dense vector of real numbers — typically a few hundred
-  dimensions, far smaller than the vocabulary size — positioned in that vector space so that words used in
-  <strong>similar contexts</strong> end up <strong>close together</strong>. "Hike" and "raise" end up near each
-  other in the resulting space not because anyone hand-labeled them as synonyms, but because they tend to
-  appear surrounded by similar neighboring words across a large corpus of real text.
+    A model needs numbers, so each word becomes a vector, usually a few hundred numbers long. The trick, introduced by Mikolov, Chen, Corrado and Dean in 2013, is to place words used in <strong>similar contexts</strong> <strong>close together</strong>. "Hike" and "raise" end up as neighbours. Nobody labelled them as similar; they just keep appearing among the same words.
   </p>
-  <div class="tl-formula-parts">
-    <div class="tl-fp blue"><div class="tl-fp-term">one-hot word</div><div class="tl-fp-name">Where it starts</div><div class="tl-fp-desc">A sparse, meaningless vector — a 1 in one position, 0 everywhere else, with no notion of similarity between words</div></div>
-    <div class="tl-fp amber"><div class="tl-fp-term">dense embedding vector</div><div class="tl-fp-name">Where it ends up</div><div class="tl-fp-desc">A few hundred real-valued numbers, learned so that nearby vectors correspond to words used in similar contexts</div></div>
-    <div class="tl-fp purple"><div class="tl-fp-term">distance in vector space</div><div class="tl-fp-name">What it buys</div><div class="tl-fp-desc">A now-computable notion of "how similar are these two words," derived purely from usage patterns</div></div>
-  </div>
+  
   <p>
-  Word2Vec learns these vectors via one of two closely related, conceptually simple training objectives, both
-  trained on nothing but raw, unlabeled text:
+    Word2Vec learns these vectors from raw text with a guessing game. There are two versions:
   </p>
   <div class="tl-compare">
     <div class="tl-compare-card blue">
       <h4>Skip-gram</h4>
       <p>
-      Given one target word, predict the words that surround it in a small context window. Fed the target word
-      "hawkish," the model is trained to assign higher probability to context words like "tighten," "rates,"
-      and "inflation" than to unrelated words — and it's this repeated prediction task, over millions of
-      sentences, that forces the model to place "hawkish" near other words that share its typical company.
-      </p>
+    Given one word, predict the words around it. Given "hawkish", the model learns that "tighten", "rates" and "inflation" are likelier neighbours than unrelated words. Millions of sentences later, "hawkish" sits near the words that share its company.
+  </p>
     </div>
     <div class="tl-compare-card green">
       <h4>CBOW (Continuous Bag of Words)</h4>
       <p>
-      The mirror image: given the surrounding context words, predict the single target word in the middle.
-      Fed the context "the committee remains ___ about inflation risks," the model learns to assign higher
-      probability to words like "attentive" or "concerned" than to words that would never plausibly fill that
-      slot — again, purely from how often each candidate word actually appears in that surrounding company
-      across the training corpus.
-      </p>
+    The mirror image: given the words around a gap, predict the missing word. For "the committee remains ___ about inflation risks", the model learns that "attentive" or "concerned" fits better than words that never appear there.
+  </p>
     </div>
   </div>
   <p>
-  Neither objective ever sees a hand-labeled definition of any word — the entire representation is learned
-  purely from statistical co-occurrence patterns in raw text. A useful, well-known consequence: the geometry
-  of the resulting vector space captures relationships as well as similarity — the classic illustrative example
-  is that the vector arithmetic \(\text{vec(king)} - \text{vec(man)} + \text{vec(woman)}\) lands close to
-  \(\text{vec(queen)}\), because the learned space encodes the "royal" and "gender" relationships as roughly
-  consistent directions.
+    The vectors also capture relationships. The classic illustration is \(\text{vec(king)} - \text{vec(man)} + \text{vec(woman)}\), which lands close to \(\text{vec(queen)}\).
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Imagine you'd never heard the word "hawkish" before, but you read a thousand sentences that use it, and every single time it shows up near words like "raise," "tighten," and "inflation." Even without anyone ever defining "hawkish" for you directly, you'd eventually guess it means something to do with tightening policy — just from noticing its company. Word2Vec does exactly that trick automatically, at huge scale, and instead of a fuzzy guess it produces an actual list of numbers (a vector) that captures "the company this word tends to keep."</p>
+    <p>
+    Imagine you had never seen the word "hawkish", but you read a thousand sentences that use it. Every time, "raise", "tighten" and "inflation" are nearby. You would soon guess what it means from the company it keeps. Word2Vec does this for every word, and writes its guess as a list of numbers.
+  </p>
   </div>
 
   <h3>Transformer-based sentiment — BERT and FinBERT</h3>
   <p>
-  Word2Vec has a real limitation: it assigns exactly <em>one</em> fixed vector to each word, regardless of
-  context — "hold" gets the same vector whether it means "the committee will hold rates steady" or "hold my
-  coffee." Jacob Devlin, Ming-Wei Chang, Kenton Lee &amp; Kristina Toutanova's BERT — "BERT: Pre-training of
-  Deep Bidirectional Transformers for Language Understanding," NAACL 2019 (cited in full below) — fixes exactly
-  this by reading an entire sentence <strong>bidirectionally</strong> at once, using the transformer
-  architecture's attention mechanism to let every word's representation be informed by every other word in the
-  sentence, both before and after it, simultaneously. The output is a <strong>context-aware</strong>
-  representation: the same word "hold" gets a different vector depending on the sentence it actually appears
-  in, because the surrounding words are folded directly into how it's represented.
+    Word2Vec has a weakness: each word gets <em>one</em> fixed vector. "Hold" is the same in "the committee will hold rates steady" and "hold my coffee". <strong>BERT</strong> fixes this. It reads the sentence <strong>bidirectionally</strong>, looking at the words before and after at the same time. A mechanism called <strong>attention</strong> decides how much each other word should affect the meaning of this one. So "hold" gets a different vector in each sentence.
   </p>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>bidirectional</code><span>every word's representation is built using both the words before it and the words after it, at the same time — not read strictly left-to-right</span></div>
-    <div class="tl-eq-chip c2"><code>attention</code><span>the transformer mechanism that lets the model weigh how much each other word in the sentence should influence a given word's representation</span></div>
-    <div class="tl-eq-chip c3"><code>pre-training</code><span>BERT is first trained on a huge, general corpus (masked word prediction, sentence-pair prediction) before ever seeing a finance-specific example</span></div>
-  </div>
+  
   <p>
-  BERT itself is trained on general text — Wikipedia, books — and knows nothing finance-specific out of the
-  box. Dogu Araci's FinBERT — "FinBERT: Financial Sentiment Analysis with Pre-trained Language Models,"
-  arXiv:1908.10063, 2019 (cited in full below) — is stated plainly here: <strong>FinBERT is BERT, further
-  trained on financial text specifically</strong>. Starting from BERT's general-language pre-training, FinBERT
-  is fine-tuned on finance-domain text and labeled financial-sentiment examples, so it learns the
-  finance-specific meaning of vocabulary that general BERT would read differently — "bearish," "guidance cut,"
-  "beat estimates" carry precise financial connotations a general-purpose model wasn't specifically trained to
-  weight correctly. The output of this fine-tuned model, run on a piece of financial text, is a sentiment score
-  directly from raw text — for example a probability distribution over positive/negative/neutral, or, framed
-  for a central-bank-statement use case, a hawkish/dovish score — produced end-to-end without a human ever
-  hand-scoring that specific sentence.
+    BERT learns from general text such as Wikipedia and books. <strong>FinBERT is BERT, trained further on financial text</strong> (this extra step is called fine-tuning), including sentences people had labelled for financial sentiment. It learns how "bearish", "guidance cut" and "beat estimates" are used in finance. Give it a piece of text and it returns a score: for example the chances of positive, negative or neutral or, set up for central banks, a hawkish/dovish number.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Word2Vec is like a dictionary that gives every word exactly one fixed definition card, no matter which sentence it shows up in. BERT is more like a person who reads the <em>whole</em> sentence before deciding what any one word in it really means — "hold" in "the Fed will hold rates" gets read completely differently from "hold" in "hold the door." FinBERT is that same whole-sentence reader, except it's spent extra time specifically studying financial documents, so it knows that "the committee remains attentive to inflation risks" is a loaded, specific phrase in a Fed statement — not a bland, throwaway sentence the way a general reader might mistake it for.</p>
-  </div>
 
   <div class="tl-symbols">
     <table>
@@ -265,7 +215,9 @@
   </div>
 
   <div class="tl-chart">
-    <div class="tl-chart-label">A word's context builds its meaning: neighbors of "hawkish" and "dovish" in embedding space</div>
+    <div class="tl-chart-label">
+    Words that keep the same company sit together: neighbours of "hawkish" and "dovish"
+  </div>
     <svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A two-dimensional scatter plot representing word embeddings. A cluster of words including hawkish, tighten, raise, and inflation sit close together on the right side. A separate cluster including dovish, ease, cut, and stimulus sit close together on the left side. The two clusters are far apart from each other, illustrating that words used in similar contexts end up near each other in the learned vector space.">
       <rect x="20" y="20" width="600" height="255" style="fill:none;stroke:var(--border)"/>
       <line x1="320" y1="20" x2="320" y2="275" style="stroke:var(--border);stroke-width:1;stroke-dasharray:3,3"/>
@@ -296,11 +248,8 @@
       <text x="410" y="250" text-anchor="middle" style="fill:var(--text3);font-family:'DM Mono',monospace;font-size:10px">hawkish neighborhood</text>
     </svg>
     <div class="tl-chart-caption">
-    An illustrative sketch, not fitted to any real corpus. Words that tend to appear in similar company —
-    "hawkish," "tighten," "raise," "inflation risk" — end up close together in the learned vector space, while
-    the dovish-leaning vocabulary forms its own separate neighborhood. No one hand-labels these clusters; they
-    fall out of the skip-gram/CBOW training objective run over a large body of raw text.
-    </div>
+    An illustrative sketch, not fitted to real text. "Hawkish", "tighten", "raise" and "inflation risk" sit close together. The dovish words form their own group far away. Nobody labels the groups; they come out of the skip-gram or CBOW training.
+  </div>
   </div>
 
   <div class="tl-box example">
@@ -308,10 +257,8 @@
     <div class="tl-box-label">Conceptual worked example</div>
     <h3>Tracking a FinBERT-style score across three FOMC statements</h3>
     <p>
-    Take three consecutive, illustrative central bank statement excerpts and sketch what a FinBERT-style
-    hawkish/dovish score, on a −1 (fully dovish) to +1 (fully hawkish) scale, might assign to each — a
-    conceptual illustration of the mechanism, not a real backtest of actual FOMC language:
-    </p>
+    Here are three made-up statement excerpts with the score a FinBERT-style model might give each, from −1 (fully dovish) to +1 (fully hawkish). It shows the idea; it is not a test on real FOMC (Fed rate-setting committee) statements:
+  </p>
     <div class="tl-predict">
       <div class="tl-predict-q"><strong>Predict first.</strong> Before you look at the table, which of these three excerpts do you think a finance-trained model scores as the most hawkish? Lock in a choice, then check the Score column just below.</div>
       <ul class="tl-predict-options">
@@ -332,15 +279,8 @@
       \]
     </div>
     <p>
-    Reading the trend the way an analyst would read a series of dot-plot medians: the jump from \(t{-}2\) to
-    \(t{-}1\) (\(+0.10 \to +0.55\)) is a meaningful hawkish shift in tone — the phrase "highly attentive to
-    inflation risks" is a well-known hedge phrase that reads more hawkish than a simple "inflation has
-    moderated." The move to \(t\) (\(+0.55 \to +0.35\)) is a partial dovish retreat, but the language is
-    explicitly conditional ("will depend on incoming data") — exactly the kind of data-dependent hedge language
-    <a href="central-bank-policy.html">Central Bank Policy</a> already identifies as a tell for internal
-    committee disagreement. The score's <em>trajectory</em> across meetings, not any single reading in
-    isolation, is what would carry the more useful information.
-    </p>
+    From \(t{-}2\) to \(t{-}1\) the score jumps (\(+0.10 \to +0.55\)): the tone has turned more hawkish, because "highly attentive to inflation risks" is a well-known hedge phrase that says more than "inflation has moderated". At \(t\) it slips back (\(+0.55 \to +0.35\)), because "will depend on incoming data" makes the tightening conditional. <a href="central-bank-policy.html">Central Bank Policy</a> reads that kind of hedge as a sign of disagreement inside the committee. The <em>path</em> of the score across meetings tells you more than any one reading.
+  </p>
   </div>
 
   <div class="tl-box scenario">
@@ -348,33 +288,13 @@
     <div class="tl-box-label">A named scenario</div>
     <h3>Sentiment as one additional input alongside the dot plot and the Taylor Rule</h3>
     <p>
-    Consider a monitoring workflow that already tracks two inputs covered elsewhere in this curriculum: the
-    Fed's dot-plot median (from <a href="central-bank-policy.html">Central Bank Policy</a>) and the gap between
-    the actual policy rate and what the Taylor Rule's formula, \(i = r^{*}+\pi+a(\pi-\pi^{*})+b(y-y^{*})\),
-    mechanically implies (from <a href="taylor-rule.html">The Taylor Rule</a>). A FinBERT-style sentiment score,
-    computed on the full text of each statement and tracked meeting-over-meeting, could sit alongside those two
-    as a <em>third</em> input — one that captures information the dot plot and the Taylor Rule structurally
-    cannot, because both of those are built from numbers, while a genuine tone shift in the statement's language
-    (the "highly attentive to inflation risks" hedge above) can appear before it shows up in either the dots or
-    the Taylor Rule gap.
-    </p>
+    Suppose you already track two things: the Fed's dot-plot median, which is the middle of officials' own rate forecasts (<a href="central-bank-policy.html">Central Bank Policy</a>), and the gap between the actual rate and the one the Taylor Rule implies, \(i = r^{*}+\pi+a(\pi-\pi^{*})+b(y-y^{*})\) (<a href="taylor-rule.html">The Taylor Rule</a> explains each symbol). A sentiment score for each statement could be a <em>third</em> input. The first two are built from numbers, so a change of wording can show up in the text before it shows up in either.
+  </p>
 <!-- DESK:START -->
     <p>
-    What this scenario deliberately does <em>not</em> claim: that such a pipeline has been built, backtested,
-    or shown to add predictive value over the dot plot and Taylor Rule inputs alone, anywhere in this repo.
-    It is presented purely to illustrate where a text-derived score would slot into an existing, already-covered
-    analytical picture — a sketch of the mechanism, not a validated addition to it.
-    </p>
+    This is only a sketch of where a text score would fit. Nothing in this repo has shown that it adds predictive value over the other two.
+  </p>
 <!-- DESK:END -->
-  </div>
-
-  <div class="tl-solid amber">
-    <strong>Worth remembering:</strong> a sentiment score is noisy. Models can misread sarcasm, miss a hedge
-    phrase's real weight, or be thrown off by context the training data never covered — a "not unreasonable"
-    can register very differently from a genuinely neutral statement depending on subtleties a model may or
-    may not catch. A sentiment score is <strong>not</strong> a calibrated probability of anything real-world
-    happening next. This is a real, widely-used industry technique across trading desks and research shops<!-- DESK:START --> —
-    that is explicitly not the same claim as it being validated for any specific use in this repo<!-- DESK:END -->.
   </div>
 
   <div class="tl-section-mark"><span>Section 03</span></div>
@@ -384,30 +304,17 @@
     <div class="tl-story-label">It actually happened</div>
     <h3>87.6% accuracy, a hedge fund, and a replication that didn't come back</h3>
     <p>
-      In 2010 three researchers, Johan Bollen, Huina Mao and Xiaojun Zeng, posted a paper with a headline nobody
-      could resist; it was published in the <em>Journal of Computational Science</em> in 2011. They took about
-      <strong>9.8 million tweets</strong> from 2008 and turned each day's text into numbers, exactly the
-      text-in, number-out step this lesson describes. They used two lexicon tools: one gave a plain
-      positive/negative score, the other scored six "mood" dimensions (Calm, Alert, Sure, Vital, Kind, Happy).
-    </p>
+    In 2010 Johan Bollen, Huina Mao and Xiaojun Zeng posted a paper with a headline nobody could resist; the <em>Journal of Computational Science</em> published it in 2011. They took about <strong>9.8 million tweets</strong> from 2008 and turned each day's text into numbers. One tool gave a plain positive/negative score. Another scored six moods: Calm, Alert, Sure, Vital, Kind and Happy.
+  </p>
     <p>
-      The plain positive/negative score did not help predict the Dow Jones Industrial Average. But one of the six
-      moods, <strong>"Calm"</strong>, appeared to lead the Dow by a few days. Fed into a neural network, it called
-      the direction of the Dow's daily close with <strong>87.6% accuracy</strong>. The test window behind that
-      number was a few weeks of trading days in December 2008.
-    </p>
+    The positive/negative score did not help predict the Dow Jones Industrial Average. But <strong>"Calm"</strong> seemed to lead the Dow by a few days. Fed into a neural network, it called the direction of the Dow's daily close with <strong>87.6% accuracy</strong>. That figure came from a few weeks of trading days in December 2008.
+  </p>
     <p>
-      The press loved it, and the paper became one of the most cited in the field. In 2011 a London hedge fund was
-      launched to trade on Twitter sentiment, and it closed within about a year. In 2017 Lachanski and Pav
-      ("Shy of the Character Limit", <em>Econ Journal Watch</em>) tried to reproduce the result. They could not
-      recover the predictive power.
-    </p>
+    The press loved it, and the paper became one of the most cited in its field. In 2011 a London hedge fund launched to trade on Twitter sentiment; it closed within about a year. In 2017 Lachanski and Pav ("Shy of the Character Limit", <em>Econ Journal Watch</em>) tried to reproduce the result and could not recover the predictive power.
+  </p>
     <p style="margin-bottom:0">
-      Read it against this lesson's pitfalls. One of seven sentiment series, at some of several lags, on a test set
-      of weeks, is a search with many chances to find something by luck. The method that mattered was the one that
-      turned text into a number. The step that failed was the one this lesson keeps returning to: whether the number
-      adds anything out of sample.
-    </p>
+    Count the chances to get lucky: seven sentiment series, several time lags, and a test of only a few weeks. Turning the text into a number worked. What failed was the claim that the number predicts anything on new data.
+  </p>
   </div>
 
   <div class="tl-chain">
@@ -422,22 +329,19 @@
     <div class="tl-chain-link end"><b>Outcome</b>The fund closes within about a year; a 2017 replication cannot recover the result</div>
   </div>
   <p>
-    The link marked ★ is this lesson's concept. Turning text into a score worked; it always does. Whether the score
-    predicts anything is a separate claim, and it needs its own out-of-sample test.
+    ★ marks this lesson's concept. You can always turn text into a score. Whether the score predicts anything is a separate claim, and it needs its own test on data nobody has looked at.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>You check seven different lucky charms against three weeks of football results, and one of them is right almost every time. You tell everyone. But with seven charms and only three weeks, one of them was bound to look lucky. Next season, the charm doesn't work.</p>
+    <p>
+    You check seven lucky charms against three weeks of football results. One is right almost every time, so you tell everyone. But with seven charms and only three weeks, one was likely to look lucky. Next season it doesn't work.
+  </p>
   </div>
 
   <h3>Where the textbook version breaks</h3>
   <p>
-    The textbook pipeline assumes the score measures a stable property of the text and that the link from score to
-    price is tested on data the researcher never looked at while choosing the model. Here the mood dimensions, the
-    lags and the network were all choices made with the results in view, and the test window was a few weeks. Even
-    a real effect would have a second problem: text that matters is read by many machines at once, so it gets priced
-    in minutes<!-- DESK:START -->, which is what this desk found when it scored Fed statements<!-- DESK:END -->.
+    The textbook version assumes the link from score to price is tested on data the researcher never saw while choosing the model. Here the moods, the lags and the network were all chosen with the results in view. Even a real effect would have a second problem: many machines read the same text at once, so it is priced in within minutes<!-- DESK:START -->, which is what this desk found when it scored Fed statements<!-- DESK:END -->.
   </p>
 
   <!-- DESK:START -->
@@ -461,44 +365,40 @@
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-  In practice, text-derived sentiment rarely stands alone as a signal; it's typically one feature among many
-  feeding a broader model, precisely because of the noise problem named above — a single sentiment score from
-  a single document is a weak, high-variance read, but averaged and tracked across many documents (many
-  headlines about the same event, many analyst notes on the same earnings call, successive statements from
-  the same committee) the noise partially cancels and the trend becomes more informative than any single
-  reading. Desks that use this kind of signal typically validate it the same way any other candidate feature
-  gets validated — checking whether it adds information beyond what's already captured by numeric data, over
-  a genuinely out-of-sample period, rather than trusting a sentiment score simply because it comes from a
-  sophisticated-sounding model.
+    A text score rarely works alone. It is usually one input among many, because one document gives a noisy reading. Averaged over many headlines, or tracked over many statements, some of the noise cancels and the trend becomes clearer. Desks should test it like any other input: does it add anything beyond the numbers they already have, on data the model never saw?
   </p>
   <p>
-  Word embeddings and full transformer models also serve as building blocks well beyond a single sentiment
-  score: a Word2Vec-style embedding of financial vocabulary can feed a downstream classifier or clustering
-  step, and a fine-tuned BERT/FinBERT model's intermediate representations (not just its final sentiment
-  output) can be used as engineered features in their own right — the sentiment score is the most legible,
-  headline-friendly output of this machinery, but not the only useful one.
+    The vectors are useful too. They can feed a model that sorts or groups documents, without ever producing a sentiment score.
   </p>
 
   <div class="tl-icard-grid">
     <div class="tl-icard">
       <div class="tl-icon-badge blue">📐</div>
       <h4>Word2Vec — the vocabulary layer</h4>
-      <p>Dense vectors from raw text, no labels needed; the foundation everything context-aware builds on top of.</p>
+      <p>
+    Turns raw text into word vectors, with no labels needed.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">🔁</div>
       <h4>BERT — context-aware reading</h4>
-      <p>Bidirectional attention lets the same word mean different things in different sentences, unlike a fixed embedding.</p>
+      <p>
+    The same word can mean different things in different sentences.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">🏦</div>
       <h4>FinBERT — the domain specialist</h4>
-      <p>BERT fine-tuned on financial text specifically, so financial vocabulary is weighted the way it's actually used in finance.</p>
+      <p>
+    BERT trained further on financial text, so it reads finance words the way finance uses them.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge amber">📉</div>
       <h4>Trend over single reading</h4>
-      <p>Averaging across many documents and tracking the trajectory over time is far more robust than trusting any one document's score.</p>
+      <p>
+    Many documents, tracked over time, tell you more than one score.
+  </p>
     </div>
   </div>
 
@@ -507,12 +407,22 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where NLP sentiment gets over-trusted</h3>
     <ul>
-      <li><strong>Trusting a single document's score.</strong> One headline, one paragraph is a high-variance, noisy read — the trend across many documents or many meetings is far more informative than any single sentiment reading.</li>
-      <li><strong>Missing sarcasm, negation, and hedged language.</strong> "Not unreasonable to expect inflation to moderate" and "reasonable to expect inflation to moderate" can be read very differently by a model than by a careful human reader — models can and do get subtle negation and hedging wrong.</li>
-      <li><strong>Reading a sentiment score as a calibrated probability.</strong> A FinBERT output like "0.72 hawkish" is not a 72% chance that policy tightens — it is a model's internal confidence measure, useful for relative comparison across documents, not a real-world probability.</li>
-      <li><strong>Applying a general-purpose sentiment model to finance-specific text.</strong> Without FinBERT-style fine-tuning, a general sentiment model can badly misread finance vocabulary — "aggressive growth," "bearish," and "beat expectations" carry meanings a general-English model was never specifically trained to weight correctly.</li>
+      <li>
+    <strong>Trusting one document.</strong> A single headline gives a noisy reading. Look at the trend across many documents or meetings.
+  </li>
+      <li>
+    <strong>Missing sarcasm, negation and hedging.</strong> "Not unreasonable to expect inflation to moderate" and "reasonable to expect inflation to moderate" can score very differently from how a careful person reads them.
+  </li>
+      <li>
+    <strong>Reading a score as a probability.</strong> "0.72 hawkish" is not a 72% chance that policy tightens. It is the model's own confidence, useful for comparing one document with another.
+  </li>
+      <li>
+    <strong>Using a general model on finance text.</strong> Without FinBERT-style training, a model can badly misread "aggressive growth", "bearish" or "beat expectations".
+  </li>
 <!-- DESK:START -->
-      <li><strong>Assuming the technique's popularity is evidence of validated edge here.</strong> NLP sentiment scoring is genuinely widely used across the industry — that fact says nothing about whether any specific pipeline built on it has been backtested or shown to add value in this repo.</li>
+      <li>
+    <strong>Taking popularity as proof.</strong> Many firms use text scoring. That says nothing about whether a given pipeline has been tested or adds value in this repo.
+  </li>
 <!-- DESK:END -->
     </ul>
   </div>
@@ -534,14 +444,28 @@
   <div class="tl-section-mark"><span>Section 05</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>This lesson formalizes computationally what Central Bank Policy teaches qualitatively.</strong> Hawkish/dovish reading by eye becomes a reproducible, text-in-number-out computation.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Word2Vec (Mikolov et al., 2013) places similar-context words close together</strong> in vector space, learned via skip-gram (predict context from target) or CBOW (predict target from context) — no labels needed.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>BERT (Devlin et al., 2019) reads bidirectionally,</strong> giving the same word different representations depending on its actual sentence — a real advance over Word2Vec's one-fixed-vector-per-word limitation.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>FinBERT (Araci, 2019) is BERT further trained on financial text,</strong> producing a sentiment score directly from raw text — the direct computational analogue of an analyst's hawkish/dovish read.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>A sentiment score is noisy and not a calibrated probability.</strong> Sarcasm, negation, and hedged language can all be misread; a single document's score should never be trusted in isolation.</span></div>
-    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>A text score that fits the past is not a signal (Twitter mood, 2011<!-- DESK:START -->; cb-tone-direction, NULL<!-- DESK:END -->).</strong> 87.6% on weeks of test data did not replicate.<!-- DESK:START --> On this desk, FOMC tone is priced within half an hour, so it gives no lean for the next day.<!-- DESK:END --></span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Text in, number out.</strong> The hawkish or dovish reading an analyst does by eye becomes a calculation you can repeat.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Word2Vec puts words used in similar contexts close together.</strong> It learns by skip-gram (guess the neighbours) or CBOW (guess the missing word), with no labels.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>BERT reads the whole sentence,</strong> so a word's vector depends on its context. Word2Vec gives each word one fixed vector.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>FinBERT is BERT trained further on financial text.</strong> It gives a sentiment score straight from the words.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>A score is noisy and is not a probability.</strong> Sarcasm, negation and hedging can all be misread, so never rely on one document.</span>
+  </div>
+    <div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>A text score that fits the past is not a signal (Twitter mood, 2011<!-- DESK:START -->; cb-tone-direction, NULL<!-- DESK:END -->).</strong> 87.6% on weeks of test data did not replicate.<!-- DESK:START --> On this desk, FOMC tone is priced within half an hour, so it gives no lean for the next day.<!-- DESK:END --></span>
+  </div>
 <!-- DESK:START -->
-    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>Widely-used in industry ≠ validated in this repo.</strong> This is real, real-world technique — explicitly not a claim that any sentiment pipeline built on it has been tested or shown to add value here.</span></div>
+    <div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>Widely used does not mean validated here.</strong> This lesson does not claim that any sentiment pipeline adds value in this repo.</span>
+  </div>
 <!-- DESK:END -->
   </div>
 
@@ -550,60 +474,52 @@
   <details class="tl-quiz">
     <summary>Q1. State Word2Vec's core idea in one sentence, and name its two training objectives.</summary>
     <div class="tl-answer">
-    Represent words as dense vectors positioned so that words used in similar contexts end up close together
-    in vector space. The two training objectives are skip-gram (predict the surrounding context words given
-    one target word) and CBOW, Continuous Bag of Words (predict the target word given its surrounding context
-    words) — mirror images of the same underlying co-occurrence signal.
-    </div>
+    Give each word a vector, placed so that words used in similar contexts end up close together. The two training objectives are skip-gram (given a word, predict the words around it) and CBOW, Continuous Bag of Words (given the words around a gap, predict the missing word).
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. What specific limitation of Word2Vec does BERT's bidirectional, context-aware design fix?</summary>
     <div class="tl-answer">
-    Word2Vec assigns exactly one fixed vector to each word regardless of the sentence it appears in — "hold"
-    gets the same representation whether it means "the Fed will hold rates" or "hold my coffee." BERT reads
-    an entire sentence bidirectionally via attention, so every word's representation is built using both the
-    words before and after it, letting the same word receive a different, context-appropriate representation
-    depending on the actual sentence it's used in.
-    </div>
+    Word2Vec gives each word one fixed vector, whatever the sentence. "Hold" is the same in "the Fed will hold rates" and "hold my coffee". BERT reads the words before and after at the same time, so "hold" gets a different vector in each sentence.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. What exactly is FinBERT, relative to BERT?</summary>
     <div class="tl-answer">
-    FinBERT is BERT further trained (fine-tuned) on financial text specifically. It starts from BERT's general
-    pre-training on broad text like Wikipedia and books, then continues training on finance-domain text and
-    labeled financial-sentiment examples, so it learns the finance-specific meaning of vocabulary — like
-    "bearish," "guidance cut," or "beat estimates" — that a general-purpose BERT model was never specifically
-    trained to weight correctly.
-    </div>
+    FinBERT is BERT with extra training (fine-tuning) on financial text. BERT first learns general language from sources such as Wikipedia and books. FinBERT then studies financial text and labelled financial-sentiment examples, so it learns how terms like "bearish", "guidance cut" or "beat estimates" are used in finance.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. Why does the lesson insist a sentiment score is not a calibrated probability, even when a model outputs something that looks like one (e.g. "0.72 hawkish")?</summary>
     <div class="tl-answer">
-    A number like 0.72 coming out of a FinBERT-style classifier is the model's internal confidence measure
-    given its training and architecture — useful for relatively ranking or comparing documents against each
-    other — but it is not a real-world probability that, say, the central bank tightens policy with 72% odds.
-    Treating it as a calibrated real-world probability confuses a model's internal output scale with an
-    actual, validated forecast of what will happen.
-    </div>
+    The 0.72 is the model's own confidence, shaped by its training. It is useful for comparing documents with each other. It does not mean a 72% chance that the central bank tightens, because nobody has checked the number against what actually happens.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. Why does the lesson recommend tracking a sentiment score's trend across many documents or meetings, rather than trusting a single reading?</summary>
     <div class="tl-answer">
-    A single document's sentiment score is a high-variance, noisy read — one model misreading one hedge phrase
-    or one instance of sarcasm can swing the number meaningfully. Averaging across many documents about the
-    same event, or tracking the trajectory across successive meetings, lets much of that per-document noise
-    partially cancel out, so the trend becomes a more informative signal than any single isolated reading.
-    </div>
+    One document gives a noisy reading: a single misread hedge or bit of sarcasm can move the score a lot. Averaged over many documents, or tracked across meetings, much of that noise cancels out. The trend is then more informative than any single score.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Tomas Mikolov, Kai Chen, Greg Corrado &amp; Jeffrey Dean, <em>"Efficient Estimation of Word Representations in Vector Space,"</em> arXiv:1301.3781, 2013 — the original Word2Vec paper, introducing the skip-gram and CBOW objectives covered in this lesson.</li>
-    <li>Jacob Devlin, Ming-Wei Chang, Kenton Lee &amp; Kristina Toutanova, <em>"BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding,"</em> Proceedings of NAACL-HLT 2019 — the original BERT paper, introducing the bidirectional transformer pre-training approach this lesson describes.</li>
-    <li>Dogu Araci, <em>"FinBERT: Financial Sentiment Analysis with Pre-trained Language Models,"</em> arXiv:1908.10063, 2019 — the original FinBERT paper, fine-tuning BERT specifically for financial sentiment classification.</li>
-    <li>See <a href="central-bank-policy.html">Central Bank Policy</a> for the qualitative hawkish/dovish vocabulary this lesson formalizes computationally.</li>
-    <li>See <a href="taylor-rule.html">The Taylor Rule</a> for the formal, numeric reaction-function view a text-derived sentiment score could sit alongside.</li>
+    <li>
+    Tomas Mikolov, Kai Chen, Greg Corrado &amp; Jeffrey Dean, <em>"Efficient Estimation of Word Representations in Vector Space,"</em> arXiv:1301.3781, 2013: the original Word2Vec paper.
+  </li>
+    <li>
+    Jacob Devlin, Ming-Wei Chang, Kenton Lee &amp; Kristina Toutanova, <em>"BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding,"</em> Proceedings of NAACL-HLT 2019: the original BERT paper.
+  </li>
+    <li>
+    Dogu Araci, <em>"FinBERT: Financial Sentiment Analysis with Pre-trained Language Models,"</em> arXiv:1908.10063, 2019: the original FinBERT paper.
+  </li>
+    <li>
+    See <a href="central-bank-policy.html">Central Bank Policy</a> for reading hawkish and dovish language by eye.
+  </li>
+    <li>
+    See <a href="taylor-rule.html">The Taylor Rule</a> for the numeric view of policy a text score could sit beside.
+  </li>
   </ul>
   </details>
 

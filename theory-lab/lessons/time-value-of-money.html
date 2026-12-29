@@ -17,13 +17,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Deeper Foundations · Lesson 4 of 5</div>
   <h1 class="tl-title">Time Value of Money</h1>
-  <p class="tl-dek">A dollar today is worth more than a dollar next year — not as a saying, but as an arithmetic fact with a precise formula. That formula is where the risk-free rate \(r\) in Black-Scholes comes from, and it is the entire foundation Interest Rate Parity is built on.</p>
+  <p class="tl-dek">
+    A dollar today is worth more than a dollar next year, because today's dollar can earn interest while you wait. This lesson gives you the formula. It is where the \(e^{-rT}\) in Black-Scholes comes from, and all of Interest Rate Parity is built on it.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">DEEPER FOUNDATION — read before Black-Scholes or Interest Rate Parity</span>
-    <span>~26 min read</span>
+    <span>~18 min read</span>
     <span>Prereqs: Returns, Log-Returns &amp; Compounding</span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -40,12 +41,24 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>Future value compounds: \(FV = PV(1+r)^t\); present value runs it in reverse, \(PV = FV/(1+r)^t\), and the multiplier \(DF(r,t)=1/(1+r)^t\) is the discount factor — always strictly between 0 and 1 when \(r,t>0\).</li>
-      <li>Compounding infinitely often (continuously) gives \(FV=PV\cdot e^{rt}\); taking logs shows \(\ln(FV/PV)=rt\), meaning a continuously-compounded rate \(r\) <em>is</em> a log return per unit time — the same object the Returns &amp; Compounding primer defined.</li>
-      <li>Worked example: $1,000 at a nominal 6% for 5 years grows to \$1,338.23 compounded annually vs. \$1,349.86 compounded continuously — an \$11.63 gap from the same stated rate, purely from compounding frequency.</li>
-      <li>USD/JPY scenario: spot 150.00, USD deposits at 5%, JPY at 0.1% — the no-arbitrage 3-month forward is about 148.19 (≈ −181 forward points), <em>below</em> spot, because the higher-rate currency (USD) must trade forward at a discount or a riskless borrow-JPY/invest-USD arbitrage opens up.</li>
-      <li>The forward discount is not a directional forecast — it's the mechanical PV/FV adjustment that keeps the interest-rate differential from being free money, and it's exactly the machinery behind Black-Scholes's \(Ke^{-rT}\) term and the upcoming Interest Rate Parity lesson.</li>
-      <li><strong>How it reached trading:</strong> present value runs from Fibonacci's merchant problems (1202) through Fisher's discounted cash flow (1930) to the price of every bond and swap, discounted on OIS curves since the post-2008 switch.</li>
+      <li>
+    Money grows by compounding: \(FV = PV(1+r)^t\). Run it backwards to get today's value: \(PV = FV \times DF(r,t)\), where the discount factor \(DF(r,t)=1/(1+r)^t\) is between 0 and 1 when \(r,t>0\).
+  </li>
+      <li>
+    Compound infinitely often and you get \(FV=PV\cdot e^{rt}\). A continuously compounded rate \(r\) <em>is</em> a log return per unit of time.
+  </li>
+      <li>
+    Worked example: $1,000 at 6% for 5 years grows to $1,338.23 compounded once a year, or $1,349.86 compounded continuously. The $11.63 gap comes only from how often interest is added.
+  </li>
+      <li>
+    USD/JPY example: spot is 150.00, dollars pay 5% and yen pay 0.1%. The fair 3-month forward is about 148.19, <em>below</em> spot (about −181 forward points).
+  </li>
+      <li>
+    That gap is not a forecast. It is the adjustment that stops people borrowing yen to hold dollars for free money.
+  </li>
+      <li>
+    <strong>How it reached trading:</strong> from Fibonacci's merchant problems (1202), through Fisher's discounted cash flow (1930), to every bond and swap price today, discounted on overnight-index (OIS) curves since the switch after 2008.
+  </li>
     </ul>
   </div>
 
@@ -111,28 +124,10 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    The Black-Scholes lesson in this series introduces a term \(Ke^{-rT}\) —
-    "the strike price discounted back to today at the risk-free rate" — and
-    moves on quickly, because deriving option pricing theory isn't the place
-    to also derive what discounting <em>is</em>. That derivation belongs here.
-    Every discount factor, every present-value calculation, every "the market
-    is pricing in X%" statement in finance rests on the same centuries-old
-    idea: money has a price, that price is the interest rate, and moving money
-    across time changes its value in a way you can compute exactly. Get this
-    mechanical and it stops being a footnote you skip past in every other
-    lesson — it becomes the thing you instantly recognize whenever an \(r\),
-    an \(e^{-rt}\), or a "3-month forward" shows up anywhere else in this
-    series.
+    The Black-Scholes formula contains the term \(Ke^{-rT}\): the strike price "discounted back to today". This page explains what discounting is. Money has a price, the interest rate, and moving money across time changes its value by an amount you can compute exactly.
   </p>
   <p>
-    This lesson also exists specifically to set up the next one. Interest
-    Rate Parity — the theory that pins down FX forward rates from nothing
-    more than two countries' interest rates — is <em>entirely</em> a
-    time-value-of-money argument applied to two currencies at once. If
-    "a dollar today is worth more than a dollar in a year because it earns
-    interest" isn't automatic and comfortable by the end of this page, IRP
-    will feel like a new, separate idea instead of what it actually is: this
-    same idea, run twice, once per currency, and compared.
+    It also sets up the next lesson. Interest Rate Parity works out FX forward rates from two countries' interest rates. It is this same idea, run once for each currency and compared.
   </p>
 
   <div class="tl-box intuition">
@@ -140,38 +135,26 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>Why a dollar today beats a dollar next year</h3>
     <p>
-      Suppose someone offers you a choice: $100 in your hand right now, or a
-      guaranteed $100 exactly one year from today. Take the $100 now. Not
-      because a bird in hand is worth two in the bush as a matter of
-      psychology, but because of what you can <em>do</em> with the $100 in
-      the meantime: put it in a bank account paying, say, 5% interest, and in
-      a year it has become $105. The person who waited for their $100 is now
-      strictly poorer than you, by $5, for having made an economically
-      identical promise a year earlier. "A dollar today is worth more than a
-      dollar tomorrow" is just this: today's dollar can be lent, invested, or
-      deposited, and interest is the price the world pays you for the use of
-      it while you wait.
-    </p>
+    You can have $100 now, or a guaranteed $100 in exactly one year. Take it now. Put it in a bank at 5% and in a year you have $105. The person who waited has $100, so they are $5 behind you. Interest is the price the world pays for using your money while you wait.
+  </p>
     <p>
-      Turn that around and you get discounting for free. If $100 today grows
-      to $105 in a year at 5%, then $105 arriving in a year must be worth
-      exactly $100 today — no more, no less, because $100 today can be turned
-      into exactly $105 in a year and nothing about waiting for the $105
-      changes that equivalence. Every present-value calculation in finance is
-      this same statement run in reverse: given a future amount and a rate,
-      what amount today would grow into it? That single question — and its
-      mirror image, what does today's amount grow into? — is the entire
-      subject of this lesson.
-    </p>
+    Now turn it around. If $100 today grows to $105 in a year at 5%, then $105 arriving in a year is worth exactly $100 today. That is discounting. Every calculation on this page asks one of two questions: what does today's money grow into, or what amount today would grow into that future sum?
+  </p>
   </div>
 
   <div class="tl-origin">
     <div class="tl-origin-label">How it reached trading</div>
     <h3>Comparing cash that arrives on different dates</h3>
     <div class="tl-origin-who">Present value · Fibonacci, 1202 — Irving Fisher, 1930 — swap pricing from 1981</div>
-    <p>A dollar due in five years and a dollar today are different assets. Without a rule that brings both to one date, no bond, loan or swap can be priced, and no two of them can be compared.</p>
-    <p>Merchants met the problem first: Fibonacci's 1202 <em>Liber Abaci</em> includes problems comparing payments at different dates, which the economist William Goetzmann has called the first written present-value analysis. Irving Fisher's <em>The Theory of Interest</em> (1930) and John Burr Williams's <em>The Theory of Investment Value</em> (1938) made discounted cash flow the standard theory of what an asset is worth. When the swap market took off after the 1981 IBM–World Bank currency swap, swaps were priced the same way: the present value of one leg against the other.</p>
-    <p>Every bond, swap and forward price on a desk is a present value. The live question is which curve to discount with: after 2008, dealers and clearing houses moved from LIBOR to overnight-index (OIS) discounting, with LCH's SwapClear switching in 2010.</p>
+    <p>
+    A dollar due in five years and a dollar today are different assets. Until both are moved to one date, you cannot price a bond, loan or swap, or compare two of them.
+  </p>
+    <p>
+    Merchants met the problem first. Fibonacci's 1202 <em>Liber Abaci</em> compares payments at different dates, which the economist William Goetzmann has called the first written present-value analysis. Irving Fisher's <em>The Theory of Interest</em> (1930) and John Burr Williams's <em>The Theory of Investment Value</em> (1938) made discounted cash flow the standard theory of what an asset is worth. The swap market took off after the 1981 IBM–World Bank currency swap, and swaps were priced the same way: the present value of one leg against the other.
+  </p>
+    <p>
+    Every bond, swap and forward price on a desk is a present value. The live question is which interest-rate curve to discount with. After 2008, dealers and clearing houses moved from LIBOR to overnight-index (OIS) rates; LCH's SwapClear switched in 2010.
+  </p>
     <div class="tl-role">
       <div class="tl-role-stages">
         <span class="tl-role-stage">Data</span><span class="tl-role-stage on">Model</span><span class="tl-role-stage">Signal</span><span class="tl-role-stage">Test</span><span class="tl-role-stage">Size &amp; risk</span><span class="tl-role-stage">Execute</span>
@@ -213,48 +196,14 @@
 
   <h3>1. Future value — the compounding argument</h3>
   <p>
-    Let \(PV\) be an amount of money today, and let \(r\) be the interest
-    rate it earns per period (a year, unless stated otherwise). After one
-    period, that amount has grown by \(r\) — the original amount plus its
-    interest:
+    The build-up above starts with \(PV\), an amount of money today, earning a rate \(r\) each period. In the second period you earn interest on the whole balance, including the first period's interest. That is <strong>compounding</strong>: interest earns interest.
   </p>
-  <div class="tl-math">\[ PV + PV\cdot r = PV(1+r) \]</div>
+
   <p>
-    The important step is what happens in period two. The interest paid in
-    period two is <em>not</em> earned only on the original \(PV\) — it is
-    earned on the whole balance carried forward, \(PV(1+r)\), including the
-    interest period one already added. That is the entire meaning of
-    "compounding": interest earns interest. So after period two:
-  </p>
-  <div class="tl-math">\[ \big[PV(1+r)\big](1+r) = PV(1+r)^2 \]</div>
-  <p>
-    Repeating this \(t\) times — each period multiplying the running balance
-    by another factor of \((1+r)\) — gives the future value formula:
+    After \(t\) periods the balance has been multiplied by \((1+r)\) \(t\) times:
   </p>
   <div class="tl-math">\[ FV = PV(1+r)^t \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>PV</code><span>present value — an amount of money today</span></div>
-    <div class="tl-eq-chip c2"><code>(1+r)ᵗ</code><span>the growth factor — always &gt;1 when r,t&gt;0</span></div>
-    <div class="tl-eq-chip c4"><code>FV</code><span>future value — what PV grows into after t periods</span></div>
-  </div>
 
-  <div class="tl-formula-parts">
-    <div class="tl-fp blue">
-      <div class="tl-fp-term">PV</div>
-      <div class="tl-fp-name">Today's amount</div>
-      <div class="tl-fp-desc">Money in hand right now, before any growth</div>
-    </div>
-    <div class="tl-fp amber">
-      <div class="tl-fp-term">(1+r)ᵗ</div>
-      <div class="tl-fp-name">The growth factor</div>
-      <div class="tl-fp-desc">How many dollars t periods from now one dollar today turns into</div>
-    </div>
-    <div class="tl-fp purple">
-      <div class="tl-fp-term">FV</div>
-      <div class="tl-fp-name">Future value</div>
-      <div class="tl-fp-desc">What PV compounds into — the entire lesson's central equation</div>
-    </div>
-  </div>
   <div class="tl-symbols"><table>
     <tr><td>\(PV\)</td><td>Present value — an amount of money today.</td></tr>
     <tr><td>\(FV\)</td><td>Future value — what that amount grows into after \(t\) periods of compounding at rate \(r\).</td></tr>
@@ -263,101 +212,46 @@
     <tr><td>\((1+r)^t\)</td><td>The <strong>growth factor</strong> — how many dollars \(t\) periods from now one dollar today turns into. Always strictly greater than 1 whenever \(r>0\) and \(t>0\).</td></tr>
   </table></div>
   <p>
-    Notice the formula is exponential — \((1+r)\) raised to the power \(t\) —
-    not \(PV(1+rt)\), which would just add \(r\) once per period rather than
-    letting each period's gain itself start earning \(r\). That distinction,
-    "simple" versus "compound" interest, is exactly the additive-versus-multiplicative
-    gap the Returns &amp; Compounding primer built its entire volatility-drag
-    argument around, just running in the opposite direction: there, compounding
-    a volatile <em>return</em> series pulled the geometric mean <em>below</em>
-    the arithmetic mean; here, compounding a fixed, certain <em>interest rate</em>
-    every period makes an investment grow <em>faster</em> than simply adding
-    \(r\) once per period would. Same multiplicative mechanism, opposite-looking
-    consequence, because certainty and variance behave differently once you
-    start multiplying instead of adding.
+    Compounding is not the same as \(PV(1+rt)\), called <strong>simple interest</strong>, which pays \(r\) on the original amount only. On $1,000 at 6%, year two adds $63.60 with compounding, but only $60 with simple interest.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Picture a snowball rolling down a snowy hill. Each bit of extra snow it picks up on the way down doesn't just sit on top loosely — it becomes part of the ball, and now picks up even more snow of its own next time around. That's compounding: interest doesn't just get added on flatly each year, it joins the pile and starts earning interest itself, which is why money grows faster and faster instead of by the same amount every single period.</p>
+    <p>
+    Picture a snowball rolling down a snowy hill. The snow it picks up becomes part of the ball, so next time round it picks up even more. Interest works the same way. It joins the pile and starts earning interest itself, so the money grows by more each year.
+  </p>
   </div>
 
   <h3>2. Present value — discounting</h3>
   <p>
-    Present value is nothing more than the future-value formula solved for
-    \(PV\) instead of \(FV\). Divide both sides of \(FV = PV(1+r)^t\) by
-    \((1+r)^t\):
+    Present value is the same formula solved for \(PV\). Divide the future amount by the growth factor:
   </p>
   <div class="tl-math">\[ PV = \frac{FV}{(1+r)^t} \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>FV</code><span>the known future amount</span></div>
-    <div class="tl-eq-chip c4"><code>(1+r)ᵗ</code><span>divide by the same growth factor to run it in reverse</span></div>
-  </div>
+  
   <p>
-    The quantity \((1+r)^{-t} = 1/(1+r)^t\) that \(FV\) gets multiplied by
-    here is called the <strong>discount factor</strong>:
+    The number you multiply \(FV\) by is called the <strong>discount factor</strong>:
   </p>
   <div class="tl-math">\[ DF(r,t) = \frac{1}{(1+r)^t} \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c2"><code>DF(r,t)</code><span>discount factor — always strictly between 0 and 1</span></div>
-  </div>
+  
   <p>
-    A discount factor answers one specific question: "what is one dollar,
-    to be received \(t\) periods from now, worth today?" Multiply any future
-    cash flow by the discount factor for its arrival date and you get its
-    present value — this is literally the entire operation underneath every
-    bond price, every discounted-cash-flow valuation, and (as the Black-Scholes
-    lesson's \(Ke^{-rT}\) term shows) every option-pricing formula that
-    involves a future strike or payoff.
+    It answers one question: what is one dollar, arriving \(t\) periods from now, worth today? Multiply any future payment by the discount factor for its date and you have its present value. Bond prices, company valuations and the \(Ke^{-rT}\) in Black-Scholes all use this one step.
   </p>
   <p>
-    <strong>A discount factor is always strictly less than 1 whenever \(r>0\)
-    and \(t>0\).</strong> This isn't a modeling choice, it falls straight out
-    of the algebra: if \(r>0\) then \((1+r)>1\), and raising a number greater
-    than 1 to a positive power \(t\) produces a number still greater than 1,
-    so dividing 1 by it must give something strictly between 0 and 1. Two
-    limiting cases are worth holding onto because the chart below is built
-    entirely out of them: as \(t\to 0\) (nothing to wait for), \(DF\to 1\) —
-    a dollar due immediately is worth a dollar; as \(t\to\infty\) with
-    \(r>0\) fixed, \(DF\to 0\) — a dollar due arbitrarily far in the future
-    is worth arbitrarily little today, no matter how large it nominally is.
-    The higher \(r\) is, the faster that decay toward zero happens for any
-    given \(t\), which is exactly the "low-rate curve declines slowly,
-    high-rate curve declines fast" shape in the chart.
+    <strong>When \(r>0\) and \(t>0\), a discount factor is always between 0 and 1.</strong> The growth factor \((1+r)^t\) is bigger than 1, so 1 divided by it is smaller than 1. With no wait (\(t\to 0\)) it is 1: a dollar due now is worth a dollar. With a very long wait (\(t\to\infty\)) it falls towards 0. A higher rate makes it fall faster, as the chart below shows.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>If $100 today turns into $105 next year in the bank, flip the question around: $105 arriving next year must be worth exactly $100 today — no more, no less. A discount factor is a shrinking number, always somewhere between 0 and 1, that answers "how much is a dollar arriving later actually worth right now." The longer you have to wait, or the higher the interest rate, the smaller that number gets, because waiting always costs you something.</p>
-  </div>
 
   <h3>3. Continuous compounding — the limit, and why it's the same object as a log return</h3>
   <p>
-    So far compounding has happened once per period (once per year, say).
-    Nothing forces that — a bank could compound semiannually, quarterly,
-    monthly, daily, or in principle infinitely often. If a nominal annual
-    rate \(r\) compounds \(n\) times per year, each sub-period earns \(r/n\),
-    and over \(t\) years there are \(nt\) sub-periods, so:
+    So far interest has been added once a year. A bank could add it twice a year, monthly or daily. If a stated annual rate \(r\) is added \(n\) times a year, each step earns \(r/n\), and there are \(nt\) steps in \(t\) years:
   </p>
   <div class="tl-math">\[ FV = PV\left(1+\frac{r}{n}\right)^{nt} \]</div>
   <p>
-    (Note this "nominal" means the stated annual rate before adjusting for
-    how often it compounds — a different sense of "nominal" from the
-    nominal-vs-real, inflation-adjusted meaning used in the next section;
-    both uses are standard in finance and worth keeping straight.) Taking
-    the number of compounding periods \(n\) to infinity — compounding
-    continuously — invokes a standard calculus limit (the same limit that
-    defines the constant \(e\) itself, not re-derived here):
+    Let \(n\) grow without limit and you have continuous compounding. The result uses the constant \(e\), which is defined by this same limit:
   </p>
   <div class="tl-math">\[ \lim_{n\to\infty}\left(1+\frac{r}{n}\right)^{n} = e^{r} \quad\Rightarrow\quad FV = PV\cdot e^{rt} \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>e^r</code><span>the limit of ever-more-frequent compounding</span></div>
-    <div class="tl-eq-chip c4"><code>PV·e^{rt}</code><span>continuous-compounding future value — the closed-form limit</span></div>
-  </div>
+  
   <p>
-    This convergence is fast and, past a point, practically invisible. Take
-    \(r=6\%\) over one year and watch the effective annual growth factor as
-    compounding frequency \(n\) increases:
+    The limit arrives quickly. Here is what 1 grows into over one year at \(r=6\%\) as interest is added more often:
   </p>
   <div class="tl-symbols"><table>
     <tr><td>\(n=1\) (annual)</td><td>\((1.06)^1 = 1.06000\)</td></tr>
@@ -368,84 +262,26 @@
     <tr><td>\(n\to\infty\) (continuous)</td><td>\(e^{0.06} \approx 1.06184\)</td></tr>
   </table></div>
   <p>
-    Daily compounding is already within a thousandth of the continuous
-    limit — which is exactly why quoted textbook formulas (including
-    Black-Scholes) default to continuous compounding: it's the clean,
-    closed-form limiting case of something real-world compounding already
-    approximates closely at any ordinary frequency.
+    Daily compounding is already almost the same as continuous. That is why textbook formulas, Black-Scholes included, use the continuous version: it is one clean formula, and very close to real life.
   </p>
   <p>
-    <strong>Here is the connection the Returns &amp; Compounding primer set
-    up directly.</strong> Take logs of both sides of \(FV = PV\cdot e^{rt}\):
+    <strong>The link to log returns.</strong> Take logs of both sides of \(FV = PV\cdot e^{rt}\):
   </p>
   <div class="tl-math">\[ \ln\!\left(\frac{FV}{PV}\right) = rt \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c2"><code>ln(FV/PV)</code><span>the log return over the horizon — same object as the Returns primer's</span></div>
-    <div class="tl-eq-chip c3"><code>rt</code><span>rate times time — the constant-rate accrual that produces it</span></div>
-  </div>
+  
   <p>
-    Recall the primer's definition of a log return over a horizon:
-    \(r_t = \ln(P_t/P_{t-1})\), generalized to any horizon as
-    \(\ln(P_{\text{end}}/P_{\text{start}})\). The left-hand side above,
-    \(\ln(FV/PV)\), <em>is</em> exactly that log return, applied to a risk-free
-    deposit growing from \(PV\) to \(FV\). The right-hand side, \(rt\), says
-    that log return accrues at a constant rate \(r\) per unit time. This is
-    not an analogy or a resemblance — <strong>a continuously-compounded
-    interest rate is a log return per unit time, the identical mathematical
-    object</strong>, and the reason it's additive across time (2 years at a
-    continuously-compounded 5% gives exactly the same growth as two separate
-    1-year periods at 5% each, with no cross term to worry about) is the
-    exact log-additivity property the primer derived from
-    \(\ln(ab)=\ln a + \ln b\). A "risk-free rate of 5%, continuously
-    compounded" is precisely a claim that a riskless bond's log return
-    accrues at a constant 0.05 per year — nothing more exotic than that.
+    The Returns &amp; Compounding lesson defined a log return as \(\ln(P_{\text{end}}/P_{\text{start}})\). The left side here is exactly that, for a deposit growing from \(PV\) to \(FV\). So <strong>a continuously compounded interest rate is a log return per unit of time</strong>. That is why such rates simply add up: two years at 5% gives the same growth as one year at 5% followed by another.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Compounding "continuously" just means imagining interest getting added in infinitely tiny drips all the time, instead of once a year in one big splash — like a tap that never stops dripping instead of a bucket poured in once. All those tiny drips add up to one clean, exact number (built from a special math constant called e), and that number turns out to secretly be the same thing as a "log return" — a way of measuring growth that adds up neatly across time.</p>
-  </div>
 
   <h3>4. Nominal vs. real rates — a forward-reference to Fisher and Purchasing Power Parity</h3>
   <p>
-    Everything above assumes the interest rate \(r\) buys you something
-    real — that $105 next year genuinely lets you purchase 5% more goods
-    than $100 buys today. That's only true if prices haven't risen in the
-    meantime. If inflation runs at rate \(\pi\) over the same period, part of
-    that 5% growth is just keeping pace with rising prices, not actually
-    making you richer in purchasing-power terms. The relationship between
-    the <strong>nominal</strong> rate you're quoted, the <strong>real</strong>
-    rate you actually experience, and inflation is the Fisher equation
-    (named for economist Irving Fisher, cited in Further Reading):
+    A deposit paying 5% makes you 5% richer only if prices stay still. If prices rise, part of the growth just keeps pace. The rate you are quoted is the <strong>nominal</strong> rate. The <strong>real</strong> rate is your gain in what you can buy. Inflation, written \(\pi\), links them through the Fisher equation:
   </p>
   <div class="tl-math">\[ (1+i_{\text{nominal}}) = (1+i_{\text{real}})(1+\pi) \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>i_nominal</code><span>the quoted rate — what a market or deposit actually states</span></div>
-    <div class="tl-eq-chip c2"><code>i_real</code><span>the purchasing-power rate you actually experience</span></div>
-    <div class="tl-eq-chip c4"><code>π</code><span>inflation over the same period</span></div>
-  </div>
+  
   <p>
-    which rearranges to \(i_{\text{real}} = \dfrac{1+i_{\text{nominal}}}{1+\pi}-1\),
-    and for small rates is well approximated by simple subtraction:
-    \(i_{\text{real}} \approx i_{\text{nominal}} - \pi\). A nominal rate of
-    5% with 3% inflation gives an exact real rate of \(1.05/1.03 - 1\approx
-    1.94\%\), close to (but not exactly) the naive \(5\%-3\%=2\%\)
-    approximation. The point to carry forward, not derive fully here: every
-    \(r\) used in this lesson's formulas is, strictly, a <em>nominal</em>
-    rate unless stated otherwise, and the compounding math is identical
-    either way — only the economic interpretation of what you actually gained
-    changes. This exact nominal/real split, and how it plays out when two
-    countries have different inflation rates, is the subject of the upcoming
-    Purchasing Power Parity lesson; it isn't needed for Interest Rate Parity
-    (which works entirely with quoted nominal rates), but it's the natural
-    next question once you've internalized that "the rate" a market quotes
-    is never automatically "the value you actually gain."
+    Solve it for the real rate: \(i_{\text{real}} = \dfrac{1+i_{\text{nominal}}}{1+\pi}-1\). For small rates, subtracting is close enough: \(i_{\text{real}} \approx i_{\text{nominal}} - \pi\). With a 5% nominal rate and 3% inflation, the exact answer is \(1.05/1.03 - 1\approx 1.94\%\), against a rough \(5\%-3\%=2\%\). Every \(r\) on this page is a nominal rate unless stated otherwise. Interest Rate Parity uses nominal rates too; the Purchasing Power Parity lesson picks up inflation.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>A nominal rate is just the number printed on your bank statement. A real rate is how much richer you actually got, once you account for prices going up too. If your money grows by 5% but the stuff you'd want to buy also got 3% more expensive, you didn't really get 5% richer — you got about 2% richer, because part of that growth just kept up with rising prices instead of buying you anything extra.</p>
-  </div>
 
   <div class="tl-chart">
     <div class="tl-chart-label">Discount factor vs. time, at two different rates</div>
@@ -470,15 +306,8 @@
       <span><i style="background:var(--amber)"></i>High rate (r = 10%)</span>
     </div>
     <div class="tl-chart-caption">
-      Both curves are \(DF(t) = e^{-rt}\) (the continuous-compounding
-      discount factor), starting at exactly 1.0 when \(t=0\) — a dollar due
-      right now needs no discounting. The 10% curve falls to roughly 0.37 by
-      year 10 and under 0.14 by year 20; the 3% curve is still above 0.74 at
-      year 10 and above 0.54 at year 20. <strong>The rate you discount at
-      changes how quickly a distant dollar becomes economically negligible</strong> —
-      the same shape difference that makes long-dated bonds far more
-      sensitive to interest-rate moves than short-dated ones.
-    </div>
+    Both curves are \(DF(t) = e^{-rt}\), the continuous discount factor, and start at 1.0. The 10% curve falls to roughly 0.37 by year 10 and under 0.14 by year 20. The 3% curve is still above 0.74 at year 10 and above 0.54 at year 20. <strong>The higher the rate, the sooner a distant dollar becomes worth almost nothing.</strong> The longer the wait, the more the rate matters, which is why long-dated bonds react more to interest-rate moves than short-dated ones.
+  </div>
   </div>
 
   <div class="tl-box example">
@@ -486,34 +315,19 @@
     <div class="tl-box-label">Worked example</div>
     <h3>Growing $1,000 for 5 years at 6% — annual vs. continuous compounding</h3>
     <p>
-      Take \(PV = \$1{,}000\), \(r = 6\%\) (0.06), \(t = 5\) years, compounded
-      annually first:
-    </p>
+    Take \(PV = \$1{,}000\), \(r = 6\%\) (0.06) and \(t = 5\) years. Compounded once a year:
+  </p>
     <div class="tl-math">\[ FV = 1000\times(1.06)^5 = 1000\times1.3382256 \approx \$1{,}338.23 \]</div>
     <p>
-      Check the discount factor runs the arithmetic in reverse:
-      \(DF = 1/(1.06)^5 = 1/1.3382256 \approx 0.74726\), and
-      \(1338.23\times 0.74726 \approx \$1{,}000.00\) — the original \(PV\),
-      recovered exactly, which is exactly what "present value" and "future
-      value" being inverses of each other means.
-    </p>
+    Check it backwards. The discount factor is \(DF = 1/(1.06)^5 \approx 0.74726\), and \(1338.23\times 0.74726 \approx \$1{,}000.00\), the amount you started with.
+  </p>
     <p>
-      Now compound the same nominal 6% <em>continuously</em> instead of
-      annually, everything else unchanged:
-    </p>
+    Now compound the same 6% <em>continuously</em>:
+  </p>
     <div class="tl-math">\[ FV = 1000\times e^{0.06\times 5} = 1000\times e^{0.3} \approx 1000\times1.349859 \approx \$1{,}349.86 \]</div>
     <p>
-      Continuous compounding gives \(\$1{,}349.86\) versus annual
-      compounding's \(\$1{,}338.23\) — a difference of \(\$11.63\) on the
-      same stated 6% rate, purely because continuous compounding lets
-      interest start earning interest immediately rather than waiting a
-      full year between compounding dates. This is the same convergence
-      table from above, just carried out to 5 years instead of 1: the
-      stated ("nominal") rate is identical in both cases, but the
-      <em>effective</em> annual growth differs because compounding
-      frequency is a separate lever from the quoted rate itself — exactly
-      the distinction flagged when continuous compounding was introduced.
-    </p>
+    Continuous compounding gives <strong>$11.63 more</strong> on the same stated rate. Interest starts earning interest straight away, instead of waiting for the end of each year. So a quoted rate is not the whole story: you also need to know how often it compounds.
+  </p>
   </div>
 
   <!-- WB:tvm:START -->
@@ -527,10 +341,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>Recompute the future value, live — annual vs. continuous</h3>
     <p>
-      Starts on the worked example's exact numbers. Edit any field and both
-      compounding conventions' future values, plus the gap between them,
-      recalculate instantly.
-    </p>
+    Starts on the worked example. Change any field and both future values, and the gap between them, update.
+  </p>
     <div class="tl-predict" data-answer="31.27" data-tol="3" data-unit=" dollars">
       <div class="tl-predict-q"><strong>Predict first.</strong> At 5 years, continuous compounding beats annual by $11.63 on $1,000 at 6%. Double the time to 10 years, same $1,000 and 6%. How big is the gap now, in dollars? Lock in a guess, then type 10 into the time field below to check it.</div>
       <div class="tl-predict-reveal"><p><strong>$31.27.</strong> Annual: \(1000 \times 1.06^{10} = \$1{,}790.85\). Continuous: \(1000 \times e^{0.6} = \$1{,}822.12\). The gap nearly triples rather than doubling, because the extra growth from continuous compounding itself compounds. Now try 30 years and watch the gap pass $300.</p></div>
@@ -579,42 +391,35 @@
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-    Time value of money is the mechanical foundation underneath essentially
-    all of fixed income and corporate finance: a bond's price is the sum of
-    its coupon and principal cash flows, each individually discounted back
-    to today by the discount factor for its payment date; a company's net
-    present value (NPV) for a capital project is its projected future cash
-    flows, discounted the same way, minus the upfront cost; a yield curve is
-    nothing more than a table of discount factors (or, equivalently, the
-    rates that produce them) at different maturities, extracted from
-    observed bond prices.
+    Most of fixed income and corporate finance runs on this one step: take each future payment, multiply by its discount factor, and add up.
   </p>
 
   <div class="tl-icard-grid">
     <div class="tl-icard">
       <div class="tl-icon-badge blue">💵</div>
       <h4>Bond pricing</h4>
-      <p>Sum of coupon and principal cash flows, each discounted back to today by the discount factor for its payment date.</p>
+      <p>
+    Add up the coupons and the final repayment, each discounted from its payment date.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">🏗️</div>
       <h4>Capital project NPV</h4>
-      <p>Projected future cash flows, discounted the same way, minus the upfront cost.</p>
+      <p>
+    Discount the project's expected cash flows, add them up and subtract the upfront cost (NPV is net present value).
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge amber">📈</div>
       <h4>The yield curve</h4>
-      <p>Nothing more than a table of discount factors (or the rates producing them) at different maturities, extracted from observed bond prices.</p>
+      <p>
+    A table of discount factors, or the rates behind them, at different maturities, worked out from bond prices.
+  </p>
     </div>
   </div>
 
   <p>
-    None of this requires a forecast of where markets
-    are going — like the risk-neutral pricing in Black-Scholes, discounting
-    is a mechanical, no-forecast-needed operation on <em>known</em> future
-    cash flows and a <em>quoted</em> rate. The judgment in real finance is
-    almost entirely about which rate to use and how certain the future cash
-    flow really is — the arithmetic of discounting itself is not in dispute.
+    Discounting needs no market forecast. The hard judgement is which rate to use and how certain the future payment is. The arithmetic itself is not in dispute.
   </p>
 
   <div class="tl-box scenario">
@@ -622,66 +427,20 @@
     <div class="tl-box-label">Real-world trading scenario</div>
     <h3>Why does the 3-month USD/JPY forward differ from spot with zero directional view?</h3>
     <p>
-      Suppose USD/JPY spot is \(S_0 = 150.00\) (150 yen buys 1 dollar), the
-      USD deposit rate is 5% annualized, and the JPY deposit rate is 0.1%
-      annualized. A trader with no opinion at all about which way USD/JPY is
-      headed still needs to know: what is the fair 3-month (\(t=0.25\) year)
-      forward rate? The answer is not 150.00, even with zero directional
-      view, because the two currencies pay different rates of interest, and
-      the forward rate must exactly reflect that PV/FV gap or a riskless
-      arbitrage opens up.
-    </p>
-
-    <div class="tl-eli5">
-      <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-      <p>Imagine two banks down the street from each other, one paying almost no interest and one paying a lot. If you could borrow for free from the low-interest bank and just park that money in the high-interest one, everyone would do it and print free money. The "forward rate" — the exchange rate agreed today for a swap that happens later — has to be set at exactly the number that closes that loophole, so borrowing from the cheap currency and parking it in the expensive one doesn't actually make anyone free money once the exchange-rate change is factored in.</p>
-    </div>
+    USD/JPY spot is \(S_0 = 150.00\), so 150 yen buys 1 dollar. Dollar deposits pay 5% a year and yen deposits 0.1%. What is the fair 3-month (\(t=0.25\) year) forward, the rate agreed today for an exchange in three months? It is not 150.00, even if you have no view on direction, because the two currencies pay different interest.
+  </p>
 
     <p>
-      Here is the no-arbitrage argument, run with these exact numbers.
-      Suppose (hypothetically, incorrectly) the forward rate were quoted
-      equal to spot, 150.00. A trader could: borrow 150 JPY for 3 months at
-      0.1% (owing back \(150\times(1+0.001\times0.25) = 150\times1.00025 =
-      150.0375\) JPY); immediately convert the borrowed 150 JPY to \$1 at
-      spot; invest that \$1 at the 5% USD rate for 3 months, growing to
-      \(1\times(1+0.05\times0.25) = 1.0125\) USD; then convert that \$1.0125
-      back to JPY at the (mispriced) 150.00 forward, receiving
-      \(1.0125\times150 = 151.875\) JPY. Repaying the 150.0375 JPY loan
-      leaves \(151.875 - 150.0375 = 1.8375\) JPY of pure, riskless profit,
-      for zero net capital committed — free money, funded entirely by
-      borrowing the low-rate currency and investing in the high-rate one.
-    </p>
+    Suppose the forward <em>were</em> 150.00. You could borrow 150 yen for 3 months at 0.1%, owing \(150\times1.00025 = 150.0375\) yen. Change the 150 yen into $1 at spot and earn 5% for 3 months, giving \(1\times(1+0.05\times0.25) = 1.0125\) dollars. Sell those dollars forward at 150.00 for \(1.0125\times150 = 151.875\) yen. Repay the loan and you keep \(151.875 - 150.0375 = 1.8375\) yen, with no risk and none of your own money. That is an <strong>arbitrage</strong>: free money.
+  </p>
     <p>
-      The market closes that gap by pricing the forward <em>below</em> spot
-      instead. The correct no-arbitrage forward solves for the rate at which
-      this trade earns exactly zero:
-    </p>
+    Traders would pile in until it was gone. The fair forward is the rate at which this trade earns exactly zero:
+  </p>
     <div class="tl-math">\[ F = S_0\times\frac{1+r_{\text{JPY}}\,t}{1+r_{\text{USD}}\,t} = 150\times\frac{1+0.001\times0.25}{1+0.05\times0.25} = 150\times\frac{1.00025}{1.0125} \approx 148.19 \]</div>
-    <div class="tl-eq-break">
-      <div class="tl-eq-chip c1"><code>S₀</code><span>spot rate today</span></div>
-      <div class="tl-eq-chip c2"><code>1+r_JPY t</code><span>growth factor of the low-rate currency (numerator)</span></div>
-      <div class="tl-eq-chip c3"><code>1+r_USD t</code><span>growth factor of the high-rate currency (denominator)</span></div>
-      <div class="tl-eq-chip c4"><code>F</code><span>the no-arbitrage forward — the higher-rate currency trades at a discount</span></div>
-    </div>
+    
     <p>
-      That's a forward rate about 1.81 yen <em>below</em> spot — roughly
-      −181 forward points (in the standard 0.01-yen "pip" convention for
-      USD/JPY) for a 3-month tenor. Check the arbitrage really is closed at
-      this rate: converting the same \$1.0125 back to JPY at 148.185 gives
-      \(1.0125\times148.185\approx150.0375\) JPY — <em>exactly</em> enough
-      to repay the 150.0375 JPY loan, with nothing left over. The forward
-      discount is not a market forecast that USD will weaken against JPY; it
-      is the precise present-value/future-value adjustment that makes
-      borrowing the low-rate currency to fund an investment in the high-rate
-      currency a break-even trade rather than free money. A rough rule of
-      thumb — forward points \(\approx -S_0\times(r_{\text{USD}}-r_{\text{JPY}})\times t
-      = -150\times0.049\times0.25\approx-1.84\) yen — lands close to the
-      exact figure and is useful for a quick sanity check, but the exact
-      ratio formula above is what actually holds without approximation.
-      This is precisely what the upcoming Interest Rate Parity lesson
-      formalizes and generalizes: forward points are a direct, mechanical
-      readout of an interest-rate differential, not a view on direction.
-    </p>
+    The forward is about 1.81 yen <em>below</em> spot, or roughly −181 forward points (one point is 0.01 yen). Check it: \(1.0125\times148.185\approx150.0375\) yen, just enough to repay the loan. A quick rule of thumb is \(-S_0\times(r_{\text{USD}}-r_{\text{JPY}})\times t = -150\times0.049\times0.25\approx-1.84\) yen, close to the exact figure. The Interest Rate Parity lesson turns this into a general rule.
+  </p>
   </div>
 
   <div class="tl-solid amber">
@@ -696,45 +455,17 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where time-value reasoning quietly goes wrong</h3>
     <p>
-      <strong>Reading a forward discount or premium as a directional
-      forecast.</strong> The scenario box above should make this concrete:
-      USD/JPY trading forward <em>below</em> spot says nothing about anyone
-      expecting the dollar to weaken. It is the mechanical consequence of
-      USD paying a higher deposit rate than JPY, full stop — exactly the
-      same category of mistake as reading a Black-Scholes price as a market
-      forecast when \(\mu\) never entered that formula either.
-    </p>
+    <strong>Reading a forward discount or premium as a forecast.</strong> USD/JPY trading below spot in the forward market does not mean anyone expects the dollar to fall. It follows from the dollar paying more interest than the yen.
+  </p>
     <p>
-      <strong>Conflating nominal-vs-compounding-frequency with
-      nominal-vs-real (inflation).</strong> This lesson uses "nominal" in
-      two genuinely different, both-standard senses: the stated rate before
-      adjusting for compounding frequency (Section 3), and the stated rate
-      before adjusting for inflation (Section 4, the Fisher equation). They
-      are unrelated adjustments that happen to share a name. Mixing them up —
-      for instance, assuming continuous compounding somehow "accounts for"
-      inflation — produces confidently wrong numbers.
-    </p>
+    <strong>Mixing up two meanings of "nominal".</strong> In part 3 it means the stated rate before allowing for how often it compounds. In part 4 it means the rate before allowing for inflation. These are separate adjustments. Continuous compounding does not "account for" inflation.
+  </p>
     <p>
-      <strong>Ignoring how much a small rate difference compounds over long
-      horizons.</strong> The discount-factor chart makes this visible
-      directly: at 3 years the 3% and 10% curves are still fairly close
-      (0.914 vs. 0.741), but by 20 years they've diverged to 0.549 vs. 0.135 —
-      a 4x gap that started as a 7-percentage-point rate difference. Present
-      values of long-dated cash flows (a 30-year bond, a pension liability,
-      a long-dated FX forward) are far more sensitive to the discount rate
-      assumption than short-dated ones, purely because \((1+r)^t\) is
-      exponential in \(t\).
-    </p>
+    <strong>Forgetting how much a small rate difference matters over time.</strong> In the chart, the 3% and 10% curves are fairly close at 3 years (0.914 and 0.741). By 20 years they are 0.549 and 0.135, a 4x gap. So the value of a 30-year bond or a pension promise depends heavily on the rate you choose.
+  </p>
     <p>
-      <strong>Using simple interest and compound interest interchangeably.</strong>
-      Money-market conventions (the FX forward scenario above, most bank
-      deposits under a year) typically use <em>simple</em> interest,
-      \((1+rt)\), for a single sub-annual period — there's no compounding
-      date to speak of within the term. Multi-year investments almost always
-      compound, \((1+r)^t\). Applying the wrong convention to the wrong
-      horizon is a common, avoidable source of a wrong present value, even
-      though a 3-month gap between the two conventions is usually small.
-    </p>
+    <strong>Mixing up simple and compound interest.</strong> Deposits under a year and FX forwards, like the one above, usually use simple interest, \((1+rt)\). Investments over several years almost always compound, \((1+r)^t\). Over 3 months the difference is usually small, but using the wrong one still gives a wrong present value.
+  </p>
   </div>
 
   <div class="tl-drill">
@@ -753,14 +484,30 @@
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>\(FV = PV(1+r)^t\) is compounding — interest earning interest.</strong> That's why growth is exponential in \(t\), not the linear \(PV(1+rt)\) of simple interest.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Present value just runs future value backward.</strong> The discount factor \(DF(r,t)=1/(1+r)^t\) is always strictly between 0 and 1 whenever \(r,t>0\).</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>A continuously-compounded rate IS a log return per unit time.</strong> \(\ln(FV/PV)=rt\) is the identical object the Returns &amp; Compounding primer already defined — not an analogy.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Nominal ≠ real.</strong> The Fisher equation strips out inflation to get the purchasing-power rate you actually experience — and this "nominal" is a different split from nominal-vs-compounding-frequency.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>An FX forward is priced by no-arbitrage, not by forecast.</strong> The higher-rate currency always trades forward at a discount — otherwise a riskless borrow-low/invest-high trade would print free money.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Don't read a forward discount as a directional view.</strong> USD/JPY trading below spot says nothing about anyone expecting the dollar to weaken — it's mechanical, full stop.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Small rate gaps compound into large present-value gaps over long horizons.</strong> A 7-point rate difference is a modest gap at 3 years but a 4x discount-factor gap by year 20 — long-dated cash flows are far more rate-sensitive than short-dated ones.</span></div>
-    <div class="tl-takeaway blue"><span class="tl-takeaway-icon">ℹ</span><span><strong>Every bond and swap price is a present value.</strong> Merchants compared dated payments from Fibonacci (1202) on; Fisher (1930) made discounting the theory of value; since about 2010 the discount curve is OIS, not LIBOR.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Compounding means interest earns interest: \(FV = PV(1+r)^t\).</strong> Growth speeds up over time instead of adding the same amount each year.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Present value is future value run backwards.</strong> The discount factor \(DF(r,t)=1/(1+r)^t\) is between 0 and 1 when \(r,t>0\).</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>A continuously compounded rate is a log return per unit of time:</strong> \(\ln(FV/PV)=rt\).</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Nominal is not real.</strong> The Fisher equation takes out inflation to show what you actually gained in buying power.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>An FX forward is priced by no-arbitrage, not by forecast.</strong> The higher-rate currency trades forward at a discount. Otherwise borrowing low and investing high would be free money.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Don't read a forward discount as a view on direction.</strong> It tells you about interest rates, not about where the dollar is going.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Small rate gaps become large value gaps over long horizons.</strong> A 7-point difference is modest at 3 years but a 4x gap in the discount factor by year 20.</span>
+  </div>
+    <div class="tl-takeaway blue">
+    <span class="tl-takeaway-icon">ℹ</span><span><strong>Every bond and swap price is a present value.</strong> Since about 2010 the curve used to discount swaps has been OIS, not LIBOR.</span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 05</span></div>
@@ -768,109 +515,55 @@
   <details class="tl-quiz">
     <summary>Q1. Why is future value \(PV(1+r)^t\) rather than the simpler \(PV(1+rt)\), and what economic mechanism does the exponent capture that the simpler formula misses?</summary>
     <div class="tl-answer">
-      \(PV(1+r)^t\) captures compounding: interest earned in an earlier
-      period becomes part of the balance that itself earns interest in
-      later periods. Each period multiplies the running balance by another
-      factor of \((1+r)\), which is what turns the growth into an exponential
-      function of \(t\) rather than a straight line. \(PV(1+rt)\) — simple
-      interest — only ever pays \(r\) on the original \(PV\), never on
-      previously accrued interest, so it grows linearly and understates
-      true compounded growth for any \(t>1\) period (the two formulas agree
-      exactly at \(t=1\), where there's no prior interest yet to compound;
-      for a fraction of a period, \(0&lt;t&lt;1\), simple interest actually gives
-      slightly more).
-    </div>
+    The exponent captures compounding: interest already earned joins the balance and earns interest itself. Simple interest, \(PV(1+rt)\), only ever pays \(r\) on the original amount, so it grows in a straight line and falls short once \(t>1\). The two agree at \(t=1\), when there is no earlier interest to compound. For part of a period (\(0&lt;t&lt;1\)) simple interest gives slightly more.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. Why is a discount factor always strictly between 0 and 1 whenever \(r>0\) and \(t>0\), and what happens to it in the limits \(t\to 0\) and \(t\to\infty\)?</summary>
     <div class="tl-answer">
-      \(DF(r,t)=1/(1+r)^t\). Since \(r>0\) makes \((1+r)>1\), raising it to
-      any positive power \(t\) keeps it greater than 1, so its reciprocal
-      must lie strictly between 0 and 1. As \(t\to 0\), \((1+r)^t\to 1\), so
-      \(DF\to 1\) — a dollar due essentially immediately needs essentially
-      no discounting. As \(t\to\infty\) with \(r\) fixed and positive,
-      \((1+r)^t\to\infty\), so \(DF\to 0\) — an arbitrarily distant dollar is
-      worth arbitrarily little today, however large its face amount, which
-      is exactly the asymptotic behavior both curves in the chart show.
-    </div>
+    With \(r>0\), \((1+r)\) is above 1, and so is \((1+r)^t\). One divided by a number above 1 lies between 0 and 1. As \(t\to 0\), \(DF\to 1\): a dollar due now needs no discounting. As \(t\to\infty\), \(DF\to 0\): a dollar far enough away is worth almost nothing today.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. In what precise sense is "a continuously-compounded interest rate" the same mathematical object as "a log return per unit time" from the Returns &amp; Compounding primer?</summary>
     <div class="tl-answer">
-      Continuous compounding gives \(FV=PV\cdot e^{rt}\). Taking the natural
-      log of both sides gives \(\ln(FV/PV)=rt\). The primer defines a log
-      return as \(\ln(P_{\text{end}}/P_{\text{start}})\) over any horizon;
-      \(\ln(FV/PV)\) is exactly that quantity, applied to a bond growing
-      from \(PV\) to \(FV\). So \(rt\) — rate times time — <em>is</em> the
-      log return over the horizon \(t\), meaning \(r\) itself is a log
-      return per unit time. This is why continuously-compounded rates are
-      additive across time with no cross term (two years at 5% continuously
-      compounded gives exactly the same total growth as year one at 5% plus
-      year two at 5%) — it's the identical log-additivity property the
-      primer proved from \(\ln(ab)=\ln a + \ln b\), not a separate fact that
-      happens to look similar.
-    </div>
+    Continuous compounding gives \(FV=PV\cdot e^{rt}\), and taking logs gives \(\ln(FV/PV)=rt\). A log return is \(\ln(P_{\text{end}}/P_{\text{start}})\), which is exactly the left side. So \(rt\) is the log return over the whole period, and \(r\) is the log return per unit of time. That is also why these rates add across years, just as log returns do.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. If the nominal interest rate is 7% and inflation runs at 4%, what is the approximate real rate, what is the more precise real rate, and why does someone who cares about purchasing power need the real rate rather than the nominal one?</summary>
     <div class="tl-answer">
-      The quick approximation is \(i_{\text{real}}\approx i_{\text{nominal}}-\pi
-      = 7\%-4\%=3\%\). The exact Fisher relationship,
-      \(i_{\text{real}}=(1+i_{\text{nominal}})/(1+\pi)-1\), gives
-      \(1.07/1.04-1\approx 2.88\%\), slightly below the naive subtraction —
-      the approximation overstates the real rate a little (whenever inflation is positive and below the nominal rate) because it
-      ignores the cross term in the exact formula. The nominal rate tells
-      you how many more dollars you'll have; the real rate tells you how
-      much more you can actually buy with them, since prices rose too. A 7%
-      nominal return sitting next to 4% inflation is a much smaller genuine
-      gain in purchasing power (about 2.9%) than the headline 7% figure
-      alone suggests.
-    </div>
+    Subtracting gives about \(7\%-4\%=3\%\). The exact figure is \(1.07/1.04-1\approx 2.88\%\); the shortcut is a little too high here because it leaves out a small cross term. The nominal rate tells you how many more dollars you will have. The real rate tells you how much more you can buy with them, because prices rose too.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. In the USD/JPY scenario (USD 5%, JPY 0.1%, spot 150.00), why does the 3-month forward come in below spot rather than above it — and what specific arbitrage would exist if the forward were instead quoted equal to spot?</summary>
     <div class="tl-answer">
-      The forward comes in below spot because USD pays the higher interest
-      rate. If it were quoted equal to spot instead, a trader could borrow
-      JPY (the cheap, low-rate currency), convert to USD at spot, invest the
-      USD at the higher 5% rate, and convert the proceeds back to JPY at the
-      (too-generous) 150.00 forward — netting a riskless profit funded
-      entirely by the interest-rate gap, as the arithmetic in the scenario
-      box shows explicitly (a 1.8375 JPY profit on zero net capital). The
-      market prevents this by pricing the forward at roughly 148.19 instead,
-      exactly low enough that converting the USD proceeds back to JPY at
-      that rate only just covers the JPY loan repayment — zero arbitrage
-      profit, which is the actual condition that pins down the forward
-      rate. The general rule: the higher-yielding currency (here, USD)
-      always trades at a forward <em>discount</em>, never a premium, given
-      this setup.
-    </div>
+    The dollar pays the higher interest rate, so it must trade lower in the forward market. If the forward were 150.00, you could borrow yen, change it to dollars at spot, earn 5%, and sell the dollars forward at 150.00. That locks in 1.8375 yen of riskless profit for every 150 yen borrowed, with no money of your own. At about 148.19 the dollars bring back just enough yen to repay the loan, so the profit is zero.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q6. The Black-Scholes call formula contains the term \(Ke^{-rT}\). Using only the time-value-of-money concepts from this lesson — not the option-pricing logic itself — what does that term compute, and why must some version of it appear in any correctly-priced claim on a future cash flow?</summary>
     <div class="tl-answer">
-      \(Ke^{-rT}\) is simply the present value of the strike price \(K\),
-      to be potentially paid \(T\) years from now, discounted back to today
-      using the continuous-compounding discount factor \(e^{-rT}\) at the
-      risk-free rate \(r\) — exactly the \(PV=FV\times DF(r,t)\) machinery
-      derived in this lesson, with \(FV=K\), rate \(r\), and horizon \(T\).
-      Some version of this term must appear in any correctly-priced claim on
-      a future cash flow because comparing a dollar amount due in the future
-      to a price quoted today, without first converting them to the same
-      point in time via discounting, is comparing two different kinds of
-      quantities as if they were the same thing — exactly the "$100 now vs.
-      $100 in a year" mistake this lesson opened with, just embedded inside
-      a more complicated formula.
-    </div>
+    It is the present value of the strike price \(K\), which may be paid \(T\) years from now, discounted at the risk-free rate \(r\). It is \(FV\) times the discount factor, with \(FV=K\) and \(DF=e^{-rT}\). A price quoted today cannot be compared with money due later until both are moved to the same date. Skip that step and you are treating $100 now and $100 in a year as the same thing.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Richard A. Brealey, Stewart C. Myers, and Franklin Allen, <em>Principles of Corporate Finance</em>, McGraw-Hill (any recent edition) — the standard MBA-level treatment of present value, future value, and discounted cash flow, including the compounding-frequency and annuity/perpetuity extensions not covered in depth on this page.</li>
-    <li>Irving Fisher, <em>Appreciation and Interest</em>, 1896, where Fisher first stated the nominal/real/inflation relationship (the "Fisher equation") introduced above, and <em>The Theory of Interest</em>, Macmillan, 1930, his later full treatment — also the historical source of the "Fisher effect" (nominal rates adjusting to expected inflation) that the upcoming Purchasing Power Parity lesson builds on.</li>
-    <li>John C. Hull, <em>Options, Futures, and Other Derivatives</em>, Pearson — the chapter on determining forward and futures prices derives covered interest rate parity from the identical no-arbitrage argument used in the USD/JPY scenario above, generalized beyond the simple-interest, single-period case shown here.</li>
-    <li>The Theory Lab's Black-Scholes lesson (<code>black-scholes.html</code>) — the direct downstream consumer of the discounting math on this page, and the reason \(r\) shows up in an option-pricing formula at all.</li>
+    <li>
+    Richard A. Brealey, Stewart C. Myers, and Franklin Allen, <em>Principles of Corporate Finance</em>, McGraw-Hill (any recent edition): the standard MBA treatment of present value and discounted cash flow, including annuities and perpetuities.
+  </li>
+    <li>
+    Irving Fisher, <em>Appreciation and Interest</em>, 1896, where he first stated the nominal/real/inflation link (the "Fisher equation"), and <em>The Theory of Interest</em>, Macmillan, 1930, his later full treatment.
+  </li>
+    <li>
+    John C. Hull, <em>Options, Futures, and Other Derivatives</em>, Pearson: the chapter on forward and futures prices uses the same no-arbitrage argument as the USD/JPY example, in more general form.
+  </li>
+    <li>
+    The Theory Lab's Black-Scholes lesson (<code>black-scholes.html</code>): where the discounting on this page is put to use.
+  </li>
   </ul>
   </details>
 

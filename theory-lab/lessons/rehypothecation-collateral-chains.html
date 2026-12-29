@@ -17,13 +17,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Collateral, Funding &amp; Rehypothecation 2 of 3</div>
   <h1 class="tl-title">Rehypothecation &amp; Collateral Chains</h1>
-  <p class="tl-dek">Once collateral has been posted, what is the party holding it actually allowed to do with it? The answer varies by jurisdiction, it varies a great deal, and one specific gap in that answer became one of the most consequential client-asset-protection failures of the 2008 crisis.</p>
+  <p class="tl-dek">
+    When you post collateral to a broker, what may the broker do with it? The answer depends on the country and the contract, and in 2008 the difference left clients stuck in a bankruptcy.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT<!-- DESK:START --> — institutional market-structure and regulatory background, not a claim about anything built or traded in this repo<!-- DESK:END --></span>
-    <span>~26 min read</span>
+    <span>~19 min read</span>
     <span>Prereqs: <a href="collateral-margin-repo-markets.html">Collateral, Margin &amp; Repo Markets</a></span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -38,13 +39,25 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li><strong>Rehypothecation</strong>: when a broker/dealer holding collateral posted by a client (e.g. as margin for a leveraged position) is permitted to <em>re-use</em> that same collateral for its own purposes — re-pledging it to another counterparty, or lending it out — rather than simply holding it segregated on the client's behalf.</li>
-      <li><strong>Lehman Brothers, 2008</strong> is the widely-cited case that crystallized this risk: Lehman Brothers International (Europe) operated under UK law's historically more permissive rehypothecation rules, and client assets that had been rehypothecated became tied up in the administration that followed Lehman's collapse — a real, significant client-asset-protection failure that prompted lasting regulatory scrutiny.</li>
-      <li><strong>SEC Rule 15c3-3</strong> caps a U.S. broker-dealer's ability to rehypothecate customer securities at roughly <strong>140% of the customer's debit balance</strong> — a real, quantified regulatory limit, in genuine contrast to the more permissive UK-law practice that applied to Lehman's European entity at the time.</li>
-      <li>A <strong>collateral chain</strong>: the same physical piece of collateral can be re-pledged down a chain of counterparties (A → B → C → D…), each re-use adding a new claim referencing the same underlying asset and, with it, hidden interconnectedness that amplifies contagion if any single link defaults.</li>
-      <li>A real collateral re-use chain is a literal, concrete instance of the exposure network <a href="systemic-risk-networks.html">Systemic Risk &amp; Financial Contagion Networks</a> formalizes — its DebtRank distress-propagation algorithm is directly analogous to what happens when one link in a re-use chain fails.</li>
-      <li>Stated plainly: this is institutional market-structure and regulatory knowledge relevant to understanding counterparty and systemic risk — not a trading signal<!-- DESK:START -->, and not a claim about anything built in this repo<!-- DESK:END -->.</li>
-      <li><strong>Real-world episode:</strong> when MF Global failed on October 31, 2011, after a euro-bond bet drained its cash, customer accounts that were meant to be segregated came up roughly $1.6 billion short, and London customers were caught in a separate UK administration. "My collateral" is a legal claim, and in a run the firm needs cash first.</li>
+      <li>
+    <strong>Rehypothecation</strong> means the broker holding your collateral is allowed to <em>re-use</em> it for its own purposes, by pledging it to someone else or lending it out, instead of just keeping it for you.
+  </li>
+      <li>
+    Lehman's London arm worked under UK rules that allowed more re-use than US rules. When Lehman collapsed in 2008, re-used client assets were tied up in the administration (the UK insolvency process).
+  </li>
+      <li>
+    In the US, <strong>SEC Rule 15c3-3</strong> limits re-use to roughly <strong>140% of what the customer owes the broker</strong>. The UK practice of the time had no matching cap.
+  </li>
+      <li>
+    A <strong>collateral chain</strong> forms when the same securities are pledged again and again (A → B → C → D). Each step adds a claim but no new asset, so one failure can spread along the whole chain.
+  </li>
+      
+      <li>
+    This is background on how markets and regulation work, not a trading signal<!-- DESK:START -->, and not a claim about anything built in this repo<!-- DESK:END -->.
+  </li>
+      <li>
+    <strong>Real-world episode:</strong> MF Global failed on October 31, 2011, after a euro-bond bet drained its cash. Customer accounts that should have been kept separate were roughly $1.6 billion short, and London customers were caught in a separate UK administration.
+  </li>
     </ul>
   </div>
 
@@ -99,16 +112,7 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-  <a href="collateral-margin-repo-markets.html">Collateral, Margin &amp; Repo Markets</a> covered how collateral
-  gets posted, discounted by a haircut, and lent out through the repo market. This lesson asks the question
-  that comes right after: once a broker or dealer is actually holding a client's collateral, what is it legally
-  permitted to <em>do</em> with it? The honest answer is: it depends heavily on jurisdiction, on the specific
-  client agreement, and on a regulatory line that turned out to matter enormously in 2008. Understanding
-  rehypothecation is understanding a genuine source of hidden leverage and hidden interconnectedness in the
-  financial system — the same piece of collateral can end up backing more than one obligation at once, and the
-  chain of counterparties created by that re-use is a real network with real contagion dynamics, which is why
-  this lesson leans directly on <a href="systemic-risk-networks.html">Systemic Risk &amp; Financial Contagion
-  Networks</a>'s framework for reasoning about exactly that kind of network.
+    <a href="collateral-margin-repo-markets.html">Collateral, Margin &amp; Repo Markets</a> covered how collateral is posted, discounted and lent. This lesson asks what comes next: what may the broker <em>do</em> with it? The answer matters because the same securities can end up backing several debts at once. That is hidden leverage, and it links firms that may not know they are linked. <a href="systemic-risk-networks.html">Systemic Risk &amp; Financial Contagion Networks</a> gives the tools for studying such links.
   </p>
 
   <div class="tl-box intuition">
@@ -116,143 +120,71 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>One book, lent out three times</h3>
     <p>
-    You lend a friend a book. A straightforward, segregated arrangement would mean your friend simply holds
-    that book for you — it's still yours, they're just keeping it safe. Rehypothecation is different: imagine
-    your friend is <em>permitted</em>, under the terms you agreed to, to lend your book onward to someone else
-    of their choosing — maybe to raise a favor, maybe as collateral for something they need. That second person,
-    if their own arrangement allows it, could lend the same book onward again, to a third person. There is still
-    only one physical book. But now there are three separate promises stacked on top of it: you're owed the book
-    back by your friend, your friend is owed it back by the second person, and the second person is owed it back
-    by the third. If the third person can't produce the book when asked — they lost it, they're in some kind of
-    trouble — the disruption doesn't stay contained to that one relationship. It ripples backward through every
-    link in the chain, because every one of those promises depended on the book actually still being there. That
-    is exactly what a collateral chain is, at institutional scale, with securities instead of a book, and real
-    money riding on every link.
-    </p>
+    You lend a friend a book. Normally they just keep it safe for you. Rehypothecation is as if you had agreed they may lend it on. They lend it to a second person, who lends it to a third. There is still only one book, but now there are three promises: your friend owes it to you, the second person owes it to your friend, and the third owes it to the second. If the third person loses the book, every promise back up the line is in trouble. A collateral chain works the same way, with securities instead of a book.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 02</span></div>
   <h2>Defining rehypothecation precisely</h2>
   <p>
-  <strong>Rehypothecation</strong> occurs when a broker/dealer that has received collateral from a client — most
-  commonly securities posted as margin for a leveraged position, such as in a prime brokerage relationship — is
-  permitted, under the terms of their agreement and the rules of the governing jurisdiction, to re-use that same
-  collateral for its own purposes. "Its own purposes" typically means one of two things: re-pledging the
-  collateral onward to one of the broker's own counterparties or lenders (for example, to raise the broker's own
-  funding via repo, exactly the mechanism covered in the previous lesson), or lending the securities out directly
-  to a third party (securities lending). Either way, the defining feature is the same: the collateral stops
-  being merely <em>held</em> for the client and starts being <em>used</em> by the broker.
+    <strong>Rehypothecation</strong> happens when a broker has received collateral from a client, usually securities posted as margin for a leveraged position, and re-uses it for its own purposes. The client agreement and the local rules must allow it. The broker might pledge the securities to its own lenders to raise cash through repo (the previous lesson's subject), or lend them out. Either way, the collateral stops being merely <em>held</em> and starts being <em>used</em>.
   </p>
   <div class="tl-compare">
     <div class="tl-compare-card green">
       <h4>Segregated custody</h4>
       <p>
-      The client's collateral is held in an account solely for that client's benefit, untouched by the broker's
-      own funding, lending, or trading activity. If the broker fails, the client's segregated assets are, in
-      principle, straightforwardly identifiable and returnable — they were never anyone else's to begin with.
-      </p>
+    The collateral sits in an account for the client's benefit only. The broker does not touch it. If the broker fails, the assets can in principle be identified and returned, because they were never the broker's.
+  </p>
     </div>
     <div class="tl-compare-card amber">
       <h4>Rehypothecated collateral</h4>
       <p>
-      The client's collateral has been re-pledged onward or lent out by the broker, subject to whatever
-      contractual and regulatory limits apply. If the broker fails while that collateral is out in the world
-      being used by someone else, getting it back — or getting equivalent value back — is no longer a simple
-      matter of pointing to a segregated account. It depends on exactly who has it, under what claim, and how
-      the broker's insolvency process treats client property.
-      </p>
+    The broker has pledged the collateral onward or lent it out, within the limits of the contract and the rules. If the broker fails while someone else has it, getting it back is no longer simple. It depends on who holds it, under what claim, and how the insolvency process treats client property.
+  </p>
     </div>
   </div>
   <p>
-  Why would a broker want to do this at all? Re-pledging client collateral is a genuine source of funding — it
-  lets the broker raise cash or borrow securities elsewhere using assets it already has on hand from clients,
-  which is typically cheaper and more efficient than sourcing that same funding independently. That's a
-  real, ordinary commercial motivation, not an exotic one — which is precisely why the practice is widespread
-  and legal, within limits, rather than being some kind of edge-case abuse.
+    Why do it? It is cheap funding. The broker can raise cash or borrow securities with assets it already has, which usually costs less than finding them elsewhere. The practice is widespread, ordinary and legal, within limits.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Segregated custody is like a coat check that hangs your coat on a labeled hook and gives it back to you, untouched, at the end of the night. Rehypothecation is like a coat check that's allowed to lend your coat to another customer for a few hours while you're inside, as long as they get it back to the hook before you ask for it. Most of the time nobody notices the difference — until the coat check itself runs into trouble, and suddenly it matters a great deal whether your specific coat was ever actually "just sitting on the hook" or was out being used by somebody else.</p>
+    <p>
+    Segregated custody is a coat check that hangs your coat on a hook until you come back. Rehypothecation is a coat check that may lend your coat to someone else while you are inside, as long as it is back in time. Most nights you would never notice. If the coat check goes bust, it matters a great deal where your coat is.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>The Lehman Brothers case, 2008</h2>
   <p>
-  Lehman Brothers International (Europe) — "LBIE," the London-based European broker-dealer arm of the Lehman
-  Brothers group — operated under UK law, whose rules governing rehypothecation of client assets were, at the
-  time, historically more permissive than the comparable rules in the United States. Standard prime brokerage
-  agreements under that regime commonly allowed the broker to rehypothecate a broad scope of client collateral,
-  with clients contractually consenting to that use as part of doing business with the firm.
+    Lehman Brothers International (Europe), or LBIE, was the group's London broker-dealer. It worked under UK law, which at the time allowed more re-use of client assets than US law did. Standard prime brokerage agreements (the contracts between a hedge fund and its main broker) commonly let the broker re-use a wide range of client collateral, and clients had signed up to that.
   </p>
   <p>
-  When Lehman Brothers Holdings filed for Chapter 11 bankruptcy protection in the United States in September
-  2008, LBIE separately entered administration under UK insolvency law. A portion of client assets that had
-  been rehypothecated under those UK-law provisions became tied up in the ensuing administration process —
-  clients who believed they were dealing with a broker holding their collateral found themselves, instead, as
-  general creditors in a lengthy administration, waiting to find out what they would actually get back and
-  when. This is a real, significant, and widely documented client-asset-protection failure, and it prompted
-  lasting regulatory scrutiny of rehypothecation practices, custody arrangements, and prime-brokerage
-  client-asset protection more broadly, across multiple jurisdictions, in the years that followed.
+    In September 2008 Lehman Brothers Holdings filed for bankruptcy in the US, and LBIE separately entered administration under UK insolvency law. Some of the client assets it had re-used were tied up in that process. Clients who thought the broker was holding their collateral found themselves general creditors instead, waiting to learn what they would get back and when. Regulators in several countries have looked hard at rehypothecation, custody and client protection ever since. This lesson gives no precise loss figures, because it has not verified any.
   </p>
-  <div class="tl-solid amber">
-    <strong>Stated carefully:</strong> this lesson deliberately does not attempt to reconstruct precise dollar
-    figures, account-by-account details, or the exact legal outcome for any specific client of LBIE's
-    administration — those details are complex, disputed in places, and were resolved over a period of years
-    through litigation and the administration process itself. What matters here, and what is genuinely and
-    widely documented, is the structural fact: LBIE's rehypothecation exposure under the then-prevailing UK
-    regime is <em>the</em> widely-cited case that crystallized rehypothecation risk for regulators and market
-    participants — not a numbers-precise case study, but the real episode that made an abstract risk concrete.
-  </div>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Imagine dropping your bike off at a bike shop for storage, under rules that let the shop lend it out to other customers. Then the shop suddenly goes out of business. You didn't do anything wrong, and you thought your bike was just sitting there — but now you're standing in line with everyone else the shop owes money to, waiting to find out if, or when, you get your actual bike back. That's roughly what happened to clients whose collateral had been rehypothecated when Lehman's European arm collapsed.</p>
-  </div>
 
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>SEC Rule 15c3-3 vs. the more permissive UK-law practice</h2>
   <p>
-  The United States has a specific, quantified regulatory limit on rehypothecation that the UK regime, as
-  applied to LBIE, did not have an equivalent of at the time — a genuine, real regulatory-arbitrage gap between
-  the two jurisdictions' client-asset-protection regimes.
+    The US puts a number on how much client collateral a broker may re-use. The UK rules that applied to LBIE had no equivalent at the time.
   </p>
   <div class="tl-compare">
     <div class="tl-compare-card blue">
       <h4>SEC Rule 15c3-3 (U.S.) — the Customer Protection Rule</h4>
       <p>
-      Limits a U.S. broker-dealer's ability to use (rehypothecate) customer margin securities to satisfy the
-      broker-dealer's own obligations, capping it at roughly <strong>140% of the customer's aggregate debit
-      balance</strong> — the amount the customer actually owes the broker, such as an outstanding margin loan
-      balance. In practical terms: a broker can only rehypothecate collateral tied directly to what a customer
-      actually owes it, not the full value of everything the customer has posted. Client securities in excess
-      of that limit ("excess margin securities") must be kept in the broker's possession or control,
-      segregated for the customer, not used by the broker.
-      </p>
+    A US broker may re-use a customer's margin securities only up to roughly <strong>140% of the customer's debit balance</strong>. The debit balance is what the customer owes the broker, such as a margin loan. So the limit follows the debt, not the full value of everything posted. Securities above the limit ("excess margin securities") must stay in the broker's possession or control, kept separate for the customer.
+  </p>
     </div>
     <div class="tl-compare-card amber">
       <h4>UK-law practice at the time (as applied to LBIE)</h4>
       <p>
-      Historically permitted broader rehypothecation of client assets under standard prime brokerage
-      agreements, with clients able to contractually consent to broader use of their posted collateral, without
-      an equivalent regulatory percentage cap tied directly to a customer debit balance the way Rule 15c3-3
-      imposes in the U.S. This is a genuine, documented jurisdictional gap — not a matter of one regime simply
-      enforcing its own rules less strictly, but a real structural difference in what the rules themselves
-      permitted.
-      </p>
+    Standard agreements allowed wider re-use, and clients could consent to it by contract. No regulatory percentage cap tied re-use to the customer's debt. The gap was in the rules themselves, not in how strictly they were enforced.
+  </p>
     </div>
   </div>
   <p>
-  That gap is a real regulatory-arbitrage point: a global prime brokerage relationship could, depending on
-  which legal entity and jurisdiction it was booked through, be subject to materially different limits on how
-  much of a client's own collateral the broker was permitted to use for its own purposes — a structural
-  difference that mattered enormously once LBIE actually failed.
+    So for a global client, protection could depend on which legal entity and country the account was booked through. That mattered enormously once LBIE failed.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Think of it like two different neighborhoods with two different rules about how many times a landlord can re-rent out a spare room you're already renting. One neighborhood says "you can only sublet up to a set, fairly small amount tied to what your tenant already owes you." The other neighborhood, at the time, had no such limit written into the rulebook at all — the landlord and tenant could agree to almost anything. Same basic activity, very different amount of protection depending on which neighborhood's rules applied.</p>
-  </div>
 
   <div class="tl-section-mark"><span>Section 05</span></div>
   <h2>Collateral chains and the re-use multiplier</h2>
@@ -277,34 +209,18 @@
     </div>
   </div>
   <p>
-  Where rehypothecation is permitted, it doesn't have to stop after one step. A single piece of collateral
-  posted by its original owner can, where legally permitted at each link, be re-pledged again and again down a
-  <strong>collateral chain</strong>: the original owner posts to a broker, who rehypothecates it onward to one
-  of its own funding counterparties, who — if its own agreements permit — can re-pledge the same collateral
-  onward yet again, and so on. Each additional link does not create a second physical asset; it creates an
-  additional <em>claim</em> referencing the same underlying security. This concept has a name in the academic
-  and policy literature: <strong>collateral velocity</strong>, or the collateral re-use multiplier — roughly,
-  the ratio of total collateral-secured exposure created across a chain to the size of the original collateral
-  pool that seeded it (see Manmohan Singh's IMF work in Further Reading, below).
+    Re-use need not stop after one step. The owner posts to a broker, the broker pledges to its own lender, and the lender, if its agreements allow, pledges again. This is a <strong>collateral chain</strong>. Each link adds a <em>claim</em> on the same securities, not a new asset. The re-use multiplier, also called <strong>collateral velocity</strong>, is roughly the total claims created divided by the original pool (see Manmohan Singh's IMF work in Further Reading).
   </p>
   <div class="tl-box example">
     <div class="tl-icon-badge purple">🧮</div>
     <div class="tl-box-label">Worked example</div>
     <h3>One $10 million security, three separate claims</h3>
     <p>
-    A hedge fund (A) posts $10,000,000 of securities as margin to its prime broker (B). B, permitted to
-    rehypothecate under its client agreement, re-pledges the same $10,000,000 of securities to a repo
-    counterparty (C) to raise its own funding. C, in turn — subject to its own agreement's rehypothecation
-    rights — re-pledges that same collateral onward again to a fourth counterparty (D).
-    </p>
+    A hedge fund (A) posts $10,000,000 of securities as margin to its prime broker (B). B is allowed to re-use them, so it pledges the same securities to a repo counterparty (C) to raise cash. C is also allowed to, and pledges them again to a fourth party (D).
+  </p>
     <p>
-    There is still exactly one $10,000,000 pool of physical securities. But there are now three separate,
-    stacked obligations referencing it: A has a claim on B for the return of its collateral, B has a claim on C,
-    and C has a claim on D. Schematically, the same $10 million has been "used" three times across the chain —
-    a collateral velocity, or re-use multiplier, of roughly 3× for this simple four-party chain. A longer chain,
-    or a chain running through multiple assets simultaneously, can produce a materially higher multiplier across
-    a market than the size of the original collateral pool alone would suggest.
-    </p>
+    There is still one $10,000,000 pool of securities, but there are now three claims on it: A on B, B on C, and C on D. That is $30,000,000 of claims, a re-use multiplier of roughly 3×. A longer chain gives a higher one.
+  </p>
   </div>
 
   <div class="tl-box example">
@@ -312,11 +228,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>Rebuild the chain with a different pool size or chain length, live</h3>
     <p>
-      Starts on the worked example's exact numbers: $10,000,000 through a
-      four-party chain (A→B→C→D). Change either input and the number of
-      stacked re-pledge links and the total stacked exposure across the
-      chain recalculate instantly.
-    </p>
+    Starts on the worked example: $10,000,000 through four parties (A→B→C→D). Change either input and the links and total claims recalculate.
+  </p>
     <div class="tl-predict" data-answer="50" data-tol="0" data-unit=" million dollars">
       <div class="tl-predict-q"><strong>Predict first.</strong> The same $10,000,000 of securities is re-pledged twice more, so the chain now has six parties. What is the total stacked exposure, in millions of dollars? Lock in a guess, then type 6 into the parties field below.</div>
       <div class="tl-predict-reveal"><p><strong>$50,000,000.</strong> Six parties make five links, and each link is a $10,000,000 claim on the same pool: \(10 \times 5 = 50\) million, a multiplier of about 5. Nothing new was bought; only promises were added. Now try 2 parties: plain, one-step collateral, a multiplier of 1.</p></div>
@@ -359,7 +272,9 @@
   </div>
 
   <div class="tl-chart">
-    <div class="tl-chart-label">A four-link collateral chain: one asset, three stacked re-pledges</div>
+    <div class="tl-chart-label">
+    A four-party collateral chain: one asset, three stacked claims
+  </div>
     <svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagram of a collateral chain. Hedge fund A posts ten million dollars of securities to prime broker B. B rehypothecates the same securities to counterparty C. C re-pledges the same securities again to counterparty D. A caption below notes there is one physical asset but three separate stacked claims across the chain.">
       <circle cx="80" cy="120" r="38" style="fill:var(--blue);opacity:.2;stroke:var(--blue);stroke-width:2"/>
       <text x="80" y="115" text-anchor="middle" style="fill:var(--text);font-family:'DM Mono',monospace;font-size:13px;font-weight:700">A</text>
@@ -394,29 +309,8 @@
       </defs>
     </svg>
     <div class="tl-chart-caption">
-    The same $10,000,000 of securities is referenced by three separate obligations down the chain. If C, in the
-    middle, defaults or is unable to return the collateral it re-pledged to D, the disruption hits both
-    directions at once — B (who is owed by C) and D (who was relying on C's pledge) — not just a single
-    bilateral relationship.
-    </div>
+    The same $10,000,000 of securities stands behind three separate promises. If C fails, both of its neighbours are hit at once: B, who is owed the collateral by C, and D, who was relying on C's pledge. So a chain is a small network of exposures. The DebtRank method in <a href="systemic-risk-networks.html">Systemic Risk &amp; Financial Contagion Networks</a> traces how far trouble spreads through a network like this.
   </div>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Picture one $20 bill getting passed between four friends as an "IOU chip" — friend 1 hands it to friend 2 as a promise, friend 2 hands the same bill to friend 3 as their own promise, and so on. There's still only one $20 bill in the world, but now four people are all quietly counting on it existing and being handed back when asked. If the bill gets lost partway down the chain, everyone downstream of that point suddenly has a promise nobody can actually keep.</p>
-  </div>
-
-  <div class="tl-solid blue">
-    <strong>The direct tie to <a href="systemic-risk-networks.html">Systemic Risk &amp; Financial Contagion
-    Networks</a>:</strong> a real-world collateral re-use chain like the one above is a literal instance of the
-    exposure network that lesson's DebtRank framework formalizes. Each link — A's claim on B, B's claim on C,
-    C's claim on D — is exactly the kind of directed, capital-relevant exposure that DebtRank's iterative
-    distress-propagation rule is built to trace through. If counterparty C in the chain above defaulted, it
-    would simultaneously be unable to return the collateral it owes upward to B <em>and</em> unable to make good
-    on the pledge it made downward to D — a shock propagating in both directions along the very same chain of
-    obligations, which is precisely the mechanism that lesson's worked four-bank DebtRank example quantifies in
-    the abstract. Reading that lesson after this one turns its distress-propagation math from an abstract
-    network exercise into a concrete description of exactly this kind of collateral-chain failure.
   </div>
 
   <!-- WB:rehypothecation_collateral_chains:START -->
@@ -432,40 +326,20 @@
     <div class="tl-story-label">It actually happened</div>
     <h3>A futures broker, a euro-bond bet, and a hole in the customer accounts</h3>
     <p>
-      Section 03 told the Lehman story, where clients' collateral was legally re-used and then caught in an
-      administration. Three years later a second broker failure showed the other half of the same risk: client
-      property that was <em>not</em> supposed to be usable at all ended up gone when the firm ran short of cash.
-    </p>
+    In the Lehman case, clients' collateral was re-used legally and then got stuck. Three years later another broker failed, and this time client money that was <em>not</em> supposed to be used at all went missing.
+  </p>
     <p>
-      MF Global was one of the largest US futures brokers, run from 2010 by Jon Corzine, a former Goldman Sachs
-      chief executive and New Jersey governor. Under him the firm built a large position, reported at about
-      <strong>$6.3 billion</strong>, in short-dated bonds of Italy, Spain, Belgium, Portugal and Ireland. The
-      bonds were financed with <strong>repo-to-maturity</strong>: repos that ran until the bonds matured, which
-      the accounting of the time let the firm treat as sales, so the positions sat off its balance sheet. The
-      bet was that none of those governments would default before the bonds paid off.
-    </p>
+    MF Global was one of the largest US futures brokers, run from 2010 by Jon Corzine, a former Goldman Sachs chief executive and New Jersey governor. Under him it built a position reported at about <strong>$6.3 billion</strong> in short-dated bonds of Italy, Spain, Belgium, Portugal and Ireland. It paid for them with <strong>repo-to-maturity</strong>, which means repos that ran until the bonds matured. The accounting of the time treated these as sales, so the position sat off the balance sheet. The bet was that no government would default before the bonds paid off.
+  </p>
     <p>
-      None did. But in the autumn of 2011 the euro-area debt crisis deepened, regulators had already pushed the
-      firm to hold more capital against the position, and in late October it reported a quarterly loss and was
-      downgraded by the rating agencies. Counterparties wanted more margin on the bond financing, and customers
-      started moving their accounts elsewhere. Cash was leaving from both ends at once. On
-      <strong>October 31, 2011</strong> MF Global filed for bankruptcy.
-    </p>
+    None did. But in autumn 2011 the euro-area debt crisis deepened. Regulators had already pushed the firm to hold more capital against the position. In late October it reported a quarterly loss and was downgraded. Counterparties wanted more margin and customers started to leave, so cash drained from both ends. On <strong>October 31, 2011</strong> MF Global filed for bankruptcy.
+  </p>
     <p>
-      Then came the shock for its customers. US futures rules require a broker to keep customer funds
-      <strong>segregated</strong>, untouchable for the firm's own business. Yet the trustee found a shortfall in
-      those accounts of roughly <strong>$1.6 billion</strong>. The regulator's later case was that customer money
-      had been used to meet the firm's own liquidity needs in its final days. Customers who traded on foreign
-      exchanges through the firm's London affiliate faced a second problem: their money sat inside a separate UK
-      administration, under UK client-money rules. Commentators at the time pointed straight at the UK's looser
-      rehypothecation regime, the same gap this lesson's Section 04 describes.
-    </p>
+    US futures rules require customer money to be <strong>segregated</strong>, out of reach of the firm's own business. Yet the trustee found those accounts roughly <strong>$1.6 billion</strong> short. The regulator's later case was that customer money had been used to meet the firm's own cash needs in its final days. Customers who traded abroad through the London affiliate had a second problem: their money was in a separate UK administration, under UK client-money rules. Commentators at the time pointed to the looser UK re-use rules described in Section 04.
+  </p>
     <p style="margin-bottom:0">
-      The US customers were eventually repaid essentially in full, but only after years of proceedings, during
-      which farmers, small traders and funds had their working capital frozen. The point for this lesson is the
-      one Section 02 makes in the abstract: whether your collateral is "held" or "used" is a legal right on
-      paper. In a run, the firm needs cash today, and client assets are the nearest liquid pool.
-    </p>
+    The US customers were eventually repaid essentially in full, but only after years of proceedings. Meanwhile farmers, small traders and funds had their working capital frozen. Whether collateral is "held" or "used" is a legal right on paper. In a run the firm needs cash today, and client assets are the nearest pool.
+  </p>
   </div>
 
   <div class="tl-chain">
@@ -480,23 +354,12 @@
     <div class="tl-chain-link end"><b>Outcome</b>Bankruptcy on October 31, 2011; a customer shortfall of roughly $1.6bn, untangled across US and UK proceedings over years</div>
   </div>
   <p>
-    The link marked ★ is this lesson's concept. The client's claim on "its" collateral is only as good as the
-    line between client property and the firm's own funding, and that line is drawn in contracts and ledgers,
-    not in the assets themselves.
+    The link marked ★ is this lesson's idea. A client's claim on "its" collateral is only as good as the line between client property and the firm's own funding. That line exists in contracts and ledgers, not in the assets.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>You give the school office your lunch money to keep safe, and the rule says they must not spend it. The office runs out of money for its own bills, and on the last day, some of your lunch money gets used to pay them. When the office shuts, the jar is short. You do get it back in the end, but only after a very long wait, and you went hungry in between.</p>
-  </div>
 
   <h3>Where the textbook version breaks</h3>
   <p>
-    The textbook picture of segregation and re-use assumes the rules are followed and the records are right, so
-    a client's claim can always be traced to a specific asset or a specific counterparty. MF Global broke both
-    assumptions at the moment they mattered: a firm under a run has every incentive to treat the nearest cash as
-    its own, and its books were being reconciled after the fact. The re-use multiplier in Section 05 is measured
-    in calm conditions; in a run, every link in the chain asks for its collateral back on the same day.
+    The textbook picture assumes the rules are followed and the records are right, so every claim can be traced. MF Global broke both assumptions when it mattered most: a firm in a run is tempted to use the nearest cash, and its books were still being reconciled afterwards. The re-use multiplier in Section 05 also describes calm conditions. In a run, every link asks for its collateral back at once.
   </p>
 
   <!-- DESK:START -->
@@ -518,29 +381,16 @@
   <div class="tl-section-mark"><span>Section 07</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-  <strong>Negotiating rehypothecation limits.</strong> Prime brokerage agreements specify a broker's
-  rehypothecation rights explicitly — sophisticated clients, particularly after 2008, routinely negotiate
-  explicit caps on how much of their collateral can be rehypothecated, rather than accepting a broker's
-  standard, maximally permissive terms by default.
+    <strong>Negotiating limits.</strong> Prime brokerage agreements say how much the broker may re-use. Since 2008 in particular, experienced clients routinely negotiate a cap instead of accepting the standard terms.
   </p>
   <p>
-  <strong>Diversifying prime brokers.</strong> A documented shift in industry practice following the LBIE
-  experience: many hedge funds and other leveraged clients now deliberately spread their prime brokerage
-  relationships across multiple brokers, rather than concentrating all of their collateral and financing
-  arrangements with a single firm — directly reducing the damage any one broker's failure or administration
-  could do to the client.
+    <strong>Using several prime brokers.</strong> After LBIE, many hedge funds spread their collateral and financing across several firms, so that no single failure can trap everything.
   </p>
   <p>
-  <strong>Tri-party and third-party custody arrangements.</strong> Where a client wants stronger protection than
-  a standard rehypothecation-permitting prime brokerage agreement offers, collateral can instead be held with
-  an independent third-party custodian under a tri-party arrangement, structurally limiting the broker's ability
-  to re-use it at all.
+    <strong>Outside custody.</strong> A client who wants stronger protection can have the collateral held by an independent custodian (a tri-party arrangement). That limits the broker's ability to re-use it at all.
   </p>
   <p>
-  <strong>Regulators tracking collateral velocity.</strong> Post-crisis, international bodies including the
-  Financial Stability Board studied rehypothecation and collateral re-use explicitly as part of the broader
-  "shadow banking" reform agenda — treating the interconnectedness a collateral chain creates as a genuine
-  systemic-risk monitoring concern in its own right, not merely a bilateral client-protection issue.
+    <strong>Watching collateral velocity.</strong> After the crisis, the Financial Stability Board and others studied collateral re-use as part of "shadow banking" reform. They treated the links it creates as a risk to the whole system, not only to the client.
   </p>
 
   <div class="tl-box scenario">
@@ -548,16 +398,8 @@
     <div class="tl-box-label">A named scenario</div>
     <h3>A hedge fund negotiating prime brokerage terms after 2008</h3>
     <p>
-    Consider a mid-sized hedge fund setting up a new prime brokerage relationship. Informed by the LBIE
-    episode and the SEC Rule 15c3-3 contrast above, the fund's operations and legal teams push for two concrete
-    protections during negotiation: first, an explicit cap on how much of the fund's posted collateral the
-    broker may rehypothecate, tighter than whatever the broker's standard agreement or local regulatory maximum
-    would otherwise permit; second, a decision to split the fund's total financing and custody needs across two
-    or three prime brokers in different legal entities, rather than concentrating everything with one firm. Both
-    decisions trade some operational simplicity and possibly some financing cost for a meaningful reduction in
-    how exposed the fund would be if any single broker entered administration and its rehypothecated collateral
-    became tied up in that process — exactly the risk the LBIE case made concrete for the whole industry.
-    </p>
+    A mid-sized hedge fund is setting up a new prime broker. With LBIE and Rule 15c3-3 in mind, it asks for two things. First, a cap on re-use that is tighter than the broker's standard terms or the local legal maximum. Second, it splits its financing and custody across two or three brokers in different legal entities. Both make life less simple and may cost more. In return, one broker's failure would trap much less of the fund's collateral.
+  </p>
   </div>
 
   <div class="tl-box pitfall">
@@ -565,19 +407,22 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where rehypothecation and collateral chains are commonly misunderstood</h3>
     <ul>
-      <li><strong>Assuming "my collateral is in my account" means it hasn't been rehypothecated.</strong> A client agreement can legally permit rehypothecation while the client's account statement still shows the position — segregation and rehypothecation are a matter of legal rights, not of what's visible on a statement.</li>
-      <li><strong>Assuming a home-jurisdiction regulatory cap protects assets held at a foreign affiliate.</strong> The exact gap that mattered for LBIE — a US-domiciled fund's assets, held through a UK-regulated entity, were subject to UK rules, not US Rule 15c3-3.</li>
-      <li><strong>Treating each link in a collateral chain as if it referenced a distinct asset.</strong> It's the same underlying security referenced by multiple stacked claims, not multiple copies of it — a common and consequential misconception.</li>
-      <li><strong>Underestimating how a single default propagates in both directions along a chain.</strong> A failure in the middle of a chain disrupts both the party it owed collateral back to and the party it had re-pledged onward to, simultaneously — not a single, isolated bilateral loss.</li>
-      <li><strong>Assuming rehypothecation itself is illegitimate or unusual.</strong> It's a widespread, legal, and commercially ordinary practice within whatever limits apply — the risk is in the scale, the jurisdictional gaps, and the hidden interconnectedness it can create, not in the existence of the practice itself.</li>
+      <li>
+    <strong>Thinking "it's on my statement, so nobody has used it".</strong> A broker can legally re-use collateral while your statement still shows the position. What counts is your legal rights, not what you can see.
+  </li>
+      <li>
+    <strong>Thinking your home country's cap follows you abroad.</strong> A US fund's assets held through LBIE came under UK rules, not US Rule 15c3-3.
+  </li>
+      <li>
+    <strong>Counting each link as a separate asset.</strong> It is the same security with several claims stacked on it.
+  </li>
+      <li>
+    <strong>Forgetting that a default runs both ways.</strong> A failure in the middle of a chain hits the party it owed collateral to and the party it had pledged to, at the same time.
+  </li>
+      <li>
+    <strong>Thinking rehypothecation is shady.</strong> It is legal and ordinary within its limits. The risk lies in its scale, the gaps between countries' rules, and the hidden links it creates.
+  </li>
     </ul>
-  </div>
-
-  <div class="tl-solid red">
-    <strong>Said plainly:</strong> this lesson is institutional market-structure and regulatory knowledge —
-    useful for understanding counterparty risk, custody risk, and systemic interconnectedness in the financial
-    system. It is not a trading signal,<!-- DESK:START --> it does not describe anything built, tested, or traded in this repo,<!-- DESK:END --> and
-    it should not be read as implying otherwise.
   </div>
 
   <div class="tl-drill" data-date="2011-10">
@@ -596,13 +441,27 @@
   <div class="tl-section-mark"><span>Section 08</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Rehypothecation is the re-use of client collateral by the broker holding it</strong> — re-pledging it onward or lending it out — rather than simply holding it segregated on the client's behalf.</span></div>
-    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>The Lehman Brothers International (Europe) case is the widely-cited episode that crystallized this risk.</strong> Client assets rehypothecated under the UK's then more-permissive rules became tied up in LBIE's administration — a real, significant client-asset-protection failure, not a hypothetical one.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>SEC Rule 15c3-3 caps U.S. rehypothecation at roughly 140% of a customer's debit balance</strong> — a genuine, quantified regulatory limit that the UK-law practice applied to LBIE did not have an equivalent of at the time.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>A collateral chain stacks multiple claims on one physical asset.</strong> Each re-pledge down the chain (A→B→C→D…) creates a new obligation referencing the same underlying collateral — the collateral-velocity/re-use-multiplier concept.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>A collateral re-use chain is a literal exposure network</strong> — the exact kind of directed, capital-relevant structure that <a href="systemic-risk-networks.html">Systemic Risk &amp; Financial Contagion Networks</a>'s DebtRank algorithm is built to propagate distress through.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Client-asset rules hold only as well as the books do in a run.</strong> MF Global, 2011: segregated customer accounts roughly $1.6 billion short when the firm failed, repaid essentially in full only years later.<!-- DESK:START --> Whether counterparty stress is visible early enough to trade around is untested here.<!-- DESK:END --></span></div>
-    <div class="tl-takeaway blue"><span class="tl-takeaway-icon">•</span><span><strong>This is institutional/regulatory background, not a trading signal.</strong> Stated plainly, not softened<!-- DESK:START --> — nothing here is a claim about anything built or traded in this repo<!-- DESK:END -->.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Rehypothecation is a broker re-using client collateral,</strong> by pledging it on or lending it out, instead of just holding it.</span>
+  </div>
+    <div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>Lehman's London arm showed the danger.</strong> Client assets re-used under the looser UK rules of the time were tied up in its administration.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>US Rule 15c3-3 caps re-use at roughly 140% of what the customer owes.</strong> The UK practice applied to LBIE had no equivalent cap.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>A collateral chain stacks several claims on one asset.</strong> Each pledge (A→B→C→D…) adds a promise, not a security.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>A chain is a real network of exposures.</strong> It is the kind of structure DebtRank, in <a href="systemic-risk-networks.html">Systemic Risk &amp; Financial Contagion Networks</a>, is built to study.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>In a run, client-asset rules are only as good as the books.</strong> MF Global's customer accounts were roughly $1.6 billion short in 2011, and were repaid essentially in full only years later.<!-- DESK:START --> Whether counterparty stress is visible early enough to trade around is untested here.<!-- DESK:END --></span>
+  </div>
+    <div class="tl-takeaway blue">
+    <span class="tl-takeaway-icon">•</span><span><strong>This is background knowledge, not a trading signal</strong><!-- DESK:START -->, and nothing here is a claim about anything built or traded in this repo<!-- DESK:END -->.</span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 09</span></div>
@@ -610,68 +469,52 @@
   <details class="tl-quiz">
     <summary>Q1. What precisely distinguishes rehypothecation from a broker simply holding a client's collateral in segregated custody?</summary>
     <div class="tl-answer">
-    In segregated custody, the broker holds the client's collateral solely for that client's benefit and does
-    not use it for the broker's own purposes. Rehypothecation is when the broker is permitted, under the
-    governing agreement and jurisdiction's rules, to re-use that same collateral — re-pledging it to one of its
-    own counterparties or lenders, or lending it out — rather than simply holding it. The collateral stops being
-    merely held and starts being actively used by the broker for its own funding or lending activity.
-    </div>
+    In segregated custody the broker only keeps the collateral, for the client's benefit. With rehypothecation the broker may use it for itself, by pledging it to its own lenders or lending it out, if the agreement and the local rules allow. The collateral goes from being held to being used.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. What specific, real regulatory gap did the Lehman Brothers International (Europe) case expose?</summary>
     <div class="tl-answer">
-    LBIE operated under UK law, whose rules governing rehypothecation of client assets were, at the time,
-    historically more permissive than comparable U.S. rules — standard prime brokerage agreements allowed
-    broader rehypothecation of client collateral than the equivalent U.S. framework (SEC Rule 15c3-3) permits.
-    When LBIE entered administration following Lehman Brothers' 2008 bankruptcy, client assets that had been
-    rehypothecated under those UK-law provisions became tied up in the administration process — exposing a real
-    jurisdictional gap in client-asset protection that prompted lasting regulatory scrutiny.
-    </div>
+    UK rules at the time allowed wider re-use of client assets than US rules, with no equivalent of the cap in SEC Rule 15c3-3. When LBIE entered administration after Lehman's 2008 bankruptcy, client assets re-used under those terms were tied up in the process. So a client's protection depended on which country's rules applied.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. What does SEC Rule 15c3-3's "140% of debit balance" limit actually restrict?</summary>
     <div class="tl-answer">
-    It caps how much of a U.S. customer's margin securities a broker-dealer may rehypothecate (use to satisfy
-    its own obligations) at roughly 140% of that customer's aggregate debit balance — the amount the customer
-    actually owes the broker, such as an outstanding margin loan. It ties the broker's permitted rehypothecation
-    directly to what the customer owes, rather than allowing rehypothecation of the full value of everything the
-    customer has posted; excess client securities beyond that limit must be kept in the broker's possession
-    or control, segregated for the customer, not used by the broker.
-    </div>
+    It limits how much of a customer's margin securities a US broker may re-use: roughly 140% of the debit balance, which is what the customer owes the broker, such as a margin loan. The limit follows the debt, not the full value posted. Securities above it must be kept separate for the customer.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. In the worked example, why does the same $10,000,000 of securities create three separate claims rather than three separate assets?</summary>
     <div class="tl-answer">
-    Rehypothecation doesn't duplicate the physical asset — there is still only one $10,000,000 pool of
-    securities. What multiplies is the number of contractual claims referencing that same pool: the hedge fund's
-    claim on its prime broker for the return of its collateral, the prime broker's claim on the counterparty it
-    rehypothecated to, and that counterparty's claim on whoever it re-pledged to next. Each link in the chain
-    adds a stacked obligation on top of the same underlying asset — the "collateral velocity" or re-use
-    multiplier concept — not a new physical security.
-    </div>
+    There is still only one $10,000,000 pool. What multiplies is the number of promises about it: the hedge fund's claim on its prime broker, the broker's claim on its counterparty, and that counterparty's claim on the next. Each pledge adds a claim, not a new security. That is the re-use multiplier, or collateral velocity.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. How is a collateral re-use chain a literal instance of the network Systemic Risk &amp; Financial Contagion Networks describes?</summary>
     <div class="tl-answer">
-    That lesson's DebtRank framework models a network of directed, capital-weighted exposures between
-    institutions and asks how far distress propagates if one node defaults. A collateral chain (A→B→C→D…) is
-    exactly this kind of network in concrete form: each link is a real, directed claim, and if one counterparty
-    in the middle of the chain defaults or cannot return collateral, the disruption propagates in both
-    directions along the chain simultaneously — to whoever it owed collateral back to, and to whoever was
-    relying on the collateral it had re-pledged onward. It's not an analogy stretched to fit; a real collateral
-    re-use chain is a direct, literal example of the exposure network that lesson's algorithm is built to
-    analyze.
-    </div>
+    DebtRank models institutions joined by directed exposures and asks how far trouble spreads if one fails. In a collateral chain, every link is a directed claim of that kind. If a firm in the middle can't return the collateral, both sides are hit at once: the party it owes and the party it had pledged to. So the chain is a direct example of such a network, not just an analogy.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Manmohan Singh, "Velocity of Pledged Collateral: Analysis and Implications," IMF Working Paper WP/11/256, 2011 — the primary source for the collateral velocity / re-use multiplier concept used above.</li>
-    <li>Manmohan Singh, "Collateral, Netting and Systemic Risk in the OTC Derivatives Market," IMF Working Paper WP/10/99, 2010 — a related IMF study on collateral reuse and its systemic implications.</li>
-    <li>U.S. Securities and Exchange Commission, Rule 15c3-3 under the Securities Exchange Act of 1934 (17 CFR § 240.15c3-3), the "Customer Protection Rule" — the primary regulatory text establishing the U.S. rehypothecation limit discussed above.</li>
-    <li>Financial Stability Board, "Strengthening Oversight and Regulation of Shadow Banking," policy framework documents on securities lending and repos, 2013 — the post-crisis international regulatory work addressing rehypothecation and collateral re-use as a systemic-risk topic.</li>
-    <li>Reporting and analysis of the Lehman Brothers International (Europe) administration and its treatment of client assets, including materials published by PricewaterhouseCoopers (PwC) as LBIE's administrators — general references on the widely documented episode discussed above; this lesson deliberately avoids citing precise, unverified figures from that record.</li>
+    <li>
+    Manmohan Singh, "Velocity of Pledged Collateral: Analysis and Implications," IMF Working Paper WP/11/256, 2011: the main source for collateral velocity and the re-use multiplier.
+  </li>
+    <li>
+    Manmohan Singh, "Collateral, Netting and Systemic Risk in the OTC Derivatives Market," IMF Working Paper WP/10/99, 2010: a related study of collateral re-use and systemic risk.
+  </li>
+    <li>
+    U.S. Securities and Exchange Commission, Rule 15c3-3 under the Securities Exchange Act of 1934 (17 CFR § 240.15c3-3), the "Customer Protection Rule": the text of the US limit.
+  </li>
+    <li>
+    Financial Stability Board, "Strengthening Oversight and Regulation of Shadow Banking," policy framework documents on securities lending and repos, 2013: the post-crisis work on collateral re-use as a risk to the system.
+  </li>
+    <li>
+    Reports on the Lehman Brothers International (Europe) administration, including materials published by PricewaterhouseCoopers (PwC) as administrators: general references. This lesson avoids quoting unverified figures from them.
+  </li>
   </ul>
   </details>
 

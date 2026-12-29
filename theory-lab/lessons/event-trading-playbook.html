@@ -17,10 +17,12 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">How Markets Talk to Each Other · Lesson 6 of 6</div>
   <h1 class="tl-title">The Event-Trading Playbook: Payrolls, CPI and Central Banks</h1>
-  <p class="tl-dek">Before a scheduled release the options market has already priced how far price should move. After it, price moves on the surprise, not the number. Everything in between is liquidity, sizing and discipline.</p>
+  <p class="tl-dek">
+    Before a scheduled release, options have already priced how far the market should move. After it, price moves on the surprise, not the number. The rest is thin markets, sizing and discipline.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT — a framework for scheduled releases, not a tested strategy</span>
-    <span>~33 min read</span>
+    <span>~25 min read</span>
     <span>Prereqs: <a href="vega-volatility-surface.html">Vega &amp; the Volatility Surface</a>, <a href="central-bank-policy.html">Central Bank Policy</a></span>
   </div>
 
@@ -28,7 +30,7 @@
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
 
   <div class="tl-callout">
-    <strong>Prefer pictures to prose?</strong> Try the <a href="event-trading-playbook-micro.html">Visual Guide</a> — the same ground covered here, broken into short interactive slides.
+    <strong>Prefer pictures to prose?</strong> Try the <a href="event-trading-playbook-micro.html">Visual Guide</a>: the same ground in short interactive slides.
   </div>
   <!-- CLASS:START -->
   <div class="tl-callout tl-class-callout">
@@ -39,12 +41,24 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li><strong>The move is priced before the number.</strong> An at-the-money straddle costs about \(0.8\,\sigma\sqrt{T}\,S\), so its breakeven is the market's expected absolute move. Over an event, short-dated implied vol jumps, then collapses once the number is out.</li>
-      <li><strong>Back out the event from the term structure.</strong> Variance adds across days, so with one expiry before the event and one after it, \(\sigma_e^2 = \sigma_2^2T_2 - \sigma_1^2T_1 - \sigma_b^2(T_2-T_1-1)\). With 7% for 4 days and 9% for 5 days, the event day is worth 14.5% annualised: about ±98 pips on EUR/USD at 1.0800, against ±48 on an ordinary day.</li>
-      <li><strong>Price reacts to the surprise, actual minus consensus, not the level.</strong> A 7.7% inflation print can send stocks to their best day in two years if 7.9% was expected. Standardise the surprise by its usual size before you compare releases.</li>
-      <li><strong>Around the release, liquidity thins and spreads widen.</strong> The first move is fast and noisy; the second move comes from the details: revisions, the other half of the report, the press conference.</li>
-      <li><strong>Size for the gap, not the stop.</strong> A stop is an order, not a guarantee. Size so a move of two or three event standard deviations is survivable, set blackout rules, and run a checklist before every release.</li>
-      <li><strong>Real-world episode:</strong> US CPI on 10 November 2022 came in at 7.7% against roughly 7.9% expected. The S&amp;P 500 rose 5.5%, the 2-year Treasury yield fell from 4.62% to 4.32%, and the dollar fell hard. Inflation was still nearly four times the Fed's target: only the surprise was good news.</li>
+      <li>
+    <strong>The size of the move is priced in advance.</strong> An at-the-money straddle costs about \(0.8\,\sigma\sqrt{T}\,S\), which is the average move the market expects.
+  </li>
+      <li>
+    <strong>You can work out the event day on its own.</strong> With option quotes of 7% for 4 days and 9% for 5 days, the extra day is worth 14.5% annualised: about ±98 pips on EUR/USD at 1.0800, against ±48 on an ordinary day.
+  </li>
+      <li>
+    <strong>Price reacts to the surprise</strong>, the actual number minus the forecast, not to how high or low the number is.
+  </li>
+      <li>
+    <strong>There are two moves.</strong> The first is fast, in a thin market. The second comes from the details: revisions, the rest of the report, the press conference.
+  </li>
+      <li>
+    <strong>Size for the gap, not the stop.</strong> A stop can fill far from where you put it. Make sure a move of two or three event standard deviations is affordable.
+  </li>
+      <li>
+    <strong>Real-world episode:</strong> US inflation on 10 November 2022 came in at 7.7% against roughly 7.9% expected. The S&amp;P 500 rose 5.5% and the dollar fell hard, though inflation was still nearly four times the Fed's target.
+  </li>
     </ul>
   </div>
 
@@ -109,21 +123,10 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    Most market days are a slow drift of information. A handful are not. At 8:30 a.m. New York time on the
-    first Friday of most months, the US Bureau of Labor Statistics publishes the Employment Situation report:
-    nonfarm payrolls, the unemployment rate, average hourly earnings. A week or so later it publishes the
-    consumer price index, also at 8:30. Eight times a year the Federal Open Market Committee releases its
-    decision at 2:00 p.m., and its Chair takes questions at 2:30. The ECB, the Bank of England, the Bank of
-    Japan and the rest run their own calendars. Each of these is a moment when a large piece of information
-    lands at a time everyone knows in advance.
+    Most days, news drifts in. On a few, a lot lands at a known minute. US payrolls come out at 8:30 a.m. New York time on the first Friday of most months. Consumer prices (CPI) follow a week or so later, also at 8:30. Eight times a year the Fed announces its decision at 2:00 p.m. Other central banks have their own calendars.
   </p>
   <p>
-    That makes scheduled events unusual in a useful way. You can't know the number, but you can know almost
-    everything else: when it arrives, what the consensus forecast is, how big a move the options market is
-    charging for, how thin liquidity will get, and what the central bank says it cares about. A trader who
-    has done that homework stops treating the release as a coin toss and starts treating it as a priced bet
-    with a known shape. This lesson is that homework, written out: the arithmetic for the priced move, the
-    rule that turns a number into a reaction, and the practical discipline around both.
+    You can't know the number. But you can know when it arrives, what forecasters expect, how big a move options are charging for, and what the central bank cares about. That is the homework this lesson teaches.
   </p>
 
   <div class="tl-box intuition">
@@ -131,30 +134,21 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>The market bets on the size before it learns the direction</h3>
     <p>
-      Think of a scheduled release as a sealed envelope that everyone knows will be opened at 8:30. Nobody
-      knows what's inside. But everyone has a guess (the consensus), and everyone knows roughly how
-      surprising these envelopes usually turn out to be. So two different things get priced before the
-      envelope opens.
-    </p>
+    A release is like a sealed envelope that everyone knows will be opened at 8:30. Nobody knows what is inside. But everyone has a guess (the consensus) and a rough idea of how surprising these envelopes tend to be. So two things are priced before it opens.
+  </p>
     <p>
-      The <strong>direction</strong> is mostly already in the price, because the consensus is already in the
-      price. If everyone expects a strong number, the currency has already moved as if the number will be
-      strong. Only the part nobody expected, the surprise, is left to move it. The <strong>size</strong> is
-      priced too, in options. Someone selling an option that expires just after the release wants to be paid
-      for the jump it might bring, so options spanning the event cost more than options that expire before it.
-      That extra cost is a direct, tradeable quote for how big the move "should" be.
-    </p>
+    The expected <strong>direction</strong> is mostly in the price already. If everyone expects a strong number, the currency has already moved, and only a surprise is left to move it. The <strong>size</strong> is priced in options. Whoever sells an option that spans the release wants to be paid for the jump it may bring. That extra cost tells you how big a move the market expects.
+  </p>
     <p style="margin-bottom:0">
-      Put those two ideas together and you have the whole playbook. Before the release: what size is priced,
-      and is my position sized for it? At the release: was it a surprise, and which way? After the release:
-      did the details or the press conference change the story? Everything else in this lesson fills in those
-      three questions with numbers.
-    </p>
+    So ask three questions. Before: what size is priced, and can my position take it? At the release: was it a surprise, and which way? After: did the details change the story?
+  </p>
   </div>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>If everyone already knows it will rain tomorrow, umbrella shops don't get a rush when it rains. The rush comes if it snows instead. Markets are the same: the forecast is already in the price, so only the surprise makes it jump. And the price of an umbrella in advance tells you how worried people are about the weather.</p>
+    <p>
+    If everyone knows it will rain tomorrow, umbrella shops don't get a rush when it rains. The rush comes if it snows instead. The forecast is already in the price, so only the surprise makes it jump.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 02</span></div>
@@ -185,95 +179,25 @@
   </div>
 
   <p>
-    <strong>Step one: what a straddle says.</strong> An at-the-money straddle is a call and a put at the same
-    strike, at the current price. It pays off if price moves far enough in either direction, so its cost is
-    the market's price for the <em>size</em> of a move with no view on its direction. For an at-the-money
-    option with a short expiry, Brenner and Subrahmanyam (1988) showed the Black-Scholes price collapses to a
-    simple rule: a call is worth about \(0.4\,\sigma\sqrt{T}\,S\). A straddle is two of them:
+    <strong>Step one: what a straddle says.</strong> An at-the-money straddle is a call and a put, both struck at today's price. It pays if price moves far enough either way, so its cost is a price for the <em>size</em> of the move. For a short expiry, Brenner and Subrahmanyam (1988) found a simple rule: one at-the-money option is worth about \(0.4\,\sigma\sqrt{T}\,S\). Here \(\sigma\) is implied volatility per year, \(T\) is the time to expiry in years and \(S\) is the price. A straddle is two of them:
   </p>
   <div class="tl-math">\[ \text{Straddle} \;\approx\; 0.8\,\sigma\sqrt{T}\,S \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>σ</code><span>implied volatility, annualised</span></div>
-    <div class="tl-eq-chip c2"><code>T</code><span>time to expiry, in years</span></div>
-    <div class="tl-eq-chip c3"><code>S</code><span>spot price</span></div>
-    <div class="tl-eq-chip c4"><code>0.8</code><span>≈ √(2/π) = 0.798: the average size of a normal move, in standard deviations</span></div>
-  </div>
+  
   <p>
-    The 0.8 is not arbitrary. If a move is normally distributed with standard deviation \(\sigma\sqrt{T}\,S\),
-    its average <em>absolute</em> size is \(\sqrt{2/\pi}\approx 0.798\) of that. So the straddle's cost is the
-    expected absolute move, and the straddle breaks even when price ends up exactly that far from the strike.
-    Traders say "the straddle is pricing a 78-pip move" and mean exactly this. It is a mean, not a cap: about
-    four moves in ten end up bigger than it.
+    Why 0.8? If moves follow a bell curve, the average move, ignoring direction, is about 0.798 of one standard deviation. So "the straddle is pricing a 78-pip move" means the average expected move is 78 pips, and the straddle breaks even there. It is not a limit: about four moves in ten are bigger.
   </p>
 
   <p>
-    <strong>Step two: why one expiry is not enough.</strong> A one-week option that spans payrolls prices the
-    whole week, the quiet days as well as the event. Its volatility is an average, and the event gets diluted
-    in it. To isolate the event you use the fact that <em>variance</em>, not volatility, adds up across time.
-    If each day's move is independent, the variance to an expiry is the sum of each day's variance. Count time
-    in trading days and quote volatility annualised, and each day contributes \(\sigma_{\text{day}}^2 \times 1\)
-    to a total that the market quotes as \(\sigma^2 T\):
+    <strong>Step two: isolate the event day.</strong> A one-week option that spans payrolls prices the quiet days too, so its volatility is a blend. But <em>variance</em> (volatility squared) adds up across days, if each day's move is independent. So take the total variance to the expiry after the event and subtract the ordinary days, as the build-up above does. What is left belongs to the event.
   </p>
-  <div class="tl-math">\[ \sigma_2^2\,T_2 \;=\; \sigma_1^2\,T_1 \;+\; \sigma_b^2\,(T_2 - T_1 - 1) \;+\; \sigma_e^2 \cdot 1 \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>σ₂²T₂</code><span>total variance to the expiry that spans the event</span></div>
-    <div class="tl-eq-chip c2"><code>σ₁²T₁</code><span>total variance to the expiry that ends before the event</span></div>
-    <div class="tl-eq-chip c3"><code>σ_b²(T₂−T₁−1)</code><span>ordinary days between the expiries, other than the event day</span></div>
-    <div class="tl-eq-chip c4"><code>σ_e²·1</code><span>the event day's own variance: one day at the event volatility</span></div>
-  </div>
-  <p>
-    Rearranging gives the event volatility, the central formula of this lesson:
-  </p>
-  <div class="tl-math">\[ \sigma_e \;=\; \sqrt{\sigma_2^2\,T_2 \;-\; \sigma_1^2\,T_1 \;-\; \sigma_b^2\,(T_2-T_1-1)} \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>σ_e</code><span>annualised implied volatility of the event day alone</span></div>
-    <div class="tl-eq-chip c2"><code>σ₁, T₁</code><span>shorter expiry: vol and trading days; ends before the event</span></div>
-    <div class="tl-eq-chip c3"><code>σ₂, T₂</code><span>longer expiry: vol and trading days; spans the event</span></div>
-    <div class="tl-eq-chip c4"><code>σ_b</code><span>base vol for ordinary days; usually taken equal to σ₁</span></div>
-  </div>
-
-  <div class="tl-formula-parts">
-    <div class="tl-fp blue">
-      <div class="tl-fp-term">σ₂²T₂</div>
-      <div class="tl-fp-name">The whole bill</div>
-      <div class="tl-fp-desc">All the variance the event-spanning expiry charges for, quiet days and event together</div>
-    </div>
-    <div class="tl-fp amber">
-      <div class="tl-fp-term">− σ₁²T₁ − σ_b²(…)</div>
-      <div class="tl-fp-name">The ordinary days</div>
-      <div class="tl-fp-desc">What the same window would cost with no event in it, taken from the shorter expiry</div>
-    </div>
-    <div class="tl-fp purple">
-      <div class="tl-fp-term">σ_e</div>
-      <div class="tl-fp-name">The event</div>
-      <div class="tl-fp-desc">The square root of what is left: the volatility the market is charging for that one day</div>
-    </div>
-  </div>
 
   <p>
-    The same idea is often quoted the other way round, as <strong>event weight</strong>: how many ordinary days
-    the event is worth. That is just \(\sigma_e^2/\sigma_b^2\). FX option desks build their volatility term
-    structure this way, giving each calendar day a weight (weekends and holidays low, data days high) so that
-    implied vol for any expiry is the square root of the weighted sum. Whether the clock counts 252 trading
-    days or 365 calendar days is a convention; what matters is using the same one for both expiries.
+    Dealers often quote this as an <strong>event weight</strong>, \(\sigma_e^2/\sigma_b^2\): how many ordinary days the event is worth. You can count 252 trading days or 365 calendar days in a year, as long as both expiries use the same count.
   </p>
   <p>
-    <strong>Step three: from volatility to pips.</strong> Annualised volatility becomes a one-day standard
-    deviation by dividing by the square root of the number of days in the year's clock, about 15.87 for 252
-    trading days (the "divide by 16" rule from the VIX lesson). Multiply by spot and divide by the pip size:
+    <strong>Step three: from volatility to pips.</strong> Divide a yearly volatility by \(\sqrt{252} \approx 15.87\) to get one day's standard deviation (the "divide by 16" rule from the VIX lesson). Multiply by the price \(S\) and divide by the size of a pip:
   </p>
   <div class="tl-math">\[ m_e \;=\; \frac{\sigma_e}{\sqrt{252}} \times \frac{S}{\text{pip}}, \qquad \text{breakeven} \;\approx\; 0.8\,m_e \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>mₑ</code><span>one standard deviation of the event-day move, in pips or points</span></div>
-    <div class="tl-eq-chip c2"><code>√252</code><span>≈ 15.87, turns a yearly vol into a daily one</span></div>
-    <div class="tl-eq-chip c3"><code>pip</code><span>0.0001 for EUR/USD, 0.01 for USD/JPY, 1 for an index point</span></div>
-    <div class="tl-eq-chip c4"><code>0.8 mₑ</code><span>expected absolute move: the event straddle's breakeven</span></div>
-  </div>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>A five-day ticket costs more than a four-day ticket. If each normal day costs the same, the extra cost of the fifth day tells you what that one day is worth. If the fifth day is payrolls day, it costs about four normal days. That's how you find the price of the event on its own.</p>
-  </div>
 
   <div class="tl-solid red">
     <strong>The trap: event vol is a small difference of two big numbers.</strong> The event variance is what is
@@ -284,35 +208,17 @@
   </div>
 
   <p>
-    <strong>Step four: surprise, not level.</strong> The options market prices the size. The direction comes
-    from comparing the release with what was expected. Define the surprise as
+    <strong>Step four: surprise, not level.</strong> Options price the size. The direction comes from comparing the actual number, \(A\), with the consensus forecast, \(E\). The gap is the surprise:
   </p>
   <div class="tl-math">\[ s \;=\; A - E, \qquad z \;=\; \frac{A - E}{\operatorname{sd}(A - E)} \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>A</code><span>the actual released number</span></div>
-    <div class="tl-eq-chip c2"><code>E</code><span>the consensus forecast: the median of economists' survey forecasts</span></div>
-    <div class="tl-eq-chip c3"><code>s</code><span>the raw surprise, in the release's own units</span></div>
-    <div class="tl-eq-chip c4"><code>z</code><span>the standardised surprise: raw surprise ÷ the usual size of past surprises</span></div>
-  </div>
+  
   <p>
-    Standardising is what lets you compare releases. A 0.1-point miss on core CPI and a 50,000-job miss on
-    payrolls are in different units; dividing each by the standard deviation of its own past surprises puts
-    them on one scale. This is the measure Andersen, Bollerslev, Diebold and Vega used in their 2003 study of
-    five-minute exchange rates around US announcements. They found that the surprise explains the jump in the
-    conditional mean, that the adjustment is very fast, and that the response is asymmetric: bad news moved
-    rates more than good news of the same size. The working model is a simple regression on the surprise:
+    Dividing by the usual size of past surprises gives \(z\), which puts a 0.1-point miss on core CPI and a 50,000-job miss on payrolls on one scale. Andersen, Bollerslev, Diebold and Vega used it in 2003 on five-minute exchange rates around US announcements. Prices adjusted very fast, and bad news moved them more than good news of the same size. The simplest model is a straight line:
   </p>
   <div class="tl-math">\[ \Delta p \;=\; \beta\,z \;+\; \varepsilon \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>Δp</code><span>the price change in a short window after the release</span></div>
-    <div class="tl-eq-chip c2"><code>β</code><span>the reaction per one standard deviation of surprise; its sign and size change with the regime</span></div>
-    <div class="tl-eq-chip c4"><code>ε</code><span>everything else: other parts of the report, revisions, positioning, noise</span></div>
-  </div>
+  
   <p>
-    The level of the number does not appear. If the consensus is 7.9%, the price already reflects 7.9%. A
-    print of 7.7% is new information only to the extent of the 0.2-point difference. Kuttner (2001) showed the
-    same thing for Fed decisions: bond yields barely responded to the anticipated part of a rate change, and
-    strongly to the unanticipated part measured from fed funds futures.
+    \(\Delta p\) is the price change just after the release, \(\beta\) is the reaction to one standard deviation of surprise, and \(\varepsilon\) is everything else. The level of the number does not appear. If 7.9% was expected and 7.7% arrives, only the 0.2-point gap is news. Kuttner (2001) found the same for Fed decisions: bond yields barely responded to the expected part of a rate change, and strongly to the unexpected part.
   </p>
 
   <div class="tl-symbols">
@@ -353,12 +259,12 @@
       </div>
     </div>
     <div class="tl-readout">Fitted slope: <b id="etp-sc-slope">…</b> · share of the move explained (R²): <b id="etp-sc-r2">…</b></div>
-    <div class="tl-hint">Illustrative data, generated as move = −30 pips × z + noise, with the level drawn independently of the surprise. Switch views, then raise the noise: the surprise keeps explaining most of the move until the rest of the report gets loud; the level never explains it.</div>
+    <div class="tl-hint">
+    Illustrative data: move = −30 pips × z + noise, with the level drawn separately. Switch views, then raise the noise. The surprise keeps explaining most of the move until the noise gets loud. The level never explains it.
+  </div>
     <div class="tl-chart-caption">
-      The level of the release is already in the price, because the consensus was. Only the part nobody
-      forecast moves it. In real data the slope is not fixed: it is larger when the release matters more to
-      the central bank, which is why the same-sized CPI surprise matters far more in a year when the central bank is fighting inflation than in a year when it isn't.
-    </div>
+    The level is already in the price, because the forecast was. In real data the slope is not fixed: the same CPI surprise matters far more in a year when the central bank is fighting inflation.
+  </div>
   </div>
   <script>
   (function(){
@@ -440,10 +346,8 @@
     <div class="tl-box-label">Worked example (illustrative quotes)</div>
     <h3>Payrolls Friday on EUR/USD: from two vol quotes to a move in pips</h3>
     <p>
-      It is Monday morning. EUR/USD is at 1.0800 and payrolls are due on Friday at 8:30 New York time. FX
-      options expire at the 10:00 New York cut, so an option expiring Thursday ends before the release and one
-      expiring Friday spans it. Suppose the market quotes:
-    </p>
+    It is Monday morning, EUR/USD is at 1.0800, and payrolls are due on Friday at 8:30 New York time. FX options expire at 10:00 New York time, so Thursday's expiry ends before the release and Friday's spans it. Suppose the market quotes:
+  </p>
     <div class="tl-steps">
       <div class="tl-step">
         <div class="tl-step-num">1</div>
@@ -456,7 +360,9 @@
         <div class="tl-step-num">2</div>
         <div class="tl-step-body">
           <h4>Subtract to isolate the event</h4>
-          <p>The expiries are one day apart, so there are no ordinary days in the gap: \(\sigma_e^2 = 0.0405 - 0.0196 = 0.0209\), and \(\sigma_e = \sqrt{0.0209} = 14.5\%\) annualised. That one day carries 52% of the week's priced variance.</p>
+          <p>
+    The expiries are one day apart, so there are no ordinary days in the gap: \(\sigma_e^2 = 0.0405 - 0.0196 = 0.0209\), and \(\sigma_e = \sqrt{0.0209} = 14.5\%\) annualised. That one day carries 52% of the week's variance.
+  </p>
         </div>
       </div>
       <div class="tl-step">
@@ -470,15 +376,15 @@
         <div class="tl-step-num">4</div>
         <div class="tl-step-body">
           <h4>Compare with an ordinary day</h4>
-          <p>An ordinary day at 7% is \(7\% / 15.87 = 0.441\%\), about ±48 pips. The event day's standard deviation is 2.07 times larger, and its variance \(0.0209/0.0049 = 4.3\) times larger: payrolls are priced like 4.3 ordinary days squeezed into one.</p>
+          <p>
+    An ordinary day at 7% is \(7\% / 15.87 = 0.441\%\), about ±48 pips. The event day's standard deviation is 2.07 times larger and its variance is \(0.0209/0.0049 = 4.3\) times larger. Payrolls are priced like 4.3 ordinary days in one.
+  </p>
         </div>
       </div>
     </div>
     <p style="margin-bottom:0">
-      Now you have a yardstick. If you think the number will surprise strongly, the question is not "will
-      EUR/USD move?" but "will it move more than the 78 pips the straddle already charges for?" And if you hold
-      spot through the release, 98 pips is one standard deviation of what might hit you in a few seconds.
-    </p>
+    So the question is not "will EUR/USD move?" but "will it move more than the 78 pips already charged for?" And if you hold a position through the release, 98 pips is one standard deviation of what could hit you within seconds.
+  </p>
   </div>
 
   <div class="tl-box example">
@@ -486,10 +392,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>Back out the event-day vol from two expiries, live</h3>
     <p>
-      Starts on the worked example: EUR/USD at 1.0800, a 4-day expiry at 7% and a 5-day expiry at 9%. Ordinary
-      days in the gap between the expiries are priced at the shorter expiry's vol. Change any field; the bars
-      show how much variance each day of the longer expiry carries.
-    </p>
+    Starts on the worked example. Any ordinary days between the two expiries are priced at the shorter expiry's volatility. The bars show how much variance each day carries.
+  </p>
     <div class="tl-predict" data-answer="11.1" data-tol="0.6" data-unit="%">
       <div class="tl-predict-q"><strong>Predict first.</strong> With the 5-day at 9%, the event vol is 14.5%. If the 5-day were quoted one point lower, at 8%, with everything else the same, what would the event-day vol be? Lock in a guess, then type 8 into the "Longer expiry vol" field to check.</div>
       <div class="tl-predict-reveal"><p><strong>About 11.1%.</strong> \(\sqrt{0.08^2 \times 5 - 0.07^2 \times 4} = \sqrt{0.0320 - 0.0196} = \sqrt{0.0124} = 11.1\%\). One vol point on the weekly quote moved the event vol by more than three points, and the event move from 98 to 76 pips. That is the "small difference of two big numbers" trap. Now try 7% for the 5-day: the event is then worth exactly one ordinary day. Below about 6.3% the quotes imply no event at all.</p></div>
@@ -646,115 +550,117 @@
     <div class="tl-box-label">Real-world trading scenario</div>
     <h3>You think payrolls will beat. Three ways to act on it, and what each one costs</h3>
     <p>
-      Same illustrative week: EUR/USD at 1.0800, the event priced at ±98 pips for one standard deviation, an
-      ordinary day at ±48. You expect a strong US jobs number, which would push EUR/USD down. Your risk budget
-      for the trade is $500 on a $100,000 account. A pip on 100,000 EUR/USD is worth $10.
-    </p>
+    Same week, same quotes. You expect a strong US jobs number, which would push EUR/USD down. You will risk $500 on a $100,000 account. One pip on 100,000 EUR/USD (one lot) is worth $10.
+  </p>
     <div class="tl-compare">
       <div class="tl-compare-card amber">
         <h4>1 · Short spot into the number</h4>
-        <p>Size for the gap, not the stop. Plan for a three-standard-deviation adverse move, about 295 pips: \(\$500 / (295 \times \$10) \approx 0.17\) lots, about €17,000. A trader who sizes off a normal 30-pip stop would hold \(\$500/(30 \times \$10) \approx 1.7\) lots, ten times as much, and a 150-pip jump through the stop would cost about $2,500.</p>
+        <p>
+    Plan for three standard deviations against you, about 295 pips: \(\$500 / (295 \times \$10) \approx 0.17\) lots, about €17,000. Size from a normal 30-pip stop instead and you would hold \(\$500/(30 \times \$10) \approx 1.7\) lots, ten times as much. A 150-pip jump through that stop would cost about $2,500.
+  </p>
       </div>
       <div class="tl-compare-card purple">
         <h4>2 · Buy the event straddle</h4>
-        <p>No direction needed, but you pay about 78 pips of premium on the event day, and the extra vol drains out the moment the number is known. You profit only if the move beats what was priced. A strong view on direction is not a view on size.</p>
+        <p>
+    You need no view on direction, but you pay about 78 pips for the event day, and that extra volatility drains away once the number is known. You profit only if the move beats what was priced.
+  </p>
       </div>
       <div class="tl-compare-card green">
         <h4>3 · Wait for the surprise, trade the second move</h4>
-        <p>Stay flat into 8:30. Read the surprise, the revisions and the earnings figure. Enter only once spreads are back to normal, sized for an ordinary day's volatility plus a margin. You give up the first jump; you also avoid paying the widest spread of the day.</p>
+        <p>
+    Stay flat into 8:30. Read the surprise and the details. Enter once spreads are back to normal, sized for an ordinary day plus a margin. You give up the first jump and avoid the widest spread of the day.
+  </p>
       </div>
     </div>
     <p style="margin-bottom:0">
-      None of these is right every time. What's wrong every time is the fourth option: holding an ordinary-day
-      position with an ordinary-day stop through a release priced at twice the ordinary move.
-    </p>
+    None of these is always right. What is always wrong is holding an ordinary-day position with an ordinary-day stop through a release priced at twice the ordinary move.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>Around the release: liquidity, the first move and the second</h2>
   <p>
-    The arithmetic tells you how big the move should be. What actually happens in the minutes around a release
-    follows a pattern documented in the Treasury market by Fleming and Remolona (1999) and seen across FX and
-    futures since. It is worth knowing step by step, because each phase calls for different behaviour.
+    The minutes around a release follow a pattern, documented by Fleming and Remolona (1999) in US Treasuries and seen in FX and futures since.
   </p>
   <div class="tl-steps">
     <div class="tl-step">
       <div class="tl-step-num">1</div>
       <div class="tl-step-body">
         <h4>Before: liquidity is withdrawn</h4>
-        <p>In the minutes before a major release, market makers widen their quotes or pull them, because nobody wants to be the resting order that gets hit by someone who reads the number a fraction of a second faster. Spreads widen and the order book thins. A market order placed now pays more and can move the price itself.</p>
+        <p>
+    Dealers widen their quotes or pull them. Nobody wants their order hit by someone who reads the number a fraction of a second faster. A market order placed now costs more and can move the price itself.
+  </p>
       </div>
     </div>
     <div class="tl-step">
       <div class="tl-step-num">2</div>
       <div class="tl-step-body">
         <h4>The first move: price jumps on the headline surprise</h4>
-        <p>Fleming and Remolona found that the price adjusts sharply within a minute or two of the release, on reduced trading volume: quotes simply reset to the new level. In FX, Andersen, Bollerslev, Diebold and Vega found the conditional mean jumps almost immediately. This is the move a headline-reading algorithm makes. It is fast, and it is often a poor fill for anyone else.</p>
+        <p>
+    Price resets within a minute or two, on <em>low</em> trading volume: quotes simply jump to a new level. Algorithms that read the headline make this move. For anyone else it is often a poor fill.
+  </p>
       </div>
     </div>
     <div class="tl-step">
       <div class="tl-step-num">3</div>
       <div class="tl-step-body">
         <h4>The second move: the details arrive</h4>
-        <p>Then trading volume surges, and volatility stays elevated for a while as traders digest everything that isn't the headline. This is where the first move gets confirmed, extended or reversed. Fleming and Remolona describe a second stage of prolonged, more moderate volatility, as participants with different interpretations trade with each other.</p>
+        <p>
+    Then trading volume surges, and volatility stays raised as people digest everything that isn't the headline. The first move gets confirmed, extended or reversed here.
+  </p>
       </div>
     </div>
     <div class="tl-step">
       <div class="tl-step-num">4</div>
       <div class="tl-step-body">
         <h4>After: implied vol is crushed</h4>
-        <p>Once the number is known, the event day's variance has been spent. The next expiry no longer contains it, so short-dated implied vol drops back towards the ordinary level. A straddle bought for the event loses that premium whether or not the move was big. This is theta and vega arriving together.</p>
+        <p>
+    The event day's variance is spent, so short-dated implied volatility drops back towards normal. A straddle bought for the event loses that part of its price whether or not the move was big.
+  </p>
       </div>
     </div>
   </div>
 
   <p>
-    <strong>What drives the second move.</strong> Three things, in rough order of how often they matter:
+    <strong>What drives the second move?</strong> Usually one of these:
   </p>
   <div class="tl-icard-grid">
     <div class="tl-icard">
       <div class="tl-icon-badge amber">🔁</div>
       <h4>Revisions in the same report</h4>
-      <p>The Employment Situation report revises the previous two months of payrolls every month. A headline 50,000 above consensus with 80,000 of downward revisions to earlier months is, net, weaker news about the level of employment than expected. The headline algorithm trades the first number; the second move trades the sum.</p>
+      <p>
+    Every payrolls report revises the previous two months. A headline 50,000 above consensus with 80,000 of downward revisions is, overall, weaker news than expected.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">🧩</div>
       <h4>The other half of the report</h4>
-      <p>Payrolls come from the establishment survey; the unemployment rate from a separate household survey; average hourly earnings matter for inflation. CPI has a headline and a core figure. When the pieces disagree, the market settles on whichever one the central bank is watching most closely at that moment.</p>
+      <p>
+    Payrolls and unemployment come from two separate surveys. CPI has a headline and a core figure (without food and energy). When they disagree, the market goes with whichever the central bank is watching most.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge blue">🏛️</div>
       <h4>The reaction function</h4>
-      <p>A number only matters through what it does to the expected path of policy rates. In 2022, with the Fed fighting inflation, CPI was the release that moved everything. When a central bank says it is watching the labour market, payrolls take that role. Read the bank's own statements to know which release is in charge.</p>
+      <p>
+    A number matters through what it does to expected interest rates. In 2022 the Fed was fighting inflation, so CPI moved everything. When a central bank says it is watching jobs, payrolls take that role.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">🎙️</div>
       <h4>The press conference</h4>
-      <p>A rate decision is released as a short statement; the press conference follows. The FOMC statement comes at 2:00 p.m. and the Chair's press conference at 2:30, after every meeting since January 2019. The first move trades the statement; the second trades the answers.</p>
+      <p>
+    The Fed's statement comes at 2:00 p.m. and the Chair's press conference at 2:30, after every meeting since January 2019. The first move trades the statement. The second trades the answers.
+  </p>
     </div>
   </div>
 
   <p>
-    <strong>Central-bank decisions are surprises against a priced path.</strong> For a rate decision the
-    "consensus" is what futures and overnight index swaps already price. A hike that was fully priced moves
-    little. A hold when a cut was priced is a hawkish surprise even though nothing changed. Gürkaynak, Sack and
-    Swanson (2005) found that Fed announcements move markets along two separate dimensions: a surprise in the
-    current rate decision, and a surprise in the signal about the future path, carried by the statement's
-    wording. The second moved longer-dated yields more than the first. The press conference is where the path
-    gets explained, which is why the second move on a central-bank day can be larger than the first.
+    <strong>For central banks, the "forecast" is what the rates market has priced.</strong> A hike that was fully priced moves little. No change when a cut was priced is a hawkish surprise, meaning tighter than expected. Gürkaynak, Sack and Swanson (2005) found that Fed announcements carry two surprises: one in today's rate, and one in what the wording says about future rates. The second moved longer-dated yields more.
   </p>
   <p>
-    A widely cited example: on 3 December 2015 the ECB cut its deposit rate by 10 basis points, to −0.30%, and
-    extended its bond purchases to March 2017 without raising their monthly size of €60 billion. Markets had
-    priced more easing. The euro rose about 3% against the dollar that day, its biggest one-day rally since
-    2009 on Bloomberg's figures: an easing decision that sent the currency up, because it was less easing than
-    expected.
+    On 3 December 2015 the ECB cut its deposit rate by 10 basis points, to −0.30%, and extended its bond purchases to March 2017, but kept them at €60 billion a month. Markets had priced more. The euro rose about 3% against the dollar that day, its biggest one-day rally since 2009 on Bloomberg's figures.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>When the teacher hands back test results, the first thing everyone looks at is the big number at the top. That's the first move. Then they read the comments, and sometimes the comments change the story: "great score, but you copied question three." That's the second move.</p>
-  </div>
 
   <!-- WB:event_trading_playbook:START -->
   <div class="wb" id="wb-event_trading_playbook" data-title="Trading a release: the priced move, the surprise and the gap">
@@ -765,39 +671,24 @@
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>It actually happened: US CPI, 10 November 2022</h2>
   <p>
-    The cleanest modern demonstration that markets trade the surprise and not the level came from an inflation
-    report that, on its level, was terrible.
+    The clearest modern example came from an inflation report that, on its level, was terrible.
   </p>
 
   <div class="tl-story" id="story-1">
     <div class="tl-story-label">It actually happened</div>
     <h3>7.7% inflation, and the best day for US stocks in two and a half years</h3>
     <p>
-      By November 2022 US consumer price inflation had peaked at 9.1% in the year to June and was still 8.2% in
-      the year to September. The Fed had just raised its target range by 75 basis points for the fourth meeting
-      in a row, to 3.75–4.00%, on 2 November. Every CPI release that year had become the most important event on
-      the calendar, because each one decided how much further the Fed would go.
-    </p>
+    US inflation had peaked at 9.1% in the year to June 2022 and was still 8.2% in September. On 2 November the Fed raised rates by 75 basis points for the fourth meeting in a row, to 3.75–4.00%. Each CPI release decided how much further it would go.
+  </p>
     <p>
-      At 8:30 a.m. on Thursday 10 November the Bureau of Labor Statistics published October's figures. Headline
-      CPI rose 0.4% in the month and 7.7% over the year. Economists had expected about 0.6% for the month and
-      around 7.9% for the year. Core CPI, excluding food and energy, rose 0.3% in the month and 6.3% over the
-      year, against about 6.5% expected. On the level, inflation was still nearly four times the Fed's 2% target.
-      As a surprise, it was about two tenths of a point below forecast on both measures, and in a market that had
-      been positioned for the opposite, that was enough.
-    </p>
+    At 8:30 a.m. on Thursday 10 November came October's figures. Prices rose 0.4% in the month and 7.7% over the year. Economists had expected about 0.6% and around 7.9%. Core CPI rose 0.3% in the month and 6.3% over the year, against about 6.5% expected. Inflation was still nearly four times the Fed's 2% target. But both yearly figures were about two tenths of a point below forecast, and the market was positioned for the opposite.
+  </p>
     <p>
-      The S&amp;P 500 closed up 5.5% at 3,956.37, its biggest one-day gain since April 2020. The Nasdaq Composite
-      rose 7.4% and the Dow 1,201 points. The 2-year Treasury yield fell from 4.62% to 4.32% and the 10-year from
-      4.15% to 3.82%, on AP's figures. The dollar fell broadly; Reuters reported the yen's biggest one-day gain
-      against it since 2008. None of this was about inflation being low. It was about inflation being lower than
-      the price had assumed, which shifted the expected path of Fed hikes.
-    </p>
+    The S&amp;P 500 closed up 5.5% at 3,956.37, its biggest one-day gain since April 2020. The Nasdaq Composite rose 7.4%. The 2-year Treasury yield fell from 4.62% to 4.32% and the 10-year from 4.15% to 3.82%, on AP's figures. The dollar fell broadly; Reuters reported the yen's biggest one-day gain against it since 2008. Inflation wasn't low. It was lower than the price had assumed, so traders expected fewer Fed hikes.
+  </p>
     <p style="margin-bottom:0">
-      The next day the move extended rather than reversing: the S&amp;P 500 rose almost 1% more and the Nasdaq
-      1.9%. In December the Fed slowed to a 50 basis-point hike. The second move, in this case, confirmed the
-      first, because the details of the report (core and headline both soft) agreed with the headline.
-    </p>
+    The next day the S&amp;P 500 rose almost 1% more and the Nasdaq 1.9%. In December the Fed slowed to a 50 basis-point hike. Here the second move confirmed the first, because headline and core were both soft.
+  </p>
   </div>
 
   <div class="tl-chain">
@@ -812,9 +703,7 @@
     <div class="tl-chain-link end"><b>Outcome</b>S&amp;P 500 +5.5%, Nasdaq +7.4%, dollar sharply lower; the Fed slows to 50bp in December</div>
   </div>
   <p>
-    The starred link is the only one that carries information. The level of inflation was known to be high; the
-    consensus was already in every price. The two-tenths gap between actual and expected is what moved trillions
-    of dollars of assets.
+    Only the starred link was new information. Everyone knew inflation was high, and the forecast was already in every price.
   </p>
 
   <div class="tl-box pitfall">
@@ -822,21 +711,11 @@
     <div class="tl-box-label">Where the textbook version breaks</div>
     <h3>Normal moves, a reliable consensus, and a stop that fills where you put it</h3>
     <p>
-      The event-vol arithmetic treats the event move as one normal draw with a known standard deviation. Real
-      event moves are fatter-tailed: most releases are quiet, and a few move several standard deviations. The
-      consensus is a median of surveys taken days before, and the "whisper" the market actually positions for
-      can differ from it. Revisions and the other half of the report can swamp the headline surprise, so the
-      clean regression in the chart above has a much noisier error term in real data.
-    </p>
+    The arithmetic treats the event as one draw from a bell curve. Real event moves have fatter tails: most releases are quiet, and a few move several standard deviations. The consensus comes from surveys taken days before, and the market may be positioned for something different (the "whisper" number). Revisions can swamp the headline too.
+  </p>
     <p style="margin-bottom:0">
-      Above all, gaps. On 15 January 2015 the Swiss National Bank, without warning, removed the 1.20 floor it had
-      held under EUR/CHF since 2011. The euro fell far below 1.00 francs within minutes. Stop-loss orders resting
-      just under 1.20 were filled hundreds of pips away, because there was nobody to trade with in between. The
-      retail broker FXCM was left with client accounts owing it about $225 million and needed a $300 million
-      rescue loan from Leucadia. That was not a scheduled release, which is the point: the stop that "protects"
-      you is an order to trade at the next available price, and around a shock the next available price can be
-      a long way off.
-    </p>
+    Above all, there are gaps. On 15 January 2015 the Swiss National Bank, without warning, removed the 1.20 floor it had held under EUR/CHF since 2011. The euro fell far below 1.00 francs within minutes. Stop orders just under 1.20 were filled hundreds of pips away, because there was nobody to trade with in between. Clients of the broker FXCM ended up owing it about $225 million, and it needed a $300 million rescue loan from Leucadia. This was not a scheduled release, but it shows what a stop is: an order to trade at the next available price.
+  </p>
   </div>
 
   <!-- DESK:START -->
@@ -849,43 +728,20 @@
   </div>
   <!-- DESK:END -->
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Everyone thought the inflation number would be 7.9. It came out 7.7. That's still way too high, like a fever of 39 instead of 39.2. But everyone had already planned for 39.2, so the slightly-less-bad news felt like great news, and prices jumped.</p>
-  </div>
-
   <div class="tl-section-mark"><span>Section 05</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-    Desks that trade macro releases tend to converge on the same habits, whatever their style. The options
-    market's priced move is the yardstick for everything: how big a position can be, where a stop is
-    meaningless, whether a straddle is cheap or dear. The consensus is the reference point for direction. And
-    a fixed routine keeps a trader from improvising at the worst possible moment.
+    Desks use the priced move as the yardstick for size and stops, and the consensus as the reference for direction. A fixed routine stops them improvising at the worst moment.
   </p>
   <p>
-    <strong>Sizing and stops around events.</strong> The rule is to size for the gap, not for the stop. Take the
-    event's standard deviation from the term structure, decide how many of them you want to survive (two or
-    three is common, with the knowledge that real tails are fatter than normal ones), and size so that move
-    costs no more than your risk budget. Place stops outside the priced event range, or accept that a stop inside
-    it is a coin toss that will often be filled at a worse price. Some traders replace stops with options for the
-    event window, buying protection whose loss is capped at the premium. That works, but the protection is priced
-    at event vol, so it is expensive exactly when you want it.
+    <strong>Sizing and stops.</strong> Decide how many event standard deviations you want to survive (two or three is common, and real tails are fatter than the bell curve). Size so that move costs no more than your risk budget. A stop inside the priced range is a coin toss that will often fill at a worse price. Options can cap the loss at the premium instead, but they are dearest just when you want them.
   </p>
   <p>
-    <strong>Blackout rules.</strong> The word is used two ways. Central banks have their own: Federal Reserve
-    officials observe a blackout from midnight Eastern time on the second Saturday before each FOMC meeting until
-    midnight on the day after the meeting, and do not discuss policy in public in that window, so there is no last-minute
-    guidance to trade on. The ECB keeps a similar quiet period in the week before its meetings. Traders use
-    personal blackout rules too: for example, no new positions from 15 minutes before a tier-one release until
-    spreads are back to normal after it, and no holding an ordinary-sized position through one. Some brokers and
-    proprietary-trading firms write similar restrictions into their terms. The exact window matters less than
-    deciding it in advance.
+    <strong>Blackout rules.</strong> Fed officials do not discuss policy in public from midnight Eastern time on the second Saturday before each meeting until midnight on the day after it. The ECB has a similar quiet period in the week before its meetings. Traders set their own: for example, no new positions from 15 minutes before a major release until spreads are back to normal. The exact window matters less than deciding it in advance.
   </p>
   <!-- DESK:START -->
   <p>
-    On the desk, the Event Response page measures each high-impact release's half-hour move as a multiple of an
-    ordinary half-hour at the same clock, with sample sizes. It is the realised counterpart of the event weight
-    computed here from implied vols.
+    The desk's Event Response page measures each major release's half-hour move as a multiple of an ordinary half-hour at the same clock, with sample sizes. It is the realised version of the event weight, which here comes from option prices.
   </p>
   <!-- DESK:END -->
 
@@ -894,13 +750,27 @@
     <div class="tl-box-label">The pre-event checklist</div>
     <h3>Seven questions to answer before every tier-one release</h3>
     <div class="tl-steps">
-      <div class="tl-step"><div class="tl-step-num">1</div><div class="tl-step-body"><h4>What exactly is released, and when?</h4><p>The time to the minute, in your own time zone, and every figure in the report: headline, core or the other survey, and revisions.</p></div></div>
-      <div class="tl-step"><div class="tl-step-num">2</div><div class="tl-step-body"><h4>What is the consensus, and how big is a normal surprise?</h4><p>Write down the median forecast and the usual size of past surprises, so you can call a print "one standard deviation hot" in the moment.</p></div></div>
-      <div class="tl-step"><div class="tl-step-num">3</div><div class="tl-step-body"><h4>What move are options pricing?</h4><p>Back out the event vol from the expiries either side, and convert it to pips or points. That is your yardstick for size and stops.</p></div></div>
-      <div class="tl-step"><div class="tl-step-num">4</div><div class="tl-step-body"><h4>Which figure is the central bank watching?</h4><p>Read the latest statement and speeches. That decides which part of the report drives the second move.</p></div></div>
-      <div class="tl-step"><div class="tl-step-num">5</div><div class="tl-step-body"><h4>What am I holding, and what does a 3 sd move cost?</h4><p>Every open position that responds to this release, at the event standard deviation, not the ordinary one. Cut anything you can't afford to see gapped.</p></div></div>
-      <div class="tl-step"><div class="tl-step-num">6</div><div class="tl-step-body"><h4>What is my plan for each outcome?</h4><p>Hot, in line, soft: what you do in each case, written before 8:30, including "nothing".</p></div></div>
-      <div class="tl-step"><div class="tl-step-num">7</div><div class="tl-step-body"><h4>When does my blackout end?</h4><p>The time or condition (spreads back to normal, the press conference over) after which you may act. Until then, hands off.</p></div></div>
+      <div class="tl-step"><div class="tl-step-num">1</div><div class="tl-step-body"><h4>What exactly is released, and when?</h4><p>
+    The time to the minute, in your own time zone, and every figure in the report.
+  </p></div></div>
+      <div class="tl-step"><div class="tl-step-num">2</div><div class="tl-step-body"><h4>What is the consensus, and how big is a normal surprise?</h4><p>
+    Write down the median forecast and the usual size of past surprises.
+  </p></div></div>
+      <div class="tl-step"><div class="tl-step-num">3</div><div class="tl-step-body"><h4>What move are options pricing?</h4><p>
+    Work out the event volatility from the expiries either side and convert it to pips or points.
+  </p></div></div>
+      <div class="tl-step"><div class="tl-step-num">4</div><div class="tl-step-body"><h4>Which figure is the central bank watching?</h4><p>
+    Read its latest statement and speeches. That decides which part of the report drives the second move.
+  </p></div></div>
+      <div class="tl-step"><div class="tl-step-num">5</div><div class="tl-step-body"><h4>What am I holding, and what does a 3 sd move cost?</h4><p>
+    Check every open position using the event's standard deviation, not the ordinary one. Cut anything you can't afford to see gap.
+  </p></div></div>
+      <div class="tl-step"><div class="tl-step-num">6</div><div class="tl-step-body"><h4>What is my plan for each outcome?</h4><p>
+    Write down what you do if it is high, in line or low, before 8:30. "Nothing" counts.
+  </p></div></div>
+      <div class="tl-step"><div class="tl-step-num">7</div><div class="tl-step-body"><h4>When does my blackout end?</h4><p>
+    Name the time or condition, such as spreads back to normal or the press conference over. Until then, hands off.
+  </p></div></div>
     </div>
   </div>
 
@@ -909,29 +779,20 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where event trading quietly goes wrong</h3>
     <p>
-      <strong>Trading the level.</strong> "Inflation is 7.7%, that's terrible, sell stocks" lost a great deal of
-      money on 10 November 2022. The level was in the price; the surprise wasn't. Always ask "compared with what
-      was expected?"
-    </p>
+    <strong>Trading the level.</strong> "Inflation is 7.7%, that's terrible, sell stocks" lost a great deal of money on 10 November 2022. Always ask "compared with what was expected?"
+  </p>
     <p>
-      <strong>Using one expiry's vol as the event vol.</strong> A one-week vol of 9% does not mean the event is
-      priced at 9%. It averages the event with the quiet days. Back the event out with the variance arithmetic, or
-      you will underestimate the event move by half.
-    </p>
+    <strong>Using one expiry's volatility for the event.</strong> A one-week volatility of 9% blends the event with quiet days. In the example, using 9% for the event day instead of 14.5% would understate the move by more than a third.
+  </p>
     <p>
-      <strong>Buying the straddle because "something will happen".</strong> Something always happens. The question
-      is whether it beats the move already priced, after the vol crush. Straddles over events are often priced
-      richly enough that the average buyer loses.
-    </p>
+    <strong>Buying the straddle because "something will happen".</strong> The question is whether the move beats the one already priced. Straddles over events are often priced richly enough that the average buyer loses.
+  </p>
     <p>
-      <strong>Trusting the stop.</strong> In a thin market a stop fills at the next available price. Size so a gap
-      through the stop is survivable; don't size off the stop distance.
-    </p>
+    <strong>Trusting the stop.</strong> In a thin market it fills at the next available price. Size so a gap through it is survivable.
+  </p>
     <p style="margin-bottom:0">
-      <strong>Reacting to the first print alone.</strong> Revisions, the other survey, core versus headline, and
-      the press conference can each reverse the first move. The first minute rewards speed you probably don't
-      have; the second move rewards reading the whole report.
-    </p>
+    <strong>Reacting only to the first number.</strong> Revisions, the other survey, core CPI or the press conference can each reverse the first move. The first minute rewards speed you probably don't have.
+  </p>
   </div>
 
   <div class="tl-drill" data-date="2022-11-10">
@@ -950,13 +811,27 @@
   <div class="tl-section-mark"><span>Section 06</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The size of the move is priced before the release.</strong> An at-the-money straddle costs about \(0.8\,\sigma\sqrt{T}\,S\): the market's expected absolute move. Read it before you trade.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Variance adds, so the event can be backed out.</strong> \(\sigma_e^2 = \sigma_2^2T_2 - \sigma_1^2T_1 - \sigma_b^2(T_2-T_1-1)\). With 7% over 4 days and 9% over 5, payrolls are priced at 14.5%: ±98 pips at 1.0800, about 4.3 ordinary days of variance.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Price reacts to the surprise, actual minus consensus, not to the level.</strong> Standardise it by the usual surprise size to compare releases, and read central-bank decisions against the rate path futures already price.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>There are two moves.</strong> The first is a fast jump on the headline in thin liquidity. The second comes from revisions, the rest of the report and the press conference, and it can confirm or reverse the first.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Event vol is a small difference of two big numbers.</strong> One vol point on the weekly quote moved the example's event vol from 14.5% to 11.1%. Use fresh mid quotes on the same day-count clock and treat the answer as a range.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Implied vol collapses after the release.</strong> A straddle bought for the event loses its event premium the moment the number is known. It pays only if the move beats what was priced.</span></div>
-    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>A stop is not a guarantee.</strong> Around a shock it fills at the next available price, which can be hundreds of pips away, as EUR/CHF showed in January 2015. Size for the gap, set a blackout, and run the checklist.<!-- DESK:START --> Event-vol pricing against realised event moves is untested on this desk.<!-- DESK:END --></span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>The size of the move is priced before the release.</strong> An at-the-money straddle costs about \(0.8\,\sigma\sqrt{T}\,S\), the average move the market expects.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Variance adds up, so you can isolate the event.</strong> With 7% over 4 days and 9% over 5, payrolls day is priced at 14.5%: ±98 pips at 1.0800, or about 4.3 ordinary days of variance.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Price reacts to the surprise, not the level.</strong> For a central bank, compare the decision with what the rates market had priced.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>There are two moves.</strong> The first trades the headline in a thin market. The second trades the details, and can confirm or reverse it.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>The event volatility is fragile.</strong> One point on the longer quote moved it from 14.5% to 11.1%. Treat it as a range.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Implied volatility collapses after the release.</strong> A straddle bought for the event pays only if the move beats what was priced.</span>
+  </div>
+    <div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>A stop is not a guarantee.</strong> Around a shock it can fill hundreds of pips away, as EUR/CHF showed in January 2015. Size for the gap, set a blackout, run the checklist.<!-- DESK:START --> Event-vol pricing against realised event moves is untested on this desk.<!-- DESK:END --></span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 07</span></div>
@@ -964,73 +839,64 @@
   <details class="tl-quiz">
     <summary>Q1. Why did US stocks have their best day in two and a half years on a day inflation was reported at 7.7%?</summary>
     <div class="tl-answer">
-      Because prices react to the surprise, not the level. The consensus was about 7.9% for the year and 0.6% for
-      the month, and markets were already priced for that. The release came in about 0.2 points lower on both
-      headline and core. That changed the expected path of Fed hikes: the 2-year yield fell 30 basis points, which
-      lifted stocks and sank the dollar. Inflation at 7.7% was still terrible news in absolute terms; it was good
-      news only relative to what was expected.
-    </div>
+    Because prices react to the surprise. Markets were priced for about 7.9%. The number came in about 0.2 points lower on both headline and core, so traders expected fewer Fed hikes. The 2-year yield fell 30 basis points, which lifted stocks and sank the dollar.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. A 3-day expiry is quoted at 6% and a 4-day expiry, which also spans a CPI release, at 8%. What is the event-day vol, and the one-day move on an asset at 100?</summary>
     <div class="tl-answer">
-      The expiries are one day apart, so \(\sigma_e^2 = 0.08^2 \times 4 - 0.06^2 \times 3 = 0.0256 - 0.0108 =
-      0.0148\), and \(\sigma_e = \sqrt{0.0148} = 12.2\%\) annualised. Dividing by \(\sqrt{252} = 15.87\) gives
-      0.77% for the day, so about ±0.77 for one standard deviation on an asset at 100. The straddle breakeven is
-      about \(0.8 \times 0.77 \approx 0.61\). The event is worth \(0.0148/0.0036 = 4.1\) ordinary days of
-      variance.
-    </div>
+    The expiries are one day apart, so \(\sigma_e^2 = 0.08^2 \times 4 - 0.06^2 \times 3 = 0.0256 - 0.0108 = 0.0148\), and \(\sigma_e = \sqrt{0.0148} = 12.2\%\) annualised. Divide by \(\sqrt{252} = 15.87\) to get 0.77% for the day, or about ±0.77 on an asset at 100. The straddle breakeven is about \(0.8 \times 0.77 \approx 0.61\). The event is worth \(0.0148/0.0036 = 4.1\) ordinary days of variance.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. Payrolls come in 50,000 above consensus, but the previous two months are revised down by a combined 80,000. EUR/USD first drops, then rallies. Why?</summary>
     <div class="tl-answer">
-      The first move trades the headline: a beat means a stronger dollar, so EUR/USD drops. The second move trades
-      the whole report. Adding the revisions, total employment is 30,000 lower than the market thought before the
-      release, so the net news about the labour market is weak. As traders read the details, the dollar gives back
-      its gain and more. Revisions are part of the same release, and they are surprise too.
-    </div>
+    The first move trades the headline: a beat lifts the dollar, so EUR/USD drops. Then traders read the revisions. Overall, employment is 30,000 lower than the market thought before the release, which is weak news. The dollar gives back its gain and more. Revisions are part of the surprise too.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. You buy the event straddle the day before payrolls. EUR/USD moves 60 pips on the release. Why might you still lose money?</summary>
     <div class="tl-answer">
-      Because the straddle was priced for the event. In the worked example its breakeven is about 78 pips: you
-      paid for a move of that size. A 60-pip move is real, but it is smaller than what was priced. And once the
-      number is out, the event variance is spent, so the implied vol of whatever time is left drops back to the
-      ordinary level (the vol crush), taking the rest of the event premium with it. A straddle is a bet that the
-      move beats the price, not that a move happens.
-    </div>
+    Because you paid for a bigger move: in the worked example the breakeven is about 78 pips. Once the number is out, implied volatility also drops back to its ordinary level (the vol crush), taking the rest of the event premium with it. A straddle bets that the move beats the price, not that a move happens.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. Why is "set a tight stop" bad risk control for a position held through a tier-one release?</summary>
     <div class="tl-answer">
-      A stop is an order to trade at the next available price once your level is touched. Around a release,
-      liquidity is withdrawn and price can jump past your level with nothing traded in between, so the fill can be
-      far worse than the stop. Sizing off the stop distance therefore understates the real risk. The fix is to
-      size for the event's priced move, two or three event standard deviations, so a gap is survivable. The SNB's
-      removal of the EUR/CHF floor in January 2015 is the extreme case: stops just under 1.20 filled far below.
-    </div>
+    A stop is an order to trade at the next available price once your level is touched. Around a release price can jump past your level, so the fill can be far worse. Size for two or three event standard deviations instead. EUR/CHF in January 2015 is the extreme case: stops just under 1.20 filled far below.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q6. The ECB cut its deposit rate on 3 December 2015 and the euro rose about 3%. How can an easing decision strengthen the currency?</summary>
     <div class="tl-answer">
-      Because the market reacts to the decision relative to what was priced. Markets had expected more easing than
-      the ECB delivered: a 10 basis-point deposit cut to −0.30% and a longer, but not larger, bond-buying programme.
-      Relative to expectations, that was a hawkish surprise, so the expected path of euro rates rose and the euro
-      rallied, its biggest one-day gain against the dollar since 2009 on Bloomberg's figures. Central-bank
-      decisions are surprises against the path that futures and swaps already price.
-    </div>
+    Because the market compares the decision with what was priced. It had expected more than a 10 basis-point cut to −0.30% and a longer, but not larger, bond-buying programme. Compared with that, the decision was tighter than expected, so the euro rallied, its biggest one-day gain against the dollar since 2009 on Bloomberg's figures.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Torben G. Andersen, Tim Bollerslev, Francis X. Diebold and Clara Vega, <em>"Micro Effects of Macro Announcements: Real-Time Price Discovery in Foreign Exchange"</em>, American Economic Review 93(1), 2003 — the standardised-surprise approach on five-minute exchange rates: fast jumps in the conditional mean, and bad news mattering more than good.</li>
-    <li>Michael J. Fleming and Eli M. Remolona, <em>"Price Formation and Liquidity in the U.S. Treasury Market: The Response to Public Information"</em>, Journal of Finance 54(5), 1999 — the two-stage adjustment: a sharp price reset on thin volume, then a surge in trading and prolonged volatility.</li>
-    <li>Kenneth N. Kuttner, <em>"Monetary Policy Surprises and Interest Rates: Evidence from the Fed Funds Futures Market"</em>, Journal of Monetary Economics 47(3), 2001 — yields respond to the unanticipated part of a Fed decision, measured from futures, and barely to the anticipated part.</li>
-    <li>Refet S. Gürkaynak, Brian Sack and Eric T. Swanson, <em>"Do Actions Speak Louder Than Words? The Response of Asset Prices to Monetary Policy Actions and Statements"</em>, International Journal of Central Banking 1(1), 2005 — Fed announcements carry two surprises, the rate decision and the signal about the future path.</li>
-    <li>Menachem Brenner and Marti G. Subrahmanyam, <em>"A Simple Formula to Compute the Implied Standard Deviation"</em>, Financial Analysts Journal 44(5), 1988 — the at-the-money approximation, call ≈ 0.4σ√T·S, behind the straddle rule of thumb.</li>
-    <li>Sheldon Natenberg, <em>Option Volatility and Pricing</em>, 2nd edition, McGraw-Hill, 2015 — the practitioner's treatment of implied volatility, term structure and trading volatility around expected events.</li>
-    <li>US Bureau of Labor Statistics, <em>Consumer Price Index — October 2022</em> (news release, 10 November 2022), and the Federal Reserve's <em>FOMC Policy on External Communications of Committee Participants</em> — the primary sources for the episode's figures and for the Fed blackout window.</li>
+    <li>
+    Torben G. Andersen, Tim Bollerslev, Francis X. Diebold and Clara Vega, <em>"Micro Effects of Macro Announcements: Real-Time Price Discovery in Foreign Exchange"</em>, American Economic Review 93(1), 2003: standardised surprises and five-minute exchange rates.
+  </li>
+    <li>
+    Michael J. Fleming and Eli M. Remolona, <em>"Price Formation and Liquidity in the U.S. Treasury Market: The Response to Public Information"</em>, Journal of Finance 54(5), 1999: the two-stage reaction.
+  </li>
+    <li>
+    Kenneth N. Kuttner, <em>"Monetary Policy Surprises and Interest Rates: Evidence from the Fed Funds Futures Market"</em>, Journal of Monetary Economics 47(3), 2001: yields respond to the unexpected part of a Fed decision.
+  </li>
+    <li>
+    Refet S. Gürkaynak, Brian Sack and Eric T. Swanson, <em>"Do Actions Speak Louder Than Words? The Response of Asset Prices to Monetary Policy Actions and Statements"</em>, International Journal of Central Banking 1(1), 2005: the two surprises in a Fed announcement.
+  </li>
+    <li>
+    Menachem Brenner and Marti G. Subrahmanyam, <em>"A Simple Formula to Compute the Implied Standard Deviation"</em>, Financial Analysts Journal 44(5), 1988: the source of the 0.4 rule.
+  </li>
+    <li>
+    Sheldon Natenberg, <em>Option Volatility and Pricing</em>, 2nd edition, McGraw-Hill, 2015: a practitioner's guide to implied volatility and trading it around events.
+  </li>
+    <li>
+    US Bureau of Labor Statistics, <em>Consumer Price Index — October 2022</em> (news release, 10 November 2022), and the Federal Reserve's <em>FOMC Policy on External Communications of Committee Participants</em>: the sources for the episode's figures and the Fed blackout window.
+  </li>
   </ul>
   </details>
 

@@ -17,13 +17,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Advanced Portfolio Construction · Portfolio Construction 1 of 3</div>
   <h1 class="tl-title">Risk Parity &amp; Equal Risk Contribution</h1>
-  <p class="tl-dek">Markowitz needs a return forecast for every asset, and that forecast is the least reliable number in the whole model. Risk parity's answer is blunt and elegant: stop forecasting returns at all — allocate so every asset contributes the same slice of total risk instead.</p>
+  <p class="tl-dek">
+    Markowitz's method needs a return forecast for every asset, and that is the least reliable number in the model. Risk parity drops the forecasts and sizes each asset so that all of them supply the same share of the risk.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT — theory only<!-- DESK:START -->, no multi-instrument allocator built or tested in this repo<!-- DESK:END --></span>
-    <span>~23 min read</span>
+    <span>~18 min read</span>
     <span>Prereqs: Markowitz &amp; Black-Litterman</span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -38,12 +39,24 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>Markowitz's mean-variance optimizer is dominated by its expected-return inputs — the least reliable numbers in the model — and small forecast errors can flip "optimal" weights into extreme corner solutions.</li>
-      <li>Risk parity sidesteps the problem by dropping expected returns entirely: allocate so that <strong>every asset contributes the same amount to total portfolio risk</strong>, not the same amount of capital.</li>
-      <li>Define each asset's risk contribution \(RC_i = w_i (\Sigma w)_i / \sigma_p\) — its weight times its marginal contribution to portfolio variance, normalized so all \(RC_i\) sum to the portfolio's total volatility \(\sigma_p\).</li>
-      <li>The Equal Risk Contribution (ERC) portfolio solves for weights such that \(RC_i = RC_j\) for every pair of assets, subject to the weights summing to 1.</li>
-      <li>Worked case: when every pairwise correlation is the same number, the ERC solution reduces exactly to inverse-volatility weighting, \(w_i \propto 1/\sigma_i\) — derived explicitly below. The general case, with a real, uneven correlation structure, has no such closed form and needs numerical solving.</li>
-      <li><strong>Real-world episode:</strong> in March 2020 volatility jumped everywhere and stocks and Treasuries fell together for days, so the levered bond sleeve's risk contribution ballooned and risk-parity and vol-target rules forced funds to cut exposure into the fall.<!-- DESK:START --> On this desk, an equal-risk blend of two spread sleeves beat either alone in backtest (validated).<!-- DESK:END --></li>
+      <li>
+    Markowitz's optimizer leans hardest on expected returns, the least reliable input. A small forecast error can swing the "optimal" weights to extremes.
+  </li>
+      <li>
+    Risk parity ignores expected returns. It sizes positions so that <strong>every asset supplies the same amount of the portfolio's risk</strong>, not the same amount of money.
+  </li>
+      <li>
+    An asset's risk contribution is \(RC_i = w_i (\Sigma w)_i / \sigma_p\). Added up over all assets, these give exactly the portfolio's volatility \(\sigma_p\).
+  </li>
+      <li>
+    The Equal Risk Contribution (ERC) portfolio is the set of weights that makes every \(RC_i\) the same and sums to 1.
+  </li>
+      <li>
+    If every pair of assets has the same correlation, the answer is simple: \(w_i \propto 1/\sigma_i\), one over volatility. With real, uneven correlations a computer has to search for it.
+  </li>
+      <li>
+    <strong>Real-world episode:</strong> in March 2020 volatility jumped everywhere, and stocks and Treasuries fell together for days. The borrowed-money bond holdings became far riskier than planned, and the rules forced funds to sell into the fall.<!-- DESK:START --> On this desk, an equal-risk blend of two spread sleeves beat either alone in backtest, but one leg did not hold on point-in-time data: not validated.<!-- DESK:END -->
+  </li>
     </ul>
   </div>
 
@@ -122,25 +135,10 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    The Markowitz &amp; Black-Litterman lesson built the honest case against
-    naive mean-variance optimization: the optimizer is mathematically correct
-    and, in practice, dangerously unstable, because its output is
-    extraordinarily sensitive to the expected-return vector — exactly the
-    input nobody can estimate reliably. Black-Litterman's fix was to
-    moderate that fragile input with a market-equilibrium prior and
-    confidence-weighted views. Risk parity takes a different, more radical
-    line: instead of moderating the expected-return input, it throws it out.
+    The Markowitz &amp; Black-Litterman lesson showed that mean-variance optimization is correct on paper and unstable in practice. Its answer depends heavily on expected returns, which nobody can estimate well. Black-Litterman tames that input. Risk parity throws it out.
   </p>
   <p>
-    That's a real trade-off, stated plainly rather than sold. Dropping
-    expected returns means a risk-parity portfolio has no opinion at all
-    about which asset will perform better — it only has an opinion about how
-    much risk each asset brings to the table, which (as the Markowitz lesson
-    showed) is the one piece of the model that <em>can</em> be estimated with
-    reasonable stability. Whether that trade is a good one depends entirely
-    on how much genuine signal was in the expected-return forecasts being
-    discarded — a question this lesson does not resolve<!-- DESK:START -->, and this repo has
-    not tested<!-- DESK:END -->.
+    The price is that a risk-parity portfolio has no opinion about which asset will do better. It only knows how much risk each one brings, which can be estimated with reasonable stability. Whether that is a good trade depends on how much real information the discarded forecasts held. This lesson does not settle that<!-- DESK:START -->, and this repo has not tested it<!-- DESK:END -->.
   </p>
 
   <div class="tl-box intuition">
@@ -148,20 +146,8 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>Equal dollars is not equal risk</h3>
     <p>
-      Split $300 evenly across a government bond fund, a broad equity index,
-      and a commodity index — $100 each, "balanced" by the only definition
-      most people reach for first. It is nothing of the sort. The commodity
-      sleeve is several times more volatile than the bond sleeve, so on any
-      given day almost all of the portfolio's actual up-and-down movement is
-      coming from that one-third of the capital. The bond sleeve is along for
-      the ride, contributing a rounding error's worth of the portfolio's real
-      risk despite being an equal dollar share. <strong>Equal weight is not
-      equal risk</strong> — and equal risk, not equal capital, is what risk
-      parity actually targets. To get there, the lower-volatility assets have
-      to be held in <em>larger</em> dollar amounts than the higher-volatility
-      ones, until each one's contribution to the portfolio's total wiggle,
-      not its total dollars, comes out the same.
-    </p>
+    Put $100 each into a government bond fund, a share index and a commodity index. It looks balanced, but commodities are several times more volatile than bonds. So most of the portfolio's daily movement comes from the commodity third, and the bonds barely matter. <strong>Equal money is not equal risk.</strong> To balance the risk you must hold <em>more</em> money in the calm assets and less in the wild ones, until each supplies the same share of the swings.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 02</span></div>
@@ -191,10 +177,7 @@
     </div>
   </div>
   <p>
-    This builds directly on the same quadratic-form portfolio variance from
-    the Markowitz lesson, \(\text{Var}(R_p) = w^\top \Sigma w\), just asking a
-    different question of it: not "what weights minimize this for a given
-    return," but "what weights split this evenly across assets."
+    The build-up above starts from the Markowitz lesson's portfolio variance, \(\text{Var}(R_p) = w^\top \Sigma w\). Here \(w\) is the list of weights and \(\Sigma\) is the covariance matrix, which holds every asset's volatility and correlations. The question is new: which weights split this risk evenly? The four steps explain each line.
   </p>
 
   <div class="tl-steps">
@@ -203,15 +186,9 @@
       <div class="tl-step-body">
         <h4>Marginal contribution to risk</h4>
         <p>
-          Start from portfolio variance, \(\sigma_p^2 = w^\top \Sigma w\).
-          Each asset's <em>marginal</em> contribution to that variance — how
-          much the variance changes for a small change in \(w_i\), holding
-          everything else fixed — is the \(i\)-th entry of the vector
-          \(\Sigma w\) (the covariance matrix acting on the weight vector,
-          exactly the same operation the Markowitz lesson reads as
-          "\(\Sigma\) acting on \(w\)"):
-        </p>
-        <div class="tl-math">\[ \frac{\partial \sigma_p^2}{\partial w_i} = 2(\Sigma w)_i \]</div>
+    Nudge one weight a little and see how much the portfolio variance changes. That change is set by \((\Sigma w)_i\), the \(i\)-th entry you get when the covariance matrix acts on the weights. It depends on asset \(i\)'s own volatility and on how it moves with everything else you hold.
+  </p>
+        
       </div>
     </div>
     <div class="tl-step">
@@ -219,35 +196,18 @@
       <div class="tl-step-body">
         <h4>Risk contribution</h4>
         <p>
-          Scale that marginal contribution by the asset's own weight, and
-          normalize by total portfolio volatility \(\sigma_p\) (not
-          variance) so the units come out as "risk," not "risk-squared." This
-          is the risk contribution:
-        </p>
-        <div class="tl-math">\[ RC_i = \frac{w_i (\Sigma w)_i}{\sigma_p} \]</div>
-        <div class="tl-eq-break">
-          <div class="tl-eq-chip c1"><code>wᵢ</code><span>asset i's portfolio weight</span></div>
-          <div class="tl-eq-chip c2"><code>(Σw)ᵢ</code><span>asset i's marginal contribution to portfolio variance</span></div>
-          <div class="tl-eq-chip c3"><code>σ_p</code><span>total portfolio volatility — the normalizer</span></div>
-          <div class="tl-eq-chip c4"><code>RC_i</code><span>asset i's slice of total portfolio risk, in the same units as σ_p</span></div>
-        </div>
+    Multiply that by the asset's weight and divide by the portfolio's volatility \(\sigma_p\). The result, \(RC_i\), is the asset's share of the risk, in the same units as volatility.
+  </p>
+
         <p>
-          This decomposition has one property worth stating explicitly
-          because it's what makes "risk contribution" a meaningful,
-          additive concept rather than an arbitrary definition: the
-          \(RC_i\) sum <em>exactly</em> to the portfolio's total volatility,
-          \(\sum_i RC_i = \sigma_p\), for any set of weights at all — a
-          consequence of \(w^\top \Sigma w\) being a homogeneous quadratic
-          form (Euler's theorem for homogeneous functions, applied to
-          \(\sigma_p\)). Risk contribution isn't an approximation of "how
-          much risk this asset adds" — it's an exact accounting split of the
-          portfolio's total risk into per-asset pieces that add back up to
-          the whole.
-        </p>
+    The shares add up <em>exactly</em> to the total, \(\sum_i RC_i = \sigma_p\), for any weights. This follows from Euler's theorem: double every weight and \(\sigma_p\) doubles too, and any such function splits exactly into one piece per variable. So this is an exact split, not an estimate.
+  </p>
 
         <div class="tl-eli5">
           <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-          <p>Risk contribution is like splitting a restaurant bill by what each person actually ordered, instead of splitting it evenly per head. And it's not a rough guess — it's an exact accounting split: everyone's share adds up perfectly to the total bill, no matter how unevenly the orders were spread.</p>
+          <p>
+    Split a restaurant bill by what each person ordered instead of evenly per head. Everyone's share still adds up exactly to the bill, however unevenly people ordered.
+  </p>
         </div>
       </div>
     </div>
@@ -256,28 +216,13 @@
       <div class="tl-step-body">
         <h4>The Equal Risk Contribution (ERC) condition</h4>
         <p>
-          Risk parity's defining requirement is exactly what the name says:
-          find the weight vector \(w\) such that every asset's slice of that
-          exact accounting split is the same number, subject to the weights
-          summing to 1 (fully invested, no leverage in the base case):
-        </p>
-        <div class="tl-math">\[ RC_i = RC_j \quad \forall\, i,j, \qquad \text{s.t. } \sum_i w_i = 1 \]</div>
+    Risk parity asks for the weights that make every asset's share the same, with the weights adding up to 1. (That means fully invested, with no borrowing in the basic version.)
+  </p>
+        
         <p>
-          With \(N\) assets this is \(N-1\) independent equations (each
-          \(RC_i = RC_j\) pair, though only \(N-1\) of them are independent)
-          plus the budget constraint, for \(N\) unknown weights — a
-          determined system, but a <em>nonlinear</em> one, because
-          \((\Sigma w)_i\) and \(\sigma_p\) both depend on every entry of
-          \(w\) simultaneously. There is, in general, no algebraic formula
-          that hands back the answer directly; it has to be solved
-          numerically (an iterative scheme, e.g. gradient-based, converging
-          on the weights that equalize every \(RC_i\)).
-        </p>
+    The catch is that each share depends on all the weights at once, through both \((\Sigma w)_i\) and \(\sigma_p\). Change one and every share moves. In general no formula gives the answer directly, so a computer adjusts the weights step by step until the shares match.
+  </p>
 
-        <div class="tl-eli5">
-          <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-          <p>Think of ERC as handing out backpacks so everyone in a group ends up carrying the exact same amount of strain — but how much strain any one person feels depends on what everyone else is carrying too. There's no clean formula for that; you just have to shuffle the load back and forth, a little at a time, until it balances out evenly.</p>
-        </div>
       </div>
     </div>
     <div class="tl-step">
@@ -285,57 +230,14 @@
       <div class="tl-step-body">
         <h4>The tractable special case — equal pairwise correlation</h4>
         <p>
-          One case does have a clean closed form, and it's worth deriving in
-          full because it's the intuition the general numerical solution is
-          built on. Suppose every pair of assets shares the <em>same</em>
-          correlation \(\rho\) (an idealization, but a useful one). Then the
-          covariance matrix entries are \(\Sigma_{ii} = \sigma_i^2\) and
-          \(\Sigma_{ij} = \rho\,\sigma_i\sigma_j\) for \(i \neq j\). Try the
-          candidate solution \(w_i = k/\sigma_i\) for some constant \(k\)
-          (inverse-volatility weighting) and check what happens to
-          \(w_i \sigma_i\): it equals \(k\) for <em>every</em> asset — a
-          constant, independent of \(i\). Expanding \((\Sigma w)_i\) under
-          this candidate:
-        </p>
+    One case has a neat answer. Suppose every pair of assets has the <em>same</em> correlation \(\rho\). Try sizing each asset at one over its volatility, \(w_i = k/\sigma_i\), where \(k\) is any constant. Then weight times volatility, \(w_i\sigma_i = k\), is the same for every asset. With equal correlations, the marginal contribution is:
+  </p>
         <div class="tl-math">\[ (\Sigma w)_i = \sigma_i^2 w_i(1-\rho) + \rho\,\sigma_i S, \qquad S \equiv \sum_j \sigma_j w_j \]</div>
         <p>
-          Substituting \(w_i \sigma_i = k\), the term \(\sigma_i^2 w_i =
-          \sigma_i \cdot (\sigma_i w_i) = \sigma_i k\), so
-          \((\Sigma w)_i = \sigma_i k(1-\rho) + \rho\sigma_i S = \sigma_i\big[k(1-\rho) + \rho S\big]\).
-          Then \(RC_i = w_i(\Sigma w)_i/\sigma_p = (k/\sigma_i)\cdot
-          \sigma_i\big[k(1-\rho)+\rho S\big]/\sigma_p =
-          k\big[k(1-\rho)+\rho S\big]/\sigma_p\) — and this final expression
-          has <strong>no \(i\) left in it at all</strong>. Every asset's
-          \(RC_i\) is the same number, for any \(N\), any set of individual
-          volatilities, as long as the pairwise correlation is uniform.
-          Inverse-volatility weighting doesn't just approximate ERC in this
-          case — it satisfies the ERC condition exactly.
-        </p>
-        <div class="tl-math">\[ w_i^{ERC} = \frac{1/\sigma_i}{\sum_j 1/\sigma_j} \qquad \text{(exact, under uniform pairwise correlation)} \]</div>
+    Put \(w_i\sigma_i = k\) into the first term and you get \((\Sigma w)_i = \sigma_i\big[k(1-\rho) + \rho S\big]\). Now multiply by \(w_i = k/\sigma_i\). The \(\sigma_i\) cancels, leaving \(RC_i = k\big[k(1-\rho)+\rho S\big]/\sigma_p\), with <strong>no \(i\) left in it</strong>. Every asset has the same share. So with equal correlations, inverse-volatility weights are the exact answer, for any number of assets and any volatilities.
+  </p>
 
-        <div class="tl-eli5">
-          <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-          <p>Under this special assumption, the recipe for equal risk turns out to be simple: give the calm, steady assets bigger piles of money and the wild, jumpy ones smaller piles, in exact inverse proportion to how jumpy each one is. It's the seesaw idea again — put more weight closer to the middle to keep things balanced.</p>
-        </div>
       </div>
-    </div>
-  </div>
-
-  <div class="tl-formula-parts">
-    <div class="tl-fp blue">
-      <div class="tl-fp-term">RC_i</div>
-      <div class="tl-fp-name">Risk contribution</div>
-      <div class="tl-fp-desc">Asset i's exact slice of total portfolio volatility — sums to σ_p across all assets</div>
-    </div>
-    <div class="tl-fp amber">
-      <div class="tl-fp-term">RC_i = RC_j</div>
-      <div class="tl-fp-name">The ERC condition</div>
-      <div class="tl-fp-desc">The requirement solved for — no asset's slice bigger than any other's</div>
-    </div>
-    <div class="tl-fp green">
-      <div class="tl-fp-term">1/σᵢ</div>
-      <div class="tl-fp-name">Inverse-vol weight</div>
-      <div class="tl-fp-desc">The exact ERC solution, but only when every pairwise correlation is equal</div>
     </div>
   </div>
 
@@ -350,7 +252,9 @@
   </table></div>
 
   <div class="tl-chart interactive">
-    <div class="tl-chart-label">Equal-dollar weighting vs. Equal Risk Contribution — three assets, one correlation</div>
+    <div class="tl-chart-label">
+    Equal money vs. equal risk: three assets, one correlation
+  </div>
     <svg viewBox="0 0 640 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Grouped bar chart comparing each of three assets' share of total portfolio risk under equal-dollar weighting versus equal risk contribution weighting, as commodities volatility is adjusted by a slider">
       <line x1="60" y1="270" x2="610" y2="270" style="stroke:var(--border)" stroke-width="1"/>
       <line x1="60" y1="270" x2="60" y2="50" style="stroke:var(--border)" stroke-width="1"/>
@@ -371,7 +275,7 @@
       <rect id="rp-erc-2" x="310" width="34" y="200" height="70" style="fill:var(--green);opacity:.85"/>
       <text x="307" y="288" fill="var(--text3)" font-size="11" text-anchor="middle">Equities</text>
       <text x="307" y="300" fill="var(--text3)" font-size="9.5" text-anchor="middle">σ = 15%</text>
-      <text id="rp-naive-label-2" x="287" y="124" fill="var(--blue)" font-size="10.5" text-anchor="middle" font-weight="600">29%</text>
+      <text id="rp-naive-label-2" x="287" y="124" fill="var(--blue)" font-size="10.5" text-anchor="middle" font-weight="600">30%</text>
       <text id="rp-erc-label-2" x="327" y="192" fill="var(--green)" font-size="10.5" text-anchor="middle" font-weight="600">33%</text>
 
       <!-- Commodities group -->
@@ -383,9 +287,8 @@
       <text id="rp-erc-label-3" x="497" y="192" fill="var(--green)" font-size="10.5" text-anchor="middle" font-weight="600">33%</text>
     </svg>
     <div class="tl-legend">
-      <span><i style="background:var(--blue)"></i>Equal-dollar weighting (1/3 capital each) — risk share dominated by the highest-vol asset</span>
-      <span><i style="background:var(--green)"></i>Equal Risk Contribution — flat at 33.3% regardless of the vol skew (uniform correlation ρ = 0.30)</span>
-    </div>
+    <span><i style="background:var(--blue)"></i>Equal-dollar weights (1/3 each): the most volatile asset dominates the risk</span> <span><i style="background:var(--green)"></i>Equal Risk Contribution: flat at 33.3% each (all correlations ρ = 0.30)</span>
+  </div>
     <div class="tl-controls">
       <div class="tl-control">
         <div class="tl-control-head">
@@ -393,23 +296,20 @@
           <span class="tl-live" id="rp-vol3-val">25%</span>
         </div>
         <input type="range" id="rp-vol3-slider" min="10" max="40" step="1" value="25">
-        <div class="tl-hint">Bonds fixed at σ = 5%, Equities fixed at σ = 15%, correlation fixed at ρ = 0.30 for every pair. Drag the slider — the equal-dollar (blue) bars redistribute risk share toward whichever asset gets more volatile; the ERC (green) bars stay pinned at an equal one-third each, exactly as the Step 4 derivation predicts under uniform correlation.</div>
+        <div class="tl-hint">
+    Bonds stay at σ = 5%, equities at σ = 15% and every correlation at ρ = 0.30. Drag the slider: the blue bars shift towards whichever asset is more volatile, while the green bars stay at one-third each, as Step 4 predicts.
+  </div>
       </div>
     </div>
     <div class="tl-readout">
       Portfolio volatility — equal-dollar: <b id="rp-readout-naive">11.6%</b> &nbsp;|&nbsp; ERC: <b id="rp-readout-erc">7.1%</b>
-      <div class="tl-hint">Both are real computations from the 3×3 covariance matrix at the current slider value, not illustrative placeholders — the ERC portfolio also runs measurably less total volatility here, a side effect of tilting away from the noisiest asset, not something ERC targets directly.</div>
+      <div class="tl-hint">
+    Both are worked out from the full covariance matrix at the current slider value. The equal-risk portfolio also has lower total volatility here, because it holds less of the noisiest asset. That is a side effect, not its aim.
+  </div>
     </div>
     <div class="tl-chart-caption">
-      Three assets, one shared pairwise correlation. Equal-<em>dollar</em>
-      weighting (blue) hands most of the portfolio's real risk to whichever
-      asset happens to be the most volatile — commodities, at the default
-      25% vol, carries roughly two-thirds of total portfolio risk despite
-      being exactly a third of the capital. Equal Risk <em>Contribution</em>
-      (green) — inverse-volatility weights, exact under this uniform-correlation
-      assumption — holds every asset's risk share flat at one-third, however
-      its volatility is dragged around.
-    </div>
+    With equal money (blue), commodities at the default 25% volatility carry roughly two-thirds of the risk on a third of the capital. With equal risk (green, inverse-volatility weights), every share stays at one-third however far you drag the slider.
+  </div>
     <script>
     (function(){
       var slider = document.getElementById('rp-vol3-slider');
@@ -494,34 +394,14 @@
     <div class="tl-box-label">Worked example</div>
     <h3>Verifying the reduction with real numbers</h3>
     <p>
-      Three assets: bonds (\(\sigma_1=5\%\)), equities (\(\sigma_2=15\%\)),
-      commodities (\(\sigma_3=25\%\)), every pair sharing correlation
-      \(\rho=0.30\). Inverse-volatility weights: \(1/0.05=20\),
-      \(1/0.15=6.667\), \(1/0.25=4\), summing to \(30.667\), so
-      \(w = (0.6522,\ 0.2174,\ 0.1304)\).
-    </p>
+    Take bonds (\(\sigma_1=5\%\)), equities (\(\sigma_2=15\%\)) and commodities (\(\sigma_3=25\%\)), with every correlation at \(\rho=0.30\). One over volatility gives \(1/0.05=20\), \(1/0.15=6.667\) and \(1/0.25=4\), which sum to \(30.667\). Divide each by that sum: \(w = (0.6522,\ 0.2174,\ 0.1304)\).
+  </p>
     <p>
-      Building the 3×3 covariance matrix from \(\sigma_1,\sigma_2,\sigma_3,\rho\)
-      and computing \((\Sigma w)_i\) directly for each asset gives
-      \((\Sigma w) = (0.002609,\ 0.007826,\ 0.013043)\). Multiplying each
-      entry by its own weight: \(w_i(\Sigma w)_i = (0.001701,\ 0.001701,\
-      0.001701)\) — <strong>identical to four decimal places for all three
-      assets</strong>, exactly as Step 4's derivation predicts. Summing
-      those three equal terms and taking the square root gives portfolio
-      variance \(0.005104\), so \(\sigma_p = 7.144\%\), and each asset's risk
-      contribution is \(RC_i = 0.001701/0.07144 = 2.381\%\) — one-third of
-      total portfolio risk each, on the nose.
-    </p>
+    Now check the risk shares. The covariance matrix gives \((\Sigma w) = (0.002609,\ 0.007826,\ 0.013043)\). Multiply each entry by its own weight: \(w_i(\Sigma w)_i = (0.001701,\ 0.001701,\ 0.001701)\), <strong>the same for all three assets</strong>, as Step 4 predicts. They add up to the portfolio variance, \(0.005104\), and its square root is the volatility, \(\sigma_p = 7.144\%\). Each asset's risk contribution is \(RC_i = 0.001701/0.07144 = 2.381\%\), one-third of the total.
+  </p>
     <p>
-      Contrast that with equal-<em>dollar</em> weighting, \(w=(1/3,1/3,1/3)\),
-      on the exact same three assets: portfolio volatility comes out higher,
-      at \(\sigma_p = 11.64\%\), and the risk splits <em>unevenly</em> —
-      bonds contribute only about 7% of total risk, equities about 30%, and
-      commodities alone carries roughly 64% of the portfolio's total risk —
-      despite being an equal third of the capital in both portfolios. Same
-      three assets, same correlation assumption, two very different
-      pictures of where the actual risk sits.
-    </p>
+    Compare equal <em>money</em>, \(w=(1/3,1/3,1/3)\). Volatility is higher, \(\sigma_p = 11.64\%\), and the risk is lopsided: bonds supply about 7% of it, equities about 30% and commodities roughly 64%.
+  </p>
   </div>
 
   <div class="tl-box example">
@@ -529,12 +409,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>Recompute ERC weights and risk contributions — live</h3>
     <p>
-      Starts on the worked example's exact numbers: bonds 5% vol, equities
-      15% vol, commodities 25% vol, a shared pairwise correlation of 0.30.
-      Edit any field and the inverse-volatility (= ERC, under this
-      uniform-correlation assumption) weights, portfolio volatilities, and
-      each asset's risk-contribution share all recalculate instantly.
-    </p>
+    Starts on the worked example: volatilities of 5%, 15% and 25% and a shared correlation of 0.30. Change any field and the weights, portfolio volatilities and risk shares recalculate.
+  </p>
     <div class="tl-predict" data-answer="7.0" data-tol="0.6" data-unit="%">
       <div class="tl-predict-q"><strong>Predict first.</strong> At 25% volatility, commodities get 13.0% of the money. Double their volatility to 50%, keeping bonds at 5%, equities at 15% and the 0.30 correlation. What weight does the equal-risk portfolio give commodities now? Lock in a guess, then type 50 into "Commodities vol" below to check.</div>
       <div class="tl-predict-reveal"><p><strong>About 7.0%.</strong> The inverse volatilities are now 20, 6.67 and 2, summing to 28.67, so commodities get \(2 / 28.67 \approx 7.0\%\), bonds 69.8% and equities 23.3%. Doubling the volatility roughly halved the weight, and the risk shares stay at exactly a third each. Now try a correlation of 0.9 and watch both portfolios' total volatility climb.</p></div>
@@ -589,61 +465,31 @@
     <div class="tl-box-label">Real-world trading scenario</div>
     <h3>An FX book with one low-vol pair and one high-vol pair</h3>
     <p>
-      Suppose a trader wants exposure to both EUR/CHF (a historically
-      low-volatility, tightly managed pair) and a higher-beta pair like
-      AUD/JPY (routinely several times more volatile) in the same book, with
-      no particular directional view on either — the goal is just balanced
-      exposure to both markets' dynamics. Splitting capital 50/50 between
-      them is the equal-dollar instinct, and it produces a book where nearly
-      all of the day-to-day P&amp;L swings come from the AUD/JPY leg; the
-      EUR/CHF leg is, in risk terms, close to a rounding error, no matter how
-      much capital sits in it.
-    </p>
+    A trader wants both EUR/CHF, historically a calm, tightly managed pair, and AUD/JPY, which is routinely several times more volatile. They have no view on direction and just want balance. Split the capital 50/50 and nearly all the daily swings come from AUD/JPY. In risk terms the EUR/CHF half is close to nothing.
+  </p>
     <p>
-      An equal-risk-contribution sizing instead holds a much larger notional
-      in EUR/CHF than in AUD/JPY — inversely proportional to their relative
-      volatilities, under the equal-correlation simplification — so that a
-      typical day's move in either pair contributes a genuinely comparable
-      amount to the book's total swing. This is a sizing discipline, not a
-      forecast: it says nothing about whether AUD/JPY or EUR/CHF is more
-      likely to be profitable, only that the book shouldn't be a leveraged
-      bet on whichever pair happens to be loudest.
-    </p>
+    Equal risk contribution holds much more EUR/CHF than AUD/JPY, in inverse proportion to their volatilities, so a typical day in either pair moves the book by a similar amount. This is a sizing rule, not a forecast. It says nothing about which pair will make money, only that the book should not be a bet on the louder one.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>It actually happened: March 2020, when every risk contribution jumped at once</h2>
   <p>
-    The pitfalls below warn that volatility and correlation both drift, and that the levered low-vol sleeve is where the
-    tail risk sits. In March 2020 both warnings came true in the same fortnight, and the funds that size by risk
-    contribution had to act on it, together.
+    Volatility and correlation both drift, and the borrowed-money bond holding is where the hidden danger sits. In March 2020 both problems arrived in the same fortnight.
   </p>
 
   <div class="tl-story" id="story-1">
     <div class="tl-story-label">It actually happened</div>
     <h3>The rule that sizes by risk had to cut, because the risk had moved</h3>
     <p>
-      Going into 2020, a large pool of money was run on rules close to this lesson's: risk-parity multi-asset funds that
-      split risk across equities, bonds and commodities, usually with leverage on the bond sleeve, and a wider group of
-      volatility-targeting funds that scale total exposure so the portfolio's \(\sigma_p\) stays near a fixed target.
-      Both read their weights off a covariance matrix estimated from recent history, and recent history had been calm.
-    </p>
+    Going into 2020, a lot of money followed rules like this lesson's. Risk-parity funds split risk across equities, bonds and commodities, usually with leverage (borrowed money) on the bonds. A wider group of volatility-targeting funds scaled their total exposure to keep \(\sigma_p\) near a fixed target. Both estimated the covariance matrix from recent history, which had been calm.
+  </p>
     <p>
-      As COVID-19 spread, the S&amp;P 500 fell about a third from its February peak to its low on 23 March, and the VIX
-      closed at a record 82.69 on 16 March. Volatility jumped in almost every asset class at once. Worse for a risk-parity
-      book, the diversifier stopped diversifying: for several days in mid-March long Treasury yields <em>rose</em> while
-      equities fell, as investors sold whatever could be sold to raise cash. The bond sleeve, held in large size
-      precisely because it was supposed to be calm, now carried far more risk than the model had assigned it.
-    </p>
+    As COVID-19 spread, the S&amp;P 500 fell about a third from its February peak to its low on 23 March, and the VIX closed at a record 82.69 on 16 March. Volatility jumped in almost every asset class. Worse, bonds stopped offsetting shares. For several days in mid-March long Treasury yields <em>rose</em>, so bond prices fell, while equities fell too, as investors sold whatever they could to raise cash. The bond holding was large because it was supposed to be calm. Now it carried far more risk than planned.
+  </p>
     <p style="margin-bottom:0">
-      With \(\sigma_p\) well above target and the risk contributions out of balance, the rules said the same thing to
-      every fund running them: cut exposure. Market strategists at the time widely described risk-parity and
-      vol-targeting funds as forced sellers of equities and bonds into the fall. The selling was mechanical, it came after
-      the losses rather than before, and it left the funds with less exposure when markets rebounded from late March
-      onwards, after the Federal Reserve's open-ended purchases were announced on 23 March. (The same month seen through
-      correlation is in <a href="correlation-networks-mst.html">Correlation Networks &amp; Minimum Spanning Trees</a>; the forced-selling
-      mechanics are in <a href="investor-mood-forced-selling.html">Mood, Quote and Forced Selling</a>.)
-    </p>
+    With \(\sigma_p\) well above target, the rules told every fund the same thing: cut. Many market strategists described these funds as forced sellers into the fall, though others argued their role was overstated. The selling was mechanical and came after the losses. It left the funds with less exposure when markets rebounded from late March, after the Federal Reserve announced open-ended purchases on 23 March. (See the same month through correlation in <a href="correlation-networks-mst.html">Correlation Networks &amp; Minimum Spanning Trees</a>, and the mechanics of forced selling in <a href="investor-mood-forced-selling.html">Mood, Quote and Forced Selling</a>.)
+  </p>
   </div>
 
   <div class="tl-chain">
@@ -658,29 +504,25 @@
     <div class="tl-chain-link end"><b>Outcome</b>Losses locked in; less exposure for the rebound after 23 March</div>
   </div>
   <p>
-    The link marked ★ is this lesson's concept. \(RC_i = w_i(\Sigma w)_i/\sigma_p\) is exact for whatever \(\Sigma\) you
-    feed it. When the true \(\Sigma\) changed in days, the exact split of the old \(\Sigma\) described a portfolio that no
-    longer existed, and the only way back to equal risk was to sell.
+    The link marked ★ is this lesson's idea. \(RC_i = w_i(\Sigma w)_i/\sigma_p\) is exact for whatever \(\Sigma\) you feed it. When the real \(\Sigma\) changed within days, the old split described a portfolio that no longer existed.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>A risk-parity fund is like a team that shares a heavy load so everyone carries the same strain. It gave the biggest pile to the strongest-looking kid, the calm bonds. Then everyone got tired at once, and even the strong kid started wobbling. The rule said "too much strain, put some down," so every team put their loads down at the same moment, right when the path was steepest.</p>
+    <p>
+    A team carries a heavy load so that everyone feels the same strain. The strongest-looking kid, the calm bonds, gets the biggest pile. Then everyone tires at once, and even the strong kid wobbles. The rule says "too much strain, put some down", so every team drops its load at the same moment, just where the path is steepest.
+  </p>
   </div>
 
   <h3>Where the textbook version breaks</h3>
   <p>
-    ERC treats \(\Sigma\) as known and stable enough to size by. March 2020 broke that: volatilities jumped several-fold
-    in days and the stock-bond correlation the bond sleeve relied on flipped sign for a stretch, so the "equal" risk
-    contributions were equal only on stale data. The lesson's uniform-correlation simplification breaks too, because in
-    a crisis correlations do not just change, they change unevenly. And the textbook ignores that thousands of funds run
-    similar rules, so their de-levering is itself a market event.
+    ERC treats \(\Sigma\) as known and stable. In March 2020 volatilities jumped several-fold in days, and the stock-bond correlation changed sign for a while. The "equal" shares were equal only on old data. The equal-correlation shortcut fails too, because in a crisis correlations change by different amounts. And many funds run similar rules, so their selling moves the market itself.
   </p>
 
   <!-- DESK:START -->
   <div class="tl-verdict context" data-evidence="multi-spread-sleeve" data-evidence-date="2026-09-20">
     <span class="tl-verdict-tag">Desk data: base rate</span>
-    <span><strong>An equal-risk blend of two sleeves.</strong> With two return streams, ERC is exactly inverse-vol weighting. The desk combined its 2Y and 10Y yield-spread FX sleeves that way: 15.7% trade overlap, 0.300 daily-return correlation, equal-risk combined Sharpe 1.15 against 1.02 and 0.81 alone in the backtest. <strong>Correction, 2026-10-17:</strong> this blend uses the 2-year sleeve, which does not hold on point-in-time data (net Sharpe 0.09, not 1.1). The 10-year leg is honest: it reproduces at Sharpe 0.76 and all 12 grid cells are profitable, but after allowing for the 13 cells tried its deflated Sharpe is 0.85 (the bar is 0.95), its out-of-sample p is 0.098 and the grid's overfit probability is 0.81. So the 1.15 below is not evidence the blend works. The ledger files it as context. A 0.30 correlation measured on ordinary days is also exactly the kind of number March 2020 shows can move when it matters.</span>
+    <span><strong>An equal-risk blend of two sleeves.</strong> With two return streams, ERC is exactly inverse-vol weighting. The desk combined its 2Y and 10Y yield-spread FX sleeves that way: 15.7% trade overlap, 0.300 daily-return correlation, equal-risk combined Sharpe 1.15 against 1.02 and 0.81 alone in the backtest. <strong>Correction, 2026-10-17:</strong> this blend uses the 2-year sleeve, which does not hold on point-in-time data (net Sharpe 0.09, not 1.1). The 10-year leg is honest: it reproduces at Sharpe 0.76 and all 12 grid cells are profitable, but after allowing for the 13 cells tried its deflated Sharpe is 0.85 (the bar is 0.95), its out-of-sample p is 0.098 and the grid's overfit probability is 0.81. So the 1.15 above is not evidence the blend works. The ledger files it as context. A 0.30 correlation measured on ordinary days is also exactly the kind of number March 2020 shows can move when it matters.</span>
   </div>
   <!-- DESK:END -->
 
@@ -693,100 +535,29 @@
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-    Risk parity is a real, widely used institutional allocation style — most
-    visibly in "balanced risk" and "all-weather" style multi-asset funds
-    that split risk (not capital) roughly evenly across equities, bonds,
-    and commodities, on the reasoning that no one asset class's economic
-    regime should be allowed to dominate the portfolio's outcome. Because
-    lower-volatility asset classes (government bonds, in particular) end up
-    needing a much <em>larger</em> dollar allocation to match higher-vol
-    assets' risk contribution, real-world risk-parity implementations
-    frequently apply leverage to the low-vol sleeve to reach a target
-    overall return — a design choice, not an accident, and one that
-    concentrates real, well-documented tail risk if the low-vol asset's
-    volatility or correlation regime shifts abruptly (bonds behaving very
-    differently in an inflation shock than in a growth scare is the
-    textbook case).
+    Risk parity is widely used by large investors, most visibly in "balanced risk" and "all-weather" funds. The aim is that no single asset class dominates the outcome. Matching risk means holding a very large amount of bonds, which tends to give a low overall return. So these funds often borrow to hold more of the calm asset and lift the return. That is a deliberate choice, and it hurts if bonds stop being calm, for example in an inflation shock.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Because a calm asset like government bonds barely moves, a risk-parity fund has to put a huge pile of money into it just to match the risk of a much smaller pile in a wilder asset like commodities. To still earn a decent overall return with so much money parked in the calm stuff, funds often borrow extra money to buy even more of it — like putting a bigger engine in the slow, steady car so the whole trip still finishes on time. That's a real bet, though: if the calm car suddenly turns wild, the extra engine (leverage) makes the crash much worse.</p>
-  </div>
 
   <p>
-    The equal-correlation reduction derived above is rarely used as the
-    literal production allocator — real cross-asset correlation matrices are
-    not uniform — but it is exactly the intuition-building special case
-    practitioners reach for first, and inverse-volatility weighting alone
-    (ignoring correlation entirely) is itself a common, cheaper
-    approximation to full ERC when the correlation structure is roughly
-    diffuse. The general, correlation-aware ERC solve is run numerically —
-    an iterative search for the weight vector that equalizes every \(RC_i\)
-    — and is standard tooling in cross-asset risk systems at multi-asset
-    managers.
+    Real correlations are not all equal, so large managers solve the full problem by computer, searching for the weights that equalise every \(RC_i\). Inverse-volatility weighting, which ignores correlation, is a common cheap approximation when no group of assets moves together much more than the rest.
   </p>
-
-  <div class="tl-icard-grid">
-    <div class="tl-icard">
-      <div class="tl-icon-badge blue">⚖️</div>
-      <h4>Inverse-volatility weighting</h4>
-      <p>The cheap approximation — ignores correlation entirely, but is exact under the uniform-correlation assumption derived above.</p>
-    </div>
-    <div class="tl-icard">
-      <div class="tl-icon-badge green">🧮</div>
-      <h4>Numerical ERC solve</h4>
-      <p>The real production approach when correlations are uneven — an iterative search for the weights that equalize every RC_i exactly.</p>
-    </div>
-    <div class="tl-icard">
-      <div class="tl-icon-badge purple">📈</div>
-      <h4>Leverage to a return target</h4>
-      <p>Because low-vol sleeves need large notional to match high-vol sleeves' risk, hitting a target overall return often means leveraging the low-vol side — a real, stated design choice with its own tail risk.</p>
-    </div>
-  </div>
 
   <div class="tl-box pitfall">
     <div class="tl-icon-badge red">⚠️</div>
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where risk parity goes wrong in practice</h3>
     <p>
-      <strong>Dropping expected returns is a real cost, not a free lunch.</strong>
-      If one asset genuinely has a better risk-adjusted expected return than
-      another, risk parity has no way to express that — it will still size
-      by volatility alone. The appeal ("no fragile forecast needed") is
-      real, but it comes with giving up any legitimate return information
-      you actually had.
-    </p>
+    <strong>Forgetting what you gave up.</strong> If one asset really does have a better expected return for its risk, risk parity can't use that. It sizes by risk alone.
+  </p>
     <p>
-      <strong>The uniform-correlation reduction is an idealization.</strong>
-      Real asset correlations are never all equal, and the gap between
-      "inverse-vol weighting" and "true numerically-solved ERC" grows exactly
-      as the correlation structure becomes more uneven — assets that are
-      more correlated with the rest of the basket should, in a true ERC
-      solve, be sized down relative to what pure inverse-vol weighting would
-      give them, because they're contributing risk the basket already has
-      plenty of.
-    </p>
+    <strong>Treating the equal-correlation answer as general.</strong> An asset that moves closely with the rest adds risk the basket already has. True ERC gives it less than inverse-volatility weighting would. The more uneven the correlations, the bigger the gap.
+  </p>
     <p>
-      <strong>Volatility and correlation both drift.</strong> Risk parity
-      still depends on a covariance matrix estimated from historical data —
-      more stable than expected returns, as the Markowitz lesson establishes,
-      but not fixed. A regime shift that changes an asset's volatility or,
-      especially, its correlation to the rest of the book (bonds and equities
-      decoupling from their usual negative correlation is the most cited
-      real-world case) can leave a risk-parity book carrying materially
-      different risk than intended until the estimate catches up.
-    </p>
+    <strong>Assuming the covariance matrix holds still.</strong> It is steadier than expected returns, but it is still estimated from the past. If an asset's volatility or correlation shifts, the book carries the wrong risk until the estimate catches up. Bonds and equities losing their usual negative correlation is the best-known case.
+  </p>
     <p>
-      <strong>Leverage on the low-vol sleeve is a real tail-risk source.</strong>
-      Because low-volatility assets need outsized notional to match
-      high-volatility assets' risk contribution, hitting a competitive
-      overall return often requires leveraging that low-vol sleeve — a
-      design choice that magnifies losses if that sleeve's own risk
-      character changes (its volatility spiking, or its correlation to the
-      rest of the book flipping sign) at the same time market stress hits
-      everything else.
-    </p>
+    <strong>Ignoring the leverage.</strong> Borrowing to hold a large bond position magnifies losses if bonds turn volatile, or start falling with everything else, just when markets are under stress.
+  </p>
   </div>
 
   <div class="tl-drill" data-date="2020-03-16">
@@ -805,13 +576,27 @@
   <div class="tl-section-mark"><span>Section 05</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Risk contribution is an exact accounting split.</strong> \(RC_i = w_i(\Sigma w)_i/\sigma_p\) sums exactly to \(\sigma_p\) across all assets — not an approximation, a homogeneous-quadratic-form identity.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>ERC solves for \(RC_i = RC_j\) for every pair.</strong> Equal dollars is not equal risk — the whole point is sizing by risk contribution instead of capital.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Under uniform pairwise correlation, ERC reduces exactly to inverse-volatility weighting</strong>, \(w_i \propto 1/\sigma_i\) — derived, not asserted, above.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>The general case needs numerical solving.</strong> Real correlation matrices are never uniform, so production ERC allocators solve an iterative, nonlinear system — there is no closed-form shortcut once correlations differ pair to pair.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Dropping expected returns is a real cost.</strong> Risk parity has no mechanism for expressing a genuine view that one asset's expected return is better than another's — it sizes by risk alone, full stop.</span></div>
-    <!-- DESK:START --><div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>Not built or validated in this repo.</strong> Every strategy here is single-instrument; this lesson is the theory behind a multi-instrument allocator this repo has not built, tested, or run out-of-sample.</span></div><!-- DESK:END -->
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>ERC is exact for the \(\Sigma\) you feed it, not for the one that arrives (March 2020).</strong> Volatility jumped everywhere and stocks and Treasuries fell together for days, so risk-parity and vol-target funds were forced to de-lever into the fall.<!-- DESK:START --> On this desk, an equal-risk blend of two spread sleeves (0.300 correlation) reached Sharpe 1.15 vs 1.02 and 0.81 alone in backtest, but the 2-year leg did not hold on point-in-time data and the 10-year leg's deflated Sharpe is below the bar: not validated.<!-- DESK:END --></span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Risk contributions split the risk exactly.</strong> \(RC_i = w_i(\Sigma w)_i/\sigma_p\) adds up to \(\sigma_p\) for any weights.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>ERC makes every \(RC_i\) the same.</strong> Equal money is not equal risk.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>If all correlations are equal, ERC is exactly inverse-volatility weighting,</strong> \(w_i \propto 1/\sigma_i\).</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Otherwise a computer has to solve it.</strong> With uneven correlations there is no general shortcut formula.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Dropping expected returns has a cost.</strong> Risk parity can't act on a real view that one asset will do better.</span>
+  </div>
+    <!-- DESK:START --><div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>Not built or validated in this repo.</strong> Every strategy here trades one instrument at a time; this multi-instrument allocator has not been built, tested or run out-of-sample.</span>
+  </div><!-- DESK:END -->
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>ERC is exact for the \(\Sigma\) you feed it, not for the one that arrives.</strong> In March 2020 volatility jumped and stocks and Treasuries fell together, so the rules told funds to cut into the fall.<!-- DESK:START --> On this desk, an equal-risk blend of two spread sleeves (0.300 correlation) reached Sharpe 1.15 vs 1.02 and 0.81 alone in backtest, but the 2-year leg did not hold on point-in-time data and the 10-year leg's deflated Sharpe is below the bar: not validated.<!-- DESK:END --></span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 06</span></div>
@@ -819,46 +604,52 @@
   <details class="tl-quiz">
     <summary>Q1. Why is "equal dollar weighting" different from "equal risk contribution," and why does the difference matter?</summary>
     <div class="tl-answer">
-      Equal dollar weighting allocates the same capital to each asset regardless of how volatile that asset is; equal risk contribution allocates so each asset's <em>slice of total portfolio risk</em> is the same, which requires holding more capital in low-volatility assets and less in high-volatility ones. The difference matters because a portfolio's realized swings are driven by risk, not capital — an equal-dollar portfolio can be, in risk terms, almost entirely a bet on its single most volatile holding, which defeats the diversification the equal split was meant to provide.
-    </div>
+    Equal-dollar weighting gives every asset the same money. Equal risk contribution gives every asset the same <em>share of the portfolio's risk</em>, which means more money in calm assets and less in volatile ones. It matters because swings come from risk, not money: an equal-dollar portfolio can be mostly a bet on its most volatile holding.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. Why do the individual risk contributions \(RC_i\) sum exactly to the portfolio's total volatility \(\sigma_p\), rather than just approximately?</summary>
     <div class="tl-answer">
-      Because portfolio variance \(w^\top \Sigma w\) is a homogeneous quadratic function of the weights, and by Euler's theorem for homogeneous functions, a function's value can always be written as the sum of each variable times its own partial derivative, scaled appropriately. Applying that identity to \(\sigma_p\) rather than \(\sigma_p^2\) gives \(\sum_i w_i (\Sigma w)_i / \sigma_p = \sigma_p\) exactly, for any weight vector — this is a mathematical identity, not an empirical regularity, so it holds whether or not the portfolio is at the ERC solution.
-    </div>
+    Double every weight and the portfolio's volatility doubles too. For any function with that property, Euler's theorem says its value equals each variable times its own slope, added up. Applied to \(\sigma_p\), this gives \(\sum_i w_i (\Sigma w)_i / \sigma_p = \sigma_p\) exactly. It holds for any weights, not only the ERC ones.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. In the equal-pairwise-correlation derivation, why does substituting \(w_i = k/\sigma_i\) make \(RC_i\) come out identical across every asset?</summary>
     <div class="tl-answer">
-      Because \(w_i \sigma_i\) equals the constant \(k\) for every asset under that candidate, both of the two terms that make up \((\Sigma w)_i\) — one proportional to \(\sigma_i w_i\), the other proportional to \(\sigma_i^2 w_i = \sigma_i(\sigma_i w_i) = \sigma_i k\) — end up depending only on \(\sigma_i\) through an overall multiplicative factor. When \(RC_i = w_i(\Sigma w)_i/\sigma_p\) is expanded fully with \(w_i = k/\sigma_i\), that single remaining \(\sigma_i\) factor cancels against the \(1/\sigma_i\) in \(w_i\), leaving an expression built entirely out of the shared constants \(k\), \(\rho\), \(S\), and \(\sigma_p\) — none of which vary by asset. That's why the reduction is exact, not approximate, whenever pairwise correlation is genuinely uniform.
-    </div>
+    With \(w_i = k/\sigma_i\), weight times volatility is \(k\) for every asset. Both terms in \((\Sigma w)_i\) then depend on the asset only through one factor of \(\sigma_i\). Multiplying by \(w_i = k/\sigma_i\) cancels it. What is left contains only \(k\), \(\rho\), \(S\) and \(\sigma_p\), which are the same for every asset.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. Why does a real-world risk-parity fund often apply leverage to its bond (low-volatility) sleeve?</summary>
     <div class="tl-answer">
-      Because matching a low-volatility asset's risk contribution to a high-volatility asset's requires holding a much larger dollar notional in the low-vol asset. On an unlevered basis, a bond-heavy risk-parity portfolio built this way tends to have low overall expected return (most of the capital sits in the lowest-returning, lowest-vol sleeve); leveraging that sleeve is a deliberate choice to bring the whole portfolio's expected return back up to a competitive level, at the cost of amplifying losses if the low-vol asset's risk character changes unexpectedly.
-    </div>
+    To match the risk of volatile assets, a calm asset such as bonds needs a much larger holding. Without borrowing, most of the money then sits in the lowest-returning asset, and the overall return tends to be low. Leverage on the bonds lifts it back up. The cost is bigger losses if bonds become volatile or start falling with everything else.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. What real information does risk parity give up, compared to a mean-variance optimizer with accurate expected-return inputs?</summary>
     <div class="tl-answer">
-      It gives up any ability to size a position based on that asset having a genuinely better (or worse) expected risk-adjusted return than another. If two assets have identical volatility and correlation profiles but very different true expected returns, risk parity treats them identically, while a mean-variance optimizer with accurate inputs would correctly overweight the higher-expected-return one. Risk parity's appeal is precisely that real expected-return forecasts are usually not accurate enough to trust — but if a genuinely reliable return edge exists, risk parity has no mechanism to exploit it.
-    </div>
+    It can't size one asset up because its expected return is better for its risk. Two assets with the same volatility and correlations are treated the same, even if one will earn far more. An optimizer with accurate forecasts would favour the better one. Risk parity accepts that loss because such forecasts are usually not accurate enough to trust.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q6. Why can't the uniform-correlation closed-form solution simply be used as the production ERC allocator for a real multi-asset basket?</summary>
     <div class="tl-answer">
-      Because real correlation matrices are never uniform across every pair — some assets are much more correlated with the rest of the basket than others, and a true ERC solve needs to size those more-correlated assets down relative to what inverse-volatility weighting alone would give them, since they're contributing risk the basket already has a lot of from elsewhere. Once correlations differ pair to pair, the neat cancellation that made the closed-form derivation work no longer applies, and the equalizing weights have to be found by numerical iteration instead.
-    </div>
+    Real correlations differ from pair to pair. An asset that moves closely with the rest adds risk the basket already has, so true ERC holds less of it than inverse-volatility weighting would. The cancellation behind the simple formula no longer works, and the weights have to be found by numerical search.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Edward Qian, "Risk Parity Portfolios: Efficient Portfolios Through True Diversification," PanAgora Asset Management working paper, 2005 — widely credited as the paper that named and popularized "risk parity" as a distinct allocation approach.</li>
-    <li>Sébastien Maillard, Thierry Roncalli &amp; Jérôme Teiletche, "On the Properties of Equally-Weighted Risk Contribution Portfolios," <em>Journal of Portfolio Management</em>, 36(4), 2010 — the paper that formalizes the ERC portfolio definition and its properties used throughout this lesson, including the general numerical-solution requirement.</li>
-    <li>Edward Qian, "On the Financial Interpretation of Risk Contribution: Risk Budgets Do Add Up," <em>Journal of Investment Management</em>, 4(4), 2006 — the Euler's-theorem-based argument for why risk contributions sum exactly to portfolio volatility, referenced in Self-test Q2.</li>
+    <li>
+    Edward Qian, "Risk Parity Portfolios: Efficient Portfolios Through True Diversification," PanAgora Asset Management working paper, 2005: widely credited with naming and popularising risk parity.
+  </li>
+    <li>
+    Sébastien Maillard, Thierry Roncalli &amp; Jérôme Teiletche, "On the Properties of Equally-Weighted Risk Contribution Portfolios," <em>Journal of Portfolio Management</em>, 36(4), 2010: the formal definition of ERC and why it generally needs a numerical solution.
+  </li>
+    <li>
+    Edward Qian, "On the Financial Interpretation of Risk Contribution: Risk Budgets Do Add Up," <em>Journal of Investment Management</em>, 4(4), 2006: the Euler's-theorem argument behind Self-test Q2.
+  </li>
   </ul>
   </details>
 

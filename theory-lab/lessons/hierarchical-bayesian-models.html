@@ -17,13 +17,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Bayesian Extensions 3 of 4</div>
   <h1 class="tl-title">Hierarchical Bayesian Models &amp; Partial Pooling</h1>
-  <p class="tl-dek">Five strategies, five trade counts, five noisy Sharpe estimates — should the one with 6 lucky-looking trades really be trusted as much as the one with 400? Partial pooling is the principled answer between "trust every estimate fully" and "ignore the differences entirely."</p>
+  <p class="tl-dek">
+    Five strategies, five noisy Sharpe ratios. Should the one with a handful of lucky-looking trades be trusted as much as the one with 400? Partial pooling is the sensible answer between "trust every number fully" and "ignore the differences".
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT — explained here<!-- DESK:START -->, not a claim this repo has built or validated it<!-- DESK:END --></span>
-    <span>~17 min read</span>
+    <span>~15 min read</span>
     <span>Prereqs: Conjugate Priors &amp; Bayesian Updating in Practice</span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -38,12 +39,24 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>There are three ways to estimate several related group means at once: <strong>complete pooling</strong> (ignore group differences, one shared number), <strong>no pooling</strong> (estimate every group in total isolation), and <strong>partial pooling</strong> (the hierarchical compromise between them).</li>
-      <li>The hierarchical model states this precisely: \(y_{ij} \sim N(\theta_j, \sigma^2)\) at the observation level, with group parameters themselves drawn from a shared hyper-distribution, \(\theta_j \sim N(\mu, \tau^2)\).</li>
-      <li>The resulting shrinkage estimator is the same precision-weighted average from the Normal-Normal conjugacy lesson, applied per group: \(\hat\theta_j = B_j\,\bar{y}_j + (1-B_j)\,\mu\), where \(B_j\) grows toward 1 as that group's own sample size grows.</li>
-      <li>Worked example: five strategies with wildly different trade counts (5 to 50 trades) and raw Sharpe estimates get pulled toward a common grand mean by very different amounts — the smallest samples move the most.</li>
-      <li>This is the same idea behind the James-Stein estimator's famous, provable result: shrinking several noisy estimates toward each other, even when the underlying things being estimated have nothing to do with one another, reduces total estimation error.</li>
-      <li>How it reached trading: Vasicek's 1973 beta shrinkage and Jorion's 1986 Bayes-Stein expected returns brought pooling into finance; hierarchical models now rate many short, noisy track records at once.</li>
+      <li>
+    There are three ways to estimate several related averages at once. <strong>Complete pooling</strong> uses one shared number, <strong>no pooling</strong> treats each group alone, and <strong>partial pooling</strong> sits in between.
+  </li>
+      <li>
+    In the hierarchical model, each group has its own true value \(\theta_j\), and those true values come from one shared distribution: \(\theta_j \sim N(\mu, \tau^2)\).
+  </li>
+      <li>
+    The estimate is a weighted average, \(\hat\theta_j = B_j\,\bar{y}_j + (1-B_j)\,\mu\). The weight \(B_j\) on the group's own data grows toward 1 as its sample grows.
+  </li>
+      <li>
+    Worked example: five strategies with 5 to 50 trades are pulled toward a common average by very different amounts. The smallest samples move the most.
+  </li>
+      <li>
+    The James-Stein result shows why this works: shrinking several noisy estimates at once lowers the total error, even when the things being estimated have nothing to do with each other.
+  </li>
+      <li>
+    Finance uses it. Vasicek shrank stock betas in 1973 and Jorion shrank expected returns in 1986. Hierarchical models now rate many short, noisy track records at once.
+  </li>
     </ul>
   </div>
 
@@ -113,33 +126,10 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    The <a href="bayesian-conjugate-priors.html">Conjugate Priors &amp;
-    Bayesian Updating in Practice</a> lesson derived the Normal-Normal
-    posterior for a single parameter, combining one prior with one batch of
-    data. Real portfolios and research programs almost never involve just
-    one parameter — they involve <em>several</em> related ones at once: five
-    currency pairs' true expected returns, ten strategies' true Sharpe
-    ratios, a dozen analysts' true forecast skill. Each of these has its own
-    noisy sample estimate, and — critically — each sample is a wildly
-    different size. A strategy traded for two years has hundreds of trades
-    behind its Sharpe estimate; one launched last month might have six.
+    The <a href="bayesian-conjugate-priors.html">Conjugate Priors &amp; Bayesian Updating in Practice</a> lesson combined one prior with one batch of data. Real research usually has <em>several</em> related numbers to estimate at once, such as the true Sharpe ratios of ten strategies. The samples are often very different in size: hundreds of trades for one strategy, six for another.
   </p>
   <p>
-    The naive approach — trust every group's own raw sample average and
-    treat all of them as equally reliable — badly overstates confidence in
-    the small-sample groups. The other naive approach — pool everything into
-    one number and ignore the fact that groups differ at all — throws away
-    real, informative differences the larger samples have earned the right
-    to show. <strong>Hierarchical Bayesian models</strong> formalize the
-    principled middle ground: let each group have its own parameter, but
-    assume those parameters are themselves drawn from a shared distribution,
-    so that a noisy estimate borrows strength from the rest of the group. The
-    <a href="sharpe-family-deflated.html">Sharpe, Sortino, Calmar &amp; the
-    Deflated Sharpe Ratio</a> lesson already flagged that a single strategy's
-    reported Sharpe needs a minimum track-record length before it's
-    trustworthy in isolation; this lesson is the natural next question — what
-    do you do about several strategies' Sharpe ratios at once, especially
-    when some have barely any history at all?
+    Trusting every raw average equally gives far too much confidence to the small samples. Lumping everything into one number throws away real differences that the large samples have earned. A <strong>hierarchical Bayesian model</strong> takes the middle way: each group has its own value, but a noisy group borrows strength from the rest. The <a href="sharpe-family-deflated.html">Sharpe, Sortino, Calmar &amp; the Deflated Sharpe Ratio</a> lesson asked when one Sharpe ratio can be trusted. This one asks about several at once.
   </p>
 
   <div class="tl-box intuition">
@@ -147,31 +137,23 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>A rookie's batting average shouldn't be taken at face value</h3>
     <p>
-      A baseball player who goes 3-for-4 in their first four at-bats of the
-      season has a .750 batting average — but nobody believes they're
-      actually a .750 hitter; the number is nearly all noise from a tiny
-      sample. A player who's gone 120-for-400 over a full season, hitting
-      .300, has earned much more trust in that number reflecting something
-      real. If you had to guess both players' <em>true</em> underlying
-      ability today, the honest move isn't to take either number at face
-      value or to ignore both and guess the league average for everyone — it's
-      to pull the rookie's wild .750 most of the way back toward a sensible
-      league-average expectation (because four at-bats tell you almost
-      nothing), while barely adjusting the established player's .300 (because
-      400 at-bats is real evidence). That "pull toward the average, by an
-      amount that depends on how little data you have" is exactly what
-      partial pooling formalizes — not as a vague gut instinct, but as an
-      exact, computable weighted average.
-    </p>
+    A baseball player who goes 3-for-4 to start the season is batting .750, but nobody believes he is a .750 hitter. Another who has gone 120-for-400 is batting .300, and that number means something. To guess their <em>true</em> ability, pull the rookie most of the way back toward the league average and barely move the other. That pull, set by how little data you have, is <strong>partial pooling</strong>.
+  </p>
   </div>
 
   <div class="tl-origin">
   <div class="tl-origin-label">How it reached trading</div>
   <h3>Hundreds of instruments, a few years of data each</h3>
   <div class="tl-origin-who">Cross-sectional shrinkage · Vasicek, 1973 (betas); Jorion, 1986 (expected returns); hierarchical fund-alpha models by the 2000s</div>
-  <p>A desk covering many stocks, currency pairs or strategies faces the same problem in every one: short, noisy histories. Estimated one at a time, betas, alphas and Sharpe ratios come out too extreme — the best-looking performers are partly lucky and the worst partly unlucky.</p>
-  <p>Finance met the fix early. Oldrich Vasicek (1973) shrank each stock's estimated beta toward the cross-sectional average, a Bayesian pooling idea; adjusted betas that pull raw estimates toward 1 became a standard data-vendor output. Philippe Jorion (1986) applied Bayes-Stein shrinkage to expected returns for international portfolios, and by the 2000s hierarchical models were being used to judge mutual-fund alphas by learning across funds (Jones &amp; Shanken, 2005).</p>
-  <p>On a desk today, partial pooling is how you rate many short track records at once, estimate volatility or carry for a thinly traded pair from its peers, and stop a portfolio from loading up on whichever instrument had the luckiest sample.</p>
+  <p>
+    A desk covering many stocks, currency pairs or strategies has short, noisy histories for all of them. Estimated one at a time, the results come out too extreme: the best performers are partly lucky and the worst partly unlucky.
+  </p>
+  <p>
+    Oldrich Vasicek (1973) shrank each stock's estimated beta toward the average across stocks, and adjusted betas became a standard product of data vendors. Philippe Jorion (1986) did the same for expected returns in international portfolios. By the 2000s hierarchical models were judging mutual-fund alphas by learning across funds (Jones &amp; Shanken, 2005).
+  </p>
+  <p>
+    Today partial pooling is used to rate many short track records at once, to estimate volatility or carry for a thinly traded pair from its peers, and to stop a portfolio loading up on whichever instrument was luckiest.
+  </p>
   <div class="tl-role">
     <div class="tl-role-stages">
       <span class="tl-role-stage">Data</span><span class="tl-role-stage on">Model</span><span class="tl-role-stage on">Signal</span><span class="tl-role-stage">Test</span><span class="tl-role-stage">Size &amp; risk</span><span class="tl-role-stage">Execute</span>
@@ -207,42 +189,26 @@
     </div>
   </div>
   <p>
-    Suppose there are \(J\) groups (strategies, pairs, analysts), and group
-    \(j\) has \(n_j\) individual observations \(y_{1j},\dots,y_{n_j j}\)
-    (per-trade returns, say). Three distinct modeling choices are available
-    for estimating each group's true underlying parameter \(\theta_j\) (its
-    true mean return, or true Sharpe):
+    You have \(J\) groups, say strategies. Group \(j\) has \(n_j\) observations, such as trades, with average \(\bar{y}_j\). You want its true value \(\theta_j\). There are three choices:
   </p>
 
   <div class="tl-compare">
     <div class="tl-compare-card blue">
       <h4>Complete pooling</h4>
       <p>
-        Assume every group shares exactly the same true parameter —
-        \(\theta_1=\theta_2=\dots=\theta_J=\mu\). Pool all observations
-        from every group into one giant sample and estimate a single grand
-        mean. Group differences are treated as pure noise and discarded
-        entirely — a strategy with 400 trades and one with 6 trades
-        contribute to (and receive) the exact same estimate.
-      </p>
+    Assume every group shares the same true value, \(\theta_1=\theta_2=\dots=\theta_J=\mu\). Put all the data together and estimate one grand mean \(\mu\). A strategy with 400 trades and one with 6 get the same answer.
+  </p>
     </div>
     <div class="tl-compare-card purple">
       <h4>No pooling</h4>
       <p>
-        Assume every group's parameter is entirely unrelated to the others —
-        estimate each \(\theta_j\) using only group \(j\)'s own data, as if
-        the other groups didn't exist. A group with 6 trades gets exactly
-        as much (mis)placed confidence in its raw sample average as one with
-        400 — the small-sample noise is never corrected for.
-      </p>
+    Assume the groups have nothing to do with each other. Estimate each \(\theta_j\) from its own data only. A strategy with 6 trades is trusted as much as one with 400.
+  </p>
     </div>
   </div>
 
   <p>
-    <strong>Partial pooling</strong> — the hierarchical model — sits between
-    these two extremes by treating the group parameters themselves as random
-    draws from a shared distribution, rather than fixing them to be either
-    identical or unrelated. Stated explicitly, at two levels:
+    <strong>Partial pooling</strong> sits between the two. It treats the groups' true values as random draws from one shared distribution. There are two levels:
   </p>
   <div class="tl-math">\[ y_{ij} \sim N(\theta_j,\ \sigma^2) \qquad\qquad \theta_j \sim N(\mu,\ \tau^2) \]</div>
   <div class="tl-eq-break">
@@ -250,27 +216,8 @@
     <div class="tl-eq-chip c2"><code>θⱼ ~ N(μ,τ²)</code><span>the hierarchical layer — each group's true parameter is itself drawn from a shared distribution centered at grand mean μ, with between-group spread τ²</span></div>
   </div>
   <p>
-    This is why it's called <strong>hierarchical</strong>: there are two
-    levels of randomness stacked on top of each other — individual
-    observations vary around their group's mean, and group means themselves
-    vary around a shared grand mean. Crucially, \(\mu\) (the grand mean) and
-    \(\tau^2\) (how much true group means actually differ from each other)
-    are <em>not</em> fixed in advance — they are estimated from the full
-    collection of groups (commonly by method-of-moments or maximum
-    likelihood on the observed group means, an estimation step this lesson
-    names but doesn't derive in full — the hyperparameters used below are
-    stated as given, illustrative values). Once \(\mu\) and \(\tau^2\) are in
-    hand, group \(j\)'s posterior mean, given its own sample mean
-    \(\bar{y}_j\) (with sampling variance \(\sigma^2/n_j\)), is exactly the
-    Normal-Normal precision-weighted average from the previous lesson —
-    except the "prior" is now the shared hyper-distribution instead of a
-    hand-picked belief:
+    That is why it is called <strong>hierarchical</strong>. Single results vary around their group's true mean, with variance \(\sigma^2\). The groups' true means vary around the grand mean \(\mu\), with variance \(\tau^2\): how much the groups really differ. Both \(\mu\) and \(\tau^2\) are normally estimated from all the groups together. In this lesson they are simply given. The best estimate for each group is then the weighted average from the previous lesson, with the shared distribution acting as the prior:
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>"Hierarchical" just means there are two layers of randomness stacked on top of each other, like a company's org chart. At the bottom, each employee's daily output wobbles around their own personal average — that's the observation level. One level up, those personal averages themselves aren't totally random either; they cluster around a company-wide average, because everyone works under similar conditions. Estimating a group's true number well means using information from both layers — its own track record, and what "typical" looks like across the whole group.</p>
-  </div>
 
   <div class="tl-math">\[ \hat\theta_j = B_j\,\bar{y}_j + (1-B_j)\,\mu, \qquad B_j = \frac{\tau^2}{\tau^2 + \sigma^2/n_j} \]</div>
   <div class="tl-eq-break">
@@ -278,45 +225,15 @@
     <div class="tl-eq-chip c4"><code>σ²/nⱼ</code><span>group j's own sampling variance — shrinks as nⱼ grows, so Bⱼ rises toward 1</span></div>
   </div>
 
-  <div class="tl-formula-parts">
-    <div class="tl-fp blue">
-      <div class="tl-fp-term">nⱼ</div>
-      <div class="tl-fp-name">Group j's sample size</div>
-      <div class="tl-fp-desc">More trades/observations means group j's own data is trusted more</div>
-    </div>
-    <div class="tl-fp green">
-      <div class="tl-fp-term">τ²</div>
-      <div class="tl-fp-name">Between-group variance</div>
-      <div class="tl-fp-desc">How much groups genuinely differ, once sampling noise is accounted for</div>
-    </div>
-    <div class="tl-fp amber">
-      <div class="tl-fp-term">Bⱼ</div>
-      <div class="tl-fp-name">Shrinkage weight</div>
-      <div class="tl-fp-desc">Weight on group j's raw estimate — near 1 for large nⱼ, near 0 for small nⱼ</div>
-    </div>
-    <div class="tl-fp purple">
-      <div class="tl-fp-term">θⱼ-hat</div>
-      <div class="tl-fp-name">Partially pooled estimate</div>
-      <div class="tl-fp-desc">A blend of group j's own average and the grand mean</div>
-    </div>
-  </div>
-
   <p>
-    Notice \(B_j\) recovers both extremes as limiting cases, which is the
-    unifying insight of this whole lesson: as \(\tau^2 \to 0\) (assuming
-    groups don't really differ at all), \(B_j\to 0\) for every group and
-    \(\hat\theta_j\to\mu\) for all \(j\) — <strong>complete pooling</strong>.
-    As \(\tau^2\to\infty\) (assuming groups could differ arbitrarily, so the
-    shared structure carries no information), \(B_j\to 1\) and
-    \(\hat\theta_j\to\bar{y}_j\) — <strong>no pooling</strong>. Partial
-    pooling is what happens for any finite, positive \(\tau^2\) estimated
-    honestly from the data — the two "pure" strategies are just its
-    endpoints, not separate, unrelated ideas.
+    The two extremes are special cases of this formula. If the groups do not differ at all (\(\tau^2 \to 0\)), then \(B_j\to 0\) and every group gets \(\mu\): complete pooling. If they could differ by any amount (\(\tau^2\to\infty\)), then \(B_j\to 1\) and every group keeps its own \(\bar{y}_j\): no pooling. Any \(\tau^2\) in between gives partial pooling.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>\(B_j\) is a trust dial between 0 and 1, one per group. Turn it all the way to 0 and you're saying "ignore this group's own data completely, just use the overall average" (complete pooling). Turn it all the way to 1 and you're saying "trust this group's own number completely, the overall average tells me nothing extra" (no pooling). The formula sets that dial automatically based on how much real data the group actually has — a small sample gets a dial stuck near 0, a big sample gets a dial that swings toward 1.</p>
+    <p>
+    \(B_j\) is a trust dial between 0 and 1, one per group. At 0 you ignore the group's own number and use the overall average. At 1 you trust the group's own number completely. The formula sets the dial from how much data the group has: the smaller the sample, the closer to 0.
+  </p>
   </div>
 
   <div class="tl-solid green">
@@ -330,11 +247,6 @@
     related in reality — it's a mathematical fact about how squared-error
     loss behaves in three-or-more dimensions at once, popularized by Efron
     &amp; Morris's "Stein's Paradox" using baseball batting averages.
-  </div>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>The strange part of James-Stein is this: even if you're simultaneously guessing three totally unrelated things — say a friend's height, a stranger's favorite number, and the temperature in a city you've never visited — you can still get a better <em>combined</em> score, on average, by nudging all three of your noisy guesses slightly toward each other's overall average, instead of trusting each individual guess fully on its own. It sounds like it shouldn't work because the three things have nothing to do with each other, but it's a proven mathematical fact once you're scored on total error across three or more estimates at once, not each one separately.</p>
   </div>
 
   <div class="tl-symbols">
@@ -352,7 +264,9 @@
   </div>
 
   <div class="tl-chart interactive">
-    <div class="tl-chart-label">Shrinkage of one noisy strategy's Sharpe estimate as its trade count grows</div>
+    <div class="tl-chart-label">
+    One noisy strategy's Sharpe estimate as its trade count grows
+  </div>
     <svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bar chart with three bars: a fixed no-pooling raw Sharpe estimate, a dynamic partially-pooled estimate that changes with sample size, and a fixed complete-pooling grand mean">
       <line x1="60" y1="20" x2="580" y2="20" style="stroke:var(--border);stroke-dasharray:2,2" />
       <line x1="60" y1="97" x2="580" y2="97" style="stroke:var(--border);stroke-dasharray:2,2" />
@@ -382,16 +296,8 @@
       </div>
     </div>
     <div class="tl-chart-caption">
-      A strategy with a raw Sharpe estimate of 2.00 (purple, fixed — a
-      noisy, attention-grabbing number), against a grand mean of μ=0.70
-      across the wider strategy pool (green, fixed), assuming
-      \(\tau^2=0.25\) and \(\sigma^2=1\) per the worked example below. At
-      only 2 trades, the blue "partial pooling" bar sits far below the raw
-      2.00 — almost all the way toward the grand mean, because there's
-      barely any real evidence behind the 2.00 yet. Drag the trade-count
-      slider up and watch the blue bar climb back toward the raw estimate as
-      real evidence accumulates.
-    </div>
+    The raw Sharpe estimate is 2.00 (purple, fixed) and the grand mean is μ=0.70 (green, fixed), with \(\tau^2=0.25\) and \(\sigma^2=1\) as in the worked example below. At only 2 trades, the blue "partial pooling" bar has been pulled about two-thirds of the way to the grand mean, because there is little evidence behind the 2.00. Drag the slider up and watch it climb back toward the raw number.
+  </div>
   </div>
 
   <div class="tl-box example">
@@ -399,15 +305,8 @@
     <div class="tl-box-label">Worked example</div>
     <h3>Five strategies, five trade counts, one shared shrinkage rule</h3>
     <p>
-      Assume (for illustration) an estimated grand mean \(\mu=0.70\) and
-      between-group variance \(\tau^2=0.25\) across a pool of strategies,
-      with each group's own sampling variance approximated simply as
-      \(\sigma^2/n_j\) using \(\sigma^2=1\) (a simplifying stand-in for the
-      true, more involved standard error of a Sharpe ratio estimate — stated
-      plainly as a simplification, not the exact formula). Five strategies,
-      each with a raw ("no pooling") Sharpe estimate \(\bar{y}_j\) and a
-      trade count \(n_j\):
-    </p>
+    Suppose the grand mean is \(\mu=0.70\) and the between-group variance is \(\tau^2=0.25\). Take each strategy's sampling variance as \(\sigma^2/n_j\) with \(\sigma^2=1\). That is a simple stand-in; the real error of a Sharpe ratio is more complicated. Here are five strategies, each with its trade count \(n\) and raw ("no pooling") Sharpe \(\bar{y}\):
+  </p>
     <ul>
       <li><strong>Strategy A</strong> — \(n=5\) trades, raw Sharpe \(\bar{y}=2.10\). \(B_A=\frac{0.25}{0.25+1/5}=\frac{0.25}{0.45}=0.556\). Shrunk: \(0.556(2.10)+0.444(0.70)=1.167+0.311=\mathbf{1.478}\).</li>
       <li><strong>Strategy B</strong> — \(n=50\) trades, raw Sharpe \(\bar{y}=0.85\). \(B_B=\frac{0.25}{0.25+1/50}=\frac{0.25}{0.27}=0.926\). Shrunk: \(0.926(0.85)+0.074(0.70)=0.787+0.052=\mathbf{0.839}\).</li>
@@ -416,20 +315,8 @@
       <li><strong>Strategy E</strong> — \(n=6\) trades, raw Sharpe \(\bar{y}=1.90\). \(B_E=\frac{0.25}{0.25+1/6}=\frac{0.25}{0.4167}=0.600\). Shrunk: \(0.600(1.90)+0.400(0.70)=1.140+0.280=\mathbf{1.420}\).</li>
     </ul>
     <p>
-      The pattern is exactly what the shrinkage weight formula predicts: the
-      two small-sample strategies with the flashiest raw numbers — A (2.10 →
-      1.478) and E (1.90 → 1.420) — get pulled down hardest, because their
-      \(n_j\) is small and \(B_j\) is furthest from 1. Strategy C's ugly-looking
-      \(-0.60\) gets pulled <em>up</em> toward positive territory (to
-      \(-0.167\)), for the same reason — a small, unlucky-looking sample is
-      untrustworthy in either direction. Meanwhile B and D, with real trade
-      histories (50 and 40), barely move at all (0.85→0.839, 0.75→0.745) —
-      their raw estimates had already earned most of the trust the grand mean
-      would otherwise contribute. No pooling would have taken A's 2.10 and
-      E's 1.90 completely at face value; complete pooling would have thrown
-      away B and D's hard-earned, largely-correct differences from the pack
-      entirely. Partial pooling did neither.
-    </p>
+    Small samples with flashy numbers, A (2.10 → 1.478) and E (1.90 → 1.420), are pulled down a lot. C's \(-0.60\) is pulled <em>up</em> to \(-0.167\), for the same reason: a small unlucky sample is as unreliable as a small lucky one. B and D, with 50 and 40 trades, barely move (0.85 → 0.839 and 0.75 → 0.745), because they have earned their numbers.
+  </p>
   </div>
 
   <div class="tl-box example">
@@ -437,10 +324,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>Recompute the shrinkage estimate, live</h3>
     <p>
-      Starts on Strategy A's exact numbers from the worked example above.
-      Change any field and the shrinkage weight \(B_j\) and the partially
-      pooled estimate \(\hat\theta_j\) recalculate instantly.
-    </p>
+    Starts on Strategy A. Change any field and the weight \(B_j\) and the pooled estimate \(\hat\theta_j\) update.
+  </p>
     <div class="tl-predict" data-answer="1.996" data-tol="0.06" data-unit="">
       <div class="tl-predict-q"><strong>Predict first.</strong> Strategy A's raw Sharpe of 2.10 came from 5 trades and shrank to 1.478. Suppose the same 2.10 had come from 50 trades instead. What would the partially pooled estimate be? Lock in a guess, then type 50 into the trade-count field below to check it.</div>
       <div class="tl-predict-reveal"><p><strong>About 1.996.</strong> With 50 trades, \(B = 0.25/(0.25 + 1/50) = 0.926\), so \(\hat\theta = 0.926(2.10) + 0.074(0.70) = 1.996\). Same raw number, ten times the evidence, and almost no shrinkage. The data has earned the trust. Now try 2 trades and watch the estimate fall to about 1.17.</p></div>
@@ -499,24 +384,8 @@
     <div class="tl-box-label">Real-world scenario</div>
     <h3>Sizing a multi-strategy book without over-trusting the newest strategy</h3>
     <p>
-      A systematic allocator runs five sub-strategies side by side and wants
-      to size positions roughly in proportion to each one's expected Sharpe
-      ratio — more capital to the strategies that look better risk-adjusted.
-      Using raw, no-pooling Sharpe estimates directly (as in the worked
-      example above) would send an outsized allocation to Strategy A purely
-      because its first 5 trades happened to look spectacular — precisely
-      the kind of small-sample noise the
-      <a href="sharpe-family-deflated.html">Deflated Sharpe Ratio</a> lesson
-      already warns inflates a reported Sharpe when many variations get
-      tried. Using the partially pooled estimates instead means Strategy A
-      only receives an allocation appropriate to its <em>real</em>, much more
-      modest 1.478 shrunk estimate until more trades accumulate and its own
-      data can (if it holds up) earn back the higher allocation on its own
-      merit. This describes the logic of the approach, not a claim that this
-      specific allocation rule has been built, backtested, or is running<!-- DESK:START -->
-      anywhere in this repo<!-- DESK:END --> — it would still need to prove itself out of
-      sample before being trusted with real capital.
-    </p>
+    An allocator runs five strategies and gives more capital to those with a higher expected Sharpe. On raw numbers, Strategy A gets a huge share because its first 5 trades looked spectacular. That is the kind of small-sample luck the <a href="sharpe-family-deflated.html">Deflated Sharpe Ratio</a> lesson warns about. On pooled numbers, A is sized on 1.478 until more trades arrive, and can earn a bigger share if its results hold up. This is the logic of the approach, not a claim that such a rule has been built, backtested, or is running<!-- DESK:START --> anywhere in this repo<!-- DESK:END -->. It would still have to prove itself out of sample.
+  </p>
   </div>
 
   <!-- WB:hierarchical_bayesian_models:START -->
@@ -528,40 +397,34 @@
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-    Hierarchical models and empirical-Bayes shrinkage are a standard tool
-    anywhere many related, unequally-sized samples need to be compared fairly:
+    Partial pooling is a standard tool wherever many related samples of different sizes must be compared fairly:
   </p>
 
   <div class="tl-icard-grid">
     <div class="tl-icard">
       <div class="tl-icon-badge blue">⚾</div>
       <h4>Sports analytics</h4>
-      <p>The original James-Stein/empirical-Bayes showcase: shrinking early-season batting averages toward the league mean predicts end-of-season performance far better than trusting small-sample averages at face value.</p>
+      <p>
+    The original showcase: shrinking early-season batting averages toward the league mean predicts the rest of the season far better than taking them at face value.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">🗺️</div>
       <h4>Small-area estimation</h4>
-      <p>Public-health and survey statisticians routinely need a rate (disease incidence, unemployment) for every small region, even when some regions were barely sampled — partial pooling across regions is the standard fix.</p>
+      <p>
+    Health and survey statisticians need a rate, such as unemployment, for every small region, even where few people were sampled. Pooling across regions is the standard fix.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">🧪</div>
       <h4>Many-variant A/B testing</h4>
-      <p>Testing dozens of website variants or ad creatives at once means most variants only get modest traffic — hierarchical shrinkage keeps a lucky-looking, low-traffic variant from being declared a winner prematurely.</p>
+      <p>
+    Test dozens of website variants and most get little traffic. Shrinkage stops a lucky low-traffic variant being declared the winner too early.
+  </p>
     </div>
   </div>
   <p>
-    The common theme: whenever there are <strong>many groups, unequal sample
-    sizes, and a real (if unproven) reason to believe the groups are at least
-    somewhat related</strong>, partial pooling produces estimates with lower
-    total error than either extreme. It costs something too — a hierarchical
-    model needs \(\mu\) and \(\tau^2\) themselves estimated (adding its own
-    layer of uncertainty, and typically requiring the simulation-based tools
-    from <a href="mcmc-metropolis-gibbs.html">MCMC: Metropolis-Hastings &amp;
-    Gibbs Sampling</a> once the model is more complex than the simple Normal
-    case shown here), and it assumes the groups share enough real structure
-    for the "shared hyper-distribution" framing to be meaningful at all — a
-    handful of strategies built on genuinely unrelated market mechanisms
-    might not belong in the same hierarchy in the first place.
+    It helps when there are <strong>many groups, unequal sample sizes, and a real reason to think the groups are related</strong>. It has costs. You must also estimate \(\mu\) and \(\tau^2\), and bigger models usually need simulation, as in <a href="mcmc-metropolis-gibbs.html">MCMC: Metropolis-Hastings &amp; Gibbs Sampling</a>.
   </p>
 
   <div class="tl-box pitfall">
@@ -569,39 +432,17 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where partial pooling quietly goes wrong</h3>
     <p>
-      <strong>Pooling groups that shouldn't be pooled.</strong> The entire
-      benefit of partial pooling depends on the groups genuinely being drawn
-      from a common shared distribution. Shrinking a carry-trade strategy's
-      Sharpe estimate toward a grand mean computed from four unrelated
-      momentum strategies assumes a shared structure that may not exist —
-      the wrong grouping can make estimates worse, not better, than no
-      pooling at all.
-    </p>
+    <strong>Pooling groups that don't belong together.</strong> Shrink a carry strategy toward the average of four unrelated momentum strategies and you can make the estimate worse, not better, than no pooling at all.
+  </p>
     <p>
-      <strong>Treating the empirical-Bayes hyperparameters as free of
-      uncertainty.</strong> \(\mu\) and \(\tau^2\) are themselves estimated
-      from a finite number of groups (often frustratingly few — five or ten
-      strategies is a small sample for estimating a between-group variance).
-      Point-estimating them and plugging them in, as this lesson's worked
-      example does for clarity, understates the true uncertainty compared to
-      a fully Bayesian treatment that puts its own prior on \(\mu\) and
-      \(\tau^2\) and integrates over them.
-    </p>
+    <strong>Forgetting that \(\mu\) and \(\tau^2\) are estimates too.</strong> Five or ten strategies is a small sample for judging how much strategies differ. Plugging in single values, as this lesson does to keep things clear, makes you look more certain than you are. A fully Bayesian model puts a prior on them as well.
+  </p>
     <p>
-      <strong>Confusing shrinkage with validation.</strong> A partially
-      pooled Sharpe estimate is a more honest <em>point estimate</em> given
-      the data collected so far — it is not evidence the strategy will
-      perform this way going forward. The same in-sample/out-of-sample
-      discipline this curriculum applies everywhere else still applies to
-      whatever number comes out of a hierarchical model.
-    </p>
+    <strong>Confusing shrinkage with proof.</strong> A pooled Sharpe is a more honest <em>estimate</em> from the data so far. It is not evidence that the strategy will keep working. It still needs an out-of-sample test.
+  </p>
     <p>
-      <strong>Forgetting that τ²=0 and τ²=∞ are themselves modeling
-      choices, not neutral defaults.</strong> Complete pooling and no pooling
-      both quietly assume something extreme about the world (identical
-      groups, or totally unrelated groups); the estimated, finite \(\tau^2\)
-      in a real hierarchical fit is doing real modeling work, not avoiding it.
-    </p>
+    <strong>Thinking the two extremes are neutral.</strong> Complete pooling assumes the groups are identical. No pooling assumes they are totally unrelated. Both are strong claims.
+  </p>
   </div>
 
   <div class="tl-drill">
@@ -620,13 +461,27 @@
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Complete pooling, no pooling, and partial pooling are one spectrum,</strong> not three unrelated ideas — they're the τ²→0, τ²→∞, and finite-τ² cases of the same hierarchical model.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The shrinkage formula is the Normal-Normal precision-weighted average again,</strong> just applied per group with the shared hyper-distribution standing in for a hand-picked prior.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Small samples get shrunk hardest, in either direction.</strong> A flashy small-n estimate and an ugly-looking small-n estimate both get pulled toward the group mean by roughly the same mechanism.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Pooling assumes the groups actually share structure.</strong> Shrinking unrelated strategies toward each other's mean can make estimates worse, not better — the grouping choice is itself a modeling assumption.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Point-estimating μ and τ² understates uncertainty.</strong> A fully Bayesian treatment puts its own prior on the hyperparameters rather than plugging in a single estimated value, as this lesson's worked example simplifies to for clarity.</span></div>
-    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>A shrunk estimate is a better point estimate, not a validated forecast.</strong> It still needs the same true OOS proof this curriculum demands everywhere else before it justifies real capital allocation.</span></div>
-    <div class="tl-takeaway blue"><span class="tl-takeaway-icon">ℹ</span><span><strong>How it reached trading: pooling short histories.</strong> Vasicek (1973) shrank betas toward the cross-section and Jorion (1986) shrank expected returns; hierarchical models extend the same idea to many instruments or managers with little data each.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Complete, partial and no pooling are one scale.</strong> They are the same model with \(\tau^2\) at zero, in between, or without limit.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>The estimate is a weighted average.</strong> Each group's own number is blended with the grand mean, weighted by how much data it has.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Small samples shrink the most, in either direction.</strong> Flashy numbers come down and ugly ones come up.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Only pool groups that belong together.</strong> Shrinking unrelated strategies toward each other can make estimates worse.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>μ and τ² are uncertain too.</strong> Plugging in single values, as here, understates the doubt.</span>
+  </div>
+    <div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>A shrunk estimate is a better estimate, not a validated forecast.</strong> It still needs out-of-sample proof before it earns real capital.</span>
+  </div>
+    <div class="tl-takeaway blue">
+    <span class="tl-takeaway-icon">ℹ</span><span><strong>Finance has pooled short histories for decades.</strong> Vasicek (1973) shrank betas and Jorion (1986) shrank expected returns.</span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 05</span></div>
@@ -634,73 +489,49 @@
   <details class="tl-quiz">
     <summary>Q1. What distinguishes complete pooling, no pooling, and partial pooling?</summary>
     <div class="tl-answer">
-      Complete pooling assumes every group shares exactly one true parameter
-      and estimates a single number from all the data combined, discarding
-      group differences entirely. No pooling assumes every group's parameter
-      is unrelated to the others and estimates each one using only that
-      group's own data, ignoring any shared structure. Partial pooling
-      (the hierarchical model) treats group parameters as random draws from
-      a shared distribution, producing a shrinkage estimate that blends each
-      group's own data with the overall pattern across groups — with
-      complete pooling and no pooling as its two limiting cases.
-    </div>
+    Complete pooling assumes one shared true value and estimates one number from all the data. No pooling assumes the groups are unrelated and uses only each group's own data. Partial pooling treats the true values as draws from a shared distribution, so each estimate blends the group's own data with the overall pattern. The first two are its extreme cases.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. In the hierarchical model y_ij ~ N(θⱼ,σ²), θⱼ ~ N(μ,τ²), what does each level of randomness represent?</summary>
     <div class="tl-answer">
-      The first level, y_ij ~ N(θⱼ,σ²), says individual observations within
-      group j scatter around that group's own true mean θⱼ with variance σ².
-      The second level, θⱼ ~ N(μ,τ²), says the group means themselves aren't
-      fixed, unrelated numbers — they're drawn from a shared distribution
-      centered at grand mean μ with between-group variance τ², which is what
-      lets information flow between groups during estimation.
-    </div>
+    In the first level, single observations scatter around their own group's true mean θⱼ with variance σ². In the second, the group means scatter around the grand mean μ with variance τ². That second level is what lets one group's data inform the estimate for another.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. Why does a group with a small sample size get shrunk more heavily toward the grand mean than a group with a large sample size?</summary>
     <div class="tl-answer">
-      Because the shrinkage weight Bⱼ = τ²/(τ²+σ²/nⱼ) depends on nⱼ through
-      the group's own sampling variance σ²/nⱼ. A small nⱼ makes σ²/nⱼ large,
-      so it dominates the denominator and pushes Bⱼ toward 0 — meaning most
-      of the weight in the blended estimate falls on the grand mean μ rather
-      than the noisy raw estimate ȳⱼ. A large nⱼ makes σ²/nⱼ small, pushing
-      Bⱼ toward 1 and putting most of the weight on that group's own,
-      better-supported raw average.
-    </div>
+    The weight on its own data is Bⱼ = τ²/(τ²+σ²/nⱼ). When nⱼ is small, its sampling variance σ²/nⱼ is large, so Bⱼ is small and most of the weight goes to the grand mean μ. When nⱼ is large, Bⱼ is close to 1 and the group keeps most of its own average.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. What is the "surprising" part of the James-Stein result?</summary>
     <div class="tl-answer">
-      That shrinking several group estimates toward a common target reduces
-      total expected squared error even when the groups' true underlying
-      parameters have nothing to do with each other in reality — it isn't
-      a claim that the groups are secretly related, but a mathematical fact
-      about how squared-error loss behaves once three or more parameters are
-      being estimated simultaneously. This defied statisticians' initial
-      intuition that each parameter should simply be estimated on its own
-      terms, independent of the others.
-    </div>
+    Shrinking toward a common target lowers the total expected squared error even when the true values have nothing to do with each other. It does not claim they are secretly related. It is a mathematical fact about estimating three or more things at once and scoring the total.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. Why isn't a partially pooled Sharpe estimate the same thing as evidence that a strategy will keep performing that way?</summary>
     <div class="tl-answer">
-      Because shrinkage only improves the honesty of a point estimate given
-      the data already collected — it corrects for small-sample noise in
-      what's been observed, it does not add any information about whether
-      the future will resemble the past. A strategy's true edge, shrunk or
-      not, still has to be demonstrated on genuinely new, out-of-sample data
-      before it earns trust, exactly as the house discipline in this
-      curriculum requires for every other kind of result.
-    </div>
+    Shrinkage corrects for small-sample noise in the data you already have. It adds nothing about whether the future will look like the past. The edge still has to show up on new, out-of-sample data.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Andrew Gelman &amp; Jennifer Hill, <em>Data Analysis Using Regression and Multilevel/Hierarchical Models</em>, Cambridge University Press, 2006 — the standard applied treatment of hierarchical/multilevel models and partial pooling, with worked examples across social-science and applied settings.</li>
-    <li>Andrew Gelman, John B. Carlin, Hal S. Stern, David B. Dunson, Aki Vehtari, Donald B. Rubin, <em>Bayesian Data Analysis</em>, 3rd ed., CRC Press, 2013 — Chapter 5 covers hierarchical models formally, including empirical-Bayes point estimation of hyperparameters versus full Bayesian treatment.</li>
-    <li>Willard James &amp; Charles Stein, <em>"Estimation with Quadratic Loss"</em>, Proceedings of the Fourth Berkeley Symposium on Mathematical Statistics and Probability, 1961 — the original James-Stein estimator result.</li>
-    <li>Bradley Efron &amp; Carl Morris, <em>"Stein's Paradox in Statistics"</em>, Scientific American, 1977 — the accessible, widely cited popularization using baseball batting averages, and Efron &amp; Morris, <em>"Data Analysis Using Stein's Estimator and its Generalizations"</em>, Journal of the American Statistical Association, 1975, for the original analysis.</li>
+    <li>
+    Andrew Gelman &amp; Jennifer Hill, <em>Data Analysis Using Regression and Multilevel/Hierarchical Models</em>, Cambridge University Press, 2006: the standard applied guide to partial pooling.
+  </li>
+    <li>
+    Andrew Gelman, John B. Carlin, Hal S. Stern, David B. Dunson, Aki Vehtari, Donald B. Rubin, <em>Bayesian Data Analysis</em>, 3rd ed., CRC Press, 2013: Chapter 5 covers hierarchical models formally.
+  </li>
+    <li>
+    Willard James &amp; Charles Stein, <em>"Estimation with Quadratic Loss"</em>, Proceedings of the Fourth Berkeley Symposium on Mathematical Statistics and Probability, 1961: the original James-Stein result.
+  </li>
+    <li>
+    Bradley Efron &amp; Carl Morris, <em>"Stein's Paradox in Statistics"</em>, Scientific American, 1977: the readable version, with baseball averages. The full analysis is Efron &amp; Morris, <em>"Data Analysis Using Stein's Estimator and its Generalizations"</em>, Journal of the American Statistical Association, 1975.
+  </li>
   </ul>
   </details>
 

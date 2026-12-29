@@ -17,13 +17,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">The Greeks · Lesson 1 of 2</div>
   <h1 class="tl-title">Gamma Exposure &amp; Dealer Hedging Flows</h1>
-  <p class="tl-dek">Gamma is a second derivative of an option-pricing formula — but aggregated across an entire open-interest book, it becomes a real, mechanical forecast of how much buying or selling pressure dealer hedging will inject into a market, and where that pressure runs out.</p>
+  <p class="tl-dek">
+    How option dealers' hedging can push a market further or hold it back, how to put a dollar figure on it, and why that figure rests on a guess about who owns the options.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT — explained here<!-- DESK:START -->; desk verdicts quoted where tested<!-- DESK:END --></span>
-    <span>~33 min read</span>
+    <span>~22 min read</span>
     <span>Prereqs: Black-Scholes-Merton Option Pricing</span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -38,13 +39,25 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>Dealer gamma exposure (GEX) at a strike is \(\Gamma \times \text{OI} \times 100 \times S^2 \times 0.01\) — gamma converted from "delta change per $1 move" into "dollar delta change per 1% move," scaled up by the contract multiplier and the open interest sitting at that strike.</li>
-      <li>A call and a put at the same strike and expiry have <em>identical</em> gamma (a direct consequence of put-call parity) — so it's the <strong>dealer's own long/short sign</strong>, not whether the option is a call or a put, that decides whether hedging flow amplifies or dampens a price move.</li>
-      <li>The standard convention in options-flow analytics — customers net <em>buy</em> puts (protection) and net <em>sell</em> calls (covered-call overwriting), so dealers are short the put OI and long the call OI — makes dealer GEX negative at put-heavy strikes and positive at call-heavy ones (a cruder simplification treats dealers as short everything); that sign is an assumption baked into the convention, not something directly observable from open interest alone.</li>
-      <li>Short dealer gamma means hedging flow has the <strong>same</strong> sign as the price move (buy as it rises, sell as it falls) — destabilizing. Long dealer gamma means hedging flow has the <strong>opposite</strong> sign — stabilizing, mean-reverting.</li>
-      <li>The worked example shows ATM gamma roughly doubling from 30 to 7 days to expiry, then more than doubling again into the final day — the numeric substance behind "gamma effects intensify near expiry."</li>
-      <li>A call "wall" holds when dealers are long gamma there (the standard convention: customers overwrote the calls), because their hedging sells into the rally hardest right around the strike. Where customers <em>bought</em> the calls and dealers are short them, the same strike's hedging buys hardest around the strike instead — fuel for a squeeze.</li>
-      <li><strong>Real-world episode:</strong> on 5 February 2018 inverse-VIX products, short gamma by their own daily rebalancing rule, had to buy VIX futures into a VIX jump of about 115%. XIV lost more than 90% and was terminated.<!-- DESK:START --> Tested here (<code>gex-range-es</code>, NQ and ES): short-gamma days run wider than a same-vol random walk and long-gamma days quieter, with about half the gap explained by recent falls. Range only, no direction, nothing on FX. The numbers are in the desk box below.<!-- DESK:END --></li>
+      <li>
+    Dealer gamma exposure (GEX) at a strike is \(\Gamma \times \text{OI} \times 100 \times S^2 \times 0.01\): the dollars of hedging a 1% price move forces, given the open interest (OI) there.
+  </li>
+      <li>
+    A call and a put at the same strike and expiry have <em>identical</em> gamma. What matters is whether the <strong>dealer is long or short</strong> the option.
+  </li>
+      <li>
+    The standard convention says customers buy puts for protection and sell calls for income. Dealers are then short the puts and long the calls, so GEX is negative at put-heavy strikes and positive at call-heavy ones. That is an assumption, not something open interest shows.
+  </li>
+      <li>
+    Short dealer gamma: hedging goes <strong>with</strong> the move (buy as it rises, sell as it falls) and amplifies it. Long dealer gamma: hedging goes <strong>against</strong> the move and dampens it.
+  </li>
+      <li>
+    In the worked example, at-the-money (ATM) gamma roughly doubles from 30 to 7 days to expiry, then more than doubles again by the final day.
+  </li>
+      <li>
+    <strong>Real-world episode:</strong> on 5 February 2018 inverse-VIX products had to buy VIX futures into a VIX jump of about 115%. XIV lost more than 90% and was terminated.<!-- DESK:START --> Tested here (<code>gex-range-es</code>, NQ and ES): short-gamma days run wider than a same-vol random walk and long-gamma days quieter, with about half the gap explained by recent falls. Range only, no direction, nothing on FX. The numbers are in the desk box below.<!-- DESK:END -->
+  </li>
+      
     </ul>
   </div>
 
@@ -103,31 +116,10 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    The <a href="black-scholes.html">Black-Scholes-Merton</a> lesson derives
-    delta (\(\Delta = \partial C/\partial S\)) and gamma
-    (\(\Gamma = \partial^2 C/\partial S^2\)) as partial derivatives of the
-    option-pricing formula, and shows why gamma for an at-the-money option
-    rises as time to expiry shrinks. That lesson stops at the level of a
-    single option. This lesson picks up exactly where it left off and asks a
-    different question: what happens when you sum gamma across an <em>entire
-    open-interest book</em> — every outstanding contract at every strike —
-    held by the dealers who wrote those options to the public?
+    The <a href="black-scholes.html">Black-Scholes-Merton</a> lesson introduces two numbers for a single option. <strong>Delta</strong> (\(\Delta\)) is how much its value moves when the price moves $1. <strong>Gamma</strong> (\(\Gamma\)) is how much delta itself changes for that $1. This lesson adds up gamma across <em>every</em> outstanding contract.
   </p>
   <p>
-    The answer is a real, mechanical source of market structure. A dealer who
-    sold options doesn't just hold a static hedge; the hedge has to be
-    rebalanced continuously as price moves, and gamma is precisely the rate
-    at which that rebalancing has to happen. Add up gamma times open interest
-    across a strike ladder and you get a genuine, formula-derived estimate of
-    how much forced, price-insensitive buying or selling a given move in the
-    underlying will trigger from the dealer community — not a chart pattern,
-    not folklore, a direct consequence of the calculus in the previous
-    lesson. This is the mechanism behind the "walls," "magnets," and
-    "squeezes" that show up on any sufficiently liquid options-underlying
-    chart, and this lesson formalizes it: the dealer gamma exposure (GEX)
-    formula, the rate at which hedging flow changes, the sign logic that
-    decides whether that flow calms a market or accelerates it, and the
-    "gamma-flip" level some practitioners watch as a structural pivot.
+    Why bother? Dealers who trade options with the public hedge with the underlying, and they must adjust that hedge as price moves. Gamma is how fast they must adjust. Add it up and you get an estimate of how much buying or selling a price move will force. This is the mechanism behind the "walls", "magnets" and "squeezes" you see on options charts.
   </p>
 
   <div class="tl-box intuition">
@@ -135,32 +127,14 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>Whether a wall pushes back depends on who owns the options</h3>
     <p>
-      A "wall" is a strike with an outsized concentration of open interest.
-      Whether dealer hedging there leans <em>against</em> a move or
-      <em>feeds</em> it depends on one thing open interest can't show you:
-      which side of those contracts the dealers are on.
-    </p>
+    A "wall" is a strike with unusually large open interest. Whether hedging there leans <em>against</em> a move or <em>feeds</em> it depends on which side the dealers are on, and open interest cannot tell you that.
+  </p>
     <p>
-      Picture a large concentration of call open interest sitting above the
-      current price. The standard convention in options-flow analytics is
-      that customers mostly <em>sold</em> those calls (covered-call
-      overwriting) and dealers bought them, so dealers are long gamma there.
-      As price grinds up toward the strike, the calls' delta rises, the
-      dealers' position gets longer, and to stay hedged they sell the
-      underlying — selling that is heaviest right around the strike, where
-      gamma peaks. The hedging leans against the rally, and price tends to
-      stall or pin near the strike: the classic call wall.
-    </p>
+    Picture a large pile of calls above the current price. The standard convention says customers <em>sold</em> them and dealers bought them, so dealers are long gamma. As price rises towards the strike, the calls' delta rises, so dealers sell the underlying to stay hedged. That selling is heaviest around the strike, where gamma peaks, and price tends to stall there: the classic call wall.
+  </p>
     <p style="margin-bottom:0">
-      Now flip who owns the calls. If customers <em>bought</em> them in a
-      speculative wave, dealers are short gamma, and the same rise forces
-      them to <em>buy</em> the underlying, again hardest around the strike
-      (where delta is only about 0.5 and still climbing). That buying feeds
-      the rally and fades only once the calls are deep in the money, with
-      delta saturated near 1.0. The same strike that walls off a move under
-      one ownership pattern fuels a squeeze under the other — and the raw
-      open-interest number looks identical in both cases.
-    </p>
+    Now suppose customers <em>bought</em> those calls. Dealers are short gamma, and the same rise forces them to <em>buy</em>, again hardest around the strike. That feeds the rally. It fades only once the calls are deep in the money and delta is near 1.0. The open-interest number looks the same in both cases.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 02</span></div>
@@ -189,129 +163,40 @@
       <p>Finally the sign: \(s_k = +1\) where dealers are assumed long the open interest (hedging dampens), \(-1\) where they are assumed short (hedging amplifies). Summed over the toy book, about \(-\$0.92\text{M}\).</p>
     </div>
   </div>
-  <p>
-    Three pieces build on top of the Black-Scholes Greeks: a formula for a
-    single strike's dealer gamma exposure, a rule for the sign of that
-    exposure, and the rate at which it forces hedging flow as price moves.
-    Take them in order.
-  </p>
 
   <h3>Dealer gamma exposure (GEX) — the standard formula</h3>
   <p>
-    For a single strike \(k\), with the underlying currently at \(S\), the
-    (unsigned) dollar gamma exposure carried by the open interest at that
-    strike is:
+    The build-up above ends with the full formula. Here is the version without the sign, for one strike \(k\) with the underlying at \(S\):
   </p>
   <div class="tl-math">
     \[ \text{GEX}_k = \Gamma_k \times \text{OI}_k \times 100 \times S^2 \times 0.01 \]
   </div>
 
-  <div class="tl-formula-parts">
-    <div class="tl-fp blue">
-      <div class="tl-fp-term">Γₖ</div>
-      <div class="tl-fp-name">Per-contract gamma</div>
-      <div class="tl-fp-desc">Delta-change per $1 move, from the Black-Scholes formula — always positive for a long option</div>
-    </div>
-    <div class="tl-fp green">
-      <div class="tl-fp-term">OIₖ</div>
-      <div class="tl-fp-name">Open interest at the strike</div>
-      <div class="tl-fp-desc">How many contracts are outstanding — the size of the exposure being hedged</div>
-    </div>
-    <div class="tl-fp amber">
-      <div class="tl-fp-term">×100</div>
-      <div class="tl-fp-name">Contract multiplier</div>
-      <div class="tl-fp-desc">One standard option contract covers 100 shares (or equivalent notional units) of the underlying</div>
-    </div>
-    <div class="tl-fp purple">
-      <div class="tl-fp-term">S² × 0.01</div>
-      <div class="tl-fp-name">The rescaling term</div>
-      <div class="tl-fp-desc">Converts a per-$1-move quantity into a per-1%-move dollar quantity — derived below</div>
-    </div>
-  </div>
-
   <p>
-    The \(S^2 \times 0.01\) term is worth deriving rather than memorizing,
-    because otherwise it looks arbitrary. Start from \(\Gamma_k \times
-    \text{OI}_k \times 100\): this is "how many shares of the underlying the
-    dealer's aggregate hedge position changes by, per $1 move in \(S\)" —
-    a share count, not a dollar figure. Multiply by \(S\) (the price of one
-    share) and it becomes "how many <em>dollars</em> the hedge position's
-    value changes by, per $1 move" — this is sometimes called <em>dollar
-    gamma</em> on its own. Options-flow analytics conventionally quote GEX
-    not per $1 move but per <strong>1% move</strong> of the underlying,
-    because a $1 move means something completely different for a $20 stock
-    than for a $2,000 one. A 1% move in dollar terms is \(S \times 0.01\).
-    So multiplying dollar gamma by \(S \times 0.01\) instead of by 1 rescales
-    the whole quantity from "per $1 move" to "per 1% move":
+    In words: if the underlying moves 1%, how many dollars of it must dealers buy or sell to stay hedged? \(\Gamma_k \times \text{OI}_k \times 100\) is a number of shares per $1 move. One \(S\) turns shares into dollars. The other, \(S \times 0.01\), makes it per 1% move, so a $20 stock and a $2,000 one can be compared.
   </p>
-  <div class="tl-math">
-    \[ \underbrace{\Gamma_k\,\text{OI}_k\,100}_{\text{shares per \$1 move}} \times \underbrace{S}_{\text{\$ per share}} \times \underbrace{(S \times 0.01)}_{\text{\$ representing a 1\% move}} = \Gamma_k\,\text{OI}_k\,100\,S^2\,(0.01) \]
-  </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>ΓₖOIₖ100</code><span>the raw hedge-flow rate, in shares per $1 move</span></div>
-    <div class="tl-eq-chip c2"><code>× S</code><span>converts shares to dollars</span></div>
-    <div class="tl-eq-chip c4"><code>× (S × 0.01)</code><span>rescales from "per $1" to "per 1%"</span></div>
-  </div>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>GEX just asks: "if this stock moves 1%, how many dollars' worth of stock will dealers be forced to buy or sell to stay hedged?" Gamma alone tells you how fast a dealer's hedge has to change; multiplying it out by how many contracts exist and how big the stock's price is turns that into a real dollar number you can compare across strikes and across entirely different stocks.</p>
-  </div>
 
   <h3>Why calls and puts carry the same gamma</h3>
   <p>
-    A genuinely useful fact falls straight out of put-call parity, the
-    no-arbitrage relationship between a call and a put on the same strike
-    and expiry (referenced but not derived in the Black-Scholes lesson):
+    Put-call parity links a call \(C\) and a put \(P\) with the same strike \(K\) and expiry. The term \(e^{-rT}\) discounts the strike to today at the interest rate \(r\):
   </p>
   <div class="tl-math">
     \[ C - P = S - Ke^{-rT} \]
   </div>
   <p>
-    Differentiate both sides twice with respect to \(S\). The right-hand
-    side, \(S - Ke^{-rT}\), is <em>linear</em> in \(S\) — its second
-    derivative is exactly zero, since \(K\), \(e^{-rT}\), and the "1" from
-    differentiating \(S\) once are all constants that vanish on the second
-    pass. So:
+    Gamma is the rate of change of delta, so take the slope of each side twice. The right side is a straight line in \(S\). Its slope never changes, so its second derivative is zero:
   </p>
   <div class="tl-math">
     \[ \frac{\partial^2 C}{\partial S^2} - \frac{\partial^2 P}{\partial S^2} = 0 \quad\Longrightarrow\quad \Gamma_{\text{call}} = \Gamma_{\text{put}} \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c3"><code>Γcall = Γput</code><span>identical at the same strike and expiry, always — not an approximation</span></div>
-  </div>
+  
   <p>
-    This matters because it means \(\Gamma_k\) in the GEX formula above is
-    the <em>same number</em> whether the open interest at strike \(k\) is
-    calls, puts, or a mix of both. What differs between a call and a put is
-    only <em>delta</em> — a long call and a long put have opposite-signed
-    delta, but identical, positive gamma. The consequence: the sign of
-    dealer GEX at a strike is determined entirely by <strong>who's on which
-    side of the trade</strong> (is the dealer long or short that open
-    interest), never by whether the contract happens to be a call or a put.
+    So \(\Gamma_k\) is the <em>same number</em> whether the open interest is calls, puts or a mix. Only delta differs. The sign of dealer GEX therefore depends on <strong>who is on which side</strong>, never on the type of option.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>A call and a put at the same strike need the exact same amount of re-hedging effort as price moves — that part is fixed by math, no exceptions. What actually decides whether that hedging pushes price up or down is simply whether the dealer bought or sold the option in the first place, the same way it matters whether you're the person who owes money or the person who's owed it, regardless of what the debt is called.</p>
-  </div>
 
   <h3>The dealer's sign — an assumption, not an observation</h3>
   <p>
-    Any long option position (call or put) has positive gamma. A dealer who
-    <em>wrote</em> (sold) an option to a customer holds the opposite
-    position — short the option — and a short option position has
-    <strong>negative</strong> gamma, since shorting simply flips the sign of
-    every Greek. The standard convention used across options-flow
-    analytics is that dealers exist primarily to accommodate customer
-    demand, and that customers in aggregate are net <em>buyers</em> of puts
-    (downside protection) but net <em>sellers</em> of calls (covered-call
-    overwriting and yield products). Under that convention dealers are
-    short the put open interest (negative gamma) and long the call open
-    interest (positive gamma) — not because calls and puts behave
-    differently (they don't; their gamma is identical), but because the
-    dealer is on opposite sides of the two. A cruder simplification, also
-    seen, treats dealers as net short both.
+    Anyone who owns an option, call or put, has positive gamma. Anyone who sold one has <strong>negative</strong> gamma. The standard convention assumes that customers, taken together, <em>buy</em> puts for protection and <em>sell</em> calls for income. That leaves dealers short the puts (negative gamma) and long the calls (positive gamma). A cruder version treats dealers as short both.
   </p>
   <div class="tl-solid amber">
     <strong>State this plainly:</strong> open interest tells you how many
@@ -325,142 +210,71 @@
     raw open interest.
   </div>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Knowing how many raincoats were sold in a town tells you nothing about who's wearing them versus who's giving them away as gifts. Open interest is the same: it counts contracts outstanding, not who's on the buying end and who's on the selling end. "Dealers own the calls and wrote the puts" is everyone's best guess about who's on which side, not something you can actually read off the raw count.</p>
-  </div>
-
   <p>
-    Writing the sign explicitly, let \(s_k \in \{-1, +1\}\) denote the
-    assumed sign of the dealer's net position at strike \(k\) (\(-1\)
-    where the dealer is assumed short — put OI under the standard convention
-    — and \(+1\) where assumed long — call OI under the standard
-    convention). The signed dealer GEX at
-    strike \(k\) is:
+    Write the assumed sign as \(s_k\): \(-1\) where dealers are short (puts, in the standard convention) and \(+1\) where they are long (calls). The signed version is:
   </p>
   <div class="tl-math">
     \[ \text{DealerGEX}_k = s_k \times \Gamma_k \times \text{OI}_k \times 100 \times S^2 \times 0.01 \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c4"><code>sₖ = −1</code><span>put OI (standard convention) — customers bought protection, dealer is short</span></div>
-    <div class="tl-eq-chip c2"><code>sₖ = +1</code><span>call OI (standard convention) — customers overwrote, dealer is long</span></div>
-  </div>
+  
   <p>
-    A total, book-wide dealer GEX simply sums this signed quantity across
-    every strike and both option types. Since \(\Gamma_{\text{call}} =
-    \Gamma_{\text{put}}\), the standard convention nets a strike's call
-    and put OI into one term,
-    \((\text{OI}_k^{\text{call}}-\text{OI}_k^{\text{put}})\,\Gamma_k\,100\,S^2\,0.01\),
-    and \(\text{TotalDealerGEX} = \sum_k \text{DealerGEX}_k\). Its sign is
-    not fixed: put-heavy strikes (typically below spot in equity indices)
-    pull it negative, call-heavy ones pull it positive. Only under the
-    cruder "dealers short everything" simplification is it always negative,
-    which is where the often-repeated "dealers are usually short gamma"
-    line comes from.
+    Because calls and puts share one gamma, a strike's two sides combine into \((\text{OI}_k^{\text{call}}-\text{OI}_k^{\text{put}})\,\Gamma_k\,100\,S^2\,0.01\). Add up the strikes to get the total for the book. Put-heavy strikes (typically below spot in equity indices) pull it negative; call-heavy ones pull it positive. Only the cruder "dealers short everything" version is always negative. That is where the line "dealers are usually short gamma" comes from.
   </p>
 
   <h3>The delta-hedging flow rate</h3>
   <p>
-    Gamma isn't only useful for computing a static dollar figure — it
-    directly gives the <em>rate</em> at which a dealer's required hedge
-    position changes as price moves, which is the real mechanical content
-    behind "gamma tells you how powerful the hedging flow is." Consider the
-    open interest at one strike, all assumed held short by the dealer (as
-    with put OI under the standard convention). Each contract's delta is \(\Delta\) (identical in
-    magnitude for the corresponding long position, whether that's a call or
-    a put), so the customers collectively hold \(\Delta \times \text{OI}
-    \times 100\) shares' worth of delta, and the dealer — the opposite side
-    — must hold an offsetting stock position of that many shares to stay flat: <strong>long</strong> stock against calls sold,
-    <strong>short</strong> stock against puts sold.
-    Differentiate that required hedge position with respect to \(S\):
+    Take open interest that dealers are short. To stay flat they hold \(\Delta \times \text{OI} \times 100\) shares: <strong>long</strong> stock against calls they sold, <strong>short</strong> stock against puts they sold (a put's delta is negative). How fast does that holding change as price moves?
   </p>
   <div class="tl-math">
     \[ \frac{d(\text{hedge shares})}{dS} = \frac{d}{dS}\Big[\Delta \times \text{OI} \times 100\Big] = \frac{d\Delta}{dS} \times \text{OI} \times 100 = \Gamma \times \text{OI} \times 100 \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>Δ×OI×100</code><span>the dealer's required hedge position, in shares</span></div>
-    <div class="tl-eq-chip c2"><code>dΔ/dS = Γ</code><span>gamma is exactly the derivative that matters</span></div>
-    <div class="tl-eq-chip c4"><code>Γ×OI×100</code><span>shares the dealer must buy per $1 rise, or sell per $1 fall, when short this OI: always trading with the move</span></div>
-  </div>
+  
   <p>
-    This is always positive (since \(\Gamma > 0\) and \(\text{OI} \ge 0\)):
-    for OI the dealer is short, a $1 further rise in \(S\) always demands
-    <em>more</em> buying, regardless of whether the underlying options are
-    calls or puts. What flips the direction of the resulting <em>market</em>
-    effect isn't this formula — it's whether the dealer is short (needs to
-    chase the move, buying into strength) or long (needs to fade the move,
-    selling into strength) that OI in the first place, covered next.
+    This is always positive. So for options the dealer is short, a $1 rise always means <em>buying</em> \(\Gamma \times \text{OI} \times 100\) shares and a $1 fall means selling them, for calls and puts alike.
   </p>
 
   <h3>Long vs. short gamma — deriving the regime table</h3>
   <p>
-    Put the sign logic together. If the dealer is <strong>short</strong> the
-    OI at a strike (e.g. put OI under the standard convention,
-    \(s_k=-1\)), the dealer's own gamma
-    is negative, and — as just derived — the dealer must <em>buy</em> as
-    price rises and (by the mirror-image argument, selling as delta falls)
-    <em>sell</em> as price falls. That hedging flow has the <strong>same
-    sign as the price move itself</strong>: buying while price is already
-    rising, selling while it's already falling. It adds fuel to whatever
-    direction the market is already moving in — destabilizing,
-    trend-amplifying flow.
+    If the dealer is <strong>short</strong> the options, the hedging has the <strong>same sign as the move</strong>: buying into a rise, selling into a fall. It adds fuel.
   </p>
   <p>
-    If the dealer is instead <strong>long</strong> that OI (e.g. call OI
-    under the standard convention, \(s_k=+1\)), the
-    dealer's own gamma is positive, and the required hedge trade flips: as
-    price rises the dealer's own delta grows on its own, so the dealer needs
-    to <em>sell</em> stock to stay flat; as price falls, the dealer needs to
-    <em>buy</em>. This hedging flow has the <strong>opposite sign</strong>
-    to the price move — selling into strength, buying into weakness. It
-    dampens the move — stabilizing, mean-reverting flow.
+    If the dealer is <strong>long</strong> them, everything flips. The hedging has the <strong>opposite sign</strong>: selling into a rise, buying into a fall. It calms the move.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Picture a dealer standing on a see-saw, forced to keep re-balancing it every time price shifts. If they're "short gamma," they have to keep piling weight onto whichever side is already going down — making the see-saw swing harder and faster, like adding fuel to a fire. If they're "long gamma," they do the opposite: they pull weight off the side that's dropping, which calms the see-saw back toward level. Same see-saw, opposite instincts, depending on which side of the trade the dealer is on.</p>
+    <p>
+    Picture a dealer on a see-saw who must keep re-balancing it. A "short gamma" dealer has to pile weight onto whichever side is already going down, so it swings harder. A "long gamma" dealer takes weight off that side, which brings it back towards level.
+  </p>
   </div>
 
   <div class="tl-compare">
     <div class="tl-compare-card amber">
       <h4>Short dealer gamma (Γ_dealer &lt; 0) — e.g. put-heavy strikes</h4>
-      <p>Price rises → dealer buys. Price falls → dealer sells. Hedging flow has the <strong>same sign</strong> as the move.</p>
-      <p style="margin-top:8px"><strong>Market effect: amplifying / destabilizing.</strong> Moves tend to accelerate once they start.</p>
+      <p>
+    Price rises → dealer buys. Price falls → dealer sells.
+  </p>
+      <p style="margin-top:8px">
+    <strong>Market effect: amplifying.</strong> Moves tend to speed up once they start.
+  </p>
     </div>
     <div class="tl-compare-card blue">
       <h4>Long dealer gamma (Γ_dealer &gt; 0) — e.g. call-heavy strikes</h4>
-      <p>Price rises → dealer sells. Price falls → dealer buys. Hedging flow has the <strong>opposite sign</strong> to the move.</p>
-      <p style="margin-top:8px"><strong>Market effect: dampening / stabilizing.</strong> Moves tend to get faded back toward where they started.</p>
+      <p>
+    Price rises → dealer sells. Price falls → dealer buys.
+  </p>
+      <p style="margin-top:8px">
+    <strong>Market effect: dampening.</strong> Moves tend to be pulled back.
+  </p>
     </div>
   </div>
 
   <h3>The gamma-flip level</h3>
   <p>
-    Since \(\text{TotalDealerGEX}\) sums \(s_k \Gamma_k(S)\,\text{OI}_k\,
-    100\,S^2\,0.01\) across every strike, and \(\Gamma_k(S)\) itself (from
-    the Black-Scholes formula) depends on where the current spot \(S\) sits
-    relative to each strike \(k\) — peaking when \(S \approx k\) and decaying
-    as they move apart — the total is a genuine function of \(S\), not a
-    fixed number. As a thought experiment, evaluate that total at a range of
-    hypothetical spot levels: some strikes' contributions shrink as spot
-    moves away from them, others grow as spot approaches them, and (if the
-    signed \(s_k\) values aren't uniform, or the OI distribution is
-    lopsided enough) the running total can cross zero at some particular
-    price. That crossing point is the <strong>gamma-flip level</strong>: on
-    one side of it, aggregate dealer gamma is net positive (stabilizing
-    hedging flow dominates); on the other, net negative (destabilizing flow
-    dominates).
+    An option's gamma is highest when price is near its strike. So as spot moves, some strikes count for more and others for less, and the total dealer GEX changes. The price at which the estimated total crosses zero is the <strong>gamma-flip level</strong>. On one side dealer gamma is positive and hedging dampens moves; on the other it is negative and hedging amplifies them.
   </p>
   <p>
-    Two honest caveats belong here, not as an afterthought. First, the flip
-    level is <strong>estimated from the current OI distribution and the
-    assumed \(s_k\) signs</strong> — it is not a fixed constant, and it
-    shifts every time OI at any strike changes (a new position opens, an old
-    one closes) or every time the front-month expiry rolls. Second, it
-    inherits the same unverifiable-sign problem as any single strike's
-    dealer GEX: if the true (unobservable) mix of who's long and who's short
-    differs from the standard convention, the true flip level differs from
-    the estimated one too.
+    Two cautions. The flip is <strong>estimated from today's open interest and the assumed signs</strong>, so it shifts whenever positions open, close or expire. And if the real mix of who is long and short differs from the convention, the real flip is somewhere else.
   </p>
 
   <div class="tl-symbols"><table>
@@ -499,11 +313,15 @@
       <div class="tl-control">
         <div class="tl-control-head"><span>Days to expiry (DTE)</span><span class="tl-live" id="gex-dte-val">DTE = 1</span></div>
         <input type="range" id="gex-dte-slider" min="1" max="90" step="1" value="1">
-        <div class="tl-hint">S = 100, σ = 20% held fixed — only time to expiry changes. Drag right to see gamma collapse as expiry gets further away, or left to see it explode as expiry approaches.</div>
+        <div class="tl-hint">
+    S = 100 and σ = 20% stay fixed; only time to expiry changes. Drag right to see gamma fall, left to see it jump.
+  </div>
       </div>
     </div>
     <div class="tl-readout">T = <b id="gex-t-val">0.0027</b>y · ATM Γ ≈ <b id="gex-g-val">0.3811</b> per $1 move</div>
-    <div class="tl-chart-caption">Illustrative, computed live from \(\Gamma \approx \phi(0)/(S\sigma\sqrt{T})\) with \(S=100\), \(\sigma=20\%\) — the Black-Scholes gamma \(\Gamma=\phi(d_1)/(S\sigma\sqrt{T})\) taken at the money, where \(d_1\approx0\), plugged into a range of expiries. Gamma roughly doubles going from 30 to 7 DTE, then more than doubles again from 7 to 1 DTE — the numeric substance behind "gamma effects intensify as expiry approaches," not just an assertion.</div>
+    <div class="tl-chart-caption">
+    Computed live from \(\Gamma \approx \phi(0)/(S\sigma\sqrt{T})\), the Black-Scholes gamma at the money. Here \(\phi(0) \approx 0.3989\) is the height of the normal curve at its centre, \(\sigma\) is volatility and \(T\) is years to expiry.
+  </div>
   </div>
 
   <div class="tl-box example">
@@ -511,12 +329,8 @@
     <div class="tl-box-label">Worked example</div>
     <h3>ATM gamma at three expiries, then a toy three-strike GEX aggregation</h3>
     <p>
-      Fix \(S = 100\), \(\sigma = 20\%\) throughout, using the at-the-money
-      approximation \(\Gamma_{\text{ATM}} \approx \phi(0)/(S\sigma\sqrt{T})
-      = 0.3989/(S\sigma\sqrt{T})\), with \(\phi(0)=1/\sqrt{2\pi}\approx
-      0.3989\) — this is what the Black-Scholes gamma, \(\Gamma=\phi(d_1)/(S\sigma\sqrt{T})\) with \(\phi\) the
-      standard normal density, reduces to when \(d_1 \approx 0\) (at the money).
-    </p>
+    Fix \(S = 100\) and \(\sigma = 20\%\), and use the at-the-money approximation from the chart, \(\Gamma_{\text{ATM}} \approx 0.3989/(S\sigma\sqrt{T})\).
+  </p>
     <div class="tl-steps">
       <div class="tl-step">
         <div class="tl-step-num">1</div>
@@ -536,7 +350,9 @@
             \[ T=\tfrac{7}{365}=0.0192,\quad \sigma\sqrt{T}=0.20\times0.1385=0.0277 \]
             \[ \Gamma_{\text{ATM}} = \frac{0.3989}{100 \times 0.0277} = \frac{0.3989}{2.770} \approx 0.1440 \]
           </div>
-          <p>Roughly <strong>2.1×</strong> the 30-day value — for the same open interest, the hedging flow rate has already doubled.</p>
+          <p>
+    Roughly <strong>2.1×</strong> the 30-day value. For the same open interest, the hedging needed per $1 has doubled.
+  </p>
         </div>
       </div>
       <div class="tl-step">
@@ -548,13 +364,8 @@
             \[ \Gamma_{\text{ATM}} = \frac{0.3989}{100 \times 0.0105} = \frac{0.3989}{1.047} \approx 0.3811 \]
           </div>
           <p>
-            Another <strong>2.6×</strong> jump from the 7-day figure — and
-            roughly <strong>5.5×</strong> the 30-day figure. This is the
-            \(1/\sqrt{T}\) relationship doing its work: gamma doesn't rise
-            linearly as expiry approaches, it accelerates, which is exactly
-            why the final trading day before expiry behaves so differently
-            from the two weeks before it.
-          </p>
+    Another <strong>2.6×</strong> jump, and roughly <strong>5.5×</strong> the 30-day figure. Gamma rises with \(1/\sqrt{T}\), so it speeds up as expiry gets close. That is why the last trading day behaves so differently.
+  </p>
         </div>
       </div>
       <div class="tl-step">
@@ -562,14 +373,8 @@
         <div class="tl-step-body">
           <h4>A toy three-strike dealer GEX aggregation</h4>
           <p>
-            Take the 1-week-to-expiry snapshot (\(\Gamma_{\text{ATM}}\approx
-            0.1440\) at the strike closest to spot) and build a tiny
-            three-strike book, \(S=100\), using the standard convention
-            (dealers long call OI, short put OI). Black-Scholes gamma at
-            7 DTE, \(\sigma=20\%\), is 0.025 at the 95 strike and 0.031 at
-            105 (and \(\Gamma_{\text{call}}=\Gamma_{\text{put}}\) lets the
-            two sides share one \(\Gamma\)):
-          </p>
+    Now a tiny book with 7 days to expiry, \(S=100\), \(\sigma=20\%\), under the standard convention (dealers long calls, short puts). Black-Scholes gamma is 0.144 at the 100 strike, 0.025 at 95 and 0.031 at 105:
+  </p>
           <div class="tl-math">
             <pre style="margin:0;text-align:left;font-family:'DM Mono',monospace;font-size:13px;color:var(--text2);white-space:pre-wrap;line-height:1.7">Strike   Γ       Call OI   Put OI   DealerGEX = (Call−Put)·Γ·100·S²·0.01
 95       0.025     800     3,200    −2,400×0.025×10,000  = −$0.60M
@@ -578,24 +383,8 @@
                                     Total Dealer GEX     ≈ −$0.92M</pre>
           </div>
           <p style="margin-bottom:0">
-            (With \(S=100\), the factor \(100\times S^2\times0.01 =
-            100\times10{,}000\times0.01 = 10{,}000\) simplifies the
-            arithmetic. This toy book lands in the millions; real GEX
-            figures for a broad index run into the billions because OI there
-            is in the hundreds of thousands of contracts per strike.) Notice
-            the 100-strike carries the largest exposure even though its net
-            OI (−1,000) is the smallest of the three — it wins because gamma
-            itself is about 4.6–5.8× higher there than at 95 or 105, which is
-            exactly the mathematical reason near-the-money open interest
-            matters disproportionately more than far-dated or far-OTM open
-            interest of similar size. The signs split: the put-heavy 95 and
-            100 strikes are negative, the call-heavy 105 strike positive, so
-            this small book already has a gamma flip between 100 and 105.
-            Under the cruder "dealers short everything" simplification, the
-            same OI (4,000, 9,800 and 6,000 combined) would give
-            \(-(100+1{,}411.2+186)\times10{,}000 \approx -\$16.97\text{M}\),
-            every strike negative — a very different read of the same chain.
-          </p>
+    With \(S=100\), the factor \(100\times S^2\times0.01\) is 10,000. The 100 strike has the largest exposure even though its net open interest (−1,000) is the smallest, because its gamma is about 4.6–5.8× higher. The put-heavy 95 and 100 strikes are negative and the call-heavy 105 is positive, so the book has a gamma flip between 100 and 105. Under "dealers short everything", the same open interest gives about \(-\$16.97\text{M}\), a very different reading. (Real figures for a broad index run into the billions.)
+  </p>
         </div>
       </div>
     </div>
@@ -606,10 +395,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>ATM gamma at any expiry, live</h3>
     <p>
-      Starts on the worked example's 1-day-to-expiry case (\(S=100\),
-      \(\sigma=20\%\)). Edit any field and \(T\), \(\sigma\sqrt{T}\), and
-      \(\Gamma_{\text{ATM}}\) recalculate instantly.
-    </p>
+    Starts on the 1-day case above. Change any field and the rest updates.
+  </p>
     <div class="tl-predict" data-answer="0.1906" data-tol="0.01" data-unit="">
       <div class="tl-predict-q"><strong>Predict first.</strong> With one day to expiry, at-the-money gamma is about 0.3811. With four days left instead, same spot and vol, what is it? Lock in a guess, then type 4 into the days-to-expiry field below to check it.</div>
       <div class="tl-predict-reveal"><p><strong>About 0.1906, exactly half.</strong> Gamma scales with \(1/\sqrt{T}\), so four times the time cuts it by \(\sqrt{4} = 2\), not by 4: \(0.3989/(100 \times 0.20 \times \sqrt{4/365}) \approx 0.1906\). Now try 7 and 30 days to see the doubling the worked example describes.</p></div>
@@ -660,53 +447,15 @@
     <div class="tl-box-label">Real-world trading scenario</div>
     <h3>The wall becomes fuel — a gamma squeeze</h3>
     <p>
-      A heavily traded index future sits at 4,480, grinding higher through a
-      quiet session. The nearest-expiry options chain shows a large call
-      open-interest concentration at the 4,500 strike — several multiples
-      the size of neighboring strikes, the kind of outlier that gets flagged
-      as a "call wall." Here the OI was built by customers buying calls into
-      the rally, so dealers are short it — the opposite of the standard
-      convention, and the case that turns a wall into fuel.
-    </p>
+    An index future sits at 4,480 and is grinding higher. The nearest-expiry chain shows a pile of calls at the 4,500 strike, several times larger than its neighbours: a "call wall". Here customers <em>bought</em> those calls, so dealers are short them, the opposite of the standard convention.
+  </p>
     <p>
-      As price grinds from 4,480 toward 4,500, those calls' delta rises
-      steadily, and per the hedge-flow-rate formula above, dealers must keep
-      buying futures to stay hedged — buying that itself nudges price
-      higher, exactly the self-reinforcing loop from the intuition box.
-      Had dealers owned these calls (the standard convention), their
-      hedging would sell into the rally and the move would tend to stall
-      around 4,500. Short them, the arithmetic says otherwise: at 4,500 the
-      calls' delta is only about 0.5 and gamma, the buying rate, is at its
-      peak, so the buying is strongest there and fades only once the calls
-      are deep in the money.
-    </p>
+    As price climbs towards 4,500 the calls' delta rises and dealers must keep buying futures, which itself nudges price higher. At 4,500 delta is only about 0.5 and gamma is at its peak, so the buying is strongest right there. Had dealers owned the calls, they would be selling and the move would tend to stall.
+  </p>
     <p style="margin-bottom:0">
-      Then a stronger-than-expected data release hits mid-session and
-      price rips straight through 4,500 with real momentum. The calls that
-      were sitting comfortably at-the-money are now suddenly in-the-money
-      and gaining delta <em>faster</em> than the dealers' existing hedge
-      accounted for — gamma near that strike was near its local peak, so
-      the delta jump per additional point of price is large. Dealers whose
-      hedge was already lagging the move now need meaningfully more
-      long exposure, immediately, and the resulting catch-up buying
-      accelerates the move well past 4,500 before it finds the next level
-      of resistance. The exact same open interest that was read as resistance
-      on the way up becomes the fuel for the breakout once it's breached —
-      a gamma squeeze.
-    </p>
+    Then strong data hits and price jumps through 4,500. The calls gain delta faster than the dealers' hedge allowed for, so they must buy more at once. That catch-up buying pushes the move well past 4,500. The open interest that was read as resistance has become fuel: a gamma squeeze.
+  </p>
   </div>
-
-
-
-
-
-
-
-
-
-
-
-
 
   <!-- WB:squeeze:START -->
   <div class="wb" id="wb-squeeze" data-title="A gamma squeeze, drawn step by step">
@@ -717,48 +466,27 @@
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>It actually happened: 5 February 2018, "Volmageddon"</h2>
   <p>
-    The trading scenario above is a stylised squeeze. Here is the real-world case where short-gamma hedging, in the exact
-    shape this lesson derives, was written into the rules of a fund and then forced to run in one afternoon.
+    That was a stylised squeeze. Here is a real case, where short-gamma hedging was written into the rules of a fund.
   </p>
 
   <div class="tl-story" id="story-1">
     <div class="tl-story-label">It actually happened</div>
     <h3>5 February 2018: the funds whose rulebook made them short gamma</h3>
     <p>
-      Through 2017 the VIX spent long stretches near the lowest levels in its history, and a popular way to be paid for
-      that calm was an exchange-traded product that was <em>short</em> VIX futures. The largest, Credit Suisse's XIV
-      note, and ProShares' SVXY fund each aimed to return the inverse of one day's move in short-term VIX futures.
-      Leveraged <em>long</em>-VIX products sat on the other side. None of them had sold an option to anyone. Their daily
-      rebalancing rule still had the exact shape of a short-gamma dealer's hedge.
-    </p>
+    Through 2017 the VIX spent long stretches near its lowest levels ever. A popular way to be paid for that calm was a product that was <em>short</em> VIX futures. The largest, Credit Suisse's XIV note, and ProShares' SVXY fund aimed to return the inverse of one day's move in short-term VIX futures. Neither had sold an option to anyone, yet their daily rebalancing worked exactly like a short-gamma dealer's hedge.
+  </p>
     <p>
-      Here is why, in this lesson's terms. A fund promising −1× the day's move starts with NAV 1 and a short futures
-      position worth 1. If the futures rise by a fraction \(r\), the fund ends the day with NAV \(1-r\) but a short
-      position now worth \(1+r\). To get back to −1× its new NAV it must <strong>buy back \(2r\)</strong> of futures. The
-      required trade has the <strong>same sign as the move and grows with its size</strong>: Section 02's hedge-flow
-      rule with a negative sign, written into a prospectus. A 2× long fund must also buy after a rise (\(2r\) again,
-      per unit of starting NAV). And because the trade is done near the close, everyone can see it coming.
-    </p>
+    Say a fund promises −1× the day's move. It starts with a value of 1 and a short position worth 1. If futures rise by a fraction \(r\), the fund is worth \(1-r\) but its short is now worth \(1+r\). To get back to −1× it must <strong>buy back \(2r\)</strong> of futures. That trade has the <strong>same sign as the move and grows with it</strong>. A 2× long fund must also buy \(2r\) after a rise. And because it is done near the close, everyone can see it coming.
+  </p>
     <p>
-      On Friday 2 February a strong wage figure in the US jobs report pushed bond yields up and the S&amp;P 500 fell
-      about 2%. On Monday 5 February it fell 4.1%, and the Dow had its largest one-day point fall up to that date, about
-      1,175 points. The VIX closed at <strong>37.32, from 17.31</strong> on Friday, a rise of about 115% and the biggest
-      one-day percentage jump in its history. VIX futures, which keep trading for a short while after the stock market
-      closes, jumped again in that window, which is when the products' rebalancing purchases were being made.
-    </p>
+    On Friday 2 February a strong wage figure pushed bond yields up and the S&amp;P 500 fell about 2%. On Monday 5 February it fell 4.1%. The VIX closed at <strong>37.32, from 17.31</strong> on Friday: a rise of about 115%, its biggest one-day percentage jump ever. VIX futures jumped again just after the stock market closed, which is when the products were making their rebalancing purchases.
+  </p>
     <p>
-      The bill: after the close, XIV's indicative value fell by more than 90%. That was enough to trigger a clause in its
-      terms letting Credit Suisse redeem the note, and the bank announced the next day that it would. SVXY also lost
-      most of its value in the session, and ProShares later cut its target to −0.5×. A trade that had paid steadily
-      through the quiet of 2017 gave it all back in a single afternoon.
-    </p>
+    After the close, XIV's indicative value had fallen by more than 90%. That let Credit Suisse redeem the note, and the bank announced the next day that it would. SVXY also lost most of its value, and ProShares later cut its target to −0.5×. A trade that had paid steadily through 2017 gave it all back in one afternoon.
+  </p>
     <p style="margin-bottom:0">
-      One honest caveat. How much of that day's <em>stock-index</em> selling came from options dealers' own short
-      gamma (the thing this lesson's GEX formula estimates), as opposed to these products, volatility-targeting funds
-      cutting exposure and plain de-risking, has never been cleanly measured in public, and accounts of the day
-      disagree. What is not in dispute is the inverse-VIX products' rebalancing rule, because it was written down in
-      advance.
-    </p>
+    One caution. How much of that day's <em>stock-index</em> selling came from options dealers' own short gamma has never been cleanly measured in public, and accounts disagree. Other funds were cutting risk too. The inverse-VIX rebalancing rule is not in dispute, because it was written down in advance.
+  </p>
   </div>
 
   <div class="tl-chain">
@@ -772,15 +500,10 @@
     <div class="tl-chain-arrow">→</div>
     <div class="tl-chain-link end"><b>Outcome</b>Futures pushed higher still; XIV loses more than 90% and is terminated</div>
   </div>
-  <p style="font-size:13px;color:var(--text3);margin-top:-6px">★ marks this lesson's concept: hedging flow with the same sign as the price move.</p>
 
   <h3>Where the textbook version breaks</h3>
   <p>
-    The amplify-or-dampen rule pictures hedges adjusted continuously, in small steps, into a market deep enough to absorb
-    them. In February 2018 the rebalancing was <strong>batched into one window at the close, fixed in size by formula,
-    and visible in advance</strong>, and a VIX futures market had to absorb it all at once on a 100%+ day. The same-sign
-    logic held exactly. The "small, continuous, absorbable" part did not, which is why the move fed on itself instead of
-    just getting a little bigger.
+    The rule pictures hedges adjusted in small steps, in a market deep enough to absorb them. In February 2018 the rebalancing was <strong>squeezed into one window at the close, fixed in size by formula, and visible in advance</strong>. The same-sign logic held, but the market could not absorb it, so the move fed on itself.
   </p>
 
   <!-- DESK:START -->
@@ -791,44 +514,44 @@
   <!-- DESK:END -->
   <!-- DESK:START -->
   <p>
-    The same ledger entry adds two limits that matter for anyone reading a GEX chart. It <strong>does not generalise to
-    FX</strong>, and it <strong>carries no direction</strong>: the adjacent "walls are magnets" test was falsified at
-    48.8% out-of-sample against a 49.9% placebo. So the honest sentence on a long-gamma day is "quieter than a
-    vol-matched baseline", and on a short-gamma day it is "somewhat wider, partly because it follows a fall", not
-    "breakout risk". February 2018 does not contradict it. That was not an ordinary short-gamma day; it was a
-    rulebook forcing a whole market's worth of same-sign hedging into one window.
+    Two limits from the same ledger entry. The result <strong>does not carry to FX</strong>, and it <strong>has no direction</strong>: the related "walls are magnets" test was falsified at 48.8% out-of-sample against a 49.9% placebo. So a long-gamma day is "quieter than a vol-matched baseline", and a short-gamma day is "somewhat wider, partly because it follows a fall", not "breakout risk". February 2018 was not an ordinary short-gamma day; it was a rulebook forcing a lot of same-sign hedging into one window.
   </p>
   <!-- DESK:END -->
   <!-- DESK:START --><div class="tl-desktool">🛠 On the desk: <a href="../../oi-dashboard-v2.html">OI Lab</a> draws the strike ladder this lesson builds by hand: net dealer GEX per strike, split by expiry, with the GEX flip marked. Its own notes say the flip showed no volatility difference on EUR/USD, which matches the ledger entry above.</div><!-- DESK:END -->
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Imagine a rule that says: whenever umbrellas get more expensive, you must buy more umbrellas before the shop shuts. On a stormy day, everyone with that rule is in the shop at closing time at once, and the price shoots up even more. That was February 2018.<!-- DESK:START --> When the desk tested ordinary days, though, the "must buy as it rises" crowd didn't make markets wild; it was the opposite crowd that reliably made them calm.<!-- DESK:END --></p>
+    <p>
+    Imagine a rule that says: whenever umbrellas get more expensive, you must buy more before the shop shuts. On a stormy day, everyone with that rule is in the shop at closing time, and the price shoots up even more. That was February 2018.<!-- DESK:START --> When the desk tested ordinary days, though, the "must buy as it rises" crowd didn't make markets wild; it was the opposite crowd that reliably made them calm.<!-- DESK:END -->
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-    Nobody trades dealer GEX as a standalone signal in isolation — the sign
-    ambiguity flagged above is too real for that — but a few applications
-    of the mechanism above are common across options-flow-aware trading
-    desks and the retail tools built to mimic them:
+    The guess about signs is too big for dealer GEX to be a signal on its own. It is mostly used in three ways:
   </p>
   <div class="tl-icard-grid">
     <div class="tl-icard">
       <div class="tl-icon-badge blue">📊</div>
       <h4>Options-flow / dealer-positioning analytics</h4>
-      <p>Several commercial and free data services estimate aggregate dealer gamma from public open-interest data using exactly the sign conventions above, publishing it as a daily positioning read alongside price.</p>
+      <p>
+    Commercial and free data services estimate total dealer gamma from public open interest, using the conventions above, and publish it daily.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">🧭</div>
       <h4>A regime filter, not an entry signal</h4>
-      <p>The estimated sign of aggregate dealer gamma (net long vs. net short) is used as context for how a given size of order flow should be expected to behave — amplified in a short-gamma regime, dampened in a long-gamma one — layered on top of an existing setup rather than traded on its own.</p>
+      <p>
+    The estimated sign is used as context: expect moves to be amplified when dealers are short gamma and dampened when they are long. It sits on top of an existing setup.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">📐</div>
       <h4>The gamma-flip level as a structural pivot</h4>
-      <p>Some practitioners track the estimated gamma-flip price as a level worth watching precisely because the character of price action either side of it is theorized to differ — calmer/mean-reverting on one side, choppier/trend-prone on the other — while treating the level itself as an estimate that moves, not a fixed line.</p>
+      <p>
+    Some people watch the flip price because behaviour is thought to differ on each side: calmer on one, choppier on the other. It is an estimate that moves, not a fixed line.
+  </p>
     </div>
   </div>
 
@@ -837,35 +560,14 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where this gets over-trusted</h3>
     <p>
-      <strong>Open interest is lagged.</strong> Public OI figures typically
-      reflect the previous session's close, not a live, intraday feed. A
-      large intraday move can already have changed the underlying
-      positioning well before the next OI update reflects it — any GEX
-      estimate built on it is describing yesterday's book, not this
-      instant's.
-    </p>
+    <strong>Open interest is late.</strong> Public figures usually describe the previous session's close. After a big move today, any GEX built on them describes yesterday's book.
+  </p>
     <p>
-      <strong>Dealer positioning is assumed, not observed.</strong> As
-      stressed above, whether dealers are actually net long or net short any
-      given strike is inferred from a standard convention about who tends to
-      buy vs. write options — never a directly observable fact from raw
-      OI. Every GEX number, every gamma-flip estimate, inherits this
-      assumption and can be meaningfully wrong if the true positioning
-      differs from it.
-    </p>
+    <strong>Dealer positioning is assumed.</strong> Every GEX number and every flip level inherits the guess about who bought and who sold, and can be badly wrong if the guess is.
+  </p>
     <p style="margin-bottom:0">
-      <strong>"Active pinning" vs. "hedging byproduct" is a genuinely open
-      question.</strong> There are two distinct stories for why price
-      sometimes gravitates toward high-OI strikes: one where dealer hedging
-      mechanically produces the effect as a byproduct (the mechanism this
-      lesson derives), and one where market participants actively trade
-      toward those levels because they expect the pattern to hold. Both are
-      discussed in academic and practitioner research on dealer gamma
-      imbalances and their relationship to realized volatility, and the
-      honest state of that discussion is unsettled, not resolved in either
-      direction — treat any confident claim that it's "definitely" one or
-      the other with real skepticism.
-    </p>
+    <strong>Nobody has settled why price sometimes "pins" to a big strike.</strong> It may be a side effect of dealer hedging, or traders may push price there because they expect the pattern. Research discusses both. Be sceptical of anyone who says it is definitely one of them.
+  </p>
   </div>
 
   <div class="tl-drill" data-date="2018-02-05">
@@ -884,13 +586,27 @@
   <div class="tl-section-mark"><span>Section 05</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>GEX rescales gamma into a comparable dollar figure.</strong> \(\Gamma \times \text{OI} \times 100 \times S^2 \times 0.01\) converts "delta change per $1 move" into "dollar delta change per 1% move" — the unit options-flow analytics standardizes on.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>A call and a put share the same gamma at the same strike.</strong> Put-call parity forces \(\Gamma_{\text{call}}=\Gamma_{\text{put}}\) exactly — it's the dealer's long/short sign, not the option type, that decides whether hedging flow amplifies or dampens a move.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The hedge-flow rate is literally gamma.</strong> \(d(\text{hedge shares})/dS = \Gamma \times \text{OI} \times 100\) — the formal version of "gamma tells you how powerful the hedging flow will be."</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Short gamma amplifies, long gamma dampens — derived, not asserted.</strong> The sign of dealer gamma flips the sign of the required hedge trade relative to the price move itself.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>The dealer's sign is an assumption layered on top of raw OI, not an observed fact.</strong> Every GEX figure and gamma-flip estimate inherits this uncertainty.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Whether apparent "pinning" is active trading or a pure hedging byproduct is genuinely unsettled.</strong> Don't treat either explanation as the proven one.</span></div>
-    <!-- DESK:START --><div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>On this desk's data, long gamma is quiet and short gamma is wider than a random walk, though partly because it follows falls (gex-range-es, NQ and ES).</strong> Short-gamma days run above a Brownian baseline, long-gamma days at ~0.89&ndash;0.93, and about half the gap is recent market falls; no direction, nothing on FX. February 2018's blow-up came from rules that batched short-gamma hedging into one window at the close, not from continuous textbook hedging.</span></div><!-- DESK:END -->
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>GEX turns gamma into dollars.</strong> \(\Gamma \times \text{OI} \times 100 \times S^2 \times 0.01\) is the hedging a 1% move forces.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>A call and a put at the same strike share the same gamma.</strong> The dealer's side decides the effect, not the option type.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Gamma is the speed of hedging.</strong> Dealers trade \(\Gamma \times \text{OI} \times 100\) shares per $1 move.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Short gamma amplifies, long gamma dampens.</strong> Short trades with the move; long trades against it.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>The dealer's side is an assumption.</strong> Open interest does not show it.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>The cause of "pinning" is unsettled.</strong> It could be hedging, active trading, or both.</span>
+  </div>
+    <!-- DESK:START --><div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>On this desk's data, long gamma is quiet and short gamma is wider than a random walk, though partly because it follows falls (gex-range-es, NQ and ES).</strong> Long-gamma days run at ~0.89&ndash;0.93 of a random walk, and about half the gap is recent market falls; no direction, nothing on FX.</span>
+  </div><!-- DESK:END -->
   </div>
 
   <div class="tl-section-mark"><span>Section 06</span></div>
@@ -898,108 +614,55 @@
   <details class="tl-quiz">
     <summary>Q1. Why do a call and a put at the same strike and expiry have exactly the same gamma, even though their deltas are different (and opposite in sign)?</summary>
     <div class="tl-answer">
-      Put-call parity states \(C - P = S - Ke^{-rT}\). The right-hand side
-      is a linear function of \(S\) (the strike and discount factor are
-      constants), so its second derivative with respect to \(S\) is exactly
-      zero. Differentiating both sides twice therefore gives
-      \(\partial^2C/\partial S^2 - \partial^2P/\partial S^2 = 0\), i.e.
-      \(\Gamma_{\text{call}} = \Gamma_{\text{put}}\), always, not just
-      approximately. Delta differs because the <em>first</em> derivative of
-      the linear right-hand side is 1, not 0 — \(\Delta_{\text{call}} -
-      \Delta_{\text{put}} = 1\) — so delta shifts by a constant between call
-      and put while gamma (the second derivative) doesn't shift at all.
-    </div>
+    Put-call parity says \(C - P = S - Ke^{-rT}\). The right side is a straight line in \(S\), so its second derivative is zero, and the two gammas must be equal. Its <em>first</em> derivative is 1, not 0, so the deltas differ: \(\Delta_{\text{call}} - \Delta_{\text{put}} = 1\).
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. Why is "dealers are net short gamma" described in this lesson as an assumption rather than a fact?</summary>
     <div class="tl-answer">
-      Open interest only reports how many contracts are outstanding at a
-      strike — it says nothing about which counterparty (customer or
-      dealer) holds the long side versus the short side. Any claim about
-      the dealer's side rests on a separate, standard but unverifiable
-      assumption: in the usual convention, that customers in aggregate buy
-      puts and sell (overwrite) calls, leaving dealers short the puts and
-      long the calls; in the cruder version, that customers buy both,
-      leaving dealers short everything. That assumption is usually reasonable but is not something
-      directly observable in the OI data itself, which is exactly why
-      different data providers can disagree about specific strikes' signs.
-    </div>
+    Open interest counts contracts. It does not say who holds the long side and who holds the short side. The dealer's side comes from an assumption about what customers usually do: buy puts and sell calls, or, in the cruder version, buy both. Data providers who assume differently get different signs.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. Derive why short dealer gamma produces "amplifying" hedging flow while long dealer gamma produces "dampening" flow.</summary>
     <div class="tl-answer">
-      A dealer short an option has negative gamma; a dealer long an option
-      has positive gamma. The required hedge position is the negative of
-      the dealer's own delta (holding stock to offset it), so its rate of
-      change with price is \(-\Gamma_{\text{dealer}}\times\text{OI}\times
-      100\). If \(\Gamma_{\text{dealer}}<0\) (short gamma), that rate is
-      positive: the dealer must buy more as price rises and sell as it
-      falls — the same direction as the move, which is destabilizing since
-      it adds momentum to whatever's already happening. If
-      \(\Gamma_{\text{dealer}}>0\) (long gamma), the rate is negative: the
-      dealer must sell as price rises and buy as it falls — the opposite
-      direction to the move, which dampens it back toward where it started.
-    </div>
+    The dealer holds the opposite of the options' delta, so the hedge changes by \(-\Gamma_{\text{dealer}}\times\text{OI}\times 100\) per $1. With \(\Gamma_{\text{dealer}}&lt;0\) (short) that is positive: buy as price rises, sell as it falls, which adds to the move. With \(\Gamma_{\text{dealer}}>0\) (long) it is negative: sell as price rises, buy as it falls, which dampens it.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. In the worked example, ATM gamma went from ≈0.070 (30 DTE) to ≈0.144 (7 DTE) to ≈0.381 (1 DTE). Why does the increase accelerate rather than stay proportional to how many days were lost?</summary>
     <div class="tl-answer">
-      Because \(\Gamma_{\text{ATM}} \propto 1/\sqrt{T}\), not \(1/T\). Going
-      from 30 to 7 days removes 23 days but \(\sqrt{T}\) only shrinks from
-      \(\sqrt{30/365}\approx0.287\) to \(\sqrt{7/365}\approx0.138\) — roughly
-      halved, so gamma roughly doubles. Going from 7 to 1 day removes only 6
-      days, but because \(T\) is already small, that's a much larger
-      <em>relative</em> shrinkage of \(\sqrt{T}\) (down to
-      \(\sqrt{1/365}\approx0.052\), well under half of the 7-day value), so
-      gamma jumps by a larger multiple even though fewer calendar days were
-      lost. The square-root relationship means the same number of remaining
-      days matters far more when there are few of them left than when there
-      are many — which is exactly why the final trading day carries
-      disproportionately more hedging intensity than an equivalent one-day
-      shift three weeks out.
-    </div>
+    Because \(\Gamma_{\text{ATM}} \propto 1/\sqrt{T}\). From 30 to 7 days, \(\sqrt{T}\) falls from about 0.287 to 0.138, roughly half, so gamma roughly doubles. From 7 to 1 day it falls to about 0.052, well under half again, so gamma jumps by more even though only 6 days passed. What counts is the <em>relative</em> change in the time left, and one day is a big share of a short time.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. What is the gamma-flip level, and why does it move even on a day when price itself doesn't?</summary>
     <div class="tl-answer">
-      It's the price level at which the aggregate, signed dealer GEX summed
-      across the whole open-interest ladder crosses zero — net stabilizing
-      (long gamma) on one side, net destabilizing (short gamma) on the
-      other. It's estimated, not fixed, because it depends on the current
-      OI distribution (how much is outstanding at each strike) and the
-      assumed sign at each strike, both of which can change without price
-      moving at all — new option positions opening or closing shift OI,
-      and an expiry rolling to the next contract month changes the whole
-      distribution being summed. A stale gamma-flip estimate from
-      yesterday's OI can already be wrong today even if spot hasn't moved.
-    </div>
+    It is the price at which estimated total dealer GEX crosses zero: hedging dampens moves on one side and amplifies them on the other. It depends on the open interest at each strike and the assumed signs. New positions, closed positions and expiries change those even when price stands still.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q6. In the "wall becomes fuel" scenario, why does the wall breaking cause acceleration rather than a reversal?</summary>
     <div class="tl-answer">
-      Approaching the wall, dealers (short those calls) are buying to keep
-      up with rising delta, which is what pushed price toward the strike in
-      the first place. The "wall holds" story says that buying evaporates at the
-      strike, but delta only saturates near 1.0 well past it — at the strike
-      delta is about 0.5. And because gamma is near its local peak right
-      around that strike, a strong enough move can carry price through it
-      fast enough that delta jumps by more than the dealers' existing hedge
-      already accounted for. Instead of the hedge completing gently, the
-      dealers suddenly need <em>more</em> long exposure than they have,
-      forcing urgent catch-up buying — the same mechanical demand that
-      was read as resistance on the way up becomes forced buying on the way
-      through, which is why a broken wall so often accelerates rather than
-      reverses.
-    </div>
+    Here dealers are short the calls, so they buy as price rises. At the strike delta is only about 0.5 and gamma is at its peak, so the buying does not stop there; it is at its strongest. A fast move through the strike raises delta by more than their hedge covers, and they must catch up. That forced buying speeds the move up.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li><a href="black-scholes.html">Black-Scholes-Merton Option Pricing</a> — the pricing model and the delta this lesson builds on.</li>
-    <li>Sheldon Natenberg, <em>Option Volatility and Pricing</em>, 2nd ed., McGraw-Hill, 1994 — the standard practitioner reference for the Greeks and how options market makers actually think about and manage gamma risk.</li>
-    <li>John C. Hull, <em>Options, Futures, and Other Derivatives</em>, Pearson — the standard textbook treatment of dealer hedging and the Greeks that most quant/trading desks point newcomers to.</li>
-    <li>Academic and practitioner research on dealer gamma imbalances and their relationship to realized volatility exists and is a genuinely active area of study — cited here generically because attributing it to one specific paper would overstate how settled the "active pinning vs. hedging byproduct" question actually is (see the pitfalls above).</li>
+    <li>
+    <a href="black-scholes.html">Black-Scholes-Merton Option Pricing</a>: where delta and gamma come from.
+  </li>
+    <li>
+    Sheldon Natenberg, <em>Option Volatility and Pricing</em>, 2nd ed., McGraw-Hill, 2014: how market makers think about the Greeks.
+  </li>
+    <li>
+    John C. Hull, <em>Options, Futures, and Other Derivatives</em>, Pearson: the standard textbook on dealer hedging.
+  </li>
+    <li>
+    Research on dealer gamma and realised volatility is active and unsettled, so no single paper is cited here for the "pinning" question.
+  </li>
   </ul>
   </details>
 
@@ -1008,13 +671,18 @@
     <div class="tl-box-label">Deep dive</div>
     <h3>Want to go further into the Greeks?</h3>
     <p>
-      Three additional lessons take the mechanics on this page further, past
-      what's needed for the two core lessons in this category:
-    </p>
+    Three more lessons take this further:
+  </p>
     <ul>
-      <li><a href="theta-decay.html">Theta Decay</a> — derives \(\Theta\) straight out of the same Black-Scholes PDE as this lesson's gamma, and shows why dealers being short gamma means they're long theta — the same fact seen through a different partial derivative.</li>
-      <li><a href="vega-volatility-surface.html">Vega &amp; the Volatility Surface</a> — vega from scratch, the skew/smile and term-structure axes of the implied-vol surface, and why vega (unlike delta or gamma) can only be hedged with other options.</li>
-      <li><a href="second-order-greeks.html">Second-Order Greeks: Vanna, Charm, Vomma &amp; More</a> — the cross-derivatives (Vanna, Charm, Vomma, Speed, Color, Zomma), including dollar Vanna/Charm exposure formulas that generalize this lesson's dealer-GEX math to vol-driven and time-driven dealer flows.</li>
+      <li>
+    <a href="theta-decay.html">Theta Decay</a>: why a dealer who is short gamma is long theta.
+  </li>
+      <li>
+    <a href="vega-volatility-surface.html">Vega &amp; the Volatility Surface</a>: how implied vol differs by strike and expiry, and why vega can only be hedged with other options.
+  </li>
+      <li>
+    <a href="second-order-greeks.html">Second-Order Greeks: Vanna, Charm, Vomma &amp; More</a>: dealer flows driven by vol and by time.
+  </li>
     </ul>
   </div>
 

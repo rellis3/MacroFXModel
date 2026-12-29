@@ -24,10 +24,12 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">The Human Side · Lesson 5 of 6</div>
   <h1 class="tl-title">Drawdowns, Risk of Ruin, and Why Good Systems Get Abandoned</h1>
-  <p class="tl-dek">A system with a real edge still loses eight times in a row, still sits underwater for months, and still makes you doubt it at exactly the wrong moment. This lesson does the arithmetic of the bad stretch — so you can tell "normal" from "broken" before you are inside one.</p>
+  <p class="tl-dek">
+    A system with a real edge still loses eight times in a row, still spends months below its peak, and still makes you doubt it at the worst moment. This lesson does the arithmetic of the bad stretch, so you can tell "normal" from "broken" before you are inside one.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT — explained here<!-- DESK:START -->; desk verdicts quoted where tested<!-- DESK:END --></span>
-    <span>~27 min read</span>
+    <span>~25 min read</span>
     <span>Prereqs: <a href="kelly-criterion.html">Kelly Criterion</a> (helpful); <a href="bootstrapping-monte-carlo.html">Monte Carlo</a> (helpful)</span>
   </div>
 
@@ -45,11 +47,21 @@
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
       <li><strong>Losses are asymmetric.</strong> To recover a drawdown \(d\) you need a gain of \(d/(1-d)\): −20% needs +25%, −50% needs +100%, −75% needs +300%.</li>
-      <li><strong>Losing streaks are normal.</strong> With a 55% win rate, a run of 8 losses has a 1-in-595 chance of starting on any given trade — but it is a 24% chance somewhere in 300 trades and more likely than not by about 750. A run of 6 is more likely than not by 152 trades.</li>
-      <li><strong>The worst drawdown keeps growing with time and with volatility</strong>, even for a system that makes money. The longer you trade, the deeper the deepest hole you will have sat in.</li>
-      <li><strong>Bet size, not win rate, decides ruin.</strong> The same 55% coin-flip edge is comfortable at 1–2% risk per trade and close to a coin toss for halving your account at full Kelly (10%).</li>
-      <li><strong>The human failure is timing:</strong> people judge a system by its recent results, so they abandon it near the bottom of its drawdown — and money tends to arrive after good runs and leave after bad ones.</li>
-      <!-- DESK:START --><li><strong>The desk's verdict:</strong> "a deep drawdown means the edge is gone" is <em>untested</em> here; the desk's yield-spread sleeve, as first reported (63% win, ~109 trades), should expect a run of 4–5 losses, but it did not hold on point-in-time data, so the streak maths is the lesson, not the sleeve; and the honest flip side, FX trend following, tested <em>null</em> — some drawdowns are no edge at all, and only an out-of-sample test can tell you which.</li><!-- DESK:END -->
+      <li>
+    <strong>Losing streaks are normal.</strong> With a 55% win rate, a run of 8 losses has a 1-in-595 chance of starting on any given trade, but a 24% chance of appearing somewhere in 300 trades.
+  </li>
+      <li>
+    <strong>The worst drawdown keeps growing with time and with volatility</strong>, even for a system that makes money.
+  </li>
+      <li>
+    <strong>Bet size, not win rate, decides ruin.</strong> The same 55% edge is comfortable at 1–2% risk per trade and close to a coin toss for halving your account at full Kelly (10%).
+  </li>
+      <li>
+    <strong>The human failure is timing:</strong> people judge a system by its recent results, so they abandon it near the bottom of its drawdown.
+  </li>
+      <!-- DESK:START --><li>
+    <strong>The desk's verdict:</strong> "a deep drawdown means the edge is gone" is <em>untested</em> here. FX trend following tested <em>null</em>: some drawdowns are no edge at all, and only an out-of-sample test can tell you which.
+  </li><!-- DESK:END -->
     </ul>
   </div>
 
@@ -125,19 +137,10 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    The previous lesson, <a href="herding-narratives-bubbles.html">Herding, Narratives and Bubbles</a>,
-    was about how a crowd talks itself into a trade. This one is about how a single person talks
-    themselves <em>out</em> of one. Most good strategies are not killed by the market. They are
-    killed by the person running them, during a losing stretch that was always going to happen,
-    at a moment when the arithmetic says "this is normal" and every instinct says "this is broken".
+    The previous lesson, <a href="herding-narratives-bubbles.html">Herding, Narratives and Bubbles</a>, was about how a crowd talks itself into a trade. This one is about how one person talks themselves <em>out</em> of one. Most good strategies are not killed by the market. They are killed by the person running them, in a losing stretch that was always going to happen.
   </p>
   <p>
-    You will meet three pieces of maths here: the recovery asymmetry, the probability of a losing
-    streak, and how the deepest drawdown grows with time and bet size. They connect directly to
-    <a href="kelly-criterion.html">the Kelly Criterion</a> (how much to bet),
-    <a href="bootstrapping-monte-carlo.html">Monte Carlo simulation</a> (how to see a distribution
-    of futures rather than one), and <a href="sharpe-family-deflated.html">Sharpe ratios</a>
-    (which say nothing about how deep the holes along the way will be).
+    You will meet three pieces of maths: the gain needed to recover, the chance of a losing streak, and how the deepest drawdown grows with time and bet size. They build on <a href="kelly-criterion.html">the Kelly Criterion</a> (how much to bet), <a href="bootstrapping-monte-carlo.html">Monte Carlo simulation</a> (seeing many possible futures, not one) and <a href="sharpe-family-deflated.html">Sharpe ratios</a> (which say nothing about how deep the holes will be).
   </p>
 
   <div class="tl-box intuition">
@@ -145,19 +148,11 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>A loaded coin still lands tails four times in a row</h3>
     <p>
-      Picture a coin weighted so it lands heads 55 times in 100. You win a pound on heads and lose
-      a pound on tails, so in the long run you win. Flip it a few hundred times and you will
-      still see long stretches of tails. Not because the coin changed — because <em>long
-      sequences of a random thing contain long runs</em>. That is what randomness looks like up
-      close.
-    </p>
+    Picture a coin weighted to land heads 55 times in 100. You win a pound on heads and lose a pound on tails, so in the long run you win. Flip it a few hundred times and you will still see long stretches of tails. The coin has not changed. <em>Long sequences of a random thing contain long runs.</em>
+  </p>
     <p style="margin-bottom:0">
-      Now imagine you cannot see the coin. All you see is your bank balance, which has been
-      falling for a month. Is the coin still loaded, or did someone swap it? The balance alone
-      cannot tell you. This lesson gives you the numbers that say how long a run of tails a
-      loaded coin produces, so you can decide in advance what would actually count as evidence
-      the coin was swapped.
-    </p>
+    Now imagine you cannot see the coin, only your bank balance, which has been falling for a month. Is the coin still loaded, or did someone swap it? The balance alone cannot tell you. This lesson shows how long a run of tails a loaded coin produces, so you can decide in advance what would count as evidence of a swap.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 02</span></div>
@@ -185,25 +180,15 @@
 
   <h3>1. Recovery is asymmetric</h3>
   <p>
-    A drawdown is the fall from the highest point your account has reached (its <em>peak</em>) to
-    where it is now, as a fraction of that peak. If you are down a fraction \(d\), what is left is
-    \(1-d\), and to get back to the peak that remainder has to grow by
+    A drawdown is the fall from the highest point your account has reached (its <em>peak</em>) to where it is now, as a fraction \(d\) of that peak. The gain needed to get back is \(g = d/(1-d)\), and it is always bigger than \(d\):
   </p>
-  <div class="tl-math">
-    \[ g = \frac{1}{1-d} - 1 = \frac{d}{1-d} \]
-  </div>
-  <div class="tl-formula-parts">
-    <div class="tl-fp blue"><div class="tl-fp-term">d</div><div class="tl-fp-name">The drawdown</div><div class="tl-fp-desc">Fall from the peak, as a fraction of the peak</div></div>
-    <div class="tl-fp amber"><div class="tl-fp-term">1 − d</div><div class="tl-fp-name">What is left</div><div class="tl-fp-desc">The smaller base any recovery has to grow from</div></div>
-    <div class="tl-fp purple"><div class="tl-fp-term">g</div><div class="tl-fp-name">The gain needed</div><div class="tl-fp-desc">Always bigger than d — and it explodes as d nears 1</div></div>
-  </div>
+
   <table class="dd-table">
     <tr><th>Drawdown</th><th>−10%</th><th>−20%</th><th>−30%</th><th>−50%</th><th>−75%</th><th>−90%</th></tr>
     <tr><td>Gain needed to recover</td><td>+11.1%</td><td>+25.0%</td><td>+42.9%</td><td>+100%</td><td>+300%</td><td>+900%</td></tr>
   </table>
   <p>
-    Small drawdowns are almost symmetric; big ones are not. That is the first reason a trader's
-    real job is to keep drawdowns in the region where the curve is still flat.
+    Small drawdowns are almost symmetric; big ones are not. So a trader's first job is to keep drawdowns where the curve below is still fairly flat.
   </p>
 
   <div class="tl-chart interactive">
@@ -225,39 +210,32 @@
       </div>
     </div>
     <div class="tl-readout" id="rc-readout">Down <b>50%</b> → you need <b>+100.0%</b> to get back to the peak.</div>
-    <div class="tl-chart-caption">\(g = d/(1-d)\). The dashed line is what recovery would cost if losses and gains were symmetric. The gap between the two lines is why big drawdowns are so hard to climb out of.</div>
+    <div class="tl-chart-caption">
+    \(g = d/(1-d)\). The dashed line is what recovery would cost if losses and gains were symmetric. The gap between the lines is why big drawdowns are so hard to climb out of.
+  </div>
   </div>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>You have 10 sweets and lose half: now you have 5. To get back to 10 you need to <em>double</em> your 5 — winning half of 5 only gets you to 7 and a half. Losing a lot is quick; climbing back is slow.</p>
+    <p>
+    You have 10 sweets and lose half: now you have 5. To get back to 10 you need to <em>double</em> your 5. Winning half of 5 only gets you to 7 and a half. Losing a lot is quick; climbing back is slow.
+  </p>
   </div>
 
   <h3>2. Losing streaks: compute them, don't feel them</h3>
   <p>
-    Suppose each trade is independent, wins with probability \(p\) and loses with probability
-    \(q = 1-p\). The chance that a <em>particular</em> trade starts a run of \(k\) losses is just
-    \(q^k\). With \(p = 0.55\), a run of 8 starting right now has probability
-    \(0.45^8 \approx 0.0017\) — about 1 in 595. That number feels reassuring, and it is the wrong
-    number. You do not care about one particular starting point; you care whether a run of 8
-    happens <em>anywhere</em> in the trades you will take.
+    Suppose each trade is independent, wins with probability \(p\) and loses with probability \(q = 1-p\). The chance that a <em>particular</em> trade starts a run of \(k\) losses is \(q^k\). With \(p = 0.55\) and a run of 8, that is \(0.45^8 \approx 0.0017\), about 1 in 595. It sounds reassuring, but it is the wrong number. What matters is whether a run of 8 happens <em>anywhere</em> in the trades you will take.
   </p>
   <p>
-    That is answered exactly by counting the sequences with <em>no</em> run of \(k\). Let \(a_n\)
-    be the probability that \(n\) trades contain no losing run of length \(k\) or more. Every such
-    sequence starts with \(j\) losses (\(0 \le j \le k-1\)), then a win, then a shorter sequence
-    that also has no run:
+    To answer that exactly, count the sequences with <em>no</em> run of \(k\). Let \(a_n\) be the probability that \(n\) trades contain no losing run of length \(k\) or more. Every such sequence starts with \(j\) losses (fewer than \(k\)), then a win, then a shorter sequence that also has no run. Add up those cases. This is a recursion: each \(a_n\) is built from the earlier ones.
   </p>
   <div class="tl-math">
     \[ a_n = \sum_{j=0}^{k-1} p\,q^{j}\,a_{n-j-1}, \qquad a_n = 1 \text{ for } n < k, \qquad P(\text{run} \ge k \text{ in } n) = 1 - a_n \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>aₙ</code><span>probability that n trades contain no losing run of k or more</span></div>
-    <div class="tl-eq-chip c2"><code>p q^j</code><span>j losses in a row, then the win that breaks the run</span></div>
-    <div class="tl-eq-chip c3"><code>a(n−j−1)</code><span>the rest of the sequence must also stay clear of a k-run</span></div>
-    <div class="tl-eq-chip c4"><code>1 − aₙ</code><span>the answer you want: a run of k shows up somewhere</span></div>
-  </div>
-  <p>Run that recursion for a 55% win rate and you get:</p>
+  
+  <p>
+    The last part, \(1 - a_n\), is the answer you want. For a 55% win rate it gives:
+  </p>
   <table class="dd-table">
     <tr><th>Trades</th><th>run ≥ 5</th><th>run ≥ 6</th><th>run ≥ 7</th><th>run ≥ 8</th><th>run ≥ 10</th><th>expected longest</th></tr>
     <tr><td>100</td><td>64.7%</td><td>36.3%</td><td>17.9%</td><td>8.4%</td><td>1.7%</td><td>5.3</td></tr>
@@ -267,10 +245,7 @@
     <tr><td>1,000</td><td>100.0%</td><td>99.1%</td><td>87.5%</td><td>60.4%</td><td>17.0%</td><td>8.1</td></tr>
   </table>
   <p>
-    Read the 300-trade row. A run of five losses is near-certain, a run of six is three-in-four,
-    and a run of eight is roughly one-in-four. A run of 8 becomes more likely than not at about
-    750 trades. A handy approximation for the longest run you should expect is
-    \(\log_{1/q}(n\,p)\) — about 6.4 for 300 trades at 55%, against the exact 6.6.
+    Read the 300-trade row. A run of five losses is near-certain, six is three-in-four, and eight is roughly one-in-four. A run of 8 becomes more likely than not at about 750 trades. A handy approximation for the longest run to expect is \(\log_{1/q}(n\,p)\): about 6.4 for 300 trades at 55%, against the exact 6.6.
   </p>
 
   <div class="tl-chart interactive">
@@ -293,43 +268,21 @@
       <g id="sk-bars"></g>
     </svg>
     <div class="tl-readout" id="sk-readout"></div>
-    <div class="tl-chart-caption">Each bar is \(1 - a_n\) from the recursion above, computed exactly in your browser (no simulation). Real trades are not perfectly independent — losses often cluster in particular market regimes — which makes long runs <em>more</em> likely than this, not less.</div>
+    <div class="tl-chart-caption">
+    Each bar is \(1 - a_n\) from the formula above, computed exactly (no simulation). Real trades are not perfectly independent. Losses often cluster in particular market conditions, which makes long runs <em>more</em> likely than this, not less.
   </div>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>If you roll a dice once, getting a six is rare-ish. If you roll it all afternoon, you will definitely see some sixes — and some times when you get three bad rolls in a row. Do anything enough times and the "rare" bad patterns turn up. That is not bad luck being unfair; it is just how lots of rolls behave.</p>
   </div>
 
   <h3>3. The deepest drawdown grows with time and volatility</h3>
   <p>
-    Let \(V_t\) be the account value and \(M_t = \max_{s \le t} V_s\) its running peak. The
-    drawdown at time \(t\) is \(D_t = 1 - V_t/M_t\), and the <strong>maximum drawdown</strong>
-    over a period is the worst of these, \(\text{MDD}_T = \max_{t \le T} D_t\).
+    Let \(V_t\) be the account value after trade \(t\) and \(M_t\) the highest value reached so far, the running peak. The drawdown is \(D_t = 1 - V_t/M_t\). The <strong>maximum drawdown</strong>, \(\text{MDD}_T\), is the worst of these over the whole period \(T\).
   </p>
-  <div class="tl-math">
-    \[ D_t = 1 - \frac{V_t}{M_t}, \qquad \text{MDD}_T = \max_{t \le T} D_t \]
-  </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>Vₜ</code><span>account value after trade t</span></div>
-    <div class="tl-eq-chip c2"><code>Mₜ</code><span>the highest value reached so far — the peak</span></div>
-    <div class="tl-eq-chip c3"><code>Dₜ</code><span>how far below that peak you are now</span></div>
-    <div class="tl-eq-chip c4"><code>MDD_T</code><span>the worst hole over the whole period</span></div>
-  </div>
+
   <p>
-    Because it is a <em>maximum</em>, MDD can only stay the same or get worse as \(T\) grows.
-    For a process with positive drift \(\mu\) and volatility \(\sigma\), Magdon-Ismail and
-    co-authors (2004) showed that the expected maximum drawdown grows roughly like
-    \(\sqrt{T}\) over short horizons and then keeps growing, more slowly — logarithmically — over
-    long ones, with a scale set by \(\sigma^2/\mu\). Double the volatility at the same drift and
-    the typical worst hole gets much deeper; halve the edge and it does too. A positive edge stops
-    the drawdown from growing without limit; it does not stop it growing.
+    Because it is a <em>maximum</em>, it can only stay the same or get worse as time passes. For an account with average growth \(\mu\) above zero and volatility \(\sigma\), Magdon-Ismail and co-authors (2004) showed that the expected maximum drawdown grows roughly like \(\sqrt{T}\) at first, then more slowly (logarithmically), with a scale set by \(\sigma^2/\mu\). Double the volatility, or halve the edge, and the typical worst hole gets much deeper. A positive edge slows the growth of the worst drawdown; it does not stop it.
   </p>
   <p>
-    The simulation below makes this concrete for a fixed-fraction trader: each trade risks a
-    fraction \(r\) of current equity, wins \(b\,r\) with probability \(p\), and loses \(r\)
-    otherwise. With \(p = 0.55\), \(b = 1\) and 2% risk per trade, across 2,000 simulated
-    traders (seed 42):
+    The simulation below shows this. Each trade risks a fraction \(r\) of current equity, wins \(b\,r\) with probability \(p\), and loses \(r\) otherwise. Here \(p = 0.55\), \(b = 1\) and risk is 2% per trade, across 2,000 simulated traders (seed 42):
   </p>
   <table class="dd-table">
     <tr><th>Trades</th><th>median max DD</th><th>90th pct max DD</th><th>worst of 2,000</th><th>ended below start</th></tr>
@@ -338,31 +291,19 @@
     <tr><td>1,000</td><td>29.6%</td><td>41.0%</td><td>69.4%</td><td>0.1%</td></tr>
   </table>
   <p>
-    The same edge, the same size: the further you go, the more certain you are to be up — and the
-    deeper the worst hole you will have sat in along the way. One trader in five is still
-    underwater after 100 trades of a genuinely winning system.
+    The further you go, the more certain you are to be up, and the deeper the worst hole along the way. About one trader in five is still below their starting balance after 100 trades of a genuinely winning system.
   </p>
 
   <h3>4. Risk of ruin is a bet-size problem</h3>
   <p>
-    "Ruin" need not mean zero. For a fixed-fraction trader the account never literally hits
-    zero, but a fall to half is, for most people and most mandates, the end: clients leave,
-    limits trip, the trader quits. So define ruin here as <em>equity touching 50% of its
-    starting value at any point</em>. The edge per trade, in units of the amount risked, is the
-    expectancy \(E = p\,b - q\); the growth-maximising bet is the Kelly fraction:
+    "Ruin" need not mean zero. A trader who always risks a fraction of the account never quite hits zero, but a fall to half is, for most people, the end: clients leave, limits trip, the trader quits. So here ruin means <em>equity touching 50% of its starting value at any point</em>. Two numbers matter. \(E\) is the expected profit per trade, in multiples of the amount risked (R). \(f^{*}\) is the Kelly fraction, the share of equity to risk for the fastest long-run growth. \(b\) is the average win divided by the average loss:
   </p>
   <div class="tl-math">
     \[ E = p\,b - q, \qquad f^{*} = p - \frac{q}{b} = \frac{E}{b} \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>E</code><span>expected profit per trade, in multiples of the amount risked (R)</span></div>
-    <div class="tl-eq-chip c2"><code>b</code><span>payoff ratio: average win divided by average loss</span></div>
-    <div class="tl-eq-chip c3"><code>f*</code><span>Kelly fraction: the share of equity to risk that maximises long-run growth</span></div>
-  </div>
+  
   <p>
-    For \(p = 0.55\), \(b = 1\): \(E = 0.10R\) and \(f^{*} = 10\%\). Simulating 300 trades at
-    different bet sizes (2,000 traders each, seed 42) shows how the same edge turns from
-    comfortable to dangerous purely through size:
+    For \(p = 0.55\), \(b = 1\): \(E = 0.10R\) and \(f^{*} = 10\%\). Simulating 300 trades at different bet sizes (2,000 traders each, seed 42) shows the same edge turning from comfortable to dangerous purely through size:
   </p>
   <table class="dd-table">
     <tr><th>Risk per trade</th><th>1%</th><th>2%</th><th>5% (½ Kelly)</th><th>10% (Kelly)</th><th>15%</th><th>20%</th></tr>
@@ -371,13 +312,7 @@
     <tr><td>Median ending equity (× start)</td><td>1.33</td><td>1.72</td><td>3.08</td><td>4.49</td><td>3.07</td><td>0.96</td></tr>
   </table>
   <p>
-    Full Kelly gives the fastest median growth and roughly a four-in-ten chance of being cut in
-    half along the way (in the continuous-time idealisation, the chance of ever falling to a
-    fraction \(x\) of your starting wealth at full Kelly is \(x\) itself — a 50% chance of
-    halving). Beyond Kelly you take more risk for <em>less</em> growth; at twice Kelly the median
-    trader ends roughly where they started. This is why practitioners bet a fraction of Kelly, and
-    why <a href="kelly-criterion.html">the Kelly lesson</a> spends so long on estimation error: if
-    your \(p\) is overstated, your "half Kelly" may really be full Kelly.
+    Full Kelly gives the fastest median growth and roughly a four-in-ten chance of being cut in half along the way. (In the idealised continuous-time version, the chance of ever falling to a fraction \(x\) of your starting wealth is \(x\) itself, so a 50% chance of halving.) Beyond Kelly you take more risk for <em>less</em> growth; at twice Kelly the median trader ends roughly where they started. That is why practitioners bet a fraction of Kelly. If your \(p\) is overstated, your "half Kelly" may really be full Kelly (see <a href="kelly-criterion.html">the Kelly lesson</a>).
   </p>
 
   <div class="tl-symbols"><table>
@@ -443,13 +378,8 @@
     </div>
     <div class="tl-readout" id="mc-readout"></div>
     <div class="tl-chart-caption">
-      Real simulation, seeded so it is reproducible: each trader takes \(n\) independent trades,
-      risking \(r\) of current equity; a win adds \(b\,r\), a loss subtracts \(r\). Forty paths are
-      drawn; the statistics and histogram use 1,000 traders with the same seed. Try the defaults,
-      then push risk to 10% (full Kelly for these numbers) and watch the red path — and the ruin
-      count. Then set win rate to 50% with b = 1: no edge, and the drawdowns look exactly as
-      "normal" as they did with an edge.
-    </div>
+    Each trader takes \(n\) independent trades, risking \(r\) of current equity. Forty paths are drawn; the statistics and histogram use 1,000 traders with the same seed. Push risk to 10% (full Kelly for these numbers) and watch the red path and the ruin count. Then set the win rate to 50% with b = 1: there is no edge, yet the drawdowns look just as "normal".
+  </div>
   </div>
 
   <div class="tl-chart interactive">
@@ -463,7 +393,9 @@
       <span><i style="background:var(--purple)"></i>Kelly fraction f*</span>
       <span><i style="background:var(--amber)"></i>your current risk setting</span>
     </div>
-    <div class="tl-chart-caption">Uses the win rate, payoff and number of trades from the simulation above (400 traders per bet size, seed 7). Growth peaks near Kelly; ruin keeps climbing. Everything to the right of the purple line is more danger for less reward.</div>
+    <div class="tl-chart-caption">
+    Uses the win rate, payoff and number of trades from the simulation above (400 traders per bet size, seed 7). Growth peaks near Kelly; ruin keeps climbing. Right of the purple line is more danger for less reward.
+  </div>
   </div>
 
   <!-- WB:drawdown:START -->
@@ -475,29 +407,36 @@
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>The psychology: abandoning a system at its low</h2>
   <p>
-    The maths says drawdowns are normal. The person living through one experiences something
-    else. Three well-documented tendencies line up against them:
+    The maths says drawdowns are normal. Living through one feels different. Well-documented tendencies line up against you:
   </p>
   <div class="tl-icard-grid">
     <div class="tl-icard">
       <div class="tl-icon-badge red">📉</div>
       <h4>Recency</h4>
-      <p>We weight the last few outcomes far more than the long record. Ten weeks of losses feel like evidence; ten years of backtest feel like a story.</p>
+      <p>
+    We weight the last few results far more than the long record. Ten weeks of losses feel like evidence; ten years of backtest feel like a story.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge amber">😣</div>
       <h4>Loss aversion</h4>
-      <p>Losses hurt roughly twice as much as equal gains please (lesson 1). A drawdown is a long run of the painful kind, and pain asks for action.</p>
+      <p>
+    Losses hurt roughly twice as much as equal gains please (lesson 1). A drawdown is a long run of the painful kind, and pain asks for action.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">🔀</div>
       <h4>Switching to what just worked</h4>
-      <p>The replacement strategy is usually chosen because it did well recently — just as its own good run may be ending.</p>
+      <p>
+    The replacement strategy is usually chosen because it did well recently, just as its own good run may be ending.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge blue">🧾</div>
       <h4>The behaviour gap</h4>
-      <p>Morningstar's long-running "Mind the Gap" studies have repeatedly found that the average dollar invested in funds earns less than the funds themselves, because money tends to arrive after good runs and leave after bad ones.</p>
+      <p>
+    Morningstar's "Mind the Gap" studies have repeatedly found that the average dollar invested in funds earns less than the funds themselves, because money tends to arrive after good runs and leave after bad ones.
+  </p>
     </div>
   </div>
 
@@ -513,11 +452,6 @@
     <div class="tl-chain-link end"><b>Outcome</b>The loss is locked in; the recovery happens without them</div>
   </div>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>You plant seeds and water them every day. For two weeks nothing comes up, so you dig them all out and plant different seeds. The first seeds were about to sprout. Most plans that work still have a "nothing is happening" stretch, and the danger is giving up right in the middle of it.</p>
-  </div>
-
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>It actually happened: sound strategies, long droughts</h2>
 
@@ -525,46 +459,25 @@
     <div class="tl-story-label">It actually happened</div>
     <h3>Value investing's lost decade, roughly 2007–2020</h3>
     <p>
-      Buying cheap stocks and avoiding expensive ones — the "value" premium — is one of the most
-      studied ideas in finance, documented across decades and countries. Measured by the standard
-      academic value factor (cheap minus expensive stocks, in the Fama–French data), it then went
-      through the longest and deepest drawdown in its recorded history, from around 2007 until late
-      2020, with the sharpest leg in 2018–2020 as large growth and technology companies kept
-      outrunning everything cheap.
-    </p>
+    Buying cheap stocks and avoiding expensive ones, the "value" premium, is one of the most studied ideas in finance, documented across decades and countries. Measured by the standard academic factor (cheap minus expensive stocks, in the Fama–French data), it then had the longest and deepest drawdown in its recorded history, from around 2007 until late 2020. The sharpest leg came in 2018–2020, as large growth and technology companies kept outrunning everything cheap.
+  </p>
     <p>
-      Through that stretch the arguments that "value is dead" multiplied — some of them serious,
-      about intangible assets and low interest rates. Value managers saw years of outflows and some
-      closed. In mid-2020 AQR's Cliff Asness published a long piece asking, in its title, whether
-      systematic value investing was dead, and concluding that the cheapness of cheap stocks had
-      become extreme rather than that the idea had broken.
-    </p>
+    Arguments that "value is dead" multiplied, some of them serious. Value managers saw years of outflows and some closed. In mid-2020 AQR's Cliff Asness published a long piece asking whether systematic value investing was dead. He concluded that cheap stocks had become extremely cheap, not that the idea had broken.
+  </p>
     <p style="margin-bottom:0">
-      Then, from November 2020 — the month the first effective COVID-19 vaccine results were
-      announced — value staged a sharp rebound that ran through 2021 and 2022. Investors who had
-      left near the bottom of the drawdown took the full loss and missed the recovery. That is not
-      proof value will always come back; it is a demonstration that a long, deep drawdown is
-      exactly what a real premium can look like from the inside.
-    </p>
+    From November 2020, the month the first effective COVID-19 vaccine results were announced, value rebounded sharply, and the rebound ran through 2021 and 2022. Investors who had left near the bottom took the full loss and missed the recovery. That does not prove value will always come back. It shows what a real premium can look like from the inside.
+  </p>
   </div>
 
   <div class="tl-story" id="story-2">
     <div class="tl-story-label">It actually happened</div>
     <h3>March 2000: Tiger Management closes near the turn</h3>
     <p>
-      Julian Robertson's Tiger Management had been one of the most successful hedge funds of the
-      1980s and 1990s, built on buying what it judged undervalued and shorting what it judged
-      overvalued. In the late-1990s technology boom it refused to chase internet stocks, lagged
-      badly, and suffered heavy losses and redemptions.
-    </p>
+    Julian Robertson's Tiger Management was one of the most successful hedge funds of the 1980s and 1990s, built on buying what it judged undervalued and shorting what it judged overvalued. In the late-1990s technology boom it refused to chase internet stocks, lagged badly, and suffered heavy losses and redemptions.
+  </p>
     <p style="margin-bottom:0">
-      In late March 2000 Robertson announced he was closing the funds and returning outside
-      capital, saying in effect that he no longer understood the market. The Nasdaq had peaked
-      earlier that same month. Over the following years the technology bubble deflated and the
-      kind of cheap, unloved stocks Tiger favoured did far better. The story is usually told as a
-      lesson about bubbles; it is just as much a lesson about how a long drawdown wears down even
-      a legendary investor's conviction at close to the worst possible moment.
-    </p>
+    In late March 2000 Robertson announced he was closing the funds and returning outside capital, saying in effect that he no longer understood the market. The Nasdaq had peaked earlier that same month. Over the following years the technology bubble deflated and the cheap, unloved stocks Tiger favoured did far better. A long drawdown can wear down even a legendary investor at close to the worst possible moment.
+  </p>
   </div>
 
   <div class="tl-box example">
@@ -574,7 +487,9 @@
     <div class="tl-steps">
       <div class="tl-step"><div class="tl-step-num">1</div><div class="tl-step-body">
         <h4>What the record says</h4>
-        <p>Your system's tested record: 55% winners, average win equal to average loss (\(b = 1\)), so \(E = 0.55 - 0.45 = 0.10R\) per trade. You risk 2% per trade and plan 300 trades a year.</p>
+        <p>
+    Your system's tested record: 55% winners, average win equal to average loss (\(b = 1\)), so \(E = 0.55 - 0.45 = 0.10R\) per trade. You risk 2% per trade and plan 300 trades a year.
+  </p>
       </div></div>
       <div class="tl-step"><div class="tl-step-num">2</div><div class="tl-step-body">
         <h4>What a 9-loss streak costs</h4>
@@ -582,11 +497,15 @@
       </div></div>
       <div class="tl-step"><div class="tl-step-num">3</div><div class="tl-step-body">
         <h4>How surprising is it?</h4>
-        <p>From the recursion, a run of 9 or more in 300 trades at 55% has probability 11.5%; within 220 trades it is a little lower. Unusual, not damning: roughly one year in nine you should see one.</p>
+        <p>
+    By the streak formula, a run of 9 or more in 300 trades at 55% has probability 11.5%; within 220 trades it is a little lower. Unusual, not damning: roughly one year in nine you should see one.
+  </p>
       </div></div>
       <div class="tl-step"><div class="tl-step-num">4</div><div class="tl-step-body">
         <h4>What would actually be evidence?</h4>
-        <p>Not the streak, but the whole record since launch. After 220 trades at a true 55%, the win count has mean 121 and standard deviation \(\sqrt{220 \times 0.55 \times 0.45} \approx 7.4\). If you have won 115 (52%), that is under one standard deviation low — no evidence of anything. If you had won 99 (45%), you would be about three standard deviations low, and that is the kind of number worth stopping for.</p>
+        <p>
+    Not the streak, but the whole record since launch. After 220 trades at a true 55%, you expect 121 wins, with a standard deviation of \(\sqrt{220 \times 0.55 \times 0.45} \approx 7.4\). If you have won 115 (52%), that is under one standard deviation low: no evidence of anything. If you had won 99 (45%), that is about three standard deviations low, the kind of number worth stopping for.
+  </p>
       </div></div>
     </div>
   </div>
@@ -612,23 +531,33 @@
     <div class="tl-icon-badge amber">🎯</div>
     <div class="tl-box-label">Your exercise</div>
     <h3>Write your drawdown rules before you need them</h3>
-    <p>Do this once, on a calm day, and keep it next to your screen. Use the simulation above with your own numbers.</p>
+    <p>
+    Do this once, on a calm day, and keep it next to your screen. Use the simulation above with your own numbers.
+  </p>
     <div class="tl-steps">
       <div class="tl-step"><div class="tl-step-num">1</div><div class="tl-step-body">
         <h4>Your expected losing streak</h4>
-        <p>Enter your win rate and yearly trade count in the streak calculator. Write down the run length that has a 50% chance of appearing this year. When it shows up, you will recognise it as Tuesday, not a crisis.</p>
+        <p>
+    Enter your win rate and yearly trade count in the streak calculator. Write down the run length that has a 50% chance of appearing this year. When it shows up, you will know it was expected.
+  </p>
       </div></div>
       <div class="tl-step"><div class="tl-step-num">2</div><div class="tl-step-body">
         <h4>Your "normal" drawdown</h4>
-        <p>Set the simulator to your win rate, payoff, size and a year of trades. Write down the 90th-percentile maximum drawdown. Anything shallower is normal for your system, by your own numbers.</p>
+        <p>
+    Set the simulator to your win rate, payoff, size and a year of trades. Write down the 90th-percentile maximum drawdown. Anything shallower is normal for your system, by your own numbers.
+  </p>
       </div></div>
       <div class="tl-step"><div class="tl-step-num">3</div><div class="tl-step-body">
         <h4>Size so you can live with that number</h4>
-        <p>If the 90th-percentile drawdown is one you would not sit through, the answer is a smaller \(r\), now — not abandoning the system later. Stay at or below half Kelly, and lower if your win rate is estimated from a short record.</p>
+        <p>
+    If you would not sit through that drawdown, the answer is a smaller \(r\) now, not abandoning the system later. Stay at or below half Kelly, and lower if your win rate is estimated from a short record.
+  </p>
       </div></div>
       <div class="tl-step"><div class="tl-step-num">4</div><div class="tl-step-body">
         <h4>Define "broken" in advance</h4>
-        <p>Pick a statistical test, not a feeling: for example, "live win rate more than 2.5 standard deviations below the tested rate after at least 100 trades", or "drawdown beyond the 99th percentile of the simulation". Write it down. Only that rule gets to switch the system off.</p>
+        <p>
+    Pick a statistical test, not a feeling. For example: "live win rate more than 2.5 standard deviations below the tested rate after at least 100 trades", or "drawdown beyond the 99th percentile of the simulation". Write it down. Only that rule gets to switch the system off.
+  </p>
       </div></div>
     </div>
   </div>
@@ -655,7 +584,7 @@
   <!-- DESK:START -->
   <div class="tl-verdict null" data-evidence="trend-following-fx" data-evidence-date="2026-07-20">
     <span class="tl-verdict-tag">Desk test: nothing found</span>
-    <span><strong>The honest flip side: "trend following works on FX".</strong> On an FX-only basket the desk found nothing — verified not to be a bug with an independent rebuild; a broad multi-asset version was modest (about 0.3 out of sample), barely beating buy-and-hold. Some long drawdowns are not a premium waiting to pay; they are no edge at all. The desk concluded that from a test, not from how the drawdown felt.</span>
+    <span><strong>The honest flip side: "trend following works on FX".</strong> On an FX-only basket the desk found nothing — verified not to be a bug with an independent rebuild; a broad multi-asset version was modest (about 0.3 out of sample), barely beating buy-and-hold. Some long drawdowns are not a premium waiting to pay; they are no edge at all. The desk concluded that from a test, not from how the drawdown felt. <em>A code audit on 2026-10-31 did not confirm this result, so treat it as unverified.</em></span>
   </div>
   <!-- DESK:END -->
 
@@ -673,22 +602,30 @@
     <div class="tl-icard">
       <div class="tl-icon-badge blue">🎲</div>
       <h4>Simulate before launch</h4>
-      <p>Run thousands of Monte Carlo or bootstrapped paths from the tested trade list to get the distribution of drawdowns and streaks — not just the backtest's one realised path (see <a href="bootstrapping-monte-carlo.html">Monte Carlo</a>).</p>
+      <p>
+    Run thousands of Monte Carlo or bootstrapped paths from the tested trade list. That gives the spread of drawdowns and streaks, not just the backtest's one path (see <a href="bootstrapping-monte-carlo.html">Monte Carlo</a>).
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">📏</div>
       <h4>Size from the drawdown back</h4>
-      <p>Choose the drawdown the mandate or your nerves can bear, then pick the risk per trade that keeps the 90th or 95th percentile inside it. Fractional Kelly is the ceiling, not the target.</p>
+      <p>
+    Choose the drawdown the mandate or your nerves can bear, then pick the risk per trade that keeps the 90th or 95th percentile inside it. Fractional Kelly is the ceiling, not the target.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge amber">🚦</div>
       <h4>Pre-committed review triggers</h4>
-      <p>Many funds set a drawdown level that triggers a <em>review</em> and a deeper one that cuts risk. The review asks whether the live record is statistically different from the tested one — not whether it hurts.</p>
+      <p>
+    Many funds set a drawdown level that triggers a <em>review</em> and a deeper one that cuts risk. The review asks whether the live record is statistically different from the tested one, not whether it hurts.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">⏳</div>
       <h4>Judge on enough trades</h4>
-      <p>A strategy that trades rarely needs years to show its edge. Know how many trades it takes for the edge to clear noise — and expect to wait that long (see <a href="sharpe-family-deflated.html">Sharpe ratios</a>).</p>
+      <p>
+    A strategy that trades rarely needs years to show its edge. Know how many trades it takes for the edge to clear the noise (see <a href="sharpe-family-deflated.html">Sharpe ratios</a>).
+  </p>
     </div>
   </div>
 
@@ -698,11 +635,8 @@
     <div class="tl-box-label">Where this connects to MacroFXModel</div>
     <h3>Drawdown expectations are not yet written down per strategy</h3>
     <p style="margin-bottom:0">
-      The desk's ledger (<code>js/deskEvidence.js</code>) records whether an edge exists, with win
-      rates and intervals, but no strategy yet carries a pre-computed streak or drawdown envelope of
-      the kind this lesson's exercise produces. The numbers in the validated box above were computed
-      for this lesson, from the ledger's own win rate and trade count, assuming independent trades.
-    </p>
+    The desk's ledger (<code>js/deskEvidence.js</code>) records whether an edge exists, with win rates and intervals. No strategy yet carries a pre-computed streak or drawdown range of the kind this lesson's exercise produces. The streak numbers for the yield-spread sleeve above were computed for this lesson, from its first-reported win rate and trade count, assuming independent trades.
+  </p>
   </div>
   <!-- DESK:END -->
   <!-- DESK:START --><div class="tl-desktool">🛠 On the desk: <a href="../../bot-audit.html">Bot Audit</a> shows each live bot's drawdown from peak and its drawdown episodes, deepest first; hold them against the streak and drawdown envelope this lesson's exercise produces.</div><!-- DESK:END -->
@@ -711,9 +645,15 @@
     <div class="tl-icon-badge red">⚠️</div>
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where drawdown thinking goes wrong</h3>
-    <p><strong>Quoting the per-trade odds.</strong> "Eight losses in a row is 1 in 595" is true for one starting point and irrelevant to a year of trading.</p>
-    <p><strong>Treating the backtest's max drawdown as the max.</strong> It is one sample from a distribution — and, because MDD grows with time, a longer live run will usually exceed it.</p>
-    <p><strong>Assuming independence.</strong> Real losses cluster in regimes, so real streaks run longer than the formula. Treat the formula as a floor on what to expect.</p>
+    <p>
+    <strong>Quoting the per-trade odds.</strong> "Eight losses in a row is 1 in 595" is true for one starting point and irrelevant to a year of trading.
+  </p>
+    <p>
+    <strong>Treating the backtest's max drawdown as the max.</strong> It is one sample from a wide spread, and because the maximum grows with time, a longer live run will usually exceed it.
+  </p>
+    <p>
+    <strong>Assuming independence.</strong> Real losses cluster, so real streaks run longer than the formula. Treat the formula as a floor on what to expect.
+  </p>
     <p><strong>Sizing at full Kelly on an estimated edge.</strong> An overstated win rate turns full Kelly into over-betting, where growth falls and ruin climbs.</p>
     <p style="margin-bottom:0"><strong>Using "it's just a drawdown" to excuse a dead system.</strong> Drawdowns do not tell you whether the edge exists. Only the record against a pre-stated test does.</p>
   </div>
@@ -735,11 +675,17 @@
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
     <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Recovery needs \(d/(1-d)\).</strong> −50% needs +100%; −75% needs +300%. Keep drawdowns where the curve is still flat.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Streaks are normal — compute them.</strong> At 55%, a run of 8 is 1 in 595 from any one trade, 24% in 300 trades and more likely than not by ~750. A run of 6 is more likely than not by 152.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Compute streaks, don't feel them.</strong> At 55%, a run of 8 is 1 in 595 from any one trade but 24% in 300 trades. A run of 6 is more likely than not by 152.</span>
+  </div>
     <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Max drawdown only grows with time,</strong> and scales with volatility relative to edge. Expect live drawdowns to exceed the backtest's.</span></div>
     <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Bet size decides ruin.</strong> Same 55% edge: touching −50% in 300 trades is ~0% at 2% risk, ~9% at half Kelly and ~42% at full Kelly.</span></div>
-    <!-- DESK:START --><div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Untested here: "a deep drawdown means the edge is gone".</strong> A drawdown cannot tell you; a pre-stated test of the live record can.</span></div><!-- DESK:END -->
-    <!-- DESK:START --><div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>Tested null: trend following on FX.</strong> Some drawdowns are no edge at all — "hold through it" is only right for an edge established out of sample.</span></div><!-- DESK:END -->
+    <!-- DESK:START --><div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Untested here: "a deep drawdown means the edge is gone".</strong> A drawdown cannot tell you; a test of the live record, written down in advance, can.</span>
+  </div><!-- DESK:END -->
+    <!-- DESK:START --><div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>Tested null: trend following on FX.</strong> Some drawdowns are no edge at all. "Hold through it" is only right for an edge established out of sample.</span>
+  </div><!-- DESK:END -->
   </div>
 
   <div class="tl-section-mark"><span>Section 08</span></div>
@@ -750,35 +696,59 @@
   </details>
   <details class="tl-quiz">
     <summary>Q2. A colleague says "a run of 8 losses at a 55% win rate is a 1-in-595 event, so my system must be broken." What's wrong?</summary>
-    <div class="tl-answer">\(0.45^8 \approx 1/595\) is the chance that a run of 8 starts at one particular trade. Over many trades there are many starting points. Counted exactly, a run of 8 or more appears somewhere in 300 trades about 24% of the time, and is more likely than not by about 750 trades.</div>
+    <div class="tl-answer">
+    1 in 595 is the chance that a run of 8 starts at one particular trade. Over many trades there are many starting points. A run of 8 or more appears somewhere in 300 trades about 24% of the time, and is more likely than not by about 750 trades.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. Why does a backtest's maximum drawdown understate what you should expect live?</summary>
-    <div class="tl-answer">It is one realised path out of a wide distribution, and maximum drawdown is a running maximum that can only grow as the period lengthens. A long live run usually sets a new, deeper worst. Simulate the distribution and plan for a high percentile, not the backtest's single number.</div>
+    <div class="tl-answer">
+    It is one path out of many possible ones, and maximum drawdown can only grow as the period lengthens. A long live run usually sets a new, deeper worst. Simulate, and plan for a high percentile, not the backtest's single number.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. A system wins 60% with b = 1. What is the Kelly fraction, and roughly what happens if you bet twice that?</summary>
-    <div class="tl-answer">\(f^{*} = p - q/b = 0.60 - 0.40 = 20\%\). At twice Kelly the expected log-growth falls to about zero: the median trader goes nowhere while suffering enormous drawdowns and a high chance of touching half their starting equity.</div>
+    <div class="tl-answer">
+    \(f^{*} = p - q/b = 0.60 - 0.40 = 20\%\). At twice Kelly the expected log-growth falls to about zero: the median trader goes nowhere, with enormous drawdowns and a high chance of touching half their starting equity.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. After 200 trades a system tested at 55% has won 104 (52%). Is that evidence the edge has gone?</summary>
-    <div class="tl-answer">Expected wins 110, standard deviation \(\sqrt{200 \times 0.55 \times 0.45} \approx 7.0\). 104 is under one standard deviation below — entirely consistent with a 55% system. It is also consistent with a 50% system, which is why short records cannot settle the question in either direction.</div>
+    <div class="tl-answer">
+    Expected wins are 110, with standard deviation \(\sqrt{200 \times 0.55 \times 0.45} \approx 7.0\). 104 is under one standard deviation below, entirely consistent with a 55% system. It is also consistent with a 50% system, which is why short records cannot settle the question either way.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q6. Value investing had a historic drawdown from about 2007 to 2020 and then rebounded sharply. What can — and can't — you conclude?</summary>
-    <div class="tl-answer">You can conclude that a long, deep drawdown is compatible with a real premium, and that leaving near the bottom locked in the loss. You cannot conclude that every drawdown recovers<!-- DESK:START -->: the desk's FX trend-following test is the counter-example, a strategy whose weak results reflected no edge<!-- DESK:END -->. The difference is evidence established before the drawdown, not the drawdown itself.</div>
+    <div class="tl-answer">
+    A long, deep drawdown is compatible with a real premium, and leaving near the bottom locked in the loss. You cannot conclude that every drawdown recovers<!-- DESK:START -->: the desk's FX trend-following test is the counter-example, a strategy whose weak results reflected no edge<!-- DESK:END -->. What matters is evidence established before the drawdown, not the drawdown itself.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Malik Magdon-Ismail, Amir F. Atiya, Amrit Pratap and Yaser S. Abu-Mostafa, "On the Maximum Drawdown of a Brownian Motion", <em>Journal of Applied Probability</em>, 2004 — how expected maximum drawdown grows with time, drift and volatility.</li>
-    <li>Edward O. Thorp, "The Kelly Criterion in Blackjack, Sports Betting, and the Stock Market", 1997 (revised 2006) — Kelly, fractional Kelly and the drawdown properties of each.</li>
-    <li>Leonard C. MacLean, Edward O. Thorp and William T. Ziemba (eds.), <em>The Kelly Capital Growth Investment Criterion</em>, World Scientific, 2011 — the collected literature, including the probability of falling to a fraction of wealth.</li>
-    <li>Mark F. Schilling, "The Longest Run of Heads", <em>The College Mathematics Journal</em>, 1990 — why long runs are more common than intuition says, and the \(\log_{1/q}(np)\) rule of thumb.</li>
-    <li>Clifford Asness, "Is (Systematic) Value Investing Dead?", AQR, 2020 — a practitioner's account from inside value's long drawdown.</li>
-    <li>Morningstar, "Mind the Gap" (annual) — measured investor returns against fund returns.</li>
-    <li><a href="kelly-criterion.html">Kelly Criterion</a>, <a href="bootstrapping-monte-carlo.html">Bootstrapping &amp; Monte Carlo</a> and <a href="sharpe-family-deflated.html">Sharpe ratios</a> — the sizing, simulation and performance-measurement lessons behind this one.</li>
+    <li>
+    Malik Magdon-Ismail, Amir F. Atiya, Amrit Pratap and Yaser S. Abu-Mostafa, "On the Maximum Drawdown of a Brownian Motion", <em>Journal of Applied Probability</em>, 2004: how the expected maximum drawdown grows with time.
+  </li>
+    <li>
+    Edward O. Thorp, "The Kelly Criterion in Blackjack, Sports Betting, and the Stock Market", 1997 (revised 2006): Kelly, fractional Kelly and their drawdowns.
+  </li>
+    <li>
+    Leonard C. MacLean, Edward O. Thorp and William T. Ziemba (eds.), <em>The Kelly Capital Growth Investment Criterion</em>, World Scientific, 2011: the collected papers.
+  </li>
+    <li>
+    Mark F. Schilling, "The Longest Run of Heads", <em>The College Mathematics Journal</em>, 1990: why long runs are common, and the \(\log_{1/q}(np)\) rule of thumb.
+  </li>
+    <li>
+    Clifford Asness, "Is (Systematic) Value Investing Dead?", AQR, 2020: a practitioner's account from inside the drawdown.
+  </li>
+    <li>
+    Morningstar, "Mind the Gap" (annual): investor returns against fund returns.
+  </li>
+    <li>
+    <a href="kelly-criterion.html">Kelly Criterion</a>, <a href="bootstrapping-monte-carlo.html">Bootstrapping &amp; Monte Carlo</a> and <a href="sharpe-family-deflated.html">Sharpe ratios</a>: the sizing, simulation and performance lessons behind this one.
+  </li>
   </ul>
   </details>
 

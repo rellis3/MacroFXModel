@@ -39,6 +39,9 @@ reference pair.**
 
 - **Length: 3,000 to 5,000 visible words** (owner 2026-12-27, who found the 7,000-word lessons too long). Say each point once and keep every
   component. Trimming the nine Core lessons for repetition alone only saved 2 to 10%: the length is in the components, so plan it short from the start.
+- **Changing a lesson's words means re-reading its maths and pictures** (owner 2026-12-28). After any rewrite, check the text against every formula, chart label, `aria-label`, whiteboard
+  caption, calculator message and practice answer on the page, and the `-micro` deck if it repeats the number. Never change the class or its recording for this; if a recording is now wrong, say so in the lesson.
+- **A desk box quotes the audit too.** If `js/evidenceAudit.js` has the entry as `reopened` or `unverified`, the box says so in one line.
 - **One desk verdict, stated once.** Quote the ledger in the `data-evidence` box and nowhere else on the page, and never put "not built or tested" in a
   badge above one. When a ledger verdict changes, rewrite the boxes that cite it in the same change (`js/lessonEvidence.test.mjs` fails otherwise).
 

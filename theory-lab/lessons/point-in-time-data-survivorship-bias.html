@@ -17,13 +17,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Institutional Data Engineering 4 of 5</div>
   <h1 class="tl-title">Point-in-Time Data &amp; Survivorship Bias</h1>
-  <p class="tl-dek">What "point-in-time" actually requires operationally, why revised data is a real and easy-to-miss lookahead bug, and the classic 1996 study that quantified how badly survivorship bias distorts a database that only remembers the winners.</p>
+  <p class="tl-dek">
+    Two ways a history can lie without a single wrong number: using figures nobody had yet, and forgetting everything that failed. This lesson shows what honest data has to do about both.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT<!-- DESK:START --> — explains real industry practice, not a claim about this repo's own data pipeline<!-- DESK:END --></span>
-    <span>~21 min read</span>
+    <span>~16 min read</span>
     <span>Prereqs: <a href="data-pipeline-raw-to-trading-ready.html">The Data Pipeline: Raw Feeds to Trading-Ready Data</a>, <a href="feature-engineering-leakage-reproducibility.html">Feature Engineering, Leakage &amp; Reproducibility</a></span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -38,13 +39,25 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>"Point-in-time" is an operational property of the <em>data store itself</em>, not just of a feature computed from it: <strong>immutable dated snapshots</strong> (never a single mutable "current" table that gets overwritten in place).</li>
-      <li><strong>Revision tracking</strong>: many macro data series are revised weeks or months after first release — using today's fully-revised figure as if it were known on the original release date is a real, common, easy-to-miss lookahead bug.</li>
-      <li><strong>Embargo/publication-lag periods</strong>: the gap between when an event happened and when the data about it actually became available to trade on — these two dates are routinely different, and a pipeline that ignores the gap silently hands a backtest information it never really had.</li>
-      <li><strong>Survivorship bias</strong>, precisely defined: a database that only contains entities that still exist today silently excludes the failures, biasing any backtest run on it optimistically. Quantified for mutual funds by Elton, Gruber &amp; Blake (1996).</li>
-      <li>This lesson is the <strong>fuller, operational treatment</strong> — <a href="feature-engineering-leakage-reproducibility.html">Feature Engineering, Leakage &amp; Reproducibility</a> introduces point-in-time computability briefly, from the angle of what one feature needs; this lesson covers what the underlying data infrastructure itself has to guarantee for that to even be possible.</li>
-      <li>Point-in-time datasets are an established, real industry and academic practice — not an exotic or hypothetical concern.</li>
-      <li><strong>Real-world episode:</strong> in 1992 Brown, Goetzmann, Ibbotson &amp; Ross showed that a survivors-only fund database can manufacture apparent "hot hands" persistence among managers with no skill at all.<!-- DESK:START --> On this desk, a level-touch study's Sharpe 5.36 turned out to be the same kind of filter, and the honest re-test was null (<code>level-touch</code>).<!-- DESK:END --></li>
+      <li>
+    "Point-in-time" data keeps <strong>dated snapshots that are never overwritten</strong>, so you can ask what was known on any past day.
+  </li>
+      <li>
+    <strong>Revisions:</strong> many economic figures change weeks or months after release. Using today's figure as if it were known on release day lets the future leak into your test. This is called lookahead.
+  </li>
+      <li>
+    <strong>Publication lag:</strong> the date something happened and the date the data came out are different. A backtest may use only what was out.
+  </li>
+      <li>
+    <strong>Survivorship bias:</strong> a database of only what still exists today leaves out the failures, so results look too good. Elton, Gruber &amp; Blake (1996) measured this for mutual funds.
+  </li>
+      <li>
+    <a href="feature-engineering-leakage-reproducibility.html">Feature Engineering, Leakage &amp; Reproducibility</a> covers what one feature needs. This lesson covers what the data store underneath must guarantee.
+  </li>
+      
+      <li>
+    <strong>Real-world episode:</strong> in 1992 Brown, Goetzmann, Ibbotson &amp; Ross showed that a survivors-only fund database can create apparent "hot hands" among managers with no skill at all.<!-- DESK:START --> On this desk, a level-touch study's Sharpe 5.36 turned out to be the same kind of filter, and the honest re-test was null (<code>level-touch</code>).<!-- DESK:END -->
+  </li>
     </ul>
   </div>
 
@@ -125,16 +138,7 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-  <a href="feature-engineering-leakage-reproducibility.html">Feature Engineering, Leakage &amp;
-  Reproducibility</a> already introduces the core idea: a feature has to be computable using only what
-  was genuinely known at the moment it's dated, and that lesson names revision and survivorship as two
-  of the ways this can quietly fail. That lesson's angle is the feature — given that a data store already
-  somehow supports "as of" queries correctly, what does a feature builder still need to get right on top
-  of that. This lesson goes one level deeper: what does the <em>data store itself</em> actually have to
-  do, mechanically, for an "as of" query to be honest in the first place? A feature can follow every rule
-  <a href="feature-engineering-leakage-reproducibility.html">that lesson</a> describes and still leak, if
-  the underlying data infrastructure it's querying was never built to distinguish "what we know today"
-  from "what was knowable back then."
+    A feature must use only what was known on its date. <a href="feature-engineering-leakage-reproducibility.html">Feature Engineering, Leakage &amp; Reproducibility</a> explains that rule. But you can follow it perfectly and still leak, if the data store cannot tell "what we know today" from "what was known back then". So this lesson looks one level down, at the store itself.
   </p>
 
   <div class="tl-box intuition">
@@ -142,18 +146,8 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>A newspaper archive that quietly rewrites yesterday's front page</h3>
     <p>
-    Imagine a newspaper archive where, every time a correction runs, the digital copy of the <em>original</em>
-    article silently gets overwritten with the corrected version — no note that anything changed, no way
-    to see what the article actually said the day it was first printed. A historian using this archive to
-    study "what did the public believe on this date" would be quietly reading tomorrow's corrections into
-    yesterday's understanding, every single time. A properly built archive instead keeps every version:
-    the original front page exactly as printed that day, and each correction as a separate, dated
-    addendum layered on top — so a researcher can ask "what did this page say on the day it was printed"
-    and get a real, historically accurate answer, distinct from "what do we now believe was actually
-    true." Point-in-time data infrastructure is the second archive, applied to prices, macro releases, and
-    company financials: keep every historical vintage, don't let a later correction silently overwrite
-    what was actually known at the time.
-    </p>
+    Imagine a newspaper archive that overwrites the original article every time a correction runs, with no note that anything changed. A historian asking "what did people believe on this date?" would be reading later corrections without knowing it. A good archive keeps the page exactly as printed and adds each correction separately, with its date. Point-in-time data is the good archive, applied to prices, economic releases and company accounts.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 02</span></div>
@@ -165,14 +159,8 @@
       <div class="tl-step-body">
         <h4>Immutable dated snapshots — not one mutable "current" table</h4>
         <p>
-        A data store built for point-in-time correctness never overwrites a historical value in place. If
-        a number changes (a revision, a correction, a restated financial), the store adds a <em>new</em>
-        dated record rather than mutating the old one — so both "what the number said on its original
-        publication date" and "what the number says today" remain simultaneously available, forever. A
-        single mutable table holding only "the current value" of every series has already destroyed the
-        information needed to answer a point-in-time query correctly, the moment the first revision
-        happens.
-        </p>
+    When a number changes, a good store adds a <em>new</em> dated record and leaves the old one alone. You can then see both what the number said when it was first published and what it says today. A table that holds only the current value loses that history at the first revision.
+  </p>
       </div>
     </div>
     <div class="tl-step">
@@ -180,14 +168,8 @@
       <div class="tl-step-body">
         <h4>Revision tracking — many series get restated after the fact</h4>
         <p>
-        Macro data is the clearest example: a GDP or employment figure is typically published as a
-        preliminary estimate, then revised — sometimes more than once — as more complete source data comes
-        in, over weeks or months. A company's historical financials can be restated after an accounting
-        correction. A backtest that uses today's fully-revised figure as if it were the number a trader
-        actually saw on the original release date is using information from the future relative to that
-        date — a real, common, and easy-to-miss lookahead bug, precisely because the revised number
-        <em>looks</em> like an ordinary historical data point rather than an obvious leak.
-        </p>
+    A GDP or jobs figure usually starts as a preliminary estimate and is revised over weeks or months, sometimes more than once. Company accounts can be restated too. If a backtest uses today's revised figure for the original release date, it is using the future. This is easy to miss, because a revised number <em>looks</em> like any other historical number.
+  </p>
       </div>
     </div>
     <div class="tl-step">
@@ -195,21 +177,17 @@
       <div class="tl-step-body">
         <h4>Embargo / publication-lag periods — the gap between event and availability</h4>
         <p>
-        Even a number that is never revised at all still has a gap between when the event it describes
-        happened and when the information about it actually became available to trade on. A month's
-        inflation reading describes conditions during that month, but isn't published until well into the
-        following month; a company's quarterly earnings describe a quarter that ended weeks before the
-        earnings call. A point-in-time-correct data store tags every record with both dates — the period
-        it describes and the date it actually became knowable — and any "as of" query must use the latter,
-        never the former, when deciding what a live system could have known.
-        </p>
+    Even a number that is never revised arrives late. A month's inflation figure is published well into the next month. Quarterly earnings come out weeks after the quarter ends. So each record needs two dates: the period it describes and the day it became known. An "as of" query, which asks what was known on a given day, must use the second.
+  </p>
       </div>
     </div>
   </div>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Imagine a school report card system that keeps every version of your grade forever — the first grade the teacher gave, and every correction after that, each one stamped with the date it happened — instead of just erasing the old grade and writing the new one over it. If someone later asks "what grade did you actually have on report-card day," the system can answer honestly, because it never threw away the original. That's what "point-in-time" data means: never overwrite the past, and always know exactly when a number actually became known, not just what period it was describing.</p>
+    <p>
+    Imagine a school that keeps every version of your grade: the first one, and every correction, each stamped with its date. If someone asks "what grade did you have on report-card day?", the school can answer honestly, because it never rubbed out the original.
+  </p>
   </div>
 
   <div class="tl-chart">
@@ -243,12 +221,8 @@
       <text x="320" y="250" text-anchor="middle" style="fill:var(--text3);font-family:'DM Mono',monospace;font-size:10px;font-style:italic">Three different numbers (1.9% → 1.6% → 1.4%) all describe "March GDP" — only the vintage published on or before the query date is valid.</text>
     </svg>
     <div class="tl-chart-caption">
-    The same underlying "March GDP" fact is published, then revised twice, at three different dates with
-    three different values. A point-in-time-correct query as of April 15th must return nothing at all
-    (the reference period hadn't even been published yet), and a query as of, say, May 30th must return
-    the May 26th first-revision value of 1.6% — never the later second-revision 1.4%, which wasn't known until
-    June 25th.
-    </div>
+    One March GDP figure is published and then revised twice, so it has three dates and three values. A query as of 15 April must return nothing, because no figure was out yet. A query as of 30 May must return the first revision of 26 May, 1.6%. It must not return the later 1.4%, which nobody knew until 25 June.
+  </div>
   </div>
 
   <div class="tl-symbols">
@@ -285,29 +259,17 @@
     </div>
   </div>
   <p>
-  Survivorship bias occurs when a dataset used to evaluate historical performance only includes entities
-  that are still active, listed, or reporting <em>today</em> — silently dropping anything that failed,
-  was delisted, defaulted, merged away, or otherwise stopped existing along the way. Because failure is
-  rarely random with respect to performance (the entities that disappear are disproportionately the weak
-  performers), any study built on a survivors-only universe is biased in a specific, predictable
-  direction: optimistic. It looks like the average result of "everything that was ever tried," when it's
-  actually the average result of "everything that happened to still be around when someone later built
-  the database."
+    Survivorship bias happens when a dataset contains only what is still active <em>today</em>. Anything that failed, was delisted, defaulted or was merged away is missing. Failure is not random: the things that disappear are mostly the weak performers. So the bias pushes one way, and results look too good.
   </p>
   <p>
-  This was rigorously quantified, not just argued informally, in a study that has become the standard
-  reference on the topic: Edwin J. Elton, Martin J. Gruber &amp; Christopher R. Blake, "Survivorship Bias
-  and Mutual Fund Performance," <em>Review of Financial Studies</em>, 9(4), 1996. Comparing a mutual fund
-  database that included only funds surviving to the end of the sample period against a more complete
-  database that also included funds that had since disappeared, the study found the survivors-only
-  database meaningfully overstated average fund performance — a direct, measured demonstration that
-  which entities are missing from a dataset is not a neutral, random omission, but a systematic bias with
-  a real, quantified magnitude.
+    Elton, Gruber and Blake measured it in "Survivorship Bias and Mutual Fund Performance" (1996), now the standard reference. They compared a database of surviving funds with a fuller one that included funds that had disappeared. The survivors-only version meaningfully overstated average performance.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Imagine judging how good a school is by only interviewing the students who are still enrolled — never the ones who dropped out. The kids you can actually interview will, on average, look pretty successful, because struggling students are exactly the ones most likely to have already left. You'd walk away thinking the school is amazing, when really you just never talked to the people it failed. A database that only includes "what's still around today" makes the exact same mistake with funds, companies, or currencies that quietly disappeared along the way.</p>
+    <p>
+    Imagine judging a school by interviewing only the students who are still there, never the ones who dropped out. The school looks amazing, because you never talked to the people it failed.
+  </p>
   </div>
 
   <div class="tl-box example">
@@ -315,32 +277,20 @@
     <div class="tl-box-label">Worked example</div>
     <h3>The arithmetic of a survivors-only average</h3>
     <p>
-    Suppose a study starts with 100 hypothetical funds ten years ago. Over the decade, 20 of them
-    perform so poorly they're liquidated or merged away — disappearing from any database built by
-    querying "active funds" today — while the remaining 80 survive with an average annualized return of
-    9%. Suppose, generously, that the 20 funds that disappeared averaged a return of \(-15\%\) annualized
-    before folding (a plausible pattern, since poor performance is a common reason funds get shut down).
-    </p>
+    Start with 100 made-up funds ten years ago. Over the decade 20 do so badly that they are closed or merged away, after averaging \(-15\%\) a year. The other 80 survive and average 9% a year.
+  </p>
     <div class="tl-predict" data-answer="4.2" data-tol="0.5" data-unit="%">
       <div class="tl-predict-q"><strong>Predict first.</strong> A database of today's funds shows only the 80 survivors, averaging 9%. What is the true average return across all 100 funds that started? Lock in a guess, then check it against the formula just below.</div>
       <div class="tl-predict-reveal"><p><strong>4.2%.</strong> \((80 \times 9 + 20 \times (-15)) / 100 = (720 - 300) / 100 = 4.2\). The survivors-only 9% is more than double the truth. Now try it with 30 closures instead of 20, same returns: \((70 \times 9 - 30 \times 15)/100 = 1.8\%\). The more funds that die, the bigger the lie.</p></div>
     </div>
     <p>
-    A database built from today's survivors reports the average return as simply <strong>9%</strong> —
-    that's all that's left to average. The true, complete-universe average across all 100 original funds
-    is:
-    </p>
+    A database built from today's funds reports <strong>9%</strong>, because the survivors are all it has. The true average of all 100 funds is:
+  </p>
     <div class="tl-math">\[ \bar{r}_{true} = \frac{80 \times 0.09 + 20 \times (-0.15)}{100} = \frac{7.2 - 3.0}{100} = 4.2\% \]</div>
     <p>
-    The survivors-only figure (9%) overstates the true historical average (4.2%) by more than a factor
-    of two — not because any single number in the survivors-only database is wrong, but because the
-    dataset silently excluded exactly the worst-performing fifth of the original universe.
-    </p>
+    So 9% is more than double the truth. No number in the database is wrong. It is just missing the worst fifth of the funds.
+  </p>
 
-    <div class="tl-eli5">
-      <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-      <p>If you only average the test scores of the students who didn't fail out of the class, of course the average looks great — you quietly threw away every low score before you ever hit "calculate." The 9% isn't a lie about the 80 funds that made it, it's just the wrong question answered confidently — it silently swapped "how did every fund that started out actually do" for "how did the ones that happened to survive do," and those are very different questions with very different honest answers.</p>
-    </div>
   </div>
 
   <div class="tl-fade">
@@ -365,17 +315,8 @@
     <div class="tl-box-label">A real-world trading scenario</div>
     <h3>The mutual fund database that only remembered the winners</h3>
     <p>
-    A prospective investor compares the ten-year track record of actively managed mutual funds against a
-    passive index, using a fund database queried for "all funds available today." The active funds' average
-    return looks competitive with, or even ahead of, the index — a genuinely surprising and encouraging
-    result, at first glance. What the "available today" query silently omitted is every fund that
-    underperformed badly enough over the decade to be liquidated, merged into a better-performing sibling
-    fund, or otherwise closed — funds that, by construction, can no longer appear in a query for what's
-    currently available. Elton, Gruber &amp; Blake's 1996 study is exactly this scenario, made rigorous: a
-    survivors-only mutual fund database systematically overstates average fund performance relative to a
-    more complete database that also captures the funds that didn't make it, precisely because
-    underperformance and disappearance from the database are correlated, not independent.
-    </p>
+    An investor compares ten years of active funds with a passive index, using a database of "all funds available today". The active funds look as good as the index, or better. But the query left out every fund that did badly enough to be closed or merged into a better one. Doing badly and disappearing go together, so the average is too high. This is the case Elton, Gruber &amp; Blake measured.
+  </p>
   </div>
 
   <!-- WB:point_in_time_data_survivorship_bias:START -->
@@ -387,40 +328,24 @@
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>It actually happened: the "hot hands" a database could manufacture</h2>
   <p>
-    The worked example above treats survivorship as a bias in a <em>level</em>: drop the losers and the average rises
-    from 4.2% to 9%. Elton, Gruber &amp; Blake measured that level bias. Four years earlier, a different group asked a
-    harder question: can a survivors-only database invent a <em>relationship</em> that isn't there at all?
+    In the worked example, dropping the losers raises an <em>average</em>, from 4.2% to 9%. Four years before Elton, Gruber &amp; Blake, another group asked a harder question. Can a survivors-only database create a <em>pattern</em> that is not there at all?
   </p>
 
   <div class="tl-story" id="story-1">
     <div class="tl-story-label">It actually happened</div>
     <h3>1992: persistence with no skill in it</h3>
     <p>
-      By the early 1990s a question with real money attached was being argued in the journals: do mutual funds that
-      beat their peers in one period tend to beat them again in the next? If they do, picking last year's winners is a
-      strategy. Several studies of that era reported that past winners did tend to keep winning, at least over short
-      horizons, and the idea of the "hot hand" fund manager took hold.
-    </p>
+    In the early 1990s researchers were arguing over a question worth real money: do funds that beat their peers in one period tend to do it again in the next? If so, you could simply pick last year's winners. Several studies found that winners did tend to keep winning, at least over short periods. The idea of the "hot hand" manager took hold.
+  </p>
     <p>
-      Stephen Brown, William Goetzmann, Roger Ibbotson and Stephen Ross ("Survivorship Bias in Performance Studies",
-      <em>Review of Financial Studies</em>, 1992) asked how much of that a survivors-only database could produce on its
-      own. They simulated managers with <strong>no skill at all</strong>, only different levels of risk, and applied
-      one realistic rule: a fund whose cumulative performance falls far enough is closed and drops out of the
-      database. Then they ran the standard persistence test on whoever was left.
-    </p>
+    Stephen Brown, William Goetzmann, Roger Ibbotson and Stephen Ross ("Survivorship Bias in Performance Studies", <em>Review of Financial Studies</em>, 1992) asked how much of this a survivors-only database could produce by itself. They simulated managers with <strong>no skill at all</strong>, only different levels of risk. They added one realistic rule: a fund whose total performance falls far enough is closed and leaves the database. Then they ran the usual test on whoever was left.
+  </p>
     <p>
-      The test found persistence. The reason is the filter. A high-risk manager produces extreme results in both
-      directions. The ones who drew bad results were removed, so the high-risk managers still in the database are
-      mostly the ones who drew good results, and they keep showing up near the top. Nothing about any manager's
-      ability carried from one period to the next; the database's membership rule did. Later work on databases that
-      kept the dead funds, most prominently Carhart (1997), found that much of the apparent persistence among winners
-      was explained by common factors and costs, with the clearest persistence at the bottom: the worst funds kept
-      doing badly.
-    </p>
+    The test found winners that kept winning. The rule had caused it. High-risk managers have extreme results, good and bad. Those with bad luck were removed, so the high-risk managers left are mostly the lucky ones, and they keep appearing near the top. No ability was involved. Later work used databases that kept the dead funds. Carhart (1997), the best known, found that common factors and costs explained much of the winners' apparent persistence. It was clearest at the bottom: the worst funds kept doing badly.
+  </p>
     <p style="margin-bottom:0">
-      What it cost was not one firm's loss but a decade of confident conclusions about skill drawn from a dataset that
-      had already decided, by its construction, who would look skilled.
-    </p>
+    The cost was not one firm's loss. It was years of confident conclusions about skill, drawn from data that had already decided who would look skilled.
+  </p>
   </div>
 
   <div class="tl-chain">
@@ -435,24 +360,19 @@
     <div class="tl-chain-link end"><b>Outcome</b>Apparent "hot hands" persistence, produced by the filter rather than by skill</div>
   </div>
   <p>
-    The link marked ★ is this lesson's concept. Note that no single number in the database was wrong, and no
-    revision or publication lag was involved. The bias lives in which rows exist, which is exactly the
-    "include the delisted" card in the next section.
+    The bias lies in which rows exist. No number was wrong, and no revision or publication lag was involved. The "Include the delisted" card in the next section is the fix.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Imagine a coin-flipping contest where anyone who loses three times in a row is sent home. After a while, everyone still in the room has a great record, and if you ask them to flip again they look like they're on a lucky streak. They aren't special; the rule just sent everyone else home. That's how a list of "funds still open" can make luck look like talent.</p>
+    <p>
+    Imagine a coin-flipping contest where anyone who loses three times in a row is sent home. After a while everyone left has a great record and seems to be on a lucky streak. They aren't special. The rule just sent everyone else home.
+  </p>
   </div>
 
   <h3>Where the textbook version breaks</h3>
   <p>
-    The standard telling, including this lesson's worked example, treats survivorship as an optimistic shift in an
-    average that you can correct by adding the missing failures back. That quietly assumes the missing rows are the
-    only damage. Brown, Goetzmann, Ibbotson and Ross showed the filter also manufactures structure: because survival
-    depends on cumulative results, and risk differs across entities, the survivors carry a spurious link between
-    past and future performance. Any test of persistence, momentum or "levels that hold" run on a filtered sample
-    inherits that link, even when the average looks reasonable.
+    The usual story, including this lesson's worked example, says survivorship lifts the average, and you fix it by putting the failures back. The 1992 study shows it can also create patterns. Survival depends on past results, and some entities are riskier than others, so the survivors show a false link between past and future performance. A test of persistence, momentum or "levels that hold" on such a sample picks up that link, even when the average looks reasonable.
   </p>
 
   <!-- DESK:START -->
@@ -468,38 +388,37 @@
   <div class="tl-section-mark"><span>Section 05</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-  Point-in-time datasets — archives that preserve every historical vintage of a series with its true
-  publication date, and universe definitions that include delisted/discontinued entities rather than only
-  today's survivors — are an established, real practice in academic and institutional finance research
-  specifically because the failure modes in this lesson are so easy to introduce by accident. Academic
-  researchers commonly rely on point-in-time vendor databases built specifically to avoid these problems,
-  and serious institutional research groups build or license similar infrastructure rather than querying a
-  single "current" table and hoping nothing downstream needs to distinguish a vintage from today's revised
-  value. The unifying discipline across every serious version of this practice is treating "what did we
-  actually know, and when" as a property the data infrastructure itself is built to answer correctly by
-  default — not something checked manually, study by study, after the fact.
+    Point-in-time datasets are established practice. They keep every version of a series with its true publication date, and they include entities that no longer exist. Academic researchers commonly use vendor databases built for this, and serious institutions build or license their own. The aim is for the store itself to answer "what did we know, and when?" correctly every time, instead of someone checking study by study.
   </p>
 
   <div class="tl-icard-grid">
     <div class="tl-icard">
       <div class="tl-icon-badge blue">🗓️</div>
       <h4>Snapshot, never overwrite</h4>
-      <p>Every revision is a new dated record, never a mutation of the original historical value.</p>
+      <p>
+    Every revision is a new dated record. The original value stays.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">🏷️</div>
       <h4>Two dates per record</h4>
-      <p>Reference period and true publication date, tracked separately — an "as of" query keys off the latter.</p>
+      <p>
+    Store the reference period and the publication date separately. "As of" queries use the publication date.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">🗂️</div>
       <h4>Include the delisted</h4>
-      <p>A universe query built from "what's active today" has already excluded the historical failures a strategy most needs testing against.</p>
+      <p>
+    A list of "what's active today" has already left out the failures your strategy most needs to be tested on.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge amber">📚</div>
       <h4>An established academic practice</h4>
-      <p>Point-in-time vendor databases are standard tooling in academic finance research — a well-known, real category of infrastructure, not a novel idea.</p>
+      <p>
+    Point-in-time vendor databases are standard tools in academic finance.
+  </p>
     </div>
   </div>
 
@@ -508,11 +427,21 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where point-in-time discipline quietly breaks down</h3>
     <ul>
-      <li><strong>Storing only "the current value" of a macro or fundamental series.</strong> Once a revision overwrites the original figure in place, the information needed to answer "what did we know back then" is gone for good.</li>
-      <li><strong>Dating a release to its reference period instead of its publication date.</strong> A March figure joined to "March 31st" looks available for the entire month, when it may not have actually been published until weeks into April.</li>
-      <li><strong>Querying "active as of today" for a historical universe.</strong> This silently excludes every entity that failed, delisted, or was discontinued along the way — precisely the worst-case scenarios a strategy needs to be tested against.</li>
-      <li><strong>Assuming a revision is a rare, minor correction.</strong> For many macro series, revision is the norm on essentially every release, not an occasional footnote.</li>
-      <li><strong>Treating survivorship bias as only a stock-picking or mutual-fund concern.</strong> Any cross-sectional universe — currencies, bonds, indices, counterparties — is equally vulnerable if it's built from "what still exists today."</li>
+      <li>
+    <strong>Storing only "the current value" of a series.</strong> Once a revision overwrites the original, you can never again answer "what did we know back then?"
+  </li>
+      <li>
+    <strong>Dating a release to the period it describes.</strong> A March figure stamped "March 31st" looks available weeks before it was published in April.
+  </li>
+      <li>
+    <strong>Using "active as of today" for a historical universe.</strong> This drops everything that failed or was delisted, the cases you most need to test.
+  </li>
+      <li>
+    <strong>Assuming revisions are rare.</strong> For many macro series, nearly every release is revised.
+  </li>
+      <li>
+    <strong>Thinking survivorship bias only affects stocks and funds.</strong> Currencies, bonds, indices and counterparties have the same problem if the list is built from what still exists today.
+  </li>
     </ul>
   </div>
 
@@ -533,13 +462,25 @@
   <div class="tl-section-mark"><span>Section 06</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Point-in-time correctness is an operational property of the data store, not just a feature-construction rule.</strong> Immutable dated snapshots, revision tracking, and publication-lag tagging all have to exist before a feature can even attempt to be point-in-time computable.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Using today's fully-revised data as if it were known on the original release date is a real, common lookahead bug.</strong> It's easy to miss precisely because a revised number looks like an ordinary historical data point.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Reference period and publication date are different things.</strong> An "as of" query must always key off the publication/availability date, never the period the data describes.</span></div>
-    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>Survivorship bias is not a random omission — it's a systematic, quantified overstatement.</strong> Elton, Gruber &amp; Blake (1996) measured this directly for mutual funds: a survivors-only database overstates true average historical performance.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Point-in-time datasets are established, real infrastructure.</strong> Academic and institutional finance research commonly relies on vendor databases built specifically to preserve historical vintages and publication dates.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>This lesson is the fuller treatment of a topic <a href="feature-engineering-leakage-reproducibility.html">Feature Engineering, Leakage &amp; Reproducibility</a> only introduces briefly.</strong> That lesson covers what a feature needs; this one covers what the data layer underneath has to guarantee.</span></div>
-    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>Survivorship can manufacture a pattern, not just inflate an average<!-- DESK:START --> (level-touch, NULL)<!-- DESK:END -->.</strong> A survivors-only sample can show persistence where there is no skill (Brown, Goetzmann, Ibbotson &amp; Ross, 1992).<!-- DESK:START --> On this desk, a Sharpe 5.36 level strategy counted only touches that later "held"; the barrier-free re-test found the level adds zero or less over a random price.<!-- DESK:END --></span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Point-in-time starts with the data store.</strong> It needs snapshots that are never overwritten, tracked revisions and true publication dates.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>Using today's revised figure for a past release date is lookahead.</strong> It is easy to miss, because the revised number looks ordinary.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>The period a number describes is not the day it was known.</strong> "As of" queries must use the publication date.</span>
+  </div>
+    <div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>Survivorship bias pushes results up; it is not random.</strong> Elton, Gruber &amp; Blake (1996) measured it for mutual funds.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Point-in-time datasets already exist.</strong> Academic and institutional research commonly relies on them.</span>
+  </div>
+    
+    <div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>Survivorship can create a pattern, not just lift an average<!-- DESK:START --> (level-touch, NULL)<!-- DESK:END -->.</strong> A survivors-only sample can show persistence where there is no skill (Brown, Goetzmann, Ibbotson &amp; Ross, 1992).<!-- DESK:START --> On this desk, a Sharpe 5.36 level strategy counted only touches that later "held"; the barrier-free re-test found the level adds about zero over a random price.<!-- DESK:END --></span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 07</span></div>
@@ -547,65 +488,46 @@
   <details class="tl-quiz">
     <summary>Q1. Why is a single mutable "current value" table fundamentally incompatible with point-in-time correctness?</summary>
     <div class="tl-answer">
-    The moment a value is revised and the table is updated in place, the original historical vintage — the
-    number that was actually knowable on its original publication date — is overwritten and lost. Any
-    later "as of" query for a date before the revision can no longer retrieve the true historical value;
-    it will instead silently return the revised figure, which is a real lookahead leak even though nothing
-    about the query itself looks wrong.
-    </div>
+    When a value is revised and the table is updated in place, the original number is lost. A later query for a date before the revision returns the revised figure instead. That is lookahead, even though nothing about the query looks wrong.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. Explain the difference between a data point's reference period and its publication date, and why an "as of" query must use the latter.</summary>
     <div class="tl-answer">
-    The reference period is what the data describes (e.g., "March" for a March inflation reading); the
-    publication date is when that figure actually became publicly knowable (often weeks or months later).
-    A live system at any given point in time only ever has access to what has actually been published by
-    then — it has no way to know a figure describing a period that hasn't been published yet, no matter
-    how far in the past that period itself was. An "as of" query that joins by reference period instead of
-    publication date silently hands a backtest information from the future relative to the query date.
-    </div>
+    The reference period is what the data describes, such as March for a March inflation figure. The publication date is when the figure became public, often weeks later. A live system on any day has only what has been published by then. So a query that joins on the reference period gives a backtest information from the future.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. Define survivorship bias precisely, and explain why it produces a systematically optimistic result rather than a random error.</summary>
     <div class="tl-answer">
-    Survivorship bias occurs when a dataset used to evaluate historical performance only contains entities
-    that still exist, are listed, or are actively reporting today, silently excluding anything that failed,
-    delisted, defaulted, or was discontinued along the way. It's systematically optimistic rather than
-    randomly noisy because failure and poor performance are correlated, not independent — the entities
-    that disappear are disproportionately the weak performers, so removing them from the average leaves
-    behind a subset that performed better than the true, complete universe ever did.
-    </div>
+    It happens when a dataset contains only entities that still exist or report today, leaving out those that failed, were delisted, defaulted or closed. The error is not random, because the ones that disappear are mostly the weak performers. Take them out and the average of what is left is better than the true average of everything that started.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. What did Elton, Gruber &amp; Blake (1996) actually demonstrate, and why does it matter that it was measured rather than just argued?</summary>
     <div class="tl-answer">
-    They compared mutual fund performance computed from a survivors-only database against a more complete
-    database that also included funds that had since disappeared, and found the survivors-only version
-    meaningfully overstated average historical fund performance. It matters that this was measured, not
-    just argued, because it turns survivorship bias from a plausible-sounding theoretical concern into a
-    demonstrated, quantified distortion with a real, documented magnitude — the kind of evidence that
-    makes the concern impossible to dismiss as hypothetical.
-    </div>
+    They compared a survivors-only mutual fund database with a fuller one that included funds that had disappeared. The survivors-only version meaningfully overstated average performance. Measuring it turned a plausible worry into a documented effect with a known size.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. In the worked example, why does the survivors-only average (9%) overstate the true universe average (4.2%) by more than double, and what real-world quantity does the missing 20 funds represent?</summary>
     <div class="tl-answer">
-    The survivors-only average only ever includes the 80 funds that made it through the full decade, so
-    it never has the opportunity to be pulled down by the 20 funds that failed along the way — those 20
-    funds averaged a large loss (-15%) precisely because underperformance is a common reason a fund gets
-    liquidated or merged away. The true universe average has to weight in that -15% loss over 20% of the
-    original population, which pulls the honest average down to 4.2%. The missing 20 funds represent
-    exactly the failure cases a real investor choosing among 100 funds ten years ago would have been
-    exposed to, and which a survivors-only database has quietly erased from the record.
-    </div>
+    The survivors' average includes only the 80 funds that lasted. The 20 that closed averaged \(-15\%\), and poor results are a common reason for closing. Put them back, at 20% of the total, and the honest average is 4.2%. Those 20 funds are the failures an investor choosing among all 100 ten years ago could really have picked.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Edwin J. Elton, Martin J. Gruber &amp; Christopher R. Blake, "Survivorship Bias and Mutual Fund Performance," <em>Review of Financial Studies</em>, 9(4), 1996 — the classic study quantifying how a survivors-only mutual fund database overstates true historical average performance.</li>
-    <li>Dean Croushore &amp; Tom Stark, "A Real-Time Data Set for Macroeconomists," <em>Journal of Econometrics</em>, 105(1), 2001 — the foundational academic paper behind real-time/point-in-time macroeconomic data archives, documenting exactly how much macro series get revised after initial release and why that matters for research design.</li>
-    <li>Burton G. Malkiel, "Returns from Investing in Equity Mutual Funds 1971 to 1991," <em>Journal of Finance</em>, 50(2), 1995 — an earlier, complementary study documenting survivorship bias's effect on reported mutual fund returns over a different sample period.</li>
+    <li>
+    Edwin J. Elton, Martin J. Gruber &amp; Christopher R. Blake, "Survivorship Bias and Mutual Fund Performance," <em>Review of Financial Studies</em>, 9(4), 1996: the classic measurement for mutual funds.
+  </li>
+    <li>
+    Dean Croushore &amp; Tom Stark, "A Real-Time Data Set for Macroeconomists," <em>Journal of Econometrics</em>, 105(1), 2001: the paper behind real-time macro archives, showing how much figures are revised.
+  </li>
+    <li>
+    Burton G. Malkiel, "Returns from Investing in Equity Mutual Funds 1971 to 1991," <em>Journal of Finance</em>, 50(2), 1995: an earlier study of the same bias over a different period.
+  </li>
   </ul>
   </details>
 

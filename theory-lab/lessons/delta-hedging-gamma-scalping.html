@@ -29,10 +29,12 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Options in Practice · Lesson 6 of 8</div>
   <h1 class="tl-title">Delta Hedging &amp; Gamma Scalping</h1>
-  <p class="tl-dek">Hedge away the direction and what is left is a bet on how much the stock moves, set against a rent you pay every day. One equation explains it, and the same equation shows what running it costs.</p>
+  <p class="tl-dek">
+    Hedge away the direction, and what is left is a bet on how much the stock moves, set against a rent you pay every day.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT — how the hedge works and what it costs, shown with simulated numbers, not a track record</span>
-    <span>~31 min read</span>
+    <span>~24 min read</span>
     <span>Prereqs: <a href="options-four-positions.html">The Four Option Positions</a>, <a href="black-scholes.html">Black-Scholes-Merton</a>, <a href="theta-decay.html">Theta Decay</a></span>
   </div>
 
@@ -55,12 +57,24 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>To delta-hedge a long call you short \(\Delta\) shares per share the option covers. A 21-trading-day at-the-money call on a $100 stock at 20% implied volatility costs $2.30 and has \(\Delta \approx 0.51\), so you short about 51 shares per 100.</li>
-      <li>Over one day the hedged position makes \(\tfrac{1}{2}\Gamma\,(dS^2 - \sigma_{imp}^2 S^2\,dt)\). Gamma pays you for every move, theta charges you rent. You come out ahead on a day only if the stock moves more than \(\sigma_{imp}\sqrt{dt}\): <strong>1.26% at 20% implied</strong>.</li>
-      <li>Over the option's life that becomes roughly <strong>vega × (realised vol − implied vol)</strong>. Here vega is $0.115 per vol point, so realised 25% against 20% implied is worth about +$0.58 on a $2.30 option, and 15% loses the same. In a simulation, one month's result still has a standard deviation of $0.42 to $0.57 around those averages.</li>
-      <li>Hedging more often shrinks the noise like \(1/\sqrt{n}\) and raises the trading cost like \(\sqrt{n}\). There is no free setting.</li>
-      <li>The identity leaves out the things that actually hurt: implied vol falling (a 3-point drop costs about $0.35, which is 60% of the whole $0.58 edge in the example), the option's own bid-ask spread, a delta that depends on the model, and gaps.</li>
-      <li><strong>Real-world episode:</strong> on 19 October 1987 the Dow fell 22.6%. Portfolio insurers were copying a put option by selling index futures as the market fell, the same trades as a dealer hedging a put he had sold. Per the Brady Commission, as cited by a Federal Reserve staff paper, they made roughly 40% of the futures sales by non-market-makers that day.</li>
+      <li>
+    To delta-hedge a call you own, you short \(\Delta\) shares for each share it covers. The example call (at the money, 21 trading days, $100 stock, 20% implied volatility) costs $2.30 and has \(\Delta \approx 0.51\), so you short about 51 shares per 100.
+  </li>
+      <li>
+    Every move pays you (gamma), and every day charges you rent (theta). You come out ahead on a day only if the stock moves more than its breakeven: <strong>1.26% at 20% implied</strong>.
+  </li>
+      <li>
+    Over the option's life the profit averages about <strong>vega × (realised vol − implied vol)</strong>. If the stock delivers 25% against 20% implied, that is about +$0.58 on the $2.30 option. But one month's result swings by $0.42 to $0.57 (one standard deviation) around its average.
+  </li>
+      <li>
+    Hedging more often cuts the noise like \(1/\sqrt{n}\) but raises the trading cost like \(\sqrt{n}\).
+  </li>
+      <li>
+    The simple formula leaves out what often hurts most: falling implied volatility (a 3-point drop costs about $0.35), the option's own bid-ask spread, a delta that depends on the model, and gaps.
+  </li>
+      <li>
+    <strong>Real-world episode:</strong> on 19 October 1987 the Dow fell 22.6%. Portfolio insurers copied a put option by selling index futures as the market fell. Per the Brady Commission, as cited by a Federal Reserve staff paper, they made roughly 40% of the futures sales by non-market-makers that day.
+  </li>
     </ul>
   </div>
 
@@ -121,24 +135,13 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    Almost everyone meets delta hedging as a phrase: "dealers hedge their gamma", "the market maker is short
-    gamma", "he is just scalping". The phrase hides a calculation, and the calculation is where options trading is
-    won or lost. An option position carries several risks at once: direction, how much the stock moves, how fast
-    time passes, and where implied volatility goes. A hedge is a way of choosing which of those you keep.
+    "Dealers hedge their gamma." "He is just scalping." Behind phrases like these is a calculation. An option carries several risks at once: direction, how much the stock moves, how fast time passes, and where implied volatility (the volatility built into the option's price) goes. A hedge chooses which of them you keep.
   </p>
   <p>
-    A delta hedge removes the first one, to a first approximation. What remains is a position on movement itself.
-    If you bought the option, you are long gamma: you get paid when the stock moves a lot and charged when it does
-    not. If you sold it, you are short gamma and everything flips. That is why a hedged long option is called
-    <em>gamma scalping</em>, and why the question "is this a good trade?" always reduces to "will the stock move
-    more than the option's price assumed?"
+    A delta hedge removes direction, roughly. What is left is a position on movement. If you bought the option you are <strong>long gamma</strong>: paid when the stock moves a lot, charged when it does not. If you sold it you are <strong>short gamma</strong>, and everything flips. Running a hedged long option is called <em>gamma scalping</em>. The question is always the same: will the stock move more than the option's price assumed?
   </p>
   <p>
-    This lesson is the accounting behind that sentence. It is not a strategy to copy. The honest summary of a
-    delta-hedged book is that it loses money on quiet days, on days when implied volatility falls, on every trade
-    it pays a spread for, and in markets that gap past the price the model wanted. It wins when the stock really
-    does move more than was priced. Whether that is worth doing is a question about edge and cost, and the
-    arithmetic below lets you check it for yourself.
+    This is not a strategy to copy. A hedged long option loses on quiet days, when implied volatility falls, and on every spread it pays. It wins when the stock moves more than was priced. The arithmetic below lets you check that for yourself.
   </p>
 
   <div class="tl-box intuition">
@@ -146,18 +149,11 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>You sell the high and buy the low, and you pay rent for the right</h3>
     <p>
-      You own a call on a $100 stock. At the start it behaves like owning about 51 shares, so you sell 51 shares
-      against it. Now the stock rises to $101.30. Your option has become more sensitive, like owning 60 shares, so your
-      hedge is too small and you sell nine more, at a higher price. If the stock then falls back to $100, you are
-      over-hedged and buy those nine back, cheaper. You did nothing clever. The rule forced you to sell into
-      strength and buy into weakness, and each round trip leaves a little profit.
-    </p>
+    You own a call on a $100 stock. At first it behaves like about 51 shares, so you short 51 against it. The stock rises to $101.30 and the option now behaves like 60 shares, so you sell nine more, at a higher price. If the stock falls back to $100, you buy those nine back, cheaper. The rule made you sell high and buy low, and each round trip leaves a little profit.
+  </p>
     <p>
-      The option, meanwhile, loses value as time passes. That is the price of having a position whose delta keeps
-      adjusting in your favour. So the real question is a race: do the small profits from the stock's wiggles add
-      up to more than the daily rent? The answer depends on one thing, how far the stock actually moves compared
-      with how far the option's price said it would.
-    </p>
+    Meanwhile the option loses value as time passes. That is the rent. So it is a race: do the small profits from the stock's wiggles add up to more than the daily rent? That depends on how far the stock moves compared with what the option's price assumed.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 02</span></div>
@@ -192,122 +188,45 @@
   </div>
 
   <p>
-    <strong>The hedged position.</strong> Start with what you hold. You are long one call worth \(C\) and short
-    \(\Delta\) shares at price \(S\). Call the value of the whole position \(\Pi\):
+    The build-up above does the algebra. The short shares cancel the call's straight-line gain or loss (delta). Two parts are left: gamma, which pays on the <em>square</em> of the move, and theta, the daily rent. It is an approximation: it drops smaller terms and assumes implied volatility does not change.
   </p>
-  <div class="tl-math">\[ \Pi = C - \Delta S \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>Π</code><span>value of the hedged position: the call minus the short shares</span></div>
-    <div class="tl-eq-chip c2"><code>C</code><span>the call's price</span></div>
-    <div class="tl-eq-chip c3"><code>Δ</code><span>delta: change in the call's price per $1 change in the stock, between 0 and 1 for a call</span></div>
-    <div class="tl-eq-chip c4"><code>S</code><span>the stock price</span></div>
-  </div>
+
   <p>
-    <strong>One small step in time.</strong> A short time \(dt\) passes and the stock moves by \(dS\). To second
-    order, the call's price changes by:
-  </p>
-  <div class="tl-math">\[ dC = \Delta\,dS + \tfrac{1}{2}\Gamma\,dS^2 + \Theta\,dt \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>Δ dS</code><span>first-order effect of the stock's move: delta times the move</span></div>
-    <div class="tl-eq-chip c2"><code>½ Γ dS²</code><span>curvature: gamma is how fast delta itself changes, and it acts on the square of the move</span></div>
-    <div class="tl-eq-chip c3"><code>Θ dt</code><span>time decay over the step, negative for a long option</span></div>
-  </div>
-  <p>
-    This is a Taylor expansion, so it is an approximation: it drops terms of third order in the move and, for now,
-    any change in implied volatility. Both come back in the pitfalls. The hedge's own gain over the step is
-    \(-\Delta\,dS\), so the position's change is the call's change minus \(\Delta\,dS\), and the delta terms cancel:
-  </p>
-  <div class="tl-math">\[ d\Pi = \Theta\,dt + \tfrac{1}{2}\Gamma\,dS^2 \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>dΠ</code><span>the hedged position's profit or loss over the step</span></div>
-    <div class="tl-eq-chip c4"><code>Θ dt</code><span>the rent: negative, and paid whatever the stock does</span></div>
-    <div class="tl-eq-chip c2"><code>½ Γ dS²</code><span>what the move pays: positive whichever way the stock went</span></div>
-  </div>
-  <p>
-    The move enters only as \(dS^2\), a square, so up and down moves pay the same. That is what "direction-neutral"
-    means here. Now use the Black-Scholes relation between theta and gamma. With a zero interest rate it reads
-    \(\Theta = -\tfrac{1}{2}\sigma_{imp}^2 S^2 \Gamma\), where \(\sigma_{imp}\) is the implied volatility the option
-    was priced with. Substituting gives the headline identity:
+    Because the move is squared, up and down pay the same. That is what "direction-neutral" means here. With a zero interest rate, Black-Scholes ties the rent to gamma, \(\Theta = -\tfrac{1}{2}\sigma_{imp}^2 S^2 \Gamma\), where \(\sigma_{imp}\) is the implied volatility you paid. That gives the main formula:
   </p>
   <div class="tl-math">\[ d\Pi = \tfrac{1}{2}\,\Gamma\,\left(dS^2 - \sigma_{imp}^2\,S^2\,dt\right) \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>dS²</code><span>the stock's actual squared move over the step: realised movement</span></div>
-    <div class="tl-eq-chip c2"><code>σ²S²dt</code><span>the squared move the option's price assumed: implied movement</span></div>
-    <div class="tl-eq-chip c3"><code>½ Γ</code><span>how much that gap is worth: the size of your convexity</span></div>
-  </div>
-
-  <div class="tl-formula-parts">
-    <div class="tl-fp green">
-      <div class="tl-fp-term">½ Γ dS²</div>
-      <div class="tl-fp-name">What the move pays</div>
-      <div class="tl-fp-desc">Positive on every day, bigger on bigger days, growing with the square of the move</div>
-    </div>
-    <div class="tl-fp amber">
-      <div class="tl-fp-term">½ Γ σ²S² dt</div>
-      <div class="tl-fp-name">The rent</div>
-      <div class="tl-fp-desc">A fixed daily charge set by gamma and by the implied vol you paid for</div>
-    </div>
-    <div class="tl-fp purple">
-      <div class="tl-fp-term">dΠ</div>
-      <div class="tl-fp-name">Your day</div>
-      <div class="tl-fp-desc">Pay minus rent: realised movement against implied movement</div>
-    </div>
-  </div>
 
   <p>
-    <strong>The breakeven move.</strong> Write the move as a return, \(dS = S\,r\). The bracket is zero when
-    \(r^2 = \sigma_{imp}^2\,dt\), so the hedged position breaks even on a day when the stock moves by
-    \(\sigma_{imp}\sqrt{dt}\). With \(dt = 1/252\) and \(\sigma_{imp} = 20\%\):
+    The first part in the bracket is the stock's actual squared move. The second is the squared move the option's price assumed. <strong>You break even</strong> when they are equal: a daily move \(r\) of \(\sigma_{imp}\sqrt{dt}\), up or down. One trading day is \(dt = 1/252\) of a year, so at 20% implied:
   </p>
   <div class="tl-math">\[ |r|_{breakeven} = \sigma_{imp}\sqrt{dt} = \frac{0.20}{\sqrt{252}} = 1.26\% \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>|r|</code><span>the size of the day's move as a fraction of the price</span></div>
-    <div class="tl-eq-chip c2"><code>σ_imp</code><span>implied volatility, annualised: 0.20 means 20% a year</span></div>
-    <div class="tl-eq-chip c3"><code>√dt</code><span>one trading day as a fraction of a year, square-rooted: 1/√252 ≈ 0.063</span></div>
-  </div>
+  
   <p>
-    In plain terms, 1.26% is the one-day move the option's price implies. If the stock typically moves more than
-    that, a long gamma position gets paid. If it moves less, it pays. Note the average matters, not the typical
-    day: one 5% day can pay for a lot of 0.5% days, because the gain grows with the square of the move.
+    Move more than 1.26% and the long gamma position gets paid; move less and it pays. What counts is the average of the squared moves, not the typical day. One 5% day can pay for a lot of 0.5% days.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Imagine renting a swing set by the day. Every day you pay a fixed fee, even if the swing does not move. In return, every time it swings far you collect a prize, and the further it swings, the bigger the prize. If it swings less than the fee was set for, you lose. If it swings more, you win. The fee is theta, the prize is gamma, and "how far it was expected to swing" is the implied volatility.</p>
+    <p>
+    You rent a swing by the day. You pay a fixed fee even if it does not move. Each time it swings far, you win a prize, and the further it swings, the bigger the prize. The fee is theta, the prize is gamma, and the swing the fee was set for is the implied volatility.
+  </p>
   </div>
 
   <p>
-    <strong>Over the whole life.</strong> Add the daily results up. When you re-hedge continuously with the delta
-    computed at the implied volatility, and implied volatility stays put, the total is:
+    <strong>Over the whole life.</strong> Add up the days. If you re-hedge continuously at the implied volatility's delta, and implied volatility stays put, the total from today to expiry \(T\) is:
   </p>
   <div class="tl-math">\[ P\&L = \tfrac{1}{2}\int_0^T \Gamma_t\,S_t^2\,\left(\sigma_{real}^2 - \sigma_{imp}^2\right)dt \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>σ_real</code><span>the volatility the stock actually delivers over the period</span></div>
-    <div class="tl-eq-chip c2"><code>ΓS²</code><span>dollar gamma: how much convexity you hold at each moment, in dollars</span></div>
-    <div class="tl-eq-chip c3"><code>∫ … dt</code><span>the sum over every instant until expiry</span></div>
-  </div>
+  
   <p>
-    This is a published result (El Karoui, Jeanblanc-Picqué and Shreve, 1998). It says the profit comes from the
-    gap between realised and implied variance, weighted by dollar gamma. Dollar gamma is not constant. It is
-    largest when the stock sits near the strike with little time left, so the rent is not constant either.
-    You will see this in the chart: the rent you pay depends on the path the stock takes.
+    So profit comes from the gap between realised volatility \(\sigma_{real}\) (what the stock delivers) and implied, weighted by \(\Gamma S^2\), called dollar gamma (El Karoui, Jeanblanc-Picqué and Shreve, 1998). Dollar gamma is largest when the stock is near the strike with little time left. So your result depends on the path the stock takes, not only on its volatility.
   </p>
   <p>
-    <strong>A rule of thumb.</strong> In Black-Scholes, vega satisfies \(\nu = \sigma\,\tau\,S^2\,\Gamma\). If
-    dollar gamma stayed roughly constant, the integral above would be \(\tfrac{1}{2}\Gamma S^2 T
-    (\sigma_{real}^2 - \sigma_{imp}^2)\), and since \(\sigma_{real}^2 - \sigma_{imp}^2 \approx
-    2\sigma_{imp}(\sigma_{real} - \sigma_{imp})\) for small gaps, this is about:
+    <strong>A rule of thumb.</strong> <strong>Vega</strong>, written \(\nu\), is how much the option's price changes when volatility changes. If dollar gamma stays roughly constant and the gap is small, the formula above becomes:
   </p>
   <div class="tl-math">\[ P\&L \approx \nu\,(\sigma_{real} - \sigma_{imp}) \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>ν</code><span>vega: the option's price change per 1.00 (100 points) of volatility</span></div>
-    <div class="tl-eq-chip c2"><code>σ_real − σ_imp</code><span>the gap, in volatility terms: 5 points is 0.05</span></div>
-  </div>
+  
   <p>
-    For the option in this lesson, vega is $0.1151 per volatility point per share. So each point of realised
-    volatility above 20% is worth about 11.5 cents per share, hedged daily, on average. The table in the worked
-    example checks this against a simulation and finds it holds closely for an at-the-money option bought at the
-    start. It gets rougher when the stock drifts far from the strike.
+    Here vega is $0.1151 per volatility point per share. So each point of realised volatility above 20% is worth about 11.5 cents a share, on average. The simulation in the worked example agrees closely for an at-the-money option. The rule gets rougher when the stock drifts far from the strike.
   </p>
 
   <div class="tl-symbols">
@@ -326,9 +245,7 @@
     </table>
   </div>
   <p>
-    Throughout, the model is Black-Scholes with zero interest rate and no dividends, and the stock moves as a
-    lognormal random walk with constant volatility. Real markets have rates, dividends, jumps and a smile, so treat
-    the numbers as the clean case that real outcomes are measured against.
+    All numbers use Black-Scholes with no interest, no dividends and a steady random walk. Real markets have rates, jumps and a volatility smile, so treat these as the clean case.
   </p>
 
   <div class="tl-chart interactive">
@@ -361,10 +278,12 @@
     <div class="tl-readout">
       Full-revaluation hedged P&amp;L: <b id="dhA-exact">+0.756</b> per share (<b id="dhA-contract">+76</b> per 100-share contract), <b id="dhA-pct">+33</b>% of the $2.30 premium
     </div>
-    <div class="tl-hint">Same random shocks every time, rescaled. Slide realised volatility down to 15% or lower and the path shrinks, the gamma gains fall below the rent, and the line turns negative. Even at 20% it is not exactly zero, because the path decides how much gamma you held. Notice two things. Theta paid is not fixed: when the stock stays near the strike for longer, you hold more gamma and pay more rent. And at the default setting the line goes flat after day 9, because the stock has run well above the strike, delta is near 1 and there is little gamma left to scalp. "Approximate net" uses gains minus rent; the full-revaluation figure reprices the option each day and includes the terms the approximation drops.</div>
+    <div class="tl-hint">
+    The random shocks are the same every time, only rescaled. Slide realised volatility down to 15% or lower: the gains fall below the rent and the line turns negative. More time near the strike means more gamma and more rent. At the default setting the line goes flat after day 9, because the stock has run well above the strike and little gamma is left. "Approximate net" is gains minus rent. The full-revaluation figure reprices the option each day.
+  </div>
     <div class="tl-chart-caption">
-      Realised volatility of this path is a sample, so it only roughly tracks the slider. One month is 21 daily hedges. The same slider setting on a different set of shocks would give a different line, which is the next point: a single month is a noisy test of whether your volatility view was right.
-    </div>
+    A different set of shocks at the same setting would give a different line. One month is a noisy test of whether your volatility view was right.
+  </div>
   </div>
 
   <div class="tl-box example">
@@ -372,35 +291,21 @@
     <div class="tl-box-label">Worked example</div>
     <h3>One day, then one month: a long at-the-money call hedged daily</h3>
     <p>
-      Stock \(S = \$100\), strike \(K = \$100\), implied volatility 20%, 21 trading days to expiry
-      (\(T = 21/252 = 1/12\) year), zero rates and dividends. Black-Scholes gives:
-    </p>
+    Stock and strike \(S = K = \$100\), implied volatility 20%, 21 trading days to expiry (\(T = 1/12\) year). Black-Scholes gives:
+  </p>
     <div class="tl-math">\[ \begin{aligned} C &= \$2.303, \quad \Delta = 0.5115 \\ \Gamma &= 0.0691, \quad \Theta = -\$0.0548 \text{ per day} \\ \nu &= \$0.1151 \text{ per vol point} \end{aligned} \]</div>
-    <div class="tl-eq-break">
-      <div class="tl-eq-chip c1"><code>C=2.303</code><span>the premium: $230.30 for a 100-share contract</span></div>
-      <div class="tl-eq-chip c2"><code>Δ=0.5115</code><span>so short about 51 shares per 100 covered</span></div>
-      <div class="tl-eq-chip c3"><code>Θ=−0.0548</code><span>equals −½σ²S²Γ/252: the daily rent</span></div>
-    </div>
+    
     <p>
-      <strong>One day.</strong> The stock closes the day up 2%, so \(r = 0.02\). The identity gives:
-    </p>
+    That is a premium of $230.30 for a 100-share contract, and a rent of about 5.5 cents a share each day. <strong>One day.</strong> The stock closes up 2%. The main formula gives:
+  </p>
     <div class="tl-math">\[ \begin{aligned} d\Pi &= \tfrac{1}{2}(0.0691)(100^2)\left(0.02^2 - \tfrac{0.20^2}{252}\right) \\ &= 345.4 \times 0.0002413 = +\$0.0833 \end{aligned} \]</div>
-    <div class="tl-eq-break">
-      <div class="tl-eq-chip c1"><code>½ΓS²</code><span>half of dollar gamma: 0.5 × 0.0691 × 10,000 = 345.4</span></div>
-      <div class="tl-eq-chip c2"><code>0.02²</code><span>the day's squared move: 0.0004</span></div>
-      <div class="tl-eq-chip c3"><code>0.20²/252</code><span>the squared move priced in per day: 0.000159</span></div>
-    </div>
+    
     <p>
-      Repricing the option in full after the move gives +$0.0827, a hair lower, because the identity is second order.
-      A flat day costs the rent, \(-\$0.0548\). A 1% day gives \(-\$0.0203\). The breakeven is 1.26%, and a 3% day gives
-      +$0.256. That is the curve in the picture at the top.
-    </p>
+    Repricing the option in full gives +$0.0827, a hair lower. A flat day costs the rent, \(-\$0.0548\). A 1% day gives \(-\$0.0203\) and a 3% day gives +$0.256. That is the curve in the picture at the top.
+  </p>
     <p>
-      <strong>One month.</strong> Now ask what the average hedged result is over the whole 21 days if realised
-      volatility turns out to be different from 20%. The rule of thumb says \(\nu(\sigma_{real} - \sigma_{imp})\). Here is that
-      rule next to a simulation of 4,000 random months hedged once a day. The simulation is not computed on this
-      page's calculators; it is a one-off run, with a standard error of about $0.01 on each mean.
-    </p>
+    <strong>One month.</strong> What if realised volatility differs from 20% over the whole 21 days? The table sets the rule of thumb beside a simulation of 4,000 random months hedged once a day (a one-off run, with a standard error of about $0.01 on each mean).
+  </p>
     <div class="dh-wrap"><table class="dh-tbl">
       <tr><th>Realised vol</th><th>Rule of thumb</th><th>Simulated mean</th><th>Simulated std dev</th></tr>
       <tr><td>10%</td><td>−$1.15</td><td>−$1.15</td><td>$0.36</td></tr>
@@ -410,11 +315,8 @@
       <tr><td>30%</td><td>+$1.15</td><td>+$1.16</td><td>$0.81</td></tr>
     </table></div>
     <p style="margin-bottom:0">
-      Read the last two columns together. At 25% realised the average is +$0.58, a 25% return on the $2.30
-      premium, but the standard deviation of a single month is $0.57, about as large as the average. Even a correct
-      view on volatility leaves you with a sizeable chance of losing money in any one month. And when realised equals
-      implied, you still see swings of about $0.42 either way from discrete hedging alone.
-    </p>
+    At 25% realised the average is +$0.58, but the standard deviation of one month is $0.57, about as large. So even when you are right about volatility, you have a sizeable chance of losing money in any one month. When realised equals implied, results still swing by about $0.42, just because you hedge once a day and not continuously.
+  </p>
   </div>
 
   <div class="tl-box example">
@@ -422,10 +324,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>One day of hedged P&amp;L, for any at-the-money call</h3>
     <p>
-      Starts on the worked example: \(S = 100\), implied volatility 20%, 21 trading days left, and the stock moves
-      +2% today. The strike is set equal to the stock price, and the rate is zero. Change any field and the price,
-      Greeks, breakeven move and the day's P&amp;L recompute.
-    </p>
+    Starts on the worked example, with the stock up 2% today. The strike equals the stock price and the interest rate is zero. Change any field and everything recalculates.
+  </p>
     <div class="tl-predict" data-answer="1.26" data-tol="0.05" data-unit="%">
       <div class="tl-predict-q"><strong>Predict first.</strong> At 20% implied volatility, how large a one-day move in the stock does a delta-hedged long call need to break even on the day, ignoring costs? Give a percentage, then check it in the "Breakeven daily move" readout below.</div>
       <div class="tl-predict-reveal"><p><strong>1.26%.</strong> \(0.20/\sqrt{252} = 0.0126\). It does not depend on gamma or on the days left: it is just the implied volatility spread over a trading day. Try changing the implied volatility to 40% and watch it double to 2.52%, then change the days left and see that it stays put while the rent and the payoff move.</p></div>
@@ -534,10 +434,12 @@
       <tr><td>84 · 4/day</td><td id="dhB-sd-5">0.217</td><td id="dhB-sp-5">9.4%</td><td id="dhB-tr-5">3.41</td><td id="dhB-co-5">0.068</td><td id="dhB-cp-5">3.0%</td></tr>
       <tr><td>168 · 8/day</td><td id="dhB-sd-6">0.155</td><td id="dhB-sp-6">6.7%</td><td id="dhB-tr-6">4.63</td><td id="dhB-co-6">0.093</td><td id="dhB-cp-6">4.0%</td></tr>
     </table></div>
-    <div class="tl-hint">Premium is $2.30. Std dev is the spread of the final hedged profit when realised volatility equals implied, so it is pure discrete-hedging noise. Shares is the shares traded, counting the opening hedge and every rebalance, per option share. Cost is Shares times the cost per share. Move the cost slider: at a few cents the cost is small beside the noise, and at 10 to 20 cents it is not. The cost shown is only the stock-side cost; the option's own spread is separate and is usually larger.</div>
+    <div class="tl-hint">
+    Std dev is the spread of the final profit when realised volatility equals implied, so it is pure hedging noise. Shares counts the opening hedge and every re-hedge, per option share. At a few cents a share the cost is small beside the noise; at 10 to 20 cents it is not. The option's own spread is separate and usually larger.
+  </div>
     <div class="tl-chart-caption">
-      Going from daily to eight times a day (eight times as many hedges) cuts the noise by a factor of 2.7, close to \(\sqrt{8} \approx 2.8\), while the shares traded rise by a factor of 2.4. Multiply the std dev by \(\sqrt{n}\) and you get a near-constant, between about 1.7 and 2.0, which is the \(1/\sqrt{n}\) law (Boyle and Emanuel, 1980).
-    </div>
+    Going from daily to eight times a day cuts the noise by a factor of 2.7, close to \(\sqrt{8} \approx 2.8\), while the shares traded rise by a factor of 2.4. This is the \(1/\sqrt{n}\) law (Boyle and Emanuel, 1980), where \(n\) is the number of hedges.
+  </div>
   </div>
 
   <div class="tl-box scenario">
@@ -545,11 +447,8 @@
     <div class="tl-box-label">Real-world trading scenario (illustrative path, computed numbers)</div>
     <h3>A week of scalping: the hedge, day by day</h3>
     <p>
-      You buy one 21-day $100-strike call on a $100 stock at 20% implied volatility ($2.30, so $230 per 100-share
-      contract) and short 51 shares. You re-hedge to the model delta at every close, with implied volatility
-      unchanged. The stock closes at the prices below. This is a made-up week, not a historical one, and every cell
-      was computed by repricing the option each day.
-    </p>
+    You buy the worked example's call ($2.30) and short 51 shares per 100. You re-hedge at every close, with implied volatility unchanged. This is a made-up week; each row was computed by repricing the option.
+  </p>
     <div class="dh-wrap"><table class="dh-tbl dh-tight">
       <tr><th>Day: close</th><th>Move</th><th>Short</th><th>Option</th><th>Hedge</th><th>Net</th><th>Total</th></tr>
       <tr><td>1: 101.30</td><td>+1.30%</td><td>51.2</td><td>+0.668</td><td>−0.665</td><td>+0.003</td><td>+0.003</td></tr>
@@ -559,20 +458,11 @@
       <tr><td>5: 99.80</td><td>+0.91%</td><td>42.6</td><td>+0.353</td><td>−0.383</td><td>−0.031</td><td>+0.086</td></tr>
     </table></div>
     <p>
-      All P&amp;L figures are dollars per share. "Short" is the number of shares you are short per 100 covered at the
-      open of the day; "Option" and "Hedge" are the day's gains on each leg; "Net" is their sum and "Total" is the
-      running sum. The hedge never fully cancels the option, and it should not: the net column is the small residue
-      that gamma leaves. The week's moves average about 1.4% a day, which is a realised volatility near 23%,
-      against the 20% you paid for. The result is +$0.086 per share, or about +$8.60 on the contract, a gain of
-      under 4% of the premium. Notice also that the two days below the 1.26% breakeven, +0.91% and +1.20%, are the ones that lost,
-      and the 1.88% and 1.68% days earned most of the profit. That is the breakeven rule in action.
-    </p>
+    Figures are dollars per share. "Short" is the shares you are short per 100 at the start of the day. "Net" is the option's gain plus the hedge's gain. The moves average about 1.4% a day, a realised volatility near 23% against the 20% you paid. The week makes +$0.086 a share, or about +$8.60 on the contract. The two days below the 1.26% breakeven, +0.91% and +1.20%, are the ones that lost.
+  </p>
     <p style="margin-bottom:0">
-      Over those five days gamma earned $0.371 and theta cost $0.285, a difference of $0.086. The opening hedge
-      and the four rebalances trade about 95 shares between them. At a cent a share that is about 95 cents on the
-      contract, or one cent per option share: small beside the result. The larger risk is not the trading cost. It
-      is that implied volatility moves while you hold the option, and the identity above says nothing about that.
-    </p>
+    Over the week gamma earned $0.371 and theta cost $0.285. Trading about 95 shares at a cent each costs about 95 cents on the contract, which is small. The larger risk is that implied volatility moves while you hold the option, and the formula says nothing about that.
+  </p>
   </div>
 
   <!-- DESK:START -->
@@ -588,36 +478,21 @@
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>It actually happened: 19 October 1987, hedging an option you do not own</h2>
   <p>
-    Everything so far is from the point of view of someone long gamma. The reverse case, trading the same hedge
-    from the other side, is where the damage has been done in public. The clearest example is the crash of 1987.
+    So far you have been long gamma. The other side of the same trade did its damage in public in 1987.
   </p>
 
   <div class="tl-story" id="story-1">
     <div class="tl-story-label">It actually happened</div>
     <h3>Portfolio insurance: a put built from trades, and trades that moved the market</h3>
     <p>
-      In the early 1980s Hayne Leland and Mark Rubinstein described how a stock portfolio could be given the payoff
-      of a put option without buying one: hold less stock as prices fall and more as they rise (Rubinstein and
-      Leland, 1981). It is delta hedging used to <em>manufacture</em> an option. The models told the investor to cut
-      the weight in stocks in falling markets, and many insurers did it in index futures because it was cheaper
-      than selling the stocks, according to the Brady Commission's 1988 report as summarised in a Federal Reserve
-      staff paper (Carlson, 2007). Those trades are the same ones a dealer makes to hedge a put he has sold: sell as
-      the market falls. A gamma scalper does the opposite, and buys dips.
-    </p>
+    In the early 1980s Hayne Leland and Mark Rubinstein described how to copy a put option without buying one: hold less stock as prices fall and more as they rise (Rubinstein and Leland, 1981). This is delta hedging used to <em>build</em> an option. Many insurers did it with index futures because it was cheaper than selling the stocks, according to the Brady Commission's 1988 report as summarised in a Federal Reserve staff paper (Carlson, 2007). A dealer hedging a put he has sold makes the same trades: sell as the market falls. A gamma scalper does the opposite and buys dips.
+  </p>
     <p>
-      On Monday 19 October 1987 the Dow Jones Industrial Average fell 508 points, 22.6%, and the S&amp;P 500 fell
-      about 20%. The same staff paper reports that insurers ran their models periodically and traded in batches,
-      rather than continuously, and that on that day about 40% of the futures sales by non-market-makers came from
-      portfolio insurers (citing the Brady report). Futures fell to a discount to the cash index, and the usual
-      arbitrage that links the two was disrupted in places.
-    </p>
+    On Monday 19 October 1987 the Dow Jones Industrial Average fell 508 points, 22.6%, and the S&amp;P 500 fell about 20%. The staff paper reports that insurers ran their models periodically and traded in batches. About 40% of the futures sales by non-market-makers that day came from them (citing the Brady report). Futures fell below the cash index, and the arbitrage that normally links the two was disrupted in places.
+  </p>
     <p style="margin-bottom:0">
-      The role of portfolio insurance is still debated. The Chicago Mercantile Exchange's inquiry concluded:
-      "Portfolio insurance did contribute significantly to selling in the futures markets. However, this strategy
-      was only one of many sources of selling, and does not by itself explain the magnitude of the crash." The fair
-      reading is that a hedging rule that sells into a falling market can add to the fall when many people run it
-      at once, not that it caused the crash on its own.
-    </p>
+    How much portfolio insurance mattered is still debated. The Chicago Mercantile Exchange's inquiry said it "did contribute significantly to selling in the futures markets" but "was only one of many sources of selling, and does not by itself explain the magnitude of the crash." The fair reading: a rule that sells into a falling market can add to the fall when many people follow it at once.
+  </p>
   </div>
 
   <div class="tl-chain">
@@ -632,18 +507,21 @@
     <div class="tl-chain-link end"><b>19 Oct 1987</b>Dow −22.6%, S&amp;P 500 about −20%</div>
   </div>
   <p>
-    The starred link is the sign of gamma. Whoever is long it trades against the move and steadies the price.
-    Whoever is short it, or is copying someone who is, trades with the move.
+    The starred link is the sign of gamma. Whoever is long gamma trades against the move and steadies the price. Whoever is short it, or copies someone who is, trades with the move.
   </p>
 
   <div class="tl-compare">
     <div class="tl-compare-card green">
       <h4>Long gamma: trades against the move</h4>
-      <p>You own the option and hedge it. Price falls, delta falls, you buy shares back. Price rises, you sell. You supply liquidity, you pay theta, and you profit when the stock moves more than priced.</p>
+      <p>
+    You own the option and hedge it. Price falls, you buy. Price rises, you sell. You pay theta, and profit when the stock moves more than priced.
+  </p>
     </div>
     <div class="tl-compare-card amber">
       <h4>Short gamma: trades with the move</h4>
-      <p>You sold the option, or you are replicating one. Price falls, you sell more. Price rises, you buy more. You collect theta, and you lose when the stock moves more than priced, and your hedging adds to the move.</p>
+      <p>
+    You sold the option, or are copying one. Price falls, you sell. Price rises, you buy. You collect theta, and lose when the stock moves more than priced.
+  </p>
     </div>
   </div>
 
@@ -652,43 +530,20 @@
     <div class="tl-box-label">Where the textbook version breaks</div>
     <h3>The identity assumes you can trade at the price on your screen</h3>
     <p style="margin-bottom:0">
-      The derivation assumes continuous trading, no cost, constant volatility, and that your own hedging does not
-      move the price. In 1987 none of that held at once. Trading was in batches, futures and cash prices
-      disagreed, and many participants wanted to trade in the same direction at the same time. The dealer
-      version of this is in <a href="gamma-exposure-dealer-hedging.html">Gamma Exposure &amp; Dealer Hedging
-      Flows</a>. The general lesson: a hedge is a rule that trades when price moves, and a rule followed by enough
-      people becomes part of the price.
-    </p>
-  </div>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Some people wanted a safety net for their stocks, so instead of buying one they promised themselves to sell a bit more every time prices dropped. That sounds careful. But when lots of people made the same promise, a drop made them all sell at once, which made prices drop more, which made them sell more. The safety plan turned into a slide.</p>
+    The formula assumes continuous trading, no costs, constant volatility, and that your hedging does not move the price. In 1987 none of that held. Trading came in batches, futures and cash prices disagreed, and many people wanted to trade the same way at once. For the dealer version see <a href="gamma-exposure-dealer-hedging.html">Gamma Exposure &amp; Dealer Hedging Flows</a>.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-    Option market makers hedge almost continuously, because their books are large and every unhedged delta is a
-    directional bet they did not choose to make. They rarely hedge to exactly zero. A common approach is a band:
-    leave a small net delta alone until it exceeds a threshold, then trade it back, which cuts the number of
-    trades at the cost of some noise. The theory of the best band is the subject of the Leland and
-    Whalley-Wilmott papers in the reading list. They hedge index options with index futures, and single-stock
-    options with the stock, because those are the cheapest liquid instruments.
+    Option market makers hedge almost continuously, but rarely to exactly zero. A common approach is a band: ignore a small leftover delta until it passes a limit, then trade it back. That means fewer trades and a little more noise. They hedge index options with index futures and single-stock options with the stock, because those are the cheapest liquid instruments.
   </p>
   <p>
-    In FX the hedge is a trade in spot or a forward. The delta convention (spot or forward delta, with or without
-    the premium) has to match the one on the ticket, and the interest-rate difference between the two currencies
-    means theta includes a carry term, as covered in <a href="fx-options-quoting-rr-bf.html">FX Options Quoting</a>.
-    The zero-rate numbers here are the clean case.
+    In FX the hedge is a spot or forward trade. The type of delta must match the one on the ticket, and the interest-rate gap between the two currencies adds a carry term to theta. See <a href="fx-options-quoting-rr-bf.html">FX Options Quoting</a>.
   </p>
   <p>
-    Volatility traders who go long gamma on purpose do so when they think realised volatility will exceed implied,
-    often around scheduled events or when implied looks cheap against a forecast from something like a
-    <a href="garch-volatility.html">GARCH</a> model. They size the position to the rent they can afford, and they
-    treat the rent as a running cost to be recovered. For the average retail account the arithmetic is harsh:
-    whole-share lots on small positions, spreads on the option and the hedge, and real-time delta monitoring all
-    cut into an edge that is usually only a few volatility points.
+    Volatility traders buy gamma when they think realised volatility will beat implied, often around scheduled events or when a forecast (such as a <a href="garch-volatility.html">GARCH</a> model) says implied is cheap. They size the position to the rent they can afford. For most retail accounts the arithmetic is harsh. Small positions, spreads and constant delta-watching eat into an edge that is usually only a few volatility points.
   </p>
 
   <div class="tl-box pitfall">
@@ -696,40 +551,23 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where a hedged long-gamma book quietly loses</h3>
     <p>
-      <strong>Implied volatility moves.</strong> The identity holds implied volatility fixed. Real implied volatility
-      changes, and the option's vega does not go away because you hedged delta. At 20% implied, vega is
-      $0.115 per point per share. A 3-point fall costs about $0.35, about the same as all the gamma gains ($0.37) in
-      the five-day scenario above. Hedging delta takes the stock's direction out; it leaves the vega position fully in
-      place. See <a href="vega-volatility-surface.html">Vega &amp; the Volatility Surface</a>.
-    </p>
+    <strong>Implied volatility moves.</strong> A delta hedge does nothing about vega. A 3-point fall costs about $0.35 a share, about the same as all the gamma gains ($0.37) in the five-day scenario. See <a href="vega-volatility-surface.html">Vega &amp; the Volatility Surface</a>.
+  </p>
     <p>
-      <strong>Comparing the wrong two volatilities.</strong> What matters is the realised volatility over the path
-      you actually hedge, at the frequency you hedge, against the implied volatility you paid. A forecast of the
-      annual volatility is not the same thing. A month of 1% daily moves that all go one way has the same realised
-      daily volatility as a month that zig-zags, but the hedged P&amp;L is not the same, because the
-      gamma you hold depends on where the stock is.
-    </p>
+    <strong>Comparing the wrong two volatilities.</strong> What counts is realised volatility over the path you hedge, at the frequency you hedge, against the implied volatility you paid. And the path matters: a month of 1% moves all one way and a month that zig-zags give different results, because the gamma you hold depends on where the stock is.
+  </p>
     <p>
-      <strong>The delta is a model output.</strong> With a skew or smile the delta you hedge with depends on how you
-      assume implied volatility moves as the stock moves. Two reasonable models give two different hedge ratios, and
-      the difference shows up in your P&amp;L. See <a href="implied-vol-smile-skew.html">The IV Smile &amp; Skew</a>.
-    </p>
+    <strong>Forgetting that delta comes from a model.</strong> With a volatility smile, two reasonable models give two different hedges, and the gap shows up in your profit. See <a href="implied-vol-smile-skew.html">The IV Smile &amp; Skew</a>.
+  </p>
     <p>
-      <strong>Cost is mostly not the hedge.</strong> On a liquid stock the share-side cost in the table is small. The
-      bigger cost is buying the option at the offer and, later, selling it at the bid. One volatility point of
-      option spread on this contract is $0.115, about 5% of the premium.
-    </p>
+    <strong>Watching only the hedge's cost.</strong> The bigger cost is buying the option at the offer and selling it at the bid. One volatility point of spread is $0.115 here, about 5% of the premium.
+  </p>
     <p>
-      <strong>Running a short-gamma version.</strong> Everything above mirrors for the seller, who collects the rent
-      and loses on large moves. The seller's loss is not limited the way the buyer's is, which is the subject of
-      the next lessons in this series, on short premium and sizing.
-    </p>
+    <strong>Thinking the seller's side is the same bet reversed.</strong> The seller collects the rent and loses on large moves, and that loss is not limited the way the buyer's is. See the next lessons, on short premium and sizing.
+  </p>
     <p style="margin-bottom:0">
-      <strong>Gaps and pins.</strong> A hedge assumes you can trade between prices. When the stock jumps overnight, the
-      long-gamma holder actually benefits, but a short-gamma book takes the full jump. Near expiry with the stock
-      at the strike, gamma becomes very large and delta flips between 0 and 1 on a small move, so the hedge needs
-      constant attention, and early exercise on American options adds another wrinkle.
-    </p>
+    <strong>Gaps and pins.</strong> When the stock jumps overnight, the long-gamma holder benefits, but a short-gamma book takes the full jump. Near expiry with the stock at the strike, gamma becomes very large and delta flips between 0 and 1 on a small move, so the hedge needs constant attention.
+  </p>
   </div>
 
   <div class="tl-drill">
@@ -748,13 +586,27 @@
   <div class="tl-section-mark"><span>Section 05</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>A delta hedge removes direction, not risk.</strong> What is left is gamma (convexity), theta (rent), and vega (volatility). Which of them hurts you depends on the position.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The daily identity is \(\tfrac{1}{2}\Gamma(dS^2 - \sigma_{imp}^2 S^2 dt)\).</strong> Realised movement against implied movement, scaled by gamma. Breakeven is \(\sigma_{imp}/\sqrt{252}\) a day: 1.26% at 20%.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Over a life, the profit is about vega times the volatility gap.</strong> $0.115 per point on the worked option. It is an average. Single months spread widely around it.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Hedging frequency trades noise for cost.</strong> Noise falls like \(1/\sqrt{n}\), shares traded rise like \(\sqrt{n}\). Practitioners use bands, not "as often as possible".</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>The identity assumes implied volatility stays put.</strong> A 3-point drop costs about $0.35 on the worked option, about as much as the whole five-day scenario's gamma gains. Hedging delta does nothing about vega.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Costs and model risk are real.</strong> The option's spread is usually a bigger drag than the hedge, and the delta you hedge with is a model output that depends on the smile.</span></div>
-    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>Hedging with the move can feed the move.</strong> In 1987 portfolio insurers replicated a put by selling into a falling market, roughly 40% of non-market-maker futures sales on the day, in a 22.6% fall in the Dow. The hedge assumes you can trade at the price on your screen. A crowd following the rule makes that false.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>A delta hedge removes direction, not risk.</strong> You are left with gamma (movement), theta (rent) and vega (volatility).</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>The daily result is \(\tfrac{1}{2}\Gamma(dS^2 - \sigma_{imp}^2 S^2 dt)\):</strong> actual movement against priced movement, scaled by gamma. Breakeven is \(\sigma_{imp}/\sqrt{252}\) a day: 1.26% at 20%.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Over the option's life, profit is about vega times the volatility gap.</strong> That is an average. Single months spread widely around it.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Hedging more often trades noise for cost.</strong> Noise falls like \(1/\sqrt{n}\); shares traded rise like \(\sqrt{n}\).</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>The formula assumes implied volatility stays put.</strong> A 3-point drop costs about $0.35 on the worked option, and hedging delta does nothing about it.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>The option's spread is usually a bigger cost than the hedge,</strong> and the delta you hedge with depends on the model.</span>
+  </div>
+    <div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>Hedging with the move can feed the move.</strong> In 1987 portfolio insurers made roughly 40% of non-market-maker futures sales on a day the Dow fell 22.6%. A crowd following one rule cannot all trade at the price on the screen.</span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 06</span></div>
@@ -762,72 +614,73 @@
   <details class="tl-quiz">
     <summary>Q1. A delta-hedged long call is "direction-neutral". Why does it still make money when the stock falls sharply?</summary>
     <div class="tl-answer">
-      The hedge cancels the first-order effect of the move, not the second-order one. The call's gain or loss from
-      a move \(dS\) has a straight-line part (delta, cancelled by the short shares) and a curvature part,
-      \(\tfrac{1}{2}\Gamma\,dS^2\), which depends on the square of the move and is positive for a long option whichever
-      way the stock goes. A large fall earns the same gamma gain as an equal rise. The profit shows up as the
-      shares being re-bought cheaper after the fall.
-    </div>
+    The hedge cancels only the straight-line part of the move. The curved part, \(\tfrac{1}{2}\Gamma\,dS^2\), depends on the square of the move, so it is positive for a long option whichever way the stock goes. A large fall earns the same gamma gain as an equal rise. You see it when you buy back the short shares more cheaply.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. Implied volatility is 30%. Roughly how large a daily move does a delta-hedged long option need to break even that day?</summary>
     <div class="tl-answer">
-      \(0.30/\sqrt{252} \approx 1.89\%\). The breakeven move is \(\sigma_{imp}\sqrt{dt}\), where \(dt = 1/252\) for one
-      trading day. It is the one-day move the option's price implies, and it does not depend on the strike, gamma
-      or the days left (those scale the size of the profit and loss, not the breakeven).
-    </div>
+    \(0.30/\sqrt{252} \approx 1.89\%\). The breakeven move is \(\sigma_{imp}\sqrt{dt}\), with \(dt = 1/252\) for one trading day. It does not depend on the strike, gamma or the days left. Those change the size of the profit or loss, not the breakeven.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. You hold the worked option, hedged daily, and the stock's realised volatility over the month is 18% against 20% implied. Roughly what do you expect, and how sure are you?</summary>
     <div class="tl-answer">
-      About \(\nu(\sigma_{real} - \sigma_{imp}) = 0.115 \times (-2) \approx -\$0.23\) per share, around 10% of the
-      premium. But the simulation shows a standard deviation of about $0.4 even when realised equals implied, so a
-      single month at 18% could easily finish positive. The average is a guide to the expected value, not a
-      forecast for one month. That is why the edge needs to be large and repeated before it can be relied on.
-    </div>
+    About \(\nu(\sigma_{real} - \sigma_{imp}) = 0.115 \times (-2) \approx -\$0.23\) per share, around 10% of the premium. But one month has a standard deviation of about $0.4, so a single month at 18% could easily finish positive. The figure is an average, not a forecast for one month.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. Why not hedge as often as possible?</summary>
     <div class="tl-answer">
-      Each re-hedge trades some shares and crosses a spread, so total cost grows with the number of trades, roughly
-      as \(\sqrt{n}\) because each trade is smaller as \(n\) rises. The hedging noise falls only as \(1/\sqrt{n}\).
-      At some point the extra cost outweighs the noise you are removing, and the best frequency depends on the
-      spread, the position size and how much you dislike noise. Practitioners hedge to a delta band rather than on
-      a fixed schedule.
-    </div>
+    Each re-hedge crosses a spread, so total cost rises roughly as \(\sqrt{n}\), while the noise falls only as \(1/\sqrt{n}\). At some point the extra cost outweighs the noise you remove. Where that is depends on the spread, your position size and how much you dislike noise. Practitioners hedge to a delta band, not on a fixed schedule.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. Implied volatility falls 3 points the day after you buy and hedge the option. Does the delta hedge protect you?</summary>
     <div class="tl-answer">
-      No. The delta hedge neutralises small moves in the stock, not changes in implied volatility. A long option
-      has positive vega, so a 3-point fall costs about \(3 \times \$0.115 \approx \$0.35\) per share on the worked
-      option, whatever the stock did. This is the main reason the neat realised-versus-implied identity understates
-      the risk of a real hedged position.
-    </div>
+    No. The delta hedge offsets small moves in the stock, not changes in implied volatility. A long option has positive vega, so a 3-point fall costs about \(3 \times \$0.115 \approx \$0.35\) per share on the worked option, whatever the stock did.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q6. Why did portfolio insurance trade in the same direction as the market in 1987, and why does that matter?</summary>
     <div class="tl-answer">
-      Replicating a put means holding less stock as prices fall, so the insurer sells into weakness. That is the
-      hedge of someone short gamma: it trades with the move rather than against it. When many insurers follow the
-      same rule, their selling adds to the fall that triggered it. A long-gamma hedger does the opposite, buying
-      dips, which steadies prices. The sign of gamma decides whether a hedger is a stabiliser or an amplifier.
-    </div>
+    Copying a put means holding less stock as prices fall, so the insurer sells into weakness. That is the hedge of someone short gamma. When many follow the same rule, their selling adds to the fall that triggered it. A long-gamma hedger buys dips, which steadies prices.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Fischer Black and Myron Scholes, <em>"The Pricing of Options and Corporate Liabilities"</em>, Journal of Political Economy 81(3), 1973 — the original argument: a continuously rebalanced hedge of the option with the stock removes risk, which is where the pricing equation comes from.</li>
-    <li>Nicole El Karoui, Monique Jeanblanc-Picqué and Steven Shreve, <em>"Robustness of the Black and Scholes Formula"</em>, Mathematical Finance 8(2), 1998 — the result that a hedger using the wrong volatility earns the integral of dollar gamma times the difference in variances.</li>
-    <li>Phelim Boyle and David Emanuel, <em>"Discretely Adjusted Option Hedges"</em>, Journal of Financial Economics 8(3), 1980 — the error from hedging at discrete times, and how it shrinks as hedges become more frequent.</li>
-    <li>Hayne Leland, <em>"Option Pricing and Replication with Transactions Costs"</em>, Journal of Finance 40(5), 1985 — hedging at fixed intervals when trading is costly; and A. Elizabeth Whalley and Paul Wilmott, <em>"An Asymptotic Analysis of an Optimal Hedging Model for Option Pricing with Transaction Costs"</em>, Mathematical Finance 7(3), 1997 — the optimal no-trade band.</li>
-    <li>Dimitris Bertsimas, Leonid Kogan and Andrew Lo, <em>"When Is Time Continuous?"</em>, Journal of Financial Economics 55(2), 2000 — how quickly the discrete-hedging error behaves as the number of rebalances rises.</li>
-    <li>Sheldon Natenberg, <em>Option Volatility and Pricing</em>, McGraw-Hill — the standard practitioner text on gamma, theta and volatility trading.</li>
-    <li>Nassim Nicholas Taleb, <em>Dynamic Hedging: Managing Vanilla and Exotic Options</em>, Wiley, 1997 — a practitioner's account of what hedging an options book involves in real markets.</li>
-    <li>Euan Sinclair, <em>Volatility Trading</em>, Wiley — on trading volatility, including hedging and sizing.</li>
-    <li>Mark Rubinstein and Hayne Leland, <em>"Replicating Options with Positions in Stock and Cash"</em>, Financial Analysts Journal 37(4), 1981 — the origin of portfolio insurance.</li>
-    <li>Presidential Task Force on Market Mechanisms (the Brady Commission), <em>Report</em>, January 1988, and Mark Carlson, <em>"A Brief History of the 1987 Stock Market Crash with a Discussion of the Federal Reserve Response"</em>, Federal Reserve Board FEDS Working Paper 2007-13 — the official account and a clear summary of it.</li>
+    <li>
+    Fischer Black and Myron Scholes, <em>"The Pricing of Options and Corporate Liabilities"</em>, Journal of Political Economy 81(3), 1973: the original hedging argument behind the pricing equation.
+  </li>
+    <li>
+    Nicole El Karoui, Monique Jeanblanc-Picqué and Steven Shreve, <em>"Robustness of the Black and Scholes Formula"</em>, Mathematical Finance 8(2), 1998: what a hedger earns when volatility differs from the one used.
+  </li>
+    <li>
+    Phelim Boyle and David Emanuel, <em>"Discretely Adjusted Option Hedges"</em>, Journal of Financial Economics 8(3), 1980: the error from hedging at intervals.
+  </li>
+    <li>
+    Hayne Leland, <em>"Option Pricing and Replication with Transactions Costs"</em>, Journal of Finance 40(5), 1985, on hedging when trading is costly; and A. Elizabeth Whalley and Paul Wilmott, <em>"An Asymptotic Analysis of an Optimal Hedging Model for Option Pricing with Transaction Costs"</em>, Mathematical Finance 7(3), 1997, on the best no-trade band.
+  </li>
+    <li>
+    Dimitris Bertsimas, Leonid Kogan and Andrew Lo, <em>"When Is Time Continuous?"</em>, Journal of Financial Economics 55(2), 2000: how the hedging error behaves as re-hedges increase.
+  </li>
+    <li>
+    Sheldon Natenberg, <em>Option Volatility and Pricing</em>, McGraw-Hill: the standard practitioner text.
+  </li>
+    <li>
+    Nassim Nicholas Taleb, <em>Dynamic Hedging: Managing Vanilla and Exotic Options</em>, Wiley, 1997: hedging an options book in real markets.
+  </li>
+    <li>
+    Euan Sinclair, <em>Volatility Trading</em>, Wiley: hedging and sizing.
+  </li>
+    <li>
+    Mark Rubinstein and Hayne Leland, <em>"Replicating Options with Positions in Stock and Cash"</em>, Financial Analysts Journal 37(4), 1981: the origin of portfolio insurance.
+  </li>
+    <li>
+    Presidential Task Force on Market Mechanisms (the Brady Commission), <em>Report</em>, January 1988, and Mark Carlson, <em>"A Brief History of the 1987 Stock Market Crash with a Discussion of the Federal Reserve Response"</em>, Federal Reserve Board FEDS Working Paper 2007-13: the official account and a clear summary of it.
+  </li>
   </ul>
   </details>
 

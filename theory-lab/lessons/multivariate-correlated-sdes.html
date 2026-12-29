@@ -17,13 +17,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Stochastic Differential Equations · SDEs 3 of 7</div>
   <h1 class="tl-title">Multivariate &amp; Correlated SDEs</h1>
-  <p class="tl-dek">Every SDE in this curriculum so far has followed one process driven by one source of randomness. Real portfolios never do — an FX book holds pairs that share a currency leg, a rates desk holds a whole curve, an equity book holds names that move together in a selloff. This lesson builds the general machinery for many correlated processes at once.</p>
+  <p class="tl-dek">
+    So far each random process has had its own single source of randomness. Real books hold many things that move together: FX pairs that share a currency, rates along a curve, shares that fall together in a sell-off. This lesson shows how to simulate them with the right correlation.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT — the standard recipe for simulating any set of correlated random processes</span>
-    <span>~15 min read</span>
+    <span>~14 min read</span>
     <span>Prereqs: Existence &amp; Uniqueness of SDE Solutions, Numerical Schemes: Euler-Maruyama &amp; Milstein</span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -38,12 +39,24 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>The vector SDE \(dX_t=\mu(X_t,t)dt+\Sigma(X_t,t)dW_t\) generalizes everything so far to \(n\) processes at once, driven by a vector \(W_t\) of <em>independent</em> Brownian motions — correlation between the processes is created entirely by the matrix \(\Sigma\), not by the \(W_t\)'s themselves.</li>
-      <li>The instantaneous covariance of the moves is \(\Sigma\Sigma^T dt\) — this single matrix identity is the whole content of "how correlation enters a multivariate SDE."</li>
-      <li>The standard practical recipe: given a target correlation matrix \(\rho\), compute its Cholesky factor \(L\) (where \(\rho=LL^T\)), then simulate correlated shocks as \(dW_{\text{correlated}} = L\cdot dW_{\text{independent}}\).</li>
-      <li>A real, honestly-run simulation of two correlated GBM processes (representing two FX pairs sharing a common currency) confirms the realized sample correlation converges to the target \(\rho\) as the number of simulated paths grows — with the expected sampling noise at small path counts, shrinking as path count increases.</li>
-      <li>Heston's model, covered earlier in this curriculum, is already a live example of this machinery — its price and variance processes are two correlated SDEs linked by a single scalar \(\rho\), the simplest possible (2×2) case of the general Cholesky recipe built here.</li>
-      <li>How it reached trading: from the 1990s, Cholesky-correlated shocks became the standard way to simulate baskets, spreads and portfolio VaR from published covariance matrices (RiskMetrics, 1994), with nearest-correlation repair (Higham, 2002) when the matrix is broken.</li>
+      <li>
+    An SDE for \(n\) processes at once is \(dX_t=\mu(X_t,t)dt+\Sigma(X_t,t)dW_t\). The shocks in \(W_t\) are <em>independent</em>. All the correlation comes from the matrix \(\Sigma\), which mixes them.
+  </li>
+      <li>
+    The covariance of the moves is \(\Sigma\Sigma^T dt\).
+  </li>
+      <li>
+    The recipe: take the correlation matrix you want, \(\rho\), find its Cholesky factor \(L\) (where \(\rho=LL^T\)), and mix the shocks as \(dW_{\text{correlated}} = L\cdot dW_{\text{independent}}\).
+  </li>
+      <li>
+    In a real simulation of two correlated price paths, the measured correlation is noisy with 50 paths and settles close to the target as the number of paths grows.
+  </li>
+      <li>
+    Heston's model, from an earlier lesson, is the simplest case: two processes linked by one number, \(\rho\).
+  </li>
+      <li>
+    In trading, Cholesky-mixed shocks have been the standard way to simulate baskets, spreads and portfolio VaR since the 1990s. A broken correlation matrix must be repaired first (Higham, 2002).
+  </li>
     </ul>
   </div>
 
@@ -219,19 +232,7 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    <code>heston-model.html</code>, earlier in this Theory Lab, already builds
-    a two-process example of exactly this idea: price \(S_t\) and instantaneous
-    variance \(v_t\) each follow their own SDE, driven by their own Brownian
-    motion, \(dW_t^1\) and \(dW_t^2\) — but those two Brownian motions are not
-    independent; they are correlated with \(\text{Corr}(dW_t^1,dW_t^2)=\rho\),
-    which is precisely what lets the model generate a realistic volatility
-    smile. That lesson handles the two-process case with a single scalar
-    \(\rho\), which is all two processes ever need. The moment a third
-    correlated process enters — a second currency pair sharing a leg with the
-    first, a basket of equities, a curve of rates at different tenors — a
-    single number stops being enough, and the general matrix machinery this
-    lesson builds becomes necessary: a full correlation <em>matrix</em>, and a
-    systematic way to turn it into simulatable, correctly-correlated shocks.
+    The earlier Heston lesson (<code>heston-model.html</code>) already has two linked processes: the price \(S_t\) and its variance \(v_t\). Their shocks have correlation \(\text{Corr}(dW_t^1,dW_t^2)=\rho\), which is what gives the model a realistic volatility smile. Two processes need only that one number. Add a third, such as another currency pair or another point on a rate curve, and one number is not enough. You need a correlation <em>matrix</em>, and a way to turn it into correctly correlated shocks.
   </p>
 
   <div class="tl-box intuition">
@@ -239,36 +240,26 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>Independent dice, mixed together to produce correlated outcomes</h3>
     <p>
-      Here is the entire idea, with no matrices yet. Roll two ordinary,
-      completely independent six-sided dice, call the results \(z_1\) and
-      \(z_2\). On their own, they tell you nothing about each other. Now build
-      two new numbers from them: \(y_1 = z_1\), and \(y_2 = 0.6\,z_1 +
-      0.8\,z_2\). \(y_1\) and \(y_2\) are now correlated — because \(y_2\)
-      partly re-uses \(z_1\), whenever \(z_1\) comes up large, both \(y_1\)
-      and \(y_2\) tend to be large. The correlation between \(y_1\) and
-      \(y_2\) is controlled entirely by the mixing weights, \(0.6\) and
-      \(0.8\) — change them, and the correlation changes, without touching
-      \(z_1\) or \(z_2\) themselves at all.
-    </p>
+    Roll two independent dice and call the results \(z_1\) and \(z_2\). Neither tells you anything about the other. Now make two new numbers: \(y_1 = z_1\), and \(y_2 = 0.6\,z_1 + 0.8\,z_2\). These are correlated, because \(y_2\) re-uses part of \(z_1\). When \(z_1\) is large, both tend to be large. The weights \(0.6\) and \(0.8\) set how strong the link is.
+  </p>
     <p>
-      That is the entire content of the Cholesky recipe below, just with
-      continuous-time Brownian increments standing in for dice rolls, and a
-      matrix standing in for the two mixing weights \(0.6\) and \(0.8\)
-      (which, not coincidentally, are exactly \(\rho=0.6\) and \(\sqrt{1-\rho^2}=0.8\)
-      for a target correlation of 0.6 — the worked example below uses exactly
-      these numbers). The independent Brownian motions \(dW_t\) are the "dice";
-      \(\Sigma\) or \(L\) is the mixing recipe; the correlated result is
-      whatever the mixing recipe was built to produce.
-    </p>
+    That is the whole Cholesky recipe. The independent shocks \(dW_t\) are the dice, and a matrix (\(\Sigma\), or \(L\) below) holds the weights. These two weights are \(\rho=0.6\) and \(\sqrt{1-\rho^2}=0.8\), the right pair for a target correlation of 0.6. The worked example uses the same target.
+  </p>
   </div>
 
   <div class="tl-origin">
     <div class="tl-origin-label">How it reached trading</div>
     <h3>Simulating a basket whose assets move together</h3>
     <div class="tl-origin-who">Cholesky factor · Monte Carlo VaR and multi-asset pricing from the 1990s</div>
-    <p>A basket option, a spread option, a quanto or a portfolio's VaR depends on how several prices move together, not just on each one alone. Simulating each asset with its own independent shocks gets every single-asset price right and every joint risk wrong.</p>
-    <p>The fix is to factor the correlation matrix as \(LL^T\) and feed independent normals through \(L\). Devised as a surveying shortcut around 1910, the factorisation became routine in finance once J.P. Morgan's RiskMetrics (1994) published daily covariance matrices and banks generated correlated scenarios from them for VaR, and as multi-asset exotics moved to simulation.</p>
-    <p>Desks then met the snag this lesson warns about: correlation matrices pieced together from different sources are often not positive semi-definite, and Cholesky fails. Higham's 2002 paper "Computing the nearest correlation matrix — a problem from finance" came straight from that problem, and nearest-correlation repair is now a standard step before simulation.</p>
+    <p>
+    A basket option, a spread option or a portfolio's VaR depends on how several prices move together. Simulate each asset with its own separate shocks and you get every single asset right and every joint risk wrong.
+  </p>
+    <p>
+    The fix is to factor the correlation matrix as \(LL^T\) and pass independent normal shocks through \(L\). The method was devised around 1910 as a surveying shortcut. It became routine in finance after J.P. Morgan's RiskMetrics (1994) published daily covariance matrices, which banks used to generate correlated scenarios for VaR.
+  </p>
+    <p>
+    Desks then hit a snag. A correlation matrix pieced together from different sources is often not valid (not "positive semi-definite"), and Cholesky fails on it. Higham's 2002 paper "Computing the nearest correlation matrix — a problem from finance" came from that problem. Repairing the matrix first is now a standard step.
+  </p>
     <div class="tl-role">
       <div class="tl-role-stages"><span class="tl-role-stage">Data</span><span class="tl-role-stage on">Model</span><span class="tl-role-stage">Signal</span><span class="tl-role-stage">Test</span><span class="tl-role-stage on">Size &amp; risk</span><span class="tl-role-stage">Execute</span></div>
       <dl>
@@ -306,111 +297,54 @@
     </div>
   </div>
 
-
   <h3>1. The vector SDE</h3>
   <p>
-    Generalize the single-process SDE to \(n\) processes at once, collected
-    into a vector \(X_t \in \mathbb{R}^n\):
-  </p>
-  <div class="tl-math">
-    \[ dX_t = \mu(X_t,t)\,dt + \Sigma(X_t,t)\,dW_t \]
-  </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>X_t</code><span>an n-vector of processes — e.g. n different asset prices, or n points on a rate curve</span></div>
-    <div class="tl-eq-chip c3"><code>μ(X_t,t)</code><span>an n-vector of drifts, one per process</span></div>
-    <div class="tl-eq-chip c4"><code>Σ(X_t,t)</code><span>an n×m matrix of diffusion loadings</span></div>
-    <div class="tl-eq-chip c2"><code>W_t</code><span>an m-vector of independent standard Brownian motions — independent of each other, by construction</span></div>
-  </div>
-  <p>
-    The crucial structural point, easy to miss on first reading: \(W_t\)'s
-    individual components are always taken to be <em>independent</em> — all
-    of the correlation between the different processes in \(X_t\) is
-    introduced entirely through the matrix \(\Sigma\), which mixes those
-    independent shocks together, exactly like the dice example above. This is
-    a modelling choice, not a mathematical necessity, but it is the universal
-    convention because it cleanly separates two different questions:
-    "how much randomness does each process have" (governed by the diagonal
-    structure and magnitude of \(\Sigma\)) versus "how does that randomness
-    correlate across processes" (governed by \(\Sigma\)'s off-diagonal
-    mixing) — bundling both into one clean object.
+    Put \(n\) processes into one list, or vector, \(X_t\). They could be \(n\) asset prices, or \(n\) points on a rate curve. As the build-up shows, each has its own drift in \(\mu\), and the matrix \(\Sigma\) feeds the shocks in \(W_t\) into them.
   </p>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Think of \(W_t\)'s independent components as separate, untouched dice rolls — nobody has rigged them to agree with each other. All the "agreement" between different processes gets built afterward, by mixing those independent rolls together with a recipe (the matrix \(\Sigma\)). Keeping the raw randomness independent and doing all the correlating in one clean mixing step is just tidier than trying to make the dice themselves secretly cooperate.</p>
-  </div>
+  <p>
+    The parts of \(W_t\) are always <em>independent</em>. All the correlation comes from the mixing in \(\Sigma\), as in the dice example. This is a convention, not a law of maths. It is used everywhere because it keeps the raw randomness simple and puts all the linking in one place.
+  </p>
 
   <h3>2. Where the covariance comes from</h3>
   <p>
-    Apply the same \((dW_t)(dW_t)^T \to I\,dt\) rule that underlies Itô's
-    Lemma (independent Brownian components have zero cross quadratic
-    variation, and each has quadratic variation \(dt\) with itself) to work
-    out the instantaneous covariance of the moves in \(X_t\):
+    Independent shocks have no covariance with each other, and each has variance \(dt\). Pass them through \(\Sigma\) and the moves in \(X_t\) have covariance:
   </p>
   <div class="tl-math">
     \[ \text{Cov}(dX_t) = \Sigma(X_t,t)\,\Sigma(X_t,t)^T\,dt \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c3"><code>ΣΣᵀ</code><span>an n×n matrix — the instantaneous covariance structure of all n processes together, entirely determined by the loading matrix Σ</span></div>
-  </div>
+  
   <p>
-    This is the single identity the whole topic reduces to. Every entry of
-    \(\Sigma\Sigma^T\) is a covariance (or, on the diagonal, a variance) — and
-    critically, this identity runs in the <em>forward</em> direction naturally
-    (given \(\Sigma\), you get the covariance for free), but the practical
-    modelling problem almost always runs <em>backward</em>: you are handed a
-    target covariance (or correlation) structure from market data or a
-    calibration, and you need to find a \(\Sigma\) — specifically, its
-    simplest useful form \(L\) — that produces it. That inversion is exactly
-    what Cholesky decomposition is for.
+    The diagonal of \(\Sigma\Sigma^T\) holds each process's variance. The other entries hold the covariances between pairs. Going from \(\Sigma\) to the covariance is easy. In practice you need to go <em>backwards</em>: market data gives you the correlation, and you must find a mixing matrix that produces it. The simplest one is \(L\), and Cholesky decomposition finds it.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>\(\Sigma\Sigma^T\) is a one-step lookup: hand it the mixing recipe \(\Sigma\), and it tells you the resulting covariance for free — like knowing exactly how two paint colors will blend once you know how much of each you poured in. The much harder, more common question in practice runs backward: you already know the blended color you want (a target correlation from market data) and need to work out how much of each raw color to pour. That backward question is exactly what Cholesky decomposition answers.</p>
+    <p>
+    It is like mixing paint. If you know how much blue and yellow you poured, you know what green you will get. Cholesky answers the harder question: you have seen the green you want, so how much of each should you pour?
+  </p>
   </div>
 
   <h3>3. The Cholesky recipe</h3>
   <p>
-    Given a target correlation matrix \(\rho\) (symmetric, positive
-    semi-definite, with 1's on the diagonal), the Cholesky decomposition finds
-    a lower-triangular matrix \(L\) such that:
+    Start with a target correlation matrix \(\rho\). It is symmetric, has 1's on the diagonal, and must be positive semi-definite, meaning that no mix of the assets could have a negative variance. The Cholesky decomposition finds a matrix \(L\), with zeros above the diagonal, such that \(\rho = L L^T\).
   </p>
-  <div class="tl-math">
-    \[ \rho = L L^T \]
-  </div>
+  
   <p>
-    Such an \(L\) always exists (and is unique, with positive diagonal
-    entries) whenever \(\rho\) is a genuine, valid correlation matrix — this
-    existence guarantee is itself a standard linear-algebra fact, not
-    something that needs separate proof here. Once \(L\) is known, generate
-    an \(m\)-vector of <em>independent</em> standard Brownian increments,
-    \(dW_{\text{independent}}\), and mix them:
+    A valid correlation matrix always has such an \(L\). You compute it once. Then, at each step of the simulation, draw <em>independent</em> shocks and mix them:
   </p>
   <div class="tl-math">
     \[ dW_{\text{correlated}} = L \cdot dW_{\text{independent}} \]
   </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c2"><code>L</code><span>the Cholesky factor of the target correlation matrix ρ — computed once, ahead of simulation</span></div>
-    <div class="tl-eq-chip c4"><code>dW_correlated</code><span>the shocks actually fed into each process's SDE — correlated exactly as ρ specified, by construction</span></div>
-  </div>
+  
   <p>
-    For the simplest, most common case — two processes and a single target
-    correlation \(\rho\) — the Cholesky factor has a closed form worth
-    memorizing, because it recovers exactly the structure Heston's model uses:
+    With two processes and one target correlation \(\rho\), the answer is short enough to remember:
   </p>
   <div class="tl-math">
     \[ L = \begin{pmatrix} 1 & 0 \\ \rho & \sqrt{1-\rho^2} \end{pmatrix}, \qquad \begin{aligned} dW^1_{\text{corr}} &= dW^1_{\text{ind}} \\ dW^2_{\text{corr}} &= \rho\,dW^1_{\text{ind}} + \sqrt{1-\rho^2}\,dW^2_{\text{ind}} \end{aligned} \]
   </div>
   <p>
-    Check this reproduces the target: \(\text{Var}(dW^2_{\text{corr}}) =
-    \rho^2\,dt + (1-\rho^2)\,dt = dt\) (correct unit variance), and
-    \(\text{Corr}(dW^1_{\text{corr}},dW^2_{\text{corr}}) =
-    \mathbb{E}[dW^1_{\text{ind}}(\rho\,dW^1_{\text{ind}}+\sqrt{1-\rho^2}\,dW^2_{\text{ind}})]/dt
-    = \rho\) exactly. This 2×2 formula is precisely
-    <code>heston-model.html</code>'s correlated pair, written in the general
-    Cholesky notation this lesson introduces — that lesson's single \(\rho\)
-    <em>is</em> a Cholesky factor, just never named as one.
+    Check it. The variance of the second shock is \(\rho^2\,dt + (1-\rho^2)\,dt = dt\), as it should be. Its correlation with the first is \(\rho\), because the only part they share is \(\rho\,dW^1_{\text{ind}}\). Heston's correlated pair is this same 2×2 case.
   </p>
   <div class="tl-symbols"><table>
     <tr><td>\(\rho\)</td><td>The target correlation matrix — symmetric, 1's on the diagonal, off-diagonal entries the desired pairwise correlations between processes.</td></tr>
@@ -419,11 +353,6 @@
     <tr><td>\(dW_{\text{correlated}} = L\,dW_{\text{independent}}\)</td><td>The actual shocks used in the simulation — correlated exactly as the target \(\rho\) specifies, by construction of \(L\).</td></tr>
     <tr><td>\(\Sigma\Sigma^T\)</td><td>The instantaneous covariance matrix of the vector process \(X_t\) — the multivariate generalization of a single process's \(\sigma^2\).</td></tr>
   </table></div>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Cholesky decomposition is a recipe card: given the correlation you want between two things, it tells you exactly how much of the first independent random ingredient to also mix into the second one. Use \(\rho\) parts of the first independent shock plus \(\sqrt{1-\rho^2}\) parts of a fresh independent shock, and the result comes out correlated by exactly \(\rho\) — no more, no less, guaranteed by the algebra rather than by trial and error.</p>
-  </div>
 
   <div class="tl-chart">
     <div class="tl-chart-label">Two Cholesky-correlated GBM paths (ρ = 0.6), one simulated realization</div>
@@ -441,16 +370,8 @@
       <span><i style="background:var(--purple)"></i>Pair 2 (e.g. GBP/USD-style, σ=8%), correlated via shared USD leg</span>
     </div>
     <div class="tl-chart-caption">
-      One realized simulation of two zero-drift GBM processes, correlated via
-      the 2×2 Cholesky factor derived above with target ρ=0.6 — this
-      particular realization's own sample correlation happened to come out
-      at 0.50, a reminder that any single simulated path is one noisy draw
-      from the target, not a guarantee of hitting it exactly. The two paths
-      broadly rise and fall together — both drift upward through the middle
-      of the year and both give some of it back near the end — without
-      moving in lockstep, which is exactly the visual signature of a moderate
-      (not perfect) positive correlation.
-    </div>
+    One simulation of two price paths with no drift, mixed with the 2×2 factor above and target ρ=0.6. In this run the measured correlation came out at 0.50: any single path is one noisy draw, not a guarantee. Both paths sink below their starting level in the first half and climb back later, but not in lockstep. Pair 2 (purple) ends well above its start, while Pair 1 (blue) ends below. That is what a moderate correlation looks like.
+  </div>
   </div>
 
   <div class="tl-box example">
@@ -458,12 +379,8 @@
     <div class="tl-box-label">Worked example</div>
     <h3>Realized correlation converging to target ρ=0.6 as path count grows</h3>
     <p>
-      Simulate the same two-GBM setup as the chart above, but now run it many
-      times independently — 50, 200, 1,000, 5,000, 20,000, and 100,000 full
-      paths — and each time measure the <em>realized sample correlation</em>
-      between the two processes' terminal log-returns across all the paths in
-      that batch. Real output, not stylized numbers:
-    </p>
+    Now run the same two-price simulation many times, in batches from 50 to 100,000 paths. For each batch, measure the <em>realised correlation</em> between the two final log-returns. These are real results:
+  </p>
     <div class="tl-symbols"><table>
       <tr><td>N = 50</td><td>realized correlation = 0.655</td></tr>
       <tr><td>N = 200</td><td>realized correlation = 0.623</td></tr>
@@ -473,18 +390,8 @@
       <tr><td>N = 100,000</td><td>realized correlation = 0.602</td></tr>
     </table></div>
     <p>
-      At \(N=50\) paths, ordinary sampling noise alone is enough to produce a
-      realized correlation of \(0.655\) against a target of exactly \(0.6\) —
-      a meaningful gap from a small sample. By \(N=5{,}000\) paths the
-      estimate has settled to \(0.600\), and it stays within about \(\pm0.006\)
-      of the target all the way out to \(100{,}000\) paths. This is ordinary
-      Monte Carlo convergence (the same \(1/\sqrt{N}\) sampling-noise shrinkage
-      any Monte Carlo estimate has), not something special to correlation
-      estimation — but it's worth seeing demonstrated explicitly rather than
-      simply asserted, since "my simulated correlation doesn't match my target
-      exactly" is a very common (and usually harmless) first reaction to
-      running this kind of simulation with too few paths.
-    </p>
+    With \(N=50\) paths, noise alone gives \(0.655\) against a target of \(0.6\). By \(N=5{,}000\) the estimate is \(0.600\), and it stays within about \(\pm0.006\) after that. This is ordinary Monte Carlo behaviour: the noise shrinks like \(1/\sqrt{N}\). So if your simulated correlation misses the target, the usual (and usually harmless) reason is too few paths.
+  </p>
   </div>
 
   <div class="tl-box example">
@@ -492,14 +399,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>Mix two independent shocks into a correlated pair, live</h3>
     <p>
-      The worked example above needs thousands of simulated paths to show
-      convergence, which isn't something a single live formula can
-      recompute — so this scratchpad instead lets you play with the 2×2
-      Cholesky mixing step (Section 3 above) that every one of those paths is
-      built from. Starts on the lesson's target \(\rho=0.6\) with two clean
-      unit shocks \(z_1=z_2=1.00\); change any input and the Cholesky factor
-      entries and the resulting correlated shocks recalculate instantly.
-    </p>
+    The convergence test above needs thousands of paths, so this calculator shows the single mixing step behind each one (part 3 above). It starts with \(\rho=0.6\) and two shocks \(z_1=z_2=1.00\). Change any field and the results update.
+  </p>
     <div class="tl-predict" data-answer="0.2" data-tol="0.02">
       <div class="tl-predict-q"><strong>Predict first.</strong> With \(\rho = 0.6\) and both raw shocks at 1.00, the second correlated shock is 1.400. Flip the target to \(\rho = -0.6\), keeping \(z_1 = z_2 = 1.00\). What is \(dW^2_{\text{corr}}\) now? Lock in a guess, then set the target field to \(-0.6\) below to check.</div>
       <div class="tl-predict-reveal"><p><strong>0.200.</strong> \(L_{22} = \sqrt{1 - 0.36} = 0.8\) is unchanged, but the slice of the first shock flips sign: \(-0.6 \times 1 + 0.8 \times 1 = 0.2\). A big positive first shock now drags the second one down. Next try \(\rho = 0.99\): almost all of the second shock is a copy of the first.</p></div>
@@ -544,12 +445,6 @@
 </div>
 </div>
 
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Ask 50 random strangers whether two coins landed the same way and you'll get a noisy, wobbly estimate of how "linked" the coins really are. Ask 100,000 strangers and the noise mostly washes out, leaving something very close to the true answer. Realized correlation from a small number of simulated paths is exactly this — a noisy poll, not a wrong answer — and it only settles down once you run enough paths.</p>
-  </div>
-
   <div class="tl-chart">
     <div class="tl-chart-label">Realized sample correlation vs. number of simulated paths (target ρ=0.6, dashed)</div>
     <svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A chart on a logarithmic path-count axis showing realized sample correlation starting above the target of 0.6 at 50 paths, then settling closer to the dashed 0.6 target line as the number of simulated paths increases to 100,000, with small residual noise remaining even at the largest path counts.">
@@ -568,13 +463,8 @@
       <circle cx="600.00" cy="166.92" r="3.5" fill="var(--green)"/>
     </svg>
     <div class="tl-chart-caption">
-      Number of simulated paths on a logarithmic axis (50 to 100,000) against
-      realized sample correlation. The estimate starts noticeably off-target
-      at 50 paths, overshoots slightly and then settles into a tight band
-      around the 0.6 target from about 5,000 paths onward — the visual
-      signature of ordinary Monte Carlo convergence, not a special property of
-      correlated simulation.
-    </div>
+    The number of paths (from 50 to 100,000, on a log scale) against the measured correlation. It starts too high at 50 paths, then settles close to the dashed 0.6 line from about 5,000 paths on.
+  </div>
   </div>
 
   <div class="tl-box scenario">
@@ -582,19 +472,8 @@
     <div class="tl-box-label">Real-world trading scenario</div>
     <h3>Sizing a basket VaR that spans three correlated FX pairs sharing legs</h3>
     <p>
-      A desk holds positions in EUR/USD, GBP/USD, and EUR/GBP simultaneously —
-      three pairs, but only two genuinely independent sources of currency
-      risk, since EUR/GBP is arithmetically close to EUR/USD divided by
-      GBP/USD. Simulating each pair's returns independently and applying a
-      simple sum-of-variances VaR would badly overstate the portfolio's true
-      risk, because it would ignore that a EUR-strength move pushes EUR/USD
-      and EUR/GBP the same direction while pulling GBP/USD the other way. The
-      honest approach: build the 3×3 empirical correlation matrix from
-      historical returns, Cholesky-decompose it, and simulate all three pairs'
-      shocks from the same mixed, correlated \(dW_{\text{correlated}}\) vector —
-      the exact recipe in step 3 above, just with \(n=3\) instead of \(n=2\).
-      The point of the machinery isn't academic elegance; it's the difference between a VaR number that reflects how these three positions actually move together and one that quietly assumes they don't.
-</p>
+    A desk holds EUR/USD, GBP/USD and EUR/GBP. That is three pairs but only two separate sources of risk, because EUR/GBP is close to EUR/USD divided by GBP/USD. Simulate each pair on its own and the VaR can be badly wrong, because it ignores how the three move together. When the euro strengthens, for example, EUR/USD and EUR/GBP both tend to rise. The honest way is to build the 3×3 correlation matrix from past returns, find its Cholesky factor, and simulate all three pairs from one set of mixed shocks. It is the recipe above with \(n=3\).
+  </p>
 </div>
 <!-- DESK:START --><div class="tl-desktool">🛠 On the desk: <a href="../../correlations.html">Correlation Lab</a> shows the live correlation matrix across pairs, the input this lesson's Cholesky step would factor.</div><!-- DESK:END -->
 
@@ -610,17 +489,23 @@
     <div class="tl-icard">
       <div class="tl-icon-badge blue">🧺</div>
       <h4>Basket and spread option pricing</h4>
-      <p>Any payoff depending on more than one underlying at once — a basket call, a spread option, an FX cross built from two majors — needs correlated simulation of every underlying, via exactly this Cholesky recipe.</p>
+      <p>
+    Any payoff that depends on several prices, such as a basket call or a spread option, needs them simulated together with the right correlation.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">📉</div>
       <h4>Portfolio VaR and stress testing</h4>
-      <p>Portfolio-level risk measures depend entirely on the joint (not marginal) distribution of every position's returns — the empirical correlation matrix, Cholesky-decomposed, is the standard bridge from single-asset risk models to portfolio-level ones.</p>
+      <p>
+    Portfolio risk depends on how positions move together, not on each one alone. The Cholesky factor of the correlation matrix is the standard bridge from one to the other.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">📈</div>
       <h4>Multi-factor curve models</h4>
-      <p>A full yield curve, modeled as several correlated factors (level, slope, curvature — the same factors <code>nelson-siegel-svensson.html</code> fits cross-sectionally) needs its factor shocks correlated via exactly this machinery when simulated forward in time.</p>
+      <p>
+    A yield curve can be modelled with a few correlated factors: level, slope and curvature, as in <code>nelson-siegel-svensson.html</code>. Simulating them forward in time needs the same mixing.
+  </p>
     </div>
   </div>
 
@@ -629,42 +514,17 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where this gets misapplied</h3>
     <p>
-      <strong>Feeding in a correlation matrix that isn't actually valid.</strong>
-      Cholesky decomposition requires \(\rho\) to be positive semi-definite —
-      an empirical correlation matrix built from mismatched or asynchronous
-      data (different trading hours, missing data handled inconsistently
-      across pairs) can fail this property, and the decomposition will either
-      fail outright or silently produce numerically nonsensical results.
-      Checking eigenvalues (all non-negative) before decomposing is cheap
-      insurance.
-    </p>
+    <strong>Using an invalid correlation matrix.</strong> Data with different trading hours, or missing days handled differently, can give a matrix that is not positive semi-definite. Cholesky then fails, or quietly gives nonsense. Check first that no eigenvalue is negative.
+  </p>
     <p>
-      <strong>Treating the Cholesky factor's row order as arbitrary.</strong>
-      \(L\) is not unique in general if the ordering of variables changes, and
-      different valid Cholesky factorizations of the same \(\rho\) exist
-      depending on variable ordering — this doesn't affect the resulting
-      simulated correlation structure, but it does mean two different pieces
-      of code decomposing "the same" correlation matrix in a different
-      variable order can look inconsistent while both being correct.
-    </p>
+    <strong>Being surprised that \(L\) changes with the order of the assets.</strong> List the same assets in a different order and you get a different \(L\). The simulated correlations are the same, so two pieces of code can look different and both be right.
+  </p>
     <p>
-      <strong>Assuming a single small-sample realization should exactly match
-      the target correlation.</strong> As the worked example shows explicitly,
-      50 simulated paths can realize a sample correlation visibly off from a
-      0.6 target purely from ordinary sampling noise — that is not evidence
-      the Cholesky machinery is wrong, it is exactly what Monte Carlo
-      convergence looks like at a small sample size.
-    </p>
+    <strong>Expecting a small sample to hit the target.</strong> With 50 paths, a visible miss is ordinary noise. It is not evidence that the recipe is wrong.
+  </p>
     <p>
-      <strong>Confusing constant historical correlation with a stable, static
-      relationship.</strong> The \(\rho\) fed into the Cholesky recipe is
-      whatever was estimated from historical data (or a model assumption) — it
-      is not a law of nature, and correlations between real assets shift over
-      time, sometimes sharply during stress (this is exactly the "correlations
-      go to one in a crisis" phenomenon quantitative risk managers watch for),
-      which a fixed \(\rho\) used across an entire simulation horizon cannot
-      capture.
-    </p>
+    <strong>Treating correlation as fixed.</strong> \(\rho\) is an estimate from the past, or an assumption. Real correlations shift, sometimes sharply in a crisis, when they tend to "go to one". A simulation with a constant \(\rho\) cannot show that.
+  </p>
   </div>
 
   <div class="tl-drill">
@@ -672,7 +532,7 @@
     <h3>The Cholesky step fails on Monday morning</h3>
     <p>Your VaR engine simulates EUR/USD, GBP/USD and EUR/GBP together from one correlated set of shocks. This morning the correlation matrix was assembled from two data vendors with different closing times, and the Cholesky step fails: the matrix is not positive semi-definite. The risk report is due in an hour. What do you do?</p>
     <ol class="tl-drill-options">
-      <li data-verdict="bad">Simulate the three pairs independently for today.<div class="tl-drill-why">That gets each pair's own risk right and every joint risk wrong. EUR/USD and EUR/GBP move together on euro news while GBP/USD pulls the other way, so the portfolio VaR would no longer describe the actual book.</div></li>
+      <li data-verdict="bad">Simulate the three pairs independently for today.<div class="tl-drill-why">That gets each pair's own risk right and every joint risk wrong. EUR/USD and EUR/GBP tend to move together on euro news, and EUR/GBP and GBP/USD tend to move in opposite directions on sterling news, so the portfolio VaR would no longer describe the actual book.</div></li>
       <li data-verdict="bad">Set the offending correlations to zero until the decomposition runs.<div class="tl-drill-why">Zeroing entries by hand is arbitrary: it can still leave the matrix invalid, and when it works it throws away exactly the co-movement the simulation exists to capture.</div></li>
       <li data-verdict="good">Repair the matrix to the nearest valid correlation matrix, check its eigenvalues are all non-negative, run the simulation, and fix the closing-time mismatch at the source.<div class="tl-drill-why">Nearest-correlation repair (Higham, 2002) is the standard fix and changes the matrix as little as possible. Fixing the asynchronous data stops the same failure tomorrow.</div></li>
       <li data-verdict="ok">Drop EUR/GBP from the matrix and build it from the EUR/USD and GBP/USD paths.<div class="tl-drill-why">Neat for this triangle, since EUR/GBP is close to EUR/USD divided by GBP/USD. But the broken input is still there, and the next book without such a tidy cross will fail the same way.</div></li>
@@ -683,13 +543,27 @@
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The vector SDE dX_t=μdt+ΣdW_t generalizes to n correlated processes.</strong> W_t's components are independent by convention — all correlation is introduced through the matrix Σ.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>ΣΣᵀ is the instantaneous covariance matrix of the whole vector process.</strong> One identity carries the entire content of "how correlation enters a multivariate SDE."</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Cholesky decomposition (ρ=LLᵀ) is the standard practical recipe.</strong> Mix independent shocks as dW_correlated=L·dW_independent to realize any valid target correlation matrix.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Heston's ρ is already this recipe's simplest (2×2) case.</strong> heston-model.html's single scalar ρ is a Cholesky factor, just not named as one there.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Realized correlation converges to target ρ as path count grows, confirmed numerically here.</strong> 0.655 at N=50 paths settling to 0.600–0.606 by N≥5,000 — ordinary Monte Carlo convergence, not a special property of correlated simulation.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>A fixed ρ is a historical estimate, not a law of nature.</strong> Real correlations shift over time and often spike toward one in a crisis — a static Cholesky-based simulation cannot capture that on its own.</span></div>
-    <div class="tl-takeaway blue"><span class="tl-takeaway-icon">ℹ</span><span><strong>Cholesky is how desks make simulated assets co-move.</strong> It became routine with simulated VaR and multi-asset exotics in the 1990s; a correlation matrix that is not positive semi-definite breaks it, which is why nearest-correlation repair (Higham, 2002) exists.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>dX_t=μdt+ΣdW_t describes many processes at once.</strong> The shocks in W_t are independent, and Σ creates all the correlation.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>ΣΣᵀ (times dt) is the covariance of the moves.</strong></span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Cholesky (ρ=LLᵀ) is the standard recipe.</strong> Mix independent shocks with dW_correlated=L·dW_independent to get any valid target correlation.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Heston's model is the simplest (2×2) case.</strong> It links two processes with a single ρ.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Measured correlation settles near the target as paths are added.</strong> Here it went from 0.655 at N=50 to 0.600–0.606 from N=5,000 on.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>A fixed ρ is an estimate from the past.</strong> Real correlations shift and often jump towards one in a crisis.</span>
+  </div>
+    <div class="tl-takeaway blue">
+    <span class="tl-takeaway-icon">ℹ</span><span><strong>Desks use this for simulated VaR and multi-asset options.</strong> It fails on an invalid matrix, which is why nearest-correlation repair (Higham, 2002) exists.</span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 05</span></div>
@@ -697,41 +571,49 @@
   <details class="tl-quiz">
     <summary>Q1. In the vector SDE dX_t=μ(X_t,t)dt+Σ(X_t,t)dW_t, are the components of W_t correlated with each other?</summary>
     <div class="tl-answer">
-      No — by convention, W_t's components are taken to be independent standard Brownian motions. All correlation between the different processes in X_t is introduced entirely through the matrix Σ, which mixes those independent shocks together. This separates "how much randomness" (the magnitude structure of Σ) from "how it correlates across processes" (Σ's off-diagonal mixing) into one object.
-    </div>
+    No. By convention they are independent standard Brownian motions. All the correlation between the processes in X_t comes from the matrix Σ, which mixes those independent shocks together.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. What is the Cholesky factor L of a target correlation matrix ρ, and what equation defines it?</summary>
     <div class="tl-answer">
-      L is a lower-triangular matrix satisfying ρ=LLᵀ. Given a valid (symmetric, positive semi-definite, unit-diagonal) correlation matrix ρ, such an L always exists and is unique with positive diagonal entries. Correlated shocks are then generated as dW_correlated = L·dW_independent, where dW_independent is a vector of independent standard Brownian increments.
-    </div>
+    L is a matrix with zeros above the diagonal that satisfies ρ=LLᵀ. Any valid correlation matrix (symmetric, positive semi-definite, 1's on the diagonal) has one. You then get correlated shocks from dW_correlated = L·dW_independent.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. Write out the 2×2 Cholesky factor for a target correlation ρ between two processes, and show it reproduces the target correlation exactly.</summary>
     <div class="tl-answer">
-      L = [[1,0],[ρ,√(1-ρ²)]], giving dW¹_corr = dW¹_ind and dW²_corr = ρ·dW¹_ind + √(1-ρ²)·dW²_ind. Checking: Var(dW²_corr) = ρ²dt + (1-ρ²)dt = dt (correct unit variance), and Corr(dW¹_corr, dW²_corr) = E[dW¹_ind(ρ·dW¹_ind+√(1-ρ²)·dW²_ind)]/dt = ρ exactly, since dW¹_ind and dW²_ind are independent (so their cross term vanishes) and dW¹_ind has variance dt.
-    </div>
+    L = [[1,0],[ρ,√(1-ρ²)]], so dW¹_corr = dW¹_ind and dW²_corr = ρ·dW¹_ind + √(1-ρ²)·dW²_ind. The variance of the second is ρ²dt + (1-ρ²)dt = dt, as it should be. For the correlation, the two raw shocks are independent, so only the shared ρ·dW¹_ind part counts, and dW¹_ind has variance dt. That gives Corr(dW¹_corr, dW²_corr) = ρ exactly.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. A simulation of two GBM processes correlated via Cholesky with target ρ=0.6 comes back with a realized sample correlation of 0.66 using only 50 simulated paths. Does this mean the Cholesky decomposition was done incorrectly?</summary>
     <div class="tl-answer">
-      Not necessarily. This exact scenario is shown explicitly in this lesson's worked example: at N=50 paths, ordinary Monte Carlo sampling noise alone produced a realized correlation of 0.655 against a target of 0.6. The realized correlation is itself an estimate from a finite sample and carries its own sampling error, which shrinks like 1/√N as the number of paths increases — by N=5,000 or more the estimate typically settles close to the target. A gap at N=50 is expected noise, not evidence of a coding error, though it's still worth checking with a larger N before concluding the implementation is correct.
-    </div>
+    Not necessarily. In the worked example, noise alone gave 0.655 at N=50 against a target of 0.6. The error shrinks like 1/√N, and by N=5,000 or more the result usually sits close to the target. Run more paths before deciding whether the code is right.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. Heston's model correlates its price process dW_t¹ and variance process dW_t² using a single scalar ρ. How does this relate to the general Cholesky machinery in this lesson?</summary>
     <div class="tl-answer">
-      Heston's single ρ is exactly the simplest (2×2) case of the Cholesky recipe: with only two processes, the Cholesky factor of the 2×2 correlation matrix [[1,ρ],[ρ,1]] is L=[[1,0],[ρ,√(1-ρ²)]], and Heston's construction (dW_t² correlated with dW_t¹ via a single ρ) is precisely dW²_corr = ρ·dW¹_ind + √(1-ρ²)·dW²_ind from this factor. Heston's model was built (and is usually taught) without ever naming this as "Cholesky," but it is the identical mathematical object, just specialized to n=2.
-    </div>
+    It is the 2×2 case. The Cholesky factor of [[1,ρ],[ρ,1]] is L=[[1,0],[ρ,√(1-ρ²)]], which gives dW²_corr = ρ·dW¹_ind + √(1-ρ²)·dW²_ind. That is how Heston's variance shock is linked to its price shock. The model is usually taught without the name "Cholesky", but the maths is the same.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>André-Louis Cholesky's decomposition method, developed for geodesic survey calculations in the early 1900s and posthumously published by Commandant Benoît, "Note sur une méthode de résolution des équations normales...", <em>Bulletin Géodésique</em>, 1924 — the original numerical method, now standard across quantitative finance for exactly this correlated-simulation use case.</li>
-    <li>Paul Glasserman, <em>Monte Carlo Methods in Financial Engineering</em>, Springer, 2003 — Chapter 2 covers generating correlated normal random variables via Cholesky (and the alternative, eigenvalue/spectral decomposition) in full practitioner detail.</li>
-    <li><code>heston-model.html</code> in this Theory Lab — the two-correlated-SDE example this lesson generalizes, using the identical machinery under a single scalar ρ.</li>
-    <li><code>nelson-siegel-svensson.html</code> in this Theory Lab — the cross-sectional curve-factor model whose factors (level, slope, curvature) would need exactly this correlated-simulation machinery to project forward in time.</li>
+    <li>
+    André-Louis Cholesky's method, developed for survey calculations in the early 1900s and published after his death by Commandant Benoît, "Note sur une méthode de résolution des équations normales...", <em>Bulletin Géodésique</em>, 1924: the original source.
+  </li>
+    <li>
+    Paul Glasserman, <em>Monte Carlo Methods in Financial Engineering</em>, Springer, 2003: Chapter 2 covers correlated normal variables, with Cholesky and the eigenvalue alternative.
+  </li>
+    <li>
+    <code>heston-model.html</code> in this Theory Lab: the two-process example this lesson extends.
+  </li>
+    <li>
+    <code>nelson-siegel-svensson.html</code> in this Theory Lab: the level, slope and curvature factors you could simulate with this recipe.
+  </li>
   </ul>
   </details>
 

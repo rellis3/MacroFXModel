@@ -17,13 +17,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Graph Theory &amp; Networks 1 of 3</div>
   <h1 class="tl-title">Graph Theory Fundamentals &amp; Centrality Measures</h1>
-  <p class="tl-dek">"Which node in this network matters most?" sounds like it should have one answer. It has at least three — degree, betweenness, and eigenvector centrality — and on the same small network they can each crown a different winner. That disagreement isn't a bug in the math; it's the whole lesson.</p>
+  <p class="tl-dek">
+    "Which node in this network matters most?" has at least three answers: degree, betweenness and eigenvector centrality. On the same small network they can each pick a different winner. That is the lesson.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT<!-- DESK:START --> — background theory, not built or tested anywhere in this repo<!-- DESK:END --></span>
-    <span>~24 min read</span>
+    <span>~18 min read</span>
     <span>Prereqs: Linear Algebra &amp; Matrices</span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -38,13 +39,27 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>A graph \(G=(V,E)\) is just nodes (\(V\)) and the connections between them (\(E\)); an adjacency matrix \(A\) is the same information as a grid of numbers, and it can be unweighted/weighted and undirected/directed.</li>
-      <li>Degree centrality counts a node's direct connections — simple, but blind to what those connections lead to.</li>
-      <li>Betweenness centrality counts how many shortest paths between other node-pairs run through a node — it finds "bridge" or "gatekeeper" nodes that degree alone can miss entirely.</li>
-      <li>Eigenvector centrality defines importance recursively — a node is important if it's connected to important nodes — solved as the leading eigenvector of \(Ax=\lambda x\); PageRank is its directed, damped cousin.</li>
-      <li>On a toy 7-node network built from two triangle-shaped clusters joined by one bridge node, these three measures don't just differ in magnitude, they crown different "most important" nodes — the worked example below computes all three by hand and shows exactly where and why they split.</li>
-      <!-- DESK:START --><li>None of this is built or used anywhere in this repo yet — it's presented here as background theory that the next two lessons (correlation networks/MST, and systemic-risk networks) build directly on top of.</li><!-- DESK:END -->
-      <li><strong>How it reached trading:</strong> Mantegna mapped stock markets as graphs in 1999, and after 2008 network centrality became a systemic-risk tool (Billio et al., 2012; Diebold &amp; Yilmaz, 2014) and a scored category in the Basel method for systemically important banks.</li>
+      <li>
+    A graph \(G=(V,E)\) is a set of nodes (\(V\)) and the links between them (\(E\)). An adjacency matrix \(A\) holds the same information as a grid of numbers.
+  </li>
+      <li>
+    <strong>Degree</strong> counts a node's direct links. It cannot see what those links lead to.
+  </li>
+      <li>
+    <strong>Betweenness</strong> counts how many shortest routes between other nodes run through a node. It finds bridges.
+  </li>
+      <li>
+    <strong>Eigenvector</strong> centrality says a node matters if it is linked to nodes that matter. You solve \(Ax=\lambda x\). PageRank is its cousin for one-way links.
+  </li>
+      <li>
+    On a toy network of two triangles joined by one bridge, the three measures pick different winners. The worked example computes all three by hand.
+  </li>
+      <!-- DESK:START --><li>
+    None of this is built or used anywhere in this repo yet. It is background for the next two lessons (correlation networks/MST and systemic-risk networks).
+  </li><!-- DESK:END -->
+      <li>
+    <strong>How it reached trading:</strong> Mantegna mapped stock markets as graphs in 1999. After 2008, network centrality became a way to measure systemic risk (Billio et al., 2012; Diebold &amp; Yilmaz, 2014).
+  </li>
     </ul>
   </div>
 
@@ -124,36 +139,10 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    Every other lesson in this curriculum's cross-asset material treats a
-    correlation matrix as something to summarize with a single number or a
-    handful of factors — the <a href="pca-factors.html">PCA lesson</a> finds
-    the directions a basket varies along the most, the
-    <a href="cointegration.html">cointegration lesson</a> asks whether two
-    specific series share a stable equilibrium. Graph theory asks a
-    different, complementary question: forget summarizing the whole matrix —
-    treat every instrument as a node, every relationship (correlation,
-    exposure, a shared driver) as an edge, and ask which specific nodes sit
-    in structurally special positions. "Special" turns out not to have one
-    definition. A node can have the most connections, or sit on the most
-    paths between other nodes, or be connected to the few nodes that matter
-    most — and a real network can easily have three different answers to
-    "which node matters most," each one correct for a different practical
-    question ("who has the most exposure," "who's the critical
-    intermediary," "who would spreading trouble reach fastest").
+    Other lessons summarise a whole correlation matrix: the <a href="pca-factors.html">PCA lesson</a> finds the directions a basket moves in most, and the <a href="cointegration.html">cointegration lesson</a> asks whether two series share a stable balance. Graph theory asks something else. Draw each instrument as a node and each relationship as a link. Which nodes sit in special positions? "Special" can mean having the most links, sitting on the most routes, or being linked to the nodes that matter most.
   </p>
   <p>
-    This lesson builds the vocabulary — graphs, adjacency matrices, and the
-    three classical centrality measures — from nothing. The next lesson,
-    <a href="correlation-networks-mst.html">Correlation Networks &amp;
-    Minimum Spanning Trees</a>, turns a correlation matrix into exactly this
-    kind of graph and extracts its "backbone." The lesson after that,
-    <a href="systemic-risk-networks.html">Systemic Risk &amp; Financial
-    Contagion Networks</a>, uses the same node-and-edge language to model how
-    trouble spreads through a network of exposures rather than just who's
-    connected to whom. All three are genuinely new machinery for this
-    curriculum<!-- DESK:START --> — nothing here is wired into any strategy or backtest in this
-    repo<!-- DESK:END -->; it's presented as background theory a builder should have before
-    reaching for it.
+    This lesson builds the vocabulary from nothing. <a href="correlation-networks-mst.html">Correlation Networks &amp; Minimum Spanning Trees</a> then turns a correlation matrix into a graph, and <a href="systemic-risk-networks.html">Systemic Risk &amp; Financial Contagion Networks</a> shows how trouble spreads through one.<!-- DESK:START --> Nothing here is wired into any strategy or backtest in this repo.<!-- DESK:END -->
   </p>
 
   <div class="tl-box intuition">
@@ -161,39 +150,26 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>Popularity, gatekeeping, and prestige are three different games</h3>
     <p>
-      Picture a school. One way to measure a student's "importance" is to
-      count their friends — simple, direct, and it's exactly what degree
-      centrality does. But a quieter student with only two friends can still
-      be indispensable if those two friends belong to two cliques that
-      otherwise never talk to each other — every rumor, invitation, or piece
-      of gossip that crosses between the cliques has to go through that one
-      student. That's betweenness centrality: not how many connections you
-      have, but how much of the traffic between everyone else has to pass
-      through you.
-    </p>
+    Picture a school. You could measure a student's importance by counting friends. That is degree. But a quiet student with only two friends can be essential if those friends belong to two groups that never otherwise talk. Every rumour that crosses has to go through that student. That is betweenness.
+  </p>
     <p>
-      Now imagine a third kind of importance: being friends with the most
-      popular kids in school, even if you personally only have three friends.
-      Three friends is a modest degree score, but if all three are
-      themselves extremely well-connected, some of their importance rubs off
-      on you — this is eigenvector centrality's whole idea, stated
-      recursively: you're important if the people you're connected to are
-      important. Google's original PageRank algorithm is this same idea
-      applied to web pages instead of people, with two practical tweaks for
-      the web's one-directional links (a page linking to you counts, you
-      linking to it doesn't) and its dead ends (a damping factor, covered
-      below). Three measures, three different — all legitimate — answers to
-      "who matters here."
-    </p>
+    A third student has just three friends, but they are the most popular kids in school, so some of that importance rubs off. That is eigenvector centrality: you matter if the people you are linked to matter. Google's original PageRank applies the same idea to web pages.
+  </p>
   </div>
 
   <div class="tl-origin">
     <div class="tl-origin-label">How it reached trading</div>
     <h3>Who is central when the system breaks?</h3>
     <div class="tl-origin-who">Market networks · Mantegna, 1999 → post-2008 connectedness: Billio et al., 2012; Diebold &amp; Yilmaz, 2014</div>
-    <p>Correlation matrices and VaR treat risk position by position, but 2008 showed losses spreading along links between institutions and markets. There was no standard way to ask which node sits at the centre of those links. Rosario Mantegna's 1999 minimum-spanning-tree map of US stocks had already shown that a market could be read as a graph.</p>
-    <p>After the crisis the question became urgent. Billio, Getmansky, Lo &amp; Pelizzon (2012) built Granger-causality networks among hedge funds, banks, brokers and insurers and found the system had become more interconnected in the years before 2008. Diebold &amp; Yilmaz turned forecast-error variance decompositions into a spillover index (2009) and then into weighted, directed networks (2014) whose centralities show who transmits shocks. Regulators followed: interconnectedness is one of the scored categories in the Basel Committee's 2011 method for identifying global systemically important banks.</p>
-    <p>On a desk today: spotting crowded, central assets and counterparties, and seeing which market is transmitting stress in a sell-off.</p>
+    <p>
+    Correlation matrices and VaR look at risk position by position. In 2008 losses spread along the links between institutions, and there was no standard way to ask which node sat at the centre. Rosario Mantegna's 1999 map of US stocks had already shown that a market can be read as a graph.
+  </p>
+    <p>
+    Billio, Getmansky, Lo &amp; Pelizzon (2012) built networks of hedge funds, banks, brokers and insurers, and found the system had become more interconnected in the years before 2008. Diebold &amp; Yilmaz built a spillover index (2009) and then networks (2014) that show who passes shocks on. Regulators followed: interconnectedness is one of the scored categories in the Basel Committee's 2011 method for identifying global systemically important banks.
+  </p>
+    <p>
+    On a desk today: spotting crowded, central assets and counterparties, and seeing which market is passing on stress in a sell-off.
+  </p>
     <div class="tl-role">
       <div class="tl-role-stages"><span class="tl-role-stage">Data</span><span class="tl-role-stage on">Model</span><span class="tl-role-stage">Signal</span><span class="tl-role-stage">Test</span><span class="tl-role-stage on">Size &amp; risk</span><span class="tl-role-stage">Execute</span></div>
       <dl>
@@ -230,41 +206,14 @@
 
   <h3>Step 1 — a graph, and the adjacency matrix that encodes it</h3>
   <p>
-    A <strong>graph</strong> \(G=(V,E)\) is a set of <strong>vertices</strong>
-    (or nodes) \(V\) and a set of <strong>edges</strong> \(E\) connecting
-    pairs of them. In an <strong>undirected</strong> graph an edge between
-    \(i\) and \(j\) means the relationship runs both ways (two instruments
-    are correlated — correlation doesn't have a direction); in a
-    <strong>directed</strong> graph an edge has a direction, \(i \to j\)
-    (a payment obligation, a hyperlink, "A is exposed to B" without B
-    necessarily being exposed back to A in the same amount). A graph is
-    <strong>unweighted</strong> if an edge is simply present or absent, and
-    <strong>weighted</strong> if every edge carries a number — a correlation
-    strength, a distance, a dollar exposure.
+    A <strong>graph</strong> \(G=(V,E)\) is a set of nodes \(V\) (also called vertices) and a set of links \(E\) (called <strong>edges</strong>). Two choices describe the links. They are <strong>undirected</strong> if they run both ways, like a correlation, or <strong>directed</strong> if they have a direction, \(i \to j\), like a payment owed. They are <strong>unweighted</strong> if a link is simply there or not, or <strong>weighted</strong> if each one carries a number, such as a dollar exposure.
   </p>
   <p>
-    All of that information can be written as one grid of numbers: the
-    <strong>adjacency matrix</strong> \(A\), an \(N \times N\) matrix (one
-    row and one column per node) where entry \(A_{ij}\) is the edge weight
-    between node \(i\) and node \(j\) (or 1/0 for an unweighted graph, or 0
-    if no edge exists). For an undirected graph \(A\) is symmetric
-    (\(A_{ij}=A_{ji}\)); for a directed graph it generally isn't.
+    Write it as a grid and you have the <strong>adjacency matrix</strong> \(A\), with one row and one column per node. Entry \(A_{ij}\) is the weight of the link between \(i\) and \(j\): 1 or 0 in an unweighted graph. If links run both ways the grid is symmetric (\(A_{ij}=A_{ji}\)).
   </p>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>A graph is just dots (nodes) and lines connecting some of them (edges) — a friendship map, a subway map, a map of which currencies tend to move together. An adjacency matrix is the exact same information written as a grid instead of a picture: a 1 in row i, column j means "there's a line between dot i and dot j," a 0 means there isn't. Same information, two different ways of looking at it.</p>
-  </div>
-
   <p>
-    Everything below uses one small worked network, built for teaching, not
-    fitted to real data: seven currency-bloc nodes arranged as two fully-
-    connected clusters — a European group (EUR, GBP, CHF) and a commodity-bloc
-    group (AUD, NZD, CAD) — joined by a single bridge node, JPY, which links
-    to exactly one node in each cluster (EUR and AUD). Read the edges as "a
-    strong connection exists" (say, from correlation, shared central-bank
-    exposure, or trade-flow linkage) — plausible in shape, not measured from
-    live data:
+    We will use one small network, made up for teaching and not measured from data. EUR, GBP and CHF are all linked to each other. So are AUD, NZD and CAD. JPY is the only bridge, linked to EUR and AUD:
   </p>
   <div class="tl-math">
     \[
@@ -286,10 +235,7 @@
     \]
   </div>
   <p>
-    Row 1 (EUR) has 1s in the GBP, CHF, and JPY columns — EUR connects to
-    all three. Row 4 (JPY) has 1s only in the EUR and AUD columns — JPY's
-    only two connections are the two bridge edges. The matrix is symmetric,
-    since every edge here is undirected.
+    Row 1 (EUR) has 1s under GBP, CHF and JPY. Row 4 (JPY) has 1s only under EUR and AUD, the two bridge links.
   </p>
 
   <div class="tl-chart">
@@ -348,9 +294,8 @@
       Degree centrality just counts direct connections. EUR and AUD tie for the most (3 each) because each sits inside a fully-connected triangle plus the JPY bridge link. JPY looks unremarkable here — degree 2, tied with four other nodes — because this measure only sees a node's own edge count, not what those edges connect to.
     </div>
     <div class="tl-chart-caption">
-      Same seven nodes, same eight edges, three different rankings. Click
-      between the three buttons and watch which node lights up red.
-    </div>
+    Same seven nodes, same eight links, three rankings. Click the buttons and watch which node lights up red.
+  </div>
     <script>
     (function(){
       var ids = ['EUR','GBP','CHF','JPY','AUD','NZD','CAD'];
@@ -398,132 +343,47 @@
     The simplest measure: count a node's direct connections.
   </p>
   <div class="tl-math">\[ C_D(v) = \deg(v) = \sum_{j} A_{vj} \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>deg(v)</code><span>the number of edges touching node v</span></div>
-    <div class="tl-eq-chip c2"><code>Σⱼ A_vj</code><span>literally: sum node v's row of the adjacency matrix</span></div>
-  </div>
+  
   <p>
-    For a weighted graph the natural extension is <strong>strength</strong>:
-    sum the edge <em>weights</em> rather than just counting edges
-    (\(\sum_j A_{vj}\) with \(A_{vj}\) now a real-valued weight, not just 0/1).
-    Degree is normalized to \([0,1]\) by dividing by \(n-1\) (the maximum
-    possible degree in a graph of \(n\) nodes), giving \(C_D'(v) =
-    \deg(v)/(n-1)\) — "what fraction of every other node is this one
-    directly connected to."
+    In a weighted graph you add the link weights instead; that is called <strong>strength</strong>. To put degree on a 0 to 1 scale, divide by \(n-1\), the most links a node can have among \(n\) nodes. The result is the share of the other nodes it is directly linked to.
   </p>
   <p>
-    Degree is cheap to compute and often a genuinely useful first cut, but
-    it is entirely local: it cannot distinguish a node connected to three
-    unimportant nodes from one connected to three of the network's most
-    important nodes, and it cannot see a node's role as an intermediary
-    between parts of the network it isn't directly touching at all.
+    Degree is quick and often a useful first look, but it sees only a node's own links. It treats every neighbour the same, and it cannot tell when a node is the go-between for two parts of the network.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Degree centrality is just counting friends — nothing more. It's the simplest possible measure of "how connected" someone is, but it treats every friend the same, whether that friend is the most popular kid in school or someone who barely talks to anyone else.</p>
-  </div>
 
   <h3>Step 3 — betweenness centrality</h3>
   <p>
-    Betweenness (Freeman, 1977) measures how often a node lies on the
-    <em>shortest path</em> between two other nodes. For every pair of nodes
-    \(s\) and \(t\) (neither equal to \(v\)), let \(\sigma_{st}\) be the
-    total number of shortest paths between them, and \(\sigma_{st}(v)\) the
-    number of those shortest paths that pass through \(v\):
+    Betweenness (Freeman, 1977) asks how often a node \(v\) lies on the <em>shortest path</em> between two others. Take every pair of other nodes, \(s\) and \(t\). Let \(\sigma_{st}\) be the number of shortest paths between them and \(\sigma_{st}(v)\) the number of those that pass through \(v\):
   </p>
   <div class="tl-math">\[ C_B(v) = \sum_{s \neq v \neq t} \frac{\sigma_{st}(v)}{\sigma_{st}} \]</div>
-  <div class="tl-formula-parts">
-    <div class="tl-fp blue">
-      <div class="tl-fp-term">σ_st</div>
-      <div class="tl-fp-name">Total shortest paths</div>
-      <div class="tl-fp-desc">How many equally-short routes connect s and t</div>
-    </div>
-    <div class="tl-fp amber">
-      <div class="tl-fp-term">σ_st(v)</div>
-      <div class="tl-fp-name">Paths through v</div>
-      <div class="tl-fp-desc">How many of those routes happen to pass through node v</div>
-    </div>
-    <div class="tl-fp purple">
-      <div class="tl-fp-term">C_B(v)</div>
-      <div class="tl-fp-name">Betweenness</div>
-      <div class="tl-fp-desc">Summed across every other pair — a node is high here if it's a common shortcut</div>
-    </div>
-  </div>
+  
   <p>
-    In words: for every pair of <em>other</em> nodes in the network, ask what
-    fraction of their shortest connecting routes runs through \(v\), and add
-    that fraction up across all pairs. A node with high betweenness isn't
-    necessarily well-connected itself — it just happens to sit on the
-    unavoidable route between two otherwise-separate parts of the network.
-    Normalized betweenness divides by \((n-1)(n-2)/2\) (the number of node
-    pairs not involving \(v\), for an undirected graph), giving a score in
-    \([0,1]\).
+    So for each pair you take the fraction of shortest routes that use \(v\), then add the fractions up. A high scorer need not have many links; it just sits on routes others cannot avoid. To put it on a 0 to 1 scale, divide by \((n-1)(n-2)/2\), the number of pairs that do not involve \(v\).
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Betweenness centrality isn't about how many friends you have — it's about how often you're the only bridge between two groups that otherwise don't talk to each other. A quiet kid with just two friends can score very high here, if those two friends belong to two cliques that would otherwise never connect, because every bit of gossip crossing between the cliques has to go through them.</p>
-  </div>
 
   <h3>Step 4 — eigenvector centrality</h3>
   <p>
-    Eigenvector centrality (Bonacich, 1972) is the recursive idea from the
-    intuition box, made precise: node \(v\)'s importance score \(x_v\) should
-    be proportional to the sum of its neighbors' importance scores. Written
-    for the whole network at once, using the adjacency matrix \(A\) and a
-    vector \(x\) holding every node's score:
+    Eigenvector centrality (Bonacich, 1972) makes the "important friends" idea exact. A node's score \(x_v\) is proportional to the sum of its neighbours' scores. Put all the scores in a list \(x\) and the whole network fits in one line:
   </p>
   <div class="tl-math">\[ Ax = \lambda x \]</div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>A</code><span>the adjacency matrix — who's connected to whom</span></div>
-    <div class="tl-eq-chip c3"><code>x</code><span>the vector of centrality scores being solved for, one per node</span></div>
-    <div class="tl-eq-chip c2"><code>λ</code><span>(lambda) the corresponding eigenvalue</span></div>
-  </div>
+  
   <p>
-    This is exactly the eigenvector equation from the
-    <a href="pca-factors.html">PCA lesson</a>, applied to a different matrix
-    (adjacency instead of covariance) in service of a different question
-    (who's important, instead of what direction the data varies along). A
-    graph's adjacency matrix generally has several eigenvector/eigenvalue
-    pairs; eigenvector centrality specifically uses the
-    <strong>leading</strong> eigenvector — the one paired with the largest
-    eigenvalue \(\lambda_{\max}\). For a connected, non-negatively-weighted
-    graph, the <strong>Perron-Frobenius theorem</strong> guarantees this
-    leading eigenvector is unique (up to overall scale) and every one of its
-    entries is strictly positive — exactly the property you want from a
-    "centrality score," since a negative or zero importance for some node
-    with real connections wouldn't make sense.
+    This is the same equation as in the <a href="pca-factors.html">PCA lesson</a>, used on a different matrix. It usually has several solutions. We take the <strong>leading</strong> one, with the largest \(\lambda\). For a connected graph with no negative weights, the <strong>Perron-Frobenius theorem</strong> guarantees that this solution is unique (apart from scale) and that every score is positive. That is what you want, since a negative importance would make no sense.
   </p>
   <p>
-    In practice this is found the same way any leading eigenvector is found
-    without solving the full characteristic polynomial: <strong>power
-    iteration</strong> — start with any positive guess vector \(x^{(0)}\),
-    repeatedly multiply by \(A\) and rescale (\(x^{(k+1)} = A x^{(k)} /
-    \|A x^{(k)}\|\)), and the vector converges to the leading eigenvector as
-    \(k\) grows, because repeated multiplication by \(A\) amplifies the
-    component along the largest eigenvalue's direction faster than any
-    other. That's mechanically identical to the "camera angle" search from
-    the PCA lesson, just applied to a 0/1 adjacency matrix instead of a
-    covariance matrix.
+    Computers find it by <strong>power iteration</strong>. Start with any positive scores. Replace each score with the sum of its neighbours' scores, rescale, and repeat until the scores settle.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Eigenvector centrality says: you're only as important as the people you're connected to. Three friends who are themselves hugely popular can make you more "important" than someone with ten friends who are all nobodies. It's importance that echoes back and forth through the network until it settles down — the same recursive idea as "it's not what you know, it's who you know," turned into an exact number.</p>
+    <p>
+    You are only as important as the people you know. Three very popular friends can make you more "important" than ten friends nobody knows. That importance echoes round the network until it settles down.
+  </p>
   </div>
 
   <h3>Step 5 — PageRank, briefly: eigenvector centrality's directed, damped cousin</h3>
   <p>
-    Plain eigenvector centrality runs into trouble on a <em>directed</em>
-    graph with dead ends (a node with no outgoing edges "traps" any
-    importance flowing into it) — exactly the situation Larry Page and
-    Sergey Brin faced modeling the web, where links point one way and some
-    pages have no outbound links at all. PageRank (Brin &amp; Page, 1998)
-    fixes this with a <strong>damping factor</strong> \(d\) (traditionally
-    0.85): with probability \(d\) a "random surfer" follows an outgoing link,
-    and with probability \(1-d\) they jump to a uniformly random page
-    instead — guaranteeing the process never gets permanently stuck.
+    On a <em>directed</em> graph, a node with no outgoing links is a dead end that traps importance. The web is full of them. PageRank (Brin &amp; Page, 1998) adds a <strong>damping factor</strong> \(d\), traditionally 0.85. With probability \(d\) a "random surfer" follows a link; otherwise they jump to a random page, so they never get stuck:
   </p>
   <div class="tl-math">\[ PR(A) = \frac{1-d}{N} + d \sum_{T \in B(A)} \frac{PR(T)}{C(T)} \]</div>
   <div class="tl-eq-break">
@@ -533,16 +393,7 @@
     <div class="tl-eq-chip c3"><code>C(T)</code><span>the out-degree of node T — how many outgoing edges it splits its own score across</span></div>
   </div>
   <p>
-    Read this as the same recursive idea as eigenvector centrality — a
-    node's score depends on the score of the nodes pointing into it — with
-    two practical fixes layered on: the damping term guarantees the
-    iteration always converges even with dead ends, and dividing by
-    \(C(T)\) means a node's influence is <em>split</em> across however many
-    outgoing edges it has, so linking to 100 things dilutes each link's
-    weight versus linking to one thing. In finance and market-structure
-    contexts this same directed, damped propagation idea shows up under
-    other names — most notably in the DebtRank contagion measure covered in
-    the third lesson of this category.
+    Here \(A\) stands for a page, not the matrix. It is the same idea as before, with two fixes. The random jump handles dead ends. Dividing by \(C(T)\) splits a page's influence across all its links, so one of 100 links counts for less than a single one. The same thinking returns in DebtRank, a measure of contagion, in the third lesson of this group.
   </p>
 
   <div class="tl-symbols"><table>
@@ -564,54 +415,17 @@
     <div class="tl-box-label">Worked example</div>
     <h3>Computing all three measures on the toy network, by hand</h3>
     <p>
-      <strong>Degree.</strong> Straight from the adjacency matrix rows: EUR
-      and AUD each have degree 3 (two triangle neighbors plus the bridge);
-      GBP, CHF, JPY, NZD, CAD each have degree 2. Highest: EUR and AUD, tied.
-    </p>
+    <strong>Degree.</strong> Count the links. EUR and AUD have 3 each (two in their triangle plus the bridge). The other five have 2. Winners: EUR and AUD, tied.
+  </p>
     <p>
-      <strong>Betweenness.</strong> With 7 nodes there are \(\binom{7}{2}=21\)
-      node pairs. Eight of them are directly connected (the eight edges
-      themselves — no intermediate node needed). The remaining 13 pairs
-      each require passing through one or more of EUR, JPY, or AUD to reach
-      the other side. Counting how many of those 13 shortest paths each node
-      sits on: JPY sits on all 9 of the cross-cluster pairs (every route from
-      the European trio to the commodity trio must cross the single JPY
-      bridge) — a raw betweenness of <strong>9</strong>, the highest in the
-      network. EUR sits on 8 (the 9 cross-cluster paths, minus the one
-      cross-cluster pair — JPY-to-AUD's own reach into the commodity side —
-      that doesn't route through EUR, plus the 2 JPY-to-GBP/JPY-to-CHF paths
-      that do route through EUR), and by the same logic AUD also sits on 8.
-      GBP, CHF, NZD, CAD sit on <strong>zero</strong> shortest paths between
-      other node pairs — every pair involving them is either a direct edge or
-      routes through their own cluster's hub. Normalized by
-      \((7-1)(7-2)/2=15\): JPY \(=9/15=0.60\); EUR \(=\)AUD \(=8/15\approx0.53\);
-      the rest \(=0\).
-    </p>
+    <strong>Betweenness.</strong> Seven nodes make \(\binom{7}{2}=21\) pairs. Eight pairs are directly linked, so 13 need a route through someone else. Count how many of those 13 routes use each node.<br><br><strong>JPY:</strong> all \(3 \times 3 = 9\) routes from the European trio to the commodity trio cross it. Raw score <strong>9</strong>, the highest.<br><br><strong>EUR:</strong> GBP and CHF each need EUR to reach JPY, AUD, NZD and CAD, so \(2 \times 4 = 8\). AUD also scores 8, by symmetry.<br><br><strong>GBP, CHF, NZD, CAD:</strong> no route between other nodes needs them, so zero.<br><br>Divide by \((7-1)(7-2)/2=15\): JPY \(=9/15=0.60\), EUR \(=\) AUD \(=8/15\approx0.53\), the rest \(0\).
+  </p>
     <p>
-      <strong>Eigenvector.</strong> By the network's mirror symmetry (EUR↔AUD,
-      GBP↔NZD, CHF↔CAD, JPY↔JPY), only three distinct scores exist: call
-      EUR's and AUD's score \(e\), GBP/CHF/NZD/CAD's score \(g\), and JPY's
-      score \(j\). Writing \(Ax=\lambda x\) for each role gives three
-      equations: \(\lambda e = 2g + j\) (EUR's two triangle neighbors plus
-      JPY), \(\lambda g = e + g\) (GBP's neighbors are EUR and CHF), and
-      \(\lambda j = 2e\) (JPY's neighbors are EUR and AUD, both scoring
-      \(e\)). Substituting \(g = e/(\lambda-1)\) and \(j=2e/\lambda\) into the
-      first equation and simplifying gives the cubic
-      \(\lambda^3-\lambda^2-4\lambda+2=0\), whose largest root is
-      \(\lambda \approx 2.343\). That gives \(g \approx 0.7446\,e\) and
-      \(j \approx 0.8536\,e\) — so, normalizing \(e=1.00\):
-      EUR \(=\) AUD \(= 1.00\), JPY \(\approx 0.85\), and GBP \(=\) CHF \(=\)
-      NZD \(=\) CAD \(\approx 0.74\).
-    </p>
+    <strong>Eigenvector.</strong> The network is a mirror image, so there are only three different scores: \(e\) for EUR and AUD, \(g\) for GBP, CHF, NZD and CAD, and \(j\) for JPY. Adding up neighbours gives \(\lambda e = 2g + j\), \(\lambda g = e + g\) and \(\lambda j = 2e\).<br><br>Put \(g = e/(\lambda-1)\) and \(j=2e/\lambda\) into the first equation and you get \(\lambda^3-\lambda^2-4\lambda+2=0\), whose largest solution is \(\lambda \approx 2.343\). Setting \(e=1.00\): EUR \(=\) AUD \(= 1.00\), JPY \(\approx 0.85\), and GBP \(=\) CHF \(=\) NZD \(=\) CAD \(\approx 0.74\).
+  </p>
     <p>
-      Line the three up and the disagreement is exact, not approximate:
-      degree ties EUR/AUD for first and puts JPY in a five-way tie for last;
-      betweenness puts <em>JPY alone</em> in first place, ahead of EUR/AUD;
-      eigenvector centrality agrees with degree that EUR/AUD are jointly most
-      important, but — unlike degree — correctly recognizes JPY as more
-      important than the four triangle-only nodes, because of <em>who</em>
-      JPY is connected to, not how many.
-    </p>
+    Compare them. Degree ties EUR and AUD for first and leaves JPY in a five-way tie for last. Betweenness puts <em>JPY alone</em> first. Eigenvector agrees with degree on the top two but ranks JPY above the other four, because of <em>who</em> JPY is linked to, not how many.
+  </p>
   </div>
 
   <div class="tl-box example">
@@ -619,15 +433,8 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>Recompute normalized betweenness, live</h3>
     <p>
-      The 7-node network's topology (two triangles plus the JPY bridge) is
-      fixed, so it's not something to type numbers into — but the
-      normalization step the worked example does by hand is a clean formula
-      on its own. Starts on the worked example's exact raw path counts: JPY
-      sits on 9 of the 13 indirect shortest paths, EUR and AUD each sit on 8.
-      Edit any field and the normalization denominator
-      \((n-1)(n-2)/2\) and both normalized betweenness scores recalculate
-      instantly.
-    </p>
+    The network is fixed, but you can change the step that puts betweenness on a 0 to 1 scale. It starts on the worked example's counts: 9 for JPY, 8 for EUR and AUD. Edit any field and the denominator \((n-1)(n-2)/2\) and both scores update.
+  </p>
     <div class="tl-predict" data-answer="15" data-tol="0" data-unit=" paths">
       <div class="tl-predict-q"><strong>Predict first.</strong> Picture a different 7-node network: a pure hub with six spokes, and no other links. Every shortest route between two spokes goes through the hub. How many shortest paths does the hub sit on? Lock in a guess, then type it into the JPY field below and watch the normalized score.</div>
       <div class="tl-predict-reveal"><p><strong>15 paths.</strong> Six spokes make \(6 \times 5 / 2 = 15\) pairs, and every one routes through the hub. Type 15 into the JPY field: the normalized score reads 1.00, the maximum possible, because \((7-1)(7-2)/2 = 15\) is exactly the number of pairs that do not involve the hub. JPY's 0.60 means it carries 60% of a perfect hub's load. Now try 0 to see a node no route needs.</p></div>
@@ -678,25 +485,8 @@
     <div class="tl-box-label">A named scenario</div>
     <h3>A desk can only hedge one node — which one?</h3>
     <p>
-      Suppose a risk desk models its correlated book as exactly this
-      network and is told to remove hedging capacity from every instrument
-      except one — which single node should keep its hedge? The answer
-      depends entirely on which risk the desk actually cares about. If the
-      worry is "which single position carries the most direct, obvious
-      exposure," degree centrality says hedge EUR or AUD. If the worry is
-      "which single position, if it broke, would most disrupt the
-      transmission of information/flow between the two halves of the book,"
-      betweenness says hedge JPY — losing visibility there doesn't just cost
-      one position's worth of risk, it blinds the desk to the entire
-      linkage between the two clusters. If the worry is "which position sits
-      closest to the network's true center of gravity," eigenvector
-      centrality again says EUR or AUD, but now ranks JPY meaningfully above
-      the four peripheral nodes — a ranking degree alone couldn't produce.
-      There is no single correct answer here; there's a correct answer
-      <em>per question</em>, which is precisely why real network analysis
-      reports more than one centrality measure rather than picking a
-      favorite.
-    </p>
+    A risk desk models its book as this network and may keep a hedge on only one instrument. Which one? It depends on the worry. If it is "which position has the most direct links?", degree says EUR or AUD. If it is "which one, if it broke, would cut the two halves of the book off from each other?", betweenness says JPY. If it is "which one is closest to the centre of everything?", eigenvector says EUR or AUD, with JPY third. There is no single right answer, only a right answer <em>per question</em>. That is why real network analysis reports more than one measure.
+  </p>
   </div>
 
   <!-- WB:graph_theory_centrality:START -->
@@ -711,22 +501,30 @@
     <div class="tl-icard">
       <div class="tl-icon-badge blue">🕸️</div>
       <h4>Social &amp; web networks</h4>
-      <p>PageRank's original application — ranking web pages by the structure of who links to whom, not by keyword counting alone.</p>
+      <p>
+    PageRank's first job was ranking web pages by who links to whom.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">🏦</div>
       <h4>Interbank &amp; payment networks</h4>
-      <p>Central banks and the BIS use betweenness and eigenvector-style measures to find "too interconnected to fail" institutions — covered further in the next lesson but one.</p>
+      <p>
+    Central banks and the BIS use betweenness and eigenvector-style measures to find institutions that are "too interconnected to fail".
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge amber">🧬</div>
       <h4>Biology &amp; epidemiology</h4>
-      <p>Betweenness identifies "super-spreader" bridge individuals in a contact network; eigenvector-style measures identify hub proteins in an interaction network.</p>
+      <p>
+    Betweenness finds "super-spreaders" who bridge groups; eigenvector-style measures find hub proteins.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">📈</div>
       <h4>Cross-asset structure</h4>
-      <p>Treating a correlation matrix as a graph rather than only decomposing it (PCA) opens up the node-level questions this lesson introduces — the subject of the next lesson.</p>
+      <p>
+    Treating a correlation matrix as a graph lets you ask about single nodes. That is the next lesson.
+  </p>
     </div>
   </div>
 
@@ -744,36 +542,17 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where centrality measures get misused</h3>
     <p>
-      <strong>Reporting only one measure.</strong> As the worked example
-      shows, degree, betweenness, and eigenvector centrality can each name a
-      different "most important" node, and each answers a genuinely
-      different question. Reporting a single centrality score as "the"
-      importance ranking silently picks one question and hides the others.
-    </p>
+    <strong>Reporting only one measure.</strong> Each answers a different question. Quoting a single score as "the" importance ranking hides the others.
+  </p>
     <p>
-      <strong>Treating an unweighted count as if it captured magnitude.</strong>
-      Plain degree centrality counts edges, not their strength — a node with
-      two very strong exposures can score identically to one with two
-      negligible ones unless the weighted (strength) version is used
-      instead.
-    </p>
+    <strong>Forgetting link strength.</strong> Plain degree counts links. Two very strong exposures score the same as two tiny ones unless you use the weighted version.
+  </p>
     <p>
-      <strong>Assuming a well-defined leading eigenvector on a disconnected
-      or directed graph.</strong> Perron-Frobenius' guarantee (unique,
-      all-positive leading eigenvector) requires the graph be connected (and,
-      for directed graphs, additional conditions such as strong connectivity
-      or PageRank's damping fix); on a graph with isolated components,
-      eigenvector centrality can assign zero score to an entire disconnected
-      cluster regardless of how tightly connected that cluster is
-      internally.
-    </p>
+    <strong>Using eigenvector centrality on a split or one-way network.</strong> The Perron-Frobenius guarantee needs a connected graph, and more conditions if links have a direction. If parts are cut off, a whole cluster can score zero however tightly linked it is inside.
+  </p>
     <p>
-      <strong>Small-network instability.</strong> Just as with PCA's
-      eigenvectors, centrality scores computed on a small graph (as small as
-      this lesson's 7-node example) can shift noticeably if even one edge is
-      added, removed, or reweighted — treat exact rankings on a small network
-      as illustrative of the mechanism, not as precise, stable measurements.
-    </p>
+    <strong>Trusting exact ranks on a small network.</strong> Add or remove one link in a 7-node graph and the scores can shift a lot. Use rankings like these to understand the idea, not as precise measurements.
+  </p>
   </div>
 
   <div class="tl-drill">
@@ -792,13 +571,27 @@
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>A graph is nodes plus edges; an adjacency matrix is the same thing as a grid of numbers.</strong> Weighted/unweighted and directed/undirected are independent choices about what those numbers mean.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Degree centrality is direct connection count</strong> — cheap, simple, and blind to what a node's neighbors themselves connect to.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Betweenness centrality finds bridge/gatekeeper nodes</strong> — a low-degree node can have the network's highest betweenness if it's the only route between two clusters.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Eigenvector centrality is recursive importance</strong> — solved as the leading eigenvector of \(Ax=\lambda x\); PageRank extends it to directed, damped graphs.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>The three measures can disagree, and that's the point.</strong> The worked example computed all three exactly and got three different rankings for "most important node" — reporting only one is a choice, and it should be a stated one.</span></div>
-    <!-- DESK:START --><div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>None of this is built anywhere in this repo.</strong> This is background theory the next two lessons build on directly — it is not itself a claim of trading edge.</span></div><!-- DESK:END -->
-    <div class="tl-takeaway blue"><span class="tl-takeaway-icon">ℹ</span><span><strong>Centrality became a risk measure after 2008.</strong> Connectedness networks (Billio et al., 2012; Diebold &amp; Yilmaz, 2014) ask who transmits shocks, but every score is only as meaningful as the edges you chose to draw.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>A graph is nodes plus links; an adjacency matrix is the same thing as a grid.</strong></span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Degree counts direct links.</strong> Simple, but blind to what the neighbours connect to.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Betweenness finds bridges.</strong> A node with few links can score highest if it is the only route between two clusters.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Eigenvector centrality counts important friends.</strong> It is the leading solution of \(Ax=\lambda x\); PageRank extends it to one-way links.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>The measures can disagree.</strong> Always say which one you used.</span>
+  </div>
+    <!-- DESK:START --><div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>None of this is built anywhere in this repo.</strong> It is background theory, not a claim of trading edge.</span>
+  </div><!-- DESK:END -->
+    <div class="tl-takeaway blue">
+    <span class="tl-takeaway-icon">ℹ</span><span><strong>After 2008 centrality became a risk measure.</strong> It is only as meaningful as the links you chose to draw.</span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 05</span></div>
@@ -806,80 +599,52 @@
   <details class="tl-quiz">
     <summary>Q1. In the toy network, why does JPY score highest on betweenness centrality despite having one of the lowest degrees?</summary>
     <div class="tl-answer">
-      Because JPY is the only node connecting the European triangle (EUR,
-      GBP, CHF) to the commodity triangle (AUD, NZD, CAD) — every shortest
-      path between a node in one cluster and a node in the other must pass
-      through JPY, since no other route exists. Betweenness counts exactly
-      this: how many other node-pairs' shortest paths run through a given
-      node, regardless of how many direct connections that node itself has.
-      Degree only counts JPY's own two edges and completely misses this
-      bridging role.
-    </div>
+    JPY is the only link between the two triangles, so every shortest path from one side to the other passes through it. Betweenness counts exactly that. Degree sees only JPY's own two links and misses the bridge.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. Why are eigenvector centrality and degree centrality not the same thing, even though EUR and AUD score highest on both in this example?</summary>
     <div class="tl-answer">
-      They agree on the top of the ranking here because EUR and AUD happen
-      to have both the highest degree <em>and</em> the most well-connected
-      neighbors — but they disagree further down: degree ties JPY with
-      GBP/CHF/NZD/CAD (all degree 2), while eigenvector centrality ranks JPY
-      above all four of them (0.85 vs. 0.74), because JPY's two connections
-      are to the two most important nodes in the network (EUR and AUD),
-      while GBP/CHF/NZD/CAD's connections are to less-central neighbors.
-      Degree only counts how many edges a node has; eigenvector centrality
-      weighs each edge by the importance of what's on the other end.
-    </div>
+    They agree at the top because EUR and AUD have the most links and well-connected neighbours. They differ below. Degree ties JPY with GBP, CHF, NZD and CAD (all 2). Eigenvector ranks JPY higher (0.85 against 0.74), because both its links go to the two most important nodes.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. What guarantees that eigenvector centrality's leading eigenvector has all-positive entries, and why does that matter?</summary>
     <div class="tl-answer">
-      The Perron-Frobenius theorem, applied to a connected graph's
-      non-negative adjacency matrix, guarantees the eigenvector paired with
-      the largest eigenvalue is unique (up to scale) and has every entry
-      strictly positive. This matters because a "centrality score" that came
-      out negative or zero for a node with genuine connections wouldn't have
-      a sensible interpretation as an importance measure — the theorem is
-      what makes "the leading eigenvector" a well-defined, always-usable
-      choice rather than one of several equally valid candidates.
-    </div>
+    The Perron-Frobenius theorem. For a connected graph with no negative weights, the solution with the largest eigenvalue is unique (apart from scale) and all its entries are positive. Without that, a well-linked node could get a zero or negative "importance", which would mean nothing.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. What two problems does PageRank's damping factor solve that plain eigenvector centrality doesn't handle on a directed graph?</summary>
     <div class="tl-answer">
-      First, a directed graph can have dead ends — nodes with no outgoing
-      edges — that trap any importance flowing into them and prevent the
-      iteration from converging sensibly; the damping factor's "jump to a
-      random node with probability \(1-d\)" rule guarantees the process
-      never gets permanently stuck. Second, dividing a node's score by its
-      out-degree \(C(T)\) means a node's influence gets split across however
-      many outgoing links it has, so a node linking to many things dilutes
-      the weight passed through each individual link rather than passing its
-      full score to every one of them.
-    </div>
+    First, dead ends: nodes with no outgoing links trap importance. The random jump, with probability \(1-d\), means the process never gets stuck. Second, plain scores would pass a node's full weight along every link. PageRank divides by the number of outgoing links, \(C(T)\), so a node that links to many things gives each one less. (Strictly, that second fix is the division, not the damping.)
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. A network analyst reports "Node X has the highest centrality in this network" without specifying which measure. What's wrong with that statement, based on this lesson's worked example?</summary>
     <div class="tl-answer">
-      The statement is underspecified in a way that can materially change
-      the answer: the worked example showed degree, betweenness, and
-      eigenvector centrality naming different nodes (or different sets of
-      tied nodes) as "highest" on the same fixed network. "Centrality" is
-      not one measurement — it's a family of measurements answering
-      different structural questions (raw connection count, bridging role,
-      recursive importance). A claim of "highest centrality" needs to name
-      which measure, or it risks being true for one definition and false for
-      another.
-    </div>
+    It does not say which centrality. On this one network, degree and eigenvector pick EUR and AUD, while betweenness picks JPY. The claim can be true for one measure and false for another, so name the measure.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Linton C. Freeman, <em>"A Set of Measures of Centrality Based on Betweenness,"</em> Sociometry, 1977 — the original formalization of betweenness centrality.</li>
-    <li>Phillip Bonacich, <em>"Factoring and Weighting Approaches to Status Scores and Clique Identification,"</em> Journal of Mathematical Sociology, 1972 — the original eigenvector centrality paper.</li>
-    <li>Sergey Brin and Lawrence Page, <em>"The Anatomy of a Large-Scale Hypertextual Web Search Engine,"</em> Computer Networks and ISDN Systems, 1998 — the original PageRank paper.</li>
-    <li>Oskar Perron, <em>"Zur Theorie der Matrices,"</em> Mathematische Annalen, 1907, and Georg Frobenius' subsequent extensions (1912) — the Perron-Frobenius theorem underlying eigenvector centrality's well-definedness.</li>
-    <li>Mark E.J. Newman, <em>Networks: An Introduction,</em> Oxford University Press, 2010 — a standard, broad textbook treatment of graph theory and centrality measures with applications across many domains.</li>
+    <li>
+    Linton C. Freeman, <em>"A Set of Measures of Centrality Based on Betweenness,"</em> Sociometry, 1977: where betweenness was defined.
+  </li>
+    <li>
+    Phillip Bonacich, <em>"Factoring and Weighting Approaches to Status Scores and Clique Identification,"</em> Journal of Mathematical Sociology, 1972: the original eigenvector centrality paper.
+  </li>
+    <li>
+    Sergey Brin and Lawrence Page, <em>"The Anatomy of a Large-Scale Hypertextual Web Search Engine,"</em> Computer Networks and ISDN Systems, 1998: the original PageRank paper.
+  </li>
+    <li>
+    Oskar Perron, <em>"Zur Theorie der Matrices,"</em> Mathematische Annalen, 1907, and Georg Frobenius' later extensions (1912): the theorem behind eigenvector centrality.
+  </li>
+    <li>
+    Mark E.J. Newman, <em>Networks: An Introduction,</em> Oxford University Press, 2010: a broad standard textbook.
+  </li>
   </ul>
   </details>
 

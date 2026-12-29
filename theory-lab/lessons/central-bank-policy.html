@@ -17,13 +17,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Macro &amp; FX Theory · Lesson 4 of 10</div>
   <h1 class="tl-title">Central Bank Policy</h1>
-  <p class="tl-dek">The working vocabulary and reasoning a dual-mandate central bank uses to argue its way to a rate decision — and why the SURPRISE relative to what markets already priced, not the decision's absolute stance, is what actually moves a currency.</p>
+  <p class="tl-dek">
+    The words a central bank uses to argue its way to a rate decision, and why a currency moves on the surprise compared with what markets had already priced, not on the decision itself.
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT — background knowledge, not a signal</span>
-    <span>~32 min read</span>
+    <span>~24 min read</span>
     <span>Prereqs: None required — the Taylor Rule lesson helpful for the formal reaction-function view</span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -40,13 +41,25 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>A dual-mandate central bank (like the Fed) is legally answerable to two goals at once — maximum employment and price stability — and nearly every projection, vote, and rate decision is an argument about how those two goals weigh against each other right now.</li>
-      <li><strong>Hawkish</strong> means leaning toward tighter policy to protect price stability; <strong>dovish</strong> means leaning toward looser policy to protect growth/employment. These two words map directly onto the two halves of the mandate.</li>
-      <li>The <strong>dot plot</strong> (inside the Fed's quarterly Summary of Economic Projections) shows where each policymaker individually thinks rates should go — it is a distribution of current opinion, not a promise, and the median dot is only as solid as the committee's underlying agreement.</li>
-      <li>The single most important practical fact in this lesson: it is the <strong>hawkish or dovish surprise relative to what was already priced</strong> — not the absolute hawkish/dovish stance itself — that moves a currency. A "hawkish hold" can rally a currency the market expected to be cut.</li>
-      <li>When both mandate halves point the same way (inflation and unemployment both say "tighten," or both say "ease"), the committee acts decisively. When they conflict — the <strong>stagflation trap</strong>, both inflation and unemployment rising together — the committee fractures, the dot plot goes mixed, and guidance turns vague and data-dependent.</li>
-      <li>The Taylor Rule lesson elsewhere in this curriculum formalizes the same reasoning as an equation; this lesson is the qualitative vocabulary layer underneath it — how the committee actually talks and votes before any of that gets reduced to a number.</li>
-      <li><strong>Real-world episodes:</strong> Draghi's "whatever it takes" (July 2012) repriced euro-area bonds with no action behind it; the SNB's removal of its 1.20 EUR/CHF floor (15 January 2015) was a near-unpriced surprise that sent the pair below 0.90 within minutes.<!-- DESK:START --> On this desk's data decision days run wider, but scaling the range by the size of the surprise is UNDERPOWERED after a 2026-11-28 re-run (<code>surprise-size</code>), and the statement's tone gives no next-day direction (<code>cb-tone-direction</code>, NULL).<!-- DESK:END --></li>
+      <li>
+    A dual-mandate central bank, like the Fed, has two goals: maximum employment and stable prices. Nearly every decision is an argument about how to weigh them.
+  </li>
+      <li>
+    <strong>Hawkish</strong> means leaning towards higher rates to protect prices. <strong>Dovish</strong> means leaning towards lower rates to protect growth and jobs.
+  </li>
+      <li>
+    The Fed's <strong>dot plot</strong> shows where each policymaker thinks rates should go. It is a snapshot of opinion, not a promise.
+  </li>
+      <li>
+    What moves a currency is the <strong>surprise compared with what was priced</strong>. A "hawkish hold" can lift a currency if the market expected a cut.
+  </li>
+      <li>
+    When inflation and unemployment call for the same action, the committee is decisive. When both rise together, <strong>stagflation</strong>, it splits and its guidance turns vague.
+  </li>
+      
+      <li>
+    <strong>Real-world episodes:</strong> Draghi's "whatever it takes" (July 2012) moved euro-area bonds with no action behind it. The Swiss National Bank (SNB) dropped its 1.20 EUR/CHF floor on 15 January 2015 with almost no warning, and the pair fell below 0.90 within minutes.<!-- DESK:START --> On this desk's data decision days run wider, but scaling the range by the size of the surprise is UNDERPOWERED after a 2026-11-28 re-run (<code>surprise-size</code>), and the statement's tone gives no next-day direction (<code>cb-tone-direction</code>, NULL).<!-- DESK:END -->
+  </li>
     </ul>
   </div>
 
@@ -126,25 +139,10 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    Every FX and macro trading conversation about central banks is conducted in a specific vocabulary —
-    hawkish, dovish, hike, hold, dot plot, forward guidance, terminal rate — and that vocabulary is not
-    decorative. It is the shorthand for a real, structured argument a committee is having about how to weigh
-    two goals against each other, and fluency in it is what lets you read a press conference, a projections
-    release, or a single sentence of forward guidance and immediately locate where the committee's internal
-    disagreement actually sits. Get the vocabulary wrong — mistake a data-dependent hold for "nothing
-    happened," or read the median dot as a commitment rather than a snapshot — and you will misread the
-    signal even when you have all the right numbers in front of you.
+    Talk about central banks comes with its own words: hawkish, dovish, hold, dot plot, forward guidance, terminal rate. They are shorthand for a real argument inside a committee. If you take a hold to mean "nothing happened", or the median dot to be a promise, you will misread the signal even with all the right numbers in front of you.
   </p>
   <p>
-    The Taylor Rule lesson elsewhere in this curriculum takes the opposite approach to the same subject: it
-    reduces a central bank's reaction to a single equation, \(i = r^{*}+\pi+a(\pi-\pi^{*})+b(y-y^{*})\), and
-    asks whether the actual policy rate sits above or below what the data mechanically justify. That lesson
-    is the formalization; this one is the reasoning underneath it — the qualitative layer of how a committee
-    actually gets from "here is the data" to "here is the vote and here is what we said about it." The two
-    are companions: the Taylor Rule tells you what the data justify in principle, while the vocabulary and
-    scenarios here tell you how a real committee argues its way to (or away from) that number, including in
-    the stagflation case where the Taylor Rule's two gap terms point in opposite directions and something
-    has to give.
+    The Taylor Rule lesson covers the same subject as an equation, \(i = r^{*}+\pi+a(\pi-\pi^{*})+b(y-y^{*})\). It says what interest rate \(i\) the data justify, given inflation \(\pi\) against its target and output \(y\) against its potential. This lesson is the human side: how a committee argues its way towards that number, or away from it.
   </p>
 
   <div class="tl-box intuition">
@@ -152,37 +150,20 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>The dual mandate is the lens every decision gets argued through</h3>
     <p>
-      A dual-mandate central bank has exactly two jobs written into its founding law: keep unemployment low
-      (maximum employment) and keep prices stable (price stability, operationalized as a numeric inflation
-      target — 2% for both the Fed and the ECB, though the ECB's mandate is structured as price stability
-      first, with other goals subordinate to it rather than co-equal). Every meeting, every projection, and
-      every vote is, underneath the jargon, an argument about how those two goals currently weigh against
-      each other.
-    </p>
+    A dual-mandate central bank has two jobs written into law: keep employment as high as it can sustainably be, and keep prices stable. Stable usually means inflation at a target, 2% for both the Fed and the ECB. (The ECB puts price stability first and other goals below it.) Every meeting and vote is an argument about how to weigh the two.
+  </p>
     <p>
-      Most of the time this is easy, because the two halves agree: an overheating economy with low
-      unemployment and high inflation argues for tightening on both counts at once; a weak economy with
-      rising unemployment and low inflation argues for easing on both counts at once. The committee can act
-      decisively in either of those cases because there is no real internal argument to have — everyone is
-      pulling the same direction, just possibly by different amounts.
-    </p>
+    Often it is easy, because both jobs call for the same thing. Low unemployment with high inflation says raise rates. Rising unemployment with low inflation says cut them. People may argue about how much, but not about which way.
+  </p>
     <p>
-      The single organizing idea of this whole lesson is what happens when the two halves <em>disagree</em>
-      — when fighting inflation and fighting unemployment call for opposite policy. That is the stagflation
-      case below, and it is the one situation a single interest rate genuinely cannot solve, which is exactly
-      why it produces split committees, mixed dot plots, and vague, data-dependent guidance instead of a
-      confident, decisive statement.
-    </p>
+    The hard case is when the two jobs <em>disagree</em>: fighting inflation needs one thing and fighting unemployment needs the opposite. That is stagflation. One interest rate cannot fix both, so the committee splits and its guidance goes vague.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 02</span></div>
   <h2>The vocabulary, term by term</h2>
   <p>
-    This lesson is unusually vocabulary-heavy rather than derivation-heavy, and deliberately so — fluency in
-    these terms is the actual skill being taught. Every term below is grouped the same way a practitioner
-    would naturally group them: the two directional stances, what the bank actually does to rates, the
-    communication tools it uses to explain itself, balance-sheet vocabulary, the goals and targets it is
-    answerable to, and a handful of terms that show up constantly regardless of category.
+    Knowing these terms is most of the skill here. They come in groups: the two leanings, what the bank does to rates, how it explains itself, its balance sheet, its goals, and a few you will meet everywhere.
   </p>
 
   <h3>The two directional stances</h3>
@@ -190,57 +171,65 @@
     <div class="tl-icard">
       <div class="tl-icon-badge red">🦅</div>
       <h4>Hawkish</h4>
-      <p>Favoring tighter policy (higher rates), usually out of concern about inflation. A hawk prioritizes price stability, and will accept some cost to growth or jobs to bring inflation back to target.</p>
+      <p>
+    Favours higher rates, usually out of worry about inflation. A hawk will accept some cost to growth or jobs to bring inflation back to target.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge blue">🕊️</div>
       <h4>Dovish</h4>
-      <p>Favoring looser policy (lower rates), usually out of concern for growth or employment. A dove is more willing to tolerate some inflation above target to protect jobs and demand.</p>
+      <p>
+    Favours lower rates, usually out of worry about growth or jobs. A dove will put up with inflation somewhat above target to protect them.
+  </p>
     </div>
   </div>
   <p>
-    These two words map directly onto the two halves of the dual mandate: hawkish is the price-stability half
-    speaking, dovish is the maximum-employment half speaking. Almost every other term below is really just a
-    specific instrument, forecast, or communication choice that expresses one of these two underlying
-    leanings.
+    Each word is one half of the mandate speaking. Most of the terms below are a way of acting on one of these two leanings, or of talking about it.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Hawkish and dovish are just two different worries a central bank can have. A hawk is worried prices are climbing too fast and wants to slow things down, even if that costs some jobs. A dove is worried people are losing jobs and wants to help the economy along, even if that lets prices creep up a bit. Nearly every piece of jargon in this lesson is just a more specific way of saying "leaning hawk" or "leaning dove."</p>
-  </div>
 
   <h3>What the bank does to rates</h3>
   <div class="tl-icard-grid">
     <div class="tl-icard">
       <div class="tl-icon-badge red">📈</div>
       <h4>Tighten / Tightening</h4>
-      <p>Raising rates (or reducing money supply) to slow the economy and cool inflation. A <strong>tightening cycle</strong> is a sustained sequence of hikes over multiple meetings, not a single move.</p>
+      <p>
+    Raising rates (or reducing the money supply) to slow the economy and cool inflation. A <strong>tightening cycle</strong> is a run of hikes over several meetings.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge blue">📉</div>
       <h4>Ease / Easing</h4>
-      <p>The reverse of tightening: cutting rates to stimulate demand. An <strong>easing cycle</strong> is sustained cuts over multiple meetings.</p>
+      <p>
+    The reverse: cutting rates to boost demand. An <strong>easing cycle</strong> is a run of cuts over several meetings.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge amber">🔨</div>
       <h4>Hike / Cut</h4>
-      <p>A single rate increase or decrease at one meeting, usually sized in basis points — a 25bp hike is a 0.25 percentage-point increase.</p>
+      <p>
+    One rate rise or cut at one meeting, sized in basis points. A 25bp hike is 0.25 percentage points.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">⏸️</div>
       <h4>Hold / Pause</h4>
-      <p>Leaving rates unchanged at a meeting. A pause implies a temporary stop <em>within</em> an ongoing cycle, not necessarily the cycle's end — it says "the committee is not yet ready to move again," not "the committee is done moving."</p>
+      <p>
+    Leaving rates unchanged. A pause is a stop <em>within</em> a cycle, not necessarily its end: "not ready to move again yet", not "done".
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">⚖️</div>
       <h4>Neutral rate / r-star (r*)</h4>
-      <p>The theoretical policy rate that neither stimulates nor restrains the economy — neither pushing growth above potential nor holding it below. It is not directly observable; it is estimated and drifts slowly.</p>
+      <p>
+    The rate that neither speeds up nor slows down the economy. Nobody can observe it; it is estimated, and it drifts slowly.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge amber">🌡️</div>
       <h4>Restrictive / Accommodative</h4>
-      <p>The stance of policy relative to the neutral rate. Restrictive means actively above neutral, deliberately slowing the economy. Accommodative means actively below neutral, deliberately stimulating it.</p>
+      <p>
+    Where policy sits against the neutral rate. Restrictive is above it, slowing the economy. Accommodative is below it, boosting it.
+  </p>
     </div>
   </div>
 
@@ -249,32 +238,44 @@
     <div class="tl-icard">
       <div class="tl-icon-badge blue">📊</div>
       <h4>Dot plot</h4>
-      <p>The FOMC's own chart of where each of the (up to) 19 participants individually thinks the appropriate policy rate should sit at future year-ends. It shows the <em>distribution</em> of opinion across the committee; the median dot is the headline number everyone quotes, but it can hide a badly split committee behind it. Fed-specific — other major central banks don't publish individual members' projections (a few, such as Norges Bank, the Riksbank and the RBNZ, publish a single committee rate path instead).</p>
+      <p>
+    The Fed's chart of where each of its (up to) 19 participants thinks the rate should be at future year-ends. The median dot makes the headlines, but it can hide a split committee. Most other central banks do not publish individual views; a few, such as Norges Bank, the Riksbank and the RBNZ, publish one rate path for the whole committee.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">📋</div>
       <h4>Summary of Economic Projections (SEP)</h4>
-      <p>The broader quarterly Fed release the dot plot is embedded in — it also contains the committee's own forecasts for GDP growth, unemployment, and inflation, so the dots can be read alongside the forecasts that (in principle) justify them.</p>
+      <p>
+    The quarterly Fed release that contains the dot plot. It also gives the committee's forecasts for growth, unemployment and inflation.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">🗣️</div>
       <h4>Forward guidance</h4>
-      <p>Communication about the likely future path of policy, used deliberately to shape market expectations today rather than waiting for the next meeting to reveal intent. Can be qualitative ("for an extended period") or conditional ("until inflation returns to target").</p>
+      <p>
+    Talking about the likely path of policy to shape expectations today. It can be loose ("for an extended period") or conditional ("until inflation returns to target").
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge amber">❓</div>
       <h4>Data-dependent</h4>
-      <p>Declining to pre-commit to a path; the next moves hinge explicitly on incoming data rather than a stated plan. Often a tell for internal disagreement or genuine uncertainty — a united committee usually can commit to a path.</p>
+      <p>
+    Refusing to commit to a path: the next move depends on the data. Often a sign of disagreement or real uncertainty.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge blue">📗</div>
       <h4>Staff projections (Greenbook / Tealbook)</h4>
-      <p>The Fed staff economists' own internal forecasts — an analytical input to the meeting, distinct from what the voting policymakers personally intend to do. Kept confidential for five years before public release.</p>
+      <p>
+    Forecasts by the Fed's own economists. They feed into the meeting but are not what the voters intend to do. Kept secret for five years.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">🧭</div>
       <h4>Reaction function</h4>
-      <p>The bank's implicit rule for how it responds to conditions — effectively the qualitative version of the Taylor Rule's equation. A <em>shift</em> in the reaction function (the same data now producing a different response) is a materially bigger deal than the committee simply reacting predictably within an unchanged one — see the closing synthesis below.</p>
+      <p>
+    The bank's unwritten rule for how it responds to conditions: the Taylor Rule in words. If the <em>rule</em> changes, so that the same data now bring a different response, that matters much more than a normal response under the old rule.
+  </p>
     </div>
   </div>
 
@@ -283,17 +284,23 @@
     <div class="tl-icard">
       <div class="tl-icon-badge blue">💰</div>
       <h4>Quantitative easing (QE)</h4>
-      <p>The central bank creating money to buy assets, typically government bonds, which pushes down longer-term yields directly — used especially when short rates are already near zero and conventional rate cuts have run out of room. A stimulus tool.</p>
+      <p>
+    Creating money to buy assets, usually government bonds, which pushes down longer-term yields. Used especially when short rates are already near zero and cannot be cut much more.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge red">🧯</div>
       <h4>Quantitative tightening (QT)</h4>
-      <p>The reverse of QE: shrinking the balance sheet by letting bonds mature without replacing them, or actively selling them. A tightening tool that works alongside (or instead of) rate hikes.</p>
+      <p>
+    The reverse of QE: letting bonds mature without replacing them, or selling them. It tightens policy alongside rate hikes or instead of them.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge amber">🐌</div>
       <h4>Tapering</h4>
-      <p>Gradually reducing the <em>pace</em> of asset purchases — slowing QE down without yet reversing it. A taper is still stimulus, just shrinking stimulus, which is why "tapering" announcements alone can still move markets as a hawkish signal.</p>
+      <p>
+    Slowing the <em>pace</em> of asset purchases. It is still stimulus, just less of it, which is why an announcement can still move markets as a hawkish signal.
+  </p>
     </div>
   </div>
 
@@ -302,22 +309,30 @@
     <div class="tl-icard">
       <div class="tl-icon-badge blue">⚖️</div>
       <h4>Dual mandate</h4>
-      <p>The Fed's two main legal goals: maximum employment and price stability, co-equal by statute (the Act also lists moderate long-term interest rates). The ECB, by contrast, has a <em>primary</em> mandate of price stability, with other goals (like supporting general EU economic policy) explicitly subordinate to it.</p>
+      <p>
+    The Fed's two main legal goals, maximum employment and stable prices, rank equally (the Act also lists moderate long-term interest rates). The ECB's <em>primary</em> goal is price stability; its others rank below.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">🎯</div>
       <h4>Inflation target</h4>
-      <p>The explicit numeric goal — 2%, for both the Fed and the ECB, defined over the longer run rather than meeting-to-meeting. Having an explicit, public number is itself a communication tool: it gives markets a fixed yardstick to judge every print against.</p>
+      <p>
+    The public number the bank aims for: 2% for both the Fed and the ECB, over the longer run. It gives markets a yardstick for every inflation release.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">🧊</div>
       <h4>Core inflation</h4>
-      <p>Inflation excluding food and energy, whose prices are volatile for reasons often unrelated to underlying demand. Used to read the underlying trend without the noise of, say, a single oil-price spike.</p>
+      <p>
+    Inflation without food and energy, whose prices jump around for their own reasons. It shows the underlying trend.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge amber">📐</div>
       <h4>Average inflation targeting (AIT)</h4>
-      <p>A Fed framework (adopted 2020) aiming for 2% inflation <em>on average</em> over time, deliberately allowing inflation to run moderately above target for a while to make up for a period of undershooting it. A more dovish framework than a strict, meeting-by-meeting 2% ceiling. The Fed dropped this make-up element in its 2025 framework review, returning to flexible inflation targeting.</p>
+      <p>
+    A Fed framework from 2020: aim for 2% <em>on average</em>, letting inflation run moderately above target for a while after a spell below it. More dovish than a strict 2% ceiling. The Fed dropped this make-up element in its 2025 review.
+  </p>
     </div>
   </div>
 
@@ -326,50 +341,58 @@
     <div class="tl-icard">
       <div class="tl-icon-badge blue">🔢</div>
       <h4>Basis point (bp)</h4>
-      <p>One hundredth of a percent. 50bp = 0.50%. The standard unit for describing a rate move precisely, since "a small hike" is ambiguous but "25bp" isn't.</p>
+      <p>
+    One hundredth of a percentage point. 50bp = 0.50%. "A small hike" is vague; "25bp" is not.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">🏔️</div>
       <h4>Terminal rate</h4>
-      <p>The expected peak (in a hiking cycle) or trough (in a cutting cycle) of the rate path — where the market and the committee ultimately think the cycle is headed, as distinct from where rates sit today.</p>
+      <p>
+    The expected peak of a hiking cycle, or the low point of a cutting cycle: where rates are heading, not where they are.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">🚀</div>
       <h4>Lift-off</h4>
-      <p>The first hike after rates have been held near zero for an extended period — a specific, closely watched moment because it marks the actual start of a tightening cycle after guidance about it may have circulated for months.</p>
+      <p>
+    The first hike after a long spell near zero. It is closely watched because it starts the tightening cycle.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge amber">⏳</div>
       <h4>Policy lag</h4>
-      <p>The delay — often measured in quarters — between a policy change and its full effect showing up in the real economy. This is the reason central banks act pre-emptively on forecasts rather than waiting for the data to fully arrive.</p>
+      <p>
+    The delay, often several quarters, before a rate change has its full effect. This is why banks act on forecasts instead of waiting for the data.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge red">⚡</div>
       <h4>Hawkish / dovish surprise</h4>
-      <p>When policy or communication comes out more hawkish or more dovish than the market had already priced. This — not the absolute stance itself — is what moves price. A hawkish <em>hold</em> can rally a currency if the market had expected a dovish cut.</p>
+      <p>
+    When a decision or its wording is more hawkish or dovish than the market had priced. A hawkish <em>hold</em> can lift a currency if a cut was expected.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">💬</div>
       <h4>Jawboning</h4>
-      <p>Moving markets through words alone, without actually changing policy — a speech or comment deliberately calibrated to shift expectations ahead of, or instead of, an actual rate decision.</p>
+      <p>
+    Moving markets with words alone: a speech or comment meant to shift expectations without changing policy.
+  </p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge blue">🔇</div>
       <h4>Blackout period</h4>
-      <p>The stretch of days before a scheduled meeting when officials don't speak publicly about policy, so the market gets no fresh signal to trade on right before the decision itself.</p>
+      <p>
+    The days before a meeting when officials do not speak publicly about policy, so markets get no fresh signal from them.
+  </p>
     </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>Visualizing the mandate: a 2x2 reasoning space</h2>
   <p>
-    The dual mandate can be drawn as a simple 2x2: one axis for inflation (low vs. high relative to target),
-    one axis for unemployment (low vs. high relative to its sustainable rate). Three of the four quadrants
-    are the "clean" cases where both halves of the mandate agree on direction. The fourth is stagflation —
-    and it looks, at first glance, like it should be the mirror-image easy case (both problems present at
-    once, so surely both dials point the same way?) but it is exactly the opposite: high inflation calls for
-    tightening while high unemployment calls for easing, so this is the one quadrant where the two halves of
-    the mandate are in direct conflict rather than agreement.
+    Put inflation on one axis and unemployment on the other and you get four boxes. In three of them the two goals do not conflict. The fourth, both high at once, is stagflation: high inflation calls for higher rates and high unemployment calls for lower ones.
   </p>
   <div class="tl-chart">
     <div class="tl-chart-label">The dual-mandate 2x2 — where the two halves agree, and where they trap the committee</div>
@@ -408,28 +431,21 @@
       <text x="465" y="364" text-anchor="middle" style="fill:var(--text3);font-size:10px">both dials say: ease</text>
     </svg>
     <div class="tl-chart-caption">
-      Illustrative, not fitted to any real economy's data. Three quadrants are the "clean" cases where both
-      halves of the mandate agree on direction, so the committee can act decisively. The top-right quadrant —
-      unemployment AND inflation both elevated at once — looks like it should be the mirror of the
-      comfortable bottom-left case, but it is the opposite: it's the one configuration where the two mandate
-      halves are fighting each other, because normal intuition (the Phillips-curve tradeoff) expects
-      unemployment and inflation to move in opposite directions, not both up together. That's what makes it
-      a trap rather than just "twice as much work."
-    </div>
+    Illustrative, not fitted to any real economy. The top-right box, with unemployment AND inflation both high, is the trap. The usual expectation (the Phillips curve) is that the two move in opposite directions, so one rate change suits both. When both rise together, whatever the bank does for one makes the other worse.
+  </div>
   </div>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Usually a central bank has one dial that moves two needles the same way — raise rates and both inflation and job growth tend to cool together, so there's just one clear choice to make. Stagflation breaks that pattern: prices are climbing AND people are losing jobs at the same time, so raising rates fixes one problem while making the other worse, and there's no setting on the one dial that fixes both at once. That's why it splits the committee instead of producing a clean, confident decision.</p>
+    <p>
+    A central bank has one dial. Usually one turn of it is clearly right. In stagflation prices are climbing AND people are losing jobs. Turn the dial one way and prices calm down but more jobs go. Turn it the other way and jobs recover but prices climb faster. No setting fixes both.
+  </p>
   </div>
 
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>Three worked scenarios</h2>
   <p>
-    The same fictional central bank — call it the FCB, with a Fed-style dual mandate — run through three
-    situations below. The point isn't the specific fictional numbers; it's watching how the <em>same
-    committee</em>, working from the <em>same tools</em> (dot plot, forward guidance, the tighten/ease
-    lever), reasons its way to three very different postures depending on which way the economy breaks.
+    The same made-up central bank, the FCB, with a Fed-style dual mandate, meets three situations. Watch how the <em>same committee</em> with the <em>same tools</em> ends up in three different places.
   </p>
 
   <div class="tl-box scenario">
@@ -441,21 +457,12 @@
       <div class="tl-predict-reveal"><p><strong>+25bp, hawkish.</strong> Surprise = actual − priced = 50 − 25. The currency rallies on the 25bp nobody had priced, not on the fact of a hike. Try the same sum on Scenario 3's reluctant hold: if the market had priced a cut, a hold is a hawkish surprise too.</p></div>
     </div>
     <p>
-      The economy is running hot. Growth is strong, unemployment is low at 3.6%, but inflation has climbed to
-      5% — well above the 2% target. Both halves of the dual mandate point the same way, and that agreement
-      is exactly what makes this the clean case: employment is healthy, so there is no cost to leaning on the
-      brakes, and price stability clearly demands action.
-    </p>
+    Growth is strong and unemployment is low at 3.6%, but inflation has climbed to 5%, well above the 2% target. Jobs are healthy, so there is little cost to slowing things down, and prices demand it. <strong>When both goals agree, the committee acts decisively and its guidance is firm.</strong>
+  </p>
     <p>
-      The committee turns hawkish. Staff projections show inflation staying elevated unless policy acts,
-      giving the hawks their evidence. At the meeting the committee votes to tighten, delivering a 50bp hike,
-      and the dot plot shifts clearly upward — most dots cluster at higher rates, signaling more hikes still
-      to come in an ongoing tightening cycle. Policy moves deliberately from neutral into restrictive
-      territory, to slow demand on purpose. Forward guidance is firm, because the committee is united behind
-      it. And since the market had priced only a 25bp move, the actual 50bp delivery is a hawkish
-      <em>surprise</em> — and the currency rallies on the surprise, not merely on "a hike happened."
-    </p>
-    <p><strong>The model:</strong> when both mandate halves agree, the committee acts decisively and guidance is strong.</p>
+    Staff forecasts show inflation staying high unless policy acts. The committee votes for a 50bp hike and the dots move up, pointing to more hikes. Policy goes from neutral to restrictive. The market had priced only 25bp, so this is a hawkish <em>surprise</em>. The currency rallies on the surprise, not just because "a hike happened".
+  </p>
+    
   </div>
 
   <div class="tl-box scenario">
@@ -463,20 +470,12 @@
     <div class="tl-box-label">Scenario 2 — Fighting Unemployment (the mirror image)</div>
     <h3>Unemployment jumps 4% → 6%, inflation falls to 1.2% — again both halves agree, now toward stimulus</h3>
     <p>
-      Now flip it. A demand shock hits. Growth stalls, unemployment jumps from 4% to 6% and is still rising,
-      and inflation has fallen to 1.2%, below target. Again both mandate halves agree — but now they point
-      toward stimulus: employment is deteriorating and inflation is already too low, so nothing argues for
-      restraint.
-    </p>
+    Now flip it. Demand drops. Growth stalls, unemployment jumps from 4% to 6% and is still rising, and inflation has fallen to 1.2%, below target. Both goals agree again, this time on stimulus.
+  </p>
     <p>
-      The committee turns dovish. It votes to ease, cutting rates — and if rates are already near zero, it
-      reaches past conventional cuts for the balance sheet, launching quantitative easing (QE) to push down
-      longer-term yields directly. The dot plot drops, the stance moves from neutral to accommodative, and
-      forward guidance promises rates will stay low for an extended period. Lift-off (the eventual first
-      hike back out of this stance) gets pushed far into the future. A dovish surprise here — say, a bigger
-      cut than priced, or QE launched sooner than expected — would weaken the currency.
-    </p>
-    <p><strong>The model:</strong> the mirror of Scenario 1. Mandate halves agree, committee acts decisively — just in the opposite direction.</p>
+    The committee cuts rates. If rates are already near zero, it turns to quantitative easing (QE) to push down longer-term yields. The dots drop, the stance goes from neutral to accommodative, and guidance promises low rates for an extended period. Lift-off moves far into the future. A bigger cut than priced, or QE sooner than expected, would be a dovish surprise and would weaken the currency.
+  </p>
+    
   </div>
 
   <div class="tl-box scenario">
@@ -484,46 +483,18 @@
     <div class="tl-box-label">Scenario 3 — Stagflation (the trap)</div>
     <h3>Unemployment rising to 5.5% AND inflation rising to 6% — the mandate halves point in opposite directions</h3>
     <p>
-      This is the scenario that matters most. A supply shock hits — say energy prices spike. Growth is
-      stalling (unemployment rising to 5.5%) but inflation is <em>also</em> rising, to 6%. The two halves of
-      the dual mandate now point in opposite directions: fighting inflation demands tightening; fighting
-      unemployment demands easing. The bank cannot do both with one interest rate. This is the trap
-      stagflation sets.
-    </p>
+    This is the case that matters most. Supply is hit: say energy prices spike. Growth stalls and unemployment rises to 5.5%, but inflation is <em>also</em> rising, to 6%. One goal says tighten, the other says ease, and there is only one interest rate.
+  </p>
     <p>
-      So the committee fractures, and the dot plot goes mixed. The hawks look at 6% inflation and say price
-      stability is the binding risk right now; their dots go up. The doves look at 5.5% unemployment and say
-      the labor market is visibly cracking; their dots stay flat or fall. Same staff forecast, opposite
-      conclusions — because each side is weighting the two mandate halves differently. The median dot
-      becomes load-bearing but fragile: it's the midpoint of a split committee, not a confident consensus.
-    </p>
+    The committee splits. Hawks look at 6% inflation and their dots go up. Doves look at 5.5% unemployment and their dots stay flat or fall. They have the same staff forecast but weigh the two goals differently. The median dot is now load-bearing but fragile: everyone quotes it, yet it is only the midpoint of a split committee.
+  </p>
     <p>
-      The vote still resolves to one number — a reluctant hold, or a small hike, built around the Chair and
-      the median — but forward guidance turns deliberately vague and data-dependent, because the committee
-      genuinely cannot commit to a path it doesn't agree on internally. The configuration is a coiled spring:
-      if the next inflation print runs hot, the doves lose footing and the dots converge hawkish fast; if
-      unemployment spikes instead, the reverse happens. Volatility around those specific data releases is
-      high precisely because the policy outcome genuinely hinges on them, not because of noise.
-    </p>
+    The vote still gives one number, a reluctant hold or a small hike. But guidance turns vague and data-dependent, because the committee cannot commit to a path it does not agree on. The next releases can tip it either way: hot inflation strengthens the hawks, a jump in unemployment strengthens the doves. So markets can swing sharply on those releases.
+  </p>
     <p>
-      The subtle layer: if the dots eventually converge upward, ask <em>why</em>. If the data itself resolved
-      the question (say, inflation kept accelerating and unemployment stabilized), that is the committee
-      reacting <em>within</em> its existing reaction function — predictable, once you see the data. If instead
-      the committee re-weighted the mandate (deciding to prioritize killing inflation even at the cost of
-      jobs, independent of what the next print says), that is the reaction function <em>itself</em>
-      shifting — the far more violent repricing, because it means the rulebook changed, not just the inputs
-      to it.
-    </p>
-    <p><strong>The model:</strong> when the mandate is in conflict, the committee splits, guidance goes vague, and the eventual outcome is genuinely contingent on data that hasn't arrived yet.</p>
-  </div>
-
-  <div class="tl-solid blue">
-    <strong>The thread across all three:</strong> the first two scenarios are cases where the mandate is
-    aligned and the bank acts cleanly — decisively hawkish, or decisively dovish. Stagflation is the case
-    where the mandate is in conflict: the committee splits, the dots go mixed, guidance goes data-dependent,
-    and the outcome becomes contingent on the next data print rather than settled today. That conflict — not
-    the absolute direction of policy — is what makes central bank policy genuinely interesting to trade
-    rather than just to read about.
+    If the dots later move up together, ask <em>why</em>. Perhaps inflation kept rising and unemployment steadied, so the data settled the argument. That is the old reaction function at work, and you can see it coming. Or perhaps the committee decided to beat inflation even at the cost of jobs, whatever the data say. Then the reaction function <em>itself</em> has changed, and markets reprice far more violently.
+  </p>
+    
   </div>
 
   <div class="tl-fade">
@@ -546,51 +517,29 @@
   <div class="tl-section-mark"><span>Section 05</span></div>
   <h2>It actually happened: words without action, and action against the words</h2>
   <p>
-    The three scenarios above are clean cases built for teaching. Two real episodes show the two extremes of the
-    lesson's central idea, the gap between what was priced and what the central bank delivered. In the first, a
-    sentence moved markets with no action behind it. In the second, an action destroyed a promise the market had
-    priced as certain.
+    Two real episodes show the extremes of the gap between what was priced and what was delivered. In the first, a sentence moved markets with no action behind it. In the second, an action broke a promise that markets had treated as certain.
   </p>
 
   <div class="tl-story" id="story-1">
     <div class="tl-story-label">It actually happened</div>
     <h3>July 2012: "whatever it takes"</h3>
     <p style="margin-bottom:0">
-      In the summer of 2012 the euro-area debt crisis was at its worst, and Spain's 10-year government yield had
-      climbed above 7%. On 26 July 2012, at an investment conference in London, ECB President Mario Draghi said
-      that within its mandate the ECB was ready to do "whatever it takes" to preserve the euro. No policy changed
-      that day. In September the ECB announced Outright Monetary Transactions (OMT), a programme to buy the bonds of
-      countries that requested support under conditions, and Spanish and Italian yields fell a long way over the
-      following months. OMT has never been used. This is <strong>forward guidance</strong> (Section 02) and <strong>jawboning</strong>
-      (Section 06) at full strength: the market repriced on a credible promise of action, and the action was never
-      needed.
-    </p>
+    In the summer of 2012 the euro-area debt crisis was at its worst, and Spain's 10-year government yield had climbed above 7%. On 26 July 2012, at a conference in London, ECB President Mario Draghi said that within its mandate the ECB was ready to do "whatever it takes" to preserve the euro. No policy changed that day. In September the ECB announced Outright Monetary Transactions (OMT), a programme to buy the bonds of countries that asked for support under conditions. Spanish and Italian yields fell a long way over the following months. OMT has never been used. This is <strong>forward guidance</strong> and <strong>jawboning</strong> at full strength: the market believed the promise, so the action was never needed.
+  </p>
   </div>
 
   <div class="tl-story" id="story-2">
     <div class="tl-story-label">It actually happened</div>
     <h3>15 January 2015: the Swiss franc floor goes</h3>
     <p>
-      In September 2011, with investors piling into the franc as a safe haven, the Swiss National Bank set a
-      <strong>minimum exchange rate of 1.20 francs per euro</strong>. It promised to defend the floor with the
-      utmost determination and to buy foreign currency in unlimited quantities, and it did, for more than three
-      years. Its balance sheet swelled with euro assets. The floor was the most heavily priced policy promise in FX:
-      EUR/CHF sat just above 1.20, and options and positions assumed it would hold. Days before the end, an SNB
-      official had publicly reaffirmed the floor as central to its policy.
-    </p>
+    In September 2011 investors were piling into the Swiss franc for safety. The Swiss National Bank set a <strong>minimum exchange rate of 1.20 francs per euro</strong> and promised to defend it by buying foreign currency in unlimited quantities. It did so for more than three years, and its balance sheet swelled with euro assets. EUR/CHF sat just above 1.20, and options and positions assumed the floor would hold. Days before the end, an SNB official publicly called it central to policy.
+  </p>
     <p>
-      On the morning of 15 January 2015 the SNB scrapped the floor without warning and cut its deposit rate to
-      −0.75%. The ECB was widely expected to launch large-scale bond buying, which it announced a week later; keeping
-      the floor would have meant buying euros on an even larger scale. EUR/CHF fell from 1.20 to below 0.90 within
-      minutes as liquidity vanished, a move of more than 25% at the low in a major currency, before recovering part
-      of the way. Stop-loss orders filled far beyond their levels. The retail broker FXCM was left with client
-      losses beyond their deposits and needed a $300 million rescue loan; Alpari UK went into insolvency.
-    </p>
+    On the morning of 15 January 2015 the SNB scrapped the floor without warning and cut its deposit rate to −0.75%. The ECB was widely expected to start buying bonds on a large scale, which it announced a week later, so keeping the floor would have meant buying even more euros. EUR/CHF fell from 1.20 to below 0.90 within minutes, more than 25% at the low, before recovering part of the way. Stop-loss orders were filled far beyond their levels. The retail broker FXCM was left with client losses beyond their deposits and needed a $300 million rescue loan; Alpari UK went into insolvency.
+  </p>
     <p style="margin-bottom:0">
-      In this lesson's vocabulary it was the largest possible surprise: the market had priced a near-zero chance of
-      the outcome. It was also a <strong>reaction-function shift</strong> rather than a reaction within the old rule.
-      Nothing in the Swiss data that morning forced the move. The SNB changed what it was willing to do.
-    </p>
+    The market had priced almost no chance of this, so it was as big as a surprise gets. It was also a <strong>reaction-function shift</strong>. Nothing in the Swiss data that morning forced the move. The SNB changed what it was willing to do.
+  </p>
   </div>
 
   <div class="tl-chain">
@@ -607,8 +556,7 @@
     <div class="tl-chain-link end"><b>Outcome</b>EUR/CHF below 0.90 within minutes; a broker rescued, another insolvent</div>
   </div>
   <p>
-    The starred link is the lesson's core quantity, surprise = actual − priced, at its maximum. The links before it
-    explain why a "certain" promise was in fact under growing strain.
+    The starred link is surprise = actual − priced at its most extreme. The links before it show why a "certain" promise was under growing strain.
   </p>
 
   <div class="tl-box pitfall">
@@ -616,19 +564,13 @@
     <div class="tl-box-label">Where the textbook version breaks</div>
     <h3>"Priced" assumes the price can move smoothly to the new level</h3>
     <p style="margin-bottom:0">
-      The surprise framework treats the reaction as a repricing proportional to the gap between actual and priced.
-      That assumes a continuous market in which there is always a next price. On 15 January 2015 the price gapped:
-      there were no bids between the old level and the new one, and stops became market orders filled far away. It
-      also assumes the reaction function is stable enough to price. A commitment that is costly to keep can be
-      dropped, and the more completely it is priced, the bigger the gap when it goes.
-    </p>
+    The surprise idea assumes the price can move step by step to its new level. On 15 January 2015 it could not: there were no buyers between the old price and the new one, so stops filled far away. It also assumes the bank's rule stays put. A promise that is costly to keep can be dropped, and the more fully it is priced, the bigger the gap when it goes.
+  </p>
   </div>
 
   <!-- DESK:START -->
   <p>
-    The tempting trading claim in this lesson is <em>the surprise, or the tone, tells you which way the currency goes
-    next.</em> This desk has tested three versions of it on central-bank decision days, almost all of them ordinary. None
-    contains a 2015-style break.
+    The tempting claim is that <em>the surprise, or the tone, tells you which way the currency goes next.</em> This desk has tested three related claims on central-bank decision days, almost all of them ordinary. None of the tests contains a 2015-style break.
   </p>
   <!-- DESK:END -->
 
@@ -674,16 +616,9 @@
 
   <!-- DESK:START -->
   <p>
-    Read together: decision days run wider than ordinary days. Whether a <em>bigger</em> surprise means a wider day is
-    too small to tell on this desk's data, the tone gives no next-day direction, and whether "it was already priced"
-    makes a Fed day quieter is also too small to tell (84 decision days, re-run 2026-12-27).
+    Taken together: decision days run wider than ordinary days. Whether a <em>bigger</em> surprise means a wider day is too small to tell on this desk's data. The tone gives no next-day direction. Whether "it was already priced" makes a Fed day quieter is also too small to tell (84 decision days, re-run 2026-12-27).
   </p>
   <!-- DESK:END -->
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>In 2012 a central banker said "we'll do whatever it takes", everyone believed him, and things calmed down without him doing anything. In 2015 the Swiss central bank had promised for years to hold its money at one price, everyone believed that too, and then one morning it simply stopped. Because nobody had expected it, the price didn't slide; it fell off a cliff, and some companies that had bet on the promise went bust.</p>
-  </div>
 
   <div class="tl-section-mark"><span>Section 06</span></div>
   <h2>How practitioners actually use this</h2>
@@ -708,44 +643,15 @@
     </div>
   </div>
   <p>
-    The single most important practical fact in this whole lesson is that price action is driven by the
-    <strong>surprise</strong> relative to what was already priced into markets ahead of the decision — not by
-    the absolute hawkish or dovish stance of the outcome itself. A central bank can hike rates and still see
-    its currency <em>fall</em>, if the market had priced an even bigger hike; it can hold rates unchanged and
-    see its currency <em>rally</em>, if the market had been pricing a cut and the hold reads as hawkish by
-    comparison. "Hawkish" and "dovish" describe a direction; "surprise" describes the delta against
-    expectations, and it's the delta that moves price. This is exactly why desks spend as much energy
-    tracking what's priced into rate futures and OIS curves ahead of a meeting as they spend on the meeting
-    itself — the decision only matters relative to that baseline.
+    Markets price a decision before it arrives, so what moves the currency is the <strong>surprise</strong>. A bank can hike and see its currency <em>fall</em>, if the market had priced a bigger hike. It can hold and see its currency <em>rally</em>, if the market had priced a cut. That is why desks work as hard on what is priced (in rate futures and OIS curves, the swap market's view of future policy rates) as on the meeting itself.
   </p>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Imagine a class already expects tomorrow's quiz to be hard, so when it's merely hard, nobody's shocked and nobody reacts. But if the class expected an easy quiz and it turns out hard, that mismatch is what actually causes a reaction. Markets work the same way with rate decisions — they've usually already "studied" for what they expect, so it's the gap between what was expected and what actually happened, not the decision on its own, that moves prices.</p>
-  </div>
-
   <p>
-    A second practical habit: read the dot plot as a <em>distribution</em> of current individual opinion, not
-    a promise about the future path. Each dot is one participant's own best guess, updated fresh every
-    quarter — dots get revised at almost every SEP release as new data arrives, and the median dot from any single
-    quarter is a snapshot of where the committee's center of gravity sits <em>today</em>, not a commitment the
-    committee is bound to honor later. Reading dispersion across the dots (are they tightly clustered, or
-    spread wide?) is often more informative than the median alone — a tight cluster signals real consensus; a
-    wide spread signals the kind of internal disagreement the stagflation scenario above produces.
+    Read the dot plot as a <em>spread</em> of opinions. Each dot is one person's best guess, updated every quarter, and the median shows where the middle of the committee is <em>today</em>. The spread is often more useful than the median. Dots close together mean real agreement. Dots far apart mean the kind of split seen in the stagflation scenario.
   </p>
 
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>The dot plot is like asking everyone on a committee to individually guess a number on a sticky note, then pinning them all to a board. The middle guess gets all the headlines, but it's worth glancing at the whole board — if all the sticky notes are bunched close together, the group actually agrees. If they're scattered all over, the "average" guess is hiding real disagreement underneath it.</p>
-  </div>
   <p>
-    Two related tools round out the practical picture. <strong>Jawboning</strong> — moving expectations
-    through speeches and interviews alone, without any actual policy action — is how officials manage
-    market pricing continuously between meetings, not just at them; a single well-placed sentence from a
-    voting member can shift the priced path meaningfully. And the <strong>blackout period</strong> before
-    each meeting — the stretch when officials deliberately stop speaking publicly — matters because it means
-    the market gets no fresh verbal signal right before the decision, so pricing going into the blackout tends
-    to hold steady (or drift on other news) until the decision itself breaks the silence.
+    Between meetings, officials steer expectations with speeches and interviews (<strong>jawboning</strong>). One sentence from a voting member can shift the priced path. In the <strong>blackout period</strong> before a meeting that stops, so pricing tends to hold steady, or drift on other news, until the decision.
   </p>
 
   <!-- WB:cbpolicy:START -->
@@ -759,32 +665,17 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where people misread this in practice</h3>
     <p>
-      <strong>Treating the median dot as a commitment rather than a snapshot.</strong> The dot plot is
-      revised almost every quarter, and it has a well-documented history of missing the eventual path rates
-      actually took — treating a given quarter's median dot as a reliable forecast of where rates will be
-      years out has repeatedly been wrong in practice. Use it as a read of the committee's <em>current</em>
-      thinking, not a binding forecast.
-    </p>
+    <strong>Treating the median dot as a promise.</strong> The dots are revised almost every quarter and have repeatedly missed where rates went. Use them to read the committee's <em>current</em> thinking.
+  </p>
     <p>
-      <strong>Confusing a hold with "nothing happened."</strong> A hold can be a significant hawkish or
-      dovish surprise relative to what was priced, depending on what the market expected going in — treating
-      every unchanged decision as a non-event misses exactly the cases (Scenario 3's "reluctant hold," for
-      instance) where the hold itself is the news.
-    </p>
+    <strong>Reading a hold as "nothing happened".</strong> If the market expected something else, the hold is the news, as with the "reluctant hold" in Scenario 3.
+  </p>
     <p>
-      <strong>Not distinguishing a reaction-function shift from reacting within an existing one.</strong>
-      The same-looking outcome — dots moving hawkish, say — means something very different depending on
-      whether it's the committee responding predictably to new data (within the existing rulebook) or the
-      committee re-weighting which half of the mandate it cares about more (changing the rulebook itself).
-      Conflating the two means missing which repricing is the fast, violent kind and which is the slow,
-      anticipatable kind.
-    </p>
+    <strong>Missing a change in the reaction function.</strong> Dots moving up can mean the committee is following the data, or that it now cares more about one goal than before. The first you can see coming. The second brings the fast, violent repricing.
+  </p>
     <p>
-      <strong>Reading the absolute stance instead of the surprise.</strong> "The bank hiked" and "the bank
-      surprised hawkish" are different claims — the first says almost nothing about what the currency does
-      next; the second is the actual tradable signal, and requires knowing what was priced beforehand, not
-      just what the bank did.
-    </p>
+    <strong>Reading the stance instead of the surprise.</strong> "The bank hiked" says almost nothing about the currency. "The bank was more hawkish than priced" says something, and to know it you need to know what was priced beforehand.
+  </p>
   </div>
 
   <div class="tl-drill" data-date="2012-07-26">
@@ -803,14 +694,30 @@
   <div class="tl-section-mark"><span>Section 07</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The dual mandate is the lens.</strong> Maximum employment and price stability are the two goals every projection, vote, and rate decision is argued through.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Hawkish and dovish map onto the two mandate halves.</strong> Hawkish prioritizes price stability; dovish prioritizes growth/employment.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>When the mandate halves agree, the committee acts decisively.</strong> Both fighting-inflation and fighting-unemployment are "clean" cases — same model, opposite direction.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Stagflation is the trap.</strong> High inflation and high unemployment together put the two mandate halves in direct conflict, splitting the committee and pushing guidance toward vague and data-dependent.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>It's the surprise, not the stance, that moves price.</strong> A hawkish hold can rally a currency the market expected to be cut; a hike can weaken one if the market expected more.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>The dot plot has a documented weak predictive track record.</strong> Dots are revised at almost every quarterly release and have repeatedly missed the eventual path — read it as current opinion, not a promise.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>A reaction-function shift is a different, bigger event than reacting within an unchanged one.</strong> The same-looking hawkish move can mean the committee is simply following the data, or that it re-weighted the mandate itself — the second is the more violent repricing.</span></div>
-    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>The surprise sizes the range, not the direction.</strong><!-- DESK:START --> Rate-decision days run wider (EUR/USD +0.38 ATR); scaling that by the size of the surprise is UNDERPOWERED after a 2026-11-28 re-run (surprise-size). The tone is NULL as a next-day lean (cb-tone-direction: sign agreement 46%, t = 0.32), and whether prior repricing calms decision day is UNDERPOWERED after a 2026-12-27 re-run (priced-in: 84 FOMC days, differences −0.13 to +0.07 ATR, every interval across zero; the test can find about 0.33 ATR, not the 0.10 claimed).<!-- DESK:END --> And a fully priced promise, like the SNB floor, can gap rather than reprice.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>The dual mandate is the lens.</strong> Every decision is an argument about how to weigh jobs against prices.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Hawkish and dovish are the two halves of the mandate.</strong> Hawks put prices first; doves put growth and jobs first.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>When the two goals agree, the committee acts decisively.</strong> That holds for fighting inflation and for fighting unemployment.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Stagflation is the trap.</strong> High inflation and high unemployment pull in opposite directions, so the committee splits and guidance goes vague.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>The surprise moves the price, not the stance.</strong> A hold can lift a currency if a cut was priced; a hike can weaken one if more was priced.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>The dot plot is a weak forecast.</strong> It is revised almost every quarter and has repeatedly missed the path rates took.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>A change in the reaction function is the bigger event.</strong> The same hawkish move can mean the bank is following the data, or that its rule has changed.</span>
+  </div>
+    <div class="tl-takeaway red">
+    <span class="tl-takeaway-icon">✗</span><span><strong>A surprise explains the reaction; it does not forecast the next day's direction.</strong><!-- DESK:START --> Rate-decision days run wider (EUR/USD +0.38 ATR); scaling that by the size of the surprise is UNDERPOWERED after a 2026-11-28 re-run (surprise-size). The tone is NULL as a next-day lean (cb-tone-direction: sign agreement 46%, t = 0.32), and whether prior repricing calms decision day is UNDERPOWERED after a 2026-12-27 re-run (priced-in: 84 FOMC days, differences −0.13 to +0.07 ATR, every interval across zero; the test can find about 0.33 ATR, not the 0.10 claimed).<!-- DESK:END --> And a fully priced promise, like the SNB floor, can gap instead of sliding.</span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 08</span></div>
@@ -818,82 +725,58 @@
   <details class="tl-quiz">
     <summary>Q1. Why is stagflation harder for a central bank to handle than fighting inflation or fighting unemployment alone?</summary>
     <div class="tl-answer">
-      In the clean cases, both halves of the dual mandate point the same direction — either both argue for
-      tightening (high inflation, low unemployment) or both argue for easing (low inflation, high
-      unemployment) — so the committee has one lever and one clear direction to push it. In stagflation, high
-      inflation argues for tightening while high unemployment argues for easing, and there is only one
-      interest rate to set. The bank cannot serve both halves of its mandate simultaneously with that single
-      tool, so the decision becomes a genuine tradeoff between the two goals rather than a straightforward
-      application of one lever in one direction.
-    </div>
+    In the simple cases both goals call for the same thing, so the bank has one lever and one clear direction. In stagflation, high inflation calls for higher rates and high unemployment calls for lower ones. There is only one rate to set, so helping one goal hurts the other.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. What makes a rate hold a "hawkish surprise" rather than just "nothing happened"?</summary>
     <div class="tl-answer">
-      A hold is only a non-event if it matches what the market had already priced. If the market had been
-      pricing in a cut (or a dovish shift in guidance) and the bank instead holds rates unchanged — especially
-      alongside firmer-than-expected guidance — that outcome is tighter than what the market expected, which
-      makes it a hawkish surprise even though the policy rate itself didn't move. It's the gap between the
-      priced expectation and the actual outcome that defines the surprise, not whether the rate number
-      changed.
-    </div>
+    A hold is a non-event only if the market expected it. If the market had priced a cut and the bank holds, policy is tighter than expected. That is a hawkish surprise, even though the rate did not move. The gap between priced and actual is what counts.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. What's the difference between the dot plot converging because of new data versus a reaction-function shift, and why does it matter which one is happening?</summary>
     <div class="tl-answer">
-      If the dots converge because incoming data resolved the underlying question — say inflation kept
-      accelerating while unemployment stabilized, giving the doves less to stand on — that's the committee
-      reacting predictably within its existing, unchanged reaction function: the same rule, applied to new
-      inputs. If instead the dots converge because the committee itself decided to weight one half of the
-      mandate more heavily than before (e.g. choosing to prioritize killing inflation even at real cost to
-      jobs, independent of what the next data print says), that's the reaction function itself changing. The
-      first is anticipatable once you see the data that caused it; the second is a genuine regime change that
-      can catch a market still pricing the old rulebook off guard, producing a much sharper repricing.
-    </div>
+    If new data settle the argument, the committee is applying its usual rule to new facts, and you can see it coming. If the committee decides to put more weight on one goal, whatever the next data say, the rule itself has changed. That can catch a market still pricing the old rule, so the repricing is much sharper.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. In the Fighting Unemployment scenario, why does the committee reach for quantitative easing (QE) rather than just cutting rates further?</summary>
     <div class="tl-answer">
-      QE is specifically reached for when conventional rate cuts have run out of room — typically because
-      the policy rate is already near zero (the effective lower bound) and cannot be cut much further through
-      the ordinary lever. QE achieves a similar stimulative goal (pushing down borrowing costs, in this case
-      longer-term yields) through a different mechanism: the central bank creates money to buy bonds directly,
-      rather than adjusting the short-term policy rate that a further rate cut would target.
-    </div>
+    Because rate cuts have run out of room: the policy rate is already near zero. QE eases in another way. The bank creates money and buys bonds, which pushes down longer-term yields instead of the short-term rate.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. Why is the median dot on the Fed's dot plot described in this lesson as "load-bearing but fragile" during a stagflation-type split?</summary>
     <div class="tl-answer">
-      It's load-bearing because it's the single number markets and media latch onto as "the Fed's view" — it
-      drives headlines and repricing. It's fragile because, in a genuinely split committee, the median is
-      just the midpoint between hawks whose dots sit high and doves whose dots sit low — it doesn't represent
-      actual agreement, just the point where the two groups happen to average out. A small shift in either
-      group's conviction (say, one more hawk or one more dove) can move that midpoint meaningfully even
-      without any real change in the overall picture, which is a much less stable situation than a median
-      backed by genuine committee-wide consensus.
-    </div>
+    Load-bearing, because it is the one number everyone quotes as "the Fed's view". Fragile, because in a split committee it is only the midpoint between hawks with high dots and doves with low ones. One person changing their mind can move it, without any real change in the wider picture.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q6. Why does this lesson emphasize the "surprise relative to priced expectations" over the absolute hawkish/dovish stance as the thing that moves currencies?</summary>
     <div class="tl-answer">
-      Markets are forward-looking and price in an expected outcome ahead of any decision — by the time the
-      decision arrives, an already-fully-priced outcome, however hawkish or dovish in absolute terms, carries
-      little new information and should move price comparatively little. It's the deviation from that priced
-      expectation — hiking more or less than expected, holding when a cut was priced, guidance turning firmer
-      or softer than anticipated — that constitutes genuinely new information the market has to react to,
-      which is why the surprise, not the stance, is the variable that actually correlates with the size of
-      the market move.
-    </div>
+    Markets price what they expect before the decision arrives. If the outcome is just as expected, there is little news, however hawkish or dovish it sounds. Only the difference from expectations is new information, so that is what the market reacts to.
+  </div>
   </details>
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Board of Governors of the Federal Reserve System, <em>Summary of Economic Projections</em> — the Fed's own quarterly public release, published after every other FOMC meeting, containing the dot plot alongside the committee's growth, unemployment, and inflation forecasts.</li>
-    <li>European Central Bank, <em>The ECB's Monetary Policy Strategy Statement</em> — the ECB's own public statement of its price-stability-primary mandate and how it differs structurally from the Fed's co-equal dual mandate.</li>
-    <li>Ben S. Bernanke, <em>The Courage to Act: A Memoir of a Crisis and Its Aftermath</em>, W. W. Norton, 2015 — a first-person account, from the former Fed Chair, of how a real committee reasons through crisis-era tradeoffs between growth and price stability.</li>
-    <li>Neil Irwin, <em>The Alchemists: Three Central Bankers and a World on Fire</em>, Penguin Press, 2013 — a well-known, accessible account of how the Fed, the ECB, and the Bank of England actually deliberated through the 2008 financial crisis and its aftermath.</li>
-    <li>The Taylor Rule lesson elsewhere in this curriculum — the mathematical formalization of the same reaction-function reasoning this lesson describes qualitatively.</li>
+    <li>
+    Board of Governors of the Federal Reserve System, <em>Summary of Economic Projections</em>: published after every other FOMC meeting, with the dot plot and the committee's forecasts.
+  </li>
+    <li>
+    European Central Bank, <em>The ECB's Monetary Policy Strategy Statement</em>: its price-stability-first mandate in its own words.
+  </li>
+    <li>
+    Ben S. Bernanke, <em>The Courage to Act: A Memoir of a Crisis and Its Aftermath</em>, W. W. Norton, 2015: the former Fed Chair on how a real committee reasons in a crisis.
+  </li>
+    <li>
+    Neil Irwin, <em>The Alchemists: Three Central Bankers and a World on Fire</em>, Penguin Press, 2013: a readable account of the Fed, the ECB and the Bank of England through the 2008 crisis.
+  </li>
+    <li>
+    The Taylor Rule lesson in this curriculum: the same reasoning as an equation.
+  </li>
   </ul>
   </details>
 

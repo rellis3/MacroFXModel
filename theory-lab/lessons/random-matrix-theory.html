@@ -17,13 +17,14 @@
   <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
   <div class="tl-kicker">Advanced Portfolio &amp; Market Structure · Lesson 1 of 5</div>
   <h1 class="tl-title">Random Matrix Theory &amp; the Marchenko-Pastur Law</h1>
-  <p class="tl-dek">The PCA lesson showed how to split a correlation matrix into ranked eigenvalues. It never asked the harder question: with only a finite sample of history, how many of those eigenvalues are real, and how many are exactly what pure noise looks like when you don't have enough data?</p>
+  <p class="tl-dek">
+    The PCA lesson split a correlation matrix into ranked eigenvalues. This one asks the harder question: with limited history, how many of those eigenvalues are real, and how many are what pure noise looks like?
+  </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT<!-- DESK:START --> — extends the eigenvalue math used elsewhere in this project's diversification research<!-- DESK:END --></span>
-    <span>~25 min read</span>
+    <span>~16 min read</span>
     <span>Prereqs: Principal Component Analysis &amp; Factor Regimes, Linear Algebra &amp; Matrices</span>
   </div>
-
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
   <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
@@ -38,13 +39,23 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>A correlation matrix built from finite history always spreads its eigenvalues away from 1 — even for instruments that are truly independent — purely from sampling noise, the same way 20 fair coin flips rarely land exactly 10-10.</li>
-      <li>The Marchenko-Pastur law gives the exact "noise band" \([\lambda_{\min}, \lambda_{\max}] = [(1-\sqrt{q})^2, (1+\sqrt{q})^2]\) that pure-noise eigenvalues are expected to fall inside, where \(q = N/T\) (instruments over observations).</li>
-      <li>Worked example in this lesson: \(N=30\) FX pairs, \(T=250\) days gives \(q=0.12\), so \(\lambda_{\min}\approx0.43\) and \(\lambda_{\max}\approx1.81\) — the basket's \(\lambda_1=8.2\) clears that band easily (a real factor), while \(\lambda_2\)–\(\lambda_4\) all land inside it (indistinguishable from noise).</li>
+      <li>
+    A correlation matrix built from limited history always spreads its eigenvalues away from 1, even for truly independent instruments. It is the same reason 20 fair coin flips rarely land exactly 10-10.
+  </li>
+      <li>
+    The Marchenko-Pastur law gives the "noise band" where pure noise should fall: \([\lambda_{\min}, \lambda_{\max}] = [(1-\sqrt{q})^2, (1+\sqrt{q})^2]\), with \(q = N/T\) (instruments over observations).
+  </li>
+      <li>
+    Worked example: \(N=30\) FX pairs and \(T=250\) days give \(q=0.12\) and a band from about 0.43 to 1.81. The largest eigenvalue, \(\lambda_1=8.2\), is far outside it: a real factor. \(\lambda_2\)–\(\lambda_4\) are inside, so they cannot be told from noise.
+  </li>
       <!-- DESK:START -->
-      <li>This project's existing effective-number-of-bets calculation already consumes the full eigenvalue spectrum but does not run this noise-band check against it — a concrete, unbuilt guardrail, not something the repo currently does.</li>
+      <li>
+    This project's effective-number-of-bets calculation uses all the eigenvalues but does not run this check on them. It is an unbuilt guardrail.
+  </li>
       <!-- DESK:END -->
-      <li><strong>How it reached trading:</strong> two physics groups showed in 1999 (Laloux et al.; Plerou et al.) that most eigenvalues of stock correlation matrices sit inside the Marchenko–Pastur noise band, and cleaning them became a standard step before portfolio optimisation.</li>
+      <li>
+    <strong>In trading:</strong> two physics groups showed in 1999 (Laloux et al.; Plerou et al.) that most eigenvalues of stock correlation matrices sit inside the band. Cleaning them became a standard step before portfolio optimisation.
+  </li>
     </ul>
   </div>
 
@@ -107,30 +118,10 @@
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Why this matters</h2>
   <p>
-    The PCA lesson in this Theory Lab ends on a clean, useful result: sort a
-    correlation matrix's eigenvalues from largest to smallest, and the biggest
-    one usually corresponds to a genuine, interpretable common factor — for an
-    FX basket, "risk-on/risk-off," a broad dollar factor that most pairs load
-    onto together. It's a satisfying story, and for the very first eigenvalue
-    it's usually a true one. But the lesson quietly skipped a harder question
-    that shows up the moment you look past PC1: how do you know the
-    <em>second</em>-largest eigenvalue is a real factor too, rather than
-    nothing at all — just an artifact of the fact that you only had, say, 250
-    days of history to estimate a 30-instrument correlation matrix from?
+    The PCA lesson sorted a correlation matrix's eigenvalues from largest to smallest. Each one says how much of the shared movement a component explains. The biggest is usually a real common factor; for an FX basket, a broad dollar or "risk-on/risk-off" factor. But what about the <em>second</em>? With 250 days of history and 30 instruments, it might be nothing at all.
   </p>
   <p>
-    This is not a hypothetical worry. Even a correlation matrix built from
-    instruments that are, by construction, <em>completely independent</em> of
-    each other — no shared factor, no real structure whatsoever — will not
-    produce a flat, boring eigenvalue spectrum when you only have a finite
-    number of observations to estimate it from. It will produce a spread of
-    eigenvalues, some above 1, some below, purely from sampling noise. If you
-    don't know what that noise-only spread is supposed to look like, you have
-    no principled way to tell a real second factor from an unlucky roll of
-    the dice in your sample window. Random Matrix Theory (RMT) — specifically
-    the Marchenko-Pastur law — is the tool that tells you exactly what the
-    noise-only spread looks like, as a precise, derivable band of values, so
-    you can check any real eigenvalue against it before you believe it.
+    Instruments that are <em>completely independent</em> still give a spread of eigenvalues, some above 1 and some below, purely from sampling noise. Unless you know how wide that spread should be, you cannot tell a real second factor from luck. Random Matrix Theory (RMT) gives you the answer through the Marchenko-Pastur law: a band of values to check any eigenvalue against before you believe it.
   </p>
 
   <div class="tl-box intuition">
@@ -138,35 +129,23 @@
     <div class="tl-box-label">Plain-English intuition</div>
     <h3>Flipping coins tells you what "no pattern" looks like, too</h3>
     <p>
-      Flip a fair coin 20 times and you will almost never get exactly 10
-      heads and 10 tails. You might get 12-8, or 8-12, or occasionally 15-5.
-      None of those outcomes mean the coin is biased — they're exactly what
-      "no real pattern, finite sample" looks like, and statistics gives you a
-      precise band (a confidence interval) around 50/50 that tells you how
-      much wobble is normal before you'd start suspecting a rigged coin.
-      Random Matrix Theory does the same job for correlation-matrix
-      eigenvalues. If every instrument in your basket were truly independent
-      — no shared factor at all, the statistical equivalent of a fair coin —
-      a correlation matrix estimated from a finite number of days would still
-      show eigenvalues scattered above and below 1, purely from sampling
-      noise, the same way 20 fair coin flips scatter around but not exactly
-      on 10-10. The Marchenko-Pastur law is the "how much wobble is normal"
-      band for eigenvalues: a precise, math-derived range that pure noise is
-      expected to live inside, given how many instruments you have relative
-      to how many days of data you used. An eigenvalue inside that range
-      isn't obviously a real factor, any more than 12 heads out of 20 is
-      obviously a biased coin. An eigenvalue far outside it is a different
-      story — that's the equivalent of flipping 19 heads out of 20.
-    </p>
+    Flip a fair coin 20 times and you will almost never get exactly 10 heads. You might get 12-8, 8-12 or occasionally 15-5. None of those prove the coin is biased, and statistics tells you how much wobble is normal. The Marchenko-Pastur law does the same for eigenvalues. It gives the range that pure noise should stay inside, given how many instruments and how many days you have. An eigenvalue inside the range is like 12 heads out of 20: no evidence of a real factor. One far outside is like 19 heads out of 20.
+  </p>
   </div>
 
   <div class="tl-origin">
     <div class="tl-origin-label">How it reached trading</div>
     <h3>Most of a correlation matrix is noise</h3>
     <div class="tl-origin-who">Random matrix theory · Laloux, Cizeau, Bouchaud &amp; Potters and Plerou et al., 1999</div>
-    <p>A portfolio optimiser inverts a correlation matrix estimated from history. With hundreds of assets and a few years of data, that matrix has more parameters than the data can pin down, and the optimiser piles weight into spurious low-risk combinations. There was no clean test of which parts of an estimated matrix were real.</p>
-    <p>In 1999 two physics groups, Laloux, Cizeau, Bouchaud &amp; Potters in Paris and Plerou, Gopikrishnan, Rosenow, Amaral &amp; Stanley in Boston, compared large US stock correlation matrices with the Marchenko–Pastur noise band and found only a handful of eigenvalues, the market mode and some sector modes, clearly above it. Bouchaud and Potters worked at the hedge fund Capital Fund Management, and their group went on to show that optimising with a cleaned matrix brings realised risk much closer to predicted risk.</p>
-    <p>On a desk today, cleaning or shrinking the covariance matrix is a standard step before mean-variance or risk-parity optimisation, alongside Ledoit–Wolf shrinkage, and the noise band is a quick check on how many factors are real.</p>
+    <p>
+    A portfolio optimiser relies on a correlation matrix estimated from history. With hundreds of assets and a few years of data, there are more numbers to estimate than the data can pin down. The optimiser then piles weight into combinations that only look low-risk. Nobody had a clean test of which parts of the matrix were real.
+  </p>
+    <p>
+    In 1999 two physics groups, Laloux, Cizeau, Bouchaud &amp; Potters in Paris and Plerou, Gopikrishnan, Rosenow, Amaral &amp; Stanley in Boston, compared large US stock correlation matrices with the noise band. Only a handful of eigenvalues, the market mode and some sector modes, were clearly above it. Bouchaud and Potters worked at the hedge fund Capital Fund Management. Their group went on to show that optimising with a cleaned matrix brings realised risk much closer to predicted risk.
+  </p>
+    <p>
+    Desks now routinely clean or shrink the covariance matrix before mean-variance or risk-parity optimisation, alongside Ledoit–Wolf shrinkage. The noise band is a quick check on how many factors are real.
+  </p>
     <div class="tl-role">
       <div class="tl-role-stages"><span class="tl-role-stage">Data</span><span class="tl-role-stage on">Model</span><span class="tl-role-stage">Signal</span><span class="tl-role-stage">Test</span><span class="tl-role-stage on">Size &amp; risk</span><span class="tl-role-stage">Execute</span></div>
       <dl>
@@ -201,147 +180,44 @@
     </div>
   </div>
   <p>
-    Everything below builds directly on the PCA lesson's setup: \(N\)
-    instruments, \(T\) days of returns, arranged into a correlation matrix
-    \(\Sigma\) whose eigenvalues \(\lambda_1 \geq \lambda_2 \geq \dots \geq
-    \lambda_N\) sum to \(N\) (the trace of a correlation matrix — every
-    diagonal entry is 1). Nothing about that machinery changes here. What
-    changes is what you're allowed to conclude from a given eigenvalue's
-    size.
+    The setup is the PCA lesson's: \(N\) instruments, \(T\) days of returns and a correlation matrix \(\Sigma\). Its eigenvalues \(\lambda_1 \geq \lambda_2 \geq \dots \geq \lambda_N\) add up to \(N\), so their average is 1. What changes is what you may conclude from the size of one.
   </p>
 
   <h3>Step 1 — why a genuinely flat spectrum is only a limit, never a real observation</h3>
   <p>
-    If your \(N\) instruments were <em>truly, perfectly</em> independent, and
-    you had infinite history (\(T \to \infty\)) to estimate their correlation
-    matrix from, that matrix would converge exactly to the identity matrix —
-    every off-diagonal correlation exactly 0, every eigenvalue exactly 1. A
-    perfectly flat spectrum at 1 is what "no shared structure, in the limit
-    of infinite data" looks like. But you never have infinite data. \(T\) is
-    always some finite number — 250 trading days in a year, maybe a few
-    thousand across a decade of history if the instrument's even existed that
-    long — and \(N\), the instrument count in a basket you actually care
-    about, is not always small next to that. That gap between the idealized
-    infinite-data case and the finite sample you actually have is exactly
-    where the trouble starts.
+    If your \(N\) instruments were <em>perfectly</em> independent and you had infinite history, every correlation would be exactly 0 and every eigenvalue exactly 1. You never have infinite history. \(T\) might be 250 trading days, or a few thousand over a decade, and \(N\) is not always small next to that. The trouble starts in that gap.
   </p>
 
   <h3>Step 2 — a thought experiment: correlate pure noise with itself</h3>
   <p>
-    Take this literally rather than abstractly. Generate \(N = 30\)
-    completely independent random return series — no shared driver of any
-    kind built in, by construction — and draw \(T = 250\) observations of
-    each, exactly the shape of one year of daily returns across a 30-pair FX
-    basket. Because these are independent by construction, the true
-    (population) correlation between any two of them is exactly 0. But
-    compute the <em>sample</em> correlation between any two of these series
-    over those 250 draws, and it will not come out at exactly 0.00 — by pure
-    chance, some pairs will show a sample correlation of 0.06, others -0.11,
-    others 0.03, purely because 250 finite draws of two truly unrelated
-    series will happen to drift together on some days and apart on others,
-    the same way 20 fair coin flips don't land exactly 10-10. Build the full
-    \(30 \times 30\) sample correlation matrix out of these purely
-    coincidental sample correlations, and its eigenvalues will <em>not</em>
-    all equal 1. They will spread out — some noticeably above 1, some below —
-    even though there is, by construction, zero genuine correlation structure
-    anywhere in the data that generated them. This spread is not evidence of
-    anything real; it is the specific, characteristic footprint that
-    finite-sample noise leaves on a correlation matrix's eigenvalues, and it
-    is exactly as knowable, in advance, as the spread of outcomes from
-    flipping a coin 20 times.
+    Generate \(N = 30\) independent random return series, with \(T = 250\) days of each. The true correlation between any two is exactly 0. The <em>sample</em> correlation will not be. By chance one pair shows 0.06, another -0.11, another 0.03, because unrelated series drift together on some days and apart on others. Build the full \(30 \times 30\) matrix from these accidents and its eigenvalues will <em>not</em> all equal 1. Some will be well above, some below, with no real structure anywhere. That spread is the footprint of noise, and you can work out its size in advance.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Take 30 people who have never met and ask each pair "did you happen to wear the same color shirt more often than not this month?" With only a month of data, some pairs will look coincidentally matched just by luck — not because they coordinated, but because a small sample of days always throws up some accidental patterns. Build a "who matches whom" grid out of those coincidences and it won't look perfectly random either — it'll show fake clusters, purely from having too few days to average the coincidences away.</p>
+    <p>
+    Take 30 people who have never met and ask how often each pair wore the same colour shirt this month. Some pairs will match a lot, just by luck. Draw a grid of who matches whom and you will see groups that are not there, only because a month is too short for the coincidences to average out.
+  </p>
   </div>
 
   <h3>Step 3 — the Marchenko-Pastur law</h3>
   <p>
-    Marchenko and Pastur (1967) proved something remarkable about exactly
-    this thought experiment: it doesn't just produce "some spread" — the
-    spread converges to a specific, fully derivable probability distribution.
-    Formally, take an \(N \times N\) sample correlation matrix built from
-    \(N\) mutually independent series, each with \(T\) i.i.d. observations
-    (mean zero, unit variance). In the limit \(N, T \to \infty\) with the
-    ratio held fixed at:
+    Marchenko and Pastur (1967) worked out exactly how wide the spread is. Take \(N\) independent series with \(T\) independent observations each, and let both grow very large while the ratio \(q = N/T\) stays fixed.
   </p>
-  <div class="tl-math">
-    \[ q = \frac{N}{T} \]
-  </div>
-  <div class="tl-eq-break">
-    <div class="tl-eq-chip c1"><code>N</code><span>number of instruments in the basket</span></div>
-    <div class="tl-eq-chip c2"><code>T</code><span>number of independent observations used</span></div>
-    <div class="tl-eq-chip c4"><code>q</code><span>instruments relative to history — the shape parameter</span></div>
-  </div>
+
   <p>
-    the empirical distribution of that matrix's eigenvalues converges to the
-    <strong>Marchenko-Pastur distribution</strong> — and critically, that
-    distribution has <em>bounded support</em>: in the idealized limit, no
-    eigenvalue of a pure-noise correlation matrix falls outside a specific,
-    computable band:
+    The matrix's eigenvalues then settle into the <strong>Marchenko-Pastur distribution</strong>. In that ideal limit no eigenvalue of pure noise falls outside a fixed band:
   </p>
   <div class="tl-math">
     \[ \lambda_{\min} = (1 - \sqrt{q})^2 \qquad\qquad \lambda_{\max} = (1 + \sqrt{q})^2 \]
   </div>
 
-  <div class="tl-formula-parts">
-    <div class="tl-fp blue">
-      <div class="tl-fp-term">q</div>
-      <div class="tl-fp-name">Shape parameter</div>
-      <div class="tl-fp-desc">N/T — instruments relative to history</div>
-    </div>
-    <div class="tl-fp green">
-      <div class="tl-fp-term">λ_min</div>
-      <div class="tl-fp-name">Lower noise edge</div>
-      <div class="tl-fp-desc">(1 − √q)² — the band's floor</div>
-    </div>
-    <div class="tl-fp purple">
-      <div class="tl-fp-term">λ_max</div>
-      <div class="tl-fp-name">Upper noise edge</div>
-      <div class="tl-fp-desc">(1 + √q)² — the band's ceiling</div>
-    </div>
-  </div>
-
   <p>
-    Read \(q = N/T\) exactly as "how many instruments you're trying to
-    estimate simultaneous pairwise relationships for, relative to how many
-    independent days of data you have to estimate them from." That single
-    ratio is the entire input the noise band depends on — not \(N\) alone,
-    not \(T\) alone, but their relationship. Within the band, the density is
-    not uniform; it is highest somewhere in the middle of \([\lambda_{\min},
-    \lambda_{\max}]\) and tapers toward zero at both edges, which is exactly
-    why a histogram of a real basket's noise-only eigenvalues tends to look
-    like a hump sitting inside the band, not a flat plateau — and, in the
-    idealized limit, the density is exactly zero everywhere outside the band.
+    The band depends only on \(q\): how many instruments you are comparing for each day of data. Not \(N\) alone, and not \(T\) alone. Inside the band, noise eigenvalues form a hump that tapers to zero at both edges.
   </p>
   <p>
-    A smaller \(q\) — meaning relatively <em>more</em> history for a given
-    number of instruments, either because \(N\) is small or \(T\) is large —
-    pushes \(\sqrt{q}\) toward 0, which pushes both \(\lambda_{\min}\) and
-    \(\lambda_{\max}\) toward 1: the noise band narrows and tightens around
-    1, because more data per instrument means sample correlations converge
-    more tightly to their true (zero) values, so a pure-noise matrix's
-    eigenvalues cluster closer to the flat, no-structure spectrum described
-    in Step 1. A larger \(q\) — more instruments relative to history — pushes
-    the band wider: \(\lambda_{\min}\) falls toward 0 and \(\lambda_{\max}\)
-    rises well above 1, meaning noise alone can produce a much bigger spread
-    of eigenvalues, so a much larger eigenvalue is needed before it's
-    distinguishable from what chance alone could produce. In the extreme
-    case \(q \to 1\) (nearly as many instruments as observations),
-    \(\lambda_{\min} \to 0\); if \(q > 1\) (literally more instruments than
-    days of data, \(N > T\)), the sample correlation matrix becomes
-    mathematically singular — rank at most \(T\) — and a fraction \((1 -
-    1/q)\) of its eigenvalues sit at exactly zero, a separate, harder failure
-    mode worth flagging on its own (a wide basket estimated over a short
-    window doesn't just have a wide noise band, it has structurally
-    unrecoverable directions).
+    <strong>Small \(q\)</strong> (lots of history for each instrument) gives a narrow band close to 1, because each sample correlation lands nearer its true value of zero. <strong>Large \(q\)</strong> gives a wide band, so an eigenvalue must be much bigger to stand out. As \(q\) reaches 1, \(\lambda_{\min}\) falls to 0. If \(q &gt; 1\), with more instruments than days, a fraction \((1 - 1/q)\) of the eigenvalues are exactly zero. That is a worse problem: some directions simply cannot be recovered from the data.
   </p>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>The Marchenko-Pastur law is the precise "how much wobble is normal" answer to the coin-flip question — not just "there will be some spread," but the exact lowest and highest values pure luck could plausibly produce, given how many things you're comparing versus how many days you watched them for. Anything inside that range is a shrug ("could easily be nothing"); anything clearly outside it is a real signal ("that's too big to be luck").</p>
-  </div>
 
   <div class="tl-solid blue">
     <strong>The insight:</strong> it's not \(N\) alone, and not \(T\) alone —
@@ -353,34 +229,16 @@
 
   <h3>Step 4 — the practical decision rule</h3>
   <p>
-    Put a real basket's real sample correlation matrix's eigenvalues next to
-    this band, and the rule is direct. Compute \(q = N/T\) for your actual
-    basket and window, compute \(\lambda_{\min}\) and \(\lambda_{\max}\) from
-    the formula above, then look at each observed eigenvalue \(\lambda_i\):
+    Work out \(q = N/T\) for your own basket and window, then \(\lambda_{\min}\) and \(\lambda_{\max}\). Compare each eigenvalue \(\lambda_i\) with the band:
   </p>
   <ul>
-    <li><strong>\(\lambda_i\) inside \([\lambda_{\min}, \lambda_{\max}]\):</strong>
-    statistically indistinguishable from what a matrix of pure, uncorrelated
-    noise would produce at this same \(N\) and \(T\). This does not prove
-    there is no real structure behind that component — it means your current
-    sample size doesn't give you enough evidence to tell the two apart, which
-    for practical purposes should be treated with real suspicion before being
-    called a genuine factor.</li>
-    <li><strong>\(\lambda_i\) clearly above \(\lambda_{\max}\):</strong>
-    evidence that this component explains more shared variance than pure
-    chance could produce at this \(N\), \(T\) — a strong candidate for a
-    genuine common factor. This is exactly why the PCA lesson's dollar/
-    risk-on PC1, which routinely explains 50-70%+ of an FX basket's variance,
-    survives this test so comfortably: an eigenvalue that large sits nowhere
-    near the noise band at any realistic \(N/T\), while PC2 and PC3 — the
-    components the PCA lesson was already more cautious about — are exactly
-    the ones most likely to land inside it.</li>
+    <li>
+    <strong>\(\lambda_i\) inside \([\lambda_{\min}, \lambda_{\max}]\):</strong> you cannot tell it from noise at this \(N\) and \(T\). That does not prove there is nothing there. It means this sample is too small to say, so do not call it a real factor yet.
+  </li>
+    <li>
+    <strong>\(\lambda_i\) clearly above \(\lambda_{\max}\):</strong> it explains more shared movement than chance could at this \(N\) and \(T\), so it is a strong candidate for a real common factor. The PCA lesson's PC1, the dollar/risk-on factor that routinely explains 50-70%+ of an FX basket's variance, passes easily. PC2 and PC3 are the ones most likely to land inside the band.
+  </li>
   </ul>
-
-  <div class="tl-eli5">
-    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Once you know the "how much wobble is normal" range, checking a real eigenvalue against it is just a sorting question: does this number sit comfortably inside the range luck alone could produce, or does it stick out way past it? An eigenvalue deep inside the range hasn't been proven fake — it's just that this amount of data can't tell it apart from fake. An eigenvalue way outside the range has cleared that bar and earned the label "probably real."</p>
-  </div>
 
   <div class="tl-symbols"><table>
     <tr><td>\(N\)</td><td>Number of instruments in the basket — the number of rows/columns of the correlation matrix, and the number of eigenvalues it has.</td></tr>
@@ -401,16 +259,14 @@
       <div class="tl-predict-reveal"><p><strong>About 1.81.</strong> \(q = 30/250 = 0.12\), \(\sqrt{0.12} \approx 0.3464\), and \((1 + 0.3464)^2 \approx 1.8128\). Most people guess much closer to 1: noise reaches nearly twice the "no structure" level. Now ask what four years of data would do: \(T = 1000\) gives \(q = 0.03\) and a ceiling of about 1.38.</p></div>
     </div>
     <p>
-      A researcher builds a correlation matrix across \(N = 30\) FX pairs
-      using \(T = 250\) days of daily returns — one calendar year, a
-      perfectly ordinary lookback window. First, the shape ratio:
-    </p>
+    A researcher takes \(N = 30\) FX pairs and \(T = 250\) days of daily returns, about one year. First, the ratio:
+  </p>
     <div class="tl-math">
       \[ q = \frac{N}{T} = \frac{30}{250} = 0.12 \]
     </div>
     <p>
-      Then the noise band, worked through exactly:
-    </p>
+    Then the noise band:
+  </p>
     <div class="tl-math">
       \[
       \sqrt{q} = \sqrt{0.12} \approx 0.3464
@@ -422,33 +278,11 @@
       \]
     </div>
     <p>
-      So at this \(N/T\), any eigenvalue between roughly <strong>0.43 and
-      1.81</strong> is inside the noise band — indistinguishable from what
-      30 completely independent random series over 250 days would produce
-      by chance alone. The researcher then looks at the real eigenvalues
-      from the actual 30-pair basket: the largest, \(\lambda_1 = 8.2\), sits
-      enormously far above 1.81 — an overwhelming, easy call: this is a real,
-      genuine common factor (in practice, almost certainly the same
-      dollar/risk-on factor the PCA lesson describes as PC1). But the next
-      several eigenvalues — \(\lambda_2, \lambda_3, \lambda_4, \dots\) — all
-      come back somewhere between 0.5 and 1.7, squarely <em>inside</em> the
-      0.43-1.81 noise band.
-    </p>
+    Any eigenvalue between roughly <strong>0.43 and 1.81</strong> is what 30 independent random series could produce by chance. The basket's largest, \(\lambda_1 = 8.2\), is far above that: a real common factor, almost certainly the PCA lesson's dollar/risk-on factor. The next ones, \(\lambda_2, \lambda_3, \lambda_4\), all come back between 0.5 and 1.7, <em>inside</em> the band.
+  </p>
     <p>
-      That places the researcher in front of a genuinely consequential
-      modeling decision: treating that second or third principal component
-      as a meaningful additional "factor" in a diversification or risk model
-      — something to trade against, hedge separately, or report as "the
-      euro-specific factor" or "the commodity-bloc factor" — would be
-      fitting statistical noise, not signal. At \(N=30\) instruments and
-      \(T=250\) days, this basket simply does not carry enough information
-      to distinguish PC2 or PC3 from what pure randomness would have
-      produced anyway. Only the first component clears the bar. That doesn't
-      mean PC2 is definitely meaningless in reality — it means this sample,
-      at this size, cannot tell the difference, and building on top of it as
-      if it could would be overfitting to noise while believing it's
-      structure.
-    </p>
+    So trading, hedging or reporting the second or third component as "the euro-specific factor" would be fitting noise. Only the first clears the bar. The others may still be real, but this sample cannot show it.
+  </p>
   </div>
 
   <div class="tl-fade">
@@ -502,20 +336,11 @@
       <text x="15" y="170" text-anchor="middle" style="fill:var(--text3);font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.05em" transform="rotate(-90 15 170)">COUNT</text>
     </svg>
     <div class="tl-legend">
-      <span><i style="background:var(--s3)"></i>Marchenko-Pastur noise band [λ_min, λ_max]</span>
-      <span><i style="background:var(--blue)"></i>eigenvalues indistinguishable from noise</span>
-      <span><i style="background:var(--red)"></i>eigenvalue clearly above λ_max — genuine factor</span>
-    </div>
+    <span><i style="background:var(--s3)"></i>Marchenko-Pastur noise band [λ_min, λ_max]</span> <span><i style="background:var(--blue)"></i>eigenvalues that cannot be told from noise</span> <span><i style="background:var(--red)"></i>eigenvalue clearly above λ_max: genuine factor</span>
+  </div>
     <div class="tl-chart-caption">
-      Illustrative eigenvalue spectrum for a 30-instrument basket (the scenario
-      above): the great majority of eigenvalues — the smaller, everyday
-      "noise" components — pile up inside or near the shaded noise band, the
-      same hump shape the Marchenko-Pastur density predicts for pure sampling
-      noise at this \(N/T\). One eigenvalue sits far outside the band, near 8,
-      clearly separated in both position and, in practice, statistical
-      significance — this is the one component this sample can actually
-      support calling a genuine common factor.
-    </div>
+    Illustrative spectrum for the 30-pair basket above. Most eigenvalues pile up inside or near the shaded noise band, in the hump shape the law predicts. One sits far outside, near 8. It is the only one this sample supports calling a genuine common factor.
+  </div>
   </div>
 
   <!-- WB:random_matrix_theory:START -->
@@ -527,50 +352,17 @@
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>How practitioners actually use this</h2>
   <p>
-    The best-known application of this exact idea to real markets is Laloux,
-    Cizeau, Bouchaud &amp; Potters' 1999 study of the correlation matrix of
-    several hundred U.S. stocks: they found that the overwhelming majority of
-    the eigenvalues of a real stock-market correlation matrix fell inside the
-    Marchenko-Pastur band computed from the actual \(N\) and \(T\) of their
-    dataset — meaning most of what a naive PCA would report as "factor
-    structure" in that basket was statistically indistinguishable from noise
-    — while a small handful of the largest eigenvalues (led by one dominant
-    "market factor," directly analogous to the FX dollar factor) sat far
-    outside it and were judged to be genuinely non-random. That paper is
-    generally credited with launching "RMT filtering" or "RMT denoising" as
-    a standard risk-management technique, particularly for large-N problems
-    like equity covariance estimation for portfolio optimization, where
-    naively trusting every eigenvalue (and every eigenvector) of a
-    sample covariance matrix is well known to produce badly overfit,
-    unstable optimal portfolios — Markowitz optimization is notoriously
-    sensitive to estimation error in exactly this way, and RMT gives a
-    principled first cut at separating the estimation error from the real
-    signal before optimizing on top of it.
+    The best-known use is Laloux, Cizeau, Bouchaud &amp; Potters' 1999 study of several hundred US stocks. Most of what a plain PCA would have called "factor structure" fell inside the noise band. A small handful of eigenvalues, led by one dominant "market factor", sat far outside it. The paper is generally credited with launching "RMT filtering" in risk management. It matters most in portfolio optimisation, where trusting every eigenvalue of a sample matrix is known to give unstable, overfitted portfolios.
   </p>
   <p>
-    In practice the technique is used in two related ways. The first,
-    covered fully by this lesson, is a <strong>binary screen</strong>: decide
-    how many of a basket's eigenvalues are worth treating as real factors at
-    all, before doing anything more sophisticated with them (running a
-    factor model, sizing a diversification metric, deciding how many
-    independent bets a book really has). The second, more advanced use —
-    <strong>eigenvalue cleaning</strong> or <strong>shrinkage</strong> — goes
-    a step further: rather than a hard binary cut, it replaces every
-    eigenvalue inside the noise band with a single common value (often their
-    average), leaving the eigenvalues above \(\lambda_{\max}\) untouched, and
-    reconstructs a "cleaned" correlation matrix from that adjusted spectrum.
-    That cleaned matrix still has \(N\) eigenvalues and is still a valid
-    correlation matrix, but it no longer pretends the noise-band eigenvalues
-    carry information they can't actually support — a materially more honest
-    input to a covariance-based optimizer than the raw sample matrix. This
-    lesson focuses on the simpler binary version of the idea; eigenvalue
-    cleaning is a real, well-established extension worth knowing exists, not
-    something built or claimed here.
+    There are two ways to use the band. The one in this lesson is a <strong>yes/no screen</strong>: decide how many eigenvalues to treat as real before you do anything else with them. The more advanced one is <strong>eigenvalue cleaning</strong>, a form of <strong>shrinkage</strong>. It replaces every eigenvalue inside the band with one common value, often their average, leaves those above \(\lambda_{\max}\) alone, and rebuilds the matrix. An optimiser gets a more honest input that way. Cleaning is well established but is not built here.
   </p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
-    <p>Think of eigenvalue cleaning like averaging out the static on an old radio recording while leaving the actual music untouched: everything that's indistinguishable from background hiss gets smoothed into one flat, honest "this part is just noise" value, while anything that's clearly a real note (an eigenvalue far outside the band) is kept exactly as recorded. The result is a "cleaner" correlation matrix that no longer pretends the static contains a hidden melody.</p>
+    <p>
+    Cleaning is like smoothing the hiss on an old radio recording and leaving the music alone. Everything that could be hiss becomes one flat level. Anything that is clearly a note is kept as recorded.
+  </p>
   </div>
 
   <div class="tl-box pitfall">
@@ -582,90 +374,40 @@
       <div class="tl-icard">
         <div class="tl-icon-badge red">🚫</div>
         <h4>"Inside the band" ≠ proof of nothing</h4>
-        <p>It's a statistical-power limit, not a certainty — a real, modest factor can still hide there at small T.</p>
+        <p>
+    It means your sample <em>cannot tell</em> that component from noise. A real, modest factor can hide there when \(T\) is small or \(N\) is large. The remedy is more history, which narrows the band.
+  </p>
       </div>
       <div class="tl-icard">
         <div class="tl-icon-badge amber">♾️</div>
         <h4>It's an asymptotic result</h4>
-        <p>Finite N,T means edge effects (Tracy-Widom fluctuations) — treat values right at λ_max as ambiguous.</p>
+        <p>
+    The law is exact only for very large \(N\) and \(T\), and 30 by 250 is not. In real samples the largest noise eigenvalue wobbles around \(\lambda_{\max}\) (Tracy-Widom fluctuations). Treat a value just above the edge as ambiguous. One several times higher, like 8.2 against 1.81, is not.
+  </p>
       </div>
       <div class="tl-icard">
         <div class="tl-icon-badge purple">📉</div>
         <h4>Real returns aren't i.i.d.</h4>
-        <p>Time-varying volatility and fat tails aren't in the textbook derivation, but the band still holds up as a practical benchmark.</p>
+        <p>
+    The law assumes independent returns with constant variance. Real returns have changing volatility, fat tails and autocorrelation. Studies generally find the band still works as a practical benchmark, but read it as a strong first cut, not an exact p-value.
+  </p>
       </div>
       <div class="tl-icard">
         <div class="tl-icon-badge blue">🔢</div>
         <h4>Use the true independent T</h4>
-        <p>Overlapping windows inflate the effective T you'd plug in, making the band look narrower than the data supports.</p>
+        <p>
+    \(T\) must count independent observations. Overlapping windows, such as rolling weekly returns taken daily, add rows but not information. They make \(q\) too small and the band too narrow, so factors look more significant than they are.
+  </p>
       </div>
       <div class="tl-icard">
         <div class="tl-icon-badge green">🧹</div>
         <h4>Binary screen ≠ denoised matrix</h4>
-        <p>Flagging in/out of band is not the same as building a cleaned, shrinkage-adjusted correlation matrix.</p>
+        <p>
+    "2 of 30 eigenvalues are real" is a useful statement. It is not a cleaned matrix ready for an optimiser, which is a separate technique with its own checks.
+  </p>
       </div>
     </div>
 
-    <p>
-      <strong>Treating "inside the band" as proof of no structure.</strong>
-      The Marchenko-Pastur test is a statistical power statement, not a
-      certainty. An eigenvalue inside \([\lambda_{\min}, \lambda_{\max}]\)
-      means your sample <em>cannot currently distinguish</em> that component
-      from noise — it does not prove the underlying economic relationship is
-      zero. A real but modest factor can easily hide inside the noise band
-      at a small \(T\) or a large \(N\); more history (a bigger \(T\), which
-      shrinks \(q\) and narrows the band) is the direct remedy, not a
-      reinterpretation of the same sample.
-    </p>
-    <p>
-      <strong>Forgetting the theorem is an asymptotic (\(N, T \to \infty\))
-      result being applied to a finite basket.</strong> \(N=30\), \(T=250\)
-      is nowhere near infinity. The Marchenko-Pastur band is the right and
-      widely-used practical benchmark at finite sample sizes too — that's
-      exactly what the Laloux et al. finance application relies on — but
-      edge effects exist: real finite-\(N,T\) spectra show some spread
-      right around \(\lambda_{\max}\) itself (formally, fluctuations of the
-      largest "noise" eigenvalue follow a separate Tracy-Widom distribution,
-      not a hard wall), so an eigenvalue sitting just barely above
-      \(\lambda_{\max}\) is a much weaker signal than one sitting several
-      multiples above it, the way \(\lambda_1 = 8.2\) does against
-      \(\lambda_{\max} \approx 1.81\) in the worked scenario. Treat values
-      right at the edge as ambiguous, not as a clean pass/fail.
-    </p>
-    <p>
-      <strong>Applying the raw i.i.d. assumption to real returns without
-      caveat.</strong> The theorem assumes the underlying series are
-      independent and identically distributed with fixed variance. Real
-      asset returns have time-varying volatility (the exact subject of the
-      GARCH/HV lessons), fat tails, and autocorrelation — none of
-      which the textbook Marchenko-Pastur derivation assumes. In practice
-      this mostly affects how tightly real noise hugs the theoretical band
-      (studies generally find it's still a good practical benchmark, per
-      Laloux et al. and the large RMT-in-finance literature that followed),
-      but it means the band should be read as "the right order of magnitude
-      and a strong first cut," not a court-admissible p-value.
-    </p>
-    <p>
-      <strong>Using the wrong \(N\) or \(T\) in the formula.</strong> \(q =
-      N/T\) only means what this lesson says if \(T\) is genuinely the
-      number of independent observations used to build the correlation
-      matrix. Overlapping windows (e.g. rolling weekly returns computed from
-      daily data with a 1-day step) inflate the effective \(T\) you'd plug
-      in relative to the true amount of independent information, understating
-      \(q\) and making the noise band look narrower — and any real factor
-      look more significant — than the data actually supports. Sample
-      degrees of freedom, not raw row count, is the correct \(T\).
-    </p>
-    <p>
-      <strong>Stopping at the binary rule and calling it "denoised."</strong>
-      This lesson deliberately covers only the in-band/out-of-band screen,
-      the simplest and most teachable slice of RMT-in-finance. Reporting
-      "2 of 30 eigenvalues are real" is a genuine, useful statement; it is
-      not the same as having built a cleaned, shrinkage-adjusted correlation
-      matrix ready to feed a portfolio optimizer — that is a separate,
-      more involved technique (mentioned above, not built here) with its own
-      literature and its own validation requirements.
-    </p>
   </div>
 
   <div class="tl-drill">
@@ -684,15 +426,29 @@
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Finite samples always spread eigenvalues away from 1.</strong> Even truly independent instruments produce a spread of eigenvalues, purely from sampling noise — the correlation-matrix equivalent of 20 coin flips rarely landing exactly 10-10.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The Marchenko-Pastur law gives the exact noise band.</strong> \([\lambda_{\min},\lambda_{\max}]=[(1-\sqrt q)^2,(1+\sqrt q)^2]\), where \(q=N/T\) — instruments relative to history.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Only the ratio q=N/T matters</strong>, not N or T individually — more history per instrument narrows the band; more instruments relative to history widens it.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The worked scenario: N=30, T=250 gives q=0.12.</strong> λ₁=8.2 clears the ~0.43–1.81 band easily (a real factor); λ₂–λ₄ all land inside it (indistinguishable from noise).</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>"Inside the band" doesn't prove there's no structure.</strong> It means this sample can't currently distinguish that eigenvalue from noise — a real but modest factor can still hide there.</span></div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Limited data always spreads eigenvalues away from 1.</strong> It happens even to independent instruments, just as 20 coin flips rarely land exactly 10-10.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>The Marchenko-Pastur law gives the noise band:</strong> \([\lambda_{\min},\lambda_{\max}]=[(1-\sqrt q)^2,(1+\sqrt q)^2]\), where \(q=N/T\).</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>Only the ratio q=N/T matters.</strong> More history per instrument narrows the band; more instruments for the same history widen it.</span>
+  </div>
+    <div class="tl-takeaway green">
+    <span class="tl-takeaway-icon">✓</span><span><strong>With N=30 and T=250, q=0.12.</strong> λ₁=8.2 easily clears the ~0.43–1.81 band. λ₂–λ₄ land inside it.</span>
+  </div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>"Inside the band" doesn't prove there's no structure.</strong> This sample just can't tell. A real but modest factor can still hide there.</span>
+  </div>
     <!-- DESK:START -->
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>This noise-band check is not currently run in this repo.</strong> This project's existing effective-number-of-bets calculation already has the eigenvalues it would need — this is a concrete, unbuilt guardrail, not a claim about existing behavior.</span></div>
+    <div class="tl-takeaway amber">
+    <span class="tl-takeaway-icon">⚠</span><span><strong>This check is not currently run in this repo.</strong> The effective-number-of-bets calculation already has the eigenvalues it would need.</span>
+  </div>
     <!-- DESK:END -->
-    <div class="tl-takeaway blue"><span class="tl-takeaway-icon">ℹ</span><span><strong>Its job is to stop an optimiser trading on noise.</strong> Since 1999 (Laloux et al.; Plerou et al.) the Marchenko–Pastur band has been used to separate real factors from sampling noise, so a cleaned matrix, not the raw one, goes into the optimiser.</span></div>
+    <div class="tl-takeaway blue">
+    <span class="tl-takeaway-icon">ℹ</span><span><strong>Its job is to stop an optimiser trading on noise.</strong> Since 1999 (Laloux et al.; Plerou et al.) the band has separated real factors from noise, so a cleaned matrix goes into the optimiser.</span>
+  </div>
   </div>
 
   <div class="tl-section-mark"><span>Section 05</span></div>
@@ -700,115 +456,57 @@
   <details class="tl-quiz">
     <summary>Q1. Why does a correlation matrix built from truly independent random series still produce a spread of nonzero, non-identical eigenvalues, instead of a flat spectrum at exactly 1?</summary>
     <div class="tl-answer">
-      Because a flat spectrum at exactly 1 is only what "no shared structure"
-      looks like with infinite data. With any finite number of observations
-      \(T\), the <em>sample</em> correlation between two truly independent
-      series will not land exactly on the true (zero) correlation — it will
-      drift above or below zero purely by chance, the same way a finite
-      number of fair coin flips rarely lands exactly 50/50. Building a
-      correlation matrix out of these coincidentally-nonzero sample
-      correlations and computing its eigenvalues necessarily produces a
-      spread away from 1, even though the underlying population has zero
-      real correlation anywhere. That spread is finite-sample noise, not
-      evidence of any real relationship.
-    </div>
+    A flat spectrum at exactly 1 needs infinite data. With a finite number of observations \(T\), the <em>sample</em> correlation between two independent series lands a little above or below zero by chance. A matrix built from those accidental correlations has eigenvalues spread around 1. That spread is sampling noise, not a real relationship.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. What does a smaller q = N/T do to the width of the Marchenko-Pastur noise band, and why does more history relative to instruments narrow it?</summary>
     <div class="tl-answer">
-      A smaller \(q\) narrows the band: \(\lambda_{\min} = (1-\sqrt{q})^2\)
-      and \(\lambda_{\max} = (1+\sqrt{q})^2\) both move toward 1 as \(\sqrt{q}
-      \to 0\). This happens because \(q = N/T\) shrinks either by lowering
-      \(N\) (fewer instruments to estimate simultaneous relationships for)
-      or raising \(T\) (more independent observations to estimate each
-      pairwise correlation from). More data per relationship means each
-      sample correlation converges more tightly to its true value (here,
-      zero, for genuinely independent series), so the finite-sample noise
-      described in Q1 is smaller in magnitude, and the resulting eigenvalue
-      spread tightens correspondingly. Less history relative to instruments
-      does the opposite: each sample correlation is noisier, so a pure-noise
-      matrix's eigenvalues spread further from 1 in both directions.
-    </div>
+    A smaller \(q\) narrows the band: both \(\lambda_{\min}\) and \(\lambda_{\max}\) move towards 1 as \(\sqrt{q} \to 0\). You get a smaller \(q\) from fewer instruments or more days. With more data for each relationship, every sample correlation lands closer to its true value, which is zero for independent series, so noise spreads the eigenvalues less.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. In the worked scenario (N=30, T=250), the second-largest eigenvalue falls inside the noise band. Does that prove there is no real second factor in the data?</summary>
     <div class="tl-answer">
-      No. It means this sample, at this \(N\) and \(T\), cannot statistically
-      distinguish that eigenvalue's size from what a matrix built from pure,
-      uncorrelated noise would produce at the same \(N/T\) ratio. There
-      might be a real, but modest, second factor whose true effect is simply
-      too small to clear the noise band at only 250 observations — a bigger
-      \(T\) (more history) would narrow the band and could reveal it. What
-      the result <em>does</em> support is a specific, narrower claim: treating
-      that eigenvalue as a confirmed factor right now, on this sample, is
-      not statistically justified — a materially different statement from
-      "there is definitely nothing there."
-    </div>
+    No. It means this sample cannot tell that eigenvalue from pure noise at the same \(N/T\). A real but modest second factor may be too small to show in 250 observations, and a bigger \(T\) would narrow the band and could reveal it. What you can say is that treating it as a confirmed factor <em>now</em> is not justified.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. Why is an eigenvalue sitting just barely above λ_max a weaker signal than one sitting several multiples above it, even though both are technically "outside the band"?</summary>
     <div class="tl-answer">
-      The Marchenko-Pastur bound is an asymptotic (infinite N, T) result;
-      at finite sample sizes, the largest eigenvalue produced by pure noise
-      alone doesn't stop precisely at \(\lambda_{\max}\) — it has its own
-      fluctuation distribution around that edge (Tracy-Widom fluctuations,
-      a standard refinement in the random-matrix literature). So a real
-      eigenvalue only modestly above \(\lambda_{\max}\) could still plausibly
-      be an unusually large draw from the noise distribution's own edge
-      wobble, not a genuine factor. An eigenvalue several multiples above
-      \(\lambda_{\max}\) — like 8.2 against a \(\lambda_{\max}\) of 1.81 in
-      the worked scenario — is far outside any plausible noise fluctuation
-      at that edge, which is why it reads as an unambiguous genuine factor
-      while a value of, say, 2.0 against the same 1.81 bound would not.
-    </div>
+    The bound is exact only for infinitely large N and T. In real samples the largest noise eigenvalue wobbles around \(\lambda_{\max}\) (Tracy-Widom fluctuations). So 2.0 against a bound of 1.81 could still be noise. 8.2 against 1.81 is far beyond any plausible wobble.
+  </div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. Why is q = N/T, rather than N or T individually, the parameter that determines the noise band's width?</summary>
     <div class="tl-answer">
-      Because what determines how noisy a sample correlation matrix's
-      eigenvalues are is not the absolute size of the basket or the absolute
-      length of history, but how much information you have <em>per
-      relationship you're estimating</em>. A basket of 100 instruments over
-      100,000 days of history and a basket of 3 instruments over 3,000 days
-      can have the same \(q\) and therefore the same noise band width, even
-      though their \(N\) and \(T\) individually look nothing alike — what
-      matters is that both have comparably abundant data relative to the
-      number of pairwise relationships being estimated. \(N\) alone tells you
-      how many eigenvalues exist; \(T\) alone tells you how much data exists;
-      only their ratio tells you how reliably each individual eigenvalue can
-      be estimated.
-    </div>
+    What matters is how much data you have <em>for each relationship you estimate</em>. 100 instruments over 100,000 days and 3 instruments over 3,000 days have the same \(q\), so they have the same noise band. \(N\) alone tells you how many eigenvalues there are, and \(T\) alone how much data. Only their ratio tells you how reliable each eigenvalue is.
+  </div>
   </details>
   <!-- DESK:START -->
   <details class="tl-quiz">
     <summary>Q6. This project's own code already computes eigenvalues and feeds them into an effective-bets metric. What specific step is missing to apply this lesson's noise-band test, and why would it matter?</summary>
     <div class="tl-answer">
-      What's missing is comparing each returned eigenvalue against a
-      Marchenko-Pastur band computed from the basket's actual \(N\) (number
-      of instruments) and \(T\) (number of observations in the lookback
-      window used to build the correlation matrix) — a two-line calculation
-      (\(q = N/T\), then \((1 \mp \sqrt{q})^2\)) that isn't currently run
-      anywhere against the eigenvalues that computation already produces.
-      It matters because the effective-bets formula
-      currently treats every eigenvalue as equally informative regardless of
-      whether it's an obvious common factor or a value indistinguishable
-      from pure sampling noise at that window length — so a basket could
-      report a reassuring, close-to-\(N\) effective-bets score that is
-      partly an artifact of noise-band eigenvalues summing up correctly,
-      not evidence the basket is genuinely that diversified. Flagging which
-      eigenvalues clear the noise band would add an honest caveat to that
-      number without requiring the metric's formula itself to change.
-    </div>
+    The missing step is comparing each eigenvalue with a noise band built from the basket's own \(N\) and \(T\): \(q = N/T\), then \((1 \mp \sqrt{q})^2\). The effective-bets formula currently treats every eigenvalue as equally informative, whether it is an obvious factor or possible noise. So a basket could report a reassuring score close to \(N\) that is partly an artefact of noise. Flagging which eigenvalues clear the band would add an honest caveat without changing the formula.
+  </div>
   </details>
   <!-- DESK:END -->
 
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Vladimir A. Marchenko &amp; Leonid A. Pastur, "Distribution of eigenvalues for some sets of random matrices," <em>Mathematics of the USSR-Sbornik</em>, 1967 — the original derivation of the eigenvalue distribution this lesson is named for, proved decades before its finance application.</li>
-    <li>Laurent Laloux, Pierre Cizeau, Jean-Philippe Bouchaud &amp; Marc Potters, "Noise Dressing of Financial Correlation Matrices," <em>Physical Review Letters</em>, 1999 — the landmark, widely-cited application of Random Matrix Theory to real stock-market correlation matrices, showing the great majority of eigenvalues fall inside the Marchenko-Pastur noise band and only a handful represent genuine common factors.</li>
-    <li>Vasiliki Plerou, Parameswaran Gopikrishnan, Bernd Rosenow, Luís A. Nunes Amaral &amp; H. Eugene Stanley, "Universal and Nonuniversal Properties of Cross Correlations in Financial Time Series," <em>Physical Review Letters</em>, 1999 — a contemporaneous, independent confirmation of RMT applied to financial correlation matrices, often cited alongside Laloux et al.</li>
-    <li>Jean-Philippe Bouchaud &amp; Marc Potters, <em>A First Course in Random Matrix Theory: for Physicists, Engineers and Data Scientists</em>, Cambridge University Press, 2020 — a modern, practitioner-oriented textbook covering the Marchenko-Pastur law and the eigenvalue-cleaning/shrinkage techniques mentioned but not built in this lesson.</li>
+    <li>
+    Vladimir A. Marchenko &amp; Leonid A. Pastur, "Distribution of eigenvalues for some sets of random matrices," <em>Mathematics of the USSR-Sbornik</em>, 1967: the original derivation, decades before its use in finance.
+  </li>
+    <li>
+    Laurent Laloux, Pierre Cizeau, Jean-Philippe Bouchaud &amp; Marc Potters, "Noise Dressing of Financial Correlation Matrices," <em>Physical Review Letters</em>, 1999: the landmark application to stock-market correlations.
+  </li>
+    <li>
+    Vasiliki Plerou, Parameswaran Gopikrishnan, Bernd Rosenow, Luís A. Nunes Amaral &amp; H. Eugene Stanley, "Universal and Nonuniversal Properties of Cross Correlations in Financial Time Series," <em>Physical Review Letters</em>, 1999: an independent confirmation from the same year.
+  </li>
+    <li>
+    Jean-Philippe Bouchaud &amp; Marc Potters, <em>A First Course in Random Matrix Theory: for Physicists, Engineers and Data Scientists</em>, Cambridge University Press, 2020: a modern textbook covering the law and eigenvalue cleaning.
+  </li>
   </ul>
   </details>
 
