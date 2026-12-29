@@ -7,7 +7,7 @@
 //   the laptop         a failing data job or IB Gateway down = red, no report or a warning = amber        (/api/core/laptop-jobs)
 // The text says what is wrong in counts; the tooltip names the first few. Green means all three are clean, nothing less.
 
-import { dataStatus } from './dataStatusView.js';
+import { readDataStatus } from './dataStatusView.js';
 
 const RANK = { up: 0, gold: 1, dn: 2 };
 const worst = (...c) => c.reduce((a, b) => (RANK[b] > RANK[a] ? b : a), 'up');
@@ -26,6 +26,8 @@ function tally(map) {
  */
 export function statusText(status) {
   const c = status?.counts; if (!c) return null;
+  // a check that did not answer leaves its rows out, so the counts would be too low: say so instead of printing a smaller number
+  if (status.missing?.length) return 'data \u00b7 counting';
   const bits = [c.ours ? `${c.ours} to fix` : '', c.publisher ? `${c.publisher} waiting on a publisher` : '', c.ended ? `${c.ended} ended at the source` : ''].filter(Boolean);
   return `data \u00b7 ${bits.length ? bits.join(' \u00b7 ') : 'all on time'}`;
 }
@@ -73,11 +75,13 @@ export function mountDataChip({ doc = globalThis.document, win = globalThis, eve
     if (win.__dataStatusText !== s.text) { win.__dataStatusText = s.text; try { win.dispatchEvent?.(new win.CustomEvent('datastatus')); } catch { /* a test window without events */ } }   // the At a glance line repeats these words
   };
   win.paintDataChip = paint;
+  // the Data status tab is the owner's: only a session that can open it gets its counts as the chip's words. The counts are the ONE shared read
+  // (readDataStatus), so the chip and the tab can never print two numbers: when the tab re-reads, the chip repaints from that read, and the other way round.
+  const take = rec => { live.quality = rec.quality; live.status = doc.querySelector('#tabs [data-t="datastatus"]:not([hidden])') && rec.quality?.ok && rec.health?.rows ? rec.status : null; };
+  win.addEventListener?.('datastatus-read', () => { if (win.__dataStatusRead) { take(win.__dataStatusRead); paint(); } });
   const read = async () => {
-    const [quality, jobs, health, board] = await Promise.all(['/api/core/quality', '/api/core/laptop-jobs', '/api/data-health', '/api/macro-engines-board'].map(get));
-    live.quality = quality; live.jobs = jobs;
-    // the Data status tab is the owner's: only a session that can open it gets its counts as the chip's words
-    live.status = doc.querySelector('#tabs [data-t="datastatus"]:not([hidden])') && quality?.ok && health?.rows ? dataStatus({ health, quality, board }) : null;
+    const [rec, jobs] = await Promise.all([readDataStatus({ getJson: get, win }), get('/api/core/laptop-jobs')]);
+    live.jobs = jobs; take(rec);
     paint();
   };
   read(); win.setInterval(read, everyMs);

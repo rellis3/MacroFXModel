@@ -129,12 +129,29 @@ const CSS = `.ds-lede{margin:6px 0 12px;color:var(--tx2);max-width:70ch}
 .ds-name{font-weight:600;overflow-wrap:anywhere}.ds-last{font-family:var(--mono);color:var(--tx2)}.ds-why{color:var(--tx2);overflow-wrap:anywhere}.ds-src{opacity:.65}
 @media(max-width:640px){.ds-row{grid-template-columns:1fr}}`;
 
-/** Read the three checks and draw. Re-reads when the tab is opened again after five minutes. */
-export async function mount(root, { getJson = u => fetch(u, { cache: 'no-store' }).then(r => r.json()).catch(() => ({ ok: false })) } = {}) {
+/**
+ * ONE READ of the three checks for the whole page (2026-12-29: the header chip said "2 to fix" while this tab said "5 Ours to fix" a few minutes later. Each
+ * had pulled the three checks itself, at its own moment, and the core check moves between pulls). Whoever reads, the chip on its five-minute clock or this
+ * tab when it is opened, stores the result here and tells the other, so both always print the counts of the same read. Returns { status, quality, health, board, at, complete }.
+ */
+export async function readDataStatus({ getJson = u => fetch(u, { cache: 'no-store' }).then(r => r.json()).catch(() => ({ ok: false })), win = globalThis } = {}) {
+  const [health, quality, board] = await Promise.all(['/api/data-health', '/api/core/quality', '/api/macro-engines-board'].map(getJson));
+  const status = dataStatus({ health, quality, board });
+  const rec = { status, quality, health, board, at: Date.now(), complete: status.missing.length === 0 };
+  win.__dataStatusRead = rec;
+  try { win.dispatchEvent?.(new win.CustomEvent('datastatus-read')); } catch { /* a test window without events */ }
+  return rec;
+}
+
+const hhmm = ms => { try { return new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(ms)); } catch { return ''; } };
+const draw = (root, rec) => { root.innerHTML = dataStatusHtml(rec.status) + `<p class="muted" style="font-size:11.5px;margin:8px 2px">Counted ${hhmm(rec.at)} London. The header's Data chip prints the counts of this same read.</p>`; };
+
+/** Read the three checks and draw. Re-reads when the tab is opened again after five minutes; a newer read by the header chip redraws it too. */
+export async function mount(root, { getJson, win = globalThis } = {}) {
   if (!root) return;
+  if (!root.dataset.listen) { root.dataset.listen = '1'; win.addEventListener?.('datastatus-read', () => { if (root.isConnected !== false && win.__dataStatusRead && root.dataset.at) draw(root, win.__dataStatusRead); }); }
   if (root.dataset.at && Date.now() - Number(root.dataset.at) < 5 * 60_000) return;
   root.dataset.at = String(Date.now());
   if (!root.innerHTML) root.innerHTML = '<div class="card"><p class="muted">Reading the health checks…</p></div>';
-  const [health, quality, board] = await Promise.all(['/api/data-health', '/api/core/quality', '/api/macro-engines-board'].map(getJson));
-  root.innerHTML = dataStatusHtml(dataStatus({ health, quality, board }));
+  draw(root, await readDataStatus(getJson ? { getJson, win } : { win }));
 }
