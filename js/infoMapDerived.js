@@ -32,7 +32,6 @@ export const DERIVED = {
     "terminal": [
      "desk-terminal.html",
      "js/terminal/ccyMacroStrip.js",
-     "js/terminal/dataChip.js",
      "js/terminal/dataStatusView.js",
      "js/terminal/economiesView.js",
      "js/terminal/jarvisViewSurprise.js",
@@ -95,7 +94,6 @@ export const DERIVED = {
      "desk-terminal.html",
      "js/terminal/calendarDrillsCore.js",
      "js/terminal/ccyMacroStrip.js",
-     "js/terminal/dataChip.js",
      "js/terminal/dataStatusView.js",
      "js/terminal/economiesView.js",
      "js/terminal/jarvisViewSurprise.js",
@@ -165,7 +163,6 @@ export const DERIVED = {
      "desk-terminal.html",
      "js/terminal/calendarDrillsCore.js",
      "js/terminal/ccyMacroStrip.js",
-     "js/terminal/dataChip.js",
      "js/terminal/dataStatusView.js",
      "js/terminal/economiesView.js",
      "js/terminal/jarvisViewSurprise.js",
@@ -229,8 +226,8 @@ export const DERIVED = {
     "terminal": [
      "desk-terminal.html",
      "js/terminal/ccyMacroStrip.js",
-     "js/terminal/dataChip.js",
      "js/terminal/dataStatusView.js",
+     "js/terminal/economiesView.js",
      "js/terminal/jarvisViewSurprise.js",
      "js/terminal/macroEngines.js",
      "js/terminal/macroEnginesCore.js",
@@ -281,8 +278,8 @@ export const DERIVED = {
     "terminal": [
      "desk-terminal.html",
      "js/terminal/ccyMacroStrip.js",
-     "js/terminal/dataChip.js",
      "js/terminal/dataStatusView.js",
+     "js/terminal/economiesView.js",
      "js/terminal/jarvisViewSurprise.js",
      "js/terminal/macroEngines.js",
      "js/terminal/macroEnginesCore.js",
@@ -334,7 +331,6 @@ export const DERIVED = {
     "terminal": [
      "desk-terminal.html",
      "js/terminal/ccyMacroStrip.js",
-     "js/terminal/dataChip.js",
      "js/terminal/dataStatusView.js",
      "js/terminal/economiesView.js",
      "js/terminal/jarvisViewSurprise.js",
@@ -390,7 +386,6 @@ export const DERIVED = {
      "desk-terminal.html",
      "js/terminal/ccyCardCore.js",
      "js/terminal/ccyMacroStrip.js",
-     "js/terminal/dataChip.js",
      "js/terminal/dataStatusView.js",
      "js/terminal/economiesView.js",
      "js/terminal/jarvisViewSurprise.js",
@@ -445,7 +440,6 @@ export const DERIVED = {
     "terminal": [
      "desk-terminal.html",
      "js/terminal/ccyMacroStrip.js",
-     "js/terminal/dataChip.js",
      "js/terminal/dataStatusView.js",
      "js/terminal/economiesView.js",
      "js/terminal/jarvisViewSurprise.js",
@@ -1654,6 +1648,7 @@ export const DERIVED = {
    "names": {
     "terminal": [
      "desk-terminal.html",
+     "js/terminal/cardTidy.js",
      "js/terminal/ccyCardCore.js",
      "js/terminal/mapLayers.js",
      "js/terminal/movedWhyCore.js",
@@ -5840,5 +5835,5 @@ export const DERIVED = {
  "unclassified": [],
  "rootPageCount": 293,
  "packFeeds": 121,
- "generatedAt": "2026-12-28"
+ "generatedAt": "2026-12-29"
 };
