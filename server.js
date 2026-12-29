@@ -321,6 +321,7 @@ import { attribution as _atAttribution, attributionRecord as _atRecord } from '.
 import { bookRisk as _rkBookRisk } from './js/deskRisk.js';
 import { publicWeekly as _wkPublic, isoWeek as _wkIso, weekBooks as _wkBooks, weekCalendar as _wkCalendar, validateWeekly as _wkValidate, weeklyNote as _wkNote } from './js/weeklyDesk.js';   // agent 19
 import { DAY_MARKETS as _DF_MARKETS, realisedShape as _dfRealised, validateDayForecast as _dfValidate, scoreDayForecast as _dfScore, dayForecastRecord as _dfRecord } from './js/dayForecast.js';   // Phase 3's day-forecast writer
+import { mergeCloses as _lgcMerge, usableStored as _lgcStored, nextAskAt as _lgcNext } from './js/lastGoodCloses.js';
 import { policyGapsBp as _prGapsBp, roundBp as _prRoundBp } from './js/terminal/bpRound.js';
 import { policyRates as _prRates, overlayDecisions as _prOverlay, decisionRows as _prDecisionRowsOf, qualityOf as _prQuality } from './js/policyRates.js';   // each central bank's policy rate, from its own series
 import { expectations as _cbExpect } from './js/cbExpectations.js';   // what the futures price for each bank
@@ -34564,7 +34565,8 @@ app.get('/api/vol-forecast/iv-ladder/export', async (_req, res) => {
 // IV: VIX/VXN closes (CBOE), GVZ, the QuikStrike capture (oi_store), crosses from their
 // two USD legs. Anything without a usable IV falls back to the production block, and the
 // response headers say which.
-let _ivAdjCboe = { at: 0, v: null };
+// js/lastGoodCloses.js: a download that fails keeps the last good close (also over a restart, KV cboe_iv_closes_v1) and is asked again in five minutes
+let _ivAdjCboe = { nextAt: 0, v: null, stored: false, busy: null };
 async function _cboeCloseLatest(sym) {
   // Same header-based CLOSE pick as _cboeCsv (which read the OPEN on 5-column files until
   // 047f0042), last row only. The calibration used the CLOSE.
@@ -34578,16 +34580,25 @@ async function _cboeCloseLatest(sym) {
   }
   return null;
 }
+async function _ivAdjCboeStored() {   // once per process: the closes held before the restart
+  if (_ivAdjCboe.stored) return;
+  try { const raw = await kv.get('cboe_iv_closes_v1'), s = _lgcStored(raw); if (Object.keys(s).length) _ivAdjCboe.v = _lgcMerge(s, _ivAdjCboe.v); _ivAdjCboe.stored = raw != null || !!_ivAdjCboe.v; } catch { /* asked again on the next read */ }
+}
 async function _ivAdjCboeLatest() {
-  if (_ivAdjCboe.v && Date.now() - _ivAdjCboe.at < 6 * 3600_000) return _ivAdjCboe.v;
-  const out = { ...(_ivAdjCboe.v ?? {}) };
-  for (const sym of ['VIX', 'VXN', 'VIX3M', 'VIX9D']) {   // VIX3M/VIX9D: the US-index extras (curve state)
-    try { const v = await _cboeCloseLatest(sym); if (v) out[sym] = v; }
-    catch (e) { console.warn(`[ivadj-ladder] ${sym} fetch failed:`, e.message); }
-  }
-  const g = await _ivGvzLatest(); if (g) out.GVZ = g;
-  _ivAdjCboe = { at: Date.now(), v: out };
-  return out;
+  await _ivAdjCboeStored();
+  if (_ivAdjCboe.v && Date.now() < _ivAdjCboe.nextAt) return _ivAdjCboe.v;
+  return (_ivAdjCboe.busy ??= (async () => {
+    const got = {};
+    for (const sym of ['VIX', 'VXN', 'VIX3M', 'VIX9D']) {   // VIX3M/VIX9D: the US-index extras (curve state)
+      try { const v = await _cboeCloseLatest(sym); if (v) got[sym] = v; }
+      catch (e) { console.warn(`[ivadj-ladder] ${sym} fetch failed, the last good close stays:`, e.message); }
+    }
+    const g = await _ivGvzLatest(); if (g) got.GVZ = g;
+    const before = JSON.stringify(_ivAdjCboe.v ?? {}), v = _lgcMerge(_ivAdjCboe.v, got), json = JSON.stringify(v);
+    _ivAdjCboe.v = v; _ivAdjCboe.nextAt = _lgcNext(Date.now(), Object.keys(got).length === 5);
+    if (json !== before) await kv.put('cboe_iv_closes_v1', json).catch(() => {});
+    return v;
+  })().finally(() => { _ivAdjCboe.busy = null; }));
 }
 app.get('/api/vol-forecast/ivadj-ladder/export', async (_req, res) => {
   if (!forecastState.latest) {
@@ -34635,17 +34646,21 @@ app.get('/api/vol-forecast/ivadj-ladder/json', async (_req, res) => {
 // it but the v3 page's export menu / chart view and the forward scorecard.
 // Implied vol per instrument (annual %), resolved exactly as the IV-adjusted export does (QuikStrike ATM-30 for the
 // USD majors, GVZ for gold, VIX/VXN for the indices): the chosen forecast's IV term on those 13 instruments.
+let _pivHeld = { date: null, iv: {} };   // a market that had its implied vol this session keeps it when one read of the option store fails
 async function _persistIvByName(ohlc, fc = forecastState.latest) {
   try {
     let oiStore = {};
     try { const p = await _coreOiRead(kv); if (p) oiStore = p; } catch { /* no OI -> FX falls back */ }
     // Never block on a CBOE re-download (5 files, 25 s timeout each): use the last closes and refresh in the background.
-    const stale = !_ivAdjCboe.v || Date.now() - _ivAdjCboe.at > 6 * 3600_000;
+    await _ivAdjCboeStored();
+    const stale = !_ivAdjCboe.v || Date.now() >= _ivAdjCboe.nextAt;
     const cboe = _ivAdjCboe.v ?? await _ivAdjCboeLatest();
     if (_ivAdjCboe.v && stale) _ivAdjCboeLatest().catch(() => {});
     const { adjusted } = buildIvAdjInstruments(fc, ohlc, oiStore, VOL_INSTRUMENTS, Date.now(), cboe);
-    return Object.fromEntries(adjusted.filter(a => a.iv > 0).map(a => [a.name, a.iv]));
-  } catch (e) { console.warn('[persist-ladder] IV resolve failed:', e.message); return {}; }
+    const iv = { ...(_pivHeld.date === fc?.session_date ? _pivHeld.iv : {}), ...Object.fromEntries(adjusted.filter(a => a.iv > 0).map(a => [a.name, a.iv])) };
+    _pivHeld = { date: fc?.session_date ?? null, iv };
+    return iv;
+  } catch (e) { console.warn('[persist-ladder] IV resolve failed:', e.message); return _pivHeld.date === fc?.session_date ? _pivHeld.iv : {}; }
 }
 // The session stats the exports append. They live in sessionStats.js's file (restored from KV 'session_stats' at boot), the
 // same source /api/vol-forecast/session-stats serves. The ladder export read KV 'vol_session_stats' from 2026-08-20 — a key
