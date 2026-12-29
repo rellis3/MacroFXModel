@@ -18,3 +18,13 @@ export function rateGapChecks({ gaps = {}, rr = null, gy = null } = {}) {
   }
   return { same };
 }
+
+/** The price at 00:00 London, the start of every "since 00:00 London" on the overnight strip and the dollar panel: the live layer's against the session ranges', on one date. */
+export function openChecks({ ml = null, refs = null } = {}) {
+  const same = [];
+  for (const [m, r] of Object.entries(refs?.data?.instruments ?? {})) {
+    const o = ml?.markets?.[m]?.open; if (!fin(o) || !fin(r?.dayOpen) || r.date !== ml.date) continue;
+    same.push({ key: `on:${m}:open`, label: `${m} at 00:00 London`, pctTol: 0.02, items: [{ route: '/api/market-live', value: o, date: ml.date }, { route: '/api/core/session-refs', value: r.dayOpen, date: r.date }] });
+  }
+  return { same };
+}

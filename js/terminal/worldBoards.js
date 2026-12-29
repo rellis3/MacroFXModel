@@ -97,10 +97,13 @@ function movedFill() {
   if (!on('panel.ov.movedwhy')) { host.innerHTML = ''; return; }
   host.innerHTML = moved.data ? movedWhyHtml(moved.data, { max: 5, maxCauses: 2, callOf: callOfLive }) : '<div class="card muted">Loading what moved…</div>';
   wireMovedWhy(host);
+  dispatchEvent(new Event('movedwhy'));
 }
 function mountMoved() {
   if (globalThis.movedWhyFill) return;
   globalThis.movedWhyFill = movedFill;
+  // the overnight strip on Today reads the same answer (js/terminal/overnightView.js)
+  globalThis.movedWhyData = () => moved.data;
   // the time machine moved to another moment: drop the answer held for the old one and ask again
   globalThis.addEventListener?.('deskasof', () => { moved = { at: 0, data: null, p: null }; movedFill(); movedGet().then(movedFill).catch(() => {}); });
   const tick = async () => { if (document.hidden || !on('panel.ov.movedwhy')) return; await movedGet(); movedFill(); };
