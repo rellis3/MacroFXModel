@@ -82,7 +82,7 @@ export function mountOverviewSections({ doc = document, win = window } = {}) {
       // THE CALLS (site review step 4): the section says what it is at the top, and Today carries one line and a way in. The nav (tabGroups.js) hears the change.
       const mk = html => { const w = doc.createElement('div'); w.innerHTML = html; return w.firstChild; };
       const wantNote = split && active === CALLS_SUB, note = sec.querySelector('.ovs-note');
-      if (wantNote && !note) { const el = mk(`<div class="ovs-note" data-surface="${SURFACE}"><span class="chip gold">experimental, unproven</span> ${esc(CALLS_NOTE)}</div>`); if (el) sec.insertBefore(el, sec.querySelector('.ovs-pills')?.nextSibling ?? sec.firstChild); }
+      if (wantNote && !note) { const el = mk(`<div class="ovs-note" data-surface="${SURFACE}"><span class="chip gold">experimental, unproven</span> ${esc(CALLS_NOTE)} <button type="button" class="btn" data-ovsub="today" title="This section sits under Record, so the pills above are Record's. This goes back to Today, Overview.">← back to Today</button></div>`); if (el) sec.insertBefore(el, sec.querySelector('.ovs-pills')?.nextSibling ?? sec.firstChild); }
       else if (!wantNote && note) note.remove();
       const wantLink = split && active === 'today' && visible.includes(CALLS_SUB), link = sec.querySelector('.ovs-callslink');
       if (wantLink && !link) { const el = mk(`<div class="ovs-callslink card" data-surface="${SURFACE}"><span class="lbl">Calls</span> <span class="chip gold">experimental, unproven</span> <span class="muted">The call cards, the book and its record are under Record.</span> <button type="button" class="btn" data-ovsub="${CALLS_SUB}">Open the calls</button></div>`); if (el) sec.appendChild(el); }

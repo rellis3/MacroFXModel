@@ -32,15 +32,15 @@ export async function build(range, now, { fetchJson = J, rows = [] } = {}) {
   const printed = printedBetween(rows, A.point.ts, B.point.ts), all = compare(A.point, B.point, { printed, rows }), items = rank(all);
   let span = null;
   try { const j = await fetchJson(q(A.point.ts, B.point.ts, Math.max(5, Math.round((B.point.ts - A.point.ts) / 60e3 / 40)), ['stress'])); span = (j.points ?? []).length; } catch { /* the count is optional */ }
-  return { ok: true, a: A.point, b: B.point, early: A.early, items, cut: all.length - items.length, span: spanText(A.point, B.point, A.early, span ?? 2), quiet: items.length ? '' : quietText(A.point, B.point) };
+  return { ok: true, a: A.point, b: B.point, early: A.early, items, cut: all.length - items.length, rest: [...all].filter(x => !items.includes(x)).sort((x, y) => y.weight - x.weight), span: spanText(A.point, B.point, A.early, span ?? 2), quiet: items.length ? '' : quietText(A.point, B.point) };
 }
 
 export function cardHtml(state) {
-  const pills = (state.ranges ?? []).map(r => `<button type="button" class="btn" data-sl-r="${esc(r.id)}" aria-pressed="${r.id === state.range}">${esc(r.label)}</button>`).join('');
+  const pills = (state.ranges ?? []).map(r => `<button type="button" class="btn" data-sl-r="${esc(r.id)}" aria-pressed="${r.id === state.range}"${r.id === state.range ? ' style="border-color:var(--gold);color:var(--gold);box-shadow:inset 0 -2px 0 var(--gold)"' : ''}>${esc(r.label)}</button>`).join('');
   const list = x => `<li class="${x.kind === 'release' ? 'sl-rel' : ''}"><span class="sl-k">${esc(KIND[x.kind] ?? x.kind)}</span><span class="sl-t"><b>${esc(x.title)}</b>${x.detail ? `<br><span class="sl-d">${esc(x.detail)}</span>` : ''}</span></li>`;
   const body = state.loading ? '<p class="muted">Comparing the saved snapshots…</p>' : state.error ? `<p class="muted">${esc(state.error)}</p>`
     : !state.res ? '' : !state.res.ok ? `<p class="muted">${esc(state.res.why)}</p>`
-      : `${state.res.items.length ? `<ul class="sl-list">${state.res.items.map(list).join('')}</ul>${state.res.cut ? `<p class="sl-span">${state.res.cut} smaller change${state.res.cut === 1 ? '' : 's'} not listed.</p>` : ''}` : `<p class="muted">${esc(state.res.quiet)}</p>`}<p class="sl-span">${esc(state.res.span)}</p>`;
+      : `${state.res.items.length ? `<ul class="sl-list">${state.res.items.map(list).join('')}</ul>${state.res.cut ? (state.res.rest?.length ? `<details class="sl-rest"><summary class="sl-span" style="cursor:pointer">${state.res.cut} smaller change${state.res.cut === 1 ? '' : 's'}: show${state.res.cut === 1 ? ' it' : ' them'}</summary><ul class="sl-list">${state.res.rest.map(list).join('')}</ul></details>` : `<p class="sl-span">${state.res.cut} smaller change${state.res.cut === 1 ? '' : 's'} not listed.</p>`) : ''}` : `<p class="muted">${esc(state.res.quiet)}</p>`}<p class="sl-span">${esc(state.res.span)}</p>`;
   return `<div class="card glow sl-card" data-sl-card data-noexport data-surface="panel.changed.since"><div class="tt-head"><span class="lbl">Since you last looked</span><h2 style="flex-basis:100%">What moved in the terminal, ranked</h2></div>
 <div class="sl-pills" role="group" aria-label="Compare with">${pills}</div>${body}<p class="tt-note">Description of changes between saved snapshots of the terminal, not a signal: none of these changes has a validated meaning for direction. Releases show the size of the move in the 30 minutes after them, against the typical size for that kind.</p></div>`;
 }

@@ -199,7 +199,7 @@
     // with 80% of the day's range used). The words stay as written; a dated line beside each says where the live number stands now.
     var liveNote = '', usedNote = '';
     try {
-      var LL = typeof globalThis !== 'undefined' ? globalThis.liveLayer : null, lastPx = LL && typeof LL.last === 'function' ? LL.last(facts.inst) : null, mkt = LL && typeof LL.move === 'function' ? LL.move(facts.inst) : null;
+      var LL = typeof globalThis !== 'undefined' ? globalThis.liveLayer : null, liveInst = opts.inst || facts.inst, lastPx = LL && liveInst && typeof LL.last === 'function' ? LL.last(liveInst) : null, mkt = LL && liveInst && typeof LL.move === 'function' ? LL.move(liveInst) : null;
       var hm = new Date().toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' });
       if (lastPx > 0 && wouldChange) {
         var nums = String(wouldChange).match(/\d[\d,]*\.\d+|\d{3,}[\d,]*/g) || [];

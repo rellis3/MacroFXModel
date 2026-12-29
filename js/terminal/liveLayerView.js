@@ -140,7 +140,7 @@ export function priceReadHtml(pr, { closed = false } = {}) {
 }
 
 // ── small live figures inside the existing boards, updated in place ───────────────────────────────────────────────────────────────────
-const emInner = id => { const p = LL.payload?.em?.pairs?.[id]; return p && fin(p.chgLive) ? `<span class="ll-live" title="live ${p.live} against the last daily close ${p.ref}${LL.payload.closed ? '; market closed' : ''}"><i class="ll-pulse"></i>${sg(p.chgLive, 2)}% live</span>` : ''; };
+const emInner = id => { const p = LL.payload?.em?.pairs?.[id]; return p && fin(p.chgLive) ? `<span class="ll-live" title="live ${fin(p.live) ? +(+p.live).toFixed(4) : p.live} against the last daily close ${fin(p.ref) ? +(+p.ref).toFixed(4) : p.ref}${LL.payload.closed ? '; market closed' : ''}"><i class="ll-pulse"></i>${sg(p.chgLive, 2)}% live</span>` : ''; };
 export const liveEmCell = id => `<td class="n mono" data-lv="em:${esc(id)}">${emInner(id)}</td>`;
 const WM = { spx: 'SPX', nq: 'NQ', r2k: 'RUT' };
 const wmInner = key => {

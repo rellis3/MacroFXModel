@@ -85,10 +85,10 @@ export function compare(a, b, ctx = {}) {
       const ord = Object.entries(y.s).filter(([, v]) => fin(v)).sort((a, b) => b[1] - a[1]), FLOOR = 0.25;
       const topClear = ord.length < 2 || ord[0][1] - ord[1][1] > FLOOR, botClear = ord.length < 2 || ord.at(-2)[1] - ord.at(-1)[1] > FLOOR;
       if (x.lead && y.lead && x.lead !== y.lead && topClear) push('strength', `lead-${w}`, 4, `${y.lead} now leads ${WINDOW[w]}`, `${x.lead} did before; ${y.lag} is last (spread ${y.spread ?? '–'} typical moves)`);
-      if (x.lag && y.lag && x.lag !== y.lag && botClear) push('strength', `lag-${w}`, 3, `${y.lag} is now the weakest over ${WINDOW[w]}`, `it was ${x.lag}`);
+      if (x.lag && y.lag && x.lag !== y.lag && botClear) push('strength', `lag-${w}`, 3, `${y.lag} is now the weakest over ${WINDOW[w]}`, `it was ${x.lag}. A rolling window ending now: not "today" (the Overview's tile counts from 00:00 London) and not the desk's read (an opinion from the morning run)`);
       // the score is a rolling window's strength read twice (then and now), not a move over that window (review 2026-11-27: "NZD moved +3.8σ over
       // the last four hours" compared the 4H score at 06:42 with the 4H score now)
-      for (const c of Object.keys(y.s)) { const d = (y.s[c] ?? NaN) - (x.s[c] ?? NaN); if (fin(d) && Math.abs(d) >= 1.2) push('strength', `${w}-${c}`, 2 + Math.abs(d), `${c}'s ${SPAN[w] ?? w} strength, then vs now: ${sg(d)}×`, `${sg(x.s[c])}× then, ${sg(y.s[c])}× now (in typical moves against the other seven currencies)`); }
+      for (const c of Object.keys(y.s)) { const d = (y.s[c] ?? NaN) - (x.s[c] ?? NaN); if (fin(d) && Math.abs(d) >= 1.2) push('strength', `${w}-${c}`, 2 + Math.abs(d), `${c}'s ${SPAN[w] ?? w} strength: ${sg(x.s[c])}× then, ${sg(y.s[c])}× now`, `the same rolling score read at both times, ${sg(d)}× apart (in typical moves against the other seven currencies); it is not a move of that size`); }
     }
   }
   // the Fed path's next meeting
@@ -128,7 +128,7 @@ export function compare(a, b, ctx = {}) {
   for (const r of ctx.printed ?? []) {
     const mk = r.family === 'BOE' ? 'gbpusd' : r.family === 'BOJ' ? 'usdjpy' : r.family === 'ECB' ? 'eurusd' : 'nq', m = num(r.M?.[mk]?.m30), u = unitFor(ctx.rows ?? [], r.family, mk);
     const surprise = fin(r.actual) && fin(r.consensus) ? `${r.actual} against ${r.consensus} expected${fin(r.surprise) ? ` (${r.surprise > 0 ? '+' : ''}${r.surprise})` : ''}` : 'no stored consensus';
-    push('release', `rel-${r.id}`, 9, `${familyLabel(r.family)} printed at ${hhmm(r.t)} UTC: ${r.name}`, `${surprise}${m != null ? `; ${marketLabel(mk)} moved ${sg(m, 2)}% in the next 30 minutes${u ? ` (a typical reaction to this kind of release is ${u.toFixed(2)}%)` : ''}` : ''}`);
+    push('release', `rel-${r.id}`, 9, `${familyLabel(r.family)} printed at ${fmtHm(Date.parse(r.t))} London: ${r.name}`, `${surprise}${m != null ? `; ${marketLabel(mk)} moved ${sg(m, 2)}% in the next 30 minutes${u ? ` (a typical reaction to this kind of release is ${u.toFixed(2)}%)` : ''}` : ''}`);
   }
   return out;
 }
@@ -142,11 +142,13 @@ export function rank(items, n = 14, { strengthMax = 3 } = {}) {
 /** The releases (Release Reaction rows) that printed after `fromMs` and up to `toMs`. */
 export function printedBetween(rows, fromMs, toMs) { return listReleases(rows, toMs).filter(r => Date.parse(r.t) > fromMs && Date.parse(r.t) <= toMs); }
 
-const fmtT = ms => new Date(ms).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }) + ' UTC';
+// London time, as every other clock on the page (2026-12-29: this card alone printed UTC, and its span line said "06:49 UTC" under a button reading "06:52 London")
+const fmtT = ms => new Date(ms).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' }) + ' London';
+function fmtHm(ms) { return Number.isFinite(ms) ? new Date(ms).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' }) : '–'; }
 /** One sentence about what was compared, honest about an early start. */
 export function spanText(a, b, early, n) {
   const t = `${fmtT(a.ts)} to ${fmtT(b.ts)} (${ago(b.ts - a.ts)})`;
-  return `${t}. ${early ? `The saved record only begins ${fmtT(a.ts)}, so the comparison starts there. ` : ''}${n} snapshot${n === 1 ? '' : 's'} held for the span. Each side is the record as it was published then.`;
+  return `Compared: the saved snapshot of ${t}. A snapshot is saved every few minutes, so the start is the last one at or before the time on the button. ${early ? `The saved record only begins ${fmtT(a.ts)}, so the comparison starts there. ` : ''}${n} snapshot${n === 1 ? '' : 's'} held for the span. Each side is the record as it was published then.`;
 }
 
 /** The context line for an empty result, so "nothing moved" is not read as "nothing was checked". */
