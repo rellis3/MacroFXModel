@@ -35,11 +35,11 @@ export function stfvTable(d) {
   if (!d) return '';
   if (!d.ok) return `<div class="sec"><h2>Short-term fair value</h2><span class="lbl">rates and risk, 250-day rolling</span></div><div class="card muted">${esc(d.error ?? 'Not available.')}</div>`;
   const rows = (d.rows ?? []).map(r => (r.ok
-    ? `<tr><td><b>${esc(r.pair)}</b>${r.scored ? '' : ' <span class="muted" title="a cross of the tested legs: shown, not scored">×</span>'}</td><td class="n mono">${px(r.price)}</td><td class="n mono">${px(r.fair)}</td><td class="n mono ${zCls(r.z)}">${sg(r.gapPips, 0)}</td><td class="n mono ${zCls(r.z)}">${sg(r.gapPct)}%</td><td class="n mono ${zCls(r.z)}">${sg(r.z)}</td><td class="n mono">${fin(r.r2) ? r.r2.toFixed(2) : '–'}</td><td>${esc(r.stability?.label ?? '–')}</td><td class="n mono">${hlTxt(r.halfLife)}</td></tr>`
-    : `<tr><td><b>${esc(r.pair)}</b></td><td colspan="8" class="muted">${esc(r.error ?? 'no read')}</td></tr>`)).join('');
+    ? `<tr><td><b>${esc(r.pair)}</b>${r.scored ? '' : ' <span class="muted" title="a cross of the tested legs: shown, not scored">×</span>'}</td><td class="n mono muted" style="font-size:11px">${esc(String(r.date ?? '').slice(5) || '–')}</td><td class="n mono">${px(r.price)}</td><td class="n mono">${px(r.fair)}</td><td class="n mono ${zCls(r.z)}">${sg(r.gapPips, 0)}</td><td class="n mono ${zCls(r.z)}">${sg(r.gapPct)}%</td><td class="n mono ${zCls(r.z)}">${sg(r.z)}</td><td class="n mono">${fin(r.r2) ? r.r2.toFixed(2) : '–'}</td><td>${esc(r.stability?.label ?? '–')}</td><td class="n mono">${hlTxt(r.halfLife)}</td></tr>`
+    : `<tr><td><b>${esc(r.pair)}</b></td><td colspan="9" class="muted">${esc(r.error ?? 'no read')}</td></tr>`)).join('');
   return `<div class="sec"><h2>Short-term fair value</h2><span class="lbl">each pair against its 2y and 10y yield gaps and VIX, refitted daily on 250 days · ${verdictChip(d)}</span></div>
-<div class="card scroll"><table><thead><tr><th>Pair</th><th class="n">Price</th><th class="n">Fair</th><th class="n">Gap (pips)</th><th class="n">Gap</th><th class="n">z</th><th class="n">R²</th><th>Model</th><th class="n">Gap half-life [95%]</th></tr></thead><tbody>${rows}</tbody></table>
-<p class="muted" style="font-size:12px"><b>${esc(d.label)}.</b> ${esc(d.note)} Positive gap = price above the model (rich). × = a cross of the tested legs, shown only. GBP's short leg is the 5-year gilt.</p></div>`;
+<div class="card scroll"><table><thead><tr><th>Pair</th><th class="n" title="the day of the close the fair value was worked out against">Close of</th><th class="n" title="the daily close of that day, not the live price">Close</th><th class="n" title="the model's value for that same close">Fair</th><th class="n">Gap (pips)</th><th class="n">Gap</th><th class="n">z</th><th class="n">R²</th><th>Model</th><th class="n">Gap half-life [95%]</th></tr></thead><tbody>${rows}</tbody></table>
+<p class="muted" style="font-size:12px"><b>${esc(d.label)}.</b> ${esc(d.note)} The price and the fair value are both for the daily close dated in the row, not the live price: today's move since then is not in the gap. Positive gap = price above the model (rich). × = a cross of the tested legs, shown only. GBP's short leg is the 5-year gilt.</p></div>`;
 }
 
 /** Pair tab: one market's card. */
@@ -51,7 +51,7 @@ export function stfvPairCard(d, inst) {
   if (!r.ok) return `${head}<p class="muted">${esc(r.error)}</p>`;
   const st = r.stability;
   return `${head}
-<div class="tt-tiles"><div class="tt-tile"><div class="lbl">Fair value</div><div class="v mono">${px(r.fair)}</div><div class="s">95% ${px(r.band95?.[0])} – ${px(r.band95?.[1])}</div></div>
+<div class="tt-tiles"><div class="tt-tile"><div class="lbl">Fair value${r.date ? ` · close of ${esc(String(r.date).slice(5))}` : ''}</div><div class="v mono">${px(r.fair)}</div><div class="s">against that day's close ${px(r.price)}, not the live price · 95% ${px(r.band95?.[0])} – ${px(r.band95?.[1])}</div></div>
 <div class="tt-tile"><div class="lbl">Gap</div><div class="v mono ${zCls(r.z)}">${sg(r.gapPips, 0)}p</div><div class="s">${sg(r.gapPct)}% · z ${sg(r.z)}</div></div>
 <div class="tt-tile"><div class="lbl">Gap half-life</div><div class="v mono">${r.halfLife?.ok ? `${r.halfLife.halfLife ?? '–'}d` : '–'}</div><div class="s">95% ${r.halfLife?.halfLifeCi?.[0] ?? '–'} – ${r.halfLife?.halfLifeCi?.[1] ?? '∞'} days</div></div></div>
 <div>${pathSvg(r.history)}<div class="muted" style="font-size:11px">price (solid) against fair value (dashed), last ${r.history?.length ?? 0} days · ${esc(r.date)}</div></div>
