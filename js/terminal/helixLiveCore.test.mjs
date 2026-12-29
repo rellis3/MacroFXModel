@@ -150,3 +150,12 @@ for (const bad of [null, {}, { markets: null }, { markets: { X: null } }, { mark
   assert.doesNotThrow(() => { H.detect(bad, bad, {}, T0); H.detect(null, bad, {}, T0); H.segments(bad, { now: T0 }); H.backlog(bad, [], T0); H.ticker(bad); });
 }
 console.log('helix live core: ok');
+
+// 2026-12-29: Helix Live named whoever sat first and last; the Currencies board names an end only past its noise floor (the core's `clear`)
+{ // ccyEnds names an end of the currency ranking only when the core marks it clear
+  const { ccyEnds } = await import('./helixLiveCore.js');
+  const rows = [{ ccy: 'CHF', score: 1.7, clear: false }, { ccy: 'CAD', score: 1 }, { ccy: 'EUR', score: 0 }, { ccy: 'USD', score: -2, clear: true }];
+  assert.deepEqual(ccyEnds(rows), { top: null, bot: 'USD', text: 'no clear leader; USD weakest' });
+  assert.equal(ccyEnds([{ ccy: 'AUD', score: 2, clear: true }, { ccy: 'JPY', score: -2, clear: true }]).text, 'AUD strongest, JPY weakest');
+  assert.equal(ccyEnds([{ ccy: 'AUD', score: 2 }, { ccy: 'JPY', score: -2 }]).text, 'AUD strongest, JPY weakest', 'an older payload with no flag names both');
+}

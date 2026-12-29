@@ -33,3 +33,9 @@ test('one answer: once the Data status counts are in, the chip says them (and on
   const s = dataChipState({ dq: { ok: true, decision: 'run', health: { usable: 134, total: 140 } }, quality: { ok: true, datasets: { oi: { status: 'fail', issues: [{ why: 'thin' }] } }, engines: {} }, status: { counts: { ours: 1, publisher: 0, ended: 0 } } });
   assert.equal(s.text, 'data \u00b7 1 to fix'); assert.equal(s.cls, 'dn'); assert.match(s.title, /Click for the Data status page/);
 });
+
+// 2026-12-29: a check that did not answer leaves rows out, so the chip says counting instead of a smaller number
+test('statusText says counting while a check is missing', async () => {
+  const { statusText } = await import('./dataChip.js');
+  assert.equal(statusText({ counts: { ours: 2, publisher: 0, ended: 0 }, missing: ['the core quality check'] }), 'data \u00b7 counting');
+});

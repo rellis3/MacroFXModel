@@ -128,3 +128,12 @@ await t('overlay case 2: the publisher has caught up and disagrees by more than 
   assert.ok(prQuality({}, { NZD: 'RBNZ decisions: 403' }, [], NOW22).issues.some(i => i.key === 'NZD' && i.id === 'fetch' && /403/.test(i.why)));
 });
 console.log(`policyRates: ${n} tests passed`);
+
+// 2026-12-29: the desk run wrote "main refi 2.50->2.75" from this record, which carried the deposit rate under the calendar's refinancing-rate title
+{ // a refinancing-rate decision record names the deposit rate and the printed refinancing rate apart
+  const { overlayDecisions } = await import('./policyRates.js');
+  const o = overlayDecisions({ EUR: { rate: 2.75, asOf: '2026-12-28', source: 'ECB deposit rate' } }, [{ ccy: 'EUR', event: 'Main Refinancing Rate', ms: Date.parse('2026-12-17T13:15:00Z'), actual: '2.90%', prev: '2.65%' }], Date.parse('2026-12-29T00:00:00Z'));
+  const d = o.decisions.EUR;
+  assert.equal(d.rate, 2.75); assert.equal(d.rateName, 'deposit facility rate'); assert.deepEqual(d.printed, { event: 'Main Refinancing Rate', rate: 2.9, prev: 2.65 });
+  assert.match(d.say, /deposit facility rate 2\.5% -> 2\.75%/); assert.match(d.say, /main refinancing rate, 2\.65% -> 2\.9%/);
+}

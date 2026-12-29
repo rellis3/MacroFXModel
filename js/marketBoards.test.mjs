@@ -107,3 +107,11 @@ t('overnightToPolicy: a hike after the fixing\'s date is added (SOFR 3.91 on 12-
   assert.equal(overnightToPolicy([], top), null);
 });
 console.log(`marketBoards: ${n} tests passed`);
+
+// 2026-12-29: the reverse repo balance read 0.8, 0.9 and 1 on one page; a balance under $10bn keeps two decimals
+{ // liquidityBoard keeps two decimals on a balance under 10
+  const { liquidityBoard } = await import('./marketBoards.js');
+  const w = (v, n = 30) => Array.from({ length: n }, (_, i) => ({ date: `2026-${String(1 + Math.floor(i / 28)).padStart(2, '0')}-${String(1 + (i % 28)).padStart(2, '0')}`, value: v }));
+  const lb = liquidityBoard({ WALCL: w(6758063), WTREGEN: w(900374), RRPONTSYD: w(0.845, 70), WRESBAL: w(2950400) });
+  assert.equal(lb.items.find(i => i.label === 'Reverse repo').value, 0.85); assert.equal(lb.items.find(i => i.label === 'Bank reserves').value, 2950.4);
+}

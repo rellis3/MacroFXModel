@@ -155,3 +155,13 @@ test('pricingList: every instrument the overlay needs, in one call', () => {
   assert.ok(l.includes('USD_MXN') && l.includes('NAS100_USD') && l.includes('US2000_USD'));
   assert.equal(new Set(l).size, l.length);
 });
+
+// 2026-12-29: the index move is measured from the close of the last London day (00:00 London), not "the close"
+test('sinceWord names the instant the live index move is measured from', async () => {
+  const { sinceWord, overlayIndices } = await import('./liveLayerCore.js');
+  assert.equal(sinceWord('2026-12-27'), 'since 00:00 London on 28 Dec');
+  assert.equal(sinceWord('2026-12-25'), "since Friday's close (22:00 London, 25 Dec)");
+  assert.equal(sinceWord(null), 'since 00:00 London');
+  const ix = overlayIndices({ refs: { SPX: { close: 100, date: '2026-12-27' }, NQ: { close: 100, date: '2026-12-27' }, RUT: { close: 100, date: '2026-12-27' } }, px: { SPX500_USD: { mid: 101 }, NAS100_USD: { mid: 102 }, US2000_USD: { mid: 100 } } });
+  if (ix.ok) { assert.equal(ix.since, 'since 00:00 London on 28 Dec'); if (ix.line) assert.match(ix.line, /^Since 00:00 London on 28 Dec /); }
+});
