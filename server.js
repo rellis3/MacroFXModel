@@ -42536,7 +42536,10 @@ async function _pcRun() {
   const [lqb, frd, dvx, wmo, llv] = await Promise.all(['liquidity-board', 'funding-read?spark=0', 'drill-series?keys=vix&tail=40', 'world-monitor', 'live-layer'].map(soft));
   // the US 10-year print and its date: 5.04% was dated 28 Dec on the World monitor and 24 Dec on the Live layer (the Treasury's file against FRED, a day behind)
   const w10 = (wmo?.sections ?? []).flatMap(s => s.rows ?? []).find(r => r.id === 'USD10y'), l10 = (llv?.yields?.rows ?? []).find(r => r.key === 'us10y')?.official, g10 = (gy?.rows ?? []).find(r => r.ccy === 'USD');
-  same.push({ key: 'us10y-print', label: 'The US 10-year official print', tol: 0.006, items: [{ route: '/api/world-monitor', value: w10?.level, date: w10?.asOf }, { route: '/api/live-layer', value: l10?.value, date: l10?.date }, { route: '/api/global-yields', value: g10?.y10, date: g10?.asOf }] });
+  // each board keeps the Treasury's file for up to four hours and the day's print lands in the New York afternoon, so the three are only held to one date
+  // once every copy has had time to turn over (04:00 to 20:00 London); in between, a board a few hours behind is not a fault
+  const ldnH = +new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', hourCycle: 'h23' }).format(new Date(now));
+  if (ldnH >= 4 && ldnH < 20) same.push({ key: 'us10y-print', label: 'The US 10-year official print', tol: 0.006, items: [{ route: '/api/world-monitor', value: w10?.level, date: w10?.asOf }, { route: '/api/live-layer', value: l10?.value, date: l10?.date }, { route: '/api/global-yields', value: g10?.y10, date: g10?.asOf }] });
   const rrpL = (lqb?.items ?? []).find(i => /^Reverse repo/.test(i.label ?? '')), rrpF = (frd?.items ?? []).find(i => i.id === 'rrp')?.stat;
   same.push({ key: 'rrp', label: 'The Fed reverse repo balance ($bn)', tol: 0.011, items: [{ route: '/api/liquidity-board', value: rrpL?.value, date: rrpL?.asOf }, { route: '/api/funding-read', value: rrpF?.value, date: rrpF?.date }] });
   const vxG = (vb?.gauges ?? []).find(g => g.id === 'VIX'), vxP = (dvx?.series?.vix ?? []).map((v, i) => [dvx.dates?.[i], v]).filter(p => Number.isFinite(p[1]));
