@@ -132,3 +132,10 @@ test('bookTapeHtml: one row per card, range used, the move coloured by the call,
   assert.match(k, />long<span class="muted"[^>]*> \(untested lean\)<\/span>/); assert.doesNotMatch(k, /conviction|title="size"/);
   assert.match(bookTapeHtml([{ n: 'X', rating: 'LONG', size: 1, m: null, against: [], plan: '', next: null }], { open: false }), /markets closed/);
 });
+
+test('callRiskHtml: the next release, a day against the call, and a day that has used its range (site review C10-097)', async () => {
+  const { callRiskHtml } = await import('./liveLayer.js'), now = Date.parse('2026-12-29T20:00:00Z');
+  const h = callRiskHtml([{ n: 'SILVER', next: { country: 'US', event: 'CPI', ms: now + 2 * 3600e3 }, against: ['the day is +0.91u from the open'], m: { rangeUsed: 1.47, nowU: 0.91 } }], now);
+  assert.match(h, /SILVER: US CPI, due in 2h00/); assert.match(h, /going against the call, the day is \+0\.91u/); assert.match(h, /147% used, \+0\.91u since the open/);
+  assert.equal(callRiskHtml([{ n: 'SILVER', next: null, against: [], m: { rangeUsed: 0.4 } }], now), '');
+});

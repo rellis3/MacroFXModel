@@ -18,7 +18,14 @@ const dayKey = ms => new Date(ms).toLocaleDateString('en-CA', { timeZone: LONDON
 
 /** moves: optional Map of row key -> { text, title } from /api/event-moves (js/terminal/eventMovesView.js cellMap): one more column, filled on upcoming
  *  high-impact rows only. Without it the grid is drawn as before. */
+/** The replay family of a row (js/eventReplayCore.js): the big US prints and the four banks' decisions, which are the ones the replay holds. null for the rest. */
+export function replayFamily(r) {
+  const e = String(r?.event ?? ''), c = r?.country;
+  if (c === 'US') return /federal funds rate|fomc statement/i.test(e) ? 'FOMC' : /non-farm employment change|nonfarm payrolls/i.test(e) ? 'NFP' : /^(core )?cpi (m\/m|y\/y)/i.test(e) ? 'CPI' : null;
+  return c === 'EU' && /refinancing rate|deposit facility/i.test(e) ? 'ECB' : c === 'GB' && /bank rate/i.test(e) ? 'BOE' : c === 'JP' && /policy rate/i.test(e) ? 'BOJ' : null;
+}
 export function rowHtml(r, { drill = false, moves = null } = {}) {
+  const fam = globalThis.deskEventReplay ? replayFamily(r) : null, rp = fam ? ` <button type="button" class="btn eco-rp" data-eco-replay="${fam}" title="Replay the last one minute by minute, over the five before it. Size and timing only">▶ replay</button>` : '';
   const rev = r.revision ? `<span title="the previous print as first reported, and as this release now gives it">${esc(r.revision.was)} → ${esc(r.revision.now)}</span>` : '';
   const sur = r.held ? `<span class="chip" title="${esc(r.heldWhy)}">held back</span>${r.surpriseText ? ` <span class="muted mono">${esc(r.surpriseText)}</span>` : ''}`
     : r.surpriseText && r.actual ? `<b class="mono eco-s">${esc(r.surpriseText)}</b>` : r.noSurprise ? `<span class="muted" title="${esc(r.noSurprise)}">–</span>` : '';
@@ -29,7 +36,7 @@ export function rowHtml(r, { drill = false, moves = null } = {}) {
   const st0 = r.oddWhy ? ` <span class="chip gold" title="${esc(r.oddWhy)}">unusual, not checked</span>` : '';
   const st = r.noPrint ? ` <span class="chip" title="${esc(`This was due at ${r.london ?? timeLondon(r.ms)}. None of the free feeds the desk reads has carried its number since, so it is probably out and we do not hold it. The News tab may have the headline.`)}">out, number not held</span>` : r.status === 'awaiting' ? ' <span class="chip" title="the time has passed and no feed carries the actual yet">awaiting</span>' : r.certainty === 'expected' ? ` <span class="chip" title="${esc(r.note)}">expected, ±${esc(r.marginDays)}d</span>` : r.timeTentative ? ` <span class="chip" title="${esc(r.note)}">time not set</span>` : '';
   return `<tr class="eco-r${r.held ? ' eco-held' : ''}${r.status === 'upcoming' ? ' eco-up' : ''}${drill ? ' eco-click' : ''}" data-key="${esc(r.key)}"${drill ? ' tabindex="0" title="Open the release drill"' : ''}>
-<td class="n" title="${esc(r.sourceLabel ?? r.source ?? '')}">${r.certainty === 'expected' ? '~' : ''}${timeLondon(r.ms)}</td><td><b>${esc(r.country)}</b></td><td class="eco-ev"${r.label || r.aka?.length ? ` title="${esc(`On the feeds as: ${[r.event, ...(r.aka ?? [])].join('; ')}`)}"` : ''}>${esc(r.label ?? r.event)}${st}${st0}</td><td>${r.impact ? `<span class="chip ${IMP_CHIP[r.impact] ?? ''}">${esc(r.impact)}</span>` : ''}</td>
+<td class="n" title="${esc(r.sourceLabel ?? r.source ?? '')}">${r.certainty === 'expected' ? '~' : ''}${timeLondon(r.ms)}</td><td><b>${esc(r.country)}</b></td><td class="eco-ev"${r.label || r.aka?.length ? ` title="${esc(`On the feeds as: ${[r.event, ...(r.aka ?? [])].join('; ')}`)}"` : ''}>${esc(r.label ?? r.event)}${st}${st0}${rp}</td><td>${r.impact ? `<span class="chip ${IMP_CHIP[r.impact] ?? ''}">${esc(r.impact)}</span>` : ''}</td>
 <td class="n">${r.estimate ? esc(r.estimate) : noCons(r)}</td><td class="n"><b>${esc(r.actual ?? '')}</b></td><td class="n muted"${r.prevNote ? ` title="${esc(r.prevNote)}"` : ''}>${esc(r.prev ?? '')}${r.prevNote ? '*' : ''}</td><td class="n muted">${rev}</td><td class="n">${sur}</td><td class="n">${z}</td>${moves ? movesTd(r, moves) : ''}</tr>`;
 }
 
@@ -76,9 +83,9 @@ export function gridHtml(rows, { drill = false, moves = null, now = null, past =
 export function filtersHtml(data, f) {
   const cs = data?.countries ?? [];
   const btn = (attr, v, label, on) => `<button type="button" ${attr}="${esc(v)}" aria-pressed="${on}">${esc(label)}</button>`;
-  return `<div class="filters" role="group" aria-label="Released or upcoming">${[['all', 'All'], ['released', 'Released'], ['upcoming', 'Upcoming']].map(([v, l]) => btn('data-eco-st', v, l, f.status === v)).join('')}</div>
+  return `<div class="eco-frow"><div class="filters" role="group" aria-label="Released or upcoming">${[['all', 'All'], ['released', 'Released'], ['upcoming', 'Upcoming']].map(([v, l]) => btn('data-eco-st', v, l, f.status === v)).join('')}</div>
 <div class="filters" role="group" aria-label="Impact">${IMPACTS.map(i => btn('data-eco-imp', i, i, f.impacts.has(i))).join('')}</div>
-<div class="filters" role="group" aria-label="Country">${btn('data-eco-ctry', '*', 'Any country', !f.countries.size)}${cs.map(c => btn('data-eco-ctry', c, c, f.countries.has(c))).join('')}</div>`;
+<div class="filters" role="group" aria-label="Country">${btn('data-eco-ctry', '*', 'Any country', !f.countries.size)}${cs.map(c => btn('data-eco-ctry', c, c, f.countries.has(c))).join('')}</div></div>`;
 }
 
 const dmy = s => (s ? new Date(`${s}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : '');
@@ -122,6 +129,8 @@ export const defaultFilters = () => ({ status: 'all', impacts: new Set(['high', 
 const loadF = () => { const f = defaultFilters(); try { const j = JSON.parse(localStorage.getItem(LS) ?? 'null'); if (j) { f.status = j.status ?? f.status; f.impacts = new Set(j.impacts ?? [...f.impacts]); f.countries = new Set(j.countries ?? []); } } catch { /* fine */ } return f; };
 const saveF = f => { try { localStorage.setItem(LS, JSON.stringify({ status: f.status, impacts: [...f.impacts], countries: [...f.countries] })); } catch { /* fine */ } };
 
+// the nowcast the page holds, so this drill and the day list's drill say the same about a release (2026-12-29: the grid's left the nowcast gap out)
+const nowcastHeld = () => { try { const n = typeof E !== 'undefined' ? E?.nowcast : null; return n?.ok ? n : null; } catch { return null; } };
 /** Draw into `host`; filters are kept per browser. `drillOn()` says whether the release drill (a preview surface) may open. */
 export function mountEcoGrid(host, { drillOn = () => false } = {}) {
   let data = null, moves = null, past = false, later = false; const f = loadF();   // past is not kept: the calendar opens at today every time
@@ -134,7 +143,7 @@ export function mountEcoGrid(host, { drillOn = () => false } = {}) {
     const m = await import('./calendarDrillsView.js');
     const d = document.createElement('tr'); d.className = 'eco-drill'; d.setAttribute('data-noexport', '');
     const ev = { country: r.country, event: r.event, ms: r.ms, impact: r.impact, estimate: r.estimate, prev: r.prev, actual: r.actual };
-    d.innerHTML = `<td colspan="${moves ? 11 : 10}"><div class="cd-det">${m.drillHtml(ev, null)}<div class="cd-sec cd-hist"><div class="cd-l muted">Loading the past prints…</div></div></div></td>`;
+    d.innerHTML = `<td colspan="${moves ? 11 : 10}"><div class="cd-det">${m.drillHtml(ev, nowcastHeld())}<div class="cd-sec cd-hist"><div class="cd-l muted">Loading the past prints…</div></div></div></td>`;
     tr.after(d);
     try { const res = await fetch(`/api/release-history?country=${encodeURIComponent(r.country)}&event=${encodeURIComponent(r.aka?.[0] ?? r.event)}&n=12`, { credentials: 'same-origin' }); const h = res.ok ? await res.json() : null; const el = d.querySelector('.cd-hist'); if (el) el.innerHTML = m.historyHtml(h); } catch { /* the drill already says what it has */ }
   }
@@ -143,12 +152,13 @@ export function mountEcoGrid(host, { drillOn = () => false } = {}) {
     if (e.target.closest?.('[data-eco-past]')) { past = !past; draw(); host.querySelector('[data-eco-past]')?.focus({ preventScroll: true }); return; }
     if (e.target.closest?.('[data-eco-later]')) { later = !later; draw(); host.querySelector('[data-eco-later]')?.focus({ preventScroll: true }); return; }
     if (e.target.closest?.('[data-eco-showall]')) { f.impacts = new Set(IMPACTS); saveF(f); draw(); return; }
+    const rp = e.target.closest?.('[data-eco-replay]'); if (rp) { globalThis.deskEventReplay?.open?.(rp.dataset.ecoReplay, null, rp); return; }
     if (st) f.status = st.dataset.ecoSt;
     else if (im) toggle(f.impacts, im.dataset.ecoImp);
     else if (ct) { if (ct.dataset.ecoCtry === '*') f.countries.clear(); else toggle(f.countries, ct.dataset.ecoCtry); }
     else { const tr = e.target.closest?.('tr.eco-click'); if (tr && drillOn()) openDrill(tr); return; }
     saveF(f); draw();
   });
-  host.addEventListener('keydown', e => { if (e.key !== 'Enter') return; const tr = e.target.closest?.('tr.eco-click'); if (tr && drillOn()) openDrill(tr); });
+  host.addEventListener('keydown', e => { if (e.key !== 'Enter' || e.target.closest?.('button')) return; const tr = e.target.closest?.('tr.eco-click'); if (tr && drillOn()) openDrill(tr); });
   return { set(d) { data = d; draw(); }, setMoves(m) { moves = m && m.size ? m : null; if (data) draw(); } };
 }

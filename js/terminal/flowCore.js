@@ -223,10 +223,15 @@ export function glanceHtml(m, { nice = k => k } = {}) {
 
 /** The Analytics tab's blocks in two groups. Every panel.ana.* surface is in exactly one (flowCore.test.mjs checks the registry). */
 export const ANA_GROUPS = [
-  { id: 'market', alias: 'market', label: 'Market behaviour', blurb: 'how the market behaves: the book as it is held, strength over time, vol forecast against what happened, release reactions, factor risk and scenarios',
-    blocks: ['panel.ana.web', 'panel.ana.strength', 'panel.ana.volfc', 'panel.ana.fans', 'panel.ana.risk', 'panel.ana.scenmap'] },
-  { id: 'desk', alias: 'desk', label: "The desk's record", blurb: "how the desk itself did: its track record, which layer earned it, each scored day and each analyst's scorecard",
-    blocks: ['panel.ana.track', 'panel.ana.fall', 'panel.ana.days', 'panel.ana.analysts'] },
+  // 2026-12-29 (site review step 10, C10-116/118/125/131): three sections. What the desk said and how it did; what the published calls risk; how markets behave.
+  // The bias history and the vol forecast check moved to the record, the calls' web, factor risk and scenarios have their own section, and seasonality came in
+  // from Book & history. The aliases #ana/desk and #ana/market still open.
+  { id: 'desk', alias: 'desk', label: "The desk's record", blurb: "how the desk itself did: its track record, which layer earned it, each scored day, its bias over time, each analyst's scorecard and the vol forecast against what happened",
+    blocks: ['panel.ana.track', 'panel.ana.fall', 'panel.ana.days', 'panel.ana.strength', 'panel.ana.analysts', 'panel.ana.volfc'] },
+  { id: 'calls', alias: 'calls', label: "The calls' risk", blurb: 'the published calls as one book of equal units: factor risk, a scenario you build, every scenario against every call, and which calls move together',
+    blocks: ['panel.ana.risk', 'panel.ana.scenmap', 'panel.ana.web'] },
+  { id: 'market', alias: 'market', label: 'Market behaviour', blurb: 'how markets behave: after past releases of each kind, and by calendar month and weekday',
+    blocks: ['panel.ana.fans', 'panel.ana.season'] },
 ];
 export const ANA_BLOCKS = ANA_GROUPS.flatMap(g => g.blocks);
 export const anaGroupOf = id => ANA_GROUPS.find(g => g.blocks.includes(id))?.id ?? null;

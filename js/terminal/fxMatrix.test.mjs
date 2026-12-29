@@ -46,5 +46,6 @@ test('the sentence and the page text: leaders named, no direction or trade wordi
   assert.ok(!/\b(buy|sell|go long|go short|stop loss|take profit)\b/i.test(h.replace(/<[^>]+>/g, ' ')), 'no trade wording'); assert.match(h, /does not say what happens next/);
   assert.doesNotMatch(h, /sigma|σ/, 'the unit is typical moves'); assert.match(h, /typical moves/); assert.match(h, /median absolute move/); assert.match(h, /not adjusted for time of day/);
   // the Currencies grid has no switch of its own: it names the board's window
-  const g = matrixHtml(pairMatrix(p, 'TODAY'), 'TODAY', { pills: false }); assert.doesNotMatch(g, /data-hz=/); assert.match(g, /data-fx-follow[^>]*>Window: <b>Today<\/b> \(today, since 00:00 London\), the window chosen on the board above/);
+  // 2026-12-29 (site review step 10): the grid's words changed with the page; it now says "strength board" and each pair's own move
+  const g = matrixHtml(pairMatrix(p, 'TODAY'), 'TODAY', { pills: false }); assert.doesNotMatch(g, /data-hz=/); assert.match(g, /data-fx-follow[^>]*>Window: <b>Today<\/b> \(today, since 00:00 London\), the window chosen on the strength board/);
 });

@@ -79,8 +79,9 @@ test('Analytics split: every panel.ana.* surface is in exactly one section, none
   for (const b of F.ANA_BLOCKS) assert.equal(F.anaGroupOf(b), F.ANA_GROUPS.find(g => g.blocks.includes(b)).id);
   assert.equal(F.pickAnaGroup({ hash: '#ana/desk' }), 'desk');
   assert.equal(F.pickAnaGroup({ saved: 'desk' }), 'desk');
-  assert.equal(F.pickAnaGroup({}), 'market');
-  const onlyMarket = id => F.ANA_GROUPS[0].blocks.includes(id);
+  // 2026-12-29 (site review step 10): three sections, and a first visit opens on the desk's record; #ana/market still opens Market behaviour
+  assert.equal(F.pickAnaGroup({}), 'desk'); assert.equal(F.pickAnaGroup({ hash: '#ana/calls' }), 'calls');
+  const onlyMarket = id => F.ANA_GROUPS.find(g => g.id === 'market').blocks.includes(id);
   assert.equal(F.pickAnaGroup({ hash: '#ana/desk', isOn: onlyMarket }), 'market', 'a hidden section is never opened');
   assert.equal(F.anaPillsHtml('market', onlyMarket), '', 'one section left: no pill row');
   const both = F.anaPillsHtml('desk', () => true);
