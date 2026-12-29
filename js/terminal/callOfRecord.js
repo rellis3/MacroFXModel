@@ -112,10 +112,12 @@
    * public instruments ({ MARKET: card }, may be empty: with no desk run the cards are the kept calls with "no commentary today").
    * Markets: every one the kept system lists, plus any the desk book has.
    */
-  function publicCards(desk, env) {
+  /* runDate = the desk run's own date: stamped on each card's forecast lines, so an earlier day's lines are known as such (js/terminal/forecastRecord.js oldForecast) */
+  function publicCards(desk, env, runDate) {
     var rows = callRows(env), out = {}, n;
     for (n in (rows || {})) if (has(rows, n)) out[n] = publicCard(n, rows[n], desk ? desk[n] : null, true);
     for (n in (desk || {})) if (has(desk, n) && !has(out, n)) out[n] = publicCard(n, null, desk[n], !!rows);
+    if (runDate) for (n in out) if (has(out, n) && out[n].levels) out[n].levels = Object.assign({}, out[n].levels, { date: runDate });
     return out;
   }
   /** Rank order: markets with a validated rule firing first, then untested leans, then no view (flat, no view, unavailable); inside each, the larger |score| first. */

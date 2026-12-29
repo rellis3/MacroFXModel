@@ -21,8 +21,8 @@
 // disagree. Served by /api/core/morning-sheet (server.js). Tested in js/core/morningSheet.test.mjs.
 import { levelCard, noChance, londonDate, COMPONENTS, M1_SYMS } from '../terminal/levelEngineCore.js';
 import { londonOpenMs, checkpointAt } from '../terminal/reachCore.js';
-import { recordFor } from '../terminal/forecastRecord.js';
-import { mergedLevels, nearestLevels } from '../terminal/cardTidy.js';
+import { recordFor, readDay } from '../terminal/forecastRecord.js';
+import { mergedLevels, nearestLevels, isLevel } from '../terminal/cardTidy.js';
 import { eventsAhead, distText, px } from '../terminal/pairLead.js';
 import { ccysOf, evCcy } from './marketCcys.js';
 import { headlineRows } from '../optionLevels.js';
@@ -76,16 +76,15 @@ export function chanceAt(market, m, fc, level, now) {
   return { p: null, why: noChance(c) ?? (!M1_SYMS.has(market) ? 'the reach model was not fitted on this market' : 'no chance from the model here') };
 }
 
-const real = r => !(r.kinds.length === 1 && r.kinds[0] === 'day');   // today's own high or low is not a level ahead (the rule in nearestLevels)
 /** "36% chance by 22:00" / "already traded today" / the reason there is none. */
 export const chanceText = r => (r.traded ? 'already traded today' : fin(r.p) ? `${pcText(r.p)} chance by 22:00` : r.why ? `no chance given: ${r.why}` : '');
 
 /** The descriptive lines. Nothing here is an instruction. */
 export function ifThen({ rows, near, levels, m, clock }) {
   const out = [], name = r => r.labels.join(', '), live = ['open', 'late', 'early'].includes(clock.state);
-  const list = rows.filter(real), w = r => { const t = clock.state === 'early' || !live ? (r.traded ? 'already traded today' : '') : chanceText(r); return t ? ` (${t})` : ''; };
+  const list = rows.filter(isLevel), w = r => { const t = clock.state === 'early' || !live ? (r.traded ? 'already traded today' : '') : chanceText(r); return t ? ` (${t})` : ''; };
   for (const [a, word, step] of [[near.above, 'Above', -1], [near.below, 'Below', 1]]) {
-    if (!a) { if (fin(m?.last)) out.push(`Price is ${step < 0 ? 'above' : 'below'} every level on the list.`); continue; }
+    if (!a) { if (fin(m?.last)) out.push(`Price is ${step < 0 ? 'above' : 'below'} every level on the list${rows.some(r => (step < 0 ? r.price > m.last : r.price < m.last)) ? ', apart from the day\'s own open, high and low and any older forecast line' : ''}.`); continue; }
     const b = list[list.indexOf(a) + step] ?? null;
     out.push(`${word} ${px(a.price)}, ${name(a)}${w(a)}, ${b ? `the next level is ${px(b.price)}, ${name(b)}${w(b)}` : 'there is no further level on the list'}.`);
   }
@@ -103,36 +102,49 @@ export function ifThen({ rows, near, levels, m, clock }) {
  */
 export function compose(market, src, now, { near: nearOnly = false } = {}) {
   const date = londonDate(now), live = src.m && (!src.liveDate || src.liveDate === date), m = src.m ?? null, clock = clockOf(market, m, { date, liveDate: src.liveDate, now });
-  const rec = recordFor({ levels: src.levels }, src.runDate, date), last = m?.last ?? null;
-  const mUse = live ? m : m ? { last: m.last, u: m.u, ref: m.ref } : null;   // another day's open, high and low are not today's levels
-  const rows = mergedLevels(rec.ok ? { levels: src.levels } : null, mUse, src.optionRows ?? headlineRows({ levels: src.options ?? [] }, last));
-  const near = nearestLevels(rows, last), list = rows.filter(real), wanted = new Set(rows);
+  const rec = recordFor({ levels: src.levels }, src.runDate, src.runDate === date ? date : readDay(m, now)), last = m?.last ?? null;
+  // an earlier run's lines go in with their date: the shared rule (forecastRecord.js oldForecast) greys them and keeps them out of the nearest levels
+  const lv = src.levels ? { ...src.levels, date: src.runDate } : null;
+  const mUse = live ? m : m ? { last: m.last, u: m.u, ref: m.ref, at: m.at } : null;   // another day's open, high and low are not today's levels
+  const rows = mergedLevels(lv ? { levels: lv } : null, mUse, src.optionRows ?? headlineRows({ levels: src.options ?? [] }, last));
+  const near = nearestLevels(rows, last), list = rows.filter(isLevel), wanted = new Set(rows);
   if (nearOnly) { wanted.clear(); for (const [r, d] of [[near.above, -1], [near.below, 1]]) if (r) { wanted.add(r); const b = list[list.indexOf(r) + d]; if (b) wanted.add(b); } }
   const give = ['open', 'late'].includes(clock.state);
   for (const r of rows) {
     r.traded = !!live && fin(m?.hi) && fin(m?.lo) && r.price <= m.hi && r.price >= m.lo;
     r.dist = fin(last) ? r.price - last : null; r.side = r.dist > 0 ? 'above' : 'below';
-    const c = !r.traded && give && wanted.has(r) ? chanceAt(market, m, src.fc, r.price, now) : { p: null, why: null };
+    const c = !r.traded && give && wanted.has(r) && !r.kinds.includes('old') ? chanceAt(market, m, src.fc, r.price, now) : { p: null, why: null };
     r.p = c.p; if (c.why === 'inside today\'s range') r.traded = true; else if (c.why) r.why = c.why;
   }
   const used = live && fin(m?.rangeUsed) ? m.rangeUsed : null, up9 = rec.ok ? src.levels.up?.p90 : null, dn9 = rec.ok ? src.levels.down?.p90 : null;
   return { date, at: new Date(now).toISOString(), clock, price: last, priceAt: m?.at ?? null, open: live ? m?.open ?? null : null, hi: live ? m?.hi ?? null : null, lo: live ? m?.lo ?? null : null, u: m?.u ?? null, nowU: live ? m?.nowU ?? null : null,
     used, past90: fin(m?.hi) && fin(up9) && live && m.hi >= up9 ? 'above' : fin(m?.lo) && fin(dn9) && live && m.lo <= dn9 ? 'below' : null,
-    lines: { ok: rec.ok, family: rec.family, date: rec.date, why: rec.why }, rows, near, says: ifThen({ rows, near, levels: rec.ok ? src.levels : null, m: live ? m : null, clock }) };
+    lines: { ok: rec.ok, family: rec.family, date: rec.date, why: rec.why }, rows, near, says: ifThen({ rows, near, levels: rec.ok && live ? src.levels : null, m: live ? m : null, clock }) };
 }
 
-/** The forecast's day beside the options' day, both one standard deviation in % of price. */
-export function sizesOf({ market, fc, fcDate, implied, bookDay = null, price, now, loading = false }) {
-  const f = fc?.ladder?.sigma_used_pct, out = { basis: 'one standard deviation of a day', forecast: fin(f) && f > 0 ? { pct: f, date: fcDate ?? null, dist: fin(price) ? distText(market, price * f / 100) : null, event: fc.ladder.event_tag && !['none', 'holiday'].includes(fc.ladder.event_tag) ? fc.ladder.event_tag : null } : null, implied: null, wider: null, ratio: null, words: '' };
+/**
+ * One standard deviation of the day from the forecast the sheet's own lines come from: the chosen forecast (/api/vol-forecast/persist-ladder/json), or the standard one on the markets
+ * the chosen one does not cover (the desk card says which: levels.source). Never the other one in its place: with no answer it says so. The chance model reads its own input, not this.
+ */
+export function daySizeOf(market, { levels = null, chosen = null, fc = null, date } = {}) {
+  const c = chosen?.date === date ? chosen.instruments?.[market] ?? null : null, plain = levels?.source === 'plain' || (levels?.source !== 'chosen' && chosen?.date === date && !c);
+  const l = plain ? fc?.ladder ?? null : c; if (!fin(l?.sigma_used_pct) || !(l.sigma_used_pct > 0)) return { family: plain ? 'standard' : 'chosen', pct: null };
+  return { family: plain ? 'standard' : 'chosen', pct: l.sigma_used_pct, event: l.event_tag ?? null, usesOptions: !plain && l.form === 'persist+iv' };
+}
+export const LEANS = 'The forecast already leans on option prices, so this gap is what it does not agree with.';
+/** The forecast's day beside the options' day, both one standard deviation in % of price. size: daySizeOf(). */
+export function sizesOf({ market, size, fcDate, implied, bookDay = null, price, now, loading = false }) {
+  const f = size?.pct, out = { basis: 'one standard deviation of a day', forecast: fin(f) && f > 0 ? { pct: f, date: fcDate ?? null, dist: fin(price) ? distText(market, price * f / 100) : null, event: size.event && !['none', 'holiday'].includes(size.event) ? size.event : null, family: size.family, usesOptions: !!size.usesOptions } : null, implied: null, wider: null, ratio: null, words: '' };
   if (loading) return { ...out, words: 'The option book has not answered yet.' };
   if (!impliedKeyFor(market) || !fin(implied?.sigmaDayPct)) return { ...out, words: 'No option vol for this market.' };
   const at = implied.savedAtMs ?? null, ageH = fin(at) ? (now - at) / 36e5 : null;
   if (ageH == null || ageH > IV_MAX_AGE_H) return { ...out, old: true, words: `No fresh option vol for this market: the last held is from ${at ? dayText(at) : 'an unknown date'}, too old to set beside today.` };
   out.implied = { pct: implied.sigmaDayPct, iv30: implied.iv30Pct ?? null, savedAtMs: at, bookDay, dist: fin(price) ? distText(market, price * implied.sigmaDayPct / 100) : null };
-  if (!out.forecast) return { ...out, words: 'No forecast held for today to set beside it.' };
+  if (!out.forecast) return { ...out, words: size?.family === 'chosen' ? 'The chosen forecast for today is not held, so there is nothing to set beside it.' : 'No forecast held for today to set beside it.' };
   const r = out.ratio = r3(implied.sigmaDayPct / f), by = Math.round(Math.abs(r - 1) * 100);
   out.wider = Math.abs(r - 1) <= SAME ? 'same' : r > 1 ? 'options' : 'forecast';
   out.words = out.wider === 'same' ? 'Options and the forecast expect about the same size of day.' : out.wider === 'options' ? `Options price a day ${by}% bigger than the forecast.` : `Options price a day ${by}% smaller than the forecast.`;
+  if (out.forecast.usesOptions) out.note = LEANS;
   return out;
 }
 
@@ -177,11 +189,11 @@ export function sheetOf(market, inp, now, { board = false } = {}) {
   if (ev.holidays.length) flags.push(`Bank holiday today: ${ev.holidays.join(' and ')}. Trading can be thin.`);
   if (market === 'GOLD' && live.rows.some(r => fin(r.p))) flags.push('Gold\'s chances have run about 3 points high in testing.');
   const late = [];
-  for (const [k, w] of [['live', 'the live price'], ['run', 'the desk run'], ['fc', 'the forecast'], ['ru', 'the range used'], ['calls', 'the call'], ['oi', 'the option levels'], ['cal', 'the calendar']]) if (inp[k] == null) late.push(w);
+  for (const [k, w] of [['live', 'the live price'], ['run', 'the desk run'], ['fc', 'the forecast'], ['chosen', 'the chosen forecast'], ['ru', 'the range used'], ['calls', 'the call'], ['oi', 'the option levels'], ['cal', 'the calendar']]) if (inp[k] == null) late.push(w);
   return { market, version: VERSION, ...live, median: rr && fin(rr.medianPct) && rr.forecastDate === date ? { pct: rr.medianPct, date: rr.forecastDate, dist: fin(src.m?.open) ? distText(market, src.m.open * rr.medianPct / 100) : null } : null,
     chance: { word: COMPONENTS.m1.verdict, id: COMPONENTS.m1.ev, plain: COMPONENTS.m1.plain }, sessions: ref ? { asia: ref.asia0006 ?? null, london: ref.london0712 ?? null, partial: ref.partial ?? null } : null,
     optionDay: book?.oiAsOf ?? null, optionsWhy: inp.oi == null ? 'the option book has not answered yet' : !src.options.length ? (book?.withheld ? 'the option levels of this market are withheld today' : 'no option levels are held for this market') : null,
-    sizes: sizesOf({ market, fc, fcDate: inp.fc?.date, implied: inp.implied?.[impliedKeyFor(market)], bookDay: book?.oiAsOf ?? null, price: lm?.last ?? null, now, loading: inp.implied == null }),
+    sizes: sizesOf({ market, size: daySizeOf(market, { levels: src.runDate === date ? src.levels : null, chosen: inp.chosen, fc, date }), fcDate: date, implied: inp.implied?.[impliedKeyFor(market)], bookDay: book?.oiAsOf ?? null, price: lm?.last ?? null, now, loading: inp.implied == null }),
     events: ev, call: callOf(inp.calls?.data?.calls?.[market], !!inp.calls?.data?.calls), lead: leadOf((inp.horizon?.data?.items ?? []).find(x => x.id === market)), flags, late, src };
 }
 /** The same sheet read again at the page's own live price (and the page's own option rows and calendar when it holds them). */

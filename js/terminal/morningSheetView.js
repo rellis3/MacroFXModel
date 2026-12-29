@@ -19,7 +19,7 @@ const dated = t => String(t ?? '').replace(/\d{4}-\d{2}-\d{2}/g, d => dayText(d)
 const CALLW = { LONG: ['LONG', 'up'], SHORT: ['SHORT', 'dn'], FLAT: ['No call', ''], 'NO VIEW': ['No view', ''], UNAVAILABLE: ['Call unavailable', ''] };
 export const callHtml = c => { const [w, k] = CALLW[c?.call] ?? CALLW.UNAVAILABLE; return `<span class="chip ${k}" title="${E(`The site's call. ${c?.line ?? ''}`)}">${w}${c?.tag === 'U' && k ? ' · untested' : c?.tag === 'V' && k ? ' · validated rule' : ''}</span>`; };
 const away = (n, r) => (fin(r.dist) ? `${r.dist >= 0 ? '+' : '−'}${distText(n, r.dist)}` : '');
-const kindOf = r => (r.kinds.includes('line') ? 'line' : r.kinds.includes('option') ? 'opt' : r.kinds.includes('ref') ? 'ref' : r.kinds.includes('open') ? 'open' : 'day');
+const kindOf = r => (r.kinds.includes('old') ? 'old' : r.kinds.includes('line') ? 'line' : r.kinds.includes('option') ? 'opt' : r.kinds.includes('ref') ? 'ref' : r.kinds.includes('open') ? 'open' : 'day');
 
 /** The rail: the day drawn in true price distance (range so far, Asia and London, the open, the live price), each level joined to its row. */
 function railSvg(s, items) {
@@ -30,7 +30,7 @@ function railSvg(s, items) {
 <line class="ax" x1="26" x2="26" y1="${pad}" y2="${H - pad}"/>${band(inScale(s.sessions?.asia), 5, 4, 'as', 'Asia, 00:00 to 06:00 London:')}${band(inScale(s.sessions?.london), 12, 4, 'ld', 'London, 07:00 to 12:00:')}${band(fin(s.hi) && fin(s.lo) ? { high: s.hi, low: s.lo } : null, 21, 10, 'dy', 'Today so far:')}${fin(s.open) ? `<line class="op" x1="19" x2="33" y1="${f(Y(s.open))}" y2="${f(Y(s.open))}"/>` : ''}
 ${items.map((x, i) => `<polyline class="${x.now ? 'nw' : `ld-${kindOf(x)}`}" points="26,${f(Y(x.price))} 38,${f(Y(x.price))} ${RAIL_W - 6},${f((i + 0.5) * ROW_H)} ${RAIL_W},${f((i + 0.5) * ROW_H)}"/>`).join('')}${fin(s.price) ? `<circle class="nwd" cx="26" cy="${f(Y(s.price))}" r="4.5"/>` : ''}</svg>`;
 }
-const chanceCell = r => (r.traded ? '<span class="ms-c done"><span>already traded<span class="ms-w"> today</span></span></span>' : fin(r.p) ? `<span class="ms-c" title="Chance of trading there between now and 22:00 London"><i class="ms-cb"><b style="width:${Math.max(2, r.p * 100).toFixed(0)}%"></b></i><em class="mono">${pcText(r.p)}</em></span>` : `<span class="ms-c none"${r.why ? ` title="${E(r.why)}"` : ''}>${r.why ? 'no chance given' : ''}</span>`);
+const chanceCell = r => (r.kinds.includes('old') ? '<span class="ms-c none">not counted</span>' : r.traded ? '<span class="ms-c done"><span>already traded<span class="ms-w"> today</span></span></span>' : fin(r.p) ? `<span class="ms-c" title="Chance of trading there between now and 22:00 London"><i class="ms-cb"><b style="width:${Math.max(2, r.p * 100).toFixed(0)}%"></b></i><em class="mono">${pcText(r.p)}</em></span>` : `<span class="ms-c none"${r.why ? ` title="${E(r.why)}"` : ''}>${r.why ? 'no chance given' : ''}</span>`);
 export function ladderHtml(s) {
   const n = s.market, items = [...s.rows.map(r => ({ ...r })), ...(fin(s.price) ? [{ price: s.price, now: true }] : [])].sort((a, b) => b.price - a.price || (a.now ? 1 : -1));
   if (!items.length) return '<p class="muted">No levels and no price yet.</p>';
@@ -43,7 +43,7 @@ export function ladderHtml(s) {
 export function sizesHtml(s) {
   const z = s.sizes, a = z.forecast, b = z.implied, mx = Math.max(a?.pct ?? 0, b?.pct ?? 0) || 1;
   const bar = (name, x, cls, when) => `<div class="ms-sz"><span>${name}<small>${E(when)}</small></span><i><b class="${cls}" style="width:${((x.pct / mx) * 100).toFixed(1)}%"></b></i><span class="mono">±${x.pct.toFixed(2)}%${x.dist ? `<small>${E(x.dist)}</small>` : ''}</span></div>`;
-  return `<div class="ms-b" data-ms="sizes"><span class="lbl">How big a day</span>${a ? bar('The forecast', a, 'fc', a.date ? `for ${dayText(a.date)}${a.event ? `, a ${a.event === 'high' ? 'high-impact' : a.event} release day` : ''}` : '') : ''}${b ? bar('Options', b, 'op', `CME 30-day vol, saved ${dayText(b.savedAtMs)} ${hm(b.savedAtMs)}`) : ''}<p>${E(z.words)}</p>${a && b ? `<p class="muted">Both as ${E(z.basis)}, so like is set beside like. Size only, never which way.</p>` : ''}</div>`;
+  return `<div class="ms-b" data-ms="sizes"><span class="lbl">How big a day</span>${a ? bar(a.family === 'standard' ? 'Standard forecast' : 'Chosen forecast', a, 'fc', a.date ? `for ${dayText(a.date)}${a.event ? `, a ${a.event === 'high' ? 'high-impact' : a.event} release day` : ''}` : '') : ''}${b ? bar('Options', b, 'op', `CME 30-day vol, saved ${dayText(b.savedAtMs)} ${hm(b.savedAtMs)}`) : ''}<p>${E(z.words)}${z.note ? ` ${E(z.note)}` : ''}</p>${a && b ? `<p class="muted">Both as ${E(z.basis)}, so like is set beside like. Size only, never which way.</p>` : ''}</div>`;
 }
 export function eventsHtml(s) {
   const v = s.events, row = e => `<div class="ms-ev${e.past ? ' past' : ''}"><b class="mono">${hm(e.ms)}</b><span><b class="${e.impact === 'high' ? 'gold' : ''}">${E(e.ccy)} ${E(e.name)}</b>${e.past ? ` <span class="muted">out${e.actual != null && e.actual !== '' ? `: ${E(e.actual)}` : ''}</span>` : ` <span class="muted">${e.impact} impact${e.estimate != null && e.estimate !== '' ? ` · expected ${E(e.estimate)}` : ''}</span>`}${e.move ? `<small>Usual move in the half hour after: ${e.move.usualPct}%, ${e.move.times} times an ordinary one (${e.move.n} past releases)</small>` : ''}</span></div>`;
@@ -60,13 +60,13 @@ const usedLine = s => {
 };
 /** Why some levels carry no chance, once per reason: named by price, or for the whole market when no level has one. */
 export function noChanceNotes(s) {
-  const by = new Map(), open = s.rows.filter(r => !r.traded); for (const r of open) if (r.why) by.set(r.why, [...(by.get(r.why) ?? []), r]);
+  const by = new Map(), open = s.rows.filter(r => !r.traded && !r.kinds.includes('old')); for (const r of open) if (r.why) by.set(r.why, [...(by.get(r.why) ?? []), r]);
   return [...by].map(([why, rs]) => (rs.length === open.length ? `No chances for this market today: ${why}.` : `No chance is given at ${rs.map(r => px(r.price)).join(' or ')}: ${why}.`));
 }
 /** One market's sheet. */
 export function sheetHtml(s, { foot = '' } = {}) {
   if (!s) return '';
-  const notes = [s.clock.line, !s.lines.ok ? `Forecast lines are left out: ${dated(s.lines.why)}. They come with the morning desk run (from 06:55 London on weekdays)${s.lines.date ? `; until then the tiles above and the level list below still carry the lines of ${dayText(s.lines.date)}` : ''}.` : '', s.optionsWhy ? `Option levels: ${s.optionsWhy}.` : '', ...(s.flags ?? []), ...noChanceNotes(s)].filter(Boolean);
+  const notes = [s.clock.line, !s.lines.ok ? `Today's forecast lines are not here yet: ${dated(s.lines.why)}. They come with the morning desk run (from 06:55 London on weekdays)${s.lines.date ? `; until then the last run's lines (${dayText(s.lines.date)}) are shown greyed and never count as a nearest level` : ''}.` : '', s.optionsWhy ? `Option levels: ${s.optionsWhy}.` : '', ...(s.flags ?? []), ...noChanceNotes(s)].filter(Boolean);
   return `<div class="ms-h"><b>Morning sheet</b><span class="chip">${E(nice(s.market))}</span><span class="muted">${dayText(s.date)}${s.priceAt ? ` · price ${hm(s.priceAt)} London` : ''}</span>${s.rows.some(r => fin(r.p)) ? `<span class="chip" title="${E(s.chance.plain)}">chances: ${E(s.chance.word.toLowerCase())}, how far only</span>` : ''}</div>
 ${usedLine(s)}${notes.length ? `<div class="ms-notes">${notes.map(t => `<p>${E(t)}</p>`).join('')}</div>` : ''}
 <div class="ms-g"><div class="ms-left">${ladderHtml(s)}</div><div class="ms-right">${sizesHtml(s)}${eventsHtml(s)}${readHtml(s)}<div class="ms-b" data-ms="words"><span class="lbl">In words</span>${s.says.map(t => `<p>${E(t)}</p>`).join('') || '<p class="muted">Nothing to say until there is a price.</p>'}</div></div></div>
@@ -82,13 +82,13 @@ export function boardRow(s) {
 <span class="ms-bu" title="Share of the forecast median day already used"><i><b class="${used >= 1 ? 'full' : ''}" style="width:${Math.min(100, (used ?? 0) * 50).toFixed(0)}%"></b><u></u></i><em class="mono">${used == null ? '–' : `${Math.round(used * 100)}% used`}</em></span>
 <span class="ms-bv">${side(s.near?.above, 1)}${side(s.near?.below, -1)}</span>
 <span class="ms-be">${nx ? `<b class="${nx.impact === 'high' ? 'gold' : ''}">${E(nx.ccy)} ${E(nx.name)}</b><small class="mono">${today ? hm(nx.ms) : whenText(nx.ms)}</small>` : '<small>no release in 7 days</small>'}</span>
-<span class="ms-bz" title="${E(`${z.words}${z.forecast && z.implied ? ` Both as ${z.basis}.` : ''}`)}">${z.forecast ? `<i><b class="fc" style="width:${((z.forecast.pct / mx) * 100).toFixed(0)}%"></b></i>` : ''}${z.implied ? `<i><b class="op" style="width:${((z.implied.pct / mx) * 100).toFixed(0)}%"></b></i>` : ''}<small>${z.implied && z.forecast ? (z.wider === 'same' ? 'about the same' : `options ${Math.round(Math.abs(z.ratio - 1) * 100)}% ${z.wider === 'options' ? 'bigger' : 'smaller'}`) : z.implied ? 'no forecast' : 'no option vol'}</small></span>
+<span class="ms-bz" title="${E(`${z.words}${z.note ? ` ${z.note}` : ''}${z.forecast && z.implied ? ` Both as ${z.basis}.` : ''}`)}">${z.forecast ? `<i><b class="fc" style="width:${((z.forecast.pct / mx) * 100).toFixed(0)}%"></b></i>` : ''}${z.implied ? `<i><b class="op" style="width:${((z.implied.pct / mx) * 100).toFixed(0)}%"></b></i>` : ''}<small>${z.implied && z.forecast ? (z.wider === 'same' ? 'about the same' : `options ${Math.round(Math.abs(z.ratio - 1) * 100)}% ${z.wider === 'options' ? 'bigger' : 'smaller'}`) : z.implied ? 'no forecast' : 'no option vol'}</small></span>
 <span class="ms-bc">${callHtml(s.call)}</span></button>`;
 }
 export function boardHtml(a, { starred = false } = {}) {
   const xs = (a?.order ?? []).map(n => a.sheets[n]).filter(Boolean); if (!xs.length) return '';
   const lines = [...new Set(xs.map(s => s.clock.line).filter(Boolean))].slice(0, 2), why = xs.find(s => !s.lines.ok)?.lines.why;
-  return `<div class="ms-h"><b>Morning sheet</b><span class="muted">${starred ? 'your starred markets' : 'the desk\'s main markets; star markets on the Pair page to choose your own'} · tap a row for its sheet</span></div>${lines.map(t => `<p class="ms-n">${E(t)}</p>`).join('')}${why ? `<p class="ms-n">Forecast lines are left out: ${E(dated(why))}.</p>` : ''}
+  return `<div class="ms-h"><b>Morning sheet</b><span class="muted">${starred ? 'your starred markets' : 'the desk\'s main markets; star markets on the Pair page to choose your own'} · tap a row for its sheet</span></div>${lines.map(t => `<p class="ms-n">${E(t)}</p>`).join('')}${why ? `<p class="ms-n">Today's forecast lines are not here yet: ${E(dated(why))}.</p>` : ''}
 <div class="ms-bh lbl"><span>Market</span><span>Day used</span><span>Nearest levels${xs.some(s => fin(s.near?.above?.p) || fin(s.near?.below?.p)) ? ', chance by 22:00' : ''}</span><span>Next release</span><span>Forecast (gold), options (violet)</span><span>Call</span></div>${xs.map(boardRow).join('')}<p class="ms-foot muted">${E(a.foot)}</p>`;
 }
 

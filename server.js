@@ -24884,21 +24884,35 @@ async function _msForecast(date) {
   const p = await _coreVfDay(kv, date, { kvSafe: true, jsonSafe: true });
   return p?.instruments ? { date: p.session_date ?? date, instruments: p.instruments } : { date: forecastState.latest?.session_date ?? null, instruments: {} };
 }
-let _msFc = { date: null, at: 0, body: null };
+let _msFc = { date: null, at: 0, body: null }, _msCh = { date: null, at: 0, body: null };
+// The chosen forecast (the ladder the desk card's lines come from) for one London day: built as /api/vol-forecast/persist-ladder/json builds it while the newest forecast is that day's,
+// then the scorecard's own 07:00 copy of it once the newest forecast is tomorrow's.
+async function _msChosen(date) {
+  const L = forecastState.latest;
+  if (L?.session_date === date) {
+    const ohlc = await ensureOhlcCache(), { instruments, adjusted, skipped } = buildPersistInstruments(L, ohlc, VOL_INSTRUMENTS, undefined, await _persistIvByName(ohlc));
+    // a half-warmed bar cache after a restart leaves markets out: said as "not answered yet", never as "not covered by the chosen forecast"
+    return (skipped ?? []).some(x => /^only 0 /.test(x.reason)) ? null : { date, instruments: Object.fromEntries(adjusted.map(a => [a.name, instruments[a.name].ladder])) };
+  }
+  const lad = JSON.parse(await kv.get(_FCARD_KEY) || 'null')?.snapP?.[date] ?? null;
+  return lad ? { date, instruments: lad } : { date: null, instruments: {} };
+}
 function _msInputs() {
   if (_msIn.p && Date.now() - _msIn.at < 20_000) return _msIn.p;
   const now = Date.now(), date = _dpLondonDate(now);
   const p = (async () => {
     const { idOf } = await import('./js/terminal/optionsView.js'), days = date === _msFc.date && now - _msFc.at < 10 * 60_000 ? _msFc.body : null;
-    const [live, run, fc, ru, calls, oi, refs, cal, implied, horizon] = await Promise.all([
+    const held = date === _msCh.date && now - _msCh.at < 10 * 60_000 ? _msCh.body : null;
+    const [live, run, fc, ru, calls, oi, refs, cal, implied, horizon, chosen] = await Promise.all([
       _msAsk('live', async () => { if (!_ml.at) await _mlTick().catch(() => {}); return _ml.at ? { date: _ml.date, at: _ml.at, markets: _ml.view } : null; }),
       _msAsk('run', async () => { const last = _drLatest ? null : (await _drLoadIndex()).at(-1), r = _drLatest ? await _drPublic(_drLatest) : last ? await _drPublic(await _drLoad(last.date)) : null; return r ? { date: r.date, instruments: r.head?.book?.instruments ?? {} } : { date: null, instruments: {} }; }),
       days ?? _msAsk('fc', async () => { const f = await _msForecast(date); if (f.date === date) _msFc = { date, at: Date.now(), body: f }; return f; }),
       _msAsk('ru', () => _coreRuStore()), _msAsk('calls', () => _coreBiasCallStore()),
       _msAsk('oi', async () => { const m = (await _coreOiStore())?.data?.markets; return m ? Object.fromEntries(Object.values(m).map(x => [idOf(x.key), x])) : null; }),
       _msAsk('refs', () => _coreSessionRefsStore()), _msAsk('cal', () => _coreEventCalendarStore()),
-      _msAsk('implied', async () => _oiImplied((await _coreOiRead(kv, { kvSafe: true })) ?? {})), _msAsk('horizon', () => _coreStateHorizonStore())]);
-    return { live, run, fc, ru, calls, oi, refs, cal, implied, horizon };
+      _msAsk('implied', async () => _oiImplied((await _coreOiRead(kv, { kvSafe: true })) ?? {})), _msAsk('horizon', () => _coreStateHorizonStore()),
+      held ?? _msAsk('chosen', async () => { const c = await _msChosen(date); if (c?.date === date) _msCh = { date, at: Date.now(), body: c }; return c; })]);
+    return { live, run, fc, ru, calls, oi, refs, cal, implied, horizon, chosen };
   })();
   _msIn = { at: now, p }; p.catch(() => { _msIn = { at: 0, p: null }; });
   return p;
@@ -42728,7 +42742,9 @@ async function _pcRun() {
   if (tip10?.date && core.tips?.date === tip10.date) same.push({ key: 'tips10', label: 'The US 10-year real yield', tol: 0.006, items: [{ route: '/api/real-yields', value: tip10.value, date: tip10.date }, { route: '/api/core/macro-series', value: core.tips.value, date: core.tips.date }] });
   const readable = (rfl?.flags ?? []).filter(f => f.on != null).length, driftOn = (dal?.alerting ?? []).filter(a => /^drift:/.test(a.key) && a.state !== 'inline').map(a => a.key.slice(6)).filter(b => sdr?.banks && sdr.banks[b]?.big !== true);
   // the forecast of record: the lines every chart and ladder draws off the desk run, held against the chosen forecast they are taken from (js/jarvis/forecastCheck.js)
+  let recRun = null, recLad = null;   // kept for the morning sheet's rows below
   { const { forecastGroups } = await import('./js/jarvis/forecastCheck.js'), [fRun, fLad, fRead] = await Promise.all(['desk-run', 'vol-forecast/persist-ladder/json', 'global-read'].map(soft));
+    recRun = fRun; recLad = fLad;
     same.push(...forecastGroups({ run: fRun, ladder: fLad, read: fRead })); }
   // What moved and why must rank every market the live layer shows (2026-12-29: it said "nothing unusual" while platinum and palladium, which it did not hold,
   // were up over 4% on the tile above it). The universe is a pure list, so this costs one read of the live layer.
@@ -42755,8 +42771,8 @@ async function _pcRun() {
     if (i >= 0 && j >= 0 && m.to === r.lastDate && Number.isFinite(r[w]) && Math.abs(m.cells[i][j] - r[w]) > 0.0051) fxBad.push(`${r.name} ${w} ${r[w]} in the table, ${m.cells[i][j]} in the matrix`); }
   for (const r of wmFx) { const t = (fxp?.rows ?? []).find(x => x.name === r.id); if (t?.ok && t.lastDate === r.asOf) for (const w of ['d1', 'ytd']) same.push({ key: `fx:${r.id}:${w}`, label: `${r.label} ${w === 'd1' ? '1D close to close' : 'year to date'} (%)`, tol: 0.011, items: [{ route: '/api/world-monitor', value: r[w], date: r.asOf }, { route: '/api/fx-performance', value: t[w === 'd1' ? '1d' : w], date: t.lastDate }] }); }
   // the morning sheet (2026-12-29): every figure on it against the route it is copied from (js/jarvis/morningSheetCheck.js)
-  const [mSh, mOl, mRu, mBc, mCl] = await Promise.all(['core/morning-sheet', 'oi-levels', 'core/range-used', 'core/bias-call', 'core/event-calendar'].map(soft)), mRun = await soft('desk-run');
-  const mCk = (await import('./js/jarvis/morningSheetCheck.js')).sheetChecks({ sheet: mSh, run: mRun, oi: coi, live: mlv, used: mRu, levels: mOl, calendar: mCl, calls: mBc, now }); same.push(...mCk.same);
+  const [mSh, mOl, mRu, mBc, mCl, mVf] = await Promise.all(['core/morning-sheet', 'oi-levels', 'core/range-used', 'core/bias-call', 'core/event-calendar', 'vol-forecast'].map(soft));
+  const mCk = (await import('./js/jarvis/morningSheetCheck.js')).sheetChecks({ sheet: mSh, run: recRun, chosen: recLad, standard: mVf, oi: coi, live: mlv, used: mRu, levels: mOl, calendar: mCl, calls: mBc, now }); same.push(...mCk.same);
   const wdL = new Date(`${day}T12:00:00Z`).getUTCDay();
   // site review 2026-12-29 (Correlations and Insight): the correlation tab counted the day in progress and read EUR/USD against USD/JPY at -0.62 beside -0.59 on the Cross-asset
   // board. Both on finished days now, held when the two end on the same close; VIX, and the day the ETF and share closes end on.

@@ -8,6 +8,20 @@
 const fin = v => typeof v === 'number' && Number.isFinite(v);
 
 export const VARIANT_WORD = 'variant';
+const LDN = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit' });
+const LDN_DAY = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', weekday: 'long' }), LDN_DM = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'short' });
+/** The London date a live read belongs to: its own price time (so a shut market keeps its last day), else the clock. */
+export const readDay = (m, now = Date.now()) => LDN.format(new Date(fin(m?.at) ? m.at : now));
+/**
+ * THE ONE RULE for forecast lines of an earlier day (2026-12-29). Between midnight and the morning desk run the page still holds the last run's card, so "nearest level" named a line
+ * drawn from yesterday's open. levels.date (stamped from the desk run) against the day of the live read: null = the lines are that day's, else the words that date them
+ * ("yesterday's forecast", "Friday's forecast", "forecast of 21 Dec"). mergedLevels greys such lines and nearestLevels never picks one.
+ */
+export function oldForecast(levels, m, now = Date.now()) {
+  const d = levels?.date, day = readDay(m, now); if (!d || !(d < day)) return null;
+  const at = new Date(`${d}T12:00:00Z`), n = Math.round((Date.parse(`${day}T12:00:00Z`) - at) / 864e5);
+  return n === 1 ? 'yesterday\'s forecast' : n < 7 ? `${LDN_DAY.format(at)}'s forecast` : `forecast of ${LDN_DM.format(at)}`;
+}
 const QS = ['p50', 'p75', 'p90'];
 /** The name of the forecast behind a card's lines, as the ladder and the chart both print it. */
 export const recordFamily = levels => (levels?.source === 'plain' ? 'standard forecast' : levels?.source === 'chosen' ? 'chosen forecast' : 'card forecast');

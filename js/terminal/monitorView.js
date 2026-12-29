@@ -103,7 +103,7 @@ ${owner ? '<button type="button" class="btn" data-mon="save">Save</button><butto
   }
   // where price stands today: the nearest level each side (the same merged list, and the same words, as the market's Pair page), yesterday's range and the
   // three sessions, all from the live read the page already holds (2026-12-29)
-  const LVX = { px: v => fmtPrice(v), one: (inst, r, last) => (r ? `<b class="mono">${fmtPrice(r.price)}</b> <span>${esc(r.labels[0])}${r.labels.length > 1 ? ` +${r.labels.length - 1}` : ''}</span> <span class="muted mono">${esc(distText(inst, r.price - last))}</span>` : '<span class="muted">none held</span>') };
+  const LVX = { px: v => fmtPrice(v), one: (inst, r, last) => (r ? `<b class="mono">${fmtPrice(r.price)}</b> <span>${esc(r.labels[0])}${r.labels.length > 1 ? ` +${r.labels.length - 1}` : ''}</span> <span class="muted mono">${esc(distText(inst, r.price - last))}${r.traded ? ' · traded' : ''}</span>` : '<span class="muted">none held</span>') };
   function drawLevels(rs) {
     const box = sec.querySelector('#mon-lv'); if (!box) return;
     const live = win.liveLayer?.payload?.()?.markets ?? data.live ?? {}, cards = win.deskCardsAll?.() ?? {}, u = v => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(1)}`;
