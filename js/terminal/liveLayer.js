@@ -18,7 +18,8 @@ import './callOfRecord.js';   // the one call per market and the one evidence ro
 
 const E = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const fin = v => typeof v === 'number' && Number.isFinite(v);
-const sg = (v, d = 2) => (fin(v) ? `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(d)}` : '–');
+// a move that rounds to nothing carries no sign ("−0.00%" read as a fall)
+const sg = (v, d = 2) => { if (!fin(v)) return '–'; const t = Math.abs(v).toFixed(d); return `${Number(t) === 0 ? '' : v > 0 ? '+' : '−'}${t}`; };
 const cls = v => (fin(v) ? (v > 0.05 ? 'up' : v < -0.05 ? 'dn' : '') : '');
 const hhmm = iso => { const d = new Date(iso ?? ''); return Number.isFinite(d.getTime()) ? d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' }) : ''; };
 const px = v => (fin(v) ? v.toFixed(v >= 1000 ? 1 : v >= 100 ? 2 : v >= 10 ? 3 : 5) : '–');
@@ -84,7 +85,7 @@ export function eventHtml(n, events, reactions, now = Date.now()) {
 /** Retail positioning since 07:00 London (OANDA position book, about every 20 minutes). */
 export function retailHtml(r) {
   if (!r || !fin(r.longPct)) return '';
-  return `<div class="lv-row lv-sub muted" title="OANDA clients' share of positions long. Retail positioning is context, not a signal.">retail long <b>${Math.round(r.longPct)}%</b>${fin(r.d) ? ` (${sg(r.d, 1)}pp since 07:00)` : ''} · ${E(hhmm(new Date(r.at).toISOString()))}</div>`;
+  return `<div class="lv-row lv-sub muted" title="OANDA clients' share of positions long. Retail positioning is context, not a signal.">retail long <b>${Math.round(r.longPct)}%</b>${fin(r.d) ? ` (${sg(r.d, 1)}pp since 07:00)` : ''} · OANDA clients, read ${E(hhmm(new Date(r.at).toISOString()))} London</div>`;
 }
 /** The header's risk chip: { text, cls, title }. THE WORD IS THE CORE'S (js/core/riskState.js via /api/market-live .risk), the same as the Overview
  *  Regime tile; the live price tape's equity leg sits beside it, and the tape's composite label is only in the tooltip, named as what it is.
@@ -313,7 +314,7 @@ export function patch(doc = document) {
   doc.querySelectorAll('[data-lv-pstrip]').forEach(el => {
     const n = el.dataset.lvPstrip, card = globalThis.deskCardOf?.(n), m = mk[n];
     const nx = eventHtml(n, globalThis.deskEvents?.(), []).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
-    set(el, CT.statusStripHtml({ card, m, against: againstCall(card?.rating, m), planChip: tradeOn() ? (globalThis.twChip?.(n) ?? '') : '', nextEvent: nx, tape: LIVE?.tape, risk: LIVE?.risk }));
+    set(el, CT.statusStripHtml({ card, m, against: againstCall(card?.rating, m), planChip: tradeOn() ? (globalThis.twChip?.(n) ?? '') : '', nextEvent: nx, tape: LIVE?.tape, risk: LIVE?.risk, at: globalThis.liveLayer?.at?.() ?? null }));
   });
   doc.querySelectorAll('[data-lv-thennow]').forEach(el => {
     const n = el.dataset.lvThennow, card = globalThis.deskCardOf?.(n), m = mk[n], c = tradeOn() ? card : stripPlan(card);
@@ -322,7 +323,9 @@ export function patch(doc = document) {
   doc.querySelectorAll('[data-lv-ladder]').forEach(el => {
     const n = el.dataset.lvLadder, card = globalThis.deskCardOf?.(n), m = mk[n], c = tradeOn() ? card : stripPlan(card);
     if (!card && !m) return;
+    const wasOpen = [...el.querySelectorAll('details')].map(d => d.open);   // a price update redraws the ladder: a fold the reader opened stays open
     set(el, CT.ladderBox(CT.mergedLevels(c, m), m));
+    el.querySelectorAll('details').forEach((d, i) => { if (wasOpen[i] != null && d.open !== wasOpen[i]) d.open = wasOpen[i]; });
   });
   doc.querySelectorAll('[data-lv-ccy]').forEach(el => set(el, ccyHtml(ccy[el.dataset.lvCcy], csT?.available ? csAt : at)));
   doc.querySelectorAll('[data-lv-strip]').forEach(el => set(el, stripHtml(LIVE?.ccy, at)));

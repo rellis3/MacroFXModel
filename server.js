@@ -42616,6 +42616,9 @@ async function _pcRun() {
   const [cCpi, cLab, cGdp, cLev, cSt, cTone, cSc, cPvd] = await Promise.all(['cpi', 'labor-market', 'gdp', 'core/econ-levels', 'state?part=countries', 'cb-board', 'macro-scorecard', 'priced-vs-desk'].map(soft));
   same.push(...PC.currencyGroups({ cpi: cCpi, labour: cLab, gdp: cGdp, levels: cLev, state: cSt, tone: cTone, scorecard: cSc, priced: cPvd, pricing: cbp }));
   const readable = (rfl?.flags ?? []).filter(f => f.on != null).length, driftOn = (dal?.alerting ?? []).filter(a => /^drift:/.test(a.key) && a.state !== 'inline').map(a => a.key.slice(6)).filter(b => sdr?.banks && sdr.banks[b]?.big !== true);
+  // the forecast of record: the lines every chart and ladder draws off the desk run, held against the chosen forecast they are taken from (js/jarvis/forecastCheck.js)
+  { const { forecastGroups } = await import('./js/jarvis/forecastCheck.js'), [fRun, fLad, fRead] = await Promise.all(['desk-run', 'vol-forecast/persist-ladder/json', 'global-read'].map(soft));
+    same.push(...forecastGroups({ run: fRun, ladder: fLad, read: fRead })); }
   // What moved and why must rank every market the live layer shows (2026-12-29: it said "nothing unusual" while platinum and palladium, which it did not hold,
   // were up over 4% on the tile above it). The universe is a pure list, so this costs one read of the live layer.
   const mlv = await soft('market-live'), mwIds = new Set(_mwUniverse().map(m => m.id)), mwMiss = Object.keys(mlv?.markets ?? {}).filter(k => !mwIds.has(k));

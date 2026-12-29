@@ -44,14 +44,21 @@ export function boardHtml(d) {
 <p class="muted" style="font-size:12px">How to read it. <b>Direction</b>: a bar above the line = a move tended to be followed by a move the same way that many days later; below = the opposite way. Gold bars clear their band (robust to volatility clustering, corrected for the ten lags). <b>VR</b> (variance ratio) sums it up: 1.00 = a random walk, above 1 = moves have continued (trend), below 1 = they have reversed (mean reversion). <b>Volatility</b>: the same for the size of moves, ignoring direction; bars above the dashed line = a big day tends to follow a big day (why range forecasts work). A market only reads "trends" or "reverts" if it survives the correction for testing all ${s.markets ?? ''} markets at once and holds in both halves of the history. ${esc(d.label)}${Object.keys(d.errors ?? {}).length ? ` Not loaded: ${Object.keys(d.errors).map(esc).join(', ')}.` : ''}</p></details>`;
 }
 
+/** What a 60-day figure is worth beside the long history: chance alone gives up to about 2 / sqrt(days) either way. */
+export function recentWords(r) {
+  const v = r?.recent?.acf1, n = r?.recent?.days ?? 60; if (!fin(v)) return '';
+  const lim = 2 / Math.sqrt(n);
+  if (Math.abs(v) <= lim) return ` <span class="muted">inside what chance gives over ${n} days (±${lim.toFixed(2)})</span>`;
+  return ` <span class="muted">beyond what chance usually gives over ${n} days (±${lim.toFixed(2)}): lately a day's move has tended to be ${v < 0 ? 'partly reversed' : 'followed by another the same way'} the next day. One short stretch, which does not change the reading above</span>`;
+}
 /** The Pair-tab card. */
 export function pairCard(d, inst) {
-  const r = rowOf(d, inst), hd = '<div class="ch"><span class="lbl">Memory in prices · autocorrelation</span></div>';
+  const r = rowOf(d, inst), hd = '<div class="ch"><span class="lbl">Memory in prices · autocorrelation</span><span class="r chip" title="Background on how this market has behaved over years. It is not a reading of today.">reference</span></div>';
   if (!d) return '';
   if (!d.ok || !r) return `${hd}<div class="muted">${esc(d.ok ? 'This market is not on the autocorrelation board.' : d.error ?? 'Not available yet.')}</div>`;
   if (!r.ok) return `${hd}<div class="muted">${esc(r.reading.line)}</div>`;
   return `${hd}<p style="margin:4px 0 8px">${wordChip(r.reading.word)} ${esc(r.reading.line)}</p>
 <div style="display:flex;flex-wrap:wrap;gap:14px"><div><span class="lbl">Direction, lags 1-10 days</span><div>${lagBars(r, 'ret', 240, 70)}</div></div><div><span class="lbl">Volatility, lags 1-10 days</span><div>${lagBars(r, 'vol', 240, 70)}</div></div></div>
-<div class="mono" style="font-size:12px;margin-top:6px">lag 1 ${sg(r.ret?.[0]?.r, 3)} · VR 5d ${r.vr?.[5] ? (+r.vr[5].vr).toFixed(2) : '–'} (z ${sg(r.vr?.[5]?.z)}) · VR 20d ${r.vr?.[20] ? (+r.vr[20].vr).toFixed(2) : '–'} (z ${sg(r.vr?.[20]?.z)}) · halves ${sg(r.halves?.[0]?.acf1)} / ${sg(r.halves?.[1]?.acf1)} · last 60d ${sg(r.recent?.acf1)}</div>
-<p class="tt-note">${r.n} daily moves, ${esc(r.from)} to ${esc(r.to)}. Description, not a signal: to test an idea from it, use the quick test on the Research tab, then the research protocol.</p>`;
+<div class="tt-kv" style="font-size:12px;margin-top:6px"><b title="Correlation of one day's move with the next day's">One day to the next</b><span class="mono">${sg(r.ret?.[0]?.r, 3)}</span><b title="1.00 = a random walk; above = moves carried on; below = they reversed">Variance ratio</b><span class="mono">5 days ${r.vr?.[5] ? (+r.vr[5].vr).toFixed(2) : '–'} (z ${sg(r.vr?.[5]?.z)}) · 20 days ${r.vr?.[20] ? (+r.vr[20].vr).toFixed(2) : '–'} (z ${sg(r.vr?.[20]?.z)})</span><b title="The one-day figure in the first and the second half of the history: a real effect shows in both">First half / second half</b><span class="mono">${sg(r.halves?.[0]?.acf1)} / ${sg(r.halves?.[1]?.acf1)}</span><b>Last 60 days${r.recent?.to ? `, to ${esc(r.recent.to)}` : ''}</b><span><span class="mono">${sg(r.recent?.acf1)}</span>${recentWords(r)}</span></div>
+<p class="tt-note">The reading and the bars use ${r.n} daily moves, ${esc(r.from)} to ${esc(r.to)}: the study stops there on purpose, so later days stay unseen for testing. Only the last-60-days line is newer. Description, not a signal: to test an idea from it, use the quick test on the Research tab, then the research protocol.</p>`;
 }

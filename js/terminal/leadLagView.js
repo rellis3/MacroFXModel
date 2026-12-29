@@ -47,9 +47,15 @@ export function pairCard(d, inst) {
   if (!d) return '';
   if (!d.ok || !m) return `${hd}<div class="muted">${esc(d?.ok ? 'This market is not on the lead-lag grid.' : d?.error ?? 'Not available yet.')}</div>`;
   // a lead that passed is shown; near misses (did not pass the correction) fold away behind one line (review 2026-11-27: six NEAR MISS rows on the Deep dive)
-  const li = x => `<div class="tt-row">${chip(x)}<span style="flex:1;min-width:0;font-size:13px">${esc(pairLine(x, d.labels))}</span></div>`;
+  // one name per market, the page's own (the board's labels mixed EURSEK, GBP/CHF, DE30 and GOLD in one card)
+  const names = Object.fromEntries((d.ids ?? Object.keys(d.labels ?? {})).map(k => [k, globalThis.nice?.(k) ?? d.labels?.[k] ?? k])), me = names[id] ?? id;
+  const li = x => `<div class="tt-row">${chip(x)}<span style="flex:1;min-width:0;font-size:13px">${esc(pairLine(x, names))}</span></div>`;
+  const span = `Daily moves, ${esc(d.from ?? '?')} to ${esc(d.to ?? '?')}.`, all = [...(m.ledBy ?? []), ...(m.leads ?? [])];
+  if (all.length && !all.some(x => x.isLead)) return `${hd}<p style="margin:4px 0">No market tested moves reliably before ${esc(me)}, and it moves reliably before none.</p>
+<details><summary class="muted">The nearest misses, each way</summary>${[[m.ledBy, `Before ${esc(me)}`], [m.leads, `After ${esc(me)}`]].map(([xs, lab]) => ((xs ?? []).length ? `<div class="lbl" style="margin-top:8px">${lab}</div>${xs.slice(0, 3).map(li).join('')}` : '')).join('')}</details>
+<p class="tt-note">${span} ${d.tested} pairs of markets tested at 1 to ${d.lags ?? 5} days. Description, not a signal.</p>`;
   const side = (xs, lab) => { const top = xs.slice(0, 3), pass = top.filter(x => x.isLead), rest = top.filter(x => !x.isLead);
     return `<div class="lbl" style="margin-top:8px">${lab}</div>${pass.map(li).join('') || '<div class="muted">none that passed</div>'}${rest.length ? `<details><summary class="muted">${rest.length} near miss${rest.length === 1 ? '' : 'es'} (did not pass the correction)</summary>${rest.map(li).join('')}</details>` : ''}`; };
-  return `${hd}${side(m.ledBy, `Markets that move before ${esc(id)}`)}${side(m.leads, `Markets ${esc(id)} moves before`)}
-<p class="tt-note">The three strongest each way out of ${d.tested} pairs tested; ${(d.leads ?? []).length} lead${(d.leads ?? []).length === 1 ? '' : 's'} survive across the whole grid. Description, not a signal: a lead found here is a question for the quick test and the research protocol.</p>`;
+  return `${hd}${side(m.ledBy, `Markets that move before ${esc(me)}`)}${side(m.leads, `Markets ${esc(me)} moves before`)}
+<p class="tt-note">${span} The three strongest each way out of ${d.tested} pairs tested; ${(d.leads ?? []).length} lead${(d.leads ?? []).length === 1 ? '' : 's'} survive across the whole grid. Description, not a signal: a lead found here is a question for the quick test and the research protocol.</p>`;
 }

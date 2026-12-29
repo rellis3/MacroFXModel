@@ -40,6 +40,7 @@ import { DESK_EVIDENCE, citable } from '../deskEvidence.js';
 import * as FVV from './fairValueView.js';
 import * as CBV from './cbBoardView.js';
 import * as ACV from './autocorrView.js';
+import { londonHours, gap10For, resText } from './deepWords.js';
 import * as LLV from './leadLagView.js';
 import * as OPV from './optionsView.js';
 import * as OG from './optionsGroups.js';
@@ -69,10 +70,11 @@ import * as NV from './newsView.js';
 globalThis.newsImpactSure = NV.impactSure;   // the Overview's wire uses the same rule for its arrows (desk-terminal.html impactChips / impactTxt)
 import * as NCV from './newsChannelView.js';
 import { createLevelChart } from '../levelChart.js';
+import { outOfView } from './kchartCore.js';   // which drawn lines sit off the price scale, in words
 import { mountTfBar } from './timeframePills.js';
 import { mountShade } from './signalShade.js';
 import { historyAction, backTarget, pairHash } from './pairHistory.js';
-import './textFacts.js';   // globalThis.deskFactCheck: a sentence of desk text that contradicts the card's own figures is left out (site review 2026-12-28)
+import { setOptionBook, fillOptionQuotes } from './textFacts.js';   // globalThis.deskFactCheck: a sentence of desk text that contradicts the card's own figures is left out (site review 2026-12-28)
 import './ccyCardsLive.js';   // the Currencies cards in today's strength order, with a chip where the price runs against the desk's read
 import './liveFigures.js';   // globalThis.deskLiveText: a sentence whose figure the site now shows differently is dated, with the site's figure under it (site review 2026-12-29)
 import * as CT from './cardTidy.js';   // the tidy full view (owner 2026-11-24): status strip, then and now, one level ladder, accordions
@@ -151,6 +153,8 @@ const pctTxt = v => (v == null || !Number.isFinite(+v) ? '–' : `${Math.round(+
 const sg = (v, dp = 2) => (v == null || !Number.isFinite(+v) ? '–' : `${+v > 0 ? '+' : ''}${(+v).toFixed(dp)}`);
 const loading = what => `<div class="tt-load">Loading ${h(what)}…</div>`;
 const sec = (title, sub = '') => `<div class="sec tt-sec"><h2>${h(title)}</h2>${sub ? `<span class="lbl">${sub}</span>` : ''}</div>`;
+const dMon = iso => { const t = Date.parse(`${String(iso ?? '').slice(0, 10)}T12:00:00Z`); return Number.isFinite(t) ? new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }) : ''; };
+const fedWords = () => { const r = D.pr?.rates?.USD?.rate; return `The Fed sets a range${Number.isFinite(r) ? ` (${(r - 0.125).toFixed(2)}–${(r + 0.125).toFixed(2)}%)` : ''}; the policy gap uses its middle${Number.isFinite(r) ? `, ${r.toFixed(3)}%` : ''}, and the rate banks actually pay each other sits inside it. `; };
 const dayName = ms => new Date(ms).toLocaleDateString('en-GB', { timeZone: 'Europe/London', weekday: 'short', day: 'numeric', month: 'short' });
 const hm = ms => new Date(ms).toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' });
 
@@ -543,14 +547,14 @@ function pickHtml(list, n, top) {
   const shown = onlyFav ? list.filter(x => FAV.has(x) || x === n) : list;
   const sel = `<select id="tt-sel">${Object.entries(GROUPS).map(([g, gl]) => { const xs = shown.filter(x => groupOf(x) === g); return xs.length ? `<optgroup label="${h(gl)}">${xs.map(x => `<option value="${x}"${x === n ? ' selected' : ''}>${star(x) ? '★ ' : ''}${h(nice(x))}</option>`).join('')}</optgroup>` : ''; }).join('')}</select>`;
   const chips = onlyFav ? FAV.list().filter(x => D.cards?.[x]).map(x => [x, D.cards[x]]) : top;
-  const chipHtml = chips.map(([x, cx]) => { const d = DIR[cx.rating] ?? 0; return `<span class="tt-chipwrap"><button class="chip ${d > 0 ? 'up' : d < 0 ? 'dn' : ''}" data-p="${x}" style="cursor:pointer">${h(x)}</button>${on ? FAVV.starHtml(x, FAV.has(x)) : ''}</span>`; }).join('');
-  return `<div class="tt-pick"><label class="lbl" for="tt-sel">Market</label>${sel}${on ? FAVV.starHtml(n, FAV.has(n), nice(n)) + FAVV.pillHtml(FAV.count, onlyFav) : ''}${chipHtml}<a class="muted" style="margin-left:auto" href="#pair=${h(n)}" title="The address of this page for ${h(nice(n))}: desk-terminal.html#pair=${h(n)}. Right-click to copy it.">link to this page</a></div>`;
+  const chipHtml = chips.map(([x, cx]) => { const d = DIR[cx.rating] ?? 0; return `<span class="tt-chipwrap"><button class="chip ${d > 0 ? 'up' : d < 0 ? 'dn' : ''}" data-p="${x}" style="cursor:pointer" title="${h(nice(x))}: open its page">${h(x)}${d ? ` ${d > 0 ? 'long' : 'short'}` : ''}</button>${on ? FAVV.starHtml(x, FAV.has(x)) : ''}</span>`; }).join('');
+  return `<div class="tt-pick"><label class="lbl" for="tt-sel">Market</label>${sel}${on ? FAVV.starHtml(n, FAV.has(n), nice(n)) + FAVV.pillHtml(FAV.count, onlyFav) : ''}${chipHtml ? `<span class="muted" style="font-size:11.5px">${onlyFav ? 'starred:' : 'the site\'s calls with a side today, strongest first:'}</span>${chipHtml}` : ''}<a class="muted" style="margin-left:auto" href="#pair=${h(n)}" title="The address of this page for ${h(nice(n))}: desk-terminal.html#pair=${h(n)}. Right-click to copy it.">link to this page</a></div>`;
 }
 // The 13 reference cards of a market (flow review item 5). Each loader is the line the Pair page always ran for that card, moved here unchanged so the
 // Deep dive can load one section at a time. They find their card by id (tt-p-<key>), so they work wherever the card is drawn.
 const CARD_LOAD = {
   gr: (n, c, legs, mine) => { J('/api/global-read').then(g => mine() && pairGR(n, g)); },
-  rates: (n, c, legs, mine) => { Promise.all([J('/api/global-read')]).then(([g]) => mine() && pairRates(n, g)); },
+  rates: (n, c, legs, mine) => { Promise.all([J('/api/global-read'), J('/api/global-yields')]).then(([g, y]) => { if (!mine()) return; T.gy = y; pairRates(n, g); }); },
   fv: (n, c, legs, mine) => { J('/api/fair-value').then(fv => mine() && pairFair(n, fv)); },
   stfv: (n, c, legs, mine) => { if (legs?.[0]) J('/api/fx-fair-value').then(d => { const b = mine() && el('tt-p-stfv'); if (b) b.innerHTML = FVV.stfvPairCard(d, n); }); else el('tt-p-stfv')?.remove(); },
   pos: (n, c, legs, mine) => { pairPos(n); },
@@ -604,13 +608,13 @@ const PAIR_CALL_LS = 'desk.pair.call.v1', PAIR_LEAD = ['rates', 'opt'];
 function pairCallFold(n, c) {
   // a card with no desk commentary has nowhere else to say what would change it, and an older card carries its morning rows: both keep the call rows
   const rows = c.call && c.commentary ? '' : `<div data-lv-thennow="${h(n)}" data-part="call">${CT.thenNowHtml({ card: tradeOpen() ? c : noPlan(c), m: null, rows: [], change: '', part: 'call' })}</div>`;
-  return `<details class="acall" id="tt-p-call"${lsGet(PAIR_CALL_LS) === 'open' ? ' open' : ''}><summary title="The market's one call: the kept bias system (swing book and asset bias). The desk run explains it; it does not set it. Open it for the reasons, the desk commentary and the plan."><span class="lbl">The call</span>${rateChipC(c)}${gradeChip(c)}${globalThis.deskUpdChip?.(n) ?? ''}<span class="muted" style="font-size:12px">reasons, commentary and what would change it</span></summary>
+  return `<details class="acall" id="tt-p-call"${(lsGet(PAIR_CALL_LS) ?? (DIR[c.rating] ? 'open' : 'shut')) === 'open' ? ' open' : ''}><summary title="The market's one call: the kept bias system (swing book and asset bias). The desk run explains it; it does not set it. Open it for the reasons, the desk commentary and the plan."><span class="lbl">The call</span>${c.call === 'FLAT' ? `<span class="chip" data-call="FLAT" title="${h(`The site's call: the kept bias system (swing book and asset bias). ${c.callWhy ?? ''}`)}">flat · no call</span>` : `${rateChipC(c)}${gradeChip(c)}`}${globalThis.deskUpdChip?.(n) ?? ''}<span class="muted" style="font-size:12px">reasons, commentary and what would change it</span></summary>
 <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">${readHtml(c)}${keptScoreHtml(c)}</div>
-${callLinesHtml(c, true)}${commentaryHtml(c, true)}${rows}${sources(c.why).length ? `<div class="drv">${sources(c.why).map(t => `<span>${t}</span>`).join('')}</div>` : ''}
+${callLinesHtml(c, true)}${commentaryHtml(c, true, n)}${rows}${sources(c.why).length ? `<div class="drv">${sources(c.why).map(t => `<span>${t}</span>`).join('')}</div>` : ''}
 ${(() => {
     // the commentary above already prints its explanation in full: the fold shows only what it has not said, and says so when that is nothing
     const left = c.commentary ? CT.reasoningLeft(CT.tidyText(c.why), CT.tidyText([c.explains, c.agreeWhy, c.wouldChange, c.timing].filter(Boolean).join(' '))) : { text: CT.tidyText(c.why), same: false };
-    return CT.details('The desk\'s full reasoning', left.same ? '<p class="muted" style="margin:0" data-reason-same>The desk wrote nothing beyond the commentary above for this market: its reasoning is those lines.</p>' : `<p style="margin:0">${h(left.text)}</p>${left.text !== CT.tidyText(c.why) ? '<p class="muted" style="margin:4px 0 0;font-size:12px">The sentences already in the commentary above are not repeated here.</p>' : ''}`);
+    return left.same ? '<p class="muted" style="margin:6px 0 0;font-size:12px" data-reason-same>The desk wrote no reasoning beyond the commentary above.</p>' : CT.details('The desk\'s full reasoning', `<p style="margin:0">${h(left.text)}</p>${left.text !== CT.tidyText(c.why) ? '<p class="muted" style="margin:4px 0 0;font-size:12px">The sentences already in the commentary above are not repeated here.</p>' : ''}`);
   })()}${whatDrivesHtml(n)}${pairPlanFold(n, c)}</details>`;
 }
 // The reference cards are found by id (tt-p-<key>), and the Pair page and the Deep dive can both hold one: a card left in the hidden tab took the loader's answer and the
@@ -631,15 +635,15 @@ async function renderPair() {
   T.pairChart?.destroy?.(); T.pairChart = null;
   root.innerHTML = `${pickHtml(list, n, top)}${favEnabled() ? FAVV.toolsHtml(FAV) : ''}
 <div data-lv-pstrip="${h(n)}"></div>
-<div class="card glow"><div class="ch"><span class="chip">${h(GROUPS[groupOf(n)] ?? '')}</span><span class="chip">${h(n)}</span>${legs?.[0] ? `<span class="chip pur" data-ccy="${legs[0]}" style="cursor:pointer">${FLAG[legs[0]] ?? ''} ${legs[0]}</span><span class="chip pur" data-ccy="${legs[1]}" style="cursor:pointer">${FLAG[legs[1]] ?? ''} ${legs[1]}</span>` : ''}<span class="r">${c ? gradeChip(c) : ''}</span></div>
+<div class="card glow"><div class="ch"><span class="chip">${h(GROUPS[groupOf(n)] ?? '')}</span><span class="chip">${h(n)}</span>${legs?.[0] ? `<span class="chip pur" data-ccy="${legs[0]}" style="cursor:pointer">${FLAG[legs[0]] ?? ''} ${legs[0]}</span><span class="chip pur" data-ccy="${legs[1]}" style="cursor:pointer">${FLAG[legs[1]] ?? ''} ${legs[1]}</span>` : ''}<span class="r">${c && (DIR[c.rating] ?? 0) ? gradeChip(c) : ''}</span></div>
 <h2 style="margin:0 0 8px;font:700 24px var(--sans)">${h(nice(n))}</h2><div id="tt-p-tvmsg" class="muted" style="font-size:12px"></div>
 <div data-lv-thennow="${h(n)}" data-part="levels"></div>${c ? impactLineHtml(D.impact?.[n], { full: true }) : ''}
-<div class="tfp-host" id="tt-tf"></div><div class="tt-chart" id="tt-lc"></div>
+<div class="tt-lead"><div class="tt-lead-c"><div class="tfp-host" id="tt-tf"></div><div class="tt-chart" id="tt-lc"></div><p class="tt-note" id="tt-lc-note" role="status"></p></div>
+<div class="tt-lead-l">${CT.details('<b>Levels</b> <span class="muted">· every level once, highest first, with the price now</span>', `<div data-lv-ladder="${h(n)}">${c ? CT.ladderBox(CT.mergedLevels(tradeOpen() ? c : noPlan(c), null), null) : '<p class="muted" style="margin:0">Loading the live levels…</p>'}</div>`, true)}</div></div>
 <div class="lv" data-lv-asset="${h(n)}" data-lv-full></div><div class="lv" data-sr-asset="${h(n)}"></div>
-${CT.details('<b>Levels</b> <span class="muted">· every level once, highest first, with the price now</span>', `<div data-lv-ladder="${h(n)}">${c ? CT.ladderBox(CT.mergedLevels(tradeOpen() ? c : noPlan(c), null), null) : '<p class="muted" style="margin:0">Loading the live levels…</p>'}</div>`, true)}
-<p class="tt-note">Chart: candles in the size you pick (5m to 1d; the choice is remembered) and the desk card's forecast lines (the open, and the high and low p50 / p75 / p90 from it: the same ladder as the level list above, not the best-per-line lines the Chart tab draws); with "Levels &amp; trade plan" open, also the entry zone and the invalidation where the plan names them.</p>
+<p class="tt-note">Chart: candles in the size you pick (5m to 1d; the choice is remembered) and the forecast lines of record (the open, and the high and low p50 / p75 / p90 from it: the same prices as the level list beside it and the Chart tab)${c?.call ? '. The site\'s calls carry a side and no entry, stop or size, so none is drawn' : '; with "Levels &amp; trade plan" open, also the entry zone and the invalidation where the plan names them'}.</p>
 ${c ? pairCallFold(n, c) : '<div class="muted" style="margin-top:10px">There is no card for this market today.</div>'}</div>
-${deep ? `<div class="tt-grid2" style="margin-top:14px">${deepCardsHtml(PAIR_LEAD)}</div>` : ''}
+${deep ? `<div class="tt-grid2 tt-own" style="margin-top:14px">${deepCardsHtml(PAIR_LEAD)}</div>` : ''}
 ${AAV.boxHtml(n)}${CT.details(`The ${h(GROUPS[groupOf(n)] ?? '')} desk's view <span class="muted">· the group analysts before the Head of Desk</span>`, globalThis.deskViewHtml?.(n) ?? '')}
 <div class="sfc" data-surface="panel.pair.surprises"><div class="card" id="tt-p-sp" style="margin-top:14px" hidden></div></div>
 ${deep ? deepLinksHtml(n) : `<div class="tt-grid2" style="margin-top:14px">${deepCardsHtml(PAIR_ORDER)}</div>`}`;
@@ -669,14 +673,18 @@ ${deep ? deepLinksHtml(n) : `<div class="tt-grid2" style="margin-top:14px">${dee
   wire(root);
   AAV.mount(root.querySelector('[data-aa]')).catch(e => console.warn('analyse', e));
   pairChart(n, c);
+  // an option price in the commentary gets the site's level now beside it, once the core option book is in
+  J('/api/core/oi').then(core => { if (setOptionBook(core, OPV.idOf)) fillOptionQuotes(document); });
   const mine = () => T.pair === n;
   if (!deep) loadCards(n, c, legs, PAIR_ORDER);
   else loadCards(n, c, legs, PAIR_LEAD);   // what is priced and where the option levels sit stay on the page; the other reference cards are one click away
-  const fold = el('tt-p-call'); if (fold) fold.addEventListener('toggle', () => lsSet(PAIR_CALL_LS, fold.open ? 'open' : 'shut'));
+  const fold = el('tt-p-call'); if (fold) fold.querySelector('summary')?.addEventListener('click', () => lsSet(PAIR_CALL_LS, fold.open ? 'shut' : 'open'));   /* the reader's own click only: a fold drawn open because the market has a call is not a choice */
   // the last 24 h of high-impact surprises for this market's own currencies (js/terminal/surpriseRollup.js); no print, no card
   getJson('/api/release-surprises?n=300').then(r => {
     const b = mine() && el('tt-p-sp'); if (!b || !r?.ok || !legs) return;
     const html = pairStripHtml(r.log, Date.now(), legs);
+    // nothing printed: say so in one line, so an empty place is not taken for a panel that failed
+    if (html && /No high-impact print/.test(html)) { b.className = 'muted'; b.style.cssText = 'margin:14px 2px 0;font-size:12px'; b.textContent = `No high-impact release for ${legs.filter(Boolean).join(' or ')} in the last 24 hours.`; b.hidden = false; }
     if (html && !/No high-impact print/.test(html)) { b.innerHTML = `<div class="ch"><span class="lbl">Surprises since the last close</span><span class="r muted">${legs.filter(Boolean).join(' / ')} · high-impact prints only</span></div>${html}`; b.hidden = false; }
   }).catch(() => {});
 }
@@ -684,34 +692,60 @@ async function pairChart(n, c) {
   const box = el('tt-lc'); if (!box) return;
   if (!window.LightweightCharts) { box.innerHTML = '<p class="muted" style="padding:12px">The chart library did not load.</p>'; return; }
   T.pairTf?.stop(); T.pairShade?.stop();
-  let v = null, shade = null;
+  let v = null, shade = null, lastBar = null, nowTf = null, barSec = 0;
+  // the strip's live price is newer than the last bar the chart loaded: between bar reloads the last candle follows it, so the chart's price tag and the strip agree
+  const follow = () => {
+    if (T.pair !== n || !el('tt-lc') || !v || T.pairChart !== v) { removeEventListener('marketlive', follow); return; }
+    const m = globalThis.liveLayer?.move?.(n), at = Date.parse(globalThis.liveLayer?.at?.() ?? '') / 1000, p = m?.last;
+    if (!(p > 0) || !lastBar || !(at >= lastBar.time) || at >= lastBar.time + barSec || Math.abs(p / lastBar.close - 1) > 0.02) return;   // a price from another candle is never drawn into this one
+    lastBar = { ...lastBar, close: p, high: Math.max(lastBar.high, p), low: Math.min(lastBar.low, p) };
+    try { v.series.update(lastBar); } catch { /* the chart has gone */ }
+  };
+  addEventListener('marketlive', follow);
   // the candle size is the pills' (js/terminal/timeframePills.js); the chart is built from the first bars it gets, then only re-fed
   const build = b => {
     const dp = b[0].close >= 1000 ? 1 : b[0].close >= 100 ? 2 : b[0].close >= 10 ? 3 : 5;
     // Lightweight-Charts parses colours itself and throws on a CSS var(): read the live theme values instead (the same way the other desk charts do)
     const tc = k => (typeof themeColor === 'function' ? themeColor(k) : getComputedStyle(document.documentElement).getPropertyValue('--' + k).trim());
     const up = tc('up'), dn = tc('dn'), grid = `rgba(${tc('line2rgb')},.35)`;
-    v = createLevelChart(box, { height: 340, priceDigits: dp, quietAxis: true, chartOptions: { layout: { background: { color: tc('bg1') }, textColor: tc('tx2'), fontFamily: 'JetBrains Mono' }, grid: { vertLines: { color: grid }, horzLines: { color: grid } }, rightPriceScale: { borderColor: tc('line2') }, timeScale: { borderColor: tc('line2'), timeVisible: true } },
+    v = createLevelChart(box, { height: 430, priceDigits: dp, quietAxis: true, chartOptions: { layout: { background: { color: tc('bg1') }, textColor: tc('tx2'), fontFamily: 'JetBrains Mono' }, grid: { vertLines: { color: grid }, horzLines: { color: grid } }, rightPriceScale: { borderColor: tc('line2') }, timeScale: { borderColor: tc('line2'), timeVisible: true } },
       candleColors: { upColor: up, downColor: dn, wickUpColor: up, wickDownColor: dn } });
     T.pairChart = v;
     v.setCandles(b); shade?.attach(v.chart, v.series);
     const L = c?.levels, lv = [];
-    if (L) { lv.push({ price: L.open, kind: 'daily_open', label: 'open' }); for (const q of ['p50', 'p75', 'p90']) { lv.push({ price: L.up?.[q], kind: 'pdl', label: `up ${q}` }); lv.push({ price: L.down?.[q], kind: 'pdh', label: `dn ${q}` }); } }
+    if (L) { lv.push({ price: L.open, kind: 'daily_open', label: 'open' }); for (const q of ['p50', 'p75', 'p90']) { lv.push({ price: L.up?.[q], kind: 'pdl', label: `high ${q}` }); lv.push({ price: L.down?.[q], kind: 'pdh', label: `low ${q}` }); } }
     const inRange = x => !L?.down?.p90 || (x > L.down.p90 * 0.97 && x < L.up.p90 * 1.03);
     // the plan's entry and invalidation are the trade layer: on the chart only while "Levels & trade plan" is open (js/terminal/biasLead.js)
     const tl = [], pl = CT.planLevels(c, b.at(-1)?.close), z = (pl.zone ?? []).filter(inRange);   // one rule for the card and the chart (cardTidy.js)
     if (z.length) { tl.push({ price: Math.min(...z), kind: 'zone', label: 'entry' }); if (z.length > 1) tl.push({ price: Math.max(...z), kind: 'zone', label: 'entry' }); }
     const inv = pl.invalid; if (Number.isFinite(inv) && inRange(inv)) tl.push({ price: inv, kind: 'resistance', label: 'invalid' });
-    let extra = [];
-    const draw = () => v.setLevels([...lv, ...(globalThis.biasLead?.isOpen() ? tl : []), ...extra].filter(x => Number.isFinite(x.price)));
+    let extra = [], sig = '';
+    const all = () => [...lv, ...(globalThis.biasLead?.isOpen() ? tl : []), ...extra].filter(x => Number.isFinite(x.price));
+    // a squeezed scale (4h, 1d, a zoom out) stacked seven tags on one spot: lines closer than a label's height are one tag, and the note names what is off the scale
+    const scale = () => { try { const ht = 430 - (v.chart.timeScale().height?.() ?? 26), hi = v.series.coordinateToPrice(0), lo = v.series.coordinateToPrice(ht); return Number.isFinite(hi) && Number.isFinite(lo) && hi > lo ? { lo, hi, perPx: (hi - lo) / ht } : null; } catch { return null; } };
+    const draw = () => {
+      const s = scale(), tol = (s?.perPx ?? 0) * 15, xs = all(), groups = [];
+      for (const x of xs.slice().sort((a, b) => b.price - a.price)) { const g = groups.at(-1); if (g && Math.abs(g[0].price - x.price) <= tol) g.push(x); else groups.push([x]); }
+      v.setLevels(groups.map(g => ({ ...g[0], label: g.length <= 2 ? g.map(x => x.label).join(' · ') : `${g[0].label} to ${g.at(-1).label} · ${g.length} lines` })));
+      sig = `${tol}`; note(); return v;
+    };
+    const note = () => {
+      const box2 = el('tt-lc-note'), s = scale(); if (!box2 || T.pairChart !== v) return;
+      const names = all().map(x => ({ price: x.price, title: x.label })), out = [s ? outOfView(names, s.lo, s.hi, lastBar?.close) : ''];
+      if (nowTf === '4h' || nowTf === '1d') out.push('The lines are today\'s only: on this candle size they mean something for the last candle, not the ones before it.');
+      if (extra.length) out.push('"ST fair" is the short-term fair value model\'s price (Deep dive, Rates and value). It has done no better than chance and is not one of the day\'s levels.');
+      const t = out.filter(Boolean).join(' '); if (box2.textContent !== t) box2.textContent = t;
+    };
     draw().fit();
+    let zt = 0; try { v.chart.timeScale().subscribeVisibleLogicalRangeChange(() => { clearTimeout(zt); zt = setTimeout(() => { if (T.pairChart !== v) return; const p = (scale()?.perPx ?? 0) * 15, was = Number(sig); if (p > 0 && (!was || p / was > 1.33 || was / p > 1.33)) draw(); else note(); }, 180); }); } catch { /* an older library build */ }
+    setTimeout(() => { if (T.pairChart === v) draw(); }, 500);
     const onFold = () => { if (T.pairChart !== v) { removeEventListener('tradefold', onFold); return; } draw(); };
     addEventListener('tradefold', onFold);
     // the short-term fair value as a line (description only: its label carries the verdict word)
     if (PV.isFx(n)) J('/api/fx-fair-value').then(d => { const f = FVV.fairLevel(d, n), lastC = b.at(-1)?.close; if (f && T.pairChart === v && lastC && Math.abs(f.price / lastC - 1) < 0.03) { extra = [f]; draw(); } });
   };
   T.pairTf = mountTfBar(el('tt-tf'), { family: 'pair', inst: n, days: { '1h': 8 }, fetchJson: getJson,
-    apply: (raw, { fit, tf }) => { if (T.pair !== n || !el('tt-lc')) { T.pairTf?.stop(); return; } const b = shade ? shade.bars(raw, tf) : raw; if (!v) { build(b); shade?.bars(raw, tf); return; } v.setCandles(b); shade?.bars(raw, tf); if (fit) v.fit(); },
+    apply: (raw, { fit, tf }) => { if (T.pair !== n || !el('tt-lc')) { T.pairTf?.stop(); return; } nowTf = tf; barSec = { '5m': 300, '15m': 900, '30m': 1800, '1h': 3600, '4h': 14400, '1d': 86400 }[tf] ?? 3600; const rl = raw.at(-1); lastBar = rl ? { time: rl.time, open: +rl.open, high: +rl.high, low: +rl.low, close: +rl.close } : null; const b = shade ? shade.bars(raw, tf) : raw; if (!v) { build(b); shade?.bars(raw, tf); return; } v.setCandles(b); shade?.bars(raw, tf); if (fit) v.fit(); follow(); },
     onError: msg => { if (!v && el('tt-lc')) box.innerHTML = `<p class="muted" style="padding:12px">${h(msg)}</p>`; } });
   shade = T.pairShade = mountShade(el('tt-tf'), { inst: n, fetchJson: getJson });   // the signal / noise background, off until switched on
 }
@@ -747,14 +781,16 @@ async function renderDeep() {
   root.innerHTML = `<div class="tt-pick"><label class="lbl" for="dd-sel">Market</label><select id="dd-sel">${opts}</select><button type="button" class="btn" id="dd-pair">&larr; ${h(nice(n))} page</button><span class="muted" style="margin-left:auto">the reference cards for one market, one section at a time</span></div>
 <h2 style="margin:10px 0 8px;font:700 22px var(--sans)">${h(nice(n))} <span class="muted" style="font-weight:500;font-size:15px">deep dive</span></h2>
 <div class="tt-pills" role="tablist" aria-label="Deep dive sections" style="display:flex;flex-wrap:wrap;gap:8px">${DEEP_SECTIONS.map(x => `<button type="button" class="btn" role="tab" data-dsec="${x.key}" aria-selected="${x.key === sec.key}" aria-pressed="${x.key === sec.key}">${h(x.label)}</button>`).join('')}</div>
-<div class="tt-grid2" style="margin-top:14px">${deepCardsHtml(sec.cards)}</div>`;
+<div class="tt-grid2 tt-own" style="margin-top:14px">${deepCardsHtml(sec.cards)}</div>`;
   root.querySelector('#dd-sel').onchange = e => openDeep(e.target.value, sec.key);
   root.querySelector('#dd-pair').onclick = () => openPair(n);
   root.querySelectorAll('[data-dsec]').forEach(b => (b.onclick = () => openDeep(n, b.dataset.dsec)));
   wire(root);
   loadCards(n, c, legs, sec.cards);
 }
+addEventListener('marketlive', () => fillOptionQuotes(document));   // the quoted option levels follow the live price
 globalThis.openDeepPage = openDeep;
+globalThis.deskPairMarket = () => T.pair ?? null;   // the market chosen on Pair / Deep dive: the Chart and River tabs open on it
 globalThis.deskDeepInst = () => el('dd-sel')?.value ?? null;
 // the access state arrives after the first paint: a Pair page drawn before it must be drawn again if the Deep dive turns out to be on (or off)
 addEventListener('deskaccess', () => { if (T.tab === 'pair') renderPair(); else if (T.tab === 'deep' && !deepOn()) openPair(T.pair); else if (/^#deep/.test(location.hash) && deepOn()) fromHash(); });   // a #deep link opened before the access state arrived is followed now
@@ -764,10 +800,10 @@ function pairGR(n, g) {
   if (!k) { box.innerHTML = `<div class="lbl">Global Read · the pair drill</div><p class="muted">The Global Read covers ${h(Object.keys(g?.cards ?? {}).join(', ') || 'no markets')} today, not ${h(n)}.</p>`; return; }
   const drv = (k.range?.drivers ?? []).map(d => `${h(d.why)} ×${d.mult}`).join(' · ') || 'no conditioner active';
   box.innerHTML = `<div class="ch"><span class="lbl">Global Read · the pair drill</span><span class="r">${stanceChip(k.plan?.stance)}</span></div>
-<div style="font-size:13px"><b>${h(k.plan?.lines ?? '')}</b></div>
-<div class="tt-tiles"><div class="tt-tile"><div class="lbl">Beyond p75</div><div class="v">${pctTxt(k.range?.pAbove75)}</div><div class="s">25% is a normal day</div></div><div class="tt-tile"><div class="lbl">Range ×</div><div class="v">${k.range?.mult ?? '—'}</div><div class="s">${k.range?.expectedHl ?? '—'}% vs ${k.range?.hlP50 ?? '—'}%</div></div></div>
+<div style="font-size:13px"><b>${h(londonHours(k.plan?.lines ?? ''))}</b></div>
+<div class="tt-tiles"><div class="tt-tile"><div class="lbl">Beyond p75</div><div class="v">${pctTxt(k.range?.pAbove75)}</div><div class="s">25% is a normal day</div></div><div class="tt-tile" title="The median high-to-low range of the chosen forecast, the site's forecast of record: half of days are smaller, half larger. 'Range used' at the top of the Pair page is measured against another ruler, the median day of the fitted forecast, so the two medians can differ by a few hundredths of a percent."><div class="lbl">Median day, high to low</div><div class="v">${k.range?.expectedHl ?? '—'}%</div><div class="s">${k.range?.mult === 1 ? 'the forecast of record, unchanged by today\'s conditions' : `the forecast of record's ${k.range?.hlP50 ?? '—'}% × ${k.range?.mult ?? '—'} for today's conditions`}</div></div></div>
 <div class="muted">${drv}</div>
-<p class="tt-note">${h(k.behaviour?.label ?? '')}${k.behaviour?.why ? ` — ${h(k.behaviour.why)}` : ''}</p>`;
+<p class="tt-note">${h(k.behaviour?.label ?? '')}${k.behaviour?.why ? ` — ${h(k.behaviour.why)}` : ''}${g?.meta?.asOf ? ` · worked out ${h(new Date(g.meta.asOf).toLocaleString('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))} London` : ''}. The fast-start rule in the text is a rule to watch for; this card does not check it for today.</p>`;
 }
 function pairRates(n, g) {
   const box = el('tt-p-rates'); if (!box) return;
@@ -776,7 +812,7 @@ function pairRates(n, g) {
   // and "20d" is 20 trading sessions to the last print with its start date (the site's one 20-day change for yields; /api/rates change20dFrom).
   if (!legs?.[0]) { const R = D.rates?.now ?? {}, ch = D.rates?.change20d ?? {}, fr = D.rates?.change20dFrom ?? {};
     const NM = { us2y: ['US 2y', 'US 2-year Treasury yield'], us10y: ['US 10y', 'US 10-year Treasury yield'], real: ['TIPS real yield, 10y', 'The 10-year TIPS yield (the market-traded real yield, FRED DFII10). Not the same figure as "10y minus inflation" on the Chain and the currency cards, which is the 10-year yield less the latest CPI.'] };
-    box.innerHTML = `<div class="lbl">Rates</div><p class="muted">${h(nice(n))} has no currency pair of rates. The US curve it trades against:</p><div class="tt-kv">${['us2y', 'us10y', 'real'].filter(k => R[k]).map(k => `<b title="${h(NM[k][1])}">${h(NM[k][0])}</b><span class="mono" title="${h(`last print ${R[k].date ?? ''}${ch[k] != null ? `; change over 20 trading sessions${fr[k] ? ` (from ${fr[k]})` : ''}` : ''}`)}">${R[k].value}% ${ch[k] != null ? `<span class="${dirCls(ch[k])}">${sg(ch[k], 0)}bp / 20 sessions</span>` : ''}</span>`).join('')}</div>`; return; }
+    box.innerHTML = `<div class="lbl">Rates</div><p class="muted">${h(nice(n))} has no currency pair of rates. The US curve it trades against:</p><div class="tt-kv">${['us2y', 'us10y', 'real'].filter(k => R[k]).map(k => `<b title="${h(NM[k][1])}">${h(NM[k][0])}${R[k].date ? ` <span class="muted" style="font-weight:400">${h(dMon(R[k].date))}</span>` : ''}</b><span class="mono" title="${h(`last print ${R[k].date ?? ''}${ch[k] != null ? `; change over 20 trading sessions${fr[k] ? ` (from ${fr[k]})` : ''}` : ''}`)}">${R[k].value}% ${ch[k] != null ? `<span class="${dirCls(ch[k])}">${sg(ch[k], 0)}bp / 20 sessions</span>` : ''}</span>`).join('')}</div>`; return; }
   const gap = PV.rateGap(n, { rd: D.rd, ry: D.ry, policy: D.pr?.rates }), [a, b] = legs, ca = g?.currencies?.[a]?.state, cb = g?.currencies?.[b]?.state;
   // the page's bundle can carry a rate-diff answer from before the server had built it ("No rate differential data yet"): ask once more
   if (!D.rd?.ok && !T.rdRetry) { T.rdRetry = true; J('/api/rate-diff').then(r => { if (r?.ok) { D.rd = r; if (T.pair === n) pairRates(n, g); } }); }
@@ -788,18 +824,23 @@ function pairRates(n, g) {
   // a blank says why (review 2026-11-27: REAL 10Y, 10Y and USD 2Y z showed "–"): the feed did not load, or it has no row for a leg
   const miss = (m, k, word) => { if (!m?.ok) return 'not loaded'; const L = [a, b].filter(x => m.byCcy?.[x]?.[k] == null); return L.length ? `no ${L.join('/')} ${word}` : '–'; };
   const row = (l, v, unit = 'pp', title = '', why = '–') => `<b title="${h(title)}">${l}</b><span class="mono ${dirCls(v)}">${v == null ? `<span class="muted" style="font-family:var(--sans)">${h(why)}</span>` : `${sg(v)}${unit}`}</span>`;
+  // 2026-12-29: the 10-year row was the MONTHLY average (/api/real-yield, 1.67pp) with no date, while the text above quoted the daily gap; JPY and the rest had no row
+  // at all. It is now the daily same-day gap the World, Macro and Currencies pages read (/api/global-yields), in basis points like the 2-year row, with its date.
+  const g10 = T.gy?.ok ? gap10For(T.gy.rows, a, b) : null, cpiMon = [a, b].map(x => D.ry?.byCcy?.[x]?.latestDate).filter(Boolean).sort()[0];
+  const row10 = `<b title="10-year government yields, ${h(a)} minus ${h(b)}, on the same day (/api/global-yields)">10-year gap${g10?.ok && g10.date ? `, as of ${h(dMon(g10.date))}` : ''}</b><span class="mono">${g10?.ok ? `${sg(g10.bp, 1)} bp` : `<span class="muted" style="font-family:var(--sans)">${h(g10 ? `no daily ${g10.miss.join('/')} 10-year yield on this site` : 'not loaded')}</span>`}</span>`;
+  const zs = ca?.spreadZ != null || cb?.spreadZ != null;
   box.innerHTML = `<div class="lbl">Rates · ${a} minus ${b}</div>
-<div class="tt-kv" style="margin-top:8px">${row('Policy', gap.policy, 'pp', 'policy rates from each bank (/api/policy-rates)')}${RRV?.pairRowsHtml?.(RRV.data(), a, b) ?? '<b>2-year gap</b><span class="muted">not loaded</span>'}${row('10Y − CPI', gap.real, 'pp', '10Y yield minus CPI y/y, monthly (/api/real-yield): backward-looking, not the TIPS / index-linked real yield', miss(D.ry, 'latestReal', '10Y minus CPI in the feed (it covers USD, EUR and CHF)'))}${row('10Y', gap.y10, 'pp', '10-year government yield (/api/real-yield)', miss(D.ry, 'latestY10', '10Y in the feed'))}${ca?.spreadZ != null || cb?.spreadZ != null ? `<b title="each leg's 2Y spread against USD, as a z-score (Global Read)">2Y spread z vs USD</b><span class="mono">${a} ${a === 'USD' ? 'is the base' : sg(ca?.spreadZ)} · ${b} ${b === 'USD' ? 'is the base' : sg(cb?.spreadZ)}</span>` : ''}</div>
+<div class="tt-kv" style="margin-top:8px">${row('Policy', gap.policy, 'pp', 'policy rates from each bank (/api/policy-rates)')}${RRV?.pairRowsHtml?.(RRV.data(), a, b) ?? '<b>2-year gap</b><span class="muted">not loaded</span>'}${row10}${row(`10-year minus inflation${gap.real != null && cpiMon ? `, ${h(new Date(`${cpiMon}T12:00:00Z`).toLocaleDateString('en-GB', { month: 'short', timeZone: 'UTC' }))} (monthly)` : ''}`, gap.real, 'pp', '10Y yield minus CPI y/y, monthly (/api/real-yield): backward-looking, not the TIPS / index-linked real yield', miss(D.ry, 'latestReal', '10Y minus CPI in the feed (it covers USD, EUR and CHF)'))}${zs ? `<b title="The LEVEL of each currency's short-rate gap to the US against its own past levels (Global Read, monthly series for some legs). The z on the row above is for the CHANGE.">Level of the gap against its past, z</b><span class="mono">${a} ${a === 'USD' ? 'is the base' : sg(ca?.spreadZ)} · ${b} ${b === 'USD' ? 'is the base' : sg(cb?.spreadZ)}</span>` : ''}</div>
 <div class="tt-kv" style="margin-top:10px">${[a, b].map(x => `<b>${x}</b><span>${pol(x) ? `policy ${typeof polTxt === 'function' ? polTxt(x) : pct(pol(x).rate)}` : ''}${D.sc?.cbSentiment?.[x] ? ` · ${h(D.sc.cbSentiment[x].regime.toLowerCase())} (${D.sc.cbSentiment[x].score})` : ''}${D.ry?.byCcy?.[x]?.latestReal != null ? ` · <span title="the 10-year yield less CPI year on year, monthly: not the TIPS real yield">10y minus inflation ${D.ry.byCcy[x].latestReal}%</span>` : ''}</span>`).join('')}</div>
-<p class="tt-note">The 2Y yield-spread sleeve is a tested null for direction on this desk; the gap is context.</p>`;
+<p class="tt-note">Two different z figures: on the change row, z compares that change with the gap's own usual change over the same number of days (which is not zero, so a small rise can carry a small minus z)${zs ? '; on the level row it compares where the gap stands with its own past levels' : ''}. ${a === 'EUR' || b === 'EUR' ? 'The euro 2-year is the ECB\'s curve of AAA euro-area bonds; the 10-year is the German Bund. ' : ''}${a === 'USD' || b === 'USD' ? fedWords() : ''}Rate gaps were tested here as a guide to direction and did not work, so this is context.</p>`;
 }
 function pairFair(n, fv) {
   const box = el('tt-p-fv'); if (!box) return;
   const legs = PV.legsOf(n), ccys = legs?.[0] ? legs : ['USD'];
   if (!fv?.ok) { box.innerHTML = `<div class="lbl">Fair value</div><p class="muted">${h(fv?.error ?? 'No BIS fair-value board.')}</p>`; return; }
   const rows = ccys.map(c => [c, (fv.rows ?? []).find(r => r.ccy === c)]);
-  box.innerHTML = `<div class="lbl">Fair value · both legs</div>${rows.map(([c, r]) => (r ? `<div class="tt-row"><b style="min-width:44px">${FLAG[c] ?? ''} ${c}</b><span class="chip ${r.devPct > 5 ? 'dn' : r.devPct < -5 ? 'up' : ''}">${h(r.label)}</span><span class="mono ${r.devPct > 0 ? 'dn' : 'up'}">${sg(r.devPct, 1)}%</span><span class="w">vs ${Math.round(r.years)}y avg · 12m ${sg(r.chg12m, 1)}%</span><span style="flex-basis:100%">${spk(r.spark, 260, 30, r.devPct > 0 ? 'var(--dn)' : 'var(--up)')}</span></div>` : `<div class="tt-row"><b>${c}</b><span class="muted">no BIS row</span></div>`)).join('')}
-<p class="tt-note">BIS real effective exchange rate against its own average (${h(fv.asOf ?? '')}${fv.savedCopy ? `; BIS is not answering, copy saved ${h(String(fv.fetchedAt ?? '').slice(0, 10))}` : ''}): a slow anchor, not timing. ${legs?.[0] ? 'Rich base and cheap quote is the stretched side of the pair.' : ''}</p>`;
+  box.innerHTML = `<div class="lbl">Fair value · ${ccys.length > 1 ? 'both legs' : 'the dollar only'}</div>${rows.map(([c, r]) => (r ? `<div class="tt-row"><b style="min-width:44px">${FLAG[c] ?? ''} ${c}</b><span class="chip ${r.devPct > 5 ? 'dn' : r.devPct < -5 ? 'up' : ''}">${h(r.label)}</span><span class="mono ${r.devPct > 0 ? 'dn' : 'up'}">${sg(r.devPct, 1)}%</span><span class="w">vs ${Math.round(r.years)}y avg · 12m ${sg(r.chg12m, 1)}%</span><span style="flex-basis:100%">${spk(r.spark, 260, 30, r.devPct > 0 ? 'var(--dn)' : 'var(--up)')}</span></div>` : `<div class="tt-row"><b>${c}</b><span class="muted">no BIS row</span></div>`)).join('')}
+<p class="tt-note">BIS real effective exchange rate against its own average (${h(fv.asOf ?? '')}${fv.savedCopy ? `; BIS is not answering, copy saved ${h(String(fv.fetchedAt ?? '').slice(0, 10))}` : ''}): a slow anchor, not timing. The small line under each currency is that rate over the same years. ${legs?.[0] ? `The pair is at its most stretched when ${h(ccys[0])} is dear and ${h(ccys[1])} is cheap at the same time, or the other way round.` : `${h(nice(n))} has no exchange rate of its own on this board, so only the dollar it is priced in is shown.`}</p>`;
 }
 async function pairPos(n) {
   const box = el('tt-p-pos'); if (!box) return;
@@ -808,16 +849,16 @@ async function pairPos(n) {
   if (T.pair !== n || !el('tt-p-pos')) return;
   const key = { EURUSD: 'EUR', GBPUSD: 'GBP', USDJPY: 'JPY', AUDUSD: 'AUD', USDCAD: 'CAD', USDCHF: 'CHF', NZDUSD: 'NZD', GOLD: 'GOLD', NQ: 'NQ', SPX500: 'SPX' }[n], S = hist?.series?.[key];
   box.innerHTML = `<div class="lbl">Positioning</div>
-${ct ? `<div class="tt-row"><b>COT speculators</b><span class="chip ${ct.side === 'long' ? 'up' : ct.side === 'short' ? 'dn' : ''}">${h(ct.label ?? ct.zone ?? '–')}</span><span class="mono">${ordinal(ct.pct ?? '–')} pct · share ${sg(ct.share, 1)}%</span><span class="muted" style="flex-basis:100%">${h(ct.line ?? '')} <span class="chip" style="font-size:9px">${h(ct.verdict ?? '')}</span> · report ${h(ct.reportDate ?? '')}</span></div>${S ? `<div>${spk(S.specShare.map(Number), 300, 40, 'var(--pur2)')}<div class="muted" style="font-size:11px">speculators' net share, ${h(S.dates[0])} → ${h(S.dates.at(-1))}${['USDJPY', 'USDCAD', 'USDCHF'].includes(n) ? ` (in ${n} terms: above zero is net long the dollar against the ${key})` : ''}</div></div>` : ''}` : '<div class="muted">No COT row for this market.</div>'}
+${ct ? `<div class="tt-row"><b>COT speculators</b><span class="chip ${ct.side === 'long' ? 'up' : ct.side === 'short' ? 'dn' : ''}">${h(ct.label ?? ct.zone ?? '–')}</span><span class="mono" title="Where the net share stands among the last three years of reports (156 weeks): 0 = the most short of them, 100 = the most long">${ordinal(ct.pct ?? '–')} percentile of 3 years · share ${sg(ct.share, 1)}%</span><span class="muted" style="flex-basis:100%">${h(ct.line ?? '')} <span class="chip" style="font-size:9px">${h(ct.verdict ?? '')}</span> · positions as of ${h(ct.reportDate ?? '')}, ${ct.reportDate && D.cot?.reportDate && ct.reportDate < D.cot.reportDate ? `older than the newest report held (${h(D.cot.reportDate)})` : 'the newest report held'}</span></div>${S ? `<div>${spk(S.specShare.map(Number), 300, 40, 'var(--pur2)')}<div class="muted" style="font-size:11px">speculators' net share, ${h(S.dates[0])} → ${h(S.dates.at(-1))}${['USDJPY', 'USDCAD', 'USDCHF'].includes(n) ? ` (in ${n} terms: above zero is net long the dollar against the ${key})` : ''}</div></div>` : ''}` : '<div class="muted">No COT row for this market.</div>'}
 ${cr ? `<div class="tt-row"><b>Retail (OANDA)</b><span style="flex:1;min-width:120px"><span class="gauge" style="display:flex"><i style="width:${cr.long}%;background:var(--up)"></i><i style="width:${100 - cr.long}%;background:var(--dn)"></i></span></span><span class="mono">${cr.long.toFixed(0)}% long${cr.d24 != null ? ` <span class="${dirCls(cr.d24)}" title="change in the share long over the last 24 hours, percentage points">${sg(cr.d24, 1)}pp in 24 h</span>` : ''}</span>${globalThis.dataAge?.bookChip(cr.at) ?? ''}</div>` : `<div class="muted">${D.retail?.instruments ? 'No retail book for this market.' : 'The retail book did not load.'}</div>`}
 <p class="tt-note">Context, not a signal: the COT positioning factor tested null for direction here.</p>`;
 }
 function pairCarry(n, cv, sk) {
   const box = el('tt-p-carry'); if (!box) return;
   const r = cv?.ok ? PV.rowFor(cv.rows, n) : null, s = sk?.ok ? PV.rowFor(sk.rows, n) : null;
-  box.innerHTML = `<div class="lbl">Carry against vol</div>${r ? `<div class="tt-kv" style="margin-top:8px"><b>Carry</b><span class="mono ${dirCls(r.carry)}">${sg(r.carry)}% a year (${h(r.base)} ${cv.rates?.[r.base] ?? '?'}% − ${h(r.quote)} ${cv.rates?.[r.quote] ?? '?'}%)</span><b>Realised vol</b><span class="mono">${r.vol}%</span><b>Carry / vol</b><span class="mono">${r.ratio} · earn it ${h(r.side)}</span></div>` : `<p class="muted">${h(cv?.ok ? 'Not on the carry board.' : cv?.error ?? 'No carry board.')}</p>`}
-<div class="lbl" style="margin-top:14px">Options skew</div>${s ? `<div class="tt-kv" style="margin-top:8px">${['1w', '1m', '3m'].map(t => `<b>RR ${t}</b><span class="mono ${dirCls(s.tenors?.[t]?.rr25)}">${s.tenors?.[t]?.rr25 != null ? sg(s.tenors[t].rr25 * (s.sign ?? 1)) : '–'}</span>`).join('')}<b>ATM 1m</b><span class="mono">${s.atm != null ? s.atm.toFixed(1) : '–'}</span><b>Reading</b><span>${h(s.reading ?? s.label ?? '')}</span></div>` : `<p class="muted">${h(sk?.ok ? 'No options row for this market.' : sk?.error ?? 'No options pull.')}</p>`}
-<p class="tt-note">Risk reversals shown for the pair as traded: call vol minus put vol, so positive = calls on the pair dearer, as on every panel of the site.</p>`;
+  box.innerHTML = `<div class="lbl">Carry against vol</div>${r ? `<div class="tt-kv" style="margin-top:8px"><b>Carry</b><span class="mono ${dirCls(r.carry)}">${sg(r.carry)}% a year (${h(r.base)} ${cv.rates?.[r.base] ?? '?'}% − ${h(r.quote)} ${cv.rates?.[r.quote] ?? '?'}%)</span><b title="How much the pair has actually moved: the last 20 daily moves, scaled to a year">Realised vol, 20 days</b><span class="mono">${r.vol}% a year</span><b>Carry / vol</b><span class="mono">${r.ratio} · the side that receives it is ${h(r.side)}</span></div>` : `<p class="muted">${h(cv?.ok ? `${nice(n)} pays no interest difference, so it is not on the carry board.` : cv?.error ?? 'No carry board.')}</p>`}
+<div class="lbl" style="margin-top:14px">Options skew${s && sk?.asOf ? ` <span class="muted" style="text-transform:none;letter-spacing:0">CME options${s.data === 'delayed' ? ', delayed' : ''}, read ${h(new Date(sk.asOf).toLocaleString('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))} London</span>` : ''}</div>${s ? `<div class="tt-kv" style="margin-top:8px">${['1w', '1m', '3m'].map(t => `<b>RR ${t}</b><span class="mono ${dirCls(s.tenors?.[t]?.rr25)}">${s.tenors?.[t]?.rr25 != null ? sg(s.tenors[t].rr25 * (s.sign ?? 1)) : '–'}</span>`).join('')}<b>ATM 1m</b><span class="mono">${s.atm != null ? s.atm.toFixed(1) : '–'}</span><b>Reading</b><span>${h(s.reading ?? s.lean ?? s.label ?? '')}</span></div>` : `<p class="muted">${h(sk?.ok ? 'No options row for this market.' : sk?.error ?? 'No options pull.')}</p>`}
+${n === 'GOLD' && s ? '<p class="tt-note">ATM is the price of a one-month option on the CME gold future at the money. The gold vol in the analysts\' text is the GVZ index, on the gold ETF and over many strikes, so it reads higher.</p>' : ''}<p class="tt-note">Risk reversals shown for the pair as traded: call vol minus put vol, so positive = calls on the pair dearer, as on every panel of the site.</p>`;
 }
 function pairHours(n, sh, ss) {
   const box = el('tt-p-hours'); if (!box) return;
@@ -825,16 +866,18 @@ function pairHours(n, sh, ss) {
   const MON = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'], cm = new Date().getUTCMonth();
   const usual = seasonUsual(ss);
   const mm = ss?.ok ? Math.max(...ss.months.map(m => Math.abs(m.mean ?? 0)), 0.01) : 1;
-  box.innerHTML = `<div class="lbl">When it moves · London hours</div>${r ? `<div class="tt-hours">${r.share.map((v, i) => `<i title="${String(i).padStart(2, '0')}:00 London · ${v}% of the day's range" style="background:rgba(var(--goldrgb),${(0.08 + (v / mx) * 0.85).toFixed(2)});${i === r.peakHour ? 'outline:1px solid var(--tx)' : ''}"></i>`).join('')}</div><div class="ladlab"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></div><div class="muted">busiest hour ${String(r.peakHour).padStart(2, '0')}:00 London · last ${h(sh.window)}</div>` : `<p class="muted">${h(sh?.ok ? 'Not on the session board (it covers EURUSD, GBPUSD, USDJPY, AUDUSD, USDCAD, GOLD, NQ, WTI).' : sh?.error ?? 'No session board.')}</p>`}
-<div class="lbl" style="margin-top:14px">Seasonality · mean monthly return</div>${ss?.ok ? `<div class="tt-months">${ss.months.map((m, i) => `<div title="${MON[i]}: mean ${m.mean ?? '–'}% · up ${Math.round((m.up ?? 0) * 100)}% of ${m.n} years"><i style="height:${Math.max(2, Math.abs(m.mean ?? 0) / mm * 64)}px;background:${(m.mean ?? 0) >= 0 ? 'var(--up)' : 'var(--dn)'};opacity:${i === cm ? 1 : 0.55};${i === cm ? 'box-shadow:0 0 10px var(--gold)' : ''}"></i><span style="${i === cm ? 'color:var(--gold)' : ''}">${MON[i]}</span></div>`).join('')}</div><div class="muted">${h(ss.from)} → ${h(ss.to)} · this month: ${ss.months[cm]?.mean != null ? `${sg(ss.months[cm].mean)}%, up ${Math.round((ss.months[cm].up ?? 0) * 100)}% of ${ss.months[cm].n} years${usual != null ? `; its average month is ${sg(usual)}%, and the difference is ${seasonNoise(ss.months[cm], usual) ? 'inside the noise' : 'more than the usual noise'}` : ''}` : '–'}. History, not a forecast.</div>` : `<p class="muted">${h(ss?.error ?? 'No daily history.')}</p>`}`;
+  box.innerHTML = `<div class="lbl">When it moves · London hours</div>${r ? `<div class="tt-hours">${r.share.map((v, i) => `<i title="${String(i).padStart(2, '0')}:00 London · ${v}% of the day's range" style="background:rgba(var(--goldrgb),${(0.08 + (v / mx) * 0.85).toFixed(2)});${i === r.peakHour ? 'outline:1px solid var(--tx)' : ''}"></i>`).join('')}</div><div class="ladlab"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></div><div class="muted">busiest hour ${String(r.peakHour).padStart(2, '0')}:00 London · last ${h(sh.window)}. Brighter = a larger share of the day's range; hover an hour for its figure${r.share.some(v => v === 0) ? '. An hour at 0% is the market\'s daily break' : ''}</div>` : `<p class="muted">${h(sh?.ok ? 'Not on the session board (it covers EURUSD, GBPUSD, USDJPY, AUDUSD, USDCAD, GOLD, NQ, WTI).' : sh?.error ?? 'No session board.')}</p>`}
+<div class="lbl" style="margin-top:14px">Seasonality · mean monthly return</div>${ss?.ok ? `<div class="tt-months">${ss.months.map((m, i) => `<div title="${MON[i]}: mean ${m.mean ?? '–'}% · up ${Math.round((m.up ?? 0) * 100)}% of ${m.n} years"><i style="height:${Math.max(2, Math.abs(m.mean ?? 0) / mm * 64)}px;background:${(m.mean ?? 0) >= 0 ? 'var(--up)' : 'var(--dn)'};opacity:${i === cm ? 1 : 0.55};${i === cm ? 'box-shadow:0 0 10px var(--gold)' : ''}"></i><span style="${i === cm ? 'color:var(--gold)' : ''}">${MON[i]}</span></div>`).join('')}</div><div class="muted">${h(ss.from)} → ${h(ss.to)} · the average ${new Date(Date.UTC(2026, cm, 15)).toLocaleDateString('en-GB', { month: 'long', timeZone: 'UTC' })} in those years: ${ss.months[cm]?.mean != null ? `${sg(ss.months[cm].mean)}%, up in ${Math.round((ss.months[cm].up ?? 0) * 100)}% of ${ss.months[cm].n} years (past years only, not this month so far)${usual != null ? `; its average month is ${sg(usual)}%, and the difference is ${seasonNoise(ss.months[cm], usual) ? 'inside the noise' : 'more than the usual noise'}` : ''}` : '–'}. History, not a forecast.</div>` : `<p class="muted">${h(ss?.error ?? 'No daily history.')}</p>`}`;
 }
 function pairPrec(n, m) {
   const box = el('tt-p-prec'); if (!box) return;
   const st = m?.study, key = m?.now?.key, rows = [5, 20].map(hz => [hz, st?.regimes?.[key]?.[n]?.[hz]]).filter(([, r]) => r);
   const node = CHAIN_NODE_OF[n];
+  // each end shows its own latest 20-session move, as on the Chain tab; a link judged on an earlier common date says so under it (gold read -1.6% and +1.3% in one list)
+  const own = (l, k) => (l.alignedTo && l[k + '0'] ? l[k + '0'] : l[k]);
   const links = node && T.chain.inputs ? CB.chainLinks(T.chain.inputs, 20, { today: new Date().toISOString().slice(0, 10) }).filter(l => l.a?.key === node || l.b?.key === node) : [];
-  box.innerHTML = `<div class="lbl">Precedent · days like today</div>${rows.length ? `<div class="muted" style="margin:6px 0">${h(m.now.describe)}</div>${rows.map(([hz, r]) => { const base = st.base?.[n]?.[hz], ok = r.all.enough, [w, c] = precVerdict(r, base); return `<div class="tt-row"><b>${hz} sessions</b><span class="chip ${c}">${h(w)}</span>${ok ? `<span class="mono ${dirCls(r.all.mean)}">${r.all.mean != null ? `${sg(r.all.mean)}%` : '–'}</span>` : ''}<span class="w" title="${h(`${r.all.n} days like today, but ${hz}-session moves from days close together overlap: about ${Math.max(1, Math.floor((r.all.n ?? 0) / hz))} independent ${hz}-session spells`)}">${ok ? `${r.all.hitRate ?? '–'}% up · ${precUsual(base)}${base ? ' · ' : ''}` : ''}n=${r.all.n}${hz > 1 ? ` (≈${Math.max(1, Math.floor((r.all.n ?? 0) / hz))} independent)` : ''}${r.unstable ? ' ⚠' : ''}</span></div>`; }).join('')}` : '<p class="muted">No precedent row for this market.</p>'}
-<div class="lbl" style="margin-top:14px">On the chain · 20-day</div>${node ? (links.length ? links.map(l => `<div class="tt-row"><span class="vchip ${CB.VCLS[l.verdict]}">${CB.vword(l)}</span><span style="flex:1;min-width:0">${h(l.short)} · ${h(l.a.label)} ${h(endTxt(l.a))} → ${h(l.b.label)} ${h(endTxt(l.b))}</span>${l.punch ? `<span class="muted" style="flex-basis:100%">${h(l.punch)}</span>` : ''}</div>`).join('') : '<p class="muted">Loading the chain…</p>') : '<p class="muted">Not a chip on the chain.</p>'}`;
+  box.innerHTML = `<div class="lbl">Precedent · days like today${m?.now?.date ? ` · state on ${h(m.now.date)}` : ''} <span class="chip" style="font-size:9px" title="Background: how past days in the same state went. It is not a call.">reference</span></div>${rows.length ? `<div class="muted" style="margin:6px 0">${h(m.now.describe)}</div>${rows.map(([hz, r]) => { const base = st.base?.[n]?.[hz], ok = r.all.enough, [w, c] = precVerdict(r, base); return `<div class="tt-row"><b>${hz} sessions</b><span class="chip ${c}">${h(w)}</span>${ok ? `<span class="mono ${dirCls(r.all.mean)}">${r.all.mean != null ? `${sg(r.all.mean)}%` : '–'}</span>` : ''}<span class="w" title="${h(`${r.all.n} days like today, but ${hz}-session moves from days close together overlap: about ${Math.max(1, Math.floor((r.all.n ?? 0) / hz))} independent ${hz}-session spells`)}">${ok ? `${r.all.hitRate ?? '–'}% up · ${precUsual(base)}${base ? ' · ' : ''}` : ''}n=${r.all.n}${hz > 1 ? ` (≈${Math.max(1, Math.floor((r.all.n ?? 0) / hz))} independent)` : ''}${r.unstable ? ' ⚠' : ''}</span></div>`; }).join('')}` : '<p class="muted">The past-days study behind this card covers currency pairs only, so there is no row for this market.</p>'}
+<div class="lbl" style="margin-top:14px">On the chain · change over 20 sessions</div>${node ? (links.length ? links.map(l => `<div class="tt-row"><span class="vchip ${CB.VCLS[l.verdict]}">${CB.vword(l)}</span><span style="flex:1;min-width:0">${h(l.short)} · ${h(l.a.label)} ${h(endTxt(own(l, 'a')))} → ${h(l.b.label)} ${h(endTxt(own(l, 'b')))}</span>${l.alignedTo ? `<span class="muted" style="flex-basis:100%;font-size:11px">judged on the dates both ends printed, to ${h(dMon(l.alignedTo))}: ${h(endTxt(l.a))} → ${h(endTxt(l.b))}</span>` : ''}${l.punch ? `<span class="muted" style="flex-basis:100%">${h(l.punch)}</span>` : ''}</div>`).join('') : '<p class="muted">Loading the chain…</p>') : '<p class="muted">Not a chip on the chain.</p>'}`;
 }
 function pairResearch(n, rp, pp) {
   const box = el('tt-p-res'); if (!box) return;
@@ -843,8 +886,8 @@ function pairResearch(n, rp, pp) {
   const cnt = [r.proposals.length ? `${r.proposals.length} research idea${r.proposals.length === 1 ? '' : 's'} (${[...new Set(r.proposals.map(p => p.lifecycle?.stage ?? 'proposed'))].join(', ')})` : '', r.papers.length ? `${r.papers.length} paper${r.papers.length === 1 ? '' : 's'}` : ''].filter(Boolean).join(' and ');
   box.innerHTML = `<div class="lbl">Research that names ${h(PV.pairLabel(n))}</div>
 <details${cnt ? '' : ' open'}><summary class="muted" style="cursor:pointer">${cnt ? `${h(cnt)} name it: ideas and reading, not results` : 'Nothing in the research library names it'}</summary>
-${r.proposals.length ? r.proposals.map(p => `<div class="tt-row"><span class="chip ${['passed', 'paper', 'live'].includes(p.lifecycle?.stage) ? 'up' : p.lifecycle?.stage === 'failed' ? 'dn' : 'pur'}">${h(p.lifecycle?.stage ?? 'proposed')}</span><b style="flex:1;min-width:0">${h(p.title)}</b><span class="w">${h(p.lens ?? '')}</span>${p.thesis ? `<span class="muted" style="flex-basis:100%">${h(String(p.thesis).slice(0, 200))}</span>` : ''}</div>`).join('') : '<div class="muted">No research pod proposal names it.</div>'}
-${r.papers.length ? `<div class="lbl" style="margin-top:12px">Papers</div>${r.papers.map(p => `<div class="tt-row"><span class="w" style="margin-left:0">${h(p.year ?? '')}</span>${p.url ? `<a href="${h(p.url)}" target="_blank" rel="noopener" style="flex:1;min-width:0">${h(p.title)}</a>` : `<b style="flex:1;min-width:0">${h(p.title)}</b>`}${p.notes?.claim ? `<span class="muted" style="flex-basis:100%">${h(String(p.notes.claim).slice(0, 200))}</span>` : ''}</div>`).join('')}` : `<div class="muted" style="margin-top:8px">No paper in the library (${pp?.count ?? 0}) names it.</div>`}
+${r.proposals.length ? r.proposals.map(p => `<div class="tt-row"><span class="chip ${['passed', 'paper', 'live'].includes(p.lifecycle?.stage) ? 'up' : p.lifecycle?.stage === 'failed' ? 'dn' : 'pur'}">${h(p.lifecycle?.stage ?? 'proposed')}</span><b style="flex:1;min-width:0">${h(resText(p.title))}</b><span class="w">${h(p.lens ?? '')}</span>${p.thesis ? `<span class="muted" style="flex-basis:100%">${h(CT.clipWords(resText(p.thesis), 200))}</span>` : ''}</div>`).join('') : '<div class="muted">No research pod proposal names it.</div>'}
+${r.papers.length ? `<div class="lbl" style="margin-top:12px">Papers</div>${r.papers.map(p => `<div class="tt-row"><span class="w" style="margin-left:0">${h(p.year ?? 'year not given')}</span>${p.url ? `<a href="${h(p.url)}" target="_blank" rel="noopener" style="flex:1;min-width:0">${h(resText(p.title))}</a>` : `<b style="flex:1;min-width:0">${h(resText(p.title))}</b>`}${p.notes?.claim ? `<span class="muted" style="flex-basis:100%">${h(CT.clipWords(resText(p.notes.claim), 200))}</span>` : ''}</div>`).join('')}` : `<div class="muted" style="margin-top:8px">No paper in the library (${pp?.count ?? 0}) names it.</div>`}
 </details>
 <p class="tt-note">Proposals and papers, not results. <a href="research.html" data-surface="nav.research">The research pipeline →</a></p>`;
 }

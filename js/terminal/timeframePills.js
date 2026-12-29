@@ -40,13 +40,15 @@ export function pillsHtml(active, { tfs = TF_KEYS, label = 'Candle size' } = {})
   return `<div class="tfp" role="group" aria-label="${esc(label)}">${tfs.map(k => `<button type="button" class="tfp-b" data-tf="${k}" aria-pressed="${k === active}">${k}</button>`).join('')}</div>`;
 }
 
-const utcHm = sec => new Date(sec * 1000).toISOString().slice(11, 16);
+// London, like every other time on the terminal (2026-12-29: the chip was the one UTC time beside a chart drawn in London time). One formatter, made once.
+const LDN_HM = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+const ldnHm = sec => LDN_HM.format(new Date(sec * 1000));
 /** The chips under the pills. info = describeBars(...); clock = clockState(now). */
 export function chipsHtml(info, clock, { loading = false, error = null } = {}) {
   const out = [];
   if (error) out.push(`<span class="tfp-chip err" role="status">${esc(error)}</span>`);
   else if (loading) out.push('<span class="tfp-chip" role="status">loading</span>');
-  if (info?.forming) out.push(`<span class="tfp-chip forming" title="The last candle opened at ${utcHm(info.lastOpen)} UTC and is still being built; it will change until it closes at ${utcHm(info.lastClose)} UTC.">forming · opened ${utcHm(info.lastOpen)} UTC</span>`);
+  if (info?.forming) out.push(`<span class="tfp-chip forming" title="The last candle opened at ${ldnHm(info.lastOpen)} London and is still being built; it will change until it closes at ${ldnHm(info.lastClose)} London.">forming · opened ${ldnHm(info.lastOpen)} London</span>`);
   if (clock && clock.open === false && clock.short) out.push(`<span class="tfp-chip closed" title="${esc(clock.label ?? '')}">${esc(clock.short)}</span>`);
   return out.join('');
 }

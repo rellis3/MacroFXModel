@@ -417,7 +417,7 @@ export const CHAIN_LINKS = [
   {
     id: 'bundgap-eurusd',
     short: 'bund gap → euro',
-    punch: { holds: 'German yields repricing faster, euro following -- the carry textbook, seven windows in ten.', up: 'Bunds off faster, euro falling -- a risk-off or fragmentation day, not a rate story.', down: 'Bund yields falling faster, euro bid -- the dollar leg is doing the work.' },
+    punch: { holds: 'German yields repricing faster, euro following: the carry textbook, true in 7 of 10 past 20-day spells.', up: 'Bunds off faster, euro falling -- a risk-off or fragmentation day, not a rate story.', down: 'Bund yields falling faster, euro bid -- the dollar leg is doing the work.' },
     textbook: 'German yields rising faster than US yields lift the euro', from: 'bundgap', to: 'eurusd', sign: +1,
     holds: 'The Bund-Treasury gap and the euro moved together. Tested here: 74% of 20-day windows [64-83], and on the euro’s best and worst days the Bund leg was the one moving -- the textbook link that holds most often on this board.',
     broken: {
@@ -428,7 +428,7 @@ export const CHAIN_LINKS = [
   {
     id: 'jgbgap-usdjpy',
     short: 'JGB gap → yen',
-    punch: { holds: 'Japanese yields catching up, yen bid -- the carry-unwind channel, seven windows in ten.', up: 'JGB yields rising faster, USD/JPY up -- the dollar or risk outran the BoJ story.', down: 'JGB yields falling faster, yen bid -- a haven bid, not a rate story.' },
+    punch: { holds: 'Japanese yields catching up, yen bid: the carry-unwind channel, true in 7 of 10 past 20-day spells.', up: 'JGB yields rising faster, USD/JPY up -- the dollar or risk outran the BoJ story.', down: 'JGB yields falling faster, yen bid -- a haven bid, not a rate story.' },
     textbook: 'Japanese yields rising faster than US yields bring money home to the yen', from: 'jgbgap', to: 'usdjpy', sign: -1,
     holds: 'The JGB-Treasury gap rose and USD/JPY fell (or the reverse): the yen leg working as written. Tested here: 70% of 20-day windows [60-79], the strongest same-day link of the three gaps (correlation -0.26).',
     broken: {

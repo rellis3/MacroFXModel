@@ -50,13 +50,16 @@ export function stfvPairCard(d, inst) {
   if (!r) return `${head}<p class="muted">No short-term fair value for ${esc(inst)}: it covers ${esc((d.rows ?? []).map(x => x.pair).join(', '))} (both legs need a daily 2y yield).</p>`;
   if (!r.ok) return `${head}<p class="muted">${esc(r.error)}</p>`;
   const st = r.stability;
+  // 2026-12-29: the verdict comes first and the figures sit in a fold with no colour: a green "-473p" printed larger than the sentence that says the model did no better than chance
   return `${head}
-<div class="tt-tiles"><div class="tt-tile"><div class="lbl">Fair value${r.date ? ` · close of ${esc(String(r.date).slice(5))}` : ''}</div><div class="v mono">${px(r.fair)}</div><div class="s">against that day's close ${px(r.price)}, not the live price · 95% ${px(r.band95?.[0])} – ${px(r.band95?.[1])}</div></div>
-<div class="tt-tile"><div class="lbl">Gap</div><div class="v mono ${zCls(r.z)}">${sg(r.gapPips, 0)}p</div><div class="s">${sg(r.gapPct)}% · z ${sg(r.z)}</div></div>
+<p style="margin:4px 0 8px"><b>${esc(d.label)}.</b> ${esc(d.note)}</p>
+<details><summary>The model's figures for ${esc(r.date ? `the close of ${String(r.date).slice(5)}` : 'the last close')}, for reference</summary>
+<div class="tt-tiles" style="margin-top:8px"><div class="tt-tile"><div class="lbl">Fair value${r.date ? ` · close of ${esc(String(r.date).slice(5))}` : ''}</div><div class="v mono">${px(r.fair)}</div><div class="s">against that day's close ${px(r.price)}, not the live price · 95% ${px(r.band95?.[0])} – ${px(r.band95?.[1])}</div></div>
+<div class="tt-tile"><div class="lbl">Price minus model</div><div class="v mono" style="font-size:15px">${sg(r.gapPips, 0)}p</div><div class="s">${sg(r.gapPct)}% · z ${sg(r.z)}</div></div>
 <div class="tt-tile"><div class="lbl">Gap half-life</div><div class="v mono">${r.halfLife?.ok ? `${r.halfLife.halfLife ?? '–'}d` : '–'}</div><div class="s">95% ${r.halfLife?.halfLifeCi?.[0] ?? '–'} – ${r.halfLife?.halfLifeCi?.[1] ?? '∞'} days</div></div></div>
-<div>${pathSvg(r.history)}<div class="muted" style="font-size:11px">price (solid) against fair value (dashed), last ${r.history?.length ?? 0} days · ${esc(r.date)}</div></div>
+<div>${pathSvg(r.history)}<div class="muted" style="font-size:11px">price (solid) against fair value (dashed), ${r.history?.length ? `${esc(r.history[0].date)} to ${esc(r.history.at(-1).date)}, between ${px(Math.min(...r.history.flatMap(x => [x.price, x.fair]).filter(fin)))} and ${px(Math.max(...r.history.flatMap(x => [x.price, x.fair]).filter(fin)))}` : esc(r.date)}</div></div>
 <div class="tt-kv" style="margin-top:8px"><b>R²</b><span class="mono">${fin(r.r2) ? r.r2.toFixed(2) : '–'} (60 refits ${st ? `${st.r2Min}–${st.r2Max}` : '–'}) · ${esc(st?.label ?? '')}</span>${(r.betas ?? []).map((b, i) => `<b>${esc(b.factor)}</b><span class="mono">β ${sg(b.beta, 4)} ± ${fin(b.se) ? (1.96 * b.se).toFixed(4) : '–'} · now ${sg(b.now, 2)}${st?.factors?.[i] ? ` · same sign ${Math.round(st.factors[i].sameSign * 100)}%` : ''}</span>`).join('')}${r.shortLeg ? `<b>Note</b><span>${esc(r.shortLeg)}</span>` : ''}</div>
-<p class="tt-note"><b>${esc(d.label)}.</b> ${esc(d.note)}</p>`;
+<p class="tt-note">The model takes the 2-year and 10-year gaps in percentage points, off its own yield series at its own close${/EUR/.test(r.pair) ? ' (German Bunds for the euro, where the Rates card\'s 2-year is the ECB\'s AAA curve)' : ''}, so they differ by a few hundredths from the Rates card, which is the site\'s figure for each gap.</p></details>`;
 }
 
 /** The chart line for the Pair tab: today's fair value, or null. */

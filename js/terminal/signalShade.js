@@ -19,7 +19,7 @@ export function sessionDate(sec) {
 export const dailyBars = bars => bars.map(b => ({ ...b, time: Date.parse(sessionDate(b.time)) / 1000 }));
 const dateOf = (t, daily) => (daily ? new Date(t * 1000).toISOString().slice(0, 10) : sessionDate(t));
 /** How strong the tint is: from the share explained, 0 to 1. */
-export const alphaOf = x => Math.round((0.05 + 0.33 * x) * 100) / 100;
+export const alphaOf = x => Math.round((0.04 + 0.2 * x) * 100) / 100;
 /** bars + the series -> runs of neighbouring bars with one colour: [{ from, to (bar times), lead, a }]. A noise reading breaks the run. A day with no reading
  * (a bank holiday: no yield was published) keeps the colour before it when a reading follows, so a holiday does not look like noise; after the last reading nothing is drawn. */
 export function runsOf(bars, by, daily) {
@@ -38,6 +38,13 @@ export function sayOf(r) {
   if (!r) return '';
   const [d, x, lead] = r, word = lead < 0 ? 'noise' : x >= 0.5 ? 'driver-led' : 'part-led', q = x / (1 - x);
   return `${day(d)} ${d.slice(0, 4)}: signal ÷ noise ${q.toFixed(q >= 10 ? 0 : 1)}, ${WORD[word].toLowerCase()}${lead < 0 ? '' : `, ${LEAD[lead]} led`}`;
+}
+
+/** The latest reading with its age: the study needs that day's yields, so it stops at the last day every yield it uses was published. */
+export function latestWords(r, now = Date.now()) {
+  if (!r) return '';
+  const [d, x, lead] = r, q = x / (1 - x), age = Math.floor((now - Date.parse(`${d}T12:00:00Z`)) / 864e5);
+  return `${lead < 0 ? 'Mostly noise' : `${['Yields', 'Dollar', 'Risk mood'][lead]} led`}, signal ${q.toFixed(q >= 10 ? 0 : 1)}× noise, to ${day(d)}${age >= 2 ? ` (${age} days old: the yields it needs after that are not published yet)` : ''}`;
 }
 
 /** Lightweight Charts primitive: the runs, full height, behind everything else on the chart. */
@@ -74,7 +81,7 @@ export function mountShade(host, { inst, fetchJson }) {
   const btn = box.querySelector('.sn-sw'), key = box.querySelector('.sn-k'), say = box.querySelector('.sn-say'), bands = new Bands();
   let on = isOn(), by = null, rows = null, last = [], daily = false, chart = null, asked = null, stopped = false;
   const tell = t => {   // the day under the crosshair, or the latest reading
-    if (!rows) return; if (t == null) { say.textContent = `Latest, ${sayOf(rows.at(-1))}`; return; }
+    if (!rows) return; if (t == null) { say.textContent = latestWords(rows.at(-1)); return; }
     const d = dateOf(t, daily), r = by.get(d); say.textContent = r ? sayOf(r) : `${day(d)} ${d.slice(0, 4)}: ${d > rows.at(-1)[0] ? 'yields not published yet' : 'no reading'}`;
   };
   const paint = () => {

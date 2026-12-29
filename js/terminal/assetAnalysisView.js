@@ -54,7 +54,7 @@ export async function mount(box) {
   const inst = box?.dataset?.aa; if (!inst) return;
   const body = box.querySelector('[data-aa-body]'), btns = box.querySelector('[data-aa-btns]');
   let cur = null, busy = false, pollOn = false;   // cur: the last server answer (GET or POST) for this market
-  const intro = `<p class="muted" style="margin:0">The morning book gives each market a few sentences. <b>Analyse</b> reads ${h(inst)} on its own: every driver for this kind of market checked against today's data, what contradicts the move, the bull and bear case, and the levels. Runs on DeepSeek, about a cent a read. One read a day, shared: the first press writes it for everyone.</p>`;
+  const intro = `<p class="muted" style="margin:0">No read of ${h(inst)} has been written today. <b>Analyse</b> writes one, for about a cent.</p>${details('What the read covers', '<p class="muted" style="margin:0">Every driver for this kind of market checked against today\'s data, what contradicts the move, the bull and bear case, and the levels. It runs on DeepSeek. One read a day, shared: the first press writes it for everyone.</p>')}`;
   const draw = () => {
     if (!box.isConnected) return;
     const vs = stateOf(cur);
@@ -102,7 +102,7 @@ function mountDeskVersion(box, inst) {
   if (!slot || globalThis.deskAccessState?.role !== 'owner') return;   // fail closed: anything but a confirmed owner sees nothing here
   let cur = null, busy = false;
   const draw = msg => {
-    slot.innerHTML = `<div class="ch" style="margin-top:14px"><span class="lbl">Desk version · private</span><span class="r"><button class="btn" type="button" data-aa-dk>${busy ? 'Reading…' : cur?.ok ? 'Refresh desk read' : 'Desk read'}</button></span></div>${msg ? `<p class="muted" style="margin:0">${h(msg)}</p>` : ''}${cur?.ok ? analysisHtml(cur) : (msg ? '' : '<p class="muted" style="margin:0">The version with the morning card, the plan and the levels as the desk wrote them. Only you see this, and it is not shared. One a day per market (40 a day).</p>')}`;
+    slot.innerHTML = `<div class="ch" style="margin-top:14px"><span class="lbl">Desk version · private</span><span class="r"><button class="btn" type="button" data-aa-dk>${busy ? 'Reading…' : cur?.ok ? 'Refresh desk read' : 'Desk read'}</button></span></div>${msg ? `<p class="muted" style="margin:0">${h(msg)}</p>` : ''}${cur?.ok ? analysisHtml(cur) : (msg ? '' : '<p class="muted" style="margin:0">With the morning card, plan and levels. Only you see it; one a day per market.</p>')}`;
     slot.querySelector('[data-aa-dk]').onclick = () => run(!!cur?.ok);
   };
   const run = async force => {

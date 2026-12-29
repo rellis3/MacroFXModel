@@ -13,7 +13,7 @@
 import * as T from './riverTree.js';
 
 export const SLOTS = 88, SLOT_MIN = 15;
-export const KEY = 'threads = past London sessions like today, from now to 22:00 · bands = 50% and 90% of them · symmetric by design: how far, never which way';
+export const KEY = 'threads = past days like today, from now to 22:00 London · darker band = half of them, lighter band = nine in ten · the bands are symmetric by design: how far, never which way';
 const fin = v => typeof v === 'number' && Number.isFinite(v);
 const hhmm = slot => `${String(Math.floor(slot * SLOT_MIN / 60)).padStart(2, '0')}:${String(slot * SLOT_MIN % 60).padStart(2, '0')}`;
 
@@ -61,10 +61,16 @@ export function riverWords(d, asOf = null, now = Date.now()) {
   const name = d.inst, closeLo = d.close?.[0], closeHi = d.close?.[4];
   const hrs = Math.round((SLOTS - d.k) * SLOT_MIN / 60 * 10) / 10;
   if (d.lastSession && !asOf) asOf = `07:00 on ${d.date}`;
-  const left = asOf ? `As the river stood at ${asOf}, with ${hrs} hours of the session to go.` : d.k >= SLOTS || sessionOver(d, now) ? 'The session is over.' : `${hrs} hours of the London session are left.`;
+  const left = asOf ? `As the river stood at ${asOf}, with ${hrs} hours of the session to go.` : d.k >= SLOTS || sessionOver(d, now) ? 'The session is over.' : `${hrs} hours are left until 22:00 London, where this day ends.`;
   const weekend = d.lastSession ? 'Markets are closed: this is the last session, replayed. ' : '';
   const band = fin(closeLo) && fin(closeHi) ? ` Nine in ten of the ${d.library?.used ?? 'past'} sessions like today would finish ${name} between ${fmtPrice(closeLo, d.price)} and ${fmtPrice(closeHi, d.price)}.` : '';
   return `${weekend}${left}${band} It says how far, never which way.`;
+}
+
+/** The prices typed into the Levels box, in words: how many of the sessions reached each one from here. */
+export function levelWords(d) {
+  const T = d?.ok ? d.touch ?? [] : []; if (!T.length) return '';
+  return `Your levels: ${T.map(t => `${fmtPrice(t.level, d.price)} was reached before 22:00 in ${Math.round(t.p * 100)}% of the sessions`).join('; ')}. These shares are still being scored against live days.`;
 }
 
 const pctS = p => `${Math.round(p * 1000) / 10}%`;
@@ -75,9 +81,9 @@ export function chosenWords(d) {
   // the 1-day bias engine's call is not named (2026-12-22, one bias on the site); the line is still chosen by the stored layers, which the forward test (prereg Q7) scores
   const parts = (ch.lean?.layers ?? []).filter(l => l.h !== 1).map(l => /LONG|SHORT/.test(l.view) && l.prob !== 0.5 ? `${hName[l.h] ?? `${l.h}-day`} ${l.view.replace('LEAN ', 'leans ').toLowerCase()} (right ${pctS(l.prob)} when tested)` : null).filter(Boolean);
   const lean = Math.abs(ch.pUp - 0.5) < 0.005 ? 'The layers add no tested lean today, so the line is chosen for its shape alone: when the day moves and how far, not which way.'
-    : `The tested layers tilt the cloud very slightly: ${pctS(Math.max(ch.pUp, 1 - ch.pUp))} of its paths end on the heavier side against 50% with none${parts.length ? `, from ${parts.map(p => p.replace(/ (?:leans )?(?:long|short)\b/i, '')).join('; ')}` : ''}. The site's call for the market is the bias system's, not this tilt.`;
+    : `The bands are symmetric; only the gold line carries a tilt, a very slight one from the tested layers: ${pctS(Math.max(ch.pUp, 1 - ch.pUp))} of the tilted paths end ${ch.pUp > 0.5 ? 'above' : 'below'} the price it starts from, against 50% with no tilt${parts.length ? `, from ${parts.map(p => p.replace(/ (?:leans )?(?:long|short)\b/i, '')).join('; ')}` : ''}. The site's call for the market is the bias system's, not this tilt.`;
   const end = ch.pts.at(-1);
-  return `The gold line is one real past London session (${ch.date}${ch.mirror ? ', mirrored' : ''}), the most typical of all the paths once the layers have leaned them; it ends at ${fmtPrice(end, d.price)}. ${lean} Being scored every evening against a flat line and the untilted cloud.`;
+  return `The gold line is one real past London session (${ch.date}${ch.mirror ? ', mirrored' : ''}), the most typical of all the paths once the layers have leaned them; it ends at ${fmtPrice(end, d.price)}. It is picked again as the day goes on, so another past day can take its place: read its shape, not its date. ${lean} Being scored every evening against a flat line and the untilted cloud.`;
 }
 
 /**
@@ -181,7 +187,7 @@ export function drawRiver(ctx, box, d, opts = {}) {
     ctx.globalCompositeOperation = 'source-over';
     if (cr > 0) { const xe = X(k + n), ye = Y(ch.pts[n - 1]); ctx.globalAlpha = fade; ctx.fillStyle = C.gold; ctx.beginPath(); ctx.arc(xe, ye, compact ? 3 : 4, 0, 6.2832); ctx.fill(); }
     ctx.restore();
-    if (cr >= 1) { ctx.globalAlpha = fade; ctx.font = `600 ${fs}px ui-monospace,monospace`; ctx.textAlign = 'left'; ctx.fillStyle = C.gold; ctx.fillText(`THE LINE · ${Math.round(ch.pUp * 100)}% up`, right + 4, Y(ch.pts.at(-1))); }
+    if (cr >= 1) { ctx.globalAlpha = fade; ctx.font = `600 ${fs}px ui-monospace,monospace`; ctx.textAlign = 'left'; ctx.fillStyle = C.gold; ctx.fillText(`LINE · ${Math.round(ch.pUp * 100)}% up`, right + 4, Y(ch.pts.at(-1))); }
   }
   // band edges
   for (const [i, al] of [[0, 0.55], [4, 0.55], [1, 0.35], [3, 0.35]]) {
@@ -228,7 +234,7 @@ export function drawRiver(ctx, box, d, opts = {}) {
     ctx.globalAlpha = fade; ctx.textAlign = 'left'; ctx.fillStyle = C.tx; ctx.font = `600 ${fs + 3}px ui-monospace,monospace`;
     ctx.fillText(`${d.inst} · ${rp ? `the ${hhmm(k)} river and the real day` : 'the rest of today'}`, left, box.y + fs * 1.1);
     ctx.font = `${fs}px ui-monospace,monospace`; ctx.fillStyle = C.tx2;
-    ctx.fillText(`${d.library?.used ?? '?'} past sessions · effective ${Math.round(d.ess ?? 0)} · ${d.tag && d.tag !== 'none' ? `${d.tag === 'us_t1' ? 'US tier-1 release day' : 'high-impact release day'} · ` : ''}${d.library?.dev ? 'DEV LIBRARY · ' : ''}being scored, not yet calibrated`, left, box.y + fs * 2.3);
+    ctx.fillText(`${d.library?.used ?? '?'} past sessions · effective ${Math.round(d.ess ?? 0)} · ${d.tag && d.tag !== 'none' ? `${d.tag === 'us_t1' ? 'US tier-1 release day' : 'high-impact release day'} · ` : ''}${d.library?.dev ? 'DEV LIBRARY · ' : ''}live record being scored, no verdict yet`, left, box.y + fs * 2.3);
   }
   if (!compact) { ctx.globalAlpha = fade * 0.75; ctx.fillStyle = C.tx2; ctx.font = `${fs - 1}px ui-monospace,monospace`; ctx.textAlign = 'left'; ctx.fillText(KEY, left, box.y + box.h - fs * 0.8); }
   ctx.restore();
@@ -236,7 +242,8 @@ export function drawRiver(ctx, box, d, opts = {}) {
 }
 
 // ── the book river (phase 2): the whole open book's rest of today, in R ─────────────────────────────────────────────────
-const pctW = p => `${Math.round(p * 100)}%`;
+// under 1% two decimals: 0.29% and 0.19% both printed as "0%" (or 1% and 1%), so "one stop" and "two or more" read the same
+const pctW = p => (p > 0 && p < 0.01 ? `${(p * 100).toFixed(2)}%` : p < 0.1 && p > 0 ? `${(p * 100).toFixed(1)}%` : `${Math.round(p * 100)}%`);
 const fmtR = r => `${r >= 0 ? '+' : '−'}${Math.abs(r).toFixed(Math.abs(r) < 10 ? 2 : 1)}R`;
 
 /** Plain words for the book river. */
@@ -385,7 +392,7 @@ export function drawScorecard(ctx, box, s, opts = {}) {
   const G = scorecardGates(s), chipC = { PASS: C.up, FAIL: C.dn, WAIT: C.tx2, DEV: C.gold, LIVE: C.acc };
   ctx.globalAlpha = fade; ctx.fillStyle = C.tx; ctx.font = `600 ${fs + 2}px ui-monospace,monospace`; ctx.textAlign = 'left';
   ctx.fillText('THE SCORECARD · is the multiverse honest?', box.x + 10, box.y + fs);
-  ctx.font = F; ctx.fillStyle = C.tx2; ctx.fillText('five checks written down before any result (forge/MULTIVERSE_ENGINE_PREREG.md) · green pass · red fail · grey waiting', box.x + 10, box.y + fs * 2.4);
+  ctx.font = F; ctx.fillStyle = C.tx2; ctx.fillText('five checks written down before any result · green pass · red fail · grey waiting', box.x + 10, box.y + fs * 2.4);
   const cols = compact ? 2 : 3, rows = Math.ceil(6 / cols), top = box.y + fs * 3.6, gap = fs, pw = (box.w - 20 - gap * (cols - 1)) / cols, ph = (box.h - (top - box.y) - gap * (rows - 1) - 4) / rows;
   const panels = [['q1', 'Q1 · does it look like real markets?'], ['q2', 'Q2 · does the lie detector work?'], ['a2', 'A2 · the noise floor'],
     ['q3', 'Q3 · is the 90% band right 90% of the time?'], ['q4', 'Q4 · better than a plain clock?'], ['q5', 'Q5 · the live record']];
@@ -445,7 +452,7 @@ const PANEL = {
       if (v == null) return;
       const x = b.x + i * bw + bw * 0.18, w = bw * 0.64, col = kind === 'fp' ? (v >= 0.02 && v <= 0.09 ? C.up : C.dn) : kind === 'leak' ? (v > 0.5 ? C.up : C.dn) : C.acc;
       ctx.globalAlpha = fade * 0.85; ctx.fillStyle = col; ctx.fillRect(x, Y(v * reveal), w, b.y + b.h - Y(v * reveal));
-      ctx.globalAlpha = fade; ctx.fillStyle = C.tx; ctx.textAlign = 'center'; ctx.fillText(`${Math.round(v * 100)}%`, x + w / 2, Math.min(Y(v) - fs * 0.7, b.y + b.h - fs * 0.7));
+      ctx.globalAlpha = fade; ctx.fillStyle = C.tx; ctx.textAlign = 'center'; ctx.fillText(`${Math.round(v * 100)}%`, x + w / 2, Math.max(b.y + fs * 0.6, Math.min(Y(v) - fs * 0.7, b.y + b.h - fs * 0.7)));
       ctx.fillStyle = C.tx2; ctx.fillText(lab.length * fs * 0.62 > bw ? lab.split(':')[0] : lab, x + w / 2, b.y + b.h + fs * 0.9);
     });
     ctx.textAlign = 'left';
