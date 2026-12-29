@@ -152,7 +152,7 @@ export function mountWorkspace({ doc = document, win = window, api = httpApi(win
   }
   // LOAD WHAT IS MISSING, ONCE (2026-12-21): a panel exists only after its own tab has been opened, and every tile of a tab that had not been was a "Load it" button.
   // On entering, each home tab with a missing tile is visited once per page load (the Macro tab at the section of the first missing board), then the Workspace comes back.
-  const tried = new Set(); let loading = false;
+  const tried = new Set(); let loading = false, again = false;
   function autoLoad() {
     if (!open || loading) return;
     const miss = state.current.tiles.map(t => t.id).filter(id => on(win, id) && !adopter.has(id) && homeSection(id) && homeSection(id) !== 'overview' && !tried.has(id));      // the Overview is drawn with the page: a tile of it that is missing has no data to show, and a visit would not change that
@@ -167,13 +167,18 @@ export function mountWorkspace({ doc = document, win = window, api = httpApi(win
     flash = 'Loading the panels this screen needs…'; drawBar();
     let k = 0;
     const step = () => {
-      if (k >= visits.length) { loading = false; flash = ''; back.click(); return; }
+      if (k >= visits.length) {
+        // a feed slower than the wait left its panel "not drawn yet" for good: one second pass, when the feeds are already held (2026-12-29)
+        const late = again ? [] : miss.filter(id => !adopter.parkedAt(id) && !adopter.findLive(id));
+        if (late.length) { again = true; for (const id of late) tried.delete(id); }
+        loading = false; flash = ''; back.click(); return;
+      }
       const { h, ids: want, park } = visits[k++], first = want[0];
       if (h === 'macro' && win.openMacroBoard) win.openMacroBoard(first); else doc.querySelector(`#tabs [data-t="${h}"]`)?.click();
-      // stay until every missing panel of this tab is in the page (some are drawn only after their data arrives), at least 0.9 s and at most 6 s
+      // stay until every missing panel of this tab is in the page (some are drawn only after their data arrives), at least 0.9 s and at most 9 s
       // a panel to be parked must also have finished filling: it is out of its tab from then on
       const t0 = Date.now(), settled = id => { const e = adopter.findLive(id); return !!e && (!park || ((e.innerText ?? '').trim().length > 80 && !/(^|\n)\s*(Reading|Loading|Drawing)\b/.test(e.innerText))); };
-      const wait = () => { const el = Date.now() - t0; if ((el >= (park ? 2500 : 900) && want.every(settled)) || el >= (park ? 9000 : 6000)) { if (park) for (const id of want) adopter.park(id); step(); } else win.setTimeout(wait, 250); };
+      const wait = () => { const el = Date.now() - t0; if ((el >= (park ? 2500 : 900) && want.every(settled)) || el >= (park ? 12000 : 9000)) { if (park) for (const id of want) adopter.park(id); step(); } else win.setTimeout(wait, 250); };
       win.setTimeout(wait, 250);
     };
     step();
