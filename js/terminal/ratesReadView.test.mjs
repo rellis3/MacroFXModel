@@ -33,12 +33,13 @@ assert.match(h, /bp<\/span> <span class="rr-d">21 Dec<\/span>/, 'the gap with th
 assert.match(h, /<span class="rr-d">from 18 Dec<\/span>/, 'the 1-day change says from when');
 assert.match(h, /4\.125%<\/span> <span class="rr-d">22 Dec<\/span>/, 'the policy rate with its date');
 assert.match(h, /1\.5%<\/span> <span class="rr-d">18 Dec<\/span> <span class="rr-sub"[^>]*>decision print<\/span>/);
-assert.match(h, /\+22\.0 bp<\/span> <span class="rr-d">for 27 Jan 27<\/span>/, 'priced, with the meeting date');
+// 2026-12-29: a priced path is whole basis points everywhere (js/terminal/bpRound.js); the stored tenth is the hover
+assert.match(h, /\+22bp<\/span> <span class="rr-d">for 27 Jan 27<\/span>/, 'priced, with the meeting date');
 assert.match(h, /moved <span class="mono">\+1\.5 bp<\/span> .*since 21 Dec/, 'how the pricing moved, and since when');
 assert.match(h, /as of 22 Dec 2026/); assert.match(h, /pricing 22 Dec 06:30 UTC/); assert.match(h, /previous snapshot 21 Dec/);
 // a stale row is greyed AND its date is in the text (not hover only)
 const chf = /<div class="rr-row rr-stale" data-ccy="CHF">.*?<\/div><\/div>/s.exec(h)?.[0] ?? '';
-assert.match(chf, /stale · 30 Nov/); assert.match(chf, /0\.\d\d%/);
+assert.match(chf, /monthly publisher · 30 Nov/); assert.match(chf, /0\.\d\d%/);
 assert.match(h, /<div class="rr-row rr-stale" data-ccy="NZD">.*no 2y series held/s);
 assert.doesNotMatch(/<div class="rr-row[^"]*" data-ccy="USD">/.exec(h)[0], /rr-stale/);
 // the unusual move is highlighted and leads the sentences

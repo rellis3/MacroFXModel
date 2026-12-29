@@ -94,6 +94,10 @@ import * as FYV from './fedPathYieldsView.js';
 import * as BOEV from './boePathView.js';
 import * as MacroSubs from './macroSubtabs.js';
 import * as CbSummary from './cbSummaryCore.js';
+import { bpWhole } from './bpRound.js';
+import { curveAgeText, waitReason } from './boeCurveNote.js';
+import { clipWords as clipAtWord } from './cardTidy.js';
+import { sessionsBehind, closuresBetween } from '../marketCalendars.js';
 import * as CbPricing from './cbPricingCore.js';
 import { flagRetired } from '../riskFlagStripCore.js';
 import { mountFx as mountFxMatrix } from './fxMatrixView.js';
@@ -1545,6 +1549,14 @@ globalThis.headlineWordsHtml = (which, inputs) => {
 };
 globalThis.macroSubs = MacroSubs;
 globalThis.cbSummary = CbSummary;
+globalThis.bpWhole = bpWhole;
+globalThis.boeCurveAgeText = curveAgeText;
+globalThis.yieldWaitReason = waitReason;
+globalThis.clipWords = clipAtWord;
+const ldnDay = (ms = Date.now()) => new Date(ms).toLocaleDateString('en-CA', { timeZone: 'Europe/London' });
+globalThis.sessionsBehindToday = d => sessionsBehind(d, ldnDay());
+// "Holidays this week: Christmas Day, Boxing Day": the closures from three days back to seven ahead, by name, or ''
+globalThis.closuresNear = now => { const x = [...new Set(closuresBetween(ldnDay(now - 3 * 864e5), ldnDay(now + 7 * 864e5)).filter(c => /closed|holiday/.test(c.kind)).map(c => c.name))]; return x.length ? `Holidays around now: ${x.join(', ')}` : ''; };
 globalThis.cbPricing = CbPricing;   // Macro > Rates & central banks: meeting-by-meeting pricing, all eight banks (/api/cb-pricing)
 globalThis.riskFlagRetired = flagRetired;                       // a risk light retired from the boards (js/riskFlagStripCore.js): the Overview risk card leaves it out                                // Macro > Rates & central banks: the summary row per bank
 globalThis.paperBoardById = (surface, E) => paperBoardById(surface, E);                // the paper-ideas boards (js/terminal/paperBoardsView.js): FOMC day, path gap, JGB, inflation, auctions, coverage, connectedness ...
@@ -1559,7 +1571,7 @@ globalThis.ccyStrengthSummary();   // a slot the page drew before this module lo
 // the Currencies tab's strength board: "who has out-run whom" under the live board (js/terminal/fxMatrixView.js); one mount at a time, the old one is stopped
 let FXM = null;
 globalThis.ccyMatrixMount = host => { try { FXM?.destroy?.(); FXM = null; if (host) FXM = mountFxMatrix(host, { fetchJson: getJson, win: window, doc: document, go: () => false }, { matrixOnly: true }); } catch (e) { console.warn('ccy matrix', e); } };   // the newer Macro boards (js/terminal/moreBoards.js)
-globalThis.boePathHtml = doc => { try { return BOEV.boePathHtml(doc, { esc }); } catch (e) { console.warn('boe path', e); return ''; } };
+globalThis.boePathHtml = (doc, extra = {}) => { try { return BOEV.boePathHtml(doc, { esc, ...extra }); } catch (e) { console.warn('boe path', e); return ''; } };
 globalThis.fedYieldsHtml = (fp, rb, tp, core) => { try { return FYV.boardHtml(fp, rb, tp, { esc, ...(core !== undefined ? { core } : {}) }); } catch (e) { console.warn('fed path yields', e); return ''; } };
 // a "source stale since" chip on the boards whose feed the Info map flags (js/terminal/staleChips.js), once the page has settled
 setTimeout(() => import('./staleChips.js').then(m => m.install(document, window)).catch(e => console.warn('stale chips', e)), 8000);

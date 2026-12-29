@@ -32,7 +32,8 @@ t('the sentences state Bank Rate and its last change, the next meeting, the runn
   assert.equal(s[0], 'Bank Rate is 4.00%, raised from 3.75% on 5 Nov.');
   assert.match(s[1], /^At the next meeting \(17 Dec\) the curve prices \+\d+bp: a \d+% chance of a 25bp hike on the Bank's usual step\.$/);
   assert.match(s[2], /^By \d{1,2} \w{3} the running total is \+\d+bp \(\d\.\d\d%\), (about [a-z0-9. ]+ steps?|a fraction of a step)\.$/);
-  assert.match(s[3], /^Twelve months out the curve is at \d\.\d\d%\.$/);
+  // 2026-12-29: the 12-month sentence gives the table's own row (the last meeting inside a year), not a second reading of the curve
+  assert.match(s[3], /^About twelve months out, after the \d+ \w{3} \d{4} meeting, the priced Bank Rate is \d\.\d\d%\.$/);
   assert.deepEqual(boeSentences({ ok: false }), []);
 });
 

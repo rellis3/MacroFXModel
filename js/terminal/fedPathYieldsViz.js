@@ -10,15 +10,16 @@
  *   flowSvg(res)             the 2Y's move split into the part the futures path accounts for and the rest, as two ribbons from one node,
  *                            on ONE bp scale across the windows, so the three rows compare.
  */
-import { pricedRateOn, liquidPrefix } from '../fedPathYieldsCore.js';
+import { pricedRateOn, liquidPrefix, MIN_2Y_BP } from '../fedPathYieldsCore.js';
 import { thinFlags } from '../fedPathZq.js';
+import { bpWhole, roundBp } from './bpRound.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const f = v => (Math.round(v * 10) / 10).toString();
 const fin = v => v != null && Number.isFinite(+v);
-const bp = v => (!fin(v) ? '–' : `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(Math.round(v))}bp`);
+const bp = bpWhole;
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const dlab = d => `${MON[+String(d).slice(5, 7) - 1] ?? ''} ${+String(d).slice(8, 10)}`;
+const dlab = d => `${+String(d).slice(8, 10)} ${MON[+String(d).slice(5, 7) - 1] ?? ''}`;
 const DAY = 864e5, ts = d => Date.parse(`${String(d).slice(0, 10)}T00:00:00Z`);
 
 /** A smooth path through points (Catmull-Rom to cubic Bezier), the way the terminal's other curves are drawn. */
@@ -47,7 +48,7 @@ export function pathRibbonSvg(res, zq, { maxMeetings = 6 } = {}) {
   for (const w of res?.windows ?? []) {
     if (!w.available) continue;
     const s = w.win === 5 ? zq.weekAgo : zq.ago?.[w.span];
-    if (s?.meetings?.length) series.push({ id: `w${w.win}`, strip: s, label: `${w.label} ago`, win: w.win, asOf: String(s.asOf).slice(5, 10) });
+    if (s?.meetings?.length) series.push({ id: `w${w.win}`, strip: s, label: `${w.label} ago`, win: w.win, asOf: dlab(String(s.asOf).slice(0, 10)) });
   }
   const val = (s, i) => (i === 0 ? pricedRateOn(s.strip, asOf, new Set(now.map(m => m.meeting))) : (s.strip.meetings ?? []).find(m => m.meeting === now[i - 1].meeting)?.rAfter);
   // past the first thin contract every line is HELD FLAT at its last liquid rate, as the note under the chart says (it used to keep rising there)
@@ -74,7 +75,7 @@ export function pathRibbonSvg(res, zq, { maxMeetings = 6 } = {}) {
   const line = `${solid ? `<path class="fpy-sweep" d="${solid}" pathLength="1" fill="none" stroke="var(--gold)" stroke-width="2.8" stroke-linecap="round"/>` : ''}${dashed ? `<path d="${dashed}" fill="none" stroke="var(--gold)" stroke-width="2.2" stroke-dasharray="3 5" opacity=".75"><title>past here the contracts traded almost nothing: the price is stale, so the rate is held flat</title></path>` : ''}`;
   void ribbon;
   const dots = P.map((p, i) => { const thin = i > cut; const m = main.v[i]; const lab = `${m.toFixed(2)}%`; return `<circle cx="${f(p[0])}" cy="${f(p[1])}" r="${i === 0 ? 3.4 : 4.2}" fill="${thin || i === 0 ? 'var(--bg)' : 'var(--gold)'}" stroke="var(--gold)" stroke-width="1.8"><title>${esc(i === 0 ? `priced today ${lab}` : `after ${dlab(now[i - 1].meeting)}: ${lab}${thin ? ' (thin contract)' : ''}`)}</title></circle>${i >= 0 ? `<text x="${f(p[0])}" y="${f(p[1] - 11)}" text-anchor="middle" font-size="10.5" fill="var(--tx)" font-family="var(--mono)">${lab}</text>` : ''}`; }).join('');
-  const leg = [['now', 'var(--gold)', ''], ...lines.slice(1).map(s => [`${s.label}${s.asOf ? ` ${s.asOf}` : ''}`, s === ref ? 'var(--pur2)' : 'var(--tx3)', s === ref ? '5 3' : '2 3'])].map(([n, c, d]) => `<span style="display:inline-flex;align-items:center;gap:6px"><svg width="22" height="8" aria-hidden="true"><line x1="0" x2="22" y1="4" y2="4" stroke="${c}" stroke-width="2"${d ? ` stroke-dasharray="${d}"` : ''}/></svg>${esc(n)}</span>`).join('');
+  const leg = [['now', 'var(--gold)', ''], ...lines.slice(1).map(s => [`${s.label}${s.asOf ? `, ${s.asOf}` : ''}`, s === ref ? 'var(--pur2)' : 'var(--tx3)', s === ref ? '5 3' : '2 3'])].map(([n, c, d]) => `<span style="display:inline-flex;align-items:center;gap:6px"><svg width="22" height="8" aria-hidden="true"><line x1="0" x2="22" y1="4" y2="4" stroke="${c}" stroke-width="2"${d ? ` stroke-dasharray="${d}"` : ''}/></svg>${esc(n)}</span>`).join('');
   return `<svg class="fpy-svg" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Priced fed funds rate after each of the next meetings, now against earlier strips">${DEFS}${grid}${xl}${fan}${ghosts}${glow}${line}${dots}</svg><div class="fpy-leg">${leg}</div>`;
 }
 
@@ -102,9 +103,15 @@ export function curveSvg(board, { idp = 'fpyc' } = {}) {
   return `<div class="fpy-cv">${pills}<svg class="fpy-svg" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="US Treasury curve now against a chosen earlier date">${DEFS}${grid}${xl}${g}${line}${dots}</svg><div class="fpy-leg"><span style="display:inline-flex;align-items:center;gap:6px"><svg width="22" height="8" aria-hidden="true"><line x1="0" x2="22" y1="4" y2="4" stroke="var(--tx)" stroke-width="2.4"/></svg>now</span><span style="display:inline-flex;align-items:center;gap:6px"><svg width="22" height="8" aria-hidden="true"><line x1="0" x2="22" y1="4" y2="4" stroke="var(--pur2)" stroke-width="2" stroke-dasharray="5 3"/></svg>the pill's date; labels are the change in bp</span></div></div>`;
 }
 
+/** The part of the 2Y's move the strip does not explain, as printed: the two whole numbers always add up to the third. */
+export const restBp = w => (fin(w.y2) && fin(w.path) && fin(w.remainder) ? roundBp(w.y2) - roundBp(w.path) : w.remainder);
+
 /** 3. The 2Y move as a flowing split. One bp scale across every window. */
 export function flowSvg(res) {
-  const ws = (res?.windows ?? []).filter(w => w.available && fin(w.y2) && fin(w.path) && fin(w.remainder));
+  const all = res?.windows ?? [], ws = all.filter(w => w.available && fin(w.y2) && fin(w.path) && fin(w.remainder));
+  // a window that is not drawn is named with its reason (site review 2026-12-29: one ribbon under a caption about "all rows")
+  const left = all.filter(w => !ws.includes(w)).map(w => `${w.label}: ${!w.available ? w.reason ?? 'not held' : w.unsteady ? `the futures path reads ${bp(w.unsteady[0])} to ${bp(w.unsteady[1])} depending on the contract it stops at, so the move is not split` : 'no 2-year change held'}`);
+  const quiet = ws.filter(w => Math.abs(w.y2) < MIN_2Y_BP);
   if (!ws.length) return '';
   const W = 700, rowH = 92, T = 10, X0 = 176, X1 = 440, Rw = 12, SPREAD = 9;
   const maxGross = Math.max(...ws.map(w => Math.abs(w.path) + Math.abs(w.remainder)), 1);
@@ -118,16 +125,16 @@ export function flowSvg(res) {
     // left node: the 2Y (height = the two parts stacked); right nodes: the futures path and the rest
     const ribbon = (ya, ha, yb, hb, fill, dash, op) => `<path d="M${X0},${f(ya)}C${f(X0 + 120)},${f(ya)} ${f(X1 - 120)},${f(yb)} ${X1},${f(yb)}L${X1},${f(yb + hb)}C${f(X1 - 120)},${f(yb + hb)} ${f(X0 + 120)},${f(ya + ha)} ${X0},${f(ya + ha)}Z" fill="${fill}" fill-opacity="${op}" stroke="${fill}" stroke-width="1"${dash ? ` stroke-dasharray="${dash}"` : ''} class="fpy-flow"/>`;
     const yPath = y0, yRest = y0 + a + gap, yPathR = y0 - SPREAD, yRestR = y0 + a + gap + SPREAD;   // the two ribbons leave one node and fan apart
-    body += `<g><text x="6" y="${f(y0 + total / 2 + 4)}" font-size="12" fill="var(--tx3)" font-family="var(--mono)">${esc(w.label)}</text>
+    body += `<g><text x="6" y="${f(y0 + total / 2 - 12)}" font-size="11" fill="var(--tx3)" font-family="var(--mono)">${esc(w.label)}</text>
 <rect x="${X0 - Rw}" y="${f(y0)}" width="${Rw}" height="${f(total)}" rx="2" fill="var(--tx)" fill-opacity=".85"><title>2Y ${bp(w.y2)}</title></rect>
 ${ribbon(yPath, a, yPathR, a, 'var(--pur)', '', 0.5)}${ribbon(yRest, b, yRestR, b, 'var(--gold)', opp ? '4 3' : '', opp ? 0.18 : 0.5)}
 <rect x="${X1}" y="${f(yPathR)}" width="${Rw}" height="${f(a)}" rx="2" fill="var(--pur)"><title>the futures path ${bp(w.path)}</title></rect>
-<rect x="${X1}" y="${f(yRestR)}" width="${Rw}" height="${f(b)}" rx="2" fill="var(--gold)"><title>the rest ${bp(w.remainder)}</title></rect>
+<rect x="${X1}" y="${f(yRestR)}" width="${Rw}" height="${f(b)}" rx="2" fill="var(--gold)"><title>the rest ${bp(restBp(w))}</title></rect>
 <text x="${X0 - Rw - 8}" y="${f(y0 + total / 2 + 4)}" text-anchor="end" font-size="12" fill="var(--tx)" font-family="var(--mono)">2Y ${bp(w.y2)}</text>
 <text x="${X1 + Rw + 8}" y="${f(yPathR + a / 2 + 4)}" font-size="11.5" fill="var(--tx)" font-family="var(--mono)">futures path ${bp(w.path)}${w.share != null ? ` · ${Math.round(w.share * 100)}%` : ''}</text>
-<text x="${X1 + Rw + 8}" y="${f(yRestR + b / 2 + 4)}" font-size="11.5" fill="var(--tx2)" font-family="var(--mono)">${opp ? 'offset' : 'not explained'} ${bp(w.remainder)}</text></g>`;
+<text x="${X1 + Rw + 8}" y="${f(yRestR + b / 2 + 4)}" font-size="11.5" fill="var(--tx2)" font-family="var(--mono)">${opp ? 'offset' : 'not explained'} ${bp(restBp(w))}</text></g>`;
   });
-  return `<svg class="fpy-svg" viewBox="0 0 ${W} ${H}" width="100%" style="max-width:820px" role="img" aria-label="The 2-year yield move split into the part the priced fed funds path accounts for and the rest">${body}</svg><div class="fpy-leg"><span>one scale for all rows: ribbon thickness is the size in bp</span><span>a dashed pale ribbon means the rest moved the opposite way (an offset)</span></div>`;
+  return `<svg class="fpy-svg" viewBox="0 0 ${W} ${H}" width="100%" style="max-width:820px" role="img" aria-label="The 2-year yield move split into the part the priced fed funds path accounts for and the rest">${body}</svg><div class="fpy-leg"><span>${ws.length > 1 ? 'one scale for all rows: ' : ''}ribbon thickness is the size in bp</span><span>a dashed pale ribbon means the rest moved the opposite way (an offset)</span></div>${quiet.length ? `<p class="muted" style="font-size:12px;margin:6px 0 0">Over ${esc(quiet.map(w => w.label).join(' and '))} the 2-year moved less than ${MIN_2Y_BP}bp, so the split is of a move too small to explain: read it as two small offsetting parts.</p>` : ''}${left.length ? `<p class="muted" style="font-size:12px;margin:6px 0 0">Not drawn. ${left.map(t => esc(t[0].toUpperCase() + t.slice(1))).join('. ')}.</p>` : ''}`;
 }
 
 export { esc as _esc, DAY, ts };

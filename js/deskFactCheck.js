@@ -12,6 +12,7 @@
 import { currenciesIn, sentenceIssues } from './jarvis/helixConsistency.js';
 import { numbersIn, sourced, sourceNumbers } from './claimsCheck.js';
 import { sentences } from './deskPlain.js';
+import { roundBp } from './terminal/bpRound.js';
 
 export const FACT_CHECK_VERSION = 1;
 const fin = Number.isFinite, sg = (v, d = 2) => `${v > 0 ? '+' : ''}${(+v).toFixed(d)}`;
@@ -124,7 +125,7 @@ function gapIssue(s, ctx) {
   // The policy gap is also in the core facts (each bank's policy rate): a run whose pack held no policy-rates feed is still judged (site review, 2026-12-27: the 25 December
   // book kept "the dollar holds a 71bp policy gap" for that reason; 71bp was the US 2-year less the fed funds rate, which the regime feed also called a policy gap).
   const R = ctx.facts?.core?.rates?.ccys, us = R?.USD?.policy, G0 = ctx.facts?.gaps ?? {};
-  const G = Object.fromEntries(CCYS.map(c => [c, { ...(G0[c] ?? {}), ...(!(G0[c]?.policy ?? []).length && fin(us) && fin(R?.[c]?.policy) && c !== 'USD' ? { policy: [Math.round((R[c].policy - us) * 100)] } : {}) }]));
+  const G = Object.fromEntries(CCYS.map(c => [c, { ...(G0[c] ?? {}), ...(!(G0[c]?.policy ?? []).length && fin(us) && fin(R?.[c]?.policy) && c !== 'USD' ? { policy: [roundBp((R[c].policy - us) * 100)] } : {}) }]));
   if (!ctx.facts?.gaps && !fin(us)) return null;
   for (const m of s.matchAll(/\b(?:(policy)|2y|two-year|2-year)(?: yield)? gap\b[^.;,\d]{0,30}?([+−-]?\d+(?:\.\d+)?) ?bp|\b(\d+(?:\.\d+)?) ?bp (policy|2y|two-year|2-year)(?: yield)? gap\b/gi)) {
     const raw = (m[2] ?? m[3]).replace(/^[+−-]/, ''), kind = /policy/i.test(m[1] ?? m[4] ?? '') ? 'policy' : 'y2';

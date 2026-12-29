@@ -65,13 +65,14 @@ export function chipFor(id, why = '', list = DESK_EVIDENCE, opts = {}) {
   // a pill with its own plain name keeps its hover plain too: the claim, what it means here and the date, not the registry's audit wording
   const title = opts.name ? `${e.claim}. ${why} Tested ${e.date}.` : `${e.id} (${e.date}): ${e.claim}. ${why ? why + ' ' : ''}${c.tag}. USE: ${e.use ?? ''}`;
   // the pill reads the test in plain words (its id stays in the tooltip and data-ev): review 2026-11-27, "Evidence Book ids on every pill"
-  return `<span class="chip ${opts.cls ?? CLS[e.verdict] ?? ''} ct-ev" title="${esc(title)}" data-ev="${esc(e.id)}">${esc(opts.word ?? WORD[e.verdict] ?? String(e.verdict).toUpperCase())}${esc(unconf)} · ${esc(opts.name ?? plainName(e.id, why))}</span>`;
+  return `<span class="chip ${opts.cls ?? CLS[e.verdict] ?? ''} ct-ev" style="white-space:normal" title="${esc(title)}" data-ev="${esc(e.id)}">${esc(opts.word ?? WORD[e.verdict] ?? String(e.verdict).toUpperCase())}${esc(unconf)} · ${esc(opts.name ?? plainName(e.id, why))}</span>`;
 }
 /** A short plain name for a test: the lead of its why line up to a colon ("Sizing the hedge"), else its first words, else its id in words. */
 export function plainName(id, why = '') {
   const w = String(why ?? '').trim(), lead = w.split(/:\s/)[0];
   if (w && lead.length <= 40 && lead !== w) return lead;
-  if (w) { const words = w.replace(/[(:;,.].*$/, '').split(/\s+/).slice(0, 5).join(' '); if (words.length >= 8) return `${words}…`; }
+  // 2026-12-29: the whole first clause when it is short enough to read on a pill; a longer one is cut at a word (every pill used to be cut after five words)
+  if (w) { const clause = w.replace(/\s*(?:\(|[:;.](?:\s|$)).*$/s, ''), words = clause.split(/\s+/); if (clause.length >= 8 && clause.length <= 64) return clause; if (words.slice(0, 5).join(' ').length >= 8) return `${words.slice(0, 8).join(' ')}…`; }
   return String(id ?? '').replace(/-/g, ' ');
 }
 export const untestedChip = line => `<span class="chip ct-ev" title="${esc(line)}">UNTESTED</span>`;

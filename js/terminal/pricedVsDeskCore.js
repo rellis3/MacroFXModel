@@ -16,6 +16,9 @@
 // And the week: the 1-week change in the pricing (the middle one of the meetings inside 12 months, so one thin far contract cannot make it) next to whether the desk's bias moved against the desk run about a week earlier, so a
 // repricing the desk has not reacted to stands out (flag 'unmoved' at |change| >= REPRICE_BP with the bias unchanged).
 
+import { bpWhole } from './bpRound.js';
+import { curveAge } from './boeCurveNote.js';
+
 /** Pricing older than this says so on the row, and its week change is not flagged. */
 export const OLD_H = 72;
 export const LITTLE_BP = 10, REPRICE_BP = 10, CCYS = ['USD', 'EUR', 'GBP', 'JPY', 'CHF', 'CAD', 'AUD', 'NZD'];
@@ -31,8 +34,10 @@ export const PATH_WORDS = /\bhik(e|es|ed|ing)\b|\bcut(s|ting)?\b|\bhold(s|ing)?\
 const fin = v => typeof v === 'number' && Number.isFinite(v);
 const num = v => (v == null || v === '' ? NaN : Number(v));
 const sgn = v => (v > 0 ? '+' : v < 0 ? '−' : '');
+/** A source's age in the site's words: a dated curve in trading days, a stamped laptop pull in hours or days. */
+export const sourceAge = s => { const h = num(s?.ageH); if (!fin(h)) return ''; const at = Date.parse(s.asOf); if (!s.laptop && Number.isFinite(at)) return curveAge(s.asOf, at + h * 36e5).words; return h > 48 ? `${Math.round(h / 24)} days old` : `${Math.round(h)}h old`; };
 // one stored −46.5 prints as −47bp wherever it is a whole number (halves away from zero), and there is no signed zero
-const bpTxt = v => { const n = Math.round(Math.abs(v)); return `${n ? sgn(v) : ''}${n}bp`; };
+const bpTxt = bpWhole;
 const biasTxt = b => `${sgn(b)}${Math.abs(b)}`;
 export const biasWord = b => (!fin(b) ? 'no bias' : b > 0 ? 'bullish' : b < 0 ? 'bearish' : 'flat');
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -167,7 +172,7 @@ export function buildPricedVsDesk({ pricing = null, run = null, prev = null, now
 /** The one-line version for a currency card: "BoE +64bp/12m, +12 against the other banks · desk −1: against the gap · 1w +12bp, desk unmoved". */
 export function lineText({ ccy, bank, market, desk, week, gap = null }) {
   const bp = num(market?.m12?.bp), b = desk ? desk.bias : null, age = market?.source?.ageH;
-  const mk = market?.status === 'priced' && fin(bp) ? `${bank} ${bpTxt(bp)}/12m${fin(age) && age > OLD_H ? ` (${Math.round(age / 24)} days old)` : ''}` : `${bank}: no pricing`;
+  const mk = market?.status === 'priced' && fin(bp) ? `${bank} ${bpTxt(bp)}/12m${fin(age) && age > OLD_H ? ` (${sourceAge(market.source)})` : ''}` : `${bank}: no pricing`;
   const dk = fin(b) ? `desk ${biasTxt(b)}` : 'desk: no bias';
   const rel = { with: ' (fits the gap to other banks)', against: ' (against the gap to other banks)', mixed: ' (pricing does not settle it)', little: ' (little gap to other banks)', flat: ' (no side)' }[gap?.kind] ?? '';
   const wk = week?.pricingW1Bp == null || (fin(age) && age > OLD_H) ? '' : ` · 1w ${bpTxt(week.pricingW1Bp)}${week.flag === 'unmoved' ? ', desk unmoved' : week.flag === 'opposite' ? ', desk moved the other way' : week.deskMoved ? ', desk moved' : ''}`;

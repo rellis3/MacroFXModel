@@ -8,6 +8,8 @@
  * where nothing in the book tests the thing on screen the chip says UNTESTED. Nothing here is a lean, a signal or a trade.
  */
 import { ordinal } from './ordinal.js';
+import { bpWhole } from './bpRound.js';
+import { curveAge, curveAgeText } from './boeCurveNote.js';
 import { arcGauge, glowLine, pctRails, esc, fin, uid, clamp, smoothPath } from './boardViz.js';
 import { chipFor, untestedChip } from './corrEvidence.js';
 import { ownerLink } from './links.js';
@@ -46,22 +48,27 @@ export function fomcCard(px) {
 }
 
 // ── Path differential ────────────────────────────────────────────────────────────────────────────────────────────
-export function pathDiffCard(px) {
+export function pathDiffCard(px, E = null) {
   const pd = px?.pathDiff;
   if (!pd?.rows?.length) return missing('panel.macro.pathdiff', 'The priced policy path, pair by pair', px?.errors?.cb ?? 'Central-bank expectations are not loaded yet.');
-  const w = 560, rowH = 26, L = 70, H = pd.rows.length * rowH + 40, max = Math.max(10, ...pd.rows.flatMap(r => [r.m3, r.m6, r.m12].filter(fin).map(Math.abs))), cx = L + (w - L - 10) / 2, half = (w - L - 10) / 2 - 8, bx = v => (v / max) * half, id = uid('pbp');
+  // a leg whose pricing is an old dated curve marks its rows (the BoE's own curve can stand still for days; the futures legs carry the pull's age above)
+  const old = Object.fromEntries((E?.['cb-pricing']?.banks ?? []).filter(b => b.source && !b.source.laptop && b.source.asOf && curveAge(b.source.asOf).old).map(b => [b.ccy, b.source.asOf])), oldLegs = Object.keys(old).filter(c => pd.rows.some(r => r.base === c || r.quote === c));
+  const w = 860, rowH = 26, L = 84, H = pd.rows.length * rowH + 58, max = Math.max(10, ...pd.rows.flatMap(r => [r.m3, r.m6, r.m12].filter(fin).map(Math.abs))), cx = L + (w - L - 90) / 2, half = (w - L - 90) / 2 - 8, bx = v => (v / max) * half, id = uid('pbp');
   const bars = pd.rows.map((r, i) => {
-    const y = 30 + i * rowH, one = (v, k, dy, cls) => (fin(v) ? `<rect x="${f1(v >= 0 ? cx : cx + bx(v))}" y="${y + dy}" width="${f1(Math.abs(bx(v)))}" height="5" rx="2.5" fill="${v >= 0 ? 'var(--gold)' : 'var(--pur2)'}" fill-opacity="${k}" class="bv-fade" style="--d:${(i * 0.04).toFixed(2)}s"><title>${esc(r.pair)} ${cls}: ${sg(v, 0)}bp</title></rect>` : '');
-    return `<text x="0" y="${y + 9}" font-size="11.5" fill="var(--tx2)" font-family="var(--mono)">${esc(r.base)}/${esc(r.quote)}</text>${one(r.m3, 0.95, 0, '3 months')}${one(r.m6, 0.65, 7, '6 months')}${one(r.m12, 0.4, 14, '12 months')}<text x="${w}" y="${y + 9}" text-anchor="end" font-size="10" fill="var(--tx3)" font-family="var(--mono)">${fin(r.m12) ? '12m' : fin(r.m6) ? '6m' : '3m'} ${sg(r.m12 ?? r.m6 ?? r.m3, 0)}bp</text>`;
+    const y = 30 + i * rowH, one = (v, k, dy, cls) => (fin(v) ? `<rect x="${f1(v >= 0 ? cx : cx + bx(v))}" y="${y + dy}" width="${f1(Math.abs(bx(v)))}" height="5" rx="2.5" fill="${v >= 0 ? 'var(--gold)' : 'var(--pur2)'}" fill-opacity="${k}" class="bv-fade" style="--d:${(i * 0.04).toFixed(2)}s"><title>${esc(r.pair)} ${cls}: ${bpWhole(v)}</title></rect>` : '');
+    return `<text x="0" y="${y + 9}" font-size="11.5" fill="var(--tx2)" font-family="var(--mono)">${esc(r.base)}/${esc(r.quote)}${old[r.base] || old[r.quote] ? '*' : ''}</text>${one(r.m3, 0.95, 0, '3 months')}${one(r.m6, 0.65, 7, '6 months')}${one(r.m12, 0.4, 14, '12 months')}<text x="${w}" y="${y + 9}" text-anchor="end" font-size="10" fill="var(--tx3)" font-family="var(--mono)">${fin(r.m12) ? '12m' : fin(r.m6) ? '6m' : '3m'} ${bpWhole(r.m12 ?? r.m6 ?? r.m3)}</text>`;
   }).join('');
+  const step = [5, 10, 20, 25, 50, 100].find(s => max / s <= 3) ?? 200, tk = []; for (let v = -Math.floor(max / step) * step; v <= max; v += step) tk.push(v);
+  const axis = tk.map(v => `${v ? `<line x1="${f1(cx + bx(v))}" x2="${f1(cx + bx(v))}" y1="16" y2="${H - 24}" stroke="var(--line)"/>` : ''}<text x="${f1(cx + bx(v))}" y="${H - 8}" text-anchor="middle" font-size="10" fill="var(--tx3)" font-family="var(--mono)">${bpWhole(v)}</text>`).join('');
   const ageWarn = fin(pd.ageH) && pd.ageH > 72 ? `<span class="chip gold" title="the laptop pull has not run since">${Math.round(pd.ageH / 24)} days old</span>` : '';
   return wrap('panel.macro.pathdiff', 'The priced policy path, pair by pair', 'base currency minus quote currency, from the futures-implied path (bp of priced change)',
-    `<div class="card"><div class="ch"><span class="lbl">Priced move over 3, 6 and 12 months</span><span class="r">${ageWarn} <span class="muted">${esc(String(pd.asOf ?? '').slice(0, 10))}</span></span></div>
+    `<div class="card"><div class="ch"><span class="lbl">Priced move over 3, 6 and 12 months</span><span class="r">${ageWarn} <span class="muted">futures pulled ${esc(String(pd.asOf ?? '').slice(0, 16).replace('T', ' '))} UTC</span></span></div>
 <svg class="bv-svg" viewBox="0 0 ${w} ${H}" width="100%" role="img" aria-label="Priced policy path difference by pair"><defs><filter id="${id}"><feGaussianBlur stdDeviation="2"/></filter></defs>
-<line x1="${f1(cx)}" x2="${f1(cx)}" y1="14" y2="${H - 10}" stroke="var(--line2)" stroke-dasharray="3 3"/>
+<line x1="${f1(cx)}" x2="${f1(cx)}" y1="14" y2="${H - 24}" stroke="var(--line2)" stroke-dasharray="3 3"/>${axis}
 <text x="${f1(cx + half)}" y="10" text-anchor="end" font-size="9.5" fill="var(--tx3)">base priced higher →</text><text x="${f1(cx - half)}" y="10" font-size="9.5" fill="var(--tx3)">← quote priced higher</text>${bars}</svg>
 <div class="bv-legend"><span><i class="bv-dot" style="background:var(--gold)"></i>3 months (top bar, brightest)</span><span><i class="bv-dot" style="background:var(--gold);opacity:.65"></i>6 months</span><span><i class="bv-dot" style="background:var(--gold);opacity:.4"></i>12 months (bottom bar)</span><span class="muted">the figure on the right is the 12-month gap</span></div>
-<p class="muted bv-note">Each bar is how far the base currency's own priced path sits above (gold) or below (purple) the quote currency's, in basis points of priced change against today's policy rate. It is the gap between two markets' pricing, not a view on the pair. Fed funds futures give the USD leg; the other legs are each bank's own short-rate futures (3-month rates for EUR, CHF, CAD and JPY).</p></div>`,
+${oldLegs.length ? `<p class="muted bv-note">* ${esc(oldLegs.map(c => `the ${c} leg is the Bank of England's own ${curveAgeText(old[c])}`).join('; '))}, set against today's futures for the other leg.</p>` : ''}
+<p class="muted bv-note">Each bar is how far the base currency's own priced path sits above (gold) or below (purple) the quote currency's, in basis points of priced change against today's policy rate. It is the gap between two markets' pricing, not a view on the pair. Fed funds futures give the USD leg; sterling is the Bank of England's OIS curve; the other legs are each currency's short-rate futures (3-month rates for EUR, CHF, CAD and JPY).</p></div>`,
     `${chipFor('stir-wide-scan', 'Short-rate futures as a lead on 18 markets: nothing survived.')}${chipFor('rate-surprise-eurusd', 'A rate-market surprise in the release window and EURUSD: underpowered.')}<span class="muted">The path gap is context. No finding in the Evidence Book shows it leading a pair.</span>`);
 }
 
@@ -275,7 +282,7 @@ export function boardById(surface, E) {
   for (const [feed, boards] of Object.entries(BOARD_FEED)) {
     const draw = boards[surface]; if (!draw) continue;
     if (!E || E[feed] === undefined) return '';
-    try { return draw(E[feed]); } catch (e) { console.warn('board', surface, e); return ''; }
+    try { return draw(E[feed], E); } catch (e) { console.warn('board', surface, e); return ''; }
   }
   return '';
 }

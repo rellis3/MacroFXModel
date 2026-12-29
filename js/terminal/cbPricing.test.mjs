@@ -195,7 +195,9 @@ test('the panel: the strip for all eight, one folded table per bank, the age chi
   assert.match(h, /next meeting 9 Dec: 98% chance of a 25bp hike/);
   assert.match(h, /No market pricing source\.<\/b> The laptop&#39;s IBKR account lists no New Zealand rate futures/);
   assert.match(h, /4\.85%<\/span>/); assert.match(h, /3\.875%<\/span>/);
-  assert.match(h, /laptop feed · 1\.7 days old/); assert.match(h, /official · 3 days old/);
+  assert.match(h, /laptop feed · 1\.7 days old/); 
+  // 2026-12-29: a dated official curve gives its date and its age in trading days, the site's one unit
+  assert.match(h, /official · curve of \d+ \w{3} · \d+ trading days? old/);
   assert.match(h, /desk: long \+1/); assert.match(h, /desk: short −2/); assert.match(h, /desk: flat/); assert.match(h, /desk: no call/);
   assert.match(stripHtml(P), /no pricing/, 'the RBNZ cell says so');
   assert.equal(panelHtml(null), ''); assert.match(panelHtml({ ok: false, error: 'x' }), /not available: x/);

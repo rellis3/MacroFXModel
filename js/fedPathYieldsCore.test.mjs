@@ -29,7 +29,8 @@ test('the 5D window pairs the 7-day strip with the 7-day yield changes, and the 
   assert.equal(w.y2, 20); assert.equal(w.y10, 5); assert.equal(w.s2s10, -4);
   assert.ok(w.path > 0 && w.path <= 15, `path ${w.path}`);       // 10-15bp more priced at December/June, held flat: the 2-year average moved ~14bp
   assert.equal(+(w.path + w.remainder).toFixed(1), 20);            // the split always sums to the 2Y move
-  assert.match(w.sentence, /^2Y \+20bp on the week; the futures path accounts for \+\d+bp, the rest \(\+\d+bp\) is not explained by the strip\.$/);
+  // 2026-12-29: the windows are named as the calendar days they are (1D / 5D / 20D mean trading sessions on this site)
+  assert.match(w.sentence, /^2Y \+20bp over 7 calendar days; the futures path accounts for \+\d+bp, the rest \(\+\d+bp\) is not explained by the strip\.$/);
   assert.doesNotMatch(w.sentence, /forecast|will|expect/i);
   // the path can be worth MORE than the 2Y moved: said plainly, not as a negative "rest"
   const over = C.fedPathYields({ fp: FP(), board: BOARD(9), now: NOW }).windows.find(x => x.win === 5);
@@ -45,7 +46,7 @@ test('December and June are the priced rate AFTER the meeting, with the change a
 
 test('1D and 20D are unavailable, with a reason, when the pull has not written them: never invented', () => {
   const r = C.fedPathYields({ fp: FP(), board: BOARD(), now: NOW });
-  for (const n of [1, 20]) { const w = r.windows.find(x => x.win === n); assert.equal(w.available, false); assert.match(w.reason, /archive does not serve/); assert.equal(w.sentence, undefined); }
+  for (const n of [1, 20]) { const w = r.windows.find(x => x.win === n); assert.equal(w.available, false); assert.match(w.reason, /archive holds no strip from/); assert.equal(w.sentence, undefined); }
   const rr = C.fedPathYields({ fp: FP({ ago: { 1: strip('2026-11-12T21:00:00Z', 3.75, [18, 5, 0, 0, 0]), 28: strip('2026-10-16T21:00:00Z', 3.75, [0, 0, 0, 0, 0]) } }), board: BOARD(), now: NOW });
   assert.equal(rr.windows.find(x => x.win === 1).available, true);
   assert.equal(rr.windows.find(x => x.win === 20).available, true);
@@ -106,7 +107,7 @@ test('Atlanta window odds are windows, with deltas in percentage points', () => 
 test('chainLine: the sentence plus the December and June levels, nothing on Live', () => {
   const r = C.fedPathYields({ fp: FP(), board: BOARD(), now: NOW });
   const l = C.chainLine(r, 5);
-  assert.match(l, /^2Y \+9bp on the week/);   // BOARD() defaults to a 9bp 2Y move assert.match(l, /Priced fed funds after the December meeting: 3\.95% priced/); assert.match(l, /priced, not a forecast/);
+  assert.match(l, /^2Y \+9bp over 7 calendar days/);   // BOARD() defaults to a 9bp 2Y move assert.match(l, /Priced fed funds after the December meeting: 3\.95% priced/); assert.match(l, /priced, not a forecast/);
   assert.equal(C.chainLine(r, 'live'), null); assert.equal(C.chainLine(r, 1), null);
   assert.equal(C.chainLine({ ok: false }, 5), null);
 });
@@ -153,7 +154,7 @@ test('drawings use theme tokens only, stay inside their viewBox and respect redu
 test('ribbon: ghosts for every lookback that exists, thin tail dashed, a flat strip still gets a visible scale', () => {
   const svg = pathRibbonSvg(RES, withAgo.zq);
   assert.equal((svg.match(/stroke-dasharray="5 4"/g) ?? []).length, 1);           // the 5D ghost (chosen, dashed)
-  assert.match(svg, /the same contracts 20D ago/);
+  assert.match(svg, /the same contracts 28 calendar days ago/);
   assert.doesNotMatch(svg, /held flat/);                                          // every contract liquid: no dashed tail
   const thinZq = { ...withAgo.zq, meetings: strip('2026-11-13T21:00:00Z', 3.75, [20, 5, 0, 0, 0], { thinFrom: 2 }).meetings };
   assert.match(pathRibbonSvg(C.fedPathYields({ fp: { ...withAgo, zq: thinZq }, board: BOARD(), now: NOW }), thinZq), /held flat/);
@@ -207,7 +208,7 @@ test('fedPathYields with the core: path, 5D and the proxy from the core; 1D and 
   assert.equal(w[1].src, 'zq'); assert.equal(w[1].available, true); assert.equal(w[20].src, 'zq');
   const old = C.fedPathYields({ fp, board: BOARD(20), now: NOW });
   assert.deepEqual(w[1], { ...old.windows.find(x => x.win === 1), src: 'zq' }, 'the 1D window is the old pull end to end, never core now against an old then');
-  assert.ok(r.notes.some(n => /1D and 20D windows read the second fed funds pull/.test(n)));
+  assert.ok(r.notes.some(n => /1-day and 28-day windows read the second fed funds pull/.test(n)));
   // no second pull: those windows say why
   const only = C.fedPathYields({ fp: { ok: false }, board: BOARD(20), now: NOW, core: { USD: CORE_USD } });
   assert.equal(only.ok, true); assert.equal(only.windows.find(x => x.win === 1).available, false); assert.match(only.windows.find(x => x.win === 1).reason, /week change only/);

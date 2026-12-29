@@ -321,7 +321,8 @@ import { attribution as _atAttribution, attributionRecord as _atRecord } from '.
 import { bookRisk as _rkBookRisk } from './js/deskRisk.js';
 import { publicWeekly as _wkPublic, isoWeek as _wkIso, weekBooks as _wkBooks, weekCalendar as _wkCalendar, validateWeekly as _wkValidate, weeklyNote as _wkNote } from './js/weeklyDesk.js';   // agent 19
 import { DAY_MARKETS as _DF_MARKETS, realisedShape as _dfRealised, validateDayForecast as _dfValidate, scoreDayForecast as _dfScore, dayForecastRecord as _dfRecord } from './js/dayForecast.js';   // Phase 3's day-forecast writer
-import { policyRates as _prRates, spreadsToUsd as _prSpreads, overlayDecisions as _prOverlay, decisionRows as _prDecisionRowsOf, qualityOf as _prQuality } from './js/policyRates.js';   // each central bank's policy rate, from its own series
+import { policyGapsBp as _prGapsBp } from './js/terminal/bpRound.js';
+import { policyRates as _prRates, overlayDecisions as _prOverlay, decisionRows as _prDecisionRowsOf, qualityOf as _prQuality } from './js/policyRates.js';   // each central bank's policy rate, from its own series
 import { expectations as _cbExpect } from './js/cbExpectations.js';   // what the futures price for each bank
 import { parseFeed as _nwParse, fromFinnhub as _nwFinnhub, mergeWire as _nwMerge, validateRead as _nwValidate, pick as _nwPick, pickWide as _nwPickWide, wireText as _nwText } from './js/newsAnalyst.js';   // agent 21
 import { createNewsStore as _createNewsStore } from './js/newsStore.js';
@@ -9168,7 +9169,7 @@ async function _policyRatesNow() {
   const data = await _policyRatesSeries();
   try {
     const now = Date.now(), o = _prOverlay(data.rates, await _prDecisionRows(now), now);
-    return { ...data, rates: o.rates, spreadToUsdBp: _prSpreads(o.rates), decisions: o.decisions, warnings: o.warnings, quality: _prQuality(o.rates, data.errors ?? {}, o.warnings, now) };
+    return { ...data, rates: o.rates, spreadToUsdBp: _prGapsBp(o.rates), decisions: o.decisions, warnings: o.warnings, quality: _prQuality(o.rates, data.errors ?? {}, o.warnings, now) };
   } catch { /* the series as published */ }
   return data;
 }
@@ -9189,8 +9190,9 @@ async function _policyRatesSeries() {
   for (const [ccy, v] of Object.entries(r.rates)) if (v.fallback && _prLastGood[ccy] && String(_prLastGood[ccy].asOf) >= String(v.asOf)) r.rates[ccy] = { ..._prLastGood[ccy], carried: true, error: `own source failed; ${v.fallback} has ${v.rate} at ${v.asOf}` };
   for (const [ccy, v] of Object.entries(r.rates)) if (!v.carried && !v.fallback) _prLastGood[ccy] = v;
   const data = { ok: Object.keys(r.rates).length > 0, fetchedAt: new Date().toISOString(), ...r,
-    // the spreads are given, not left to the reader: the analysts subtracted wrongly ("275bp to EUR" for 4.00 - 2.50), js/policyRates.js spreadsToUsd
-    spreadToUsdBp: _prSpreads(r.rates), spreadNote: 'spreadToUsdBp = each bank\'s policy rate minus the Fed\'s policy rate as listed under rates.USD, in basis points (negative = below the Fed)' };
+    // the spreads are given, not left to the reader: the analysts subtracted wrongly ("275bp to EUR" for 4.00 - 2.50), js/policyRates.js spreadsToUsd; whole bp by the site's one rounding
+    // (js/terminal/bpRound.js) since 2026-12-29: 2.75 against 4.125 was handed over as -137 while the Rates card printed 1.38 points, and the desk's text repeated the 137
+    spreadToUsdBp: _prGapsBp(r.rates), spreadNote: 'spreadToUsdBp = each bank\'s policy rate minus the Fed\'s policy rate as listed under rates.USD, in basis points (negative = below the Fed)' };
   if (data.ok) _prCache = { at: Object.keys(r.errors ?? {}).length ? Date.now() - (6 * 3600e3 - 30 * 60e3) : Date.now(), data };
   return data;
 }
@@ -26540,7 +26542,7 @@ app.get('/api/chapters', async (_req, res) => {
 });
 // GET /api/real-yields: the real-yield layer BESIDE the nominal curve (js/realYields.js, js/realYieldsRoutes.js; desk layers 2026-11-28).
 // Reads the chapter series above (unchanged) and the R2 archive's AU 10y nominal and indexed yields. The nominal calc is not touched.
-_mountRealYields(app, { chapters: async () => { if (Date.now() - _chapters.at > 12 * 3600_000 || !_chapters.data) await _refreshChapters(); return _chapters.data?.series ?? null; }, r2GetJSON: _r2GetJSON, r2Ok: () => _r2Ok() });
+_mountRealYields(app, { chapters: async () => { if (Date.now() - _chapters.at > 12 * 3600_000 || !_chapters.data) await _refreshChapters(); return _chapters.data?.series ?? null; }, topUp: _vixNewest, r2GetJSON: _r2GetJSON, r2Ok: () => _r2Ok() });
 
 // ── /api/drill-question — one reading question, from today's real board ─────
 // The drill exists and is the right shape: seven RECOGNITION skills, each generated

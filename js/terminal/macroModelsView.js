@@ -7,6 +7,7 @@
  * (themeTokens.test.mjs forbids a hard-coded colour). Tables scroll inside their own box on a phone (.scroll).
  */
 import { esc, fin } from './boardViz.js';
+import { bpWhole } from './bpRound.js';
 
 const sg = (v, d = 1) => (!fin(v) ? '–' : `${+v > 0 ? '+' : +v < 0 ? '−' : ''}${Math.abs(+v).toFixed(d)}`);
 const nf = (v, d = 2) => (!fin(v) ? '–' : (+v).toFixed(d));
@@ -96,7 +97,7 @@ export function taylorHtml(p) {
   if (p === undefined) return '';
   const title = 'Central-bank reaction function: a Taylor rule of thumb';
   if (!p?.ok) return failCard(title, p);
-  const bp = v => (!fin(v) ? '–' : `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v)}bp`);
+  const bp = bpWhole;
   const rows = (p.rows ?? []).map(r => {
     const i = r.inputs ?? {}, t = r.terms ?? {};
     const inf = i.infl ? `<span title="${esc(i.infl.measure ?? '')}">${nf(i.infl.value, 1)}%</span> <span class="muted" style="font-size:10.5px">${esc(i.infl.date ?? '')}</span>` : '<span class="muted">no series</span>';

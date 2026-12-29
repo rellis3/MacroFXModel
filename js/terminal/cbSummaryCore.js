@@ -8,6 +8,8 @@
 // /api/cb-expectations futures rung nearest 3 months (one contract month, not the meetings: CAD 36bp vs 57bp on 2026-12-02).
 
 import { coreStore } from '../core/cbPricing.js';
+import { roundBp, bpWhole } from './bpRound.js';
+import { curveAge, dayMon } from './boeCurveNote.js';
 
 /** The core store's banks from the /api/cb-pricing body the page already holds (coreStore is pure: same input, same answer as /api/core/cb-pricing). */
 export function coreBanksOf(pricing, now = Date.now()) {
@@ -23,9 +25,8 @@ export const stanceWord = score => (!fin(score) ? null : +score >= STANCE_TH ? '
 /** A priced change in basis points as words: "+12bp", "−48bp (about 2 cuts)". null for no number. */
 export function bpText(bp) {
   if (!fin(bp)) return null;
-  const v = Math.sign(+bp) * Math.round(Math.abs(+bp)), moves = Math.round(Math.abs(v) / 25);
-  const sign = v > 0 ? '+' : v < 0 ? '−' : '';
-  return `${sign}${Math.abs(v)}bp${moves >= 1 ? ` (about ${moves} ${v > 0 ? (moves === 1 ? 'hike' : 'hikes') : (moves === 1 ? 'cut' : 'cuts')})` : ''}`;
+  const v = roundBp(bp), moves = Math.round(Math.abs(v) / 25);
+  return `${bpWhole(bp)}${moves >= 1 ? ` (about ${moves} ${v > 0 ? (moves === 1 ? 'hike' : 'hikes') : (moves === 1 ? 'cut' : 'cuts')})` : ''}`;
 }
 /** The path over ~12 months in one word: cuts priced, hikes priced or on hold (a move under 10bp is read as on hold). */
 export function pathWord(m12) {
@@ -63,6 +64,7 @@ export function rows({ ccys = [], policy = () => null, board = null, cbx = null,
         const p12 = core ? (fin(k?.m12?.bp) ? { bp: +k.m12.bp, date: k.m12.date ?? null, source: k.source?.label ?? null } : null) : priced12?.[c], use = fin(p12?.bp);
         const m12 = use ? +p12.bp : null;
         return { m3: fin(k?.m3?.bp) ? +k.m3.bp : null, m12, path: pathWord(m12),
+          pricedFrom: k?.source?.asOf ? { asOf: k.source.asOf, ageH: fin(k.source.ageH) ? +k.source.ageH : null, laptop: !!k.source.laptop } : null,
           m12Source: use ? `meeting by meeting${p12.date ? `, by the ${p12.date} meeting` : ''}${p12.source ? ` (${p12.source})` : ''}` : null };
       })(),
     };
@@ -76,13 +78,26 @@ const tone = v => (!fin(v) || Math.abs(v) < 0.5 ? '' : v > 0 ? 'up' : 'dn');
 // the chance priced at the next meeting, under its date; the date is named when the priced meeting is not the one in the cell
 const pricedText = r => (!r.nextPriced ? '' : `<br><span class="muted" style="font-size:11px;font-family:inherit">${r.next?.date && r.nextPriced.date && r.nextPriced.date !== r.next.date ? `${esc(dayMonth(r.nextPriced.date))}: ` : ''}${esc(r.nextPriced.text)}</span>`);
 
+// the day a row's pricing is from, when it is not the fresh pull: the BoE's curve is a dated official file that can stand still (site review 2026-12-29)
+const oldPricing = r => {
+  const s = r.pricedFrom, at = Date.parse(s?.asOf); if (!s || !Number.isFinite(at) || !fin(s.ageH)) return '';
+  const now = at + s.ageH * 36e5, a = curveAge(new Date(at).toISOString().slice(0, 10), now); if (!a.old) return '';
+  return ` <span class="chip gold" style="font-size:9.5px" title="${esc(`This row's pricing is from ${dayMon(s.asOf)}: ${a.words}.${a.pause ? ` ${a.pause.note}` : ''}`)}">${s.laptop ? 'pull' : 'curve'} of ${esc(dayMon(s.asOf))}</span>`;
+};
+/** The one line under the table: when the pricing was taken. */
+export function pricedStamp(list) {
+  const S = (list ?? []).filter(r => r.pricedFrom && (r.m3 != null || r.m12 != null)), lap = S.filter(r => r.pricedFrom.laptop).map(r => r.pricedFrom.asOf).sort().at(-1), own = S.filter(r => !r.pricedFrom.laptop);
+  const at = lap ? new Date(lap) : null, clock = at && /T/.test(lap) ? ` ${at.toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit', hour12: false })} London` : '';
+  return [lap ? `futures pulled ${dayMon(lap)}${clock}` : '', ...own.map(r => `${r.bank} from its own curve of ${dayMon(r.pricedFrom.asOf)}`)].filter(Boolean).join('; ');
+}
+
 /** The summary card. flag = ccy -> emoji. Each row opens the bank's currency card (data-ccy, as on the eight cards). */
 export function summaryHtml(list, { flag = {} } = {}) {
   if (!list?.length) return '';
   const any = list.some(r => r.rate || r.next || r.m3 != null || r.m12 != null);
   if (!any) return '';
-  const body = list.map(r => `<tr class="click" tabindex="0" data-ccy="${esc(r.ccy)}"><td><span aria-hidden="true">${flag[r.ccy] ?? ''}</span> <b>${esc(r.bank)}</b></td><td class="n mono"${r.rateAsOf ? ` title="as of ${esc(r.rateAsOf)}"` : ''}>${esc(r.rate ?? '–')}</td><td>${r.stance ? `<span class="chip ${r.stance === 'HAWKISH' ? 'gold' : r.stance === 'DOVISH' ? 'pur' : ''}" title="last statement's tone ${r.score > 0 ? '+' : ''}${r.score.toFixed(2)} on −1 dovish to +1 hawkish">${esc(r.stance.toLowerCase())}</span>` : '<span class="muted">–</span>'}</td><td class="mono">${esc(nextText(r.next))}${pricedText(r)}</td><td class="n mono ${tone(r.m3)}">${esc(bpText(r.m3) ?? '–')}</td><td class="mono ${tone(r.m12)}"${r.m12Source ? ` title="${esc(r.m12Source)}"` : ''}>${r.m12 != null ? `${esc(r.path)} · ${esc(bpText(r.m12))}` : '–'}${r.pricedAgeH > 72 && r.pricedOn ? `<br><span class="gold" style="font-size:11px;font-family:inherit" title="the source has published nothing newer, so every priced figure on this row is from that day">all pricing on this row is from ${esc(dayMonth(r.pricedOn))}</span>` : ''}${(r.stance === 'HAWKISH' && r.path === 'cuts priced') || (r.stance === 'DOVISH' && r.path === 'hikes priced') ? `<br><span class="muted" style="font-size:11px;font-family:inherit">the last statement leaned the other way</span>` : ''}</td></tr>`).join('');
+  const body = list.map(r => `<tr class="click" tabindex="0" data-ccy="${esc(r.ccy)}"><td><span aria-hidden="true">${flag[r.ccy] ?? ''}</span> <b>${esc(r.bank)}</b></td><td class="n mono"${r.rateAsOf ? ` title="as of ${esc(r.rateAsOf)}"` : ''}>${esc(r.rate ?? '–')}</td><td>${r.stance ? `<span class="chip ${r.stance === 'HAWKISH' ? 'gold' : r.stance === 'DOVISH' ? 'pur' : ''}" title="last statement's tone ${r.score > 0 ? '+' : ''}${r.score.toFixed(2)} on −1 dovish to +1 hawkish">${esc(r.stance.toLowerCase())}</span>` : '<span class="muted">–</span>'}</td><td class="mono">${esc(nextText(r.next))}${pricedText(r)}</td><td class="n mono ${tone(r.m3)}">${esc(bpText(r.m3) ?? '–')}</td><td class="mono ${tone(r.m12)}"${r.m12Source ? ` title="${esc(r.m12Source)}"` : ''}>${r.m12 != null ? `${esc(r.path)} · ${esc(bpText(r.m12))}${oldPricing(r)}` : '–'}${(r.stance === 'HAWKISH' && r.path === 'cuts priced') || (r.stance === 'DOVISH' && r.path === 'hikes priced') ? `<br><span class="muted" style="font-size:11px;font-family:inherit">the last statement leaned the other way</span>` : ''}</td></tr>`).join('');
   return `<div class="card cbs-card"><div class="ch"><span class="lbl">Rates &amp; central banks · one row per bank</span><span class="r muted">policy rate, last statement, next meeting, what the futures price · each board is folded below</span></div>
 <div class="scroll"><table><thead><tr><th>Bank</th><th class="n">Policy rate</th><th>Last statement</th><th>Next meeting</th><th class="n" title="the change priced by the last meeting inside about 3 months, against today's policy rate (meeting by meeting, the core pricing store)">Priced ~3m</th><th title="the change priced by about 12 months">Path ~12m</th></tr></thead><tbody>${body}</tbody></table></div>
-<p class="muted" style="font-size:12px;margin:6px 0 0">Futures pricing, not a forecast; 25bp is one standard move; tone is descriptive (it is priced within 30 minutes of the statement). A dash means the source has no reading, never an estimate.</p></div>`;
+<p class="muted" style="font-size:12px;margin:6px 0 0">${pricedStamp(list) ? `Pricing: ${esc(pricedStamp(list))}. ` : ''}Futures pricing, not a forecast; 25bp is one standard move; tone is descriptive (it is priced within 30 minutes of the statement). A dash means the source has no reading, never an estimate.</p></div>`;
 }

@@ -32,6 +32,8 @@
 // stops and the pricing goes stale, so every bank carries its source's as-of and age, and the laptop ones say "laptop feed" in plain words.
 
 import { stripSteps3m, saneRungs } from './ratePathsCore.js';
+import { bpWhole, bpExact } from './bpRound.js';
+import { curveAge, curveAgeText, dayMon } from './boeCurveNote.js';
 
 export const STEP_BP = 25, MAX_MEETINGS = 8, HORIZON_DAYS = 400, LATE_SHARE = 0.3;
 /** The eight banks in the page's order. lagDays: days from the decision to the day the new rate is in force (the Fed and the RBA move the next day, the ECB the
@@ -271,8 +273,10 @@ export function headline(bank) {
   const m = bank?.meetings?.[0]; if (!m) return null;
   return `next meeting ${dayMonth(m.date)}: ${probWords(m.prob)}`;
 }
-const sgnBp = v => (!fin(v) ? '–' : `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v) >= 9.95 ? Math.round(Math.abs(v)) : Math.abs(v).toFixed(1).replace(/\.0$/, '')}bp`);
-const pct = p => (!fin(p) ? '–' : `${p > 0 ? '+' : p < 0 ? '−' : ''}${Math.round(Math.abs(p) * 100)}%`);
+// whole basis points in every column, by the site's one rule (js/terminal/bpRound.js); the tenth is in the cell's hover (site review 2026-12-29: "+22bp", "+9.1bp" and "+0.9bp" in one column)
+const sgnBp = bpWhole;
+const exactT = v => { const x = bpExact(v); return x ? ` title="${x}"` : ''; };
+const pct = p => { if (!fin(p)) return '–'; const n = Math.round(Math.abs(p) * 100); return `${n ? (p > 0 ? '+' : '−') : ''}${n}%`; };
 const tone = v => (!fin(v) || Math.abs(v) < 0.5 ? '' : v > 0 ? 'up' : 'dn');
 /** The age of the source, as a chip: "laptop feed · 40h old" (gold past LAPTOP_STALE_H, red past LAPTOP_OLD_H), "BoE curve · 3 days old". */
 export function ageChip(src) {
@@ -282,7 +286,9 @@ export function ageChip(src) {
     const cls = !fin(h) || h > LAPTOP_OLD_H ? 'dn' : h > LAPTOP_STALE_H ? 'gold' : '';
     return `<span class="chip ${cls}" title="from the laptop's IBKR pull (scripts/rates_line/refresh_cb_expectations.py), as of ${esc(src.asOf ?? '?')}: it stops when the laptop is off">laptop feed · ${esc(age)}</span>`;
   }
-  return `<span class="chip" title="${esc(src.label)}, as of ${esc(src.asOf ?? '?')}">official · ${esc(age)}</span>`;
+  // a dated curve: its age in trading days, the site's one unit, and the Bank's own pause when it has announced one (js/terminal/boeCurveNote.js)
+  const at = Date.parse(src.asOf), now = Number.isFinite(at) && fin(h) ? at + h * 36e5 : null, a = now == null ? null : curveAge(src.asOf, now);
+  return `<span class="chip${a?.old ? ' gold' : ''}" title="${esc(src.label)}, as of ${esc(src.asOf ?? '?')}${a?.pause ? `. ${esc(a.pause.note)}` : ''}">official · ${esc(a ? curveAgeText(src.asOf, now) : age)}</span>`;
 }
 /** The desk's currency bias beside the bank, for context only (callOfRecord.callOfCcy: { dir, bias }). */
 export function deskChip(call) {
@@ -314,9 +320,10 @@ export function bankHtml(b, { call = () => null, flag = {}, now = null } = {}) {
   let body;
   if (b.status === 'priced') {
     const hasW1 = b.meetings.some(m => m.w1Bp != null), hasS = b.meetings.some(m => m.sinceBp != null);
-    const rows = b.meetings.map(m => `<tr><td class="mono">${esc(dayMonth(m.date, now))}</td><td class="n mono muted">${m.daysAway}d</td><td class="n mono">${fin(m.rate) ? m.rate.toFixed(3) : '–'}</td><td class="n mono ${tone(m.cumBp)}">${sgnBp(m.cumBp)}</td><td class="n mono ${tone(fin(m.prob) ? m.prob * 100 : null)}" title="${esc(probWords(m.prob))}">${pct(m.prob)}</td><td class="n mono ${tone(m.stepBp)}">${sgnBp(m.stepBp)}</td><td class="n mono ${tone(m.w1Bp)}">${hasW1 ? sgnBp(m.w1Bp) : ''}</td><td class="n mono ${tone(m.sinceBp)}">${hasS ? sgnBp(m.sinceBp) : ''}</td></tr>`).join('');
+    const rows = b.meetings.map(m => `<tr><td class="mono">${esc(dayMonth(m.date, now))}</td><td class="n mono muted">${m.daysAway}d</td><td class="n mono">${fin(m.rate) ? m.rate.toFixed(3) : '–'}</td><td class="n mono ${tone(m.cumBp)}"${exactT(m.cumBp)}>${sgnBp(m.cumBp)}</td><td class="n mono ${tone(fin(m.prob) ? m.prob * 100 : null)}" title="${esc(probWords(m.prob))}">${pct(m.prob)}</td><td class="n mono ${tone(m.stepBp)}"${exactT(m.stepBp)}>${sgnBp(m.stepBp)}</td><td class="n mono ${tone(m.w1Bp)}"${exactT(m.w1Bp)}>${hasW1 ? sgnBp(m.w1Bp) : ''}</td><td class="n mono ${tone(m.sinceBp)}"${exactT(m.sinceBp)}>${hasS ? sgnBp(m.sinceBp) : ''}</td></tr>`).join('');
+    const srcAt = Date.parse(b.source?.asOf), srcAge = !b.source?.laptop && Number.isFinite(srcAt) && fin(b.source?.ageH) ? curveAge(b.source.asOf, srcAt + b.source.ageH * 36e5) : null, oldTo = srcAge?.old ? dayMon(b.source.asOf) : '';
     const lastTxt = b.lastMeeting ? `since the ${esc(dayMonth(b.lastMeeting, now))} meeting` : 'since the last meeting';
-    body = `<div class="scroll"><table><thead><tr><th>Meeting</th><th class="n">In</th><th class="n" title="the policy rate the market implies after the meeting">Implied rate</th><th class="n" title="cumulative bp priced against today's policy rate">Priced vs now</th><th class="n" title="(implied rate after - rate before) / 25bp: + a 25bp hike, − a 25bp cut">25bp move</th><th class="n" title="the move priced at this meeting alone">This meeting</th><th class="n" title="change in the implied rate after this meeting over a week">1w chg</th><th class="n" title="change in the implied rate after this meeting since the day before the last meeting">${hasS ? 'Since last mtg' : ''}</th></tr></thead><tbody>${rows}</tbody></table></div>
+    body = `<div class="scroll"><table><thead><tr><th>Meeting</th><th class="n">In</th><th class="n" title="the policy rate the market implies after the meeting">Implied rate</th><th class="n" title="cumulative bp priced against today's policy rate">Priced vs now</th><th class="n" title="(implied rate after - rate before) / 25bp: + a 25bp hike, − a 25bp cut">25bp move</th><th class="n" title="the move priced at this meeting alone">This meeting</th><th class="n" title="change in the implied rate after this meeting over a week${oldTo ? `, the week to ${esc(oldTo)}: this curve has not been published since` : ''}">1w chg${oldTo ? ` to ${esc(oldTo)}` : ''}</th><th class="n" title="change in the implied rate after this meeting since the day before the last meeting">${hasS ? 'Since last mtg' : ''}</th></tr></thead><tbody>${rows}</tbody></table></div>
 <p class="muted" style="font-size:12px;margin:6px 0 0">${esc(b.source?.label ?? '')}${b.source?.asOf ? `, as of ${esc(String(b.source.asOf).slice(0, 16).replace('T', ' '))}` : ''}${b.source?.laptop ? ' (laptop feed: it goes stale when the laptop is off)' : ''}. ${hasW1 ? '' : 'No week-old copy held. '}${hasS ? '' : `Change ${lastTxt}: no copy of the pricing that old is held. `}${b.notes?.length ? esc(b.notes.join('; ')) + '.' : ''}</p>`;
   } else {
     const cal = (b.calendar ?? []).map(m => `<span class="chip mono">${esc(dayMonth(m.date, now))}</span>`).join(' ');

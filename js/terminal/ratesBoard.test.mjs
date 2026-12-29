@@ -133,9 +133,9 @@ test('boardHtml: no fed-path strip or no global yields still draws the curve, an
 
 test('boardHtml: a stale print is dimmed and carries its age; the curve svg names its three lines', () => {
   const stale = C.buildRatesBoard(S, NOW + 9 * 864e5);
-  assert.match(boardHtml(stale, null, null, {}), /\d+d old/);
+  assert.match(boardHtml(stale, null, null, {}), /\d+ calendar days old/);
   const svg = curveSvg(C.buildRatesBoard(S, NOW).curve);
-  assert.match(svg, /a week ago/); assert.match(svg, /a month ago/); assert.match(svg, /<svg/);
+  assert.match(svg, /5 sessions ago/); assert.match(svg, /20 sessions ago/); assert.match(svg, /<svg/);
   assert.equal(curveSvg(null), '');
 });
 

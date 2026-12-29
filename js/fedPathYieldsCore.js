@@ -16,8 +16,8 @@
  *          board = /api/rates-board (tenors / slopes carry chg1d / chg7d / chg28d in bp),
  *          tp = /api/term-premium (optional, 10Y term premium and its 20-day change).
  *
- * Window convention (the chain's pills): 1D, 5D, 20D are 1, 5 and 20 TRADING days. Calendar spans used here are 1, 7 and 28
- * days, and the strip lookback (fedwatch/pull_zq_path.py rungs_ago) and the yield changes (ratesBoardCore changeBp) use the
+ * Window convention: the chain's pills 1D, 5D, 20D are 1, 5 and 20 TRADING days; the futures archive keeps strips by CALENDAR day, so the
+ * windows here are 1, 7 and 28 calendar days and are labelled so (2026-12-29), and the strip lookback (fedwatch/pull_zq_path.py rungs_ago) and the yield changes (ratesBoardCore changeBp) use the
  * SAME spans, so a path change and a yield change always cover the same dates. A strip that is not there says "unavailable".
  *
  * Honest limits, all shown by the board: the futures strip is ~a year deep and reliable only for the first few meetings
@@ -27,6 +27,7 @@
  */
 import { reconcile, fedPathRows } from './terminal/ratesBoardCore.js';
 import { thinFlags } from './fedPathZq.js';
+import { bpWhole, roundBp } from './terminal/bpRound.js';
 
 const DAY = 864e5;
 const fin = v => v != null && Number.isFinite(+v);
@@ -34,16 +35,18 @@ const ts = d => Date.parse(`${String(d).slice(0, 10)}T00:00:00Z`);
 const iso = t => new Date(t).toISOString().slice(0, 10);
 
 export const WINDOWS = [
-  { win: 1, label: '1D', span: 1 },
-  { win: 5, label: '5D', span: 7 },      // the strip's own "weekAgo"
-  { win: 20, label: '20D', span: 28 },
+  // 2026-12-29: named by what they are. They carried the labels 1D / 5D / 20D, which mean trading sessions everywhere else on the site, and the 2-year's "5D" read
+  // -1bp here beside +4bp on the curve pills above. `win` keeps the chain's pill number; the 7-day strip is the pull's own "weekAgo".
+  { win: 1, label: '1 calendar day', span: 1 },
+  { win: 5, label: '7 calendar days', span: 7 },
+  { win: 20, label: '28 calendar days', span: 28 },
 ];
 /** A lookback strip is accepted when its own date sits within this many days of the nominal span (weekends, a missed pull). */
 const SPAN_SLACK = 3;
 /** The 2Y's horizon for the "priced policy over the next two years" average. */
 const HORIZON_DAYS = 730;
 /** Below this the 2Y did not move enough to split; the sentence says so instead of dividing noise. */
-const MIN_2Y_BP = 2;
+export const MIN_2Y_BP = 2;
 /** The path is called unsteady, and not split, when stopping a contract or three earlier moves it by more than this. */
 const UNSTEADY_BP = 5;
 /** Past this many days the nightly laptop pull has missed at least a weekend. */
@@ -56,7 +59,7 @@ const meetingsOf = strip => thinFlags((strip?.meetings ?? []).filter(m => m && f
 export function lookbackFor(zq, w) {
   if (!zq?.meetings?.length) return { strip: null, reason: 'the per-meeting strip is not loaded' };
   const s = w.win === 5 ? zq.weekAgo : zq.ago?.[w.span];     // zq.ago is keyed by calendar days: { 1: strip, 28: strip }
-  if (!s?.meetings?.length) return { strip: null, reason: w.win === 5 ? 'no week-ago strip in the pull' : zq.agoWhy ?? `the archive does not serve a ${w.label} strip yet` };
+  if (!s?.meetings?.length) return { strip: null, reason: w.win === 5 ? 'no week-ago strip in the pull' : zq.agoWhy ?? `the archive holds no strip from ${w.label} back yet` };
   const lag = (ts(zq.asOf) - ts(s.asOf)) / DAY;
   if (!fin(lag) || Math.abs(lag - w.span) > SPAN_SLACK) return { strip: null, reason: `the earlier strip is ${fin(lag) ? Math.round(lag) : '?'} days back, not ~${w.span}` };
   return { strip: s, lagDays: Math.round(lag), reason: null };
@@ -121,13 +124,14 @@ function horizonRates(nowM, agoM, liquidDates) {
   });
 }
 
-const sgn0 = v => { const r = Math.round(v); return `${r > 0 ? '+' : r < 0 ? '−' : ''}${Math.abs(r)}bp`; };
-const WINDOW_WORD = { 1: 'on the day', 5: 'on the week', 20: 'over the month' };
+const sgn0 = bpWhole;
+const WINDOW_WORD = { 1: 'over one calendar day', 5: 'over 7 calendar days', 20: 'over 28 calendar days' };
 
 /** The rule-built sentence for one window. No model, no direction claim: "priced", never "forecast". */
 export function windowSentence(w) {
   if (!w || !w.available) return null;
-  const { y2, path, remainder, label } = w;
+  // the rest is what is left of the two printed numbers, so the sentence always adds up
+  const { y2, path, label } = w, remainder = fin(w.y2) && fin(w.path) && fin(w.remainder) ? roundBp(w.y2) - roundBp(w.path) : w.remainder;
   const when = WINDOW_WORD[w.win] ?? `over ${label}`;
   if (!fin(y2)) return null;
   if (Math.abs(y2) < MIN_2Y_BP) {
@@ -188,7 +192,7 @@ export function fedPathYields({ fp, board, tp = null, now = Date.now(), core } =
     if (o) { fromZq++; return { ...o, src: 'zq' }; }
     return { ...w, src: 'core' };
   });
-  const notes = [...res.notes, ...(fromZq ? ['the 1D and 20D windows read the second fed funds pull end to end (the core pricing store keeps a week change only)'] : [])];
+  const notes = [...res.notes, ...(fromZq ? ['the 1-day and 28-day windows read the second fed funds pull end to end (the core pricing store keeps a week change only)'] : [])];
   return { ...res, windows, notes, src: 'core', zq: cfp.zq };
 }
 

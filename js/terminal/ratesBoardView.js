@@ -9,6 +9,8 @@
  */
 import { fedPathRows, reconcile, gapStrip } from './ratesBoardCore.js';
 import { chipFor } from './corrEvidence.js';
+import { bpWhole } from './bpRound.js';
+import { waitReason } from './boeCurveNote.js';
 
 const defEsc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const defSgn = (x, d = 0) => (x == null || !Number.isFinite(+x) ? '–' : `${x > 0 ? '+' : ''}${(+x).toFixed(d)}`);
@@ -17,7 +19,7 @@ const STALE_DAYS = 4;   // a long weekend plus a day: past this a daily print is
 
 /** The curve now against a week and a month ago, as an inline SVG on one shared yield scale. */
 export function curveSvg(curve, esc = defEsc) {
-  const lines = [['now', curve?.now, 'var(--tx)', '', 2.2], ['a week ago', curve?.w1, 'var(--pur2)', '5 3', 1.6], ['a month ago', curve?.m1, 'var(--tx3)', '2 3', 1.4]].filter(l => l[1]?.pts?.length);
+  const lines = [['now', curve?.now, 'var(--tx)', '', 2.2], ['5 sessions ago', curve?.w1, 'var(--pur2)', '5 3', 1.6], ['20 sessions ago', curve?.m1, 'var(--tx3)', '2 3', 1.4]].filter(l => l[1]?.pts?.length);
   if (!lines.length || !curve?.now) return '';
   const ks = curve.now.pts.map(p => p.k), W = 460, H = 180, L = 38, R = 14, T = 12, B = 26;
   const vals = lines.flatMap(l => l[1].pts.map(p => p.v));
@@ -32,10 +34,10 @@ export function curveSvg(curve, esc = defEsc) {
   }).join('');
   const dots = curve.now.pts.map(p => `<circle cx="${x(p.k).toFixed(1)}" cy="${y(p.v).toFixed(1)}" r="3.2" fill="var(--tx)"><title>${esc(p.k.toUpperCase())} ${p.v.toFixed(2)}% (${esc(p.asOf)})</title></circle>`).join('');
   const leg = lines.map(([n, c, col, dash]) => `<span style="display:inline-flex;align-items:center;gap:6px"><svg width="22" height="8" aria-hidden="true"><line x1="0" x2="22" y1="4" y2="4" stroke="${col}" stroke-width="2"${dash ? ` stroke-dasharray="${dash}"` : ''}/></svg>${esc(n)} <span class="muted mono">${esc(String(c.date).slice(5))}</span></span>`).join('');
-  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="US Treasury curve now, a week ago and a month ago">${grid}${xl}${paths}${dots}</svg><div style="display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--tx2);margin-top:4px">${leg}</div>`;
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="US Treasury curve now, 5 sessions ago and 20 sessions ago">${grid}${xl}${paths}${dots}</svg><div style="display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--tx2);margin-top:4px">${leg}</div>`;
 }
 
-const ageChip = (asOf, age) => (age != null && age > STALE_DAYS ? ` <span class="chip gold" title="last print ${defEsc(asOf)}">${age}d old</span>` : '');
+const ageChip = (asOf, age) => (age != null && age > STALE_DAYS ? ` <span class="chip gold" title="last print ${defEsc(asOf)}">${age} calendar days old</span>` : '');
 const dim = age => (age != null && age > STALE_DAYS ? ' style="opacity:.55"' : '');
 
 /**
@@ -49,7 +51,7 @@ export function boardHtml(rb, fp, gy, h = {}) {
   rb = { ...rb, tenors: rb.tenors ?? [], slopes: rb.slopes ?? [] };
   const t2w = rb.tenors.find(t => t.k === '2y') ?? rb.tenors[0];
   const esc = h.esc ?? defEsc, sgn = h.sgn ?? defSgn, spk = h.spk ?? (() => '');
-  const bp = v => (v == null ? '–' : `${v > 0 ? '+' : ''}${Math.round(v)}bp`);
+  const bp = bpWhole;
   const pct = (p, n) => (p == null ? '–' : `${p}<span class="muted" style="font-size:10px"> n${n}</span>`);
   const zq = fp?.ok ? fp.zq : null;
   const path = zq?.meetings?.length ? fedPathRows(zq, rb) : null;
@@ -67,7 +69,7 @@ export function boardHtml(rb, fp, gy, h = {}) {
 <div class="scroll"><table><thead><tr><th>Slope</th><th class="n">Now</th><th class="n">1d</th><th class="n">5d</th><th class="n">20d</th><th class="n">1y pct</th><th class="n">5y pct</th><th>60 prints</th></tr></thead><tbody>${slopeRows}</tbody></table></div>
 <p class="muted" style="font-size:12px">Slope = the longer yield minus the shorter, in basis points: a positive 5-day change is a steepening, a negative one a flattening. Percentiles are the share of daily prints in the ${esc(rb.window?.pct1y ?? 'trailing 1 year')} and the ${esc(rb.window?.pct5y ?? 'trailing 5 years')} (n = prints used) that sat at or below today's value.</p></div>`;
 
-  const ev = [chipFor('stir-wide-scan', 'The Fed-path slope led EURUSD, DAX, silver and AUD by 15 minutes to 2 hours in discovery; on untouched data it was below one spread.'), chipFor('cog-rate-futures-other-tests', 'The meeting-month strip carried nothing forward for Nasdaq.')].filter(Boolean).join('').replace(/<span class="chip/g, '<span style="white-space:normal;font-size:9.5px" class="chip');
+  const ev = [chipFor('stir-wide-scan', 'The Fed-path slope as a lead: it led EURUSD, DAX, silver and AUD by 15 minutes to 2 hours in discovery; on untouched data it was below one spread.'), chipFor('cog-rate-futures-other-tests', 'The meeting-month strip as a Nasdaq lead: it carried nothing forward.')].filter(Boolean).join('');
   const stamp = `<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)"><span class="lbl">Evidence Book</span>${ev}<span class="muted" style="font-size:11.5px">Context, not a signal. The 15-minute lead is a banked null and nothing here tests a daily repricing.</span></div>`;
 
   let pathCard = '';
@@ -76,13 +78,13 @@ export function boardHtml(rb, fp, gy, h = {}) {
     const wk = path.week;
     // 2026-12-29: the same 5-session change as the Rates overnight card and the Chain (it read -1bp here beside +4bp there while it counted 7 calendar days)
     const wkTitle = wk.from ? `the yields' change over 5 trading sessions, ${wk.from} to ${wk.to ?? 'the last print'}: the site's one 5-day change for yields` : "the yields' change over 5 trading sessions";
-    const rowsHtml = r.map(m => `<tr><td class="mono">${esc(m.meeting)}${m.thin ? ' <span class="chip gold" title="that contract traded almost nothing; the price is stale">thin</span>' : ''}</td><td class="n mono ${m.moveBp > 0 ? 'up' : m.moveBp < 0 ? 'dn' : ''}">${sgn(m.moveBp, 0)}bp</td><td class="n mono">${m.probPct ?? '–'}% ${esc(m.direction ?? '')}</td><td class="n mono">${sgn(m.cumBp, 0)}bp</td><td class="n mono muted">${m.weekAgoMoveBp != null ? `${sgn(m.weekAgoMoveBp, 0)}bp` : '–'}</td><td class="n mono ${m.dMoveBp > 0 ? 'up' : m.dMoveBp < 0 ? 'dn' : ''}">${m.dMoveBp != null ? `${sgn(m.dMoveBp, 1)}bp` : '–'}</td></tr>`).join('');
+    const rowsHtml = r.map(m => `<tr><td class="mono">${esc(m.meeting)}${m.thin ? ' <span class="chip gold" title="that contract traded almost nothing; the price is stale">thin</span>' : ''}</td><td class="n mono ${m.moveBp > 0 ? 'up' : m.moveBp < 0 ? 'dn' : ''}">${bp(m.moveBp)}</td><td class="n mono">${m.probPct != null ? `${Math.round(Math.abs(m.probPct))}%` : '–'} ${esc(m.direction ?? '')}</td><td class="n mono">${bp(m.cumBp)}</td><td class="n mono muted">${bp(m.weekAgoMoveBp)}</td><td class="n mono ${m.dMoveBp > 0 ? 'up' : m.dMoveBp < 0 ? 'dn' : ''}">${bp(m.dMoveBp)}</td></tr>`).join('');
     const hzHtml = hz.map(x => `<tr><td><b>Priced ${esc(x.label)}</b> <span class="muted mono">${esc(x.meeting)}</span>${x.thin ? ' <span class="chip gold" title="a contract on the way to this meeting traded almost nothing">thin</span>' : ''}</td><td class="n mono">${sgn(x.steps, 1)} steps</td><td class="n mono muted">${x.weekAgoSteps != null ? `${sgn(x.weekAgoSteps, 1)} a week ago` : '–'}</td><td class="n mono">${x.dSteps != null ? `${sgn(x.dSteps, 1)} on the week` : '–'}</td></tr>`).join('');
     pathCard = `<div class="card"><div class="ch"><span class="lbl">Policy path beside the curve · fed funds futures</span><span class="r muted">${esc(String(path.asOf ?? '').slice(0, 10))}</span></div>
 <div class="scroll"><table><thead><tr><th>Meeting</th><th class="n">Move</th><th class="n">Odds</th><th class="n">Cumulative</th><th class="n">A week ago</th><th class="n">Change</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>
 ${hz.length ? `<div class="scroll" style="margin-top:8px"><table><tbody>${hzHtml}</tbody></table></div>` : ''}
 <div class="grid g4" style="margin-top:10px"><div title="${esc(wkTitle)}"><span class="lbl">2Y, 5 sessions</span><div class="mono" style="font-size:18px">${bp(wk.y2)}</div></div><div title="${esc(wkTitle)}"><span class="lbl">10Y, 5 sessions</span><div class="mono" style="font-size:18px">${bp(wk.y10)}</div></div><div title="${esc(wkTitle)}"><span class="lbl">2s10s, 5 sessions</span><div class="mono" style="font-size:18px">${bp(wk.s2s10)}</div></div><div><span class="lbl">Path vs a week ago</span><div class="mono" style="font-size:18px">${hz[0]?.dSteps != null ? `${sgn(hz[0].dSteps, 1)} steps` : '–'}</div></div></div>
-<p class="muted" style="font-size:12px">A step is 25bp. Hikes green, cuts red, as on every rates board. This sets the repricing of the policy path and the 5-session move in the 2Y, 10Y and 2s10s${wk.from ? ` (${esc(wk.from)} to ${esc(wk.to ?? '')})` : ''} side by side: it does not say one caused the other, and only one week of per-meeting history is served, so there is no correlation to show. Odds above 100% mean more than one step is priced. The back half of the strip trades thinly and is flagged.</p>${stamp}</div>`;
+<p class="muted" style="font-size:12px">A step is 25bp. Hikes green, cuts red, as on every rates board. This sets the repricing of the policy path and the 5-session move in the 2Y, 10Y and 2s10s${wk.from ? ` (${esc(wk.from)} to ${esc(wk.to ?? '')})` : ''} side by side: it does not say one caused the other, and only one week of per-meeting history is served, so there is no correlation to show.${r.some(m => Math.abs(m.probPct ?? 0) > 100) ? ' Odds above 100% mean more than one step is priced.' : ''}${path.thinAny || r.some(m => m.thin) ? ' The back half of the strip trades thinly and is flagged.' : ''}</p>${stamp}</div>`;
   } else {
     pathCard = `<div class="card"><div class="ch"><span class="lbl">Policy path beside the curve · fed funds futures</span></div><p class="muted">The per-meeting fed funds futures strip is not loaded (it is pulled nightly from the laptop). The curve and slopes above stand on their own.</p>${stamp}</div>`;
   }
@@ -93,7 +95,11 @@ ${hz.length ? `<div class="scroll" style="margin-top:8px"><table><tbody>${hzHtml
 <div><span class="lbl">Difference</span><div class="mono" style="font-size:20px">${rec.diff != null ? `${sgn(rec.diff, 1)} steps` : '–'}</div></div></div>
 <p class="muted" style="font-size:12px">They measure different things and are not meant to match. The 2-year proxy is an average over two years and carries term premium; the futures strip is a decision-by-decision path about a year out and is only reliable for the first few meetings. A gap between them says where the market's two-year view differs from the nearer path, not that either is wrong.</p></div>` : '';
 
-  const gapCard = gaps.length ? `<div class="card"><div class="ch"><span class="lbl">10-year gap to Treasuries</span><span class="r muted">from the global yields board above</span></div><div class="scroll"><table><thead><tr><th>Country</th><th class="n">Gap</th><th class="n">20d change</th></tr></thead><tbody>${gaps.map(g => `<tr title="${esc(g.note ?? '')}"><td><b>${esc(g.short)}</b> <span class="muted">${esc(g.ccy)}${g.asOf ? ` · ${esc(g.asOf)}` : ''}</span></td><td class="n mono">${bp(g.gapBp)}</td><td class="n mono ${g.chg20d > 0 ? 'up' : g.chg20d < 0 ? 'dn' : ''}">${bp(g.chg20d)}</td></tr>`).join('')}</tbody></table></div><p class="muted" style="font-size:12px">The country's 10-year yield minus the US 10-year. A widening gap in a currency's favour is green. Descriptive: tested here as a same-window link only, with no forward lead (see the chain).</p></div>` : '';
+  // a gap dated before today's US yield shows the two yields it is made of: the UK's +5bp (17 Dec, US 4.99%) read as wrong beside two equal 5.04% levels
+  const usNow = (gy?.rows ?? []).find(r => r.ccy === 'USD')?.y10, y10Of = Object.fromEntries((gy?.rows ?? []).map(r => [r.ccy, r]));
+  const legs = g => { const r = y10Of[g.ccy]; if (!r || r.y10 == null || r.gap10ToUs == null) return ''; const us = r.y10 - r.gap10ToUs / 100; return Math.abs(us - usNow) < 0.005 ? '' : `<div class="muted" style="font-size:10px">${r.y10.toFixed(2)}% − US ${us.toFixed(2)}% that day</div>`; };
+  const waitTag = g => { const w = waitReason(g.ccy, g.asOf); return w && w.word !== 'holiday gap' ? ` <span class="chip gold" title="${esc(w.why)}">${esc(w.word)}</span>` : ''; };
+  const gapCard = gaps.length ? `<div class="card"><div class="ch"><span class="lbl">10-year gap to Treasuries</span><span class="r muted">the 10-year of the Global yields board (Curve &amp; yields)</span></div><div class="scroll"><table><thead><tr><th>Country</th><th class="n">Gap</th><th class="n">20d change</th></tr></thead><tbody>${gaps.map(g => `<tr title="${esc(`${g.short} 10-year against the US 10-year on the same day${g.asOf ? `, ${g.asOf}` : ''}`)}"><td><b>${esc(g.short)}</b> <span class="muted">${esc(g.ccy)}${g.asOf ? ` · ${esc(g.asOf)}` : ''}</span>${waitTag(g)}</td><td class="n mono">${bp(g.gapBp)}${legs(g)}</td><td class="n mono ${g.chg20d > 0 ? 'up' : g.chg20d < 0 ? 'dn' : ''}">${bp(g.chg20d)}</td></tr>`).join('')}</tbody></table></div><p class="muted" style="font-size:12px">The country's 10-year yield minus the US 10-year on the same day (the date on the row). A widening gap in a currency's favour is green. Descriptive: tested here as a same-window link only, with no forward lead (see the chain).</p></div>` : '';
 
   return `<div class="sec"><h2>Rates &amp; policy</h2><span class="lbl">the Treasury curve, its slopes against their own history, and the priced Fed path beside them · context, not a signal</span></div>
 <div class="grid g2">${curveCard}${slopeCard}</div>

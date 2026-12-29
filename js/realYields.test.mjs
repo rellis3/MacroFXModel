@@ -71,7 +71,8 @@ test('the terminal card: folded behind a toggle, derived and stale marked, escap
   const ry = buildRealYields({ us: { real10: ser(() => 2.7), bei10: ser(() => 2.2), nom10: ser(i => 4.9 + i * 0.001) }, au: { real10: [['2026-11-01', 1.9]], nom10: [['2026-11-01', 4.4]] } }, { now: NOW });
   const h = boardHtml(ry);
   assert.match(h, /^<div class="card"><details>/); assert.doesNotMatch(h, /<details open/);
-  assert.ok(h.includes('derived') && h.includes('27d old') && h.includes('not loaded') && h.includes('Nominal = real + breakeven'));
+  // 2026-12-29: an old row says why it is old (a weekly publisher, a stopped feed), not a bare day count
+  assert.ok(h.includes('derived') && /weekly publisher|stale|calendar days old/.test(h) && h.includes('not loaded') && h.includes('Nominal = real + breakeven'));
   assert.match(boardHtml(ry, { open: true }), /<details open>/);
   assert.equal(sparkSvg([1]), ''); assert.match(sparkSvg([1, 2, 3]), /<polyline/);
 });

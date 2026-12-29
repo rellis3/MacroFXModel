@@ -36,8 +36,8 @@ export function staleNote(familyId, fams = FAMILIES) {
   const date = /\b(\d{4}-\d{2}-\d{2})\b/.exec(text)?.[1] ?? null;
   const since = date ? new Date(`${date}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : /since (\w+)/.exec(text)?.[1] ?? null;
   const what = WHAT[familyId] ?? 'source';
-  const short = fl.kind === 'laptop' ? 'laptop feed: check its date' : fl.kind === 'blocked' ? `${what} blocked${since && MON[since.slice(0, 3)] ? ` since ${since}` : ''}` : `${what} stale${since ? ` since ${since}` : ''}`;
-  return { short, long: `${FLAG_KINDS[fl.kind] ?? fl.kind}: ${text}`, kind: fl.kind };
+  const short = fl.kind === 'laptop' ? 'laptop feed' : fl.kind === 'blocked' ? `${what} blocked${since && MON[since.slice(0, 3)] ? ` since ${since}` : ''}` : `${what} stale${since ? ` since ${since}` : ''}`;
+  return { short, long: `${FLAG_KINDS[fl.kind] ?? fl.kind}: ${text}${fl.kind === 'laptop' ? ' The board carries the date of its last pull.' : ''}`, kind: fl.kind };
 }
 export const chipHtml = n => (n ? `<span class="chip gold stale-src" title="${esc(n.long)}">${esc(n.short)}</span>` : '');
 
