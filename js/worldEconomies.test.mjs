@@ -28,9 +28,11 @@ test('cross lines compare economies and name the squeezed, flagged and inverted'
   assert.match(t, /inverted .* in JPY/);
 });
 
-test('EUR growth, jobs and curve are named as Germany; each bank keeps its own aim', () => {
+// 2026-12-29: growth and jobs moved to the euro area's own series (the engines moved on 27 and 28 Dec), so only the curve, spending, confidence and trade still say Germany
+test('EUR growth and jobs are the euro area, the curve is named as Germany; each bank keeps its own aim', () => {
   const w = worldEconomies({ gdp: { byCcy: { ...gdp.byCcy, EUR: { latestGrowth: 9, latestDate: '2026-07-01', recessionFlag: false } } }, cpi, labor: { byCcy: { ...labor.byCcy, EUR: { dims: { ...labor.byCcy.EUR.dims, wageGrowth: { latestYoyPct: 1 } } } } }, curve });
-  assert.match(w.lines.join(' '), /strongest in EUR \(Germany\)/); assert.match(w.lines.join(' '), /slower than prices in USD,/);
+  assert.match(w.lines.join(' '), /strongest in EUR \(\+9/); assert.match(w.lines.join(' '), /slower than prices in USD and EUR,/);
+  assert.match(worldEconomies({ curve: { byCcy: { EUR: { latestSlope: -0.2, latestDate: '2026-09-01' } } } }).lines.join(' '), /inverted .* in EUR \(Germany\)/);
   assert.equal(BANK_AIM.CHF.text, 'below 2%'); assert.deepEqual([BANK_AIM.AUD.lo, BANK_AIM.AUD.hi], [2, 3]);
 });
 

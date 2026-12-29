@@ -42,7 +42,7 @@ const RULES = {
   cpi: [[/^(cpi y\/y|cpi flash estimate y\/y|final cpi y\/y|national cpi|monthly cpi indicator)$/, 1], [/^cpi q\/q$/, 2], [/^cpi m\/m$/, 3], [/^(core cpi( flash estimate)? y\/y|final core cpi y\/y|core cpi m\/m|trimmed mean cpi q\/q|national core cpi)$/, 4], [/^tokyo core cpi( y\/y)?$/, 5]],
   ppi: [[/^ppi( output)?( (m\/m|y\/y|q\/q))?$/, 1], [/^ppi input( (m\/m|y\/y|q\/q))?$/, 2], [/^core ppi m\/m$/, 3]],
   gdp: [[/^(advance |prelim |flash |second estimate |final )?gdp( (q\/q|m\/m|y\/y))?$/, 1], [/^monthly gdp 3m\/3m change$/, 2]],
-  pmi: [[/^(ism manufacturing pmi|(flash |final )?manufacturing pmi|ivey pmi|s&p global manufacturing pmi|hcob eurozone manufacturing pmi|procure\.ch manufacturing pmi|business nz pmi)$/, 1], [/^(ism services pmi|(flash |final )?services pmi|tankan manufacturing index|tankan large manufacturers index|s&p global services pmi|hcob eurozone services pmi)$/, 2], [/^(kof economic barometer|philly fed manufacturing index|empire state manufacturing index)$/, 3]],
+  pmi: [[/^ism manufacturing pmi$/, 0], [/^((flash |final )?manufacturing pmi|ivey pmi|s&p global manufacturing pmi|hcob eurozone manufacturing pmi|procure\.ch manufacturing pmi|business nz pmi)$/, 1], [/^(ism services pmi|(flash |final )?services pmi|tankan manufacturing index|tankan large manufacturers index|s&p global services pmi|hcob eurozone services pmi)$/, 2], [/^(kof economic barometer|philly fed manufacturing index|empire state manufacturing index)$/, 3]],
   retail: [[/^retail sales( (m\/m|y\/y|q\/q))?$/, 1], [/^core retail sales( m\/m)?$/, 2], [/^brc retail sales monitor$/, 3]],
   trade: [[/^(goods )?trade balance$/, 1]],
   confidence: [[/^(cb consumer confidence|(gfk|westpac|nationwide) consumer confidence)$/, 1], [/^(prelim|revised) uom consumer sentiment$/, 2], [/consumer (confidence|sentiment)/, 3], [/^household confidence$/, 3]],
@@ -54,18 +54,43 @@ const RULES = {
 /** How far apart the family's competing series may be for the more headline one (lower rank) to win; inflation looks wider so the headline
     y/y beats a later regional (Tokyo) print in the same month. */
 const PICK_WINDOW_DAYS = { cpi: 10 };
+/** The one rank-0 release (the US ISM manufacturing index) stays the cell until its own next print is due: S&P Global's later flash is not the number the market trades. */
+const LEAD_WINDOW_DAYS = 35;
 
 /** The unit a print is in, from its title; a few vendor titles carry none and are y/y by definition. '' when the title does not say. */
 /** The unit of a cell for one economy: the US GDP headline is quarter on quarter at an ANNUALISED rate (the calendar's title says only "q/q"; 2026-12-29: 4.3% read as a plain quarter). */
-export const unitFor = (ccy, family, event) => { const u = unitOf(event); return ccy === 'USD' && family === 'gdp' && u === 'q/q' && /gdp/i.test(String(event ?? '')) && !/price|deflator/i.test(String(event ?? '')) ? 'q/q annualised' : u; };
+/** Calendar titles that say no unit, with the measure the statistics office publishes under them (2026-12-29: Japan's GDP read "−0.2%" with nothing beside it).
+ *  Japan's "GDP" equals the "Prelim GDP q/q" print of the same day (8 Sept 2026, 0.4%); Japan's and Switzerland's retail headline is on the year; Canada's is on the month;
+ *  New Zealand's producer prices and retail sales are quarterly; Westpac's Australian figure is the monthly CHANGE of its index, not the index. */
+const TITLE_UNITS = { 'JPY|gdp': 'q/q', 'JPY|retail sales': 'y/y', 'CHF|retail sales': 'y/y', 'CAD|retail sales': 'm/m', 'NZD|retail sales': 'q/q', 'NZD|ppi output': 'q/q', 'AUD|westpac consumer sentiment': 'm/m change' };
+export const unitFor = (ccy, family, event) => { const u = unitOf(event) || TITLE_UNITS[`${ccy}|${String(event ?? '').trim().toLowerCase()}`] || ''; return ccy === 'USD' && family === 'gdp' && u === 'q/q' && /gdp/i.test(String(event ?? '')) && !/price|deflator/i.test(String(event ?? '')) ? 'q/q annualised' : u; };
 /** The same rule for a cell already built (an older server's payload says "q/q"). */
-export const shownUnit = (ccy, c) => (c?.unit === 'q/q' ? unitFor(ccy, c.family, c.event) : c?.unit ?? '');
+export const shownUnit = (ccy, c) => (!c?.unit || c.unit === 'q/q' ? unitFor(ccy, c?.family, c?.event) : c.unit);
 export function unitOf(event) {
   const t = String(event ?? '').trim().toLowerCase();
   const m = t.match(/(m\/m|q\/q|y\/y|3m\/3m|3m\/y)/); if (m) return m[1];
   if (/^(national (core )?cpi|monthly cpi indicator|tokyo core cpi|tokyo cpi)$/.test(t) || /\byoy\b/.test(t)) return 'y/y';
   return '';
 }
+
+/** Which measure a labour cell is: the column carries payrolls for the US and the jobless rate for the rest, so the cell says which (2026-12-29). */
+export const measureOf = c => (c?.family !== 'labour' ? '' : /unemployment/i.test(c.event ?? '') ? 'jobless' : /claimant/i.test(c.event ?? '') ? 'claims' : /employment/i.test(c.event ?? '') ? 'jobs' : 'pay');
+
+/** Whole London calendar days from a print to now: the age read 12d at 09:25 and 13d at 10:10 on the same morning when it counted 24-hour periods (2026-12-29). */
+const londonDay = ms => Date.parse(new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ms)));
+export const calendarDays = (ms, now = Date.now()) => (Number.isFinite(ms) && Number.isFinite(now) ? Math.max(0, Math.round((londonDay(now) - londonDay(ms)) / 864e5)) : null);
+
+/** A "prior" that cannot belong to its series: more than twice the largest quarter among the prints beside it on a plain q/q growth series (Switzerland, 30 Nov 2026: prior 1.7%
+ *  on quarters of 0.1% to 0.7%; the feed appears to carry the y/y figure there). Shown as "–" with that reason, never as the last quarter. */
+export function doubtfulPrior(c, x) {
+  if (c?.family !== 'gdp' || c.unit !== 'q/q') return false;
+  const v = Math.abs(parseCalNumber(x?.prev) ?? NaN), near = (c.prints ?? []).map(p => Math.abs(p.value)).filter(Number.isFinite);
+  return Number.isFinite(v) && near.length >= 4 && v > 1 && v > 2 * Math.max(...near);
+}
+
+/** Canada's retail release carries two figures a minute apart under one title: the month's print (with a consensus) and the office's advance estimate of the NEXT month (none).
+ *  The advance figure is checked by the next release's own print: 20 Nov said −1.5% for October, 18 Dec printed −1.0%. True for the advance row. */
+export const isAdvanceRow = (x, rows) => (x?.estimate == null || x.estimate === '') && (rows ?? []).some(r => r !== x && Math.abs(r.ms - x.ms) < 5 * 60e3 && r.ms !== x.ms && r.estimate != null && r.estimate !== '');
 
 /** { family, rank } for a release title, or null. */
 export function familyOf(event) {
@@ -204,6 +229,7 @@ export function buildMacroBoard({ rows = [], scorecard = null, ahead = [], now =
   const series = [];
   for (const [, s] of bySeries) {
     s.rows.sort((a, b) => b.ms - a.ms);
+    if (s.ccy === 'CAD' && s.family === 'retail') s.rows = s.rows.filter(r => !isAdvanceRow(r, s.rows));
     if (ambiguousSeries(s.rows)) continue;
     // the last year of prints, oldest first, for the per-currency strip's 12-month sparkline (additive: nothing else reads it)
     const history = s.rows.filter(r => r.ms >= s.rows[0].ms - 400 * DAY).slice(0, 14).map(r => ({ ms: r.ms, v: parseCalNumber(r.actual) })).filter(x => Number.isFinite(x.v)).reverse();
@@ -222,9 +248,9 @@ export function buildMacroBoard({ rows = [], scorecard = null, ahead = [], now =
       if (cand.length) {
         const newest = Math.max(...cand.map(s => s.latestMs));
         // within four days of the newest print, the lower rank (the more headline release) wins
-        const pick = cand.filter(s => newest - s.latestMs <= (PICK_WINDOW_DAYS[f.key] ?? 4) * DAY).sort((a, b) => a.rank - b.rank || b.latestMs - a.latestMs)[0];
+        const pick = cand.filter(s => newest - s.latestMs <= (s.rank === 0 ? LEAD_WINDOW_DAYS : PICK_WINDOW_DAYS[f.key] ?? 4) * DAY).sort((a, b) => a.rank - b.rank || b.latestMs - a.latestMs || (/q\/q/i.test(b.event) ? 1 : 0) - (/q\/q/i.test(a.event) ? 1 : 0))[0];
         const p = pick.prints[0];
-        const ageDays = Math.max(0, Math.floor((now - p.ms) / DAY));
+        const ageDays = calendarDays(p.ms, now);
         const stale = ageDays > STALE_AFTER_DAYS[pick.cadence];
         const stopped = ageDays > STOPPED_AFTER_DAYS[pick.cadence];
         cell = {

@@ -4,7 +4,7 @@
 // the next release date, and a glowing 12-month ribbon of the prints. Under it, the stacked bar of the six scorecard factors, so the composite is auditable and
 // a missing factor is visible. The numbers are the macro-engines board's own (/api/macro-engines-board, js/terminal/macroEnginesCore.js): nothing is refetched.
 // Description only: macro-as-signal is a banked null; the strip says what printed, not what a currency will do. Tokens only (macro-strip.css).
-import { FAMILIES, isStopped } from './macroEnginesCore.js';
+import { FAMILIES, isStopped, doubtfulPrior, calendarDays } from './macroEnginesCore.js';
 import { stackHtml, scorecardHtml } from './scorecardView.js';
 import { plainRuling, pairFit } from './ccyCardCore.js';
 
@@ -55,7 +55,7 @@ export function rowParts(ccy, fam, c) {
   // a price reading is higher or lower, never "weaker": 3.6% inflation against 3.7% expected is not bad news (review 2026-12-29)
   const px = fam?.key === 'cpi' || fam?.key === 'ppi';
   const word = st > 0 ? (px ? 'Higher' : 'Stronger') : st < 0 ? (px ? 'Lower' : 'Weaker') : st === 0 ? 'In line' : 'Printed';
-  const sub = [c.estimate != null ? `expected ${c.estimate}` : '', c.prev != null ? `prior ${c.prev}` : '', c.official ? `official print for ${c.official.period}, no consensus` : ageText(c.ageDays)].filter(Boolean).join(' · ');
+  const sub = [c.estimate != null ? `expected ${c.estimate}` : '', c.prev != null && !doubtfulPrior(c, c) ? `prior ${c.prev}` : '', c.official ? `official print for ${c.official.period}, no consensus` : ageText(calendarDays(c.ms) ?? c.ageDays)].filter(Boolean).join(' · ');
   return { fam, print: `${c.actual}${fam?.key === 'trade' && TRADE_CCY[ccy] ? ` ${TRADE_CCY[ccy]}` : ''}${c.unit && !String(c.event ?? '').toLowerCase().includes(c.unit) ? ` ${c.unit}` : ''}`, sub, dirWord: word, dirCls: px ? 'flat' : st > 0 ? 'up' : st < 0 ? 'dn' : 'flat', arrow: st > 0 ? '▲' : st < 0 ? '▼' : st === 0 ? '=' : '', basis, next, stale: !!c.stale, event: c.event, z: c.z, ribbon: ribbonSvg(c.history) };
 }
 
@@ -111,7 +111,7 @@ export function countryRows({ st = null, lab = null, mb = null, el = null } = {}
   // printed; where it does not, the cell says "released <day>" so a release day is never read as the period.
   const periodOf = (v, ms, lvX) => (lvX && /-01$/.test(String(lvX.date ?? '')) && Number.isFinite(lvX.value) && Math.abs(lvX.value - v) < 0.1 && Number.isFinite(ms) && ms > Date.parse(lvX.date) && ms - Date.parse(lvX.date) < (lvX.cadence === 'quarterly' ? 135 : 70) * 864e5 ? lvX.date : null);
   const cal = (x, plain, lvX = null) => { if (!x || x.stopped || !Number.isFinite(parseFloat(x.actual))) return null; const v = parseFloat(x.actual), per = periodOf(v, x.ms, lvX);
-    return { v, date: per ?? ctDay(x.ms), released: !per, quarter: !!per && lvX.cadence === 'quarterly', period: x.official?.period ?? null, tag: plain.test(String(x.event ?? '').trim()) ? null : (x.event ?? null), src: `${x.event ?? 'calendar print'} (calendar print, released ${ctDay(x.ms)})${per && v.toFixed(1) !== lvX.value.toFixed(1) ? `. The core's own series for the same period reads ${lvX.value.toFixed(2)}%, which rounds differently: Insight, Economies names both` : ''}` }; };
+    return { v, date: per ?? ctDay(x.ms), released: !per, quarter: !!per && lvX.cadence === 'quarterly', period: x.official?.period ?? null, tag: plain.test(String(x.event ?? '').trim()) ? null : (x.event ?? null), src: `${x.event ?? 'calendar print'} (calendar print, released ${ctDay(x.ms)})${per && v.toFixed(1) !== lvX.value.toFixed(1) ? `. The core's own series for the same period reads ${lvX.value.toFixed(2)}%, which rounds differently; the scores use that series, the site prints the statistics office's` : ''}` }; };
   const qOf = ms => { const d = new Date(ms - 100 * 864e5); return `${d.getUTCFullYear()}-${String(Math.floor(d.getUTCMonth() / 3) * 3 + 1).padStart(2, '0')}-01`; };
   return CT_ORDER.filter(c => by[c] || mb?.cells?.[c]).map(c => {
     const r = by[c] ?? {}, cell = mb?.cells?.[c] ?? {}, L = lab?.byCcy?.[c]?.dims?.unemploymentTrend, u = cell.labour, pmi = cell.pmi;
@@ -127,7 +127,7 @@ export function countryRows({ st = null, lab = null, mb = null, el = null } = {}
     const gqOk = gq && (!r.growth?.gdpQuarter || qOf(gq.ms) >= r.growth.gdpQuarter);
     return { ccy: c, economy: r.economy ?? c,
       gdp: gqOk ? { v: parseFloat(gq.actual), dp: 1, date: qOf(gq.ms), quarter: true, tag: null, src: `${gq.event}, not annualised (calendar print, released ${ctDay(gq.ms)})${Number.isFinite(eng) && Math.abs(eng - parseFloat(gq.actual)) > 0.1 ? `. The growth engine's publisher series still reads ${eng.toFixed(2)}% for ${r.growth?.gdpQuarter ?? 'its latest quarter'}: it has not caught up with this print` : ''}` }
-        : Number.isFinite(eng) ? { v: eng, date: r.growth.gdpQuarter ?? null, quarter: true, tag: null, src: 'real GDP, quarter on quarter, not annualised' } : null,
+        : Number.isFinite(eng) ? { v: eng, dp: 1, date: r.growth.gdpQuarter ?? null, quarter: true, tag: null, src: 'real GDP, quarter on quarter, not annualised' } : null,
       // the statistics office's own all-items figure where the core holds one and the calendar's print is another measure (Japan: its print is the national core)
       cpi: (c0 => (c0?.tag && lv.cpiHeadline?.source && !/calendar prints/i.test(lv.cpiHeadline.source) ? lev(lv.cpiHeadline, null, 'CPI all items, y/y') : c0))(cal(cell.cpi, /^(final |flash |prelim\w* )?cpi y\/y$/i, lv.cpiHeadline)),
       core: lev(lv.cpiCore, /indirect taxes/.test(lv.cpiCore?.differs ?? '') ? 'also less indirect taxes' : null, 'CPI less food and energy, y/y'),
