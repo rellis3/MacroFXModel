@@ -633,6 +633,7 @@ export const DERIVED = {
     "terminal": [
      "desk-terminal.html",
      "js/terminal/calendarDrillsView.js",
+     "js/terminal/cardTidy.js",
      "js/terminal/ccyCardCore.js",
      "js/terminal/ecoGridCore.js",
      "js/terminal/ecoGridView.js",
@@ -1309,6 +1310,7 @@ export const DERIVED = {
    "names": {
     "terminal": [
      "desk-terminal.html",
+     "js/terminal/cardTidy.js",
      "js/terminal/cbBoardCore.js",
      "js/terminal/cbBoardView.js",
      "js/terminal/cbPricingCore.js",
@@ -4801,6 +4803,7 @@ export const DERIVED = {
    ],
    "names": {
     "terminal": [
+     "desk-terminal.html",
      "js/terminal/macroSubtabs.js",
      "js/terminal/paperBoardsView.js",
      "js/terminal/terminalTabs.js"
