@@ -108,7 +108,7 @@ export function marketOf(pricing, ccy) {
     source: b.source ? { label: b.source.label, asOf: b.source.asOf ?? null, ageH: b.source.ageH ?? null, laptop: !!b.source.laptop } : null };
 }
 
-const more = (v, than) => `${Math.abs(Math.round(v))}bp ${v > 0 ? 'more' : 'less'} than ${than}`;
+const more = (v, than) => `${Math.round(Math.abs(v))}bp ${v > 0 ? 'more' : 'less'} than ${than}`;
 /** The gap in one sentence (template text). rel: { basket, fed } = this bank's 12-month pricing less the average of the other priced banks, and less the Fed's (bp; null where not held). */
 export function gapText({ ccy, bank, market, desk, views, rel = {} }) {
   const B = bank ?? BANK[ccy], bias = desk ? desk.bias : null;
