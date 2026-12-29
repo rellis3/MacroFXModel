@@ -325,6 +325,18 @@ export function ladderLevels(args, mults = [0.25, 0.5, 1, 1.5, 2, 3]) {
   return mults.map(k => ({ k, up: { level: P + k * unit, p: pick(levelCard({ ...args, level: P + k * unit, level2: null })) }, down: { level: P - k * unit, p: pick(levelCard({ ...args, level: P - k * unit, level2: null })) } }));
 }
 
+/** Why the ladder's chance column is empty for the chosen horizon, in the card's own words, or '' when it is not empty.
+ *  Site review 2026-12-28: after 22:00 London every cell read "n/a" with nothing on the panel to say the rest-of-session model stops at 22:00. */
+export function ladderWhy(args, rows = ladderLevels(args)) {
+  if (!rows.length || rows.some(r => r.up.p != null || r.down.p != null)) return '';
+  const c = levelCard({ ...args, level: rows.find(r => r.k === 1)?.up.level ?? rows[0].up.level, level2: null });
+  if (!c.ok) return c.error ?? '';
+  const hz = HORIZONS.includes(args.horizon) ? args.horizon : 'ROS';
+  const note = (c.notes ?? []).find(n => (hz === 'ROS' ? /^No from-now chance/.test(n) : hz === 'EOW' ? /weekly ladder/.test(n) : /market is shut|has not started/.test(n))) ?? '';
+  const name = hz === 'ROS' ? 'rest of session (ROS: from now to 22:00 London)' : hz === 'EOD' ? 'whole session (EOD)' : 'whole week (EOW)';
+  return `No chance for the ${name} right now${note ? `. ${note}` : '.'}${hz === 'ROS' ? ' EOD and EOW above still give one.' : ''}`;
+}
+
 /** Parse the command-line words after REACH: '<market> <price> [<price2>] [ROS|EOD|EOW]'. resolve(word) -> instrument key or null. */
 export function parseReachArgs(args, resolve) {
   const toks = String(args ?? '').trim().split(/\s+/).filter(Boolean), out = { inst: null, level: null, level2: null, horizon: null };

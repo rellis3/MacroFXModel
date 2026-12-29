@@ -3,7 +3,7 @@
 // Pick a market, type a price (or click one in the ladder), optionally a second price for the race, and a horizon (ROS / EOD / EOW). The command line does the same:
 // REACH <market> <price> [<second price>] [ROS|EOD|EOW]. The time machine (?asof=) works: the clock is the as-of time and the reads come from the saved records.
 // Reach, race and size are context; direction is never implied and nothing here is a trade. Presentation only; tokens only.
-import { levelCard, ladderLevels, COMPONENTS, HORIZONS, HORIZON_LABEL } from './levelEngineCore.js';
+import { levelCard, ladderLevels, ladderWhy, COMPONENTS, HORIZONS, HORIZON_LABEL } from './levelEngineCore.js';
 import { harSigmaDailyPct } from './reachCore.js';
 import { DESK_EVIDENCE } from '../deskEvidence.js';
 import { auditStatus } from '../evidenceAudit.js';
@@ -126,7 +126,8 @@ export function mountLevelEngine(host, ctx) {
     const args = { sym: state.sym, fc: state.fc, bars: state.b5?.bars ?? [], weekBars: state.b1?.bars ?? [], nowMs: clock.ms, horizon: state.horizon, spx20: state.spx20 };
     const card = Number.isFinite(lvl) ? levelCard({ ...args, level: lvl, level2: Number.isFinite(l2) ? l2 : null }) : { ok: false, error: 'Type a price level, or click one in the ladder below.' };
     const when = `<p class="in-cap le-when">${clock.asof ? `<b>Time machine:</b> as of ${esc(utc(clock.ms))}; prices and the forecast are the saved records from then.` : 'Live.'} Forecast for the session of ${esc(state.sessionDate ?? 'n/a')}.</p>`;
-    out.innerHTML = `${when}${cardHtml(card)}${ladderHtml(ladderLevels(args), state.sym)}${state.pinned ? `<p class="muted" data-le-line>The lines on this card are the older export line${state.sessionDate ? `, forecast of ${esc(state.sessionDate)}` : ''}: its odds were tested on that line. Ranges elsewhere on the terminal are on the chosen line.</p>` : ''}${footHtml()}`;
+    const lad = ladderLevels(args), why = ladderWhy(args, lad);
+    out.innerHTML = `${when}${cardHtml(card)}${ladderHtml(lad, state.sym)}${why ? `<p class="in-cap gold" data-le-why>${esc(why)}</p>` : ''}${state.pinned ? `<p class="muted" data-le-line>The lines on this card are the older export line${state.sessionDate ? `, forecast of ${esc(state.sessionDate)}` : ''}: its odds were tested on that line. Ranges elsewhere on the terminal are on the chosen line.</p>` : ''}${footHtml()}`;
   }
   const setLevel = (k, v) => { state[k] = v; const el = host.querySelector(k === 'level' ? '#le-level' : '#le-level2'); if (el) el.value = v; };
   const onInput = e => { if (e.target.id === 'le-level') { state.level = e.target.value; compute(); } else if (e.target.id === 'le-level2') { state.level2 = e.target.value; compute(); } };

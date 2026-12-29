@@ -2,7 +2,7 @@
 // its card text and the REACH command. node --test js/terminal/levelEngine.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { normCdf, brownianReach, impliedScale, race2, weekOpenMs, sessionsLeftInWeek, sessionsLeftToday, levelCard, ladderLevels, headline, parseReachArgs,
+import { normCdf, brownianReach, impliedScale, race2, weekOpenMs, sessionsLeftInWeek, sessionsLeftToday, levelCard, ladderLevels, ladderWhy, headline, parseReachArgs,
   drawdownLayer, drawdownClass, nearestLine, x7At, COMPONENTS, DRAWDOWN_RULE, X7_BUCKETS, HORIZONS, M1_SYMS } from './levelEngineCore.js';
 import { cardHtml, ladderHtml, footHtml, chip, clockOf, mountLevelEngine } from './levelEngineView.js';
 import { DESK_EVIDENCE } from '../deskEvidence.js';
@@ -227,4 +227,13 @@ test('edge cases: a level at the price, two levels with one at the price, a week
   const at = levelCard({ ...base, level: 1.1 }); assert.equal(at.ok, true); assert.equal(at.mae.length, 0); assert.match(cardHtml(at), /at the price/);
   const one = levelCard({ ...base, level: 1.1, level2: 1.098 }); assert.equal(one.race.sameSide, true); assert.match(one.race.note, /at the price/);
   const sat = levelCard({ ...base, nowMs: iso('2026-11-28T12:00:00Z'), level: 1.104 }); assert.equal(sat.ok, true); assert.equal(sat.reach.ROS, null); assert.equal(sat.reach.EOWnow, null);
+});
+
+// site review 2026-12-28: after 22:00 London every chance cell of the ladder read n/a and the panel did not say why
+test('an empty ladder says why: the rest-of-session model stops at 22:00 London, and the other horizons still answer', () => {
+  const late = { ...base, nowMs: DAY + 23 * 3600e3, bars: bars5(23 * 12), horizon: 'ROS' }, rows = ladderLevels(late);
+  assert.ok(rows.length && rows.every(r => r.up.p == null && r.down.p == null), 'the fixture must be a shut hour');
+  assert.match(ladderWhy(late, rows), /No chance for the rest of session.*No from-now chance today.*EOD and EOW/);
+  assert.equal(ladderWhy({ ...base, horizon: 'ROS' }), '', 'a ladder with chances carries no reason line');
+  assert.equal(ladderWhy({ ...base, fc: { ladder: {} } }), '');
 });
