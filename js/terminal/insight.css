@@ -175,6 +175,7 @@ p.in-cap { font-size: 11.5px; color: var(--tx2); }
 .bis-row { padding: 6px 0; border-top: 1px solid var(--line2); min-width: 0; }
 .bis-row:first-of-type { border-top: 0; }
 .bis-h { margin-bottom: 4px; }
+.bis-plot { position: relative; } .bis-y span { position: absolute; left: 5px; font: 600 10px var(--mono); color: var(--tx2); } .bis-y .top { top: 3px; } .bis-y .bot { bottom: 3px; }
 .bis-svg { display: block; border-radius: 4px; }
 .bis-s { margin: 4px 0 0; font-size: 12.5px; color: var(--tx2); overflow-wrap: anywhere; }
 .bis-axis { position: relative; height: 18px; margin-top: 6px; }
