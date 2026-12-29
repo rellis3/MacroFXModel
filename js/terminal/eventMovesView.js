@@ -32,14 +32,23 @@ function marketRow(e, m, first, span) {
 <td>${E(m.label)}</td><td title="${E(tip)}">${it}</td><td title="${E(m.realised ? `${m.realised.family}: ${m.realised.from} to ${m.realised.to}` : '')}">${rt}</td><td>${ht}</td><td>${m.ratio ? `<b class="mono">${m.ratio.x.toFixed(1)}×</b><div class="muted" style="font-size:11px">${E(ratioWord(m.ratio.x))}</div>` : '<span class="muted">–</span>'}</td></tr>`;
 }
 
+/** What the market prices for a rate decision, for the grid's same column: { ccy, date, priced } from the core catalysts' meetings, matched on currency and London day. */
+export function pricedMap(meetings, rows) {
+  const m = new Map(), day = ms => new Date(ms).toLocaleDateString('en-CA', { timeZone: LONDON });
+  for (const x of meetings ?? []) for (const r of rows ?? []) if (x?.priced && r.kind === 'decision' && r.ccy === x.ccy && day(r.ms) === x.date) m.set(r.key, { text: x.priced, title: [`${x.bank} ${x.date}: ${x.priced}`, x.surprise].filter(Boolean).join('. ') + '. From rate futures and swaps: a price, not a forecast' });
+  return m;
+}
 /** The week's panel. '' with no payload. */
 export function panelHtml(p) {
   if (!usable(p)) return p && p.ok === false ? `<div class="card muted" data-surface="panel.cal.eventmoves">Event implied moves are not available: ${E(p.error ?? 'no data')}.</div>` : '';
-  const rows = p.events.map(e => (e.markets.length ? e.markets.map((m, j) => marketRow(e, m, j === 0, e.markets.length)).join('')
+  const rowsOf = es => es.map(e => (e.markets.length ? e.markets.map((m, j) => marketRow(e, m, j === 0, e.markets.length)).join('')
     : `<tr><td><span class="mono muted">${E(when(e.ms))}</span><br><b>${E(e.country)}</b> ${E(e.events.join(' + '))}</td><td colspan="5" class="muted">${E(e.note ?? 'no release history held')}; no options read</td></tr>`)).join('');
+  // the next release minute in full; the rest of the week one click away, so the calendar under it starts at the same height on a busy week (2026-12-29)
+  const t0 = p.events[0]?.ms, next = p.events.filter(e => e.ms === t0), rest = p.events.filter(e => e.ms !== t0);
+  const table = es => `<div class="scroll"><table class="evm-t" style="font-size:12px;min-width:680px"><thead><tr><th>Release (London)</th><th>Market</th><th title="the options-implied one standard deviation move over the release day">Implied 1-day (1σ)</th><th title="|move| 4 hours after past releases of this event: median · 80th percentile">Past session med · p80</th><th title="|move| 1 hour after past releases: median · 80th percentile">Past hour</th><th title="median against median: 0.67 of the implied 1σ, over the past median session move">Ratio (medians)</th></tr></thead><tbody>${rowsOf(es)}</tbody></table></div>`;
   const o = p.sources?.options, h = p.sources?.history;
   const src = `${o?.asOf ? `options pull ${E(String(o.asOf).slice(0, 16).replace('T', ' '))} UTC${fin(o.ageH) ? ` (${o.ageH > 48 ? `${Math.round(o.ageH / 24)} days old` : `${Math.round(o.ageH)}h old`}, laptop feed)` : ''}` : 'no options pull held'} · release history ${E(h?.n ?? 0)} releases${h?.asOf ? `, as of ${E(String(h.asOf).slice(0, 10))}` : ''}`;
   return `<div class="card evm-card" data-surface="panel.cal.eventmoves"><div class="ch"><span class="lbl">Event implied moves · the next ${E(p.horizonDays)} days</span> <span class="chip" title="Sizes set side by side. Whether a low or high ratio pays has not been tested here">size only, untested</span><span class="r muted">${src}</span></div>
-${p.events.length ? `<div class="scroll"><table class="evm-t" style="font-size:12px;min-width:680px"><thead><tr><th>Release (London)</th><th>Market</th><th title="the options-implied one standard deviation move over the release day">Implied 1-day (1σ)</th><th title="|move| 4 hours after past releases of this event: median · 80th percentile">Past session med · p80</th><th title="|move| 1 hour after past releases: median · 80th percentile">Past hour</th><th title="median against median: 0.67 of the implied 1σ, over the past median session move">Ratio (medians)</th></tr></thead><tbody>${rows}</tbody></table></div>` : '<p class="muted">No high-impact release in the window.</p>'}
-<p class="muted" style="font-size:11px;margin:6px 0 0">${E(p.method)}</p></div>`;
+${p.events.length ? table(next) : '<p class="muted">No high-impact release in the window.</p>'}${rest.length ? `<details class="evm-more" data-fold="evm-more"><summary>${rest.length} more this week: ${E(rest.slice(0, 4).map(e => `${when(e.ms)} ${e.country} ${e.events[0]}${e.events.length > 1 ? ` +${e.events.length - 1}` : ''}`).join(' · '))}${rest.length > 4 ? ' · …' : ''}</summary>${table(rest)}</details>` : ''}
+<details class="evm-more" data-fold="evm-how"><summary>How the two sizes are measured</summary><p class="muted" style="font-size:11px;margin:4px 0 0">${E(p.method)}</p></details></div>`;
 }

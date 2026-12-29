@@ -3,7 +3,8 @@
 //                               matrix (FXIP / FXC style, /api/fx-performance). Section #world in desk-terminal.html.
 //   Calendar tab, on top        the economic calendar grid (ECO style, /api/core/event-calendar) in #cal-eco, a sibling above the Calendar section; with it the event
 //                               implied moves (/api/event-moves, js/terminal/eventMovesCore.js): a column on the grid's upcoming high-impact rows and a small
-//                               panel under the grid (#cal-evmoves, made here). Surface panel.cal.eventmoves.
+//                               panel under the grid (#cal-evmoves, made here). Surface panel.cal.eventmoves. Since 2026-12-29 it stands ABOVE the grid: the next release and its size
+//                               first, then the days; the base rates by kind of release (#cal-families, filled by enrichCal in desk-terminal.html) fold under it.
 //   What moved and why          /api/moved-why (js/terminal/movedWhyCore.js): the top 5 on Today (#ov-movedwhy, under "The desk's views", "show all" opens the
 //                               rest) and all of it on the World tab under the world monitor. Surfaces panel.ov.movedwhy and panel.world.movedwhy.
 // Each board fetches only while its tab is open (one call per board, refreshed on a timer) and is skipped when its surface is switched off
@@ -13,7 +14,8 @@ import { mountFxPerf } from './fxPerfView.js';
 import './loadFail.js';
 import { mountEcoGrid, fromCore } from './ecoGridView.js';
 import { movedWhyHtml, wireMovedWhy } from './movedWhyView.js';
-import { panelHtml as eventMovesHtml, cellMap as eventMovesCells } from './eventMovesView.js';
+import { panelHtml as eventMovesHtml, cellMap as eventMovesCells, pricedMap } from './eventMovesView.js';
+import { keepFolds } from './keepFolds.js';
 import { buildDecisionCards } from './decisionCardCore.js';
 import { panelHtml as decisionHtml, nextDecisions, CSS as DECISION_CSS } from './decisionCardView.js';
 
@@ -59,9 +61,10 @@ export function mountEco() {
   if (!on('panel.cal.ecogrid')) { host.hidden = true; return false; }
   const g = mountEcoGrid(host, { drillOn: () => globalThis.deskSurfaceOn?.('panel.cal.drills') === true });
   let timer = null;
-  const em = document.createElement('div'); em.id = 'cal-evmoves'; em.dataset.surface = 'panel.cal.eventmoves'; em.hidden = true; host.after(em);
+  const em = document.createElement('div'); em.id = 'cal-evmoves'; em.dataset.surface = 'panel.cal.eventmoves'; em.hidden = true; host.before(em);
+  const fam = document.createElement('div'); fam.id = 'cal-families'; fam.dataset.surface = 'tab.cal'; fam.hidden = true; host.before(fam);
   // THE DECISION CARDS (owner, 9 Dec 2026): above the grid, one card per central-bank decision: priced, consensus, what would surprise, size, the tested lean
-  const dc = document.createElement('div'); dc.id = 'cal-decisions'; dc.dataset.surface = 'panel.cal.decisions'; dc.hidden = true; host.before(dc);
+  const dc = document.createElement('div'); dc.id = 'cal-decisions'; dc.dataset.surface = 'panel.cal.decisions'; dc.hidden = true; em.before(dc);
   if (!document.getElementById('dc-css')) { const st = document.createElement('style'); st.id = 'dc-css'; st.textContent = DECISION_CSS; document.head.appendChild(st); }
   const load = async () => {
     const dOn = on('panel.cal.decisions');
@@ -69,11 +72,13 @@ export function mountEco() {
     const cal = getJson('/api/core/event-calendar').then(x => { g.set(fromCore(x)); return x; });
     const [d, m, cat, rx] = await Promise.all([cal, on('panel.cal.eventmoves') || dOn ? getJson('/api/event-moves') : null,
       dOn ? getJson('/api/core/catalysts') : null, dOn ? getJson('/api/release-reactions?n=40') : null]);
-    if (m?.ok && on('panel.cal.eventmoves')) { g.setMoves(eventMovesCells(m)); em.innerHTML = eventMovesHtml(m); } else em.innerHTML = '';   // a missing route draws nothing
+    if (m?.ok && on('panel.cal.eventmoves')) { g.setMoves(eventMovesCells(m)); keepFolds(em, () => { em.innerHTML = eventMovesHtml(m); }); } else em.innerHTML = '';   // a missing route draws nothing
+    // a rate decision has no implied-move row until it is days away: its cell carries what the market prices for it
+    const priced = pricedMap(cat?.ok ? cat.data?.meetings : null, d?.data?.rows); if (priced.size) g.setMoves(new Map([...(m?.ok && on('panel.cal.eventmoves') ? eventMovesCells(m) : []), ...priced]));
     dc.innerHTML = !dOn ? '' : !cat?.ok ? decisionHtml(null, Date.now(), { failed: true }) : decisionHtml(buildDecisionCards({ catalysts: cat, moves: m?.ok ? m : null, reactions: rx?.ok ? rx : null, now: Date.now() }), Date.now(), { next: nextDecisions(d?.data?.rows, Date.now()) });
   };
   host.hidden = true;
-  onTab('cal', () => { host.hidden = false; em.hidden = false; dc.hidden = false; if (timer) return; host.innerHTML ||= '<div class="card muted">Loading the calendar grid…</div>'; load(); timer = setInterval(() => { if (!document.hidden) load(); }, REFRESH_MS.eco); }, () => { host.hidden = true; em.hidden = true; dc.hidden = true; if (timer) clearInterval(timer); timer = null; });
+  onTab('cal', () => { host.hidden = false; em.hidden = false; dc.hidden = false; fam.hidden = false; if (timer) return; if (on('panel.cal.eventmoves')) em.innerHTML ||= '<div class="card muted evm-wait">Reading the size options price for the next release…</div>'; host.innerHTML ||= '<div class="card muted">Loading the calendar grid…</div>'; load(); timer = setInterval(() => { if (!document.hidden) load(); }, REFRESH_MS.eco); }, () => { host.hidden = true; em.hidden = true; dc.hidden = true; fam.hidden = true; if (timer) clearInterval(timer); timer = null; });
   return { load };
 }
 

@@ -55,6 +55,15 @@
 .eco-card .filters{margin-bottom:8px}
 .eco-src .chip{font-size:9.5px;padding:2px 7px}
 #cal-eco{margin-bottom:14px}
+/* the calendar's first screen (2026-12-29): decisions, the next release and its size, then the days; the filters share one line where there is room */
+#cal-decisions>.card,#cal-evmoves>.card{margin-bottom:12px}
+#cal-families .pfold{margin:0 0 6px}#cal-families .pfold>summary{padding:7px 2px}#cal-families .pfold>summary h2{font-size:12px}
+@media (min-width:900px){#cal-families .pfold>summary{flex-wrap:nowrap}#cal-families .pfold>summary h2{white-space:nowrap}#cal-families .pfold>summary .lbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}}
+.evm-wait{min-height:200px}
+.evm-more>summary{cursor:pointer;font:500 12px var(--sans);letter-spacing:normal;text-transform:none;color:var(--tx2);padding:6px 0 0}
+.eco-frow{display:flex;flex-wrap:wrap;gap:0 22px}
+.eco-rp{padding:1px 7px;font-size:9.5px;margin-left:4px}
+.cal-morebtn{margin:8px 0 0}
 .wm-t td:first-child,.fxp-t td:first-child{white-space:nowrap}
 /* What moved and why (js/terminal/movedWhyView.js): Today (top 5) and the World tab (all). Rows wrap; nothing scrolls sideways. */
 .mw-card{min-width:0}

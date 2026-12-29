@@ -75,7 +75,11 @@ export function mountCalendarDrills({ doc = document, win = window, getEvents = 
   if (!root || !host || host.dataset.cdMounted) return null;
   host.dataset.cdMounted = '1';
   let data = { earn: null, cards: null, nowcast: null }, open = false, timer = null, scheduled = false;
-  const drawTop = () => { host.innerHTML = `<div class="card cd-card" data-surface="panel.cal.drills">${earningsCardHtml(data.earn?.rows, now(), { read: !!data.earn })}</div><div class="card cd-card" data-surface="panel.cal.drills">${scorecardsCardHtml(data.cards?.scorecards, { owner })}</div>`; };
+  // the scorecards score the same releases as "Live surprises" above, against a normal half-hour: one line here, open on a click, and it stays open across a refresh (2026-12-29)
+  const drawTop = () => {
+    const was = !!host.querySelector?.('details.cd-fold')?.open, last = recentScorecards(data.cards?.scorecards, 6)[0], head = last ? scorecardLines(last, { owner, rowOf: globalThis.deskCalRow, policyOf: globalThis.deskPolicyRate, measuredOf: globalThis.deskReactionAt }).head : null;
+    host.innerHTML = `<details class="pfold cd-fold" data-k="recent"${was ? ' open' : ''}><summary><h2>Recent releases, sized</h2><span class="lbl">same releases, another view: each market against a normal half-hour${head ? ` · newest ${esc(whenOf(last.ms))}: ${esc(head)}` : ''}</span></summary><div class="card cd-card" data-surface="panel.cal.drills">${scorecardsCardHtml(data.cards?.scorecards, { owner })}</div></details><div class="card cd-card" data-surface="panel.cal.drills">${earningsCardHtml(data.earn?.rows, now(), { read: !!data.earn })}</div>`;
+  };
   // put a drill button in the event cell of each row and tie the row to its event by time, country and name
   function decorate() {
     scheduled = false;

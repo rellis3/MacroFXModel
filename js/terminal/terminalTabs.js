@@ -121,7 +121,7 @@ import { plumbingChainHtml, PLUMBING_CSS, headlineWordsHtml } from './plumbingVi
 const el = id => document.getElementById(id);
 const h = CB.esc;
 // the Calendar tab (desk-terminal.html enrichCal) draws its "Expectations vs reality" panel through this
-globalThis.ttReactionsHtml = (p, printOf) => reactionsHtml(p, h, { printOf });
+globalThis.ttReactionsHtml = (p, printOf, part = null) => reactionsHtml(p, h, { printOf, part });
 // the Calendar tab's "Live surprises" card opens with this per-currency strip of the last 24 h (js/terminal/surpriseRollup.js)
 // the Macro tab's Rates section draws the rate-line-over-price chart (js/terminal/legChartView.js) and mounts it after the section paints
 // Jarvis (owner-only easter egg, js/terminal/jarvisView.js) draws the chain from the Chain tab's own loaders: nothing extra is requested
