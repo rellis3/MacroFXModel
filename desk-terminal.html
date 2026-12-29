@@ -479,9 +479,9 @@ const ccyBiasText = bias => { const b = numOrNull(bias); return b == null ? 'no 
 const gradeChip = c => globalThis.callOfRecord?.gradeChip(c) ?? '';
 // the bias system's own score for the market (the swing book's evidence-weighted score), shown as it is; never rescaled to ±5
 const keptScore = c => (c && Number.isFinite(c.score) ? c.score : null);
-const KEPT_NOTE = "The bias system's own score for this market (the swing book's evidence-weighted score: about 0.15 is a lean, 0.35 firm, 1.0 strong). The sign is the direction. Not a hit rate and not a size.";
+const KEPT_NOTE = "The bias system's own score for this market (the swing book's evidence-weighted score: about 0.15 is a lean, 0.35 firm, 1.0 strong). On untested inputs alone it takes 0.35 either way to make a call; a validated rule can make one on its own. The sign is the direction. Not a hit rate and not a size.";
 const fmtKept = s => (s == null ? '–' : `${s > 0 ? '+' : s < 0 ? '−' : ''}${Math.abs(s).toFixed(2)}`);
-const keptScoreHtml = c => (keptScore(c) == null ? '' : `<span class="mono ${dirCls(keptScore(c))}" title="${esc(KEPT_NOTE)}" style="font-size:12.5px">score ${fmtKept(keptScore(c))}</span>`);
+const keptScoreHtml = c => (keptScore(c) == null ? '' : `<span class="mono ${dirCls(keptScore(c))}" title="${esc(KEPT_NOTE)}" style="font-size:12.5px">score ${fmtKept(keptScore(c))}${c.call === 'FLAT' ? ' <span class="muted">(a call needs 0.35 either way)</span>' : ''}</span>`);
 const CALL_V = { LONG: 'bullish', SHORT: 'bearish', FLAT: 'neutral', 'NO VIEW': 'no view', UNAVAILABLE: 'call unavailable' }, CALL_O = { LONG: 'long', SHORT: 'short', FLAT: 'flat', 'NO VIEW': 'no view', UNAVAILABLE: 'call unavailable' };
 const callWordC = c => (c?.call ? (globalThis.deskIsViewer?.() ? CALL_V : CALL_O)[c.call] ?? 'no view' : 'no card');
 // the read beside the call ("LEAN BULLISH"), and the lines under it (the reason, the evidence sentence, the top layers, changed, stale)
@@ -1737,7 +1737,7 @@ function currencies() {
 
 // ── ASSETS ──
 // when each slow part of the page was written, for the live layer's "what is live and what is not" line (js/terminal/liveLayer.js speedsHtml)
-globalThis.deskPolicyRate = c => pol(c); globalThis.deskBookAt = () => D.run?.finishedAt ?? null; globalThis.deskCardOf = n => D.cards?.[n] ?? null; globalThis.deskCardsAll = () => D.cards ?? {}; globalThis.deskEvents = () => D.ev ?? []; globalThis.deskCalRow = (c, event, ms) => (D.cal ?? []).find(r => (r.country === c || r.ccy === c) && Math.abs(r.ms - ms) < 120_000 && String(r.event).toLowerCase() === String(event).toLowerCase()) ?? null; globalThis.deskRiskFlags = () => E?.['risk-flags'] ?? null; globalThis.deskWorldStress = () => E?.['world-stress'] ?? null;
+globalThis.deskPolicyRate = c => pol(c); globalThis.deskBookAt = () => D.run?.finishedAt ?? null; globalThis.deskRunDate = () => D.run?.date ?? null; globalThis.deskCardOf = n => D.cards?.[n] ?? null; globalThis.deskCardsAll = () => D.cards ?? {}; globalThis.deskEvents = () => D.ev ?? []; globalThis.deskCalRow = (c, event, ms) => (D.cal ?? []).find(r => (r.country === c || r.ccy === c) && Math.abs(r.ms - ms) < 120_000 && String(r.event).toLowerCase() === String(event).toLowerCase()) ?? null; globalThis.deskRiskFlags = () => E?.['risk-flags'] ?? null; globalThis.deskWorldStress = () => E?.['world-stress'] ?? null;
 globalThis.deskAsOf = () => ({ book: D.run?.finishedAt ?? null, upd: Object.fromEntries(Object.entries(D.upd?.slots ?? {}).map(([k, v]) => [k, v?.at ?? null])), cot: D.cot?.reportDate ?? null });
 let assetFilter = 'all';
 // the order of the cards: the desk call's strength (the morning view) or the biggest move today (the live view, re-sorted as reads land)

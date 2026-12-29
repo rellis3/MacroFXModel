@@ -8,6 +8,7 @@
 //   the slim "What drives this" on the Pair page, and the comfortable / dense setting
 // Context only: nothing here is a trade signal and no number is invented; a missing feed shows as "not available".
 
+import { endWhole, splitLead } from './humanDrivers.js';
 import { riskLead } from '../core/riskLead.js';                     // the one risk lead: the core risk state, its components beneath it (2026-12-22)
 import { endsOf, fmt as fmtStrength, firstAvailable, HEADLINE, UNIT, windowOf } from './ccyStrengthRead.js';   // the one strength read: the core dataset
 
@@ -284,14 +285,19 @@ export function firstLine(text, max = 190, whole = false) {
   return `${s.slice(0, k > 60 ? k : max).replace(/[,;:\s]+$/, '')}…`;
 }
 
-export function slimHtml(m, { market = '', summary = '', note = '', stanceFn = null } = {}) {
+export function slimHtml(m, { market = '', summary = '', note = '', stanceFn = null, call = '', older = '', emph = null } = {}) {
   if (!m) return '';
   const st = stanceFn ? stanceFn(m.net) : { word: m.net > 0 ? 'Tailwind' : m.net < 0 ? 'Headwind' : 'Neutral', cls: m.net > 0 ? 'up' : m.net < 0 ? 'dn' : 'flat' };
-  const li = (p, cls, word) => `<li class="fl-sp ${cls}"><span class="fl-sw">${word}</span><span class="fl-st">${esc((globalThis.deskTidy ?? (t => t))(firstLine(p.claim, 520, true)))}<i class="fl-by"> · ${esc(p.by)}${typeof globalThis.deskSharedClaim === 'function' && globalThis.deskSharedClaim(p.claim) ? ' · <span title="The analyst wrote this point once, about the world; the same words stand on every market it touches.">shared across markets</span>' : ''}</i></span></li>`;
-  return `<div class="fl-slim-body" data-surface="panel.pair.driveshort"><p class="fl-sl"><span class="hd-chip ${esc(st.cls)}">${esc(st.word)}</span> ${esc(summary || `${m.points} points from ${m.analysts} analysts on ${market}.`)}</p>`
+  // one line per point: its first sentence, figures picked out; the rest of what the analyst wrote opens under it (nothing is cut)
+  const point = claim => {
+    const t = (globalThis.deskTidy ?? (x => x))(endWhole(claim)), { lead, rest } = splitLead(t), E2 = emph ?? esc;
+    return `<span class="fl-lead">${E2(lead)}</span>${rest ? `<details class="fl-rest"><summary>the rest of this point</summary><span>${E2(rest)}</span></details>` : ''}`;
+  };
+  const li = (p, cls, word) => `<li class="fl-sp ${cls}"><span class="fl-sw">${word}</span><span class="fl-st">${point(p.claim)}<i class="fl-by"> · ${esc(p.by)}${typeof globalThis.deskSharedClaim === 'function' && globalThis.deskSharedClaim(p.claim) ? ' · <span title="The analyst wrote this point once, about the world; the same words stand on every market it touches.">shared across markets</span>' : ''}</i></span></li>`;
+  return `<div class="fl-slim-body" data-surface="panel.pair.driveshort"><p class="fl-sl">${note ? `${esc(note)} ` : ''}<span class="hd-chip ${esc(st.cls)}" title="The analysts' marks added up. It is not the site's call.">analysts' marks: ${esc(st.word.toLowerCase())}</span> ${esc(summary || `${m.points} points from ${m.analysts} analysts on ${market}.`)}</p>${call ? `<p class="fl-note">${esc(call)}</p>` : ''}`
     + `<div class="fl-cols"><div><span class="fl-colh up">Strongest tailwinds</span><ul>${m.tailwinds.map(p => li(p, 'up', 'Tailwind')).join('') || '<li class="fl-none">None this morning.</li>'}</ul></div>`
     + `<div><span class="fl-colh dn">Strongest headwinds</span><ul>${m.headwinds.map(p => li(p, 'dn', 'Headwind')).join('') || '<li class="fl-none">None this morning.</li>'}</ul></div></div>`
-    + `<p class="fl-note">${note ? `${esc(note)} ` : ''}It is not a tested signal: these are marks the desk's AI analysts gave, and they do not set the call.</p></div>`;
+    + `${older ? `<p class="fl-note">${esc(older)}</p>` : ''}<p class="fl-note">It is not a tested signal: these are marks the desk's AI analysts gave, and they do not set the call.</p></div>`;
 }
 
 // ── dense mode ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────

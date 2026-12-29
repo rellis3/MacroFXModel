@@ -5,7 +5,11 @@
 // and "1.06974 just above the 1.06983 open" (it is below). The owner shares this text, and a sentence that contradicts the number beside it costs more than a
 // missing sentence. So three things a sentence can get wrong are checked against facts the page already holds, and a sentence that fails is removed and counted.
 //
+// 2026-12-29 (B04-040, B04-042): an OPTION PRICE quoted in the text is a separate check (optionQuotes below). The morning's words keep their figure and their time; the
+// site's level as it stands now is said beside it, from the core option book the Options tab reads (js/optionLevels.js).
+//
 // PURE: no DOM, no fetch. It never rewrites a sentence and never adds one. A sentence it cannot judge is left alone.
+import { levelsOf, namedAt } from '../optionLevels.js';
 const fin = Number.isFinite, num = s => parseFloat(String(s).replace(/,/g, '').replace('\u2212', '-'));
 const sentences = t => String(t ?? '').match(/[^.!?]+(?:\.(?=\d)[^.!?]*)*[.!?]*\s*/g) ?? [];
 
@@ -46,4 +50,38 @@ export function factCheck(text, { inst = null, layers = null } = {}) {
 }
 /** The small line under a text that lost a sentence (escaped by the caller's esc). */
 export const removedNote = (removed, esc = t => t) => (removed?.length ? `<div class="muted" data-facts-removed="${removed.length}" style="font-size:11px" title="${esc(removed.map(r => `"${r.sentence}" (${r.why})`).join(' '))}">${removed.length === 1 ? 'One sentence was' : `${removed.length} sentences were`} left out: ${removed.length === 1 ? 'it' : 'they'} contradicted the card's own figures (hover to read ${removed.length === 1 ? 'it' : 'them'}).</div>` : '');
+// ── option prices quoted in the desk's text ──
+const OPT_RE = /\b(options?[- ]level|dealer (?:point|level|line)|(?:call|put) wall|max(?:imum)? pain|gamma (?:flip|sign change|switch))\b[^.;\d]{0,30}?(\d+(?:,\d{3})*(?:\.\d+)?)(?![\d.]*\d|\s*(?:%|bp|d\b|day))/gi;
+/** The option prices a text names: [{ word, quoted, raw }]. */
+export function optionQuotes(text) {
+  const out = []; for (const m of String(text ?? '').matchAll(OPT_RE)) { const q = num(m[2]); if (q > 0) out.push({ word: m[1].toLowerCase(), quoted: q, raw: m[2] }); }
+  return out;
+}
+/**
+ * One quoted option price against the site's option levels today. market = the core option book's row for the market; price = the live price.
+ * { ok, text }: the nearest level now, by its site name, or that no option level is near the quoted price. null when there is no book to compare with.
+ */
+export function optionQuoteNow(q, market, price = null, { near = 0.004 } = {}) {
+  const ls = levelsOf(market).filter(l => fin(l?.price)); if (!q || !ls.length) return null;
+  const ref = fin(price) ? price : market?.spot ?? q.quoted, dp = Math.max((q.raw.split('.')[1] ?? '').length, q.quoted >= 1000 ? 1 : q.quoted >= 10 ? 2 : 4);
+  // the headline level first when two sit as close: that is the one the Options tab leads with
+  const best = ls.map(l => ({ l, d: Math.abs(l.price / q.quoted - 1) })).sort((a, b) => (Math.abs(a.d - b.d) < 2e-4 ? (b.l.headline ? 1 : 0) - (a.l.headline ? 1 : 0) : a.d - b.d))[0];
+  if (best.d > near) return { ok: false, text: `no option level on the site now is near ${q.raw} (the closest is ${namedAt(best.l, ref).short} at ${best.l.price.toFixed(dp)})` };
+  const off = fin(price) ? (best.l.price / price - 1) * 100 : null;
+  return { ok: true, text: `the level it names (${q.raw}) is ${namedAt(best.l, ref).short}${best.l.book === 'whole' ? ' of the whole book' : Number.isFinite(best.l.dte) ? ` of the ${best.l.dte}-day expiry` : ''}, now ${best.l.price.toFixed(dp)}${off == null ? '' : `, ${Math.abs(off).toFixed(1)}% ${off > 0 ? 'above' : 'below'} the live price`}` };
+}
+let OPT_BOOK = null;
+/** The core option book ({ markets: { KEY: row } } or the /api/core/oi envelope); idOf turns a book key into the desk's market name. */
+export function setOptionBook(core, idOf = k => k) { const ms = core?.data?.markets ?? core?.markets; OPT_BOOK = ms ? new Map(Object.values(ms).filter(m => m && !m.withheld).map(m => [idOf(m.key), m])) : null; return !!OPT_BOOK; }
+const quoteWords = (text, inst) => { const m = OPT_BOOK?.get(inst), px = globalThis.liveLayer?.last?.(inst) ?? null; return optionQuotes(text).map(q => optionQuoteNow(q, m, px)).filter(Boolean).map(r => r.text); };
+/** The live line beside a text that names an option price: '' when it names none. Filled now when the book is loaded, else by fillOptionQuotes once it is. */
+export function optionQuoteHtml(text, inst, esc = t => t) {
+  if (!inst || !optionQuotes(text).length) return '';
+  const ws = quoteWords(text, inst);
+  return ` <span data-opt-quote="${esc(inst)}" data-opt-text="${esc(text)}">${ws.length ? esc(`Options tab now: ${ws.join('; ')}.`) : ''}</span>`;
+}
+export function fillOptionQuotes(root) {
+  for (const el of root?.querySelectorAll?.('[data-opt-quote]') ?? []) { const ws = quoteWords(el.dataset.optText, el.dataset.optQuote), t = ws.length ? `Options tab now: ${ws.join('; ')}.` : ''; if (el.textContent !== t) el.textContent = t; }
+}
+try { globalThis.deskOptionQuote = optionQuoteHtml; } catch { /* no global object */ }
 try { globalThis.deskFactCheck = factCheck; globalThis.deskFactsNote = removedNote; } catch { /* no global object */ }

@@ -21,7 +21,7 @@ ok(!/klinecharts|KLineChart|registerOverlay|createIndicator/i.test(src.replace(/
 ok(!fs.existsSync(path.join(ROOT, 'js/terminal/kchartMacroView.js')) && !fs.existsSync(path.join(ROOT, 'js/terminal/macroOverlayCore.js')), 'the macro overlays went with it');
 ok(!/data-ind=|kc-pop|kc-ov|kc-legend/.test(src), 'no indicators, settings popover or overlay menu');
 ok(src.includes('id="kc-lv"') && src.includes('aria-pressed="${lvOn}"') && src.includes('saveLinesOn(ls, lvOn)') && src.includes('loadLinesOn(ls)'), 'the forecast lines switch: pressed state, remembered in this browser');
-ok(src.includes('chartLines(') && src.includes('qlike-today?track=cfd') && src.includes('removePriceLine'), 'the lines are the QLIKE board, drawn as price lines and cleared on change');
+ok(/* 2026-12-29 (B04-031): the forecast of record first, the QLIKE board as a named variant */ src.includes('forecastLines(') && core.includes('chartLines(') && src.includes('qlike-today?track=cfd') && src.includes('removePriceLine'), 'the lines are the QLIKE board, drawn as price lines and cleared on change');
 const css = read('js/terminal/kchart.css');
 ok(!/#[0-9a-fA-F]{3,8}\b/.test(css.replace(/\/\*[\s\S]*?\*\//g, '')), 'the stylesheet uses theme tokens only');
 console.log(`kchartView: ${n} checks OK`);

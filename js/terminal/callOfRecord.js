@@ -164,8 +164,8 @@
     else L.push({ k: 'call', text: (card.label || card.call) + (card.callWhy ? ': ' + card.callWhy : '') });
     if (card.watchOnly) L.push({ k: 'watch', text: WATCH_WHY });
     if (card.evidence && card.evidence.text && card.call !== 'NO VIEW') L.push({ k: 'evidence', text: card.evidence.text });
-    if (card.topLayers && card.topLayers.length) L.push({ k: 'layers', text: 'Top layers: ' + layersText(card) });
-    if (card.changed) L.push({ k: 'changed', text: 'Changed: the bias system\'s read of this market changed in the last few sessions.' });
+    if (card.topLayers && card.topLayers.length) L.push({ k: 'layers', text: 'Top ' + (card.topLayers.length === 1 ? 'layer' : card.topLayers.length + ' layers') + ': ' + layersText(card) + (fin(card.score) ? '. Every layer counts towards the score of ' + (card.score > 0 ? '+' : card.score < 0 ? '−' : '') + Math.abs(card.score).toFixed(2) + ', so these need not add up to it' : '') });
+    if (card.changed) L.push({ k: 'changed', text: 'Changed: the bias system\'s read of this market is not the one it had a few sessions ago; the feed says that it changed, not what moved.' });
     if (card.stale) L.push({ k: 'stale', text: 'Stale: ' + (card.staleWhy || 'old data') });
     return L;
   }
@@ -189,7 +189,7 @@
     if (at) head += ' <span class="muted" data-commentary-at style="font-size:11.5px">written ' + esc(at) + '; its figures are as of then, the panels are live</span>';
     var since = card.callMoved ? ' <span class="muted" data-call-moved="true">The call has changed since this morning\'s commentary, so what it said about the earlier call is left out.</span>' : '';
     if (!card.commentary) return '<div class="cor-com" data-commentary="none" style="margin:6px 0 2px;font-size:12.5px">' + head + (since || ' <span class="muted">' + NO_COMMENTARY + '</span>') + '</div>';
-    var ag = card.agrees === true ? '<span class="chip" data-agrees="true" title="' + esc(card.agreeWhy) + '">evidence for</span>' : card.agrees === false ? '<span class="chip gold" data-agrees="false" title="' + esc(card.agreeWhy) + '">evidence against</span>' : '';
+    var ag = card.agrees === true ? '<span class="chip" data-agrees="true" title="' + esc(card.agreeWhy) + '">' + (card.call === 'FLAT' || card.call === 'NO VIEW' ? 'desk agrees: no call' : 'evidence for') + '</span>' : card.agrees === false ? '<span class="chip gold" data-agrees="false" title="' + esc(card.agreeWhy) + '">evidence against</span>' : '';
     var tidy = function (t) { return typeof globalThis !== 'undefined' && typeof globalThis.deskTidy === 'function' ? globalThis.deskTidy(t) : t; };   // the data pack's field names never reach the page
     // a sentence that contradicts the card's own figures is left out and counted (js/terminal/textFacts.js); with no checker loaded the text is drawn as written
     var gone = [], facts = { inst: card.market || card.assetKey || card.name || null, layers: card.topLayers || null };
@@ -197,12 +197,13 @@
     var ex = tidy(chk(opts.full ? card.explains : firstSentence(card.explains))), agreeWhy = chk(card.agreeWhy), wouldChange = chk(card.wouldChange);
     // The morning's sentences sit beside live numbers (review 2026-12-29: "about 4% higher" to a level that was 2.4% away by 09:51, "range well below normal"
     // with 80% of the day's range used). The words stay as written; a dated line beside each says where the live number stands now.
+    var optNote = function (t) { return typeof globalThis !== 'undefined' && typeof globalThis.deskOptionQuote === 'function' ? globalThis.deskOptionQuote(t, opts.inst || facts.inst, esc) : ''; };   /* an option price in the text: the site's level now beside it (js/terminal/textFacts.js) */
     var liveNote = '', usedNote = '';
     try {
       var LL = typeof globalThis !== 'undefined' ? globalThis.liveLayer : null, liveInst = opts.inst || facts.inst, lastPx = LL && liveInst && typeof LL.last === 'function' ? LL.last(liveInst) : null, mkt = LL && liveInst && typeof LL.move === 'function' ? LL.move(liveInst) : null;
       var hm = new Date().toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' });
       if (lastPx > 0 && wouldChange) {
-        var nums = String(wouldChange).match(/\d[\d,]*\.\d+|\d{3,}[\d,]*/g) || [];
+        var nums = String(wouldChange).match(/\d+(?:,\d{3})*\.\d+|\d{1,3}(?:,\d{3})+|\d{3,}/g) || [];
         for (var i = 0; i < nums.length; i++) {
           var lv = parseFloat(nums[i].replace(/,/g, '')), off = lv / lastPx - 1;
           if (lv > 0 && off !== 0 && Math.abs(off) < 0.15) {
@@ -216,8 +217,8 @@
     } catch (e) { /* no live layer: the dated head line stands alone */ }
     return '<div class="cor-com" data-commentary="yes" style="margin:6px 0 2px;font-size:12.5px;line-height:1.5">' + head + ' ' + ag + since +
       (ex ? '<div class="cor-ex">' + esc(ex) + '</div>' : '') +
-      (agreeWhy && (opts.full || card.agrees === false) ? '<div class="muted"><b>' + (card.agrees === false ? 'Strongest evidence against' : 'Strongest evidence for') + ':</b> ' + esc(tidy(agreeWhy)) + '</div>' : '') +
-      (wouldChange ? '<div class="muted"><b>What would change it' + (at ? ' (as written ' + esc(at) + ')' : '') + ':</b> ' + esc(tidy(wouldChange)) + liveNote + '</div>' : '') +
+      (agreeWhy && (opts.full || card.agrees === false) ? '<div class="muted"><b>' + (card.agrees === false ? 'Strongest evidence against' : card.call === 'FLAT' || card.call === 'NO VIEW' ? 'Why the desk agrees there is no call' : 'Strongest evidence for') + ':</b> ' + esc(tidy(agreeWhy)) + '</div>' : '') +
+      (wouldChange ? '<div class="muted"><b>What would change it' + (at ? ' (as written ' + esc(at) + ')' : '') + ':</b> ' + esc(tidy(wouldChange)) + liveNote + optNote(wouldChange) + '</div>' : '') +
       (card.timing ? '<div class="muted"><b>Timing' + (at ? ' (as written ' + esc(at) + ')' : '') + ':</b> ' + esc(tidy(card.timing)) + usedNote + '</div>' : '') +
       (gone.length && typeof globalThis !== 'undefined' && typeof globalThis.deskFactsNote === 'function' ? globalThis.deskFactsNote(gone, esc) : '') + '</div>';
   }

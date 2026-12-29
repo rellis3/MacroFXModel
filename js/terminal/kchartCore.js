@@ -9,6 +9,7 @@
 //   levelsFromDay   today's lines from a day payload (/api/replay/day shape): forecast lines, option walls within 3% of price, the session range.
 //               Described as where price has been drawn to, never as which way it goes. The Chart tab draws only its QLIKE lines.
 import { levelsOf, namedAt } from '../optionLevels.js';
+import { recordFor, VARIANT_WORD } from './forecastRecord.js';   // the forecast of record: the desk card's lines, the same function the Pair ladder prints
 import { INSTRUMENTS as REPLAY_INSTRUMENTS, sessionOpen, sessionWindow, londonDate, levelsAt, londonHM } from '../replayCore.js';
 
 export const NEAR = 0.03;   // option walls are drawn only within 3% of price
@@ -106,14 +107,14 @@ export function levelsFromDay(day, now, qb = null, { market = null } = {}) {
   const lines = []; let used = false;
   if (market) lines.push(...coreOptionLines(market, price));
   for (const l of levelsAt({ oi: market ? [] : day.oi?.entries ?? [], fc: useQ ? null : day.forecast, open }, ts)) {
-    if (l.kind === 'open') { lines.push({ id: l.id, label: 'Session open', price: l.price, tone: 'tx3', kind: 'open' }); continue; }
+    if (l.kind === 'open') { lines.push({ id: l.id, label: "today's open", price: l.price, tone: 'tx3', kind: 'open' }); continue; }
     if (l.kind === 'oi' && fin(price) && Math.abs(l.price / price - 1) > NEAR) continue;
     lines.push({ id: l.id, label: l.kind === 'oi' && OI_KIND[l.type] ? `${namedAt({ kind: OI_KIND[l.type], price: l.price }, price).short} · main expiry` : l.label, price: l.price, tone: l.kind === 'oi' ? 'pur2' : 'gold', kind: l.kind, ...(l.stale ? { stale: true } : {}) });
   }
   if (seen.length) {
     const hi = Math.max(...seen.map(b => b[2])), lo = Math.min(...seen.map(b => b[3]));
     if (useQ && open && ts >= open.t) { lines.push(...qlikeLines(q, open.price, hi, lo)); used = rangeUsed(q, open.price, hi, lo); }
-    lines.push({ id: 'sess:hi', label: 'Session high', price: hi, tone: 'tx2', kind: 'range' }, { id: 'sess:lo', label: 'Session low', price: lo, tone: 'tx2', kind: 'range' });
+    lines.push({ id: 'sess:hi', label: "today's high", price: hi, tone: 'tx2', kind: 'range' }, { id: 'sess:lo', label: "today's low", price: lo, tone: 'tx2', kind: 'range' });
   }
   const d = day.dawn;
   const dawn = d && (d.tone || d.rating) ? `Morning read: ${[d.tone, d.rating].filter(Boolean).map(x => String(x).replace(/_/g, '-').toLowerCase()).join(', ')}${fin(d.finishedMs) ? `, written ${londonHM(d.finishedMs)} London` : ''}. A description of the morning's view, not a tested signal.` : null;
@@ -163,17 +164,56 @@ export const londonTick = (sec, type) => (!fin(sec) ? '' : type != null && type 
  * Today's QLIKE lines for the chart. bars = the market's 5-minute /api/desk-bars bars (time in seconds), qb = the QLIKE CFD board, tok = a theme token map.
  * Near lines share one label. Returns { lines: [{ price, title, color, lineStyle, lineWidth }], note }; the note says, in words, why there are none.
  */
-export function chartLines(inst, bars, qb, now, tok = {}) {
+export function chartLines(inst, bars, qb, now, tok = {}, { pxTol = 0, title = x => x } = {}) {
   const L = levelsFromDay(dayFromBars(inst, bars, now), now, qb?.ok ? qb : null), ql = L.lines.filter(l => l.kind === 'ql');
   if (!ql.length) return { lines: [], note: qb?.ok && !qb.levels?.[inst] ? 'There are no forecast lines for this market yet.' : 'The forecast lines are not ready for this session.' };
-  const ps = ql.map(l => l.price), tol = (Math.max(...ps) - Math.min(...ps)) / 60, col = k => (tok?.[k] && String(tok[k]).trim()) || 'gray';
+  const ps = ql.map(l => l.price), tol = Math.max((Math.max(...ps) - Math.min(...ps)) / 60, pxTol || 0), col = k => (tok?.[k] && String(tok[k]).trim()) || 'gray';
   return {
+    rangeUsed: !!L.rangeUsed,
     note: 'Forecast lines: how far the day usually reaches from the 00:00 London open, each line from the method that has scored best for it. Not which way it goes.' + (L.rangeUsed ? ' The day has already covered its usual range, so the projected high and low are no longer drawn.' : ''),
-    lines: mergeNearLines(ql, tol).map(l => ({ price: l.price, title: (l.parts?.length > 1 ? l.parts.map(p => p.label).join(' · ') : l.label).replace(/ \((low|high) so far [^)]*\)/g, ''),
+    lines: mergeNearLines(ql, tol).map(l => ({ price: l.price, title: title(groupTitle(l.parts ?? [l])),
       color: col(l.parts?.every(p => p.tone === 'tx') ? 'tx2' : 'gold'), lineStyle: 2, lineWidth: 1 })),
   };
 }
 
+/** The label of several near lines drawn as one: two by name, more as a span ("high p50 to high p90 · 3 lines"). */
+export const groupTitle = parts => { const ls = (parts ?? []).map(p => p.label.replace(/ \((low|high) so far [^)]*\)/g, '')); return ls.length <= 2 ? ls.join(' · ') : `${ls[0]} to ${ls.at(-1)} · ${ls.length} lines`; };
+/**
+ * What the Chart tab draws: the forecast of RECORD (the desk card's lines, js/terminal/forecastRecord.js) and, behind its own switch, the best-per-line set as a named
+ * VARIANT. With no record for the day (no card, or the desk run on the page is another day's) the best-per-line set stands in and the note says so.
+ * o: { card, runDate, showRecord, showVariant, pxTol (price per label height, so labels on a squeezed scale merge) }.
+ * Returns { lines: [{ price, title, color, lineStyle, lineWidth, set }], note, record (recordFor's answer) }.
+ */
+export function forecastLines(inst, bars, qb, now, tok = {}, { card = null, runDate = null, showRecord = true, showVariant = false, pxTol = 0 } = {}) {
+  const col = k => (tok?.[k] && String(tok[k]).trim()) || 'gray', day = londonDate(now), rec = recordFor(card, runDate, day), lines = [], notes = [];
+  const when = day.replace(/^(\d{4})-(\d{2})-(\d{2})$/, (_, y, m, d) => `${+d} ${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m - 1]}`);
+  const near = xs => { const ps = xs.map(l => l.price); return mergeNearLines(xs, Math.max((Math.max(...ps) - Math.min(...ps)) / 60, pxTol || 0)); };
+  if (showRecord && rec.ok) {
+    lines.push(...near(rec.lines).map(l => ({ price: l.price, title: groupTitle(l.parts), color: col('gold'), lineStyle: 2, lineWidth: 1, set: 'record' })));
+    notes.push(`Forecast lines for ${when}: the site's forecast of record (the ${rec.family}), the same prices as the Pair page's ladder.`);
+  }
+  if (showVariant || (showRecord && !rec.ok)) {
+    const v = chartLines(inst, bars, qb, now, tok, { pxTol, title: l => (rec.ok && showRecord ? `${VARIANT_WORD}: ${l}` : l) });
+    lines.push(...v.lines.map(l => ({ ...l, ...(rec.ok && showRecord ? { color: col('tx3'), lineStyle: 1 } : {}), set: 'variant' })));
+    if (!v.lines.length) notes.push(v.note);
+    else if (rec.ok) notes.push(`Best per line is a ${VARIANT_WORD}: each line from the method that has scored best for it, so its prices sit a little apart.${v.rangeUsed ? ' The day has already covered its usual range, so the projected high and low are no longer drawn.' : ''}`);
+    else notes.push(`Best per line for ${when}, a ${VARIANT_WORD}, stands in for the forecast of record: ${rec.why}.`);
+  }
+  if (lines.length) notes.push('They say how far the day usually reaches from the 00:00 London open, not which way.');
+  return { lines, note: notes.join(' '), record: rec };
+}
+/** "All 6 forecast lines are off the scale": the note when lines are drawn but the prices in view ([lo, hi]) hold none, or only some, of them. '' when all are in view. */
+export function outOfView(lines, lo, hi, last = null) {
+  const ps = (lines ?? []).map(l => l.price).filter(fin); if (!ps.length || !(hi > lo)) return '';
+  const off = (lines ?? []).filter(l => fin(l.price) && (l.price < lo || l.price > hi)); if (!off.length) return '';
+  const ref = fin(last) ? last : (lo + hi) / 2, n = off.slice().sort((a, b) => Math.abs(a.price - ref) - Math.abs(b.price - ref))[0], pct = Math.abs(n.price / ref - 1) * 100;
+  const tail = `nearest: ${n.title} at ${fmtLevel(n.price)}, ${pct.toFixed(2)}% ${n.price > ref ? 'above' : 'below'} the price`;
+  return off.length === ps.length ? `No line is in view at this zoom: all ${ps.length} sit off the price scale (${tail}). Drag the price scale to bring them in.` : `${off.length} of ${ps.length} lines sit off the price scale at this zoom (${tail}).`;
+}
+/** The best-per-line (variant) switch, remembered in this browser (off unless switched on). */
+export const VARIANT_KEY = 'deskKchartVariant';
+export const loadVariantOn = store => { try { return store?.getItem(VARIANT_KEY) === '1'; } catch { return false; } };
+export const saveVariantOn = (store, on) => { try { store?.setItem(VARIANT_KEY, on ? '1' : '0'); return true; } catch { return false; } };
 /** The lines switch, remembered in this browser (on unless switched off). */
 export const LINES_KEY = 'deskKchartLines';
 export const loadLinesOn = store => { try { return store?.getItem(LINES_KEY) !== '0'; } catch { return true; } };

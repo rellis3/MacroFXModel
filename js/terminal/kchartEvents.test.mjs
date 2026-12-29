@@ -65,8 +65,8 @@ test('event lines: the session range and the option walls come only when their l
   const off = eventLines('NQ', bars5, null, now, null, {}, {});
   assert.deepEqual(off.lines, []); assert.equal(off.hasBook, false); assert.ok(off.dayBars.length > 100);
   const rng = eventLines('NQ', bars5, null, now, null, { range: true }, { tx3: 't' });
-  assert.deepEqual(rng.lines.map(l => l.title).sort(), ['Session high', 'Session low', 'Session open']); assert.ok(rng.lines.every(l => l.layer === 'range' && l.color === 't'));
-  assert.equal(rng.lines.find(l => l.title === 'Session high').price, 102);
+  assert.deepEqual(rng.lines.map(l => l.title).sort(), ['today\'s high', 'today\'s low', 'today\'s open'] /* 2026-12-29 (B04-186): the range is since 00:00 London, so it is named today's */); assert.ok(rng.lines.every(l => l.layer === 'range' && l.color === 't'));
+  assert.equal(rng.lines.find(l => l.title === 'today\'s high').price, 102);
   assert.deepEqual(eventLines('NQ', bars5, null, now, null, { walls: true }, {}).lines, [], 'no option book, no walls');
   assert.deepEqual(eventLines('NQ', null, null, now, { ok: false }, { range: true, walls: true }, {}).lines, []);
 });

@@ -12,8 +12,9 @@ import { rankBundle, expectedByChance } from './unusualCore.js';
 import { unusualPast, standing } from './boardHistory.js';
 import { getBundle } from './insightData.js';
 import { load as loadStrength } from './ccyStrengthRead.js';   // the terminal's one strength read: the core dataset (2026-12-22)
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 import { cardDrivers } from './cardExplain.js';
-import { analystLabel, stance, summaryLine, directional, dollarLine } from './humanDrivers.js';
+import { analystLabel, stance, summaryLine, directional, dollarLine, emphasise, gapPhrase } from './humanDrivers.js';
 
 const SLIM_KEY = 'deskSlimDrives:v1';
 
@@ -135,6 +136,17 @@ export function mountFlow({ doc = document, win = window } = {}) {
   }
 
   // ── the slim "What drives this" ──
+  // the analysts' marks and the site's call are two reads: when they point apart, the panel says which is the call
+  const callLine = (inst, net) => {
+    const c = win.deskCardOf?.(inst); if (!c?.call) return '';
+    const lean = c.call === 'FLAT' && /lean (bullish|bearish)/i.exec(String(c.label ?? ''))?.[1]?.toLowerCase(), word = { LONG: 'long', SHORT: 'short', FLAT: 'flat, no call', 'NO VIEW': 'no view', UNAVAILABLE: 'unavailable' }[c.call] ?? 'no view';
+    const side = c.call === 'LONG' || lean === 'bullish' ? 1 : c.call === 'SHORT' || lean === 'bearish' ? -1 : 0, apart = side && Math.abs(net) >= 1 && Math.sign(net) !== side;
+    return `The site's call is separate: ${word}${lean ? ` (its layers lean ${lean})` : ''}.${apart ? ' The analysts\' marks point the other way: they read this morning\'s inputs one by one and do not feed the call.' : ''}`;
+  };
+  const olderLine = x => {
+    const g = new Map(); for (const a of x.analysts ?? []) for (const k of a.gaps ?? []) g.set(k.id ?? k.feed, gapPhrase(k));
+    const xs = [...g.values()]; return xs.length ? `Older or missing this morning: ${xs.slice(0, 6).join(', ')}${xs.length > 6 ? ` and ${xs.length - 6} more` : ''}.` : '';
+  };
   function slimPair() {
     const pair = doc.getElementById('pair'); if (!pair) return;
     const full = pair.querySelector('.card.hd'); if (!full || full.dataset.slimmed) return;
@@ -145,7 +157,7 @@ export function mountFlow({ doc = document, win = window } = {}) {
     full.dataset.slimmed = '1';
     const market = typeof win.nice === 'function' ? win.nice(inst) : inst;
     const box = doc.createElement('div'); box.className = 'card fl-slim'; box.setAttribute('data-surface', SURFACES.slim);
-    box.innerHTML = slimHtml(m, { market, summary: summaryLine(x.analysts, market), note: dollarLine(x), stanceFn: stance }) + '<button type="button" class="btn fl-more" aria-expanded="false">Read the full analysis</button>';
+    box.innerHTML = slimHtml(m, { market, summary: summaryLine(x.analysts, market), note: dollarLine(x, market), stanceFn: stance, call: callLine(inst, x.net), older: olderLine(x), emph: t => emphasise(t, esc) }) + '<button type="button" class="btn fl-more" aria-expanded="false">Read the full analysis</button>';
     full.parentNode.insertBefore(box, full);
     const btn = box.querySelector('.fl-more');
     const set = (isFull, remember = true) => {

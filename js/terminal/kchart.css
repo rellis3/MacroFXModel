@@ -4,15 +4,18 @@
 .kc-bar input { background: var(--bg2); color: var(--tx); border: 1px solid var(--line2); border-radius: 8px; padding: 6px 8px; font: 600 12px var(--mono); min-width: 0; }
 .kc-bar #kc-sym { width: 110px; text-transform: uppercase; }
 .kc-sep { width: 1px; height: 20px; background: var(--line2); }
-.kc-bar .btn[aria-pressed="true"] { border-color: rgba(var(--purrgb), .7); color: var(--pur2); box-shadow: 0 0 0 1px rgba(var(--purrgb), .3); }
+.kc-bar .btn[aria-pressed="true"], .kc-layers .btn[aria-pressed="true"] { border-color: var(--pur); background: rgba(var(--purrgb), .22); color: var(--tx); box-shadow: 0 0 0 1px rgba(var(--purrgb), .45); }
+.kc-bar .btn[aria-pressed="false"] { opacity: .75; }
+.kc-st { margin-left: 5px; padding: 0 5px; border-radius: 6px; border: 1px solid var(--line2); font: 600 9.5px var(--mono); color: var(--tx3); }
+.btn[aria-pressed="true"] > .kc-st { border-color: var(--pur2); color: var(--pur2); }
+.kc-view { color: var(--gold); }
 .kc-layers { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 0 0 8px; }
 .kc-layers .btn { padding: 4px 10px; font-size: 10.5px; }
-.kc-layers .btn[aria-pressed="true"] { border-color: rgba(var(--purrgb), .7); color: var(--pur2); box-shadow: 0 0 0 1px rgba(var(--purrgb), .3); }
 .kc-layers .btn[aria-pressed="false"] { opacity: .7; }
 .kc-layernote { font-size: 11.5px; }
 .kc-info { min-height: 20px; font-size: 12.5px; color: var(--tx2); padding-bottom: 8px; display: flex; flex-wrap: wrap; gap: 4px 14px; }
 .kc-chart { width: 100%; height: min(62vh, 560px); min-height: 340px; background: var(--bg1); border: 1px solid var(--line2); border-radius: 12px; overflow: hidden; }
-.kc-foot { font-size: 11.5px; margin: 10px 0 0; max-width: 78ch; }
+.kc-foot { font-size: 11.5px; margin: 10px 0 0; line-height: 1.5; }
 @media (max-width: 720px) { .kc-chart { height: 56vh; min-height: 300px; } .kc-sep { display: none; } }
 /* the practice account under the chart (js/terminal/practiceView.js) */
 .kc-prac { margin: 12px 0 0; padding: 12px; background: var(--bg2); border: 1px solid var(--line2); border-radius: 12px; display: flex; flex-direction: column; gap: 10px; }
@@ -45,5 +48,5 @@
 .kp-tbl .btn { padding: 3px 8px; font-size: 11px; }
 .kp-link { background: none; border: 0; padding: 0; color: var(--pur2); font: inherit; cursor: pointer; text-decoration: underline; }
 .kp-none { font-size: 12px; margin: 0; }
-.kp-foot { font-size: 11.5px; margin: 0; max-width: 100ch; }
+.kp-foot { font-size: 12.5px; color: var(--tx2); line-height: 1.5; margin: 0; max-width: 110ch; }
 @media (max-width: 720px) { .kp-reset { margin-left: 0; } .kc-prac input { width: 92px; } }

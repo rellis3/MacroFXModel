@@ -12,19 +12,32 @@
 //   details(summary, body, open)  the accordion every long section now sits in, with a one-line summary on its heading
 // Pure: no fetch and no DOM. Tested in js/terminal/cardTidy.test.mjs. Theme tokens only.
 import { usedText, USED_TITLE } from '../core/rangeUsed.js';   // range used: the core's one definition and its words (owner 2026-12-22)
+import { recordLines } from './forecastRecord.js';   // the forecast of record's lines, the same function the Chart tab draws
 import { analystLabel, prettyFeed, FEED_LABEL } from './humanDrivers.js';   // one plain name per analyst and per data feed
 
 const E = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const fin = v => typeof v === 'number' && Number.isFinite(v);
-const sg = (v, d = 2) => (fin(v) ? `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(d)}` : '–');
+// a move that rounds to nothing carries no sign ("−0.00" read as a fall)
+const sg = (v, d = 2) => { if (!fin(v)) return '–'; const t = Math.abs(v).toFixed(d); return `${Number(t) === 0 ? '' : v > 0 ? '+' : '−'}${t}`; };
 const px = v => (fin(v) ? v.toFixed(v >= 1000 ? 1 : v >= 100 ? 2 : v >= 10 ? 3 : 5) : '–');
 const DIRN = { STRONG_LONG: 1, LONG: 1, SHORT: -1, STRONG_SHORT: -1 };
 const WORD = { STRONG_LONG: 'strong long', LONG: 'long', SHORT: 'short', STRONG_SHORT: 'strong short', FLAT: 'flat' };
 // a card from the kept bias system (js/terminal/callOfRecord.js publicCards, owner 2026-12-22): the call in words
-const CALLW = { LONG: 'long', SHORT: 'short', FLAT: 'flat', 'NO VIEW': 'no view', UNAVAILABLE: 'call unavailable' };
+const CALLW = { LONG: 'long', SHORT: 'short', FLAT: 'flat · no call', 'NO VIEW': 'no view', UNAVAILABLE: 'call unavailable' };
 
 // ── words for the data pack's own names ──────────────────────────────────────────────────────────────────────────
 const TERMS = [
+  // site review 2026-12-29 (Pair, "What drives this"): the feeds' own codes in the analysts' sentences. These run first, on the names as the run wrote them.
+  [/\bmacro-regime-fx for ([\w-]+(?: [A-Z][a-z]{2})?) is\b/g, 'The macro state for $1 is'], [/\brealUp\b/g, 'real yields up'], [/\brealDown\b/g, 'real yields down'], [/\brealFlat\b/g, 'real yields flat'],
+  [/\|?\bcredit(Tighter|Wider|Flat)\b/g, (_, w) => `, credit ${w.toLowerCase()}`], [/\|?\bcurve(Normal|Inverted|Flat|Steep)\b/g, (_, w) => `, curve ${w.toLowerCase()}`],
+  [/\bdReal\b/g, 'change'], [/\bdCredit\b/g, 'change'],
+  [/\b(?:a )?CONTINUE tag \(ratio ([\d.]+)/g, 'a "keeps going" tag (implied vol $1 times the usual day'], [/\btagged CONTINUE \(ratio ([\d.]+)/g, 'tagged "keeps going" (implied vol $1 times the usual day'], [/\btagged CONTINUE\b/g, 'tagged "keeps going"'],
+  [/\bdaily-read ivrv\b/g, "daily read's implied-to-realised vol ratio"], [/\bivrv\b/g, 'implied-to-realised vol ratio'], [/\bfx chg20d\b/g, 'the 20-day change in the exchange rate'], [/\bchg20d\b/g, '20-day change'],
+  [/\btrough scorecard\b/g, 'scorecard'], [/\bthe CSI exposure tiers tested as null \(no-gate\), not a sizing rule\b/g, 'sizing positions by it was tested and made no difference'],
+  [/\bThe board calls the state '([^']+)' on the percentile rule\b/g, "The credit board's own label is '$1' (set by where the level ranks in the past year, not by its direction)"],
+  [/\bLeg read is clean:/g, 'Both currencies point the same way:'], [/\bLeg read is the mirror of the book:/g, 'The two currencies:'], [/\bLeg read:/g, 'The dollar leg:'], [/\bLegs cancel:/g, 'The two sides cancel:'], [/\bThe legs cancel:/g, 'The two currencies cancel:'],
+  [/\s*\(currency ruling\)/g, ''], [/, currency ruling\)/g, ')'], [/\bstate card is BEAR \(the levels read\)/g, 'price-trend card reads down (a description, not the call)'], [/\bstate card is BULL\b/g, 'price-trend card reads up (a description, not the call)'], [/\bstate card is BEAR\b/g, 'price-trend card reads down (a description, not the call)'],
+  [/\s+with rallySignal true\b/g, ', with its rally flag on'], [/\s*\(the levels read\)/g, ''],
   [/\bposInRange\b/g, "position in today's range"], [/\boh_rem\b/g, 'room left to the high'], [/\bol_rem\b/g, 'room left to the low'],
   [/\bbandDaily\b/g, 'the daily band'], [/\bround_half\b/g, 'round number'], [/\blevels_structure\b/g, 'the level structure'],
   [/\bplanCheck\b/g, 'the plan check'], [/\bat20dLow\s*=\s*true\b/g, 'at its 20-day low'], [/\bat20dHigh\s*=\s*true\b/g, 'at its 20-day high'],
@@ -127,8 +140,7 @@ export function mergedLevels(card, m) {
     // from the "chosen" forecast, or the standard one where the chosen does not cover the market, frozen at the morning run), the best-per-line ladder on the
     // Chart tab and the live gamma chart, and the standard ladder in the S/R zones. "forecast p50 up 1.06931" here beside "high p50 1.06956" on the Chart
     // read as one line with two prices.
-    const fam = L.source === 'plain' ? 'standard forecast' : L.source === 'chosen' ? 'chosen forecast' : 'card forecast';
-    for (const q of ['p50', 'p75', 'p90']) { add(L.up?.[q], `${fam} high ${q}`, 'line'); add(L.down?.[q], `${fam} low ${q}`, 'line'); }
+    for (const l of recordLines(L)) add(l.price, l.full, 'line');
   } else if (m) add(m.open, "today's open", 'open');
   const p = planLevels(card, m?.last ?? m?.ref?.pdc);
   if (p.zone) { if (p.zone[0] === p.zone[1]) add(p.zone[0], 'plan entry', 'plan'); else { add(p.zone[0], 'plan entry zone (low)', 'plan'); add(p.zone[1], 'plan entry zone (high)', 'plan'); } }
@@ -157,7 +169,7 @@ export function ladderHtml(rows, m) {
   if (!rows?.length) return '';
   const last = fin(m?.last) ? m.last : null, out = [];
   let placed = last == null;
-  const priceRow = () => `<div class="ct-lad-row ct-now"><span class="mono"><b>${px(last)}</b></span><span><b>price now</b></span><span class="mono muted" title="from today's open">${fin(m?.nowU) ? `${sg(m.nowU)}u` : ''}</span></div>`;
+  const priceRow = () => `<div class="ct-lad-row ct-now"><span class="mono"><b>${px(last)}</b></span><span><b>price now</b>${fin(m?.nowU) ? ` <span class="muted">· ${Math.abs(m.nowU) < 0.005 ? 'level with today\'s open' : `${Math.abs(m.nowU).toFixed(2)}u ${m.nowU > 0 ? 'above' : 'below'} today's open`}</span>` : ''}</span><span class="mono muted" title="The right column is each level's distance from this price.">0</span></div>`;
   for (const r of rows) {
     if (!placed && r.price < last) { out.push(priceRow()); placed = true; }
     const k = r.kinds.includes('invalid') ? 'invalid' : r.kinds.includes('plan') ? 'plan' : r.kinds.includes('open') ? 'open' : r.kinds[0];
@@ -166,7 +178,7 @@ export function ladderHtml(rows, m) {
   }
   if (!placed) out.push(priceRow());
   const fam = (rows.flatMap(r => r.labels).map(l => /^(chosen|standard|card) forecast /.exec(l)?.[1]).find(Boolean) ?? '').replace('card', 'card\'s own');
-  return `<div class="ct-ladder" role="list" aria-label="levels, highest first">${out.join('')}</div><p class="muted" style="font-size:11.5px;margin:6px 0 0">Every level once, highest first; levels within 0.08u are one row, and a merged level shows its own price. The right column is the distance from the price now, in u (the day's p50 distance). Yesterday's levels and the week open are from completed daily bars. ${fam ? `The forecast lines are the desk card's: how far the day's high and low usually reach from the 00:00 London open, from the ${fam} forecast as it stood at the morning run. The Chart tab and the live gamma chart draw the best-per-line forecast and the S/R zones the standard one: three ladders, so the same rung can sit a little apart between them.` : ''}</p>`;
+  return `<div class="ct-ladder" role="list" aria-label="levels, highest first">${out.join('')}</div><p class="muted" style="font-size:11.5px;margin:6px 0 0">Right column: distance from the price now, in u (1u = how far a usual day reaches from its open).${fam ? ` Forecast lines are the site's forecast of record (the ${fam} forecast, from the 00:00 London open, fixed at the morning run). They say how far, never which way; not a signal.` : ''}</p>${details('<span class="muted" style="font-size:11.5px">How to read these levels</span>', `<p class="muted" style="font-size:11.5px;margin:0">Every level is listed once, highest first. Levels within 0.08u of each other share a row, and each keeps its own price. Yesterday's levels and the week open come from completed daily bars.${fam ? ' The Chart tab draws these same forecast lines first; its "best per line" switch adds a variant, and the S/R zones use the standard forecast, so a line there can sit a little apart.' : ''}</p>`)}`;
 }
 
 /** The nearest level above and below price (not today's own high or low), for "what changes the read". */
@@ -181,7 +193,7 @@ export function nearestLevels(rows, last) {
  *  The risk word is the core's (js/core/riskState.js), never the live price tape's composite label (2026-12-22: one risk word on the site). */
 export function statusStripHtml(o) {
   const c = o.card, m = o.m, d = DIRN[c?.rating] ?? 0, parts = [];
-  if (m) parts.push(`<b class="mono">${px(m.last)}</b>`, `<b class="${m.nowU > 0.05 ? 'up' : m.nowU < -0.05 ? 'dn' : ''}">${fin(m.nowU) ? `${m.nowU > 0 ? '▲' : m.nowU < 0 ? '▼' : '▬'} ${sg(m.nowU)}u` : `${sg(m.chgPct)}%`}</b>`);
+  if (m) parts.push(`<b class="mono">${px(m.last)}</b>`, `<b class="${m.nowU > 0.05 ? 'up' : m.nowU < -0.05 ? 'dn' : ''}">${fin(m.nowU) ? `${m.nowU > 0 ? '▲' : m.nowU < 0 ? '▼' : '▬'} ${sg(m.nowU)}u` : `${sg(m.chgPct)}%`}</b><span class="muted" title="u = how far a usual day reaches from its open (the median day of today's forecast), so 1u is a normal day's reach in any market.">${fin(m.nowU) ? `from today's open (1u = a usual day's reach)${fin(m.chgPct) ? `, ${sg(m.chgPct)}%` : ''}` : "from today's open"}</span>`);
   if (c?.call) parts.push(`<span class="chip ${d > 0 ? 'up' : d < 0 ? 'dn' : ''}" title="${E(`The site's call: the kept bias system. ${c.callWhy ?? ''}`)}">${E(CALLW[c.call] ?? 'no view')}</span>${c.grade && d ? `<span class="chip${c.tag === 'V' ? ' gold' : ''}" title="${E(c.evidence?.text ?? '')}">${E(c.grade)}</span>` : ''}${c.watchOnly ? '<span class="chip" title="Tracked at zero risk: no input for this market has passed a test">watch only</span>' : ''}`);
   else if (c?.rating) parts.push(`<span class="chip ${d > 0 ? 'up' : d < 0 ? 'dn' : ''}">${E(WORD[c.rating] ?? c.rating)}</span>`);
   if (o.against?.length) parts.push(`<span class="chip gold" title="${E(o.against.join('; '))}">⚠ day against the call</span>`);

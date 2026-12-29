@@ -9,12 +9,14 @@
  */
 import { OANDA, LINE_STYLE, MINOR_LINES, CHART_LOOK, deriveBook, gexCurve, parseProfileText, profileBars, gammaField, paintBands, paintCurve, paintStrengthBars, candleRows } from '../gammaLiveChart.js';
 import { gammaLine, gammaPx, londonTime } from '../gammaWords.js';
-import { levelsFromDay, dayFromBars, mergeNearLines } from './kchartCore.js';
+import { levelsFromDay, dayFromBars, mergeNearLines, groupTitle } from './kchartCore.js';
+import { recordFor } from './forecastRecord.js';
+import { londonDate } from '../replayCore.js';
 import { levelsOf, namedAt, profileLineName, bookWords } from '../optionLevels.js';
 
 const TFS = [['M5', '5m'], ['M15', '15m'], ['M30', '30m'], ['H1', '1h'], ['H4', '4h']];
 const SWITCHES = [['bands', 'Gamma bands', 'Estimated dealer gamma by price: green long, red short'], ['lines', 'Option lines', 'Call and put walls, the flips, max pain and the expected move, as OI Lab and the TradingView indicator draw them'],
-  ['vol', 'Forecast lines', 'Today\'s volatility forecast lines: the same ones as the Chart tab, each from the method that has scored best for that line'], ['bars', 'Strength bars', 'Net gamma and option volume at each price, on the left edge']];
+  ['vol', 'Forecast lines', 'Today\'s forecast lines of record: the same prices as the Pair page\'s ladder and the Chart tab. Where the desk run holds none for today, the best-per-line variant stands in and the line under the chart says so'], ['bars', 'Strength bars', 'Net gamma and option volume at each price, on the left edge']];
 const LS = 'deskGammaLive:v1', POLL_MS = 15_000, PROFILE_MS = 180_000, VOL_MS = 300_000;
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const fin = Number.isFinite;
@@ -44,12 +46,17 @@ export function optionLines(profile, D, core = null) {
   return join([['gex_flip', D.flip, 'Flip, re-priced · main expiry'], ['max_pain', D.mp, 'Max pain · main expiry'], ['call_wall', D.cw, 'Call wall · main expiry'], ['put_wall', D.pw, 'Put wall · main expiry']].filter(([, p]) => fin(p) && Math.abs(p - D.spot) < 3 * D.rm)
     .map(([k, price, title]) => ({ price, type: k, title, color: LINE_STYLE[k][0], lineStyle: LINE_STYLE[k][1], lineWidth: 1 })));
 }
-/** Today's best-per-line forecast lines for the chart, near ones sharing a label. */
-export function volLines(inst, bars, qb, now) {
+/** Today's forecast lines for the chart, near ones sharing a label: the forecast of record (js/terminal/forecastRecord.js, as the Pair ladder and the Chart tab), else the best-per-line variant. */
+export function volLines(inst, bars, qb, now, { card = null, runDate = null } = {}) {
+  const rec = recordFor(card, runDate, londonDate(now));
+  if (rec.ok) {
+    const rp = rec.lines.map(l => l.price), rt = (Math.max(...rp) - Math.min(...rp)) / 60;
+    return { lines: mergeNearLines(rec.lines, rt).map(l => ({ price: l.price, title: groupTitle(l.parts), color: CHART_LOOK.vol, lineStyle: 1, lineWidth: 1 })), note: '', words: `today's forecast of record (the ${rec.family}), the same prices as the Pair page's ladder and the Chart tab.` };
+  }
   const L = levelsFromDay(dayFromBars(inst, bars, now), now, qb?.ok ? qb : null), ql = L.lines.filter(l => l.kind === 'ql');
   if (!ql.length) return { lines: [], note: qb?.ok && !qb.levels?.[inst] ? 'This market has no forecast lines.' : 'The forecast lines are not ready for this session.' };
   const ps = ql.map(l => l.price), tol = (Math.max(...ps) - Math.min(...ps)) / 60;
-  return { lines: mergeNearLines(ql, tol).map(l => ({ price: l.price, title: l.parts?.length > 1 ? l.parts.map(p => p.label).join(' · ') : l.label, color: CHART_LOOK.vol, lineStyle: 1, lineWidth: 1 })).map(l => ({ ...l, title: l.title.replace(/ \((low|high) so far [^)]*\)/g, '') })), note: '' };
+  return { lines: mergeNearLines(ql, tol).map(l => ({ price: l.price, title: l.parts?.length > 1 ? l.parts.map(p => p.label).join(' · ') : l.label, color: CHART_LOOK.vol, lineStyle: 1, lineWidth: 1 })).map(l => ({ ...l, title: l.title.replace(/ \((low|high) so far [^)]*\)/g, '') })), note: '', words: `the best-per-line variant, standing in for the forecast of record: ${rec.why}.` };
 }
 
 /** Is the newest candle a live price? The market is shut when it is older than a bar plus 20 minutes. */
@@ -122,7 +129,7 @@ export async function mountGammaLive(root, S, { id, store, gamma = null, core = 
     const c = S.rows?.at(-1)?.close, M = S.profile?.meta ?? {};
     $('#gl-stat').textContent = statLine(c, S.dp, S.gamma, /is live/.test(priceWord(S.rows, now())));
     $('#gl-note').textContent = [S.D?.L ? `Open interest saved ${M.saved ?? S.D.e.savedAt ?? 'at an unknown time'}${M.book ? `; the bands, the gamma walls and the gamma strikes are from the ${M.book} expiries only (the group with the most gamma near the price; it can change from one day to the next, and the lines move with it). Gamma wall 1 is the strike with the most call gamma above the price, or the most put gamma below it, in those expiries, and wall 2 the next, so a wall can change number as the price crosses a strike` : ''}. ${priceWord(S.rows, now())}${S.curve?.length ? S.curve[0].near != null ? ' The curve uses the expiries within 3 days.' : ' The curve uses the whole book: nothing in it expires within 3 days.' : ''}` : '',
-      S.profileErr ? 'The full set of option lines did not load, so only the stored ones are shown.' : '', P.vol && S.vol?.note ? S.vol.note : P.vol && S.vol?.lines?.length ? 'Blue dotted lines are today\'s best-per-line forecast (the Chart tab\'s lines; the Pair page and the S/R zones draw other ladders, so a rung can sit a little apart).' : '',
+      S.profileErr ? 'The full set of option lines did not load, so only the stored ones are shown.' : '', P.vol && S.vol?.note ? S.vol.note : P.vol && S.vol?.lines?.length ? `Blue dotted lines: ${S.vol.words}` : '',
       'In our tests price held at these option lines no more often than at made-up lines beside them: a map of positioning, not a signal.'].filter(Boolean).join(' ');
   };
   const text = async u => { const r = await win.fetch(u, { cache: 'no-store' }); if (!r.ok) throw new Error(`HTTP ${r.status}`); return r; };
@@ -152,7 +159,7 @@ export async function mountGammaLive(root, S, { id, store, gamma = null, core = 
     const k = S.sym; S.volAt = now(); if (!P.vol) return;
     const [b, q] = await Promise.all([`/api/desk-bars?inst=${S.id}&tf=5m&days=2`, '/api/vol-forecast/ladder-v2/qlike-today?track=cfd'].map(u => text(u).then(r => r.json()).catch(() => null)));
     if (k !== S.sym) return;
-    S.vol = volLines(S.id, b?.bars, q, now()); drawLines(); stat();
+    S.vol = volLines(S.id, b?.bars, q, now(), { card: globalThis.deskCardOf?.(S.id) ?? null, runDate: globalThis.deskRunDate?.() ?? null }); drawLines(); stat();
   }
   function load() {
     S.key = `${S.sym}|${P.tf}`; S.rows = null; S.series.setData([]); msg(`Loading ${nameOf(S.id)} candles…`);

@@ -32,7 +32,7 @@ test('url, refresh cadence and pills markup', () => {
 
 test('chips: forming while the last candle is open, closed while the week is shut, and the daily chip says why there are no pills', () => {
   const info = { forming: true, lastOpen: Date.parse('2026-11-12T10:15:00Z') / 1000, lastClose: Date.parse('2026-11-12T10:20:00Z') / 1000 };
-  assert.match(chipsHtml(info, { open: true }), /forming · opened 10:15 UTC/);
+  assert.match(chipsHtml(info, { open: true }), /forming · opened 10:15 London/ /* 2026-12-29 (B04-016): London, like the rest of the page */);
   assert.doesNotMatch(chipsHtml({ ...info, forming: false }, { open: true }), /forming/);
   assert.match(chipsHtml(null, { open: false, short: 'closed · as at Fri 22:00 UTC', label: 'Markets closed' }), /closed · as at Fri 22:00 UTC/);
   assert.doesNotMatch(chipsHtml(null, { open: true, short: null }), /closed/);

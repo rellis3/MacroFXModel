@@ -131,7 +131,8 @@ test('the card reads like a person wrote it: plain names, takeaways, full senten
   assert.ok(!/\[[^\]]*(fomc|fed-path|\/latest)[^\]]*\]/i.test(text), 'a bracketed route tag is back');
   assert.ok(!/[▲▼]\s*\d/.test(text), 'raw arrow-and-count marks are back');
   assert.match(text, /A strong headwind for Gold/); assert.match(text, /Headwind/); assert.match(text, /Tailwind/);
-  assert.match(text, /^Central banks & rates and Economy & inflation lean against Gold/);
+  // 2026-12-29 (B04-050): when most points are about the dollar the panel says so first, then the analysts' line
+  assert.match(text, /^6 of the 7 points are about the dollar alone/); assert.match(text, /Central banks & rates and Economy & inflation lean against Gold/);
   // nothing is cut: the long claim shows to its last word (the old panel stopped at 200 characters: "...the widest stru")
   assert.ok(text.includes('are the weakest on the day.'), 'the long claim was cut');
   assert.ok(text.includes('(mean path ~431bp to ~461bp)'), 'the figures were garbled');

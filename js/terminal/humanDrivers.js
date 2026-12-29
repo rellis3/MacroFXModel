@@ -76,6 +76,8 @@ export function gapPhrase(g) {
   return `${lab} (${tail})`;
 }
 /** "2 inputs weren't available this morning" / "1 input ...". */
+/** "1 input wasn't available" / "4 inputs weren't available": the count and its verb. */
+export const gapVerb = n => (n === 1 ? "wasn't" : "weren't");
 export const gapCount = n => `${n} input${n === 1 ? '' : 's'}`;
 
 /** Stale-feed strings from cardDrivers ("fed-path (stale, 257h)") -> "Fed path (10 days old)". */
@@ -115,7 +117,8 @@ export function directional(x) {
   return { ...x, analysts, size, net: analysts.reduce((s, a) => s + a.net, 0), dollar, points: all.length };
 }
 /** One line when most of the points are the dollar seen by several analysts, else ''. */
-export const dollarLine = x => (x?.dollar >= 3 && x.dollar * 2 >= x.points ? `${x.dollar === x.points ? `All ${x.points}` : `${x.dollar} of the ${x.points}`} points are about the dollar alone. Read them as one view on the dollar, not as ${x.dollar} separate reasons.` : '');
+export const dollarLine = (x, mkt = '') => (x?.dollar >= 3 && x.dollar * 2 >= x.points ? (x.dollar === x.points && mkt ? `All ${x.points} points are about the dollar, and none is about ${mkt} itself. Read them as one view on the dollar, not as ${x.dollar} separate reasons.`
+  : `${x.dollar === x.points ? `All ${x.points}` : `${x.dollar} of the ${x.points}`} points are about the dollar alone. Read them as one view on the dollar, not as ${x.dollar} separate reasons.`) : '');
 
 // ───────────────────────────────────────────── words from scores ─────────────────────────────────────────────
 
@@ -188,10 +191,20 @@ export function fitText(text, max = 160) {
   return /[.!?]$/.test(out) ? out : `${out}…`;
 }
 
+/**
+ * A stored text the run cut at its length limit ("...as the BoJ hikes, which i") ends at its last full sentence; with no full sentence it ends at a word with an ellipsis.
+ * A text that ends properly is returned as it is.
+ */
+export function endWhole(text) {
+  const s = String(text ?? '').replace(/\s+/g, ' ').trim();
+  if (!s || /[.!?)\]"'%]$/.test(s) || s.length < 140) return s;
+  const at = [...s.matchAll(/[.!?](?=\s+[A-Z("'])/g)].map(m => m.index + 1).filter(i => i >= 60).at(-1);
+  return at ? s.slice(0, at) : `${s.replace(/\s+\S*$/, '').replace(/[\s,;:(\u2014-]+$/, '')}…`;
+}
 /** Split into sentences without breaking on decimals, versions or "U.S.": a stop must be followed by space and a capital or bracket. */
 export function sentences(text) {
   const s = String(text ?? '').replace(/\s+/g, ' ').trim(); if (!s) return [];
-  const out = []; let start = 0, m; const re = /[.!?]\s+(?=[A-Z(["'])/g;
+  const out = []; let start = 0, m; const re = /(?<!\b[A-Z])[.!?]\s+(?=[A-Z(["'])/g;   // a single capital before the stop is an initial ("Michelle W. Bowman"), not a sentence end
   while ((m = re.exec(s))) { out.push(s.slice(start, m.index + 1)); start = m.index + m[0].length; }
   out.push(s.slice(start));
   return out.filter(Boolean);

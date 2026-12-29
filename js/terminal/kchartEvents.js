@@ -13,9 +13,9 @@ const fin = v => v != null && v !== '' && Number.isFinite(+v);
 
 export const LAYERS = [
   { id: 'releases', label: 'Releases', on: true, title: 'High-impact releases for this market\'s currencies, marked on the bar they landed on' },
-  { id: 'sessions', label: 'Session opens', on: true, title: 'The London 08:00 open (marked under its candle; L when zoomed out) and the New York 09:30 cash open (marked over its candle; NY), each day (candles of one hour or less)' },
+  { id: 'sessions', label: 'Session opens', on: true, title: 'The London 08:00 open (marked under its candle; L when zoomed out) and the New York cash open at 09:30 New York time (14:30 London in winter; marked over its candle; NY), each day. The London mark is the 08:00 stock-market open; the London session on the Pair page runs 07:00 to 12:00 (candles of one hour or less)' },
   { id: 'touches', label: 'Line reached', on: false, title: 'The bar where today first reached each forecast line (high and low p50, p75, p90)' },
-  { id: 'range', label: 'Session range', on: false, title: 'Today\'s session open, high and low as lines' },
+  { id: 'range', label: 'Today\'s range', on: false, title: 'Today\'s open (00:00 London), high and low so far, as lines' },
   { id: 'walls', label: 'Option walls', on: false, title: 'The option levels of the Options tab within 3% of price: walls, max pain and flips, each with the expiry it is read from. A star marks the headline ones' },
 ];
 export const LAYER_IDS = LAYERS.map(l => l.id);
@@ -56,6 +56,12 @@ export function snapBar(rows, sec) {
 }
 const short = (s, n = 22) => { const t = String(s ?? '').replace(/\s+/g, ' ').trim(); return t.length <= n ? t : `${t.slice(0, n - 1).trimEnd()}…`; };
 
+/** The next high-impact release for this market's currencies after `now`: { name, ms } or null. */
+export function nextRelease(events, inst, now) {
+  const want = new Set(ccysOf(inst));
+  const e = (Array.isArray(events) ? events : []).filter(x => /^high$/i.test(String(x?.impact ?? '')) && fin(x?.ms) && +x.ms > now && want.has(ccyOfEvent(x))).sort((a, b) => a.ms - b.ms)[0];
+  return e ? { name: `${ccyOfEvent(e)} ${String(e.event ?? e.title ?? 'release').trim()}`, ms: +e.ms } : null;
+}
 /** Markers for the high-impact releases of this market's currencies that fall on a candle on screen. One marker per candle: "US CPI m/m" or "US CPI m/m +2". */
 export function releaseMarkers(events, inst, rows, color = 'gray') {
   const want = new Set(ccysOf(inst)), by = new Map();

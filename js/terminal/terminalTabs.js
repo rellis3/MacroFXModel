@@ -69,10 +69,11 @@ import * as NV from './newsView.js';
 globalThis.newsImpactSure = NV.impactSure;   // the Overview's wire uses the same rule for its arrows (desk-terminal.html impactChips / impactTxt)
 import * as NCV from './newsChannelView.js';
 import { createLevelChart } from '../levelChart.js';
+import { outOfView } from './kchartCore.js';   // which drawn lines sit off the price scale, in words
 import { mountTfBar } from './timeframePills.js';
 import { mountShade } from './signalShade.js';
 import { historyAction, backTarget, pairHash } from './pairHistory.js';
-import './textFacts.js';   // globalThis.deskFactCheck: a sentence of desk text that contradicts the card's own figures is left out (site review 2026-12-28)
+import { setOptionBook, fillOptionQuotes } from './textFacts.js';   // globalThis.deskFactCheck: a sentence of desk text that contradicts the card's own figures is left out (site review 2026-12-28)
 import * as CT from './cardTidy.js';   // the tidy full view (owner 2026-11-24): status strip, then and now, one level ladder, accordions
 import { DEEP_SECTIONS, PAIR_ORDER, CARD_LABELS, LOADING_WORDS, sectionOf, deepHash, parseDeepHash } from './deepDive.js';
 import { getFavourites } from './favourites.js';
@@ -541,8 +542,8 @@ function pickHtml(list, n, top) {
   const shown = onlyFav ? list.filter(x => FAV.has(x) || x === n) : list;
   const sel = `<select id="tt-sel">${Object.entries(GROUPS).map(([g, gl]) => { const xs = shown.filter(x => groupOf(x) === g); return xs.length ? `<optgroup label="${h(gl)}">${xs.map(x => `<option value="${x}"${x === n ? ' selected' : ''}>${star(x) ? '★ ' : ''}${h(nice(x))}</option>`).join('')}</optgroup>` : ''; }).join('')}</select>`;
   const chips = onlyFav ? FAV.list().filter(x => D.cards?.[x]).map(x => [x, D.cards[x]]) : top;
-  const chipHtml = chips.map(([x, cx]) => { const d = DIR[cx.rating] ?? 0; return `<span class="tt-chipwrap"><button class="chip ${d > 0 ? 'up' : d < 0 ? 'dn' : ''}" data-p="${x}" style="cursor:pointer">${h(x)}</button>${on ? FAVV.starHtml(x, FAV.has(x)) : ''}</span>`; }).join('');
-  return `<div class="tt-pick"><label class="lbl" for="tt-sel">Market</label>${sel}${on ? FAVV.starHtml(n, FAV.has(n), nice(n)) + FAVV.pillHtml(FAV.count, onlyFav) : ''}${chipHtml}<a class="muted" style="margin-left:auto" href="#pair=${h(n)}" title="The address of this page for ${h(nice(n))}: desk-terminal.html#pair=${h(n)}. Right-click to copy it.">link to this page</a></div>`;
+  const chipHtml = chips.map(([x, cx]) => { const d = DIR[cx.rating] ?? 0; return `<span class="tt-chipwrap"><button class="chip ${d > 0 ? 'up' : d < 0 ? 'dn' : ''}" data-p="${x}" style="cursor:pointer" title="${h(nice(x))}: open its page">${h(x)}${d ? ` ${d > 0 ? 'long' : 'short'}` : ''}</button>${on ? FAVV.starHtml(x, FAV.has(x)) : ''}</span>`; }).join('');
+  return `<div class="tt-pick"><label class="lbl" for="tt-sel">Market</label>${sel}${on ? FAVV.starHtml(n, FAV.has(n), nice(n)) + FAVV.pillHtml(FAV.count, onlyFav) : ''}${chipHtml ? `<span class="muted" style="font-size:11.5px">${onlyFav ? 'starred:' : 'the site\'s calls with a side today, strongest first:'}</span>${chipHtml}` : ''}<a class="muted" style="margin-left:auto" href="#pair=${h(n)}" title="The address of this page for ${h(nice(n))}: desk-terminal.html#pair=${h(n)}. Right-click to copy it.">link to this page</a></div>`;
 }
 // The 13 reference cards of a market (flow review item 5). Each loader is the line the Pair page always ran for that card, moved here unchanged so the
 // Deep dive can load one section at a time. They find their card by id (tt-p-<key>), so they work wherever the card is drawn.
@@ -602,13 +603,13 @@ const PAIR_CALL_LS = 'desk.pair.call.v1', PAIR_LEAD = ['rates', 'opt'];
 function pairCallFold(n, c) {
   // a card with no desk commentary has nowhere else to say what would change it, and an older card carries its morning rows: both keep the call rows
   const rows = c.call && c.commentary ? '' : `<div data-lv-thennow="${h(n)}" data-part="call">${CT.thenNowHtml({ card: tradeOpen() ? c : noPlan(c), m: null, rows: [], change: '', part: 'call' })}</div>`;
-  return `<details class="acall" id="tt-p-call"${lsGet(PAIR_CALL_LS) === 'open' ? ' open' : ''}><summary title="The market's one call: the kept bias system (swing book and asset bias). The desk run explains it; it does not set it. Open it for the reasons, the desk commentary and the plan."><span class="lbl">The call</span>${rateChipC(c)}${gradeChip(c)}${globalThis.deskUpdChip?.(n) ?? ''}<span class="muted" style="font-size:12px">reasons, commentary and what would change it</span></summary>
+  return `<details class="acall" id="tt-p-call"${lsGet(PAIR_CALL_LS) === 'open' ? ' open' : ''}><summary title="The market's one call: the kept bias system (swing book and asset bias). The desk run explains it; it does not set it. Open it for the reasons, the desk commentary and the plan."><span class="lbl">The call</span>${c.call === 'FLAT' ? `<span class="chip" data-call="FLAT" title="${h(`The site's call: the kept bias system (swing book and asset bias). ${c.callWhy ?? ''}`)}">flat · no call</span>` : `${rateChipC(c)}${gradeChip(c)}`}${globalThis.deskUpdChip?.(n) ?? ''}<span class="muted" style="font-size:12px">reasons, commentary and what would change it</span></summary>
 <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">${readHtml(c)}${keptScoreHtml(c)}</div>
-${callLinesHtml(c, true)}${commentaryHtml(c, true)}${rows}${sources(c.why).length ? `<div class="drv">${sources(c.why).map(t => `<span>${t}</span>`).join('')}</div>` : ''}
+${callLinesHtml(c, true)}${commentaryHtml(c, true, n)}${rows}${sources(c.why).length ? `<div class="drv">${sources(c.why).map(t => `<span>${t}</span>`).join('')}</div>` : ''}
 ${(() => {
     // the commentary above already prints its explanation in full: the fold shows only what it has not said, and says so when that is nothing
     const left = c.commentary ? CT.reasoningLeft(CT.tidyText(c.why), CT.tidyText([c.explains, c.agreeWhy, c.wouldChange, c.timing].filter(Boolean).join(' '))) : { text: CT.tidyText(c.why), same: false };
-    return CT.details('The desk\'s full reasoning', left.same ? '<p class="muted" style="margin:0" data-reason-same>The desk wrote nothing beyond the commentary above for this market: its reasoning is those lines.</p>' : `<p style="margin:0">${h(left.text)}</p>${left.text !== CT.tidyText(c.why) ? '<p class="muted" style="margin:4px 0 0;font-size:12px">The sentences already in the commentary above are not repeated here.</p>' : ''}`);
+    return left.same ? '<p class="muted" style="margin:6px 0 0;font-size:12px" data-reason-same>The desk wrote no reasoning beyond the commentary above.</p>' : CT.details('The desk\'s full reasoning', `<p style="margin:0">${h(left.text)}</p>${left.text !== CT.tidyText(c.why) ? '<p class="muted" style="margin:4px 0 0;font-size:12px">The sentences already in the commentary above are not repeated here.</p>' : ''}`);
   })()}${whatDrivesHtml(n)}${pairPlanFold(n, c)}</details>`;
 }
 // The reference cards are found by id (tt-p-<key>), and the Pair page and the Deep dive can both hold one: a card left in the hidden tab took the loader's answer and the
@@ -629,15 +630,15 @@ async function renderPair() {
   T.pairChart?.destroy?.(); T.pairChart = null;
   root.innerHTML = `${pickHtml(list, n, top)}${favEnabled() ? FAVV.toolsHtml(FAV) : ''}
 <div data-lv-pstrip="${h(n)}"></div>
-<div class="card glow"><div class="ch"><span class="chip">${h(GROUPS[groupOf(n)] ?? '')}</span><span class="chip">${h(n)}</span>${legs?.[0] ? `<span class="chip pur" data-ccy="${legs[0]}" style="cursor:pointer">${FLAG[legs[0]] ?? ''} ${legs[0]}</span><span class="chip pur" data-ccy="${legs[1]}" style="cursor:pointer">${FLAG[legs[1]] ?? ''} ${legs[1]}</span>` : ''}<span class="r">${c ? gradeChip(c) : ''}</span></div>
+<div class="card glow"><div class="ch"><span class="chip">${h(GROUPS[groupOf(n)] ?? '')}</span><span class="chip">${h(n)}</span>${legs?.[0] ? `<span class="chip pur" data-ccy="${legs[0]}" style="cursor:pointer">${FLAG[legs[0]] ?? ''} ${legs[0]}</span><span class="chip pur" data-ccy="${legs[1]}" style="cursor:pointer">${FLAG[legs[1]] ?? ''} ${legs[1]}</span>` : ''}<span class="r">${c && (DIR[c.rating] ?? 0) ? gradeChip(c) : ''}</span></div>
 <h2 style="margin:0 0 8px;font:700 24px var(--sans)">${h(nice(n))}</h2><div id="tt-p-tvmsg" class="muted" style="font-size:12px"></div>
 <div data-lv-thennow="${h(n)}" data-part="levels"></div>${c ? impactLineHtml(D.impact?.[n], { full: true }) : ''}
-<div class="tfp-host" id="tt-tf"></div><div class="tt-chart" id="tt-lc"></div>
+<div class="tt-lead"><div class="tt-lead-c"><div class="tfp-host" id="tt-tf"></div><div class="tt-chart" id="tt-lc"></div><p class="tt-note" id="tt-lc-note" role="status"></p></div>
+<div class="tt-lead-l">${CT.details('<b>Levels</b> <span class="muted">· every level once, highest first, with the price now</span>', `<div data-lv-ladder="${h(n)}">${c ? CT.ladderBox(CT.mergedLevels(tradeOpen() ? c : noPlan(c), null), null) : '<p class="muted" style="margin:0">Loading the live levels…</p>'}</div>`, true)}</div></div>
 <div class="lv" data-lv-asset="${h(n)}" data-lv-full></div><div class="lv" data-sr-asset="${h(n)}"></div>
-${CT.details('<b>Levels</b> <span class="muted">· every level once, highest first, with the price now</span>', `<div data-lv-ladder="${h(n)}">${c ? CT.ladderBox(CT.mergedLevels(tradeOpen() ? c : noPlan(c), null), null) : '<p class="muted" style="margin:0">Loading the live levels…</p>'}</div>`, true)}
-<p class="tt-note">Chart: candles in the size you pick (5m to 1d; the choice is remembered) and the desk card's forecast lines (the open, and the high and low p50 / p75 / p90 from it: the same ladder as the level list above, not the best-per-line lines the Chart tab draws); with "Levels &amp; trade plan" open, also the entry zone and the invalidation where the plan names them.</p>
+<p class="tt-note">Chart: candles in the size you pick (5m to 1d; the choice is remembered) and the forecast lines of record (the open, and the high and low p50 / p75 / p90 from it: the same prices as the level list beside it and the Chart tab); with "Levels &amp; trade plan" open, also the entry zone and the invalidation where the plan names them.</p>
 ${c ? pairCallFold(n, c) : '<div class="muted" style="margin-top:10px">There is no card for this market today.</div>'}</div>
-${deep ? `<div class="tt-grid2" style="margin-top:14px">${deepCardsHtml(PAIR_LEAD)}</div>` : ''}
+${deep ? `<div class="tt-grid2 tt-own" style="margin-top:14px">${deepCardsHtml(PAIR_LEAD)}</div>` : ''}
 ${AAV.boxHtml(n)}${CT.details(`The ${h(GROUPS[groupOf(n)] ?? '')} desk's view <span class="muted">· the group analysts before the Head of Desk</span>`, globalThis.deskViewHtml?.(n) ?? '')}
 <div class="sfc" data-surface="panel.pair.surprises"><div class="card" id="tt-p-sp" style="margin-top:14px" hidden></div></div>
 ${deep ? deepLinksHtml(n) : `<div class="tt-grid2" style="margin-top:14px">${deepCardsHtml(PAIR_ORDER)}</div>`}`;
@@ -667,6 +668,8 @@ ${deep ? deepLinksHtml(n) : `<div class="tt-grid2" style="margin-top:14px">${dee
   wire(root);
   AAV.mount(root.querySelector('[data-aa]')).catch(e => console.warn('analyse', e));
   pairChart(n, c);
+  // an option price in the commentary gets the site's level now beside it, once the core option book is in
+  J('/api/core/oi').then(core => { if (setOptionBook(core, OPV.idOf)) fillOptionQuotes(document); });
   const mine = () => T.pair === n;
   if (!deep) loadCards(n, c, legs, PAIR_ORDER);
   else loadCards(n, c, legs, PAIR_LEAD);   // what is priced and where the option levels sit stay on the page; the other reference cards are one click away
@@ -682,34 +685,60 @@ async function pairChart(n, c) {
   const box = el('tt-lc'); if (!box) return;
   if (!window.LightweightCharts) { box.innerHTML = '<p class="muted" style="padding:12px">The chart library did not load.</p>'; return; }
   T.pairTf?.stop(); T.pairShade?.stop();
-  let v = null, shade = null;
+  let v = null, shade = null, lastBar = null, nowTf = null, barSec = 0;
+  // the strip's live price is newer than the last bar the chart loaded: between bar reloads the last candle follows it, so the chart's price tag and the strip agree
+  const follow = () => {
+    if (T.pair !== n || !el('tt-lc') || !v || T.pairChart !== v) { removeEventListener('marketlive', follow); return; }
+    const m = globalThis.liveLayer?.move?.(n), at = Date.parse(globalThis.liveLayer?.at?.() ?? '') / 1000, p = m?.last;
+    if (!(p > 0) || !lastBar || !(at >= lastBar.time) || at >= lastBar.time + barSec || Math.abs(p / lastBar.close - 1) > 0.02) return;   // a price from another candle is never drawn into this one
+    lastBar = { ...lastBar, close: p, high: Math.max(lastBar.high, p), low: Math.min(lastBar.low, p) };
+    try { v.series.update(lastBar); } catch { /* the chart has gone */ }
+  };
+  addEventListener('marketlive', follow);
   // the candle size is the pills' (js/terminal/timeframePills.js); the chart is built from the first bars it gets, then only re-fed
   const build = b => {
     const dp = b[0].close >= 1000 ? 1 : b[0].close >= 100 ? 2 : b[0].close >= 10 ? 3 : 5;
     // Lightweight-Charts parses colours itself and throws on a CSS var(): read the live theme values instead (the same way the other desk charts do)
     const tc = k => (typeof themeColor === 'function' ? themeColor(k) : getComputedStyle(document.documentElement).getPropertyValue('--' + k).trim());
     const up = tc('up'), dn = tc('dn'), grid = `rgba(${tc('line2rgb')},.35)`;
-    v = createLevelChart(box, { height: 340, priceDigits: dp, quietAxis: true, chartOptions: { layout: { background: { color: tc('bg1') }, textColor: tc('tx2'), fontFamily: 'JetBrains Mono' }, grid: { vertLines: { color: grid }, horzLines: { color: grid } }, rightPriceScale: { borderColor: tc('line2') }, timeScale: { borderColor: tc('line2'), timeVisible: true } },
+    v = createLevelChart(box, { height: 430, priceDigits: dp, quietAxis: true, chartOptions: { layout: { background: { color: tc('bg1') }, textColor: tc('tx2'), fontFamily: 'JetBrains Mono' }, grid: { vertLines: { color: grid }, horzLines: { color: grid } }, rightPriceScale: { borderColor: tc('line2') }, timeScale: { borderColor: tc('line2'), timeVisible: true } },
       candleColors: { upColor: up, downColor: dn, wickUpColor: up, wickDownColor: dn } });
     T.pairChart = v;
     v.setCandles(b); shade?.attach(v.chart, v.series);
     const L = c?.levels, lv = [];
-    if (L) { lv.push({ price: L.open, kind: 'daily_open', label: 'open' }); for (const q of ['p50', 'p75', 'p90']) { lv.push({ price: L.up?.[q], kind: 'pdl', label: `up ${q}` }); lv.push({ price: L.down?.[q], kind: 'pdh', label: `dn ${q}` }); } }
+    if (L) { lv.push({ price: L.open, kind: 'daily_open', label: 'open' }); for (const q of ['p50', 'p75', 'p90']) { lv.push({ price: L.up?.[q], kind: 'pdl', label: `high ${q}` }); lv.push({ price: L.down?.[q], kind: 'pdh', label: `low ${q}` }); } }
     const inRange = x => !L?.down?.p90 || (x > L.down.p90 * 0.97 && x < L.up.p90 * 1.03);
     // the plan's entry and invalidation are the trade layer: on the chart only while "Levels & trade plan" is open (js/terminal/biasLead.js)
     const tl = [], pl = CT.planLevels(c, b.at(-1)?.close), z = (pl.zone ?? []).filter(inRange);   // one rule for the card and the chart (cardTidy.js)
     if (z.length) { tl.push({ price: Math.min(...z), kind: 'zone', label: 'entry' }); if (z.length > 1) tl.push({ price: Math.max(...z), kind: 'zone', label: 'entry' }); }
     const inv = pl.invalid; if (Number.isFinite(inv) && inRange(inv)) tl.push({ price: inv, kind: 'resistance', label: 'invalid' });
-    let extra = [];
-    const draw = () => v.setLevels([...lv, ...(globalThis.biasLead?.isOpen() ? tl : []), ...extra].filter(x => Number.isFinite(x.price)));
+    let extra = [], sig = '';
+    const all = () => [...lv, ...(globalThis.biasLead?.isOpen() ? tl : []), ...extra].filter(x => Number.isFinite(x.price));
+    // a squeezed scale (4h, 1d, a zoom out) stacked seven tags on one spot: lines closer than a label's height are one tag, and the note names what is off the scale
+    const scale = () => { try { const ht = 430 - (v.chart.timeScale().height?.() ?? 26), hi = v.series.coordinateToPrice(0), lo = v.series.coordinateToPrice(ht); return Number.isFinite(hi) && Number.isFinite(lo) && hi > lo ? { lo, hi, perPx: (hi - lo) / ht } : null; } catch { return null; } };
+    const draw = () => {
+      const s = scale(), tol = (s?.perPx ?? 0) * 15, xs = all(), groups = [];
+      for (const x of xs.slice().sort((a, b) => b.price - a.price)) { const g = groups.at(-1); if (g && Math.abs(g[0].price - x.price) <= tol) g.push(x); else groups.push([x]); }
+      v.setLevels(groups.map(g => ({ ...g[0], label: g.length <= 2 ? g.map(x => x.label).join(' · ') : `${g[0].label} to ${g.at(-1).label} · ${g.length} lines` })));
+      sig = `${tol}`; note(); return v;
+    };
+    const note = () => {
+      const box2 = el('tt-lc-note'), s = scale(); if (!box2 || T.pairChart !== v) return;
+      const names = all().map(x => ({ price: x.price, title: x.label })), out = [s ? outOfView(names, s.lo, s.hi, lastBar?.close) : ''];
+      if (nowTf === '4h' || nowTf === '1d') out.push('The lines are today\'s only: on this candle size they mean something for the last candle, not the ones before it.');
+      if (extra.length) out.push('"ST fair" is the short-term fair value model\'s price (Deep dive, Rates and value). It has done no better than chance and is not one of the day\'s levels.');
+      const t = out.filter(Boolean).join(' '); if (box2.textContent !== t) box2.textContent = t;
+    };
     draw().fit();
+    let zt = 0; try { v.chart.timeScale().subscribeVisibleLogicalRangeChange(() => { clearTimeout(zt); zt = setTimeout(() => { if (T.pairChart !== v) return; const p = (scale()?.perPx ?? 0) * 15, was = Number(sig); if (p > 0 && (!was || p / was > 1.33 || was / p > 1.33)) draw(); else note(); }, 180); }); } catch { /* an older library build */ }
+    setTimeout(() => { if (T.pairChart === v) draw(); }, 500);
     const onFold = () => { if (T.pairChart !== v) { removeEventListener('tradefold', onFold); return; } draw(); };
     addEventListener('tradefold', onFold);
     // the short-term fair value as a line (description only: its label carries the verdict word)
     if (PV.isFx(n)) J('/api/fx-fair-value').then(d => { const f = FVV.fairLevel(d, n), lastC = b.at(-1)?.close; if (f && T.pairChart === v && lastC && Math.abs(f.price / lastC - 1) < 0.03) { extra = [f]; draw(); } });
   };
   T.pairTf = mountTfBar(el('tt-tf'), { family: 'pair', inst: n, days: { '1h': 8 }, fetchJson: getJson,
-    apply: (raw, { fit, tf }) => { if (T.pair !== n || !el('tt-lc')) { T.pairTf?.stop(); return; } const b = shade ? shade.bars(raw, tf) : raw; if (!v) { build(b); shade?.bars(raw, tf); return; } v.setCandles(b); shade?.bars(raw, tf); if (fit) v.fit(); },
+    apply: (raw, { fit, tf }) => { if (T.pair !== n || !el('tt-lc')) { T.pairTf?.stop(); return; } nowTf = tf; barSec = { '5m': 300, '15m': 900, '30m': 1800, '1h': 3600, '4h': 14400, '1d': 86400 }[tf] ?? 3600; const rl = raw.at(-1); lastBar = rl ? { time: rl.time, open: +rl.open, high: +rl.high, low: +rl.low, close: +rl.close } : null; const b = shade ? shade.bars(raw, tf) : raw; if (!v) { build(b); shade?.bars(raw, tf); return; } v.setCandles(b); shade?.bars(raw, tf); if (fit) v.fit(); follow(); },
     onError: msg => { if (!v && el('tt-lc')) box.innerHTML = `<p class="muted" style="padding:12px">${h(msg)}</p>`; } });
   shade = T.pairShade = mountShade(el('tt-tf'), { inst: n, fetchJson: getJson });   // the signal / noise background, off until switched on
 }
@@ -745,14 +774,16 @@ async function renderDeep() {
   root.innerHTML = `<div class="tt-pick"><label class="lbl" for="dd-sel">Market</label><select id="dd-sel">${opts}</select><button type="button" class="btn" id="dd-pair">&larr; ${h(nice(n))} page</button><span class="muted" style="margin-left:auto">the reference cards for one market, one section at a time</span></div>
 <h2 style="margin:10px 0 8px;font:700 22px var(--sans)">${h(nice(n))} <span class="muted" style="font-weight:500;font-size:15px">deep dive</span></h2>
 <div class="tt-pills" role="tablist" aria-label="Deep dive sections" style="display:flex;flex-wrap:wrap;gap:8px">${DEEP_SECTIONS.map(x => `<button type="button" class="btn" role="tab" data-dsec="${x.key}" aria-selected="${x.key === sec.key}" aria-pressed="${x.key === sec.key}">${h(x.label)}</button>`).join('')}</div>
-<div class="tt-grid2" style="margin-top:14px">${deepCardsHtml(sec.cards)}</div>`;
+<div class="tt-grid2 tt-own" style="margin-top:14px">${deepCardsHtml(sec.cards)}</div>`;
   root.querySelector('#dd-sel').onchange = e => openDeep(e.target.value, sec.key);
   root.querySelector('#dd-pair').onclick = () => openPair(n);
   root.querySelectorAll('[data-dsec]').forEach(b => (b.onclick = () => openDeep(n, b.dataset.dsec)));
   wire(root);
   loadCards(n, c, legs, sec.cards);
 }
+addEventListener('marketlive', () => fillOptionQuotes(document));   // the quoted option levels follow the live price
 globalThis.openDeepPage = openDeep;
+globalThis.deskPairMarket = () => T.pair ?? null;   // the market chosen on Pair / Deep dive: the Chart and River tabs open on it
 globalThis.deskDeepInst = () => el('dd-sel')?.value ?? null;
 // the access state arrives after the first paint: a Pair page drawn before it must be drawn again if the Deep dive turns out to be on (or off)
 addEventListener('deskaccess', () => { if (T.tab === 'pair') renderPair(); else if (T.tab === 'deep' && !deepOn()) openPair(T.pair); else if (/^#deep/.test(location.hash) && deepOn()) fromHash(); });   // a #deep link opened before the access state arrived is followed now

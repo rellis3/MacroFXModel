@@ -1,6 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { factCheck, aboveBelowFault, largestLayerFault, legsFault, removedNote } from './textFacts.js';
+import { factCheck, aboveBelowFault, largestLayerFault, legsFault, removedNote, optionQuotes, optionQuoteNow, optionQuoteHtml, setOptionBook } from './textFacts.js';
+
+test('an option price in the desk text is read whole, and the site\'s level now is said beside it (2026-12-29)', () => {
+  assert.deepEqual(optionQuotes('A close above the options level near 3637, about 0.6% higher, would break it.').map(q => [q.word, q.raw]), [['options level', '3637']]);
+  assert.deepEqual(optionQuotes('A close below the dealer point near 27,585.5, about 1.5% lower.').map(q => q.quoted), [27585.5]);
+  assert.deepEqual(optionQuotes('Max pain 2.3% away; the options level is untested.'), []);
+  assert.equal(optionQuoteNow({ word: 'x', quoted: 3637, raw: '3637' }, null), null, 'no book: nothing is claimed');
+  setOptionBook(null); assert.match(optionQuoteHtml('A close above the options level near 3637.', 'GOLD'), /data-opt-quote="GOLD"/); assert.equal(optionQuoteHtml('A close above 3637.', 'GOLD'), '');
+});
 
 test('the three faults found on 28 Dec are each caught, and true sentences are left alone', () => {
   assert.match(aboveBelowFault('Price at 1.06974 just above the 1.06983 open.'), /below/);
