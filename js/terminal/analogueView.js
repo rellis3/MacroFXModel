@@ -61,6 +61,9 @@ export async function mountAnalogue(root = document) {
     host.innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px"><span class="lbl">Judged on</span>${avail.map(x => `<button class="chip ${x.id === s.id ? 'gold' : ''}" data-set="${x.id}">${esc(x.label)}</button>`).join('')}</div>${analogueResultHtml(r)}`;
     // the day being matched, on the card's own heading
     const asof = root.querySelector('#ttan-asof'), last = BUNDLE.dates?.at?.(-1); if (asof && last) asof.textContent = `the day being matched: ${last}`;
+    // the answer on the board's own fold bar (Macro > Markets & FX, 2026-12-29)
+    const bar = host.closest?.('details.mx-fold')?.querySelector('.mx-fold-p'), o = r?.outcomes?.spx;
+    if (bar && o) bar.textContent = `${o.n} days looked like ${last ?? 'today'}: the S&P 500 was higher ${r.horizon} sessions later ${o.up} of ${o.n} times${o.base ? `, against ${Math.round(o.base.up * 100)}% of all days` : ''}`;
     host.querySelectorAll('[data-set]').forEach(b => { b.onclick = () => paint(b.dataset.set); });
   };
   paint(avail[0].id);

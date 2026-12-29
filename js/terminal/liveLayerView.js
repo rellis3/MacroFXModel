@@ -73,7 +73,7 @@ function yieldsCard(y) {
 <div><div class="scroll"><table><thead><tr><th></th><th class="n" title="the last official daily print and its date: the Treasury's own file for the US rows (the file the World monitor and the yields boards read), the Bundesbank for the Bund">Official</th><th class="n">Implied now</th><th class="n" title="the implied move since the last daily close (22:00 London, 17:00 New York), in basis points">Since close</th><th class="n" title="implied now minus the dated official print, in basis points">Against official</th></tr></thead><tbody>${rows}</tbody></table></div>
 <div style="margin-top:10px">${curveGlyph(y.rows)}<div class="bv-legend"><span><i class="bv-dot" style="background:var(--gold)"></i>implied now</span><span><i class="bv-dot" style="background:var(--tx3)"></i>at the last close</span></div></div></div>
 <div class="drv" style="margin-top:8px">${slopes} ${gap}</div>
-${stale}${y.line && !old.length ? `<div class="bv-say card"><p>${esc(y.line)} <span class="muted">This is the move since last night's close only: the Seven lenses above name the curve's move over 20 sessions, which can be the other way.</span></p></div>` : ''}${how}</div>`;
+${stale}${y.line && !old.length ? `<div class="bv-say card"><p>${esc(y.line)} <span class="muted">This is the move since last night's close only: the Seven lenses further down name the curve's move over 20 sessions, which can be the other way.</span></p></div>` : ''}${how}</div>`;
 }
 
 function indicesCard(ix) {
@@ -124,7 +124,7 @@ export function boardHtml(p0, extra = {}) {
   return `<div class="sfc" data-surface="panel.macro.livelayer">${head}<div data-llroot data-mktboard>${inner(p)}</div></div>`;
 }
 function inner(p) {
-  return `<div class="ll-meta">${stampHtml(p)}</div><div class="grid g2" style="margin-top:12px;align-items:start">${yieldsCard(p.yields)}${indicesCard(p.indices)}</div><div class="grid g2" style="margin-top:12px;align-items:start">${rangeCard(p.state?.range)}${corrCard(p.state?.corr)}</div>`;
+  return `<div class="ll-meta">${stampHtml(p)}</div><div class="grid g2" style="margin-top:12px;align-items:start"><div>${rangeCard(p.state?.range)}<div style="margin-top:12px">${corrCard(p.state?.corr)}</div></div><div>${indicesCard(p.indices)}<div style="margin-top:12px">${yieldsCard(p.yields)}</div></div></div>`;
 }
 
 // ── the price read beside the dawn read (Overview) ────────────────────────────────────────────────────────────────────────────────────

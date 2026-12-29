@@ -12,6 +12,7 @@ import { pctRails, esc, fin } from './boardViz.js';
 import { chipFor } from './corrEvidence.js';
 import { ownerLink, ownerOnly } from './links.js';
 import { nextCotRelease } from '../cotState.js';
+import { cardFold } from './macroSubtabs.js';
 
 const sg = (v, d = 0) => (!fin(v) ? '–' : `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(+v).toFixed(d)}`);
 const FLAG = { US: 'US', EU: 'EU', DE: 'DE', GB: 'UK', JP: 'JP', AU: 'AU', NZ: 'NZ', CA: 'CA', CH: 'CH', CN: 'CN' };
@@ -80,8 +81,9 @@ function legsCard(rb) {
 <p class="muted bv-note">Rate futures are the change in the implied rate in basis points (up = higher rates priced); bond futures are the change in price in percent (down = higher yields). They show where the front end and the bonds sit against one and five days ago: the backdrop going into the next data. Context for the releases, not a lean.</p></div>`;
 }
 
-/** The whole board. rb = /api/releases-board. */
-export function boardHtml(rb) {
+/** The whole board. rb = /api/releases-board. extra.sayAbove: the sentence is printed at the top of the section; extra.lines = the fold bars' previews. */
+export function boardHtml(rb, extra = {}) {
+  const lines = extra.lines ?? {};
   const head = `<div class="sec"><h2>Releases and who is positioned</h2><span class="lbl">the week's high-impact data against the crowd in each currency, the usual size of the move and what the last releases did · context, not a signal</span></div>`;
   if (!rb?.ok) return `<div class="sfc" data-surface="panel.macro.releases">${head}<div class="card"><p class="muted">${esc(rb?.error ?? 'not loaded yet')}.</p></div></div>`;
   const say = describeReleases(rb);
@@ -94,9 +96,8 @@ export function boardHtml(rb) {
   const stamp = `<div class="bv-stamp"><span class="lbl">Evidence Book</span>${ev}<span class="muted">How big a release usually is can be measured; which way it goes has not been shown: the board shows who is exposed and how big the move usually is, never which way.</span></div>`;
   const links = ownerOnly(` ${ownerLink('event-response.html', 'Event Response page')} · ${ownerLink('release-reaction.html', 'Release Reaction page')} · ${ownerLink('cot-extremes.html', 'COT page')}.`);
   return `<div class="sfc" data-surface="panel.macro.releases">${head}
-${stamp}${say ? `<div class="card bv-say"><p>${esc(say)}</p></div>` : ''}
-<div class="grid g2" style="margin-top:14px;align-items:start">${positionCard(rb)}${releasesCard(rb)}</div>
-<div style="margin-top:14px">${recentCard(rb)}</div>
-<div class="grid g2" style="margin-top:14px;align-items:start">${regimeCard(rb)}${legsCard(rb)}</div>
+${stamp}${say && !extra.sayAbove ? `<div class="card bv-say"><p>${esc(say)}</p></div>` : ''}
+<div class="grid g2" style="margin-top:14px;align-items:start">${releasesCard(rb)}${positionCard(rb)}</div>
+${cardFold('lastreleases', 'What the last releases did', recentCard(rb), lines.lastreleases ?? '')}${cardFold('ratelegs', 'Front-end rate legs: what rate futures and bonds did going into the data', legsCard(rb), lines.ratelegs ?? '')}${cardFold('releaseregimes', 'How releases ran, by volatility regime (study background)', regimeCard(rb), lines.releaseregimes ?? '')}
 <p class="muted bv-note" style="margin-top:8px">${links}</p></div>`;
 }

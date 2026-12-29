@@ -197,3 +197,14 @@ test('rate labels say what the number is (validation 2026-12-12)', async () => {
   assert.doesNotMatch(tabs, /'Real 10Y'/, '10Y minus CPI y/y is not the TIPS real yield');
   assert.doesNotMatch(yc, /directly comparable across currencies/, 'the short leg differs by currency');
 });
+
+test('the board drawn in two parts: every card of the whole board is in one part or the other (2026-12-29)', () => {
+  const b = C.buildRatesBoard(S, NOW);
+  assert.ok(b.ok);
+  const curve = boardHtml(b, null, null, { part: 'curve', say: 'The curve is flat.' }), policy = boardHtml(b, null, null, { part: 'policy' });
+  assert.match(curve, /The US curve today/);
+  assert.match(curve, /data-fold="usslopes"/);
+  assert.doesNotMatch(curve, /data-fold="policysteps"/);
+  assert.match(policy, /data-fold="policysteps"/);
+  assert.doesNotMatch(policy, /data-fold="usslopes"/);
+});

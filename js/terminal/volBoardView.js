@@ -14,6 +14,7 @@ import { ownerLink, ownerOnly } from './links.js';
 import { zBar } from './creditLiquidityView.js';
 import { dailyChip } from './timeframePills.js';
 import { tileChip } from './dataAge.js';
+import { cardFold } from './macroSubtabs.js';
 
 const sg = (v, d = 1) => (!fin(v) ? '–' : `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(+v).toFixed(d)}`);
 
@@ -61,7 +62,8 @@ function skewCard(vb) {
 }
 
 /** The whole board. vb = /api/vol-board. */
-export function boardHtml(vb) {
+export function boardHtml(vb, extra = {}) {
+  const lines = extra.lines ?? {};
   const head = `<div class="sec"><h2>The fear complex</h2><span class="lbl">implied vol, tail pricing and the VIX curve against their own history, forecast vol by market and FX skew · size, never direction</span></div>`;
   if (!vb?.ok) return `<div class="sfc" data-surface="panel.macro.vol">${head}<div class="card"><p class="muted">${esc(vb?.error ?? 'not loaded yet')}.</p></div></div>`;
   const say = describeVol(vb);
@@ -76,8 +78,7 @@ export function boardHtml(vb) {
   const links = ownerOnly(` ${ownerLink('surface-lab.html', 'Surface Lab (3D vol surfaces)')} · ${ownerLink('vix-calculus.html', 'VIX calculus page')}.`);
   return `<div class="sfc" data-surface="panel.macro.vol">${head}
 ${say ? `<div class="card bv-say"><p>${esc(say)}</p></div>` : ''}
-<div class="grid g2" style="margin-top:14px;align-items:start">${radarCard(vb)}${termCard(vb)}</div>
-<div style="margin-top:14px">${tilesCard(vb)}</div>
-<div class="grid g2" style="margin-top:14px;align-items:start">${realisedCard(vb)}${skewCard(vb)}</div>
+<div class="grid g2" style="margin-top:14px;align-items:start"><div>${radarCard(vb)}${(t => (t ? `<div style="margin-top:14px">${t}</div>` : ''))(termCard(vb))}</div>${skewCard(vb)}</div>
+${cardFold('voltiles', 'The year in each reading: a line for every gauge above', tilesCard(vb), lines.voltiles ?? '')}${cardFold('volrealised', "The forecaster's volatility, 51 markets · same figures as the Volatility row at the top", realisedCard(vb), lines.volrealised ?? '')}
 <p class="muted bv-note" style="margin-top:8px">${links}</p>${stamp}</div>`;
 }

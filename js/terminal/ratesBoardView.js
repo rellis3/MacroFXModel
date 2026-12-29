@@ -11,6 +11,7 @@ import { fedPathRows, reconcile, gapStrip } from './ratesBoardCore.js';
 import { chipFor } from './corrEvidence.js';
 import { bpWhole } from './bpRound.js';
 import { waitReason } from './boeCurveNote.js';
+import { cardFold } from './macroSubtabs.js';
 
 const defEsc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const defSgn = (x, d = 0) => (x == null || !Number.isFinite(+x) ? '–' : `${x > 0 ? '+' : ''}${(+x).toFixed(d)}`);
@@ -43,6 +44,8 @@ const dim = age => (age != null && age > STALE_DAYS ? ' style="opacity:.55"' : '
 /**
  * The whole board. rb = /api/rates-board, fp = the terminal's E['fed-path'], gy = E['global-yields'].
  * h = { esc, spk, sgn } from the page; defaults make it testable on its own.
+ * h.part (2026-12-29, page order): 'curve' = the curve and the 10-year gap, with the slopes folded (top of Curve & yields; h.say = the curve board's sentence,
+ * h.lines = the fold bars' previews); 'policy' = the two Fed-path cards folded (inside the Fed path fold of Rates & central banks); left out = the whole board.
  */
 export function boardHtml(rb, fp, gy, h = {}) {
   if (!rb?.ok) return '';
@@ -60,7 +63,7 @@ export function boardHtml(rb, fp, gy, h = {}) {
 
   const tenorCells = rb.tenors.map(t => `<div${dim(t.ageDays)}><span class="lbl">${esc(t.k.toUpperCase())}</span><div class="mono" style="font-size:20px">${t.level.toFixed(2)}%</div><div class="muted mono" style="font-size:11.5px">1d ${bp(t.chg1d)} · 5d ${bp(t.chg5d)} · 20d ${bp(t.chg20d)}</div></div>`).join('');
   const curveCard = `<div class="card"><div class="ch"><span class="lbl">US Treasury curve</span><span class="r muted">${esc(rb.asOf)}${ageChip(rb.asOf, rb.tenors[0]?.ageDays)}</span></div>
-<div class="grid g4">${tenorCells}</div>
+<div class="grid g4"${h.part === 'curve' ? ' style="grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:10px"' : ''}>${tenorCells}</div>
 <div style="margin-top:10px">${curveSvg(rb.curve, esc)}</div>
 <p class="muted" style="font-size:12px">Constant-maturity yields, daily (FRED H.15), so the last print is the prior close. 5d and 20d are 5 and 20 trading sessions${t2w?.from5d && t2w?.from20d ? ` (from ${esc(t2w.from5d)} and ${esc(t2w.from20d)} to ${esc(t2w.asOf ?? rb.asOf)})` : ''}: the site's one 5-day and 20-day change for yields, the same figures as the Rates overnight card, the Chain chips and the curve card.</p></div>`;
 
@@ -99,8 +102,12 @@ ${hz.length ? `<div class="scroll" style="margin-top:8px"><table><tbody>${hzHtml
   const usNow = (gy?.rows ?? []).find(r => r.ccy === 'USD')?.y10, y10Of = Object.fromEntries((gy?.rows ?? []).map(r => [r.ccy, r]));
   const legs = g => { const r = y10Of[g.ccy]; if (!r || r.y10 == null || r.gap10ToUs == null) return ''; const us = r.y10 - r.gap10ToUs / 100; return Math.abs(us - usNow) < 0.005 ? '' : `<div class="muted" style="font-size:10px">${r.y10.toFixed(2)}% − US ${us.toFixed(2)}% that day</div>`; };
   const waitTag = g => { const w = waitReason(g.ccy, g.asOf); return w && w.word !== 'holiday gap' ? ` <span class="chip gold" title="${esc(w.why)}">${esc(w.word)}</span>` : ''; };
-  const gapCard = gaps.length ? `<div class="card"><div class="ch"><span class="lbl">10-year gap to Treasuries</span><span class="r muted">the 10-year of the Global yields board (Curve &amp; yields)</span></div><div class="scroll"><table><thead><tr><th>Country</th><th class="n">Gap</th><th class="n">20d change</th></tr></thead><tbody>${gaps.map(g => `<tr title="${esc(`${g.short} 10-year against the US 10-year on the same day${g.asOf ? `, ${g.asOf}` : ''}`)}"><td><b>${esc(g.short)}</b> <span class="muted">${esc(g.ccy)}${g.asOf ? ` · ${esc(g.asOf)}` : ''}</span>${waitTag(g)}</td><td class="n mono">${bp(g.gapBp)}${legs(g)}</td><td class="n mono ${g.chg20d > 0 ? 'up' : g.chg20d < 0 ? 'dn' : ''}">${bp(g.chg20d)}</td></tr>`).join('')}</tbody></table></div><p class="muted" style="font-size:12px">The country's 10-year yield minus the US 10-year on the same day (the date on the row). A widening gap in a currency's favour is green. Descriptive: tested here as a same-window link only, with no forward lead (see the chain).</p></div>` : '';
+  const gapCard = gaps.length ? `<div class="card"><div class="ch"><span class="lbl">10-year gap to Treasuries</span><span class="r muted">the 10-year of the Global yields board</span></div><div class="scroll"><table><thead><tr><th>Country</th><th class="n">Gap</th><th class="n">20d change</th></tr></thead><tbody>${gaps.map(g => `<tr title="${esc(`${g.short} 10-year against the US 10-year on the same day${g.asOf ? `, ${g.asOf}` : ''}`)}"><td><b>${esc(g.short)}</b> <span class="muted">${esc(g.ccy)}${g.asOf ? ` · ${esc(g.asOf)}` : ''}</span>${waitTag(g)}</td><td class="n mono">${bp(g.gapBp)}${legs(g)}</td><td class="n mono ${g.chg20d > 0 ? 'up' : g.chg20d < 0 ? 'dn' : ''}">${bp(g.chg20d)}</td></tr>`).join('')}</tbody></table></div><p class="muted" style="font-size:12px">The country's 10-year yield minus the US 10-year on the same day (the date on the row). A widening gap in a currency's favour is green. Descriptive: tested here as a same-window link only, with no forward lead (see the chain).</p></div>` : '';
 
+  if (h.part === 'curve') return `<div class="sec" style="margin-top:0" data-jump="US curve today"><h2>The US curve today</h2><span class="lbl">the Treasury curve against a week and a month ago, and each country's 10-year against it · description, not a signal</span></div>
+${h.say ? `<div class="card bv-say"><p>${esc(h.say)}</p></div>` : ''}
+<div class="grid g2" style="margin-top:14px;align-items:start">${curveCard}<div>${gapCard}${cardFold('usslopes', 'Slopes of the US curve · same figures as "Where each slope sits" below, with the one-year rank', slopeCard, h.lines?.usslopes ?? '')}</div></div>`;
+  if (h.part === 'policy') return `${cardFold('fedcurverows', 'Fed meeting rows beside the week in the curve · same figures, another view', pathCard, path?.rows?.[0] ? `next: ${path.rows[0].meeting}, ${bp(path.rows[0].moveBp)} priced` : '')}${recCard ? cardFold('policysteps', 'Two measures of "policy priced in": the 2-year yield and the futures', recCard, `2-year ${sgn(rec.proxy, 1)} steps${rec.strip != null ? ` · futures ${sgn(rec.strip, 1)} steps` : ''} · ${rb.policy.twoYearAsOf}`) : ''}`;
   return `<div class="sec"><h2>Rates &amp; policy</h2><span class="lbl">the Treasury curve, its slopes against their own history, and the priced Fed path beside them · context, not a signal</span></div>
 <div class="grid g2">${curveCard}${slopeCard}</div>
 <div style="margin-top:14px">${pathCard}</div>
