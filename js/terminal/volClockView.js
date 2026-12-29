@@ -53,7 +53,7 @@ const londonHours = now => { const p = Object.fromEntries(new Intl.DateTimeForma
 export const behindClock = (hours, now = Date.now()) => { if (!fin(hours)) return ''; const gap = Math.ceil(londonHours(now) - 0.05) - Math.round(hours); return gap < 1 ? '' : ` (hours in which it traded: ${gap} fewer than the clock, for its daily break at 22:00 London or a shut session, so it reads behind the currencies)`; };
 const clockCaption = (t, now = Date.now()) => {
   const c = t.clock ?? {};
-  if (c.mode === 'live') return c.used == null ? `Too early in the London day to judge the range used` : `Range so far ${pct(c.used)} of the forecast median, ${Math.round(c.hours ?? 0)}h into the London day${behindClock(c.hours, now)}${c.state && c.state !== 'early' ? ` · ${esc(c.state)}` : ''}`;
+  if (c.mode === 'live') return c.used == null ? `Too early in the London day to judge the range used` : `Range so far ${pct(c.used)} of the forecast median, in hour ${Math.round(c.hours ?? 0)} of the London day${behindClock(c.hours, now)}${c.state && c.state !== 'early' ? ` · ${esc(c.state)}` : ''}`;
   if (c.mode === 'last') return `Last session (${esc(c.date)}): range ${pct(c.used)} of the forecast median`;
   return 'No range reading yet';
 };
@@ -62,8 +62,8 @@ const clockCaption = (t, now = Date.now()) => {
 export function tileHtml(t) {
   const tag = TAGS[t.tag];
   return `<div class="vc-tile" data-tag="${esc(t.tag ?? '')}" data-lk-inst="${esc(t.sym)}"><div class="vc-h"><b class="mono">${esc(t.sym)}</b>${tag ? `<span class="chip ${TAG_CHIP[t.tag] ?? ''}" title="${esc(tag.plain)}">${esc(tag.label)}</span>` : ''}</div>${dialSvg(t)}
-<div class="vc-meta mono"><span title="options-implied annual vol, ${esc(t.ivSource ?? '')}">IV ${t.iv}%</span><span title="The vol forecast's one-day sigma for this session, % of price, before the event multiplier. The Options tab's S/R ladder measures in the same sigma after that multiplier; OI Replay uses each past day's own forecast of this figure.">forecast σ ${t.sigma}%</span>${t.eventMult != null && Math.abs(t.eventMult - 1) >= 0.03 ? `<span title="the event multiplier in today's lines (${esc(t.event ?? '')})">event ×${t.eventMult.toFixed(2)}</span>` : ''}</div>
-<div class="vc-cap">${tag ? `<b>${esc(tag.short)}</b>` : ''}${t.provisional ? ` <span class="chip" title="${esc(t.provisional)}">provisional</span>` : ''}</div><div class="vc-cap muted">${clockCaption(t)}${t.lines?.line ? ` · marks on ${esc(t.lines.line)}` : ''}</div></div>`;
+<div class="vc-meta mono"><span title="options-implied annual vol, ${esc(t.ivSource ?? '')}">IV ${fin(t.iv) ? (+t.iv).toFixed(2) : '–'}%</span><span title="The vol forecast's one-day sigma for this session, % of price, before the event multiplier. The Options tab's S/R ladder measures in the same sigma after that multiplier; OI Replay uses each past day's own forecast of this figure.">forecast σ ${t.sigma}%</span>${t.eventMult != null && Math.abs(t.eventMult - 1) >= 0.03 ? (/^(none|no event)?$/i.test(String(t.event ?? '')) ? `<span title="Days with no scheduled event have run narrower than average, so the forecaster multiplies today's σ by this before drawing the lines. It is not an event.">no event today: σ ×${t.eventMult.toFixed(2)}</span>` : `<span title="the event multiplier in today's lines (${esc(t.event ?? '')})">${esc(t.event)}: σ ×${t.eventMult.toFixed(2)}</span>`) : ''}</div>
+${fin(t.ratio) && fin(t.sigma) ? `<div class="vc-cap mono" title="The ratio in the dial as moves: one standard deviation of today's move, from the options (IV ÷ σ × forecast σ) and from the forecast.">options price ±${(t.ratio * t.sigma).toFixed(2)}%, forecast ±${(+t.sigma).toFixed(2)}%</div>` : ''}<div class="vc-cap">${tag ? `<b>${esc(tag.short)}</b>` : ''}${t.provisional ? ` <span class="chip" title="${esc(t.provisional)}">provisional</span>` : ''}</div><div class="vc-cap muted">${clockCaption(t)}${t.lines?.line ? ` · marks on ${esc(t.lines.line)}` : ''}</div></div>`;
 }
 
 // ── the ranking ──
@@ -75,29 +75,36 @@ function ratioRail(r) {
   return `<svg viewBox="0 0 ${RAIL.w} ${RAIL.h}" width="${RAIL.w}" height="${RAIL.h}" class="vc-rail" role="img" aria-label="IV over sigma ${r.ratio.toFixed(2)}"><rect x="0" y="5" width="${RAIL.w}" height="4" rx="2" class="vc-rl"/>${e ? `<rect x="${x(e[0]).toFixed(1)}" y="3" width="${(x(e[1]) - x(e[0])).toFixed(1)}" height="8" rx="2" class="vc-rb"/>` : ''}<circle cx="${x(r.ratio).toFixed(1)}" cy="7" r="3.4" fill="${TAG_VAR[r.tag] ?? 'var(--tx2)'}" class="vc-rd"/></svg> <span class="mono">${r.ratio.toFixed(2)}</span>`;
 }
 const volBar = p => (!fin(p) ? '<span class="muted">–</span>' : `<div class="vc-vb${p >= 90 ? ' hot' : ''}" title="realised vol at the ${ordinal(p)} percentile of its own history"><i style="width:${Math.min(100, Math.max(0, p))}%"></i></div> <span class="mono">${p}</span>`);
+// the cards file BTC and ETH under Crypto; the forecaster's own class for them is commodity
+const clsOf = r => (/^(BTC|ETH)/.test(String(r.name)) ? 'crypto' : r.cls ?? '');
+const TOP = 12;
 const SHAPE = { upward: 'rising', downward: 'falling', flat: 'flat' };
 
 export function rankHtml(vc) {
   const rows = [...(vc.rank ?? [])].sort((a, b) => (fin(b.ratio) ? b.ratio : -1) - (fin(a.ratio) ? a.ratio : -1) || (b.volPct ?? -1) - (a.volPct ?? -1));
   const th = (k, label, tip) => `<th class="n"><button type="button" class="vc-sort" data-k="${k}" title="${esc(tip)}">${esc(label)}</button></th>`;
   return `<div class="card" style="margin-top:14px"><div class="ch"><span class="lbl">Every market the vol intelligence covers</span><span class="r muted">${vc.counts.tagged} of ${vc.counts.total} have an options-implied number · click a heading to sort</span></div>
-<div class="scroll"><table class="vc-rank"><thead><tr><th>Market</th><th>Class</th>${th('ratio', 'IV ÷ σ', 'options-implied sigma over the forecast sigma: the dark band is the "lines about right" zone')}${th('volPct', 'Realised vol, percentile', 'realised volatility against the market\'s own history')}<th>Vol of vol</th><th>IV curve</th>${th('vrp', 'IV − realised', 'implied vol over realised vol, in % of realised')}</tr></thead>
-<tbody>${rows.map(r => `<tr data-ratio="${fin(r.ratio) ? r.ratio : ''}" data-volpct="${r.volPct ?? ''}" data-vrp="${fin(r.vrpPct) ? r.vrpPct : ''}" data-lk-inst="${esc(r.name)}"><td><b class="mono">${esc(r.name)}</b></td><td class="muted">${esc(r.cls ?? '')}</td><td>${ratioRail(r)}</td><td>${volBar(r.volPct)}</td><td class="muted">${esc(r.vov ?? '–')}</td><td class="muted">${esc(SHAPE[r.ivShape] ?? r.ivShape ?? '–')}${fin(r.ivFront) ? ` <span class="mono">${r.ivFront}</span>` : ''}</td><td class="n mono">${fin(r.vrpPct) ? `${r.vrpPct > 0 ? '+' : r.vrpPct < 0 ? '−' : ''}${Math.abs(r.vrpPct).toFixed(1)}%` : '–'}</td></tr>`).join('')}</tbody></table></div>
-<p class="muted vc-note">IV ÷ σ exists for the ${vc.counts.tagged} markets where a settlement or index IV is held; the other ${vc.noIv} are ranked on realised vol alone. A hot market's day lines run wide and a quiet one's narrow: size, not direction.</p></div>`;
+${rows.length > TOP ? `<details class="vc-all" data-fold="vc-all"><summary class="muted"><span class="vc-more">Show all ${rows.length} markets</span><span class="vc-less">Show the first ${TOP} only</span></summary></details>` : ''}<div class="scroll"><table class="vc-rank"><thead><tr><th>Market</th><th>Class</th>${th('ratio', 'IV ÷ σ', 'options-implied sigma over the forecast sigma: the dark band is the "lines about right" zone')}${th('volPct', 'Realised vol, percentile', 'realised volatility against the market\'s own history')}<th>Vol of vol</th><th>IV curve</th>${th('vrp', 'IV over realised', 'how far implied vol sits above (+) or below (−) realised vol, in % of realised: a ratio, not a difference in vol points')}</tr></thead>
+<tbody>${rows.map(r => `<tr data-ratio="${fin(r.ratio) ? r.ratio : ''}" data-volpct="${r.volPct ?? ''}" data-vrp="${fin(r.vrpPct) ? r.vrpPct : ''}" data-lk-inst="${esc(r.name)}"><td><b class="mono">${esc(r.name)}</b></td><td class="muted">${esc(clsOf(r))}</td><td>${ratioRail(r)}</td><td>${volBar(r.volPct)}</td><td class="muted">${esc(r.vov ?? '–')}</td><td class="muted">${esc(SHAPE[r.ivShape] ?? r.ivShape ?? '–')}${fin(r.ivFront) ? ` <span class="mono" title="the implied vol at the front of the curve, a year">front ${r.ivFront}%</span>` : ''}</td><td class="n mono">${fin(r.vrpPct) ? `${r.vrpPct > 0 ? '+' : r.vrpPct < 0 ? '−' : ''}${Math.abs(r.vrpPct).toFixed(1)}%` : '–'}</td></tr>`).join('')}</tbody></table></div>
+<p class="muted vc-note">IV ÷ σ exists for the ${vc.counts.tagged} markets where a settlement or index IV is held; the other ${vc.noIv} are ranked on realised vol alone. A hot market's day lines run wide and a quiet one's narrow: size, not direction.${(() => { const w = rows.filter(r => r.vov), st = w.filter(r => r.vov === 'Stable'), odd = w.filter(r => r.vov !== 'Stable'); return w.length && st.length > w.length / 2 ? ` Vol of vol is Stable on ${st.length} of ${w.length}${odd.length ? `; not on ${odd.slice(0, 8).map(r => `${esc(r.name)} (${esc(r.vov)})`).join(', ')}` : ''}.` : ''; })()}</p></div>`;
 }
 
 // ── the Daily Read's forward record ──
 function recordCard(vc) {
   const rec = vc.record; if (!rec?.rows?.length) return '';
-  const W = 330, X0 = 92, X1 = W - 14, MAX = 0.6, x = v => X0 + (Math.min(MAX, Math.max(0, v)) / MAX) * (X1 - X0), H = 22 + rec.rows.length * 30;
+  const W = 350, X0 = 92, X1 = W - 40, MAX = 0.6, x = v => X0 + (Math.min(MAX, Math.max(0, v)) / MAX) * (X1 - X0), H = 34 + rec.rows.length * 30;
   const body = rec.rows.map((r, i) => { const y = 26 + i * 30;
     return `<text x="0" y="${y + 4}" class="vc-rt">${esc(TAGS[r.tag].short)}</text><text x="0" y="${y + 15}" class="vc-rd2">n=${r.n}</text>
 <line x1="${x(r.lo).toFixed(1)}" x2="${x(r.hi).toFixed(1)}" y1="${y}" y2="${y}" stroke="${TAG_VAR[r.tag]}" stroke-width="3" stroke-linecap="round" opacity="0.55"/>
-<circle cx="${x(r.p75Rate).toFixed(1)}" cy="${y}" r="4.5" fill="${TAG_VAR[r.tag]}"><title>${esc(TAGS[r.tag].short)}: ${pct(r.p75Rate)} of days ended past the 75th-percentile line (${r.p75} of ${r.n}); 95% interval ${pct(r.lo)} to ${pct(r.hi)}</title></circle>
+<circle cx="${x(r.p75Rate).toFixed(1)}" cy="${y}" r="4.5" fill="${TAG_VAR[r.tag]}"/><text x="${W}" y="${y + 3.5}" text-anchor="end" class="vc-rt mono">${(r.p75Rate * 100).toFixed(1)}%</text><circle cx="${x(r.p75Rate).toFixed(1)}" cy="${y}" r="8" fill="transparent"><title>${esc(TAGS[r.tag].short)}: ${pct(r.p75Rate)} of days ended past the 75th-percentile line (${r.p75} of ${r.n}); 95% interval ${pct(r.lo)} to ${pct(r.hi)}</title></circle>
 ${fin(r.expect) ? `<path d="M${x(r.expect).toFixed(1)},${y - 7}l4,7l-4,7l-4,-7z" class="vc-ex"><title>share the fitted lines implied for this tag: ${pct(r.expect)}</title></path>` : ''}`; }).join('');
-  const dx = x(rec.design);
-  return `<div class="card" style="margin-top:14px"><div class="ch"><span class="lbl">The Daily Read's forward record: days ended past the 75th-percentile line</span><span class="r muted">${rec.since ? `since ${esc(rec.since)} · ` : ''}small sample</span></div>
-<svg viewBox="0 0 ${W} ${H}" class="vc-rec" role="img" aria-label="Share of days past the 75th-percentile line by tag, with 95% intervals, against 25% by design"><line x1="${dx.toFixed(1)}" x2="${dx.toFixed(1)}" y1="8" y2="${H - 12}" class="vc-design"/><text x="${dx.toFixed(1)}" y="${H - 1}" text-anchor="middle" class="vc-rd2">25% design</text>${body}</svg>
+  const dx = x(rec.design), yA = H - 12;
+  const axis = [0, 0.2, 0.4, 0.6].map(v => `<line x1="${x(v).toFixed(1)}" x2="${x(v).toFixed(1)}" y1="${yA - 3}" y2="${yA}" class="vc-design" style="stroke-dasharray:none"/><text x="${x(v).toFixed(1)}" y="${H - 1}" text-anchor="middle" class="vc-rd2">${Math.round(v * 100)}%</text>`).join('');
+  // in words, every tag: the dot against what the fitted lines implied, and whether its interval still covers that
+  const words = rec.rows.map(r => `<b>${esc(TAGS[r.tag].short)}</b>: ${(r.p75Rate * 100).toFixed(1)}% of ${r.n} market-days (interval ${(r.lo * 100).toFixed(1)}% to ${(r.hi * 100).toFixed(1)}%)${fin(r.expect) ? `, ${(r.expect * 100).toFixed(1)}% implied: ${r.expect < r.lo ? 'more big days than implied' : r.expect > r.hi ? 'fewer big days than implied' : 'in line with it so far'}` : ''}`).join('. ');
+  return `<div class="card vc-reccard"><div class="ch"><span class="lbl">The Daily Read's forward record: days ended past the 75th-percentile line</span><span class="r muted">${rec.since ? `since ${esc(rec.since)} · ` : ''}small sample</span></div>
+<svg viewBox="0 0 ${W} ${H}" class="vc-rec" role="img" aria-label="Share of days past the 75th-percentile line by tag, with 95% intervals, against 25% by design"><line x1="${dx.toFixed(1)}" x2="${dx.toFixed(1)}" y1="12" y2="${yA}" class="vc-design"/><text x="${dx.toFixed(1)}" y="8" text-anchor="middle" class="vc-rd2">25% design</text>${axis}${body}</svg>
+<p class="vc-note">${words}.</p>
 <p class="muted vc-note">Dot = the share so far, bar = its 95% interval, diamond = the share the fitted lines implied. Where the bars overlap the record cannot yet separate the tags. A record of how big the day ran, not a rule to trade.</p></div>`;
 }
 
@@ -106,7 +113,8 @@ ${fin(r.expect) ? `<path d="M${x(r.expect).toFixed(1)},${y - 7}l4,7l-4,7l-4,-7z"
 export function rangeUsedNote(vc) {
   const r = vc?.rangeUsed; if (!r?.definition && !r?.check?.text) return '';
   const fd = r.forecastDate ? ` Forecast of ${esc(r.forecastDate)}.` : '';
-  return `<p class="muted bv-note" data-ru-note><b>Range used</b>, the one definition on this site: ${esc((globalThis.deskTidy ?? (t => t))(r.definition ?? ''))}.${vc.closed ? ' While the market is shut each dial shows the last finished session against that day\'s forecast median.' : fd}${r.check?.text ? ` <span data-ru-check>${esc((globalThis.deskTidy ?? (t => t))(r.check.text[0].toUpperCase() + r.check.text.slice(1)))}.</span>` : ''}</p>`;
+  const f = r.check?.fitted, chk = fin(f?.share) ? ` <span class="chip" style="white-space:normal" title="over ${f.n?.toLocaleString?.('en-GB') ?? '?'} market-days, ${esc(r.check.from ?? '')} to ${esc(r.check.to ?? '')}">check: forecast median passed on ${Math.round(f.share * 100)}% of days, target ${Math.round((r.check.target ?? 0.5) * 100)}%</span>` : '';
+  return `<details class="muted bv-note" data-ru-note data-fold="ru"><summary style="cursor:pointer">What range used means${chk}</summary><b>Range used</b>, the one definition on this site: ${esc((globalThis.deskTidy ?? (t => t))(r.definition ?? ''))}.${vc.closed ? ' While the market is shut each dial shows the last finished session against that day\'s forecast median.' : fd}${r.check?.text ? ` <span data-ru-check>${esc((globalThis.deskTidy ?? (t => t))(r.check.text[0].toUpperCase() + r.check.text.slice(1)))}.</span>` : ''}</details>`;
 }
 export function boardHtml(vc) {
   const head = `<div class="sec"><h2>Implied vol against the forecast</h2><span class="lbl">what the options price for the day against what the forecast lines assume, and how much of the day's range the session has used · size, never direction</span></div>`;
@@ -115,30 +123,32 @@ export function boardHtml(vc) {
   const say = describeVolClock(vc);
   const stateChip = vc.closed ? `<span class="chip" title="the FX week is shut: each dial shows the last completed session's range against that day's forecast median">last session</span>` : `<span class="chip gold" title="range used so far against the share of the London day gone">live</span>`;
   const ev = [
-    chipFor('iv-forecast', 'Options-implied vol forecasts the coming range better than realised-vol models: validated, range not direction.'),
-    chipFor('iv-ladder', 'A forecast ladder built on implied vol beat the realised-vol ladder on 5 of 7 markets.'),
-    chipFor('iv-over-rv-wider', 'Implied far above realised was followed by wider index ranges, not calmer ones.'),
-    chipFor('vol-curve-front', 'The front of the S&P vol curve tells whether the index range lines are too tight or too wide: range passes, trades fail.'),
+    chipFor('iv-forecast', 'Options-implied vol forecasts the coming range better than realised-vol models: validated, range not direction.', undefined, { name: 'Implied vol forecasts the range best' }),
+    chipFor('iv-ladder', 'A forecast ladder built on implied vol beat the realised-vol ladder on 5 of 7 markets.', undefined, { name: 'Implied-vol lines beat realised-vol lines' }),
+    chipFor('iv-over-rv-wider', 'Implied far above realised was followed by wider index ranges, not calmer ones.', undefined, { name: 'High implied: wider index days' }),
+    chipFor('vol-curve-front', 'The front of the S&P vol curve tells whether the index range lines are too tight or too wide: range passes, trades fail.', undefined, { name: 'Front of the S&P vol curve: index lines tight or wide' }),
   ].filter(Boolean).join('');
   return `<div class="sfc" data-surface="panel.asset.volclock">${head}
 ${say ? `<div class="card vc-say"><p>${esc(say)}</p></div>` : ''}
 <div class="vc-bar"><span class="lbl">Vol clock</span>${stateChip}<span class="muted">arc = range used against the forecast median (marks: median, p75, p90) · ring = hours of the London day gone · centre = IV ÷ σ</span></div>
-<div class="vc-grid">${vc.tiles.map(tileHtml).join('')}</div>
+<div class="vc-grid" style="--vc-rest:${6 - (vc.tiles.length % 6) >= 2 ? 6 - (vc.tiles.length % 6) : 6}">${vc.tiles.map(tileHtml).join('')}${recordCard(vc)}</div>
 ${rangeUsedNote(vc)}
-${rankHtml(vc)}${recordCard(vc)}
+${rankHtml(vc)}
 <div class="bv-stamp vc-stamp"><span class="lbl">Evidence Book</span>${ev}<span class="muted">Implied vol has told us how big a move to expect; none of it has been shown to say which way, so a high or low reading is not a signal to buy or sell.</span></div></div>`;
 }
 
 /** Click a heading to sort the ranking (event delegation on the Assets slot; idempotent). */
 export function mount(root) {
-  if (!root || root.dataset.vcSort) return;
+  if (root?.dataset.vcSort) { root.dispatchEvent(new Event('vc-resort')); return; }   // the block was redrawn: put the reader's sort back
+  if (!root) return;
   root.dataset.vcSort = '1';
+  root.addEventListener('vc-resort', () => { const l = root._vcSort, b = l && root.querySelector(`.vc-sort[data-k="${l.k}"]`); if (!b) return; if (l.dir === 'asc') b.dataset.dir = 'desc'; b.click(); });
   root.addEventListener('click', e => {
     const b = e.target.closest?.('.vc-sort'); if (!b) return;
     const tbody = b.closest('table')?.querySelector('tbody'); if (!tbody) return;
     const k = b.dataset.k, desc = b.dataset.dir !== 'desc';
     b.closest('thead').querySelectorAll('.vc-sort').forEach(x => { delete x.dataset.dir; x.removeAttribute('aria-sort'); });
-    b.dataset.dir = desc ? 'desc' : 'asc'; b.setAttribute('aria-sort', desc ? 'descending' : 'ascending');
+    b.dataset.dir = desc ? 'desc' : 'asc'; root._vcSort = { k, dir: b.dataset.dir }; b.setAttribute('aria-sort', desc ? 'descending' : 'ascending');
     const v = tr => { const n = parseFloat(tr.dataset[k === 'volPct' ? 'volpct' : k]); return Number.isFinite(n) ? n : null; };
     [...tbody.rows].sort((a, c) => { const x = v(a), y = v(c); if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1; return desc ? y - x : x - y; }).forEach(r => tbody.appendChild(r));
   });

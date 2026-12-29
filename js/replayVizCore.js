@@ -312,7 +312,10 @@ const PCT = v => `${Math.abs(v) < 10 ? Math.abs(v).toFixed(2) : Math.abs(v).toFi
  * down. `known` is false until the archived forecast existed (computedAt), so a frame never shows a forecast that had not been made yet.
  */
 export function rangeFrames(day, { stepMs = 15 * 60e3 } = {}) {
-  const bars = Array.isArray(day?.bars) ? day.bars : [], win = day?.win;
+  const win = day?.win;
+  // the store's file can start before the session (a Monday carries Sunday evening's bars): the session, and its open, begin at 00:00 London, so the earlier
+  // bars are left out (review 2026-12-29: Monday's replay started Sunday 23:15 and measured from Sunday's first price)
+  const bars = (Array.isArray(day?.bars) ? day.bars : []).filter(b => !fin(win?.start) || b[0] >= win.start);
   if (!bars.length || !win) return { ok: false, error: 'no price bars are held for that session', frames: [] };
   const open = { price: bars[0][1], t: bars[0][0] };
   if (!(open.price > 0)) return { ok: false, error: 'the session has no usable open', frames: [] };

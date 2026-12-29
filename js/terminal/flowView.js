@@ -126,9 +126,10 @@ export function mountFlow({ doc = document, win = window } = {}) {
       if (!parent || parent.querySelector(`.fl-promos[data-host="${hostName}"]`)) return;
       const items = promosFor(hostName); if (!items.length) return;
       const row = promoRow(hostName, items);
-      if (where === 'start') parent.insertBefore(row, parent.firstChild); else parent.appendChild(row);
+      if (where?.parentNode === parent) parent.insertBefore(row, where); else if (where === 'start') parent.insertBefore(row, parent.firstChild); else parent.appendChild(row);
     };
-    put('assets', doc.getElementById('assets'), 'start');
+    // the strength line and the filters come first on Assets; the link with no figures sits just above the cards (2026-12-29)
+    put('assets', doc.getElementById('assets'), doc.getElementById('assetgrid') ?? 'start');
     put('macro', doc.getElementById('macro'), 'start');
     const pair = doc.getElementById('pair'); if (pair?.querySelector('.tt-pick')) put('pair', pair, 'start');
     const ws = doc.getElementById('wstrip')?.firstElementChild; put('stress', ws, 'end');

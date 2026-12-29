@@ -506,7 +506,7 @@ export async function setupMoneyGlobe(L, H, api) {
     ctx.globalAlpha = fade;
     for (const [k, x, yy] of hits) g.hit(k, x, yy);
     // capped pillars always say so, labelled or not
-    if (lay === 'rates') { ctx.font = '600 11px ui-monospace,monospace'; ctx.textAlign = 'center'; for (const a of rm.capped) { if (placed.some(r => r.id === a)) continue; const b = rm.by[a], base = vc(b.lat, b.lon); if (front(base) < 0.1) continue; const s = H.toScreen(vc(b.lat, b.lon, 1 + b.h + 0.09), camera); if (s.vis) { ctx.fillStyle = toneCol(C, b.tone); ctx.fillText(`>${RATE_CAP}%`, s.x, s.y); } } }
+    if (lay === 'rates') { ctx.font = '600 11px ui-monospace,monospace'; ctx.textAlign = 'center'; for (const a of rm.capped) { if (placed.some(r => r.id === a)) continue; const b = rm.by[a], base = vc(b.lat, b.lon); if (front(base) < 0.1) continue; const s = H.toScreen(vc(b.lat, b.lon, 1 + b.h + 0.09), camera); if (s.vis) { ctx.fillStyle = toneCol(C, b.tone); ctx.fillText(`${b.ccy} above ${RATE_CAP}%`, s.x, s.y); } } }
     keyBlock(ctx, g, keyY);
     ctx.restore();
   }

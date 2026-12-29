@@ -1,7 +1,7 @@
 // node --test js/terminal/worldMonitorCore.test.mjs: the world monitor on fixed fixtures (levels, changes in % and bp, the z of the 1d move, as-of and staleness).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { weekdaysBehind, moveZ, seriesRow, dxySeries, buildWorldMonitor, OANDA_OF, EQUITY, COMMODITIES, FX, YIELDS, londonDay } from './worldMonitorCore.js';
+import { weekdaysBehind, moveZ, seriesRow, dxySeries, buildWorldMonitor, OANDA_OF, EQUITY, COMMODITIES, FX, YIELDS, londonDay, noClose } from './worldMonitorCore.js';
 import { shiftDate, cleanBars } from './fxPerfCore.js';
 import { worldMonitorHtml, asOfHtml, bp, sourcesHtml } from './worldMonitorView.js';
 import { dxyFrom } from '../dxyIce.js';
@@ -93,12 +93,18 @@ test('the payload: five sections, labelled dollar rows, UK yield labelled 5y, so
 // 2026-12-29: "OANDA 28 Dec · stale" on Tuesday morning. The last finished close is not stale before the next one exists, and one row behind does not make its source stale.
 test('a source is stale only when its newest close is behind; one older row is counted beside it', () => {
   const tue = Date.parse('2026-12-29T07:59:00Z'), bars = Object.fromEntries(Object.keys(OANDA_OF).map(n => [n, series('2026-12-28')]));
-  bars.AU200 = series('2026-12-24');
+  // HK33, not AU200: since 2026-12-29 Sydney's Boxing Day (kept on Monday 28 Dec) is not a missed close
+  bars.HK33 = series('2026-12-24');
   const o = buildWorldMonitor({ bars, yields: {}, broad: null, errors: {}, now: tue }).sources.find(s => s.id === 'oanda');
-  assert.equal(o.asOf, '2026-12-28'); assert.equal(o.stale, false); assert.equal(o.older, 1); assert.match(sourcesHtml({ sources: [o] }), /1 row older/); assert.doesNotMatch(sourcesHtml({ sources: [o] }), /stale/);
+  assert.equal(o.asOf, '2026-12-28'); assert.equal(o.stale, false); assert.equal(o.older, 1); assert.match(sourcesHtml({ sources: [o] }), /1 row late: Hang Seng CFD/); assert.doesNotMatch(sourcesHtml({ sources: [o] }), /stale/);
   // a weekend and Christmas Day between: Thursday's close on Saturday is still the last close
   const sat = buildWorldMonitor({ bars: Object.fromEntries(Object.keys(OANDA_OF).map(n => [n, series('2026-12-24')])), yields: {}, broad: null, errors: {}, now: Date.parse('2026-12-26T10:00:00Z') }).sources[0];
   assert.equal(sat.stale, false);
   // a close really missed: Monday's close still the newest on Wednesday
   assert.equal(buildWorldMonitor({ bars, yields: {}, broad: null, errors: {}, now: Date.parse('2026-12-30T10:00:00Z') }).sources[0].stale, true);
+});
+
+test('Sydney keeps Boxing Day on Monday 28 Dec: the ASX is not late on Tuesday; a row inside its lag still says its age', () => {
+  assert.equal(noClose('AU200', '2026-12-28'), true); assert.equal(noClose('AU200', '2026-08-31'), false, 'the UK summer bank holiday is not an Australian one');
+  assert.match(asOfHtml({ asOf: '2026-12-23', behind: 2, stale: false }, '2026-12-29'), /trading days old/); assert.doesNotMatch(asOfHtml({ asOf: '2026-12-23', behind: 2, stale: false }, '2026-12-29'), /gold/);
 });

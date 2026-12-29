@@ -68,6 +68,15 @@ test('the matrix: row against column, from the USD legs, on common dates', () =>
   delete bars.USDCHF; assert.equal(crossMatrix(usdValues(bars), '1d').ok, false);
 });
 
+// 2026-12-29: EUR/GBP read -0.20% in the table and -0.18% in the matrix beside it, on the same two closes: the matrix rebuilt every cross from its dollar pairs
+test('the matrix and the table are one calculation: a quoted cross uses its own closes both ways round', () => {
+  const bars = Object.fromEntries(FX_PERF_ROWS.map((n, k) => [n, line().map((b, i) => ({ ...b, close: b.close * (1 + ((i * 7 + k * 13) % 11) / 5000) }))]));
+  const d = buildFxPerformance(bars, { now: Date.parse('2026-11-29T12:00:00Z') });
+  for (const w of ['1d', '1w', '1m']) { const m = d.matrix[w]; let n = 0;
+    for (const r of d.rows) { const i = m.ccys.indexOf(r.name.slice(0, 3)), j = m.ccys.indexOf(r.name.slice(3)); if (i < 0 || j < 0) continue; n++; assert.equal(m.cells[i][j], r[w], `${r.name} ${w}`); assert.ok(Math.abs((1 + m.cells[i][j] / 100) * (1 + m.cells[j][i] / 100) - 1) < 2e-4); }
+    assert.equal(n, 28); }
+});
+
 test('the payload: the last close is dated, a market behind it is named, a missing market says why', () => {
   const bars = Object.fromEntries(FX_PERF_ROWS.map(n => [n, line()]));
   bars.EURNOK = line('2025-11-03', '2026-11-26'); delete bars.SILVER;

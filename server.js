@@ -42677,16 +42677,31 @@ async function _pcRun() {
   // OI Replay's newest day: the same capture, so the main expiry's re-priced flip is the core's (both in spot terms; the gap to the future is re-read through the day, hence 0.1%)
   for (const key of ['XAU/USD', 'EUR/USD']) { const m = coi?.data?.markets?.[key], j = m ? await soft(`oi-replay?pair=${encodeURIComponent(key)}&from=${day}&to=${day}`) : null, d = j?.days?.[day];
     if (d && d.savedAtMs === Date.parse(m.savedAt)) same.push({ key: `lv:${key}:replay`, label: `${key} main-expiry flip, re-priced`, pctTol: 0.001, items: [{ route: '/api/core/oi', value: m.gexFlip }, { route: '/api/oi-replay', value: d.flips?.main?.gexFlip }] }); }
+  // site review 2026-12-29 (Assets, Monitor, World): the FX table, the currency matrix beside it and the World monitor print one close-to-close change per pair,
+  // and the recap's "since 00:00 London" figure is the live layer's own
+  const fxp = await soft('fx-performance'), fxBad = [], wmFx = (wmo?.sections ?? []).find(s => s.id === 'fx')?.rows ?? [];
+  for (const r of fxp?.rows ?? []) for (const w of ['1d', '1w', '1m', 'ytd']) { const m = fxp.matrix?.[w], i = m?.ccys?.indexOf(r.name.slice(0, 3)) ?? -1, j = m?.ccys?.indexOf(r.name.slice(3)) ?? -1;
+    if (i >= 0 && j >= 0 && m.to === r.lastDate && Number.isFinite(r[w]) && Math.abs(m.cells[i][j] - r[w]) > 0.0051) fxBad.push(`${r.name} ${w} ${r[w]} in the table, ${m.cells[i][j]} in the matrix`); }
+  for (const r of wmFx) { const t = (fxp?.rows ?? []).find(x => x.name === r.id); if (t?.ok && t.lastDate === r.asOf) for (const w of ['d1', 'ytd']) same.push({ key: `fx:${r.id}:${w}`, label: `${r.label} ${w === 'd1' ? '1D close to close' : 'year to date'} (%)`, tol: 0.011, items: [{ route: '/api/world-monitor', value: r[w], date: r.asOf }, { route: '/api/fx-performance', value: t[w === 'd1' ? '1d' : w], date: t.lastDate }] }); }
   const wdL = new Date(`${day}T12:00:00Z`).getUTCDay();
   // the calendar, the surprise log and the reactions table hold the same releases (2026-12-29)
   const [calS, wkE, rsS, rrS] = await Promise.all(['core/event-calendar', 'events', 'release-surprises?n=30', 'release-reactions'].map(soft));
   const calC = PC.calendarChecks({ cal: calS?.data, week: Array.isArray(wkE) ? wkE : null, surprises: rsS?.log, reactions: rrS?.live, now });
+  // the EM corporate and CCC spreads: the Assets tiles (/api/chain-extra) and the credit board print one level and one 20-print change (2026-12-29)
+  const [cxP, cbdP] = await Promise.all(['chain-extra', 'credit-board'].map(soft));
+  for (const [k, id, lab] of [['emoas', 'BAMLEMCBPIOAS', 'The EM corporate spread (bp)'], ['ccc', 'BAMLH0A3HYC', 'The CCC spread (bp)']]) {
+    const s = (cxP?.series?.[k] ?? []).filter(x => Number.isFinite(x?.value)), a = s.at(-1), b = s.at(-21), r = (cbdP?.rows ?? []).find(x => x.id === id);
+    if (!a || !r || a.date !== r.asOf) continue;
+    same.push({ key: `credit:${k}`, label: lab, tol: 0.6, items: [{ route: '/api/chain-extra', value: a.value * 100, date: a.date }, { route: '/api/credit-board', value: r.oas, date: r.asOf }] });
+    if (b) same.push({ key: `credit:${k}:20d`, label: `${lab.replace(' (bp)', '')} change over 20 prints (bp)`, tol: 1.1, items: [{ route: '/api/chain-extra', value: (a.value - b.value) * 100, date: a.date }, { route: '/api/credit-board', value: r.chg20d, date: r.asOf }] });
+  }
   same.push(...calC.same);
   const rules = [
     ...calC.rules,
     { id: 'boe-curve-day', ok: boeP?.asOf && boeDay ? boeP.asOf === boeDay : null, text: `The Bank of England curve is dated ${boeP?.asOf} on its own board and ${boeDay} on the pricing boards` },
     { id: 'rr-sign', ok: skb?.rows && coi?.data?.markets ? rrBad.length === 0 : null, text: `The risk reversal points opposite ways on two panels: ${rrBad.join('; ')}` },
     { id: 'level-orders-record', ok: hpl?.ok && hpl.record && !hpl.record.unread && wdL >= 1 && wdL <= 5 && ldnH >= 9 ? !!hpl.record.snapshotAt : null, text: 'Level orders has no stored plan for today, so the card can only show the redrawn one and the record will have a missing day' },
+    { id: 'fx-matrix', ok: fxp?.rows ? fxBad.length === 0 : null, text: `The FX table and the currency matrix differ on the same closes: ${fxBad.slice(0, 4).join('; ')}` },
     { id: 'moved-universe', ok: mlv?.markets ? mwMiss.length === 0 : null, text: `What moved and why does not rank markets the live layer shows: ${mwMiss.join(', ')}` },
     { id: 'flags-count', ok: rfl?.flags ? rfl.available === readable && (rfl.total ?? rfl.flags.length) === rfl.flags.length : null, text: `/api/risk-flags counts ${rfl?.available} readable of ${rfl?.total} flags; its own list has ${readable} readable of ${rfl?.flags?.length}` },
     { id: 'drift-alerts', ok: dal?.alerting && sdr?.banks ? driftOn.length === 0 : null, text: `Desk alerts hold a speech-drift alert the statements board does not show: ${driftOn.join(', ')}` },
@@ -43132,7 +43147,7 @@ app.get('/api/event-moves', async (_req, res) => {
 // The rules live in js/terminal/movedWhyCore.js (tested). This is the I/O: the World tab's shared OANDA daily pull (_wbBars), OANDA M15 bars of the session
 // (every market for "today so far", where the price now comes from; only the top movers for the last full day), the global-yields series, the eco-grid rows
 // (held-back rows marked, never used as a cause), the news wire plus its day records, and the speech log. Template text only, no model call. Cached 10 minutes.
-import { buildMovedWhy as _mwBuild, pickSession as _mwPick, universe as _mwUniverse } from './js/terminal/movedWhyCore.js';
+import { buildMovedWhy as _mwBuild, pickSession as _mwPick, universe as _mwUniverse, withLiveDay as _mwLive } from './js/terminal/movedWhyCore.js';
 const _MW_TTL_MS = 10 * 60_000, _mw0 = new Map();
 const _mwSym = n => _WB_OANDA[n] ?? _dsOanda[n] ?? null;
 async function _mwM15(ids, session, today) {
@@ -43186,7 +43201,8 @@ app.get('/api/moved-why', async (req, res) => {
   try {
     res.set('Cache-Control', 'no-store');
     const mode = ['today', 'last'].includes(String(req.query.session)) ? String(req.query.session) : 'auto';
-    res.json(await _mwGet(mode));
+    // the swings and the since-00:00 figures are read from the live layer's own state at request time, so they are the numbers /api/market-live serves
+    res.json(_mwLive(await _mwGet(mode), { date: _ml.date, markets: _ml.view }));
   } catch (e) { res.status(502).json({ ok: false, error: e.message }); }
 });
 // ══ end of the World tab and the Calendar grid ══

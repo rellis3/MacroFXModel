@@ -290,13 +290,14 @@ test('autocorrelation view: board, pair card, bars, always description not a sig
 
 // ── who leads whom (js/terminal/leadLagView.js) ──
 import * as LLV from './leadLagView.js';
+// 2026-12-29: a failed pair reads "did not pass", never "near miss" (review B03-097)
 test('lead-lag view: leads, near misses, grid, pair card; same day is not a lead', () => {
   const x = (lead, follow, o = {}) => ({ lead, follow, k: 1, r: 0.06, z: 4, p: 0.001, n: 3000, sameDay: 0.5, halves: [0.05, 0.07], lags: [0.06, 0, 0, 0, 0], survivedBH: true, halvesAgree: true, isLead: true, ...o });
   const L = x('AUDUSD', 'NZDUSD'), N = x('GOLD', 'EURUSD', { r: -0.03, p: 0.4, survivedBH: false, isLead: false, halves: [0.01, -0.05] });
   const d = { ok: true, ids: ['AUDUSD', 'NZDUSD', 'GOLD', 'EURUSD'], labels: {}, tested: 12, lags: 5, from: '2014-07-10', to: '2026-08-21', leads: [L], near: [N], leadKeys: ['AUDUSD>NZDUSD'],
     matrix: { AUDUSD: { NZDUSD: 0.06, GOLD: 0, EURUSD: 0.01 }, NZDUSD: { AUDUSD: 0.01 }, GOLD: { EURUSD: -0.03 }, EURUSD: {} }, byMarket: { NZDUSD: { ledBy: [L], leads: [] } }, label: 'Description, not a signal.', errors: {} };
   const g = LLV.gridHtml(d);
-  assert.match(g, /Who leads whom/); assert.match(g, /1 lead<\/b>/); assert.match(g, /data-pair="NZDUSD"/); assert.match(g, /near miss/); assert.match(g, /not a lead/); assert.match(g, /not a signal/);
+  assert.match(g, /Who leads whom/); assert.match(g, /1 lead<\/b>/); assert.match(g, /data-pair="NZDUSD"/); assert.match(g, /did not pass/); assert.doesNotMatch(g, /near miss/i); assert.match(g, /not a lead/); assert.match(g, /not a signal/);
   assert.match(LLV.heatGrid(d), /outline:2px solid var\(--gold\)/); assert.equal((LLV.heatGrid(d).match(/<tr>/g) ?? []).length, 5);
   assert.match(LLV.pairCard(d, 'nzdusd'), /AUDUSD today → NZDUSD 1 day later/); assert.match(LLV.pairCard(d, 'USDJPY'), /not on the lead-lag grid/);
   assert.match(LLV.gridHtml({ ...d, leads: [], leadKeys: [] }), /No market reliably leads another/);
@@ -495,11 +496,13 @@ test('newsView.pairCard / latestLine / filtersHtml', () => {
   assert.match(NV.pairCard([], 'EURUSD', { now: NOW }), /No tier-1\/2 headlines/);
   // the Assets card's line leads with what the headline means for this market, then the (escaped) title
   const ll = NV.latestLine(NEWS, 'GBPAUD', 'LONG');
-  assert.match(ll, /news:<\/span> GBP ↑↑ → <b class="up">GBPAUD ↑↑<\/b>/); assert.match(ll, /supports your card/);
+  assert.match(ll, /headline implies:<\/span> GBP ↑↑ → <b class="up">GBPAUD ↑↑<\/b>/); assert.match(ll, /supports your card/);
   assert.match(ll, /<div class="nt-latest-h">BoE hikes to 4% &lt;b&gt;<\/div>/);
   assert.match(NV.latestLine(NEWS, 'GBPAUD', 'SHORT'), /against your card/);
   assert.match(NV.latestLine(NEWS, 'GBPAUD', 'FLAT'), /card is flat/);
   assert.equal(NV.latestLine(NEWS, 'COPPER'), '');
+  // 2026-12-29: the arrow is the headline's, so a card whose price went the other way says so
+  assert.match(NV.latestLine(NEWS, 'GBPAUD', 'FLAT', -0.8), /price has gone the other way today/); assert.doesNotMatch(NV.latestLine(NEWS, 'GBPAUD', 'FLAT', 0.8), /other way/);
   const f = NV.filtersHtml({ tier: 1, keys: ['EUR', 'USD'], market: 'EURUSD', onlyBook: true, q: '"x"' });
   assert.match(f, /data-nt-tier="1" aria-pressed="true"/); assert.match(f, /data-nt-key="EUR" aria-pressed="true"/); assert.match(f, /data-nt-key="GBP" aria-pressed="false"/);
   assert.match(f, /data-nt-book checked/); assert.match(f, /value="&quot;x&quot;"/); assert.match(f, /EURUSD/);

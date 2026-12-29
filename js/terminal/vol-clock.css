@@ -2,12 +2,18 @@
 .vc-say p { margin: 0; font-size: 13.5px; line-height: 1.55; }
 .vc-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin: 14px 0 8px; font-size: 12px; }
 .vc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+.vc-reccard { grid-column: 1 / -1; }
+@media (min-width: 1300px) { .vc-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } .vc-reccard { grid-column: span var(--vc-rest, 6); } }
+.vc-all { margin: 0 0 6px; }
+.vc-all > summary { cursor: pointer; }
+.vc-all[open] .vc-more, .vc-all:not([open]) .vc-less { display: none; }
+.vc-all:not([open]) + .scroll tbody tr:nth-child(n+13) { display: none; }
 .vc-tile { background: var(--bg1); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px 12px; }
-.vc-h { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.vc-h { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; }
 .vc-dial { display: block; width: 100%; max-width: 190px; height: auto; margin: 2px auto 0; overflow: visible; }
 .vc-dial .vc-track { stroke: var(--line2); }
-.vc-dial .vc-tk { stroke: var(--tx3); stroke-width: 1.2; }
-.vc-dial .vc-tl { fill: var(--tx3); font-size: 7.5px; font-family: var(--mono, ui-monospace, monospace); }
+.vc-dial .vc-tk { stroke: var(--tx2); stroke-width: 2; }
+.vc-dial .vc-tl { fill: var(--tx); font-size: 9.5px; font-family: var(--mono, ui-monospace, monospace); }
 .vc-dial .vc-hr { fill: var(--line3); }
 .vc-dial .vc-hr-on { fill: var(--gold); }
 .vc-dial .vc-hr-done { fill: var(--tx3); }

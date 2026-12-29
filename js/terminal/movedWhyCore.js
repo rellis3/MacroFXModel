@@ -160,6 +160,8 @@ export function peakWindow(pts, dir, unit) {
   if (!dir || (pts?.length ?? 0) < 3) return null;
   let best = null;
   for (let j = 1; j < pts.length; j++) for (let i = Math.max(0, j - PEAK_BARS); i < j; i++) {
+    // at most an hour on the clock as well: across a market's daily break four bars ran 13:30 to 15:15 under the words "in that hour" (corn, 2026-12-29)
+    if (j - i > 1 && pts[j].t - pts[i].t > PEAK_BARS * 15 * 60_000) continue;
     const m = chg(pts[i].p, pts[j].p, unit) * dir;
     if (m > 0 && (!best || m > best.m)) best = { i, j, m };
   }
@@ -261,10 +263,11 @@ function newsDir(c, m) {
 function creditAt(ms, m, { pts, peak, dir, dayMove }) {
   const react = reactionAfter(pts, ms, m.unit);
   if (ms >= peak.from - AT_MOVE_MS && ms <= peak.to) { const against = !!(fin(react) && dir && react * dir < 0); return { timing: 'at the move', rank: against ? 1 : 3, react, against }; }
-  if (fin(react) && fin(dayMove) && Math.abs(dayMove) > 0 && react * dir >= 0.25 * Math.abs(dayMove)) return { timing: 'moved it', rank: 2, react, against: false };
-  // after the biggest part of the move had ended, and the market did not then move on it: it cannot be what caused that move (review 2026-12-29: an 08:48
-  // headline was listed as the cause of a move whose biggest part was 06:30 to 07:15)
-  return { timing: ms < peak.from ? 'earlier in the session' : 'later in the session', rank: ms < peak.from ? 1 : 0.5, react, against: false, after: ms > peak.to };
+  // AFTER THE BIGGEST PART IT IS NEVER THE CAUSE, even when the market then moved again (2026-12-29: an 11:26 headline was given as "moved it" for a GBP/CAD
+  // move whose biggest part was 07:15 to 08:15). A second leg of a quarter of the day's move or more is recorded as laterPush and said as that.
+  if (ms > peak.to) return { timing: 'later in the session', rank: 0.5, react, against: false, after: true, laterPush: !!(fin(react) && fin(dayMove) && Math.abs(dayMove) > 0 && react * dir >= 0.25 * Math.abs(dayMove)) };
+  if (fin(react) && fin(dayMove) && Math.abs(dayMove) > 0 && react * dir >= 0.25 * Math.abs(dayMove)) return { timing: 'the market moved after it', rank: 2, react, against: false };
+  return { timing: 'earlier in the session', rank: 1, react, against: false, after: false };
 }
 /**
  * The chance rate beside a cause: how often a time picked at random in the session (every 15 minutes) would have been credited with this move, and so how often
@@ -283,16 +286,16 @@ export function rankCauses(cands, m, { pts = null, peak = null, dir = 0, dayMove
   const out = [];
   for (const c of cands) {
     if (!causeFits(c, m)) continue;
-    let timing = 'same day', rank = 1, react = null, against = false, after = false;
+    let timing = 'same day', rank = 1, react = null, against = false, after = false, laterPush = false;
     if (pts && peak && c.timed && fin(c.ms)) {
-      ({ timing, rank, react, against, after = false } = creditAt(c.ms, m, { pts, peak, dir, dayMove }));
+      ({ timing, rank, react, against, after = false, laterPush = false } = creditAt(c.ms, m, { pts, peak, dir, dayMove }));
     }
     // measured, away from the move, and the market did not move on it: printed that session, but not a cause
     const flat = timing !== 'at the move' && fin(react) && (Math.abs(react) < (m.unit === 'bp' ? 0.05 : 0.005) || (fin(dayMove) && Math.abs(react) < REACT_MIN_SHARE * Math.abs(dayMove)));
     if (flat) rank = 0;
     const nd = c.kind === 'news' ? newsDir(c, m) : 0;
     out.push({ kind: c.kind, at: fin(c.ms) ? new Date(c.ms).toISOString() : null, time: fin(c.ms) && c.timed ? londonHm(c.ms) : null, timing, text: c.text,
-      react: fin(react) ? round(react, m.unit === 'bp' ? 1 : 3) : null, noReact: flat, against, after, readDir: nd || null, readWith: nd && dir ? nd === dir : null, score: rank + c.weight });
+      react: fin(react) ? round(react, m.unit === 'bp' ? 1 : 3) : null, noReact: flat, against, after, ...(laterPush && !flat ? { laterPush: true } : {}), readDir: nd || null, readWith: nd && dir ? nd === dir : null, score: rank + c.weight });
   }
   out.sort((a, b) => b.score - a.score || (a.at ?? '').localeCompare(b.at ?? ''));
   // one line per story: the same headline on two feeds is one cause
@@ -347,8 +350,35 @@ export function deskLine(call, mover) {
 export function moverLine(r) {
   const head = `${r.label} ${fmtMove(r.move, r.unit)}${fin(r.z) ? ` (z ${signed(r.z, 1)})` : ''}`;
   const top = r.causes.find(c => !c.noReact && !c.after);
-  if (!top && r.causes.length) return `${head}: ${r.causes.some(c => !c.noReact) ? 'what matched came after the biggest part of the move' : 'nothing matched that it reacted to'}`;
+  if (!top && r.causes.length) return `${head}: ${r.causes.some(c => !c.noReact) ? `what matched came after the biggest part of the move${r.peak ? ` (${r.peak.fromHm} to ${r.peak.toHm})` : ''}` : 'nothing matched that it reacted to'}`;
   return top ? `${head}: ${top.text}${top.time ? ` at ${top.time}` : ''}${top.timing !== 'same day' ? `, ${top.timing}` : ''}` : `${head}: no matched cause`;
+}
+
+// ── the day's largest swings, held or not (2026-12-29) ──
+/**
+ * THE RANKING ABOVE IS OF THE NET MOVE, so a round trip is invisible in it: platinum rose 4.9% and came back to +1.2% and the panel said nothing. This is a
+ * second, separate fact, never mixed into the ranking: for each live market (/api/market-live `markets`), the furthest price went from the 00:00 London open
+ * today, on the side it went furthest, beside where it is now. Ranked in u (that market's usual move from the open), the unit the asset cards use.
+ * { since, rows: [{ id, label, dir, pct, u, nowPct, nowU, gaveBack (share of the excursion given back, 0..1+), roundTrip }], n }
+ */
+export function daySwings(markets, { top = 3, minU = 1 } = {}) {
+  const names = Object.fromEntries(universe().filter(m => m.group !== 'yield').map(m => [m.id, m.label])), rows = [];
+  for (const [id, m] of Object.entries(markets ?? {})) {
+    if (!m || !fin(m.open) || !(m.open > 0) || !fin(m.highU) || !fin(m.lowU) || !fin(m.hi) || !fin(m.lo)) continue;
+    const up = Math.abs(m.highU) >= Math.abs(m.lowU), u = up ? +m.highU : +m.lowU, pct = ((up ? m.hi : m.lo) / m.open - 1) * 100, nowPct = fin(m.chgPct) ? +m.chgPct : null;
+    if (!(Math.abs(u) >= minU) || !pct || nowPct == null) continue;
+    const gave = 1 - nowPct / pct;
+    rows.push({ id, label: names[id] ?? id, dir: up ? 1 : -1, pct: round(pct, 2), u: round(u, 2), nowPct: round(nowPct, 2), nowU: round(m.nowU, 2), gaveBack: round(gave, 2), roundTrip: gave >= 0.5 });
+  }
+  rows.sort((a, b) => Math.abs(b.u) - Math.abs(a.u));
+  // the largest, and after them any other market that has given back half or more of a swing of two usual moves
+  const first = rows.slice(0, top), rest = rows.slice(top).filter(r => r.roundTrip && Math.abs(r.u) >= 2).slice(0, 3);
+  return { since: '00:00 London', rows: [...first, ...rest], n: rows.length };
+}
+/** The payload with each mover's figure since 00:00 London beside its session figure, and the swings. live = /api/market-live's { date, markets }; only while both are on the same day. */
+export function withLiveDay(data, live) {
+  if (!data?.movers || data.session?.mode !== 'today' || !live?.date || live.date !== data.session.date) return data;
+  return { ...data, movers: data.movers.map(r => (fin(live.markets?.[r.id]?.chgPct) ? { ...r, sinceMidnight: round(live.markets[r.id].chgPct, 2) } : r)), swings: daySwings(live.markets) };
 }
 
 /**
@@ -385,7 +415,7 @@ export function buildMovedWhy({ bars = {}, m15 = {}, yields = {}, eco = [], news
     const pts = m.group !== 'yield' && m15[m.id]?.length ? pathOf(m15[m.id], session, mv.prev) : null;
     const peak = pts ? peakWindow(pts, dir, m.unit) : null;
     const ctx = { pts: peak ? pts : null, peak, dir, dayMove: mv.move }, ranked = rankCauses(cands, m, ctx), causes = ranked.slice(0, MAX_CAUSES).map(({ score, ...c }) => c);
-    const credited = ranked.some(c => c.timing === 'at the move' && !c.against || c.timing === 'moved it'), chance = credited ? chanceOfCause(m, ranked.filter(c => c.time).length, ctx) : null;
+    const credited = ranked.some(c => c.timing === 'at the move' && !c.against || c.timing === 'the market moved after it'), chance = credited ? chanceOfCause(m, ranked.filter(c => c.time).length, ctx) : null;
     const r = {
       id: m.id, label: m.label, group: m.group, unit: m.unit, move: round(mv.move, m.unit === 'bp' ? 1 : 3), z: round(mv.z, 2), level: mv.level ?? null,
       intraday: !!peak,

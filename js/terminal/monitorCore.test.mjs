@@ -35,7 +35,7 @@ test('next release: both legs of a pair, USD for indices, high impact only, past
   assert.equal(nextEventFor('USDJPY', ev, now).label, 'BoJ minutes');
   assert.equal(nextEventFor('NQ', ev, now).label, 'CPI');
   assert.equal(nextEventFor('GBPAUD', ev, now), null);
-  assert.deepEqual(eventCcys('EURUSD'), ['EUR', 'USD']); assert.deepEqual(eventCcys('GOLD'), ['USD']);
+  assert.deepEqual(eventCcys('EURUSD'), ['EUR', 'USD']); assert.deepEqual(eventCcys('GOLD'), ['USD']); assert.deepEqual(eventCcys('DE30'), ['EUR']); assert.deepEqual(eventCcys('UK100'), ['GBP']);
   assert.equal(inWords(now + 90 * 6e4, now), 'in 2h'); assert.equal(inWords(now + 10 * 6e4, now), 'in 10m');
 });
 test('the desk call is the book\'s own card (review 2026-11-27: USDCAD read "Two-way" while the book was B+ long)', () => {
@@ -97,5 +97,9 @@ test('formatting and the export table carry the same columns as the screen', () 
   const rows = buildRows({ items: ['EURUSD'], bars: { EURUSD: bars(0) }, now: 86400000, closed: true });
   const t = rowsToTable(rows);
   assert.equal(t.head.length, COLUMNS.length); assert.equal(t.body[0].length, COLUMNS.length);
+  // 2026-12-29: today's move from 00:00 London (the cards' figure) leads, and the 24-hour change says what it is
+  const live = buildRows({ items: ['EURUSD'], bars: { EURUSD: bars(0) }, live: { EURUSD: { chgPct: -0.437, nowU: -2.24 } }, now: 86400000 }), tl = rowsToTable(live);
+  assert.equal(tl.body[0][tl.head.indexOf('Since 00:00 London')], '−0.44% (−2.2u)'); assert.ok(tl.head.includes('Past 24h')); assert.equal(live[0].dayPct, -0.437);
+  assert.equal(buildRows({ items: ['UK100'], bars: { UK100: { bars: [{ time: 86400 * 4, close: 5 }] } }, now: 86400000 * 4 })[0].why.chg, 'shut 24h ago');
 });
 test('every column has help words (the header tooltips and the command line read them)', () => { for (const c of COLUMNS) assert.ok(c.label && c.help.length > 20, c.id); });
