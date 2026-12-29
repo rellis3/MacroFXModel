@@ -35311,8 +35311,11 @@ app.get('/api/oi-profile/export', async (req, res) => {
         const bk = _cmeBook(sk, inst, { maxDte: 3 });
         if (bk) { const half = Math.min(0.08, Math.max(0.008, (windowSig + 0.1) * rm / inst.spot)); hedge = hedgingScenario(bk.contracts, { spot: bk.spot, lo: bk.spot * (1 - half), hi: bk.spot * (1 + half), n: 81, shifts: [-2, 0, 2, 4], optMult: 1, futMult: 1 }); }
       } catch { hedge = null; }
-      const prof = buildOiProfile(inst, { sym: sk, hedge, dayMove, windowRm: windowSig, allBooks, book: bookMode });
-      if (prof) items.push({ sk, inst, hedge, prof, dayMove });
+      // oneBook (js/oiProfile.js): the TradingView paste reads its flip and each line's Break/Reject word from the book it draws. The JSON (the forward
+      // record of the OI hedging plan) keeps the build it started on.
+      const oneBook = String(req.query.json || '') !== '1';
+      const prof = buildOiProfile(inst, { sym: sk, hedge, dayMove, windowRm: windowSig, allBooks, book: bookMode, oneBook });
+      if (prof) items.push({ sk, inst, hedge, prof, dayMove, oneBook });
     }
     // phase 2 — calibrated P(touch) + median ETA per level, all instruments in parallel within a time budget (same engine as the other exports);
     // an instrument without a price feed / bars, or one that is too slow, simply goes out without touch odds
@@ -35324,7 +35327,7 @@ app.get('/api/oi-profile/export', async (req, res) => {
         const ctx = _fpBuildCtx(bars, {});
         const rows = _oiWallReach(ctx, bars.length, it.prof.levels.map(l => ({ price: l.price, type: l.type })), 48, { nPaths: 300, instrument: it.sk });
         const byP = new Map(rows.map(r => [r.price.toFixed(6), r]));
-        it.prof = buildOiProfile(it.inst, { sym: it.sk, hedge: it.hedge, dayMove: it.dayMove, windowRm: windowSig, allBooks, book: bookMode, reach: pr => { const r = byP.get(pr.toFixed(6)); return r && Number.isFinite(r.calibrated) ? { p: r.calibrated, eta: Number.isFinite(r.medBarsToTouch) ? r.medBarsToTouch * 5 : null } : null; } });
+        it.prof = buildOiProfile(it.inst, { sym: it.sk, hedge: it.hedge, dayMove: it.dayMove, windowRm: windowSig, allBooks, book: bookMode, oneBook: it.oneBook, reach: pr => { const r = byP.get(pr.toFixed(6)); return r && Number.isFinite(r.calibrated) ? { p: r.calibrated, eta: Number.isFinite(r.medBarsToTouch) ? r.medBarsToTouch * 5 : null } : null; } });
       };
       await Promise.race([Promise.all(items.map(it => addReach(it).catch(e => console.warn('[oi-profile] reach failed for', it.sk, e.message)))), new Promise(r => setTimeout(r, 40_000))]);
     }
