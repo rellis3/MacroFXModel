@@ -96,7 +96,7 @@ export function mountMorningWalk({ doc = document, win = window } = {}) {
     const nav = `<span class="mw-nav"><button type="button" class="btn" data-mw="back"${i === 0 ? ' disabled' : ''}>Back</button><button type="button" class="btn" data-mw="next">${i >= N - 1 ? 'Done' : 'Next'}</button><button type="button" class="btn" data-mw="close" aria-label="Close the morning walk">Close</button></span>`;
     if (i >= STEPS.length) {
       const st = linesStore(), d = today(), mine = st[d] ?? ['', '', ''], last = lastBefore(st, d);
-      bar.innerHTML = `<div class="mw-top"><span class="mw-n">MORNING · ${N} OF ${N}</span><span class="mw-q">Your three lines, before you read anyone else's</span>${nav}</div>${pips}
+      bar.innerHTML = `<div class="mw-top"><span class="mw-n">MORNING · AFTER THE ${N - 1} QUESTIONS</span><span class="mw-q">Your three lines, before you read anyone else's</span>${nav}</div>${pips}
 <div class="mw-w">Writing a view down before the day runs, then checking it, is how the reading turns into judgment. Kept in this browser only.</div>
 <div class="mw-lines">${LINE_PROMPTS.map((p, k) => `<label>${esc(p)}<input type="text" data-mw-line="${k}" maxlength="${LINE_MAX}" value="${esc(mine[k] ?? '')}" autocomplete="off"></label>`).join('')}</div>
 ${last ? `<div class="mw-last"><b>LAST TIME · ${esc(last.day)}</b>${last.lines.map((l, k) => (l ? `${esc(LINE_PROMPTS[k])}: ${esc(l)}` : '')).filter(Boolean).join('<br>')}</div>` : ''}`;
@@ -105,7 +105,7 @@ ${last ? `<div class="mw-last"><b>LAST TIME · ${esc(last.day)}</b>${last.lines.
     const s = steps[i], g = s.grade, gc = GRADE_VAR[g.kind] ?? 'var(--tx2)';
     const chip = book === 'ok' ? `<span class="mw-g${g.kind === 'reading' ? ' dim' : ''}" style="--gc:${gc}" title="${esc(g.means)}">${esc(g.word)}</span>` : `<span class="mw-g dim" style="--gc:var(--tx2)">${book === 'failed' ? 'EVIDENCE BOOK DID NOT LOAD' : 'READING THE EVIDENCE BOOK'}</span>`;
     const ev = book === 'ok' && g.entries.length ? `<details><summary>What stands behind it (${g.entries.length})</summary>${g.entries.map(e => `<div class="mw-e" style="--gc:${GRADE_VAR[e.verdict] ?? 'var(--tx2)'}"><code>${esc(e.id)}</code><em>${esc(GRADES[e.verdict]?.word ?? e.verdict)}</em><div>${esc(e.use ?? '')}</div></div>`).join('')}</details>` : '';
-    bar.innerHTML = `<div class="mw-top"><span class="mw-n">MORNING · ${s.n} OF ${N}</span><span class="mw-q">${esc(s.q)}</span>${chip}${nav}</div>${pips}
+    bar.innerHTML = `<div class="mw-top"><span class="mw-n">MORNING · QUESTION ${s.n} OF ${N - 1}</span><span class="mw-q">${esc(s.q)}</span>${chip}${nav}</div>${pips}
 <div class="mw-l"><b>Look for</b>${esc(s.look)}</div><div class="mw-x"><b>It cannot tell you</b>${esc(s.limit)}</div><div class="mw-w">${esc(s.why)}</div>${miss ? `<div class="mw-miss">${esc(miss)}</div>` : ''}${ev}`;
   }
   function show(k) {

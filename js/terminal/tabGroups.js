@@ -3,6 +3,7 @@
 // this bar drives it by clicking its buttons, so every other module that finds a tab by data-t keeps working. A tab switched off for a login (access rules) drops out of its group;
 // a group with nothing left disappears. The pure grouping lives in tabGroupsCore.js.
 import { GROUPS, VIEW_LABEL, groupOf, visibleGroups, pillsFor, pageOf, tabOf, viewOf } from './tabGroupsCore.js';
+import './tabHistory.js';
 
 const LS = 'deskTabGroupLast:v1';
 const lsGet = () => { try { return JSON.parse(localStorage.getItem(LS) || '{}') || {}; } catch (e) { return {}; } };

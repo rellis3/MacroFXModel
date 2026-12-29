@@ -122,7 +122,7 @@ export function mount(root) {
       els.scrub.min = win.start; els.scrub.max = win.end;
       $('rp-time').value = R.londonHM(S.ts);
       setMsg(inWin.length ? '' : `No prices for ${day.label} on ${date} (the market was shut, or this market's history starts later).`);
-      sideDraw(); paint();
+      sideDraw(); paint(); hashSync(true);
       metaP.then(m => { if (tok === S.token) { S.meta = m; coverageDraw(); } });
       J(`/api/replay/strength?date=${date}`).then(s => { if (tok === S.token) { S.strength = s; sideDraw(); paint(); } }).catch(e => { if (tok === S.token) { S.strength = { error: e.message }; sideDraw(); } });
       J(`/api/desk-snapshots?from=${win.start}&to=${Math.min(win.end, Date.now())}&fields=desk&step=5&max=400`).then(r => { if (tok === S.token) { S.snaps = r.points ?? []; sideDraw(); } }).catch(() => { /* none stored then: the panel says so */ });
@@ -339,7 +339,7 @@ export function mount(root) {
   }
   function play() { if (noMotion || !S.day) return; if (S.ts >= win().end) S.ts = win().start; S.playing = true; S.lastReal = 0; S.shown = R.touchesAt(S.touches, S.ts).length; cancelAnimationFrame(S.raf); S.raf = requestAnimationFrame(tick); paint(); }
   function seek(ts, keepPlaying = false) { S.ts = R.clamp(ts, win().start, win().end); S.shown = R.touchesAt(S.touches, S.ts).length; S.pulses = []; if (!keepPlaying) { S.playing = false; } paint(); hashSync(true); }
-  function hashSync(force) { const n = Date.now(); if (!S.day || (!force && n - S.lastHash < 2000)) return; S.lastHash = n; try { history.replaceState(null, '', R.formatReplayHash(S.inst, S.ts)); } catch { /* the address bar is not essential */ } }
+  function hashSync(force) { const n = Date.now(); if (!S.day || (!force && n - S.lastHash < 2000)) return; S.lastHash = n; const hh = R.formatReplayHash(S.inst, S.ts); globalThis.__replayHash = hh; if (root.hidden) return; try { history.replaceState(null, '', hh); } catch { /* the address bar is not essential */ } }
   const barMs = () => Math.max(tfMs(), MIN);
 
   // ── controls ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────

@@ -176,7 +176,7 @@ export function mountOverviewSections({ doc = document, win = window } = {}) {
     if (ok && block) win.setTimeout(() => { blocks().find(x => surfaceOf(x) === block)?.scrollIntoView?.({ block: 'start', behavior: 'smooth' }); }, 60);
     return ok;
   };
-  win.deskOverviewSections = { show: choose, sections: () => OV_SUBS.map(s => s.id), surface: SURFACE, current: () => current };
+  win.deskOverviewSections = { show: choose, sections: () => OV_SUBS.map(s => s.id), surface: SURFACE, current: () => current, hash: () => hashFor(current) };
   apply();
   onHash();   // opened on a #overview/... address
   return {

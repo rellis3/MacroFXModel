@@ -215,7 +215,7 @@ export function glanceHtml(m, { nice = k => k } = {}) {
   t.push(tile('Also \u00b7 most unusual', m.unusual ? `<b class="fl-med">${esc(m.unusual.label)}</b><span class="fl-sub">${esc(m.unusual.text)}</span>${m.unusual.count != null && m.unusual.usual != null ? `<span class="fl-sub">${esc(m.unusual.count)} readings hot; ${esc(Math.round(m.unusual.usual))} is usual, ${esc(Math.round(m.unusual.lo))} to ${esc(Math.round(m.unusual.hi))} is ordinary</span>` : ''}` : na, { go: 'insight.unusual', title: 'Ranked against its own history, not by size' }));
   return `<div class="fl-glance" data-surface="panel.ov.glance" role="region" aria-label="The market at a glance"><div class="fl-head"><span class="fl-title">At a glance \u00b7 the day in eight questions</span>${m.fresh ? `<span class="fl-age">${esc(m.fresh)}</span>` : ''}</div>`
     // the book's one-liner is not repeated here: "Today's book" prints it just below (review 2026-11-27: the same line twice in a row)
-    + `<div class="fl-tiles">${t.join('')}</div><p class="fl-note">Context for the day, not a trade signal. Each tile opens the board behind it; the Morning button in the top bar walks the same eight one at a time, with the evidence behind each.</p></div>`;
+    + `<div class="fl-tiles">${t.join('')}</div><p class="fl-note">Context for the day, not a trade signal. Each tile opens the board behind it; the Morning button in the top bar walks the same eight one at a time, with the evidence behind each, then asks for your own three lines.</p></div>`;
 }
 
 // ── F9 Analytics split ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────

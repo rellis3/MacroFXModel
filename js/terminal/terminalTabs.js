@@ -596,6 +596,8 @@ async function renderPair() {
   releaseCardIds('deep');
   const list = pairList();
   if (!T.pair || !list.includes(T.pair)) T.pair = (location.hash.match(/pair=([A-Z0-9]+)/i)?.[1] ?? '').toUpperCase() || Object.entries(D.cards ?? {}).sort((a, b) => (b[1].size ?? 0) - (a[1].size ?? 0))[0]?.[0] || 'EURUSD';
+  // the address names the market as soon as the page shows one (2026-12-29: the Pair pill opened a market while the address still named the last tab)
+  if (T.tab === 'pair' && !/pair=/.test(location.hash)) { try { history.replaceState(null, '', pairHash(T.pair)); } catch { /* a sandboxed frame */ } }
   const n = T.pair, c = D.cards?.[n], legs = PV.legsOf(n), deep = deepOn();
   // the picker's shortcuts: the kept bias system's strongest calls (validated rules first, then by its score); there is no size to order by
   const top = (globalThis.callOfRecord?.rankCards(D.cards ?? {}) ?? []).filter(([, x]) => (DIR[x.rating] ?? 0) !== 0).slice(0, 8);
@@ -710,6 +712,7 @@ async function renderDeep() {
   else if (!T.pair || !list.includes(T.pair)) T.pair = Object.entries(D.cards ?? {}).sort((a, b) => (b[1].size ?? 0) - (a[1].size ?? 0))[0]?.[0] || 'EURUSD';
   const sec = sectionOf(hashed?.section) ?? sectionOf(T.deepSection) ?? sectionOf(lsGet(DEEP_LS)) ?? DEEP_SECTIONS[0];
   T.deepSection = sec.key;
+  if (T.tab === 'deep' && !parseDeepHash(location.hash)) { try { history.replaceState(null, '', deepHash(T.pair, sec.key)); } catch { /* a sandboxed frame */ } }
   const n = T.pair, c = D.cards?.[n], legs = PV.legsOf(n);
   releaseCardIds('pair');
   const opts = Object.entries(GROUPS).map(([g, gl]) => { const xs = list.filter(x => groupOf(x) === g); return xs.length ? `<optgroup label="${h(gl)}">${xs.map(x => `<option value="${x}"${x === n ? ' selected' : ''}>${h(nice(x))}</option>`).join('')}</optgroup>` : ''; }).join('');
@@ -978,6 +981,8 @@ ${OSE.navHtml(OSE.DEFAULT_SECTION)}<p class="opt-secnote" id="opt-sec-note"></p>
   // two sub-sections (js/terminal/optionsGroups.js, 2026-11-29 declutter): the tab opens on FX & commodity options; the equity-index boards are one click away
   if (!T.optGroup) { try { T.optGroup = OG.pickGroup(localStorage.getItem(OG.LS_KEY)); } catch { T.optGroup = OG.DEFAULT_GROUP; } }
   if (!T.optLayers) { try { T.optLayers = ODL.cleanLayers(JSON.parse(localStorage.getItem('deskOptLayers'))); } catch { T.optLayers = ODL.cleanLayers(null); } }
+  const optHashSec = () => { const w = location.hash.match(/^#tab\/options\/([a-z]+)/i)?.[1]; return w && OSE.SECTION_KEYS.includes(w.toLowerCase()) ? w.toLowerCase() : null; };
+  if (optHashSec()) T.optSection = optHashSec();
   if (!T.optSection) { try { T.optSection = OSE.pickSection(localStorage.getItem(OSE.LS_KEY)); } catch { T.optSection = OSE.DEFAULT_SECTION; } }
   if (!T.optMkt) { try { T.optMkt = localStorage.getItem('deskOptMarket'); } catch { /* private window */ } }
   let markets = OG.marketsFor(T.optGroup, allMarkets);
@@ -1207,6 +1212,8 @@ ${OSE.navHtml(OSE.DEFAULT_SECTION)}<p class="opt-secnote" id="opt-sec-note"></p>
     for (const id of OG.ALL_PANELS) { const p = root.querySelector(`.sfc[data-surface="${id}"]`); if (p) p.style.display = OSE.shows(T.optSection, id, x => OG.shows(g, x)) ? '' : 'none'; }
     root.querySelectorAll('[data-optsec]').forEach(b => { const on = b.dataset.optsec === T.optSection; b.setAttribute('aria-selected', String(on)); b.setAttribute('aria-pressed', String(on)); b.tabIndex = on ? 0 : -1; });
     const sn = el('opt-sec-note'); if (sn) sn.textContent = OSE.noteOf(T.optSection);
+    // the address names the open section, so a reload or a shared link lands on it (2026-12-29)
+    if (T.tab === 'options' && /^(#tab\/options(\/.*)?)?$/.test(location.hash) && location.hash !== `#tab/options/${T.optSection}`) { try { history.replaceState(null, '', `#tab/options/${T.optSection}`); } catch { /* a sandboxed frame */ } }
     const note = el('opt-grp-note'); if (note) note.textContent = g === 'fx' ? 'FX and commodity options: the live gamma chart, risk reversals, the option lines, the terrain and path of the market you pick, calls against puts and dealer hedging. The S&P, Nasdaq, Dow and Russell boards (gamma terrain, the IV smile, the VIX) are under Equity index options.' : 'Equity index options: gamma and open interest for the S&P 500, Nasdaq 100, Dow and Russell 2000, the IV smile from the Cboe index chains, dealer hedging and the VIX fear gauge.';
     markets = OG.marketsFor(g, allMarkets); T.optMkt = OG.pickMarket(g, allMarkets, T.optMkt); fillSel();
     drawTables(); drawSkew();
@@ -1347,6 +1354,18 @@ const RENDER = { today: renderToday, pair: renderPair, deep: renderDeep, changed
   corr: () => import('./corrView.js').then(V => V.render(el('corr'), { getJson, book: () => D })).catch(e => { el('corr').innerHTML = `<div class="card"><p class="muted">Correlations &amp; hedges did not load: ${h(e.message)}</p></div>`; }) };
 globalThis.onTerminalTab = t => { T.tab = t; if (t !== 'today') stopLive(); if (t !== 'news') { clearInterval(NS.timer); NS.timer = null; } if ((t !== 'pair' && /pair=/.test(location.hash)) || (t !== 'deep' && /^#deep/.test(location.hash))) history.replaceState(null, '', location.pathname + location.search); try { RENDER[t]?.(); } catch (e) { console.warn('terminal tab', t, e); } };
 globalThis.openPairPage = openPair;
+// The address a tab shows when it is opened without one of its own (desk-terminal.html, the tab handler): the market on the Pair and Deep dive pages, the last
+// replay moment, the Options section. A tab that cannot name its view yet gets #tab/<id>, and its renderer writes the full address once it knows.
+globalThis.deskTabAddress = t => {
+  if (t === 'pair' && T.pair) return pairHash(T.pair);
+  if (t === 'deep' && T.pair && T.deepSection) return deepHash(T.pair, T.deepSection);
+  if (t === 'replay' && globalThis.__replayHash) return globalThis.__replayHash;
+  if (t === 'options') { let s = T.optSection; if (!s) { try { s = OSE.pickSection(localStorage.getItem(OSE.LS_KEY)); } catch { s = OSE.DEFAULT_SECTION; } } return `#tab/options/${s}`; }
+  if (t === 'overview') return globalThis.deskOverviewSections?.hash?.() ?? null;
+  return null;
+};
+// Back / Forward (or a pasted link) onto another Options section while the tab is up: open that section
+addEventListener('hashchange', () => { const w = location.hash.match(/^#tab\/options\/([a-z]+)/i)?.[1]?.toLowerCase(); if (w && T.tab === 'options' && OSE.SECTION_KEYS.includes(w) && w !== T.optSection) { T.optSection = w; try { localStorage.setItem(OSE.LS_KEY, w); } catch { /* private window */ } T.optRedraw?.(); } });
 installReplayLink();                               // globalThis.openReplay(inst, ts) and the #replay/NQ/2026-11-12T14:30 deep link
 // the asset card pop-up (desk-terminal.html assetCard) carries the same Analyse box
 globalThis.analyseBoxHtml = AAV.boxHtml;
