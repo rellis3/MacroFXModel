@@ -1,0 +1,58 @@
+# Desk Terminal handoff, 30 Dec 2026, late evening
+
+Owner-approved plan. A new session on the Desk Terminal starts here.
+
+## The goal (settled, don't re-ask)
+A macro dashboard that explains the markets each morning: what is happening in the world, why each currency is strong or weak, and what it means for the
+pairs, so the owner can make their own choices. NOT a signal system; trade systems come later. Target 8-9/10. In use from Monday 4 January 2027.
+
+## The redesign
+- Today reads like a morning letter: the world, currencies and pairs with levels, who is positioned where, what is due and would change the story.
+- Pair explains one market: its story, the two economies, what would change it, what usually happens from here.
+- Every tab answers one question, with a plain answer at the top.
+- One answer per number across the site, Helix, the podcast, letters and videos.
+- Fold or move panels, never delete. Keep the visual style.
+- The approved design is `plans/SITE_MAP.md`.
+
+## Live on 30 Dec (code commit 4e49f843b, site check CLEAN)
+- The two economies, Today as a letter, "What usually happens from here".
+- Analysts' bullish/bearish marks off the first screens; their score is in Record.
+- Contradictions fixed: next release, forecast lines (QLIKE), nearest level, size of day, options against the forecast, Fed rate as a range. Today's lines now hold until midnight.
+- Today, Pair and Monitor were viewed with the pushed files and live data, not via the owner's login. The other tabs were not re-read after the fixes.
+
+## In the middle of
+Only the macro lean backtest (does the lean have value after costs?). Pre-registered in `forge/MACRO_LEAN_BACKTEST_PREREG.md`, NO results seen. Loading is now fast, but the vote
+count (`scripts/macro-lean-backtest/run.py --signals`) hit a 110-second limit. Rerun it in the background with no short limit, then do the full run at below-normal priority.
+Run the bug audit before calling any null.
+
+## Next, in this order, by Saturday 2 January
+1. Correct `plans/OWNER_DECISIONS.md`: some live work still says TO BUILD (e.g. the forecast lines, the "what usually happens" box). Check each against the code first.
+2. 31 Dec after 06:50: check the morning run uses the QLIKE lines and the site check stays CLEAN. After 08:00: check the first saved macro bias.
+3. Macro lean backtest: a priority, not a leftover. Runs in the background while the rest is built. Tell the owner the result straight, good or bad.
+4. Contradictions: read every tab once. Start with issue BX-009: nine markets show "no call" on the call panels but a trade in River > Book. Then the other five OPEN rows in `plans/DESK_TERMINAL_ISSUES.md`.
+5. Pair page on a phone: shorter and easier to read.
+6. One plain answer at the top of every tab.
+7. Stale panels say so in plain words, or fold.
+8. Check the podcast scripts and videos use the same numbers as the site. `scripts/check_live.mjs` does not cover them.
+9. Australian release dates (the ABS site refuses us; find a free source).
+
+## Then
+- Sat 2 Jan: one fresh reviewer uses it as the owner would on a Monday morning and says what they could not answer. No big re-score.
+- Sun 3 Jan: read-through and fixes only.
+- Mon 4 Jan: in use.
+
+## After 4 January (not before)
+- "How we got here".
+- Machine learning test: does a model beat the QLIKE lines on size of day? The owner's two links are stored in `plans/OWNER_DECISIONS.md`.
+- Peso, rand, lira and yuan as full markets.
+
+## How to work
+- Read `CLAUDE.md` and `plans/OWNER_DECISIONS.md` first. Look up the owner's earlier choices before changing anything; write new ones down the same turn.
+- Work the list without asking item by item. Short plain answers: what is live, what isn't. Don't add new ideas to the list before 4 January.
+- Batch fixes: one full test and one push per finished piece. No pushes 00:00-01:15 London. No heavy runs at 07:00, 21:00 or Sunday 18:00.
+- Never say "fixed" beyond what was actually checked.
+- Free data only. No paid calls, no bots started or stopped, only commit your own files.
+- Seven test files fail only on this laptop, not online: aiRoutingLoad, arxivMath, libraryMath, mathLatex, paperCatalog, researchLibrary, systemExports. Any other failure is real.
+
+## Start with
+Number 1, and get number 3 running in the background. Do number 2 as soon as it is after 06:50 on 31 December.
