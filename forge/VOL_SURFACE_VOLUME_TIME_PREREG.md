@@ -149,7 +149,36 @@ time on purpose, so the comparison is the same baseline for every model).
 
 ## Amendments
 
-(none)
+### A1 — 2026-12-30 — PRE-RESULTS (power change only; owner decision on step 0, 2026-12-30: "Approve option B")
+
+No surface, gap, speed or acceleration feature has been computed against any outcome. Step 0 used no outcome at all.
+
+1. **Rows: every 5 minutes instead of every 30**, 07:00-20:00 London (157 a session instead of 27), inputs to the
+   minute before. That is the only change to the design. The definitions in section 3 (frozen from
+   `js/volDistribution.js` and `scripts/vol-term-structure/`), the strong control, the walk-forward, the outcomes, the pass /
+   null / underpowered rules, the beats-its-clock-time-twin close-call rule and the 2-of-3-markets rule are unchanged.
+   No pooling of markets.
+2. **Futures open.** The row builder (`c1_calibration.build_rows`) takes the session open from the forecast file; for
+   futures that file is the CFD twin's, whose price level differs (basis, forward points). Futures rows take the
+   session open from the future's own first bar of the session. The forecast's sigma and lines are in % of open and are
+   used unchanged. (Applies to step 1 too.)
+3. **Power-only run (before any scoring), primary outcome (next-hour big move), per market and per family width.**
+   Family widths as in `c1_strong` (each column plus its side copy): level 14, gaps 8, speed 54, acceleration 54.
+   Control = the strong control, fitted once per market through the same walk-forward.
+   - **Placebo (owner's ask):** the family's columns replaced by random numbers with the persistence of a surface
+     reading (AR(1), 0.95 per 5-minute row, mapped to 0-1 like a percentile), plus their side copies. Gives the spread
+     and the bias of an add that carries no information: the false-pass rate and the overfit cost of that width.
+   - **Planted signal (to size a true +0.3% add):** a random placebo alone has near-zero row-by-row differences, so its
+     spread understates the noise around a real effect. One column of the family is replaced by random noise plus a
+     known dose of the outcome's surprise against the control (y minus the control's fitted chance), with the dose set
+     so the add of that column alone is +0.3% in a single fit. The rest of the family stays random. Its walk-forward add
+     and day-bootstrap 95% range, overall and per half, give the noise at a true +0.3%. This is a measuring instrument,
+     not a feature, and it is never used outside this power run.
+   - Report per market and family: the placebo's add and range, the planted add and range, the detectable effect at
+     80% under the full rule (range clears 0 and both halves > 0) and the power at +0.3%, then the chance of passing
+     on 2 of 3 markets.
+   - The beats-its-twin test cannot be sized without the real features. Reported as not measurable before scoring.
+4. Seed 20261230 for every random draw; bootstrap B = 1000 by session.
 
 ## RESULTS
 

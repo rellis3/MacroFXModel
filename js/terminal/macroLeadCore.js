@@ -88,7 +88,7 @@ export function creditLead({ hw = null, fr = null } = {}) {
 
 // ── MARKETS & FX ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 // the measured size of each range condition, as its Evidence Book entry gives it (the same words as the Registered range edges card)
-const EDGE_SAY = { 'forecast-miss-month-end-fx': 'it is a month-end session, and FX ranges ran about 7% beyond the forecast on those', 'forecast-miss-shock-fx': 'equity and volatility stress is stacked, and FX ranges ran 6% to 15% beyond the forecast on those days',
+export const EDGE_SAY = { 'forecast-miss-month-end-fx': 'it is a month-end session, and FX ranges ran about 7% beyond the forecast on those', 'forecast-miss-shock-fx': 'equity and volatility stress is stacked, and FX ranges ran 6% to 15% beyond the forecast on those days',
   'forecast-miss-shock-idx': 'the S&P fell or the VIX rose over five sessions, and index ranges ran about 6% beyond the forecast on those days', 'vix-inversion': 'the VIX curve is inverted, and the week after it first inverts ran wider' };
 /**
  * The Markets & FX lead. rb = /api/regime-board; vb = /api/vol-board; hw = headlineWords(); range = the live layer's range rows (state.range.rows).

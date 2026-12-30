@@ -311,6 +311,15 @@ export const DATASETS = {
     readers: ['Desk terminal: Today, Pair, Record'],
     findings: ['2026-12-30 BUILT (owner: "Yes, build the macro bias"): a description the owner weighs, not a signal. 46 related tests found no proven edge in macro facts agreeing; forge/MACRO_BIAS_FORWARD_PREREG.md scores the lean itself, forward only.'],
   },
+  'days-like': {
+    layer: 3, status: 'shadow', name: 'Days like today (how big days have been that began in the same conditions, against all days)', since: '2026-12-30',
+    module: 'js/core/daysLike.js', routes: { core: '/api/core/days-like' },
+    shape: 'data: { ok, market, name, day, from, to, total, today { vix calm|ordinary|nervous, vixValue, prev small|ordinary|big, prevR, rel, events[] }, each[] { key, value, n, months, pct, lo, hi, word bigger|smaller|same|few|nocomp, up }, together { keys[], dropped[], ... }, last[] }',
+    builtOn: 'desk-bars daily (OANDA, since 2021), drill-series VIX closes, the surprise store (which days had a big release) and core event-calendar (whether today has one). Sizes are a multiple of the previous 60 days, never pips: the one size of day stays the QLIKE median',
+    oldWays: [],
+    readers: ['Desk terminal: Pair'],
+    findings: ['2026-12-30 BUILT (owner: "build days like today, but check we dont have it already"): js/analogue.js compares 20-session moves across markets and release-scenarios the half hour after a print; neither sizes a day by the conditions it starts in. Descriptive, no direction, not a tested signal.'],
+  },
   'market-stats': {
     layer: 3, status: 'shadow', name: 'Market stats (stat-trader base rates per session range, today\'s state and the odds from here)', since: '2026-12-12',
     module: 'js/core/marketStats.js', routes: { core: '/api/core/market-stats', base: '/api/core/market-stats/base', forward: '/api/core/market-stats/forward', calibration: '/api/core/market-stats/calibration' },

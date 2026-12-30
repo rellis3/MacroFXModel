@@ -24495,6 +24495,24 @@ async function _coreMacroBiasStore({ fresh = false } = {}) {
   return _mbiasBusy;
 }
 app.get('/api/core/macro-bias', _coreStoreRoute(_coreMacroBiasStore));
+// ── dataset: days like today (js/core/daysLike.js, L3; owner 2026-12-30). One market a call; kept until the London date changes, or 30 minutes while a part is missing.
+const _dlkC = new Map(), _dlkBusy = new Map();
+async function _coreDaysLikeStore(market) {
+  const date = _dpLondonDate(Date.now()), hit = _dlkC.get(market); if (hit && hit.date === date && Date.now() - hit.at < hit.keep) return hit.body;
+  if (_dlkBusy.has(market)) return _dlkBusy.get(market);
+  const job = (async () => {
+    const [DL, { ccysOf }] = await Promise.all([import('./js/core/daysLike.js'), import('./js/core/marketCcys.js')]);
+    if (!_drillBundle.data) await _refreshDrillBundle().catch(() => {});
+    const [bars, store, cal, rb] = await Promise.all([_deskBarsData(market, '1d', 2000), _lsrStore(), _coreLocal('core/event-calendar'), _coreLocal('regime-board')]), b = _drillBundle.data, vix = Object.fromEntries((b?.dates ?? []).map((d, i) => [d, b.series?.vix?.[i]]));
+    const d = DL.build({ market, name: /^[A-Z]{6}$/.test(market) && ccysOf(market).length === 2 ? `${market.slice(0, 3)}/${market.slice(3)}` : market, bars: bars.bars, vix, store, ccys: ccysOf(market), todayEvents: cal?.data?.rows ?? [], edges: rb?.edges ?? [], today: date }), body = DL.coreStore(d);
+    _dlkC.set(market, { at: Date.now(), date, body, keep: b && store.length && cal?.data && rb?.edges ? 6 * 3600_000 : 5 * 60_000 }); return body;
+  })().finally(() => _dlkBusy.delete(market));
+  _dlkBusy.set(market, job); return job;
+}
+// GET /api/core/days-like?market=EURUSD
+app.get('/api/core/days-like', async (req, res) => {
+  try { const m = String(req.query.market ?? '').toUpperCase(); if (!_dsOanda[m]) return res.status(400).json({ ok: false, error: 'unknown market' }); res.set('Cache-Control', 'no-store'); res.json(await _coreDaysLikeStore(m)); } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
 // GET /api/core/macro-bias/record   the 08:00 leans scored after costs by the calls record's own rules (forge/MACRO_BIAS_FORWARD_PREREG.md): same reads, same quotes
 let _mbiasRecC = { at: 0, body: null };
 app.get('/api/core/macro-bias/record', async (_req, res) => {
