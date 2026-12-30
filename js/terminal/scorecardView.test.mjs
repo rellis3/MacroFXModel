@@ -19,7 +19,7 @@ t('a currency on 4 of 6 factors names the two that are missing, and why each dim
   const r = rowStates(CAD, SC);
   assert.equal(r.scored, 4); assert.deepEqual(r.missingFactors, ['Inflation', 'Domestic demand']);
   assert.match(dimWhy(CAD, 'cpi', SC), /CPI: series ended 2025-03 \(OECD MEI mirror discontinued/);
-  assert.match(dimWhy(CAD, 'retailSales', SC), /retail sales: no series for CAD/);
+  assert.match(dimWhy(CAD, 'retailSales', SC), /retail sales: no series in the scorecard for CAD/);
   assert.match(dimWhy({ ...CAD, stale: [{ dim: 'gdp', asOf: '2026-04-01', ageDays: 228 }] }, 'gdp', SC), /228 days old, past its limit/);
 });
 t('the shares of the composite add up to the composite (it is the mean of the scored factors)', () => {

@@ -254,7 +254,8 @@ export function marketChips(h, max = 6) {
   const more = (h.pairs.length > max) ? `<span class="muted" title="${esc(h.pairs.slice(max).map(p => p.inst).join(', '))}">+${h.pairs.length - max} more market${h.pairs.length - max === 1 ? '' : 's'}</span>` : '';
   return `<div class="nwp">${ps.map(p => `<span class="${STANCE[p.stance]?.[0] ?? ''}">${esc(p.inst)} ${arrow(p.dir)}${STANCE[p.stance] ? ` <b>${STANCE[p.stance][1]}</b>` : ''}</span>`).join('')}${more}</div>`;
 }
-const RX = { with: ['up', 'moved with the read'], against: ['dn', 'moved against the read'], none: ['', 'no clear move'] };
+// neutral chips (2026-12-30): a run of green "moved with the read" looked like a score, beside a record that says the arrows do no better than chance
+const RX = { with: ['', 'moved with the read'], against: ['', 'moved against the read'], none: ['', 'no clear move'] };
 /** The 5m / 30m reaction, only once it is known. */
 /** The reaction record as tables: how often a move followed the read's way, beside the same reads scored at unrelated times. Under MIN_REC no percentage. */
 export const MIN_REC = 100;
@@ -270,7 +271,7 @@ export function recordHtml(r) {
 export function reactionHtml(h) {
   if (h?.preview ?? isPreview(h?.title)) return '<div class="nwr"><span class="chip" title="A preview, forecast or bank-research piece has no event to react to, so no 5m / 30m verdict is scored">preview: no reaction scored</span></div>';
   const r = h?.react; if (!r) return '';
-  const one = (k, lab) => (r[k]?.label ? `<span class="chip ${RX[r[k].label]?.[0] ?? ''}" title="mean move ${r[k].units > 0 ? '+' : ''}${esc(r[k].units)} typical ${lab} moves, the way of the read">${lab}: ${RX[r[k].label]?.[1] ?? esc(r[k].label)}</span>` : '');
+  const one = (k, lab) => (r[k]?.label ? `<span class="chip ${RX[r[k].label]?.[0] ?? ''}" title="mean move ${r[k].units > 0 ? '+' : ''}${esc(r[k].units)} typical ${lab} moves, the way of the read. What happened, not a score: over all headlines these reads have done no better than chance (the arrows' own record on this tab)">${lab}: ${RX[r[k].label]?.[1] ?? esc(r[k].label)}</span>` : '');
   const t = one('m5', '5m') + one('m30', '30m');
   return t ? `<div class="nwr">${t}</div>` : '';
 }

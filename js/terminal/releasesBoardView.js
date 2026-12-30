@@ -71,7 +71,7 @@ function regimeCard(rb) {
   const finding = sh.length >= 2 ? `<p style="font-size:13px;margin:8px 0 0">${hi - lo <= 5 ? 'The regime makes little difference' : 'The share differs by regime'}: ${sh.map(x => `${x.v}% as expected when ${x.w}`).join(', ')}.</p>` : '';
   return `<div class="card"><div class="ch"><span class="lbl">How releases ran, by volatility regime</span><span class="r muted">30 minutes after · ${N} releases, ${J} with enough history to judge (the count at the right of each bar)</span></div>${rows}${finding}
 <div class="bv-legend">${SEG.map(k => `<span><i class="bv-dot" style="background:${SEGC[k]}"></i>${esc(WORDS[k] ?? k)}</span>`).join('')}</div>
-<p class="muted bv-note">The VIX close before the release sets the regime (calm under 16, stressed from 24). Most reactions are the usual size for the surprise. History with its count, not a forecast.</p></div>`;
+<p class="muted bv-note">The VIX close before the release sets the regime (calm under 16, stressed from 24). "As expected" counts only the releases with a clear direction to expect, a smaller set than the bars, so it cannot be read off them. Most reactions are the usual size for the surprise. History with its count, not a forecast.</p></div>`;
 }
 
 function legsCard(rb) {

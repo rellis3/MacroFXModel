@@ -90,7 +90,8 @@ const FAMILY_CCY = { FOMC: 'USD', NFP: 'USD', CPI: 'USD', RETAIL: 'USD', PCE: 'U
 const DECISION = new Set(['FOMC', 'ECB', 'BOE', 'BOJ']);
 const FAMILY_RE = { FOMC: /fomc|federal funds|fed interest/i, ECB: /ecb|main refinancing|deposit facility|monetary policy/i, BOE: /boe|bank rate|mpc/i, BOJ: /boj|policy rate|monetary policy/i,
   CPI: /\bcpi\b|consumer price/i, NFP: /non.?farm|payroll/i, RETAIL: /retail sales/i, PCE: /\bpce\b/i, UKFISCAL: /budget|fiscal|autumn statement/i, REFUNDING: /refunding/i };
-const famMatch = (fam, name) => !!(fam && FAMILY_RE[fam]?.test(String(name ?? '')));
+// minutes and accounts of a meeting are never its decision (2026-12-30)
+const famMatch = (fam, name) => !!(fam && !(DECISION.has(fam) && /\bminutes\b|\baccounts\b/i.test(String(name ?? ''))) && FAMILY_RE[fam]?.test(String(name ?? '')));
 
 /**
  * Today's schedule (London date of `now`). Every row: { id, ms, mins, hm, ccy, region, rank 1..3, rankFrom 'vendor'|'type'|'desk', name, short, forecast, previous, actual,

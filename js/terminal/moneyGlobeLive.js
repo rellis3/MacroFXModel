@@ -104,5 +104,7 @@ export const arrival = pos => Math.exp(-Math.max(0, pos) * 9);
 export function heroFor(layer, rm, cm, gm) {
   if (layer === 'credit') return cm?.ok && fin(cm.usdG) ? { value: `${cm.usdG > 0 ? '+' : ''}${(+cm.usdG).toFixed(1)}%`, label: `world cross-border dollar credit, a year to ${cm.quarter ?? 'the latest quarter'}` } : null;
   if (layer === 'gaps') return gm?.ok && gm.widest ? { value: `${gm.widest.gap.toFixed(2)}pp`, label: `the widest policy-rate gap: ${gm.widest.from} to ${gm.widest.to}` } : null;
-  return rm?.ok ? { value: `${rm.summary.cutting} of ${rm.summary.n}`, label: 'central banks cut over three months' } : null;
+  // the bigger side is the headline, the other beside it (2026-12-30: "3 of 38 cut" was the giant figure while 21 had raised)
+  if (!rm?.ok) return null; const s = rm.summary, up = (s.hiking ?? 0) > s.cutting;
+  return { value: `${up ? s.hiking : s.cutting} of ${s.n}`, label: `central banks ${up ? 'raised' : 'cut'} rates over three months${fin(s.hiking) ? `, ${up ? s.cutting : s.hiking} ${up ? 'cut' : 'raised'}` : ''}` };
 }

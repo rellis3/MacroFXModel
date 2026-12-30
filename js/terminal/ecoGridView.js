@@ -27,7 +27,10 @@ export function replayFamily(r) {
 }
 export function rowHtml(r, { drill = false, moves = null } = {}) {
   const fam = globalThis.deskEventReplay ? replayFamily(r) : null, rp = fam ? ` <button type="button" class="btn eco-rp" data-eco-replay="${fam}" title="Replay the last one minute by minute, over the five before it. Size and timing only">▶ replay</button>` : '';
-  const rev = r.revision ? `<span title="the previous print as first reported, and as this release now gives it">${esc(r.revision.was)} → ${esc(r.revision.now)}</span>` : '';
+  // two figures more than twice apart are not one series revised ("-62.2B → -149.5B" for US goods trade, 2026-12-28): said, not printed as a revision
+  const amt = v => { const m = /^([+\-−]?[\d.]+)([MBT])$/.exec(String(v ?? '').replace(/,/g, '')); return m ? Math.abs(parseFloat(m[1].replace('−', '-'))) * { M: 1e6, B: 1e9, T: 1e12 }[m[2]] : null; };
+  const wasA = amt(r.revision?.was), nowA = amt(r.revision?.now), odd = wasA > 0 && nowA > 0 && Math.max(wasA, nowA) > 2 * Math.min(wasA, nowA);
+  const rev = odd ? `<span class="muted" title="${esc(`The store holds ${r.revision.was} for the print before and this release gives ${r.revision.now}. They are more than twice apart, so they are probably not the same series: no revision is claimed`)}">not comparable</span>` : r.revision ? `<span title="the previous print as first reported, and as this release now gives it">${esc(r.revision.was)} → ${esc(r.revision.now)}</span>` : '';
   const sur = r.held ? `<span class="chip" title="${esc(r.heldWhy)}">held back</span>${r.surpriseText ? ` <span class="muted mono">${esc(r.surpriseText)}</span>` : ''}`
     : r.surpriseText && r.actual ? `<b class="mono eco-s">${esc(r.surpriseText)}</b>` : r.noSurprise ? `<span class="muted" title="${esc(r.noSurprise)}">–</span>` : '';
   // one empty mark in the column (2026-12-29: "n/a", "–" and blank stood for the same thing): blank = not out yet, a dash = out and not scored, with the reason on hover

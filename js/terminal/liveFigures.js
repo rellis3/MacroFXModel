@@ -93,6 +93,10 @@ export function liveNotes(text, F, { ccy = null } = {}) {
     const mins = /\bminutes\b/i.test(s.slice(Math.max(0, m.index - 90), m.index));
     add(`tone.${c}`, `${BANK_OF[c]} statement tone ${t.word} ${t.score.toFixed(2)}${t.date ? ` (${day(t.date)})` : ''}${mins ? ', the text scores the minutes' : ''}`);
   }
+  // "the BoC hawkish hike" beside a statement the site's own reader scores neutral
+  for (const m of s.matchAll(/\b(Fed|FOMC|ECB|BoE|BoJ|RBA|RBNZ|BoC|SNB)(?:'s)? (hawkish|dovish) (?:hike|hold|cut|statement)/g)) {
+    const c = subject(s, m.index + m[1].length, ccy), t = F.tone?.[c]; if (t && t.word !== m[2].toUpperCase()) add(`tone.${c}`, `${BANK_OF[c]} statement tone ${t.word} ${t.score.toFixed(2)}${t.date ? ` (${day(t.date)})` : ''}`);
+  }
   if (/\bGDP\b/.test(s)) for (const m of s.matchAll(/\b(USD|EUR|GBP|JPY|AUD|NZD|CAD|CHF) ([+\-−]?\d+\.\d+)\b(?!\s*%? ?(?:y\/y|bp))/g)) {
     const g = F.gdp?.[m[1]]; if (!g || !fin(g.v) || Math.abs(num(m[2]) - g.v) <= 0.1 || Math.abs(num(m[2])) > 5) continue;
     add(`gdp.${m[1]}`, `${m[1]} GDP ${g.v.toFixed(g.dp ?? 2)}% on the quarter (the official print)`);
