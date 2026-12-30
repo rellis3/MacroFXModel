@@ -8,8 +8,112 @@ Kinds: WRONG (false number or statement), CONTRADICTION (one quantity, two answe
 BROKEN (does not load, draw or respond), WORDING (code names, cut text), LAYOUT, MISSING (should exist), MOVE (belongs
 elsewhere), CHECK (needs a source check, or a part the review did not reach).
 
-Sections: A = Today and the page chrome (fr01, fr02; the first fix wave's checklist, added when that wave reports), B = Markets,
+Sections: A = Today and the page chrome (fr01, fr02; the first fix wave's checklist, 99 rows), B = Markets,
 Currencies, Economy (fr03 to fr06), C = Macro, Rates, Options, Calendar, News, Record, More (fr07 to fr10). Rows 1,772 in B and C.
+
+# Issues list A: Today and the page chrome (fr01, fr02; fixed in wave 1, 2026-12-29)
+
+| ID | Where | Issue | Kind | Data | Status |
+|---|---|---|---|---|---|
+| A-001 | Today > Overview | What moved and why: /api/moved-why ranks 46 markets, omits platinum, palladium, natural gas (and others the live layer reads); "Nothing unusual" is false. | WRONG | - | FIXED |
+| A-002 | Today > Overview | What moved: "today" starts 22:00 UTC the day before vs glance 00:00 London, not told apart; "118% of the move" share above 100%. | LAYOUT | - | LABELLED |
+| A-003 | Today > Overview | What moved: a headline offered as cause when it came after the biggest part of the move. | WRONG | - | FIXED |
+| A-004 | Today > Overview | What moved: machine sentence "Something would seem to fit this move 19% of the time with as many items at random times". | CONTRADICTION | - | FIXED |
+| A-005 | Today > Overview | Map Today (live) overlay prints strength in "u"; everywhere else "x". | MISLEADING | - | FIXED |
+| A-006 | Today > Overview | Map Today (live) overlay: map not coloured though the legend describes colours. | WRONG | - | FIXED |
+| A-007 | Today > Overview | Map Priced path overlay "No futures pull yet" while the page prints priced paths. | BROKEN | - | FIXED |
+| A-008 | Today > Overview | Fed policy rate "4.125%" on Rates overnight vs "4.00-4.25%" on the map (site form = target range). | CONTRADICTION | - | FIXED |
+| A-009 | Today > Overview | Bank tone overlay "8 of 9 banks have a current read" (7 listed + 1 missing); code name "Evidence Book cb-tone-direction, NULL". | WRONG | - | FIXED |
+| A-010 | Today > Overview | Rates overnight: "the three largest:" followed by one item, and that item "unchanged". | WRONG | - | FIXED |
+| A-011 | Today > Overview | Rates overnight: title "overnight / as of 29 Dec" while newest yield is 28 Dec (check how it is labelled). | STALE | - | LABELLED |
+| A-012 | Today > Overview | Desk alerts say "2-year yields withheld by its quality check" while Rates overnight shows them. | CONTRADICTION | - | LABELLED |
+| A-013 | Today > Overview | Calls against the tape: "next high-impact release: none in 48h" with FOMC minutes 33h away. | BROKEN | - | FIXED |
+| A-014 | Today > Overview | Silver card: fixed 06:52 text ("about 4% higher", "range well below normal") beside live numbers, not dated at the sentence. | CONTRADICTION | - | LABELLED |
+| A-015 | Today > Overview | Regime card: flip bullets "320bp improvement", "bitcoin already below $48,000" undated beside live. | STALE | - | LABELLED |
+| A-016 | Today > Overview | Two risk scores (R +1.00 core, +0.50 global read) not told apart. | CONTRADICTION | - | LABELLED |
+| A-017 | Today > Overview | Desk's record card: record of a paper side no longer on the cards, shown under the bias call; "no measured skill yet" only in hover. | LAYOUT | - | LABELLED |
+| A-018 | Today > Overview | "USD strongest; EUR, CHF and AUD tie as weakest" printed 4 times unlabelled as the desk's read (map bar, map title, glance, Currencies). | CONTRADICTION | - | LABELLED |
+| A-019 | Today > Overview | SOURCE CHECK: Risk-on on 28 Dec closes (VIX 15.4). | CHECK | - | CHECKED |
+| A-020 | Today > Overview | 2Y gap and 10Y overlays: stale yields undated under "yields checked 1h ago"; US row empty sparkline; NZD/CHF absent without a word. | STALE | - | FIXED |
+| A-021 | Today > Overview | SOURCE CHECK: China exports y/y 28.6%. | CHECK | - | CHECKED |
+| A-022 | Today > Overview | Glance tile 2 (What mood) lands on Risk & markets, which lacks the regime card. | LAYOUT | - | LABELLED |
+| A-023 | Today > Overview | Glance tiles 1 and 5 open the same place. | LAYOUT | - | FIXED |
+| A-024 | Today > Overview | Glance tile 7 quotes CFTC, lands with Retail crowd first. | LAYOUT | - | FIXED |
+| A-025 | Today > Overview | Calls section: Overview pills replaced by Record pills, no way back to Today named. | BROKEN | - | FIXED |
+| A-026 | Today > Overview | Code names / machine text: "risk-flags has 0 of 5 flags on"; hovers "(global_market/risk-flags)", "(credit_funding/funding-read)"; hover "boePath"; "Evidence Book: vix-inversion"; "1 units across 1 call"; "-2.6 card-sigma"; "clears edge"; "Downlaod" typo; hover floats "17.863680000000002"; "The reason is not on the page: the server keeps a failed write's reason only until its next restart" (x2). | WORDING | - | FIXED |
+| A-027 | Today > Overview | Clipped / visuals: RBNZ label cut by the legend; map title overdrawn by land; regime evidence chips cut with "..."; no date axis on Risk flags timeline; Silver chart no axis or labels. | LAYOUT | - | FIXED |
+| A-028 | Today > Overview | World stress tiles: no dates (HY is a 24 Dec print); red chip does not say which three funding flags. | STALE | - | FIXED |
+| A-029 | Today > Overview | Glance tile 1 hover quotes example figures that are not today's. | MISLEADING | - | FIXED |
+| A-030 | Today > Overview | Releases ahead header promises "size from the release study", none shown. | MISLEADING | - | FIXED |
+| A-031 | Today > Overview | Wire: no day divider on yesterday's items; "mentions" cards still print implied arrows and a with/against score. | MISLEADING | - | FIXED |
+| A-032 | Today > Overview | Day against the call: the size only in the hover. | MISLEADING | - | FIXED |
+| A-033 | Today > Overview | Daily stress flags: title "closes of 28 Dec" while HY leg is 24 Dec; CALM / WATCH / Risk-on three words unexplained on face. | STALE | - | FIXED |
+| A-034 | Today > Overview | EM economies card: spread "94%" needs the word wide. | MISLEADING | - | FIXED |
+| A-035 | Today > Overview | Book intelligence: "long USD 1" for a short-silver lean. | MISLEADING | - | LABELLED |
+| A-036 | Today > Overview | Macro composite overlay: no scale, no date. | MISLEADING | - | LATER |
+| A-037 | Today > Overview | SOURCE CHECK: strength line swing between captures (-1.3x to -1.1x to -1.0x in minutes). | CHECK | - | LATER |
+| A-038 | Today > Overview | overviewSubtabs.js header comment says five sections (four exist). | WORDING | - | FIXED |
+| A-039 | Today > Changed | Since you last looked: chosen span button not highlighted; "N smaller changes not listed" cannot be opened; spans in UTC while page is London; button "06:52 London" vs line "06:49 UTC"; "then vs now: -3.2x" wording. | WRONG | - | FIXED |
+| A-040 | Today > Changed | Three "weakest currency" answers (rolling day / today / desk read): make each label unmistakable. | CONTRADICTION | - | LABELLED |
+| A-041 | Today > Changed | What changed: chain rows carry no window; "quiet again" under "no longer broken"; chip colour and bar unexplained. | WRONG | - | LABELLED |
+| A-042 | Today > Changed | Currency read prev -> now: never says "unchanged"; no numbers printed. | WORDING | - | FIXED |
+| A-043 | Today > Changed | World stress now: tiles undated (same source as 28); credit "WATCH wide vs 1 year" vs Global read "easing" (level vs change not said). | CONTRADICTION | - | LABELLED |
+| A-044 | Today > Changed | Thesis card: "P50 ok 08:00" counts a touch of either side; code name "prereg amendment A15". | MISLEADING | - | FIXED |
+| A-045 | Today > Changed | Paper trades error: "login required (owner data). A script can send the service token: Authorization: Bearer <API_SERVICE_TOKEN>" shown to a reader; fold name "Levels & trade plan". | BROKEN | - | FIXED |
+| A-046 | Today > Chain | Chain 5D: 22 of 32 chips "no data", headline "1 of 1 testable link holding - 34 quiet". | BROKEN | - | FIXED |
+| A-047 | Today > Chain | Chain 1D: dollar chip is the 24 Dec print, unmarked on the chip, beside 28 Dec moves; holding link judged on stale dates. | STALE | - | FIXED |
+| A-048 | Today > Chain | Chain 20D: 2-year +16bp / +11bp / +24bp; Nasdaq +4.7% / +6.9%; VIX -8.3 / -12.0; real yield +8 / +14. | CONTRADICTION | - | LABELLED |
+| A-049 | Today > Chain | Chain 20D link count (1 of 16, 15 holding, 19 quiet) vs Macro > Markets & FX (1 of 15, 14, 20). | CONTRADICTION | - | FIXED |
+| A-050 | Today > Chain | Chain 1D Fed strip: "Measured over 1 calendar day (2026-12-27 -> 2026-12-29)". | WORDING | - | FIXED |
+| A-051 | Today > Chain | Global read: "Any 2Y spread /z/ >= 2 (largest now 2.30) -> a tested directional input switches on" vs validated 2.75 and "No tested directional view is active". | WRONG | - | FIXED |
+| A-052 | Today > Chain | Global read Context fold: undated old text (VIX at 28, CPI tomorrow, rates falling, growth scare); "3th percentile"; "policy 4.14%". | STALE | - | FIXED |
+| A-053 | Today > Chain | Quiet-links fold: bold figure is not the figure tested (Gold -1.2% "inside its floor +-0.45%"); USD/JPY "inside its floor" vs "+2.2x its band" on Trader's read. | WRONG | - | FIXED |
+| A-054 | Today > Chain | Chain read age "40d/42d/49d" by window; Day read says "49 days" whatever window. | STALE | - | LABELLED |
+| A-055 | Today > Chain | Global read: risk score +0.50 scale not printed; equity leg names no index; "Slow: macro quadrant 60%" unexplained; "2.8 moves priced" no horizon; 2Y spread z no sign convention; "VR4h 0.776" code name. | WRONG | - | LABELLED |
+| A-056 | Today > Chain | Chain Live: "BROKEN (APPROX.)" chip overlaps row text. | LAYOUT | - | FIXED |
+| A-057 | Today > Chain | "Links breaking down ... BREAKING DOWN" red vs Changed "no longer broken" (two measures, not named). | CONTRADICTION | - | LABELLED |
+| A-058 | Today > Chain | Data problems fold hovers: "SVC_HMM5M_V2/SVC_HMM1H", "kv:index_book_ibkr_ndx_v1", "(today.html)". | WORDING | - | FIXED |
+| A-059 | Today > Chain | Desk watch: "since Sun 27 Dec" for a chain break; NR7 "narrower than 6 of the previous six"; descriptions cut with "..." and cannot be opened. | STALE | - | FIXED |
+| A-060 | Today > Chain | Precedent: "167 days" in the sentence, "n=163" on rows. | WRONG | - | FIXED |
+| A-061 | Today > Chain | Timeline: line ending "+14" unexplained; "Rates barely moved" for +6bp; 5D strip "-1bp on the week" vs +4bp. | WORDING | - | FIXED |
+| A-062 | Today > Chain | Week ahead: "no history stored" while Calendar holds the usual move. | WRONG | - | LABELLED |
+| A-063 | Today > Chain | Footnote "the older Today page" with no link. | MISLEADING | - | NOT A FAULT |
+| A-064 | Today > Chain | SOURCE CHECK: Global read currencies NZD +1.05% vs USD +1.06% over 20 days. | CHECK | - | CHECKED |
+| A-065 | Today > Chain | SOURCE CHECK: Chain Live implied US 10Y +6bp / 30Y +8bp before New York. | CHECK | - | CHECKED |
+| A-066 | Today > Chain | Chain tab address is #tab/today. | MISLEADING | - | FIXED |
+| A-067 | Today > Trader's read | "This week: NO STORY - Ordinary moves" while the week has "No stock data for this window". | WRONG | - | FIXED |
+| A-068 | Today > Trader's read | "This month" tile shows the 5-day checks. | MISLEADING | - | LABELLED |
+| A-069 | Today > Trader's read | Crowded and exposed: chip "UNTESTED" vs "Tested here: ... no edge found" vs walk "TESTED - PASSED"; third column no header; "highenet now" overlap. | CONTRADICTION | - | FIXED |
+| A-070 | Today > Trader's read | News against price: cannot tell "no clear surprise" from "surprise feed behind". | MISLEADING | - | LABELLED |
+| A-071 | Today > Trader's read | Two clocks: values only in hovers (reader cannot quote) [minor]. | MISLEADING | - | FIXED |
+| A-072 | Today > Trader's read | Footnote "the How Traders Think page" with no link. | MISLEADING | - | LABELLED |
+| A-073 | Today > page chrome | Risk chip: prints equity leg -0.16u while hover says tape "reads mixed at +0.21u"; no scale/date on face; click does nothing. | CONTRADICTION | - | FIXED |
+| A-074 | Today > page chrome | Data chip hover: "risk-state: lagging: 3 sessions behind" beside a risk chip dated today; "cb-pricing: stale: 8 sessions behind" while odds show as current. | CONTRADICTION | - | FIXED |
+| A-075 | Today > page chrome | Data chip hover written in feed ids ("yield-2y", "RBA F2 FCMYGBAG2D", "surprise-z", "cb-pricing", "macro-series", "econ-levels"). | WORDING | - | FIXED |
+| A-076 | Today > page chrome | Morning walk step 5 lands off-screen on "no day forecast". | BROKEN | - | FIXED |
+| A-077 | Today > page chrome | Morning walk step 3 lands mid-table with no outline. | BROKEN | - | FIXED |
+| A-078 | Today > page chrome | Morning walk: "Your three lines, before you read anyone else's" comes after the desk's view (step 8). | LAYOUT | - | FIXED |
+| A-079 | Today > page chrome | Morning walk: "TESTED - PASSED" chip over entries that did not pass. | MISLEADING | - | FIXED |
+| A-080 | Today > page chrome | Morning walk step 7 lands on Retail crowd (text is about CFTC); step 8 text points at the regime card's flip line which is not on that screen. | LAYOUT | - | FIXED |
+| A-081 | Today > page chrome | Time machine: Overview blank after stepping back ("Loading live prices..."). | BROKEN | - | FIXED |
+| A-082 | Today > page chrome | Time machine: "No live prices: the markets are closed and no stored close was found" on a weekday. | BROKEN | - | FIXED |
+| A-083 | Today > page chrome | Time machine: "No record of this at Tue 29 Dec" while viewing 28 Dec. | BROKEN | - | FIXED |
+| A-084 | Today > page chrome | Time machine: Changed tab shows today's live span in the past view; 06:45 vs 06:52. | BROKEN | - | FIXED |
+| A-085 | Today > page chrome | Time machine: data chip switches to "data 134/140 - core ?"; list of 45 dates as a text wall; "Now" names the date-picker button. | LAYOUT | - | FIXED |
+| A-086 | Today > page chrome | Command box hidden for 20-54 s after cold load. | BROKEN | - | FIXED |
+| A-087 | Today > page chrome | Commands: `vix` lands at tab top, `gamma` at a research panel, `risk` on Insight; `usdmxn` unknown; palette paths use old group names ("Macro > Rates & central banks"). | WORDING | - | FIXED |
+| A-088 | Today > page chrome | Ask button under the mic when the time bar is open; clocks collapse to "SYDNEY" with Ask open; Layout box overlaps the time bar. | LAYOUT | - | FIXED |
+| A-089 | Today > page chrome | live / book chips, price-tape items and headlines do nothing on click. | BROKEN | - | FIXED |
+| A-090 | Today > page chrome | "Linked" chip: one click silently switches linking off. | MISLEADING | - | LABELLED |
+| A-091 | Today > page chrome | Panels / Layout cannot reach any card on Chain or Trader's read; three of six on Changed. | BROKEN | - | LATER |
+| A-092 | Today > page chrome | Layout box names tabs by id ("today", "read"). | WORDING | - | FIXED |
+| A-093 | Today > page chrome | Alerts sheet code names: "oh_p75, oh_p90, ol_p75, ol_p90", "muted on Bot Config", "unverified by a code audit", "line-touch-reach". | WORDING | - | FIXED |
+| A-094 | Today > page chrome | News tape: headline times carry no day; geopolitical risk undated, "flat" 19 points under yesterday. | STALE | - | FIXED |
+| A-095 | Today > page chrome | Theme list cut at the foot of the menu. | LAYOUT | - | FIXED |
+| A-096 | Today > page chrome | History: first page has two addresses (#tab/overview on load, #overview/today after Back); six entries written before the first click. | LAYOUT | - | LATER |
+| A-097 | Today > page chrome | Asset Bias page "LEAN BEARISH" EUR/USD vs terminal "NO CALL" (other page; first-line relation). | CONTRADICTION | - | LATER |
+| A-098 | Today > page chrome | SOURCE CHECK: past-view stress tiles 28 Dec (Fed liquidity +65.6bn, JPY basis -56.7bp) vs 29 Dec (+26.6bn, -11bp). | CHECK | - | CHECKED |
+| A-099 | Today > page chrome | Access page chip "DESK_PASSWORD IS NOT SET" (code name; other page). | WORDING | - | FIXED |
 
 # Issues list B: slices fr03 to fr06 (Desk Terminal review, 2026-12-29)
 
@@ -54,13 +158,13 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | B03-032 | Markets > Assets > Asset card grid | `Touched the day's open at 09:32: 21% chance the hour after it is a big one (usual 18%)` is hard to parse, and on quiet cards reads `1% (usual 22%)`. | WORDING | FREE | FIXED |
 | B03-033 | Markets > Assets > Asset card grid | Card heights differ (387 to 480 px), leaving dead space in the grid. | LAYOUT | FREE | FIXED |
 | B03-034 | Markets > Assets > Asset card grid | Each card carries three faint grey bullet lines that are hard to read. | LAYOUT | FREE | FIXED |
-| B03-035 | Markets > Assets cards, Monitor, Today book-against-tape | The same per-market facts (now, range used, call) are shown three times: Assets cards, the Monitor table and Today's book-against-tape. | MOVE | - | OPEN |
+| B03-035 | Markets > Assets cards, Monitor, Today book-against-tape | The same per-market facts (now, range used, call) are shown three times: Assets cards, the Monitor table and Today's book-against-tape. | MOVE | - | LATER |
 | B03-036 | Markets > Assets > Asset card grid | The scale has no ticks for the p50 and p75 lines. | MISSING | FREE | FIXED |
-| B03-037 | Markets > Assets > Asset card grid | Cards do not show the distance to the next unhit line, in u and in price. | MISSING | FREE | OPEN |
-| B03-038 | Markets > Assets > Asset card grid | Cards do not show yesterday's close or the 24h change beside the since-open move, so they do not tie to World and Monitor. | MISSING | FREE | OPEN |
+| B03-037 | Markets > Assets > Asset card grid | Cards do not show the distance to the next unhit line, in u and in price. | MISSING | FREE | LATER |
+| B03-038 | Markets > Assets > Asset card grid | Cards do not show yesterday's close or the 24h change beside the since-open move, so they do not tie to World and Monitor. | MISSING | FREE | LATER |
 | B03-039 | Markets > Assets > Asset card grid | There is no rule that a card's headline must name that market's own currency first. | MISSING | FREE | FIXED |
-| B03-040 | Markets > Assets, Monitor, World | Today's forecast lines (p50/p75/p90 up and down) and yesterday's high, low and close are not listed as prices anywhere in the three tabs. | MISSING | FREE | OPEN |
-| B03-041 | Markets > Assets > Asset card grid | Cards carry no context row (2-year rate gap and its 20-day change, COT percentile, retail long %, next release for the market's own currency) and no link to them except `Read full analysis`. | MISSING | FREE | OPEN |
+| B03-040 | Markets > Assets, Monitor, World | Today's forecast lines (p50/p75/p90 up and down) and yesterday's high, low and close are not listed as prices anywhere in the three tabs. | MISSING | FREE | LATER |
+| B03-041 | Markets > Assets > Asset card grid | Cards carry no context row (2-year rate gap and its 20-day change, COT percentile, retail long %, next release for the market's own currency) and no link to them except `Read full analysis`. | MISSING | FREE | LATER |
 | B03-042 | Markets > Assets > card > "The call" fold | The 0.35 line between flat and a call is only in a hover, so Gold at `-0.33` `FLAT` and Silver at `-0.35` `SHORT` look arbitrary. | MISSING | FREE | FIXED |
 | B03-043 | Markets > Assets > card > "The call" fold (Silver) | Silver's `about 4% higher` is from 06:52; from the live price 42.63 it is 2.5%. | STALE | FREE | FIXED |
 | B03-044 | Markets > Assets > card > "The call" fold | Option levels have two names (`the options level` on Gold, `the dealer point` on NQ), and neither is the name the Options tab uses. | WORDING | FREE | FIXED |
@@ -68,16 +172,16 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | B03-046 | Markets > Assets > card > "The call" fold (Platinum) | Platinum, `+4.68%` on the day with a bearish lean, carries no `DAY AGAINST` chip although it is the most contradicted lean on the page. | MISSING | FREE | FIXED |
 | B03-047 | Markets > Assets > card > "The call" fold | The fold is six text lines in three shades of grey. | LAYOUT | FREE | LATER |
 | B03-048 | Markets > Assets > card > "The call" fold | The `Analyse` button appears only on the one card with a call. | LAYOUT | - | NOT A FAULT |
-| B03-049 | Markets > Assets call fold, Monitor, World What moved | The same call is repeated on Monitor and in World's "What moved". | MOVE | - | OPEN |
-| B03-050 | Markets > Assets > card > "The call" fold | The hit record of this market's past calls is not shown beside the call, so `untested lean` has no number next to it. | MISSING | FREE | OPEN |
+| B03-049 | Markets > Assets call fold, Monitor, World What moved | The same call is repeated on Monitor and in World's "What moved". | MOVE | - | LATER |
+| B03-050 | Markets > Assets > card > "The call" fold | The hit record of this market's past calls is not shown beside the call, so `untested lean` has no number next to it. | MISSING | FREE | LATER |
 | B03-051 | Markets > Assets > card > "The call" fold | The "The call" folds of 42 cards were not opened by the reviewer. | CHECK | - | OPEN |
-| B03-052 | Markets > Assets > Options pointer card | A full-width card holds one sentence (`Skew, dealer gamma ... are on the Options tab.`); merge it into the section header below. | MOVE | FREE | OPEN |
-| B03-053 | Markets > Assets > Options pointer card | The pointer shows no live chips (VIX, gold gamma sign, NQ gamma sign) linking to the Options tab. | MISSING | FREE | OPEN |
+| B03-052 | Markets > Assets > Options pointer card | A full-width card holds one sentence (`Skew, dealer gamma ... are on the Options tab.`); merge it into the section header below. | MOVE | FREE | LATER |
+| B03-053 | Markets > Assets > Options pointer card | The pointer shows no live chips (VIX, gold gamma sign, NQ gamma sign) linking to the Options tab. | MISSING | FREE | LATER |
 | B03-054 | Markets > Assets > Implied vol against the forecast | Two paragraphs of prose come before the dials; the sentence should be three count chips plus the record. | LAYOUT | FREE | FIXED |
-| B03-055 | Markets > Assets > Implied vol against the forecast | The block should sit directly under the cards' filter as the size read of the day. | MOVE | FREE | OPEN |
-| B03-056 | Markets > Assets > Implied vol against the forecast | The per-market verdict (`lines likely too tight`) is not on each asset card. | MISSING | FREE | OPEN |
-| B03-057 | Markets > Assets > Implied vol against the forecast | Only 9 of 51 markets have an implied number; SPX (VIX) and oil (OVX) are missing though free from CBOE. | MISSING | FREE | OPEN |
-| B03-058 | Markets > Assets > Implied vol against the forecast | FX crosses, silver and index options have no implied number; this needs a paid feed or IBKR option chains (a few pounds a month). | MISSING | PAID LATER | OPEN |
+| B03-055 | Markets > Assets > Implied vol against the forecast | The block should sit directly under the cards' filter as the size read of the day. | MOVE | FREE | LATER |
+| B03-056 | Markets > Assets > Implied vol against the forecast | The per-market verdict (`lines likely too tight`) is not on each asset card. | MISSING | FREE | LATER |
+| B03-057 | Markets > Assets > Implied vol against the forecast | Only 9 of 51 markets have an implied number; SPX (VIX) and oil (OVX) are missing though free from CBOE. | MISSING | FREE | LATER |
+| B03-058 | Markets > Assets > Implied vol against the forecast | FX crosses, silver and index options have no implied number; this needs a paid feed or IBKR option chains (a few pounds a month). | MISSING | PAID LATER | PAID LATER |
 | B03-059 | Markets > Assets > Vol clock dials | `event ×0.93` is printed on a day whose hover says the event is `none`. | MISLEADING | FREE | FIXED |
 | B03-060 | Markets > Assets > Vol clock dials | USDJPY shows `IV 6%` beside other tiles at two decimals (`5.92%`). | WORDING | FREE | FIXED |
 | B03-061 | Markets > Assets > Vol clock dials | AUDUSD and USDCHF both show IV `7.38%` (the route says the same): coincidence or a copy. | CHECK | FREE | NOT A FAULT |
@@ -85,7 +189,7 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | B03-063 | Markets > Assets > Vol clock dials | The dial says `10h into the London day` at 09:37. | WRONG | FREE | FIXED |
 | B03-064 | Markets > Assets > Vol clock dials | The p50/p75/p90 marks on the dials are tiny. | LAYOUT | FREE | FIXED |
 | B03-065 | Markets > Assets > Vol clock dials | The right half of the second row of dials is empty. | LAYOUT | FREE | FIXED |
-| B03-066 | Markets > Assets dials, vol table, Monitor | The IV ÷ σ ratio is shown three times: the dials, the vol table and Monitor's column. | MOVE | - | OPEN |
+| B03-066 | Markets > Assets dials, vol table, Monitor | The IV ÷ σ ratio is shown three times: the dials, the vol table and Monitor's column. | MOVE | - | LATER |
 | B03-067 | Markets > Assets > Vol clock dials | The dials do not say what the ratio means in price (e.g. "options price ±0.37%, lines assume ±0.31%"). | MISSING | FREE | FIXED |
 | B03-068 | Markets > Assets > Replay overlay | The `Mon 28 Dec London session` starts `Sun 27 Dec 23:15` and runs 100 steps of 15 minutes (25 hours) to `Tue 29 Dec 00:00`. | WRONG | FREE | FIXED |
 | B03-069 | Markets > Assets > Replay overlay | The legend line is cut at the right edge (`London time · si`). | LAYOUT | FREE | FIXED |
@@ -96,13 +200,13 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | B03-074 | Markets > Assets > Range used definition note | The calibration figure (`median exceeded on 52%`) is not shown as a small chip beside "range used" where it appears. | MISSING | FREE | FIXED |
 | B03-075 | Markets > Assets > Every market the vol intelligence covers | BTCUSD is class `commodity` in this table and `CRYPTO` on its card. | CONTRADICTION | FREE | FIXED |
 | B03-076 | Markets > Assets > Every market the vol intelligence covers | The column `IV - realised` is, by its own hover, implied over realised in % of realised: a ratio, not a difference. | WORDING | FREE | FIXED |
-| B03-077 | Markets > Assets > Every market the vol intelligence covers | `IV - realised` is filled for 2 of 51 rows; the option columns are 82% empty. | MISSING | PAID LATER | OPEN |
+| B03-077 | Markets > Assets > Every market the vol intelligence covers | `IV - realised` is filled for 2 of 51 rows; the option columns are 82% empty. | MISSING | PAID LATER | PAID LATER |
 | B03-078 | Markets > Assets > Every market the vol intelligence covers | `Vol of vol` reads `Stable` on 50 of 51 rows, so the column says nothing. | LAYOUT | FREE | LABELLED |
-| B03-079 | Markets > Assets > Every market the vol intelligence covers | SPX500 and US30 have an `IV curve` number but no `IV ÷ σ`. | MISSING | FREE | OPEN |
+| B03-079 | Markets > Assets > Every market the vol intelligence covers | SPX500 and US30 have an `IV curve` number but no `IV ÷ σ`. | MISSING | FREE | LATER |
 | B03-080 | Markets > Assets > Every market the vol intelligence covers | The `IV curve` number has no unit or label (e.g. `inverted 7.9`). | WORDING | FREE | FIXED |
 | B03-081 | Markets > Assets > Every market the vol intelligence covers | The table is 2,057 px tall with three columns mostly dashes; fold to the top 12 with "show all" and group rows with no option data. | LAYOUT | FREE | FIXED |
-| B03-082 | Markets > Assets > Every market the vol intelligence covers | The realised-vol percentile belongs on each asset card. | MOVE | FREE | OPEN |
-| B03-083 | Markets > Assets > Every market the vol intelligence covers | The table lacks today's range in % and a usual (ATR-style) range for sizing. | MISSING | FREE | OPEN |
+| B03-082 | Markets > Assets > Every market the vol intelligence covers | The realised-vol percentile belongs on each asset card. | MOVE | FREE | LATER |
+| B03-083 | Markets > Assets > Every market the vol intelligence covers | The table lacks today's range in % and a usual (ATR-style) range for sizing. | MISSING | FREE | LATER |
 | B03-084 | Markets > Assets > The Daily Read's forward record | The chart has no axis numbers; only `25% design` is labelled, and the dots' values (31.3%, 28.8%, 13.0%) and intervals are not printed. | MISSING | FREE | FIXED |
 | B03-085 | Markets > Assets > The Daily Read's forward record | The "about right" dot sits above its diamond (28.8% against 22.3% implied) and the text never mentions it. | MISSING | FREE | FIXED |
 | B03-086 | Markets > Assets > The Daily Read's forward record | The record sits under the long table; it should be directly under the dials. | LAYOUT | FREE | FIXED |
@@ -111,8 +215,8 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | B03-089 | Markets > Assets > When markets move (hour heatmap) | There is no colour scale and no numbers on the cells. | MISSING | FREE | FIXED |
 | B03-090 | Markets > Assets > When markets move (hour heatmap) | The 22:00 cells are near-black for WTI, NQ and GOLD (the daily break) with no explanation. | MISSING | FREE | FIXED |
 | B03-091 | Markets > Assets > When markets move (hour heatmap) | There is no "now" column marker and the share is not printed in the outlined busiest cells. | MISSING | FREE | FIXED |
-| B03-092 | Markets > Assets > When markets move (hour heatmap) | Only 8 markets are shown; all 51 should be available behind the filter. | MISSING | FREE | OPEN |
-| B03-093 | Markets > Assets > When markets move (hour heatmap) | The per-market heatmap would serve better on the Pair page as well. | MOVE | FREE | OPEN |
+| B03-092 | Markets > Assets > When markets move (hour heatmap) | Only 8 markets are shown; all 51 should be available behind the filter. | MISSING | FREE | LATER |
+| B03-093 | Markets > Assets > When markets move (hour heatmap) | The per-market heatmap would serve better on the Pair page as well. | MOVE | FREE | LATER |
 | B03-094 | Markets > Assets > Memory in prices (fold) | The fold closes by itself about 44 seconds after opening (the live refresh redraws it). | BROKEN | FREE | FIXED |
 | B03-095 | Markets > Assets > Memory in prices (fold) | A null result is shown as 44 identical `NO MEMORY` rows, 2,756 px tall. | LAYOUT | FREE | FIXED |
 | B03-096 | Markets > Assets > Memory in prices (fold) | It is reference material: move it to Insight / Record and leave the one-line summary here. | MOVE | FREE | LATER |
@@ -130,7 +234,7 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | B03-108 | Markets > Assets > The wider market | Nine tiles leave a tenth slot empty. | LAYOUT | FREE | FIXED |
 | B03-109 | Markets > Assets > The wider market | The block belongs with indices (Macro > Markets, or only under the Indices filter), not at the foot of an all-asset page. | MOVE | FREE | FIXED |
 | B03-110 | Markets > Assets > The wider market | The tiles are description but are not marked as such. | MISSING | FREE | FIXED |
-| B03-111 | Markets > Assets > The wider market | Tiles lack a one-line meaning ("small caps lag large by 6.4 points over 20 days") and a 60-day spark line. | MISSING | FREE | OPEN |
+| B03-111 | Markets > Assets > The wider market | Tiles lack a one-line meaning ("small caps lag large by 6.4 points over 20 days") and a 60-day spark line. | MISSING | FREE | LATER |
 | B03-112 | Markets > Assets > EM and credit | No tile carries a date. | STALE | FREE | FIXED |
 | B03-113 | Markets > Assets > EM and credit | `CCC spread 13.36` and `EM dollar index 133.79` have no units. | MISSING | FREE | FIXED |
 | B03-114 | Markets > Assets > EM and credit | The change window is given as `over 20 prints`. | WORDING | FREE | FIXED |
@@ -139,7 +243,7 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | B03-117 | Markets > Assets > EM and credit | The tiles show levels but do not say good or bad; no 1-year percentile. | MISSING | FREE | LATER |
 | B03-118 | Markets > Assets > EM and credit | The sparklines have no axis. | LAYOUT | FREE | FIXED |
 | B03-119 | Markets > Assets > EM and credit | The block duplicates credit panels on Macro and the stress strip; fold or merge it into the strip. | MOVE | FREE | FIXED |
-| B03-120 | Markets > Assets (whole tab) | Order on page: it should run strength line, filters, cards, vol clock (chips, dials, forward record), vol table folded, When markets move, then the reference folds. | LAYOUT | FREE | OPEN |
+| B03-120 | Markets > Assets (whole tab) | Order on page: it should run strength line, filters, cards, vol clock (chips, dials, forward record), vol table folded, When markets move, then the reference folds. | LAYOUT | FREE | LATER |
 | B03-121 | Markets > Monitor > Toolbar | `updated 09:37 UTC` where the rest of the slice says London (the two differ in summer). | WORDING | FREE | FIXED |
 | B03-122 | Markets > Monitor > Toolbar | `Saved monitors: sign in first` showed under the reviewer's stubbed owner login; probably the harness, to be checked on the live site. | CHECK | - | NOT A FAULT |
 | B03-123 | Markets > Monitor > Toolbar | The Density button tightens rows (35 to 29 px) but its label did not visibly change. | CHECK | FREE | NOT A FAULT |
@@ -833,9 +937,9 @@ One row per entry of `cross-conflicts.md` whose locations include Markets (Asset
 | BX-012 | A12: Markets > Pair > desk view; Markets > Insight (Unusual now, Risk flags); Macro > Markets & FX; Today; Options; Record | VIX "now" is `14.82` on Macro > Markets & FX's fear complex (its data stopped at 24 Dec) while the Pair desk view, Insight and seven other panels show `15.43`. | STALE | FREE | FIXED |
 | BX-013 | A13: Markets > World > World monitor; Currencies > What's priced vs what the desk thinks; Macro > Rates & central banks; Data status | The same 17 Dec UK curve is `6 TRADING DAYS OLD` on World monitor, `12 DAYS OLD` on the Currencies BoE row and `11 DAYS AGO` in a Rates fold: trading days against calendar days, and two calendar counts. | CONTRADICTION | FREE | FIXED |
 | BX-014 | A14: Markets > Assets > Vol clock; Markets > Deep dive > Context > Global Read; Options > S/R zones; OI Replay | One day's size has three figures: EUR/USD `0.31%` (Vol clock, before the event adjustment, not said), `0.29%` (S/R zones, after) and `0.46%` (Global Read "range", a high-low range); Gold `1.26%`, `1.18%`, `1.76%`. (related to B04-148) | CONTRADICTION | FREE | LABELLED |
-| BX-015 | A15: Chain > The chain, today; Markets > Insight > Cross-asset; Macro > Rates & central banks | The Chain says `US 10Y yield no data` over 5 days while Insight > Cross-asset shows US 10-year `+6bp` over 5 sessions (2-year +4bp, real 10-year +3bp). | CONTRADICTION | FREE | OPEN |
+| BX-015 | A15: Chain > The chain, today; Markets > Insight > Cross-asset; Macro > Rates & central banks | The Chain says `US 10Y yield no data` over 5 days while Insight > Cross-asset shows US 10-year `+6bp` over 5 sessions (2-year +4bp, real 10-year +3bp). | CONTRADICTION | FREE | FIXED |
 | BX-016 | A16: Markets > Pair > Level ladder; Markets > Chart; Markets > Assets cards; Markets > Insight > Level engine; Options > Live gamma chart | The Pair ladder and Asset card use the "chosen forecast" lines (EUR/USD high p75 `1.07091`) while the Chart and the Options gamma chart use "best per line" (`1.07151`); the Asset card and gamma chart do not say which set they draw. (dup of B04-031) | CONTRADICTION | FREE | FIXED |
-| BX-017 | A17: Markets > Monitor > table (SILVER row); Record > Calls > The calls against the tape | Monitor says the next release for silver is `USD FOMC Meeting Minutes, 33 hours` while Record says `NEXT HIGH-IMPACT RELEASE none in 48h`. | CONTRADICTION | FREE | OPEN |
+| BX-017 | A17: Markets > Monitor > table (SILVER row); Record > Calls > The calls against the tape | Monitor says the next release for silver is `USD FOMC Meeting Minutes, 33 hours` while Record says `NEXT HIGH-IMPACT RELEASE none in 48h`. | CONTRADICTION | FREE | FIXED |
 | BX-018 | A18: Currencies > USD pop-up; Markets > Pair > Rates; Chain; Macro > Rates & central banks | US 10-year minus CPI is `1.31%` on the USD pop-up's bar and `1.24%` on its chip, the Pair Rates card and elsewhere (28 Dec close against the November monthly average; neither says which). (dup of B06-058) | CONTRADICTION | FREE | FIXED |
 | BX-019 | A19: Currencies > G10 factor scorecard hover; Chain > Global read | Speculator positioning in the dollar is the `63rd` percentile on the Currencies scorecard hover and `82` on Chain > Global read: two definitions, same report date, same label. | CONTRADICTION | FREE | FIXED |
 | BX-020 | A20: Markets > Pair > What drives this; Markets > Pair > Rates card | On one Pair page the EUR/USD policy gap is `-137bp` in the text and `-1.38pp` on the Rates card; USD/JPY `262bp` against `2.63pp`: 137.5 and 262.5 rounded two ways. | CONTRADICTION | FREE | FIXED |
@@ -1867,7 +1971,7 @@ One row per entry of `cross-conflicts.md` whose locations include a tab in slice
 | CX-011 | A12 addendum: Macro > Markets & FX (fear complex, radar, SKEW research fold) | SKEW "now" is 152.37 (24 Dec, 85th percentile of five years) and 153.7 (28 Dec, 87th of the post-break period) on one tab. (dup of C07-292) | CONTRADICTION | FREE | OPEN |
 | CX-012 | A13: World monitor, Macro > Rates & central banks (BoE fold bar and chip, Meeting by meeting), Currencies, More > Data status | The age of the 17 Dec UK curve reads "6 TRADING DAYS OLD", "CURVE DATED 11 DAYS AGO · VERY STALE" and "12 DAYS OLD": trading against calendar days, and two calendar counts. (dup of C08-008) | CONTRADICTION | FREE | FIXED |
 | CX-013 | A14: Markets > Assets > Vol clock tile, Options > Levels > S/R zones, OI Replay > Selected day, Deep dive | One day's size is given before and after the event adjustment without saying so everywhere: gold 1.26% / 45.58 (Vol clock tile, OI Replay) against 1.18% / 42.6 (S/R zones); EUR/USD 0.31% against 0.29%; S&P 80.3 against 75.6. (dup of C09-032) | CONTRADICTION | FREE | LABELLED |
-| CX-014 | A15: Chain > The chain today, Chain > Timeline, Insight > Cross-asset, Macro > Rates & central banks > Rates and policy board | The Chain says "US 10Y yield no data" for 5 days while its own Timeline, Insight and the Rates and policy board show +6bp (2-year +4bp): the chain feed lacks a yield series the other panels hold. | BROKEN | FREE | OPEN |
+| CX-014 | A15: Chain > The chain today, Chain > Timeline, Insight > Cross-asset, Macro > Rates & central banks > Rates and policy board | The Chain says "US 10Y yield no data" for 5 days while its own Timeline, Insight and the Rates and policy board show +6bp (2-year +4bp): the chain feed lacks a yield series the other panels hold. | BROKEN | FREE | FIXED |
 | CX-015 | A16: Markets > Pair > Level ladder, Asset card, Markets > Chart, Options > The read > Live gamma chart, Insight > Level engine | The same named forecast line has two prices: EUR/USD "high p75" is 1.07091 on the Pair ladder ("chosen forecast") and 1.07151 on the Chart ("best per line") and the Options live gamma chart; gold 3652 against 3653.94 / 3653.9. The live gamma chart and the Asset card do not say which set they draw. | CONTRADICTION | FREE | FIXED |
 | CX-016 | A17: Markets > Monitor, Record > Calls > The calls against the tape | Next high-impact release: "USD FOMC Meeting Minutes, 33 hours" on Monitor against "none in 48h" on the Calls tape card. (dup of C10-083) | CONTRADICTION | FREE | FIXED |
 | CX-017 | A18: Currencies > USD pop-up, Chain > Global read, Pair, Macro > Rates & central banks > eight cards | US 10-year minus CPI is 1.31% in the USD pop-up header (28 Dec close 5.04 less 3.73) and 1.24% on the same pop-up's chip, the Chain, Pair and the Fed card (November monthly average 4.97 less 3.73); neither says which yield it used. | CONTRADICTION | FREE | FIXED |
