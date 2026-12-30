@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-28",
+ "updated": "2026-12-30",
  "how_to_add": "One card per theory. Move it across the columns as it goes; add a dated line to its log each time something happens (why it moved, what we learned). Never delete a card: finished ones go to Done with their verdict, paused ones to Parked with the reason. Each card lists where it came from (a C.OG message, a lesson or an earlier card); the page shows 'came from' and 'led to'.",
  "objective": {
   "title": "End goal: a level engine that trades",
@@ -6043,6 +6043,44 @@
     [
      "2026-12-25",
      "Added, with two wireframes in plans/mockups/backtest-generator."
+    ]
+   ],
+   "from": []
+  },
+  {
+   "id": "es-option-flow",
+   "programme": "Options",
+   "column": "done",
+   "verdict": "NULL / UNDERPOWERED",
+   "title": "S&P option flow as a direction signal",
+   "theory": "Heavy option buying or selling during the day, or calls outweighing puts 2 to 1, says which way the S&P goes next.",
+   "why": "Owner, 29 Dec 2026, after the ASND video on same-day S&P gamma.",
+   "objective": "Find out if traded option flow is worth paying for or watching live.",
+   "steps": [
+    {
+     "t": "One month bought and checked ($2.99)",
+     "done": true
+    },
+    {
+     "t": "Rules fixed, five more months bought ($14.95)",
+     "done": true
+    },
+    {
+     "t": "Tested, audited, banked",
+     "done": true
+    }
+   ],
+   "outcome": "Neither lead held on 106 new days: flow to the close +0.011 of a normal day (was +0.129), 2 to 1 rule -0.001 over the next hour (was +0.103).",
+   "next": "Closed. The year is not bought. The free one-minute capture keeps recording.",
+   "links": [],
+   "log": [
+    [
+     "2026-12-29",
+     "December month: nothing by the fixed rule, two side leads."
+    ],
+    [
+     "2026-12-30",
+     "Five unseen months: neither lead repeated. Flow to the close NULL, 2 to 1 rule UNDERPOWERED."
     ]
    ],
    "from": []
