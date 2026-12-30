@@ -73,7 +73,7 @@
   {
    "id": "vol-surface-volume-time",
    "programme": "Vol term structure",
-   "column": "brief",
+   "column": "running",
    "verdict": null,
    "title": "C.OG's vol surface on a traded-volume clock (NT8 futures)",
    "theory": "Per-minute derivatives are swamped by the time of day and bursts. Counting windows in traded volume evens that out, so the surface's speed and acceleration may read the market's state more cleanly.",
@@ -93,11 +93,15 @@
      "done": true
     },
     {
+     "t": "A2: gaps only; gaps run + bug audit",
+     "done": true
+    },
+    {
      "t": "Owner yes on power, then full run",
      "done": false
     }
    ],
-   "outcome": "Power run (5-min rows): chance to detect a true +0.3% add is 60% for gaps on 2 of 3 markets, 11% for level, 0% for speed and acceleration, whose 54 columns cost 0.3-0.5% on their own. Awaiting owner."
+   "outcome": "Gaps run: clock-time gaps pass on 3 of 3 futures (+0.44 to +0.75% next hour). The volume-time arm is not interpretable: the audit found the A2 build fed time-of-day-adjusted returns into volume windows, which puts an inverted time-of-day pattern back in. Rerun with raw returns waits for the owner."
   },
   {
    "id": "yield-gap-shock-bidask",

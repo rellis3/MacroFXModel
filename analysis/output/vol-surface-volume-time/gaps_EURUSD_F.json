@@ -1,0 +1,208 @@
+{
+ "study": "vol-surface-volume-time",
+ "step": "gaps (A2)",
+ "market": "EURUSD_F",
+ "seed": 20261230,
+ "outcomes": {
+  "next_hour_big_move": {
+   "rows_all": 361040,
+   "rows_with_control": 344280,
+   "rows_scored": 294544,
+   "dropped_for_missing_gap_pct": 14.45,
+   "from": "2018-10-01",
+   "to": "2026-07-02",
+   "share_yes": 14.3,
+   "corr_clock_vs_volume": {
+    "5m-2h": 0.512,
+    "30m-1d": 0.351,
+    "2h-1w": 0.246,
+    "1d-4w": 0.544
+   },
+   "add_volume": {
+    "add_pct": 0.009,
+    "ci": [
+     -0.068,
+     0.089
+    ],
+    "se": 0.04,
+    "days": 1455,
+    "h1": {
+     "add_pct": -0.067,
+     "ci": [
+      -0.18,
+      0.049
+     ],
+     "se": 0.058,
+     "days": 760
+    },
+    "h2": {
+     "add_pct": 0.102,
+     "ci": [
+      -0.009,
+      0.212
+     ],
+     "se": 0.056,
+     "days": 695
+    },
+    "pass_rule": false
+   },
+   "add_clock": {
+    "add_pct": 0.436,
+    "ci": [
+     0.245,
+     0.632
+    ],
+    "se": 0.099,
+    "days": 1455,
+    "h1": {
+     "add_pct": 0.348,
+     "ci": [
+      0.145,
+      0.571
+     ],
+     "se": 0.109,
+     "days": 760
+    },
+    "h2": {
+     "add_pct": 0.545,
+     "ci": [
+      0.181,
+      0.912
+     ],
+     "se": 0.187,
+     "days": 695
+    },
+    "pass_rule": true
+   },
+   "volume_over_clock": {
+    "add_pct": -0.429,
+    "ci": [
+     -0.628,
+     -0.238
+    ],
+    "se": 0.099,
+    "days": 1455,
+    "h1": {
+     "add_pct": -0.417,
+     "ci": [
+      -0.629,
+      -0.211
+     ],
+     "se": 0.107,
+     "days": 760
+    },
+    "h2": {
+     "add_pct": -0.445,
+     "ci": [
+      -0.763,
+      -0.099
+     ],
+     "se": 0.169,
+     "days": 695
+    },
+    "pass_rule": false
+   },
+   "market_pass": false
+  },
+  "expansion_2h": {
+   "rows_all": 361040,
+   "rows_with_control": 344280,
+   "rows_scored": 294544,
+   "dropped_for_missing_gap_pct": 14.45,
+   "from": "2018-10-01",
+   "to": "2026-07-02",
+   "share_yes": 14.7,
+   "corr_clock_vs_volume": {
+    "5m-2h": 0.512,
+    "30m-1d": 0.351,
+    "2h-1w": 0.246,
+    "1d-4w": 0.544
+   },
+   "add_volume": {
+    "add_pct": -0.021,
+    "ci": [
+     -0.179,
+     0.113
+    ],
+    "se": 0.074,
+    "days": 1455,
+    "h1": {
+     "add_pct": -0.098,
+     "ci": [
+      -0.341,
+      0.137
+     ],
+     "se": 0.122,
+     "days": 760
+    },
+    "h2": {
+     "add_pct": 0.071,
+     "ci": [
+      -0.108,
+      0.231
+     ],
+     "se": 0.087,
+     "days": 695
+    },
+    "pass_rule": false
+   },
+   "add_clock": {
+    "add_pct": 0.513,
+    "ci": [
+     0.239,
+     0.8
+    ],
+    "se": 0.143,
+    "days": 1455,
+    "h1": {
+     "add_pct": 0.442,
+     "ci": [
+      0.086,
+      0.793
+     ],
+     "se": 0.18,
+     "days": 760
+    },
+    "h2": {
+     "add_pct": 0.597,
+     "ci": [
+      0.143,
+      1.051
+     ],
+     "se": 0.232,
+     "days": 695
+    },
+    "pass_rule": true
+   },
+   "volume_over_clock": {
+    "add_pct": -0.536,
+    "ci": [
+     -0.821,
+     -0.263
+    ],
+    "se": 0.142,
+    "days": 1455,
+    "h1": {
+     "add_pct": -0.542,
+     "ci": [
+      -0.91,
+      -0.17
+     ],
+     "se": 0.189,
+     "days": 760
+    },
+    "h2": {
+     "add_pct": -0.529,
+     "ci": [
+      -0.999,
+      -0.061
+     ],
+     "se": 0.239,
+     "days": 695
+    },
+    "pass_rule": false
+   },
+   "market_pass": false
+  }
+ }
+}

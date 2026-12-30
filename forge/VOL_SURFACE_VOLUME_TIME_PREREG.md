@@ -253,3 +253,32 @@ blocks speed and acceleration is the cost of their width: 54 columns of pure noi
 the walk-forward, so a true +0.3% add would show as about zero or below. As designed, speed and acceleration would come
 back UNDERPOWERED with certainty; gaps are close to adequate (80% on gold, 60% for 2 of 3). The twin test is not sized.
 Full run waits for the owner.
+
+### Gaps run (A2), 2026-12-30. Volume-time arm NOT INTERPRETABLE (construction fault); no verdict banked
+
+`scripts/vol-surface-volume-time/gaps_run.py` → `analysis/output/vol-surface-volume-time/gaps_<market>.json`. Rows scored
+296,386 / 294,645 / 294,544 (NQ / GOLD / EURUSD futures), 2018-09-28 → 2026-07-02, test days 1,450-1,464.
+
+| | NQ_F | GOLD_F | EURUSD_F |
+|---|---|---|---|
+| next hour: gaps in clock time over control | +0.75 [0.46, 1.05], halves +0.66 / +0.85 | +0.50 [0.31, 0.71], +0.41 / +0.61 | +0.44 [0.25, 0.63], +0.35 / +0.55 |
+| next hour: gaps in volume time over control (as built) | +0.33 [0.16, 0.51] | +0.12 [-0.05, 0.28] | +0.01 [-0.07, 0.09] |
+| next hour: volume over clock (as built) | -0.42 [-0.69, -0.15] | -0.39 [-0.60, -0.17] | -0.43 [-0.63, -0.24] |
+| 2 h: clock / volume (as built) | +0.90* / +0.52* | +0.42* / -0.17 | +0.51* / -0.02 |
+
+**Bug audit (bug-audit agent, code and data only): FAULT FOUND, in the definition, not the code.** Alignment, lookahead,
+indexing, types, NaN handling, identical rows and the bootstrap all clean; with constant volume the volume-time features
+equal the clock twin exactly. The fault: A2 fed the clock-deseasonalised r~ into the volume windows. r~ already has the
+time-of-day pattern removed, so a volume window of r~ measures (vol per clock minute) x (clock minutes per volume unit):
+the second term is inverse trading intensity, which puts an inverted time-of-day pattern back in (NQ 30m level: time-of-day
+range 4.05 as built against 0.19 for clock r~; 1.08 with raw r in the same volume windows). Removing that term lifts the
+correlation of the volume-time gaps with their clock twins from 0.27-0.34 to 0.78-0.87. The 5m-2h pair (raw r, slot-relative)
+is unaffected. So the volume-time numbers above score mostly a relative-volume gap, not vol on a volume clock, and say
+nothing about the question. The choice was written by the session in A2, before results; it is a design error, owned.
+
+What does stand: the clock-time gaps, built with the book's published code, pass on 3 of 3 futures on both outcomes at
+5-minute rows (range clear of 0, both halves > 0). This repeats the book's clock-time gap result on a new market type;
+it was the comparator here, not the pre-registered hypothesis.
+
+Fix (needs the owner's dated amendment before any rerun): raw r inside the volume windows for 30m-1d, 2h-1w, 1d-4w
+(the volume clock then does the time-of-day adjustment itself, which is the section 2 rationale), everything else unchanged.

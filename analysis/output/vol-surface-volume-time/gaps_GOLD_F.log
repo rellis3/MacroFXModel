@@ -1,0 +1,10 @@
+GOLD_F: gaps built 100s
+GOLD_F next_hour_big_move: rows 361124 -> 344179 -> 294645  346s
+GOLD_F next_hour_big_move add_volume: 0.118 [-0.053, 0.284] h1 0.092 h2 0.149  1315s
+GOLD_F next_hour_big_move add_clock: 0.502 [0.313, 0.705] h1 0.405 h2 0.613  1315s
+GOLD_F next_hour_big_move volume_over_clock: -0.385 [-0.603, -0.167] h1 -0.315 h2 -0.467  1315s
+GOLD_F expansion_2h: rows 361124 -> 344179 -> 294645  1348s
+GOLD_F expansion_2h add_volume: -0.165 [-0.402, 0.042] h1 -0.078 h2 -0.265  2041s
+GOLD_F expansion_2h add_clock: 0.418 [0.184, 0.67] h1 0.343 h2 0.503  2041s
+GOLD_F expansion_2h volume_over_clock: -0.586 [-0.861, -0.315] h1 -0.423 h2 -0.772  2041s
+GOLD_F: done 2041s
