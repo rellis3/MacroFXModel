@@ -31,7 +31,10 @@ a{color:var(--pur2)}
 main{max-width:980px;margin:0 auto;padding:18px 16px 60px}
 h1{font:600 22px/1.3 var(--sans);margin:6px 0 4px}
 p.sub{color:var(--tx2);margin:0 0 16px;max-width:70ch}
-.fold-t{width:100%;border-collapse:collapse;font-size:13px}.fold-t th{text-align:left;padding:6px 8px;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--tx3);border-bottom:1px solid var(--line)}.fold-t td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.fold-t{width:100%;border-collapse:collapse;font-size:13px}.fold-t th{text-align:left;padding:6px 8px;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--tx3);border-bottom:1px solid var(--line)}.fold-t td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}.fold-t th:nth-child(1),.fold-t td:nth-child(1){width:22%}.fold-t td:nth-child(2){width:9%;white-space:nowrap}.fold-t td:nth-child(3){width:36%}.fold-t td:nth-child(5){white-space:nowrap}
+.fold-nav{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px;font-size:13px;margin:10px 0 14px}.fold-nav a{padding:3px 10px;border:1px solid var(--line);border-radius:999px;text-decoration:none;color:var(--tx)}.fold-nav a:hover{border-color:var(--pur2)}
+.fold-g{margin:0 0 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg1);padding:0 12px}.fold-g>summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;padding:11px 2px;cursor:pointer}.fold-g>summary b{font-size:15px}.fold-g>summary .muted{font-size:12px}.fold-g[open]>summary{border-bottom:1px solid var(--line)}.fold-g .fold-t tr:last-child td{border-bottom:0}
+@media (max-width:800px){.fold-t thead{display:none}.fold-t,.fold-t tbody,.fold-t tr,.fold-t td{display:block;width:auto!important}.fold-t tr{padding:8px 0;border-bottom:1px solid var(--line)}.fold-t td{border:0;padding:3px 0}}
 .card{background:var(--bg1);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin-bottom:12px}
 .chip{display:inline-flex;align-items:center;gap:6px;font:600 10.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:999px;border:1px solid var(--line2);color:var(--tx2);background:var(--bg2);white-space:nowrap}
 .chip.gold{color:var(--gold);border-color:rgba(232,184,90,.45);background:var(--goldbg)}

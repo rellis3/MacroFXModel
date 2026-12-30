@@ -14,7 +14,7 @@
 // Pure rules: overviewSubtabs.js (tested by overviewSubtabs.test.mjs); the DOM part is tested over the stand-in DOM by overviewSections.test.mjs.
 import { CALLS_SUB, CALLS_NOTE, OV_SUBS, ALL_BLOCKS, BLOCK_SUB, SURFACE, LS_KEY, HERO_LS, OV_PINNED, visibleSubs, parseHash, hashFor, pickSub, pillsHtml, stepSub, edgeSub, subById, subOfBlock, heroFolded, heroGroup, OV_MERGED, OV_GONE_ALIAS } from './overviewSubtabs.js';
 
-import { TODAY_FOLDS, FOLD_LS, isShut, barHtml, selOf } from './foldedPanels.js';
+import { OV_FOLDS, FOLD_LS, isShut, barHtml, selOf } from './foldedPanels.js';
 
 const OFF = 'ovs-off', SOLO = 'ovs-solo', ON = 'ovs-on', FOLDED = 'ovs-folded', SHUT = 'ovs-shut', PEEK = 'ovs-peek';
 const HERO = OV_PINNED[0];
@@ -97,7 +97,7 @@ export function mountOverviewSections({ doc = document, win = window } = {}) {
       pinHero(split, active);
       // blocks
       for (const b of bs) setCls(b, OFF, split && BLOCK_SUB[surfaceOf(b)] !== active && !(active === 'today' && asked && asked === surfaceOf(b)));
-      folds(split && active === 'today');
+      folds(split ? active : null);
       // the one heading Overview draws between blocks ("News, releases and risks"): the pills name the sections now
       for (const k of [...kidsOf(sec), ...kidsOf(sec.querySelector('.ov-more-body') ?? { kids: [] })]) if (hasCls(k, 'sec')) setCls(k, OFF, split);
       // grids that wrap only hidden blocks go too; a grid left with one visible child takes the whole row
@@ -114,9 +114,11 @@ export function mountOverviewSections({ doc = document, win = window } = {}) {
   /** TODAY'S FOLDS (owner 2026-12-30; js/terminal/foldedPanels.js): a listed block carries a one-line bar and starts shut (or cut to its first lines); one press opens it and
    *  the browser remembers. Nothing is removed: the block keeps drawing underneath. Off Today, or with sections off, the bars and classes are taken away. */
   const foldStored = () => { try { const j = JSON.parse(store()?.getItem(FOLD_LS) ?? '{}'); return j && typeof j === 'object' ? j : {}; } catch { return {}; } };
-  function folds(on) {
-    const st = on ? foldStored() : {};
-    for (const p of TODAY_FOLDS) {
+  function folds(active) {
+    // 2026-12-30 (site map step 8): the same bars on the calls ("This week") and on Risk & markets ("The day's shape"), each folded until it has a record
+    const st = active ? foldStored() : {};
+    for (const [sub, list] of Object.entries(OV_FOLDS)) for (const p of list) {
+      const on = active === sub;
       const b = sec.querySelector(selOf(p)); if (!b) continue;
       // a registered panel (.sfc, display: contents) carries its bar as its first child; anything else gets the bar as the sibling before it
       const inside = !p.sel, bar = inside ? kidsOf(b).find(k => hasCls(k, 'ovs-foldbar')) : [...sec.querySelectorAll('.ovs-foldbar')].find(k => k.getAttribute('data-ovs-fold') === p.surface);

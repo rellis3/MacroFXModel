@@ -21,13 +21,21 @@ export const PANELS = [
   { key: 'fxmatrix', surface: 'panel.insight.fxmatrix', pill: '<button type="button" class="in-tab" data-p="fxmatrix" data-surface="panel.insight.fxmatrix">Currency matrix</button>', load: () => import('./fxMatrixView.js').then(m => m.mountFxPointer) },   // a pointer since 2026-11-29: the board is on the Currencies tab (panel.ccy.strength)
   { key: 'economies', surface: 'panel.insight.economies', pill: '<button type="button" class="in-tab" data-p="economies" data-surface="panel.insight.economies">Economies</button>', load: () => import('./economiesView.js').then(m => m.mountEconomies) },
   { key: 'bis', surface: 'panel.insight.bis', pill: '<button type="button" class="in-tab" data-p="bis" data-surface="panel.insight.bis">Bank credit</button>', load: () => import('./bisView.js').then(m => m.mountBis) },
-  { key: 'evidence', surface: 'panel.insight.evidence', pill: '<button type="button" class="in-tab" data-p="evidence" data-surface="panel.insight.evidence">Evidence week</button>', load: () => import('./evidenceWeekView.js').then(m => m.mountEvidenceWeek) },   // 2026-12-13: what the Evidence Book banked this week
+  { key: 'evidence', surface: 'panel.insight.evidence', pill: '<button type="button" class="in-tab" data-p="evidence" data-surface="panel.insight.evidence">Evidence week</button>', load: () => Promise.resolve(mountEvidencePointer) },   // 2026-12-13: what the Evidence Book banked this week. 2026-12-30 (site map change 3): the board moved to Record, Calls; this pill says so and opens it there. The surface id is kept
 ];
 /** The Level engine's old place on Insight: one line that says where it went, and the button that opens it on the market the terminal is on. */
 export function mountReachPointer(host, ctx) {
   const win = ctx.win ?? window;
   host.innerHTML = '<p class="in-cap">The Level engine moved to the <b>Pair page</b> on 30 Dec 2026: it opens there on the market you have picked, beside that market\'s levels and chart. It works as before: the chance of any price today or this week, and which of two prices comes first. How far, never which way.</p><p><button type="button" class="btn" data-reach-go>Open the Level engine on the Pair page</button></p>';
   const onClick = e => { if (!e.target.closest?.('[data-reach-go]')) return; win.deskLevelWant = { ...(win.deskLevelWant ?? {}) }; win.openPairPage?.(win.deskPairMarket?.() ?? win.deskSelection?.get?.()?.inst ?? 'EURUSD'); };
+  host.addEventListener('click', onClick);
+  return { destroy() { host.removeEventListener('click', onClick); } };
+}
+/** Evidence week's old place on Insight: one line that says where it went, and the button that opens it on Record. */
+export function mountEvidencePointer(host, ctx) {
+  const win = ctx.win ?? window;
+  host.innerHTML = '<p class="in-cap">Evidence week moved to <b>Record</b> on 30 Dec 2026: it is the first fold under "Studies and reference" at the foot of Record, Calls, below the one table of every record the site keeps of its own reads. It works as before: what the Evidence Book banked in the last 7 and 30 days, validated first.</p><p><button type="button" class="btn" data-evidence-go>Open Evidence week on Record</button></p>';
+  const onClick = e => { if (!e.target.closest?.('[data-evidence-go]')) return; win.deskRecordBoard?.open?.('evidence'); };
   host.addEventListener('click', onClick);
   return { destroy() { host.removeEventListener('click', onClick); } };
 }
