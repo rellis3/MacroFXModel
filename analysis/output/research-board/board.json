@@ -71,6 +71,31 @@
  ],
  "cards": [
   {
+   "id": "vol-surface-volume-time",
+   "programme": "Vol term structure",
+   "column": "brief",
+   "verdict": null,
+   "title": "C.OG's vol surface on a traded-volume clock (NT8 futures)",
+   "theory": "Per-minute derivatives are swamped by the time of day and bursts. Counting windows in traded volume evens that out, so the surface's speed and acceleration may read the market's state more cleanly.",
+   "why": "Owner reset 29 Dec: the primary object is C.OG's multi-horizon surface and its derivatives, as early warning of large moves (size only). The book names volume time as the untried reading (section 47).",
+   "objective": "Do gaps, speed and acceleration in volume time add to next-hour big-move odds beyond recent vol, and beat their clock-time twin, on 2 of 3 futures (NQ, GC, 6E)?",
+   "steps": [
+    {
+     "t": "Prereg forge/VOL_SURFACE_VOLUME_TIME_PREREG.md committed before any outcome",
+     "done": true
+    },
+    {
+     "t": "Step 0: history and power",
+     "done": true
+    },
+    {
+     "t": "Owner yes on power, then full run",
+     "done": false
+    }
+   ],
+   "outcome": "Step 0: about 1,450-1,460 test days a market (2020-10 to 2026-07). Detectable add under the full pass rule 0.28-0.98%; power to find +0.3% is 8-34% for speed and acceleration, 14-86% for gaps. As designed, speed and acceleration would come back UNDERPOWERED. Awaiting owner."
+  },
+  {
    "id": "yield-gap-shock-bidask",
    "programme": "Bias",
    "column": "done",

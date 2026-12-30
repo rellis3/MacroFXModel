@@ -1,0 +1,393 @@
+{
+ "study": "vol-surface-volume-time",
+ "step": 0,
+ "seed": 20261230,
+ "target_add_pct": 0.3,
+ "note": "no outcome computed; noise from clock-time CFD tables on file, scaled by sqrt(cfd days / futures test days)",
+ "markets": {
+  "NQ_F": {
+   "market": "NQ_F",
+   "nt8_symbol": "NQ",
+   "first_bar_utc": "2014-12-07 23:00:00+00:00",
+   "last_bar_utc": "2026-12-30 00:04:00+00:00",
+   "sessions_ge50pct": 2871,
+   "sessions_from_2016_10_03": 2591,
+   "first_session": "2015-08-31",
+   "last_session_read": "2026-12-01",
+   "test_sessions": 1464,
+   "test_sessions_h1_h2": [
+    775,
+    689
+   ],
+   "test_checkpoint_rows": 39528,
+   "grid_minutes_missing_share_test": 0.0125,
+   "zero_volume_minutes_share_test": 0.0,
+   "volume_per_grid_minute_by_year": {
+    "2016": 157.6,
+    "2017": 183.5,
+    "2018": 335.2,
+    "2019": 316.6,
+    "2020": 397.9,
+    "2021": 381.9,
+    "2022": 482.5,
+    "2023": 452.3,
+    "2024": 425.8,
+    "2025": 404.6,
+    "2026": 429.2
+   },
+   "volume_window_resolution": {
+    "5vm": {
+     "median_clock_min": 9.0,
+     "share_below_2_clock_min": 0.0247,
+     "median_at_0700": 37.0,
+     "median_at_1430": 4.0,
+     "median_at_2000": 4.0
+    },
+    "30vm": {
+     "median_clock_min": 55.0,
+     "share_below_2_clock_min": 0.0001,
+     "median_at_0700": 237.0,
+     "median_at_1430": 35.0,
+     "median_at_2000": 19.0
+    },
+    "120vm": {
+     "median_clock_min": 88.0,
+     "share_below_2_clock_min": 0.0,
+     "median_at_0700": 347.0,
+     "median_at_1430": 246.0,
+     "median_at_2000": 70.0
+    }
+   },
+   "power_proxy": {
+    "level": {
+     "2h_expansion_checkpoints (c1_strong)": {
+      "cfd_days": 1482,
+      "cfd_rows": 40006,
+      "se_scaled": 0.311,
+      "mde80_range_only": 0.87,
+      "mde80_full_rule": 0.91,
+      "power_at_0.3_full_rule": 0.09
+     },
+     "next_hour_big_move_touches (u2_strong qlike)": {
+      "cfd_days": 1467,
+      "cfd_rows": 18585,
+      "se_scaled": 0.243,
+      "mde80_range_only": 0.68,
+      "mde80_full_rule": 0.71,
+      "power_at_0.3_full_rule": 0.15
+     }
+    },
+    "gaps": {
+     "2h_expansion_checkpoints (c1_strong)": {
+      "cfd_days": 1482,
+      "cfd_rows": 40006,
+      "se_scaled": 0.254,
+      "mde80_range_only": 0.71,
+      "mde80_full_rule": 0.74,
+      "power_at_0.3_full_rule": 0.14
+     },
+     "next_hour_big_move_touches (u2_strong qlike)": {
+      "cfd_days": 1467,
+      "cfd_rows": 18585,
+      "se_scaled": 0.192,
+      "mde80_range_only": 0.54,
+      "mde80_full_rule": 0.56,
+      "power_at_0.3_full_rule": 0.26
+     }
+    },
+    "speed": {
+     "2h_expansion_checkpoints (c1_strong)": {
+      "cfd_days": 1482,
+      "cfd_rows": 40006,
+      "se_scaled": 0.277,
+      "mde80_range_only": 0.78,
+      "mde80_full_rule": 0.81,
+      "power_at_0.3_full_rule": 0.12
+     },
+     "next_hour_big_move_touches (u2_strong qlike)": {
+      "cfd_days": 1467,
+      "cfd_rows": 18585,
+      "se_scaled": 0.335,
+      "mde80_range_only": 0.94,
+      "mde80_full_rule": 0.98,
+      "power_at_0.3_full_rule": 0.08
+     }
+    },
+    "curvature": {
+     "2h_expansion_checkpoints (c1_strong)": {
+      "cfd_days": 1482,
+      "cfd_rows": 40006,
+      "se_scaled": 0.264,
+      "mde80_range_only": 0.74,
+      "mde80_full_rule": 0.77,
+      "power_at_0.3_full_rule": 0.13
+     },
+     "next_hour_big_move_touches (u2_strong qlike)": {
+      "cfd_days": 1467,
+      "cfd_rows": 18585,
+      "se_scaled": 0.255,
+      "mde80_range_only": 0.72,
+      "mde80_full_rule": 0.75,
+      "power_at_0.3_full_rule": 0.14
+     }
+    }
+   }
+  },
+  "GOLD_F": {
+   "market": "GOLD_F",
+   "nt8_symbol": "GC",
+   "first_bar_utc": "2014-11-09 23:00:00+00:00",
+   "last_bar_utc": "2026-12-29 23:25:00+00:00",
+   "sessions_ge50pct": 2827,
+   "sessions_from_2016_10_03": 2558,
+   "first_session": "2015-08-31",
+   "last_session_read": "2026-12-01",
+   "test_sessions": 1450,
+   "test_sessions_h1_h2": [
+    760,
+    690
+   ],
+   "test_checkpoint_rows": 39150,
+   "grid_minutes_missing_share_test": 0.0109,
+   "zero_volume_minutes_share_test": 0.0,
+   "volume_per_grid_minute_by_year": {
+    "2016": 128.1,
+    "2017": 171.2,
+    "2018": 184.7,
+    "2019": 202.8,
+    "2020": 176.6,
+    "2021": 129.4,
+    "2022": 114.0,
+    "2023": 123.9,
+    "2024": 128.3,
+    "2025": 139.6,
+    "2026": 104.9
+   },
+   "volume_window_resolution": {
+    "5vm": {
+     "median_clock_min": 7.0,
+     "share_below_2_clock_min": 0.0454,
+     "median_at_0700": 12.0,
+     "median_at_1430": 4.0,
+     "median_at_2000": 11.0
+    },
+    "30vm": {
+     "median_clock_min": 34.0,
+     "share_below_2_clock_min": 0.0002,
+     "median_at_0700": 68.0,
+     "median_at_1430": 18.0,
+     "median_at_2000": 60.0
+    },
+    "120vm": {
+     "median_clock_min": 129.0,
+     "share_below_2_clock_min": 0.0,
+     "median_at_0700": 277.0,
+     "median_at_1430": 58.0,
+     "median_at_2000": 151.0
+    }
+   },
+   "power_proxy": {
+    "level": {
+     "2h_expansion_checkpoints (c1_strong)": {
+      "cfd_days": 1484,
+      "cfd_rows": 40068,
+      "se_scaled": 0.204,
+      "mde80_range_only": 0.57,
+      "mde80_full_rule": 0.6,
+      "power_at_0.3_full_rule": 0.23
+     },
+     "next_hour_big_move_touches (u2_strong qlike)": {
+      "cfd_days": 1479,
+      "cfd_rows": 19829,
+      "se_scaled": 0.193,
+      "mde80_range_only": 0.54,
+      "mde80_full_rule": 0.56,
+      "power_at_0.3_full_rule": 0.26
+     }
+    },
+    "gaps": {
+     "2h_expansion_checkpoints (c1_strong)": {
+      "cfd_days": 1484,
+      "cfd_rows": 40068,
+      "se_scaled": 0.095,
+      "mde80_range_only": 0.27,
+      "mde80_full_rule": 0.28,
+      "power_at_0.3_full_rule": 0.86
+     },
+     "next_hour_big_move_touches (u2_strong qlike)": {
+      "cfd_days": 1479,
+      "cfd_rows": 19829,
+      "se_scaled": 0.175,
+      "mde80_range_only": 0.49,
+      "mde80_full_rule": 0.51,
+      "power_at_0.3_full_rule": 0.32
+     }
+    },
+    "speed": {
+     "2h_expansion_checkpoints (c1_strong)": {
+      "cfd_days": 1484,
+      "cfd_rows": 40068,
+      "se_scaled": 0.191,
+      "mde80_range_only": 0.53,
+      "mde80_full_rule": 0.56,
+      "power_at_0.3_full_rule": 0.26
+     },
+     "next_hour_big_move_touches (u2_strong qlike)": {
+      "cfd_days": 1479,
+      "cfd_rows": 19829,
+      "se_scaled": 0.258,
+      "mde80_range_only": 0.72,
+      "mde80_full_rule": 0.75,
+      "power_at_0.3_full_rule": 0.13
+     }
+    },
+    "curvature": {
+     "2h_expansion_checkpoints (c1_strong)": {
+      "cfd_days": 1484,
+      "cfd_rows": 40068,
+      "se_scaled": 0.17,
+      "mde80_range_only": 0.48,
+      "mde80_full_rule": 0.5,
+      "power_at_0.3_full_rule": 0.34
+     },
+     "next_hour_big_move_touches (u2_strong qlike)": {
+      "cfd_days": 1479,
+      "cfd_rows": 19829,
+      "se_scaled": 0.186,
+      "mde80_range_only": 0.52,
+      "mde80_full_rule": 0.54,
+      "power_at_0.3_full_rule": 0.28
+     }
+    }
+   }
+  },
+  "EURUSD_F": {
+   "market": "EURUSD_F",
+   "nt8_symbol": "6E",
+   "first_bar_utc": "2014-12-07 23:00:00+00:00",
+   "last_bar_utc": "2026-12-29 21:59:00+00:00",
+   "sessions_ge50pct": 2845,
+   "sessions_from_2016_10_03": 2573,
+   "first_session": "2015-08-31",
+   "last_session_read": "2026-12-01",
+   "test_sessions": 1455,
+   "test_sessions_h1_h2": [
+    760,
+    695
+   ],
+   "test_checkpoint_rows": 39285,
+   "grid_minutes_missing_share_test": 0.0244,
+   "zero_volume_minutes_share_test": 0.0,
+   "volume_per_grid_minute_by_year": {
+    "2016": 131.2,
+    "2017": 141.7,
+    "2018": 171.3,
+    "2019": 120.7,
+    "2020": 130.2,
+    "2021": 115.2,
+    "2022": 141.7,
+    "2023": 135.1,
+    "2024": 135.4,
+    "2025": 122.1,
+    "2026": 119.3
+   },
+   "volume_window_resolution": {
+    "5vm": {
+     "median_clock_min": 5.0,
+     "share_below_2_clock_min": 0.0628,
+     "median_at_0700": 13.0,
+     "median_at_1430": 4.0,
+     "median_at_2000": 1.0
+    },
+    "30vm": {
+     "median_clock_min": 29.0,
+     "share_below_2_clock_min": 0.0004,
+     "median_at_0700": 112.0,
+     "median_at_1430": 19.0,
+     "median_at_2000": 35.0
+    },
+    "120vm": {
+     "median_clock_min": 105.0,
+     "share_below_2_clock_min": 0.0,
+     "median_at_0700": 336.0,
+     "median_at_1430": 63.0,
+     "median_at_2000": 149.0
+    }
+   },
+   "power_proxy": {
+    "level": {
+     "2h_expansion_checkpoints (c1_strong)": {
+      "cfd_days": 1492,
+      "cfd_rows": 40209,
+      "se_scaled": 0.16,
+      "mde80_range_only": 0.45,
+      "mde80_full_rule": 0.47,
+      "power_at_0.3_full_rule": 0.38
+     },
+     "next_hour_big_move_touches (u2_strong qlike)": {
+      "cfd_days": 1487,
+      "cfd_rows": 19690,
+      "se_scaled": 0.232,
+      "mde80_range_only": 0.65,
+      "mde80_full_rule": 0.68,
+      "power_at_0.3_full_rule": 0.17
+     }
+    },
+    "gaps": {
+     "2h_expansion_checkpoints (c1_strong)": {
+      "cfd_days": 1492,
+      "cfd_rows": 40209,
+      "se_scaled": 0.129,
+      "mde80_range_only": 0.36,
+      "mde80_full_rule": 0.38,
+      "power_at_0.3_full_rule": 0.58
+     },
+     "next_hour_big_move_touches (u2_strong qlike)": {
+      "cfd_days": 1487,
+      "cfd_rows": 19690,
+      "se_scaled": 0.165,
+      "mde80_range_only": 0.46,
+      "mde80_full_rule": 0.48,
+      "power_at_0.3_full_rule": 0.36
+     }
+    },
+    "speed": {
+     "2h_expansion_checkpoints (c1_strong)": {
+      "cfd_days": 1492,
+      "cfd_rows": 40209,
+      "se_scaled": 0.201,
+      "mde80_range_only": 0.56,
+      "mde80_full_rule": 0.59,
+      "power_at_0.3_full_rule": 0.23
+     },
+     "next_hour_big_move_touches (u2_strong qlike)": {
+      "cfd_days": 1487,
+      "cfd_rows": 19690,
+      "se_scaled": 0.219,
+      "mde80_range_only": 0.61,
+      "mde80_full_rule": 0.64,
+      "power_at_0.3_full_rule": 0.19
+     }
+    },
+    "curvature": {
+     "2h_expansion_checkpoints (c1_strong)": {
+      "cfd_days": 1492,
+      "cfd_rows": 40209,
+      "se_scaled": 0.214,
+      "mde80_range_only": 0.6,
+      "mde80_full_rule": 0.63,
+      "power_at_0.3_full_rule": 0.2
+     },
+     "next_hour_big_move_touches (u2_strong qlike)": {
+      "cfd_days": 1487,
+      "cfd_rows": 19690,
+      "se_scaled": 0.211,
+      "mde80_range_only": 0.59,
+      "mde80_full_rule": 0.62,
+      "power_at_0.3_full_rule": 0.21
+     }
+    }
+   }
+  }
+ }
+}

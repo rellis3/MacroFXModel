@@ -153,4 +153,30 @@ time on purpose, so the comparison is the same baseline for every model).
 
 ## RESULTS
 
-(not yet run)
+### Step 0 (history and power), 2026-12-30. No outcome computed
+
+`scripts/vol-surface-volume-time/step0_power.py` → `analysis/output/vol-surface-volume-time/step0_power.json`.
+
+| | NQ_F | GOLD_F | EURUSD_F |
+|---|---|---|---|
+| NT8 bars | 2014-12-07 → 2026-12-30 | 2014-11-09 → 2026-12-29 | 2014-12-07 → 2026-12-29 |
+| Sessions with ≥ 50% of the grid | 2,871 (from 2015-08-31) | 2,827 | 2,845 |
+| Test sessions 2020-10-01 → 2026-07-02 (halves) | 1,464 (775 / 689) | 1,450 (760 / 690) | 1,455 (760 / 695) |
+| Checkpoint rows in test | 39,528 | 39,150 | 39,285 |
+| Grid minutes missing / zero-volume minutes | 1.3% / 0 | 1.1% / 0 | 2.4% / 0 |
+| Volume per minute, 2016 → 2026 | 158 → 429 (x2.7) | 128 → 105 | 131 → 119 |
+| 5 volume-min window under 2 clock min | 2.5% | 4.5% | 6.3% |
+
+Power, from the clock-time CFD runs on file (noise scaled to the futures' test days). MDE = the add detectable at 80%
+under the full rule (range clears 0 and both halves > 0); power = chance of passing that rule at a true +0.3%:
+
+| family | NQ_F MDE / power | GOLD_F | EURUSD_F |
+|---|---|---|---|
+| gaps (2-h outcome / next-hour at touches) | 0.74 / 0.14 · 0.56 / 0.26 | 0.28 / 0.86 · 0.51 / 0.32 | 0.38 / 0.58 · 0.48 / 0.36 |
+| speed | 0.81 / 0.12 · 0.98 / 0.08 | 0.56 / 0.26 · 0.75 / 0.13 | 0.59 / 0.23 · 0.64 / 0.19 |
+| acceleration | 0.77 / 0.13 · 0.75 / 0.14 | 0.50 / 0.34 · 0.54 / 0.28 | 0.63 / 0.20 · 0.62 / 0.21 |
+| level | 0.91 / 0.09 · 0.71 / 0.15 | 0.60 / 0.23 · 0.56 / 0.26 | 0.47 / 0.38 · 0.68 / 0.17 |
+
+Reading: as designed, the test cannot detect +0.3% for speed or acceleration on any market (power 8-34% each; needing
+2 of 3 markets makes it lower). Under section 4 those families would come back UNDERPOWERED, not NULL. The twin gap's
+noise is not computable before scoring. Full run waits for the owner.
