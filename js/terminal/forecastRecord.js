@@ -28,8 +28,31 @@ export const lineDay = date => (/^\d{4}-\d{2}-\d{2}$/.test(String(date ?? '')) ?
 export const oldLinesNote = date => `Greyed forecast lines: ${lineDay(date)}'s, drawn from that day's open and kept to look at. Today's come with the morning desk run, about 06:55 London on a weekday.`;
 const QS = ['p50', 'p75', 'p90'];
 /** The name of the forecast behind a card's lines, as the ladder and the chart both print it. */
-export const recordFamily = levels => (levels?.source === 'plain' ? 'standard forecast' : levels?.source === 'chosen' ? 'chosen forecast' : 'card forecast');
+export const recordFamily = levels => (levels?.source === 'qlike' ? 'QLIKE' : levels?.source === 'plain' ? 'standard forecast' : levels?.source === 'chosen' ? 'chosen forecast' : 'card forecast');
 
+/**
+ * THE TERMINAL'S FORECAST LINES ARE THE QLIKE PER-LINE LINES (owner, 26 Nov 2026 and again 30 Dec 2026: "use the qlike export lines as those have been through multiple levels
+ * of validation"). board = the answer of /api/vol-forecast/ladder-v2/qlike-today?track=cfd ({ session, levels: { MARKET: { oh_p50 ... ol_p90, hl_p50 ... } } }, each a % of the
+ * open); open = the market's 00:00 London open of `day`. The lines are set once for the session and held all day (they move only if the open is read again).
+ * -> { ok, levels, why }. levels has the desk card's shape ({ open, up: { p50, p75, p90 }, down, source: 'qlike', date }), so every reader of a card's lines (the ladder, the
+ * nearest levels, the charts, "line reached") reads these with no second calculation; close and medianPct carry the board's other lines. Not ok says why in plain words:
+ * a market the board does not cover is NAMED, never filled from another forecast without saying so.
+ */
+export function qlikeLevels(board, market, open, day) {
+  const k = String(market ?? '').toUpperCase(), q = board?.levels?.[k] ?? null;
+  if (!board?.session) return { ok: false, levels: null, covered: null, why: 'the QLIKE lines have not answered yet' };
+  if (day && board.session !== day) return { ok: false, levels: null, covered: !!q, why: `the QLIKE lines held are for ${lineDay(board.session)}, not for ${lineDay(day)}` };
+  if (!q || !fin(q.oh_p50) || !fin(q.ol_p50)) return { ok: false, levels: null, covered: false, why: 'the QLIKE lines do not cover this market' };
+  if (!fin(open) || !(open > 0)) return { ok: false, levels: null, covered: true, why: 'no 00:00 London open for today yet to hang the lines on' };
+  const side = (a, sgn) => Object.fromEntries(QS.filter(x => fin(q[`${a}_${x}`])).map(x => [x, open * (1 + sgn * q[`${a}_${x}`] / 100)]));
+  return { ok: true, covered: true, why: '', levels: { open, up: side('oh', 1), down: side('ol', -1), close: { up: side('cup', 1), down: side('cdn', -1) }, medianPct: fin(q.hl_p50) ? q.hl_p50 : null,
+    rangePct: { p50: q.hl_p50 ?? null, p75: q.hl_p75 ?? null, p90: q.hl_p90 ?? null }, source: 'qlike', date: board.session, builtFrom: q.asof ?? null } };
+}
+/** A desk card with the QLIKE lines in place of its own, or the card as it was with the reason (r.why) when they cannot stand in. Nothing else on the card changes. */
+export function withQlike(card, board, market, open, day) {
+  const r = qlikeLevels(board, market, open, day);
+  return r.ok ? { card: { ...(card ?? {}), levels: r.levels }, qlike: true, why: '' } : { card: card ?? null, qlike: false, covered: r.covered, why: r.why };
+}
 /** The record's lines for a card's `levels`: [{ id, q, side, label: 'high p50', full: 'chosen forecast high p50', price }]. The ids are the ones the "line reached" marks read. */
 export function recordLines(levels) {
   const out = [], fam = recordFamily(levels);

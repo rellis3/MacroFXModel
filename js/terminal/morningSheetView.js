@@ -44,7 +44,8 @@ export function ladderHtml(s) {
 export function sizesHtml(s) {
   const z = s.sizes, a = z.forecast, b = z.implied, mx = Math.max(a?.pct ?? 0, b?.pct ?? 0) || 1;
   const bar = (name, x, cls, when) => `<div class="ms-sz"><span>${name}<small>${E(when)}</small></span><i><b class="${cls}" style="width:${((x.pct / mx) * 100).toFixed(1)}%"></b></i><span class="mono">±${x.pct.toFixed(2)}%${x.dist ? `<small>${E(x.dist)}</small>` : ''}</span></div>`;
-  return `<div class="ms-b" data-ms="sizes"><span class="lbl">How big a day</span>${a ? bar(a.family === 'standard' ? 'Standard forecast' : 'Chosen forecast', a, 'fc', a.date ? `for ${dayText(a.date)}${a.event ? `, a ${a.event === 'high' ? 'high-impact' : a.event} release day` : ''}` : '') : ''}${b ? bar('Options', b, 'op', `CME 30-day vol, saved ${dayText(b.savedAtMs)} ${hm(b.savedAtMs)}`) : ''}<p>${E(z.words)}${z.note ? ` ${E(z.note)}` : ''}</p>${a && b ? `<p class="muted">Both as ${E(z.basis)}, so like is set beside like. Size only, never which way.</p>` : ''}</div>`;
+  const ql = s.lines?.source === 'qlike', md = s.median;
+  return `<div class="ms-b" data-ms="sizes"><span class="lbl">How big a day</span>${ql && md ? `<p class="ms-qd">The lines' median day, high to low: <b class="mono">${md.pct}%</b>${md.dist ? ` (${E(md.dist)})` : ''}. This is the terminal's one size of day; range used is measured against it.</p>` : ''}${a && ql ? '<p class="muted">Set beside the options, on one basis (the lines are not built from this forecast):</p>' : ''}${a ? bar(a.family === 'standard' ? 'Standard forecast' : 'Chosen forecast', a, 'fc', a.date ? `for ${dayText(a.date)}${a.event ? `, a ${a.event === 'high' ? 'high-impact' : a.event} release day` : ''}` : '') : ''}${b ? bar('Options', b, 'op', `CME 30-day vol, saved ${dayText(b.savedAtMs)} ${hm(b.savedAtMs)}`) : ''}<p>${E(z.words)}${z.note ? ` ${E(z.note)}` : ''}</p>${a && b ? `<p class="muted">Both as ${E(z.basis)}, so like is set beside like. Size only, never which way.</p>` : ''}</div>`;
 }
 export function eventsHtml(s) {
   const v = s.events, homes = sheetLines(v.today), row = e => `<div class="ms-ev${e.past ? ' past' : ''}"><b class="mono">${hm(e.ms)}</b><span><b class="${e.impact === 'high' ? 'gold' : ''}">${E(e.ccy)} ${E(e.name)}</b>${e.past ? ` <span class="muted">out${e.actual != null && e.actual !== '' ? `: ${E(e.actual)}` : ''}</span>` : ` <span class="muted">${e.impact} impact${e.estimate != null && e.estimate !== '' ? ` · expected ${E(e.estimate)}` : ''}</span>`}${e.move ? `<small>Usual move in the half hour after: ${e.move.usualPct}%, ${e.move.times} times an ordinary one (${e.move.n} past releases)</small>` : ''}${homes.has(e.key) ? `<small class="ms-home">${E(homes.get(e.key))}</small>` : ''}</span></div>`;
@@ -56,7 +57,7 @@ export function readHtml(s) {
   return `<div class="ms-b" data-ms="read"><span class="lbl">The call, and what has led it</span><p>${callHtml(c)} ${E(String(c.line).replace(/(^|[\s(])-(?=\d)/g, '$1−'))}</p>${L.length ? `<p class="muted">Largest inputs to the score: ${L.map(l => `${E(l.name)} ${sg(l.contribution, 2)}`).join(' · ')}</p>` : ''}<p>${s.lead ? E(`${s.lead.words}.`) : '<span class="muted">No read of what leads this market is held.</span>'}</p></div>`;
 }
 const usedLine = s => {
-  const parts = [fin(s.price) ? `<b class="mono">${px(s.price)}</b>` : '', fin(s.open) ? `00:00 London open <b class="mono">${px(s.open)}</b>${fin(s.price) ? ` (${s.price >= s.open ? '+' : '−'}${distText(s.market, s.price - s.open)})` : ''}` : '', fin(s.used) ? `<b class="${s.used >= 1 ? 'gold' : ''}">${Math.round(s.used * 100)}%</b> of the forecast median day used${s.median ? ` (median ${s.median.pct}%${s.median.dist ? `, ${s.median.dist}` : ''})` : ''}` : ''].filter(Boolean);
+  const parts = [fin(s.price) ? `<b class="mono">${px(s.price)}</b>` : '', fin(s.open) ? `00:00 London open <b class="mono">${px(s.open)}</b>${fin(s.price) ? ` (${s.price >= s.open ? '+' : '−'}${distText(s.market, s.price - s.open)})` : ''}` : '', fin(s.used) ? `<b class="${s.used >= 1 ? 'gold' : ''}">${Math.round(s.used * 100)}%</b> of the ${s.median?.basis === 'qlike' ? 'QLIKE lines\' median day' : 'forecast median day'} used${s.median ? ` (median ${s.median.pct}%${s.median.dist ? `, ${s.median.dist}` : ''})` : ''}` : ''].filter(Boolean);
   return parts.length ? `<div class="ms-now">${parts.map(p => `<span>${p}</span>`).join('')}</div>` : '';
 };
 /** Why some levels carry no chance, once per reason: named by price, or for the whole market when no level has one. */
@@ -67,7 +68,12 @@ export function noChanceNotes(s) {
 /** One market's sheet. */
 export function sheetHtml(s, { foot = '' } = {}) {
   if (!s) return '';
-  const notes = [s.clock.line, !s.lines.ok ? `Today's forecast lines are not here yet: ${dated(s.lines.why)}. They come with the morning desk run (from 06:55 London on weekdays)${s.lines.date ? `; until then the last run's lines (${dayText(s.lines.date)}) are shown greyed and never count as a nearest level` : ''}.` : '', s.optionsWhy ? `Option levels: ${s.optionsWhy}.` : '', ...(s.flags ?? []), ...noChanceNotes(s)].filter(Boolean);
+  const ql = s.lines?.source === 'qlike', cap = t => String(t ?? '').replace(/^./, c => c.toUpperCase()), fc = s.sizes?.forecast;
+  // 2026-12-30 (owner): the lines are the QLIKE lines; a chance is the reach model's for that exact price, and the size of day it uses is said, never passed off as the lines'
+  const flags = (s.flags ?? []).map(t => (ql ? String(t).replace('today\'s lines already allow for it', 'the chosen forecast (the size the chances use) already allows for it; the QLIKE lines were not part of that test') : t));
+  const notes = [s.clock.line, ql ? `Forecast lines: the QLIKE lines for ${dayText(s.lines.date)}, hung on the 00:00 London open and held all day.` : s.qlike?.why && s.qlike.covered === false ? `${cap(s.qlike.why)}: any forecast line below is the desk card's own (the ${s.lines.family}), not a QLIKE line.` : '',
+    ql && s.rows.some(r => fin(r.p)) ? `Each chance is the reach model's for that exact price. It sizes the day from the chosen forecast${fc?.pct ? ` (one standard deviation of ${fc.pct.toFixed(2)}%)` : ''}, which is how it was tested, not from the QLIKE lines: read it as how far, loosely.` : '',
+    !s.lines.ok ? `Today's forecast lines are not here yet: ${dated(s.lines.why)}. They come with the morning desk run (from 06:55 London on weekdays)${s.lines.date ? `; until then the last run's lines (${dayText(s.lines.date)}) are shown greyed and never count as a nearest level` : ''}.` : '', s.optionsWhy ? `Option levels: ${s.optionsWhy}.` : '', ...flags, ...noChanceNotes(s)].filter(Boolean);
   return `<div class="ms-h"><b>Morning sheet</b><span class="chip">${E(nice(s.market))}</span><span class="muted">${dayText(s.date)}${s.priceAt ? ` · price ${hm(s.priceAt)} London` : ''}</span>${s.rows.some(r => fin(r.p)) ? (s.gap ? `<span class="chip gold" title="${E(s.gap.words)}">chances: read loosely, two models disagree</span>` : `<span class="chip" title="${E(s.chance.plain)}">chances: ${E(s.chance.word.toLowerCase())}, how far only</span>`) : ''}</div>
 ${usedLine(s)}${notes.length ? `<div class="ms-notes">${notes.map(t => `<p>${E(t)}</p>`).join('')}</div>` : ''}
 <div class="ms-g"><div class="ms-left">${ladderHtml(s)}</div><div class="ms-right">${sizesHtml(s)}${eventsHtml(s)}${readHtml(s)}<div class="ms-b" data-ms="words"><span class="lbl">In words</span>${s.says.map(t => `<p>${E(t)}</p>`).join('') || '<p class="muted">Nothing to say until there is a price.</p>'}</div></div></div>
@@ -103,7 +109,8 @@ if (typeof document !== 'undefined' && !globalThis.__morningSheet) {
   const boardList = () => { const f = favs(); return f.length ? f.slice(0, 24) : BOARD_DEFAULT; };
   const fresh = (x, now) => x && now - x.at < (x.body.late?.length ? 20_000 : KEEP);
   const load = async (key, q, save, redraw) => { if (busy.has(key)) return; busy.add(key); try { const j = await get(q); save(j?.ok ? { at: Date.now(), body: j } : null, !j?.ok); } catch { save(null, true); } finally { busy.delete(key); } redraw(); };
-  const again = (s, board) => { const L = live(), m = L?.markets?.[s.market] ?? null; return withLive(s, { m, liveDate: L?.date ?? null, optionRows: optionLevels(s.market), board }); };
+  // a sheet the route answered with the desk card's lines takes today's QLIKE lines from the page's one copy (js/terminal/qlikeDay.js): one set of lines on every panel
+  const again = (s, board) => { const L = live(), m = L?.markets?.[s.market] ?? null, q = s.lines?.source === 'qlike' ? null : globalThis.deskQlike?.levelsOf?.(s.market) ?? null; return { ...withLive(s, { m, liveDate: L?.date ?? null, optionRows: optionLevels(s.market), board, levels: q?.ok ? q.levels : null }), ...(q ? { qlike: { ok: q.ok, covered: q.covered, why: q.why } } : {}) }; };
   const FAIL = 'The morning sheet did not load. It tries again with the next live read.';
   function drawSheet() {
     const box = document.querySelector('[data-ms-sheet]'), n = box?.dataset.msSheet; if (!box || !on('panel.pair.sheet') || !vis(box)) return;
@@ -137,7 +144,7 @@ if (typeof document !== 'undefined' && !globalThis.__morningSheet) {
     const k = setInterval(() => { const t = document.querySelector(`[data-ms-sheet="${n}"]`); if (t?.classList.contains('ready')) t.scrollIntoView({ block: 'start' }); if (Date.now() - t0 > 4000) stop(); }, 250);
     ev.forEach(x => addEventListener(x, stop, { passive: true }));
   });
-  addEventListener('marketlive', draw);
+  addEventListener('marketlive', draw); addEventListener('qlikeday', draw);
   // a tab switch or a page redraw leaves a fresh, empty host: it is filled from what is held, and asked for only when that is old
   let t = null; new MutationObserver(() => { if (t) return; t = setTimeout(() => { t = null; const a = document.querySelector('[data-ms-sheet]:not(.ready)'), b = document.querySelector('[data-ms-board]:not(.ready)'); if (vis(a) || vis(b)) draw(); }, 120); }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'aria-selected'] });
   addEventListener('storage', draw);

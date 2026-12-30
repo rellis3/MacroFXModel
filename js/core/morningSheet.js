@@ -3,7 +3,8 @@
 //
 // IT WORKS NOTHING OUT TWICE. Every figure is copied from the source the site already uses, and the levels are put in order by the function the Pair page uses:
 //   price, open, day range, u, yesterday   /api/market-live (core range-used gives the share used and the median day)
-//   the forecast lines                     the desk run's cards, only when the run is dated today (js/terminal/forecastRecord.js, the forecast of record)
+//   the forecast lines                     the QLIKE per-line lines for today, hung on the 00:00 London open (owner 2026-12-30; js/terminal/forecastRecord.js qlikeLevels). A market
+//                                          they do not cover, or a day they have not answered for, keeps the desk run's card lines as before, and the sheet says which it shows
 //   the option levels                      core oi, the headline ones, by their site names (js/optionLevels.js headlineRows)
 //   one list of levels, the nearest ones   js/terminal/cardTidy.js mergedLevels / nearestLevels, as the Pair tiles, the Pair ladder and the Monitor
 //   the chance of reaching a level         the Level engine (js/terminal/levelEngineCore.js levelCard, "rest of the London day"). No other model, no fit, and none after 22:00
@@ -21,7 +22,7 @@
 // disagree. Served by /api/core/morning-sheet (server.js). Tested in js/core/morningSheet.test.mjs.
 import { levelCard, noChance, londonDate, COMPONENTS, M1_SYMS } from '../terminal/levelEngineCore.js';
 import { londonOpenMs, checkpointAt } from '../terminal/reachCore.js';
-import { recordFor, readDay } from '../terminal/forecastRecord.js';
+import { recordFor, readDay, qlikeLevels } from '../terminal/forecastRecord.js';
 import { mergedLevels, nearestLevels, isLevel } from '../terminal/cardTidy.js';
 import { eventsAhead, distText, px } from '../terminal/pairLead.js';
 import { ccysOf, evCcy } from './marketCcys.js';
@@ -119,7 +120,7 @@ export function compose(market, src, now, { near: nearOnly = false } = {}) {
   const used = live && fin(m?.rangeUsed) ? m.rangeUsed : null, up9 = rec.ok ? src.levels.up?.p90 : null, dn9 = rec.ok ? src.levels.down?.p90 : null;
   return { date, at: new Date(now).toISOString(), clock, price: last, priceAt: m?.at ?? null, open: live ? m?.open ?? null : null, hi: live ? m?.hi ?? null : null, lo: live ? m?.lo ?? null : null, u: m?.u ?? null, nowU: live ? m?.nowU ?? null : null,
     used, past90: fin(m?.hi) && fin(up9) && live && m.hi >= up9 ? 'above' : fin(m?.lo) && fin(dn9) && live && m.lo <= dn9 ? 'below' : null,
-    lines: { ok: rec.ok, family: rec.family, date: rec.date, why: rec.why }, rows, near, says: ifThen({ rows, near, levels: rec.ok && live ? src.levels : null, m: live ? m : null, clock }) };
+    lines: { ok: rec.ok, family: rec.family, date: rec.date, why: rec.why, source: src.levels?.source ?? null }, rows, near, says: ifThen({ rows, near, levels: rec.ok && live ? src.levels : null, m: live ? m : null, clock }) };
 }
 
 /**
@@ -206,7 +207,9 @@ export function sheetOf(market, inp, now, { board = false } = {}) {
   // the chances are measured in the same size of day as the lines, where the chosen forecast covers the market (js/levelReach.js reachSigmaPct)
   const size = daySizeOf(market, { levels: inp.run?.date === date ? inp.run?.instruments?.[market]?.levels ?? null : null, chosen: inp.chosen, fc, date });
   if (fc && size.family === 'chosen' && size.pct > 0) fc.reachSigma = size.pct;
-  const src = { m: lm ? m : null, liveDate: inp.live?.date ?? null, levels: inp.run?.instruments?.[market]?.levels ?? null, runDate: inp.run?.date ?? null, fc,
+  // 2026-12-30 (owner): the sheet's lines are the QLIKE per-line lines where that board is today's and covers the market; inp.qlike = { session, levels } (the board), absent = as before
+  const ql = qlikeLevels(inp.qlike ?? null, market, lm && (!inp.live?.date || inp.live.date === date) ? lm.open : null, date);
+  const src = { m: lm ? m : null, liveDate: inp.live?.date ?? null, levels: ql.ok ? ql.levels : inp.run?.instruments?.[market]?.levels ?? null, runDate: ql.ok ? date : inp.run?.date ?? null, fc,
     options: (Array.isArray(book?.levels) ? levelsOf(book, { now }) : []).filter(l => l.headline).map(({ kind, book: b, code, dte, price }) => ({ kind, book: b, code, dte, price, headline: true })) };
   const live = compose(market, src, now, { near: board }), ev = eventsOf(market, inp.cal?.data?.rows, inp.cal?.data?.impact?.[market] ?? null, now, inp.cal?.data?.homeMoves ?? null), rr = inp.ru?.data?.markets?.[market], ref = inp.refs?.data?.date === date ? inp.refs.data.instruments?.[market] : null;
   const flags = [];
@@ -217,16 +220,17 @@ export function sheetOf(market, inp, now, { board = false } = {}) {
   if (gap && live.rows.some(r => fin(r.p))) flags.push(gap.words);
   const late = [];
   for (const [k, w] of [['live', 'the live price'], ['run', 'the desk run'], ['fc', 'the forecast'], ['chosen', 'the chosen forecast'], ['ru', 'the range used'], ['calls', 'the call'], ['oi', 'the option levels'], ['cal', 'the calendar']]) if (inp[k] == null) late.push(w);
-  return { market, version: VERSION, ...live, median: rr && fin(rr.medianPct) && rr.forecastDate === date ? { pct: rr.medianPct, date: rr.forecastDate, dist: fin(src.m?.open) ? distText(market, src.m.open * rr.medianPct / 100) : null } : null,
+  return { market, version: VERSION, ...live, qlike: { ok: ql.ok, covered: ql.covered, why: ql.why }, median: rr && fin(rr.medianPct) && rr.forecastDate === date ? { pct: rr.medianPct, date: rr.forecastDate, basis: rr.basis ?? null, dist: fin(src.m?.open) ? distText(market, src.m.open * rr.medianPct / 100) : null } : null,
     chance: { word: COMPONENTS.m1.verdict, id: COMPONENTS.m1.ev, plain: COMPONENTS.m1.plain }, sessions: ref ? { asia: ref.asia0006 ?? null, london: ref.london0712 ?? null, partial: ref.partial ?? null } : null,
     optionDay: book?.oiAsOf ?? null, optionsWhy: inp.oi == null ? 'the option book has not answered yet' : !src.options.length ? (book?.withheld ? 'the option levels of this market are withheld today' : 'no option levels are held for this market') : null,
     sizes: sizesOf({ market, size, fcDate: date, implied: inp.implied?.[impliedKeyFor(market)], bookDay: book?.oiAsOf ?? null, price: lm?.last ?? null, now, loading: inp.implied == null }),
     events: ev, call: callOf(inp.calls?.data?.calls?.[market], !!inp.calls?.data?.calls), lead: leadOf((inp.horizon?.data?.items ?? []).find(x => x.id === market)), gap, flags, late, src };
 }
 /** The same sheet read again at the page's own live price (and the page's own option rows and calendar when it holds them). */
-export function withLive(sheet, { m = null, liveDate = null, optionRows = null, board = false } = {}, now = Date.now()) {
+export function withLive(sheet, { m = null, liveDate = null, optionRows = null, board = false, levels = null } = {}, now = Date.now()) {
   if (!sheet?.src) return sheet;
-  const { path, pathT, ...slim } = m ?? {}, src = { ...sheet.src, ...(m ? { m: slim, liveDate: liveDate ?? sheet.src.liveDate } : {}), ...(optionRows?.length ? { optionRows } : {}) };
+  // levels: today's QLIKE lines as the page holds them (js/terminal/qlikeDay.js), for a sheet whose route answered with the desk card's lines
+  const { path, pathT, ...slim } = m ?? {}, src = { ...sheet.src, ...(m ? { m: slim, liveDate: liveDate ?? sheet.src.liveDate } : {}), ...(optionRows?.length ? { optionRows } : {}), ...(levels?.date ? { levels, runDate: levels.date } : {}) };
   return { ...sheet, ...compose(sheet.market, src, now, { near: board }) };
 }
 
