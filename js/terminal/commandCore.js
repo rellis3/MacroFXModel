@@ -365,6 +365,7 @@ export function buildCommands({ isOn = () => true, now = () => Date.now(), works
     const w = String(args ?? '').trim().toLowerCase();
     if (!w) return { action: { kind: 'tab', t: 'overview' }, summary: 'Opens the Overview tab.' };
     const word = { ccy: 'currencies', currency: 'currencies', fx: 'currencies', markets: 'risk', events: 'news', wire: 'news', book: 'desk', trades: 'desk' }[w] ?? w;
+    if (word === 'currencies') return { action: { kind: 'tab', t: 'ccy' }, summary: 'Opens the Currencies tab (the Overview\'s Currencies section moved there on 30 Dec 2026).' };
     const g = OV_SUBS.find(x => x.alias === word || x.id === word);
     if (!g) return { error: `Say OVERVIEW ${OV_SUBS.map(x => x.alias.toUpperCase()).join(', OVERVIEW ')}.` };
     return { action: { kind: 'ovsec', id: g.id }, summary: `Opens Overview: ${g.label}.` };

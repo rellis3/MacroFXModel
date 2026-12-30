@@ -41,7 +41,7 @@ export const STEPS = [
   { id: 'strength', q: 'Who is strong and who is weak?', why: 'A pair is two currencies; the cleanest read is the strongest against the weakest.',
     look: 'Where the desk\'s morning read and the price read of the last hours agree, and where they disagree.',
     limit: 'Strength describes the last hours. Nothing banked says it continues.',
-    go: { tab: 'overview', ov: 'currencies', surface: 'panel.ov.priceread' }, evidence: [] },
+    go: { tab: 'ccy', surface: 'panel.ov.priceread' }, evidence: [] },
   { id: 'crowd', passedFor: 'TWO NARROW FACTS, NOT FOR A CROWD ON ITS OWN', q: 'Where is the crowd?', why: 'Stretched positioning is where a move can run out of buyers or sellers.',
     look: 'Markets where speculators sit in the top or bottom tenth of their own three-year history, and the biggest four-week shifts.',
     limit: 'The data is weekly and three days old when published. What passed is narrow: a pullback in a crowded trend is followed by a different four weeks, and on a release day price leans a little (3 to 4 pips on EUR/USD, before costs) against the crowd. A crowd on its own has no tested direction, and the rows of the table say so.',

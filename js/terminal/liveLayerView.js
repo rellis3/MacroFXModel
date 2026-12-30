@@ -169,7 +169,9 @@ function applyLive() {
 }
 
 function paintPriceRead() {
-  const root = LL.prRoot; if (!root?.isConnected) return;
+  // the slot is redrawn with its tab (the Currencies tab since 2026-12-30), so a root that left the page is looked up again
+  let root = LL.prRoot; if (!root?.isConnected) root = LL.prRoot = typeof document !== 'undefined' ? document.getElementById('prx') : null;
+  if (!root?.isConnected) return;
   const analyst = LL.getAnalyst?.() ?? {};
   root.innerHTML = priceReadHtml(LL.strength ? priceRead({ strength: LL.strength, analyst }) : null, { closed: !!LL.payload?.closed });
 }
@@ -186,7 +188,7 @@ async function refresh() {
 const EVERY = 90e3;
 function tick() { if (typeof document !== 'undefined' && document.hidden) return; if (Date.now() - LL.at > (LL.payload?.closed ? 10 * 60e3 : EVERY)) refresh(); }
 
-/** The Overview slot for the price read. */
+/** The slot for the price read (on the Currencies tab since 2026-12-30; the surface id is unchanged, so its Access switch still works). */
 export const priceReadSlot = () => '<div class="sfc" data-surface="panel.ov.priceread"><div id="prx" class="ll-prroot"></div></div>';
 
 /** Attach the refresh (idempotent). getJson = the page's fetcher; getAnalyst = () => { USD: { bias }, ... } (the desk's dawn read). */
@@ -198,3 +200,6 @@ export function mount({ getJson, getAnalyst } = {}) {
   if (!LL.bound && typeof window !== 'undefined') { LL.bound = true; window.addEventListener('marketstate', () => { LL.at = 0; refresh(); }); }     // the market opened or shut: rebuild at once, back to now
   if (!LL.payload || !LL.strength) refresh();
 }
+
+// the Currencies tab draws the slot itself and asks for a paint when it does (desk-terminal.html currencies())
+if (typeof globalThis !== "undefined" && typeof document !== "undefined") globalThis.priceReadPaint = () => { try { paintPriceRead(); } catch (e) { console.warn("price read", e); } };

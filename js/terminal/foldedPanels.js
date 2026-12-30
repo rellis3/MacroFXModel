@@ -29,6 +29,15 @@ export const PANELS = [
     why: 'Its levels tested no better than chance.', asked: '22 Dec 2026: OI Lab v2 card 00b ported to the Options tab.' },
   { surface: 'tab.oireplay', tab: 'Options \u203a OI Replay', hash: '#oireplay', title: 'The bot\'s backtest trade markers', state: 'folded', date: '2026-12-30',
     why: 'The backtest lost 0.14 of risk a trade. The markers start switched off; the Bot trades button turns them on.', asked: '27 Dec 2026: "run the backtest and add the trade markers".' },
+  // site map step 3, Currencies (owner, 2026-12-30: "Yes to all six"; change 2: the Overview's own Currencies section empties and its pill goes)
+  { surface: 'panel.ov.priceread', tab: 'Currencies', hash: '#tab/ccy', title: 'Analyst read vs price read', state: 'moved', date: '2026-12-30', from: 'Today \u203a Overview \u203a Currencies',
+    why: 'It answers "does the desk agree with price", which is the Currencies tab\'s question. It now sits there under the strength board; the Overview section it was in is empty and has no pill.', asked: 'No dated request found in the code.' },
+  { surface: 'panel.ov.strength', tab: 'Today', hash: '#overview/strength', title: 'Currency strength, the desk\'s ranking (one line)', state: 'moved', date: '2026-12-30', from: 'Today \u203a Overview \u203a Currencies',
+    why: 'Merged into the currencies and pairs table on Today: its "desk\'s view" column says the same thing for all eight currencies. The line was a pointer to the Currencies tab. The link here opens Today with the old line shown.', asked: '22 Dec 2026: "I don\'t want the same site showing contradictory info" (one currency-strength read).' },
+  { surface: 'panel.ov.ccystrength', tab: 'Today', hash: '#overview/ccystrength', title: 'Currency strength by price (one line)', state: 'moved', date: '2026-12-30', from: 'Today \u203a Overview \u203a Currencies',
+    why: 'Merged into the currencies and pairs table on Today, which prints strength today, over a day and over a week for every currency. The line was a pointer to the strength board. The link here opens Today with the old line shown.', asked: '22 Dec 2026: "I don\'t want the same site showing contradictory info" (one currency-strength read). 3 Dec 2026: "today" is since 00:00 London.' },
+  { surface: 'tab.ccy', sel: '#ccyfxffold', tab: 'Currencies', hash: '#tab/ccy', title: 'G10 factor scorecard', state: 'folded', date: '2026-12-30',
+    why: 'Reference, not a read: every column is untested, tested with no result, or has too little data. It is the last thing on the tab, shut to one line; one press opens it and the browser remembers.', asked: 'No dated request found in the code.' },
 ];
 export const TODAY_FOLDS = PANELS.filter(p => p.tab === 'Today' && (p.state === 'folded' || p.state === 'peek'));
 /** A fold that is not a registered panel is found by its selector (`sel`); the rest by their surface id. */
