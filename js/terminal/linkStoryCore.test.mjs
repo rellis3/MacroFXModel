@@ -18,3 +18,14 @@ test('credit quotes the tested sentence, and the currency story escapes the wire
   assert.doesNotMatch(h, /<img|undefined|NaN/); assert.match(h, /data-lnk-pair="EURUSD"/); assert.match(h, /aria-selected="true" class="lnk-p" data-ccy-story-pick="EUR"/);
 });
 test('the forecast lines are named in plain words', () => { assert.equal(plainLine('QLIKE high p50'), 'usual high'); assert.equal(plainLine('QLIKE low p90'), 'extreme low'); assert.equal(plainLine('week open'), 'week open'); });
+test('since yesterday: what is new is listed, what is not is said, and nothing old gets in', async () => {
+  const { sinceYesterday, sinceHtml } = await import('./linkStoryCore.js');
+  const r = sinceYesterday({ now, day: { JPY: 2.1, AUD: -1.6, EUR: 0.2 }, monitor: { sections: [{ rows: [{ id: 'AU200', ok: true, d1: 0.56 }, { id: 'JP225', ok: true, d1: -0.2 }] }] }, official: { items: [{ who: "Japan's finance ministry", say: 'Japan spent nothing on currency intervention', ms: now - 2e6 }, { who: 'The ECB', title: 'old', ms: now - 9 * 864e5 }] }, cal: [], sz: { data: { releases: [] } } });
+  const by = Object.fromEntries(r.map(x => [x.k, x])); assert.match(by.Currencies.items[0], /the yen rose and the Australian dollar fell/); assert.deepEqual(by.Shares.items, ['Australia +0.6% at the last close.']); assert.equal(by.Announced.items.length, 1); assert.equal(by.Data.items.length, 0);
+  const h = sinceHtml(r); assert.match(h, /No release has clearly beaten/); assert.doesNotMatch(h, /undefined|NaN/);
+});
+test('the deep dive digest separates what is unusual from what is ordinary', async () => {
+  const { deepDigest, digestHtml } = await import('./linkStoryCore.js');
+  const d = deepDigest({ now, inst: 'EURUSD', name: 'EUR/USD', legs: ['EUR', 'USD'], rr: { data: { pairs: { EURUSD: { ok: true, stale: false, chg: { d20: { bp: -11, z: -0.1 } } } } } }, cot: { data: { markets: { EUR: { pct: 0 }, USD: { pct: 82 } } } }, fv: { rows: [{ ccy: 'EUR', devPct: -2.2 }, { ccy: 'USD', devPct: 15.7 }] }, skew: { rows: [{ pair: 'EUR/USD', sign: 1, tenors: { '1m': { rr25: -0.87 } } }] } });
+  assert.equal(d.odd.length, 3); assert.match(d.odd.join(' '), /betting against the euro.*16% dearer.*EUR\/USD falling/); assert.match(d.usual.join(' '), /an ordinary amount for this pair/); assert.match(digestHtml({ odd: [], usual: ['x'] }, 'Gold'), /Nothing in these cards is unusual/);
+});

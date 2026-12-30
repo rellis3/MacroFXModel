@@ -9,6 +9,7 @@
 import { leadCcy } from './movedWhyCore.js';
 import { lastSurprise, nextRelease, CCYS8 } from '../core/ccyLine.js';
 import { repriced } from './ratesRepricedCore.js';
+import { causeScore } from '../officialNews.js';
 
 const fin = v => typeof v === 'number' && Number.isFinite(v);
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -27,7 +28,7 @@ const srcOf = h => cap(String((Array.isArray(h.sources) && h.sources.length ? h.
 
 /** The day's headlines worth quoting: tier 1 first, then the newest, never two led by the same subject, at most `max`. A headline is quoted, never paraphrased. */
 export function pickHeadlines(items, { now = Date.now(), max = 3, hours = 24 } = {}) {
-  const xs = (items ?? []).filter(h => h?.title && fin(h.ms) && now - h.ms < hours * 36e5 && h.ms <= now + 6e4 && tierOf(h) <= 2).sort((a, b) => (tierOf(a) === 1 ? 0 : 1) - (tierOf(b) === 1 ? 0 : 1) || b.ms - a.ms);
+  const xs = (items ?? []).filter(h => h?.title && fin(h.ms) && now - h.ms < hours * 36e5 && h.ms <= now + 6e4 && tierOf(h) <= 2).sort((a, b) => (tierOf(a) === 1 ? 0 : 1) - (tierOf(b) === 1 ? 0 : 1) || Math.sign(causeScore(b.title)) - Math.sign(causeScore(a.title)) || b.ms - a.ms);
   // two headlines sharing two or more of their longer words are the same story told twice ("traders await Fed Minutes")
   const words = t => new Set(String(t).toLowerCase().match(/[a-z]{4,}/g) ?? []), told = [];
   const seen = new Set(), out = [];
@@ -38,7 +39,7 @@ export function pickHeadlines(items, { now = Date.now(), max = 3, hours = 24 } =
 /** The world in a few lines. Each: { k, text, go } (go = the tab that holds the evidence). */
 /** The countries' main share indices, as the World monitor lists them (closes; owner, 2026-12-30: "should we include a few other countries' indices?"). */
 export const COUNTRIES = [['SPX500', 'the US'], ['EU50', 'the euro zone'], ['UK100', 'the UK'], ['JP225', 'Japan'], ['HK33', 'Hong Kong'], ['AU200', 'Australia']];
-export function world({ rates, priced, risk, stress, yields, live, monitor, news, cal, now = Date.now() } = {}) {
+export function world({ rates, priced, risk, stress, yields, live, monitor, news, official, cal, now = Date.now() } = {}) {
   const out = [], s = rates?.summary, P = (priced?.rows ?? []).filter(r => r.market?.next || r.market?.m12);
   if (fin(s?.hiking) && fin(s?.cutting)) {
     const n = s.banks ?? null, dir = s.hiking > s.cutting * 1.5 ? 'Interest rates are rising around the world' : s.cutting > s.hiking * 1.5 ? 'Interest rates are falling around the world' : 'Central banks are split';
@@ -61,6 +62,9 @@ export function world({ rates, priced, risk, stress, yields, live, monitor, news
   }
   const H = pickHeadlines(news, { now });
   if (H.length) out.push({ k: 'Headlines', go: 'news', heads: H, text: H.map(h => `\u201C${h.title}\u201D (${h.src ? `${h.src}, ` : ''}${dayL(h.ms) === dayL(now) ? '' : `${dayL(h.ms)} `}${hm(h.ms)})`).join(' ') });
+  // what the authorities said themselves (js/officialNews.js), one line a source, newest first: quoted, or the figure read from the release
+  const off = [], seenSrc = new Set(); for (const x of official?.items ?? []) { if (seenSrc.has(x.src) || now - x.ms > 6 * DAY || off.length >= 3) continue; seenSrc.add(x.src); off.push({ title: x.say ?? x.title, src: x.who, ms: x.ms, link: x.link, day: true }); }
+  if (off.length) out.push({ k: 'From the source', go: 'news', heads: off, text: off.map(h => `${h.src}: ${h.title} (${dayL(h.ms)})`).join('. ') });
   const due = (cal ?? []).filter(r => fin(r.ms) && r.ms > now && r.kind !== 'holiday' && r.tier === 1).sort((a, b) => a.ms - b.ms)[0];
   if (due) out.push({ k: 'Next', go: 'cal', text: `${dayL(due.ms) === dayL(now) ? 'Today' : dayL(due.ms)} at ${hm(due.ms)} London: ${due.ccy} ${due.event}.${due.certainty === 'expected' ? ' The date is not confirmed.' : ''}` });
   return out;
@@ -82,7 +86,7 @@ export function futuresGap(cbx, a, b, now = Date.now()) {
  * out: { ccy, move, facts [{ k, text, side }], fit, text }. side: +1 the fact usually goes with a stronger currency, -1 a weaker one, 0 neither. fit says which facts point the way the
  * currency has moved: a side-by-side reading, not a proof.
  */
-export function why(ccy, { today, week, rr, priced, sz, cot, live, news, cal, cbx, now = Date.now() } = {}) {
+export function why(ccy, { today, week, rr, priced, sz, cot, live, news, official, cal, cbx, now = Date.now() } = {}) {
   const word = v => (!fin(v) || Math.abs(v) < MOVE ? 'flat' : v >= 1 ? 'strong' : v > 0 ? 'firm' : v <= -1 ? 'weak' : 'soft'), t = word(today), w = word(week), sg = v => (!fin(v) || Math.abs(v) < MOVE ? 0 : Math.sign(v));
   const dir = sg(today) || sg(week), move = t === 'flat' && w === 'flat' ? 'Little moved today or this week' : t === 'flat' ? `Flat today, ${w} over the week` : w === 'flat' ? `${cap(t)} today, flat over the week` : sg(today) === sg(week) ? `${cap(t)} today and ${w === t ? 'all week' : `${w} over the week`}` : `${cap(t)} today, but ${w} over the week`;
   const facts = [], R = rr?.data?.ccys?.[ccy], P = (priced?.rows ?? []).find(r => r.ccy === ccy)?.market;
@@ -105,7 +109,10 @@ export function why(ccy, { today, week, rr, priced, sz, cot, live, news, cal, cb
   const L = sz ? lastSurprise(sz.data?.releases, ccy) : null;
   if (L && now - L.ms < 7 * DAY && L.ms <= now) { const s = L.beat === 'inline' || !fin(L.z) || Math.abs(L.z) < 0.5 ? 0 : Math.sign(L.z); facts.push({ k: 'data', side: s, text: s ? `the last data ${s > 0 ? 'beat' : 'missed'} forecasts (${String(L.event).toLowerCase().replace(/\b(gdp|cpi|ppi|pmi|pce|ism)\b/g, x => x.toUpperCase())}, ${dayL(L.ms)})` : 'the last data came in about as forecast' }); }
   const C = cot?.data?.markets?.[ccy]; if (fin(C?.pct) && (C.pct <= 10 || C.pct >= 90)) facts.push({ k: 'positioning', side: 0, text: `speculators are already ${C.pct <= 10 ? 'heavily short' : 'heavily long'} (${dm(C.reportDate)})` });
-  const h = (news ?? []).filter(x => x?.title && fin(x.ms) && dayL(x.ms) === dayL(now) && x.ms <= now + 6e4 && tierOf(x) <= 2 && leadCcy(x.title) === ccy).sort((a, b) => tierOf(a) - tierOf(b) || b.ms - a.ms)[0] ?? null;
+  // the authority's own word, when it is under a week old: the intervention figure, else the newest policy item
+  const mine = (official?.items ?? []).filter(x => x.ccy === ccy && now - x.ms < 7 * DAY && (x.kind === 'intervention' || x.kind === 'policy')), ofi = mine.find(x => x.kind === 'intervention') ?? mine[0] ?? null;
+  if (ofi) facts.push({ k: 'official', side: 0, text: ofi.say ? `${ofi.say} (${ofi.who.replace(/^The /, 'the ')}, ${dayL(ofi.ms)})` : `${ofi.who} published \u201C${ofi.title}\u201D on ${dayL(ofi.ms)}` });
+  const h = (news ?? []).filter(x => x?.title && fin(x.ms) && dayL(x.ms) === dayL(now) && x.ms <= now + 6e4 && tierOf(x) <= 2 && leadCcy(x.title) === ccy).sort((a, b) => tierOf(a) - tierOf(b) || causeScore(b.title) - causeScore(a.title) || b.ms - a.ms)[0] ?? null;
   const head = h ? { title: cleanTitle(h.title), src: srcOf(h), ms: h.ms } : null;
   const same = facts.filter(f => dir && f.side === dir).map(f => f.k), opp = facts.filter(f => dir && f.side === -dir).map(f => f.k), mixed = facts.some(f => f.mixed), KN = { data: 'the data' };
   const nm = ks => list(ks.map(k => KN[k] ?? k)), pt = ks => (ks.length > 1 || ks[0] === 'rates' || ks[0] === 'metals' ? 'point' : 'points');
@@ -119,7 +126,7 @@ export const whys = (scores, week, inputs) => Object.fromEntries((scores ?? CCYS
 const GO = { rates: 'Rates', risk: 'Risk & markets', yields: 'Curve & yields', news: 'News', cal: 'Calendar', world: 'World' };
 export function worldHtml(rows, { at = '' } = {}) {
   if (!rows?.length) return '';
-  return `<div class="card fxm wst"><div class="fxm-h"><span class="lbl">What is happening in the world</span><span class="r muted">${esc(at)}</span></div>${rows.map(r => `<div class="wst-r"><span class="wst-k">${esc(r.k)}</span><span class="wst-t">${r.heads ? r.heads.map(h => `${h.link && /^https?:/.test(h.link) ? `<a href="${esc(h.link)}" target="_blank" rel="noopener">${esc(h.title)}</a>` : `<b>${esc(h.title)}</b>`} <span class="muted">${esc([h.src, hm(h.ms)].filter(Boolean).join(', '))}</span>`).join('<br>') : esc(r.text)}</span><button type="button" class="fxm-why wst-go" data-ws-go="${esc(r.go)}" title="Opens ${esc(GO[r.go] ?? '')}, where these figures live">${esc(GO[r.go] ?? 'more')} \u203A</button></div>`).join('')}</div>`;
+  return `<div class="card fxm wst"><div class="fxm-h"><span class="lbl">What is happening in the world</span><span class="r muted">${esc(at)}</span></div>${rows.map(r => `<div class="wst-r"><span class="wst-k">${esc(r.k)}</span><span class="wst-t">${r.heads ? r.heads.map(h => `${h.link && /^https?:/.test(h.link) ? `<a href="${esc(h.link)}" target="_blank" rel="noopener">${esc(h.title)}</a>` : `<b>${esc(h.title)}</b>`} <span class="muted">${esc([h.src, h.day ? dayL(h.ms) : hm(h.ms)].filter(Boolean).join(', '))}</span>`).join('<br>') : esc(r.text)}</span><button type="button" class="fxm-why wst-go" data-ws-go="${esc(r.go)}" title="Opens ${esc(GO[r.go] ?? '')}, where these figures live">${esc(GO[r.go] ?? 'more')} \u203A</button></div>`).join('')}</div>`;
 }
 /** One currency's explanation, under its strength. */
 export const whyHtml = x => (!x ? '' : `<span class="fxm-x"><b>${esc(x.move)}.</b> ${esc(x.text)}${x.fit ? ` <b class="fxm-fit">${esc(x.fit)}</b>` : ''}${x.head ? ` <span class="muted">\u201C${esc(x.head.title)}\u201D (${esc([x.head.src, hm(x.head.ms)].filter(Boolean).join(', '))})</span>` : ''}${x.next ? ` <span class="muted">${esc(x.next)}</span>` : ''}</span>`);

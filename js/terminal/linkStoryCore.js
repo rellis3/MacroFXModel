@@ -3,8 +3,11 @@
 // and stopped there. These cards carry it one step on: for each currency, does this evidence point the way the currency has moved, the other way, or can the site not say?
 // The same facts and the same rules as Today and Pair (js/terminal/worldStoryCore.js why()), so the four pages cannot disagree. A side-by-side reading: not a cause, not a forecast.
 // Pure: no DOM, no fetch. Tested in linkStoryCore.test.mjs.
-import { why, esc, NAME, BANK } from './worldStoryCore.js';
+import { why, esc, NAME, BANK, COUNTRIES, futuresGap } from './worldStoryCore.js';
+import { repriced } from './ratesRepricedCore.js';
+import { shownZ } from '../core/surpriseZ.js';
 import { leadCcy } from './movedWhyCore.js';
+import { causeScore } from '../officialNews.js';
 
 const fin = v => typeof v === 'number' && Number.isFinite(v);
 export const EIGHT = ['USD', 'EUR', 'GBP', 'JPY', 'CHF', 'CAD', 'AUD', 'NZD'];
@@ -53,11 +56,11 @@ export function creditMeaningHtml(i, links = []) {
 }
 
 // ── the story of one currency ──
-const KN = { rates: 'Interest rates', bank: 'Central bank', data: 'Economic data', positioning: 'Positioning', oil: 'What it sells', metals: 'What it sells' }, HOME = { rates: 'yields', bank: 'rates', data: 'cal', positioning: 'pos' };
+const KN = { rates: 'Interest rates', bank: 'Central bank', data: 'Economic data', positioning: 'Positioning', official: 'From the source', oil: 'What it sells', metals: 'What it sells' }, HOME = { rates: 'yields', bank: 'rates', data: 'cal', positioning: 'pos' };
 const lead9 = h => h.read?.tier ?? h.tier ?? 9;
 export function ccyStory(c, i) {
   const w = whyOf(c, i), now = i.now ?? Date.now();
-  const heads = (i.news ?? []).filter(h => fin(h.ms) && h.ms <= now + 6e4 && now - h.ms < 2 * 864e5 && lead9(h) <= 2 && leadCcy(h.title) === c).sort((a, b) => b.ms - a.ms).slice(0, 3).map(h => ({ title: String(h.title).replace(/\s+[-–|]\s+(Reuters|Bloomberg|FXStreet|CNBC)$/i, ''), src: String((Array.isArray(h.sources) ? h.sources[0] : h.source) ?? '').split('/').at(-1), ms: h.ms }));
+  const heads = (i.news ?? []).filter(h => fin(h.ms) && h.ms <= now + 6e4 && now - h.ms < 2 * 864e5 && lead9(h) <= 2 && leadCcy(h.title) === c).sort((a, b) => Math.sign(causeScore(b.title)) - Math.sign(causeScore(a.title)) || b.ms - a.ms).slice(0, 3).map(h => ({ title: String(h.title).replace(/\s+[-–|]\s+(Reuters|Bloomberg|FXStreet|CNBC)$/i, ''), src: String((Array.isArray(h.sources) ? h.sources[0] : h.source) ?? '').split('/').at(-1), ms: h.ms }));
   const due = (i.cal ?? []).filter(r => r.ccy === c && fin(r.ms) && r.ms > now && r.kind !== 'holiday' && (r.tier === 1 || r.tier === 2)).sort((a, b) => a.ms - b.ms).slice(0, 3);
   const me = i.today?.[c], vs = fin(me) ? EIGHT.filter(x => x !== c && fin(i.today?.[x])).map(x => ({ ccy: x, gap: me - i.today[x] })).sort((a, b) => Math.abs(b.gap) - Math.abs(a.gap)).slice(0, 3) : [];
   return { ccy: c, ...w, heads, due, vs, score: me };
@@ -75,6 +78,43 @@ ${row('Headlines', s.heads.map(h => `\u201C${esc(h.title)}\u201D <span class="mu
 ${row('Coming up', s.due.map(d => `${esc(d.event)} <span class="muted">${esc(when(d.ms))}${d.certainty === 'expected' ? ', date not confirmed' : ''}</span>`).join('<br>'))}
 ${row('Its pairs', s.vs.map(v => { const p = pairName(s.ccy, v.ccy); return p ? `<button type="button" class="btn" data-lnk-pair="${p}">${p.slice(0, 3)}/${p.slice(3)} \u203A</button>` : ''; }).join(' ') + (s.vs.length ? ' <span class="muted">the three furthest from it today</span>' : ''))}</div>`;
 }
+// ── what is new since yesterday (the top of Changed) ──
+const pcs = v => `${v > 0 ? '+' : v < 0 ? '\u2212' : ''}${Math.abs(v).toFixed(1)}%`, join = xs => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`), DAY = 864e5;
+const low = c => { const n = NAME[c]; return /^(Swiss|Canadian|Australian|New)/.test(n) ? n : n.toLowerCase(); };
+/** Rows [{ k, items: [text], none }]: every figure one another tab prints, measured over the last day. A row with nothing new says so. */
+export function sinceYesterday(i) {
+  const now = i.now ?? Date.now(), out = [], D = Object.entries(i.day ?? {}).filter(([, v]) => fin(v)).sort((a, b) => b[1] - a[1]);
+  if (D.length >= 2) { const up = D.filter(([, v]) => v >= 1).map(([c]) => low(c)), dn = D.filter(([, v]) => v <= -1).reverse().map(([c]) => low(c)); out.push({ k: 'Currencies', items: up.length || dn.length ? [`Over 24 hours ${[up.length ? `the ${join(up)} rose` : '', dn.length ? `the ${join(dn)} fell` : ''].filter(Boolean).join(' and ')} by more than a normal move.`] : [], none: 'No currency has moved more than normal in 24 hours.' }); }
+  const R = new Map((i.monitor?.sections ?? []).flatMap(x => x.rows ?? []).map(r => [r.id, r])), sh = COUNTRIES.map(([id, n]) => ({ n, r: R.get(id) })).filter(x => x.r?.ok && !x.r.stale && fin(x.r.d1));
+  if (sh.length) out.push({ k: 'Shares', items: sh.filter(x => Math.abs(x.r.d1) >= 0.5).sort((a, b) => Math.abs(b.r.d1) - Math.abs(a.r.d1)).map(x => `${cap(x.n)} ${pcs(x.r.d1)} at the last close.`), none: 'No share market on the list moved half a percent at its last close.' });
+  if (i.cbx?.asOf && now - Date.parse(i.cbx.asOf) < 4 * DAY) { const P = Object.entries(repriced(i.cbx, now)).filter(([, v]) => fin(v.d1) && Math.abs(v.d1) >= 3).sort((a, b) => Math.abs(b[1].d1) - Math.abs(a[1].d1)); out.push({ k: 'Expected rates', items: P.map(([c, v]) => `Markets now expect ${v.d1 > 0 ? 'higher' : 'lower'} rates from ${BANK[c]} a year out, by ${(Math.abs(v.d1) / 100).toFixed(2)} points in a day.`), none: 'No central bank\'s expected path moved enough to matter.' }); }
+  if (i.sz?.data?.releases) {
+    const xs = i.sz.data.releases.filter(r => EIGHT.includes(r.ccy) && !r.withheld && fin(r.ms) && r.ms <= now && now - r.ms < 1.25 * DAY && r.beat && r.beat !== 'inline' && fin(r.zPit) && fin(shownZ(r.zPit, 1, r.event)) && Math.abs(r.zPit) >= 0.5).sort((a, b) => Math.abs(b.zPit) - Math.abs(a.zPit)).slice(0, 4);
+    out.push({ k: 'Data', items: xs.map(r => `${r.ccy} ${r.event}: ${r.actual}, ${r.beat} the ${r.estimate} forecast.`), none: 'No release has clearly beaten or missed its forecast in the last day.' });
+  }
+  if (i.official?.items) out.push({ k: 'Announced', items: i.official.items.filter(x => now - x.ms < 1.75 * DAY).slice(0, 4).map(x => `${x.who}: ${x.say ?? `\u201C${x.title}\u201D`}.`), none: 'Nothing market-relevant from the central banks, Japan\'s finance ministry or the White House.' });
+  const nx = (i.cal ?? []).filter(r => fin(r.ms) && r.ms > now && r.ms - now < DAY && r.kind !== 'holiday' && r.tier === 1).sort((a, b) => a.ms - b.ms).slice(0, 4);
+  if (Array.isArray(i.cal)) out.push({ k: 'Next 24 hours', items: nx.map(r => `${r.ccy} ${r.event}, ${when(r.ms)}.`), none: 'No high-impact release.' });
+  return out;
+}
+export const sinceHtml = rows => (!rows?.length ? '' : `<div class="card lnk"><div class="lnk-h"><span class="lbl">What is new since yesterday</span><span class="chip">description, not a forecast</span></div>${rows.map(r => `<div class="lnk-r"><span class="lnk-k">${esc(r.k)}</span><div>${r.items.length ? r.items.map(esc).join('<br>') : `<span class="muted">${esc(r.none)}</span>`}</div></div>`).join('')}</div>`);
+
+// ── the deep dive's digest: what in these cards is out of the ordinary for this market ──
+/** o = storyInputs plus { inst, name, legs, fv: /api/fair-value, skew: /api/options-skew }. -> { odd: [text], usual: [text] } */
+export function deepDigest(o) {
+  const { inst, legs, now = Date.now() } = o, odd = [], usual = [], put = (t, isOdd) => (isOdd ? odd : usual).push(t);
+  if (legs?.length === 2) {
+    const [b, q] = legs, g = o.rr?.data?.pairs?.[inst], d = g?.ok && !g.stale ? g.chg?.d20 : null, f = d ? null : futuresGap(o.cbx, b, q, now), v = d?.bp ?? f?.d20;
+    if (fin(v)) { const z = d?.z; put(Math.abs(v) >= 5 ? `The rate gap has moved ${(Math.abs(v) / 100).toFixed(2)} points towards the ${low(v > 0 ? b : q)} in about a month${fin(z) ? (Math.abs(z) >= 1 ? ', a big move for this pair' : ', an ordinary amount for this pair') : ''}.` : 'The rate gap has barely moved in a month.', fin(z) ? Math.abs(z) >= 1 : Math.abs(v) >= 20); }
+    for (const c of legs) { const p = o.cot?.data?.markets?.[c]; if (fin(p?.pct)) put(p.pct <= 10 ? `Speculators are betting against the ${low(c)} more than at almost any time in three years.` : p.pct >= 90 ? `Speculators are betting on the ${low(c)} more than at almost any time in three years.` : `Speculators' ${low(c)} position is ordinary.`, p.pct <= 10 || p.pct >= 90); }
+    for (const c of legs) { const r = (o.fv?.rows ?? []).find(x => x.ccy === c); if (fin(r?.devPct)) put(Math.abs(r.devPct) >= 10 ? `The ${low(c)} is ${Math.abs(r.devPct).toFixed(0)}% ${r.devPct > 0 ? 'dearer' : 'cheaper'} than its 20-year average after inflation. That says little about the next few months.` : `The ${low(c)} is close to its long-run value.`, Math.abs(r.devPct) >= 10); }
+  }
+  const sk = (o.skew?.rows ?? []).find(r => String(r.pair ?? '').replace('/', '') === inst), rr = sk?.tenors?.['1m']?.rr25, side = fin(rr) ? rr * (sk.sign ?? 1) : null;
+  if (fin(side)) put(Math.abs(side) >= 0.5 ? `Options cost more for protection against ${o.name} ${side < 0 ? 'falling' : 'rising'} than ${side < 0 ? 'rising' : 'falling'}.` : 'Options price a rise and a fall about the same.', Math.abs(side) >= 0.5);
+  return { odd, usual };
+}
+export const digestHtml = (d, name) => (!d || (!d.odd.length && !d.usual.length) ? '' : `<div class="card lnk"><div class="lnk-h"><span class="lbl">What is out of the ordinary here</span><span class="chip">description, not a forecast</span></div>${d.odd.length ? d.odd.map(t => `<p class="lnk-say" style="margin:8px 0 0">${esc(t)}</p>`).join('') : `<p class="lnk-say">Nothing in these cards is unusual for ${esc(name)} today.</p>`}${d.usual.length ? `<p class="muted lnk-n">Ordinary: ${esc(d.usual.join(' '))}</p>` : ''}<p class="muted lnk-n">The cards below hold the detail.</p></div>`);
+
 export const CSS = `
 .lnk { margin: 0 0 14px; } .lnk-h { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .lnk-say { margin: 10px 0 8px; font-size: 16px; line-height: 1.5; color: var(--tx); } .lnk-fit { color: var(--gold); font-weight: 600; }

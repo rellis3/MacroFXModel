@@ -8642,6 +8642,19 @@ async function _nwTick() {
     return { ok: true, polled: due.map(([s]) => s), fetched: incoming.length, added: added.length, read: toRead.length, readModel, reactFetches: react.fetches, scored: react.final.length, sent, health, backoff };
   } finally { _nwState.running = false; }
 }
+// GET /api/official-news: what the central banks, Japan's finance ministry and the White House announced themselves, filtered by rule, with Japan's monthly intervention figure
+// (js/officialNews.js; owner 2026-12-30: news that gives causes). Read on demand, kept half an hour; no model, no key, nothing stored.
+let _ofn = { at: 0, body: null, busy: null };
+app.get('/api/official-news', async (_req, res) => {
+  try {
+    if (!_ofn.body || Date.now() - _ofn.at > 30 * 60_000) {
+      _ofn.busy ??= import('./js/officialNews.js').then(m => m.readOfficial(async u => { const r = await _web('official-news')(u, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; rss-reader)' }, signal: AbortSignal.timeout(20_000) }); if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.text(); }))
+        .then(b => { if (b.ok || !_ofn.body) _ofn.body = b; _ofn.at = Date.now(); }).finally(() => { _ofn.busy = null; });
+      if (!_ofn.body) await _ofn.busy; else _ofn.busy.catch(() => {});
+    }
+    res.set('Cache-Control', 'no-store'); res.json(_ofn.body);
+  } catch (e) { res.status(502).json({ ok: false, error: e.message, items: [] }); }
+});
 svcInterval('newsWire', () => _nwTick().catch(e => console.warn('[news]', e.message)), _NW_POLL_MIN * 60_000);
 // ── The shared news channel: settings and send (js/newsChannel.js; Desk Terminal → News → "Share channel") ───────────────────────────────────────────
 // Its OWN Telegram bot and channel (KV news_channel_v1), separate from tg_config. The routes need the dashboard login (the token is a credential, and most /api routes are

@@ -1,7 +1,7 @@
 // js/terminal/linkStoryView.js: draws js/terminal/linkStoryCore.js on the tabs that hold the evidence: [data-lnk="rates"] (Rates), [data-lnk="data"] (Macro, Economy),
 // [data-lnk="credit"] (Macro, Credit) and [data-ccy-story] (Currencies). Figures from the loader Today and Pair share (js/terminal/storyData.js).
 import { loadStory, storyInputs } from './storyData.js';
-import { ratesMeaning, dataMeaning, meaningHtml, creditMeaningHtml, ccyStory, ccyStoryHtml, CSS } from './linkStoryCore.js';
+import { sinceYesterday, sinceHtml, deepDigest, digestHtml, ratesMeaning, dataMeaning, meaningHtml, creditMeaningHtml, ccyStory, ccyStoryHtml, CSS } from './linkStoryCore.js';
 import { economyLead } from './macroLeadCore.js';
 import { pairName } from './ccyLineView.js';
 import { CHAIN_LINKS } from '../macroChain.js';
@@ -9,8 +9,10 @@ import { CHAIN_LINKS } from '../macroChain.js';
 /* global E */
 if (typeof document !== 'undefined' && !globalThis.linkStory) {
   if (!document.getElementById('lnk-css')) { const st = document.createElement('style'); st.id = 'lnk-css'; st.textContent = CSS; document.head.appendChild(st); }
-  const vis = e => !!e && e.offsetParent !== null, put = (b, t) => { if (b.innerHTML !== t) b.innerHTML = t; b.dataset.done = '1'; }, hosts = () => [...document.querySelectorAll('[data-lnk],[data-ccy-story]')].filter(b => vis(b.parentElement));
+  const vis = e => !!e && e.offsetParent !== null, put = (b, t) => { if (b.innerHTML !== t) b.innerHTML = t; b.dataset.done = '1'; }, hosts = () => [...document.querySelectorAll('[data-lnk],[data-ccy-story],[data-new-since],[data-deep-digest]')].filter(b => vis(b.parentElement));
   let pick = null, mb = null, asked = false, wasOpen = null;
+  // the Deep dive's two slow reads (long-run value, option skew), asked for once an hour when its digest is on screen
+  const X = { at: 0, fv: null, skew: null }, extra = () => { if (Date.now() - X.at < 36e5) return; X.at = Date.now(); for (const [k, u] of [['fv', 'fair-value'], ['skew', 'options-skew']]) fetch(`/api/${u}`, { credentials: 'same-origin' }).then(r => (r.ok ? r.json() : null)).then(j => { if (j?.ok) { X[k] = j; paint(); } }).catch(() => {}); };
   const board = () => { let e = null; try { e = typeof E === 'undefined' ? null : E?.['macro-engines-board']; } catch { e = null; } if (e?.cells) return e; if (!mb && !asked) { asked = true; fetch('/api/macro-engines-board', { credentials: 'same-origin' }).then(r => (r.ok ? r.json() : null)).then(j => { mb = j; paint(); }).catch(() => {}); } return mb; };
   function paint() {
     const i = storyInputs(); if (!i) return;
@@ -19,6 +21,8 @@ if (typeof document !== 'undefined' && !globalThis.linkStory) {
       if (k === 'rates') put(b, meaningHtml(ratesMeaning(i)));
       else if (k === 'data') { const m = board(); put(b, m ? meaningHtml(dataMeaning(i, economyLead({ mb: m, now: i.now }).rows)) : ''); }
       else if (k === 'credit') put(b, creditMeaningHtml(i, CHAIN_LINKS));
+      else if ('newSince' in b.dataset) { put(b, sinceHtml(sinceYesterday(i))); const r = b.parentElement; if (r?.id === 'changed' && r.firstElementChild !== b) r.prepend(b); }
+      else if (b.dataset.deepDigest) { extra(); const legs = (b.dataset.ddLegs || '').split(',').filter(Boolean); put(b, digestHtml(deepDigest({ ...i, inst: b.dataset.deepDigest, name: b.dataset.ddName, legs: legs.length === 2 && legs.every(c => c in i.today) ? legs : null, fv: X.fv, skew: X.skew }), b.dataset.ddName)); }
       else {
         // a currency opened from Today or a tile (window.openCurrency, js/terminal/ccyLineView.js) is the one told; then the reader's own press; then the one that has moved furthest
         const op = globalThis.ccyLine?.pick?.() ?? null; if (op && op !== wasOpen) { wasOpen = op; pick = op; }

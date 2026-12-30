@@ -211,6 +211,7 @@ export const FULL_EXCLUDED = [
   { path: 'event-moves', why: 'event implied moves rebuilt by js/terminal/eventMovesCore.js from the eco-grid rows, the release study (a repo file plus release_layer1_v1) and options-skew (captured in FULL, with its own daily history)' },
   { path: 'eco-grid', why: 'the Calendar grid, a merge of events (captured in FULL), the surprise store (econ_surprise_v1, archived weekly) and release-surprises (captured in FULL)' },
   { path: 'autocorrelation', why: 'about 55 KB of statistics recomputed from stored prices' },
+  { path: 'official-news', why: 'the authorities\' own feeds, re-read from the source; nothing is computed' },
   { path: 'desk-news', why: 'about 75 KB wire window; each headline and its reaction is kept in desk_news_record_v1' },
   { path: 'state', why: 'about 350 KB market-state document; its history is archived by the state engine (archive/oi_summary, archive/series) and it is rebuilt from them' },
   { path: 'bias-engine', why: 'the bias engine issue is already kept for good, one write-once KV key a day (bias_engine_<date>, served by /api/bias-engine?date=), and scored forward on the bias scoreboard; an unstored live read is not a record' },

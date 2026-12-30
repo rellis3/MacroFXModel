@@ -3,7 +3,7 @@
 // and headlines one. A route that does not answer leaves its last answer in place, or its sentence out.
 import { fromCore } from './ccyStrengthRead.js';
 
-const PATHS = { rates: 'world-rates', priced: 'priced-vs-desk', risk: 'core/risk-state', stress: 'world-stress', yields: 'global-yields', cal: 'core/event-calendar', rr: 'core/rates-read', sz: 'core/surprise-z', cot: 'core/cot', live: 'market-live', news: 'desk-news', cs: 'core/ccy-strength', monitor: 'world-monitor', cbx: 'cb-expectations' };
+const PATHS = { rates: 'world-rates', priced: 'priced-vs-desk', risk: 'core/risk-state', stress: 'world-stress', yields: 'global-yields', cal: 'core/event-calendar', rr: 'core/rates-read', sz: 'core/surprise-z', cot: 'core/cot', live: 'market-live', news: 'desk-news', cs: 'core/ccy-strength', monitor: 'world-monitor', cbx: 'cb-expectations', official: 'official-news' };
 const FAST = new Set(['live', 'news', 'cs']), SLOW_MS = 10 * 60_000, FAST_MS = 60_000;
 const S = { raw: {}, slowAt: 0, fastAt: 0, busy: null };
 /** Ask for what is old. Resolves when it is in. */
@@ -18,5 +18,5 @@ export function loadStory({ now = Date.now(), fetcher = u => fetch(u, { cache: '
 export function storyInputs(now = Date.now()) {
   const r = S.raw; if (!S.slowAt) return null;
   const strength = r.cs ? fromCore(r.cs) : null, H = strength?.horizons ?? {}, of = h => Object.fromEntries((h?.available ? h.scores : []).map(s => [s.ccy, s.score]));
-  return { ...r, news: r.news?.items ?? [], cal: r.cal?.data?.rows ?? null, today: of(H.TODAY), week: of(H['1W']), readAt: S.slowAt, now };
+  return { ...r, news: r.news?.items ?? [], cal: r.cal?.data?.rows ?? null, today: of(H.TODAY), day: of(H['1D']), week: of(H['1W']), readAt: S.slowAt, now };
 }

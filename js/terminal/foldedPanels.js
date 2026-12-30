@@ -9,6 +9,12 @@
 // Pure data. The Today tab's folds read it (js/terminal/overviewSections.js); the Access page lists it (desk-admin.html).
 export const FOLD_LS = 'deskOvFolds:v1';
 export const PANELS = [
+  { surface: 'tab.today', tab: 'Today \u203a Chain', hash: '#today', title: 'Global Read, Day Read, Precedent and Timeline', state: 'folded', date: '2026-12-30',
+    why: 'The tab is the chain map and what is broken in it. These four ran three more screens underneath; the Day Read failed its forward tests and the Global Read says no market stands out on most days.', asked: '29 Dec 2026, site review: Chain folds into Today. The four panels: no dated request found in the code.' },
+  { surface: 'panel.changed.thesis', tab: 'Today \u203a Changed', hash: '#changed', title: 'Morning thesis vs evening reality', state: 'folded', date: '2026-12-30',
+    why: 'It is the record of the desk run\'s claims, half the length of the tab, on a page that answers what is new.', asked: 'No dated request found in the code.' },
+  { surface: 'tab.changed', tab: 'Today \u203a Changed', hash: '#changed', title: 'The desk run\'s currency read and the second copy of the stress tiles', state: 'folded', date: '2026-12-30',
+    why: 'The stress tiles stood twice on one page, and the currency read is the desk run\'s own commentary on two mornings.', asked: 'No dated request found in the code.' },
   { surface: 'panel.ov.glance', sel: '.fl-host', tab: 'Today', hash: '#overview/today', title: 'At a glance: the day in eight questions', state: 'folded', date: '2026-12-30',
     why: 'Today now opens on what is happening in the world and why each currency is strong or weak, in sentences. The eight tiles hold the same facts as numbers, one press away; the Morning button still walks them.', asked: '30 Dec 2026, layout decision 3: "Today: At a glance first, then the Morning sheet", replaced the same day by "a macro dash which explains the markets".' },
   { surface: 'panel.ov.releases', tab: 'Today', hash: '#overview/releases', title: 'Releases ahead', state: 'folded', date: '2026-12-30',
