@@ -54,10 +54,13 @@ export function gridHtml(rows, { drill = false, moves = null, now = null, past =
   for (const r of all ?? []) if (!shown.has(r.key)) { const k = dayKey(r.ms); hiddenBy.set(k, [...(hiddenBy.get(k) ?? []), r]); }
   const tierWord = impacts?.size ? [...impacts].join('- or ') + '-impact' : 'matching';
   const hiddenMsg = k => { const h = hiddenBy.get(k) ?? []; return h.length ? `No ${esc(tierWord)} release; ${h.length} lower-tier one${h.length === 1 ? ' is' : 's are'} hidden by the impact filter (${esc(h.slice(0, 3).map(r => `${r.country} ${r.event}`).join(', '))}${h.length > 3 ? ', …' : ''}). <button type="button" class="btn" style="padding:2px 8px" data-eco-showall title="Switch every impact tier on">Show them</button>` : null; };
+  // a day that shows some rows also says what the filter hides on it (2026-12-30: today showed one release and did not mention seven others)
+  const plusMsg = k => { const h = hiddenBy.get(k) ?? []; if (!h.length || !today || k < today) return ''; const next = k === today ? h.filter(r => r.ms >= now) : h, ls = (next.length ? next : h);
+    return `<tr><td colspan="${cols}" class="muted" data-eco-plus>+${h.length} lower-tier ${k === today ? 'today' : 'that day'}, hidden by the impact filter${next.length && next.length < h.length ? `, ${next.length} still to come` : ''}: ${esc(ls.slice(0, 4).map(r => `${new Date(r.ms).toLocaleTimeString('en-GB', { timeZone: LONDON, hour: '2-digit', minute: '2-digit' })} ${r.country} ${r.event}`).join(', '))}${ls.length > 4 ? ', …' : ''}. <button type="button" class="btn" style="padding:2px 8px" data-eco-showall title="Switch every impact tier on">Show them</button></td></tr>`; };
   if (!rows.length) { const n = [...hiddenBy.values()].reduce((s, a) => s + a.length, 0); return n ? `<p class="muted">No ${esc(tierWord)} release in the window; ${n} lower-tier one${n === 1 ? ' is' : 's are'} hidden by the impact filter. <button type="button" class="btn" style="padding:2px 8px" data-eco-showall>Show them</button></p>` : '<p class="muted">No release matches these filters.</p>'; }
   const cols = moves ? 11 : 10, today = now == null ? null : dayKey(now), head = (ms, extra = '') => `<tr class="eco-day${extra ? ' eco-today' : ''}"><th colspan="${cols}" scope="rowgroup">${esc(dayLondon(ms))}${extra}</th></tr>`;
   const old = today ? rows.filter(r => dayKey(r.ms) < today) : [], fold = old.length > 0 && old.length < rows.length;
-  let day = null, seen = !fold; const out = [];
+  let day = null, lastShown = null, seen = !fold; const out = [];
   if (fold) out.push(`<tr class="eco-past"><td colspan="${cols}"><div class="filters"><button type="button" data-eco-past aria-expanded="${past}">${past ? 'Hide' : 'Show'} earlier days (${old.length} since ${esc(dayLondon(old[0].ms))})</button></div></td></tr>`);
   const todayHead = () => { seen = true; out.push(head(now, ' · today')); };
   // a day from today on that holds only filtered-out rows gets its heading and a line saying how many are hidden (placeholders, in time order with the rows)
@@ -71,10 +74,11 @@ export function gridHtml(rows, { drill = false, moves = null, now = null, past =
     if (!later && farKey && k > farKey) continue;
     if (fold && k < today && !past) continue;
     if (!seen && k >= today) { todayHead(); if (k > today) emptyToday(); day = today; }
-    if (k !== day) { day = k; out.push(head(r.ms, k === today ? ' · today' : '')); }
+    if (k !== day) { if (day && lastShown === day) out.push(plusMsg(day)); day = k; out.push(head(r.ms, k === today ? ' · today' : '')); }
     if (r.gap) { out.push(`<tr><td colspan="${cols}" class="muted">${hiddenMsg(k)}</td></tr>`); continue; }
-    out.push(rowHtml(r, { drill, moves }));
+    out.push(rowHtml(r, { drill, moves })); lastShown = k;
   }
+  if (day && lastShown === day) out.push(plusMsg(day));
   if (far.length) { const hi = far.filter(r => r.impact === 'high').length; out.push(`<tr class="eco-past"><td colspan="${cols}"><div class="filters"><button type="button" data-eco-later aria-expanded="${later}">${later ? 'Hide' : 'Show'} the days after ${esc(dayLondon(now + 14 * 864e5))} (${far.length} releases and decisions, ${hi} high impact, to ${esc(dayLondon(far.at(-1).ms))})</button></div></td></tr>`); }
   // every matching row is before today: today still gets its heading and its reason
   if (!seen && today && !fold && rows.every(r => dayKey(r.ms) < today)) { todayHead(); emptyToday(); }
