@@ -110,6 +110,11 @@ export const PANELS = [
     why: 'Four cards on one subject, the commodity currencies against what they export, are one fold.', asked: 'No dated request found in the code.' },
   { surface: 'panel.macro.walls', tab: 'Macro \u203a Markets & FX', hash: '#macro/markets/walls', title: 'Option walls in expected moves; The SKEW index and the 2022 break', state: 'folded', date: '2026-12-30',
     why: 'The map sends the walls to Options and the SKEW study to Record. Until those tabs take them they stay here, folded under "Moving to another tab".', asked: '4 Nov 2026: options are a lens on positioning, never a signal on their own.' },
+  // the frame around every tab (site map 2.1 and 2.22, approved change 4; js/terminal/stripPlace.js)
+  { surface: 'widget.worldstress', tab: 'Today', hash: '#overview/today', title: 'World stress tiles (the one-line strip)', state: 'moved', date: '2026-12-30', from: 'above the content of every tab',
+    why: 'On Today it stood between the tab bar and the answer. It now sits directly under the currencies and pairs table, still one line that opens to every input, and the line says the risk word is a separate read. On every other tab it stays above the content as one thin line.', asked: '24 Nov 2026: "the World stress box folds away: a one-line summary, open it to see every input". 30 Dec 2026: "stress strip and globe below the answer".' },
+  { surface: 'widget.globe3d', tab: 'Today', hash: '#overview/today', title: 'The money globe, 3D (its bar)', state: 'moved', date: '2026-12-30', from: 'above the content of every tab',
+    why: 'A folded bar above every tab pushed each page down for a globe that is opened now and then. On Today the bar is at the foot with the other folded panels; it stays above the content on Rates and More; on the other tabs it is off, and the command line still opens it there.', asked: '30 Dec 2026: "stress strip and globe below the answer, fold bars grouped at the foot". No dated request for the bar on every tab found in the code.' },
 ];
 export const TODAY_FOLDS = PANELS.filter(p => p.tab === 'Today' && (p.state === 'folded' || p.state === 'peek'));
 /** A fold that is not a registered panel is found by its selector (`sel`); the rest by their surface id. */

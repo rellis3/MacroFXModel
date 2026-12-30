@@ -51,3 +51,13 @@ test('the sheet gives the nearest level each side that has not traded, in pips, 
   const h = html(v); assert.match(h, /1\.0640/); assert.match(h, /41%/); assert.match(h, /crowded short EUR/); assert.match(h, /<b>19:00<\/b> USD FOMC Meeting Minutes/);
   assert.equal(soToday({ other: true, usedPct: 30 }), 'Most of its median day still ahead (30% used).');
 });
+// 2026-12-30, site map 2.1 hand-off: Today's currency chip keeps its press (list the pairs) and gains a "why" that opens Currencies on that currency
+test('each currency chip lists its pairs when pressed and carries a separate "why" button for the Currencies tab', () => {
+  const v = build({ strength: strength({ USD: 1.5, EUR: -1 }) }), h = html(v);
+  for (const c of v.ccys) { assert.ok(h.includes(`data-fxm-ccy="${c.ccy}"`), c.ccy); assert.ok(h.includes(`data-fxm-why="${c.ccy}"`), c.ccy); }
+  assert.equal((h.match(/data-fxm-why=/g) ?? []).length, v.ccys.length);
+  // sibling buttons, never one inside the other (a button inside a button is not valid and a press would do both)
+  assert.doesNotMatch(h, /<button[^>]*data-fxm-ccy[^>]*>(?:(?!<\/button>)[\s\S])*<button/);
+  assert.match(h, /aria-label="Why USD is (strong|firm): open Currencies on USD"/);
+  assert.match(html(v, 'EUR'), /data-fxm-ccy="EUR" aria-pressed="true"/);
+});

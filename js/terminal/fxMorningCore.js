@@ -127,13 +127,14 @@ const row = p => `<tr data-fxm-open="${esc(p.name)}" tabindex="0" title="Open ${
 <td data-l="Gap" class="mono" title="The gap between the two currencies' scores, in typical moves">${p.other ? '' : `${p.gap.toFixed(1)}\u00d7`}</td>
 <td data-l="Median day used">${usedCell(p)}</td><td data-l="Nearest untouched level">${levelsCell(p)}</td><td data-l="Crowd">${crowdCell(p)}</td><td data-l="Call">${callCell(p)}</td></tr>`;
 
-/** The block's markup. Colours are theme tokens only; a row opens the market's Pair page (data-fxm-open); a currency lists all of its pairs (data-fxm-ccy). */
+/** The block's markup. Colours are theme tokens only; a row opens the market's Pair page (data-fxm-open); a currency lists all of its pairs (data-fxm-ccy);
+ *  the small "why" on each currency opens the Currencies tab on it (data-fxm-why; site map 2.1 hand-off, 2026-12-30). The two are sibling buttons, never nested. */
 export function html(v, pick = null) {
   if (!v?.ok) return `<div class="card fxm"><div class="fxm-h"><span class="lbl">Currencies and pairs today</span></div><p class="muted" style="margin:6px 0 0">${esc(v?.why ?? 'Not available yet.')}</p></div>`;
   const one = pick && v.ccys.some(c => c.ccy === pick) ? pick : null, shown = one ? v.all.filter(p => p.base === one || p.quote === one) : v.pairs;
-  const chips = v.ccys.map(c => `<button type="button" data-fxm-ccy="${esc(c.ccy)}" aria-pressed="${one === c.ccy}" class="fxm-ccy ${c.tone}" title="${esc(`${c.ccy}: ${sg(c.score)} typical moves ${v.words}; ${sg(c.day)} over the last 24 hours; ${sg(c.week)} over the last week. The desk's view: ${c.deskWord ?? 'not held'}. 1.0 is one typical move of a currency over that time. Press to list this currency's pairs.`)}">
+  const chips = v.ccys.map(c => `<div class="fxm-cw"><button type="button" data-fxm-ccy="${esc(c.ccy)}" aria-pressed="${one === c.ccy}" class="fxm-ccy ${c.tone}" title="${esc(`${c.ccy}: ${sg(c.score)} typical moves ${v.words}; ${sg(c.day)} over the last 24 hours; ${sg(c.week)} over the last week. The desk's view: ${c.deskWord ?? 'not held'}. 1.0 is one typical move of a currency over that time. Press to list this currency's pairs.`)}">
 <b>${esc(c.ccy)}</b><span class="mono fxm-s">${sg(c.score)}</span><em>${esc(c.word)}</em>
-<span class="fxm-w mono">1d ${sg(c.day)} \u00b7 1w ${sg(c.week)}</span><span class="fxm-d">desk: ${esc(c.deskWord ?? '\u2013')}</span><span class="fxm-a ${c.agree.key}">${esc(c.agree.word)}</span></button>`).join('');
+<span class="fxm-w mono">1d ${sg(c.day)} \u00b7 1w ${sg(c.week)}</span><span class="fxm-d">desk: ${esc(c.deskWord ?? '\u2013')}</span><span class="fxm-a ${c.agree.key}">${esc(c.agree.word)}</span></button><button type="button" class="fxm-why" data-fxm-why="${esc(c.ccy)}" title="${esc(`Why ${c.ccy} is ${c.word}: its rates, data and positioning on the Currencies tab`)}" aria-label="${esc(`Why ${c.ccy} is ${c.word}: open Currencies on ${c.ccy}`)}">why \u203a</button></div>`).join('');
   const all3 = v.ccys.filter(c => c.agree.key === 'all').map(c => c.ccy), alone = v.ccys.filter(c => c.agree.key === 'today' || c.agree.key === 'against').map(c => c.ccy);
   const read = [all3.length ? `Today, the week and the desk agree on ${all3.join(', ')}.` : '', alone.length ? `${alone.join(', ')} ${alone.length === 1 ? 'is' : 'are'} moving today against the week or the desk.` : ''].filter(Boolean).join(' ');
   const evLine = v.events.length ? `<p class="fxm-ev"><span class="lbl">Today</span> ${v.events.map(e => `<b>${esc(hm(e.ms))}</b> ${esc(e.ccy)} ${esc(e.name)}`).join(' \u00b7 ')} <span class="muted">(London time, high impact)</span></p>` : '<p class="fxm-ev"><span class="lbl">Today</span> <span class="muted">no high-impact release left for these markets</span></p>';
@@ -144,7 +145,7 @@ export function html(v, pick = null) {
 <div class="fxm-ccys">${chips}</div>
 ${evLine}
 <table class="fxm-t">${head}<tbody>${shown.map(row).join('') || none}${one ? '' : v.others.length ? `<tr class="fxm-sep"><td colspan="7">Other markets</td></tr>${v.others.map(row).join('')}` : ''}</tbody></table>
-<p class="muted fxm-foot">${one ? `Every pair of ${esc(one)}, widest gap first. Press ${esc(one)} again for the widest gaps across all currencies.` : `The ${v.pairs.length} pairs are the widest gaps of ${v.n}, at most three for one currency, plus the dollar pair of the strongest and weakest. Press a currency for all of its pairs; press a row for that market's page.`} This describes today so far: whether a strong currency keeps going is not tested here, and our level tests found fading or following these levels made no money after costs. ${v.onQlike ? 'The median day is the QLIKE lines\'.' : ''}${v.cotDate ? ` Crowd: CFTC report of ${esc(v.cotDate)}.` : ''} The call is the bias system's, separate from strength.</p></div>`;
+<p class="muted fxm-foot">${one ? `Every pair of ${esc(one)}, widest gap first. Press ${esc(one)} again for the widest gaps across all currencies.` : `The ${v.pairs.length} pairs are the widest gaps of ${v.n}, at most three for one currency, plus the dollar pair of the strongest and weakest. Press a currency for all of its pairs, its "why" for the Currencies tab on that currency, and a row for that market's page.`} This describes today so far: whether a strong currency keeps going is not tested here, and our level tests found fading or following these levels made no money after costs. ${v.onQlike ? 'The median day is the QLIKE lines\'.' : ''}${v.cotDate ? ` Crowd: CFTC report of ${esc(v.cotDate)}.` : ''} The call is the bias system's, separate from strength.</p></div>`;
 }
 
 /** The block's own styles, theme tokens only. The view adds them to the page once. */
@@ -154,6 +155,9 @@ export const CSS = `
 .fxm-lead { margin: 10px 0 12px; font-size: 15px; color: var(--tx2); }
 .fxm-lead b { font-size: 17px; color: var(--tx); }
 .fxm-ccys { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; }
+.fxm-cw { position: relative; display: flex; min-width: 0; } .fxm-cw > .fxm-ccy { flex: 1 1 auto; }
+.fxm-why { position: absolute; top: 6px; right: 6px; cursor: pointer; padding: 2px 7px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg1); color: var(--pur2); font: 600 10px var(--mono); letter-spacing: .06em; }
+.fxm-why:hover { border-color: var(--pur2); color: var(--tx); } .fxm-why:focus-visible { outline: 2px solid var(--pur2); outline-offset: 2px; }
 .fxm-ccy { cursor: pointer; font: inherit; color: inherit; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; padding: 9px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg2); text-align: left; }
 .fxm-ccy b { font: 700 14px var(--mono); letter-spacing: .08em; color: var(--tx); }
 .fxm-ccy .fxm-s { font-size: 18px; }

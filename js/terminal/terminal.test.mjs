@@ -496,19 +496,20 @@ test('newsView HTML: escaped, links only http(s) with target=_blank rel=noopener
 
 test('newsView.pairCard / latestLine / filtersHtml', () => {
   const c = NV.pairCard(NEWS, 'GBPUSD', { rating: 'SHORT', now: NOW, name: 'GBP/USD' });
-  assert.match(c, /Latest news for GBP\/USD/); assert.match(c, /GBPUSD ↑↑/); assert.match(c, /against your card/); assert.match(c, /data-news-more="GBPUSD"/);
+  // 2026-12-30 (owner, 29 and 30 Dec: no arrows on headlines): this card pinned "GBPUSD ↑↑" and "against your card"; it now keeps the headline and the currencies it names
+  assert.match(c, /Latest news for GBP\/USD/); assert.doesNotMatch(c, /[↑↓▲▼]/); assert.doesNotMatch(c, /your card/); assert.match(c, /<span class="chip"[^>]*>GBP<\/span>/); assert.match(c, /No direction is shown/); assert.match(c, /data-news-more="GBPUSD"/);
   assert.match(c, /href="https:\/\/www\.fxstreet\.com\/news\/boe" target="_blank" rel="noopener"/);
   assert.match(NV.pairCard(NEWS, 'COPPER', { now: NOW }), /no read key/);
   assert.match(NV.pairCard([], 'EURUSD', { now: NOW }), /No tier-1\/2 headlines/);
-  // the Assets card's line leads with what the headline means for this market, then the (escaped) title
+  // 2026-12-30 (owner, 29 and 30 Dec: no arrows on headlines): the Assets card's line pinned "headline implies: GBP ↑↑ → GBPAUD ↑↑", "supports / against your card",
+  // "card is flat" and "price has gone the other way today". It now says which of the market's currencies the newest headline names, then the (escaped) title.
   const ll = NV.latestLine(NEWS, 'GBPAUD', 'LONG');
-  assert.match(ll, /headline implies:<\/span> GBP ↑↑ → <b class="up">GBPAUD ↑↑<\/b>/); assert.match(ll, /supports your card/);
+  assert.match(ll, /latest headline[^<]*, names GBP:<\/span>/); assert.doesNotMatch(ll, /[↑↓▲▼]|your card|implies/);
   assert.match(ll, /<div class="nt-latest-h">BoE hikes to 4% &lt;b&gt;<\/div>/);
-  assert.match(NV.latestLine(NEWS, 'GBPAUD', 'SHORT'), /against your card/);
-  assert.match(NV.latestLine(NEWS, 'GBPAUD', 'FLAT'), /card is flat/);
+  assert.equal(NV.latestLine(NEWS, 'GBPAUD', 'SHORT'), ll); assert.equal(NV.latestLine(NEWS, 'GBPAUD', 'FLAT'), ll);
   assert.equal(NV.latestLine(NEWS, 'COPPER'), '');
-  // 2026-12-29: the arrow is the headline's, so a card whose price went the other way says so
-  assert.match(NV.latestLine(NEWS, 'GBPAUD', 'FLAT', -0.8), /price has gone the other way today/); assert.doesNotMatch(NV.latestLine(NEWS, 'GBPAUD', 'FLAT', 0.8), /other way/);
+  // with no arrow there is nothing for price to have gone against
+  assert.doesNotMatch(NV.latestLine(NEWS, 'GBPAUD', 'FLAT', -0.8), /other way/);
   const f = NV.filtersHtml({ tier: 1, keys: ['EUR', 'USD'], market: 'EURUSD', onlyBook: true, q: '"x"' });
   assert.match(f, /data-nt-tier="1" aria-pressed="true"/); assert.match(f, /data-nt-key="EUR" aria-pressed="true"/); assert.match(f, /data-nt-key="GBP" aria-pressed="false"/);
   assert.match(f, /data-nt-book checked/); assert.match(f, /value="&quot;x&quot;"/); assert.match(f, /EURUSD/);

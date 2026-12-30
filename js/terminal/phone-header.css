@@ -46,6 +46,10 @@
   .mx-index { position: static; flex-wrap: nowrap; overflow-x: auto; max-height: none; }
   .cg-nv { font-size: 8px; } .cg-nl { font-size: 10px; } .cg-pt { font-size: 8.5px; }
   :root.asof-dock-open .fab#askbtn { bottom: calc(var(--asof-dock-h, 96px) + 12px); }
+  /* 2026-12-30 (reviews of Today, phone): the LIVE chip and the two round buttons floated over the page and covered figures on every screen. They now stand on a
+     solid bar docked to the foot, so the page ends above them; no button is removed or moved. With the time bar open the bar is the time bar's own. */
+  body::after { content: ""; position: fixed; left: 0; right: 0; bottom: 0; height: calc(64px + env(safe-area-inset-bottom, 0px)); z-index: 29; background: var(--bg1); border-top: 1px solid var(--line2); }
+  :root.asof-dock-open body::after { display: none; }
 }
 @media (max-width: 700px) and (prefers-reduced-motion: no-preference) { .top.hm-open > .topin > .tright { animation: hm-in .14s ease-out; } @keyframes hm-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } } }
 .hm-more:focus-visible { outline: 2px solid var(--pur2); outline-offset: 2px; }
