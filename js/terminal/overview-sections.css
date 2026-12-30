@@ -60,7 +60,8 @@
 .ovs-herobtn { flex: 0 0 auto; padding: 4px 10px; font: 600 10.5px var(--mono); letter-spacing: .08em; text-transform: uppercase; }
 .ovs-herobtn:focus-visible { outline: 2px solid var(--pur2); outline-offset: 2px; }
 #overview .sfc.ovs-folded { display: none !important; }
-@media (max-width: 700px) { .ovs-herobar { margin-bottom: 4px; } }
+/* 2026-12-30 (reviews of Today, phone): the folded map strip's title was cut to "The...": on a phone it wraps under its label; the button keeps its place */
+@media (max-width: 700px) { .ovs-herobar { margin-bottom: 4px; align-items: flex-start; } .ovs-herotxt { white-space: normal; overflow: visible; } .ovs-herotxt .lbl { display: block; } }
 @media (prefers-reduced-motion: reduce) { .ovs-pills { scroll-behavior: auto; } }
 
 /* TODAY, IN READING ORDER (owner 2026-12-30: "Is euro strong? Is USD weak? What does that mean for the pairs?"): At a glance, the currencies and pairs, the morning sheet,
