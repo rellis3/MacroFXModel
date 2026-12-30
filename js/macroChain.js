@@ -372,8 +372,9 @@ export const CHAIN_LINKS = [
     id: 'funding-dxy',
     background: 'In 20-session windows since 2021 both ends moved in only 11%, and the dollar then went the textbook way in 44% of them, no better than a coin.',
     short: 'funding → $',
-    punch: { holds: 'Dearer funding and a bid dollar — the textbook plumbing move.', up: 'Repo up through the floor, dollar not bid — stress is local to funding, not a dollar shortage.', down: 'Repo easing, dollar still bid — a rates or haven story, not funding.' },
+    punch: { holds: 'Dearer funding and a bid dollar — the textbook plumbing move.', holdsDown: 'Cheaper funding and a softer dollar: the textbook plumbing move, the easy way round.', up: 'Repo up through the floor, dollar not bid — stress is local to funding, not a dollar shortage.', down: 'Repo easing, dollar still bid — a rates or haven story, not funding.' },
     textbook: 'Funding stress bids the dollar', from: 'funding', to: 'dxy', sign: +1,
+    holdsDown: 'Overnight money is cheaper against the floor and the dollar is being sold: the scarce-dollar mechanism easing.',
     holds: 'Overnight money is dearer against the floor and the dollar is being bought — the scarce-dollar mechanism working as written.',
     broken: {
       up:   'SOFR rose through the floor but the dollar did not follow. Funding stress that stays in the repo market is a plumbing story — quarter-end, bill supply, dealer balance sheets — not a global dollar shortage.',
@@ -384,8 +385,9 @@ export const CHAIN_LINKS = [
     id: 'funding-vix',
     background: 'In 20-session windows since 2021 both ends moved in only 6%, and fear then went the textbook way in 48% of them, no better than a coin.',
     short: 'funding → fear',
-    punch: { holds: 'Funding stress showing up in the fear gauge.', up: 'Repo stress without fear — contained in the plumbing so far.', down: 'Fear rising with repo calm — this is not a funding event.' },
+    punch: { holds: 'Funding stress showing up in the fear gauge.', holdsDown: 'Funding easing and the fear gauge falling with it.', up: 'Repo stress without fear — contained in the plumbing so far.', down: 'Fear rising with repo calm — this is not a funding event.' },
     textbook: 'Funding stress spills into risk', from: 'funding', to: 'vix', sign: +1,
+    holdsDown: 'Cheaper overnight money and falling fear together: no stress in the plumbing or the options.',
     holds: 'Dearer overnight money and rising fear together — the 2019/2020 shape, where the plumbing leads the equity market.',
     broken: {
       up:   'Repo tightened but fear did not rise. The stress is technical (quarter-end, settlement) and equities are ignoring it — usually rightly.',
@@ -395,7 +397,7 @@ export const CHAIN_LINKS = [
   {
     id: 'crack-bei',
     short: 'crack → inflation pricing',
-    punch: { holds: 'Fuel tighter than crude and inflation pricing following -- the pump-price channel.', up: 'Crack widening but inflation pricing flat -- the bond market calls the fuel squeeze temporary.', down: 'Crack narrowing but inflation pricing up -- inflation is coming from somewhere other than fuel.' },
+    punch: { holds: 'Fuel tighter than crude and inflation pricing following -- the pump-price channel.', holdsDown: 'Fuel easing against crude and inflation pricing falling with it -- the pump-price channel.', up: 'Crack widening but inflation pricing flat -- the bond market calls the fuel squeeze temporary.', down: 'Crack narrowing but inflation pricing up -- inflation is coming from somewhere other than fuel.' },
     textbook: 'A wider refining margin means dearer fuel at the pump whatever crude does, which lifts inflation expectations', from: 'crack', to: 'bei', sign: +1,
     holds: 'The crack and inflation pricing moved together. Tested here: the crack carries inflation pricing beyond crude (0.19 after crude, 2003-2026), so this link has its own standing, not just crude’s.',
     broken: {
@@ -406,7 +408,7 @@ export const CHAIN_LINKS = [
   {
     id: 'giltgap-gbpusd',
     short: 'gilt gap → pound',
-    punch: { holds: 'UK yields repricing faster, pound following -- the textbook, a coin flip here.', up: 'Gilts off faster than Treasuries, pound falling -- the bad rise; rare, the days you remember.', down: 'UK yields falling faster, pound bid -- the dollar or risk is doing the work, not the gap.' },
+    punch: { holds: 'UK yields repricing faster, pound following -- the textbook, a coin flip here.', holdsDown: 'UK yields losing ground to US yields, pound lower -- the textbook, a coin flip here.', up: 'Gilts off faster than Treasuries, pound falling -- the bad rise; rare, the days you remember.', down: 'UK yields falling faster, pound bid -- the dollar or risk is doing the work, not the gap.' },
     textbook: 'UK yields rising faster than US yields pull money into sterling', from: 'giltgap', to: 'gbpusd', sign: +1,
     holds: 'The gilt-Treasury gap and the pound moved together. Tested here: this happens in 57% of 20-day windows [47-67], so a holding gilt link is the coin landing heads, not a mechanism confirmed.',
     broken: {
@@ -417,7 +419,7 @@ export const CHAIN_LINKS = [
   {
     id: 'bundgap-eurusd',
     short: 'bund gap → euro',
-    punch: { holds: 'German yields repricing faster, euro following: the carry textbook, true in 7 of 10 past 20-day spells.', up: 'Bunds off faster, euro falling -- a risk-off or fragmentation day, not a rate story.', down: 'Bund yields falling faster, euro bid -- the dollar leg is doing the work.' },
+    punch: { holds: 'German yields repricing faster, euro following: the carry textbook, true in 7 of 10 past 20-day spells.', holdsDown: 'German yields losing ground to US yields, euro lower: the carry textbook, true in 7 of 10 past 20-day spells.', up: 'Bunds off faster, euro falling -- a risk-off or fragmentation day, not a rate story.', down: 'Bund yields falling faster, euro bid -- the dollar leg is doing the work.' },
     textbook: 'German yields rising faster than US yields lift the euro', from: 'bundgap', to: 'eurusd', sign: +1,
     holds: 'The Bund-Treasury gap and the euro moved together. Tested here: 74% of 20-day windows [64-83], and on the euro’s best and worst days the Bund leg was the one moving -- the textbook link that holds most often on this board.',
     broken: {
@@ -428,7 +430,7 @@ export const CHAIN_LINKS = [
   {
     id: 'jgbgap-usdjpy',
     short: 'JGB gap → yen',
-    punch: { holds: 'Japanese yields catching up, yen bid: the carry-unwind channel, true in 7 of 10 past 20-day spells.', up: 'JGB yields rising faster, USD/JPY up -- the dollar or risk outran the BoJ story.', down: 'JGB yields falling faster, yen bid -- a haven bid, not a rate story.' },
+    punch: { holds: 'Japanese yields catching up, yen bid: the carry-unwind channel, true in 7 of 10 past 20-day spells.', holdsDown: 'Japanese yields falling further behind US yields, yen sold: the same rate-gap channel the other way round, true in 7 of 10 past 20-day spells.', up: 'JGB yields rising faster, USD/JPY up -- the dollar or risk outran the BoJ story.', down: 'JGB yields falling faster, yen bid -- a haven bid, not a rate story.' },
     textbook: 'Japanese yields rising faster than US yields bring money home to the yen', from: 'jgbgap', to: 'usdjpy', sign: -1,
     holds: 'The JGB-Treasury gap rose and USD/JPY fell (or the reverse): the yen leg working as written. Tested here: 70% of 20-day windows [60-79], the strongest same-day link of the three gaps (correlation -0.26).',
     broken: {
@@ -697,7 +699,9 @@ export function evaluateChain(vals = {}, links = CHAIN_LINKS, nodes = CHAIN_NODE
       verdict = agree ? 'holding' : 'broken';
       if (!scaled) {
         read = agree ? l.holds : l.broken[a.dir];
-        punch = agree ? (l.punch?.holds ?? '') : (l.punch?.[a.dir] ?? '');
+        // a sentence written for one direction only ("yen bid") is wrong when both ends moved the other way: those links carry holdsDown (2026-12-30)
+        if (agree && a.dir === 'down' && l.holdsDown) read = l.holdsDown;
+        punch = agree ? ((a.dir === 'down' ? l.punch?.holdsDown : null) ?? l.punch?.holds ?? '') : (l.punch?.[a.dir] ?? '');
       } else {
         // the mechanism and hit-rate sentences are written and tested on 20-day windows: do not
         // present them as if they described this shorter one

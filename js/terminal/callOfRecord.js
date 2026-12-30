@@ -217,6 +217,15 @@
           }
         }
       }
+      // 2026-12-30: the text called the high p50 "the upper edge of the usual range"; it is the middle forecast. A price that is one of the run's own lines is named as that line
+      var dc = typeof globalThis !== 'undefined' && typeof globalThis.deskCardOf === 'function' && liveInst ? globalThis.deskCardOf(liveInst) : null, lvls = dc && dc.levels, said = [];
+      if (lvls && wouldChange) (String(wouldChange).match(/\d+(?:,\d{3})*\.\d+|\d{1,3}(?:,\d{3})+|\d{3,}/g) || []).forEach(function (t) {
+        var v = parseFloat(t.replace(/,/g, '')), d = (t.split('.')[1] || '').length;
+        [['up', 'high'], ['down', 'low']].forEach(function (s) { [['p50', 'about half of days reach it'], ['p75', 'about one day in four reaches it'], ['p90', 'about one day in ten reaches it']].forEach(function (q) {
+          var x = lvls[s[0]] && Number(lvls[s[0]][q[0]]); if (x > 0 && Number(x.toFixed(d)) === v && said.length < 2) said.push(t + ' is that run\'s ' + s[1] + ' ' + q[0] + ' line: ' + q[1] + '.');
+        }); });
+      });
+      if (said.length) liveNote += ' <span data-wc-line>' + esc(said.join(' ')) + '</span>';
       if (mkt && typeof mkt.rangeUsed === 'number' && isFinite(mkt.rangeUsed) && card.timing && /range/i.test(card.timing)) usedNote = ' <span data-timing-live>Live, ' + hm + ' London: the day has used ' + Math.round(mkt.rangeUsed * 100) + '% of its forecast median range.</span>';
     } catch (e) { /* no live layer: the dated head line stands alone */ }
     // 2026-12-30: the commentary wrote "the site's lean higher" on a market the site scores +0.11, where it has no view (a lean starts at 0.15). The morning's words stay; this says what the score says

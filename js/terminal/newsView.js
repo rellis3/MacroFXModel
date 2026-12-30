@@ -344,7 +344,7 @@ export function pairCard(items, inst, { rating = null, now, name = inst } = {}) 
   const rows = xs.map(({ h, dir, stance }) => `<div class="nt-prow"><div class="nt-meta"><span class="mono">${esc(whenTxt(h.ms, now))}</span>${tierChip(tierOf(h))}<span class="nt-src">${esc(sources(h))}</span></div>${link(h)}
 <div class="nt-chips">${dir ? `<span class="chip ${dir > 0 ? 'up' : 'dn'}">${esc(inst)} ${arrow(dir)}</span>` : '<span class="chip">no read for this market</span>'}${STANCE[stance] ? `<span class="chip ${stance === 'supports' ? 'gold' : 'dn'}">${STANCE[stance][1]}</span>` : ''}</div></div>`).join('');
   return `${head}${rows || '<p class="muted">No tier-1/2 headlines for this market in the last 72 hours.</p>'}
-<p style="margin:8px 0 0"><a href="#" data-news-more="${esc(inst)}">More news →</a></p><p class="muted" style="font-size:12px">Times are London; a weekday in front means an earlier day. Arrow = the first move the headline implies for this market. Context, never a signal.</p>`;
+<p style="margin:8px 0 0"><a href="#" data-news-more="${esc(inst)}">More news →</a></p><p class="muted" style="font-size:12px">Times are London; a weekday in front means an earlier day. Arrow = the mark the site's news reader (a language model) gave the headline for this market. It is a guess at the first move, not what price did: it can disagree with the headline's own words, and two headlines can point opposite ways. T1 = moves markets, T2 = relevant. Context, never a signal.</p>`;
 }
 
 /**

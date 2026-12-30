@@ -56,6 +56,21 @@ export function mergeNearLines(lines, tol) {
     return { ...g, id: g.parts.map(p => p.id).join('+'), text: same ? `${g.parts.map(p => p.label).join(' · ')} ${fmtLevel(g.price)}` : g.parts.map(p => `${p.label} ${fmtLevel(p.price, g.price)}`).join(' · ') };
   });
 }
+/**
+ * WHICH LINES GET A NAME TAG (2026-12-30). The chart library pushes tags that would overlap up or down the scale, so with the option walls on a tag could stand hundreds of points from its
+ * own line, and tags with no room were dropped without a word. Here a line whose tag would overlap one already placed (or be cut by the top or bottom edge) keeps its line and loses only
+ * the tag; the caller says how many. taken = prices already tagged; room = one tag's height in price. Order: headline option lines first, then the day's own lines, then the rest.
+ */
+export function tagRoom(lines, { taken = [], room = 0, lo = null, hi = null } = {}) {
+  const used = taken.filter(fin), show = new Set(), rank = l => (l.lineWidth >= 2 ? 0 : l.layer === 'range' ? 1 : 2);
+  const edge = p => fin(lo) && fin(hi) && p >= lo && p <= hi && (p - lo < room / 2 || hi - p < room / 2);
+  if (!(room > 0)) return (lines ?? []).map(l => ({ ...l, tag: true }));
+  for (const l of (lines ?? []).map((x, i) => ({ x, i })).sort((a, b) => rank(a.x) - rank(b.x) || a.i - b.i).map(o => o.x)) {
+    if (edge(l.price) || used.some(p => Math.abs(p - l.price) < room)) continue;
+    show.add(l); used.push(l.price);
+  }
+  return (lines ?? []).map(l => ({ ...l, tag: show.has(l) }));
+}
 /** Has the day's high-low already covered the usual day's range (the High-to-Low p50)? */
 export const rangeUsed = (q, openPrice, hi, lo) => [q?.hl_p50, openPrice, hi, lo].every(fin) && hi - lo >= openPrice * q.hl_p50 / 100;
 export function qlikeLines(q, openPrice, hi = null, lo = null) {
@@ -88,11 +103,11 @@ export function dayFromBars(inst, bars, now) {
 const OI_KIND = { call: 'call_wall', put: 'put_wall', maxpain: 'max_pain', gammaflip: 'gamma_flip', gexflip: 'gex_flip' };
 /** Today's option lines from the core option book (one list for the whole site), the ones within reach of the chart. Headlines first; one line per price. */
 export function coreOptionLines(market, price, near = NEAR) {
-  const by = new Map();
-  for (const l of levelsOf(market)) {
+  const by = new Map(), all = levelsOf(market), twins = l => all.filter(x => x.kind === l.kind && x.book === l.book && x.dte === l.dte).length > 1;
+  for (const l of all) {
     if (!fin(price) || !['gamma_switch', 'call_wall', 'put_wall', 'max_pain', 'gamma_flip', 'gex_flip'].includes(l.kind) || Math.abs(l.price / price - 1) > near) continue;
     if (!l.headline && l.book !== 'main' && l.book !== 'day') continue;
-    const n = namedAt(l, price), when = l.book === 'whole' ? 'whole book' : l.book === 'day' ? (l.dte === 0 ? 'today' : `${l.dte}d`) : `main ${l.dte ?? ''}d`, label = `${l.headline ? '★ ' : ''}${n.short} · ${when}`, k = fmtLevel(l.price, price), g = by.get(k);
+    const n = namedAt(l, price), when = l.book === 'whole' ? 'whole book' : l.book === 'day' ? (l.dte === 0 ? 'today' : `${l.dte}d`) : `main ${l.dte ?? ''}d`, label = `${l.headline ? '★ ' : ''}${n.short}${/_wall$/.test(l.kind) && l.strike != null && twins(l) ? `, strike ${l.strike}` : ''} · ${when}`, k = fmtLevel(l.price, price), g = by.get(k);
     if (g) { if (!g.labels.includes(label)) g.labels.push(label); } else by.set(k, { price: l.price, headline: !!l.headline, labels: [label] });
   }
   return [...by.values()].map(g => ({ id: `oi:core:${fmtLevel(g.price, price)}`, label: g.labels.slice(0, 2).join(' + ') + (g.labels.length > 2 ? ` + ${g.labels.length - 2} more` : ''), price: g.price, tone: 'pur2', kind: 'oi', headline: g.headline }));

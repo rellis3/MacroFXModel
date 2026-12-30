@@ -58,3 +58,13 @@ test('the feeds\' own codes in the analysts\' sentences read as words', () => {
   const t = tidyText('macro-regime-fx for 2026-12-24 is realUp|creditTighter|curveNormal: real yields rising (dReal 0.14), credit spreads tightening (dCredit -0.24). USDJPY carries a CONTINUE tag (ratio 1.303). Leg read is clean: USD bias +1 (currency ruling); the state card is BEAR (the levels read).');
   assert.match(t, /The macro state for 2026-12-24 is real yields up, credit tighter, curve normal/); assert.doesNotMatch(t, /dReal|dCredit|CONTINUE|\bLeg read|currency ruling|BEAR|\|/);
 });
+
+// 2026-12-30: a name tag is drawn only where it fits beside its own price; the lines themselves are all kept
+test('tagRoom: near tags give way, headlines first, the edge is left clear, no line is dropped', async () => {
+  const { tagRoom } = await import('./kchartCore.js');
+  const L = [{ price: 100, lineWidth: 1 }, { price: 101, lineWidth: 2 }, { price: 120, lineWidth: 1 }, { price: 150.2, lineWidth: 1 }];
+  const r = tagRoom(L, { taken: [119], room: 4, lo: 50, hi: 151 });
+  assert.deepEqual(r.map(x => x.tag), [false, true, false, false]);
+  assert.equal(r.length, 4);
+  assert.ok(tagRoom(L, { room: 0 }).every(x => x.tag));
+});

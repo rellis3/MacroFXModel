@@ -100,6 +100,8 @@ export function isListPoint(claim) {
   const s = String(claim ?? ''), who = new Set([...s.matchAll(CCY_FIG)].map(m => m[1].toUpperCase().replace(/S$/, '')));
   return who.size >= 3 && !/\bfavou?r|\bsupport|\bweigh(?:s|ed)? on\b|\bpush(?:es|ed)?\b|\bweak(?:er|est)? spot\b/i.test(s);
 }
+/** The analyst marked the point up or down although its own words say it points nowhere ("no clear tilt", "context only, not a lean"). The mark stays; the reader is told. */
+export const saysNoLean = claim => /\bno clear (?:tilt|lean|direction|bias)\b|\bnot a lean\b|\bcontext only\b|\bno (?:directional )?lean\b/i.test(String(claim ?? ''));
 /**
  * cardDrivers() output, ready to be read: size points moved out to `size` (they carry no direction), lists marked, each analyst's net summed over what is
  * left, and how many of the points are the same dollar view. The desk run and every stored number stay as they are.
@@ -109,7 +111,7 @@ export function directional(x) {
   const size = [], analysts = [];
   for (const a of x.analysts) {
     const pts = [];
-    for (const p of a.points ?? []) (isSizePoint(a.id, p.claim) ? size.push({ ...p, by: a.id }) : pts.push(isListPoint(p.claim) ? { ...p, list: true } : p));
+    for (const p of a.points ?? []) (isSizePoint(a.id, p.claim) ? size.push({ ...p, by: a.id }) : pts.push(isListPoint(p.claim) ? { ...p, list: true } : saysNoLean(p.claim) ? { ...p, noLean: true } : p));
     if (pts.length) analysts.push(pts.length === a.points.length ? { ...a, points: pts } : { ...a, points: pts, net: pts.reduce((s, p) => s + p.push, 0), forN: pts.filter(p => p.side === 'for').length, againstN: pts.filter(p => p.side === 'against').length });
   }
   analysts.sort((a, b) => Math.abs(b.net) - Math.abs(a.net));
@@ -202,7 +204,7 @@ export function endWhole(text) {
   return at ? s.slice(0, at) : `${s.replace(/\s+\S*$/, '').replace(/[\s,;:(\u2014-]+$/, '')}…`;
 }
 /** The figures in the points are the morning's; the cards on the page are live. Said once per panel so a 24 Dec yield beside a 28 Dec one is not read as an error. */
-export const AS_OF_NOTE = 'Figures inside the points are as the analysts read them this morning, each from its own source and date; where one differs from a card on this page, the card is the newer one.';
+export const AS_OF_NOTE = 'Figures inside the points are as the analysts read them in the morning run, each from its own source, date and window (two "20 sessions" can end on different days); where one differs from a card on this page, the card is the newer one.';
 try { globalThis.deskEndWhole = endWhole; } catch { /* no global object */ }
 /** Split into sentences without breaking on decimals, versions or "U.S.": a stop must be followed by space and a capital or bracket. */
 export function sentences(text) {

@@ -4,7 +4,7 @@
 //
 // Colours are theme tokens read at draw time and repainted on 'themechange'. The linked selection (js/terminal/selectionCore.js) drives the market and the candle
 // size when linking is on. A PREVIEW feature (registry id tab.kchart): js/terminal/terminalFeel.js only loads this file when the session may see that surface.
-import { TOKENS, toLwc, lwcOptions, precisionFor, forecastLines, outOfView, cleanSymbol, loadLinesOn, saveLinesOn, loadVariantOn, saveVariantOn } from './kchartCore.js';
+import { TOKENS, toLwc, lwcOptions, precisionFor, forecastLines, outOfView, tagRoom, cleanSymbol, loadLinesOn, saveLinesOn, loadVariantOn, saveVariantOn } from './kchartCore.js';
 import { mountTfBar } from './timeframePills.js';
 import { ALL_INSTRUMENTS, instLabel } from './commandCore.js';
 import { practiceButton, practiceHtml, attachPractice } from './practiceView.js';
@@ -113,7 +113,7 @@ ${practiceButton()}
     sayView();
   }
   // a zoom that changes the scale by a third or more merges the labels again for the new scale; any zoom checks what is in view
-  function redrawLines() { if (!drawn?.input) return; const p = scaleNow()?.perPx ?? 0; if (p > 0 && (!drawn.px || p / drawn.px > 1.33 || drawn.px / p > 1.33)) drawLines(); else sayView(); }
+  function redrawLines() { if (!drawn?.input) { drawEvLines(); return; } const p = scaleNow()?.perPx ?? 0; if (p > 0 && (!drawn.px || p / drawn.px > 1.33 || drawn.px / p > 1.33)) drawLines(); else sayView(); drawEvLines(); }
   async function loadLines() {
     const my = ++lvSeq;
     clearInterval(lvTimer); lvTimer = null;
@@ -142,6 +142,16 @@ ${practiceButton()}
     try { series.setMarkers(mergeMarkers(out)); } catch { /* an older library build without markers: the lines still draw */ }
   }
   function clearEvLines() { for (const p of evLines) { try { series?.removePriceLine(p); } catch { /* gone */ } } evLines = []; }
+  // each marked line keeps its line; a name tag is drawn only where it fits beside its own price (kchartCore.tagRoom), and the note counts the ones left without
+  let evKey = '', untagged = 0;
+  function drawEvLines() {
+    if (!series) return;
+    const s = scaleNow(), rows = tagRoom(evDay?.lines ?? [], { taken: [...(drawn?.lines ?? []).map(l => l.price), rowsNow.at(-1)?.close], room: (s?.perPx ?? 0) * 17, lo: s?.lo, hi: s?.hi }), key = rows.map(l => `${l.price}|${l.title}|${l.tag}`).join();
+    if (key === evKey) return;
+    evKey = key; clearEvLines();
+    evLines = rows.map(({ layer, tag, ...l }) => series.createPriceLine({ ...l, title: tag ? l.title : '', axisLabelVisible: tag, lineVisible: true }));
+    const n = rows.filter(l => !l.tag).length; if (n !== untagged) { untagged = n; if (evDay) sayLayers(); }
+  }
   async function loadEvents() {
     const my = ++evSeq; clearInterval(evTimer); evTimer = null;
     if (!series || !inst) return;
@@ -152,6 +162,7 @@ ${practiceButton()}
       evRows = Array.isArray(j) ? j : Array.isArray(j?.events) ? j.events : []; evAt = now;
     }
     if (needDay) {
+      if (layers.walls && !evDay?.hasBook) layerNote('Loading the option lines…');
       // today's option lines are the core option book's (the list the Options tab draws); a past view reads the Replay's stored day
       const past = !!win.__deskAsof?.active;
       const [b5, qb, rd, co] = await Promise.all([`/api/desk-bars?inst=${sym}&tf=5m&days=2`, QLIKE_URL, layers.walls ? `/api/replay/day?inst=${sym}&date=${londonDate(now)}` : null, layers.walls && !past ? '/api/core/oi' : null]
@@ -164,8 +175,7 @@ ${practiceButton()}
       const ra = recordArgs(), rec = recordFor(ra.card, ra.runDate, readDay(ra.move, now)); evDay.waiting = !rec.ok && rec.old.length > 0;
       if (rec.ok) evDay.ql = rec.lines; else if (evDay.waiting && !vrOn) evDay.ql = [];
     } else evDay = null;
-    clearEvLines();
-    evLines = (evDay?.lines ?? []).map(({ layer, ...l }) => series.createPriceLine({ ...l, axisLabelVisible: true, lineVisible: true }));
+    evKey = ''; drawEvLines();
     sayLayers();
     drawMarkers();
     evTimer = win.setInterval(() => { if (open && doc.visibilityState !== 'hidden') loadEvents(); }, 5 * 60_000);
@@ -178,8 +188,9 @@ ${practiceButton()}
       out.push(`No high-impact release for ${instLabel(inst)} falls on the candles loaded.${nx ? ` Next: ${nx.name}, ${when(nx.ms)} London.` : ''}`);
     }
     if (layers.touches && evDay?.ql?.length && !touchMarkers(evDay.ql, evDay.dayBars, rowsNow).length) out.push(tfNow === '1d' || tfNow === '4h' ? 'Lines reached are marked on candles of an hour or less.' : evDay.waiting ? 'No line of today\'s variant forecast has been reached yet.' : 'No forecast line has been reached yet today.');
-    const walls = (layers.walls && evDay && !evDay.hasBook ? `No option book is held for ${instLabel(sym)}, so there are no option walls to draw.` : layers.touches && evDay?.waiting && !evDay.ql.length ? 'Lines reached: today\'s forecast lines come with the morning desk run, about 06:55 London, so none is marked yet.' : layers.touches && evDay && !evDay.ql.length ? 'The forecast lines are not ready for this session, so no line has been reached yet.' : layers.walls && bookAt ? `Option lines: the Options tab's list, CME open interest saved ${new Date(bookAt).toLocaleString('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} London, moved from the futures to this price scale. ★ = headline. Tested: price held at them no more often than at made-up levels.` : '');
+    const walls = (layers.walls && evDay && !evDay.hasBook ? `No option book is held for ${instLabel(inst)}, so there are no option walls to draw.` : layers.touches && evDay?.waiting && !evDay.ql.length ? 'Lines reached: today\'s forecast lines come with the morning desk run, about 06:55 London, so none is marked yet.' : layers.touches && evDay && !evDay.ql.length ? 'The forecast lines are not ready for this session, so no line has been reached yet.' : layers.walls && bookAt ? `Option lines: the Options tab's list, CME open interest saved ${new Date(bookAt).toLocaleString('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} London, moved from the futures to this price scale. ★ = headline. Tested: price held at them no more often than at made-up levels.` : '');
     if (walls) out.push(walls);
+    if (untagged) out.push(`${untagged} marked line${untagged === 1 ? ' is' : 's are'} drawn without a name because another tag is in the way: zoom in to read ${untagged === 1 ? 'it' : 'them'}.`);
     layerNote(out.join(' '));
   }
 

@@ -118,7 +118,7 @@ export function drawRiver(ctx, box, d, opts = {}) {
   // the price axis (2026-12-29: the picture had prices only at the 5% and 95% marks): round levels across the plot, labelled at the far right of the gutter,
   // a label left out where it would sit on one of those two marks
   {
-    const busy = d.close?.length === 5 ? [Y(d.close[4]) - fs * 0.7, Y(d.close[0]) + fs * 0.7] : [];
+    const busy = d.close?.length === 5 ? [Y(d.close[4]) - fs * 0.7, Y(d.close[0]) + fs * 0.7] : []; if (opts.chosen !== false && d.chosen?.pts?.length) busy.push(Y(d.chosen.pts.at(-1)));
     for (const p of priceTicks(p0, p1, compact ? 4 : 6)) {
       const y = Y(p); if (y < top + 2 || y > bot - 2) continue;
       ctx.globalAlpha = fade * 0.1; ctx.strokeStyle = C.tx2; ctx.beginPath(); ctx.moveTo(left, y); ctx.lineTo(right, y); ctx.stroke();
@@ -378,7 +378,7 @@ const sk = v => (Number.isFinite(v) ? `${v >= 0 ? '+' : '−'}${Math.abs(v * 100
 /** Plain words: one line per check. */
 export function scorecardWords(s) {
   const G = scorecardGates(s), name = { q1: 'Q1 realism', q2: 'Q2 oracle', a2: 'A2 noise floor', q3: 'Q3 coverage', q4: 'Q4 skill', q5: 'Q5 forward' };
-  return Object.entries(G).map(([k, v]) => `${name[k]}: ${v.state === 'WAIT' ? 'waiting' : v.state === 'DEV' ? 'dev data only' : v.state === 'LIVE' ? 'recorded' : v.state}. ${v.line}.`).join(' ');
+  return Object.entries(G).map(([k, v]) => `${name[k]}: ${v.state === 'WAIT' ? 'waiting' : v.state === 'DEV' ? 'dev data only' : v.state === 'LIVE' ? 'recorded' : v.state}. ${v.line}.`).join(' ') + ' In plain words: AUC is how often a detector can tell made-up paths from real ones, 0.50 = it cannot; a skill of +1% = 1% less error than simply using the time of day; the oracle check plants a known effect and a known leak to see that the test finds the first and catches the second.';
 }
 
 /**
