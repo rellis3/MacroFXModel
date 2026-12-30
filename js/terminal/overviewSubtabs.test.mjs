@@ -40,7 +40,7 @@ test('trade, P&L and internal blocks are only ever shown by a section when the r
   const css = new URL('./overview-sections.css', import.meta.url);
   const text = (globalThis.process ? import('node:fs').then(m => m.readFileSync(css, 'utf8')) : Promise.resolve(''));
   return text.then(t => {
-    const rest = t.replace(/\.ovs-pills[^}]*\}/g, '').replace(/\.ovs-herobar \{[^}]*\}/g, '').replace(/\.ovs-callslink \{[^}]*\}/g, '').replace(/#overview\.ovs-on:not\(\[hidden\]\) \{[^}]*\}/g, '').replace(/\.rfs-[^{]*\{[^}]*\}/g, '');
+    const rest = t.replace(/\.ovs-pills[^}]*\}/g, '').replace(/\.ovs-herobar \{[^}]*\}/g, '').replace(/\.ovs-callslink \{[^}]*\}/g, '').replace(/#overview\.ovs-on:not\(\[hidden\]\) \{[^}]*\}/g, '').replace(/\.rfs-[^{]*\{[^}]*\}/g, '').replace(/\.ovs-foldbar \{[^}]*\}/g, '');
     assert.ok(!/display\s*:\s*(block|flex|grid)/.test(rest), 'the section css never sets display to a visible value on a block (only the flex column of #overview itself, not while it is hidden, and the widget\'s own pieces: the pills, the fold bar and the link to the calls)');
     assert.ok(/#overview\.ovs-on:not\(\[hidden\]\)/.test(t), 'the flex column never overrides the hidden attribute that switches tabs');
     assert.ok(/#overview \.sfc\.ovs-off/.test(t), 'the hiding class is scoped to #overview');
@@ -114,11 +114,12 @@ test('the map is pinned: in no section, named once; the section lists do not car
   assert.deepEqual(OV_PINNED, ['panel.ov.hero']);
   assert.ok(!ALL_BLOCKS.includes('panel.ov.hero'));
   assert.equal(surfaceById('panel.ov.hero')?.hidden ?? null, null, 'it keeps its own surface id and Access switch, shown by default');
-  assert.deepEqual(OV_SUBS.find(s => s.id === 'today').blocks, ['panel.ov.morningboard', 'panel.ov.overnight', 'panel.ov.ratesnight', 'panel.ov.movedwhy', 'panel.ov.regime', 'panel.ov.releases', 'panel.ov.wire', 'panel.ov.alerts']);
+  // 2026-12-30 (owner): Today opens on the currencies and pairs; the bigger-day signals moved here from the calls
+  assert.deepEqual(OV_SUBS.find(s => s.id === 'today').blocks, ['panel.ov.fxmorning', 'panel.ov.morningboard', 'panel.ov.sizesignals', 'panel.ov.releases', 'panel.ov.movedwhy', 'panel.ov.overnight', 'panel.ov.ratesnight', 'panel.ov.regime', 'panel.ov.wire', 'panel.ov.alerts']);
   assert.deepEqual(OV_SUBS.find(s => s.id === 'currencies').blocks, ['panel.ov.strength', 'panel.ov.ccystrength', 'panel.ov.priceread']);
   assert.deepEqual(OV_SUBS.find(s => s.id === 'risk').blocks, ['panel.ov.riskstate', 'panel.ov.em', 'panel.ov.dayshape']);
   // 2026-12-30: the record of the shown calls sits straight after the day's calls
-  assert.deepEqual(OV_SUBS.find(s => s.id === 'desk').blocks, ['panel.ov.book', 'panel.ov.callrecord', 'panel.ov.playbooks', 'panel.ov.sizesignals', 'panel.ov.exposure', 'panel.ov.booktape', 'panel.ov.week', 'panel.ov.riskwarn', 'panel.ov.bookintel', 'panel.ov.record']);
+  assert.deepEqual(OV_SUBS.find(s => s.id === 'desk').blocks, ['panel.ov.book', 'panel.ov.callrecord', 'panel.ov.playbooks', 'panel.ov.exposure', 'panel.ov.booktape', 'panel.ov.week', 'panel.ov.riskwarn', 'panel.ov.bookintel', 'panel.ov.record']);
 });
 test('the glance block and the flag-history card are Today-only: named, and hidden on the other three sections by css', async () => {
   assert.deepEqual(TODAY_ONLY_EXTRAS, ['.fl-host', '.rfs-compact']);

@@ -10,11 +10,13 @@
 // SITE REVIEW STEP 4 (owner, 2026-12-27: "Yes, build both parts"): Today is the state of the world, and the calls are one section of their own, reached from the Record
 // tab and marked experimental. Every block is still in exactly one section; nothing is removed. The calls section keeps the old 'desk' id and alias, so #overview/desk links
 // still land on it (a remembered choice does not: a new visit opens on the state of the world, js/terminal/overviewSections.js saved()). The 'news' section ("More on the day") is gone: its three blocks were all about the calls.
+// 2026-12-30 (owner: "Is euro strong? Is USD weak? What does that mean for the pairs that sit underneath them?"): Today opens on the currencies-and-pairs block, then the
+// morning sheet, the bigger-day signals (moved here from the calls), the releases and what moved. The rest of Today is folded in place (js/terminal/foldedPanels.js).
 export const OV_SUBS = [
   // the picture of the day: rates overnight, what moved and why, the regime, the next releases, the wire, the alerts. (The globe and map are PINNED above the pills on every
   // section, see OV_PINNED; the At a glance block and the risk-flag history card belong to Today only: overview-sections.css hides them on the others.)
   { id: 'today', alias: 'today', label: 'Today',
-    blocks: ['panel.ov.morningboard', 'panel.ov.overnight', 'panel.ov.ratesnight', 'panel.ov.movedwhy', 'panel.ov.regime', 'panel.ov.releases', 'panel.ov.wire', 'panel.ov.alerts'] },
+    blocks: ['panel.ov.fxmorning', 'panel.ov.morningboard', 'panel.ov.sizesignals', 'panel.ov.releases', 'panel.ov.movedwhy', 'panel.ov.overnight', 'panel.ov.ratesnight', 'panel.ov.regime', 'panel.ov.wire', 'panel.ov.alerts'] },
   // every currency read side by side: the desk ranking, the price read in sigma, analyst against price
   { id: 'currencies', alias: 'currencies', label: 'Currencies',
     blocks: ['panel.ov.strength', 'panel.ov.ccystrength', 'panel.ov.priceread'] },
@@ -22,7 +24,7 @@ export const OV_SUBS = [
     blocks: ['panel.ov.riskstate', 'panel.ov.em', 'panel.ov.dayshape'] },
   // THE CALLS: the book and everything said about it, in the order the page draws them
   { id: 'desk', alias: 'desk', label: 'Calls',
-    blocks: ['panel.ov.book', 'panel.ov.callrecord', 'panel.ov.playbooks', 'panel.ov.sizesignals', 'panel.ov.exposure', 'panel.ov.booktape', 'panel.ov.week', 'panel.ov.riskwarn', 'panel.ov.bookintel', 'panel.ov.record'] },
+    blocks: ['panel.ov.book', 'panel.ov.callrecord', 'panel.ov.playbooks', 'panel.ov.exposure', 'panel.ov.booktape', 'panel.ov.week', 'panel.ov.riskwarn', 'panel.ov.bookintel', 'panel.ov.record'] },
 ];
 /** The calls section: reached from the Record tab (js/terminal/tabGroupsCore.js), not from the Overview's own pill row. */
 export const CALLS_SUB = 'desk';

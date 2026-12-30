@@ -13,7 +13,9 @@
 // Pure rules: overviewSubtabs.js (tested by overviewSubtabs.test.mjs); the DOM part is tested over the stand-in DOM by overviewSections.test.mjs.
 import { CALLS_SUB, CALLS_NOTE, OV_SUBS, ALL_BLOCKS, BLOCK_SUB, SURFACE, LS_KEY, HERO_LS, OV_PINNED, visibleSubs, parseHash, hashFor, pickSub, pillsHtml, stepSub, edgeSub, subById, subOfBlock, heroFolded, heroGroup } from './overviewSubtabs.js';
 
-const OFF = 'ovs-off', SOLO = 'ovs-solo', ON = 'ovs-on', FOLDED = 'ovs-folded';
+import { TODAY_FOLDS, FOLD_LS, isShut, barHtml } from './foldedPanels.js';
+
+const OFF = 'ovs-off', SOLO = 'ovs-solo', ON = 'ovs-on', FOLDED = 'ovs-folded', SHUT = 'ovs-shut', PEEK = 'ovs-peek';
 const HERO = OV_PINNED[0];
 const tokens = e => String(e.className ?? '').split(/\s+/).filter(Boolean);
 const hasCls = (e, c) => tokens(e).includes(c);
@@ -91,6 +93,7 @@ export function mountOverviewSections({ doc = document, win = window } = {}) {
       pinHero(split, active);
       // blocks
       for (const b of bs) setCls(b, OFF, split && BLOCK_SUB[surfaceOf(b)] !== active);
+      folds(split && active === 'today');
       // the one heading Overview draws between blocks ("News, releases and risks"): the pills name the sections now
       for (const k of [...kidsOf(sec), ...kidsOf(sec.querySelector('.ov-more-body') ?? { kids: [] })]) if (hasCls(k, 'sec')) setCls(k, OFF, split);
       // grids that wrap only hidden blocks go too; a grid left with one visible child takes the whole row
@@ -103,6 +106,20 @@ export function mountOverviewSections({ doc = document, win = window } = {}) {
         setCls(g, SOLO, split && !allOff && tracked.length > 0 && shown === 1);
       }
     } finally { applying = false; }
+  }
+  /** TODAY'S FOLDS (owner 2026-12-30; js/terminal/foldedPanels.js): a listed block carries a one-line bar and starts shut (or cut to its first lines); one press opens it and
+   *  the browser remembers. Nothing is removed: the block keeps drawing underneath. Off Today, or with sections off, the bars and classes are taken away. */
+  const foldStored = () => { try { const j = JSON.parse(store()?.getItem(FOLD_LS) ?? '{}'); return j && typeof j === 'object' ? j : {}; } catch { return {}; } };
+  function folds(on) {
+    const st = on ? foldStored() : {};
+    for (const p of TODAY_FOLDS) {
+      const b = sec.querySelector(`.sfc[data-surface="${p.surface}"]`); if (!b) continue;
+      const bar = kidsOf(b).find(k => hasCls(k, 'ovs-foldbar'));
+      if (!on || !hasContent(b) || hasCls(b, OFF)) { if (!on) { bar?.remove(); setCls(b, SHUT, false); setCls(b, PEEK, false); } continue; }
+      const shut = isShut(p.surface, st), want = barHtml(p, shut);
+      if (!bar || bar.outerHTML !== want) { const w = doc.createElement('div'); w.innerHTML = want; const el = w.firstChild; if (el) { bar?.remove(); b.insertBefore(el, b.firstChild); } }
+      setCls(b, SHUT, shut && p.state === 'folded'); setCls(b, PEEK, shut && p.state === 'peek');
+    }
   }
   /** The pinned map: never hidden by a section; the bar above it carries the Fold / Show control (and the title when folded). */
   function pinHero(split, active) {
@@ -144,6 +161,8 @@ export function mountOverviewSections({ doc = document, win = window } = {}) {
       if (now) win.setTimeout(() => { try { win.redrawHero?.(); } catch { /* the map draws itself on the next refresh */ } }, 30);   // it was hidden: draw it again at its real width
       return;
     }
+    const fd = e.target.closest?.('[data-ovs-fold]');
+    if (fd) { const st = foldStored(), id = fd.dataset.ovsFold; st[id] = isShut(id, st) ? 'open' : 'shut'; try { store()?.setItem(FOLD_LS, JSON.stringify(st)); } catch { /* private window */ } apply(); try { win.dispatchEvent?.(new win.Event('resize')); } catch { /* a stand-in window */ } return; }
     const b = e.target.closest?.('[data-ovsub]'); if (b) choose(b.dataset.ovsub, { focus: true });
   });
   sec.addEventListener('keydown', e => {
@@ -182,7 +201,7 @@ export function mountOverviewSections({ doc = document, win = window } = {}) {
   return {
     destroy() {
       mo?.disconnect?.(); win.removeEventListener?.('hashchange', onHash); if (timer) win.clearTimeout?.(timer);
-      sec.querySelector('.ovs-pills')?.remove(); sec.querySelector('.ovs-herobar')?.remove(); sec.querySelector('.ovs-note')?.remove(); sec.querySelector('.ovs-callslink')?.remove(); setCls(sec, ON, false); sec.removeAttribute?.('data-ovs-sub');
+      sec.querySelector('.ovs-pills')?.remove(); sec.querySelector('.ovs-herobar')?.remove(); sec.querySelector('.ovs-note')?.remove(); sec.querySelector('.ovs-callslink')?.remove(); folds(false); setCls(sec, ON, false); sec.removeAttribute?.('data-ovs-sub');
       for (const e of [...blocks(), ...sec.querySelectorAll('.grid'), ...kidsOf(sec).filter(k => hasCls(k, 'sec')), ...(heroEl() ? [heroEl()] : [])]) { setCls(e, OFF, false); setCls(e, SOLO, false); setCls(e, FOLDED, false); }
       delete sec.dataset.ovsMounted; delete win.deskOverviewSections; delete win.openOverviewSection;
     },

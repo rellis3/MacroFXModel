@@ -36,5 +36,5 @@ test('the board: a button per market that opens its sheet, and nothing when ther
 });
 test('both hosts are on the page inside their surfaces, and the board is the first block of Today', () => {
   const page = fs.readFileSync(new URL('../../desk-terminal.html', import.meta.url), 'utf8'), tabs = fs.readFileSync(new URL('./terminalTabs.js', import.meta.url), 'utf8');
-  assert.equal((page.match(/data-surface="panel\.ov\.morningboard"><div class="ms" data-ms-board>/g) ?? []).length, 2); assert.match(page, /morning-sheet\.css/); assert.match(page, /morningSheetView\.js/); assert.match(tabs, /data-surface="panel\.pair\.sheet"/); assert.equal(OV_SUBS[0].blocks[0], 'panel.ov.morningboard');
+  assert.equal((page.match(/data-surface="panel\.ov\.morningboard"><div class="ms" data-ms-board>/g) ?? []).length, 2); assert.match(page, /morning-sheet\.css/); assert.match(page, /morningSheetView\.js/); assert.match(tabs, /data-surface="panel\.pair\.sheet"/); assert.equal(OV_SUBS[0].blocks[1], 'panel.ov.morningboard');   // 2026-12-30: second, after the currencies and pairs (owner's morning question)
 });
