@@ -107,6 +107,7 @@ export const CSS = `.pp-line{display:flex;flex-wrap:wrap;align-items:center;gap:
 .pp-col .tt-chart{height:430px}
 .pp-col .pl-row{grid-template-columns:repeat(2,minmax(0,1fr))}.pp-col .pl-row .pl-pos{grid-column:1/-1}.pp-col .pl-ctx .chip{white-space:normal;text-align:left}
 @media (max-width:700px){.pp-col .pl-row{grid-template-columns:minmax(0,1fr)}}
+.pp-col .acall>summary{flex-wrap:wrap}.pp-col .acall>summary .muted{white-space:normal;min-width:0;flex:1 1 160px}
 .pp-desk{margin:0 0 12px;padding:0 0 10px;border-bottom:1px solid var(--line)}.pp-desk>.lbl{display:block;margin-bottom:4px}
 .pp-qd{font-size:12px;color:var(--tx2);margin:6px 0 0}
 @media (max-width:700px){.pp-what{margin-left:0;flex-basis:100%}.pp-part{border-radius:10px}}`;

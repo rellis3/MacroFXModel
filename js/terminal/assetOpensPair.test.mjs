@@ -18,5 +18,6 @@ test('openAsset opens the Pair page, and falls back to the pop-up only when the 
 test('what only the pop-up had (the group desk line) now sits on the Pair page', () => {
   assert.match(html, /globalThis\.deskViewHtml = deskView;/);
   // 2026-11-24: the line sits in an accordion under the deep read (js/terminal/cardTidy.js details), still right after it
-  assert.match(tabs, /\$\{AAV\.boxHtml\(n\)\}\$\{CT\.details\([^\n]*globalThis\.deskViewHtml\?\.\(n\) \?\? ''\)\}/);
+  // 2026-12-30 (site map step 2): the group desk line is the first block inside "What drives this" on the Pair page, no longer a fold of its own
+  assert.match(tabs, /const dv = globalThis\.deskViewHtml\?\.\(n\) \?\? ''; if \(dv\) desk = `<div class="pp-desk">/); assert.match(tabs, /body: desk \+ body, attrs: 'id="tt-p-drives"/);
 });

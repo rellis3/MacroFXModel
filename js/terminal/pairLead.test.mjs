@@ -42,5 +42,6 @@ test('a fold opens as the reader left it', () => {
 });
 test('every panel the Pair page had is still on it', () => {
   const src = fs.readFileSync(new URL('./terminalTabs.js', import.meta.url), 'utf8');
-  for (const s of ['data-lv-pstrip', 'data-lv-ladder', 'data-sr-asset', 'tt-p-call', 'tt-p-sp', 'AAV.boxHtml(n)', 'deskViewHtml', 'pairDrivesFold(n)', 'deepLinksHtml(n)', 'tt-lc-note']) assert.ok(src.includes(s), s);
+  // 2026-12-30 (site map step 2): the separate Levels list (data-lv-ladder) is merged into the Morning sheet, which is the page's one ladder (data-ms-sheet)
+  for (const s of ['data-lv-pstrip', 'data-ms-sheet', 'data-sr-asset', 'tt-p-call', 'tt-p-sp', 'AAV.boxHtml(n)', 'deskViewHtml', 'pairDrivesFold(n)', 'deepLinksHtml(n)', 'tt-lc-note']) assert.ok(src.includes(s), s);
 });
