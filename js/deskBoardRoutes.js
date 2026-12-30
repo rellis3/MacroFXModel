@@ -111,7 +111,9 @@ export function mountDeskBoards(app, d) {
 
   // Releases and who is positioned: the calendar, the COT crowding, the measured reactions and the front-end rate legs (self-calls, all cached feeds)
   route('/api/releases-board', 'releasesboard', 0.1, async () => {
-    const [events, cot, reactions, eventDay] = await Promise.all(['/api/events', '/api/cot-extremes', '/api/release-reactions', '/api/event-day'].map(p => d.selfJson(p).catch(() => null)));
-    return buildReleasesBoard({ events: Array.isArray(events) ? events : (events?.events ?? []), cot, reactions, eventDay });
+    const [events, cot, reactions, eventDay] = await Promise.all(['/api/core/event-calendar', '/api/cot-extremes', '/api/release-reactions', '/api/event-day'].map(p => d.selfJson(p).catch(() => null)));
+    // the one calendar every other screen shows (five weeks ahead); the week file alone (/api/events) only when it did not answer
+    const week = events?.data?.rows?.length ? null : await d.selfJson('/api/events').catch(() => null);
+    return buildReleasesBoard({ events: events?.data?.rows ?? (Array.isArray(week) ? week : (week?.events ?? [])), cot, reactions, eventDay });
   });
 }

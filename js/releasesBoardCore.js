@@ -4,7 +4,7 @@
  *   buildReleasesBoard({ events, cot, reactions, eventDay, now })   what /api/releases-board serves
  *   describeReleases(rb)                                            the rule-built sentence
  *
- * What it joins, from feeds that were only in the analysts' pack: the week's high-impact releases (/api/events) against the leveraged-fund
+ * What it joins, from feeds that were only in the analysts' pack: the week's high-impact releases (the one calendar, /api/core/event-calendar) against the leveraged-fund
  * position in that currency (/api/cot-extremes, read through js/atlasPosition.js crowding(), long-the-currency terms), the Event Book's typical
  * 30-minute move for the release (js/eventImpactMap.js: SIZE is what this desk has shown is learnable), the Release Reaction layer's measured
  * reactions to the last releases and how each volatility regime has run (/api/release-reactions), and the front-end rate legs
@@ -43,13 +43,16 @@ export function positions(cot) {
   });
 }
 
+/** How far ahead the board looks. The one calendar reaches five weeks; ten days always holds the next week's data, also on the days when the week file ends on a Friday
+ *  (2026-12-30: "1 high-impact release in the next seven days" while the calendar had ISM on Monday and payrolls nine days out). */
+export const AHEAD_DAYS = 10;
 /** Group same-minute same-country prints into one release; keep high impact within the window. */
-export function upcoming(events, now, { back = 12 * HOUR, ahead = 7 * DAY } = {}) {
+export function upcoming(events, now, { back = 12 * HOUR, ahead = AHEAD_DAYS * DAY } = {}) {
   const by = new Map();
   for (const e of events ?? []) {
     if (!e?.ms || String(e.impact ?? '').toLowerCase() !== 'high' || e.ms < now - back || e.ms > now + ahead) continue;
     const k = `${e.country}|${e.ms}`;
-    if (!by.has(k)) by.set(k, { country: e.country, ccy: CCY[e.country] ?? null, ms: e.ms, prints: [] });
+    if (!by.has(k)) by.set(k, { country: e.country, ccy: CCY[e.country] ?? null, ms: e.ms, prints: [], ...(e.certainty === 'expected' ? { about: true, marginDays: e.marginDays ?? null } : {}) });
     by.get(k).prints.push({ event: e.event, estimate: e.estimate ?? null, prev: e.prev ?? null, actual: e.actual ?? null });
   }
   return [...by.values()].sort((a, b) => a.ms - b.ms);
@@ -88,7 +91,7 @@ export function buildReleasesBoard({ events = [], cot = null, reactions = null, 
     markets: (x.markets ?? []).filter(m => ['eurusd', 'usdjpy', 'gold', 'nq', 'es'].includes(m.id) && fin(m.m30)).slice(0, 3).map(m => ({ id: m.id, label: m.label, m30: m.m30, unit: m.unit ?? '%', label30: m.label30 ?? null, m240: fin(m.m240) ? m.m240 : null, label240: m.label240 ?? null })) }));
   const regimes = ['calm', 'normal', 'stressed'].map(rg => { const s = (reactions?.summary ?? []).find(x => x.family === 'ALL' && x.regime === rg); if (!s) return null;
     return { regime: rg, n: s.n, m30: { n: s.m30?.n ?? 0, nClear: s.m30?.nClear ?? 0, labels: s.m30?.labels ?? {}, asExpected: s.m30?.expected ?? null } }; }).filter(Boolean);
-  const fe = eventDay?.frontEnds?.rows?.length ? { asOf: eventDay.frontEnds.asOf ?? null, stale: !!eventDay.frontEnds.stale, rows: eventDay.frontEnds.rows.map(r => ({ label: r.label, area: r.area, unit: r.unit, d1: fin(r.d1) ? Math.round(r.d1 * 10) / 10 : null, d5: fin(r.d5) ? Math.round(r.d5 * 10) / 10 : null })) } : null;
+  const fe = eventDay?.frontEnds?.rows?.length ? { asOf: eventDay.frontEnds.asOf ?? null, stale: !!eventDay.frontEnds.stale, rows: eventDay.frontEnds.rows.map(r => { const k = r.unit === 'bp' ? 10 : 100; return { label: r.label, area: r.area, unit: r.unit, session: r.session ?? null, asOf: r.asOf ?? null, stale: !!r.stale, d1: fin(r.d1) ? Math.round(r.d1 * k) / k : null, d5: fin(r.d5) ? Math.round(r.d5 * k) / k : null }; }) } : null;
   if (!pos.length && !rel.length && !rec.length) return { ok: false, error: 'no calendar, positioning or reaction feed has landed yet' };
   return { ok: true, builtAt: new Date(now).toISOString(), now, positions: pos, releases: rel, recent: rec, regimes, studyN: reactions?.studyN ?? null, frontEnds: fe, cotDate: cot?.reportDate ?? null };
 }
@@ -102,7 +105,7 @@ export { fmtT as londonTime };
 export function describeReleases(rb) {
   if (!rb?.ok) return null;
   const p = [], ahead = rb.releases.filter(r => !r.done);
-  p.push(ahead.length ? `${ahead.length} high-impact release${ahead.length === 1 ? '' : 's'} on the calendar in the next seven days` : 'No high-impact release is on the calendar yet for the next seven days (next week fills in over the weekend)');
+  p.push(ahead.length ? `${ahead.length} high-impact release${ahead.length === 1 ? '' : 's'} on the calendar in the next ten days` : 'No high-impact release is on the calendar yet for the next ten days');
   const crowded = rb.positions.filter(x => x.crowded), hard = crowded.filter(x => crowdWord(x) === 'crowded'), lean = crowded.filter(x => crowdWord(x) === 'leaning');
   const list = xs => xs.map(c => `${c.side} ${c.ccy} (${ord(c.pct)} percentile)`).join(', ');
   if (hard.length || lean.length) p.push(`leveraged funds are ${hard.length ? `crowded ${list(hard)}` : ''}${hard.length && lean.length ? ', and ' : ''}${lean.length ? `leaning ${list(lean)}: past the ${CROWD_LO}th or ${CROWD_HI}th percentile, the registered study's line, but not past the ${SITE_CROWD_LO}th or ${SITE_CROWD_HI}th the site calls crowded` : ''}`);

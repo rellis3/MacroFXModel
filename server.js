@@ -248,7 +248,7 @@ import { FETCHERS as SNB_FETCHERS } from './js/snbFetch.js';
 import { FISCAL_EVENTS, previousEvent as fiscalPrevious, htmlToText as fiscalHtmlToText, govukAttachment as fiscalAttachment, govukRedBookFromCollection as fiscalRedBookFromCollection,
   obrPageMeta as fiscalObrMeta, obrMainText as fiscalObrText, treasuryRefundingLinks as fiscalTreasuryLinks, treasuryPressText as fiscalTreasuryText, extractNumbers as fiscalNumbers,
   numberRows as fiscalRows, buildFiscalPrompt as fiscalPrompt, readiness as fiscalReadiness, shouldPoll as fiscalShouldPoll } from './js/fiscalEvents.js';
-import { eventDay as _evdBuild, frontEnds as _evdFrontEnds, scheduleFromCalendars as _evdSchedule, FRONT_LEGS as _EVD_LEGS } from './js/eventDayContext.js';
+import { eventDay as _evdBuild, frontEnds as _evdFrontEnds, scheduleFromCalendars as _evdSchedule, frontLegs as _evdLegs } from './js/eventDayContext.js';
 import { shouldReplaceLatest as cbShouldReplaceLatest, pickLatest as cbPickLatest } from './js/cbLatest.js';
 import { latestAnalysisByMeeting as cbLatestByMeeting } from './js/cbLatestMeeting.js';
 import { cotSourceState as _cotSourceState } from './js/cotSource.js';
@@ -11659,8 +11659,9 @@ async function _eventDayRead() {
   let calendar = []; try { calendar = (await _fetchWeekEvents({ finnhubKey: process.env.FINNHUB_KEY })).events ?? []; } catch { /* the hand-kept calendars still cover the banks and fiscal events */ }
   const ahead = [...(live?.ahead ?? []), ..._evdSchedule({ fomc: FOMC_MEETINGS, ecb: ECB_MEETINGS, boe: BOE_MEETINGS, boj: BOJ_MEETINGS, fiscal: FISCAL_EVENTS, calendar })];
   const legs = {}, push = await _ccLivePush();
-  for (const [name] of _EVD_LEGS) {
-    try { const al = _ccAliasOf(name), b = _cogJson(path.join(_CC_DIR, `leg_${al ?? name}.json`)), add = al ? _ccLiveAdd(b, push, al) : push?.legs?.[name]?.m5; legs[name] = { kind: b.kind, m5: add?.t?.length ? _ccMerge(b.m5, add) : b.m5 }; }
+  // the contracts are worked out from the exchange's roll rule for today (frontLegs); a rolling front (ZN1, GBL1 ...) says which contract it is on and from when
+  for (const [name] of _evdLegs()) {
+    try { const b = _cogJson(path.join(_CC_DIR, `leg_${name}.json`)), add = _ccLiveAdd(b, push, name), now = b.segments?.at(-1); legs[name] = { kind: b.kind, contract: b.liveFrom ?? now?.contract ?? null, since: now ? Date.parse(now.start.replace(' ', 'T') + ':00Z') / 1000 : null, m5: add?.t?.length ? _ccMerge(b.m5, add) : b.m5 }; }
     catch { /* leg file absent: that leg is left out of the line */ }
   }
   const v = { rows, ahead, front: _evdFrontEnds(legs) };
@@ -17183,7 +17184,9 @@ app.get('/api/macro-engines-board', async (req, res) => {
         const pts = {}; for (const sp of _MEB_OFFICIAL) { const n = (await _natStats(sp.engine, sp.ccy))?.[sp.factor]; if (n?.obs) pts[sp.key] = [...n.obs].sort((x, y) => (x[0] < y[0] ? -1 : 1)); }
         rows = [...rows0, ..._officialPrintRows(pts, rows0, { now: Date.now() })];
       } catch (e) { console.warn('[macro-engines-board] official prints:', e.message); }
-      const ahead = _macroFlattenAhead(_calFeed?.data?.ahead, _calAhead?.rows);
+      // what comes next is read from the one calendar (core event-calendar, five weeks ahead); the older nine-day lists only when it did not answer (2026-12-30:
+      // the pop-ups said "none" for US jobs, ISM and Swiss CPI while the calendar held all three)
+      const ec = (await _coreEventCalendarStore().catch(() => null))?.data?.rows ?? [], ahead = ec.length ? _macroFlattenAhead(ec.filter(r => r.kind === 'release')) : _macroFlattenAhead(_calFeed?.data?.ahead, _calAhead?.rows);
       _macroBoardCache = { at: Date.now(), data: { ok: true, ..._buildMacroBoard({ rows, scorecard, ahead, now: Date.now() }), generatedAt: new Date().toISOString(), source: 'surprise store (ForexFactory + Nasdaq calendars, FRED vintages) + macro scorecard engines' } };
     }
     res.set('Cache-Control', 'public, max-age=300');
