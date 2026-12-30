@@ -23,6 +23,20 @@ import { EVIDENCE_AUDIT, EVIDENCE_AUDIT_DATE } from './evidenceAudit.js';
 
 export const DESK_EVIDENCE = [
   {
+    id: 'reach-chosen-sigma', domain: 'volatility', verdict: 'validated', date: '2026-12-30', doc: 'forge/REACH_CHOSEN_SIGMA_PREREG.md', also: ['analysis/output/reach-chosen-sigma/RESULTS.md'],
+    instruments: ['AUDCAD', 'AUDCHF', 'AUDJPY', 'AUDNZD', 'AUDUSD', 'CADCHF', 'CADJPY', 'CHFJPY', 'EURAUD', 'EURCAD', 'EURCHF', 'EURGBP', 'EURJPY', 'EURNZD', 'EURUSD', 'GBPAUD', 'GBPCAD', 'GBPCHF', 'GBPJPY', 'GBPNZD', 'GBPUSD', 'NZDCAD', 'NZDJPY', 'NZDUSD', 'USDCAD', 'USDCHF', 'USDJPY', 'GOLD', 'NQ', 'SPX500', 'US30', 'US2000', 'DE30', 'UK100'],
+    claim: 'The chances of price reaching a level by 22:00 London are better forecast when distance is measured in the chosen forecast\'s size of day than in the plain one (reach model M1, coefficients frozen)',
+    result: 'PASS in both blocks: Brier skill over the plain size +1.07% [+0.82, +1.32] in 2022-24 and +1.65% [+1.06, +2.44] in 2025-26, better in 4 of 4 classes, calibration error within the allowed 0.5pp (0.76 to 1.00pp, 0.45 to 0.48pp), inverted ratio worse (-3.7%). Where the two sizes are 20% or more apart (a quarter of rows) skill is 3.6%: the plain size said 21.0% when 27.1% happened and 25.1% when 20.1% happened, the chosen 26.2% and 19.6%. Part of the gain is the event multiplier: against a plain size that carries it too, +0.66% [0.44, 0.90] and +1.39% [0.80, 2.24]. Audit found and corrected one look-ahead (forecast settings); gates unchanged.',
+    use: 'Displayed chances of reaching a level use the chosen size of day. How far only, never which way, and not whether a level holds. Scored on past data: a forward record is open.',
+  },
+  {
+    id: 'big-day-tomorrow', domain: 'volatility', verdict: 'underpowered', date: '2026-12-30', doc: 'forge/BIG_DAY_TOMORROW_PREREG.md', also: ['analysis/output/big-day-tomorrow/RESULTS.md'],
+    instruments: ['AUDCAD', 'AUDCHF', 'AUDJPY', 'AUDNZD', 'AUDUSD', 'CADCHF', 'CADJPY', 'CHFJPY', 'EURAUD', 'EURCAD', 'EURCHF', 'EURGBP', 'EURJPY', 'EURNZD', 'EURUSD', 'GBPAUD', 'GBPCAD', 'GBPCHF', 'GBPJPY', 'GBPNZD', 'GBPUSD', 'NZDCAD', 'NZDJPY', 'NZDUSD', 'USDCAD', 'USDCHF', 'USDJPY', 'GOLD', 'NQ', 'SPX500', 'US30', 'US2000', 'DE30', 'UK100'],
+    claim: 'After a day at least 1.5 times its own forecast median, the next day is bigger than the forecast already made for it by 5% or more',
+    result: 'UNDERPOWERED. Big days are followed by bigger ones (1.10 times the 60-day median against 0.97 after other days) and the chosen forecast already raises its lines by as much (1.11 against 0.97). Left over: +2.2% [-0.6, +5.3], 7,467 cases on 1,227 dates, 34 instruments, 2020-08 to 2026-08; halves -0.5% and +4.8%; MDE 4.2% against a 5% bar, which the interval still reaches. The plain forecast, blind to yesterday, is beaten by +10.3% [+6.8, +14.6], so the test sees carry-over where it exists. Descriptive only: big Friday to Monday +7.3% [+2.2, +13.0], days at 2 times or more +5.8% [+0.6, +12.0].',
+    use: 'After a big day the page may say today\'s lines already allow for it. Do not widen them by hand. Nothing about direction.',
+  },
+  {
     id: 'oi-zero-one-dte-levels', domain: 'positioning', verdict: 'underpowered', date: '2026-12-29', doc: 'forge/OI_ZERO_ONE_DTE_LEVELS_PREREG.md', also: ['analysis/output/oi-zero-one-dte-levels/RESULTS.md'],
     instruments: ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'USDCAD', 'USDCHF', 'GOLD', 'NQ', 'SPX500', 'US2000', 'US30'],
     claim: 'The price levels made only by options that expire today or tomorrow (their call wall, put wall, biggest strike and max pain) are fought over, so price turns away on a first touch more often than at a line beside them',
@@ -7298,6 +7312,8 @@ export function evidenceFor(instrument) {
 // recorded the power yet", and it reads as "single test, power not recorded"
 // until someone does. That default is the safe direction.
 const POWER = {
+  'reach-chosen-sigma': { n: '1,202 dates (6.80M level x checkpoint rows, 34 instruments), date-block bootstrap', note: 'MDE 0.37% (2022-24) / 1.01% (2025-26) of Brier; both intervals clear zero' },
+  'big-day-tomorrow': { n: '1,227 dates with a big day (7,467 instrument-days, 34 instruments), date-block bootstrap', note: 'MDE 4.2% vs bar 5%, interval reaches 5.3%' },
   'oi-zero-one-dte-levels': { n: '84 capture dates (351 real first touches)', note: 'MDE 8.0 points of hold rate vs bar 5; underpowered' },
   'yield-spread-stop-width': { n: '110 entry months (167 trades)', note: 'MDE 0.22 to 0.50% a trade by width vs bar 0.10; underpowered by design' },
   'yield-gap-shock-bidask': { n: '1,384 call days (5,326 calls)', note: 'MDE 0.099 in sigma x root-3 units; the bar is CI low > 0' },

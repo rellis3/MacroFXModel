@@ -5,6 +5,8 @@
 // should...); 3. no internal label (ids, file names, V3/E1/H3, p75); 4. faithful to the claim, never its result. Drafted 2026-12-21 from each claim and checked by code.
 // Banking a new entry? Add its line here (scripts/bank_result.mjs entries without one fall back to the cleaned claim). Editing a claim? Check its line still fits.
 export const EVIDENCE_PLAIN = {
+  "reach-chosen-sigma": "the chance of price reaching a level by the end of the day is better forecast when distance is measured in our best forecast of the day's size than in the plainer one",
+  "big-day-tomorrow": "after a day much bigger than its forecast, the next day is bigger too, by more than the forecast has already allowed for",
   "oi-zero-one-dte-levels": "the price levels made by options that expire today or tomorrow are fought over, so price turns away when it first reaches one more often than at an ordinary price beside it",
   "yield-spread-stop-width": "giving the yield-gap currency trades more room before they are cut makes them earn more on average",
   "oi-hedge-bot": "following the usual options playbook at our option levels, where the big strikes hold price above the gamma flip and moves run below it, pays after costs",

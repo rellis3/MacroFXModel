@@ -1,0 +1,236 @@
+{
+ "primary": {
+  "effect": 0.0163,
+  "lo": -0.01,
+  "hi": 0.0464,
+  "pct": 1.6,
+  "pct_lo": -1.0,
+  "pct_hi": 4.7,
+  "n": 7323,
+  "dates": 1209,
+  "se": 0.0144,
+  "mde_pct": 4.1,
+  "p": 0.262
+ },
+ "control_plain": {
+  "effect": 0.0904,
+  "lo": 0.0592,
+  "hi": 0.1272,
+  "pct": 9.5,
+  "pct_lo": 6.1,
+  "pct_hi": 13.6,
+  "n": 7323,
+  "dates": 1209,
+  "se": 0.01764,
+  "mde_pct": 5.1,
+  "p": 0.0005
+ },
+ "half1": {
+  "effect": -0.0118,
+  "lo": -0.0392,
+  "hi": 0.0139,
+  "pct": -1.2,
+  "pct_lo": -3.8,
+  "pct_hi": 1.4,
+  "n": 3821,
+  "dates": 603,
+  "se": 0.01355,
+  "mde_pct": 3.9,
+  "p": 0.355
+ },
+ "half2": {
+  "effect": 0.043,
+  "lo": -0.0026,
+  "hi": 0.0967,
+  "pct": 4.4,
+  "pct_lo": -0.3,
+  "pct_hi": 10.2,
+  "n": 3502,
+  "dates": 606,
+  "se": 0.02512,
+  "mde_pct": 7.3,
+  "p": 0.072
+ },
+ "placebo": {
+  "mean": -0.002,
+  "p97_5": 0.0215,
+  "share_below_real": 0.956
+ },
+ "slices": {
+  "at least 2.0 times": {
+   "effect": 0.0542,
+   "lo": 0.0044,
+   "hi": 0.1099,
+   "pct": 5.6,
+   "pct_lo": 0.4,
+   "pct_hi": 11.6,
+   "n": 2063,
+   "dates": 542,
+   "se": 0.02748,
+   "mde_pct": 8.0,
+   "p": 0.029,
+   "bh": false
+  },
+  "quiet mirror (0.6 or less)": {
+   "effect": -0.0166,
+   "lo": -0.037,
+   "hi": 0.0037,
+   "pct": -1.6,
+   "pct_lo": -3.6,
+   "pct_hi": 0.4,
+   "n": 4200,
+   "dates": 1131,
+   "se": 0.01033,
+   "mde_pct": 2.9,
+   "p": 0.108,
+   "bh": false
+  },
+  "big Friday to Monday": {
+   "effect": 0.0675,
+   "lo": 0.0204,
+   "hi": 0.1203,
+   "pct": 7.0,
+   "pct_lo": 2.1,
+   "pct_hi": 12.8,
+   "n": 1539,
+   "dates": 243,
+   "se": 0.02556,
+   "mde_pct": 7.4,
+   "p": 0.004,
+   "bh": true
+  },
+  "big day inside the week": {
+   "effect": 0.0022,
+   "lo": -0.0236,
+   "hi": 0.0306,
+   "pct": 0.2,
+   "pct_lo": -2.3,
+   "pct_hi": 3.1,
+   "n": 5784,
+   "dates": 966,
+   "se": 0.01403,
+   "mde_pct": 4.0,
+   "p": 0.935,
+   "bh": false
+  },
+  "class fx_crosses": {
+   "effect": 0.0155,
+   "lo": -0.0162,
+   "hi": 0.0471,
+   "pct": 1.6,
+   "pct_lo": -1.6,
+   "pct_hi": 4.8,
+   "n": 4340,
+   "dates": 983,
+   "se": 0.01603,
+   "mde_pct": 4.6,
+   "p": 0.345,
+   "bh": false
+  },
+  "class fx_majors": {
+   "effect": 0.0362,
+   "lo": 0.0012,
+   "hi": 0.0754,
+   "pct": 3.7,
+   "pct_lo": 0.1,
+   "pct_hi": 7.8,
+   "n": 1514,
+   "dates": 656,
+   "se": 0.01867,
+   "mde_pct": 5.4,
+   "p": 0.042,
+   "bh": false
+  },
+  "class gold": {
+   "effect": 0.0682,
+   "lo": -0.0043,
+   "hi": 0.1458,
+   "pct": 7.1,
+   "pct_lo": -0.4,
+   "pct_hi": 15.7,
+   "n": 225,
+   "dates": 225,
+   "se": 0.03772,
+   "mde_pct": 11.1,
+   "p": 0.07,
+   "bh": false
+  },
+  "class indices": {
+   "effect": -0.0143,
+   "lo": -0.0544,
+   "hi": 0.0267,
+   "pct": -1.4,
+   "pct_lo": -5.3,
+   "pct_hi": 2.7,
+   "n": 1244,
+   "dates": 519,
+   "se": 0.02078,
+   "mde_pct": 6.0,
+   "p": 0.51,
+   "bh": false
+  },
+  "next day tagged high": {
+   "effect": 0.0003,
+   "lo": -0.0318,
+   "hi": 0.0324,
+   "pct": 0.0,
+   "pct_lo": -3.1,
+   "pct_hi": 3.3,
+   "n": 2968,
+   "dates": 533,
+   "se": 0.01648,
+   "mde_pct": 4.7,
+   "p": 0.994,
+   "bh": false
+  },
+  "next day tagged anything else": {
+   "effect": 0.0283,
+   "lo": -0.002,
+   "hi": 0.0624,
+   "pct": 2.9,
+   "pct_lo": -0.2,
+   "pct_hi": 6.4,
+   "n": 4355,
+   "dates": 751,
+   "se": 0.01681,
+   "mde_pct": 4.8,
+   "p": 0.074,
+   "bh": false
+  }
+ },
+ "over_3in4_line_next_day": {
+  "after big": 25.1,
+  "other days": 23.4,
+  "after quiet": 22.3
+ },
+ "raw_range_vs_its_60_day_median": {
+  "after big": 1.101,
+  "other days": 0.969
+ },
+ "forecast_vs_its_60_day_median": {
+  "after big": 1.117,
+  "other days": 0.967
+ },
+ "next_day_over_its_forecast_median": {
+  "after big": 49.0,
+  "other days": 48.0
+ },
+ "gate": {
+  "interval above zero": false,
+  "at least 5%": false,
+  "both halves positive": false,
+  "above placebo 97.5th": false,
+  "positive control sees carry-over": true
+ },
+ "verdict": "NULL",
+ "meta": {
+  "seed": 20261230,
+  "B": 2000,
+  "block": 20,
+  "rows": 52386,
+  "dates": 1557,
+  "from": "2020-08-21",
+  "to": "2026-08-20",
+  "instruments": 34
+ }
+}

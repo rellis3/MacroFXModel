@@ -1,0 +1,55 @@
+{
+  "id": "big-day-tomorrow",
+  "at": "2026-12-30T00:41:54.458Z",
+  "outcomes": [
+    {
+      "code": "PASS",
+      "detail": "no check fired. That is what this says: the six checks found nothing, NOT that the result is sound",
+      "numbers": {},
+      "kind": "none",
+      "blocks": []
+    }
+  ],
+  "verdictWord": "underpowered",
+  "notes": [
+    "bar not found (no pass bar in results.json or the prereg §5/§6; UNDERPOWERED cannot be checked against a bar)"
+  ],
+  "inputs": {
+    "prereg": "forge/BIG_DAY_TOMORROW_PREREG.md",
+    "preregRegistered": "2026-12-30",
+    "preregFirstCommit": {
+      "sha": "b2ba04ad",
+      "date": "2026-12-30T00:05:14Z",
+      "shallowRoot": false
+    },
+    "resultsJson": "analysis/output/big-day-tomorrow/results.json",
+    "resultsMd": "analysis/output/big-day-tomorrow/RESULTS.md",
+    "resultsFirstCommit": null,
+    "ranAt": "2026-12-30T00:40:48Z",
+    "ranAtSource": "ranAt",
+    "verdictRaw": "underpowered",
+    "verdictSource": "results.json verdict",
+    "seed": 20261230,
+    "B": 2000,
+    "blocks": 16,
+    "bar": null,
+    "barSource": null,
+    "gateN": null,
+    "registeredMde": null,
+    "registeredMdeProse": "MDE (80%, two-sided 5%) about 0.036",
+    "controls": [
+      "control_plain",
+      "placebo",
+      "quiet mirror (0.6 or less)",
+      "above placebo 97.5th",
+      "positive control sees carry-over"
+    ],
+    "splits": [],
+    "latestScoredDate": {
+      "key": "detail.meta.to",
+      "date": "2026-08-20"
+    },
+    "lockboxEnd": "2026-08-21",
+    "forward": false
+  }
+}

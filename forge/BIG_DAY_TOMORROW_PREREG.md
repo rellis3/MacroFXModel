@@ -62,3 +62,8 @@ None.
 - VALIDATED: the morning sheet says, after a big day, "days after a day like yesterday ran about X% over their forecast", with its count. The lines are not changed (that is `vol-layer` work with its own shadow record).
 - CONTEXT / NULL: the sheet says "already in today's forecast" and nothing more.
 - UNDERPOWERED: nothing changes.
+
+## Amendments
+
+### A1 — 2026-12-30 — POST-HOC (results seen)
+The independent bug audit found that `forecast_pick.py --livetype` applies the live forecast's settings (estimator and event multiplier, fitted to 2025-08-19) to every session from 2020-08. The builder now uses the point-in-time settings of each session. Primary 1.6% -> see RESULTS.md; the gate still fails. Banked as UNDERPOWERED, not NULL: the interval reaches the 5% bar. The slice "event tag high" leaves NFP, CPI and FOMC on the other side, so days with no event at all are reported beside it, description only.

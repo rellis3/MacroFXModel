@@ -4,22 +4,22 @@
 bank a verdict in the Evidence Book, then regenerate. Forecaster Portfolio Lesson 02 §05: a programme that records only
 its successes cannot correct for how hard it searched.*
 
-Generated 2026-12-29.
+Generated 2026-12-30.
 
 ## The count
 
 | | n |
 |---|---|
-| claims tested (validated + null + underpowered) | **909** |
-| validated | 217 |
+| claims tested (validated + null + underpowered) | **911** |
+| validated | 218 |
 | null | 387 |
-| underpowered | 305 |
+| underpowered | 306 |
 | context (base rates, descriptions: not counted as tests) | 128 |
-| pre-registrations with no banked verdict (below) | 35 |
+| pre-registrations with no banked verdict (below) | 37 |
 
-**What the count says (Lesson 02 §05).** If none of the 909 claims were real, tests at the usual 5% size would still pass
-about **45.5** of them by luck. 217 passed, so most passes are unlikely to be luck alone, but
-**roughly 46 of the 217 could be**. Which ones cannot be told from the backtest.
+**What the count says (Lesson 02 §05).** If none of the 911 claims were real, tests at the usual 5% size would still pass
+about **45.6** of them by luck. 218 passed, so most passes are unlikely to be luck alone, but
+**roughly 46 of the 218 could be**. Which ones cannot be told from the backtest.
 An independent second test is what separates them: a confirmation on untouched data (as US-EXTRAS-CONFIRM did) or the
 forward record (the nightly forecast scorecard). Until then, treat a single-test pass as probable, not proven.
 
@@ -1064,6 +1064,8 @@ forward record (the nightly forecast scorecard). Until then, treat a single-test
 | 2026-12-28 | yield-gap-shock-bidask | macro | underpowered | forge/YIELD_GAP_SHOCK_BIDASK_PREREG.md |
 | 2026-12-28 | yield-spread-stop-width | execution | underpowered | forge/YIELD_SPREAD_STOP_WIDTH_PREREG.md |
 | 2026-12-29 | oi-zero-one-dte-levels | positioning | underpowered | forge/OI_ZERO_ONE_DTE_LEVELS_PREREG.md |
+| 2026-12-30 | big-day-tomorrow | volatility | underpowered | forge/BIG_DAY_TOMORROW_PREREG.md |
+| 2026-12-30 | reach-chosen-sigma | volatility | validated | forge/REACH_CHOSEN_SIGMA_PREREG.md |
 
 ## Pre-registered, but no banked verdict
 
@@ -1075,6 +1077,7 @@ These were designed as tests but never reached the Evidence Book. Each is either
 - `forge/DESK_ANALYST_PIPELINE_PREREG.md`: desk-analyst-pipeline — Does the desk's morning book call the day's direction better than chance, a single pro
 - `forge/DIRECTION_SCORE_PILOT_PREREG.md`: direction-score-pilot — what 1-to-10 score does the tested direction evidence give each market, and does it ea
 - `forge/EMA_9_20_CROSS_3M_OOT_PREREG.md`: ema-9-20-cross-3m-oot — the same 9/20 EMA cross on ten years of index M1
+- `forge/ES_OPTION_FLOW_CONFIRM_PREREG.md`: es-option-flow-confirm: do the two leads from the first month of S&P option trades hold on five months they ha
 - `forge/HEDGING_PLAN_OI_PREREG.md`: HEDGING PLAN, OI-LEVEL VERSION: do orders on the OI map's own levels do better than orders on the forecast lin
 - `forge/LADDER_V2_FAIR_RERUN_PREREG.md`: ladder-v2-fair-rerun — does the chosen sigma still beat the live sigma when no arm defines the regime groups?
 - `forge/LEVEL_SCENARIO_SHADOW_PREREG.md`: S3 shadow: level scenarios, live reach / which-first / time (registered 2026-10-11, before any live session is
@@ -1087,6 +1090,7 @@ These were designed as tests but never reached the Evidence Book. Each is either
 - `forge/NOISE_AREA_FORWARD_PREREG.md`: noise-area-forward — forward paper record of noise-area momentum V3 on the NAS100 CFD at the live quoted sprea
 - `forge/OI_GAMMA_PEAK_PIN_PREREG.md`: oi-gamma-peak-pin — On sessions after 2026-11-23, does the OI Profile's gamma peak, on a PIN day, hold on its 
 - `forge/PARABOLIC_FAKEOUT_PREREG.md`: parabolic-fakeout — does a breakout fail more often after a parabolic move and crack?
+- `forge/REACH_CHOSEN_SIGMA_FORWARD_PREREG.md`: reach-chosen-sigma-forward — do the chances on the chosen size stay better on days nobody had seen?
 - `forge/RELEASE_BOOK_FORWARD_PREREG.md`: release-book-forward — do the release book's stated directions hold on prints it never saw?
 - `forge/RESIDUAL_FX8_CARRY_FORWARD_PREREG.md`: residual-fx8-carry-forward — does the carry guard add to the FX8 residual book on new data?
 - `forge/RESIDUAL_FX8_FORWARD_PREREG.md`: residual-fx8-forward — does the frozen FX8 residual threshold book keep its edge on new data?

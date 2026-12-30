@@ -57,3 +57,8 @@ None.
 
 - VALIDATED: the morning sheet and the level engine's displayed chances use the chosen sigma, and the "two models disagree" warning goes. The frozen shadow record (`LEVEL_SCENARIO_SHADOW`) keeps logging the old arm unchanged beside it.
 - NULL / UNDERPOWERED: nothing changes; the warning stays.
+
+## Amendments
+
+### A1 — 2026-12-30 — POST-HOC (results seen)
+The independent bug audit found that the chosen sigma used the live forecast's settings (fitted to 2025-08-19) on every session. Rebuilt on point-in-time settings. Every gate still passes; the corrected numbers are the headline in RESULTS.md.
