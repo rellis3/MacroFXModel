@@ -29,6 +29,15 @@ export const PANELS = [
     why: 'Its levels tested no better than chance.', asked: '22 Dec 2026: OI Lab v2 card 00b ported to the Options tab.' },
   { surface: 'tab.oireplay', tab: 'Options \u203a OI Replay', hash: '#oireplay', title: 'The bot\'s backtest trade markers', state: 'folded', date: '2026-12-30',
     why: 'The backtest lost 0.14 of risk a trade. The markers start switched off; the Bot trades button turns them on.', asked: '27 Dec 2026: "run the backtest and add the trade markers".' },
+  // Calendar & News (site map 2.17 and 2.18, step 5 of the build order)
+  { surface: 'panel.cal.surprisestrip', tab: 'Calendar & News \u203a Calendar', hash: '#cal', title: 'Live surprises and the surprise strip', state: 'folded', date: '2026-12-30',
+    why: 'Merged into the calendar grid as its Released view: one bar under the grid says what has just printed, and one press shows the prints with their surprise and what past prints did. As its own panel it said "none has printed since" beside prints in the grid above it.', asked: '30 Dec 2026: "one surprise score on display (the core\'s)". No dated request for the panel itself found in the code.' },
+  { surface: 'panel.ana.fans', tab: 'Calendar & News \u203a Calendar', hash: '#cal', title: 'Release reactions, other markets', state: 'moved', date: '2026-12-30', from: 'Record \u203a Analytics',
+    why: 'It shows how markets moved after past releases of the kinds due next, which is a Calendar question. It sits folded under the grid, beside each release\'s own usual move; Record keeps a pointer.', asked: 'No dated request found in the code.' },
+  { surface: 'tab.charts', tab: 'Calendar & News \u203a Calendar', hash: '#cal', title: 'Data surprises, 120 days by currency', state: 'moved', date: '2026-12-30', from: 'Record \u203a Book & history',
+    why: 'Whose data has been beating or missing belongs beside the releases it scores. It sits folded under the calendar grid; Record keeps a pointer and then holds only the past calls.', asked: 'No dated request found in the code.' },
+  { surface: 'tab.news', tab: 'More \u203a Data status', hash: '#datastatus', title: 'Sending settings (Telegram feeds, Share channel)', state: 'moved', date: '2026-12-30', from: 'Calendar & News \u203a News',
+    why: 'Settings for where headlines are sent, not news. The same two buttons now sit at the foot of Data status; the News tab opens on the top stories.', asked: '11 Nov 2026: the Share channel settings. 30 Nov 2026: one on/off per Telegram message type (Telegram feeds).' },
 ];
 export const TODAY_FOLDS = PANELS.filter(p => p.tab === 'Today' && (p.state === 'folded' || p.state === 'peek'));
 /** A fold that is not a registered panel is found by its selector (`sel`); the rest by their surface id. */

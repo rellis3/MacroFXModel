@@ -71,6 +71,8 @@
 .evm-wait{min-height:200px}
 .evm-more>summary{cursor:pointer;font:500 12px var(--sans);letter-spacing:normal;text-transform:none;color:var(--tx2);padding:6px 0 0}
 .eco-frow{display:flex;flex-wrap:wrap;gap:0 22px}
+/* phone (30 Dec 2026): the three filter groups took a screen before today's first release; each is one row that scrolls sideways, and the closures line is two lines until pressed */
+@media(max-width:640px){.eco-t tr.eco-day .eco-dayin{position:sticky;left:0;display:inline-block;max-width:calc(100vw - 76px);white-space:normal;line-height:1.7}.eco-card .eco-frow{display:block}.eco-card .eco-frow>.filters{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.eco-card .eco-frow>.filters>button{flex:none}.eco-card .eco-shut:not(.eco-shut-open){display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}}
 .eco-rp{padding:1px 7px;font-size:9.5px;margin-left:4px}
 .cal-morebtn{margin:8px 0 0}
 .wm-t td:first-child,.fxp-t td:first-child{white-space:nowrap}

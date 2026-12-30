@@ -400,7 +400,9 @@ test('newsView.tidyHeadline: the read cut to the currencies the title names, the
   const inr = NV.tidyHeadline({ id: 'i', title: 'India swaps price in outsized RBI rate hike - Reuters', ms: NOW, tier: 2, read: { tier: 2, impact: { USD: -1 } }, pairs: [{ inst: 'EURUSD', dir: 1, card: 'SHORT', stance: 'against' }, { inst: 'USDJPY', dir: -1, card: 'LONG', stance: 'against' }] });
   assert.deepEqual(inr.read.impact, {}); assert.deepEqual(inr.pairs, [], 'a rupee story is not a dollar move'); assert.deepEqual(inr.read.dropped, ['USD']);
   // 2026-12-29: reworded in plain words (issue C10-059, 'USD READ DROPPED' read like a log line)
-  assert.match(NV.rowHtml(inr, { now: NOW }), /no arrow for USD: the headline does not mention it/);
+  // 2026-12-30: this pinned the chip "no arrow for USD: the headline does not mention it". The owner took the arrows off the News tab (right 35% of the time, the
+  // same as chance), so no arrow chip and no "no arrow for" chip is drawn; the read is still cut the same way (the asserts above).
+  assert.equal(NV.NEWS_ARROWS, false); assert.doesNotMatch(NV.rowHtml(inr, { now: NOW }), /no arrow for|[\u2191\u2193]/);
   const cad = NV.tidyHeadline({ id: 'k', title: 'Canadian Dollar draws support from BoC rate hike bets', ms: NOW, tier: 2, read: { tier: 2, impact: { CAD: 1, USD: -1 } }, pairs: [{ inst: 'USDCAD', dir: -2, card: 'LONG', stance: 'against' }, { inst: 'EURUSD', dir: 1, card: 'SHORT', stance: 'against' }] });
   assert.deepEqual(cad.read.impact, { CAD: 1 });
   assert.deepEqual(cad.pairs.map(p => [p.inst, p.dir, p.stance]).slice(0, 1), [['USDCAD', -1, 'against']]);
@@ -410,7 +412,8 @@ test('newsView.tidyHeadline: the read cut to the currencies the title names, the
   assert.deepEqual(risk.read.impact, { JPY: 1, EQUITIES: -1 }, 'a title naming no currency keeps its read');
   const pre = NV.tidyHeadline({ title: 'EUR/USD Weekly Forecast: Eurozone inflation and US jobs to set tone', ms: NOW, read: { impact: { EUR: 1 } }, react: { m5: { label: 'with', units: 1 } } });
   assert.equal(pre.preview, true); assert.equal(pre.react, null);
-  assert.match(NV.reactionHtml(pre), /preview: no reaction scored/);
+  // 2026-12-30: no "moved with / against the read" mark on the News tab; the reaction chips are still built when asked for (the record window's scoring is unchanged)
+  assert.match(NV.reactionHtml(pre, { arrows: true }), /preview: no reaction scored/); assert.equal(NV.reactionHtml(pre), '');
   assert.equal(NV.tidyHeadline({ title: 'Euro: Scope for short-term rebound as ECB stays cautious – MUFG', ms: NOW }).preview, true, 'a bank-research note');
   assert.equal(NV.tidyHeadline({ title: 'ECB holds rates at 2.5%', ms: NOW }).preview, false);
   const many = { pairs: Array.from({ length: 9 }, (_, i) => ({ inst: `P${i}`, dir: 1 })) };
@@ -480,9 +483,11 @@ test('newsView HTML: escaped, links only http(s) with target=_blank rel=noopener
   assert.doesNotMatch(html, /javascript:/i, 'a non-http link is never rendered');
   assert.match(html, /href="https:\/\/example\.com\/nfp\?a=1&amp;b=2" target="_blank" rel="noopener"/);
   const links = html.match(/<a [^>]*>/g); assert.ok(links.length >= 3); for (const a of links) assert.match(a, /target="_blank" rel="noopener"/);
-  assert.match(html, /GBP ↑↑/); assert.match(html, /USD ↑</); assert.match(html, /Equities ↓/);
-  assert.match(html, /GBPUSD ↑↑ <b>against your card<\/b>/); assert.match(html, /GBPAUD ↑↑ <b>supports your card<\/b>/);
-  assert.match(html, /5m: moved with the read/); assert.match(html, /30m: moved against the read/);
+  // 2026-12-30 (owner, 29 and 30 Dec): this pinned "GBP ↑↑", "GBPUSD ↑↑ against your card" and "5m: moved with the read". Headlines carry no arrow and no
+  // moved-with mark now: the currencies they name stay as plain chips, and each market is a link to its Pair page.
+  assert.match(html, />GBP<\/span>/); assert.match(html, />USD<\/span>/); assert.match(html, />Equities<\/span>/); assert.doesNotMatch(html, /[\u2191\u2193]/);
+  assert.match(html, /data-nt-pair="GBPUSD"/); assert.match(html, /data-nt-pair="GBPAUD"/); assert.doesNotMatch(html, /your card|moved with the read|moved against the read/);
+  assert.match(NV.reactionHtml(NEWS[0], { arrows: true }), /5m: moved with the read/);
   assert.match(html, />12:30</, 'London time'); assert.match(html, />Wed 11:00</, 'an earlier day carries its weekday');
   assert.match(html, /FXStreet, Reuters/);
   assert.match(NV.listHtml([], {}), /No headlines match/);

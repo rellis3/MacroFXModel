@@ -207,11 +207,14 @@ export async function readDataStatus({ getJson = u => fetch(u, { cache: 'no-stor
 }
 
 const hhmm = ms => { try { return new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(ms)); } catch { return ''; } };
-const draw = (root, rec) => { root.innerHTML = dataStatusHtml(rec.status) + `<p class="muted" style="font-size:11.5px;margin:8px 2px">Counted ${hhmm(rec.at)} London. The header's Data chip prints the counts of this same read.</p>`; };
+// Where the wire's headlines are sent (moved here from the News tab on 30 Dec 2026, site map 2.18: settings, not news). The two buttons open the same windows as before.
+export const SENDING_HTML = '<div class="card ds-send" style="margin-top:12px"><div class="ch"><span class="lbl">Sending settings</span><span class="r muted">where the news wire and the bot\'s messages are sent · moved here from the News tab on 30 Dec 2026</span></div><p style="margin:6px 0 0"><button type="button" class="btn" data-ds-tgfeeds title="Turn each kind of Telegram message from the bot on or off">Telegram feeds</button> <button type="button" class="btn" data-ds-newsch title="Send the wire\'s headlines to a Telegram channel">Share channel</button></p></div>';
+const draw = (root, rec) => { root.innerHTML = dataStatusHtml(rec.status) + SENDING_HTML + `<p class="muted" style="font-size:11.5px;margin:8px 2px">Counted ${hhmm(rec.at)} London. The header's Data chip prints the counts of this same read.</p>`; };
 
 /** Read the three checks and draw. Re-reads when the tab is opened again after five minutes; a newer read by the header chip redraws it too. */
 export async function mount(root, { getJson, win = globalThis } = {}) {
   if (!root) return;
+  if (!root.dataset.send) { root.dataset.send = '1'; root.addEventListener?.('click', e => { if (e.target.closest?.('[data-ds-tgfeeds]')) win.deskTelegram?.open?.(); else if (e.target.closest?.('[data-ds-newsch]')) win.deskNewsChannel?.(); }); }
   if (!root.dataset.listen) { root.dataset.listen = '1'; win.addEventListener?.('datastatus-read', () => { if (root.isConnected !== false && win.__dataStatusRead && root.dataset.at) draw(root, win.__dataStatusRead); }); }
   if (root.dataset.at && Date.now() - Number(root.dataset.at) < 5 * 60_000) return;
   root.dataset.at = String(Date.now());

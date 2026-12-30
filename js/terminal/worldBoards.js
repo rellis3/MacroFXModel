@@ -62,10 +62,13 @@ export function mountEco() {
   if (!on('panel.cal.ecogrid')) { host.hidden = true; return false; }
   const g = mountEcoGrid(host, { drillOn: () => globalThis.deskSurfaceOn?.('panel.cal.drills') === true });
   let timer = null;
-  const em = document.createElement('div'); em.id = 'cal-evmoves'; em.dataset.surface = 'panel.cal.eventmoves'; em.hidden = true; host.before(em);
-  const fam = document.createElement('div'); fam.id = 'cal-families'; fam.dataset.surface = 'tab.cal'; fam.hidden = true; host.before(fam);
+  // 30 Dec 2026 (site map 2.17): the grid LEADS the tab, opening on today; under it the released prints with their surprises (the grid's Released view),
+  // then the decision cards, the implied moves and the base rates. They stood above the grid, which started about 460 px down.
+  const fam = document.createElement('div'); fam.id = 'cal-families'; fam.dataset.surface = 'tab.cal'; fam.hidden = true; host.after(fam);
+  const em = document.createElement('div'); em.id = 'cal-evmoves'; em.dataset.surface = 'panel.cal.eventmoves'; em.hidden = true; host.after(em);
+  const rel = document.createElement('div'); rel.id = 'cal-released'; rel.hidden = true;
   // THE DECISION CARDS (owner, 9 Dec 2026): above the grid, one card per central-bank decision: priced, consensus, what would surprise, size, the tested lean
-  const dc = document.createElement('div'); dc.id = 'cal-decisions'; dc.dataset.surface = 'panel.cal.decisions'; dc.hidden = true; em.before(dc);
+  const dc = document.createElement('div'); dc.id = 'cal-decisions'; dc.dataset.surface = 'panel.cal.decisions'; dc.hidden = true; host.after(dc); host.after(rel);
   if (!document.getElementById('dc-css')) { const st = document.createElement('style'); st.id = 'dc-css'; st.textContent = DECISION_CSS; document.head.appendChild(st); }
   const load = async () => {
     const dOn = on('panel.cal.decisions');
@@ -76,10 +79,12 @@ export function mountEco() {
     if (m?.ok && on('panel.cal.eventmoves')) { g.setMoves(eventMovesCells(m)); keepFolds(em, () => { em.innerHTML = eventMovesHtml(m); }); } else em.innerHTML = '';   // a missing route draws nothing
     // a rate decision has no implied-move row until it is days away: its cell carries what the market prices for it
     const priced = pricedMap(cat?.ok ? cat.data?.meetings : null, d?.data?.rows); if (priced.size) g.setMoves(new Map([...(m?.ok && on('panel.cal.eventmoves') ? eventMovesCells(m) : []), ...priced]));
-    dc.innerHTML = !dOn ? '' : !cat?.ok ? decisionHtml(null, Date.now(), { failed: true }) : decisionHtml(buildDecisionCards({ catalysts: cat, moves: m?.ok ? m : null, reactions: rx?.ok ? rx : null, now: Date.now() }), Date.now(), { next: nextDecisions(d?.data?.rows, Date.now()) });
+    dc.innerHTML = !dOn ? '' : !cat?.ok ? decisionHtml(null, Date.now(), { failed: true }) : decisionHtml(buildDecisionCards({ catalysts: cat, moves: m?.ok ? m : null, reactions: rx?.ok ? rx : null, now: Date.now() }), Date.now(), { next: nextDecisions(d?.data?.rows, Date.now(), 8).map(n => ({ ...n, priced: priced.get(n.key)?.text ?? null })) });
   };
+  // a decision chip or the card's link opens Rates on the central banks (the home of what is priced)
+  dc.addEventListener('click', e => { if (!e.target.closest?.('[data-dc-rates]')) return; e.preventDefault(); document.querySelector('#tabs [data-t="macro"]')?.click(); if (location.hash === '#macro/policy') dispatchEvent(new Event('hashchange')); else location.hash = '#macro/policy'; });
   host.hidden = true;
-  onTab('cal', () => { host.hidden = false; em.hidden = false; dc.hidden = false; fam.hidden = false; if (timer) return; if (on('panel.cal.eventmoves')) em.innerHTML ||= '<div class="card muted evm-wait">Reading the size options price for the next release…</div>'; host.innerHTML ||= '<div class="card muted">Loading the calendar grid…</div>'; load(); timer = setInterval(() => { if (!document.hidden) load(); }, REFRESH_MS.eco); }, () => { host.hidden = true; em.hidden = true; dc.hidden = true; fam.hidden = true; if (timer) clearInterval(timer); timer = null; });
+  onTab('cal', () => { host.hidden = false; em.hidden = false; dc.hidden = false; fam.hidden = false; rel.hidden = false; if (timer) return; if (on('panel.cal.eventmoves')) em.innerHTML ||= '<div class="card muted evm-wait">Reading the size options price for the next release…</div>'; host.innerHTML ||= '<div class="card muted">Loading the calendar grid…</div>'; load(); timer = setInterval(() => { if (!document.hidden) load(); }, REFRESH_MS.eco); }, () => { host.hidden = true; em.hidden = true; dc.hidden = true; fam.hidden = true; rel.hidden = true; if (timer) clearInterval(timer); timer = null; });
   return { load };
 }
 

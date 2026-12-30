@@ -37,7 +37,9 @@ t('the preview bubble shows the real Telegram message: bold, italics and https l
 
 t('wired into the News tab, and the page sends only what the server needs', () => {
   const tabs = fs.readFileSync(new URL('./terminalTabs.js', import.meta.url), 'utf8');
-  assert.ok(tabs.includes("import * as NCV from './newsChannelView.js'") && tabs.includes('data-newsch') && tabs.includes('NCV.mount({ open: openModal }).show()'));
+  // 2026-12-30: this pinned the 'data-newsch' button on the News tab. The sending settings moved to More, Data status (site map 2.18); the same window opens from there.
+  assert.ok(tabs.includes("import * as NCV from './newsChannelView.js'") && tabs.includes('globalThis.deskNewsChannel') && tabs.includes('NCV.mount({ open: openModal }).show()'));
+  const ds = fs.readFileSync(new URL('./dataStatusView.js', import.meta.url), 'utf8'); assert.ok(ds.includes('data-ds-newsch') && ds.includes('win.deskNewsChannel?.()') && ds.includes('data-ds-tgfeeds'));
   const v = fs.readFileSync(new URL('./newsChannelView.js', import.meta.url), 'utf8');
   for (const u of ["'/api/news-channel'", "'/api/news-channel/test'", "'/api/news-channel/preview'"]) assert.ok(v.includes(u), u);
 });

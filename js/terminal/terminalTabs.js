@@ -1528,11 +1528,13 @@ async function renderNews() {
   const root = el('news'); if (!root) return;
   if (!root.dataset.built) {
     root.dataset.built = '1';
-    root.innerHTML = `<div class="card glow"><div class="tt-head"><span class="lbl">News</span><h2 style="flex-basis:100%">The wire</h2><span class="r"><span class="muted" id="nt-upd"></span><button class="btn" data-newsrec style="padding:3px 8px">Track record</button> <details class="nt-set" data-fold="nt-set"><summary title="Where these headlines are sent: the Telegram switches and the shared channel. Settings, not news">Sending settings</summary><span><button class="btn" data-tgfeeds style="padding:3px 8px" title="Turn each kind of Telegram message from the bot on or off">Telegram feeds</button> <button class="btn" data-newsch style="padding:3px 8px" title="Send these headlines to a Telegram channel">Share channel</button></span></details></span></div>
-<div id="nt-f"></div><div id="nt-n" class="muted" style="margin-bottom:4px"></div><div id="nt-list">${loading('the wire')}</div><div id="nt-top"></div><div id="nt-saved" data-surface="panel.news.saved"></div>
-<p class="tt-note">Headlines from the last 72 hours, read by the news analyst. Arrows are the first move a headline implies (two arrows: a strong push); markets show base minus quote and whether that supports or goes against today's card. The reaction is the move 5 and 30 minutes later, once known. Context, never a signal.</p></div>`;
+    root.innerHTML = `<div class="card glow"><div class="tt-head"><span class="lbl">News</span><h2 style="flex-basis:100%">The wire</h2><span class="r"><span class="muted" id="nt-upd"></span><button class="btn" data-newsrec style="padding:3px 8px" title="How often the market moved the way the direction read implied, beside the same count at unrelated times">Track record</button></span></div>
+<div id="nt-top"></div><div id="nt-f"></div><div id="nt-n" class="muted" style="margin-bottom:4px"></div><div id="nt-list">${loading('the wire')}</div><div id="nt-saved" data-surface="panel.news.saved"></div>
+<p class="tt-note">Headlines from the last 72 hours. The top stories are the ones rated market-moving in the last 24 hours; under them, one card a story with its newest headline, then the headlines on their own. A chip names a currency or market the headline is about, and a market chip opens its Pair page. No up or down arrow is drawn: on this wire's own record the direction read was right as often as chance (Track record keeps the count). The sending settings (Telegram feeds, shared channel) moved to More, Data status. Context, never a signal.</p></div>`;
     root.querySelector('[data-newsrec]').onclick = () => globalThis.newsRecord?.();
-    root.querySelector('[data-newsch]').onclick = () => NCV.mount({ open: openModal }).show(); root.querySelector('[data-tgfeeds]').onclick = () => globalThis.deskTelegram?.open();   // the shared Telegram channel settings (js/terminal/newsChannelView.js)
+    // the sending settings moved to More, Data status (site map 2.18, 30 Dec 2026): the same two windows, opened from there (js/terminal/dataStatusView.js)
+    el('nt-list').addEventListener('click', e => { const p = e.target.closest?.('[data-nt-pair]'); if (p) { e.preventDefault(); openPair(p.dataset.ntPair); } });
+    el('nt-list').addEventListener('keydown', e => { const p = e.key === 'Enter' ? e.target.closest?.('[data-nt-pair]') : null; if (p) openPair(p.dataset.ntPair); });
     globalThis.deskNewsSavedMount?.(el('nt-saved'));   // the saved-searches bar (preview feature; js/terminal/newsSearchView.js)
     const f = el('nt-f');
     // the arrows' own record, read once per visit, in one line beside them (it used to sit behind the button only)
@@ -1558,6 +1560,7 @@ async function renderNews() {
   NS.timer = setInterval(async () => { if (T.tab !== 'news' || document.hidden) return; await newsFeed(true); drawNews(); }, NEWS_EVERY_MS);
 }
 // the News filter, readable and settable from outside (saved searches, js/terminal/newsSearchView.js)
+globalThis.deskNewsChannel = () => NCV.mount({ open: openModal }).show();
 globalThis.deskNews = {
   state: () => ({ tier: NS.tier, keys: [...NS.keys], onlyBook: NS.onlyBook, q: NS.q }),
   apply: st => { NS.market = null; NS.preset = null; NS.tier = [1, 2, 3].includes(+st?.tier) ? +st.tier : 2; NS.keys = (Array.isArray(st?.keys) ? st.keys : []).filter(k => NV.NEWS_KEYS.includes(k)); NS.onlyBook = !!st?.onlyBook; NS.q = String(st?.q ?? ''); drawNews(true); },
