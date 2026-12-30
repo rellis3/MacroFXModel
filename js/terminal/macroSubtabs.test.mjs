@@ -27,7 +27,8 @@ test('the page draws each block in the section that lists it', () => {
   const src = html.slice(html.indexOf('function mxSection(sub)'), html.indexOf('function paintMacro()'));
   const BOARD_KEY = { 'panel.macro.creditliq': "more('credit-liquidity')", 'panel.macro.curve': "more('curve-board')", 'panel.macro.regime': "more('regime-board')", 'panel.macro.vol': "more('vol-board')", 'panel.macro.livelayer': "more('live-layer')", 'panel.macro.releases': "more('releases-board')", 'panel.macro.fedyields': 'fedYieldsHtml' };
   for (const s of MACRO_SUBS) {
-    const line = src.split('\n').find(l => l.includes(`sub === '${s.id}'`));
+    // 2026-12-30 (site map 2.14 to 2.16): the Economy, Credit and Markets branches run over several lines now, so a branch is read from its own "if" to the next one
+    const at = src.indexOf(`if (sub === '${s.id}')`), next = at < 0 ? -1 : src.indexOf('if (sub === ', at + 12), line = at < 0 ? null : src.slice(at, next < 0 ? src.length : next);
     assert.ok(line, `mxSection has no branch for '${s.id}'`);
     for (const b of s.blocks) {
       // 2026-12-29: some boards are now handed fold lines, more('curve-board', { ... }), so the closing bracket is left off the needle

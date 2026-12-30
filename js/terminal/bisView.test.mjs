@@ -52,5 +52,7 @@ test('the board: strips with no hex colours, hatched gaps, bust shading, the tab
 test('the Insight pill and the command: a preview surface, in the pill list, a command with help', () => {
   assert.ok(PANELS.some(p => p.key === 'bis' && p.surface === 'panel.insight.bis')); const s = SURFACES.find(x => x.id === 'panel.insight.bis'); assert.ok(s && s.hidden === 'preview' && s.kind === 'panel');
   const c = buildCommands({ isOn: () => true, now: () => Date.now() }).find(x => x.id === 'insight.bis'); assert.ok(c && c.help.length > 60 && c.example && c.opens && c.surface === 'panel.insight.bis'); assert.deepEqual(c.action, { kind: 'insight', panel: 'bis' }); assert.doesNotMatch(`${c.help} ${c.opens}`, /\b(buy|sell|entry|target|stop|signal)\b/i);
-  const iv = fs.readFileSync(new URL('./insightView.js', import.meta.url), 'utf8'); assert.match(iv, /import\('\.\/bisView\.js'\)/); assert.doesNotMatch(iv, /^import .*bisView/m, 'loaded only when the pill is opened');
+  const iv = fs.readFileSync(new URL('./insightView.js', import.meta.url), 'utf8'); // 2026-12-30 (site map change 3): the board moved to Macro, Credit & liquidity; Insight keeps the pill as a pointer, and the board's code is loaded by the Macro lead when its fold is opened
+  assert.match(iv, /mountBisPointer/); assert.doesNotMatch(iv, /^import .*bisView/m, 'loaded only when the pill is opened');
+  const lv = fs.readFileSync(new URL('./macroLeadView.js', import.meta.url), 'utf8'); assert.match(lv, /import\('\.\/bisView\.js'\)/); assert.doesNotMatch(lv, /^import .*bisView/m, 'loaded only when the fold is opened');
 });
