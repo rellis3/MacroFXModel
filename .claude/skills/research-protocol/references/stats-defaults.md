@@ -89,3 +89,6 @@ These are the defaults a prereg uses unless it says otherwise and why. Helpers: 
   and `expiryBasis` before reading the book. And a stale-book test must compare open interest per expiry code with the previous WEEKDAY capture: the
   pasted table's header changes daily, so comparing the whole text never fires (129 of 803 market-days were stale). Both are in
   `scripts/oi-zero-one-dte-levels/levels.mjs`.
+- 2026-12-30 (`es-strike-concentration`, owner's point): **never pick a busy strike or level from the finished day.** Price reaching a strike makes it trade: 67% of the volume at a
+  reached S&P strike came after the first touch. Picked in hindsight, price "went to" busy strikes 65% of the time (+0.065 sigma); picked on the half hour before, 49% (-0.003). Build the
+  volume only from trades before the decision, drop strikes price has just touched, and compare with the usual volume for that distance, hour and roundness.

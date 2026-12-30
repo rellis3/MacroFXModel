@@ -64,3 +64,10 @@ Who the dealer is; whether price stops or turns AT the strike; later expiries; S
 - **Underpowered:** said with the size that could still be hiding. No purchase is proposed.
 
 An independent bug audit runs before any verdict is reported.
+
+## Amendments
+
+### A1 - 2026-12-30 - POST-HOC (results seen)
+The run broke one of its own rules in a small way: the gap between the option strikes and the index was a whole-day median, not one known at the checkpoint (typically 0.3
+points out, 2.9 at most), and 14 and 15 Jul used the 16 Jul sigma. The audit re-ran it with gaps known at the time; both verdicts stay NULL. Both sets of numbers are in RESULTS.md.
+Not said above: strategy (multi-leg) trades are left out.

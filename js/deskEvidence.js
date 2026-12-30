@@ -23,6 +23,20 @@ import { EVIDENCE_AUDIT, EVIDENCE_AUDIT_DATE } from './evidenceAudit.js';
 
 export const DESK_EVIDENCE = [
   {
+    id: 'es-strike-bought', domain: 'positioning', verdict: 'null', date: '2026-12-30', doc: 'forge/ES_STRIKE_CONCENTRATION_PREREG.md', also: ['analysis/output/es-strike-concentration/RESULTS.md'],
+    instruments: ['SPX500'],
+    claim: 'When buying piles up at one same-day ES option strike (3 times its usual share, judged on the half hour before), the S&P moves towards or away from that strike over the next hour by 0.05 sigma',
+    result: 'NULL. +0.012 sigma towards [-0.009, +0.034], 310 events on 107 days, 29 Jun to 23 Dec 2026, before costs; beyond 86% of wrong-day prices (needed 98.75%). MDE 0.034 vs bar 0.05. Audit found a small lookahead in the option-to-index gap; without it +0.016 to +0.021, still NULL. The same test with busy strikes picked from the whole day reads +0.065 and right 65% of the time: hindsight, because 67% of the trading at a reached strike comes after price gets there.',
+    use: 'Do not present a strike with heavy option buying as where price is going. Never judge a busy strike from a finished day. An effect of about 0.02 sigma is not ruled out.',
+  },
+  {
+    id: 'es-strike-sold', domain: 'positioning', verdict: 'null', date: '2026-12-30', doc: 'forge/ES_STRIKE_CONCENTRATION_PREREG.md', also: ['analysis/output/es-strike-concentration/RESULTS.md'],
+    instruments: ['SPX500'],
+    claim: 'When selling piles up at one same-day ES option strike (3 times its usual share, judged on the half hour before), the S&P moves towards or away from that strike over the next hour by 0.05 sigma',
+    result: 'NULL. -0.018 sigma (away) [-0.037, -0.000], 425 events on 111 days, 29 Jun to 23 Dec 2026, before costs; beyond 94.5% of wrong-day prices (needed 98.75%). MDE 0.029 vs bar 0.05. The interval clears zero on only 11 of 40 seeds, and the lean sits in strikes with little history (-0.039 against -0.003 in the rest). Without a small lookahead the audit found: -0.018 to -0.019, still NULL.',
+    use: 'Do not present a strike with heavy option selling as a barrier or a direction signal. An effect of about 0.02 sigma is not ruled out.',
+  },
+  {
     id: 'es-option-flow-close', domain: 'positioning', verdict: 'null', date: '2026-12-30', doc: 'forge/ES_OPTION_FLOW_CONFIRM_PREREG.md', also: ['analysis/output/es-option-flow-confirm/RESULTS.md'],
     instruments: ['SPX500'],
     claim: 'When buyer-led against seller-led ES option flow across all expiries leans hard one way over half an hour (the top fifth), the S&P goes on that way to the 16:00 New York close by 0.10 sigma',
@@ -7326,6 +7340,8 @@ export function evidenceFor(instrument) {
 // recorded the power yet", and it reads as "single test, power not recorded"
 // until someone does. That default is the safe direction.
 const POWER = {
+  'es-strike-bought': { n: '107 days (310 events), whole-day bootstrap', note: 'MDE 0.034 sigma vs bar 0.05: powered, bar ruled out' },
+  'es-strike-sold': { n: '111 days (425 events), whole-day bootstrap', note: 'MDE 0.029 sigma vs bar 0.05: powered, bar ruled out' },
   'es-option-flow-close': { n: '106 days (234 windows on 90 days), whole-day bootstrap', note: 'MDE 0.071 sigma vs bar 0.10: powered, bar ruled out' },
   'es-option-volume-balance': { n: '97 days, whole-day bootstrap', note: 'MDE 0.088 sigma vs bar 0.06; underpowered' },
   'reach-chosen-sigma': { n: '1,202 dates (6.80M level x checkpoint rows, 34 instruments), date-block bootstrap', note: 'MDE 0.37% (2022-24) / 1.01% (2025-26) of Brier; both intervals clear zero' },

@@ -10,15 +10,15 @@ Generated 2026-12-30.
 
 | | n |
 |---|---|
-| claims tested (validated + null + underpowered) | **913** |
+| claims tested (validated + null + underpowered) | **915** |
 | validated | 218 |
-| null | 388 |
+| null | 390 |
 | underpowered | 307 |
 | context (base rates, descriptions: not counted as tests) | 128 |
 | pre-registrations with no banked verdict (below) | 37 |
 
-**What the count says (Lesson 02 §05).** If none of the 913 claims were real, tests at the usual 5% size would still pass
-about **45.7** of them by luck. 218 passed, so most passes are unlikely to be luck alone, but
+**What the count says (Lesson 02 §05).** If none of the 915 claims were real, tests at the usual 5% size would still pass
+about **45.8** of them by luck. 218 passed, so most passes are unlikely to be luck alone, but
 **roughly 46 of the 218 could be**. Which ones cannot be told from the backtest.
 An independent second test is what separates them: a confirmation on untouched data (as US-EXTRAS-CONFIRM did) or the
 forward record (the nightly forecast scorecard). Until then, treat a single-test pass as probable, not proven.
@@ -1067,6 +1067,8 @@ forward record (the nightly forecast scorecard). Until then, treat a single-test
 | 2026-12-30 | big-day-tomorrow | volatility | underpowered | forge/BIG_DAY_TOMORROW_PREREG.md |
 | 2026-12-30 | es-option-flow-close | positioning | null | forge/ES_OPTION_FLOW_CONFIRM_PREREG.md |
 | 2026-12-30 | es-option-volume-balance | positioning | underpowered | forge/ES_OPTION_FLOW_CONFIRM_PREREG.md |
+| 2026-12-30 | es-strike-bought | positioning | null | forge/ES_STRIKE_CONCENTRATION_PREREG.md |
+| 2026-12-30 | es-strike-sold | positioning | null | forge/ES_STRIKE_CONCENTRATION_PREREG.md |
 | 2026-12-30 | reach-chosen-sigma | volatility | validated | forge/REACH_CHOSEN_SIGMA_PREREG.md |
 
 ## Pre-registered, but no banked verdict

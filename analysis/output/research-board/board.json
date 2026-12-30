@@ -6068,9 +6068,13 @@
     {
      "t": "Tested, audited, banked",
      "done": true
+    },
+    {
+     "t": "Strike by strike, with only what was known at the time",
+     "done": true
     }
    ],
-   "outcome": "Neither lead held on 106 new days: flow to the close +0.011 of a normal day (was +0.129), 2 to 1 rule -0.001 over the next hour (was +0.103).",
+   "outcome": "Neither lead held on 106 new days: flow to the close +0.011 of a normal day (was +0.129), 2 to 1 rule -0.001 over the next hour (was +0.103). Buying or selling piled up at one strike: +0.012 and -0.018 over the next hour, both NULL. Picking busy strikes from the finished day looked right 65% of the time, which is hindsight.",
    "next": "Closed. The year is not bought. The free one-minute capture keeps recording.",
    "links": [],
    "log": [
@@ -6081,6 +6085,10 @@
     [
      "2026-12-30",
      "Five unseen months: neither lead repeated. Flow to the close NULL, 2 to 1 rule UNDERPOWERED."
+    ],
+    [
+     "2026-12-30",
+     "Owner asked about strikes over time. Tested at each half hour: both NULL; the whole-day view is a trap."
     ]
    ],
    "from": []

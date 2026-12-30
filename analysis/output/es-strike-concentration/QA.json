@@ -1,0 +1,48 @@
+{
+  "id": "es-strike-concentration",
+  "at": "2026-12-30T10:15:44.709Z",
+  "outcomes": [
+    {
+      "code": "PASS",
+      "detail": "no check fired. That is what this says: the six checks found nothing, NOT that the result is sound",
+      "numbers": {},
+      "kind": "none",
+      "blocks": []
+    }
+  ],
+  "verdictWord": "null",
+  "notes": [],
+  "inputs": {
+    "prereg": "forge/ES_STRIKE_CONCENTRATION_PREREG.md",
+    "preregRegistered": "2026-12-30",
+    "preregFirstCommit": {
+      "sha": "064bcb6d",
+      "date": "2026-12-30T09:40:57Z",
+      "shallowRoot": false
+    },
+    "resultsJson": "analysis/output/es-strike-concentration/results.json",
+    "resultsMd": "analysis/output/es-strike-concentration/RESULTS.md",
+    "resultsFirstCommit": null,
+    "ranAt": "2026-12-30T09:42:16Z",
+    "ranAtSource": "ranAt",
+    "verdictRaw": "null / null",
+    "verdictSource": "results.json verdicts",
+    "seed": 20261230,
+    "B": 2000,
+    "blocks": 17,
+    "bar": 0.05,
+    "barSource": "prereg §5 table",
+    "gateN": null,
+    "registeredMde": 0.034,
+    "registeredMdeProse": null,
+    "controls": [
+      "shuffled_mean"
+    ],
+    "splits": [
+      "halves"
+    ],
+    "latestScoredDate": null,
+    "lockboxEnd": "2026-08-21",
+    "forward": false
+  }
+}
