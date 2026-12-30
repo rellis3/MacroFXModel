@@ -78,3 +78,26 @@ export function bookLines(hit, { beatWord = 'above forecast', missWord = 'below 
   }
   return out;
 }
+
+// ── HOW MUCH THE HOME CURRENCY USUALLY MOVES (2026-12-30, register row release-home-moves, scripts/release-book/home_moves.py) ──
+// The same prints and the same measure as the book, on the home currency's main pair only: the size after 30 minutes and by 21:00 London, for every print and split by above,
+// in line with and below forecast. Size first; the direction is a count with its interval. It ends where the book ends (April 2025).
+export const HOME_PATH = new URL('../../analysis/output/release-book/home_moves.json', import.meta.url);
+let homeCache = null;
+export function indexHome(doc) { return { window: doc?.window ?? null, by: new Map((doc?.series ?? []).map(s => [key(s.country, s.event), s])) }; }
+/** The home-pair sizes, read once per process (null when the file is missing). */
+export async function loadHomeMoves() { if (homeCache) return homeCache; try { homeCache = indexHome(JSON.parse(await readFile(HOME_PATH, 'utf8'))); } catch { homeCache = null; } return homeCache; }
+const sizeOf = x => (x ? [x.med, x.lo, x.hi] : null), upOf = x => (x?.ci ? [x.rose, x.of, ...x.ci] : null);
+/** For the calendar's rows: { window, series: { id: entry }, rows: { rowKey: id } }, each series once. A row whose release the study never measured is simply absent. */
+export function homeMovesFor(H, B, rows) {
+  const out = { window: H?.window ?? null, series: {}, rows: {} }; if (!H) return out;
+  for (const r of rows ?? []) {
+    if (!r.key || r.numberless || !['release', 'decision'].includes(r.kind)) continue;
+    const k = [r.ratedAs, r.event].filter(Boolean).map(n => key(r.country, n)).find(x => H.by.has(x)); if (!k) continue;
+    out.rows[r.key] = k; if (out.series[k]) continue;
+    const s = H.by.get(k), c = x => ({ n: x.n, m30: sizeOf(x.m30), close: sizeOf(x.close), nClose: x.close?.n ?? 0, up30: upOf(x.m30), upClose: upOf(x.close) });
+    out.series[k] = { pair: s.pair, ccy: s.ccy, n: s.n, first: s.first, last: s.last, ord30: s.ord30, ordClose: s.ordClose, all: c(s.all), above: c(s.above), inline: c(s.inline), below: c(s.below), with: s.with,
+      stated: B?.cells?.get(k)?.find(x => x.instrument === s.pair)?.direction === 'stated' };
+  }
+  return out;
+}

@@ -149,10 +149,10 @@ export function sizesOf({ market, size, fcDate, implied, bookDay = null, price, 
 }
 
 /** The day's medium and high-impact releases for the market's currencies, its bank holidays, and the next release (the one the Pair tile names). */
-export function eventsOf(market, rows, impact, now) {
+export function eventsOf(market, rows, impact, now, home = null) {   // home: the calendar's homeMoves, how much each release usually moves its home currency
   const ccys = ccysOf(market), date = londonDate(now), mine = (rows ?? []).map(e => ({ ...e, ms: Number(e.ms ?? Date.parse(e.time ?? e.date)), cc: evCcy(e) })).filter(e => ccys.includes(e.cc) && e.certainty !== 'expected');
   const onDay = mine.filter(e => fin(e.ms) && londonDate(e.ms) === date), slim = e => ({ key: e.key ?? null, ms: e.ms, ccy: e.cc, name: String(e.label ?? e.event ?? e.title ?? ''), impact: /high/i.test(e.impact) ? 'high' : 'medium', estimate: e.estimate ?? e.forecast ?? null, actual: e.actual ?? null, past: e.ms <= now,
-    move: impact?.key && impact.key === e.key && impact.times ? { usualPct: impact.usual30Pct, ordinaryPct: impact.ordinary30Pct, times: impact.times, n: impact.n, words: impact.size } : null });
+    move: impact?.key && impact.key === e.key && impact.times ? { usualPct: impact.usual30Pct, ordinaryPct: impact.ordinary30Pct, times: impact.times, n: impact.n, words: impact.size } : null, home: home?.series?.[home.rows?.[e.key]] ?? null });
   const seen = new Set(), once = e => { const k = `${e.cc}|${e.ms}|${String(e.event ?? e.title).toLowerCase()}`; return !seen.has(k) && seen.add(k); };
   const next = eventsAhead((rows ?? []).filter(e => e.certainty !== 'expected'), ccys, { now, ccyOf: evCcy })[0] ?? null;
   return { ccys, today: onDay.filter(e => /high|medium/i.test(e.impact ?? '')).filter(once).sort((a, b) => a.ms - b.ms).map(slim),
@@ -194,7 +194,7 @@ export function sheetOf(market, inp, now, { board = false } = {}) {
   const lm = inp.live?.markets?.[market], { path, pathT, ...m } = lm ?? {}, date = londonDate(now), book = inp.oi?.[market] ?? null, fcOk = inp.fc?.date === date, fc = fcOk ? slimFc(inp.fc.instruments?.[market]) : null;
   const src = { m: lm ? m : null, liveDate: inp.live?.date ?? null, levels: inp.run?.instruments?.[market]?.levels ?? null, runDate: inp.run?.date ?? null, fc,
     options: (book?.withheld ? [] : book?.levels ?? []).filter(l => l.headline).map(({ kind, book: b, code, dte, price }) => ({ kind, book: b, code, dte, price, headline: true })) };
-  const live = compose(market, src, now, { near: board }), ev = eventsOf(market, inp.cal?.data?.rows, inp.cal?.data?.impact?.[market] ?? null, now), rr = inp.ru?.data?.markets?.[market], ref = inp.refs?.data?.date === date ? inp.refs.data.instruments?.[market] : null;
+  const live = compose(market, src, now, { near: board }), ev = eventsOf(market, inp.cal?.data?.rows, inp.cal?.data?.impact?.[market] ?? null, now, inp.cal?.data?.homeMoves ?? null), rr = inp.ru?.data?.markets?.[market], ref = inp.refs?.data?.date === date ? inp.refs.data.instruments?.[market] : null;
   const flags = [];
   if (ev.holidays.length) flags.push(`Bank holiday today: ${ev.holidays.join(' and ')}. Trading can be thin.`);
   if (market === 'GOLD' && live.rows.some(r => fin(r.p))) flags.push('Gold\'s chances have run about 3 points high in testing.');

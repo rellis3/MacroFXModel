@@ -92,7 +92,8 @@ export function mountCalendarDrills({ doc = document, win = window, getEvents = 
       const ev = matches[Math.min(nth, matches.length - 1)]; if (!ev) continue;
       const idx = events.indexOf(ev);
       const b = doc.createElement('button'); b.type = 'button'; b.className = 'cd-btn'; b.setAttribute('data-cd', String(idx)); b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-label', `What is known about ${sig.event}`); b.title = 'What this release has done before, and the nowcast gap where there is one'; b.textContent = '▸';
-      cells[2].appendChild(b);
+      // beside the event's name, above the home-currency line when the row has one (homeMoveView.js, 2026-12-30)
+      const hm = cells[2].querySelector?.('.hm, .hm-one'); if (hm) cells[2].insertBefore(b, hm); else cells[2].appendChild(b);
     }
   }
   const schedule = () => { if (!scheduled) { scheduled = true; (win.requestAnimationFrame ?? (f => win.setTimeout(f, 50)))(decorate); } };

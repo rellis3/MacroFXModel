@@ -52,3 +52,12 @@ export function callRecordChecks({ rec = null, book = null } = {}) {
   const two = (k, label, a, b, tol) => ({ key: `cr:${k}`, label, tol, items: [{ route: '/api/core/bias-call/record', value: a, date: to }, { route: '/api/core/swing-book/book', value: b, date: to }] });
   return { same: [two('n', "The engine's closed trades", h.closed, s.n, 0), two('mean', "The engine's average closed trade, in usual days' moves", h.mean, s.meanSigma, 0.001)].filter(x => x.items.every(i => fin(i.value))) };
 }
+
+/** How much a release usually moves its home currency: the calendar's figure against the release study's own line for the same market, and the morning sheet's copy of it. */
+export function homeMoveChecks({ cal = null, sheet = null } = {}) {
+  const same = [], H = cal?.data?.homeMoves, RT = '/api/core/event-calendar', at = k => H?.series?.[H?.rows?.[k]];
+  for (const [k, im] of Object.entries(cal?.data?.releaseImpact ?? {})) { const h = at(k); if (h && h.pair === im.market && fin(im.usual30Pct) && fin(h.all?.m30?.[0])) same.push({ key: `hm:${k}`, label: `${im.country} ${im.event}: usual first 30 minutes on ${h.pair} (%)`, tol: 0.0011, items: [{ route: `${RT} homeMoves`, value: h.all.m30[0] / 100 }, { route: `${RT} releaseImpact`, value: im.usual30Pct }] }); }
+  const seen = new Set();
+  for (const e of Object.values(sheet?.sheets ?? {}).flatMap(s => s?.events?.today ?? [])) { const h = at(e.key); if (seen.has(e.key)) continue; seen.add(e.key); if (h && fin(e.home?.all?.m30?.[0]) && fin(h.all?.m30?.[0])) same.push({ key: `hms:${e.key}`, label: `${e.ccy} ${e.name}: usual first 30 minutes on the morning sheet (bp)`, tol: 0.05, items: [{ route: '/api/core/morning-sheet', value: e.home.all.m30[0] }, { route: RT, value: h.all.m30[0] }] }); }
+  return { same };
+}

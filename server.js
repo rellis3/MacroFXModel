@@ -24854,13 +24854,14 @@ async function _coreEventCalendarStore() {
   if (_coreEcMemo.body && Date.now() - _coreEcMemo.at < 5 * 60_000) return _coreEcMemo.body;
   return _coreEcMemo.p ??= (async () => {
     const EC = await import('./js/core/eventCalendar.js'), now = Date.now(), soft = (what, f) => Promise.resolve().then(f).catch(e => { console.warn('[core event-calendar]', what, e.message); return null; });
-    const [res, eco, stored, auctions, FE, RI, BC, book, OC] = await Promise.all([_fetchWeekEvents({ finnhubKey: process.env.FINNHUB_KEY }), soft('releases', () => _wbEcoGet(EC.BACK_DAYS, EC.AHEAD_DAYS, { far: true })), soft('store', () => _readSurpriseStore()),
+    const [res, eco, stored, auctions, FE, RI, BC, book, OC, RB, home] = await Promise.all([_fetchWeekEvents({ finnhubKey: process.env.FINNHUB_KEY }), soft('releases', () => _wbEcoGet(EC.BACK_DAYS, EC.AHEAD_DAYS, { far: true })), soft('store', () => _readSurpriseStore()),
       soft('auctions', () => _treasuryAuctionRows()), soft('fiscal', () => import('./js/fiscalEvents.js')),
       import('./js/releaseImpact.js'), import('./js/core/biasCall.js'), soft('release book', () => import('./js/core/releaseBook.js').then(m => m.loadBook())),
-      soft('official dates', () => import('./js/core/officialCalendar.js').then(async m => ({ ...await m.officialCalendar({ kv }), past: m.SWISS_PAST })))]);
+      soft('official dates', () => import('./js/core/officialCalendar.js').then(async m => ({ ...await m.officialCalendar({ kv }), past: m.SWISS_PAST }))),
+      import('./js/core/releaseBook.js'), soft('home moves', () => import('./js/core/releaseBook.js').then(m => m.loadHomeMoves()))]);
     const history = [...(OC?.past ?? []), ...(stored ?? [])];
     const body = EC.coreStore(res, now, { eco: eco?.rows ?? res?.events ?? [], history, meetings: _cah.cbDecisions({ from: now, to: now + 120 * 864e5 }), documents: _cah.cbDocuments({ from: now - EC.BACK_DAYS * 864e5, to: now + EC.AHEAD_DAYS * 864e5 }), rules: _cah.ismDates({ from: now, to: now + EC.AHEAD_DAYS * 864e5 }), auctions: auctions ?? [], fiscal: FE?.FISCAL_EVENTS ?? [], official: OC?.rows ?? [], officialSources: OC?.sources ?? [],
-      impactOf: rows => RI.impactByMarket(book, rows, BC.DESK_MARKETS, now), releaseImpactOf: rows => RI.impactByRelease(book, rows, now) });
+      impactOf: rows => RI.impactByMarket(book, rows, BC.DESK_MARKETS, now), releaseImpactOf: rows => RI.impactByRelease(book, rows, now), homeMovesOf: rows => RB.homeMovesFor(home, book, rows) });
     _coreEcMemo = { at: Date.now(), body, p: null };
     return body;
   })().catch(e => { _coreEcMemo.p = null; throw e; });
@@ -42835,8 +42836,8 @@ async function _pcRun() {
   const [mSh, mOl, mRu, mBc, mCl, mVf] = await Promise.all(['core/morning-sheet', 'oi-levels', 'core/range-used', 'core/bias-call', 'core/event-calendar', 'vol-forecast'].map(soft));
   const mCk = (await import('./js/jarvis/morningSheetCheck.js')).sheetChecks({ sheet: mSh, run: recRun, chosen: recLad, standard: mVf, oi: coi, live: mlv, used: mRu, levels: mOl, calendar: mCl, calls: mBc, now }); same.push(...mCk.same);
   // the rate gap chart (2026-12-29): its 2-year and 10-year gaps against the pages that print them (js/jarvis/morningPanelsCheck.js)
-  { const { rateGapChecks, openChecks, ccyLineChecks, callRecordChecks } = await import('./js/jarvis/morningPanelsCheck.js'), P = ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'USDCAD'], got = await Promise.all(P.map(m => soft(`core/rate-gap?market=${m}`)));
-    same.push(...rateGapChecks({ gaps: Object.fromEntries(P.map((m, i) => [m, got[i]])), rr, gy }).same, ...openChecks({ ml: mlv, refs: await soft('core/session-refs') }).same, ...ccyLineChecks({ sz: await soft('core/surprise-z'), cal: await soft('core/event-calendar'), rr, pr: prt }).same, ...callRecordChecks({ rec: await soft('core/bias-call/record'), book: await soft('core/swing-book/book') }).same); }
+  { const { rateGapChecks, openChecks, ccyLineChecks, callRecordChecks, homeMoveChecks } = await import('./js/jarvis/morningPanelsCheck.js'), P = ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'USDCAD'], got = await Promise.all(P.map(m => soft(`core/rate-gap?market=${m}`)));
+    same.push(...rateGapChecks({ gaps: Object.fromEntries(P.map((m, i) => [m, got[i]])), rr, gy }).same, ...openChecks({ ml: mlv, refs: await soft('core/session-refs') }).same, ...ccyLineChecks({ sz: await soft('core/surprise-z'), cal: await soft('core/event-calendar'), rr, pr: prt }).same, ...homeMoveChecks({ cal: mCl, sheet: mSh }).same, ...callRecordChecks({ rec: await soft('core/bias-call/record'), book: await soft('core/swing-book/book') }).same); }
   const wdL = new Date(`${day}T12:00:00Z`).getUTCDay();
   // site review 2026-12-29 (Correlations and Insight): the correlation tab counted the day in progress and read EUR/USD against USD/JPY at -0.62 beside -0.59 on the Cross-asset
   // board. Both on finished days now, held when the two end on the same close; VIX, and the day the ETF and share closes end on.

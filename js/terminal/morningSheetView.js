@@ -9,6 +9,7 @@ import { ccysOf } from '../core/marketCcys.js';
 import { distText, px, whenText } from './pairLead.js';
 import { optionLevels } from './textFacts.js';
 import { getFavourites } from './favourites.js';
+import { sheetLines } from './homeMoveView.js';
 
 const E = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const fin = v => typeof v === 'number' && Number.isFinite(v);
@@ -46,7 +47,7 @@ export function sizesHtml(s) {
   return `<div class="ms-b" data-ms="sizes"><span class="lbl">How big a day</span>${a ? bar(a.family === 'standard' ? 'Standard forecast' : 'Chosen forecast', a, 'fc', a.date ? `for ${dayText(a.date)}${a.event ? `, a ${a.event === 'high' ? 'high-impact' : a.event} release day` : ''}` : '') : ''}${b ? bar('Options', b, 'op', `CME 30-day vol, saved ${dayText(b.savedAtMs)} ${hm(b.savedAtMs)}`) : ''}<p>${E(z.words)}${z.note ? ` ${E(z.note)}` : ''}</p>${a && b ? `<p class="muted">Both as ${E(z.basis)}, so like is set beside like. Size only, never which way.</p>` : ''}</div>`;
 }
 export function eventsHtml(s) {
-  const v = s.events, row = e => `<div class="ms-ev${e.past ? ' past' : ''}"><b class="mono">${hm(e.ms)}</b><span><b class="${e.impact === 'high' ? 'gold' : ''}">${E(e.ccy)} ${E(e.name)}</b>${e.past ? ` <span class="muted">out${e.actual != null && e.actual !== '' ? `: ${E(e.actual)}` : ''}</span>` : ` <span class="muted">${e.impact} impact${e.estimate != null && e.estimate !== '' ? ` · expected ${E(e.estimate)}` : ''}</span>`}${e.move ? `<small>Usual move in the half hour after: ${e.move.usualPct}%, ${e.move.times} times an ordinary one (${e.move.n} past releases)</small>` : ''}</span></div>`;
+  const v = s.events, homes = sheetLines(v.today), row = e => `<div class="ms-ev${e.past ? ' past' : ''}"><b class="mono">${hm(e.ms)}</b><span><b class="${e.impact === 'high' ? 'gold' : ''}">${E(e.ccy)} ${E(e.name)}</b>${e.past ? ` <span class="muted">out${e.actual != null && e.actual !== '' ? `: ${E(e.actual)}` : ''}</span>` : ` <span class="muted">${e.impact} impact${e.estimate != null && e.estimate !== '' ? ` · expected ${E(e.estimate)}` : ''}</span>`}${e.move ? `<small>Usual move in the half hour after: ${e.move.usualPct}%, ${e.move.times} times an ordinary one (${e.move.n} past releases)</small>` : ''}${homes.has(e.key) ? `<small class="ms-home">${E(homes.get(e.key))}</small>` : ''}</span></div>`;
   const today = v.today, nx = v.next, onToday = nx && today.some(e => e.ms === nx.ms && e.name === nx.name);
   return `<div class="ms-b" data-ms="events"><span class="lbl">Releases today <span class="muted">· ${E(v.ccys.join(' and '))}, London time</span></span>${today.map(row).join('') || `<p>${(s.late ?? []).includes('the calendar') ? 'The calendar has not answered yet.' : `None of medium or high impact today for ${E(v.ccys.join(' or '))}.`}</p>`}${nx && !onToday ? `<p class="muted">Next: <b>${E(nx.ccy)} ${E(nx.name)}</b>, ${whenText(nx.ms)}</p>` : ''}</div>`;
 }
