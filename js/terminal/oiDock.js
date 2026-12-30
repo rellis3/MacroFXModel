@@ -5,14 +5,16 @@ const KEY = 'deskOiDock.v1';
 export const PANES = [['ticket', 'Practice ticket'], ['day', 'Selected day']];
 export const WIDTH = { min: 300, max: 680, def: 420 };
 const STATES = ['dock', 'float', 'off'];
+// 2026-12-30 (site map 2.20): the Practice ticket starts folded to its tab on the right edge and opens when Replay is pressed; a place the reader chose is kept
+export const START = { ticket: 'off', day: 'dock' };
 const clamp = (v, lo, hi) => Math.min(Math.max(lo, hi), Math.max(lo, v)), num = (v, d) => (Number.isFinite(v) ? v : d);
 
 /** Saved settings -> valid ones (anything odd falls back to docked). */
 export function cleanDock(s) {
   const o = { w: clamp(num(s?.w, WIDTH.def), WIDTH.min, WIDTH.max), panes: {} };
   for (const [id] of PANES) {
-    const p = s?.panes?.[id] ?? {}, st = STATES.includes(p.state) ? p.state : 'dock';
-    o.panes[id] = { state: st, back: p.back === 'float' ? 'float' : 'dock', x: num(p.x, null), y: num(p.y, null), w: num(p.w, null), h: num(p.h, null) };
+    const p = s?.panes?.[id] ?? {}, own = STATES.includes(p.state), st = own ? p.state : START[id] ?? 'dock';
+    o.panes[id] = { state: st, auto: !own || p.auto === true, back: p.back === 'float' ? 'float' : 'dock', x: num(p.x, null), y: num(p.y, null), w: num(p.w, null), h: num(p.h, null) };
   }
   return o;
 }
@@ -28,7 +30,7 @@ export const toggled = p => (p.state === 'off' ? { ...p, state: p.back } : { ...
 export function attachOiDock({ grid, win = window, store = null, onLayout = () => {} }) {
   let saved = null; try { saved = JSON.parse(store?.getItem(KEY) || 'null'); } catch { /* defaults */ }
   const st = cleanDock(saved), rail = grid.querySelector('.or-rail'), size = grid.querySelector('.or-size');
-  const pane = id => grid.querySelector(`[data-pane="${id}"]`), save = () => { try { store?.setItem(KEY, JSON.stringify(st)); } catch { /* private window */ } };
+  const pane = id => grid.querySelector(`[data-pane="${id}"]`), save = () => { try { store?.setItem(KEY, JSON.stringify({ ...st, panes: Object.fromEntries(Object.entries(st.panes).map(([k, p]) => [k, p.auto && p.opened ? { ...p, state: START[k] ?? 'dock', opened: undefined } : p])) })); } catch { /* private window */ } };   // a panel opened by Replay, not by the reader, is saved as it starts
   const small = () => !!win.matchMedia?.('(max-width: 1100px)').matches;   // a narrow page stacks everything: nothing floats there
   let drag = null, seen = null;
 
@@ -47,8 +49,8 @@ export function attachOiDock({ grid, win = window, store = null, onLayout = () =
   function change(fn) { onLayout('before'); fn(); save(); apply(); onLayout('after'); }
   function onClick(e) {
     const r = e.target.closest?.('[data-rail]'), b = e.target.closest?.('[data-dock]');
-    if (r) { const id = r.dataset.rail; change(() => { st.panes[id] = toggled(st.panes[id]); }); }
-    else if (b) { const id = b.closest('[data-pane]').dataset.pane, p = st.panes[id]; change(() => { if (b.dataset.dock === 'close') st.panes[id] = toggled(p); else p.state = p.state === 'float' ? 'dock' : 'float'; }); }
+    if (r) { const id = r.dataset.rail; change(() => { st.panes[id] = { ...toggled(st.panes[id]), auto: false }; }); }
+    else if (b) { const id = b.closest('[data-pane]').dataset.pane, p = st.panes[id]; change(() => { p.auto = false; if (b.dataset.dock === 'close') st.panes[id] = toggled(p); else p.state = p.state === 'float' ? 'dock' : 'float'; }); }
   }
   function onDown(e) {
     if (e.button) return;
@@ -75,5 +77,7 @@ export function attachOiDock({ grid, win = window, store = null, onLayout = () =
   grid.addEventListener('click', onClick); grid.addEventListener('pointerdown', onDown); grid.addEventListener('pointermove', onMove);
   grid.addEventListener('pointerup', onUp); grid.addEventListener('pointercancel', onUp); grid.addEventListener('keydown', onKey); win.addEventListener?.('resize', onResize);
   apply();
-  return { apply, get state() { return st; }, destroy() { win.removeEventListener?.('resize', onResize); for (const [t, f] of [['click', onClick], ['pointerdown', onDown], ['pointermove', onMove], ['pointerup', onUp], ['pointercancel', onUp], ['keydown', onKey]]) grid.removeEventListener(t, f); } };
+  /** Open a panel that is still shut only because it starts that way (never one the reader closed). Not saved: it starts shut again next visit. */
+  function open(id) { const p = st.panes[id]; if (!p || p.state !== 'off' || !p.auto) return false; onLayout('before'); st.panes[id] = { ...toggled(p), auto: true, opened: true }; apply(); onLayout('after'); return true; }
+  return { apply, open, get state() { return st; }, destroy() { win.removeEventListener?.('resize', onResize); for (const [t, f] of [['click', onClick], ['pointerdown', onDown], ['pointermove', onMove], ['pointerup', onUp], ['pointercancel', onUp], ['keydown', onKey]]) grid.removeEventListener(t, f); } };
 }

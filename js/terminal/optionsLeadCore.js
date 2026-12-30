@@ -39,10 +39,11 @@ export function headline(C, now = Date.now()) {
 
 /** A speculator read in words: "net short 9.4% of open interest, 0th percentile of 3 years". c: one /api/cot-state instrument. */
 export function fundsWords(c) {
-  if (!c || !c.side) return null;
+  // the side is the sign of the net share of open interest, as the COT card reads it (the stored `side` is set only at an extreme)
+  const side = +c?.share > 0 ? 'long' : +c?.share < 0 ? 'short' : c?.side ?? null; if (!c || !side) return null;
   const share = fin(+c.share) ? ` ${Math.abs(+c.share).toFixed(1)}% of open interest` : '';
-  return { side: c.side, crowded: c.crowd === 1 || c.crowd === -1, pct: fin(c.pct) ? c.pct : null, trend: c.trend > 0 ? 'up' : c.trend < 0 ? 'down' : null,
-    text: `net ${c.side}${share}${fin(c.pct) ? `, ${nth(c.pct)} percentile of 3 years` : ''}` };
+  return { side, crowded: c.crowd === 1 || c.crowd === -1, pct: fin(c.pct) ? c.pct : null, trend: c.trend > 0 ? 'up' : c.trend < 0 ? 'down' : null,
+    text: `net ${side}${share}${fin(c.pct) ? `, ${nth(c.pct)} percentile of 3 years` : ''}` };
 }
 /** A retail read: r = one OANDA position-book instrument ({ latest: [ms, price, % long, ...], change24h: { delta } }). */
 export function retailWords(r) {
@@ -73,7 +74,7 @@ export function leadLine(o) {
   const g = C?.gamma;
   if (g?.state === 'long' || g?.state === 'short') parts.push({ key: 'gamma', tone: '', text: `Dealers estimated ${g.state} gamma${H.flip ? `, turning at ${px(H.flip.price, d)} (${sgPct(H.flip.pct)})` : ''}: about size, never direction` });
   // 3. where the book sits: the one headline wall each side
-  const wall = (h, word) => (h ? `${h.itm ? h.short.toLowerCase() : word} ${px(h.price, d)} (${sgPct(h.pct)})` : null);
+  const wall = (h, word) => (h ? `${h.itm ? h.short : word} ${px(h.price, d)} (${sgPct(h.pct)})` : null);
   const walls = [wall(H.put, 'put wall'), wall(H.call, 'call wall')].filter(Boolean);
   if (walls.length) parts.push({ key: 'walls', tone: '', text: `Largest strikes: ${walls.join(', ')}. Places to look: tested no better than chance` });
   // 4. the crowd: funds, retail and the skew side by side
@@ -125,5 +126,6 @@ export function posHeadline(rows) {
 export const CSS = `.opt-stage{display:grid;gap:0 16px;grid-template-columns:minmax(0,1fr);align-items:start}.opt-stage>.opt-col{min-width:0}
 @media (min-width:1280px){.opt-stage{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}.opt-stage .oprd-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #options [data-opt-lead] .pp-line{margin:10px 0 12px}#options [data-opt-hand] .pp-hand{margin:12px 0 4px}
-#opt-mkt-bar [data-opt-linked]{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-width:0}#opt-mkt-bar .opt-how>summary{cursor:pointer;color:var(--tx3);font-size:11.5px}`;
+#opt-mkt-bar [data-opt-linked]{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-width:0}#opt-mkt-bar .opt-how>summary{cursor:pointer;color:var(--tx3);font-size:11.5px}#opt-mkt-bar .opt-how[open]{flex-basis:100%}
+@media (min-width:1100px){#opt-mkt-bar .omb-spot{max-width:350px}}`;
 if (typeof document !== 'undefined' && !document.getElementById('optionsLeadCss')) { const st = document.createElement('style'); st.id = 'optionsLeadCss'; st.textContent = CSS; document.head?.appendChild(st); }
