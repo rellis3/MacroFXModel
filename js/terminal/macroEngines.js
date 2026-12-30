@@ -47,7 +47,7 @@ export function cellHtml(ccy, f, c, esc = escD) {
     return `<td class="mecell me-eng${sel}" ${open} title="${esc(`${ccy} ${f.label}: no release with a consensus in the store; the engine reads ${sg(c.engine.score)} (latest level against its own history).`)}"><span class="muted mono" style="font-size:11px">level ${sg(c.engine.score)}</span></td>`;
   }
   if (isStopped(c)) {
-    const eng = c.engine?.score != null ? ` · engine ${sg(c.engine.score)}` : '';
+    const eng = c.engine?.score != null ? ` · level ${sg(c.engine.score)}` : '';
     return `<td class="mecell me-stale${sel}" ${open} title="${esc(`${ccy} ${f.label}: no current print. The last ${c.event} in the store is ${c.actual} on ${dayY(c.ms)}, far past its ${c.cadence} cadence: the feed for it has stopped.${c.engine?.score != null ? ` The engine reads ${sg(c.engine.score)}${c.engine.asOf ? ` (as of ${String(c.engine.asOf).slice(0, 10)})` : ''}.` : ''}`)}"><div class="muted" style="font-size:11px;font-weight:600;max-width:150px;white-space:normal">${esc(stoppedText(c))}</div><div class="mono muted" style="font-size:11px">${esc(eng.replace(/^ · /, ''))}</div></td>`;
   }
   const dim = c.stale ? ' me-stale' : '';

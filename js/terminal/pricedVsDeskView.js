@@ -73,7 +73,7 @@ export function fill(root = document) {
   const toneOf = c => { try { return typeof D !== 'undefined' ? D?.sc?.cbSentiment?.[c]?.regime ?? null : null; } catch { return null; } };
   root.querySelectorAll?.('[data-pvd-ccy]').forEach(el => { const c = el.dataset.pvdCcy; el.innerHTML = on ? ccyLineHtml(P, c) + toneGapHtml(P, c, toneOf(c)) : ''; });
 }
-const FLAGS = { USD: '🇺🇸', EUR: '🇪🇺', GBP: '🇬🇧', JPY: '🇯🇵', CHF: '🇨🇭', CAD: '🇨🇦', AUD: '🇦🇺', NZD: '🇳🇿' };
+const FLAGS = /Windows/i.test(globalThis.navigator?.userAgent ?? '') ? {} : { USD: '🇺🇸', EUR: '🇪🇺', GBP: '🇬🇧', JPY: '🇯🇵', CHF: '🇨🇭', CAD: '🇨🇦', AUD: '🇦🇺', NZD: '🇳🇿' };
 async function load(root) {
   if (pending || (P && Date.now() - at < 10 * 60_000)) return;
   const A = globalThis.deskAccessState;
