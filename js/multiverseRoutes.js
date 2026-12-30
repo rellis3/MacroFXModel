@@ -19,6 +19,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as M from './core/multiverse.js';
 import * as MS from './core/marketStats.js';
+import { usMarketDays } from './marketCalendars.js';
 // buildTree/forkWalk are pure (js/terminal/riverTree.js header): no canvas, no DOM, no clock. The TREE IS BUILT HERE
 // rather than only in the browser so the junction base rates are a core read, not a calculation repeated by a reader
 // (CLAUDE.md: one true analysis). The view draws its own tree with the same params and joins these by slot.
@@ -166,9 +167,12 @@ export function mountMultiverse(app, { r2Get, r2Put, getBars, getEvents = async 
     const b = o.body?.data ?? o.body, a = b?.today && b.today !== date ? null : b?.assets?.[OUTLOOK_KEY[inst] ?? inst] ?? null;   // an outlook for another day is not used
     return { ...M.leanFromOutlook(a, (M.SLOTS - k) / M.SLOTS), source: a ? 'macro-outlook' : null, outlookDate: b?.today ?? null, asset: a?.asset ?? null };
   }
-  async function chosenAt(st, at, { clock = false, fine = false, nRunners = 12 } = {}) {
+  // US market holidays and 1pm closes by year: days whose shape is not a usual one. Used for the line on the SCREEN only; the snapshot scored every evening keeps the plain pick.
+  const usOff = new Map();
+  const notUsual = date => { const y = +String(date).slice(0, 4); if (!usOff.has(y)) usOff.set(y, new Set(usMarketDays(y).map(x => x.date))); return usOff.get(y).has(date); };
+  async function chosenAt(st, at, { clock = false, fine = false, nRunners = 12, skip = null } = {}) {
     const n = nowOf(st, at), lean = await leanFor(st.inst, n.k, st.today.date);
-    const c = M.chosenPath(st.lib, { upto: st.upto, today: n.t, k: n.k, price: n.price, sigma: st.sg.sigma, pUp: lean.pUp, clock, fine, nRunners });
+    const c = M.chosenPath(st.lib, { upto: st.upto, today: n.t, k: n.k, price: n.price, sigma: st.sg.sigma, pUp: lean.pUp, clock, fine, nRunners, skip });
     return { ...c, lean };
   }
 
@@ -243,7 +247,7 @@ export function mountMultiverse(app, { r2Get, r2Put, getBars, getEvents = async 
       const st = await stateFor(inst);
       if (!st.ok) return res.json({ ok: false, inst, error: st.error, note: M.NOTE });
       const c = cloudAt(st, at, { levels, clock, nPaths });
-      const chosen = nPaths > 0 && req.query.chosen !== '0' && !clock ? await chosenAt(st, at).catch(e => { noteErr('chosen', e); return null; }) : null;
+      const chosen = nPaths > 0 && req.query.chosen !== '0' && !clock ? await chosenAt(st, at, { skip: notUsual }).catch(e => { noteErr('chosen', e); return null; }) : null;
       const junction = wantJ && chosen ? await junctionsFor(st, c, chosen, { scale }).catch(e => { noteErr('junction', e); return null; }) : null;
       const { today, lib, sg } = st;
       const data = {

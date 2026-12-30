@@ -15,7 +15,7 @@ import { levelsOf, namedAt, profileLineName, bookWords } from '../optionLevels.j
 
 const TFS = [['M5', '5m'], ['M15', '15m'], ['M30', '30m'], ['H1', '1h'], ['H4', '4h']];
 const SWITCHES = [['bands', 'Gamma bands', 'Estimated dealer gamma by price: green long, red short'], ['lines', 'Option lines', 'Call and put walls, the flips, max pain and the expected move, as OI Lab and the TradingView indicator draw them'],
-  ['vol', 'Forecast lines', 'Today\'s forecast lines of record: the same prices as the Pair page\'s ladder and the Chart tab. Where the desk run holds none for today, the best-per-line variant stands in and the line under the chart says so'], ['bars', 'Strength bars', 'Net gamma and option volume at each price, on the left edge']];
+  ['vol', 'Forecast lines', 'Today\'s forecast lines of record: the same prices as the Pair page\'s ladder and the Chart tab. Before the morning run they are the last run\'s, greyed and dated'], ['bars', 'Strength bars', 'Net gamma and option volume at each price, on the left edge']];
 const LS = 'deskGammaLive:v1', POLL_MS = 15_000, PROFILE_MS = 180_000, VOL_MS = 300_000;
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const fin = Number.isFinite;

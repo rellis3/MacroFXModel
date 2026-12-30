@@ -475,7 +475,7 @@ export function tiltTheta(c, w, pUp) {
  *     pts: the line in prices, date / mirror (which past session it is), runners: the next most typical paths (prices),
  *     closeTilted: q05..q95 of the tilted close in prices, fineTilted (q01..q99, sigma units, when fine) }.
  */
-export function chosenPath(lib, { upto = lib.n, today, k, price, sigma, pUp = 0.5, clock = false, nCand = 300, nRunners = 12, fine = false }) {
+export function chosenPath(lib, { upto = lib.n, today, k, price, sigma, pUp = 0.5, clock = false, nCand = 300, nRunners = 12, fine = false, skip = null }) {
   const S = lib.slots, w1 = weights(lib, upto, today, k, clock), n2 = 2 * upto, w = new Float64Array(n2);
   w.set(w1, 0); w.set(w1, upto);
   const f = futures(lib, upto, k), theta = tiltTheta(f.close, w, pUp), wt = new Float64Array(n2);
@@ -490,10 +490,13 @@ export function chosenPath(lib, { upto = lib.n, today, k, price, sigma, pUp = 0.
   });
   const cost = ids.map((_, a) => { let tot2 = 0; for (let b = 0; b < ids.length; b++) { if (a === b) continue; let d = 0; const za = Z[a], zb = Z[b]; for (let s = 0; s < L; s++) d += (za[s] - zb[s]) ** 2; tot2 += cnt.get(ids[b]) * d; } return tot2; });
   const ord = ids.map((_, a) => a).sort((a, b) => cost[a] - cost[b] || ids[a] - ids[b]);
-  const px = z => +(price * Math.exp(sigma * z)).toPrecision(8), pick = ord[0], i0 = ids[pick];
+  // DISPLAY ONLY (2026-12-30): skip(date) passes over a day that cannot stand for a usual one (a US market holiday was shown as "the most typical" path). The scored snapshot never passes
+  // it, so what is stored and marked every evening is unchanged; passed = the date the plain pick would have been.
+  const kept = skip ? ord.filter(a => !skip(lib.dates[ids[a] % upto])) : ord, line = kept.length ? kept : ord;
+  const px = z => +(price * Math.exp(sigma * z)).toPrecision(8), pick = line[0], i0 = ids[pick];
   const out = {
     theta, pUp, pUpCloud: up / tot, z: Array.from(Z[pick], v => +v.toFixed(5)), pts: Array.from(Z[pick], px),
-    date: lib.dates[i0 % upto], mirror: i0 >= upto, runners: ord.slice(1, 1 + nRunners).map(a => ({ pts: Array.from(Z[a], px), date: lib.dates[ids[a] % upto], mirror: ids[a] >= upto })),
+    date: lib.dates[i0 % upto], mirror: i0 >= upto, ...(pick !== ord[0] ? { passed: lib.dates[ids[ord[0]] % upto] } : {}), runners: line.slice(1, 1 + nRunners).map(a => ({ pts: Array.from(Z[a], px), date: lib.dates[ids[a] % upto], mirror: ids[a] >= upto })),
     closeTilted: wquantiles(f.close, wt).map(z => px(z)),
   };
   if (fine) out.fineTilted = wquantiles(f.close, wt, Array.from({ length: 99 }, (_, i) => (i + 1) / 100));
