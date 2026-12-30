@@ -9,7 +9,8 @@
 // IT WORKS NOTHING OUT. Every figure is one the page already holds: the site's call, core range used and its median day (the QLIKE lines' median), the page's one list of
 // levels, the calendar. Room left is the median day minus today's high-to-low, in the market's own unit. It names no entry, stop or target and no direction of its own.
 // Pure: no fetch, no DOM (followLinked takes the window it is given). Tested in js/terminal/pairPlanCore.test.mjs.
-import { distText, px, whenText, inText } from './pairLead.js';
+import { distText, px, whenText, inText, leanText } from './pairLead.js';
+import { plainLines } from './fxMorningCore.js';
 
 const E = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const fin = v => typeof v === 'number' && Number.isFinite(v);
@@ -35,10 +36,13 @@ const CALL = { LONG: 'The site\'s call is LONG', SHORT: 'The site\'s call is SHO
 export function planLine(o) {
   const { inst, card: c, m, now } = o, parts = [];
   const call = c?.call ?? (/LONG|BULL/i.test(c?.rating ?? '') ? 'LONG' : /SHORT|BEAR/i.test(c?.rating ?? '') ? 'SHORT' : c ? 'FLAT' : null);
-  parts.push({ key: 'call', tone: call === 'LONG' ? 'up' : call === 'SHORT' ? 'dn' : '', text: call ? `${CALL[call] ?? 'No call today'}${(call === 'LONG' || call === 'SHORT') && c?.tag !== 'V' ? ' (untested inputs)' : ''}` : 'No card for this market today' });
+  // 2026-12-30: with no call, the line opens on the macro bias (js/core/macroBias.js) instead of saying there is none
+  const lean = call === 'LONG' || call === 'SHORT' ? null : leanText(o.bias);
+  if (lean) parts.push({ key: 'call', tone: lean.tone, text: lean.text });
+  else parts.push({ key: 'call', tone: call === 'LONG' ? 'up' : call === 'SHORT' ? 'dn' : '', text: call ? `${CALL[call] ?? 'No call today'}${(call === 'LONG' || call === 'SHORT') && c?.tag !== 'V' ? ' (untested inputs)' : ''}` : 'No card for this market today' });
   const r = roomLeft(m, o.medianPct);
   parts.push({ key: 'room', tone: r && r.share >= 1 ? 'gold' : '', text: !r ? 'Room left: needs a live price and today\'s lines' : r.share >= 1 ? `The median day is used up: ${Math.round(r.share * 100)}% of it (${distText(inst, r.used)}) has traded` : `${Math.round(r.share * 100)}% of the median day used, about ${distText(inst, r.left)} of it left` });
-  const u = untouched(o.rows, m?.last), one = (x, w) => (x ? `${w} ${px(x.price)} (${String(x.labels?.find((l, i) => x.kinds[i] === 'line') ?? x.labels?.[0] ?? '').replace(/^QLIKE /, '')}, ${distText(inst, x.price - m.last)} away)` : `none ${w}`);
+  const u = untouched(o.rows, m?.last), one = (x, w) => (x ? `${w} ${px(x.price)} (${plainLines(x.labels?.find((l, i) => x.kinds[i] === 'line') ?? x.labels?.[0] ?? '')}, ${distText(inst, x.price - m.last)} away)` : `none ${w}`);
   parts.push({ key: 'line', tone: '', text: !fin(m?.last) ? 'Next untouched line: needs a live price' : !u.above && !u.below ? (o.lineWhy ? `No forecast lines: ${o.lineWhy}` : 'Every forecast line has traded today') : `Next untouched line: ${one(u.above, 'above')}; ${one(u.below, 'below')}` });
   const e = (o.events ?? [])[0];
   parts.push({ key: 'event', tone: e && /high/i.test(e.impact ?? '') ? 'gold' : '', text: e ? `Next release: ${e.cc} ${String(e.label ?? e.event ?? e.title ?? '')}, ${whenText(e.ms)} London, ${inText(e.ms, now)}` : 'No medium or high-impact release in the next 7 days' });

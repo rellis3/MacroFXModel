@@ -302,6 +302,15 @@ export const DATASETS = {
     findings: ['2026-12-22 SHADOW (owner: one bias system is kept, swing bias -> swing book -> asset bias; "I don\'t want the same site showing contradictory info"): the adapter the desk terminal\'s cards will read their call from. 10 desk markets are not covered and read NO VIEW (EURNOK, EURSEK, USDNOK, USDSEK, PALLADIUM, SOYBEAN, WHEAT, CORN, SUGAR, BTCUSD): no call is borrowed from a related market. Nothing reads it yet.',
       '2026-12-30 THE RECORD (/api/core/bias-call/record, js/core/shownCalls.js, forge/SHOWN_CALL_FORWARD_PREREG.md): the call every page shows, frozen in the asset-bias 08:00 London read with bid, ask and financing, scored after costs to 21:00 the same day and over five sessions, against no position and always long. Too few to judge before 60 scored mornings; the verdict at 250. No second store: it extends the asset-bias reads.'],
   },
+  'macro-bias': {
+    layer: 4, status: 'shadow', name: 'Macro bias (which way the macro facts lean per market, and how much macro has driven it)', since: '2026-12-30',
+    module: 'js/core/macroBias.js', routes: { core: '/api/core/macro-bias', record: '/api/core/macro-bias/record' },
+    shape: 'data: { date, frozenAt (the 08:00 London freeze, null before it), missing[], rows[] (the frozen rows once held, else now) { id, name, lean up|down|mixed|none, clear, for[], against[], neither[], votes[] { k, side }, matters { word, pct, stale, asOf, text }, crowd { ccy, side, event, ms, text } | null }, now[] (the same rule on the figures of this minute), changed[] { id, name, was, now } }',
+    builtOn: 'through this server: core rates-read, surprise-z, risk-state, state-horizon, cot, event-calendar, ccy-strength; /api/cb-expectations, /api/market-live. The facts of a currency pair are the Pair page\'s own (js/terminal/pairStoryCore.js). Frozen inside the asset-bias 08:00 read (KV asset_bias_rev_<date>_0800, field macro), scored by js/core/shownCalls.js',
+    oldWays: [],
+    readers: ['Desk terminal: Today, Pair, Record'],
+    findings: ['2026-12-30 BUILT (owner: "Yes, build the macro bias"): a description the owner weighs, not a signal. 46 related tests found no proven edge in macro facts agreeing; forge/MACRO_BIAS_FORWARD_PREREG.md scores the lean itself, forward only.'],
+  },
   'market-stats': {
     layer: 3, status: 'shadow', name: 'Market stats (stat-trader base rates per session range, today\'s state and the odds from here)', since: '2026-12-12',
     module: 'js/core/marketStats.js', routes: { core: '/api/core/market-stats', base: '/api/core/market-stats/base', forward: '/api/core/market-stats/forward', calibration: '/api/core/market-stats/calibration' },

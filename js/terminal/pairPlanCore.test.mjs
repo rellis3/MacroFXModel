@@ -4,6 +4,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { planLine, planHtml, roomLeft, untouched, dueLine, linkedHtml, handoffs, handoffHtml, linkedMarket, followLinked, LABEL, CSS } from './pairPlanCore.js';
+import { leadHtml } from './pairLead.js';
+import { plainLines } from './fxMorningCore.js';
 import { GROUPS } from './tabGroupsCore.js';
 import { PANELS } from './foldedPanels.js';
 
@@ -28,7 +30,7 @@ test('the next untouched line is a forecast line of today that has not traded, n
 test('the line: call or no call, room left, next untouched line, next release; a description and no instruction', () => {
   const p = planLine({ inst: 'EURUSD', name: 'EUR/USD', card: { call: 'FLAT' }, m, medianPct: 0.482, rows, events, now });
   assert.deepEqual(p.parts.map(x => x.key), ['call', 'room', 'line', 'event']);
-  assert.match(p.text, /^No call today\. \d+% of the median day used, about \d+ pips of it left\. Next untouched line: above 1\.06494 \(high p50, \d+ pips away\); below 1\.05878 \(low p75, \d+ pips away\)\. Next release: USD FOMC Meeting Minutes, Wed 30 Dec 19:00 London, in 8h 30m\.$/);
+  assert.match(p.text, /^No call today\. \d+% of the median day used, about \d+ pips of it left\. Next untouched line: above 1\.06494 \(usual high, \d+ pips away\); below 1\.05878 \(big-day low, \d+ pips away\)\. Next release: USD FOMC Meeting Minutes, Wed 30 Dec 19:00 London, in 8h 30m\.$/);
   assert.doesNotMatch(p.text, /\b(buy|sell|entry|stop|target|edge|promising|signal)\b/i);
   const h = planHtml(p); assert.match(h, /class="pp-line"/); assert.match(h, /a description, not a tested signal/); assert.equal((h.match(/class="pp-part/g) ?? []).length, 4);
   const long = planLine({ inst: 'NQ', card: { call: 'LONG', tag: 'U' }, m: null, rows: [], events: [], now });
@@ -71,4 +73,12 @@ test('site map step 2 is wired: Pair is the first pill of Markets, the page draw
   assert.ok(!t.includes('data-lv-ladder="${h(n)}"'), 'the separate Levels list is merged into the Morning sheet');
   for (const s of ['panel.insight.reach', 'tab.pair', 'panel.pair.surprises', 'panel.pair.driveshort', 'panel.deep.rates', 'panel.deep.opt']) assert.ok(PANELS.some(p => p.surface === s && p.date === '2026-12-30' && /Pair/.test(p.tab)), s);
   assert.doesNotMatch(CSS, /#[0-9a-f]{3,8}\b/i);
+});
+test('with no call the line and the tiles open on the macro bias; a call keeps its own words; forecast lines read in plain words', () => {
+  const bias = { id: 'USDJPY', lean: 'up', for: ['rates'], against: [], matters: { word: 'a lot', pct: 62, text: 'About 62% of its moves went with macro' } }, flat = { call: 'FLAT', score: 0.1, topLayers: [{ name: 'Carry', contribution: 0.1 }] };
+  assert.equal(planLine({ inst: 'USDJPY', card: flat, bias, now: 0 }).parts[0].text, 'Macro facts lean up');
+  assert.match(planLine({ inst: 'USDJPY', card: { call: 'LONG' }, bias, now: 0 }).parts[0].text, /call is LONG/);
+  const a = leadHtml({ inst: 'USDJPY', card: flat, bias, now: 0, callHtml: 'NOCALL' }); assert.match(a, /Macro lean and desk read/); assert.match(a, /Does macro drive it/); assert.doesNotMatch(a, /NOCALL|What drives it/);
+  const b = leadHtml({ inst: 'USDJPY', card: { ...flat, call: 'LONG' }, bias, now: 0, callHtml: 'CALLCHIP' }); assert.match(b, /CALLCHIP/); assert.match(b, /What drives it/);
+  assert.equal(plainLines('QLIKE high p50 · put wall'), 'usual high · put wall'); assert.equal(plainLines('up p50, down p90'), 'usual high, extreme low'); assert.equal(plainLines('main expiry put wall'), 'main expiry put wall');
 });

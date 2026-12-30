@@ -49,6 +49,8 @@ export function agreeOf(today, week, desk) {
 
 /** A forecast line in plain words: half of days reach the usual high, one in four the big-day high, one in ten the extreme one. */
 export const plainLine = t => String(t ?? '').replace(/^(?:QLIKE|chosen forecast|forecast) (high|low) (p50|p75|p90)$/, (_, side, q) => `${{ p50: 'usual', p75: 'big-day', p90: 'extreme' }[q]} ${side}`).replace(/^chosen forecast /, 'forecast ');
+/** The same words anywhere inside a longer line: "QLIKE high p50 \u00b7 put wall" -> "usual high \u00b7 put wall"; "down p50" -> "usual low". For display only: ids and tests keep the p names. */
+export const plainLines = t => String(t ?? '').replace(/(?<!close )\b(?:QLIKE |chosen forecast |standard forecast |forecast )?(high|low|up|down) (p50|p75|p90)\b/g, (_, s, q) => `${{ p50: 'usual', p75: 'big-day', p90: 'extreme' }[q]} ${{ up: 'high', down: 'low' }[s] ?? s}`).replace(/\bits p90 line\b/g, 'its extreme line').replace(/\bhas used its p90\b/g, 'has reached its extreme line');
 /** What the morning sheet holds for one market, cut to what the table prints: the nearest level each side that has not traded, the median day in pips, today's releases. */
 export function sheetOf(s) {
   if (!s) return null;

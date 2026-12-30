@@ -55,9 +55,9 @@ if (typeof document !== 'undefined' && !globalThis.deskRecordBoard) {
     if (S.busy) return; S.busy = true;
     try {
       const m = linked() ?? 'EURUSD';
-      const [calls, pressure, extra, vol, news, touch, release, analysts, book] = await Promise.all([j('/api/core/bias-call/record'), j('/api/core/range-pressure'), j('/api/markets-extra'),
+      const [bias, calls, pressure, extra, vol, news, touch, release, analysts, book] = await Promise.all([j('/api/core/macro-bias/record'), j('/api/core/bias-call/record'), j('/api/core/range-pressure'), j('/api/markets-extra'),
         j(`/api/desk-volcheck?inst=${encodeURIComponent(m)}&days=90`), j('/api/desk-news/record'), j('/api/core/line-touch'), j('/api/release-reactions?n=1'), j('/api/analyst-scorecard'), j('/api/evidence-week?days=30')]);
-      S.raw = { calls, pressure, extra, vol, news, touch, release, analysts, book }; S.market = m;
+      S.raw = { bias, calls, pressure, extra, vol, news, touch, release, analysts, book }; S.market = m;
     } finally { S.busy = false; S.at = Date.now(); }
     paint();
   }

@@ -75,6 +75,9 @@ button{font:inherit}
 .pk .v{color:var(--tx)}
 .pk .up{color:var(--up)} .pk .dn{color:var(--dn)} .pk .u{color:var(--tx2);font-weight:400}
 .ntape .tk{font:12.5px var(--sans);gap:30px}
+/* until the sections are in, only the first block of Today shows: the folded blocks under it used to flash open and shut (2026-12-30; js/terminal/overviewSections.js) */
+#overview.ovs-wait > *:not([data-surface="panel.ov.fxmorning"]){display:none}
+[data-fxm]:not(.ready){min-height:75vh}
 .ntape .tk span b{font:600 10.5px var(--mono);letter-spacing:.06em;color:var(--pur2);margin-right:4px}
 /* the World stress box folds away (owner 2026-11-24): a one-line summary, open it to see every input */
 .ws-acc>summary{cursor:pointer;list-style:none;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -403,7 +406,7 @@ html[data-role="owner"] .disclaimer{display:none}
   </nav>
   <div class="disclaimer" data-surface="widget.disclaimer">Educational and informational macro analysis. Not investment advice and not a trade signal.</div>
   <div id="wstrip" aria-live="polite" data-surface="widget.worldstress"></div>
-  <section id="overview" data-surface="tab.overview"></section>
+  <section id="overview" class="ovs-wait" data-surface="tab.overview"></section>
   <section id="ccy" hidden data-surface="tab.ccy"></section>
   <section id="assets" hidden data-surface="tab.assets"></section>
   <section id="world" hidden data-surface="tab.world"></section>
@@ -1830,7 +1833,7 @@ function overviewNoBook() {
   const viewer = globalThis.deskAccessState?.role === 'viewer';
   if (HLAYER === 'bias') HLAYER = 'rates';
   globalThis.deskStripsHome?.();
-  $('overview').innerHTML = `${viewer ? '' : `<div class="card"><p>No desk book yet today.</p><p class="muted">${/POST \/api\//.test(D.run?.error ?? '') ? '' : esc(D.run?.error ?? '') + ' '}The book is written at 06:55 London on weekdays when the Desk Run service is on, or from the Desk Run page. The market boards below do not need it.</p></div>`}<div class="sfc" data-surface="panel.ov.fxmorning"><div data-fxm><p class="muted" style="margin:0">Loading the currencies and pairs…</p></div></div><div class="sfc" data-surface="panel.ov.morningboard"><div class="ms" data-ms-board><p class="muted" style="margin:0">Loading the morning sheet…</p></div></div><div class="sfc" data-surface="panel.ov.overnight"><div class="on" data-overnight><p class="muted" style="margin:0">Loading the overnight moves…</p></div></div><div class="sfc" data-surface="panel.ov.hero">${heroCard('The world', 'Policy, markets, economy, credit and value', false)}</div><div class="sfc" data-surface="panel.ov.sizesignals"><div data-sr-ov style="margin:14px 0"></div></div><div id="xo"></div><div class="sfc" data-surface="panel.ov.dayshape">${dayShape()}</div><div class="sec"><h2>News</h2></div><div class="sfc" data-surface="panel.ov.wire">${wireCard(D.news)}</div>`;
+  $('overview').innerHTML = `${viewer ? '' : `<div class="card"><p>No desk book yet today.</p><p class="muted">${/POST \/api\//.test(D.run?.error ?? '') ? '' : esc(D.run?.error ?? '') + ' '}The book is written at 06:55 London on weekdays when the Desk Run service is on, or from the Desk Run page. The market boards below do not need it.</p></div>`}<div class="sfc" data-surface="panel.ov.fxmorning"><div data-fxm><p class="muted" style="margin:0">Loading the world story, the macro bias and the currencies…</p></div></div><div class="sfc" data-surface="panel.ov.morningboard"><div class="ms" data-ms-board><p class="muted" style="margin:0">Loading the morning sheet…</p></div></div><div class="sfc" data-surface="panel.ov.overnight"><div class="on" data-overnight><p class="muted" style="margin:0">Loading the overnight moves…</p></div></div><div class="sfc" data-surface="panel.ov.hero">${heroCard('The world', 'Policy, markets, economy, credit and value', false)}</div><div class="sfc" data-surface="panel.ov.sizesignals"><div data-sr-ov style="margin:14px 0"></div></div><div id="xo"></div><div class="sfc" data-surface="panel.ov.dayshape">${dayShape()}</div><div class="sec"><h2>News</h2></div><div class="sfc" data-surface="panel.ov.wire">${wireCard(D.news)}</div>`;
   wire($('overview'));
   mountHero();
 }
@@ -1851,6 +1854,7 @@ function ovMoreWire() {
 // open the fold and bring a block inside it into view (links from the one-line summaries, the command line)
 globalThis.openOverviewMore = (sel = null) => { const box = $('ovmore'); if (!box) return false; if (!box.classList.contains('open')) box.querySelector('[data-ovmore]')?.click(); const t = sel ? box.querySelector(sel) : box; (t?.firstElementChild ?? t)?.scrollIntoView?.({ block: 'start', behavior: 'smooth' }); return true; };
 function overview() {
+  if ($('overview').classList.contains('ovs-wait')) setTimeout(() => $('overview').classList.remove('ovs-wait'), 10000);   // a session without the sections shows the whole page
   if (!D.run?.ok) { overviewNoBook(); return; }
   // the six strongest CALLS of the kept bias system: validated rules first, then untested leans, each by the system's own score
   const live = (globalThis.callOfRecord?.rankCards(D.cards) ?? []).filter(([, c]) => c.call === 'LONG' || c.call === 'SHORT').slice(0, 6);
@@ -1860,7 +1864,7 @@ function overview() {
   // With the Overview sections on (owner preview) the fold is transparent (overview-sections.css) and the pills choose the blocks as before.
   globalThis.deskStripsHome?.();
   $('overview').innerHTML = `<div data-lv-favs></div><div data-lv-speeds></div>
-<div class="sfc" data-surface="panel.ov.fxmorning"><div data-fxm><p class="muted" style="margin:0">Loading the currencies and pairs…</p></div></div><div class="sfc" data-surface="panel.ov.morningboard"><div class="ms" data-ms-board><p class="muted" style="margin:0">Loading the morning sheet…</p></div></div>
+<div class="sfc" data-surface="panel.ov.fxmorning"><div data-fxm><p class="muted" style="margin:0">Loading the world story, the macro bias and the currencies…</p></div></div><div class="sfc" data-surface="panel.ov.morningboard"><div class="ms" data-ms-board><p class="muted" style="margin:0">Loading the morning sheet…</p></div></div>
 <div class="sfc" data-surface="panel.ov.overnight"><div class="on" data-overnight><p class="muted" style="margin:0">Loading the overnight moves…</p></div></div>
 <div class="sfc" data-surface="panel.ov.book">${D.run.head.book.headline ? `<div class="card" style="margin-bottom:14px"><span class="lbl">${D.run.date === new Date().toLocaleDateString('en-CA', { timeZone: LONDON }) ? 'Today\'s book' : `The latest book · ${esc(globalThis.deskRunAt?.() ?? D.run.date)}`}</span><div class="thesis" style="font-size:16px">${esc(globalThis.callOfRecord?.bookHeadline?.(D.run.head.book.headline, D.cards, globalThis.deskRunAt?.() ?? '').text ?? D.run.head.book.headline)}</div>${stab ? `<div class="muted" style="font-size:12px;margin-top:6px" title="The stability rule (prereg A20): a view that changes side must name the input that changed; without one, yesterday's direction stands">${esc(stab)}</div>` : ''}<div id="ovwhynone"></div></div>` : ''}</div>
 <div class="sfc" data-surface="panel.ov.callrecord"><div class="card cr" data-callrec><p class="muted" style="margin:0">Loading the record of these calls…</p></div></div>

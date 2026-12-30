@@ -40,3 +40,8 @@ test('the status says what is held, what each future stands in for, and what fai
   assert.deepEqual([s.R.carried, s.R.error, s.ZN.bars, s.FGBS.stands_in_for], [true, 'no data', 0, null]);
   assert.deepEqual(newest(store, 'ZT'), { time: bars.at(-1)[0], contract: 'ZTH7' }); assert.equal(newest(store, 'ZB'), null);
 });
+import * as BF from './bondFutures.js';
+{ // today's move in yields: a price fall is a yield rise, measured from the last bar before London midnight; an old store or a day with no bar gives nothing
+  const t = s => Date.parse(s) / 1000, B = (s, c) => [t(s), c, c, c, c, 1], store = { roots: { ZT: { bars: [B('2026-12-29T21:45:00Z', 104), B('2026-12-30T09:00:00Z', 103.9)] }, FGBS: { bars: [B('2026-12-29T20:45:00Z', 107)] } } };
+  const m = BF.movesToday(store, Date.parse('2026-12-30T09:20:00Z')); assert.equal(m.ZT.bp, 4.6); assert.equal(m.FGBS, undefined); assert.deepEqual(BF.movesToday(store, Date.parse('2026-12-30T15:00:00Z')), {});
+}

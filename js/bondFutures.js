@@ -68,3 +68,23 @@ export function status(store, now = Date.now()) {
       first: b.length ? new Date(b[0][0] * 1000).toISOString() : null, last: b.length ? new Date(b.at(-1)[0] * 1000).toISOString() : null,
       ageH: b.length ? Math.round((now - b.at(-1)[0] * 1000) / 36e5 * 10) / 10 : null, carried: !!r?.carried, error: store?.errors?.[root] ?? null }; });
 }
+
+/**
+ * TODAY'S MOVE IN YIELDS, read from the futures (owner, 2026-12-30: "build the macro bias, then the bond futures"). The official yields are a day old at best, so nothing on the site
+ * could say what German, UK or US yields were doing today. A future's percent move divided by PER_POINT is the yield's move.
+ * PER_POINT was fitted on the store's own 60 days against the official daily yield (Oct to Dec 2026, spread of one over the spread of the other), each at the hour its yield is set.
+ * Daily moves lined up 0.96 (US 2-year, 21:00 London), 0.97 (US 10-year, 20:00), 0.93 (German 2-year, 11:00), 0.91 (German 10-year, 11:00) and 0.91 (UK 10-year, 16:00), on 29 to 55 days.
+ * So: a close estimate of a CHANGE, never a level. since = the last bar before 00:00 London. A root whose newest bar is over MOVE_AGE_H old, or with no bar today, is left out.
+ */
+export const PER_POINT = { ZT: 2.1, ZN: 6.4, FGBS: 2.1, FGBL: 9.2, R: 10.5 }, MOVE_AGE_H = 3;
+const _ldn = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit' });
+export function movesToday(store, now = Date.now()) {
+  const today = _ldn.format(new Date(now)), out = {};
+  for (const [root, k] of Object.entries(PER_POINT)) {
+    const b = store?.roots?.[root]?.bars, last = b?.at(-1); if (!last || now - last[0] * 1000 > MOVE_AGE_H * 3600e3 || _ldn.format(new Date(last[0] * 1000)) !== today) continue;
+    let i = b.length - 1; while (i >= 0 && _ldn.format(new Date(b[i][0] * 1000)) === today) i--;
+    const ref = b[i]; if (!ref || !(ref[4] > 0) || last[0] - ref[0] > 5 * 86400) continue;
+    out[root] = { bp: Math.round(-Math.log(last[4] / ref[4]) * 1e4 / k * 10) / 10, at: (last[0] + 900) * 1000, since: (ref[0] + 900) * 1000 };
+  }
+  return out;
+}

@@ -8,6 +8,10 @@
 import { USED_TITLE } from '../core/rangeUsed.js';
 import { nearestLevels } from './cardTidy.js';
 import { ordinal } from './ordinal.js';
+import { plainLines } from './fxMorningCore.js';
+
+/** The macro bias in a few words, or null when the market has none. */
+export const leanText = b => (b ? { up: { tone: 'up', text: 'Macro facts lean up' }, down: { tone: 'dn', text: 'Macro facts lean down' }, mixed: { tone: '', text: 'Macro facts are mixed' }, none: { tone: '', text: 'Macro facts show no lean' } }[b.lean] ?? null : null);
 
 const E = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const fin = v => typeof v === 'number' && Number.isFinite(v);
@@ -63,20 +67,23 @@ export function leadHtml(o) {
     'u = how far a usual day reaches from its open (the median day of today\'s forecast), so 1u is a normal day\'s reach in any market.')
     : tile('price', 'Price now', '<span class="pl-big mono">–</span>', [sub('no live price for this market right now')]));
   T.push(m && fin(m.rangeUsed) ? tile('range', 'Range used today', `<span class="pl-big mono ${m.rangeUsed >= 1 ? 'gold' : ''}">${Math.round(m.rangeUsed * 100)}%</span>`,
-    [usedBar(m.rangeUsed), sub(`of the forecast median day, high to low${m.rangeUsedOf?.forecastDate ? ` (${E(DAY.format(new Date(`${m.rangeUsedOf.forecastDate}T12:00:00Z`)).replace(/^\w+,? /, ''))})` : ''}`), sub(`${E(m.where ?? '')}${fin(m.hi) && fin(m.lo) ? `${m.where ? ' · ' : ''}${px(m.lo)} to ${px(m.hi)}, ${distText(inst, m.hi - m.lo)}` : ''}`), m.touched?.length ? sub(`lines reached: ${E(m.touched.join(', '))}`, 'gold') : ''], USED_TITLE)
+    [usedBar(m.rangeUsed), sub(`of the forecast median day, high to low${m.rangeUsedOf?.forecastDate ? ` (${E(DAY.format(new Date(`${m.rangeUsedOf.forecastDate}T12:00:00Z`)).replace(/^\w+,? /, ''))})` : ''}`), sub(`${E(m.where ?? '')}${fin(m.hi) && fin(m.lo) ? `${m.where ? ' · ' : ''}${px(m.lo)} to ${px(m.hi)}, ${distText(inst, m.hi - m.lo)}` : ''}`), m.touched?.length ? sub(`lines reached: ${E(plainLines(m.touched.join(', ')))}`, 'gold') : ''], USED_TITLE)
     : tile('range', 'Range used today', '<span class="pl-big mono">–</span>', [sub('needs a live price and today\'s forecast')]));
-  const nl = nearestLevels(o.rows, m?.last), lv = (r, a) => (r ? `<span class="pl-lv"><i class="${a > 0 ? 'up' : 'dn'}">${a > 0 ? '▲' : '▼'}</i><b class="mono">${px(r.price)}</b><span>${E(r.labels.join(' · '))} <span class="muted">${fin(r.dU) ? `${sg(r.dU)}u` : ''}${fin(m?.last) ? ` · ${distText(inst, r.price - m.last)}` : ''}${r.traded ? ' · traded today' : ''}</span></span></span>` : `<span class="pl-lv"><i>${a > 0 ? '▲' : '▼'}</i><span class="muted">no forecast, option or earlier level ${a > 0 ? 'above' : 'below'} price</span></span>`);
+  const nl = nearestLevels(o.rows, m?.last), lv = (r, a) => (r ? `<span class="pl-lv"><i class="${a > 0 ? 'up' : 'dn'}">${a > 0 ? '▲' : '▼'}</i><b class="mono">${px(r.price)}</b><span>${E(plainLines(r.labels.join(' · ')))} <span class="muted">${fin(r.dU) ? `${sg(r.dU)}u` : ''}${fin(m?.last) ? ` · ${distText(inst, r.price - m.last)}` : ''}${r.traded ? ' · traded today' : ''}</span></span></span>` : `<span class="pl-lv"><i>${a > 0 ? '▲' : '▼'}</i><span class="muted">no forecast, option or earlier level ${a > 0 ? 'above' : 'below'} price</span></span>`);
   T.push(tile('levels', 'Nearest levels', '', [m ? lv(nl.above, 1) : '', m ? lv(nl.below, -1) : sub('needs a live price; the list below has every level'), sub('today\'s open, high and low are not counted on their own; how far, never which way')]));
   const bs = (o.ccys ?? []).map(k => [k, o.biases?.[k]]).filter(([, b]) => fin(b?.bias));
-  T.push(tile('bias', 'Call and desk read', `<span class="pl-chips">${o.callHtml ?? ''}</span>`,
-    [c && fin(c.score) ? `${scoreBar(c.score)}${sub(`score ${sg(c.score)}${c.call === 'FLAT' ? `; a call needs 0.35 either way${Math.abs(c.score) >= 0.3 && Math.abs(c.score) < 0.35 ? `, so this is ${(0.35 - Math.abs(c.score)).toFixed(2)} short of one` : ''}` : ''}`)}` : '',
+  // 2026-12-30: with no call, the tile leads on the macro bias; the call's own chip and score stay in the call card further down
+  const flat = !/^(LONG|SHORT)$/.test(c?.call ?? ''), lean = flat && !c?.plan ? leanText(o.bias) : null, mt = lean ? o.bias.matters : null;
+  T.push(tile('bias', lean ? 'Macro lean and desk read' : 'Call and desk read', lean ? `<span class="pl-med"><b class="${lean.tone}">${E(lean.text)}</b></span>` : `<span class="pl-chips">${o.callHtml ?? ''}</span>`,
+    [lean ? sub('a guide to weigh, not a signal; the reasons are in the story above') : c && fin(c.score) ? `${scoreBar(c.score)}${sub(`score ${sg(c.score)}${c.call === 'FLAT' ? `; a call needs 0.35 either way${Math.abs(c.score) >= 0.3 && Math.abs(c.score) < 0.35 ? `, so this is ${(0.35 - Math.abs(c.score)).toFixed(2)} short of one` : ''}` : ''}`)}` : '',
       bs.length ? `<span class="pl-chips">${bs.map(([k, b]) => `<span class="chip ${BIASW(b.bias)}" title="${E(`${b.why ?? ''} What would flip it: ${b.flip ?? 'not said'}`)}">${E(k)} ${b.bias === 0 ? 'neutral' : `${b.bias > 0 ? 'bullish' : 'bearish'} ${sg(b.bias, 0)}`}${b.conviction ? ` <span class="pl-cv">${E(b.conviction)}</span>` : ''}</span>`).join('')}</span>${sub(`the desk run's read of each currency, −2 to +2${o.runAt ? `, written ${E(o.runAt)}` : ''}; commentary, untested`)}` : sub('no desk read of its currency today')]));
   const [a, ...more] = o.events ?? [], hi = a && !/high/i.test(a.impact) ? more.find(e => /high/i.test(e.impact)) : null, second = hi ?? more[0];
   T.push(a ? tile('event', 'Next release', `<span class="pl-med"><b class="${/high/i.test(a.impact) ? 'gold' : ''}">${E(a.cc)} ${E(evName(a))}</b></span>`,
     [sub(`<b>${whenText(a.ms)}</b> London · ${inText(a.ms, now)}`), sub(`${/high/i.test(a.impact) ? 'high' : 'medium'} impact${a.certainty === 'expected' ? ' · date expected, not confirmed' : ''}${est(a)}`), second ? sub(`${hi ? 'next high-impact' : 'then'}: ${E(second.cc)} ${E(evName(second))}, ${whenText(second.ms)}`) : ''])
     : tile('event', 'Next release', '<span class="pl-med">None in 7 days</span>', [sub(`no medium or high-impact release for ${E((o.ccys ?? []).join(' or '))} on the calendar`)]));
+  if (mt) T.push(tile('drives', 'Does macro drive it?', `<span class="pl-med"><b>${E(mt.word)}</b>${fin(mt.pct) ? ` <span class="mono">${mt.pct}%</span>` : ''}</span>`, [sub(E(mt.text)), mt.stale ? sub('an old reading', 'gold') : '', o.drives ?? '']));
   const L = c?.topLayers ?? [], mx = Math.max(0.05, ...L.map(l => Math.abs(l.contribution ?? 0)));
-  T.push(tile('drives', 'What drives it', '', [L.length ? `<span class="pl-drv">${L.map(l => `<span><span>${E(l.name)}</span><span class="pl-bar"><i class="${l.contribution > 0 ? 'up' : 'dn'}" style="left:${l.contribution > 0 ? 50 : 50 - (Math.abs(l.contribution) / mx) * 48}%;width:${(Math.abs(l.contribution) / mx) * 48}%"></i><em class="z" style="left:50%"></em></span><b class="mono ${l.contribution > 0 ? 'up' : 'dn'}">${sg(l.contribution)}</b></span>`).join('')}</span>` : sub(E(c?.callWhy ?? 'the bias system has nothing to say here')),
+  if (!mt) T.push(tile('drives', 'What drives it', '', [L.length ? `<span class="pl-drv">${L.map(l => `<span><span>${E(l.name)}</span><span class="pl-bar"><i class="${l.contribution > 0 ? 'up' : 'dn'}" style="left:${l.contribution > 0 ? 50 : 50 - (Math.abs(l.contribution) / mx) * 48}%;width:${(Math.abs(l.contribution) / mx) * 48}%"></i><em class="z" style="left:50%"></em></span><b class="mono ${l.contribution > 0 ? 'up' : 'dn'}">${sg(l.contribution)}</b></span>`).join('')}</span>` : sub(E(c?.callWhy ?? 'the bias system has nothing to say here')),
     L.length ? sub(`largest inputs to the site's score${c.tag === 'V' ? '' : '; untested'}`) : '', o.drives ?? '']));
   return `<div class="pl-tiles">${T.join('')}</div>`;
 }

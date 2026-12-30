@@ -29,6 +29,6 @@ test('with nothing loaded the card still stands, and never prints undefined', ()
 });
 test('the loader keeps slow figures, and a route that fails leaves the last answer', async () => {
   let n = 0; const ok = async u => { n++; return { ok: true, json: async () => (/ccy-strength/.test(u) ? { ok: false } : { ok: true, items: [], u }) }; };
-  assert.equal(storyInputs(now), null); await loadStory({ now, fetcher: ok }); assert.equal(n, 15); assert.ok(storyInputs(now));
-  await loadStory({ now: now + 61_000, fetcher: async () => { n++; throw new Error('down'); } }); assert.equal(n, 18); assert.ok(storyInputs(now).rates);
+  assert.equal(storyInputs(now), null); await loadStory({ now, fetcher: ok }); assert.equal(n, 17); assert.ok(storyInputs(now));
+  await loadStory({ now: now + 61_000, fetcher: async () => { n++; throw new Error('down'); } }); assert.equal(n, 20); assert.ok(storyInputs(now).rates);
 });

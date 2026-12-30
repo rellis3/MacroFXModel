@@ -82,11 +82,21 @@ export function futuresGap(cbx, a, b, now = Date.now()) {
   return { d20: x.w4 - y.w4, d5: fin(x.w1) && fin(y.w1) ? x.w1 - y.w1 : null, to: String(cbx.asOf).slice(0, 10) };
 }
 /**
+ * TODAY'S move in yields, from the bond futures (/api/bond-futures `today`, js/bondFutures.js): one country's own (b null), or a less b. A pair of two-year futures where both exist
+ * (Germany, the US), else the ten-years (UK). { bp, tenor, at, side } or null. Under 2bp counts for neither side.
+ */
+const FUT = { USD: { 2: 'ZT', 10: 'ZN' }, EUR: { 2: 'FGBS', 10: 'FGBL' }, GBP: { 10: 'R' } }, WHO = { USD: 'US', EUR: 'German', GBP: 'UK' };
+export function bondsToday(bonds, a, b = null) {
+  const m = bonds?.today, t = [2, 10].find(x => m?.[FUT[a]?.[x]] && (!b || m[FUT[b]?.[x]])); if (!t) return null;
+  const x = m[FUT[a][t]], y = b ? m[FUT[b][t]] : null, bp = x.bp - (y?.bp ?? 0); if (!fin(bp)) return null;
+  return { bp, tenor: t, at: Math.min(x.at, y?.at ?? x.at), side: Math.abs(bp) >= 2 ? Math.sign(bp) : 0, text: `${WHO[a]} ${t}-year yields ${Math.abs(bp) >= 2 ? `have ${bp > 0 ? 'risen' : 'fallen'} about ${pts(bp)}${b ? ` against ${WHO[b]} ones` : ''} today` : `have barely moved${b ? ` against ${WHO[b]} ones` : ''} today`} (bond futures, ${hm(Math.min(x.at, y?.at ?? x.at))})` };
+}
+/**
  * Why one currency is where it is. inputs: today / week = strength scores, rr = core rates-read, priced = /api/priced-vs-desk, sz = core surprise-z, cot = core cot, news, cal.
  * out: { ccy, move, facts [{ k, text, side }], fit, text }. side: +1 the fact usually goes with a stronger currency, -1 a weaker one, 0 neither. fit says which facts point the way the
  * currency has moved: a side-by-side reading, not a proof.
  */
-export function why(ccy, { today, week, rr, priced, sz, cot, live, news, official, cal, cbx, now = Date.now() } = {}) {
+export function why(ccy, { today, week, rr, priced, sz, cot, live, news, official, cal, cbx, risk, bonds, now = Date.now() } = {}) {
   const word = v => (!fin(v) || Math.abs(v) < MOVE ? 'flat' : v >= 1 ? 'strong' : v > 0 ? 'firm' : v <= -1 ? 'weak' : 'soft'), t = word(today), w = word(week), sg = v => (!fin(v) || Math.abs(v) < MOVE ? 0 : Math.sign(v));
   const dir = sg(today) || sg(week), move = t === 'flat' && w === 'flat' ? 'Little moved today or this week' : t === 'flat' ? `Flat today, ${w} over the week` : w === 'flat' ? `${cap(t)} today, flat over the week` : sg(today) === sg(week) ? `${cap(t)} today and ${w === t ? 'all week' : `${w} over the week`}` : `${cap(t)} today, but ${w} over the week`;
   const facts = [], R = rr?.data?.ccys?.[ccy], P = (priced?.rows ?? []).find(r => r.ccy === ccy)?.market;
@@ -101,9 +111,14 @@ export function why(ccy, { today, week, rr, priced, sz, cot, live, news, officia
     const mo = s20 ? `${who} ${up[4]} ${s20 > 0 ? up[0] : up[1]} ${pts(C20)}${vs} in about a month` : '', wkT = s5 ? `${who} ${s5 > 0 ? up[2] : up[3]} ${pts(C5)}${vs} in five sessions` : '';
     facts.push({ k: 'rates', side: s5 && s20 && s5 !== s20 ? 0 : s20 || s5, mixed: !!(s5 && s20 && s5 !== s20), text: s5 && s20 ? (s5 === s20 ? mo : `${mo}, though it ${s5 > 0 ? up[2] : up[3]} ${pts(C5)} back in the last five sessions`) : mo || wkT || (usd ? 'US 2-year yields have barely moved in a month' : 'its yields have moved in step with US ones') });
   }
+  // today's own move in yields, where a bond future is held (US, Germany, UK)
+  const bt = bondsToday(bonds, ccy, usd ? null : 'USD'); if (bt) facts.push({ k: 'bonds', side: bt.side, text: bt.text });
   // what the country sells: a fact beside the move, never a proof
   const EX = { CAD: ['BRENT', 'oil', 'Canada sells oil'], AUD: ['COPPER', 'metals', 'Australia sells metals'] }[ccy], ex = EX && live?.markets?.[EX[0]]?.chgPct;
   if (fin(ex) && Math.abs(ex) >= 1) facts.push({ k: EX[1], side: Math.sign(ex), text: `${EX[2]}, and ${EX[0] === 'BRENT' ? 'Brent' : 'copper'} is ${ex > 0 ? 'up' : 'down'} ${Math.abs(ex).toFixed(1)}% today` });
+  // the mood: the currencies that usually rise when markets are calm, and the two that usually rise when they are not. The word is the core risk state's own
+  const rd = String(risk?.data?.direction ?? ''), mood = rd.endsWith('-on') ? 1 : rd.endsWith('-off') ? -1 : 0, MS = { AUD: 1, NZD: 1, JPY: -1, CHF: -1 }[ccy];
+  if (mood && MS) facts.push({ k: 'mood', side: mood * MS, text: `the mood in markets is ${risk.data.direction}, which usually goes with a ${mood * MS > 0 ? 'stronger' : 'weaker'} ${NAME[ccy].replace('Yen', 'yen')}` });
   if (P?.next?.date && fin(P.next.prob)) { const p = Math.round(Math.abs(P.next.prob) * 100); facts.push({ k: 'bank', side: 0, text: p < 15 ? `no change is expected from ${BANK[ccy]} on ${dm(P.next.date)}` : `markets see ${pc(P.next.prob)} that ${BANK[ccy]} ${P.next.prob > 0 ? 'raises' : 'cuts'} on ${dm(P.next.date)}` }); }
   // data: the newest print with a forecast, when it is under a week old
   const L = sz ? lastSurprise(sz.data?.releases, ccy) : null;
@@ -114,7 +129,7 @@ export function why(ccy, { today, week, rr, priced, sz, cot, live, news, officia
   if (ofi) facts.push({ k: 'official', side: 0, text: ofi.say ? `${ofi.say} (${ofi.who.replace(/^The /, 'the ')}, ${dayL(ofi.ms)})` : `${ofi.who} published \u201C${ofi.title}\u201D on ${dayL(ofi.ms)}` });
   const h = (news ?? []).filter(x => x?.title && fin(x.ms) && dayL(x.ms) === dayL(now) && x.ms <= now + 6e4 && tierOf(x) <= 2 && leadCcy(x.title) === ccy).sort((a, b) => tierOf(a) - tierOf(b) || causeScore(b.title) - causeScore(a.title) || b.ms - a.ms)[0] ?? null;
   const head = h ? { title: cleanTitle(h.title), src: srcOf(h), ms: h.ms } : null;
-  const same = facts.filter(f => dir && f.side === dir).map(f => f.k), opp = facts.filter(f => dir && f.side === -dir).map(f => f.k), mixed = facts.some(f => f.mixed), KN = { data: 'the data' };
+  const same = facts.filter(f => dir && f.side === dir).map(f => f.k), opp = facts.filter(f => dir && f.side === -dir).map(f => f.k), mixed = facts.some(f => f.mixed), KN = { data: 'the data', mood: 'the mood', bonds: "today's bond market" };
   const nm = ks => list(ks.map(k => KN[k] ?? k)), pt = ks => (ks.length > 1 || ks[0] === 'rates' || ks[0] === 'metals' ? 'point' : 'points');
   const both = mixed && dir ? 'Rates point both ways. ' : '';
   const fit = !dir ? '' : both + (same.length && !opp.length ? `${cap(nm(same))} ${pt(same)} the same way as the move.` : same.length ? `${cap(nm(same))} ${pt(same)} the same way as the move; ${nm(opp)} ${pt(opp)} the other.` : opp.length ? `${cap(nm(opp))} ${pt(opp)} the other way: ${head ? 'the headline is the only lead' : 'the site holds no reason for this move'}.` : head ? (both ? 'The headline is the other lead.' : 'No figure here explains it; the headline is the only lead.') : both ? 'Nothing else here explains the move.' : 'Nothing on the site explains this move.');

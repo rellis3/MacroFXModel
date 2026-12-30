@@ -85,6 +85,7 @@ import './liveFigures.js';   // globalThis.deskLiveText: a sentence whose figure
 import * as CT from './cardTidy.js';   // the tidy full view (owner 2026-11-24): status strip, then and now, one level ladder, accordions
 import { sparkSvg, ccysOf, evCcy, againstCall } from './liveLayer.js';
 import * as HD from './humanDrivers.js';
+import { plainLines } from './fxMorningCore.js';
 import * as PL from './pairLead.js';   // the Pair page's first screen (2026-12-29)
 import { memFold, setPreview } from './memFold.js';
 import * as OLC from './optionsLeadCore.js';   // the line the Options tab opens on, its hand-offs, the one CFTC age (site map step 7, 2026-12-30)
@@ -673,15 +674,15 @@ function paintPairLinked(root, n) {
 function drawPairLead() {
   const n = T.pair, root = el('pair'), box = root?.querySelector('[data-pl-lead]'); if (!box || box.dataset.plLead !== n) return;
   const L = globalThis.liveLayer, live = L?.payload?.() ?? null, m = L?.move?.(n) ?? null, c = D.cards?.[n] ?? null, now = Date.now(), ccys = marketCcys(n);
-  const q = pairCard(n, c), qc = q.card;
+  const q = pairCard(n, c), qc = q.card, mb = globalThis.pairStoryUi?.bias?.(n) ?? null;
   const shown = tradeOpen() ? qc : noPlan(qc), at = L?.at?.() ?? null, ev = PL.eventsAhead(D.ev, ccys, { now, ccyOf: evCcy }), set = (e, t) => { if (e && e.innerHTML !== t) e.innerHTML = t; };
   const rows = CT.mergedLevels(shown, m, optionLevels(n));
   // the median day is core range used's own (the QLIKE lines' median): room left is read back from the share it reports, so the line and the tile cannot disagree
   const medianPct = m && m.rangeUsed > 0 && m.open > 0 && m.hi > m.lo ? ((m.hi - m.lo) / m.open * 100) / m.rangeUsed : qc?.levels?.medianPct ?? null;
-  set(root.querySelector('[data-pp-plan]'), PP.planHtml(PP.planLine({ inst: n, name: nice(n), card: c, m, medianPct, rows, events: ev, now, linesDate: qc?.levels?.date ?? null, lineWhy: qc?.levels ? '' : q.why })));
+  set(root.querySelector('[data-pp-plan]'), PP.planHtml(PP.planLine({ inst: n, name: nice(n), card: c, bias: mb, m, medianPct, rows, events: ev, now, linesDate: qc?.levels?.date ?? null, lineWhy: qc?.levels ? '' : q.why })));
   paintPairLinked(root, n);
   T.pairDue = { ev, ccys }; setPreview('pair.events', h(PP.dueLine({ events: ev, printed: T.pairPrinted?.n === n ? T.pairPrinted : null, ccys, now })), root);
-  set(box, PL.leadHtml({ inst: n, m, card: c, now, rows, biases: D.ccy, ccys, runAt: globalThis.deskRunAt?.() ?? '', events: ev, readAt: at ? `${hm(at)} London` : '', against: againstCall(c?.rating, m),
+  set(box, PL.leadHtml({ inst: n, m, card: c, bias: mb, now, rows, biases: D.ccy, ccys, runAt: globalThis.deskRunAt?.() ?? '', events: ev, readAt: at ? `${hm(at)} London` : '', against: againstCall(c?.rating, m),
     spark: m ? sparkSvg(m.path, m.open, 160, 30) : '', callHtml: c ? `${callChipHtml(c)}${gradeChip(c)}${globalThis.deskUpdChip?.(n) ?? ''}` : '<span class="chip">no card today</span>',
     drives: '<a href="#" class="pl-s" data-pl-goto="pair.drives">the analysts\' reasons ↓</a>' }));
   const sh = E?.['session-heat'];
@@ -691,6 +692,8 @@ function drawPairLead() {
   for (const e of root.querySelectorAll('[data-mv]')) { const q = L?.move?.(e.dataset.mv); const t = Number.isFinite(q?.nowU) ? `${sg(q.nowU, 1)}u` : ''; if (e.textContent !== t) e.textContent = t; }
 }
 addEventListener('marketlive', () => { if (T.tab === 'pair') { try { drawPairLead(); } catch (e) { console.warn('pair lead', e); } } });
+addEventListener('macrobias', () => { if (T.tab === 'pair') { try { drawPairLead(); } catch (e) { console.warn('pair lead', e); } } });
+addEventListener('sheetheld', () => { if (T.tab === 'options') { try { T.optDrawLead?.(); } catch (e) { console.warn('options lead', e); } } });
 addEventListener('qlikeday', () => { if (T.tab === 'pair') { try { drawPairLead(); } catch (e) { console.warn('pair lead', e); } } });
 // the pinned strip repeats the tiles, so it comes in only when they have scrolled away
 function watchPairLead(root) {
@@ -836,7 +839,7 @@ async function pairChart(n, c) {
     const lineCard = () => pairCard(n, c);
     const dayLines = () => {
       const q = lineCard(), L = q.card?.levels, old = q.qlike ? null : globalThis.deskOldLines?.(c, n) ?? null, w = q.qlike ? `${lineDay(L.date)} ` : old ? `${old.day} ` : '', lv = [], k = (a, b) => (old ? b : a);
-      if (L) { lv.push({ price: L.open, kind: k('daily_open', 'vbIdle'), label: `${w}open` }); for (const q of ['p50', 'p75', 'p90']) { lv.push({ price: L.up?.[q], kind: k('pdl', 'vbIdle'), label: `${w}high ${q}` }); lv.push({ price: L.down?.[q], kind: k('pdh', 'vbIdle'), label: `${w}low ${q}` }); } }
+      if (L) { lv.push({ price: L.open, kind: k('daily_open', 'vbIdle'), label: `${w}open` }); for (const q of ['p50', 'p75', 'p90']) { lv.push({ price: L.up?.[q], kind: k('pdl', 'vbIdle'), label: plainLines(`${w}high ${q}`) }); lv.push({ price: L.down?.[q], kind: k('pdh', 'vbIdle'), label: plainLines(`${w}low ${q}`) }); } }
       const o = old ? globalThis.liveLayer?.move?.(n)?.open : null; if (Number.isFinite(o)) lv.push({ price: o, kind: 'daily_open', label: 'today\'s open' });
       return lv;
     };
@@ -1305,14 +1308,17 @@ ${OSE.navHtml(OSE.DEFAULT_SECTION)}<p class="opt-secnote" id="opt-sec-note"></p>
   // "So, today" (js/terminal/optionsLeadCore.js): how far, the dealers' state, the headline wall each side and the crowd, from figures this tab already prints
   const drawLead = id => {
     const box = root.querySelector('[data-opt-lead]'), hand = root.querySelector('[data-opt-hand]'); if (!box) return;
-    const C = coreOf(id), v = (typeof E !== 'undefined' ? E?.['vol-clock']?.tiles : null)?.find(x => x.sym === id), m = globalThis.liveLayer?.move?.(id) ?? null, book = T.optBook?.instruments ?? null;
-    const p = OLC.leadLine({ name: nameOf(id), core: C, used: Number.isFinite(m?.rangeUsed) ? m.rangeUsed : null, today: Number.isFinite(v?.ratio) && Number.isFinite(v?.sigma) ? { opt: v.ratio * v.sigma, fc: v.sigma } : null,
+    const C = coreOf(id), m = globalThis.liveLayer?.move?.(id) ?? null, book = T.optBook?.instruments ?? null;
+    // 2026-12-30: the options' day is the Morning sheet's own figure, so this line and the Pair page print one number (they read 0.41% and 0.44%); the size of day is the QLIKE median the share used is measured against
+    const oday = globalThis.morningSheet?.want?.(id)?.sizes?.implied?.pct;
+    const p = OLC.leadLine({ name: nameOf(id), core: C, used: Number.isFinite(m?.rangeUsed) ? m.rangeUsed : null, today: Number.isFinite(oday) ? { opt: oday } : null,
       cot: T.optCot?.instruments?.[id] ?? null, cotDate: T.optCot?.reportDate ?? null, retail: book?.[OLC.retailKey(id, book ?? {})] ?? null, skew: (sk?.rows ?? []).find(r => (OPV.SKEW_TO_ID[r.id] ?? OPV.idOf(r.pair)) === id) ?? null });
     const t = PP.planHtml(p); if (box.innerHTML !== t) box.innerHTML = t;
     { const had = !!T.optLeadHasSize; T.optLeadHasSize = !!t; if (had !== T.optLeadHasSize) drawToday(id); }
     if (hand) { const ht = PP.handoffHtml(OLC.handoffs({ name: nameOf(id) })); if (hand.innerHTML !== ht) hand.innerHTML = ht; hand.style.display = T.optSection === 'read' ? '' : 'none'; }
     paintLinked();
   };
+  T.optDrawLead = () => drawLead(T.optMkt);
   const drawBookPanels = id => {
     const sym = Object.keys(store ?? {}).find(k => store[k]?.spot > 0 && OPV.idOf(k) === id) ?? null;
     let D = null, peaks = [], ripple = null;

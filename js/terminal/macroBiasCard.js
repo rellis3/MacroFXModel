@@ -1,0 +1,43 @@
+// js/terminal/macroBiasCard.js: THE MACRO BIAS as the page prints it (owner, 2026-12-30: "Yes, build the macro bias"). Pure: takes /api/core/macro-bias (js/core/macroBias.js) and
+// returns the card for Today and the one line for Pair. Nothing is worked out here: the lean, its facts and how much macro has driven the market are the core's.
+// A description the owner weighs, not a signal: no entry, no size, and the word is "leans", never long or short. Tested in macroBiasCard.test.mjs.
+import { esc } from './worldStoryCore.js';
+
+const cap = s => (s ? s[0].toUpperCase() + s.slice(1) : ''), hm = t => new Date(t).toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' });
+const WORD = { up: '\u25B2 leans up', down: '\u25BC leans down', mixed: 'mixed', none: 'no lean' }, rank = r => (r.lean === 'up' || r.lean === 'down' ? (r.clear ? 0 : 1) : r.lean === 'mixed' ? 2 : 3);
+const join = xs => xs.map((x, i) => (i ? x : cap(x))).join('; ') + '.';
+/** The facts in one or two sentences: what points the way of the lean first, then what points the other way. */
+export function factsOf(r) {
+  const a = r.lean === 'down' ? r.against : r.for, b = r.lean === 'down' ? r.for : r.against;
+  if (r.lean === 'mixed') return `Up: ${r.for.join('; ')}. Down: ${r.against.join('; ')}.`;
+  if (r.lean === 'none') return r.neither?.length ? join(r.neither.slice(0, 1)) : 'No fact here points either way.';
+  return `${join(a)}${b.length ? ` Against it: ${b.join('; ')}.` : ''}`;
+}
+const chip = r => `<span class="chip ${r.lean === 'up' ? 'up' : r.lean === 'down' ? 'dn' : ''}">${WORD[r.lean]}</span>`;
+export const stampOf = d => (d?.frozenAt ? `set at ${hm(d.frozenAt)} London` : 'working version, set at 08:00 London on weekdays');
+const line = r => `<div class="mbi-r" data-fxm-open="${esc(r.id)}" tabindex="0" title="Open ${esc(r.name)} on the Pair page"><div class="mbi-m"><b>${esc(r.name)}</b>${chip(r)}${r.clear ? '<small>facts agree</small>' : ''}</div>
+<div class="mbi-t">${esc(factsOf(r))}${r.crowd ? ` <b>${esc(r.crowd.text)}</b>` : ''}</div><div class="mbi-d" title="${esc(r.matters.text)}"><b>${esc(r.matters.word)}</b>${r.matters.pct == null ? '' : `<span class="mono"> ${r.matters.pct}%</span>`}${r.matters.stale ? '<small>old reading</small>' : ''}</div></div>`;
+export function biasHtml(env) {
+  const d = env?.data, rows = d?.rows; if (!env?.ok || !rows?.length) return '';
+  const s = [...rows].sort((a, b) => rank(a) - rank(b)), yes = s.filter(r => rank(r) < 2), no = s.filter(r => rank(r) >= 2);
+  const moved = d.changed?.length ? `<p class="mbi-c">Changed since: ${esc(d.changed.map(c => `${c.name} was ${WORD[c.was].replace(/^\W+/, '')}, now ${WORD[c.now].replace(/^\W+/, '')}`).join('; '))}.</p>` : '';
+  return `<div class="card fxm mbi"><div class="fxm-h"><span class="lbl">Which way the macro facts lean</span><span class="chip">a guide to weigh, not a signal</span><span class="r muted">${esc(stampOf(d))}</span></div>
+<div class="mbi-r mbi-h"><span>Market</span><span>Why</span><span title="How much of its daily moves over about three months went with yields, the dollar and risk mood">Macro drives it</span></div>
+${yes.map(line).join('') || '<p class="muted">No market has a lean this morning.</p>'}
+${no.length ? `<details class="mbi-n"><summary>No clear lean: ${esc(no.map(r => `${r.name}${r.lean === 'mixed' ? ' (mixed)' : ''}`).join(', '))}</summary>${no.map(line).join('')}</details>` : ''}${moved}
+<p class="muted fxm-foot">Each kind of fact has one vote: rates over a month, the last data surprise, the mood, and oil or metals. Our past tests found no proven edge in macro facts agreeing, so this says where the facts point, not where price goes.${d.missing?.length ? ` Not loaded: ${esc(d.missing.join(', '))}.` : ''} Its score is kept in Record.</p></div>`;
+}
+/** The one line on the Pair page, or '' when the market is not on the list. */
+export function biasLine(env, id) {
+  const r = env?.ok ? env.data?.rows?.find(x => x.id === id) : null; if (!r) return '';
+  return `${chip(r)} <span class="muted">(${esc(stampOf(env.data))})</span> Macro drives this market: <b>${esc(r.matters.word)}</b>${r.matters.stale ? ' (an old reading)' : ''}.${r.crowd ? ` <b>${esc(r.crowd.text)}</b>` : ''}`;
+}
+export const CSS = `
+.mbi { margin-bottom: 14px; }
+.mbi-r { display: grid; grid-template-columns: 116px minmax(0, 1fr) 92px; gap: 4px 14px; align-items: start; padding: 9px 0; border-top: 1px solid var(--line); font-size: 13.5px; line-height: 1.5; color: var(--tx2); cursor: pointer; }
+.mbi-r:hover { background: var(--bg2); } .mbi-r:focus-visible { outline: 2px solid var(--pur2); outline-offset: -2px; }
+.mbi-h, .mbi-h:hover { margin-top: 10px; padding: 6px 0; border-top: 0; cursor: default; background: none; font: 600 10px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--tx3); }
+.mbi-m b { display: block; font-size: 14px; color: var(--tx); } .mbi-r small { display: block; font-size: 11px; color: var(--tx3); } .mbi-t b { color: var(--gold); font-weight: 600; } .mbi-d b { color: var(--tx); }
+.mbi-n { border-top: 1px solid var(--line); } .mbi-n summary { padding: 10px 0; cursor: pointer; font: 400 13.5px/1.5 var(--sans); letter-spacing: 0; text-transform: none; color: var(--tx2); } .mbi-c { margin: 10px 0 0; font-size: 13.5px; color: var(--gold); }
+@media (max-width: 700px) { .mbi-r { grid-template-columns: minmax(0, 1fr) auto; } .mbi-t { grid-column: 1 / -1; grid-row: 2; } .mbi-r.mbi-h { display: none; } .mbi-d::before { content: 'macro: '; color: var(--tx3); font-size: 11px; } .mbi-m b { display: inline; margin-right: 8px; } }
+`;

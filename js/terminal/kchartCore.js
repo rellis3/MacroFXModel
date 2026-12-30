@@ -9,6 +9,7 @@
 //   levelsFromDay   today's lines from a day payload (/api/replay/day shape): forecast lines, option walls within 3% of price, the session range.
 //               Described as where price has been drawn to, never as which way it goes. The Chart tab draws only its QLIKE lines.
 import { levelsOf, namedAt } from '../optionLevels.js';
+import { plainLines } from './fxMorningCore.js';   // tags read "usual high", never "high p50"
 import { recordFor, readDay, lineDay, oldLinesNote, VARIANT_WORD } from './forecastRecord.js';   // the forecast of record: the desk card's lines, the same function the Pair ladder prints
 import { INSTRUMENTS as REPLAY_INSTRUMENTS, sessionOpen, sessionWindow, londonDate, levelsAt, londonHM } from '../replayCore.js';
 
@@ -193,7 +194,7 @@ export function chartLines(inst, bars, qb, now, tok = {}, { pxTol = 0, title = x
 }
 
 /** The label of several near lines drawn as one: two by name, more as a span ("high p50 to high p90 · 3 lines"). */
-export const groupTitle = parts => { const ls = (parts ?? []).map(p => p.label.replace(/ \((low|high) so far [^)]*\)/g, '')); return ls.length <= 2 ? ls.join(' · ') : `${ls[0]} to ${ls.at(-1)} · ${ls.length} lines`; };
+export const groupTitle = parts => { const ls = (parts ?? []).map(p => plainLines(p.label.replace(/ \((low|high) so far [^)]*\)/g, ''))); return ls.length <= 2 ? ls.join(' · ') : `${ls[0]} to ${ls.at(-1)} · ${ls.length} lines`; };
 /**
  * What the Chart tab draws: the forecast of RECORD (the desk card's lines, js/terminal/forecastRecord.js) and, behind its own switch, the best-per-line set as a named
  * VARIANT. 2026-12-30: with an EARLIER day's record on the page (midnight to the morning desk run) that day's lines are drawn greyed and dated, as on every other surface, and

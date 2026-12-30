@@ -3,7 +3,7 @@
 // (js/terminal/worldStoryCore.js why(), the same sentences as Today). For gold, an index or a commodity: what it has moved with lately and whether that holds today.
 // BY RULE, NO MODEL, NO CALL. Every figure is one another panel prints. "Pulling" means the fact usually goes with that side; it is not proof of a cause and says nothing about what
 // comes next, and the card says so. Pure: no DOM, no fetch. Tested in pairStoryCore.test.mjs.
-import { why, whyHtml, futuresGap, esc, pc, NAME, BANK } from './worldStoryCore.js';
+import { why, whyHtml, futuresGap, bondsToday, esc, pc, NAME, BANK } from './worldStoryCore.js';
 
 const fin = v => typeof v === 'number' && Number.isFinite(v);
 const dm = d => { const t = Date.parse(`${String(d ?? '').slice(0, 10)}T12:00:00Z`); return Number.isFinite(t) ? new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }) : ''; };
@@ -41,7 +41,7 @@ export function pairStory(o) {
     side = Math.abs(gap) < 0.4 ? `The ${low(b)} and the ${low(q)} are moving together against the rest, so the pair is not where today's story is.`
       : cb > 0.2 && cq > 0.2 ? (cb >= cq * 1.5 ? `Mostly ${B}; ${Q} adds to it.` : cq >= cb * 1.5 ? `Mostly ${Q}; ${B} adds to it.` : `It is both sides at once: ${B} and ${Q}.`) : cb > cq ? `It is ${B}; ${oth(q, sq)}.` : `It is ${Q}; ${oth(b, sb)}.`;
   }
-  const up = [], down = [], both = [], put = (s, t) => (s > 0 ? up : s < 0 ? down : both).push(t);
+  const up = [], down = [], both = [], votes = [], put = (s, t, k = 'rates') => { votes.push({ k, side: Math.sign(s) || 0, text: t }); (s > 0 ? up : s < 0 ? down : both).push(t); };
   // rates: the pair's OWN 2-year gap, never the two legs' gaps to the dollar added up
   const g = o.rr?.data?.pairs?.[inst];
   // a gap up to a week old still says which way the month went, with its date; an older one says nothing about today
@@ -50,7 +50,10 @@ export function pairStory(o) {
     if (sa && sc && sa !== sc) both.push(`the 2-year yield gap moved ${pts(a)} towards the ${to(sa)} in about a month, but ${pts(c)} back in the last five sessions${to7}`); else if (sa || sc) put(sa || sc, `the 2-year yield gap has moved ${pts(sa ? a : c)} towards the ${to(sa || sc)} in ${sa ? 'about a month' : 'five sessions'}${to7}`); else both.push(`the 2-year yield gap has barely moved${to7}`); }
   else if (futuresGap(o.cbx, b, q, now)) { const f = futuresGap(o.cbx, b, q, now), s = Math.abs(f.d20) >= 5 ? Math.sign(f.d20) : 0; put(s, s ? `the rate markets expect a year from now has moved ${pts(f.d20)} towards the ${low(s > 0 ? b : q)} in four weeks (rate futures to ${dm(f.to)}; the 2-year yields are not current)` : `the rates markets expect a year from now have moved in step (rate futures to ${dm(f.to)})`); }
   else both.push(g?.date ? `the newest 2-year gap both countries hold is from ${dm(g.date)}, too old to explain today` : 'no 2-year yield gap is held for this pair');
-  for (const [c, w, k] of [[b, wb, 1], [q, wq, -1]]) for (const f of w.facts) if (f.side && f.k !== 'rates') put(f.side * k, f.k === 'data' ? `the ${low(c)}'s ${f.text.replace(/^the /, '')}` : f.text);
+  for (const [c, w, k] of [[b, wb, 1], [q, wq, -1]]) for (const f of w.facts) if (f.side && f.k !== 'rates' && f.k !== 'bonds') put(f.side * k, f.k === 'data' ? `the ${low(c)}'s ${f.text.replace(/^the /, '')}` : f.text, f.k);
+  // today's own move in yields: the pair's gap where both have a future, else the one side that has
+  const bt = bondsToday(o.bonds, b, q), bb = bt ? null : bondsToday(o.bonds, b), bq = bt || bb ? null : bondsToday(o.bonds, q);
+  if (bt || bb) put((bt ?? bb).side, (bt ?? bb).text, 'bonds'); else if (bq) put(-bq.side, bq.text, 'bonds');
   const offs = [wb, wq].flatMap(w => w.facts.filter(f => f.k === 'official').map(f => f.text));
   // the two central banks, side by side: what is expected next. A level, so it argues for neither side
   const P = c => (o.priced?.rows ?? []).find(r => r.ccy === c)?.market?.next, bk = c => { const n = P(c); if (!n?.date || !fin(n.prob)) return ''; const p = Math.round(Math.abs(n.prob) * 100); return p < 15 ? `no change from ${BANK[c]} on ${dm(n.date)}` : `${pc(n.prob)} ${BANK[c]} ${n.prob > 0 ? 'raises' : 'cuts'} on ${dm(n.date)}`; };
@@ -58,17 +61,17 @@ export function pairStory(o) {
   // the read across: do the facts point the way the pair has moved?
   const same = !fin(chg) || Math.abs(chg) < 0.05 ? null : chg > 0 ? up : down, opp = same === up ? down : up, hd = same && [Math.abs(sb ?? 0) >= Math.abs(sq ?? 0) ? wb.head : wq.head, wb.head, wq.head].find(Boolean);
   const verdict = !same ? '' : same.length && !opp.length ? 'The facts point the way it has moved.' : same.length ? 'The facts are split.' : opp.length ? `The facts point the other way, so they do not explain this move.${hd ? ` The headline is the lead: \u201C${hd.title}\u201D.` : ''}` : `No fact here points either way.${hd ? ` The headline is the lead: \u201C${hd.title}\u201D.` : ''}`;
-  return { fx: true, verdict, name, base: b, quote: q, lead: moved, side, drivers: dr, up, down, both, official: offs.length ? `${cap(list(offs))}.` : '', banks: banks.length ? `Markets expect ${banks.join(', and ')}.` : '', legs: [{ ccy: b, ...wb, score: sb }, { ccy: q, ...wq, score: sq }] };
+  return { fx: true, verdict, name, base: b, quote: q, lead: moved, side, drivers: dr, up, down, both, votes, official: offs.length ? `${cap(list(offs))}.` : '', banks: banks.length ? `Markets expect ${banks.join(', and ')}.` : '', legs: [{ ccy: b, ...wb, score: sb }, { ccy: q, ...wq, score: sq }] };
 }
 
 const hm = ms => new Date(ms).toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' });
-export function storyHtml(s) {
+export function storyHtml(s, bias = '') {
   if (!s) return '';
   const row = (k, t, c = '') => (t ? `<div class="pst-r"><span class="pst-k ${c}">${esc(k)}</span><span>${t}</span></div>` : ''), sg = v => (!fin(v) ? '' : `${v > 0 ? '+' : v < 0 ? '\u2212' : ''}${Math.abs(v).toFixed(1)}`);
   const pull = s.fx ? row('Pulling up', s.up.length ? esc(cap(list(s.up)) + '.') : '<span class="muted">Nothing the site holds.</span>', 'up') + row('Pulling down', s.down.length ? esc(cap(list(s.down)) + '.') : '<span class="muted">Nothing the site holds.</span>', 'dn') + row('Neither way', s.both.length ? esc(cap(list(s.both)) + '.') : '') + row('Central banks', esc(s.banks)) + row('From the source', esc(s.official)) : row('Around it', esc(s.back.replace(/^Around it: /, '').replace(/^./, c => c.toUpperCase()))) + row('Headline', s.head ? `\u201C${esc(s.head.title)}\u201D <span class="muted">${esc([s.head.src, hm(s.head.ms)].filter(Boolean).join(', '))}</span>` : '');
   const d = s.drivers ? row('Moves with', `${esc(s.drivers.text)}${s.drivers.now ? ` <b>${esc(s.drivers.now)}</b>` : ''}`) : '';
   const legs = s.fx ? `<div class="pst-legs">${s.legs.map(l => `<div class="pst-leg"><button type="button" class="pst-c" data-pst-ccy="${esc(l.ccy)}" title="Opens the Currencies tab on ${esc(l.ccy)}">${esc(NAME[l.ccy] ?? l.ccy)} <span class="mono ${l.score >= 0.4 ? 'up' : l.score <= -0.4 ? 'dn' : ''}">${sg(l.score)}</span> \u203A</button>${whyHtml(l)}</div>`).join('')}</div>` : '';
-  return `<div class="pst"><p class="pst-lead"><b>${esc(s.lead)}</b> ${esc(s.side)}${s.verdict ? ` <b class="pst-v">${esc(s.verdict)}</b>` : ''}</p>${pull}${d}${legs}<p class="muted pst-foot">Facts the site holds, set beside the move. "Pulling" means the fact usually goes with that side. It is not proof of a cause, and not a view on what comes next.</p></div>`;
+  return `<div class="pst"><p class="pst-lead"><b>${esc(s.lead)}</b> ${esc(s.side)}${s.verdict ? ` <b class="pst-v">${esc(s.verdict)}</b>` : ''}</p>${row('Macro bias', bias)}${pull}${d}${legs}<p class="muted pst-foot">Facts the site holds, set beside the move. "Pulling" means the fact usually goes with that side. It is not proof of a cause, and not a view on what comes next.</p></div>`;
 }
 export const CSS = `
 .pst { margin: 0 0 14px; padding: 12px 14px; border: 1px solid var(--line2); border-radius: 12px; background: var(--bg2); }

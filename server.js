@@ -412,7 +412,7 @@ import { findImpulseRetracements } from './js/impulseRetracementGeometry.js';
 import { runImpulseEmaRange } from './js/impulseEmaRangeV1Engine.js';
 import { runLiveValidation } from './js/liveValidationCore.js';
 import { OANDA_INSTRUMENT_MAP, clampToNow, fetchIntradayOnce, fetchIntraday, setStandIn as _oandaSetStandIn } from './js/oandaIntraday.js';
-import { KV_KEY as _BF_KV, KV_KEY_M5 as _BF_KV5, storeKeyFor as _bfKeyFor, barsFor as _bfBars, status as _bfStatus, serves as _bfServes } from './js/bondFutures.js';
+import { KV_KEY as _BF_KV, KV_KEY_M5 as _BF_KV5, storeKeyFor as _bfKeyFor, barsFor as _bfBars, status as _bfStatus, serves as _bfServes, movesToday as _bfMoves } from './js/bondFutures.js';
 import { buildSnapshot as _buildReleaseSnapshot, snapPlan as _snapPlan, parseReleaseKey as _parseReleaseKey, withLivePrints as _withLivePrints } from './js/jarvis/releaseSnapCore.js';
 import { buildGrid, bipower, jumpFraction, detectJumps, nextBarFlagLevel, scoreAgainstTimeOfDay, STEP_MIN, BARS_PER_DAY } from './js/jumpDiffusionCore.js';
 import { _londonParts } from './js/londonSession.js';
@@ -10494,7 +10494,7 @@ const _bfStandIn = async (oanda, gran, o) => (_bfServes(oanda, gran) ? _bfBars(a
 _oandaSetStandIn(_bfStandIn);
 // GET /api/bond-futures: what is held (one row per future: contract, bars, newest bar). ?full=1 adds the stored bars (the laptop job reads them to carry a root that failed).
 app.get('/api/bond-futures', async (req, res) => {
-  try { res.set('Cache-Control', 'no-store'); const store = await _bfStore(); res.json({ ok: !!store, at: store?.at ?? null, source: store?.source ?? null, rows: _bfStatus(store), fiveMinute: _bfStatus(await _bfStore(_BF_KV5)).map(x => ({ root: x.root, bars: x.bars, last: x.last })), ...(req.query.full === '1' ? { store } : {}), ...(store ? {} : { error: 'no bond futures pushed yet (scripts/rates_line/refresh_bond_futures.py on the laptop)' }) }); }
+  try { res.set('Cache-Control', 'no-store'); const store = await _bfStore(); res.json({ ok: !!store, at: store?.at ?? null, source: store?.source ?? null, today: _bfMoves(store), rows: _bfStatus(store), fiveMinute: _bfStatus(await _bfStore(_BF_KV5)).map(x => ({ root: x.root, bars: x.bars, last: x.last })), ...(req.query.full === '1' ? { store } : {}), ...(store ? {} : { error: 'no bond futures pushed yet (scripts/rates_line/refresh_bond_futures.py on the laptop)' }) }); }
   catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 
@@ -24477,6 +24477,42 @@ async function _abLivePrices(syms, quotes = null) {
   if (missing.length) console.log(`[asset-bias read] not in pricing: ${missing.join(',')}; from candles: ${missing.filter(s => Number.isFinite(live[s])).join(',') || 'none'}`);
   return live;
 }
+// ── dataset: macro bias (js/core/macroBias.js, L4; owner 2026-12-30: "Yes, build the macro bias"). The facts come through the routes the pages read, so the lean and the page can
+// never disagree. The 08:00 asset-bias read keeps the day's lean (field `macro`); from then on the page draws that one and says when a lean has since changed.
+let _mbiasC = { at: 0, body: null }, _mbiasBusy = null, _mbiasFz = { date: '', rec: null };
+async function _coreMacroBiasStore({ fresh = false } = {}) {
+  if (!fresh && _mbiasC.body && Date.now() - _mbiasC.at < 5 * 60_000 && _mbiasC.body.data.date === _dpLondonDate(Date.now())) return _mbiasC.body;
+  if (_mbiasBusy) return _mbiasBusy;
+  _mbiasBusy = (async () => {
+    const [MB, { fromCore }] = await Promise.all([import('./js/core/macroBias.js'), import('./js/terminal/ccyStrengthRead.js')]), date = _dpLondonDate(Date.now());
+    const [rr, sz, risk, horizon, cot, cal, cs, cbx, live] = await Promise.all(['core/rates-read', 'core/surprise-z', 'core/risk-state', 'core/state-horizon', 'core/cot', 'core/event-calendar', 'core/ccy-strength', 'cb-expectations', 'market-live'].map(_coreLocal));
+    if (_mbiasFz.date !== date || !_mbiasFz.rec) _mbiasFz = { date, rec: (await _sbJson(_AB_REV(date, '0800'), null))?.macro ?? null };
+    const H = cs ? fromCore(cs)?.horizons ?? {} : {}, of = h => Object.fromEntries((h?.available ? h.scores : []).map(s => [s.ccy, s.score]));
+    const body = MB.coreStore({ rr, sz, risk, horizon, cot, cal: cal?.data?.rows ?? null, cbx, live, today: of(H.TODAY), week: of(H['1W']) }, { frozen: _mbiasFz.rec, now: Date.now(), date });
+    _mbiasC = { at: body.data.missing.length ? Date.now() - 4 * 60_000 : Date.now(), body };
+    return body;
+  })().finally(() => { _mbiasBusy = null; });
+  return _mbiasBusy;
+}
+app.get('/api/core/macro-bias', _coreStoreRoute(_coreMacroBiasStore));
+// GET /api/core/macro-bias/record   the 08:00 leans scored after costs by the calls record's own rules (forge/MACRO_BIAS_FORWARD_PREREG.md): same reads, same quotes
+let _mbiasRecC = { at: 0, body: null };
+app.get('/api/core/macro-bias/record', async (_req, res) => {
+  try {
+    res.set('Cache-Control', 'no-store');
+    if (!_mbiasRecC.body || Date.now() - _mbiasRecC.at > 15 * 60_000) {
+      const SC = await import('./js/core/shownCalls.js'), byDate = new Map();
+      for (const r of (await _sbJson(_AB_REV_INDEX, [])).filter(x => x.date >= '2026-12-31' && (x.slot === SC.RULES.slot || x.slot === SC.RULES.exitSlot)).slice(-1400)) {
+        const k = _AB_REV(r.date, r.slot);
+        if (!_scMemo.has(k)) { const x = await _sbJson(k, null); if (x) _scMemo.set(k, SC.slimRead(x)); }
+        const d = byDate.get(r.date) ?? { date: r.date, am: null, pm: null }; d[r.slot === SC.RULES.slot ? 'am' : 'pm'] = _scMemo.get(k) ?? null; byDate.set(r.date, d);
+      }
+      const reads = [...byDate.values()].map(d => ({ ...d, am: d.am ? { ...d.am, shown: d.am.macro } : null }));
+      _mbiasRecC = { at: Date.now(), body: { ...SC.gradeShown(reads, { today: _dpLondonDate(Date.now()) }), prereg: 'forge/MACRO_BIAS_FORWARD_PREREG.md', builtAt: new Date().toISOString() } };
+    }
+    res.json(_mbiasRecC.body);
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
 async function _abReadTick() {
   const now = Date.now(), date = _dpLondonDate(now);
   if (!_bsIsWeekday(date) || _abRevBusy) return;
@@ -24510,12 +24546,13 @@ async function _abReadTick() {
     if (quotes) {
       const am = hm === SC.RULES.slot, financing = am ? await fetchOandaFinancing().catch(e => { console.warn('[shown calls] financing:', e.message); return null; }) : null;
       rec.rows = SC.withQuotes(rec.rows, quotes, financing);
+      if (am) { const MB = await import('./js/core/macroBias.js'); rec.macro = MB.freeze(await _coreMacroBiasStore({ fresh: true }).catch(e => { console.warn('[macro bias] freeze:', e.message); return null; }), now); }
       if (am) rec.shown = SC.freezeShown(await _coreBiasCallStore().catch(e => { console.warn('[shown calls] bias call:', e.message); return null; }), now);
     }
     await kv.put(key, JSON.stringify(rec));
     const idx = await _sbJson(_AB_REV_INDEX, []);
     if (!idx.some(r => r.date === date && r.slot === hm)) { idx.push({ date, slot: hm }); await kv.put(_AB_REV_INDEX, JSON.stringify(idx.slice(-2000))); }
-    _abRevDone.add(key); _coreAbSc = { at: 0, key: '', body: null }; _scRecC = { at: 0, body: null };
+    _abRevDone.add(key); _coreAbSc = { at: 0, key: '', body: null }; _scRecC = { at: 0, body: null }; _mbiasC = { at: 0, body: null }; _mbiasRecC = { at: 0, body: null };
     console.log(`[asset-bias read] ${date} ${hm}: ${Object.keys(rec.rows).length} markets, ${Object.values(rec.rows).filter(r => r.watch.length).length} with watch flags`);
   } finally { _abRevBusy = false; }
 }

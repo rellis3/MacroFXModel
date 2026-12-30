@@ -7,6 +7,7 @@
  * (levelsFromDay in kchartCore.js), so the volatility lines here and there are one calculation.
  * Nothing is fetched while the tab or the page is hidden.
  */
+import { plainLines } from './fxMorningCore.js';
 import { OANDA, LINE_STYLE, MINOR_LINES, CHART_LOOK, deriveBook, gexCurve, parseProfileText, profileBars, gammaField, paintBands, paintCurve, paintStrengthBars, candleRows } from '../gammaLiveChart.js';
 import { gammaLine, gammaPx, londonTime } from '../gammaWords.js';
 import { levelsFromDay, dayFromBars, mergeNearLines, groupTitle } from './kchartCore.js';
@@ -48,15 +49,16 @@ export function optionLines(profile, D, core = null) {
 }
 /** Today's forecast lines for the chart, near ones sharing a label: the forecast of record (js/terminal/forecastRecord.js, as the Pair ladder and the Chart tab), else the best-per-line variant. */
 export function volLines(inst, bars, qb, now, { card = null, runDate = null, move = null } = {}) {
-  const rec = recordFor(card, runDate, readDay(move, now));
+  // 2026-12-30 (owner: "use the qlike export lines"): a card carrying today's QLIKE lines is today's whatever day the desk run is, the same prices as Pair and the Chart tab
+  const ql0 = card?.levels?.source === 'qlike', rec = recordFor(card, ql0 ? card.levels.date : runDate, readDay(move, now));
   // 2026-12-30: an earlier day's lines are drawn dotted, faint and dated, as on the Pair page and the Chart tab; no variant stands in for them
   if (rec.old.length) {
     const op = rec.old.map(l => l.price), ot = (Math.max(...op) - Math.min(...op)) / 60;
-    return { lines: mergeNearLines(rec.old, ot).map(l => ({ price: l.price, title: groupTitle(l.parts), color: CHART_LOOK.options.layout.textColor, lineStyle: 4, lineWidth: 1 })), note: '', old: true, words: oldLinesNote(runDate) };
+    return { lines: mergeNearLines(rec.old, ot).map(l => ({ price: l.price, title: plainLines(groupTitle(l.parts)), color: CHART_LOOK.options.layout.textColor, lineStyle: 4, lineWidth: 1 })), note: '', old: true, words: oldLinesNote(runDate) };
   }
   if (rec.ok) {
     const rp = rec.lines.map(l => l.price), rt = (Math.max(...rp) - Math.min(...rp)) / 60;
-    return { lines: mergeNearLines(rec.lines, rt).map(l => ({ price: l.price, title: groupTitle(l.parts), color: CHART_LOOK.vol, lineStyle: 1, lineWidth: 1 })), note: '', words: `today's forecast of record (the ${rec.family}), the same prices as the Pair page's ladder and the Chart tab.` };
+    return { lines: mergeNearLines(rec.lines, rt).map(l => ({ price: l.price, title: plainLines(groupTitle(l.parts)), color: CHART_LOOK.vol, lineStyle: 1, lineWidth: 1 })), note: '', words: `${ql0 ? 'the QLIKE lines, set at the 00:00 London open' : `today's forecast of record (the ${rec.family})`}, the same prices as the Pair page's ladder and the Chart tab.` };
   }
   const L = levelsFromDay(dayFromBars(inst, bars, now), now, qb?.ok ? qb : null), ql = L.lines.filter(l => l.kind === 'ql');
   if (!ql.length) return { lines: [], note: qb?.ok && !qb.levels?.[inst] ? 'This market has no forecast lines.' : 'The forecast lines are not ready for this session.' };
@@ -167,7 +169,7 @@ export async function mountGammaLive(root, S, { id, store, gamma = null, core = 
     const k = S.sym; S.volAt = now(); if (!P.vol) return;
     const [b, q] = await Promise.all([`/api/desk-bars?inst=${S.id}&tf=5m&days=2`, '/api/vol-forecast/ladder-v2/qlike-today?track=cfd'].map(u => text(u).then(r => r.json()).catch(() => null)));
     if (k !== S.sym) return;
-    S.vol = volLines(S.id, b?.bars, q, now(), { card: globalThis.deskCardOf?.(S.id) ?? null, runDate: globalThis.deskRunDate?.() ?? null, move: globalThis.__deskAsof?.active ? null : globalThis.liveLayer?.move?.(S.id) ?? null }); drawLines(); stat();
+    S.vol = volLines(S.id, b?.bars, q, now(), { card: globalThis.deskQlike?.cardOf?.(S.id, globalThis.deskCardOf?.(S.id) ?? null)?.card ?? globalThis.deskCardOf?.(S.id) ?? null, runDate: globalThis.deskRunDate?.() ?? null, move: globalThis.__deskAsof?.active ? null : globalThis.liveLayer?.move?.(S.id) ?? null }); drawLines(); stat();
   }
   function load() {
     S.key = `${S.sym}|${P.tf}`; S.rows = null; S.series.setData([]); msg(`Loading ${nameOf(S.id)} candles…`);

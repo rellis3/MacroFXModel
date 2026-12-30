@@ -6,14 +6,15 @@ import { fromCore } from './ccyStrengthRead.js';
 import { build, html, CSS } from './fxMorningCore.js';
 import { loadStory, storyInputs } from './storyData.js';
 import { world, whys, worldHtml, whyHtml, CSS as WCSS } from './worldStoryCore.js';
+import { biasHtml, CSS as BCSS } from './macroBiasCard.js';
 
 if (typeof document !== 'undefined') {
-  if (!document.getElementById('fxm-css')) { const st = document.createElement('style'); st.id = 'fxm-css'; st.textContent = CSS + WCSS; document.head.appendChild(st); }
+  if (!document.getElementById('fxm-css')) { const st = document.createElement('style'); st.id = 'fxm-css'; st.textContent = CSS + WCSS + BCSS; document.head.appendChild(st); }
   const KEEP = 60_000, S = { at: 0, busy: false, view: null, pick: null, raw: null, sheets: {} };
   const on = id => globalThis.deskSurfaceOn?.(id) ?? true;
   const vis = e => !!e && e.offsetParent !== null;
   const j = async u => { const r = await fetch(u, { cache: 'no-store', credentials: 'same-origin' }); return r.ok ? r.json() : null; };
-  const put = (e, t) => { if (e.innerHTML !== t) e.innerHTML = t; };
+  const put = (e, t) => { if (e._t === t) return; const op = !!e.querySelector('.mbi-n[open]'); e._t = t; e.innerHTML = t; if (op) e.querySelector('.mbi-n')?.setAttribute('open', ''); };
   // the page script's own `let D` (the desk run and its currency views); a module can read it, and a page without one has no desk column
   const desk = () => { try { return (typeof D === 'undefined' ? globalThis.D : D)?.ccy ?? null; } catch { return null; } };
   const make = () => { if (S.raw) S.view = build({ ...S.raw, desk: desk(), sheets: S.sheets }); };
@@ -39,12 +40,14 @@ if (typeof document !== 'undefined') {
     const i = storyInputs(); if (!i || !S.raw?.strength) return {};
     try {
       const H = S.raw.strength.horizons ?? {}, wk = Object.fromEntries((H['1W']?.scores ?? []).map(s => [s.ccy, s.score]));
-      return { world: worldHtml(world(i), { at: `read ${new Date(i.readAt).toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' })} London` }), whys: H.TODAY?.available ? whys(H.TODAY.scores, wk, i) : null, whyHtml };
+      return { world: worldHtml(world(i), { at: `read ${new Date(i.readAt).toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' })} London` }) + biasHtml(i.bias), whys: H.TODAY?.available ? whys(H.TODAY.scores, wk, i) : null, whyHtml };
     } catch (e) { console.warn('world story', e); return {}; }
   };
   const TABS = { rates: ['macro', '#macro/policy'], yields: ['macro', '#macro/rates'], news: ['news'], cal: ['cal'], world: ['world'], risk: ['overview', '#overview/risk'] };
   document.addEventListener('click', e => { const b = e.target.closest?.('[data-ws-go]'), g = b && TABS[b.dataset.wsGo]; if (!g) return; if (g[0] === 'overview') { globalThis.openOverviewSection?.('risk'); return; } document.querySelector(`#tabs [data-t="${g[0]}"]`)?.click(); if (g[1]) location.hash = g[1]; });
-  function paint() { const box = document.querySelector('[data-fxm]'); if (box && S.view) { put(box, html(S.view, S.pick, extras())); box.classList.add('ready'); } }
+  // the first drawing waits for the story (eight seconds at most), so the page lands once in place of growing from the top (2026-12-30)
+  const born = Date.now(), wait = () => { const on = !storyInputs() && Date.now() - born < 8000; if (on && !S.late) S.late = setTimeout(paint, 8100 - (Date.now() - born)); return on; };
+  function paint() { const box = document.querySelector('[data-fxm]'); if (box && S.view && !wait()) { put(box, html(S.view, S.pick, extras())); box.classList.add('ready'); } }
   function draw() {
     const box = document.querySelector('[data-fxm]'); if (document.hidden || !box || !on('panel.ov.fxmorning') || !vis(box)) return;
     paint(); if (Date.now() - S.at > KEEP) load();
@@ -55,7 +58,7 @@ if (typeof document !== 'undefined') {
   const open = e => { const r = e.target.closest?.('[data-fxm-open]'); if (r && (e.type === 'click' || e.key === 'Enter')) globalThis.openPairPage?.(r.dataset.fxmOpen); };
   document.addEventListener('click', open); document.addEventListener('keydown', open);
   addEventListener('marketlive', draw); addEventListener('ovsection', () => setTimeout(draw, 60));
-  let t = null; new MutationObserver(() => { if (t) return; t = setTimeout(() => { t = null; const b = document.querySelector('[data-fxm]:not(.ready)'); if (vis(b)) draw(); }, 150); }).observe(document.body, { childList: true, subtree: true });
+  let t = null; new MutationObserver(() => { const n = document.querySelector('[data-fxm]:not(.ready)'); if (n && S.view && vis(n)) paint(); if (t) return; t = setTimeout(() => { t = null; const b = document.querySelector('[data-fxm]:not(.ready)'); if (vis(b)) draw(); }, 150); }).observe(document.body, { childList: true, subtree: true });
   globalThis.fxMorning = { draw, view: () => S.view };
   draw();
 }

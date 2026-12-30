@@ -43,6 +43,16 @@ export function callsRow(r) {
     since: r.started ? day(r.started) : 'not started', count: `${n1(m.recorded ?? 0, 'morning')} kept, ${scored} scored${fin(R.few) ? ` (${R.few} needed for a word, ${R.full} for a verdict)` : ''}`,
     result: res, word: null, state, short: `the calls: ${state}${fin(R.few) ? ` (${scored} of ${R.few} scored mornings)` : ''}`, go: 'hash:#overview/callrecord', goLabel: 'Are these calls any good?' };
 }
+/** The macro bias (js/core/macroBias.js): each morning's leans, frozen at 08:00 and marked by the calls record's own rules. r = /api/core/macro-bias/record. */
+export function biasRow(r) {
+  if (!r?.ok) return null;
+  const m = r.mornings ?? {}, d = r.horizons?.day, f = r.horizons?.five, R = r.rules ?? {}, scored = Math.max(d?.mornings ?? 0, f?.mornings ?? 0), w = [d?.verdict?.word, f?.verdict?.word];
+  const state = w.includes('losing') ? 'losing after costs' : w.includes('bad') ? 'lost money after costs' : w.every(x => x === 'good') ? 'made money after costs' : w.includes('few') ? 'too few to judge' : w.includes('null') ? 'no useful edge' : 'no verdict yet';
+  return { id: 'macrobias', kind: 'direction', name: 'The macro bias', tag: 'a guide, not a signal', what: 'Which way the macro facts leaned for 13 markets, written down at 08:00 London and marked as if each lean had been followed, after costs.',
+    since: r.started ? day(r.started) : 'starts 31 Dec', count: `${n1(m.recorded ?? 0, 'morning')} kept, ${scored} scored${fin(R.few) ? ` (${R.few} needed for a word, ${R.full} for a verdict)` : ''}`,
+    result: scored ? [d?.mornings ? `same day ${sg(d.mean)} of a usual day's move a lean` : '', f?.mornings ? `five sessions ${sg(f.mean)}` : ''].filter(Boolean).join(', ') + ', after costs' : 'nothing scored yet',
+    word: null, state, short: `the macro bias: ${state}${fin(R.few) ? ` (${scored} of ${R.few} scored mornings)` : ''}`, go: 'hash:#overview/today', goLabel: 'The macro bias, on Today' };
+}
 /** The same engine's own trades, before costs: history, not part of the count. r = the same answer's `history`. */
 export function engineRow(r) {
   const h = r?.history; if (!r?.ok || !h?.closed) return null;
@@ -140,7 +150,7 @@ export function pendingLines({ wk = null, dfc = null } = {}) {
  * liveCalls = how many markets carry a long or short call now (the bias system's live count, the one Today's book prints); null when it is not known.
  */
 export function build(inp = {}) {
-  const rows = [callsRow(inp.calls), engineRow(inp.calls), sizeRow(inp.pressure), rangeRow(inp.extra?.coverage), volRow(inp.vol, inp.volName), touchRow(inp.touch), releaseRow(inp.release), newsRow(inp.news), deskRow(inp.desk), analystRow(inp.analysts), bookRow(inp.book)].filter(Boolean);
+  const rows = [biasRow(inp.bias), callsRow(inp.calls), engineRow(inp.calls), sizeRow(inp.pressure), rangeRow(inp.extra?.coverage), volRow(inp.vol, inp.volName), touchRow(inp.touch), releaseRow(inp.release), newsRow(inp.news), deskRow(inp.desk), analystRow(inp.analysts), bookRow(inp.book)].filter(Boolean);
   return { ok: rows.length > 0, rows, lead: leadOf(rows, inp), pending: pendingLines(inp) };
 }
 /** The plain answer above the table: which records have passed a test set in advance, which have not, and whether there is a call today. A summary of the rows, never a new score. */
