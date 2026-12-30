@@ -5,6 +5,7 @@
 import { filterEco, IMPACTS } from './ecoGridCore.js';
 import { esc } from './fxPerfView.js';
 import { closuresBetween } from '../marketCalendars.js';
+import { homeMoveHtml, homeOf } from './homeMoveView.js';
 
 const fin = v => v != null && Number.isFinite(+v);
 const LONDON = 'Europe/London';
@@ -36,7 +37,7 @@ export function rowHtml(r, { drill = false, moves = null } = {}) {
   const st0 = r.oddWhy ? ` <span class="chip gold" title="${esc(r.oddWhy)}">unusual, not checked</span>` : '';
   const st = r.noPrint ? ` <span class="chip" title="${esc(`This was due at ${r.london ?? timeLondon(r.ms)}. None of the free feeds the desk reads has carried its number since, so it is probably out and we do not hold it. The News tab may have the headline.`)}">out, number not held</span>` : r.status === 'awaiting' ? ' <span class="chip" title="the time has passed and no feed carries the actual yet">awaiting</span>' : r.certainty === 'expected' ? ` <span class="chip" title="${esc(r.note)}">expected, ±${esc(r.marginDays)}d</span>` : r.timeTentative ? ` <span class="chip" title="${esc(r.note)}">time not set</span>` : '';
   return `<tr class="eco-r${r.held ? ' eco-held' : ''}${r.status === 'upcoming' ? ' eco-up' : ''}${drill ? ' eco-click' : ''}" data-key="${esc(r.key)}"${drill ? ' tabindex="0" title="Open the release drill"' : ''}>
-<td class="n" title="${esc(r.sourceLabel ?? r.source ?? '')}">${r.certainty === 'expected' ? '~' : ''}${timeLondon(r.ms)}</td><td><b>${esc(r.country)}</b></td><td class="eco-ev"${r.label || r.aka?.length ? ` title="${esc(`On the feeds as: ${[r.event, ...(r.aka ?? [])].join('; ')}`)}"` : ''}>${esc(r.label ?? r.event)}${st}${st0}${rp}</td><td>${r.impact ? `<span class="chip ${IMP_CHIP[r.impact] ?? ''}">${esc(r.impact)}</span>` : ''}</td>
+<td class="n" title="${esc(r.sourceLabel ?? r.source ?? '')}">${r.certainty === 'expected' ? '~' : ''}${timeLondon(r.ms)}</td><td><b>${esc(r.country)}</b></td><td class="eco-ev"${r.label || r.aka?.length ? ` title="${esc(`On the feeds as: ${[r.event, ...(r.aka ?? [])].join('; ')}`)}"` : ''}>${esc(r.label ?? r.event)}${st}${st0}${rp}${r.home === undefined ? '' : homeMoveHtml(r.home, r.key, r)}</td><td>${r.impact ? `<span class="chip ${IMP_CHIP[r.impact] ?? ''}">${esc(r.impact)}</span>` : ''}</td>
 <td class="n">${r.estimate ? esc(r.estimate) : noCons(r)}</td><td class="n"><b>${esc(r.actual ?? '')}</b></td><td class="n muted"${r.prevNote ? ` title="${esc(r.prevNote)}"` : ''}>${esc(r.prev ?? '')}${r.prevNote ? '*' : ''}</td><td class="n muted">${rev}</td><td class="n">${sur}</td><td class="n">${z}</td>${moves ? movesTd(r, moves) : ''}</tr>`;
 }
 
@@ -93,7 +94,7 @@ const dmy = s => (s ? new Date(`${s}T12:00:00Z`).toLocaleDateString('en-GB', { d
 export function fromCore(env) {
   const rows = env?.data?.rows; if (!Array.isArray(rows)) return { ok: false, error: env?.error ?? 'no calendar' };
   const hol = rows.filter(r => r.kind === 'holiday').map(r => ({ ms: r.ms, country: r.country, event: r.event }));
-  const R = rows.filter(r => r.kind !== 'holiday').map(r => ({ ...r, impact: r.impact ?? 'low' })), c = env.data.coverage ?? {}, far = Object.entries(c.countries ?? {}).filter(([, x]) => x.confirmedTo).map(([k, x]) => `${k} to ${x.confirmedTo.slice(8)}/${x.confirmedTo.slice(5, 7)}`).join(', ');
+  const R = rows.filter(r => r.kind !== 'holiday').map(r => ({ ...r, impact: r.impact ?? 'low', ...(env.data.homeMoves ? { home: homeOf(env.data.homeMoves, r.key) } : {}) })), c = env.data.coverage ?? {}, far = Object.entries(c.countries ?? {}).filter(([, x]) => x.confirmedTo).map(([k, x]) => `${k} to ${x.confirmedTo.slice(8)}/${x.confirmedTo.slice(5, 7)}`).join(', ');
   return { ok: R.length > 0, rows: R, holidays: hol, countries: [...new Set(R.map(r => r.country))].sort(), at: env.builtAt, asOfText: env.builtAt ? timeLondon(Date.parse(env.builtAt)) : null,
     counts: { released: R.filter(r => r.status === 'released').length, upcoming: R.filter(r => r.status === 'upcoming').length, held: R.filter(r => r.held).length, expected: R.filter(r => r.certainty === 'expected').length },
     note: `One calendar for the whole site: releases from ${dmy(c.from)} to ${dmy(c.to)}${c.decisionsTo ? `, and rate decisions as far as the banks have published them (to ${dmy(c.decisionsTo)})` : ''}. Impact is ForexFactory's own rating, unchanged, so US jobless claims read low when it rates them low. Consensus comes with each week's own file: no free source gives it further ahead, so later rows show a dash. Published top releases reach ${far || 'this week only'}; a row marked expected has its date worked out from its own past dates. A star beside a previous value: the two calendar lists disagree on it (hover for the other). Surprise = actual minus consensus; z is the core surprise z (+ = a stronger economy than expected). A row held back is shown but not scored. Description, not a forecast.` };
@@ -148,6 +149,7 @@ export function mountEcoGrid(host, { drillOn = () => false } = {}) {
     try { const res = await fetch(`/api/release-history?country=${encodeURIComponent(r.country)}&event=${encodeURIComponent(r.aka?.[0] ?? r.event)}&n=12`, { credentials: 'same-origin' }); const h = res.ok ? await res.json() : null; const el = d.querySelector('.cd-hist'); if (el) el.innerHTML = m.historyHtml(h); } catch { /* the drill already says what it has */ }
   }
   host.addEventListener('click', e => {
+    if (e.target.closest?.('details.hm')) return;
     const st = e.target.closest?.('[data-eco-st]'), im = e.target.closest?.('[data-eco-imp]'), ct = e.target.closest?.('[data-eco-ctry]');
     if (e.target.closest?.('[data-eco-past]')) { past = !past; draw(); host.querySelector('[data-eco-past]')?.focus({ preventScroll: true }); return; }
     if (e.target.closest?.('[data-eco-later]')) { later = !later; draw(); host.querySelector('[data-eco-later]')?.focus({ preventScroll: true }); return; }
@@ -159,6 +161,6 @@ export function mountEcoGrid(host, { drillOn = () => false } = {}) {
     else { const tr = e.target.closest?.('tr.eco-click'); if (tr && drillOn()) openDrill(tr); return; }
     saveF(f); draw();
   });
-  host.addEventListener('keydown', e => { if (e.key !== 'Enter' || e.target.closest?.('button')) return; const tr = e.target.closest?.('tr.eco-click'); if (tr && drillOn()) openDrill(tr); });
+  host.addEventListener('keydown', e => { if (e.key !== 'Enter' || e.target.closest?.('button, details.hm')) return; const tr = e.target.closest?.('tr.eco-click'); if (tr && drillOn()) openDrill(tr); });
   return { set(d) { data = d; draw(); }, setMoves(m) { moves = m && m.size ? m : null; if (data) draw(); } };
 }

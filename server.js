@@ -24421,11 +24421,14 @@ async function _abLatestRead(today) {
   const idx = await _sbJson(_AB_REV_INDEX, []), last = idx.filter(r => r.date === today).map(r => r.slot).sort().at(-1);
   return last ? _sbJson(_AB_REV(today, last), null) : null;
 }
-async function _abLivePrices(syms) {
-  const live = {};
+// quotes (2026-12-30): an object the caller hands in, filled with the bid and ask behind each mid ({ SYM: { bid, ask } }, js/core/shownCalls.js quotesOf): the record of the
+// shown calls needs what a reader could have paid. The mids returned are unchanged.
+async function _abLivePrices(syms, quotes = null) {
+  const live = {}, SC = quotes ? await import('./js/core/shownCalls.js') : null;
   for (let i = 0; i < syms.length; i += 20) {
     const prices = await _pxPricing(syms.slice(i, i + 20), { timeoutMs: 10_000 }).catch(e => { console.warn('[asset-bias read] pricing:', e.message); return []; });
     for (const p of prices ?? []) if (p?.bids?.[0] && p?.asks?.[0]) live[p.instrument] = (+p.bids[0].price + +p.asks[0].price) / 2;
+    if (SC) Object.assign(quotes, SC.quotesOf(prices, Date.now()));
   }
   // The account's pricing call leaves some instruments out (NATGAS_USD and XCU_USD on 21 Dec, every read) while their candles download fine.
   // For those, take the mid close of the latest 5-minute candle, only if it is under 30 minutes old (a closed market keeps no price).
@@ -24436,6 +24439,12 @@ async function _abLivePrices(syms) {
       const c = cs?.[cs.length - 1], px = +c?.mid?.c, at = Date.parse(c?.time);
       if (Number.isFinite(px) && px > 0 && Date.now() - at < 30 * 60_000) live[s] = px;
     } catch (e) { console.warn(`[asset-bias read] candle price ${s}:`, e.message); }
+  }
+  for (const s of SC ? syms.filter(x => !quotes[x] && missing.includes(x)) : []) {
+    try {
+      const c = (await _pxCandles(s, { granularity: 'M5', count: 1, price: 'BA' }, { timeoutMs: 8_000 }))?.at(-1), bid = +c?.bid?.c, ask = +c?.ask?.c, at = Date.parse(c?.time);
+      if (bid > 0 && ask >= bid && Date.now() - at < SC.RULES.maxQuoteMin * 60_000) quotes[s] = { bid, ask };
+    } catch (e) { console.warn(`[asset-bias read] candle quote ${s}:`, e.message); }
   }
   if (missing.length) console.log(`[asset-bias read] not in pricing: ${missing.join(',')}; from candles: ${missing.filter(s => Number.isFinite(live[s])).join(',') || 'none'}`);
   return live;
@@ -24455,7 +24464,10 @@ async function _abReadTick() {
     if (!snap?.assets) { console.warn(`[asset-bias read] ${date} ${hm}: no midnight snapshot, no read`); _abRevDone.add(key); return; }
     const SB = await import('./js/core/swingBook.js');
     const syms = [...new Set([...SB.ASSETS.map(a => a.sym), ...Object.keys(SB.DXY_W), ...Object.values(SB.Y2_PROXY)])];
-    const [live, h, swingBias, cot, sz, cal] = await Promise.all([_abLivePrices(syms), _sbHistory(), _coreSwingStore().catch(() => null), _coreCotStore().catch(() => null),
+    // THE RECORD OF THE SHOWN CALLS (forge/SHOWN_CALL_FORWARD_PREREG.md): the 08:00 read also keeps the call every page shows at this minute, the bid and ask, and the
+    // financing rates; the 21:00 read keeps the bid and ask. All of it best effort: a failure leaves the read itself as it always was, and the morning counts as not recorded.
+    const SC = await import('./js/core/shownCalls.js'), quotes = hm === SC.RULES.slot || hm === SC.RULES.exitSlot ? {} : null;
+    const [live, h, swingBias, cot, sz, cal] = await Promise.all([_abLivePrices(syms, quotes), _sbHistory(), _coreSwingStore().catch(() => null), _coreCotStore().catch(() => null),
       _coreSzStore().catch(() => null), _coreEventCalendarStore().catch(() => null)]);
     // the shadow re-read: today's bar = the live mid, so price inputs move; yields and FRED publish a day late and do not
     let shadow = null;
@@ -24467,10 +24479,15 @@ async function _abReadTick() {
       shadow = SB.coreStore({ swingBias, y2: h.y2, bars, series: h.series, prev: null, cot: cot?.data?.markets ?? null, surprise: sz?.data?.ccys ?? null, events: [] }, { now, today: next, freshAt: date }).data;
     } catch (e) { console.warn('[asset-bias read] shadow:', e.message); }
     const rec = AB.intradayRead({ snap, shadow, live, events: cal?.data?.events ?? [], date, slot: hm, now, midnightMs: _bsLondonMs(date, 0, 0) });
+    if (quotes) {
+      const am = hm === SC.RULES.slot, financing = am ? await fetchOandaFinancing().catch(e => { console.warn('[shown calls] financing:', e.message); return null; }) : null;
+      rec.rows = SC.withQuotes(rec.rows, quotes, financing);
+      if (am) rec.shown = SC.freezeShown(await _coreBiasCallStore().catch(e => { console.warn('[shown calls] bias call:', e.message); return null; }), now);
+    }
     await kv.put(key, JSON.stringify(rec));
     const idx = await _sbJson(_AB_REV_INDEX, []);
     if (!idx.some(r => r.date === date && r.slot === hm)) { idx.push({ date, slot: hm }); await kv.put(_AB_REV_INDEX, JSON.stringify(idx.slice(-2000))); }
-    _abRevDone.add(key); _coreAbSc = { at: 0, key: '', body: null };
+    _abRevDone.add(key); _coreAbSc = { at: 0, key: '', body: null }; _scRecC = { at: 0, body: null };
     console.log(`[asset-bias read] ${date} ${hm}: ${Object.keys(rec.rows).length} markets, ${Object.values(rec.rows).filter(r => r.watch.length).length} with watch flags`);
   } finally { _abRevBusy = false; }
 }
@@ -24535,6 +24552,24 @@ app.get('/api/core/asset-bias/record', async (_req, res) => {
         'Benchmark = what a caller with the same long/short mix would hit on the same rows that day, so a day when everything rose does not count as skill. Excess and its interval are taken across days: markets on one day move together.',
         `Day close = the close of that London day's bar (the next midnight snapshot); the 21:00 read where it is missing. Under ${AB.RULES_INTRADAY.minDaysToJudge} days this is a running count, not a result.`] };
     _abRecC = { at: Date.now(), body };
+    res.json(body);
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+// GET /api/core/bias-call/record   THE RECORD OF THE CALLS THE PAGES SHOW, after costs (js/core/shownCalls.js; forge/SHOWN_CALL_FORWARD_PREREG.md, 2026-12-30): each weekday's
+// 08:00 read (the call as shown, bid, ask, financing) scored on the 21:00 read and on the 08:00 read five weekdays on. The engine's own older trades ride along as history.
+let _scRecC = { at: 0, body: null }; const _scMemo = new Map();
+app.get('/api/core/bias-call/record', async (_req, res) => {
+  try {
+    res.set('Cache-Control', 'no-store');
+    if (_scRecC.body && Date.now() - _scRecC.at < 15 * 60_000) return res.json(_scRecC.body);
+    const [SC, SB] = await Promise.all([import('./js/core/shownCalls.js'), import('./js/core/swingBook.js')]), today = _dpLondonDate(Date.now()), byDate = new Map();
+    for (const r of (await _sbJson(_AB_REV_INDEX, [])).filter(x => x.slot === SC.RULES.slot || x.slot === SC.RULES.exitSlot).slice(-1400)) {
+      const k = _AB_REV(r.date, r.slot);
+      if (!_scMemo.has(k)) { const x = await _sbJson(k, null); if (x) _scMemo.set(k, SC.slimRead(x)); }
+      const d = byDate.get(r.date) ?? { date: r.date, am: null, pm: null }; d[r.slot === SC.RULES.slot ? 'am' : 'pm'] = _scMemo.get(k) ?? null; byDate.set(r.date, d);
+    }
+    const trades = await _sbJson(_SB_TRADES, []), body = SC.recordStore([...byDate.values()], { today, now: Date.now(), trades, stats: SB.bookStats(trades) });
+    _scRecC = { at: Date.now(), body };
     res.json(body);
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
@@ -24819,13 +24854,14 @@ async function _coreEventCalendarStore() {
   if (_coreEcMemo.body && Date.now() - _coreEcMemo.at < 5 * 60_000) return _coreEcMemo.body;
   return _coreEcMemo.p ??= (async () => {
     const EC = await import('./js/core/eventCalendar.js'), now = Date.now(), soft = (what, f) => Promise.resolve().then(f).catch(e => { console.warn('[core event-calendar]', what, e.message); return null; });
-    const [res, eco, stored, auctions, FE, RI, BC, book, OC] = await Promise.all([_fetchWeekEvents({ finnhubKey: process.env.FINNHUB_KEY }), soft('releases', () => _wbEcoGet(EC.BACK_DAYS, EC.AHEAD_DAYS, { far: true })), soft('store', () => _readSurpriseStore()),
+    const [res, eco, stored, auctions, FE, RI, BC, book, OC, RB, home] = await Promise.all([_fetchWeekEvents({ finnhubKey: process.env.FINNHUB_KEY }), soft('releases', () => _wbEcoGet(EC.BACK_DAYS, EC.AHEAD_DAYS, { far: true })), soft('store', () => _readSurpriseStore()),
       soft('auctions', () => _treasuryAuctionRows()), soft('fiscal', () => import('./js/fiscalEvents.js')),
       import('./js/releaseImpact.js'), import('./js/core/biasCall.js'), soft('release book', () => import('./js/core/releaseBook.js').then(m => m.loadBook())),
-      soft('official dates', () => import('./js/core/officialCalendar.js').then(async m => ({ ...await m.officialCalendar({ kv }), past: m.SWISS_PAST })))]);
+      soft('official dates', () => import('./js/core/officialCalendar.js').then(async m => ({ ...await m.officialCalendar({ kv }), past: m.SWISS_PAST }))),
+      import('./js/core/releaseBook.js'), soft('home moves', () => import('./js/core/releaseBook.js').then(m => m.loadHomeMoves()))]);
     const history = [...(OC?.past ?? []), ...(stored ?? [])];
     const body = EC.coreStore(res, now, { eco: eco?.rows ?? res?.events ?? [], history, meetings: _cah.cbDecisions({ from: now, to: now + 120 * 864e5 }), documents: _cah.cbDocuments({ from: now - EC.BACK_DAYS * 864e5, to: now + EC.AHEAD_DAYS * 864e5 }), rules: _cah.ismDates({ from: now, to: now + EC.AHEAD_DAYS * 864e5 }), auctions: auctions ?? [], fiscal: FE?.FISCAL_EVENTS ?? [], official: OC?.rows ?? [], officialSources: OC?.sources ?? [],
-      impactOf: rows => RI.impactByMarket(book, rows, BC.DESK_MARKETS, now), releaseImpactOf: rows => RI.impactByRelease(book, rows, now) });
+      impactOf: rows => RI.impactByMarket(book, rows, BC.DESK_MARKETS, now), releaseImpactOf: rows => RI.impactByRelease(book, rows, now), homeMovesOf: rows => RB.homeMovesFor(home, book, rows) });
     _coreEcMemo = { at: Date.now(), body, p: null };
     return body;
   })().catch(e => { _coreEcMemo.p = null; throw e; });
@@ -42803,8 +42839,8 @@ async function _pcRun() {
   const [mSh, mOl, mRu, mBc, mCl, mVf] = await Promise.all(['core/morning-sheet', 'oi-levels', 'core/range-used', 'core/bias-call', 'core/event-calendar', 'vol-forecast'].map(soft));
   const mCk = (await import('./js/jarvis/morningSheetCheck.js')).sheetChecks({ sheet: mSh, run: recRun, chosen: recLad, standard: mVf, oi: coi, live: mlv, used: mRu, levels: mOl, calendar: mCl, calls: mBc, now }); same.push(...mCk.same);
   // the rate gap chart (2026-12-29): its 2-year and 10-year gaps against the pages that print them (js/jarvis/morningPanelsCheck.js)
-  { const { rateGapChecks, openChecks, ccyLineChecks } = await import('./js/jarvis/morningPanelsCheck.js'), P = ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'USDCAD'], got = await Promise.all(P.map(m => soft(`core/rate-gap?market=${m}`)));
-    same.push(...rateGapChecks({ gaps: Object.fromEntries(P.map((m, i) => [m, got[i]])), rr, gy }).same, ...openChecks({ ml: mlv, refs: await soft('core/session-refs') }).same, ...ccyLineChecks({ sz: await soft('core/surprise-z'), cal: await soft('core/event-calendar'), rr, pr: prt }).same); }
+  { const { rateGapChecks, openChecks, ccyLineChecks, callRecordChecks, homeMoveChecks } = await import('./js/jarvis/morningPanelsCheck.js'), P = ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'USDCAD'], got = await Promise.all(P.map(m => soft(`core/rate-gap?market=${m}`)));
+    same.push(...rateGapChecks({ gaps: Object.fromEntries(P.map((m, i) => [m, got[i]])), rr, gy }).same, ...openChecks({ ml: mlv, refs: await soft('core/session-refs') }).same, ...ccyLineChecks({ sz: await soft('core/surprise-z'), cal: await soft('core/event-calendar'), rr, pr: prt }).same, ...homeMoveChecks({ cal: mCl, sheet: mSh }).same, ...callRecordChecks({ rec: await soft('core/bias-call/record'), book: await soft('core/swing-book/book') }).same); }
   const wdL = new Date(`${day}T12:00:00Z`).getUTCDay();
   // site review 2026-12-29 (Correlations and Insight): the correlation tab counted the day in progress and read EUR/USD against USD/JPY at -0.62 beside -0.59 on the Cross-asset
   // board. Both on finished days now, held when the two end on the same close; VIX, and the day the ETF and share closes end on.

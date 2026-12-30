@@ -58,7 +58,7 @@ export function coreStore(res, now = Date.now(), more = null) {   // more.impact
     staleWhy: stale ? (!ev.length ? (res?.ok ? 'a quiet week: no rows' : `no rows (${res?.error ?? 'pull failed'})`) : 'the newest row is over 8 days old') : null,
     sources: [{ id: 'fetchWeekEvents', label: `js/econCalendar.js fetchWeekEvents (${res?.source ?? 'none'}; ForexFactory this week; Nasdaq rated with ForexFactory impacts, then Finnhub, as fallbacks; 30-minute cache shared by every reader)`, ok: !!res?.ok, error: res?.error ?? null },
       ...(more?.officialSources ?? []).map(s => ({ id: s.id, label: s.label, ok: s.rows > 0 && !s.error, error: s.error, asOf: s.at ? new Date(s.at).toISOString() : null }))],
-    data: { source: res?.source ?? null, n: ev.length, released, byImpact, nextHigh, events: ev, rows, next: nextOf(rows, now), coverage: coverageOf(rows, now), impact: more?.impactOf?.(rows) ?? {}, releaseImpact: more?.releaseImpactOf?.(rows) ?? {} },
+    data: { source: res?.source ?? null, n: ev.length, released, byImpact, nextHigh, events: ev, rows, next: nextOf(rows, now), coverage: coverageOf(rows, now), impact: more?.impactOf?.(rows) ?? {}, releaseImpact: more?.releaseImpactOf?.(rows) ?? {}, homeMoves: more?.homeMovesOf?.(rows) ?? { window: null, series: {}, rows: {} } },
     notes: ['rows: the one calendar every screen shows (a week back, five weeks ahead; confirmed or expected; z = the core point-in-time surprise z, + = stronger economy). events: this week only, for the readers that need the week.', 'The second ForexFactory pull (server.js _refreshCalFeed) is the compare.'] });
 }
 

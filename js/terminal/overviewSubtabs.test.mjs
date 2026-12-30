@@ -117,7 +117,8 @@ test('the map is pinned: in no section, named once; the section lists do not car
   assert.deepEqual(OV_SUBS.find(s => s.id === 'today').blocks, ['panel.ov.morningboard', 'panel.ov.overnight', 'panel.ov.ratesnight', 'panel.ov.movedwhy', 'panel.ov.regime', 'panel.ov.releases', 'panel.ov.wire', 'panel.ov.alerts']);
   assert.deepEqual(OV_SUBS.find(s => s.id === 'currencies').blocks, ['panel.ov.strength', 'panel.ov.ccystrength', 'panel.ov.priceread']);
   assert.deepEqual(OV_SUBS.find(s => s.id === 'risk').blocks, ['panel.ov.riskstate', 'panel.ov.em', 'panel.ov.dayshape']);
-  assert.deepEqual(OV_SUBS.find(s => s.id === 'desk').blocks, ['panel.ov.book', 'panel.ov.playbooks', 'panel.ov.sizesignals', 'panel.ov.exposure', 'panel.ov.booktape', 'panel.ov.week', 'panel.ov.riskwarn', 'panel.ov.bookintel', 'panel.ov.record']);
+  // 2026-12-30: the record of the shown calls sits straight after the day's calls
+  assert.deepEqual(OV_SUBS.find(s => s.id === 'desk').blocks, ['panel.ov.book', 'panel.ov.callrecord', 'panel.ov.playbooks', 'panel.ov.sizesignals', 'panel.ov.exposure', 'panel.ov.booktape', 'panel.ov.week', 'panel.ov.riskwarn', 'panel.ov.bookintel', 'panel.ov.record']);
 });
 test('the glance block and the flag-history card are Today-only: named, and hidden on the other three sections by css', async () => {
   assert.deepEqual(TODAY_ONLY_EXTRAS, ['.fl-host', '.rfs-compact']);
