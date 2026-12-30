@@ -24509,6 +24509,16 @@ async function _coreDaysLikeStore(market) {
   })().finally(() => _dlkBusy.delete(market));
   _dlkBusy.set(market, job); return job;
 }
+// GET /api/core/pair-economy?market=EURUSD   the two economies side by side (js/core/pairEconomy.js): the sources are shared by every pair, so they are kept five minutes
+let _peIn = { at: 0, p: null };
+const _PE_SRC = { fund: 'core/fundamental-core', st: 'state?part=countries', lab: 'labor-market', mb: 'macro-engines-board', el: 'core/econ-levels', wr: 'world-rates', rr: 'core/rates-read', cbx: 'cb-expectations', regime: 'core/macro-regime', credit: 'credit-cycle', funding: 'funding-read', stress: 'world-stress', cs: 'core/ccy-strength' };
+app.get('/api/core/pair-economy', async (req, res) => {
+  try {
+    const PE = await import('./js/core/pairEconomy.js'), m = String(req.query.market ?? '').toUpperCase(), now = Date.now(); if (!PE.legsOf(m)) return res.status(400).json({ ok: false, error: 'not a pair of two covered currencies' });
+    if (!_peIn.p || now - _peIn.at > 5 * 60_000) { const p = Promise.all(Object.entries(_PE_SRC).map(async ([k, u]) => [k, await _coreLocal(u)])).then(Object.fromEntries); _peIn = { at: now, p }; p.then(o => { if (_peIn.p === p && Object.values(o).some(x => !x)) _peIn.at = now - 4 * 60_000; }); }
+    res.set('Cache-Control', 'no-store'); res.json(PE.coreStore(PE.build(m, await _peIn.p, now), { now }));
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
 // GET /api/core/from-here?market=EURUSD   the banked base rates that apply to this market now (js/core/fromHere.js): gathered, nothing worked out here
 app.get('/api/core/from-here', async (req, res) => {
   try {

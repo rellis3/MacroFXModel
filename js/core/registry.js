@@ -311,6 +311,15 @@ export const DATASETS = {
     readers: ['Desk terminal: Today, Pair, Record'],
     findings: ['2026-12-30 BUILT (owner: "Yes, build the macro bias"): a description the owner weighs, not a signal. 46 related tests found no proven edge in macro facts agreeing; forge/MACRO_BIAS_FORWARD_PREREG.md scores the lean itself, forward only.'],
   },
+  'pair-economy': {
+    layer: 4, status: 'shadow', name: 'The two economies behind a pair (jobs, growth, spending, trade, rates, inflation, borrowing, dollar funding)', since: '2026-12-30',
+    module: 'js/core/pairEconomy.js', routes: { core: '/api/core/pair-economy' },
+    shape: 'data: { market, base, quote, names[2], rows[] { id, group economy|rates|money, name, why, base { score, asOf, text }, quote { .. }, shared, note, side +1 base | -1 quote | 0 even | null context }, economy { up, down, of, side }, rates { side }, agrees, text[], missing[] }',
+    builtOn: 'core fundamental-core pillars, the Economy table (js/terminal/ccyMacroStrip.js countryRows), core econ-levels, world-rates, core rates-read, cb-expectations, core macro-regime, credit-cycle, funding-read, world-stress (its funding light), core ccy-strength. No new measure',
+    oldWays: [],
+    readers: ['Desk terminal: Pair'],
+    findings: ['2026-12-30 BUILT (owner asked whether the macro analysis uses what the education teaches about jobs, credit, funding and plumbing): the pair story read rates, the last surprise, mood and commodities only. An explanation, not a vote: core macro-bias does not read it, so its frozen rule and forward record are unchanged.'],
+  },
   'from-here': {
     layer: 4, status: 'shadow', name: 'What usually happens from here (the banked base rates that apply to one market now)', since: '2026-12-30',
     module: 'js/core/fromHere.js', routes: { core: '/api/core/from-here' },
