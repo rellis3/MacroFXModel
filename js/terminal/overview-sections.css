@@ -68,7 +68,6 @@
    the bigger-day signals, the releases, what moved; then the folded blocks (js/terminal/foldedPanels.js). Order only: no block is hidden by this. */
 /* the currencies and pairs come before At a glance: the owner's morning question is the first thing on the first screen */
 #overview.ovs-on[data-ovs-sub="today"] > .sfc[data-surface="panel.ov.fxmorning"] > * { order: 3; margin-bottom: 14px; }
-#overview.ovs-on[data-ovs-sub="today"] > .fl-host { order: 4; }
 #overview.ovs-on[data-ovs-sub="today"] > .sfc[data-surface="panel.ov.sizesignals"] > * { order: 5; }
 #overview.ovs-on[data-ovs-sub="today"] > .sfc[data-surface="panel.ov.movedwhy"] > * { order: 6; }
 /* then every folded block, in one group at the foot (2026-12-30, second build: two bars sat above the answer) */
@@ -81,13 +80,16 @@
 #overview.ovs-on[data-ovs-sub="today"] #xo { order: 13; }
 #overview.ovs-on[data-ovs-sub="today"] > .ovs-foldbar[data-ovs-fold="panel.risk.strip"], #overview.ovs-on[data-ovs-sub="today"] > .rfs-compact { order: 14; }
 #overview.ovs-on[data-ovs-sub="today"] > .ovs-callslink { order: 15; }
-#overview .rfs-compact.ovs-shut { display: none !important; }
+#overview .rfs-compact.ovs-shut, #overview .fl-host.ovs-shut { display: none !important; }
+#overview.ovs-on[data-ovs-sub="today"] > .ovs-foldbar[data-ovs-fold="panel.ov.glance"] { order: 7; }
+#overview.ovs-on[data-ovs-sub="today"] > .fl-host { order: 7; }
 /* a folded block: its bar, and nothing else until it is opened; a shortened one shows its first lines */
 .ovs-foldbar { display: flex; align-items: center; gap: 12px; width: 100%; margin: 0 0 8px; padding: 9px 14px; cursor: pointer; text-align: left; background: var(--bg1); border: 1px solid var(--line); border-radius: 10px; color: var(--tx2); font: 600 11px var(--mono); letter-spacing: .1em; text-transform: uppercase; }
 .ovs-foldbar:hover { border-color: var(--pur2); color: var(--tx); }
 .ovs-foldbar:focus-visible { outline: 2px solid var(--pur2); outline-offset: 2px; }
-.ovs-foldt { flex: 0 0 auto; color: var(--tx); }
+.ovs-foldt { flex: 0 1 auto; min-width: 0; color: var(--tx); }
 .ovs-foldw { flex: 1 1 auto; min-width: 0; color: var(--tx3); letter-spacing: .06em; text-transform: none; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ovs-foldb { flex: 0 0 auto; color: var(--pur2); }
 #overview .sfc.ovs-shut > :not(.ovs-foldbar) { display: none !important; }
 #overview .sfc.ovs-peek > :not(.ovs-foldbar) { max-height: 330px; overflow: hidden; -webkit-mask-image: linear-gradient(var(--bg) 70%, transparent); mask-image: linear-gradient(var(--bg) 70%, transparent); }
+

@@ -35,6 +35,7 @@ body.strips-thin #wstrip details.ws-acc:not([open]) .ws-rw { display: none; }
 @media (max-width: 700px) {
   #overview > #wstrip details.ws-acc:not([open]) > summary { flex-wrap: wrap; white-space: normal; }
   #overview > #wstrip details.ws-acc:not([open]) > summary > .muted { display: none; }
+  #overview > #wstrip details.ws-acc:not([open]) > summary > .ws-rw { flex: 1 1 100%; min-width: 0; white-space: normal; }
   #overview > #g3d:not([open]) .g3d-note { display: none; }
 }
 `;

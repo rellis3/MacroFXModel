@@ -9,6 +9,10 @@
 // Pure data. The Today tab's folds read it (js/terminal/overviewSections.js); the Access page lists it (desk-admin.html).
 export const FOLD_LS = 'deskOvFolds:v1';
 export const PANELS = [
+  { surface: 'panel.ov.glance', sel: '.fl-host', tab: 'Today', hash: '#overview/today', title: 'At a glance: the day in eight questions', state: 'folded', date: '2026-12-30',
+    why: 'Today now opens on what is happening in the world and why each currency is strong or weak, in sentences. The eight tiles hold the same facts as numbers, one press away; the Morning button still walks them.', asked: '30 Dec 2026, layout decision 3: "Today: At a glance first, then the Morning sheet", replaced the same day by "a macro dash which explains the markets".' },
+  { surface: 'panel.ov.releases', tab: 'Today', hash: '#overview/releases', title: 'Releases ahead', state: 'folded', date: '2026-12-30',
+    why: 'The world story ends on the next big release and each currency line on its own next one; the Calendar holds the rest.', asked: 'No dated request found in the code.' },
   { surface: 'panel.ov.morningboard', tab: 'Today', hash: '#overview/morningboard', title: 'Morning sheet board', state: 'folded', date: '2026-12-30',
     why: 'Merged into the currencies and pairs table above it: range used, the nearest level each side, the release and the call are all there, once. The board repeated them eight times, with the same release on every row.', asked: '29 Dec 2026: "By January I want this dashboard to be my morning review" (the morning sheet).' },
   { surface: 'panel.risk.strip', sel: '.rfs-compact', tab: 'Today', hash: '#overview/today', title: 'Risk flags over time', state: 'folded', date: '2026-12-30',

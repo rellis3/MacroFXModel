@@ -1352,6 +1352,7 @@ export const DERIVED = {
      "js/terminal/factorScorecardCore.js",
      "js/terminal/fedPathYieldsView.js",
      "js/terminal/flowView.js",
+     "js/terminal/fxMorningView.js",
      "js/terminal/helixFactCheckCore.js",
      "js/terminal/jarvisViewRatePaths.js",
      "js/terminal/liveFigures.js",
@@ -1364,7 +1365,8 @@ export const DERIVED = {
      "js/terminal/ratesReadView.js",
      "js/terminal/ratesRepricedCore.js",
      "js/terminal/tabRegistry.js",
-     "js/terminal/terminalTabs.js"
+     "js/terminal/terminalTabs.js",
+     "js/terminal/worldStoryCore.js"
     ],
     "today": [],
     "atlas": [
@@ -1395,6 +1397,7 @@ export const DERIVED = {
     "terminal": [
      "desk-terminal.html",
      "js/terminal/ccyCardCore.js",
+     "js/terminal/fxMorningView.js",
      "js/terminal/jarvisViewMoneyGlobe.js",
      "js/terminal/mapLayers.js",
      "js/terminal/moneyGlobeCore.js"
@@ -1639,7 +1642,8 @@ export const DERIVED = {
      "js/terminal/stripPlace.js",
      "js/terminal/tabGroupsCore.js",
      "js/terminal/terminalTabs.js",
-     "js/terminal/worldMonitorCore.js"
+     "js/terminal/worldMonitorCore.js",
+     "js/terminal/worldStoryCore.js"
     ],
     "today": [
      "today.html"
@@ -1698,6 +1702,7 @@ export const DERIVED = {
      "js/terminal/ccyCardCore.js",
      "js/terminal/creditLiquidityView.js",
      "js/terminal/deepWords.js",
+     "js/terminal/fxMorningView.js",
      "js/terminal/macroFoldLines.js",
      "js/terminal/mapLayers.js",
      "js/terminal/movedWhyCore.js",
@@ -2553,6 +2558,7 @@ export const DERIVED = {
     "terminal": [
      "desk-terminal.html",
      "js/terminal/flowView.js",
+     "js/terminal/fxMorningView.js",
      "js/terminal/liveFigures.js",
      "js/terminal/liveLayer.js",
      "js/terminal/terminalTabs.js",
@@ -3842,6 +3848,7 @@ export const DERIVED = {
    "names": {
     "terminal": [
      "desk-terminal.html",
+     "js/terminal/fxMorningView.js",
      "js/terminal/helixLiveCore.js",
      "js/terminal/helixLiveView.js",
      "js/terminal/newsChannelView.js",
@@ -4823,7 +4830,8 @@ export const DERIVED = {
      "js/terminal/ratesReadView.js",
      "js/terminal/worldBoards.js",
      "js/terminal/worldMonitorCore.js",
-     "js/terminal/worldMonitorView.js"
+     "js/terminal/worldMonitorView.js",
+     "js/terminal/worldStoryCore.js"
     ],
     "today": [],
     "atlas": [],

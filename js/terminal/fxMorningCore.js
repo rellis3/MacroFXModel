@@ -129,23 +129,26 @@ const row = p => `<tr data-fxm-open="${esc(p.name)}" tabindex="0" title="Open ${
 
 /** The block's markup. Colours are theme tokens only; a row opens the market's Pair page (data-fxm-open); a currency lists all of its pairs (data-fxm-ccy);
  *  the small "why" on each currency opens the Currencies tab on it (data-fxm-why; site map 2.1 hand-off, 2026-12-30). The two are sibling buttons, never nested. */
-export function html(v, pick = null) {
-  if (!v?.ok) return `<div class="card fxm"><div class="fxm-h"><span class="lbl">Currencies and pairs today</span></div><p class="muted" style="margin:6px 0 0">${esc(v?.why ?? 'Not available yet.')}</p></div>`;
+export function html(v, pick = null, { world = '', whys = null, whyHtml = () => '' } = {}) {
+  if (!v?.ok) return `${world}<div class="card fxm"><div class="fxm-h"><span class="lbl">Currencies and pairs today</span></div><p class="muted" style="margin:6px 0 0">${esc(v?.why ?? 'Not available yet.')}</p></div>`;
   const one = pick && v.ccys.some(c => c.ccy === pick) ? pick : null, shown = one ? v.all.filter(p => p.base === one || p.quote === one) : v.pairs;
   const chips = v.ccys.map(c => `<div class="fxm-cw"><button type="button" data-fxm-ccy="${esc(c.ccy)}" aria-pressed="${one === c.ccy}" class="fxm-ccy ${c.tone}" title="${esc(`${c.ccy}: ${sg(c.score)} typical moves ${v.words}; ${sg(c.day)} over the last 24 hours; ${sg(c.week)} over the last week. The desk's view: ${c.deskWord ?? 'not held'}. 1.0 is one typical move of a currency over that time. Press to list this currency's pairs.`)}">
 <b>${esc(c.ccy)}</b><span class="mono fxm-s">${sg(c.score)}</span><em>${esc(c.word)}</em>
-<span class="fxm-w mono">1d ${sg(c.day)} \u00b7 1w ${sg(c.week)}</span><span class="fxm-d">desk: ${esc(c.deskWord ?? '\u2013')}</span><span class="fxm-a ${c.agree.key}">${esc(c.agree.word)}</span></button><button type="button" class="fxm-why" data-fxm-why="${esc(c.ccy)}" title="${esc(`Why ${c.ccy} is ${c.word}: its rates, data and positioning on the Currencies tab`)}" aria-label="${esc(`Why ${c.ccy} is ${c.word}: open Currencies on ${c.ccy}`)}">why \u203a</button></div>`).join('');
+<span class="fxm-w mono">1d ${sg(c.day)} \u00b7 1w ${sg(c.week)}</span><span class="fxm-d">desk: ${esc(c.deskWord ?? '\u2013')}</span><span class="fxm-a ${c.agree.key}">${esc(c.agree.word)}</span>${whyHtml(whys?.[c.ccy])}</button><button type="button" class="fxm-why" data-fxm-why="${esc(c.ccy)}" title="${esc(`Why ${c.ccy} is ${c.word}: its rates, data and positioning on the Currencies tab`)}" aria-label="${esc(`Why ${c.ccy} is ${c.word}: open Currencies on ${c.ccy}`)}">why \u203a</button></div>`).join('');
   const all3 = v.ccys.filter(c => c.agree.key === 'all').map(c => c.ccy), alone = v.ccys.filter(c => c.agree.key === 'today' || c.agree.key === 'against').map(c => c.ccy);
   const read = [all3.length ? `Today, the week and the desk agree on ${all3.join(', ')}.` : '', alone.length ? `${alone.join(', ')} ${alone.length === 1 ? 'is' : 'are'} moving today against the week or the desk.` : ''].filter(Boolean).join(' ');
+  // the trade systems come later (owner, 2026-12-30): the call column is drawn only on a day when the bias system carries a call on a listed market
+  const calls = [...shown, ...v.others].some(p => p.call === 'LONG' || p.call === 'SHORT'), rowOf = p => (calls ? row(p) : row(p).replace(/<td data-l="Call">[\s\S]*?<\/td><\/tr>$/, '</tr>'));
   const evLine = v.events.length ? `<p class="fxm-ev"><span class="lbl">Today</span> ${v.events.map(e => `<b>${esc(hm(e.ms))}</b> ${esc(e.ccy)} ${esc(e.name)}`).join(' \u00b7 ')} <span class="muted">(London time, high impact)</span></p>` : '<p class="fxm-ev"><span class="lbl">Today</span> <span class="muted">no high-impact release left for these markets</span></p>';
-  const head = '<thead><tr><th>Market</th><th>So today</th><th>Gap</th><th>Median day used</th><th>Nearest untouched level \u00b7 chance by 22:00</th><th>Crowd</th><th>Call</th></tr></thead>';
+  const head = '<thead><tr><th>Market</th><th>So today</th><th>Gap</th><th>Median day used</th><th>Nearest untouched level \u00b7 chance by 22:00</th><th>Crowd</th>' + (calls ? '<th>Call</th>' : '') + '</tr></thead>';
   const none = '<tr class="fxm-sep"><td colspan="7">No pair has two currencies more than one typical move apart, so no pair stands out yet.</td></tr>';
-  return `<div class="card fxm"><div class="fxm-h"><span class="lbl">Currencies and pairs today</span><span class="chip">description, not a forecast</span><span class="r muted">${esc(v.words)}</span></div>
+  return `${world}<div class="card fxm"><div class="fxm-h"><span class="lbl">Why each currency is strong or weak, and what it means for the pairs</span><span class="chip">description, not a forecast</span><span class="r muted">${esc(v.words)}</span></div>
 <p class="fxm-lead"><b>${esc(v.lead)}</b> ${esc(read)}</p>
-<div class="fxm-ccys">${chips}</div>
+<div class="fxm-ccys${whys ? ' fxm-said' : ''}">${chips}</div>
+${whys ? '<p class="muted fxm-foot">Each line sets the facts the site holds beside the move and says which point the same way. That is not proof that one caused the other.</p>' : ''}
 ${evLine}
-<table class="fxm-t">${head}<tbody>${shown.map(row).join('') || none}${one ? '' : v.others.length ? `<tr class="fxm-sep"><td colspan="7">Other markets</td></tr>${v.others.map(row).join('')}` : ''}</tbody></table>
-<p class="muted fxm-foot">${one ? `Every pair of ${esc(one)}, widest gap first. Press ${esc(one)} again for the widest gaps across all currencies.` : `The ${v.pairs.length} pairs are the widest gaps of ${v.n}, at most three for one currency, plus the dollar pair of the strongest and weakest. Press a currency for all of its pairs, its "why" for the Currencies tab on that currency, and a row for that market's page.`} This describes today so far: whether a strong currency keeps going is not tested here, and our level tests found fading or following these levels made no money after costs. ${v.onQlike ? 'The median day is the QLIKE lines\'.' : ''}${v.cotDate ? ` Crowd: CFTC report of ${esc(v.cotDate)}.` : ''} The call is the bias system's, separate from strength.</p></div>`;
+<table class="fxm-t">${head}<tbody>${shown.map(rowOf).join('') || none}${one ? '' : v.others.length ? `<tr class="fxm-sep"><td colspan="7">Other markets</td></tr>${v.others.map(rowOf).join('')}` : ''}</tbody></table>
+<p class="muted fxm-foot">${one ? `Every pair of ${esc(one)}, widest gap first. Press ${esc(one)} again for the widest gaps across all currencies.` : `The ${v.pairs.length} pairs are the widest gaps of ${v.n}, at most three for one currency, plus the dollar pair of the strongest and weakest. Press a currency for all of its pairs, its "why" for the Currencies tab on that currency, and a row for that market's page.`} This describes today so far: whether a strong currency keeps going is not tested here, and our level tests found fading or following these levels made no money after costs. ${v.onQlike ? 'The median day is the QLIKE lines\'.' : ''}${v.cotDate ? ` Crowd: CFTC report of ${esc(v.cotDate)}.` : ''}${calls ? ' The call is the bias system\'s, separate from strength.' : ''}</p></div>`;
 }
 
 /** The block's own styles, theme tokens only. The view adds them to the page once. */
@@ -180,9 +183,16 @@ export const CSS = `
 .fxm-bar { display: inline-block; width: 80px; height: 6px; border-radius: 3px; background: var(--line); vertical-align: middle; overflow: hidden; }
 .fxm-bar i { display: block; height: 100%; background: var(--pur2); } .fxm-bar i.over { background: var(--gold); }
 .fxm-foot { margin: 10px 0 0; font-size: 12px; }
+/* with the explanations in (js/terminal/worldStoryCore.js): two columns, the strength on the left of each card and the sentence beside it */
+.fxm-ccys.fxm-said { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.fxm-said .fxm-cw { display: flex; } .fxm-said .fxm-ccy { width: 100%; display: grid; grid-template-columns: 116px minmax(0, 1fr); grid-auto-rows: min-content; gap: 1px 14px; padding: 11px 12px; }
+.fxm-said .fxm-ccy > * { grid-column: 1; } .fxm-said .fxm-a { display: none; }
+.fxm-said .fxm-x { grid-column: 2; grid-row: 1 / span 6; padding-right: 58px; font: 400 13px/1.5 var(--sans); letter-spacing: 0; text-transform: none; color: var(--tx2); }
+.fxm-said .fxm-x b { font: 600 13px/1.5 var(--sans); letter-spacing: 0; color: var(--tx); } .fxm-said .fxm-x .fxm-fit { color: var(--gold); }
 @media (max-width: 1100px) { .fxm-ccys { grid-template-columns: repeat(4, minmax(0, 1fr)); } .fxm-lv { white-space: normal; } }
 @media (max-width: 700px) {
   .fxm-ccys { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fxm-ccys.fxm-said { grid-template-columns: minmax(0, 1fr); } .fxm-said .fxm-ccy { grid-template-columns: 78px minmax(0, 1fr); } .fxm-said .fxm-x { padding-right: 0; padding-top: 22px; }
   .fxm .fxm-t, .fxm-t tbody { display: block; } .fxm-t thead { display: none; }
   .fxm-t tr { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
   .fxm-t td { display: block; padding: 0; border: 0; } .fxm-t td:nth-child(2), .fxm-t td:nth-child(5) { grid-column: 1 / -1; }
