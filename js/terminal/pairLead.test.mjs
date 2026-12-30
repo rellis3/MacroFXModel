@@ -11,7 +11,7 @@ const evs = [{ ms: Date.parse('2026-12-30T19:00:00Z'), country: 'US', ccy: 'USD'
 test('the first screen carries price, range used, both nearest levels as prices, the desk read as chips, the next release and the inputs', () => {
   const ev = PL.eventsAhead(evs, ['EUR', 'USD'], { now }), h = PL.leadHtml({ inst: 'EURUSD', m, card, rows: mergedLevels(card, m), biases: { EUR: { bias: -1, conviction: 'medium' }, USD: { bias: 1 } }, ccys: ['EUR', 'USD'], events: ev, now });
   for (const k of ['price', 'range', 'levels', 'bias', 'event', 'drives']) assert.match(h, new RegExp(`data-pl="${k}"`));
-  assert.match(h, /1\.06240/); assert.match(h, /155%/); assert.match(h, /1\.06344/); assert.match(h, /1\.06173/); assert.doesNotMatch(h, /EUR bearish|USD bullish/);
+  assert.match(h, /1\.06240/); assert.match(h, /155%/); assert.match(h, /1\.06931/); assert.doesNotMatch(h, /1\.06344/, 'a line the day has traded is not the nearest while one ahead is left'); assert.match(h, /1\.06173/); assert.doesNotMatch(h, /EUR bearish|USD bullish/);
   assert.match(h, /EUR German CPI/); assert.match(h, /next high-impact: USD FOMC Meeting Minutes, Wed 30 Dec 19:00/); assert.match(h, /Data surprises/); assert.match(h, /untested/);
 });
 test('only medium and high releases ahead for this market, soonest first, once each', () => {

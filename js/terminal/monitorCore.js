@@ -126,7 +126,7 @@ export function nextEventFor(inst, events, now, level = 'high') {
     if (!Number.isFinite(ms) || ms < now - 5 * 60000 || !impactOk(e, level)) continue;
     const ccy = CCY_OF[String(e.country ?? '').toUpperCase()];
     if (!ccy || !want.has(ccy)) continue;
-    if (!best || ms < best.ms) best = { ms, ccy, label: String(e.event ?? '').slice(0, 60) };
+    if (!best || ms < best.ms) best = { ms, ccy, label: `${String(e.event ?? '').slice(0, 60)}${e.certainty === 'expected' ? ' (expected date)' : ''}` };
   }
   return best;
 }
@@ -134,8 +134,8 @@ export function inWords(ms, now) {
   const m = Math.round((ms - now) / 60000);
   if (m < 0) return 'now';
   if (m < 60) return `in ${m}m`;
-  if (m < 48 * 60) return `in ${Math.round(m / 60)}h`;
-  return `in ${Math.round(m / 1440)}d`;
+  if (m < 1440) return `in ${Math.floor(m / 60)}h ${String(m % 60).padStart(2, '0')}m`;
+  return `in ${Math.floor(m / 1440)}d ${Math.floor((m % 1440) / 60)}h`;   // as the Pair tile says it (it read "in 5d" here and "in 4d 17h" there)
 }
 
 const SIGN = { STRONG_LONG: 1, LONG: 1, SHORT: -1, STRONG_SHORT: -1 };

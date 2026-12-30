@@ -23,14 +23,14 @@ test('room left is the median day less today\'s range, and a day past its median
   assert.equal(roomLeft({ ...m, hi: 1.07, lo: 1.06 }, 0.482).left, 0);
   assert.equal(roomLeft(m, null), null); assert.equal(roomLeft({ last: 1 }, 0.4), null);
 });
-test('the next untouched line is a forecast line of today that has not traded, never an older day\'s or a level of another kind', () => {
+test('the next level not traded yet is the page\'s one nearest level each side: never an older day\'s line, never one the day has traded', () => {
   const u = untouched(rows, m.last); assert.equal(u.above.price, 1.06494); assert.equal(u.below.price, 1.05878);
   assert.deepEqual(untouched(rows, null), { above: null, below: null });
 });
 test('the line: call or no call, room left, next untouched line, next release; a description and no instruction', () => {
   const p = planLine({ inst: 'EURUSD', name: 'EUR/USD', card: { call: 'FLAT' }, m, medianPct: 0.482, rows, events, now });
   assert.deepEqual(p.parts.map(x => x.key), ['call', 'room', 'line', 'event']);
-  assert.match(p.text, /^No call today\. \d+% of the median day used, about \d+ pips of it left\. Next untouched line: above 1\.06494 \(usual high, \d+ pips away\); below 1\.05878 \(big-day low, \d+ pips away\)\. Next release: USD FOMC Meeting Minutes, Wed 30 Dec 19:00 London, in 8h 30m\.$/);
+  assert.match(p.text, /^No call today\. \d+% of the median day used, about \d+ pips of it left\. Next level not traded yet: above 1\.06494 \(usual high, \d+ pips away\); below 1\.05878 \(big-day low, \d+ pips away\)\. Next release: USD FOMC Meeting Minutes, Wed 30 Dec 19:00 London, in 8h 30m\.$/);
   assert.doesNotMatch(p.text, /\b(buy|sell|entry|stop|target|edge|promising|signal)\b/i);
   const h = planHtml(p); assert.match(h, /class="pp-line"/); assert.match(h, /a description, not a tested signal/); assert.equal((h.match(/class="pp-part/g) ?? []).length, 4);
   const long = planLine({ inst: 'NQ', card: { call: 'LONG', tag: 'U' }, m: null, rows: [], events: [], now });

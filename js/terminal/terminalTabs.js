@@ -378,7 +378,7 @@ async function writeRead(force = false) {
   const rg = await J('/api/macro-regime-fx'), watch = T._watch;
   const setups = watch?.states ? watch.states.filter(t => t.claimId && t.firing).map(t => `  LIVE: ${String(t.label).replace(/^Setup watch · /, '')}`).join('\n') || null : null;
   await loadFedPath();
-  const snapshot = CB.chainSnapshot({ links: now.links, vals: now.vals, win: w, policy: rg?.policy ?? null, events: D.ev ?? [], setups, fedPath: fedPathChainLine(T.chain.fed, w) });
+  const snapshot = CB.chainSnapshot({ links: now.links, vals: now.vals, win: w, policy: rg?.policy ?? null, events: D.nx ?? D.ev ?? [], setups, fedPath: fedPathChainLine(T.chain.fed, w) });
   const r = await fetch(`/api/chain-read${force ? '?force=1' : ''}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ snapshot }) }).then(x => x.json()).catch(e => ({ ok: false, error: e.message }));
   C.read[w] = r?.ok ? { state: 'ready', data: r } : { state: 'error', data: cur.data, err: r?.error ?? 'no read' };
   if (C.win === w) drawChain();
@@ -518,7 +518,7 @@ function drawTimeline() {
   const logLines = (a, b) => { const L = logIn(a, b), seen = new Set(), u = L.filter(e => !seen.has(e.id) && seen.add(e.id)); return u.length ? `<div><span class="lbl">watch</span> ${u.slice(0, 4).map(e => h(nr(String(e.label).replace(/^Chain link broken: /, 'broke: ').replace(/^Setup watch · /, '')))).join(' · ')}${u.length > 4 ? ` · and ${u.length - 4} more` : ''}</div>` : ''; };
   const G10 = new Set(['US', 'EU', 'DE', 'GB', 'JP', 'CH', 'AU', 'CA', 'NZ']);
   // D.ev is the one calendar (core event-calendar): a week back to four weeks ahead, one copy of each release
-  const ahead = CB.weekAheadRows(D.ev ?? [], [], { now, days: 28, countries: G10 }).rows;
+  const ahead = CB.weekAheadRows(D.nx ?? D.ev ?? [], [], { now, days: 28, countries: G10 }).rows;
   const evIn = (a, b) => { const seen = new Set(); return ahead.filter(e => e.ms > now + a * dd && e.ms <= now + b * dd).sort((x, y) => x.ms - y.ms).filter(e => { const k = `${e.country}|${e.event}|${Math.round(e.ms / 36e5)}`; return !seen.has(k) && seen.add(k); }); };
   const evLines = L => (L.length ? L.slice(0, 5).map(e => `<div><span class="mono">${h(dayName(e.ms))} ${h(hm(e.ms))}</span> ${h(e.country)} ${h(e.event)}</div>`).join('') + (L.length > 5 ? `<div class="muted">+${L.length - 5} more</div>` : '') : '<div class="muted">No high-impact release on the calendar yet.</div>');
   const chainNowN = (w?.states ?? []).filter(t => t.id.startsWith('chain-') && t.firing), firing = (w?.states ?? []).filter(t => t.firing && !t.id.startsWith('chain-'));
@@ -535,14 +535,14 @@ function drawWeek(es) {
   const box = el('tt-week'); if (!box) return;
   const now = Date.now(), hist = es?.series ?? {}, C = new Set(['US', 'EU', 'DE', 'GB', 'JP', 'CH', 'AU', 'CA', 'NZ', 'CN']);
   // one copy per release; a forward row counts only with ForexFactory's own rating (chainBoard.weekAheadRows)
-  const wk = CB.weekAheadRows(D.ev ?? [], [], { now, days: 7, countries: C });
+  const wk = CB.weekAheadRows(D.nx ?? D.ev ?? [], [], { now, days: 7, countries: C });
   // 2026-12-30: rows dated today were dropped here and the card said "No high-impact release left this week" with the Fed minutes due at 19:00 the same evening.
   // weekAheadRows keeps only what is still to come, so every row it returns belongs on the card; today's sit first under "Today".
   const rows = wk.rows, ldn = ms => new Date(ms).toLocaleDateString('en-CA', { timeZone: 'Europe/London' }), today = ldn(now);
   const droppedNote = '';
   if (!rows.length) { box.innerHTML = `<div class="muted">No high-impact release on the calendar in the next 7 days.${h(droppedNote)}</div>`; drawTimeline(); return; }
   const byDay = {}; for (const e of rows) (byDay[ldn(e.ms) === today ? `Today, ${dayName(e.ms)}` : dayName(e.ms)] ??= []).push(e);
-  const past = e => { const p = hist[`${String(e.country).toUpperCase()}|${String(e.event).trim().toLowerCase()}`] ?? []; if (!p.length) return '<span class="muted" style="font-size:11px" title="This card reads the store of past prints against consensus, and a release with no number (minutes, a speech) has none. What the market did after its past issues is on the Calendar tab.">no number to beat or miss; past moves are on the Calendar tab</span>';
+  const past = e => { const p = hist[`${String(e.country).toUpperCase()}|${String(e.event0 ?? e.event).trim().toLowerCase()}`] ?? []; if (!p.length) return '<span class="muted" style="font-size:11px" title="This card reads the store of past prints against consensus, and a release with no number (minutes, a speech) has none. What the market did after its past issues is on the Calendar tab.">no number to beat or miss; past moves are on the Calendar tab</span>';
     return `<span class="mono" title="${h(p.map(x => `${String(x.time ?? '').slice(0, 10)}: ${x.actual} vs ${x.estimate ?? '—'}`).join(' · '))}">${p.slice(0, 6).map(x => (x.beat === 'above' ? '<b class="up">▲</b>' : x.beat === 'below' ? '<b class="dn">▼</b>' : '<span class="muted">=</span>')).join(' ')}</span>`; };
   box.innerHTML = Object.entries(byDay).map(([d, es2]) => `<div class="lbl" style="margin:10px 0 2px">${h(d)}</div>${es2.map(e => `<div class="tt-row"><span class="mono" style="min-width:44px">${h(hm(e.ms))}</span><b style="min-width:26px">${h(e.country)}</b><span style="flex:1;min-width:140px">${h(e.event)}${e.estimate ? ` <span class="muted">est ${h(e.estimate)}</span>` : ''}</span>${past(e)}</div>`).join('')}`).join('')
     + `<p class="tt-note">▲ above forecast · ▼ below · = in line, newest first. A run of beats or misses is the context that makes the next one readable; it is not a forecast of it.${h(droppedNote)}</p>`;
@@ -678,7 +678,7 @@ function drawPairLead() {
   const shown = tradeOpen() ? qc : noPlan(qc), at = L?.at?.() ?? null, ev = PL.eventsAhead(D.cal ?? D.ev, ccys, { now, ccyOf: evCcy }), set = (e, t) => { if (e && e.innerHTML !== t) e.innerHTML = t; };
   const rows = CT.mergedLevels(shown, m, optionLevels(n));
   // the median day is core range used's own (the QLIKE lines' median): room left is read back from the share it reports, so the line and the tile cannot disagree
-  const medianPct = m && m.rangeUsed > 0 && m.open > 0 && m.hi > m.lo ? ((m.hi - m.lo) / m.open * 100) / m.rangeUsed : qc?.levels?.medianPct ?? null;
+  const medianPct = q.qlike && qc?.levels?.medianPct > 0 ? qc.levels.medianPct : m && m.rangeUsed > 0 && m.open > 0 && m.hi > m.lo ? ((m.hi - m.lo) / m.open * 100) / m.rangeUsed : qc?.levels?.medianPct ?? null;
   set(root.querySelector('[data-pp-plan]'), PP.planHtml(PP.planLine({ inst: n, name: nice(n), card: c, bias: mb, m, medianPct, rows, events: ev, now, linesDate: qc?.levels?.date ?? null, lineWhy: qc?.levels ? '' : q.why })));
   paintPairLinked(root, n);
   T.pairDue = { ev, ccys }; setPreview('pair.events', h(PP.dueLine({ events: ev, printed: T.pairPrinted?.n === n ? T.pairPrinted : null, ccys, now })), root);
@@ -935,7 +935,7 @@ function pairGR(n, g) {
   const drv = (k.range?.drivers ?? []).map(d => `${h(d.why)} ×${d.mult}`).join(' · ') || 'no conditioner active';
   box.innerHTML = `<div class="ch"><span class="lbl">Global Read · the pair drill</span><span class="r">${stanceChip(k.plan?.stance)}</span></div>
 <div style="font-size:13px"><b>${h(londonHours(k.plan?.lines ?? ''))}</b></div>
-<div class="tt-tiles"><div class="tt-tile"><div class="lbl">Beyond p75</div><div class="v">${pctTxt(k.range?.pAbove75)}</div><div class="s">25% is a normal day</div></div><div class="tt-tile" title="The median high-to-low range of the chosen range line: half of days are smaller, half larger. It is NOT the ruler behind 'Range used' and the Morning sheet: those use the fitted volatility model's median day. The two are separate forecasts of the same day and can be far apart, most of all on the Nasdaq."><div class="lbl">Median day, chosen range line</div><div class="v">${k.range?.expectedHl ?? '—'}%</div><div class="s">${k.range?.mult === 1 ? 'unchanged by today\'s conditions' : `its own ${k.range?.hlP50 ?? '—'}% × ${k.range?.mult ?? '—'} for today's conditions`}${(() => { const ml = globalThis.liveLayer?.move?.(n), md = ml && ml.rangeUsed > 0 && ml.hi > ml.lo && ml.open > 0 ? (ml.hi - ml.lo) / ml.open * 100 / ml.rangeUsed : null; return `. Not the ruler for "range used": that is the fitted model's median day${md && ml.rangeUsed >= 0.2 ? `, about ${md.toPrecision(2)}%` : ''}`; })()}</div></div></div>
+<div class="tt-tiles"><div class="tt-tile"><div class="lbl">Beyond p75</div><div class="v">${pctTxt(k.range?.pAbove75)}</div><div class="s">25% is a normal day</div></div>${(() => { const ml = globalThis.liveLayer?.move?.(n), ql = pairCard(n, D.cards?.[n]), md = ql.qlike && ql.card?.levels?.medianPct > 0 ? ql.card.levels.medianPct : ml && ml.rangeUsed > 0 && ml.hi > ml.lo && ml.open > 0 ? (ml.hi - ml.lo) / ml.open * 100 / ml.rangeUsed : null; return `<div class="tt-tile" title="The site's one size of day: half of days travel less than this from high to low, half more. Range used is measured against it.${k.range?.hlP50 ? ` The Global Read is scored on its own older range line, ${k.range.hlP50}% for today; that figure is kept for its record only.` : ''}"><div class="lbl">Median day, high to low</div><div class="v">${md ? `${md.toFixed(2)}%` : '–'}</div><div class="s">${md ? 'the size of day used everywhere on the site' : 'needs a live price and today\'s forecast'}</div></div>`; })()}</div>
 <div class="muted">${drv}</div>
 <p class="tt-note">${h(k.behaviour?.label ?? '')}${k.behaviour?.why ? ` — ${h(k.behaviour.why)}` : ''}${g?.meta?.asOf ? ` · worked out ${h(new Date(g.meta.asOf).toLocaleString('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))} London` : ''}. The fast-start rule in the text is a rule to watch for; this card does not check it for today.</p>`;
 }
@@ -1313,7 +1313,7 @@ ${OSE.navHtml(OSE.DEFAULT_SECTION)}<p class="opt-secnote" id="opt-sec-note"></p>
     const box = root.querySelector('[data-opt-lead]'), hand = root.querySelector('[data-opt-hand]'); if (!box) return;
     const C = coreOf(id), m = globalThis.liveLayer?.move?.(id) ?? null, book = T.optBook?.instruments ?? null;
     // 2026-12-30: the options' day is the Morning sheet's own figure, so this line and the Pair page print one number (they read 0.41% and 0.44%); the size of day is the QLIKE median the share used is measured against
-    const oday = globalThis.morningSheet?.want?.(id)?.sizes?.implied?.pct;
+    const osz = globalThis.morningSheet?.want?.(id)?.sizes, oday = osz?.clock?.options?.pct ?? osz?.implied?.pct;
     const p = OLC.leadLine({ name: nameOf(id), core: C, used: Number.isFinite(m?.rangeUsed) ? m.rangeUsed : null, today: Number.isFinite(oday) ? { opt: oday } : null,
       cot: T.optCot?.instruments?.[id] ?? null, cotDate: T.optCot?.reportDate ?? null, retail: book?.[OLC.retailKey(id, book ?? {})] ?? null, skew: (sk?.rows ?? []).find(r => (OPV.SKEW_TO_ID[r.id] ?? OPV.idOf(r.pair)) === id) ?? null });
     const t = PP.planHtml(p); if (box.innerHTML !== t) box.innerHTML = t;

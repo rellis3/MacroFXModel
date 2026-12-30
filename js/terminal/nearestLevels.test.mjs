@@ -14,7 +14,7 @@ const near = (levels, m, extra) => { const n = nearestLevels(mergedLevels({ leve
 test('yesterday\'s lines, before the desk run: on the list, dated, each on its own row, never the nearest', () => {
   const m = M('2026-12-30T05:00:00Z'), rows = mergedLevels({ levels: L('2026-12-29') }, m), old = rows.filter(r => r.kinds.includes('old'));
   assert.equal(old.length, 7); assert.ok(old.every(r => r.kinds.length === 1 && !isLevel(r))); assert.ok(old.some(r => r.labels[0] === 'yesterday\'s forecast, high p50'));
-  assert.deepEqual(near(L('2026-12-29'), m), [101.5, 100.5]); assert.deepEqual(near(L('2026-12-30'), m), [101, 100.5]);
+  assert.deepEqual(near(L('2026-12-29'), m), [101.5, 98.5]); assert.deepEqual(near(L('2026-12-30'), m), [101, 99]);
   assert.ok(rows.some(r => r.labels.includes('today\'s open') && r.price === 100.5), 'today\'s open is today\'s, not the open the old lines were drawn from');
   const h = ladderHtml(rows, m); assert.match(h, /ct-old/); assert.match(h, /yesterday&#39;s forecast, high p90|yesterday's forecast, high p90/); assert.match(h, /never count as a nearest level/);
   assert.deepEqual([...rows].sort((a, b) => b.price - a.price), rows);
@@ -28,12 +28,14 @@ test('the age is read against the day of the live read: a weekend keeps Friday\'
 test('the day\'s own open, high and low never take a slot alone; merged with a real level they do', () => {
   const m = M('2026-12-30T09:00:00Z', { ref: { pdh: 102.5, pdl: 98.5, pdc: 99.5 } });
   assert.deepEqual(near(L('2026-12-30'), m), [101, 99.5]);
-  const w = mergedLevels({ levels: L('2026-12-30') }, m, [{ price: 100.68, label: 'Call wall', kind: 'option' }]), a = nearestLevels(w, m.last).above;
-  assert.ok(a.labels.includes('Call wall') && a.labels.includes('today\'s high')); assert.equal(a.traded, true);
+  const w = mergedLevels({ levels: L('2026-12-30') }, m, [{ price: 100.68, label: 'Call wall', kind: 'option' }]), a = w.find(r => r.labels.includes('Call wall'));
+  assert.ok(isLevel(a) && a.labels.includes('today\'s high')); assert.equal(a.traded, true);
 });
-test('a level already traded today may be the nearest, and says so on the tile', () => {
+test('a level the day has not traded comes first; only when all on a side have traded is one of those given, and the tile says so', () => {
   const m = M('2026-12-30T09:00:00Z', { hi: 101.2, last: 100.9 }), rows = mergedLevels({ levels: L('2026-12-30') }, m), n = nearestLevels(rows, m.last);
-  assert.equal(n.above.price, 101); assert.equal(n.above.traded, true); assert.match(leadHtml({ inst: 'NQ', m, card: null, rows, events: [], ccys: [], now: m.at }), /traded today/);
+  assert.equal(n.above.price, 101.5); assert.equal(n.above.traded, false);
+  const all = { ...m, hi: 110 }, done = mergedLevels({ levels: L('2026-12-30') }, all), t = nearestLevels(done, all.last); assert.equal(t.above.price, 101); assert.equal(t.above.traded, true);
+  assert.match(leadHtml({ inst: 'NQ', m: all, card: null, rows: done, events: [], ccys: [], now: m.at }), /traded today/);
 });
 test('the page stamps every card\'s lines with the desk run\'s own date', () => {
   const C = globalThis.callOfRecord.publicCards({ EURUSD: { levels: L() } }, null, '2026-12-29'); assert.equal(C.EURUSD.levels.date, '2026-12-29');

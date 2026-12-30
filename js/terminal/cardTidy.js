@@ -200,13 +200,15 @@ export function ladderHtml(rows, m, { dist = null } = {}) {   // dist(price diff
 }
 
 /** Is this a level the day can head for? Not when it is only the day's own open, high or low, or an earlier day's forecast line. One of those merged with a real level (yesterday's
- *  close, a wall) still counts, and so does a level already traded today: that one is marked `traded`. */
+ *  close, a wall) still counts. */
 export const isLevel = r => !r.kinds.every(k => k === 'day' || k === 'open' || k === 'old');
 /** The nearest level above and below price, for "what changes the read": the one pair the Pair tile, the Monitor, the status strip and the morning sheet all show. */
 export function nearestLevels(rows, last) {
   if (!fin(last)) return { above: null, below: null };
-  const use = (rows ?? []).filter(isLevel);
-  return { above: [...use].reverse().find(r => r.price > last) ?? null, below: use.find(r => r.price < last) ?? null };
+  // 2026-12-30: a level the day has not traded yet comes first (Pair said 1.06047 "traded today" was the nearest above while the line over it and Today's table said 1.06494);
+  // only when every level on a side has traded is the nearest of those given, and it is marked `traded`
+  const use = (rows ?? []).filter(isLevel), first = xs => xs.find(r => !r.traded) ?? xs[0] ?? null;
+  return { above: first([...use].reverse().filter(r => r.price > last)), below: first(use.filter(r => r.price < last)) };
 }
 
 // ── the top of the page ──────────────────────────────────────────────────────────────────────────────────────────

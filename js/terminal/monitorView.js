@@ -9,6 +9,7 @@ import { createMonitorState, FAV_MONITOR } from './monitorState.js';
 import { ALL_INSTRUMENTS, instLabel } from './commandCore.js';
 import { TAGS } from '../volClockCore.js';
 import { mergedLevels, nearestLevels } from './cardTidy.js';
+import { plainLines } from './fxMorningCore.js';
 import { oldForecast } from './forecastRecord.js';
 import { distText } from './pairLead.js';
 import { optionLevels } from './textFacts.js';
@@ -106,7 +107,7 @@ ${owner ? '<button type="button" class="btn" data-mon="save">Save</button><butto
   }
   // where price stands today: the nearest level each side (the same merged list, and the same words, as the market's Pair page), yesterday's range and the
   // three sessions, all from the live read the page already holds (2026-12-29)
-  const LVX = { px: v => fmtPrice(v), one: (inst, r, last, side, wait) => (r ? `<b class="mono">${fmtPrice(r.price)}</b> <span${r.labels.length > 1 ? ` title="Also at this price: ${esc(r.labels.slice(1).join(', '))}"` : ''}>${esc(r.labels[0])}${r.labels.length > 1 ? ` and ${r.labels.length - 1} more` : ''}</span> <span class="muted mono">${esc(distText(inst, r.price - last))}${r.traded ? ' · traded' : ''}</span>` : `<span class="muted">no level held ${side} the price${wait ? ': today\'s forecast lines come with the morning run' : ''}</span>`) };
+  const LVX = { px: v => fmtPrice(v), one: (inst, r, last, side, wait) => (r ? `<b class="mono">${fmtPrice(r.price)}</b> <span${r.labels.length > 1 ? ` title="Also at this price: ${esc(r.labels.slice(1).join(', '))}"` : ''}>${esc(plainLines(r.labels[0]))}${r.labels.length > 1 ? ` and ${r.labels.length - 1} more` : ''}</span> <span class="muted mono">${esc(distText(inst, r.price - last))}${r.traded ? ' · traded' : ''}</span>` : `<span class="muted">no level held ${side} the price${wait ? ': today\'s forecast lines come with the morning run' : ''}</span>`) };
   function drawLevels(rs) {
     const box = sec.querySelector('#mon-lv'); if (!box) return;
     const live = win.liveLayer?.payload?.()?.markets ?? data.live ?? {}, cards = win.deskCardsAll?.() ?? {}, u = v => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(1)}`;
@@ -114,7 +115,7 @@ ${owner ? '<button type="button" class="btn" data-mon="save">Save</button><butto
     const row = r => {
       const m = live[r.inst], lead = `<th scope="row" class="l"><b class="mono">${esc(r.inst)}</b></th>`;
       if (!m) return `<tr data-inst="${esc(r.inst)}">${lead}<td colspan="7" class="l muted">not in the live read</td></tr>`;
-      const nl = nearestLevels(mergedLevels(cards[r.inst] ?? null, m, optionLevels(r.inst)), m.last), y = m.ref, at = y && y.pdh > y.pdl ? (m.last - y.pdl) / (y.pdh - y.pdl) : null, wait = !!oldForecast(cards[r.inst]?.levels, m, now());
+      const card = win.deskQlike?.cardOf?.(r.inst, cards[r.inst] ?? null)?.card ?? cards[r.inst] ?? null, nl = nearestLevels(mergedLevels(card, m, optionLevels(r.inst)), m.last), y = m.ref, at = y && y.pdh > y.pdl ? (m.last - y.pdl) / (y.pdh - y.pdl) : null, wait = !!oldForecast(card?.levels, m, now());
       return `<tr data-inst="${esc(r.inst)}">${lead}<td class="l">${sparkSvg(m.path, m.open, 90, 22)}</td><td class="l mon-lvc">${LVX.one(r.inst, nl.above, m.last, 'above', wait)}</td><td class="l mon-lvc">${LVX.one(r.inst, nl.below, m.last, 'below', wait)}</td><td class="n mono"${y?.pdDate ? ` title="${esc(y.pdDate)}: low to high"` : ''}>${y ? `${fmtPrice(y.pdl)} – ${fmtPrice(y.pdh)}${at == null ? '' : at > 1 ? ' <span class="mon-tag">above it</span>' : at < 0 ? ' <span class="mon-tag">below it</span>' : ' <span class="mon-tag">inside</span>'}` : '–'}</td>${sess(m.sess?.asia)}${sess(m.sess?.london)}${sess(m.sess?.ny)}</tr>`;
     };
     const th = (l, t = '', c = 'l') => `<th class="${c}" scope="col"${t ? ` title="${esc(t)}"` : ''}>${l}</th>`;
@@ -141,7 +142,7 @@ ${owner ? '<button type="button" class="btn" data-mon="save">Save</button><butto
       const noLive = !win.liveLayer?.payload?.()?.markets;
       const [bars, vc, cal, ru, ml] = await Promise.all([loadBars(win, items), getJson(win, '/api/vol-clock'), getJson(win, '/api/core/event-calendar'), getJson(win, '/api/core/range-used'), noLive ? getJson(win, '/api/market-live') : null]);
       // the one calendar (core event-calendar); the page's own copy when this read failed
-      data = { bars, vc: vc?.ok === false ? null : vc, ru: ru?.data ?? null, live: ml?.markets ?? null, events: (cal?.data?.rows ?? win.deskEvents?.() ?? []).filter(e => e.certainty !== 'expected'), at: now() };
+      data = { bars, vc: vc?.ok === false ? null : vc, ru: ru?.data ?? null, live: ml?.markets ?? null, events: cal?.data?.rows ?? win.deskCalendar?.() ?? [], at: now() };
     } catch { /* keep what we had */ }
     busy = false; if (open) drawTable();
   }

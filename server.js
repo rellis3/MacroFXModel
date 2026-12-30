@@ -25038,12 +25038,19 @@ async function _msChosenHeld(date) {   // the chosen forecast of one day, kept t
   if (_msCh.date === date && Date.now() - _msCh.at < 10 * 60_000) return _msCh.body;
   const c = await _msChosen(date); if (c?.date === date) _msCh = { date, at: Date.now(), body: c }; return c;
 }
+// the vol-clock's own answer (options against the forecast, one comparison on every page), kept ten minutes: its setup is made once a day
+let _msVc = { at: 0, body: null };
+async function _msClock(now) {
+  if (_msVc.body && now - _msVc.at < 10 * 60_000) return _msVc.body;
+  const r = await fetch(`http://127.0.0.1:${PORT}/api/vol-clock`, { signal: AbortSignal.timeout(60_000) }); if (!r.ok) throw new Error(`vol-clock ${r.status}`);
+  const { setup, tiles } = await r.json(); _msVc = { at: Date.now(), body: { setup, tiles } }; return _msVc.body;
+}
 function _msInputs() {
   if (_msIn.p && Date.now() - _msIn.at < 20_000) return _msIn.p;
   const now = Date.now(), date = _dpLondonDate(now);
   const p = (async () => {
     const { idOf } = await import('./js/terminal/optionsView.js'), days = date === _msFc.date && now - _msFc.at < 10 * 60_000 ? _msFc.body : null;
-    const [live, run, fc, ru, calls, oi, refs, cal, implied, horizon, chosen, qlike] = await Promise.all([
+    const [live, run, fc, ru, calls, oi, refs, cal, implied, horizon, chosen, qlike, clock] = await Promise.all([
       _msAsk('live', async () => { if (!_ml.at) await _mlTick().catch(() => {}); return _ml.at ? { date: _ml.date, at: _ml.at, markets: _ml.view } : null; }),
       _msAsk('run', async () => { const last = _drLatest ? null : (await _drLoadIndex()).at(-1), r = _drLatest ? await _drPublic(_drLatest) : last ? await _drPublic(await _drLoad(last.date)) : null; return r ? { date: r.date, instruments: r.head?.book?.instruments ?? {} } : { date: null, instruments: {} }; }),
       days ?? _msAsk('fc', async () => { const f = await _msForecast(date); if (f.date === date) _msFc = { date, at: Date.now(), body: f }; return f; }),
@@ -25051,8 +25058,8 @@ function _msInputs() {
       _msAsk('oi', async () => { const m = (await _coreOiStore())?.data?.markets; return m ? Object.fromEntries(Object.values(m).map(x => [idOf(x.key), x])) : null; }),
       _msAsk('refs', () => _coreSessionRefsStore()), _msAsk('cal', () => _coreEventCalendarStore()),
       _msAsk('implied', async () => _oiImplied((await _coreOiRead(kv, { kvSafe: true })) ?? {})), _msAsk('horizon', () => _coreStateHorizonStore()),
-      _msAsk('chosen', () => _msChosenHeld(date)), _msAsk('qlike', () => _ruQlike(date, now))]);
-    return { live, run, fc, ru, calls, oi, refs, cal, implied, horizon, chosen, qlike };
+      _msAsk('chosen', () => _msChosenHeld(date)), _msAsk('qlike', () => _ruQlike(date, now)), _msAsk('clock', () => _msClock(now))]);
+    return { live, run, fc, ru, calls, oi, refs, cal, implied, horizon, chosen, qlike, clock };
   })();
   _msIn = { at: now, p }; p.catch(() => { _msIn = { at: 0, p: null }; });
   return p;

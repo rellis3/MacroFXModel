@@ -59,6 +59,8 @@ export function shapeHtml(m) {
 
 const DIRN = { STRONG_LONG: 1, LONG: 1, SHORT: -1, STRONG_SHORT: -1 };
 export { ccysOf, evCcy };
+// one set of forecast lines (owner 2026-12-30): a list of levels here is drawn from today's QLIKE lines, as on Pair, Today and the chart
+const onLines = (n, c) => globalThis.deskQlike?.cardOf?.(n, c ?? null)?.card ?? c;
 /** Why the day is against the book's call (the current card), or [] : the move since the open at least 0.75u against it. */
 export function againstCall(rating, m) {
   const d = DIRN[rating] ?? 0; if (!d) return [];
@@ -330,13 +332,13 @@ export function patch(doc = document) {
   });
   doc.querySelectorAll('[data-lv-thennow]').forEach(el => {
     const n = el.dataset.lvThennow, card = globalThis.deskCardOf?.(n), m = mk[n], c = tradeOn() ? card : stripPlan(card);
-    set(el, CT.thenNowHtml({ card: c, m, against: againstCall(card?.rating, m), tape: LIVE?.tape, risk: LIVE?.risk, rows: CT.mergedLevels(c, m), change: globalThis.deskViewChangeHtml?.(card) ?? '', part: el.dataset.part || undefined }));
+    set(el, CT.thenNowHtml({ card: c, m, against: againstCall(card?.rating, m), tape: LIVE?.tape, risk: LIVE?.risk, rows: CT.mergedLevels(onLines(n, c), m), change: globalThis.deskViewChangeHtml?.(card) ?? '', part: el.dataset.part || undefined }));
   });
   doc.querySelectorAll('[data-lv-ladder]').forEach(el => {
     const n = el.dataset.lvLadder, card = globalThis.deskCardOf?.(n), m = mk[n], c = tradeOn() ? card : stripPlan(card);
     if (!card && !m) return;
     const wasOpen = [...el.querySelectorAll('details')].map(d => d.open);   // a price update redraws the ladder: a fold the reader opened stays open
-    set(el, CT.ladderBox(CT.mergedLevels(c, m, optionLevels(n)), m, { dist: d => distText(n, d) }));
+    set(el, CT.ladderBox(CT.mergedLevels(onLines(n, c), m, optionLevels(n)), m, { dist: d => distText(n, d) }));
     el.querySelectorAll('details').forEach((d, i) => { if (wasOpen[i] != null && d.open !== wasOpen[i]) d.open = wasOpen[i]; });
   });
   doc.querySelectorAll('[data-lv-ccy]').forEach(el => set(el, ccyHtml(ccy[el.dataset.lvCcy], csT?.available ? csAt : at)));

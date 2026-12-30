@@ -11,6 +11,7 @@
 // Pure: no fetch, no DOM (followLinked takes the window it is given). Tested in js/terminal/pairPlanCore.test.mjs.
 import { distText, px, whenText, inText, leanText } from './pairLead.js';
 import { plainLines } from './fxMorningCore.js';
+import { nearestLevels } from './cardTidy.js';
 
 const E = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const fin = v => typeof v === 'number' && Number.isFinite(v);
@@ -18,9 +19,8 @@ export const LABEL = 'A description of what this page already shows. Not a teste
 
 /** The next forecast line on each side that today's range has not traded yet. rows: the page's one level list (cardTidy.js mergedLevels). */
 export function untouched(rows, last) {
-  const lines = (rows ?? []).filter(r => r.kinds?.includes('line') && !r.kinds.includes('old') && !r.traded && fin(r.price)), pick = xs => xs[0] ?? null;
-  if (!fin(last)) return { above: null, below: null };
-  return { above: pick(lines.filter(r => r.price > last).sort((a, b) => a.price - b.price)), below: pick(lines.filter(r => r.price < last).sort((a, b) => b.price - a.price)) };
+  const n = nearestLevels([...(rows ?? [])].filter(r => fin(r.price)).sort((a, b) => b.price - a.price), last), keep = r => (r && !r.traded ? r : null);
+  return { above: keep(n.above), below: keep(n.below) };
 }
 /** Room left in the median day: the median high-to-low range (a % of the open) minus today's range so far. null when a figure is missing. */
 export function roomLeft(m, medianPct) {
@@ -43,7 +43,7 @@ export function planLine(o) {
   const r = roomLeft(m, o.medianPct);
   parts.push({ key: 'room', tone: r && r.share >= 1 ? 'gold' : '', text: !r ? 'Room left: needs a live price and today\'s lines' : r.share >= 1 ? `The median day is used up: ${Math.round(r.share * 100)}% of it (${distText(inst, r.used)}) has traded` : `${Math.round(r.share * 100)}% of the median day used, about ${distText(inst, r.left)} of it left` });
   const u = untouched(o.rows, m?.last), one = (x, w) => (x ? `${w} ${px(x.price)} (${plainLines(x.labels?.find((l, i) => x.kinds[i] === 'line') ?? x.labels?.[0] ?? '')}, ${distText(inst, x.price - m.last)} away)` : `none ${w}`);
-  parts.push({ key: 'line', tone: '', text: !fin(m?.last) ? 'Next untouched line: needs a live price' : !u.above && !u.below ? (o.lineWhy ? `No forecast lines: ${o.lineWhy}` : 'Every forecast line has traded today') : `Next untouched line: ${one(u.above, 'above')}; ${one(u.below, 'below')}` });
+  parts.push({ key: 'line', tone: '', text: !fin(m?.last) ? 'Next level not traded yet: needs a live price' : !u.above && !u.below ? (o.lineWhy ? `No forecast lines: ${o.lineWhy}` : 'Every level on the list has traded today') : `Next level not traded yet: ${one(u.above, 'above')}; ${one(u.below, 'below')}` });
   const e = (o.events ?? [])[0];
   parts.push({ key: 'event', tone: e && /high/i.test(e.impact ?? '') ? 'gold' : '', text: e ? `Next release: ${e.cc} ${String(e.label ?? e.event ?? e.title ?? '')}, ${whenText(e.ms)} London${e.certainty === 'expected' ? ' (expected date)' : ''}, ${inText(e.ms, now)}` : 'No medium or high-impact release in the next 7 days' });
   return { parts, text: `${parts.map(p => p.text).join('. ')}.`, label: LABEL, linesDate: o.linesDate ?? null };
