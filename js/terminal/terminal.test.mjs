@@ -240,7 +240,8 @@ test('reactions panel: live and study rows, labels, the family table and the not
   const boe = reactionsHtml({ ok: true, recent: [{ source: 'study', ms, country: 'GB', family: 'BOE', event: 'BoE rate decision', surprise: { ok: false }, label30: 'in line', markets: mk },
     { source: 'live', ms: ms + 9e6, country: 'AU', event: 'Unemployment Rate', surprise: { ok: true, diffText: '-0.1pp' }, regime: { vix: 23.77, tone: 'normal', stress: 'watch' }, markets: [] }, { source: 'study', ms: ms + 9e6, country: 'AU', family: 'AUJOBS', event: 'Australia jobs report', surprise: { ok: true, diff: 0.13 }, label30: 'in line', markets: [] }],
     summary: [{ family: 'BOE', regime: 'all', n: 22, m30: { nDirectional: 0, nClear: 0, labels: {} }, m240: {} }] }, undefined, { printOf: () => ({ ok: true, diffText: '-0.25pp', actual: '4.00%', estimate: '4.25%' }) });
-  assert.match(boe, /a normal-sized move/); assert.match(boe, /-0\.25pp <span class="muted">\(4\.00% vs 4\.25%\)/); assert.match(boe, /Bank of England decisions/); assert.match(boe, /size only/); assert.match(boe, /world stress watch/);
+  // 2026-12-30: "a normal-sized move" stood over moves twice the usual one; the label now says what it tests
+  assert.match(boe, /inside the usual range/); assert.match(boe, /-0\.25pp <span class="muted">\(4\.00% vs 4\.25%\)/); assert.match(boe, /Bank of England decisions/); assert.match(boe, /size only/); assert.match(boe, /world stress watch/);
   assert.equal((boe.match(/Australia jobs report|Unemployment Rate/g) ?? []).length, 1);
 });
 

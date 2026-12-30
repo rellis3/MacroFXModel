@@ -12,6 +12,7 @@
 .rp-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .rp-msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;color:var(--tx3);font:13px var(--sans);line-height:1.5;pointer-events:none}
 .rp-hud{position:absolute;left:10px;top:8px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}
+#rp-hz .chip[aria-pressed="true"]{border-color:var(--pur);color:var(--pur2);background:var(--purbg)}
 .rp-hud .chip{background:rgba(var(--bg1rgb),.7);backdrop-filter:blur(3px)}
 .rp-cap{margin:10px 2px 8px;font:13px/1.55 var(--sans);color:var(--tx2);min-height:3.2em}
 .rp-cap b{color:var(--tx);font-weight:600}

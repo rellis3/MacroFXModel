@@ -72,7 +72,7 @@ export function mountHelixLive({ doc = document, win = window, fetchJson = null,
 </div>
 </div>
 <div class="hl-tl" id="hl-tl" aria-label="Today so far: every event on a time line"><div class="ses" id="hl-ses"></div><svg id="hl-act" preserveAspectRatio="none" aria-hidden="true"></svg><div class="done" id="hl-done"></div><div class="trk" id="hl-trk"></div><div class="hrs" id="hl-hrs"></div><div class="tip" id="hl-tip" role="tooltip" hidden></div></div></div>
-<details class="hl-list" open><summary id="hl-cnt">Everything today</summary><ol id="hl-log"></ol></details>
+<details class="hl-list" open><summary id="hl-cnt" title="The server writes this list as the day runs and saves it every 15 minutes and before a restart. After a crash it can miss the minutes since the last save">Today's log</summary><ol id="hl-log"></ol></details>
 <div class="hl-board" id="hl-board" aria-label="Markets: click one to play its story"></div>
 <p class="hl-note">What this is: a rolling description of today. σ and u are each market's own usual distance, so moves compare across markets. VWAP and the volume levels use OANDA tick counts, not traded volume. What it is not: a forecast, a signal or advice. Levels traders watch are shown because they are watched, and each comes with what our own tests found. A headline beside a stock is the latest on file, not the reason it moved. No model is called, so it costs nothing to leave on.</p>`;
   const $ = id => sec.querySelector(`#${id}`);
@@ -175,7 +175,7 @@ ${near.length ? `<div class="hl-pan nr"><h4>CLOSEST TO A LEVEL</h4>${near.map(r 
     $('hl-done').style.width = `${Math.max(0, Math.min(100, X(t)))}%`;
     tl.dots = P.clusters(its, { from, to, width: w, gap: 40 }); tl.ahead = (Array.isArray(S.events) ? S.events : []).filter(e => +e?.ms > t && +e.ms <= to && /high|medium/i.test(e.impact ?? '')).map(e => ({ ms: +e.ms, who: e.country ?? '', name: e.event, high: /high/i.test(e.impact) })); const byMs = new Map(); for (const e of tl.ahead) byMs.set(e.ms, [...(byMs.get(e.ms) ?? []), e]); tl.ahead = [...byMs.values()];
     $('hl-trk').innerHTML = tl.dots.map((c, i) => `<button type="button" data-d="${i}" class="f-${c.fam}${c.pri >= 80 ? ' big' : c.pri >= 56 ? ' mid' : ''}${c.items.some(q => q.rare) ? ' rare' : ''}${c.items.includes(S.current) ? ' now' : ''}" style="left:${(c.x / w * 100).toFixed(2)}%" aria-label="${esc(`${H.londonTime(c.top.at)} ${c.top.headline}`)}">${c.items.length > 1 ? c.items.length : ''}</button>`).join('') + tl.ahead.map((g, i) => `<button type="button" data-a="${i}" class="ah${g.some(e => e.high) ? ' hi' : ''}" style="left:${X(g[0].ms).toFixed(2)}%" aria-label="${esc(`Due ${H.londonTime(g[0].ms)} ${g[0].who} ${g[0].name}`)}"></button>`).join('');
-    $('hl-cnt').textContent = `Everything today (${its.length})`;
+    $('hl-cnt').textContent = `Today's log (${its.length})`;
     $('hl-log').innerHTML = [...its].sort((p, q) => q.at - p.at).map(it => `<li data-id="${esc(it.id)}" class="f-${famOf(it)}"><span class="t">${esc(H.londonTime(it.at))}</span><span><b>${esc(it.headline)}</b>${it.unusual ? ` <em>${esc(it.unusual)}</em>` : ''}${it.o ? ` <small>${esc(after(it.o))}</small>` : ''}</span></li>`).join('');
   }
   function tip(btn) {

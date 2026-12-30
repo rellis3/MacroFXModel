@@ -218,7 +218,7 @@ export function worldStress(i = {}) {
   const tiles = [];
   // asOf (2026-12-29): the date of the print behind the tile, where the board carries one. The strip read as current with a 24 Dec credit print on it.
   const add = (id, label, level, detail, asOf = null) => { if (level) tiles.push({ id, label, level, detail, ...(asOf ? { asOf: String(asOf).slice(0, 10) } : {}) }); };
-  if (i.risk?.level) add('risk', 'Risk flags', i.risk.level === 'RISK_OFF' ? 'stress' : i.risk.level === 'CAUTION' ? 'watch' : 'ok', `${i.risk.active ?? 0} of ${i.risk.available ?? 0} market flags on`);
+  if (i.risk?.level) add('risk', 'Risk flags', i.risk.level === 'RISK_OFF' ? 'stress' : i.risk.level === 'CAUTION' ? 'watch' : 'ok', `${i.risk.active ?? 0} of ${i.risk.available ?? 0} market flags on${(i.risk.flags?.length ?? 0) > (i.risk.available ?? 0) ? `, ${i.risk.flags.length - i.risk.available} more not counted` : ''}`);
   // every tile prints the number that set its colour (2026-12-22): credit went amber on a 1-year percentile while its text showed only a 20-day change
   // that was tightening; the basis went amber on a currency its text did not show
   if (i.credit?.state) { const lvl = i.credit.state === 'stress' ? 'stress' : i.credit.state === 'widening' ? 'watch' : 'ok';

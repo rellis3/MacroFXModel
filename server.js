@@ -944,7 +944,7 @@ for (const [sig, code] of [['SIGTERM', 143], ['SIGINT', 130]]) {
       console.log(`[service-stats] ${sig} — flushing before exit`);
       const bail = setTimeout(() => process.exit(code), 4_000);
       // also the KV write-time ledger the Data Map reads: with redeploys every few minutes its 30-min timer never fires
-      Promise.allSettled([svcStatsFlush(sig), kv.flushWriteTimes(), _spendFlush(), typeof _egressFlush === 'function' ? _egressFlush() : null, typeof _deskSnapFlush === 'function' ? _deskSnapFlush() : null, typeof _nwFlush === 'function' ? _nwFlush() : null]).finally(() => { clearTimeout(bail); process.exit(code); });
+      Promise.allSettled([svcStatsFlush(sig), kv.flushWriteTimes(), _spendFlush(), typeof _egressFlush === 'function' ? _egressFlush() : null, typeof _deskSnapFlush === 'function' ? _deskSnapFlush() : null, typeof _nwFlush === 'function' ? _nwFlush() : null, typeof _hlLogFlush === 'function' ? _hlLogFlush() : null]).finally(() => { clearTimeout(bail); process.exit(code); });
     };
     // A brief being written by a slow model (minutes, and paid for) must not be thrown away by someone else's push. Wait for it, up to 9 minutes. This only helps
     // if the host leaves the old process alive that long: on Railway that is the deployment draining time (RAILWAY_DEPLOYMENT_DRAINING_SECONDS).
@@ -40143,6 +40143,8 @@ app.get('/api/core/stock-tape', async (_req, res) => { try { res.set('Cache-Cont
 // moving together told as one story, and an hour later what price did. GET /api/core/live-desk?rev=&date= : the day so far, or only what changed since `rev`.
 // A pass a minute while a page is asking (the last 3 minutes), every other minute when nobody is; stocks every 15 minutes then, in US hours only. No model call.
 const _hlLog = { rec: null, askedAt: 0, n: 0 };
+// what the log took down since its last save (up to 15 minutes) is written on the way out: a restart left a hole in "Everything today" (2026-12-30)
+var _hlLogFlush = () => _hlLog.rec?.save(true);
 async function _hlRec() {
   if (_hlLog.rec) return _hlLog.rec;
   const [{ createRecorder }, LS, OC] = await Promise.all([import('./js/helixLiveRecorder.js'), import('./js/core/liveScan.js'), import('./js/oiConfluence.js')]);
