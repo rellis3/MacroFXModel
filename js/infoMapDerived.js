@@ -5508,7 +5508,6 @@ export const DERIVED = {
      "js/terminal/asofClock.js",
      "js/terminal/commandCore.js",
      "js/terminal/eventReplay.js",
-     "js/terminal/gammaLivePanel.js",
      "js/terminal/ghostWalk.js",
      "js/terminal/jarvisFilmCore.js",
      "js/terminal/kchartCore.js",
