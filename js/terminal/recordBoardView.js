@@ -98,6 +98,8 @@ if (typeof document !== 'undefined' && !globalThis.deskRecordBoard) {
   function open(id = null) {
     document.querySelector('#tabsMerged button[data-g="record"]')?.click();
     setTimeout(() => {
+      // the Record button opens the page last used under it, so ask for Calls by name
+      document.querySelector('#tabPills button[data-p="overview@desk"]')?.click();
       try { globalThis.deskOverviewSections?.show?.('desk'); } catch { /* the nav already opened it */ }
       setTimeout(() => {
         sync();
