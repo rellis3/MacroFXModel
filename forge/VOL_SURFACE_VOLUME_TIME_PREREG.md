@@ -292,3 +292,9 @@ it was the comparator here, not the pre-registered hypothesis.
 
 Fix (needs the owner's dated amendment before any rerun): raw r inside the volume windows for 30m-1d, 2h-1w, 1d-4w
 (the volume clock then does the time-of-day adjustment itself, which is the section 2 rationale), everything else unchanged.
+
+### Gaps rerun (A3), 2026-12-30. Verdict CONTEXT, audit clean
+
+Full tables in `analysis/output/vol-surface-volume-time/RESULTS.md`. Next hour, volume-time gaps over control: NQ +0.38*,
+GOLD +0.30*, EURUSD -0.05; volume over clock twin: -0.37 / -0.20 / -0.49 (worse on 3 of 3). Pass rule 0 of 3. Close-call
+rule: no new information beyond clock time.

@@ -1,0 +1,51 @@
+{
+  "id": "vol-surface-volume-time",
+  "at": "2026-12-30T22:38:30.089Z",
+  "outcomes": [
+    {
+      "code": "PASS",
+      "detail": "no check fired. That is what this says: the six checks found nothing, NOT that the result is sound",
+      "numbers": {},
+      "kind": "none",
+      "blocks": []
+    }
+  ],
+  "verdictWord": "context",
+  "notes": [
+    "bar not found (no pass bar in results.json or the prereg §5/§6; UNDERPOWERED cannot be checked against a bar)",
+    "no ranAt in results.json and no usable results-file commit date; order check skipped",
+    "prereg Data row runs to 2026-12-02, after the lockbox cut 2026-08-21; results.json carries no scored end date to check"
+  ],
+  "inputs": {
+    "prereg": "forge/VOL_SURFACE_VOLUME_TIME_PREREG.md",
+    "preregRegistered": "2026-12-30",
+    "preregFirstCommit": {
+      "sha": "01cf2758",
+      "date": "2026-12-30T17:07:04Z",
+      "shallowRoot": false
+    },
+    "resultsJson": "analysis/output/vol-surface-volume-time/results.json",
+    "resultsMd": "analysis/output/vol-surface-volume-time/RESULTS.md",
+    "resultsFirstCommit": null,
+    "ranAt": null,
+    "ranAtSource": null,
+    "verdictRaw": "context",
+    "verdictSource": "results.json verdict",
+    "seed": 20261230,
+    "B": null,
+    "blocks": 0,
+    "bar": null,
+    "barSource": null,
+    "gateN": null,
+    "registeredMde": null,
+    "registeredMdeProse": null,
+    "controls": [],
+    "splits": [
+      "h1",
+      "h2"
+    ],
+    "latestScoredDate": null,
+    "lockboxEnd": "2026-08-21",
+    "forward": false
+  }
+}

@@ -121,6 +121,10 @@ def gaps(name):
     rt2 = (np.nan_to_num(rt) ** 2).copy()
     rt2[np.arange(len(dates)) < A2.N_MAIN] = np.nan
     f2, raw2, vf = rt2.ravel(), (r ** 2).ravel(), V.ravel()
+    # A3: unadjusted r inside the volume windows (same availability mask as r~: A2 warm-up sessions missing)
+    raw2m = (r ** 2).copy()
+    raw2m[np.arange(len(dates)) < A2.N_MAIN] = np.nan
+    f2 = raw2m.ravel()
     y = {h: np.log(np.maximum(vol_windows(f2, vf, Bs, k), TINY)) for h, k in A3.HZ.items() if h in ("30m", "2h", "1d", "1w", "4w")}
     rel = {h: slot_rel_from(vol_windows(raw2, vf, Bs, k), dates) for h, k in (("5m", 5), ("2h", 120))}
     slope = {"5m-2h": np.log(np.maximum(rel["5m"], TINY)) - np.log(np.maximum(rel["2h"], TINY)),
@@ -133,14 +137,14 @@ def gaps(name):
 
 def main(name):
     global LOGF
-    LOGF = open(OUT / f"gaps_{name}.log", "a", encoding="utf-8")
+    LOGF = open(OUT / f"gaps_a3_{name}.log", "a", encoding="utf-8")
     PR.LOGF = LOGF
     t0 = time.time()
     rng = np.random.default_rng([SEED, list(FUT_CFD).index(name), 7])
     gd, clock, volg = gaps(name)
     log(f"{name}: gaps built {time.time() - t0:.0f}s")
     X, fc = PR.build(name)
-    res = {"study": "vol-surface-volume-time", "step": "gaps (A2)", "market": name, "seed": SEED, "outcomes": {}}
+    res = {"study": "vol-surface-volume-time", "step": "gaps (A3 rerun)", "market": name, "seed": SEED, "outcomes": {}}
     for oname, hz in (("next_hour_big_move", 60), ("expansion_2h", 120)):
         PR.HZ = hz
         R = PR.rows(X, fc)
@@ -182,7 +186,7 @@ def main(name):
         res["outcomes"][oname] = o
         for k in ("add_volume", "add_clock", "volume_over_clock"):
             log(f"{name} {oname} {k}: {o[k]['add_pct']} {o[k]['ci']} h1 {o[k]['h1']['add_pct']} h2 {o[k]['h2']['add_pct']}  {time.time() - t0:.0f}s")
-        (OUT / f"gaps_{name}.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
+        (OUT / f"gaps_a3_{name}.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
     log(f"{name}: done {time.time() - t0:.0f}s")
 
 

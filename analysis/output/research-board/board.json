@@ -73,8 +73,8 @@
   {
    "id": "vol-surface-volume-time",
    "programme": "Vol term structure",
-   "column": "running",
-   "verdict": null,
+   "column": "done",
+   "verdict": "context",
    "title": "C.OG's vol surface on a traded-volume clock (NT8 futures)",
    "theory": "Per-minute derivatives are swamped by the time of day and bursts. Counting windows in traded volume evens that out, so the surface's speed and acceleration may read the market's state more cleanly.",
    "why": "Owner reset 29 Dec: the primary object is C.OG's multi-horizon surface and its derivatives, as early warning of large moves (size only). The book names volume time as the untried reading (section 47).",
@@ -97,11 +97,15 @@
      "done": true
     },
     {
+     "t": "A3: raw returns in volume windows; rerun + audit (clean)",
+     "done": true
+    },
+    {
      "t": "Owner yes on power, then full run",
      "done": false
     }
    ],
-   "outcome": "Gaps run: clock-time gaps pass on 3 of 3 futures (+0.44 to +0.75% next hour). The volume-time arm is not interpretable: the audit found the A2 build fed time-of-day-adjusted returns into volume windows, which puts an inverted time-of-day pattern back in. Rerun with raw returns waits for the owner."
+   "outcome": "CONTEXT. Volume-time gaps add on NQ (+0.38%) and gold (+0.30%) but lose to the same gaps on the clock on all 3 markets (-0.20 to -0.49%). Volume time brings no new information. The clock-time gap stays the better reading of C.OG's dislocation state."
   },
   {
    "id": "yield-gap-shock-bidask",
