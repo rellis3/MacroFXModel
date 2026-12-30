@@ -22,7 +22,7 @@ export const OV_SUBS = [
     blocks: ['panel.ov.riskstate', 'panel.ov.em', 'panel.ov.dayshape'] },
   // THE CALLS: the book and everything said about it, in the order the page draws them
   { id: 'desk', alias: 'desk', label: 'Calls',
-    blocks: ['panel.ov.book', 'panel.ov.playbooks', 'panel.ov.sizesignals', 'panel.ov.exposure', 'panel.ov.booktape', 'panel.ov.week', 'panel.ov.riskwarn', 'panel.ov.bookintel', 'panel.ov.record'] },
+    blocks: ['panel.ov.book', 'panel.ov.callrecord', 'panel.ov.playbooks', 'panel.ov.sizesignals', 'panel.ov.exposure', 'panel.ov.booktape', 'panel.ov.week', 'panel.ov.riskwarn', 'panel.ov.bookintel', 'panel.ov.record'] },
 ];
 /** The calls section: reached from the Record tab (js/terminal/tabGroupsCore.js), not from the Overview's own pill row. */
 export const CALLS_SUB = 'desk';

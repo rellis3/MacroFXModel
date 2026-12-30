@@ -294,12 +294,13 @@ export const DATASETS = {
   },
   'bias-call': {
     layer: 4, status: 'shadow', name: 'Bias call (the one call per desk market, from the kept bias system)', since: '2026-12-22',
-    module: 'js/core/biasCall.js', routes: { core: '/api/core/bias-call' },
+    module: 'js/core/biasCall.js', routes: { core: '/api/core/bias-call', record: '/api/core/bias-call/record' },
     shape: 'data: { today, source { dataset asset-bias, version, swingBookVersion, asOf }, map { DESK NAME: asset-bias key | null }, calls[DESK NAME]: { market, source asset-bias, version, swingBookVersion, asOf, assetKey, call LONG|SHORT|FLAT|NO VIEW (the swing book trade call, unchanged), confidence, watchOnly, hold, bias, strength, label, score, evidence { tag V|U|-, text }, topLayers[] { name, contribution } (up to 3), changed, stale, staleWhy, why, callWhy }, covered[], uncovered[], unclaimed[], summary { markets, covered, uncovered, long, short, flat, noView, evidence { V, U, none } } }. ?market=NAME: that one row (an unknown name reads NO VIEW)',
     builtOn: 'in process: asset-bias (L4) only, through its cached store. A name map and a copy: no pull, no maths, no new weights. Desk names from js/deskPack.js DESK_UNIVERSE (51); asset bias covers 41 of them (its JP225 has no desk market)',
     oldWays: [],
     readers: [],
-    findings: ['2026-12-22 SHADOW (owner: one bias system is kept, swing bias -> swing book -> asset bias; "I don\'t want the same site showing contradictory info"): the adapter the desk terminal\'s cards will read their call from. 10 desk markets are not covered and read NO VIEW (EURNOK, EURSEK, USDNOK, USDSEK, PALLADIUM, SOYBEAN, WHEAT, CORN, SUGAR, BTCUSD): no call is borrowed from a related market. Nothing reads it yet.'],
+    findings: ['2026-12-22 SHADOW (owner: one bias system is kept, swing bias -> swing book -> asset bias; "I don\'t want the same site showing contradictory info"): the adapter the desk terminal\'s cards will read their call from. 10 desk markets are not covered and read NO VIEW (EURNOK, EURSEK, USDNOK, USDSEK, PALLADIUM, SOYBEAN, WHEAT, CORN, SUGAR, BTCUSD): no call is borrowed from a related market. Nothing reads it yet.',
+      '2026-12-30 THE RECORD (/api/core/bias-call/record, js/core/shownCalls.js, forge/SHOWN_CALL_FORWARD_PREREG.md): the call every page shows, frozen in the asset-bias 08:00 London read with bid, ask and financing, scored after costs to 21:00 the same day and over five sessions, against no position and always long. Too few to judge before 60 scored mornings; the verdict at 250. No second store: it extends the asset-bias reads.'],
   },
   'market-stats': {
     layer: 3, status: 'shadow', name: 'Market stats (stat-trader base rates per session range, today\'s state and the odds from here)', since: '2026-12-12',

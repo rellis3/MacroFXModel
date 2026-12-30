@@ -44,3 +44,11 @@ export function ccyLineChecks({ sz = null, cal = null, rr = null, pr = null } = 
   }
   return { same };
 }
+
+/** The history line on "Are these calls any good?" against the swing book it is copied from, when both hold the same last closed trade. */
+export function callRecordChecks({ rec = null, book = null } = {}) {
+  const h = rec?.history, to = (book?.trades ?? []).filter(t => t.status === 'closed').map(t => t.exitDate).filter(Boolean).sort().at(-1), s = book?.stats?.all;
+  if (!h || !s || !to || h.to !== to) return { same: [] };
+  const two = (k, label, a, b, tol) => ({ key: `cr:${k}`, label, tol, items: [{ route: '/api/core/bias-call/record', value: a, date: to }, { route: '/api/core/swing-book/book', value: b, date: to }] });
+  return { same: [two('n', "The engine's closed trades", h.closed, s.n, 0), two('mean', "The engine's average closed trade, in usual days' moves", h.mean, s.meanSigma, 0.001)].filter(x => x.items.every(i => fin(i.value))) };
+}
