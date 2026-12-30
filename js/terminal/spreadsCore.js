@@ -22,7 +22,7 @@ export const nth = p => { const n = Math.round(p * 100), t = n % 100; return `${
 export const niceDate = iso => { const d = new Date(`${iso}T00:00:00Z`); return Number.isNaN(+d) ? String(iso) : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }); };
 const sig = (v, n) => { const s = Number(v).toPrecision(n); return s.includes('e') ? String(Number(s)) : s; };
 
-const LEVEL_FMT = { pct: v => `${v.toFixed(2)}%`, bn: v => `$${Math.round(v).toLocaleString('en-GB')}bn`, corr: v => v.toFixed(2), pts: v => `${v.toFixed(1)} pts` };
+const LEVEL_FMT = { pct: v => `${v.toFixed(2)}%`, bn: v => (Math.abs(v) < 10 ? `$${v.toFixed(2)}bn` : `$${Math.round(v).toLocaleString('en-GB')}bn`), corr: v => v.toFixed(2), pts: v => `${v.toFixed(1)} pts` };
 /** diff = x minus y in basis points; zgap = a divergence in standard deviations; usd = x minus y in dollars; a level with a `fmt` is a number with its own unit (a %, $bn, a correlation, vol points), compared by difference. */
 export const diffLike = p => p.op === 'diff' || p.op === 'zgap' || p.op === 'usd' || (p.op === 'level' && !!p.fmt);
 const gapish = p => p.op === 'diff' || p.op === 'zgap' || p.op === 'usd';
@@ -46,7 +46,7 @@ export function changeOf(pair, now, then) {
   if (!fin(now) || !fin(then)) return null;
   if (pair.rebased) return { v: now - then, text: `${now - then < 0 ? MINUS : '+'}${Math.abs(now - then).toFixed(1)} pts`, unit: 'pts' };
   if (pair.op === 'diff') return { v: now - then, text: `${now - then < 0 ? MINUS : '+'}${Math.abs(now - then).toFixed(0)}bp`, unit: 'bp' };
-  if (diffLike(pair)) { const dv = now - then, a = Math.abs(dv), u = unitOf(pair), sg = dv < 0 ? MINUS : '+'; return { v: dv, unit: u, text: pair.fmt === 'bn' ? `${sg}$${a.toFixed(0)}bn` : pair.op === 'usd' ? `${sg}$${a.toFixed(2)}` : pair.fmt === 'pts' ? `${sg}${a.toFixed(1)} pts` : `${sg}${a.toFixed(pair.op === 'zgap' ? 1 : 2)}${u}` }; }
+  if (diffLike(pair)) { const dv = now - then, a = Math.abs(dv), u = unitOf(pair), sg = dv < 0 ? MINUS : '+'; return { v: dv, unit: u, text: pair.fmt === 'bn' ? `${sg}$${a.toFixed(a < 10 ? 2 : 0)}bn` : pair.op === 'usd' ? `${sg}$${a.toFixed(2)}` : pair.fmt === 'pts' ? `${sg}${a.toFixed(1)} pts` : `${sg}${a.toFixed(pair.op === 'zgap' ? 1 : 2)}${u}` }; }
   if (!(then !== 0)) return null;
   const p = (now / then - 1) * 100;
   return { v: p, text: `${p < 0 ? MINUS : '+'}${Math.abs(p).toFixed(Math.abs(p) < 10 ? 1 : 0)}%`, unit: '%' };

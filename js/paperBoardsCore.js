@@ -244,6 +244,9 @@ export function oiWallDistance(data) {
   const out = [];
   for (const [name, e] of Object.entries(data ?? {})) {
     const dm = e?.expectedMove?.daily, ref = e?.spot > 0 ? +e.spot : null, at = v => (fin(v) && +v > 0 ? +v : null);   // a stored 0 means no wall was found
+    // a stored one-day move under 2.5% a year is a bad option quote, not a quiet market (USD/CAD 0.0014 on 2026-12-29, about 1.5% a year against the 4.9% the forecaster holds): no distances are built on it
+    const yr = dm > 0 && ref != null ? (dm / ref) * Math.sqrt(252) * 100 : null;
+    if (yr != null && yr < 2.5) { out.push({ name, why: `the stored option move, about ${yr.toFixed(1)}% a year, is too small to be right` }); continue; }
     if (!(dm > 0) || ref == null) { out.push({ name, why: ref == null ? 'no price stored' : 'no one-day expected move stored' }); continue; }
     const calls = (e.callWalls ?? []).map(w => at(w?.strike ?? w)).filter(fin), puts = (e.putWalls ?? []).map(w => at(w?.strike ?? w)).filter(fin);
     const up = [...calls, ...puts].filter(v => v > ref).sort((a, b) => a - b)[0], dn = [...calls, ...puts].filter(v => v < ref).sort((a, b) => b - a)[0];

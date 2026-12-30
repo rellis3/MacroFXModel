@@ -25947,7 +25947,7 @@ async function computeRiskFlags() {
     move: move ? { ...move, vixRatio: vix ? +(move.level / vix).toFixed(2) : null } : null,
     note: active >= 3 ? `Three or more risk flags active: ${flags.filter(f => f.on).map(f => f.label).join(', ')}. Correlations tend to rise in stress; the lesson's "cut gross exposure" rule is untested here (no Evidence Book entry).`
         : active === 2 ? 'Two risk flags active — risk appetite is fragile, correlations may tighten.'
-        : 'Cross-asset risk backdrop calm — pair-specific drivers dominate.',
+        : 'No cross-asset alarm is on.',
   };
   _RISK_FLAGS_CACHE.data      = data;
   _RISK_FLAGS_CACHE.fetchedAt = Date.now();

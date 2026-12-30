@@ -27,13 +27,13 @@ export function plumbingChainHtml(pl) {
   const head = `<div class="ch"><span class="lbl">The plumbing read · is the cash reaching where it is needed?</span><span class="r muted">${pl?.asOf ? `each step carries its own date · newest ${esc(pl.asOf)}${pl.comparedWith ? ` · compared with ${esc(pl.comparedWith)}` : ''}` : ''}</span></div>`;
   if (!pl?.steps?.length) return `<div class="card pl-card">${head}<p class="muted">The plumbing read is not built yet (it rebuilds every six hours from the Fed's data).</p></div>`;
   const steps = pl.steps;
-  const pipe = `<div class="pl-pipe" role="img" aria-label="${esc(steps.map(s => `${SHORT[s.id] ?? s.id}: ${s.state}`).join('; '))}">${steps.map((s, i) => {
+  const pipe = `<div class="pl-pipe" role="img" aria-label="${esc(steps.map(s => `${SHORT[s.id] ?? s.id}: ${s.stateSays ?? s.state}`).join('; '))}">${steps.map((s, i) => {
     const t = plumbingTone(s.state);
-    return `<div class="pl-seg" style="background:${tint(t)};border-color:${VAR[t]}"><span class="pl-n" style="background:${VAR[t]}">${s.n}</span><span class="pl-sl">${esc(SHORT[s.id] ?? s.id)}</span><b class="pl-st" style="color:${VAR[t]}">${esc(s.state)}</b>${s.changed ? '<span class="pl-ch" title="changed since a week ago">changed</span>' : ''}</div>${i < steps.length - 1 ? '<span class="pl-arrow" aria-hidden="true">›</span>' : ''}`;
+    return `<div class="pl-seg" style="background:${tint(t)};border-color:${VAR[t]}"><span class="pl-n" style="background:${VAR[t]}">${s.n}</span><span class="pl-sl">${esc(SHORT[s.id] ?? s.id)}</span><b class="pl-st" style="color:${VAR[t]}">${esc(s.stateSays ?? s.state)}</b>${s.changed ? '<span class="pl-ch" title="changed since a week ago">changed</span>' : ''}</div>${i < steps.length - 1 ? '<span class="pl-arrow" aria-hidden="true">›</span>' : ''}`;
   }).join('')}</div>`;
   const cards = steps.map(s => {
     const t = plumbingTone(s.state);
-    return `<div class="pl-step" style="border-left-color:${VAR[t]}"><div class="pl-q"><span class="mono muted">${s.n}</span> ${esc(s.question)} <span class="chip ${t}">${esc(s.state)}</span>${s.asOf ? ` <span class="muted pl-was">data to ${esc(dayMon(s.asOf))}</span>` : ''}${s.changed ? ` <span class="muted pl-was">was ${esc(s.prev)} a week ago</span>` : ''}</div>
+    return `<div class="pl-step" style="border-left-color:${VAR[t]}"><div class="pl-q"><span class="mono muted">${s.n}</span> ${esc(s.question)} <span class="chip ${t}" style="white-space:normal">${esc(s.stateSays ?? s.state)}</span>${s.asOf ? ` <span class="muted pl-was">data to ${esc(dayMon(s.asOf))}</span>` : ''}${s.changed ? ` <span class="muted pl-was">was ${esc(s.prev)} a week ago</span>` : ''}</div>
 <p class="pl-txt">${esc(s.text)}</p><details class="pl-why"><summary class="muted">Why it matters</summary><p>${esc(s.teach)}</p></details></div>`;
   }).join('');
   const changed = pl.changed?.length ? `Changed this week: ${pl.changed.map(id => SHORT[id] ?? id).join(', ')}.` : 'No step has changed since a week ago.';
@@ -65,8 +65,8 @@ export function headlineWords({ rb = null, fr = null, mb = null, cb = null } = {
   const cw = creditWords(cb);
   if (cw) out.credit = { word: cw.word, tone: cw.tone, why: cw.line, parts: (out.credit?.parts ?? []).filter(p => p.name === 'Cycle frame') };
   const steps = fr?.plumbing?.steps ?? [], th = steps.find(x => x.id === 'through');
-  if (th?.state) out.liquidity = { word: `cash getting through: ${th.state}`, tone: plumbingTone(th.state), why: String(th.text ?? '').split('. ')[0],
-    parts: steps.filter(x => x.id !== 'through').map(x => ({ name: SHORT[x.id] ?? x.id, says: `${x.state}${x.asOf ? ` (${dayMon(x.asOf)})` : ''}` })) };
+  if (th?.state) out.liquidity = { word: `overnight cash: ${th.state}`, tone: plumbingTone(th.state), why: String(th.text ?? '').split('. ')[0],
+    parts: steps.filter(x => x.id !== 'through').map(x => ({ name: SHORT[x.id] ?? x.id, says: `${x.stateSays ?? x.state}${x.asOf ? ` (${dayMon(x.asOf)})` : ''}` })) };
   const q = rb?.quadrant;
   if (q?.growth === 'up' || q?.growth === 'down') out.growth = { word: q.growth === 'up' ? 'above trend' : 'below trend', tone: q.growth === 'up' ? 'up' : 'gold', why: String(q.why ?? '').split(',')[0],
     parts: [...(gdpPart(mb) ? [gdpPart(mb)] : []), { name: 'Inflation side', says: String(q.why ?? '').split(',').slice(1).join(',').trim() || 'not loaded' }, { name: 'Quadrant frame', says: `${q.name} (a textbook label on the regime stack, built from these two nowcasts)` },

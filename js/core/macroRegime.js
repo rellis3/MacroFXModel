@@ -181,7 +181,7 @@ export function transmissionNote({ net, walcl, tga, rrp, res } = {}) {
   const tn = v => `$${(v / 1000).toFixed(2)}tn`;
   const where = `${fin(n4) ? `Net liquidity ${bn(n4)} over 4 weeks` : 'The 4-week change in net liquidity is not held'}; the largest leg is ${driver.prose}, ${driver.moving}, ${bn(driver.contribution)} of it.`;
   const next = absorber === 'reserves'
-    ? `The ON RRP is down to $${buffer}bn, so nothing sits between a Treasury rebuild and bank reserves any more: the next drain lands on reserves${reservesBn == null ? '' : ` (${tn(reservesBn)})`} rather than on the facility.`
+    ? `The ON RRP is down to $${buffer}bn${rrp?.asOf ? ` (${String(rrp.asOf).slice(0, 10)})` : ''}, so nothing sits between a Treasury rebuild and bank reserves any more: the next drain lands on reserves${reservesBn == null ? '' : ` (${tn(reservesBn)})`} rather than on the facility.`
     : absorber === 'rrp'
       ? `The ON RRP still holds $${Math.round(buffer)}bn, which a Treasury rebuild can draw on before the drain reaches bank reserves${reservesBn == null ? '' : ` (${tn(reservesBn)})`}.`
       : 'The RRP balance is not held, so what absorbs the next drain cannot be said.';

@@ -130,9 +130,9 @@ function nextMonthEnd(date) { let t = Date.parse(`${date}T12:00:00Z`); if (!Numb
 
 export const EDGE_RULES = [
   { id: 'forecast-miss-shock-fx', label: 'Equity/vol stress → FX ranges beat the forecast', applies: 'FX',
-    when: ({ stress }) => stress?.conditions ? { active: (stress.conditions.fxCount ?? 0) >= 4, why: `${stress.conditions.fxCount ?? 0} of 5 conditions on${condOn(stress.conditions)} (the five: S&P 5-day fall, VIX 5-day rise, VIX high, VIX inverted, S&P 60-day fall; counts as on from 4. A different five from the daily stress flags); the shadow scales FX bands ×${stress.factor?.fx ?? '?'}` } : null },
+    when: ({ stress }) => stress?.conditions ? { active: (stress.conditions.fxCount ?? 0) >= 4, why: `${stress.conditions.fxCount ?? 0} of 5 conditions on${condOn(stress.conditions)} (the five: S&P 5-day fall, VIX 5-day rise, VIX high, VIX inverted, S&P 60-day fall; counts as on from 4. A different five from the daily stress flags); ${stress.factor?.fx != null ? `the adjusted FX lines we record beside the drawn ones, and do not draw, are ×${stress.factor.fx} today` : 'no adjustment held'}` } : null },
   { id: 'forecast-miss-shock-idx', label: 'S&P fall or VIX rise → index ranges beat the forecast', applies: 'Indices',
-    when: ({ stress }) => stress?.conditions ? { active: (stress.conditions.idxCount ?? 0) >= 1, why: `${stress.conditions.idxCount ?? 0} of 2 on (S&P 5d fall, VIX 5d rise); index bands ×${stress.factor?.idx ?? '?'}` } : null },
+    when: ({ stress }) => stress?.conditions ? { active: (stress.conditions.idxCount ?? 0) >= 1, why: `${stress.conditions.idxCount ?? 0} of 2 on (S&P 5d fall, VIX 5d rise); ${stress.factor?.idx != null ? `the adjusted index lines we record beside the drawn ones, and do not draw, are ×${stress.factor.idx} today` : 'no adjustment held'}` } : null },
   { id: 'forecast-miss-month-end-fx', label: 'Month-end sessions → FX ranges beat the forecast', applies: 'FX',
     when: ({ stress, sessionDate }) => {
       const me = stress && typeof stress.monthEnd === 'boolean' ? { on: stress.monthEnd, d: stress.sessionDate } : sessionDate ? { on: isMonthEndSession(sessionDate), d: sessionDate } : null;
@@ -141,7 +141,7 @@ export const EDGE_RULES = [
   { id: 'vix-inversion', label: 'VIX above VIX3M → a wider week', applies: 'S&P, Nasdaq, USDJPY, gold',
     when: ({ stress, vixTerm }) => {
       // stress-shadow's reading first; else the server's own FRED VIXCLS / VXVCLS history (same ratio, same close)
-      const t = Number.isFinite(stress?.inputs?.vixTerm) ? { v: stress.inputs.vixTerm, src: 'stress shadow' } : Number.isFinite(vixTerm?.value) ? { v: vixTerm.value, src: `FRED VIXCLS/VXVCLS ${vixTerm.date}` } : null;
+      const t = Number.isFinite(stress?.inputs?.vixTerm) ? { v: stress.inputs.vixTerm, src: 'the stress record, daily closes' } : Number.isFinite(vixTerm?.value) ? { v: vixTerm.value, src: `FRED VIXCLS/VXVCLS ${vixTerm.date}` } : null;
       return t ? { active: t.v > 1, why: `VIX/VIX3M ${t.v.toFixed(3)} (inverted above 1; the effect was measured on the first day; ${t.src})` } : null;
     } },
   { id: 'nq-down-week', label: 'Nasdaq down ≥1% over 5 sessions → next session wider', applies: 'Nasdaq',

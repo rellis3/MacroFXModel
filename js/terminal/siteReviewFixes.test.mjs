@@ -122,7 +122,7 @@ test('headline words: one word each for credit, liquidity and growth, the other 
   const fr = { plumbing: { steps: [{ id: 'amount', state: 'flat' }, { id: 'fed', state: 'adding' }, { id: 'through', state: 'firm', text: 'SOFR less IORB: +4bp on 23 Dec. More.' }, { id: 'tap', state: 'unused' }, { id: 'offshore', state: 'dear' }] } };
   const h = headlineWords({ rb, fr });
   assert.equal(h.credit.word, 'easing'); assert.match(h.credit.parts[1].says, /^Repair: spreads wide but narrowing/);
-  assert.equal(h.liquidity.word, 'cash getting through: firm'); assert.equal(h.liquidity.parts.length, 4);
+  assert.equal(h.liquidity.word, 'overnight cash: firm'); assert.equal(h.liquidity.parts.length, 4);
   assert.equal(h.growth.word, 'below trend'); assert.match(h.growth.parts[1].says, /^Stagflation/);
   assert.equal(headlineWords({ rb: { frames: [{ id: 'credit', state: 'Stress (wide and widening)', why: 'HY +40bp over 20d' }] } }).credit.word, 'stress building');
   assert.deepEqual(headlineWords({}), { credit: null, liquidity: null, growth: null });
