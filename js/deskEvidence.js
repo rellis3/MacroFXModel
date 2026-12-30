@@ -23,6 +23,20 @@ import { EVIDENCE_AUDIT, EVIDENCE_AUDIT_DATE } from './evidenceAudit.js';
 
 export const DESK_EVIDENCE = [
   {
+    id: 'es-option-flow-close', domain: 'positioning', verdict: 'null', date: '2026-12-30', doc: 'forge/ES_OPTION_FLOW_CONFIRM_PREREG.md', also: ['analysis/output/es-option-flow-confirm/RESULTS.md'],
+    instruments: ['SPX500'],
+    claim: 'When buyer-led against seller-led ES option flow across all expiries leans hard one way over half an hour (the top fifth), the S&P goes on that way to the 16:00 New York close by 0.10 sigma',
+    result: 'NULL. +0.011 sigma [-0.029, +0.057], 234 windows on 90 of 106 days, 29 Jun to 25 Nov 2026, before costs; beats 76% of wrong-day flow (needed 97.5%), right 50% of the time, halves -0.015 and +0.045, -0.010 without its three best days. Smallest effect it could see 0.071, under the 0.10 bar. December, which gave the idea, read +0.129. Audited: rebuilt from raw trades with the same number.',
+    use: 'Do not say that option buying or selling during the day tells you where the S&P closes. ES options on CME only; SPX and SPY options were not tested.',
+  },
+  {
+    id: 'es-option-volume-balance', domain: 'positioning', verdict: 'underpowered', date: '2026-12-30', doc: 'forge/ES_OPTION_FLOW_CONFIRM_PREREG.md', also: ['analysis/output/es-option-flow-confirm/RESULTS.md'],
+    instruments: ['SPX500'],
+    claim: 'The first time a day that traded same-day ES calls outweigh puts 2 to 1 in gamma (or the reverse), the S&P goes that way over the next hour by 0.06 sigma',
+    result: 'UNDERPOWERED. -0.001 sigma [-0.054, +0.055], 97 days, 29 Jun to 25 Nov 2026, before costs; beats 52% of wrong-day triggers, right 43% of the time. Smallest effect it could see 0.088 against a 0.06 bar. The script said null; demoted because that word depended on the seed. December, which gave the idea, read +0.103 on 17 days.',
+    use: 'Do not show or trade the 2 to 1 call against put rule as a direction signal. An effect under about 0.09 sigma is not ruled out.',
+  },
+  {
     id: 'reach-chosen-sigma', domain: 'volatility', verdict: 'validated', date: '2026-12-30', doc: 'forge/REACH_CHOSEN_SIGMA_PREREG.md', also: ['analysis/output/reach-chosen-sigma/RESULTS.md'],
     instruments: ['AUDCAD', 'AUDCHF', 'AUDJPY', 'AUDNZD', 'AUDUSD', 'CADCHF', 'CADJPY', 'CHFJPY', 'EURAUD', 'EURCAD', 'EURCHF', 'EURGBP', 'EURJPY', 'EURNZD', 'EURUSD', 'GBPAUD', 'GBPCAD', 'GBPCHF', 'GBPJPY', 'GBPNZD', 'GBPUSD', 'NZDCAD', 'NZDJPY', 'NZDUSD', 'USDCAD', 'USDCHF', 'USDJPY', 'GOLD', 'NQ', 'SPX500', 'US30', 'US2000', 'DE30', 'UK100'],
     claim: 'The chances of price reaching a level by 22:00 London are better forecast when distance is measured in the chosen forecast\'s size of day than in the plain one (reach model M1, coefficients frozen)',
@@ -7312,6 +7326,8 @@ export function evidenceFor(instrument) {
 // recorded the power yet", and it reads as "single test, power not recorded"
 // until someone does. That default is the safe direction.
 const POWER = {
+  'es-option-flow-close': { n: '106 days (234 windows on 90 days), whole-day bootstrap', note: 'MDE 0.071 sigma vs bar 0.10: powered, bar ruled out' },
+  'es-option-volume-balance': { n: '97 days, whole-day bootstrap', note: 'MDE 0.088 sigma vs bar 0.06; underpowered' },
   'reach-chosen-sigma': { n: '1,202 dates (6.80M level x checkpoint rows, 34 instruments), date-block bootstrap', note: 'MDE 0.37% (2022-24) / 1.01% (2025-26) of Brier; both intervals clear zero' },
   'big-day-tomorrow': { n: '1,227 dates with a big day (7,467 instrument-days, 34 instruments), date-block bootstrap', note: 'MDE 4.2% vs bar 5%, interval reaches 5.3%' },
   'oi-zero-one-dte-levels': { n: '84 capture dates (351 real first touches)', note: 'MDE 8.0 points of hold rate vs bar 5; underpowered' },

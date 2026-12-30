@@ -1,0 +1,52 @@
+{
+  "id": "es-option-flow-confirm",
+  "at": "2026-12-30T01:36:40.201Z",
+  "outcomes": [
+    {
+      "code": "PASS",
+      "detail": "no check fired. That is what this says: the six checks found nothing, NOT that the result is sound",
+      "numbers": {},
+      "kind": "none",
+      "blocks": []
+    }
+  ],
+  "verdictWord": "null",
+  "notes": [
+    "prereg declares a QA exemption this pass cannot read: and"
+  ],
+  "inputs": {
+    "prereg": "forge/ES_OPTION_FLOW_CONFIRM_PREREG.md",
+    "preregRegistered": "2026-12-30",
+    "preregFirstCommit": {
+      "sha": "5d02daf3",
+      "date": "2026-12-30T00:11:22Z",
+      "shallowRoot": false
+    },
+    "resultsJson": "analysis/output/es-option-flow-confirm/results.json",
+    "resultsMd": "analysis/output/es-option-flow-confirm/RESULTS.md",
+    "resultsFirstCommit": null,
+    "ranAt": "2026-12-30T01:06:49Z",
+    "ranAtSource": "ranAt",
+    "verdictRaw": "null / underpowered",
+    "verdictSource": "results.json verdicts",
+    "seed": 20261230,
+    "B": 2000,
+    "blocks": 9,
+    "bar": 0.1,
+    "barSource": "prereg §5 table",
+    "gateN": null,
+    "registeredMde": 0.098,
+    "registeredMdeProse": null,
+    "controls": [
+      "shuffled_mean"
+    ],
+    "splits": [
+      "H1",
+      "H2",
+      "halves"
+    ],
+    "latestScoredDate": null,
+    "lockboxEnd": "2026-08-21",
+    "forward": false
+  }
+}

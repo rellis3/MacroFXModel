@@ -5,6 +5,8 @@
 // should...); 3. no internal label (ids, file names, V3/E1/H3, p75); 4. faithful to the claim, never its result. Drafted 2026-12-21 from each claim and checked by code.
 // Banking a new entry? Add its line here (scripts/bank_result.mjs entries without one fall back to the cleaned claim). Editing a claim? Check its line still fits.
 export const EVIDENCE_PLAIN = {
+  "es-option-flow-close": "when option traders on the S&P lean hard one way for half an hour, the index carries on that way into the close",
+  "es-option-volume-balance": "once the calls traded that day clearly outweigh the puts, or the other way round, the S&P goes that way over the next hour",
   "reach-chosen-sigma": "the chance of price reaching a level by the end of the day is better forecast when distance is measured in our best forecast of the day's size than in the plainer one",
   "big-day-tomorrow": "after a day much bigger than its forecast, the next day is bigger too, by more than the forecast has already allowed for",
   "oi-zero-one-dte-levels": "the price levels made by options that expire today or tomorrow are fought over, so price turns away when it first reaches one more often than at an ordinary price beside it",

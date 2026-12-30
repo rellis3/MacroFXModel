@@ -67,3 +67,9 @@ Who is trading or what dealers hold; a tradeable entry rule for H1; SPX or SPY o
 - **Underpowered:** the owner is told the size that could still be hiding and what more data costs; no recommendation to buy by default.
 
 A bug audit by an independent agent runs before any verdict is reported.
+
+## Amendments
+
+### A1 - 2026-12-30 - POST-HOC (results seen)
+H2 is demoted from NULL (the script's word) to UNDERPOWERED. Section 5 assumed a standard error of 0.020; the real one is 0.029, so the smallest effect H2 could reliably
+see is 0.088, above its 0.06 bar. The interval's upper end (0.0548) also crosses 0.06 under 30% of other seeds. No number changed, and H1 is untouched.
