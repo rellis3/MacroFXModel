@@ -78,3 +78,13 @@ test('the words every reader prints', () => {
   assert.match(usedText({ used: 1.2, forecastDate: '2026-12-22', basis: 'hl_median' }), /older median line/);
   assert.equal(usedText({ used: null }), ''); assert.equal(usedText(null), '');
 });
+
+test('the QLIKE lines set the size of day where they cover the market, and the fitted figure is kept beside it (owner 2026-12-30)', () => {
+  const latest = { session_date: '2026-12-30', instruments: { EURUSD: { ladder_flat: { hl_p50: 0.59 } }, SUGAR: { ladder_flat: { hl_p50: 1.2 } } } };
+  const live = { EURUSD: { open: 1, hi: 1.003, lo: 1, at: Date.parse('2026-12-30T09:00:00Z') }, SUGAR: { open: 10, hi: 10.06, lo: 10, at: Date.parse('2026-12-30T09:00:00Z') } };
+  const d = coreStore({ date: '2026-12-30', live, latest, qlike: { session: '2026-12-30', levels: { EURUSD: { hl_p50: 0.5 } } } }, Date.parse('2026-12-30T09:01:00Z')).data;
+  assert.equal(d.markets.EURUSD.basis, 'qlike'); assert.equal(d.markets.EURUSD.used, 0.6); assert.equal(d.markets.EURUSD.wasUsed, 0.51); assert.equal(d.markets.EURUSD.forecastDate, '2026-12-30');
+  assert.equal(d.markets.SUGAR.basis, 'hl_p50'); assert.equal(d.line.n, 1); assert.match(d.definition, /QLIKE/); assert.match(usedText(d.markets.EURUSD), /QLIKE lines/);
+  // a board for another session is not used
+  assert.equal(coreStore({ date: '2026-12-30', live, latest, qlike: { session: '2026-12-29', levels: { EURUSD: { hl_p50: 0.48 } } } }).data.markets.EURUSD.basis, 'hl_p50');
+});

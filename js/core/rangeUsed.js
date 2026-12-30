@@ -34,6 +34,10 @@ import { lineOf, lineTag, tagWords } from './rangeLine.js';   // which daily ran
 export const DATASET = 'range-used', VERSION = 'core-ru-1';
 export const DEFINITION = "range used = today's high minus low (London day, from 00:00 London) divided by the forecast's fitted median daily high-low range for that market and that day; 100% = the forecast median day";
 export const DEFINITION_CHOSEN = "range used = today's high minus low (London day, from 00:00 London) divided by the forecast's median daily high-low range on the chosen line (persistence and implied vol; the older export line where the chosen line does not cover the market) for that market and that day; 100% = the forecast median day";
+// OWNER 2026-12-30 (restating 26 Nov 2026): the Desk Terminal's size of day is the QLIKE per-line median (the 'QLIKE per-line · CFD' board, built from the previous
+// close and fixed for the session). Where that board holds the market for the London date, range used divides by its high-low median; the fitted median the number
+// divided by from 2026-12-22 is kept on the row as `wasPct` / `wasUsed`, so the change is visible and nothing is lost. A market the board does not hold keeps the fitted median.
+export const DEFINITION_QLIKE = "range used = today's high minus low (London day, from 00:00 London) divided by the median daily high-low range of the QLIKE per-line lines for that market and that day (the fitted forecast median where those lines do not cover the market); 100% = the median day";
 export const STALE_MIN = 20;   // while the market is open a live price older than this makes the row stale
 
 export const QUALITY = [
@@ -67,8 +71,15 @@ export function forecastFor(date, latest, dated = null) {
 }
 const keyOf = (instruments, name) => (instruments ? (instruments[name] ? name : Object.keys(instruments).find(k => k.toUpperCase() === String(name).toUpperCase()) ?? null) : null);
 
+function qlikeRow(name, m, fc, forecastDate, q) {
+  const used = rangeUsed({ high: m?.hi, low: m?.lo, open: m?.open, medianPct: q.pct }), was = fc ? medianOf(fc) : null, wasUsed = was ? rangeUsed({ high: m?.hi, low: m?.lo, open: m?.open, medianPct: was.pct }) : null;
+  return { name, used, usedPct: fin(used) ? Math.round(used * 100) : null, high: fin(m?.hi) ? m.hi : null, low: fin(m?.lo) ? m.lo : null, open: fin(m?.open) ? m.open : null,
+    rangePct: fin(m?.hi) && fin(m?.lo) && m?.open > 0 ? r3(((m.hi - m.lo) / m.open) * 100) : null, medianPct: r3(q.pct), basis: 'qlike', forecastDate: q.session,
+    wasPct: was?.pct ?? null, wasBasis: was?.basis ?? null, wasUsed, at: fin(m?.at) ? new Date(m.at).toISOString() : null, why: fin(used) ? null : 'no high, low or open for the day yet' };
+}
 /** One market's row. m: { open, hi, lo, at } (the live layer's day); fc: the forecast instrument or null. */
-export function rowOf(name, m, fc, forecastDate, why = null) {
+export function rowOf(name, m, fc, forecastDate, why = null, q = null) {
+  if (q && fin(q.pct) && q.pct > 0) return qlikeRow(name, m, fc, forecastDate, q);
   const tag = lineTag(fc);   // null with the switch off: the row is then exactly what it always was
   const med = fc ? medianOf(fc) : null, used = med ? rangeUsed({ high: m?.hi, low: m?.lo, open: m?.open, medianPct: med.pct }) : null;
   return { name, used, usedPct: fin(used) ? Math.round(used * 100) : null, high: fin(m?.hi) ? m.hi : null, low: fin(m?.lo) ? m.lo : null, open: fin(m?.open) ? m.open : null,
@@ -82,7 +93,7 @@ export function qualityOf(row, wantDate) {
   return Q.item([
     Q.rule('order', !badOrder, 'fail', `high ${row.high}, low ${row.low}, open ${row.open}`),
     row.medianPct == null ? null : Q.rule('forecast', row.forecastDate === wantDate, 'fail', `the median is from the forecast of ${row.forecastDate}, not ${wantDate}`),
-    row.medianPct == null ? null : !(row.medianPct >= 0.02 && row.medianPct <= 25) ? Q.res('median', 'fail', `median range ${row.medianPct}% of price`) : Q.rule('median', row.basis === 'hl_p50' || row.basis === 'chosen', 'warn', 'no fitted ladder: the older median line is used'),
+    row.medianPct == null ? null : !(row.medianPct >= 0.02 && row.medianPct <= 25) ? Q.res('median', 'fail', `median range ${row.medianPct}% of price`) : Q.rule('median', row.basis === 'hl_p50' || row.basis === 'chosen' || row.basis === 'qlike', 'warn', 'no fitted ladder: the older median line is used'),
     row.used == null ? null : Q.rule('used', row.used <= 4, 'warn', `range used ${row.used} forecast median days`),
   ]);
 }
@@ -121,25 +132,26 @@ const dmy = d => { const t = Date.parse(`${d}T12:00:00Z`); return Number.isFinit
 export function usedText(row, { date = true } = {}) {
   const used = fin(row?.used) ? row.used : fin(row?.rangeUsed) ? row.rangeUsed : null; if (used == null) return '';
   const of = row.rangeUsedOf ?? row, fd = of.forecastDate, basis = of.basis, lw = tagWords(of.line, { short: !date });
-  return `range used ${Math.round(used * 100)}% of the forecast median day (high-low)${date && fd ? `, forecast of ${dmy(fd)}` : ''}${lw ? ` (${lw})` : ''}${basis === 'hl_median' ? ' (older median line: no fitted ladder for this market)' : ''}`;
+  return `range used ${Math.round(used * 100)}% of the forecast median day (high-low)${date && fd ? `, forecast of ${dmy(fd)}` : ''}${lw ? ` (${lw})` : ''}${basis === 'qlike' ? ' (QLIKE lines)' : ''}${basis === 'hl_median' ? ' (older median line: no fitted ladder for this market)' : ''}`;
 }
-export const USED_TITLE = "Range used, the site's one definition: today's high minus low since 00:00 London, divided by the forecast's fitted median daily high-low range for this market and day. 100% = the forecast median day. How far, never which way.";
+export const USED_TITLE = "Range used, the site's one definition: today's high minus low since 00:00 London, divided by the median daily high-low range for this market and day: the QLIKE per-line lines' median from 30 Dec 2026 (the fitted forecast median where they do not cover the market). 100% = the median day. How far, never which way.";
 
 /**
  * The core store. in: { date (London date), live: { NAME: { open, hi, lo, at } }, latest: the forecast store ({ session_date, instruments }),
  * dated: the forecast store for `date` when latest has rolled on (or null), check: a forecastCheck() result or null, open: the FX week is open }.
  */
-export function coreStore({ date, live = {}, latest = null, dated = null, check = null, open = true } = {}, now = Date.now()) {
+export function coreStore({ date, live = {}, latest = null, dated = null, check = null, open = true, qlike = null } = {}, now = Date.now()) {
+  const ql = qlike?.session === date ? qlike.levels ?? {} : {}, qOf = name => { const v = ql[String(name).toUpperCase()]?.hl_p50; return fin(v) && v > 0 ? { pct: v, session: qlike.session } : null; };
   const fc = forecastFor(date, latest, dated), markets = {}, qItems = {};
   let newest = -Infinity;
   for (const [name, m] of Object.entries(live ?? {})) {
-    const k = keyOf(fc.instruments, name), row = rowOf(name, m, k ? fc.instruments[k] : null, fc.date, fc.instruments ? null : fc.why), qi = qualityOf(row, date);
+    const k = keyOf(fc.instruments, name), row = rowOf(name, m, k ? fc.instruments[k] : null, fc.date, fc.instruments ? null : fc.why, qOf(name)), qi = qualityOf(row, date);
     qItems[name] = qi;
     markets[name] = qi.status === 'fail' ? { ...row, used: null, usedPct: null, why: `withheld: ${qi.issues.filter(x => x.status === 'fail').map(x => x.why).join('; ')}` } : row;
     if (fin(m?.at)) newest = Math.max(newest, m.at);
   }
   const n = Object.values(markets).filter(r => r.used != null).length, ageMin = fin(newest) ? (now - newest) / 60e3 : null;
-  const onChosen = Object.values(markets).some(r => r.basis === 'chosen'), DEF = onChosen ? DEFINITION_CHOSEN : DEFINITION, field = onChosen ? 'range_line.ladder.hl.p50' : 'ladder_flat.hl_p50';
+  const onChosen = Object.values(markets).some(r => r.basis === 'chosen'), onQ = Object.values(markets).some(r => r.basis === 'qlike'), DEF = onQ ? DEFINITION_QLIKE : onChosen ? DEFINITION_CHOSEN : DEFINITION, field = onChosen ? 'range_line.ladder.hl.p50' : 'ladder_flat.hl_p50';
   const why = [];
   if (!fc.instruments) why.push(fc.why);
   if (open && ageMin != null && ageMin > STALE_MIN) why.push(`the newest live price is ${Math.round(ageMin)} minutes old while the market is open`);
@@ -148,7 +160,7 @@ export function coreStore({ date, live = {}, latest = null, dated = null, check 
     stale: why.length > 0, staleWhy: why.length ? why.join('; ') : null,
     sources: [{ id: '/api/market-live', label: 'The live layer\'s day: high and low from M1 bars since 00:00 London, then every live tick (OANDA mid)', asOf: fin(newest) ? new Date(newest).toISOString() : null, ageH: ageMin != null ? Math.round(ageMin / 6) / 10 : null },
       { id: fc.from === 'dated' ? `vol_forecast_${date}` : 'vol_forecast_latest', label: `Daily vol forecast${fc.date ? ` for ${fc.date}` : ''}: the fitted ladder's median high-low range (${field})`, asOf: latest?.computed_at && fc.from === 'latest' ? latest.computed_at : dated?.computed_at ?? null, ageH: null }],
-    data: { date, definition: DEF, forecast: { date: fc.date, from: fc.from, field, why: fc.why ?? null }, n, markets,
+    data: { date, definition: DEF, line: onQ ? { id: 'qlike', session: qlike.session, n: Object.values(markets).filter(r => r.basis === 'qlike').length, since: '2026-12-30' } : null, forecast: { date: fc.date, from: fc.from, field, why: fc.why ?? null }, n, markets,
       check: check ? { ...check, text: (onChosen ? 'the check below is of the older export line, the only one with a record here; ' : '') + checkText(check) } : null },
     notes: [DEF + '.', 'How far, never which way. Nothing is claimed about what a reading means for the rest of the day: the Evidence Book holds no validated figure keyed on range used alone (live-range-clock and day-recon-reach-range-used are NULL).',
       'The forecast check scores the fitted median (the line this number divides by) and the forecaster\'s older median line on the same market-days: a calibration description, not a pre-registered result.',

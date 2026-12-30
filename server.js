@@ -9096,11 +9096,18 @@ function _ruCheckKick() {
     _ruCheck.body = RU.forecastCheck([..._ruCheck.days.values()]); _ruCheck.at = Date.now();
   })().catch(e => { _ruCheck.at = Date.now() - 6 * 3600_000 + 10 * 60_000; console.warn('[range-used] forecast check', e.message); }).finally(() => { _ruCheck.busy = false; });
 }
+// the QLIKE per-line board for the London date (owner 2026-12-30: the terminal's size of day), kept ten minutes; any failure leaves range used on the fitted median
+let _ruQl = { at: 0, body: null };
+async function _ruQlike(date, now = Date.now()) {
+  if (_ruQl.body?.session === date && now - _ruQl.at < 10 * 60_000) return _ruQl.body;
+  try { const { qlikeTodayLevels } = await import('./js/ladderV2ShadowRoutes.js'); const b = await qlikeTodayLevels('cfd'); if (b?.session) _ruQl = { at: now, body: { session: b.session, levels: b.levels ?? {} } }; return _ruQl.body?.session === date ? _ruQl.body : null; }
+  catch (e) { console.warn('[range-used] qlike board', e.message); return null; }
+}
 async function _ruBuild(now = Date.now()) {
   const RU = await import('./js/core/rangeUsed.js'), date = _ml.date ?? _dpLondonDate(now);
   _ruCheckKick();
   const live = Object.fromEntries(Object.entries(_ml.state?.markets ?? {}).map(([n, m]) => [n, { open: m.open, hi: m.hi, lo: m.lo, at: m.at }]));
-  return RU.coreStore({ date, live, latest: forecastState.latest, dated: await _ruForecastDated(date), check: _ruCheck.body, open: _fxWeekOpen(now) }, now);
+  return RU.coreStore({ date, live, latest: forecastState.latest, dated: await _ruForecastDated(date), check: _ruCheck.body, open: _fxWeekOpen(now), qlike: await _ruQlike(date, now) }, now);
 }
 async function _coreRuStore() { if (!_ml.at) await _mlTick().catch(() => {}); return _ruBuild(Date.now()); }
 // GET /api/market-live: every market on the book now (move since the open in u and %, the day's range, sessions, day type, lines touched,
