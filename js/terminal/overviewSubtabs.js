@@ -22,9 +22,10 @@ export const OV_SUBS = [
   // Today's currencies and pairs table (OV_MERGED below) and "Analyst read vs price read" is drawn on the Currencies tab (OV_MOVED). Nothing is deleted: js/terminal/foldedPanels.js.
   { id: 'risk', alias: 'risk', label: 'Risk & markets',
     blocks: ['panel.ov.riskstate', 'panel.ov.em', 'panel.ov.dayshape'] },
-  // THE CALLS: the book and everything said about it, in the order the page draws them
+  // THE CALLS: the book and everything said about it, in the order the page draws them. 2026-12-30 (site map step 8): the section opens on the one records table
+  // (panel.ov.records, js/terminal/recordBoardView.js): were the reads right, and which panels have earned trust.
   { id: 'desk', alias: 'desk', label: 'Calls',
-    blocks: ['panel.ov.book', 'panel.ov.callrecord', 'panel.ov.playbooks', 'panel.ov.exposure', 'panel.ov.booktape', 'panel.ov.week', 'panel.ov.riskwarn', 'panel.ov.bookintel', 'panel.ov.record'] },
+    blocks: ['panel.ov.records', 'panel.ov.book', 'panel.ov.callrecord', 'panel.ov.playbooks', 'panel.ov.exposure', 'panel.ov.booktape', 'panel.ov.week', 'panel.ov.riskwarn', 'panel.ov.bookintel', 'panel.ov.record'] },
 ];
 /** The calls section: reached from the Record tab (js/terminal/tabGroupsCore.js), not from the Overview's own pill row. */
 export const CALLS_SUB = 'desk';

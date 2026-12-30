@@ -136,11 +136,27 @@ export const PANELS = [
     why: 'Reference: each Greek by strike, switchable. Folded since 29 Dec.', asked: '20 Dec 2026: "port the remaining OI Lab cards across, but make them fit into desk terminal".' },
   { surface: 'panel.opt.intraday', tab: 'Options \u203a Path & time', hash: '#tab/options/path', title: 'Through the day', state: 'folded', date: '2026-12-29',
     why: 'Reference: a what-if for the clock alone, with price held still. Folded since 29 Dec.', asked: '22 Dec 2026: Level orders and Through the day ported to the Options tab.' },
+  // RECORD (site map 2.21, step 8 of the build order). `ovsec` = the Overview section whose fold bar this is (js/terminal/overviewSections.js draws it); `own` = the bar is
+  // drawn by the panel's own view (js/terminal/recordBoardView.js), only while no market carries a call.
+  { surface: 'panel.ov.week', ovsec: 'desk', tab: 'Record \u203a Calls', hash: '#overview/week', title: 'This week, the weekly strategist', state: 'folded', date: '2026-12-30',
+    why: 'No week view has been scored, and on most days none has been written. It stays shut to one line until it has a record; the records table on the same page says so.', asked: '30 Dec 2026, layout decision 6: "This week and The day\'s shape folded until each has a record".' },
+  { surface: 'panel.ov.dayshape', ovsec: 'risk', tab: 'Today \u203a Risk & markets', hash: '#overview/dayshape', title: 'The day\'s shape', state: 'folded', date: '2026-12-30',
+    why: 'Nothing it has said has been scored yet. It stays shut to one line until it has a record; the records table on Record, Calls says so.', asked: '30 Dec 2026, layout decision 6: "This week and The day\'s shape folded until each has a record".' },
+  { surface: 'panel.insight.evidence', tab: 'Record \u203a Calls', hash: '#overview/records', title: 'Evidence week', state: 'moved', date: '2026-12-30', from: 'Markets \u203a Insight',
+    why: 'It is the record of what the tests found, and very long when opened; it is not a read of this morning. It now sits in the "Studies and reference" fold at the foot of Record, Calls, and the records table above it carries its 30-day count. Insight keeps a line that says where it went.', asked: '13 Dec 2026: what the Evidence Book banked this week (the board). 30 Dec 2026: "Yes to all six" (change 3: Evidence week to Record).' },
+  { surface: 'panel.ov.bookintel', own: true, tab: 'Record \u203a Calls', hash: '#overview/desk', title: 'The calls as a book: five panels that are empty when there is no call', state: 'folded', date: '2026-12-30',
+    why: 'The strongest calls, What could go wrong, The calls as one book, What the calls add up to and Book against the tape each said "no call" on a morning with none. With no call they are one line and one press shows them; with a call they draw as before.', asked: '30 Dec 2026, layout decision 8: "empty panels shrink to one line". 13 Nov 2026: The strongest calls stay hidden from the desk login.' },
+  { surface: 'panel.ana.risk', own: true, tab: 'Record \u203a Analytics', hash: '#ana/calls', title: 'The calls\' risk: factor risk, the scenario map and the correlation web', state: 'folded', date: '2026-12-30',
+    why: 'Three boxes with nothing in them when no market carries a call. They are one line then, and one press shows them; with a call they draw as before.', asked: '30 Dec 2026, layout decision 8: "empty panels shrink to one line".' },
+  { surface: 'panel.charts.bookflow', own: true, tab: 'Record \u203a Book & history', hash: '#charts', title: 'The site\'s calls by currency', state: 'folded', date: '2026-12-30',
+    why: 'It said "No call either way right now" three times over when no market carries a call. It is one line then, and one press shows it; with a call it draws as before.', asked: '30 Dec 2026, layout decision 8: "empty panels shrink to one line".' },
 ];
 export const TODAY_FOLDS = PANELS.filter(p => p.tab === 'Today' && (p.state === 'folded' || p.state === 'peek'));
+/** The fold bars of each Overview section: Today's, and since step 8 the calls' ("This week") and Risk & markets' ("The day's shape"). */
+export const OV_FOLDS = { today: TODAY_FOLDS, desk: PANELS.filter(p => p.ovsec === 'desk' && (p.state === 'folded' || p.state === 'peek')), risk: PANELS.filter(p => p.ovsec === 'risk' && (p.state === 'folded' || p.state === 'peek')) };
 /** A fold that is not a registered panel is found by its selector (`sel`); the rest by their surface id. */
 export const selOf = p => p.sel ?? `.sfc[data-surface="${p.surface}"]`;
-export const foldOf = surface => TODAY_FOLDS.find(p => p.surface === surface) ?? null;
+export const foldOf = surface => Object.values(OV_FOLDS).flat().find(p => p.surface === surface) ?? null;
 /** Is this panel shut now? stored = { [surface]: 'open' | 'shut' } (the reader's own choice, kept per browser); with no choice a listed panel starts shut. */
 export const isShut = (surface, stored = {}) => !!foldOf(surface) && stored?.[surface] !== 'open';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -150,9 +166,24 @@ export function barHtml(p, shut) {
   return `<button type="button" class="ovs-foldbar" data-ovs-fold="${esc(p.surface)}" aria-expanded="${!shut}" title="${esc(`${WORD[p.state]} on ${p.date}: ${p.why}`)}"><span class="ovs-foldt">${shut ? '\u25B8' : '\u25BE'} ${esc(p.title)}</span><span class="ovs-foldw">${shut ? esc(p.state === 'peek' ? 'first lines only' : 'folded') : ''}</span><span class="ovs-foldb">${shut ? (p.state === 'peek' ? 'show all' : 'open') : 'fold'}</span></button>`;
 }
 /** The Access page's list: every panel that was folded, moved or retired, with the date, the reason and the request it came from. */
+// The Access page's list is grouped by tab, in the order of the tab bar (2026-12-30: it holds about forty rows). Every row keeps its date, its reason and the request it came from.
+export const TAB_ORDER = ['Today', 'Currencies', 'Markets', 'Rates', 'Macro', 'Calendar & News', 'Options', 'Record', 'More'];
+export const topTab = p => String(p.tab ?? '').split(' \u203a ')[0];
+const dayOf = d => { const t = Date.parse(`${d}T12:00:00Z`); return Number.isFinite(t) ? new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : String(d); };
+/** [[tab, rows]] in tab-bar order; a tab not in the bar comes last. Inside a tab the rows keep the order they were written in. */
+export function groupByTab(panels = PANELS) {
+  const m = new Map(); for (const p of panels) { const k = topTab(p); if (!m.has(k)) m.set(k, []); m.get(k).push(p); }
+  const at = k => { const i = TAB_ORDER.indexOf(k); return i < 0 ? TAB_ORDER.length : i; };
+  return [...m].sort((a, b) => at(a[0]) - at(b[0]));
+}
 export function listHtml(panels = PANELS) {
-  const row = p => `<tr><td><b>${esc(p.title)}</b><br><span class="muted">${esc(p.tab)}${p.from ? `, from ${esc(p.from)}` : ''}</span></td><td><span class="chip">${esc(WORD[p.state])}</span><br><span class="muted">${esc(p.date)}</span></td><td>${esc(p.why)}</td><td class="muted">${esc(p.asked)}</td><td><a href="desk-terminal.html${esc(p.hash)}" target="_blank" rel="noopener">open it</a></td></tr>`;
-  const retired = panels.filter(p => p.state === 'retired');
+  const where = p => { const sub = String(p.tab ?? '').split(' \u203a ').slice(1).join(' \u203a '); return `${sub ? esc(sub) : 'the tab\'s first page'}${p.from ? `, from ${esc(p.from)}` : ''}`; };
+  const row = p => `<tr><td><b>${esc(p.title)}</b><br><span class="muted">${where(p)}</span></td><td><span class="chip">${esc(WORD[p.state])}</span><br><span class="muted">${esc(dayOf(p.date))}</span></td><td>${esc(p.why)}</td><td class="muted">${esc(p.asked)}</td><td><a href="desk-terminal.html${esc(p.hash)}" target="_blank" rel="noopener">open it</a></td></tr>`;
+  const retired = panels.filter(p => p.state === 'retired'), groups = groupByTab(panels);
+  const tally = ps => ['folded', 'peek', 'moved', 'retired'].map(s => [WORD[s], ps.filter(p => p.state === s).length]).filter(([, n]) => n).map(([w, n]) => `${n} ${w}`).join(', ');
+  const slug = k => `fold-${k.toLowerCase().replace(/[^a-z]+/g, '-')}`;
   return `<p class="sub">Nothing here is deleted. A folded panel is still on its tab, one press away. A moved panel is on another tab. A retired panel is off every tab and opens only from this list.${retired.length ? '' : ' <b>No panel has been retired yet.</b>'}</p>
-<table class="fold-t"><thead><tr><th>Panel</th><th>What happened</th><th>Why</th><th>Where it came from</th><th></th></tr></thead><tbody>${panels.map(row).join('')}</tbody></table>`;
+<p class="fold-nav"><b>${panels.length} panels</b> (${tally(panels)}), by the tab each is on now: ${groups.map(([k, ps]) => `<a href="#${slug(k)}">${esc(k)} <span class="muted">${ps.length}</span></a>`).join('')}</p>
+${groups.map(([k, ps]) => `<details class="fold-g" id="${slug(k)}" open><summary><b>${esc(k)}</b><span class="muted">${ps.length} ${ps.length === 1 ? 'panel' : 'panels'}: ${tally(ps)}</span></summary>
+<table class="fold-t"><thead><tr><th>Panel, and where on the tab</th><th>What happened</th><th>Why</th><th>The request it came from</th><th></th></tr></thead><tbody>${ps.map(row).join('')}</tbody></table></details>`).join('')}`;
 }
