@@ -56,7 +56,8 @@ export function mountOiReplay({ doc = document, win = window, fetchJson = null, 
 <div class="or-pane" data-pane="day"><div class="or-ph"><span class="or-k">Selected day</span><span class="or-pb"><button type="button" data-dock="float"></button><button type="button" data-dock="close" title="Close: the tab on the right edge opens it again" aria-label="Close this panel">×</button></span></div><aside class="or-side" id="or-side" aria-label="The selected day"></aside></div></div>
 <div class="or-rail" role="group" aria-label="Panels"><button type="button" data-rail="ticket">Ticket</button><button type="button" data-rail="day">Day</button></div>
 </div>
-<p class="or-foot muted">Days run 07:00 to 07:00 London. A line counts from 07:00 or the capture, whichever is later, and nothing before it is used. The capture lands about 06:45 UTC from the prior session's CME settlement, so it describes yesterday's session; Monday's capture is Friday's book, and a weekend day with no capture carries the last one. Line colour is the kind of level, line weight its strength, line style how far out the book is (solid 0 to 1 days, dashed 2 to 7, dotted longer, dash-dot the OI WALLS export). This describes the option book on past days. It is not a signal. The practice ticket trades practice pounds, in this browser only; no real order is ever sent. The flip-retest replay and the wall-naming compare are on the full OI Replay page.</p>`;
+<p class="or-foot muted">Days run 07:00 to 07:00 London. A line counts from 07:00 or the capture, whichever is later, and nothing before it is used. The capture lands about 06:45 UTC from the prior session's CME settlement, so it describes yesterday's session; Monday's capture is Friday's book, and a weekend day with no capture carries the last one. Line colour is the kind of level, line weight its strength, line style how far out the book is (solid 0 to 1 days, dashed 2 to 7, dotted longer, dash-dot the OI WALLS export). This describes the option book on past days. It is not a signal. The practice ticket trades practice pounds, in this browser only; no real order is ever sent. The flip-retest replay and the wall-naming compare are on the full OI Replay page.</p>
+<div class="pp-hand" role="navigation" aria-label="Where the next question is answered"><span class="lbl">Next</span><button type="button" class="btn" data-or-go="g:record" title="How the calls and the lines have done: the Record tab">Were the reads right: Record ›</button><button type="button" class="btn" data-or-go="options" title="Where the option book sits this morning: the Options tab">Where the book sits today: Options ›</button><button type="button" class="btn" data-or-go="pos" title="Funds, retail and options skew, one line per market: the Positioning tab">Who is crowded: Positioning ›</button></div>`;
   const $ = s => sec.querySelector(s);
   const box = $('#or-chart'), cv = $('#or-ov'), wrap = $('#or-wrap'), tipEl = $('#or-tip'), hintEl = $('#or-hint'), sideEl = $('#or-side'), playEl = $('#or-play'), statusEl = $('#or-status');
   const ctx = cv.getContext?.('2d') ?? null;
@@ -278,7 +279,7 @@ ${chip('opt', 'hilo', cfg.hilo, 'day high / low')}${chip('opt', 'capLine', cfg.c
     clockI = i0; series.setData(rows.slice(0, i0 + 1));
     fitAll(i0, i1, Math.max(6, Math.round((i1 - i0) * 0.35)));
     chart.applyOptions(timeOpts());
-    prac?.startDay();
+    prac?.startDay(); dock?.open('ticket');
     if (startAt != null) setClock(K.barIndexAt(barTimes, startAt));
     paintAll();
   }
@@ -365,7 +366,8 @@ ${d.spreadNote && T >= d.act ? `<div class="or-warn">${esc(blind ? K.noCodes(d.s
 <table class="or-tbl"><thead><tr><th>Opened</th><th class="num">Days</th><th class="num">Range, dm</th><th class="num">Crossed flip</th></tr></thead><tbody>${['long γ', 'neutral', 'short γ'].filter(k => regAgg[k]).map(k => { const a = regAgg[k]; return `<tr><td>${esc(k.replace('γ', 'gamma'))}</td><td class="num">${a.n}</td><td class="num">${(a.r / a.n).toFixed(2)}</td><td class="num">${K.pct(a.x, a.n)}</td></tr>`; }).join('')}</tbody></table>
 <p class="muted or-note">A count over the loaded days, not a tested rule.</p>`;
     const bt = B.botSideHtml({ data: bot, pair: meta.pair, date: d.date, T, fmt, hhmm: K.hhmm, wallSec: K.wallSec, on: !!cfg.bot, spot: meta.source !== 'futures', blind, loaded: meta });
-    sideEl.innerHTML = `${head}<div class="or-h"><span class="or-k">Levels</span><span class="muted">away in day-moves · London time</span></div>${body}${bt}${prof}${gh}${rg}`;
+    // 2026-12-30 (site map 2.20): the real-against-ghost count leads the card, above the day's own levels, so the first thing read is whether the lines mattered
+    sideEl.innerHTML = `${head}${gh}<div class="or-h"><span class="or-k">Levels</span><span class="muted">away in day-moves · London time</span></div>${body}${bt}${prof}${rg}`;
   }
 
   // ── drawing ──
@@ -535,6 +537,8 @@ ${d.spreadNote && T >= d.act ? `<div class="or-warn">${esc(blind ? K.noCodes(d.s
   const setPath = (p, v) => { const ks = p.split('.'); let o = cfg; for (const k of ks.slice(0, -1)) o = o[k]; o[ks.at(-1)] = v; };
   function onClick(e) {
     const t = e.target, sb = t.closest?.('[data-seg] button');
+    // the hand-off row at the foot: the next tab of the walk
+    { const go = t.closest?.('[data-or-go]')?.dataset.orGo; if (go) { (go.startsWith('g:') ? doc.querySelector(`#tabsMerged button[data-g="${go.slice(2)}"]`) : doc.querySelector(`#tabs [data-t="${go}"]`))?.click(); return; } }
     if (t.id === 'or-go') {   // both dates are read on the button, so picking the first does not start a load of its own
       const r = K.dateRange(pairDates(cfg.pair), $('#or-from').value, $('#or-to').value);
       if (r) load({ from: r.from, to: r.to, select: selDate }); else say('Pick two dates inside the capture archive.');

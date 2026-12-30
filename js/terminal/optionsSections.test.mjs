@@ -2,14 +2,18 @@
 //   node --test js/terminal/optionsSections.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { SECTIONS, SECTION_KEYS, DEFAULT_SECTION, ALL_CARDS, sectionOfCard, pickSection, sectionOf, shows, navHtml, noteOf } from './optionsSections.js';
+import { SECTIONS, SECTION_KEYS, DEFAULT_SECTION, ALL_CARDS, sectionOfCard, pickSection, sectionOf, shows, navHtml, noteOf, guestsOf } from './optionsSections.js';
 import { SURFACE_IDS } from './tabRegistry.js';
 
 test('the tab opens on the read, and the chart is first inside it (owner 2026-12-17)', () => {
   assert.equal(DEFAULT_SECTION, 'read');
   assert.equal(SECTIONS[0].key, 'read');
   assert.equal(SECTIONS[0].cards[0], 'panel.opt.gammalive');
-  assert.equal(SECTIONS[0].cards[1], 'panel.opt.read');
+  // 2026-12-30 (site map step 7, owner's change 4): this pinned The read as the second card. Zones near price now sits directly under the chart it describes,
+  // then The read with the fear gauge under it (equity indices only), then The day ahead (moved up from Path & time).
+  assert.deepEqual(SECTIONS[0].cards, ['panel.opt.gammalive', 'panel.opt.zones', 'panel.opt.read', 'panel.opt.vix', 'panel.opt.ahead']);
+  assert.equal(sectionOfCard('panel.opt.ahead').key, 'read');
+  assert.deepEqual(guestsOf('levels'), ['panel.macro.walls']); assert.deepEqual(guestsOf('read'), []); assert.ok(SURFACE_IDS.includes('panel.macro.walls'));
 });
 
 test('every Options panel in the registry is in exactly one section, and vice versa', () => {
@@ -52,7 +56,9 @@ test('shows needs BOTH axes to allow the panel', () => {
 });
 
 test('sectionOfCard maps back, and is null for an unknown surface', () => {
-  assert.equal(sectionOfCard('panel.opt.zones').key, 'levels');
+  // 2026-12-30: Zones near price moved from Levels to The read, under the live chart (site map 2.19: merged into the chart)
+  assert.equal(sectionOfCard('panel.opt.zones').key, 'read');
+  assert.equal(sectionOfCard('panel.opt.lines').key, 'levels');
   assert.equal(sectionOfCard('panel.opt.gammalive').key, 'read');
   assert.equal(sectionOfCard('panel.deep.rates'), null);
 });
