@@ -147,7 +147,9 @@ export function idsFor(S, set) {
 }
 export const allIds = S => [...M.SETS.ccy, 'DXY', ...S.ids].filter((id, i, a) => a.indexOf(id) === i && M.has(S, id));
 
-function load(getJson, force = false) {
+/** The one read of the panel, shared by the tab and the dollar panel on Currencies (js/terminal/dollarView.js); heldSeries = what it built, or null. */
+export const heldSeries = () => ST.S;
+export function load(getJson, force = false) {
   if (force) ST.loading = null;
   return (ST.loading ??= getJson('/api/corr-terminal').then(r => { ST.resp = r; if (r?.ok && r.panel) r.panel = M.finishedPanel(r.panel); ST.S = r?.ok && r.panel ? M.series(r.panel, { yields: r.yields }) : null; if (!ST.S) ST.loading = null; return r; }));
 }

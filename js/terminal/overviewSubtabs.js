@@ -14,7 +14,7 @@ export const OV_SUBS = [
   // the picture of the day: rates overnight, what moved and why, the regime, the next releases, the wire, the alerts. (The globe and map are PINNED above the pills on every
   // section, see OV_PINNED; the At a glance block and the risk-flag history card belong to Today only: overview-sections.css hides them on the others.)
   { id: 'today', alias: 'today', label: 'Today',
-    blocks: ['panel.ov.morningboard', 'panel.ov.ratesnight', 'panel.ov.movedwhy', 'panel.ov.regime', 'panel.ov.releases', 'panel.ov.wire', 'panel.ov.alerts'] },
+    blocks: ['panel.ov.morningboard', 'panel.ov.overnight', 'panel.ov.ratesnight', 'panel.ov.movedwhy', 'panel.ov.regime', 'panel.ov.releases', 'panel.ov.wire', 'panel.ov.alerts'] },
   // every currency read side by side: the desk ranking, the price read in sigma, analyst against price
   { id: 'currencies', alias: 'currencies', label: 'Currencies',
     blocks: ['panel.ov.strength', 'panel.ov.ccystrength', 'panel.ov.priceread'] },

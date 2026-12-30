@@ -114,7 +114,7 @@ test('the map is pinned: in no section, named once; the section lists do not car
   assert.deepEqual(OV_PINNED, ['panel.ov.hero']);
   assert.ok(!ALL_BLOCKS.includes('panel.ov.hero'));
   assert.equal(surfaceById('panel.ov.hero')?.hidden ?? null, null, 'it keeps its own surface id and Access switch, shown by default');
-  assert.deepEqual(OV_SUBS.find(s => s.id === 'today').blocks, ['panel.ov.morningboard', 'panel.ov.ratesnight', 'panel.ov.movedwhy', 'panel.ov.regime', 'panel.ov.releases', 'panel.ov.wire', 'panel.ov.alerts']);
+  assert.deepEqual(OV_SUBS.find(s => s.id === 'today').blocks, ['panel.ov.morningboard', 'panel.ov.overnight', 'panel.ov.ratesnight', 'panel.ov.movedwhy', 'panel.ov.regime', 'panel.ov.releases', 'panel.ov.wire', 'panel.ov.alerts']);
   assert.deepEqual(OV_SUBS.find(s => s.id === 'currencies').blocks, ['panel.ov.strength', 'panel.ov.ccystrength', 'panel.ov.priceread']);
   assert.deepEqual(OV_SUBS.find(s => s.id === 'risk').blocks, ['panel.ov.riskstate', 'panel.ov.em', 'panel.ov.dayshape']);
   assert.deepEqual(OV_SUBS.find(s => s.id === 'desk').blocks, ['panel.ov.book', 'panel.ov.playbooks', 'panel.ov.sizesignals', 'panel.ov.exposure', 'panel.ov.booktape', 'panel.ov.week', 'panel.ov.riskwarn', 'panel.ov.bookintel', 'panel.ov.record']);

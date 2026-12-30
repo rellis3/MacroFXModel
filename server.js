@@ -24930,6 +24930,32 @@ app.get('/api/core/morning-sheet', async (req, res) => {
     res.json(body);
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
+// ── RATE GAP AGAINST PRICE (js/core/rateGap.js, layer 4 read; owner 2026-12-29): one pair's 2-year and 10-year gap and its closes on one dated chart. ──
+// No new pull of a yield: the 2-year points are the y2 store's (what core rates-read reads), the 10-year the global yields board's own series, the reading is rates-read's.
+// The pair's daily closes are the 17:00 New York ones core state-horizon reads, kept an hour. GET /api/core/rate-gap?market=EURUSD
+const _rgBars = new Map(), _rgOut = new Map();
+async function _rgCloses(m) {
+  const hit = _rgBars.get(m); if (hit && Date.now() - hit.at < 3600_000) return hit.p;
+  const p = _shD1(_dsOanda[m], 220); _rgBars.set(m, { at: Date.now(), p }); p.catch(() => _rgBars.delete(m)); return p;
+}
+async function _rgAnswer(m) {
+  const hit = _rgOut.get(m); if (hit && Date.now() - hit.at < 5 * 60_000) return hit.body;
+  const now = Date.now(), G = await import('./js/core/rateGap.js'), { y2Series } = await import('./js/yield2y.js'), { DESK_EVIDENCE } = await import('./js/deskEvidence.js'), soft = f => Promise.resolve().then(f).catch(() => null);
+  const [rr, store, y2core, , closes, horizon] = await Promise.all([soft(_coreRatesReadStore), soft(_y2Read), soft(_coreY2Store), soft(() => _mbCached('yields', 4, _mbGlobalYields)), soft(() => _rgCloses(m)), soft(_coreStateHorizonStore)]);
+  const raw = _mbYieldRaw?.series ?? {}, y2 = Object.fromEntries(G.CCYS2.map(c => [c, y2Series(store, c, { older: ['USD', 'JPY', 'CAD', 'AUD'].includes(c) ? raw[c]?.y2 : null })]));
+  const est = Object.fromEntries(G.CCYS2.map(c => { const e = y2core?.data?.ccys?.[c]?.estimate; return [c, e?.estimated ? e.points : null]; }));
+  const body = G.answer(m, { rr, y2, est, y10: Object.fromEntries(G.CCYS10.map(c => [c, raw[c]?.y10 ?? []])), closes, horizon, book: Object.fromEntries(DESK_EVIDENCE.filter(e => G.EVIDENCE.includes(e.id)).map(e => [e.id, { verdict: e.verdict, date: e.date }])) }, now, _dpLondonDate(now));
+  if (body.ok && closes && rr) _rgOut.set(m, { at: now, body });
+  return body;
+}
+app.get('/api/core/rate-gap', async (req, res) => {
+  try {
+    res.set('Cache-Control', 'no-store');
+    const m = String(req.query.market ?? 'EURUSD').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12), { legsOf } = await import('./js/core/rateGap.js');
+    if (!legsOf(m) || !_dsOanda[m]) return res.json({ ok: false, market: m, error: `${m} has no yield held on each side` });
+    res.json(await _rgAnswer(m));
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
 // ── THE MORNING, REPLAYED (js/core/morningReplay.js, layer 5: explaining work the desk has already done) ──────────────────
 // morning-replay.html walks one stored morning scene by scene, in the desk's own top-down order. Nothing is re-run and nothing
 // is invented: every scene is a quotation from `desk_run_<date>`, which keeps each analyst's report and what it was handed,
@@ -42773,6 +42799,9 @@ async function _pcRun() {
   // the morning sheet (2026-12-29): every figure on it against the route it is copied from (js/jarvis/morningSheetCheck.js)
   const [mSh, mOl, mRu, mBc, mCl, mVf] = await Promise.all(['core/morning-sheet', 'oi-levels', 'core/range-used', 'core/bias-call', 'core/event-calendar', 'vol-forecast'].map(soft));
   const mCk = (await import('./js/jarvis/morningSheetCheck.js')).sheetChecks({ sheet: mSh, run: recRun, chosen: recLad, standard: mVf, oi: coi, live: mlv, used: mRu, levels: mOl, calendar: mCl, calls: mBc, now }); same.push(...mCk.same);
+  // the rate gap chart (2026-12-29): its 2-year and 10-year gaps against the pages that print them (js/jarvis/morningPanelsCheck.js)
+  { const { rateGapChecks, openChecks, ccyLineChecks } = await import('./js/jarvis/morningPanelsCheck.js'), P = ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'USDCAD'], got = await Promise.all(P.map(m => soft(`core/rate-gap?market=${m}`)));
+    same.push(...rateGapChecks({ gaps: Object.fromEntries(P.map((m, i) => [m, got[i]])), rr, gy }).same, ...openChecks({ ml: mlv, refs: await soft('core/session-refs') }).same, ...ccyLineChecks({ sz: await soft('core/surprise-z'), cal: await soft('core/event-calendar'), rr, pr: prt }).same); }
   const wdL = new Date(`${day}T12:00:00Z`).getUTCDay();
   // site review 2026-12-29 (Correlations and Insight): the correlation tab counted the day in progress and read EUR/USD against USD/JPY at -0.62 beside -0.59 on the Cross-asset
   // board. Both on finished days now, held when the two end on the same close; VIX, and the day the ETF and share closes end on.
