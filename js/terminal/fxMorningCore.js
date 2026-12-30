@@ -129,12 +129,12 @@ const row = p => `<tr data-fxm-open="${esc(p.name)}" tabindex="0" title="Open ${
 <td data-l="Market"><b>${p.other ? esc(p.label) : `${esc(p.base)}/${esc(p.quote)}`}</b>${p.sheet?.price != null ? `<br><span class="mono muted">${px(p.sheet.price)}</span>` : ''}</td>
 <td data-l="So today">${p.other ? '' : `<span class="fxm-says">${esc(p.says)}</span>${p.major ? ' <span class="chip" title="Listed because it is the dollar pair of the strongest or weakest currency, whatever its gap">major</span>' : ''}<br>`}<span class="fxm-so">${esc(p.so)}</span></td>
 <td data-l="Gap" class="mono" title="The gap between the two currencies' scores, in typical moves">${p.other ? '' : `${p.gap.toFixed(1)}\u00d7`}</td>
-<td data-l="Median day used">${usedCell(p)}</td><td data-l="Nearest untouched level">${levelsCell(p)}</td><td data-l="Crowd">${crowdCell(p)}</td><td data-l="Call">${callCell(p)}</td></tr>`;
+<td data-l="Median day used">${usedCell(p)}</td><td data-l="Nearest untouched level">${levelsCell(p)}</td><td data-l="Crowd"${p.crowd ? '' : ' class="fxm-nil"'}>${crowdCell(p)}</td><td data-l="Call">${callCell(p)}</td></tr>`;
 
 /** The block's markup. Colours are theme tokens only; a row opens the market's Pair page (data-fxm-open); a currency lists all of its pairs (data-fxm-ccy);
  *  the small "why" on each currency opens the Currencies tab on it (data-fxm-why; site map 2.1 hand-off, 2026-12-30). The two are sibling buttons, never nested. */
-export function html(v, pick = null, { world = '', whys = null, whyHtml = () => '' } = {}) {
-  if (!v?.ok) return `${world}<div class="card fxm"><div class="fxm-h"><span class="lbl">Currencies and pairs today</span></div><p class="muted" style="margin:6px 0 0">${esc(v?.why ?? 'Not available yet.')}</p></div>`;
+export function html(v, pick = null, { world = '', after = '', whys = null, whyHtml = () => '' } = {}) {
+  if (!v?.ok) return `${world}<div class="card fxm"><div class="fxm-h"><span class="lbl">Currencies and pairs today</span></div><p class="muted" style="margin:6px 0 0">${esc(v?.why ?? 'Not available yet.')}</p></div>${after}`;
   const one = pick && v.ccys.some(c => c.ccy === pick) ? pick : null, shown = one ? v.all.filter(p => p.base === one || p.quote === one) : v.pairs;
   const chips = v.ccys.map(c => `<div class="fxm-cw"><button type="button" data-fxm-ccy="${esc(c.ccy)}" aria-pressed="${one === c.ccy}" class="fxm-ccy ${c.tone}" title="${esc(`${c.ccy}: ${sg(c.score)} typical moves ${v.words}; ${sg(c.day)} over the last 24 hours; ${sg(c.week)} over the last week. The desk's view: ${c.deskWord ?? 'not held'}. 1.0 is one typical move of a currency over that time. Press to list this currency's pairs.`)}">
 <b>${esc(c.ccy)}</b><span class="mono fxm-s">${sg(c.score)}</span><em>${esc(c.word)}</em>
@@ -152,11 +152,12 @@ export function html(v, pick = null, { world = '', whys = null, whyHtml = () => 
 ${whys ? '<p class="muted fxm-foot">Each line sets the facts the site holds beside the move and says which point the same way. That is not proof that one caused the other.</p>' : ''}
 ${evLine}
 <table class="fxm-t">${head}<tbody>${shown.map(rowOf).join('') || none}${one ? '' : v.others.length ? `<tr class="fxm-sep"><td colspan="7">Other markets</td></tr>${v.others.map(rowOf).join('')}` : ''}</tbody></table>
-<p class="muted fxm-foot">${one ? `Every pair of ${esc(one)}, widest gap first. Press ${esc(one)} again for the widest gaps across all currencies.` : `The ${v.pairs.length} pairs are the widest gaps of ${v.n}, at most three for one currency, plus the dollar pair of the strongest and weakest. Press a currency for all of its pairs, its "why" for the Currencies tab on that currency, and a row for that market's page.`} This describes today so far: whether a strong currency keeps going is not tested here, and our level tests found fading or following these levels made no money after costs. Usual high or low: a line half of days are expected to reach; big-day: one in four; extreme: one in ten (their record is on Macro, Markets).${v.cotDate ? ` Crowd: CFTC report of ${esc(v.cotDate)}.` : ''}${calls ? ' The call is the bias system\'s, separate from strength.' : ''}</p></div>`;
+<p class="muted fxm-foot">${one ? `Every pair of ${esc(one)}, widest gap first. Press ${esc(one)} again for the widest gaps across all currencies.` : `The ${v.pairs.length} pairs are the widest gaps of ${v.n}, at most three for one currency, plus the dollar pair of the strongest and weakest. Press a currency for all of its pairs, its "why" for the Currencies tab on that currency, and a row for that market's page.`} This describes today so far: whether a strong currency keeps going is not tested here, and our level tests found fading or following these levels made no money after costs. Usual high or low: a line half of days are expected to reach; big-day: one in four; extreme: one in ten (their record is on Macro, Markets).${v.cotDate ? ` Crowd: CFTC report of ${esc(v.cotDate)}.` : ''}${calls ? ' The call is the bias system\'s, separate from strength.' : ''}</p></div>${after}`;
 }
 
 /** The block's own styles, theme tokens only. The view adds them to the page once. */
 export const CSS = `
+@media (max-width: 700px) { .fxm .fxm-t td.fxm-nil { display: none; } }
 .fxm-h { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .fxm-h .r { margin-left: auto; font-size: 12px; }
 .fxm-lead { margin: 10px 0 12px; font-size: 15px; color: var(--tx2); }

@@ -17,6 +17,8 @@ export const PANELS = [
     why: 'The stress tiles stood twice on one page, and the currency read is the desk run\'s own commentary on two mornings.', asked: 'No dated request found in the code.' },
   { surface: 'panel.ov.glance', sel: '.fl-host', tab: 'Today', hash: '#overview/today', title: 'At a glance: the day in eight questions', state: 'folded', date: '2026-12-30',
     why: 'Today now opens on what is happening in the world and why each currency is strong or weak, in sentences. The eight tiles hold the same facts as numbers, one press away; the Morning button still walks them.', asked: '30 Dec 2026, layout decision 3: "Today: At a glance first, then the Morning sheet", replaced the same day by "a macro dash which explains the markets".' },
+  { surface: 'panel.ov.movedwhy', tab: 'Today', hash: '#overview/movedwhy', title: 'What moved and why, market by market', state: 'folded', date: '2026-12-30',
+    why: 'Today reads as a morning letter: what happened, the currencies and pairs with their levels, who is positioned where, which way the facts lean, and what is due. This list repeats the moves one market at a time, so it is one press away.', asked: '30 Dec 2026, the list before Saturday, item 2: "anything outside that order folds". It was kept open by change 3 of the site map.' },
   { surface: 'panel.ov.releases', tab: 'Today', hash: '#overview/releases', title: 'Releases ahead', state: 'folded', date: '2026-12-30',
     why: 'The world story ends on the next big release and each currency line on its own next one; the Calendar holds the rest.', asked: 'No dated request found in the code.' },
   { surface: 'panel.ov.morningboard', tab: 'Today', hash: '#overview/morningboard', title: 'Morning sheet board', state: 'folded', date: '2026-12-30',

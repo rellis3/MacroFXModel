@@ -22,7 +22,7 @@ export function byEvent(ahead, max = 5) {
 }
 const NOW = { up: 'leans up', down: 'leans down', mixed: 'is mixed', none: 'has no lean' };
 const GROUP = { 'turns to a lean up': 'to a lean up', 'turns to a lean down': 'to a lean down', 'turns mixed': 'to mixed', 'has no lean left': 'to no lean' };
-const sideText = m => [...m].map(([t, ps]) => `<b>${esc(list(ps))}</b> ${GROUP[t] ?? esc(t)}`).join('; ') || '<span class="muted">no pair changes</span>';
+export const sideText = m => [...m].map(([t, ps]) => `<b>${esc(list(ps))}</b> ${GROUP[t] ?? esc(t)}`).join('; ') || '<span class="muted">no pair changes</span>';
 export function changeHtml(env) {
   const a = env?.ok ? env.data?.ahead : null; if (!a || !Object.keys(a).length) return '';
   const { rows, more } = byEvent(a), n = Object.keys(a).length;

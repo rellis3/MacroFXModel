@@ -144,8 +144,10 @@ export function worldHtml(rows, { at = '' } = {}) {
   return `<div class="card fxm wst"><div class="fxm-h"><span class="lbl">What is happening in the world</span><span class="r muted">${esc(at)}</span></div>${rows.map(r => `<div class="wst-r"><span class="wst-k">${esc(r.k)}</span><span class="wst-t">${r.heads ? r.heads.map(h => `${h.link && /^https?:/.test(h.link) ? `<a href="${esc(h.link)}" target="_blank" rel="noopener">${esc(h.title)}</a>` : `<b>${esc(h.title)}</b>`} <span class="muted">${esc([h.src, h.day ? dayL(h.ms) : hm(h.ms)].filter(Boolean).join(', '))}</span>`).join('<br>') : esc(r.text)}</span><button type="button" class="fxm-why wst-go" data-ws-go="${esc(r.go)}" title="Opens ${esc(GO[r.go] ?? '')}, where these figures live">${esc(GO[r.go] ?? 'more')} \u203A</button></div>`).join('')}</div>`;
 }
 /** One currency's explanation, under its strength. */
-export const whyHtml = x => (!x ? '' : `<span class="fxm-x"><b>${esc(x.move)}.</b> ${esc(x.text)}${x.fit ? ` <b class="fxm-fit">${esc(x.fit)}</b>` : ''}${x.head ? ` <span class="muted">\u201C${esc(x.head.title)}\u201D (${esc([x.head.src, hm(x.head.ms)].filter(Boolean).join(', '))})</span>` : ''}${x.next ? ` <span class="muted">${esc(x.next)}</span>` : ''}</span>`);
+export const whyHtml = x => (!x ? '' : `<span class="fxm-x"><b>${esc(x.move)}.</b> <span class="fxm-tx">${esc(x.text)}</span>${x.fit ? ` <b class="fxm-fit">${esc(x.fit)}</b>` : ''}${x.head ? ` <span class="muted">\u201C${esc(x.head.title)}\u201D (${esc([x.head.src, hm(x.head.ms)].filter(Boolean).join(', '))})</span>` : ''}${x.next ? ` <span class="muted">${esc(x.next)}</span>` : ''}</span>`);
 export const CSS = `
+/* on a phone each currency gives its answer first: three lines of the facts, then what they say; the whole of it is behind "why" (2026-12-30) */
+@media (max-width: 700px) { .fxm-tx { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; } }
 .wst { margin-bottom: 14px; }
 .wst-r { display: grid; grid-template-columns: 116px minmax(0, 1fr) auto; gap: 4px 12px; align-items: start; padding: 9px 0; border-top: 1px solid var(--line); font-size: 14px; line-height: 1.5; color: var(--tx); }
 .wst-r:first-of-type { margin-top: 10px; }

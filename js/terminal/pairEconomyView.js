@@ -22,7 +22,7 @@ export const CSS = `
 .pec-d summary { cursor: pointer; padding: 6px 0; font: 500 13.5px/1.5 var(--sans); letter-spacing: normal; text-transform: none; color: var(--pur2); } .pec-d summary:focus-visible { outline: 2px solid var(--pur2); outline-offset: 2px; }
 .pec-g { margin-top: 10px; padding: 6px 0; font: 600 10px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--gold); }
 .pec-r { display: grid; grid-template-columns: 150px minmax(0, 1fr) minmax(0, 1fr) 74px; gap: 4px 16px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 13.5px; line-height: 1.5; color: var(--tx2); }
-.pec-t { color: var(--tx); font-weight: 600; } .pec-c.on { color: var(--tx); } .pec-s { grid-column: 2 / 4; } .pec-m { display: block; font: 600 10px var(--mono); letter-spacing: .06em; color: var(--mut); } .pec-r small { grid-column: 2 / -1; font-size: 12.5px; color: var(--mut); } .pec-n { color: var(--tx2); }
+.pec-t { color: var(--tx); font-weight: 600; } .pec-c.on { color: var(--tx); } .pec-s { grid-column: 2 / 4; } .pec-m { display: block; font: 600 10px var(--mono); letter-spacing: .06em; color: var(--tx3); } .pec-r small { grid-column: 2 / -1; font-size: 12.5px; color: var(--tx3); } .pec-n { color: var(--tx2); }
 .pec-w b { color: var(--gold); } .pec-f { margin: 10px 0 0; font-size: 12px; line-height: 1.5; }
 @media (max-width: 700px) { .pec-r { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pec-t, .pec-s, .pec-r small { grid-column: 1 / -1; } .pec-w { grid-column: 1 / -1; } .pec-w .pec-m { display: inline; margin-right: 6px; } }
 `;
