@@ -209,3 +209,24 @@ under the full rule (range clears 0 and both halves > 0); power = chance of pass
 Reading: as designed, the test cannot detect +0.3% for speed or acceleration on any market (power 8-34% each; needing
 2 of 3 markets makes it lower). Under section 4 those families would come back UNDERPOWERED, not NULL. The twin gap's
 noise is not computable before scoring. Full run waits for the owner.
+
+### Power-only run (amendment A1), 2026-12-30. No surface feature built
+
+`scripts/vol-surface-volume-time/power_run.py` → `analysis/output/vol-surface-volume-time/power_<market>.json`. Rows every
+5 minutes, 2017-10-02 → 2026-07-02 (NQ_F 348,771, GOLD_F 344,179, EURUSD_F 344,280; next-hour big move on 15-17%);
+test days 1,450-1,464. Planted column dose: +0.30% alone in sample on each market.
+
+| family (width) | market | random columns: add [95%] | planted +0.3%: add [95%], SE | detectable at 80% | power at +0.3% |
+|---|---|---|---|---|---|
+| level (14) | NQ / GOLD / EURUSD | -0.16 / -0.15 / -0.20 | +0.08 / +0.15 / +0.08, SE 0.09-0.10 | 0.44 / 0.42 / 0.49 | 23% / 29% / 10% |
+| gaps (8) | NQ / GOLD / EURUSD | -0.10 / -0.04 / -0.12 | +0.13 / +0.25 / +0.17, SE 0.09 | 0.37 / 0.30 / 0.40 | 50% / 81% / 39% |
+| speed (54) | NQ / GOLD / EURUSD | -0.49 / -0.28 / -0.37 | -0.27 / +0.03 / -0.10, SE 0.13-0.15 | 0.92 / 0.65 / 0.78 | 0% / 1% / 0% |
+| acceleration (54) | NQ / GOLD / EURUSD | -0.50 / -0.51 / -0.34 | -0.28 / -0.20 / -0.07, SE 0.13-0.15 | 0.94 / 0.88 / 0.72 | 0% / 0% / 0% |
+
+Chance of passing on 2 of 3 markets at a true +0.3%: gaps 60%, level 11%, speed 0%, acceleration 0%.
+
+Reading: 5-minute rows cut the noise by about a third against the step 0 proxy (SE 0.09-0.15 against 0.10-0.26). What
+blocks speed and acceleration is the cost of their width: 54 columns of pure noise lose 0.3-0.5% on their own through
+the walk-forward, so a true +0.3% add would show as about zero or below. As designed, speed and acceleration would come
+back UNDERPOWERED with certainty; gaps are close to adequate (80% on gold, 60% for 2 of 3). The twin test is not sized.
+Full run waits for the owner.

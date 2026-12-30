@@ -1,0 +1,12 @@
+EURUSD_F: 344280 rows 2017-10-02..2026-07-02 yes 15.3%  92s
+EURUSD_F: control walk-forward done, 226724 test rows  454s
+EURUSD_F: planted dose {'lambda': 0.0477, 'in_sample_add_pct': 0.299}  775s
+EURUSD_F level placebo: -0.197 [-0.312, -0.093] h1 -0.143 h2 -0.264  1050s
+EURUSD_F level planted: 0.078 [-0.129, 0.272] h1 0.055 h2 0.106  1410s
+EURUSD_F gaps placebo: -0.124 [-0.196, -0.057] h1 -0.143 h2 -0.1  1844s
+EURUSD_F gaps planted: 0.166 [-0.02, 0.348] h1 0.105 h2 0.24  2170s
+EURUSD_F speed placebo: -0.366 [-0.581, -0.15] h1 -0.218 h2 -0.547  2553s
+EURUSD_F speed planted: -0.102 [-0.389, 0.161] h1 -0.026 h2 -0.195  2814s
+EURUSD_F acceleration placebo: -0.342 [-0.553, -0.133] h1 -0.298 h2 -0.396  3007s
+EURUSD_F acceleration planted: -0.069 [-0.335, 0.166] h1 -0.085 h2 -0.05  3215s
+EURUSD_F: done 3215s

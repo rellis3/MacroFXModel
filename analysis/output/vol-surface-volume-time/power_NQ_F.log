@@ -1,0 +1,12 @@
+NQ_F: 348771 rows 2017-10-02..2026-07-02 yes 16.9%  95s
+NQ_F: control walk-forward done, 229522 test rows  441s
+NQ_F: planted dose {'lambda': 0.0516, 'in_sample_add_pct': 0.301}  768s
+NQ_F level placebo: -0.157 [-0.252, -0.054] h1 -0.131 h2 -0.186  1052s
+NQ_F level planted: 0.081 [-0.106, 0.274] h1 0.128 h2 0.029  1473s
+NQ_F gaps placebo: -0.104 [-0.174, -0.03] h1 -0.096 h2 -0.113  1892s
+NQ_F gaps planted: 0.127 [-0.055, 0.307] h1 0.172 h2 0.077  2205s
+NQ_F speed placebo: -0.491 [-0.72, -0.251] h1 -0.569 h2 -0.406  2602s
+NQ_F speed planted: -0.269 [-0.547, 0.027] h1 -0.299 h2 -0.237  2853s
+NQ_F acceleration placebo: -0.498 [-0.748, -0.259] h1 -0.701 h2 -0.278  3060s
+NQ_F acceleration planted: -0.275 [-0.569, 0.035] h1 -0.432 h2 -0.106  3253s
+NQ_F: done 3253s
