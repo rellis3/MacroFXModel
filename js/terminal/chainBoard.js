@@ -10,9 +10,33 @@
  */
 import { CHAIN_NODES, CHAIN_LAYOUT, evaluateChain, nodeDelta, nodeBetween, summariseChain, chainForPrompt, leanOf, tintStrength, isLiveFrozen } from '../macroChain.js';
 import { mergeLive } from '../chainLive.js';
+import { dxySeries, DXY_WEIGHTS } from '../dxyIce.js';
 
 /** OANDA daily series behind the market chips (same map as today.html). */
 export const CHAIN_OHLC = { oil: 'WTICO_USD', gold: 'XAU_USD', copper: 'XCU_USD', audusd: 'AUD_USD', usdcad: 'USD_CAD', usdjpy: 'USD_JPY', btc: 'BTC_USD', nq: 'NAS100_USD', spx: 'SPX500_USD', gbpusd: 'GBP_USD', eurusd: 'EUR_USD' };
+/** The two legs of the DXY that are not chips of their own: with the four pairs above they rebuild the index from the same daily closes (js/dxyIce.js). */
+export const CHAIN_DXY_LEGS = { usdchf: 'USD_CHF', usdsek: 'USD_SEK' };
+/** Every daily series the chain loads: the market chips and the two extra DXY legs. */
+export const CHAIN_SYMS = { ...CHAIN_OHLC, ...CHAIN_DXY_LEGS };
+/** What the dollar chip is on each window. The 20-session window keeps the Fed's broad index (the desk watch judges the same one); it prints weekly, so on 1 and 5
+ *  sessions it said the dollar fell while every dollar pair on the board said it rose (2026-12-30: a 24 Dec print beside 29 Dec closes). */
+export const DXY_NODE = { label: 'Dollar index DXY', what: 'The dollar index (DXY), rebuilt by its published formula from the daily closes of its six pairs, the same closes as the currency chips. It is about 58% euro. The 20-session window uses the Fed\u2019s broad index instead, which covers more currencies and is published weekly.' };
+export const BASKET_NODE = { label: 'Dollar basket', what: 'Live: the four biggest DXY pairs (EUR, JPY, GBP, CAD) at their DXY weights since the last daily close. The 20-session window uses the Fed\u2019s broad index, which is published weekly.' };
+/** The DXY on the daily closes, ascending [{date, value}]: only days all six pairs closed. [] when a leg is not loaded. */
+export function dxyDaily(ohlc = {}) {
+  const keys = Object.keys(DXY_WEIGHTS); if (!keys.every(k => Array.isArray(ohlc?.[k]) && ohlc[k].length)) return [];
+  const by = Object.fromEntries(keys.map(k => [k, new Map(ohlc[k].map(p => [p.date, p.value]))])), dates = ohlc.eurusd.map(p => p.date);
+  const s = dxySeries(Object.fromEntries(keys.map(k => [k, dates.map(d => by[k].get(d) ?? null)])), dates.length);
+  return dates.map((date, i) => ({ date, value: s[i] })).filter(p => p.value != null);
+}
+/** The DXY's move over a window (or between two dates), named as the DXY; null when a leg is missing. */
+export function dxyVal(inputs = {}, win = 1) {
+  const pts = dxyDaily(inputs.ohlc); if (!pts.length) return null;
+  const v = win?.from ? nodeBetween(pts, CHAIN_NODES.dxy, win.from, win.to) : nodeDelta(pts, CHAIN_NODES.dxy, win);
+  return v ? Object.assign(v, { label: DXY_NODE.label }) : null;
+}
+/** The node's name and explanation as this window measures it: the chain's own, except the dollar on the short windows. e = the evaluated end. */
+export const nodeWords = (k, e) => (k === 'dxy' && e?.label === DXY_NODE.label ? { ...CHAIN_NODES.dxy, ...DXY_NODE } : k === 'dxy' && e?.label === BASKET_NODE.label ? { ...CHAIN_NODES.dxy, ...BASKET_NODE } : CHAIN_NODES[k]);
 /** /api/fredhistory keys the chain needs (today.html loads a superset). */
 export const CHAIN_FRED_KEYS = 'us10y,us2y,us30y,tips,bei,vix,dxy,hy,sofr,iorb,ioer,tp10,fy10';
 export const CHAIN_EXTRA = ['smh', 'xle', 'xlre', 'move', 'ccc', 'emdollar', 'emoas'];
@@ -59,6 +83,7 @@ export function chainVals(inputs = {}, win = 20) {
     const merged = mergeLive(inputs.live?.nodes ?? {}, chainVals(inputs, 1));
     const tl = inputs.fred?.tips?.at?.(-1)?.value;
     if (merged?.real && typeof merged.real.basis === 'string' && merged.real.basis.startsWith('implied') && tl != null) merged.real = { ...merged.real, last: tl + merged.real.delta / 100 };
+    if (merged?.dxy && merged.dxy.basis === 'implied basket') merged.dxy = { ...merged.dxy, label: BASKET_NODE.label };
     return merged;
   }
   // win = { from, to }: every node between the same two dates (the timeline prints those dates), else the last `win` prints of each series
@@ -66,6 +91,8 @@ export function chainVals(inputs = {}, win = 20) {
   const d = (pts, node) => (!Array.isArray(pts) || !pts.length ? null : win?.from ? nodeBetween(pts, CHAIN_NODES[node], win.from, win.to) : nodeDelta(pts, CHAIN_NODES[node], win));
   for (const [node, key] of Object.entries({ bei: 'bei', us2y: 'us2y', us10y: 'us10y', us30y: 'us30y', tp10: 'tp10', real: 'tips', dxy: 'dxy', vix: 'vix', hy: 'hy' })) out[node] = d(fred[key], node);
   for (const node of Object.keys(CHAIN_OHLC)) out[node] = d(ohlc[node], node);
+  const fedLast = String(fred.dxy?.at?.(-1)?.date ?? '');
+  if (win === 1 || win === 5 || (win?.from && fedLast < win.to)) out.dxy = dxyVal(inputs, win) ?? out.dxy;
   const fs = fundingSpread(fred); out.funding = fs.length ? d(fs, 'funding') : null;
   // 2026-12-29: in a holiday week the gap's own "5 prints back" is too far away to be a week (the Bund did not print on 24 or 25 Dec, so five prints back from
   // 28 Dec is 17 Dec) and the node read "no data" while the Live layer showed Bund 10y 3.33 of 28 Dec. When the series exists but its own count is refused,
@@ -91,7 +118,12 @@ export function timelineRates(v, to, md = d => d) {
 
 /** The evaluated chain for one window. */
 /** today: the reader's date for the stale rule (a past date when the terminal is rewound); null = nothing is ruled out as stale. */
-export function chainLinks(inputs, win = 20, { today = null } = {}) { return evaluateChain(chainVals(inputs, win), undefined, undefined, win, { today }); }
+export function chainLinks(inputs, win = 20, { today = null } = {}) {
+  const vals = chainVals(inputs, win), links = evaluateChain(vals, undefined, undefined, win, { today });
+  // the DXY could not be rebuilt (a pair did not load) and the Fed's weekly index is behind the currency closes: on 1 or 5 sessions its links are not judged
+  const behind = today && (win === 1 || win === 5) && vals.dxy && !vals.dxy.label && String(vals.dxy.asOf ?? '') < String(vals.eurusd?.asOf ?? '');
+  return !behind ? links : links.map(l => (l.a?.key !== 'dxy' && l.b?.key !== 'dxy' ? l : { ...l, verdict: 'unmeasured', punch: `The broad dollar index last printed ${vals.dxy.asOf}: too old for a ${win}-session link`, read: `The Fed's broad dollar index last printed on ${vals.dxy.asOf}, before the currency closes on this board, so this short window does not judge the link.` }));
+}
 
 /**
  * How many broken links this board usually shows, counted the same way on its own past days (the last `n` sessions the page holds data for), so a count of breaks
@@ -226,7 +258,7 @@ export function chainSvg(links, { win = 20, nodeSel = null, linkSel = null, show
     const val0 = e?.delta == null ? 'no data' : stale ? `${e.text} · last print` : moved && CHIP_INVERTED[k] ? `${e.text} · ${CHIP_INVERTED[k]} ${arrow(cdir)}` : `${e.text} ${moved ? arrow(e.dir) : '· quiet'}`;
     // no arrow on a dated chip: the ring already shows the direction, and the date has to fit inside the chip
     const val = behind && e?.delta != null ? `${e.text} to ${dm(behind)}` : val0;
-    return `<g class="cg-n ${ring}${stale || behind ? ' stale' : ''}${nodeSel === k ? ' sel' : ''}"${tint != null ? ` style="--s:${tint.toFixed(2)}"` : ''} data-node="${k}" tabindex="0" role="button" aria-label="${esc(`${n.label}: ${val}`)}"><rect class="cg-chip" x="${x}" y="${y}" width="${BW}" height="${BH}" rx="23"/><circle class="cg-ring" cx="${x + 23}" cy="${y + BH / 2}" r="${R}"/><g class="cg-ic" transform="translate(${x + 23 - 8},${y + BH / 2 - 8}) scale(0.667)">${CHAIN_ICON[k] ?? CHAIN_ICON._}</g><text class="cg-nl" x="${x + 44}" y="${y + 19}">${esc(shortLabel(n))}</text><text class="cg-nv ${moved ? dirCls : ''}" x="${x + 44}" y="${y + 35}">${esc(val)}</text></g>`;
+    return `<g class="cg-n ${ring}${stale || behind ? ' stale' : ''}${nodeSel === k ? ' sel' : ''}"${tint != null ? ` style="--s:${tint.toFixed(2)}"` : ''} data-node="${k}" tabindex="0" role="button" aria-label="${esc(`${e?.label ?? n.label}: ${val}`)}"><rect class="cg-chip" x="${x}" y="${y}" width="${BW}" height="${BH}" rx="23"/><circle class="cg-ring" cx="${x + 23}" cy="${y + BH / 2}" r="${R}"/><g class="cg-ic" transform="translate(${x + 23 - 8},${y + BH / 2 - 8}) scale(0.667)">${CHAIN_ICON[k] ?? CHAIN_ICON._}</g><text class="cg-nl" x="${x + 44}" y="${y + 19}">${esc(shortLabel(e?.label ? { label: e.label } : n))}</text><text class="cg-nv ${moved ? dirCls : ''}" x="${x + 44}" y="${y + 35}">${esc(val)}</text></g>`;
   }).join('');
   const defs = `<defs><filter id="cg-glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3.2"/></filter>${['hold', 'broke', 'quiet', 'none'].map(c => `<marker id="cg-ah-${c}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1,1 L9,5 L1,9 Z" class="cg-ah ${c}"/></marker>`).join('')}</defs>`;
   return `<svg class="cg" viewBox="0 0 ${W} ${H}" role="img" aria-label="The macro chain: each chip is a thing that moves, each line a textbook link">${defs}<g class="cg-edges">${edges}</g><g class="cg-nodes">${nodes}</g></svg>`;

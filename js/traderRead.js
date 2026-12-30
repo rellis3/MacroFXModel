@@ -66,7 +66,7 @@ export function storyByWindow(linksByWin = {}, ctx = {}, valsByWin = null) {
 export const FT_GROUPS = [['Stocks', ['nq', 'spx']], ['Dollar and FX', ['dxy', 'usdjpy', 'eurusd', 'audusd']], ['Rates', ['us2y', 'us10y']], ['Credit', ['hy']]];
 export const FT_MIN_LEAD = 1.5;   // the stock move must be at least 1.5x its noise band before there is anything to test
 export function followThrough(vals = {}, win = 1) {
-  const rows = FT_GROUPS.flatMap(([group, keys]) => keys.map(k => ({ group, key: k, label: CHAIN_NODES[k]?.label ?? k, z: zOf(vals, k, win), text: moveText(vals, k), asOf: String(vals?.[k]?.asOf ?? '').slice(0, 10) || null }))).filter(r => r.z != null);
+  const rows = FT_GROUPS.flatMap(([group, keys]) => keys.map(k => ({ group, key: k, label: vals?.[k]?.label ?? CHAIN_NODES[k]?.label ?? k, z: zOf(vals, k, win), text: moveText(vals, k), asOf: String(vals?.[k]?.asOf ?? '').slice(0, 10) || null }))).filter(r => r.z != null);
   const stocks = rows.filter(r => r.group === 'Stocks'), lead = stocks.slice().sort((a, b) => Math.abs(b.z) - Math.abs(a.z))[0] ?? null;
   // only markets that printed on the SAME day as the lead stock move can confirm it: on Thanksgiving the Nasdaq traded while FRED's
   // yields and credit did not print, and comparing the Nasdaq's 26 Nov with the 2Y's 24 Nov called a holiday session a "liquidation"
@@ -103,7 +103,7 @@ export function twoClocks(valsShort = {}, winShort = 1, valsLong = {}, winLong =
     const both = Math.abs(zs) >= 1 && Math.abs(zl) >= 1, shortDay = dayOf(valsShort?.[k]?.asOf) || null;
     const off = !!day && winShort !== 'live' && !!shortDay && shortDay < day;
     const state = off ? 'offday' : both ? (Math.sign(zs) === Math.sign(zl) ? 'aligned' : 'opposed') : 'one';
-    return { key: k, label: CHAIN_NODES[k].label, zs, zl, state, shortDay, short: moveText(valsShort, k), long: moveText(valsLong, k) };
+    return { key: k, label: valsShort?.[k]?.label ?? CHAIN_NODES[k].label, zs, zl, state, shortDay, short: moveText(valsShort, k), long: moveText(valsLong, k) };
   }).filter(Boolean);
   const rank = { opposed: 0, aligned: 1, one: 2, offday: 3 };
   rows.sort((a, b) => rank[a.state] - rank[b.state] || Math.min(Math.abs(b.zs), Math.abs(b.zl)) - Math.min(Math.abs(a.zs), Math.abs(a.zl)));

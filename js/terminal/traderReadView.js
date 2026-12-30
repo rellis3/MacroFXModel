@@ -55,7 +55,7 @@ function injectCss() { if (document.getElementById('tr-css')) return; const s = 
 // ── data ──
 async function load(getJson) {
   if (S.loading) return S.loading;
-  const syms = Object.entries(CB.CHAIN_OHLC), ok = r => (r && r.ok !== false && !r.error ? r : null);
+  const syms = Object.entries(CB.CHAIN_SYMS), ok = r => (r && r.ok !== false && !r.error ? r : null);
   S.loading = Promise.all([getJson(`/api/fredhistory?keys=${CB.CHAIN_FRED_KEYS}`), getJson('/api/intl-yields'), getJson('/api/chain-extra'), getJson('/api/crack'),
     getJson('/api/chain-live?anchor=session'), getJson('/api/cot-state'), getJson('/api/release-reactions'), getJson('/api/events'), ...syms.map(([, s]) => getJson(`/api/ohlc?symbol=${s}`))])
     .then(([fred, iy, cx, cr, live, cot, rr, ev, ...oh]) => {
@@ -76,7 +76,9 @@ function computeAll() {
   const win = S.win in stories.byWin ? S.win : 1 in stories.byWin ? 1 : Number(Object.keys(stories.byWin)[0] ?? 20);   // a window with no story can be picked: it says so
   const short = win === 20 ? 5 : win, idea = stories.byWin[win];
   const ft = TR.followThrough(vals[short] ?? {}, short);
-  const clocks = TR.twoClocks(vals[short] ?? {}, short, vals[20] ?? {}, 20, undefined, { day: ft?.day ?? null });
+  // the dollar's two clocks are read on one index: the short window's DXY against the DXY's own 20 sessions, not against the Fed's weekly broad index
+  const dx20 = vals[short]?.dxy?.label ? CB.dxyVal(inputs, 20) : null;
+  const clocks = TR.twoClocks(vals[short] ?? {}, short, { ...(vals[20] ?? {}), ...(dx20 ? { dxy: dx20 } : {}) }, 20, undefined, { day: ft?.day ?? null });
   const crowd = TR.crowdedExposed(S.cot, vals[short] ?? {}, short);
   const news = TR.newsVsPrice(S.rr?.recent ?? [], { nowMs });
   const checks = TR.checklist({ idea, links: links[win] ?? [], ft, clocks, crowd, news, events: S.ev, nowMs });
@@ -100,7 +102,7 @@ function stripHtml(st, win, links = {}) {
     const L = links?.[w] ?? [], nd = L.filter(l => l.verdict === 'unmeasured').length, thin = !i && L.length > 0 && nd > L.length / 2;
     if (thin) return `<button class="tr-tile" data-w="${w}" aria-pressed="${w === win}"><span class="w">${h(TR.WIN_LABEL[w])} <span class="tr-tag">no data</span></span><div class="s">${nd} of ${L.length} links have no data for this window, so it cannot be read</div></button>`;
     const tag = i ? `<span class="tr-tag ${i.broken ? 'broke' : 'hold'}">${i.broken ? 'broken' : 'holding'}</span>` : '<span class="tr-tag">no story</span>';
-    return `<button class="tr-tile" data-w="${w}" aria-pressed="${w === win}" ${w in st.byWin ? '' : 'disabled'}><span class="w">${h(TR.WIN_LABEL[w])} ${tag}</span><div class="s">${i ? h(`${i.headline}${i.end ? ` (to ${dm(i.end)})` : ''}`) : w === 'live' && !(w in st.byWin) ? 'Live feed not available' : `Ordinary moves${nd ? ` (${nd} of ${L.length} links have no data)` : ''}`}</div></button>`;
+    return `<button class="tr-tile" data-w="${w}" aria-pressed="${w === win}" ${w in st.byWin ? '' : 'disabled'}><span class="w">${h(TR.WIN_LABEL[w])} ${tag}</span><div class="s">${i ? h(`${i.headline}${i.end ? ` (to ${dm(i.end)})` : ''}`) : w === 'live' && !(w in st.byWin) ? 'Live feed not available' : `Ordinary moves${nd ? ` (${nd} of ${L.length} links ${nd === 1 ? 'has' : 'have'} no data)` : ''}`}</div></button>`;
   }).join('')}</div>`;
 }
 
@@ -114,7 +116,7 @@ export function pathSvg(idea, win) {
     const meterW = BW - 28, fill = (az / zMax) * meterW, noise = (1 / zMax) * meterW;
     return `<g><rect x="${x}" y="22" width="${BW}" height="96" rx="12" fill="var(--bg2)" stroke="${i === 0 ? 'rgba(var(--goldrgb),.6)' : 'rgba(var(--purrgb),.35)'}"/>
 <text x="${x + 14}" y="44" style="font:600 10px var(--mono);letter-spacing:.12em;fill:var(--tx3)">${i === 0 ? 'FIRST' : 'THEN'}</text>
-<text x="${x + 14}" y="64" style="font:600 13px var(--sans);fill:var(--tx)">${h(CB.CHAIN_NODES[s.key] ? CB.shortLabel(CB.CHAIN_NODES[s.key]) : s.label)}</text>
+<text x="${x + 14}" y="64" style="font:600 13px var(--sans);fill:var(--tx)">${h(s.label ? CB.shortLabel(s) : s.key)}</text>
 <text x="${x + 14}" y="88" style="font:700 18px var(--mono);fill:${z == null ? 'var(--tx3)' : 'var(--tx)'}">${h(s.text ?? '–')}</text>
 <rect x="${x + 14}" y="99" width="${meterW}" height="5" rx="3" fill="var(--bg3)"/>
 <rect x="${x + 14}" y="99" width="${fill.toFixed(1)}" height="5" rx="3" fill="${az >= 1 ? 'var(--pur)' : 'var(--line2)'}"/>
@@ -157,14 +159,14 @@ function barsSvg(rows, { leadKey = null } = {}) {
     // a market that did not print on the lead day is drawn grey with its own date (2026-12-29: the Fed broad dollar's 24 Dec move sat under a 28 Dec label)
     const moved = Math.abs(r.z) >= 1, col = r.offDay ? 'var(--line2)' : r.key === leadKey ? 'var(--gold)' : moved ? 'var(--pur)' : 'var(--line2)';
     const own = r.offDay && r.asOf ? ` (${dm(r.asOf)})` : '', ownT = r.offDay ? `. Its last print is ${r.asOf ? dm(r.asOf) : 'older'}, not the day of the stock move, so it is left out of the verdict` : '';
-    out.push(`<text class="lab" x="10" y="${yy + 4}">${h(CB.CHAIN_NODES[r.key] ? CB.shortLabel(CB.CHAIN_NODES[r.key]) : r.label)}</text>
+    out.push(`<text class="lab" x="10" y="${yy + 4}">${h(CB.shortLabel(r))}</text>
 <rect x="${Math.min(x0, x(r.z)).toFixed(1)}" y="${yy - 6}" width="${Math.abs(x(r.z) - x0).toFixed(1)}" height="12" rx="3" fill="${col}"><title>${h(r.label)}: ${h(r.text)} (${sgn(r.z)}× its band)${h(ownT)}</title></rect>
 <text class="val" x="${W - 8}" y="${yy + 4}" text-anchor="end"${r.offDay ? ' style="fill:var(--tx3)"' : ''}>${h(r.text + own)}</text>`);
     y += rowH;
   }
   g = `<rect x="${x(-1)}" y="${top}" width="${x(1) - x(-1)}" height="${rows.length * rowH}" fill="rgba(var(--purrgb),.07)"/><line x1="${x0}" x2="${x0}" y1="${top - 4}" y2="${top + rows.length * rowH}" stroke="var(--tx3)" stroke-width="1"/>`;
   const ticks = [-4, -2, -1, 0, 1, 2, 4].map(t => `<text class="ax" x="${x(t)}" y="${H - 6}" text-anchor="middle">${t === 0 ? '0' : `${t > 0 ? '+' : '−'}${Math.abs(t)}`}</text>`).join('');
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="moves in noise-band units">${g}${out.join('')}${ticks}<text class="ax" x="${L}" y="10">× noise band · shaded = inside the band</text></svg>`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="moves in noise-band units">${g}${out.join('')}${ticks}<text class="ax" x="${L}" y="10">× noise band · shaded: inside it</text></svg>`;
 }
 // chart: two clocks, a dumbbell per market (hollow = the month, solid = the short window)
 function clocksSvg(rows, shortWin) {
@@ -172,9 +174,9 @@ function clocksSvg(rows, shortWin) {
   const x = z => L + ((Math.max(-Z, Math.min(Z, z)) + Z) / (2 * Z)) * (W - L - R);
   const body = show.map((r, i) => {
     const y = top + i * rowH + rowH / 2, col = r.state === 'opposed' ? 'var(--gold)' : r.state === 'aligned' ? 'var(--pur2)' : 'var(--tx3)', off = r.state === 'offday';
-    if (off) return `<text class="lab" x="10" y="${y + 4}" style="fill:var(--tx3)">${h(CB.shortLabel(CB.CHAIN_NODES[r.key]))}</text><text class="ax" x="${L}" y="${y + 4}"><title>${h(r.label)}: its last print is ${h(r.shortDay ? dm(r.shortDay) : 'older')}, so it has no move for the day the others are measured on. Over 20 days: ${h(r.long)}</title>last print ${h(r.shortDay ? dm(r.shortDay) : 'older')}: left out</text>`;
+    if (off) return `<text class="lab" x="10" y="${y + 4}" style="fill:var(--tx3)">${h(CB.shortLabel(r))}</text><text class="ax" x="${L}" y="${y + 4}"><title>${h(r.label)}: its last print is ${h(r.shortDay ? dm(r.shortDay) : 'older')}, so it has no move for the day the others are measured on. Over 20 days: ${h(r.long)}</title>last print ${h(r.shortDay ? dm(r.shortDay) : 'older')}: left out</text>`;
     // the two figures are printed, not only in the hover (2026-12-29: a reader could not quote the chart)
-    return `<text class="lab" x="10" y="${y - 1}" ${r.state === 'opposed' ? 'style="fill:var(--gold)"' : ''}>${h(CB.shortLabel(CB.CHAIN_NODES[r.key]))}</text><text class="ax" x="10" y="${y + 11}">● ${h(r.short)} · ○ ${h(r.long)}</text>
+    return `<text class="lab" x="10" y="${y - 1}" ${r.state === 'opposed' ? 'style="fill:var(--gold)"' : ''}>${h(CB.shortLabel(r))}</text><text class="ax" x="10" y="${y + 11}">● ${h(r.short)} · ○ ${h(r.long)}</text>
 <line x1="${x(r.zl)}" x2="${x(r.zs)}" y1="${y}" y2="${y}" stroke="${col}" stroke-width="2" opacity=".7"/>
 <circle cx="${x(r.zl)}" cy="${y}" r="5" fill="var(--bg1)" stroke="${col}" stroke-width="1.6"><title>${h(r.label)} over 20 days: ${h(r.long)}</title></circle>
 <circle cx="${x(r.zs)}" cy="${y}" r="5" fill="${col}"><title>${h(r.label)} ${h(winWord(shortWin))}: ${h(r.short)}</title></circle>`;
@@ -192,7 +194,7 @@ export function crowdSvg(rows) {
 <rect x="${L}" y="${y - 3}" width="${G}" height="6" rx="3" fill="var(--bg3)"/><rect x="${L}" y="${y - 3}" width="${G * 0.1}" height="6" rx="3" fill="rgba(var(--goldrgb),.3)"/><rect x="${L + G * 0.9}" y="${y - 3}" width="${G * 0.1}" height="6" rx="3" fill="rgba(var(--goldrgb),.18)"/>
 ${px == null ? '' : `<circle cx="${px.toFixed(1)}" cy="${y}" r="5.5" fill="${col}"><title>${h(r.key)}: speculators at the ${ordinal(r.pct)} percentile of their own history${r.share == null ? '' : `, net ${r.share < 0 ? 'short' : 'long'} ${Math.abs(r.share).toFixed(1)}% of open interest`}. ${h(r.label)}</title></circle>`}${r.share == null ? '' : `<text class="val" x="${L + G + 12}" y="${y + 4}">${sgn(r.share)}%</text>`}${mv}`;
   }).join('');
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="crowding and today's move"><text class="ax" x="${L + G}" y="11" text-anchor="end">lowest ← history → highest</text><text class="ax" x="${L + G + 12}" y="11">net, % of OI</text><text class="ax" x="${L + G + 84}" y="11">its move, and whose side</text>${body}</svg>`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="crowding and today's move"><text class="ax" x="${L + G}" y="11" text-anchor="end">lowest ← history → highest</text><text class="ax" x="${L + G + 12}" y="11">net, % OI</text><text class="ax" x="${L + G + 84}" y="11">its move, and whose side</text>${body}</svg>`;
 }
 // chart: expected 30-minute move (history) against the actual one, per market per clear surprise
 function newsSvg(pts) {
@@ -246,7 +248,7 @@ ${patCard('News against price', 'Clear surprises: what history says the first 30
 ${idea ? `<div class="sec tt-sec"><h2>Scenarios</h2><span class="lbl">conditions to watch, never probabilities: direction is not forecastable on this desk's tests</span></div>
 <div class="tr-scn">${(idea.scenarios ?? []).map(s => `<div><b>${h(s.name)}</b>${h(s.what)}</div>`).join('')}</div>` : ''}
 ${q8 ? `<div class="synth" style="margin-top:12px"><span class="lbl" style="color:var(--gold)">What would prove it wrong</span><div style="margin-top:4px">${h(q8.body)}</div></div>` : ''}
-<p class="tt-note">The story is the most unusual pair of linked markets, held or broken, each against its own past moves; on ordinary days there is none. The four checks are rules of thumb discretionary macro traders use (the How Traders Think lesson in the Theory Lab); none is tested on this desk, and nothing here is a trade. Moves are in noise-band units: 1 means the move just cleared the chain's floor for that window.</p>`;
+<p class="tt-note">The story is the most unusual pair of linked markets, held or broken, each against its own past moves; on ordinary days there is none. The four checks are rules of thumb discretionary macro traders use (the How Traders Think lesson in the Theory Lab); none has been tested here as a rule for what happens next. What was tested is whether crowded positions say which way a market goes, and they do not. Nothing here is a trade. Moves are in noise-band units: 1 means the move just cleared the chain's floor for that window.</p>`;
   root.querySelectorAll('.tr-tile[data-w]').forEach(b => b.onclick = () => { const w = b.dataset.w; S.win = w === 'live' ? 'live' : Number(w); try { localStorage.setItem('deskTerminalReadWin', String(S.win)); } catch { /* private window */ } draw(); });
   const open = n => { const q = A.checks.find(x => String(x.n) === String(n)); if (!q) return; S.deps.openModal(`<div class="ch"><span class="lbl">Question ${q.n} · ${h(q.g)}</span><button class="x" aria-label="close" onclick="closeModal()">✕</button></div><h3 style="margin:2px 0 8px">${h(q.t)}</h3><p>${h(q.body)}</p>${q.n === 8 ? `<div class="tr-scn" style="margin-top:10px">${(idea.scenarios ?? []).map(s => `<div><b>${h(s.name)}</b>${h(s.what)}</div>`).join('')}</div>` : ''}<p class="tt-note">State: ${h((STATE[q.state] ?? STATE.info)[0] || 'a fact')} (${h(q.tag ?? '')}). Built from the measured chain ${h(winWord(win))}; a reading, not a trade.</p>`); };
   root.querySelectorAll('.tr-q').forEach(r => { r.onclick = () => open(r.dataset.q); r.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(r.dataset.q); } }; });

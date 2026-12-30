@@ -209,7 +209,7 @@ ${ownerOnly(`<p class="tt-note">The 20-day Market Outlook and the per-currency d
 
 async function loadChain() {
   if (T.chain.loading) return T.chain.loading;
-  const syms = Object.entries(CB.CHAIN_OHLC);
+  const syms = Object.entries(CB.CHAIN_SYMS);
   T.chain.loading = Promise.all([J(`/api/fredhistory?keys=${CB.CHAIN_FRED_KEYS}`), J('/api/intl-yields'), J('/api/chain-extra'), J('/api/crack'), ...syms.map(([, s]) => J(`/api/ohlc?symbol=${s}`))])
     .then(([fred, iy, cx, cr, ...oh]) => {
       T.chain.inputs = { fred: fred && fred.ok !== false && !fred.error ? fred : {}, intl: iy?.series ?? {}, extra: cx?.series ?? {}, crack: Array.isArray(cr?.series) ? cr.series : null,
@@ -274,7 +274,7 @@ function onChainHover(ev) {
   const t = ev.target.closest?.('[data-node],[data-link]'); if (!t || !el('tt-cg')?.contains(t)) return tip(null);
   const now = chainNow(); if (!now) return;
   if (t.dataset.node) {
-    const k = t.dataset.node, n = CB.CHAIN_NODES[k], e = now.links.flatMap(l => [l.a0 ?? l.a, l.b0 ?? l.b]).find(x => x?.key === k);
+    const k = t.dataset.node, e = now.links.flatMap(l => [l.a0 ?? l.a, l.b0 ?? l.b]).find(x => x?.key === k), n = CB.nodeWords(k, e);
     return tip(ev, `<b>${h(n.label)}</b><br>${e?.delta != null ? `${h(e.text)} ${h(CB.overWord(T.chain.win))}${e.moved ? '' : ` · inside its noise floor (${h(e.floorText ?? '')})`}${e.basis === 'last-print' && T.chain.win === 'live' ? ' · last print, not live' : ''}<br>` : 'no data<br>'}<span class="muted">${h(n.what.slice(0, 220))}</span>`);
   }
   const l = now.links.find(x => x.id === t.dataset.link); if (!l) return tip(null);
@@ -287,7 +287,7 @@ function measuredTxt(l) {
 }
 function linkCard(l) {
   if (!l) return '';
-  const A = CB.CHAIN_NODES[l.a.key], B = CB.CHAIN_NODES[l.b.key], arr = d => (d === 'up' ? '↑' : '↓');
+  const A = CB.nodeWords(l.a.key, l.a), B = CB.nodeWords(l.b.key, l.b), arr = d => (d === 'up' ? '↑' : '↓');
   const way = l.sign > 0 ? `<b>the same way</b>: when ${h(A.label)} rises, ${h(B.label)} should rise` : `<b>the opposite way</b>: when ${h(A.label)} rises, ${h(B.label)} should fall`;
   const status = l.verdict === 'holding' ? `<b style="color:var(--pur2)">Holding.</b> ${h(l.a.label)} ${h(l.a.text)} ${arr(l.a.dir)} and ${h(l.b.label)} ${h(l.b.text)} ${arr(l.b.dir)}. ${h(l.read ?? '')}`
     : l.verdict === 'broken' ? `<b style="color:var(--gold)">Broken.</b> ${h(l.a.label)} ${h(l.a.text)} ${arr(l.a.dir)} but ${h(l.b.label)} ${h(l.b.text)} ${arr(l.b.dir)}, the wrong way round. ${h(l.read ?? '')}`
@@ -297,8 +297,8 @@ function linkCard(l) {
   return `<div class="cg-card"><button class="x" data-act="close">close ✕</button><b>${h(A.label)} → ${h(B.label)}</b> <span class="vchip ${CB.VCLS[l.verdict]}">${CB.vword(l)}</span><br><b>The textbook:</b> ${h(l.textbook)}. They should move ${way}.<br>${measuredTxt(l) ? `<b>Measured:</b> ${h(measuredTxt(l))}. Moving together does not say which one moved the other.<br>` : ''}<b>What they are:</b> ${h(A.what)} <span class="muted">·</span> ${h(B.what)}<div style="margin-top:6px">${status}</div>${l.alignedTo ? `<div class="muted" style="margin-top:4px">Both ends measured to ${h(l.alignedTo)}, the last date both have printed (${h(l.a0?.label)} last printed ${h(l.a0?.asOf)}, ${h(l.b0?.label)} ${h(l.b0?.asOf)}), so the link compares the same days. The chips show each one's own latest move.</div>` : ''}${l.dateGapDays > 3 ? `<div class="muted" style="margin-top:4px">The two ends printed ${l.dateGapDays} days apart (${h(l.a.asOf)} vs ${h(l.b.asOf)}).</div>` : ''}${CSV.linkStatsHtml(T.chain.stats?.links?.[l.id], h)}</div>`;
 }
 function nodeCard(k, links) {
-  const n = CB.CHAIN_NODES[k]; if (!n) return '';
-  const e = links.flatMap(l => [l.a0 ?? l.a, l.b0 ?? l.b]).find(x => x?.key === k), outs = links.filter(l => l.a?.key === k), ins = links.filter(l => l.b?.key === k);
+  if (!CB.CHAIN_NODES[k]) return '';
+  const e = links.flatMap(l => [l.a0 ?? l.a, l.b0 ?? l.b]).find(x => x?.key === k), n = CB.nodeWords(k, e), outs = links.filter(l => l.a?.key === k), ins = links.filter(l => l.b?.key === k);
   const corrOf = (l, pre = ' (') => { const c = T.chain.stats?.links?.[l.id]?.corr?.[60]?.now; return Number.isFinite(c) ? `${pre}60-day correlation ${sg(c)}${pre === ' (' ? ')' : ''}` : ''; };
   const ways = outs.length ? `<div style="margin-top:6px"><b>Drawn after it</b> (textbook order): when it rises, the textbook has ${outs.map(l => `${h(CB.CHAIN_NODES[l.b.key]?.label)} <b>${l.sign > 0 ? 'up' : 'down'}</b>${corrOf(l)}`).join('; ')}.</div>` : '';
   const from = ins.length ? `<div><b>Usually moves with</b> (drawn before it): ${ins.map(l => `${h(CB.CHAIN_NODES[l.a.key]?.label)} (${l.sign > 0 ? 'same way' : 'opposite'} in the textbook${corrOf(l, '; ')})`).join(', ')}.</div>` : '';
@@ -497,7 +497,7 @@ function drawTimeline() {
   const md = d => (d ? new Date(`${d}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }) : '?');
   const upTo = (n, to) => (n?.asOf && to && String(n.asOf).slice(0, 10) < to ? ` to ${md(String(n.asOf).slice(0, 10))}` : '');
   const rates = (v, to) => CB.timelineRates(v, to, md);
-  const dollar = (v, to) => (v.dxy?.delta == null ? '' : Math.abs(v.dxy.delta) < 0.4 ? `; the dollar barely moved${upTo(v.dxy, to)}` : `; the broad dollar ${v.dxy.delta > 0 ? 'up' : 'down'} ${Math.abs(v.dxy.delta).toFixed(1)}%${upTo(v.dxy, to)}`);
+  const dollar = (v, to) => (v.dxy?.delta == null ? '' : Math.abs(v.dxy.delta) < 0.4 ? `; the dollar${v.dxy.label ? ' index (DXY)' : ''} barely moved${upTo(v.dxy, to)}` : `; the ${v.dxy.label ? 'dollar index (DXY)' : 'broad dollar'} ${v.dxy.delta > 0 ? 'up' : 'down'} ${Math.abs(v.dxy.delta).toFixed(1)}%${upTo(v.dxy, to)}`);
   const fear = v => (v.vix?.delta == null || Math.abs(v.vix.delta) < 1.5 ? '' : `; fear ${v.vix.delta > 0 ? 'rose' : 'eased'} (VIX ${sg(v.vix.delta, 1)})`);
   const now = Date.now(), dd = 864e5;
   const logIn = (a, b) => (w?.log ?? []).filter(e => { const t = Date.parse(e.at); return e.event === 'started' && t <= now - a * dd && t > now - b * dd; });
@@ -519,13 +519,15 @@ function drawTimeline() {
 }
 function drawWeek(es) {
   const box = el('tt-week'); if (!box) return;
-  const now = Date.now(), today = new Date().toISOString().slice(0, 10), hist = es?.series ?? {}, C = new Set(['US', 'EU', 'DE', 'GB', 'JP', 'CH', 'AU', 'CA', 'NZ', 'CN']);
+  const now = Date.now(), hist = es?.series ?? {}, C = new Set(['US', 'EU', 'DE', 'GB', 'JP', 'CH', 'AU', 'CA', 'NZ', 'CN']);
   // one copy per release; a forward row counts only with ForexFactory's own rating (chainBoard.weekAheadRows)
   const wk = CB.weekAheadRows(D.ev ?? [], [], { now, days: 7, countries: C });
-  const rows = wk.rows.filter(e => new Date(e.ms).toISOString().slice(0, 10) !== today);
+  // 2026-12-30: rows dated today were dropped here and the card said "No high-impact release left this week" with the Fed minutes due at 19:00 the same evening.
+  // weekAheadRows keeps only what is still to come, so every row it returns belongs on the card; today's sit first under "Today".
+  const rows = wk.rows, ldn = ms => new Date(ms).toLocaleDateString('en-CA', { timeZone: 'Europe/London' }), today = ldn(now);
   const droppedNote = '';
-  if (!rows.length) { box.innerHTML = `<div class="muted">No high-impact release left this week.${h(droppedNote)}</div>`; drawTimeline(); return; }
-  const byDay = {}; for (const e of rows) (byDay[dayName(e.ms)] ??= []).push(e);
+  if (!rows.length) { box.innerHTML = `<div class="muted">No high-impact release on the calendar in the next 7 days.${h(droppedNote)}</div>`; drawTimeline(); return; }
+  const byDay = {}; for (const e of rows) (byDay[ldn(e.ms) === today ? `Today, ${dayName(e.ms)}` : dayName(e.ms)] ??= []).push(e);
   const past = e => { const p = hist[`${String(e.country).toUpperCase()}|${String(e.event).trim().toLowerCase()}`] ?? []; if (!p.length) return '<span class="muted" style="font-size:11px" title="This card reads the store of past prints against consensus, and a release with no number (minutes, a speech) has none. What the market did after its past issues is on the Calendar tab.">no number to beat or miss; past moves are on the Calendar tab</span>';
     return `<span class="mono" title="${h(p.map(x => `${String(x.time ?? '').slice(0, 10)}: ${x.actual} vs ${x.estimate ?? '—'}`).join(' · '))}">${p.slice(0, 6).map(x => (x.beat === 'above' ? '<b class="up">▲</b>' : x.beat === 'below' ? '<b class="dn">▼</b>' : '<span class="muted">=</span>')).join(' ')}</span>`; };
   box.innerHTML = Object.entries(byDay).map(([d, es2]) => `<div class="lbl" style="margin:10px 0 2px">${h(d)}</div>${es2.map(e => `<div class="tt-row"><span class="mono" style="min-width:44px">${h(hm(e.ms))}</span><b style="min-width:26px">${h(e.country)}</b><span style="flex:1;min-width:140px">${h(e.event)}${e.estimate ? ` <span class="muted">est ${h(e.estimate)}</span>` : ''}</span>${past(e)}</div>`).join('')}`).join('')
@@ -966,7 +968,9 @@ async function renderChanged() {
   const maxW = Math.max(1, ...r.items.map(x => x.weight)), KIND = { tone: 'tone', card: 'card', bias: 'ccy', stress: 'stress', chain: 'chain' };
   const prevB = prevRun?.ok ? publishedBiases(prevRun) : {}, bar = (v, col) => `<i style="display:block;height:8px;border-radius:3px;width:${Math.abs(v) * 25}%;margin-left:${v >= 0 ? 50 : 50 - Math.abs(v) * 25}%;background:${col}"></i>`;
   const biasRows = CCYS.map(c => { const a = numOrNull(prevB[c]), b = numOrNull(D.ccy?.[c]?.bias); return `<b>${c}</b><span style="background:var(--bg3);border-radius:4px;position:relative" title="previous ${a ?? 'no ruling (no data)'}">${a == null ? '' : bar(a, 'rgba(var(--flatrgb),.6)')}</span><span style="background:var(--bg3);border-radius:4px" title="now ${b ?? 'no ruling (no data)'}">${b == null ? '' : bar(b, b > 0 ? 'var(--up)' : b < 0 ? 'var(--dn)' : 'var(--flat)')}</span>`; }).join('');
-  root.innerHTML = `<div class="card glow"><div class="tt-head"><span class="lbl">What changed</span><h2 style="flex-basis:100%">Since the previous book${r.prevDate ? ` (${h(r.prevDate)})` : ''}</h2></div>
+  // one assignment for the whole tab (2026-12-30): the page skips an innerHTML identical to the last (js/terminal/stableRender.js), so with the two lower panels
+  // appended afterwards every return to the tab left the old ones in place and added another pair stuck on "Loading"
+  const main = `<div class="card glow"><div class="tt-head"><span class="lbl">What changed</span><h2 style="flex-basis:100%">Since the previous book${r.prevDate ? ` (${h(r.prevDate)})` : ''}</h2></div>
 <div class="tt-counts"><span class="chip gold">${r.summary.book} in the book</span><span class="chip">${r.summary.stress} stress tiles</span><span class="chip pur">${r.summary.chain} chain links</span><span class="chip">book ${h(r.curDate ?? '–')}</span>${prevStress ? `<span class="chip" title="World stress is compared with the last saved stress snapshot before today; the book with the previous book.">world stress vs ${h(prevStress.date)}${r.prevDate && prevStress.date !== r.prevDate ? ' (latest stress snapshot, not the previous book\'s day)' : ''}</span>` : ''}</div>
 ${!prevDate ? '<p class="muted">There is no earlier book to compare with.</p>' : !prevRun?.ok ? `<p class="muted">Could not load the ${h(prevDate)} book: ${h(prevRun?.error ?? '')}</p>` : ''}
 ${r.items.length ? (() => { const one = x => `<div class="tt-chg${x.kind === 'card' ? ' tt-click' : ''}"${x.kind === 'card' ? ` data-pair="${h(x.key)}" tabindex="0"` : x.kind === 'bias' ? ` data-ccy="${h(x.key)}" tabindex="0"` : ''}><span class="chip ${x.kind === 'chain' ? 'pur' : x.kind === 'stress' ? (x.dir > 0 ? 'dn' : 'up') : x.dir > 0 ? 'up' : x.dir < 0 ? 'dn' : 'gold'}">${KIND[x.kind] ?? x.kind}</span><span class="t"><b>${h(x.title)}</b></span><span class="tt-wbar" title="weight ${x.weight}"><i style="width:${(x.weight / maxW) * 100}%"></i></span><span class="d">${h(x.detail ?? '')}</span></div>`; return r.items.slice(0, 15).map(one).join('') + (r.items.length > 15 ? `<details><summary>${r.items.length - 15} smaller changes</summary>${r.items.slice(15).map(one).join('')}</details>` : ''); })() : prevRun?.ok ? '<p class="muted">Nothing moved between the two books.</p>' : '<p class="muted">World stress and the chain links have not changed; the calls and currency reads could not be compared without the previous book.</p>'}
@@ -974,7 +978,7 @@ ${r.items.length ? (() => { const one = x => `<div class="tt-chg${x.kind === 'ca
 <div class="tt-grid2" style="margin-top:14px"><div class="card"><div class="ch"><span class="lbl">Currency read · previous → now</span><span class="r muted">the desk run's commentary, untested; the calls are on the cards</span></div><div class="tt-bias">${biasRows}</div><div class="muted" style="margin-top:6px">left: ${h(r.prevDate ?? '–')} · right: ${h(r.curDate ?? '–')} · −2 … +2</div><div style="margin-top:6px;font-size:12.5px">${(() => { const ch = CCYS.filter(c => numOrNull(prevB[c]) !== numOrNull(D.ccy?.[c]?.bias)), f = v => (v == null ? 'no ruling' : sg(v, 0)), now = CCYS.filter(c => numOrNull(D.ccy?.[c]?.bias)).map(c => `${c} ${f(numOrNull(D.ccy[c].bias))}`).join(', ');
     return !prevRun?.ok ? '' : ch.length ? `<b>Changed:</b> ${ch.map(c => `${c} ${f(numOrNull(prevB[c]))} → ${f(numOrNull(D.ccy?.[c]?.bias))}`).join(', ')}.` : `<b>Unchanged between the two books.</b> ${now ? `Both read ${h(now)}; the rest 0.` : 'Every currency reads 0 in both.'}`; })()}</div></div>
 <div class="card"><div class="ch"><span class="lbl">World stress now</span>${curStress ? `<span class="r chip ${curStress.overall === 'stress' ? 'dn' : curStress.overall === 'watch' ? 'gold' : 'up'}">${h(curStress.overall)}</span>` : ''}</div>${(curStress?.tiles ?? []).map(t => { const p = prevStress?.tiles?.find(x => x.id === t.id); return `<div class="tt-row"><span class="chip ${t.level === 'stress' ? 'dn' : t.level === 'watch' ? 'gold' : 'up'}">${h(t.level)}</span><b>${h(t.label)}</b>${p && p.level !== t.level ? `<span class="chip pur">was ${h(p.level)}</span>` : ''}<span class="w">${h(t.detail)}${t.asOf && !String(t.detail).includes(t.asOf) ? ` · print of ${h(t.asOf)}` : ''}</span></div>`; }).join('') || '<div class="muted">No world-stress board.</div>'}</div></div>`;
-  root.insertAdjacentHTML('beforeend', `<div class="sfc" data-surface="panel.changed.thesis">${sec('Morning thesis vs evening reality', 'the book\'s claims laid against the day after the evening score · description, not a scored cell')}<div class="card" id="tt-tr">${loading('the thesis against reality')}</div></div><div class="sfc" data-surface="panel.changed.paper">${(c => globalThis.biasLead?.foldHtml(c, { hint: 'the paper trades on the watcher\'s alerts' }) ?? c)(`<div class="card" id="tt-pp" style="margin-top:10px">${loading('the paper trades')}</div>`)}</div>`);
+  root.innerHTML = main + `<div class="sfc" data-surface="panel.changed.thesis">${sec('Morning thesis vs evening reality', 'the book\'s claims laid against the day after the evening score · description, not a scored cell')}<div class="card" id="tt-tr">${loading('the thesis against reality')}</div></div><div class="sfc" data-surface="panel.changed.paper">${(c => globalThis.biasLead?.foldHtml(c, { hint: 'the paper trades on the watcher\'s alerts' }) ?? c)(`<div class="card" id="tt-pp" style="margin-top:10px">${loading('the paper trades')}</div>`)}</div>`;
   wire(root);
   root.querySelectorAll('[data-pair]').forEach(x => { x.onclick = () => openPair(x.dataset.pair); x.onkeydown = e => { if (e.key === 'Enter') openPair(x.dataset.pair); }; });
   if (globalThis.deskSurfaceOn('panel.changed.thesis')) drawThesisReality(el('tt-tr'));

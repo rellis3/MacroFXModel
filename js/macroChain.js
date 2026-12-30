@@ -156,7 +156,7 @@ export const CHAIN_LINKS = [
   {
     id: 'bei-us10y',
     short: 'inflation pricing → yields',
-    punch: { holds: 'Yields rising with inflation pricing — partly an inflation move.', up: 'Inflation pricing up, yields down — real yields collapsing: the stagflation shape.', down: 'Inflation pricing down, yields up — real yields doing all the work: tighter money.' }, from: 'bei', to: 'us10y', sign: +1,
+    punch: { holds: 'Yields rising with inflation pricing — partly an inflation move.', holdsDown: 'Yields falling with inflation pricing — partly an inflation move.', up: 'Inflation pricing up, yields down — real yields collapsing: the stagflation shape.', down: 'Inflation pricing down, yields up — real yields doing all the work: tighter money.' }, from: 'bei', to: 'us10y', sign: +1,
     textbook: 'Higher expected inflation pushes nominal yields up',
     holds: 'Nominal yields are moving with inflation expectations — the yield move is at least partly an inflation move.',
     broken: {
@@ -167,7 +167,7 @@ export const CHAIN_LINKS = [
   {
     id: 'us10y-real',
     short: 'nominal → real yield',
-    punch: { holds: 'Real yields moved with nominal — money is genuinely tighter or looser.', up: 'Nominal up, real down — the whole rise is inflation compensation; money is looser.', down: 'Nominal down, real up — money tighter in real terms despite the lower headline.' }, from: 'us10y', to: 'real', sign: +1,
+    punch: { holds: 'Real yields rose with nominal — money is genuinely tighter.', holdsDown: 'Real yields fell with nominal — money is genuinely looser.', up: 'Nominal up, real down — the whole rise is inflation compensation; money is looser.', down: 'Nominal down, real up — money tighter in real terms despite the lower headline.' }, from: 'us10y', to: 'real', sign: +1,
     textbook: 'A nominal yield move is usually mostly a real-yield move',
     holds: 'The real yield moved with the nominal — the market is repricing the cost of money, not just inflation.',
     broken: {
@@ -215,9 +215,10 @@ export const CHAIN_LINKS = [
   {
     id: 'real-dxy',
     short: 'real yields → dollar',
-    punch: { holds: 'Dollar following real yields — capital is being paid to come in.', up: 'Paid more to hold US assets, still not buying the dollar → risk premium, not carry.', down: 'Real yields down, dollar up → a safety bid, not a yield bid.' }, from: 'real', to: 'dxy', sign: +1,
+    punch: { holds: 'Dollar following real yields — capital is being paid to come in.', holdsDown: 'Dollar following real yields down — capital is being paid less to come in.', up: 'Paid more to hold US assets, still not buying the dollar → risk premium, not carry.', down: 'Real yields down, dollar up → a safety bid, not a yield bid.' }, from: 'real', to: 'dxy', sign: +1,
     textbook: 'Higher real yields pull capital in and lift the dollar',
     holds: 'The dollar is following real yields — the carry version of a rate move. Capital is being paid to come in, and it is coming.',
+    holdsDown: 'The dollar is following real yields down — the carry version of a rate move. Capital is being paid less to come in, and the dollar is softer for it.',
     broken: {
       up:   'Real yields rose but the dollar fell. Investors are demanding MORE to hold US assets and still not buying the currency: that is a risk-premium or credibility story, not a carry story. The 2022 gilt shape, on the dollar. Tested here (55 such breaks since 2008): over the next 20 sessions the dollar caught up 47% of the time and fell further 36%; the real yield gave back 40% and rose further 36% — history does not say which leg gives way.',
       down: 'Real yields fell but the dollar rose. Money is buying dollars for safety rather than for yield — the flight-to-quality shape.',
@@ -372,7 +373,7 @@ export const CHAIN_LINKS = [
     id: 'funding-dxy',
     background: 'In 20-session windows since 2021 both ends moved in only 11%, and the dollar then went the textbook way in 44% of them, no better than a coin.',
     short: 'funding → $',
-    punch: { holds: 'Dearer funding and a bid dollar — the textbook plumbing move.', up: 'Repo up through the floor, dollar not bid — stress is local to funding, not a dollar shortage.', down: 'Repo easing, dollar still bid — a rates or haven story, not funding.' },
+    punch: { holds: 'Dearer funding and a bid dollar — the textbook plumbing move.', holdsDown: 'Cheaper funding and a softer dollar — the textbook plumbing move.', up: 'Repo up through the floor, dollar not bid — stress is local to funding, not a dollar shortage.', down: 'Repo easing, dollar still bid — a rates or haven story, not funding.' },
     textbook: 'Funding stress bids the dollar', from: 'funding', to: 'dxy', sign: +1,
     holds: 'Overnight money is dearer against the floor and the dollar is being bought — the scarce-dollar mechanism working as written.',
     broken: {
@@ -384,7 +385,7 @@ export const CHAIN_LINKS = [
     id: 'funding-vix',
     background: 'In 20-session windows since 2021 both ends moved in only 6%, and fear then went the textbook way in 48% of them, no better than a coin.',
     short: 'funding → fear',
-    punch: { holds: 'Funding stress showing up in the fear gauge.', up: 'Repo stress without fear — contained in the plumbing so far.', down: 'Fear rising with repo calm — this is not a funding event.' },
+    punch: { holds: 'Funding stress showing up in the fear gauge.', holdsDown: 'Easier funding and a calmer fear gauge.', up: 'Repo stress without fear — contained in the plumbing so far.', down: 'Fear rising with repo calm — this is not a funding event.' },
     textbook: 'Funding stress spills into risk', from: 'funding', to: 'vix', sign: +1,
     holds: 'Dearer overnight money and rising fear together — the 2019/2020 shape, where the plumbing leads the equity market.',
     broken: {
@@ -395,7 +396,7 @@ export const CHAIN_LINKS = [
   {
     id: 'crack-bei',
     short: 'crack → inflation pricing',
-    punch: { holds: 'Fuel tighter than crude and inflation pricing following -- the pump-price channel.', up: 'Crack widening but inflation pricing flat -- the bond market calls the fuel squeeze temporary.', down: 'Crack narrowing but inflation pricing up -- inflation is coming from somewhere other than fuel.' },
+    punch: { holds: 'Fuel tighter than crude and inflation pricing following -- the pump-price channel.', holdsDown: 'Refining margin narrower and inflation pricing easing with it -- the pump-price channel.', up: 'Crack widening but inflation pricing flat -- the bond market calls the fuel squeeze temporary.', down: 'Crack narrowing but inflation pricing up -- inflation is coming from somewhere other than fuel.' },
     textbook: 'A wider refining margin means dearer fuel at the pump whatever crude does, which lifts inflation expectations', from: 'crack', to: 'bei', sign: +1,
     holds: 'The crack and inflation pricing moved together. Tested here: the crack carries inflation pricing beyond crude (0.19 after crude, 2003-2026), so this link has its own standing, not just crude’s.',
     broken: {
@@ -406,7 +407,7 @@ export const CHAIN_LINKS = [
   {
     id: 'giltgap-gbpusd',
     short: 'gilt gap → pound',
-    punch: { holds: 'UK yields repricing faster, pound following -- the textbook, a coin flip here.', up: 'Gilts off faster than Treasuries, pound falling -- the bad rise; rare, the days you remember.', down: 'UK yields falling faster, pound bid -- the dollar or risk is doing the work, not the gap.' },
+    punch: { holds: 'UK yields repricing faster, pound following -- the textbook, a coin flip here.', holdsDown: 'UK yields falling behind US yields, pound lower with them -- the textbook, a coin flip here.', up: 'Gilts off faster than Treasuries, pound falling -- the bad rise; rare, the days you remember.', down: 'UK yields falling faster, pound bid -- the dollar or risk is doing the work, not the gap.' },
     textbook: 'UK yields rising faster than US yields pull money into sterling', from: 'giltgap', to: 'gbpusd', sign: +1,
     holds: 'The gilt-Treasury gap and the pound moved together. Tested here: this happens in 57% of 20-day windows [47-67], so a holding gilt link is the coin landing heads, not a mechanism confirmed.',
     broken: {
@@ -417,7 +418,7 @@ export const CHAIN_LINKS = [
   {
     id: 'bundgap-eurusd',
     short: 'bund gap → euro',
-    punch: { holds: 'German yields repricing faster, euro following: the carry textbook, true in 7 of 10 past 20-day spells.', up: 'Bunds off faster, euro falling -- a risk-off or fragmentation day, not a rate story.', down: 'Bund yields falling faster, euro bid -- the dollar leg is doing the work.' },
+    punch: { holds: 'German yields repricing faster, euro following: the carry textbook, true in 7 of 10 past 20-day spells.', holdsDown: 'German yields falling behind US yields, euro lower with them: the carry textbook, true in 7 of 10 past 20-day spells.', up: 'Bunds off faster, euro falling -- a risk-off or fragmentation day, not a rate story.', down: 'Bund yields falling faster, euro bid -- the dollar leg is doing the work.' },
     textbook: 'German yields rising faster than US yields lift the euro', from: 'bundgap', to: 'eurusd', sign: +1,
     holds: 'The Bund-Treasury gap and the euro moved together. Tested here: 74% of 20-day windows [64-83], and on the euro’s best and worst days the Bund leg was the one moving -- the textbook link that holds most often on this board.',
     broken: {
@@ -428,7 +429,7 @@ export const CHAIN_LINKS = [
   {
     id: 'jgbgap-usdjpy',
     short: 'JGB gap → yen',
-    punch: { holds: 'Japanese yields catching up, yen bid: the carry-unwind channel, true in 7 of 10 past 20-day spells.', up: 'JGB yields rising faster, USD/JPY up -- the dollar or risk outran the BoJ story.', down: 'JGB yields falling faster, yen bid -- a haven bid, not a rate story.' },
+    punch: { holds: 'Japanese yields catching up, yen bid: the carry-unwind channel, true in 7 of 10 past 20-day spells.', holdsDown: 'Japanese yields falling further behind US yields, yen weaker: the carry channel, true in 7 of 10 past 20-day spells.', up: 'JGB yields rising faster, USD/JPY up -- the dollar or risk outran the BoJ story.', down: 'JGB yields falling faster, yen bid -- a haven bid, not a rate story.' },
     textbook: 'Japanese yields rising faster than US yields bring money home to the yen', from: 'jgbgap', to: 'usdjpy', sign: -1,
     holds: 'The JGB-Treasury gap rose and USD/JPY fell (or the reverse): the yen leg working as written. Tested here: 70% of 20-day windows [60-79], the strongest same-day link of the three gaps (correlation -0.26).',
     broken: {
@@ -548,10 +549,11 @@ export const CHAIN_LINKS = [
   {
     id: 'emoas-hy',
     short: 'EM credit → junk credit',
-    punch: { holds: 'Emerging-market credit stress is showing in US junk.', up: 'EM credit wider, US junk tighter → the stress is staying outside the US.', down: 'EM credit tighter, US junk wider → the stress is a US story.' },
+    punch: { holds: 'Emerging-market credit stress is showing in US junk.', holdsDown: 'Emerging-market and US junk credit are easing together.', up: 'EM credit wider, US junk tighter → the stress is staying outside the US.', down: 'EM credit tighter, US junk wider → the stress is a US story.' },
     from: 'emoas', to: 'hy', sign: +1,
     textbook: 'Nervous lenders pull back from emerging-market and US junk borrowers together',
     holds: 'Emerging-market and US junk spreads moved the same way: the same lenders are getting nervous in both places.',
+    holdsDown: 'Emerging-market and US junk spreads both narrowed: the same lenders are getting more comfortable in both places.',
     broken: {
       up:   'Emerging-market credit widened but US junk tightened. The stress is staying outside the US for now.',
       down: 'Emerging-market credit tightened but US junk widened. The stress is a US story.',
@@ -638,8 +640,10 @@ export function alignPair(va, vb, na, nb, window) {
 export function evaluateChain(vals = {}, links = CHAIN_LINKS, nodes = CHAIN_NODES, window = CHAIN_WINDOW_DAYS, { today = null } = {}) {
   const scaled = window !== CHAIN_WINDOW_DAYS;
   const end = (key, v = vals[key]) => {
-    const n = nodes[key];
-    if (!n) return null;
+    const n0 = nodes[key];
+    if (!n0) return null;
+    // a value can name its own series: on the short windows the dollar is the DXY rebuilt from daily closes, not the Fed's weekly index (js/terminal/chainBoard.js)
+    const n = vals[key]?.label ? { ...n0, label: vals[key].label } : n0;
     if (!v || v.delta == null || !Number.isFinite(v.delta)) return { key, label: n.label, unit: n.unit, delta: null, moved: false, dir: null, text: '—', asOf: null, window };
     const basis = v.basis ?? null;
     let floor = scaledFloor(n, window);
@@ -696,8 +700,11 @@ export function evaluateChain(vals = {}, links = CHAIN_LINKS, nodes = CHAIN_NODE
       const agree = Math.sign(a.delta) * Math.sign(b.delta) === l.sign;
       verdict = agree ? 'holding' : 'broken';
       if (!scaled) {
-        read = agree ? l.holds : l.broken[a.dir];
-        punch = agree ? (l.punch?.holds ?? '') : (l.punch?.[a.dir] ?? '');
+        // a link can hold with the first end falling: a sentence written for the rising case is then false ("Japanese yields catching up, yen bid" beside a gap
+        // down 13bp and USD/JPY up 2.0%, 2026-12-30), so a one-way sentence carries its mirror in holdsDown
+        const mirror = agree && a.dir === 'down';
+        read = agree ? (mirror ? l.holdsDown ?? l.holds : l.holds) : l.broken[a.dir];
+        punch = agree ? ((mirror ? l.punch?.holdsDown : null) ?? l.punch?.holds ?? '') : (l.punch?.[a.dir] ?? '');
       } else {
         // the mechanism and hit-rate sentences are written and tested on 20-day windows: do not
         // present them as if they described this shorter one
