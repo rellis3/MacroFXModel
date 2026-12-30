@@ -130,7 +130,8 @@ test('the map is pinned: in no section, named once; the section lists do not car
   assert.equal(OV_SUBS.find(s => s.id === 'currencies'), undefined, '2026-12-30: this line pinned the Currencies section\'s three blocks; the section is empty and gone (OV_MERGED, OV_MOVED)');
   assert.deepEqual(OV_SUBS.find(s => s.id === 'risk').blocks, ['panel.ov.riskstate', 'panel.ov.em', 'panel.ov.dayshape']);
   // 2026-12-30: the record of the shown calls sits straight after the day's calls
-  assert.deepEqual(OV_SUBS.find(s => s.id === 'desk').blocks, ['panel.ov.book', 'panel.ov.callrecord', 'panel.ov.playbooks', 'panel.ov.exposure', 'panel.ov.booktape', 'panel.ov.week', 'panel.ov.riskwarn', 'panel.ov.bookintel', 'panel.ov.record']);
+  // 2026-12-30 (site map step 8): the one records table leads the calls section; the old list began with 'panel.ov.book'
+  assert.deepEqual(OV_SUBS.find(s => s.id === 'desk').blocks, ['panel.ov.records', 'panel.ov.book', 'panel.ov.callrecord', 'panel.ov.playbooks', 'panel.ov.exposure', 'panel.ov.booktape', 'panel.ov.week', 'panel.ov.riskwarn', 'panel.ov.bookintel', 'panel.ov.record']);
 });
 test('the glance block and the flag-history card are Today-only: named, and hidden on the other three sections by css', async () => {
   assert.deepEqual(TODAY_ONLY_EXTRAS, ['.fl-host', '.rfs-compact']);

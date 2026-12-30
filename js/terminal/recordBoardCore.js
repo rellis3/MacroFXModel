@@ -189,7 +189,7 @@ export const CSS = `.rb{margin:0 0 14px}.rb .rb-h h3{margin:0;font-size:17px}
 .rb-part.dn{border-color:rgba(var(--goldrgb),.5)}
 .rb-what{display:block;margin:8px 0 0;font-size:11px;color:var(--tx3)}
 .rb-t{display:grid;gap:8px}
-.rb-row{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,.9fr) minmax(0,1.2fr) minmax(0,2fr) minmax(0,1.15fr) auto;gap:6px 14px;align-items:start;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:var(--bg1)}
+.rb-row{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,.9fr) minmax(0,1.2fr) minmax(0,2fr) minmax(0,1.15fr) minmax(0,1.35fr);gap:6px 14px;align-items:start;padding:9px 13px;border:1px solid var(--line);border-radius:12px;background:var(--bg1)}
 .rb-row.good{border-color:rgba(var(--uprgb),.45)}
 .rb-row.rb-hd{padding:0 13px;border:0;background:none;font:600 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--tx3)}
 .rb-c{min-width:0;font-size:12.5px;line-height:1.4;color:var(--tx2);overflow-wrap:anywhere}
@@ -199,7 +199,7 @@ export const CSS = `.rb{margin:0 0 14px}.rb .rb-h h3{margin:0;font-size:17px}
 .rb-word{display:inline-block;font:700 10px var(--mono);letter-spacing:.08em;padding:2px 7px;border-radius:6px;border:1px solid var(--line2);background:var(--bg2);color:var(--tx2)}
 .rb-word.rb-v{border-color:rgba(var(--uprgb),.6);color:var(--up)}.rb-word.rb-n{border-color:rgba(var(--dnrgb),.5);color:var(--dn)}.rb-word.rb-u{border-color:rgba(var(--goldrgb),.6);color:var(--gold)}.rb-word.rb-c{border-color:rgba(var(--purrgb),.6);color:var(--pur2)}
 .rb-word.rb-none{text-transform:uppercase;color:var(--tx3)}
-.rb-go .btn{font-size:11px;padding:4px 9px;white-space:nowrap}
+.rb-go{text-align:right}.rb-go .btn{font-size:11px;padding:4px 9px;white-space:normal;text-align:left}
 .rb-row.rb-flash{box-shadow:0 0 0 2px rgba(var(--goldrgb),.6)}
 .rb-pend{margin:12px 0 0;font-size:12.5px;color:var(--tx2)}.rb-pend .lbl{font-size:10px;margin-right:6px}
 .rb-foot{margin:10px 0 0;font-size:11.5px;max-width:120ch}
@@ -208,7 +208,7 @@ export const CSS = `.rb{margin:0 0 14px}.rb .rb-h h3{margin:0;font-size:17px}
 .rb-emptybar b{font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--tx)}.rb-emptybar .rb-eb{margin-left:auto;font:600 10.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--pur2)}
 .rb-studies{margin:0 0 14px}.rb-studies .rb-st-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--tx2)}
 .rb-studies .rb-st-row:last-child{border-bottom:0}.rb-studies .rb-st-row b{color:var(--tx);font-size:13px}.rb-studies .rb-st-row .btn{margin-left:auto;font-size:11px;padding:3px 9px}
-@media (max-width:1100px){.rb-row{grid-template-columns:minmax(0,1.6fr) minmax(0,1.4fr) minmax(0,1.1fr)}.rb-row.rb-hd{display:none}.rb-name{grid-column:1/-1}.rb-res{grid-column:1/3}.rb-go{grid-column:1/-1}
+@media (max-width:1100px){.rb-row{grid-template-columns:minmax(0,1.6fr) minmax(0,1.4fr) minmax(0,1.1fr)}.rb-row.rb-hd{display:none}.rb-name{grid-column:1/-1}.rb-res{grid-column:1/3}.rb-go{grid-column:1/-1;text-align:left}
 .rb-c[data-l]::before{content:attr(data-l);display:block;font:600 9.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--tx3);margin-bottom:2px}}
 @media (max-width:700px){.rb-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:10px}.rb-res,.rb-ver{grid-column:1/-1}.rb-say{font-size:13.5px}.rb-part{border-radius:10px}.rb-emptybar .rb-eb{margin-left:0}.rb-hand{padding-bottom:4px}}`;
 
@@ -217,7 +217,7 @@ export const CSS = `.rb{margin:0 0 14px}.rb .rb-h h3{margin:0;font-size:17px}
 export const EMPTY_CALLS = { overview: ['panel.ov.playbooks', 'panel.ov.riskwarn', 'panel.ov.bookintel', 'panel.ov.exposure', 'panel.ov.booktape'], ana: ['panel.ana.risk', 'panel.ana.scenmap', 'panel.ana.web'], charts: ['panel.charts.bookflow'] };
 export const EMPTY_LS = 'deskRecordEmpty:v1';
 export const EMPTY_TITLE = { overview: 'The calls as a book', ana: 'The calls\' risk', charts: 'The site\'s calls by currency' };
-const EMPTY_LIST = { overview: 'the strongest calls, what could go wrong, the calls as one book, what they add up to and the book against the tape', ana: 'factor risk, the scenario map and the correlation web', charts: 'the calls by currency' };
+const EMPTY_LIST = { overview: 'the strongest calls, what could go wrong, the calls as one book, what they add up to and the book against the tape', ana: 'factor risk, the scenario map and the correlation web', charts: 'the chart of the calls by currency' };
 /** Should the panels of `where` be shut to one line? liveCalls: the live count (null = not known: never fold on a guess). stored: { [where]: 'open' }. */
 export const emptyShut = (where, liveCalls, stored = {}) => liveCalls === 0 && stored?.[where] !== 'open';
 export function emptyBarHtml(where, shut) {
