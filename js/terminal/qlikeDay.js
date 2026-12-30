@@ -7,7 +7,7 @@
 // Nothing is computed twice and no forecast is changed: it only picks which stored lines a panel draws.
 import { withQlike, qlikeLevels, lineDay } from './forecastRecord.js';
 
-export const QLIKE_URL = '/api/vol-forecast/ladder-v2/qlike-today?track=cfd';
+export const QLIKE_URL = '/api/vol-forecast/ladder-v2/qlike-today?track=cfd&day=today';
 export const KEEP_MS = 5 * 60_000;
 const LDN = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit' });
 const fin = v => typeof v === 'number' && Number.isFinite(v);
@@ -28,7 +28,7 @@ export function createQlikeDay({ getJson, live = () => null, now = () => Date.no
   const day = () => LDN.format(new Date(now()));
   const load = (force = false) => {
     if (busy) return busy;
-    if (!force && board && now() - at < KEEP_MS) return Promise.resolve(board);
+    if (!force && board && now() - at < KEEP_MS && (board.session >= day() || now() - at < 60_000)) return Promise.resolve(board);
     busy = Promise.resolve().then(() => getJson(QLIKE_URL)).then(b => { const was = board?.session; if (b?.ok && b.session) { board = { session: b.session, levels: b.levels ?? {} }; at = now(); if (was !== board.session || !was) onChange(board); } return board; }).catch(() => board).finally(() => { busy = null; });
     return busy;
   };

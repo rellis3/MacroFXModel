@@ -156,6 +156,8 @@ const TAIL = { continue: 'more than usual for this market', fair: 'about normal 
  * smaller there. null when today's setup has no dial for the market: the older comparison above then stands. clock: the route's answer.
  */
 export function clockSize(clock, market, date, price = null) {
+  const next = clock?.setup?.date > date && (clock.tiles ?? []).some(x => x.sym === market) ? clock.setup.date : null;
+  if (next) return { next, words: `The options comparison has moved on to the next session, ${dayText(next)}: see the Monitor.` };
   const t = clock?.setup?.date === date ? (clock.tiles ?? []).find(x => x.sym === market) : null;
   if (!t || !(t.ratio > 0) || !(t.sigma > 0)) return null;
   const opt = t.ratio * t.sigma, by = Math.round(Math.abs(t.ratio - 1) * 100), size = by <= 2 ? 'about the same size of day as the forecast' : `a day ${by}% ${t.ratio > 1 ? 'bigger' : 'smaller'} than the forecast`;

@@ -9113,7 +9113,7 @@ function _ruCheckKick() {
 let _ruQl = { at: 0, body: null };
 async function _ruQlike(date, now = Date.now()) {
   if (_ruQl.body?.session === date && now - _ruQl.at < 10 * 60_000) return _ruQl.body;
-  try { const { qlikeTodayLevels } = await import('./js/ladderV2ShadowRoutes.js'); const b = await qlikeTodayLevels('cfd'); if (b?.session) _ruQl = { at: now, body: { session: b.session, levels: b.levels ?? {} } }; return _ruQl.body?.session === date ? _ruQl.body : null; }
+  try { const { qlikeTodayLevels } = await import('./js/ladderV2ShadowRoutes.js'); const b = await qlikeTodayLevels('cfd', date); if (b?.session) _ruQl = { at: now, body: { session: b.session, levels: b.levels ?? {} } }; return _ruQl.body?.session === date ? _ruQl.body : null; }
   catch (e) { console.warn('[range-used] qlike board', e.message); return null; }
 }
 async function _ruBuild(now = Date.now()) {

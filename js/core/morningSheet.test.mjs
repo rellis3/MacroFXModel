@@ -162,4 +162,5 @@ test('options against the forecast is the vol-clock dial\'s own comparison, for 
   assert.equal(S('NQ', { clock }).sizes.clock.words, 'Options price a day 18% smaller than the forecast, less than usual for this market.');
   assert.equal(clockSize(clock, 'GBPUSD', DATE).words, 'Options price about the same size of day as the forecast, about normal for this market.');
   assert.equal(S('EURUSD').sizes.clock, null); assert.equal(clockSize({ ...clock, setup: { date: '2026-12-29' } }, 'EURUSD', DATE), null); assert.equal(clockSize(clock, 'SPX500', DATE), null);
+  const late = clockSize({ ...clock, setup: { date: '2026-12-31' } }, 'EURUSD', DATE); assert.equal(late.next, '2026-12-31'); assert.match(late.words, /moved on to the next session/); assert.equal(late.options, undefined);
 });

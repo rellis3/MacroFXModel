@@ -167,7 +167,7 @@ export async function mountGammaLive(root, S, { id, store, gamma = null, core = 
   }
   async function vol() {
     const k = S.sym; S.volAt = now(); if (!P.vol) return;
-    const [b, q] = await Promise.all([`/api/desk-bars?inst=${S.id}&tf=5m&days=2`, '/api/vol-forecast/ladder-v2/qlike-today?track=cfd'].map(u => text(u).then(r => r.json()).catch(() => null)));
+    const [b, q] = await Promise.all([`/api/desk-bars?inst=${S.id}&tf=5m&days=2`, '/api/vol-forecast/ladder-v2/qlike-today?track=cfd&day=today'].map(u => text(u).then(r => r.json()).catch(() => null)));
     if (k !== S.sym) return;
     S.vol = volLines(S.id, b?.bars, q, now(), { card: globalThis.deskQlike?.cardOf?.(S.id, globalThis.deskCardOf?.(S.id) ?? null)?.card ?? globalThis.deskCardOf?.(S.id) ?? null, runDate: globalThis.deskRunDate?.() ?? null, move: globalThis.__deskAsof?.active ? null : globalThis.liveLayer?.move?.(S.id) ?? null }); drawLines(); stat();
   }

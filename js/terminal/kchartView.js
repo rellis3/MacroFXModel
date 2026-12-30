@@ -16,7 +16,7 @@ import { linkedMarket } from './pairPlanCore.js';
 
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const LAST_KEY = 'deskKchartInst';
-const QLIKE_URL = '/api/vol-forecast/ladder-v2/qlike-today?track=cfd';
+const QLIKE_URL = '/api/vol-forecast/ladder-v2/qlike-today?track=cfd&day=today';
 
 export function mountKChart({ doc = document, win = window, fetchJson = null, store = null } = {}) {
   const sec = doc.getElementById('kchart');
