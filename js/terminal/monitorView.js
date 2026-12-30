@@ -9,6 +9,7 @@ import { createMonitorState, FAV_MONITOR } from './monitorState.js';
 import { ALL_INSTRUMENTS, instLabel } from './commandCore.js';
 import { TAGS } from '../volClockCore.js';
 import { mergedLevels, nearestLevels } from './cardTidy.js';
+import { oldForecast } from './forecastRecord.js';
 import { distText } from './pairLead.js';
 import { optionLevels } from './textFacts.js';
 import { sparkSvg } from './liveLayer.js';
@@ -18,6 +19,8 @@ import { tagWords } from '../core/rangeLine.js';   // which daily range line a f
 
 export const REFRESH_MS = 60_000;
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+// green or red only for a move the row prints: "0.00%" has no colour
+const toneOf = v => (v >= 0.005 ? 'up' : v <= -0.005 ? 'dn' : '');
 const localStore = () => { try { return globalThis.localStorage ?? null; } catch { return null; } };
 
 export function httpApi(win = window) {
@@ -78,10 +81,10 @@ ${owner ? '<button type="button" class="btn" data-mon="save">Save</button><butto
   }
   const cell = (r, id) => {
     switch (id) {
-      case 'inst': return `<th scope="row" class="l"><b class="mono">${esc(r.inst)}</b> <span class="muted">${esc(r.label)}</span></th>`;
+      case 'inst': return `<th scope="row" class="l"><b class="mono">${esc(r.inst)}</b>${String(r.label).toUpperCase() === r.inst ? '' : ` <span class="muted">${esc(r.label)}</span>`}</th>`;
       case 'last': return `<td class="n mono">${fmtPrice(r.last)}</td>`;
-      case 'day': return `<td class="n mono ${r.dayPct > 0 ? 'up' : r.dayPct < 0 ? 'dn' : ''}"${r.dayPct == null ? ' title="no live price for this market since 00:00 London"' : ''}><b>${fmtPct(r.dayPct)}</b>${r.dayU == null ? '' : ` <span class="muted">${fmtU(r.dayU)}</span>`}</td>`;
-      case 'chg': return r.chgPct == null ? `<td class="n muted" title="There is no price 24 hours before this one: the market was shut then.">${esc(r.why.chg ?? '–')}</td>` : `<td class="n mono ${r.chgPct > 0 ? 'up' : r.chgPct < 0 ? 'dn' : ''}">${fmtPct(r.chgPct)}</td>`;
+      case 'day': return `<td class="n mono ${toneOf(r.dayPct)}"${r.dayPct == null ? ' title="no live price for this market since 00:00 London"' : ''}><b>${fmtPct(r.dayPct)}</b>${r.dayU == null ? '' : ` <span class="muted">${fmtU(r.dayU)}</span>`}</td>`;
+      case 'chg': return r.chgPct == null ? `<td class="n muted" title="There is no price 24 hours before this one: the market was shut then.">${esc(r.why.chg ?? '–')}</td>` : `<td class="n mono ${toneOf(r.chgPct)}">${fmtPct(r.chgPct)}</td>`;
       case 'used': return `<td class="n mono" data-ru title="${esc(r.used == null ? (r.why.used ?? '') : `${r.usedMode === 'last' ? 'The last finished session' : 'So far today'}: range used ${Math.round(r.used * 100)}% of the forecast median day (high-low)${r.usedOf?.forecastDate ? `, forecast of ${r.usedOf.forecastDate}` : ''}${r.usedOf?.line ? ` (${tagWords(r.usedOf.line)})` : ''}${r.usedOf?.basis === 'hl_median' ? ' (older median line: no fitted ladder for this market)' : ''}. The same number as the asset cards (the core's one definition).`)}">${r.used == null ? '–' : `<span class="mon-bar-u"><i style="width:${Math.min(100, Math.round(r.used * 50))}%"></i></span>${Math.round(r.used * 100)}%`}</td>`;
       case 'iv': { const t = TAGS[r.tag]; return `<td class="n mono" title="${esc(r.ratio == null ? (r.why.iv ?? '') : `${t?.plain ?? ''}. How much, not which way.`)}">${r.ratio == null ? '–' : r.ratio.toFixed(2)}${t ? ` <span class="mon-tag">${esc(t.label.toLowerCase())}</span>` : ''}</td>`; }
       case 'call': return r.call ? `<td class="l mono ${r.call.sign > 0 ? 'up' : r.call.sign < 0 ? 'dn' : ''}" title="The desk book's card as it stands (with any session update). Direction is context only, never a signal.">${r.call.sign > 0 ? '▲' : r.call.sign < 0 ? '▼' : '◆'} ${esc(callText(r.call))}</td>` : '<td class="l muted" title="The desk book has no card for this market today.">no card</td>';
@@ -103,7 +106,7 @@ ${owner ? '<button type="button" class="btn" data-mon="save">Save</button><butto
   }
   // where price stands today: the nearest level each side (the same merged list, and the same words, as the market's Pair page), yesterday's range and the
   // three sessions, all from the live read the page already holds (2026-12-29)
-  const LVX = { px: v => fmtPrice(v), one: (inst, r, last) => (r ? `<b class="mono">${fmtPrice(r.price)}</b> <span>${esc(r.labels[0])}${r.labels.length > 1 ? ` +${r.labels.length - 1}` : ''}</span> <span class="muted mono">${esc(distText(inst, r.price - last))}${r.traded ? ' · traded' : ''}</span>` : '<span class="muted">none held</span>') };
+  const LVX = { px: v => fmtPrice(v), one: (inst, r, last, side, wait) => (r ? `<b class="mono">${fmtPrice(r.price)}</b> <span${r.labels.length > 1 ? ` title="Also at this price: ${esc(r.labels.slice(1).join(', '))}"` : ''}>${esc(r.labels[0])}${r.labels.length > 1 ? ` and ${r.labels.length - 1} more` : ''}</span> <span class="muted mono">${esc(distText(inst, r.price - last))}${r.traded ? ' · traded' : ''}</span>` : `<span class="muted">no level held ${side} the price${wait ? ': today\'s forecast lines come with the morning run' : ''}</span>`) };
   function drawLevels(rs) {
     const box = sec.querySelector('#mon-lv'); if (!box) return;
     const live = win.liveLayer?.payload?.()?.markets ?? data.live ?? {}, cards = win.deskCardsAll?.() ?? {}, u = v => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(1)}`;
@@ -111,13 +114,13 @@ ${owner ? '<button type="button" class="btn" data-mon="save">Save</button><butto
     const row = r => {
       const m = live[r.inst], lead = `<th scope="row" class="l"><b class="mono">${esc(r.inst)}</b></th>`;
       if (!m) return `<tr data-inst="${esc(r.inst)}">${lead}<td colspan="7" class="l muted">not in the live read</td></tr>`;
-      const nl = nearestLevels(mergedLevels(cards[r.inst] ?? null, m, optionLevels(r.inst)), m.last), y = m.ref, at = y && y.pdh > y.pdl ? (m.last - y.pdl) / (y.pdh - y.pdl) : null;
-      return `<tr data-inst="${esc(r.inst)}">${lead}<td class="l">${sparkSvg(m.path, m.open, 90, 22)}</td><td class="l mon-lvc">${LVX.one(r.inst, nl.above, m.last)}</td><td class="l mon-lvc">${LVX.one(r.inst, nl.below, m.last)}</td><td class="n mono"${y?.pdDate ? ` title="${esc(y.pdDate)}: low to high"` : ''}>${y ? `${fmtPrice(y.pdl)} – ${fmtPrice(y.pdh)}${at == null ? '' : at > 1 ? ' <span class="mon-tag">above it</span>' : at < 0 ? ' <span class="mon-tag">below it</span>' : ' <span class="mon-tag">inside</span>'}` : '–'}</td>${sess(m.sess?.asia)}${sess(m.sess?.london)}${sess(m.sess?.ny)}</tr>`;
+      const nl = nearestLevels(mergedLevels(cards[r.inst] ?? null, m, optionLevels(r.inst)), m.last), y = m.ref, at = y && y.pdh > y.pdl ? (m.last - y.pdl) / (y.pdh - y.pdl) : null, wait = !!oldForecast(cards[r.inst]?.levels, m, now());
+      return `<tr data-inst="${esc(r.inst)}">${lead}<td class="l">${sparkSvg(m.path, m.open, 90, 22)}</td><td class="l mon-lvc">${LVX.one(r.inst, nl.above, m.last, 'above', wait)}</td><td class="l mon-lvc">${LVX.one(r.inst, nl.below, m.last, 'below', wait)}</td><td class="n mono"${y?.pdDate ? ` title="${esc(y.pdDate)}: low to high"` : ''}>${y ? `${fmtPrice(y.pdl)} – ${fmtPrice(y.pdh)}${at == null ? '' : at > 1 ? ' <span class="mon-tag">above it</span>' : at < 0 ? ' <span class="mon-tag">below it</span>' : ' <span class="mon-tag">inside</span>'}` : '–'}</td>${sess(m.sess?.asia)}${sess(m.sess?.london)}${sess(m.sess?.ny)}</tr>`;
     };
     const th = (l, t = '', c = 'l') => `<th class="${c}" scope="col"${t ? ` title="${esc(t)}"` : ''}>${l}</th>`;
     const html = rs.length ? memFold({ id: 'monitor.levels', title: 'Levels and sessions today', open: true,
       preview: 'the nearest level each side, yesterday\'s range and the three sessions',
-      body: `<div class="mon-wrap"><table class="mon-t mon-lv" aria-label="Levels and sessions today"><thead><tr>${th('Market')}${th('Today')}${th('Nearest above', 'Forecast lines, today\'s and yesterday\'s high and low, the week open and the headline option levels, the same list as the market\'s Pair page. Reference prices, not entries.')}${th('Nearest below')}${th('Yesterday\'s range', 'The low and high of the last finished day, and whether price is inside it now.', 'n')}${th('Asia, u', 'Low to high of the session in u from the 00:00 London open.', 'n')}${th('London, u', '', 'n')}${th('New York, u', '', 'n')}</tr></thead><tbody>${rs.map(row).join('')}</tbody></table></div>` }) : '';
+      body: `<div class="mon-wrap"><table class="mon-t mon-lv" aria-label="Levels and sessions today"><thead><tr>${th('Market')}${th('Today')}${th('Nearest above', 'Forecast lines, today\'s and yesterday\'s high and low, the week open and the headline option levels, the same list as the market\'s Pair page. Reference prices, not entries.')}${th('Nearest below')}${th('Yesterday\'s range', 'The low and high of the last finished day, and whether price is inside it now.', 'n')}${th('Asia, u', 'Low to high of the session in u from the 00:00 London open.', 'n')}${th('London, u', '', 'n')}${th('New York, u', '', 'n')}</tr></thead><tbody>${rs.map(row).join('')}</tbody></table></div>${(d => (d ? `<p class="tt-note" data-mon-wait>${esc(d)}</p>` : ''))(rs.some(r => oldForecast(cards[r.inst]?.levels, live[r.inst], now())) ? 'The forecast lines on the page are still the last run\'s, so none is counted here as a nearest level. Today\'s come with the morning desk run, about 06:55 London on a weekday.' : '')}` }) : '';
     if (box.innerHTML !== html) box.innerHTML = html;
   }
   // bias first (owner 2026-11-29): the size and the distances to the plan's entry and invalidation are the trade layer, in the one

@@ -4,13 +4,13 @@
 //
 // Colours are theme tokens read at draw time and repainted on 'themechange'. The linked selection (js/terminal/selectionCore.js) drives the market and the candle
 // size when linking is on. A PREVIEW feature (registry id tab.kchart): js/terminal/terminalFeel.js only loads this file when the session may see that surface.
-import { TOKENS, toLwc, lwcOptions, precisionFor, forecastLines, outOfView, cleanSymbol, loadLinesOn, saveLinesOn, loadVariantOn, saveVariantOn } from './kchartCore.js';
+import { TOKENS, toLwc, lwcOptions, precisionFor, forecastLines, outOfView, tagRoom, cleanSymbol, loadLinesOn, saveLinesOn, loadVariantOn, saveVariantOn } from './kchartCore.js';
 import { mountTfBar } from './timeframePills.js';
 import { ALL_INSTRUMENTS, instLabel } from './commandCore.js';
 import { practiceButton, practiceHtml, attachPractice } from './practiceView.js';
 import { LAYERS, loadLayers, saveLayers, releaseMarkers, sessionMarkers, touchMarkers, mergeMarkers, eventLines, nextRelease } from './kchartEvents.js';
 import { londonDate } from '../replayCore.js';
-import { recordFor } from './forecastRecord.js';
+import { recordFor, readDay } from './forecastRecord.js';
 import { idOf } from './optionsView.js';
 
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -37,7 +37,7 @@ export function mountKChart({ doc = document, win = window, fetchJson = null, st
 <label class="kc-l" for="kc-sym">Market</label><input id="kc-sym" list="kc-syms" autocomplete="off" spellcheck="false" maxlength="12"><datalist id="kc-syms">${ALL_INSTRUMENTS.map(k => `<option value="${k}">${esc(instLabel(k))}</option>`).join('')}</datalist>
 <div id="kc-tf" class="kc-tf"></div>
 <span class="kc-sep"></span>
-<button type="button" class="btn" id="kc-lv" aria-pressed="${lvOn}" title="Today's forecast lines of record: how far the day's high and low usually reach from the 00:00 London open (p50, p75, p90). The same prices as the level ladder on the Pair page.">Forecast lines ${st(lvOn)}</button><button type="button" class="btn" id="kc-vr" aria-pressed="${vrOn}" title="A variant of the forecast: each line from the method that has scored best for that line, with close up and down (p50, p75) and the projected high and low. Its prices sit a little apart from the forecast of record. Drawn in grey dots and labelled 'variant'.">Best per line · variant ${st(vrOn)}</button><button type="button" class="btn" id="kc-fit">Latest</button>
+<button type="button" class="btn" id="kc-lv" aria-pressed="${lvOn}" title="Today's forecast lines of record: how far the day's high and low usually reach from the 00:00 London open (p50, p75, p90). The same prices as the level ladder on the Pair page. Between midnight and the morning desk run these are the last run's lines, greyed, with their date on each tag.">Forecast lines ${st(lvOn)}</button><button type="button" class="btn" id="kc-vr" aria-pressed="${vrOn}" title="A variant of the forecast: each line from the method that has scored best for that line, with close up and down (p50, p75) and the projected high and low. Its prices sit a little apart from the forecast of record. Every one of its tags starts with 'variant'. On a market with no desk card it stands in for the forecast of record, and this switch says so.">Best per line · variant ${st(vrOn)}</button><button type="button" class="btn" id="kc-fit">Latest</button>
 <span class="kc-sep"></span>
 ${practiceButton()}
 </div><div class="kc-layers" role="group" aria-label="Events on the chart"><span class="kc-l">On the chart</span>${LAYERS.map(l => `<button type="button" class="btn" data-kcl="${l.id}" aria-pressed="${!!layers[l.id]}" title="${esc(l.title)}">${esc(l.label)} ${st(!!layers[l.id])}</button>`).join('')}<span class="kc-layernote muted" id="kc-layernote"></span></div><div id="kc-info" class="kc-info" role="status" aria-live="polite"></div><div id="kc-chart" class="kc-chart"></div>${practiceHtml()}
@@ -100,18 +100,21 @@ ${practiceButton()}
     } catch { return null; }
   }
   function sayView() { const s = drawn?.lines?.length ? scaleNow() : null, t = s ? outOfView(drawn.lines, s.lo, s.hi, rowsNow.at(-1)?.close) : ''; if (t !== viewNote) { viewNote = t; drawInfo(); } }
-  const recordArgs = () => ({ card: win.deskCardOf?.(inst) ?? null, runDate: win.deskRunDate?.() ?? null });
+  // the live read says which day it is (a shut market keeps its last day); a past view goes by its own clock
+  const recordArgs = () => ({ card: win.deskCardOf?.(inst) ?? null, runDate: win.deskRunDate?.() ?? null, move: win.__deskAsof?.active ? null : win.liveLayer?.move?.(inst) ?? null });
   function drawLines() {
     clearLines(); if (!drawn?.input || !series) return;
     const { sym, b5, qb } = drawn.input; if (sym !== inst) return;
     drawn.px = scaleNow()?.perPx ?? 0;
     const r = forecastLines(sym, b5?.ok ? b5.bars : null, qb, clockNow(), tokens(), { ...recordArgs(), showRecord: lvOn, showVariant: vrOn, pxTol: drawn.px * 15 });
+    { const s = $('#kc-vr .kc-st'); if (s) s.textContent = vrOn ? 'on' : r.standsIn ? 'standing in' : 'off'; }
     drawn.lines = r.lines; lvNote = r.lines.length ? r.note : r.note.replace('this market', instLabel(sym)); drawInfo();
     priceLines = r.lines.map(({ set, ...l }) => series.createPriceLine({ ...l, axisLabelVisible: true, lineVisible: true }));
+    evKey = null; drawEvLines();
     sayView();
   }
   // a zoom that changes the scale by a third or more merges the labels again for the new scale; any zoom checks what is in view
-  function redrawLines() { if (!drawn?.input) return; const p = scaleNow()?.perPx ?? 0; if (p > 0 && (!drawn.px || p / drawn.px > 1.33 || drawn.px / p > 1.33)) drawLines(); else sayView(); }
+  function redrawLines() { if (!drawn?.input) { drawEvLines(); return; } const p = scaleNow()?.perPx ?? 0; if (p > 0 && (!drawn.px || p / drawn.px > 1.33 || drawn.px / p > 1.33)) drawLines(); else sayView(); drawEvLines(); }
   async function loadLines() {
     const my = ++lvSeq;
     clearInterval(lvTimer); lvTimer = null;
@@ -140,6 +143,19 @@ ${practiceButton()}
     try { series.setMarkers(mergeMarkers(out)); } catch { /* an older library build without markers: the lines still draw */ }
   }
   function clearEvLines() { for (const p of evLines) { try { series?.removePriceLine(p); } catch { /* gone */ } } evLines = []; }
+  // each marked line keeps its line; a name tag is drawn only where it fits beside its own price (kchartCore.tagRoom), and the note counts the ones left without
+  let evKey = '', untagged = 0;
+  function drawEvLines() {
+    if (!series) return;
+    const ev = evDay?.lines ?? [], fl = drawn?.lines ?? [], old = ev.length ? fl.map((l, i) => ({ l, i })).filter(o => o.l.set === 'old') : [];
+    const s = scaleNow(), all = tagRoom([...ev, ...old.map(o => ({ ...o.l, layer: 'old' }))], { taken: [...fl.filter(l => !(ev.length && l.set === 'old')).map(l => l.price), rowsNow.at(-1)?.close], room: (s?.perPx ?? 0) * 17, lo: s?.lo, hi: s?.hi }), rows = all.slice(0, ev.length), key = all.map(l => `${l.price}|${l.title}|${l.tag}`).join();
+    if (key === evKey) return;
+    evKey = key; clearEvLines();
+    evLines = rows.map(({ layer, tag, ...l }) => series.createPriceLine({ ...l, title: tag ? l.title : '', axisLabelVisible: tag, lineVisible: true }));
+    old.forEach((o, j) => { const g = all[ev.length + j]; try { priceLines[o.i]?.applyOptions({ axisLabelVisible: g.tag, title: g.tag ? o.l.title : '' }); } catch { /* the line went */ } });
+    if (!ev.length) fl.forEach((l, i) => { if (l.set === 'old') try { priceLines[i]?.applyOptions({ axisLabelVisible: true, title: l.title }); } catch { /* the line went */ } });
+    const n = all.filter(l => !l.tag).length; if (n !== untagged) { untagged = n; if (evDay) sayLayers(); }
+  }
   async function loadEvents() {
     const my = ++evSeq; clearInterval(evTimer); evTimer = null;
     if (!series || !inst) return;
@@ -150,6 +166,7 @@ ${practiceButton()}
       evRows = Array.isArray(j) ? j : Array.isArray(j?.events) ? j.events : []; evAt = now;
     }
     if (needDay) {
+      if (layers.walls && !evDay?.hasBook) layerNote('Loading the option lines…');
       // today's option lines are the core option book's (the list the Options tab draws); a past view reads the Replay's stored day
       const past = !!win.__deskAsof?.active;
       const [b5, qb, rd, co] = await Promise.all([`/api/desk-bars?inst=${sym}&tf=5m&days=2`, QLIKE_URL, layers.walls ? `/api/replay/day?inst=${sym}&date=${londonDate(now)}` : null, layers.walls && !past ? '/api/core/oi' : null]
@@ -158,10 +175,11 @@ ${practiceButton()}
       const mk = Object.values(co?.data?.markets ?? {}).find(m => idOf(m.key) === sym && !m.withheld) ?? null; bookAt = mk?.savedAt ?? null;
       evDay = eventLines(sym, b5?.ok ? b5.bars : null, qb, now, rd, layers, tokens(), mk);
       // a line is "reached" when the forecast of record's line is: the lines the switch above draws (the best-per-line set only when there is no record today)
-      const rec = recordFor(recordArgs().card, recordArgs().runDate, londonDate(now)); if (rec.ok) evDay.ql = rec.lines;
+      // before the morning run there is no record for today: the variant's lines count only when its switch draws them, and the note says so
+      const ra = recordArgs(), rec = recordFor(ra.card, ra.runDate, readDay(ra.move, now)); evDay.waiting = !rec.ok && rec.old.length > 0;
+      if (rec.ok) evDay.ql = rec.lines; else if (evDay.waiting && !vrOn) evDay.ql = [];
     } else evDay = null;
-    clearEvLines();
-    evLines = (evDay?.lines ?? []).map(({ layer, ...l }) => series.createPriceLine({ ...l, axisLabelVisible: true, lineVisible: true }));
+    evKey = ''; drawEvLines();
     sayLayers();
     drawMarkers();
     evTimer = win.setInterval(() => { if (open && doc.visibilityState !== 'hidden') loadEvents(); }, 5 * 60_000);
@@ -173,9 +191,11 @@ ${practiceButton()}
       const nx = nextRelease(evRows, inst, clockNow());
       out.push(`No high-impact release for ${instLabel(inst)} falls on the candles loaded.${nx ? ` Next: ${nx.name}, ${when(nx.ms)} London.` : ''}`);
     }
-    if (layers.touches && evDay?.ql?.length && !touchMarkers(evDay.ql, evDay.dayBars, rowsNow).length) out.push(tfNow === '1d' || tfNow === '4h' ? 'Lines reached are marked on candles of an hour or less.' : 'No forecast line has been reached yet today.');
-    const walls = (layers.walls && evDay && !evDay.hasBook ? `No option book is held for ${instLabel(sym)}, so there are no option walls to draw.` : layers.touches && evDay && !evDay.ql.length ? 'The forecast lines are not ready for this session, so no line has been reached yet.' : layers.walls && bookAt ? `Option lines: the Options tab's list, CME open interest saved ${new Date(bookAt).toLocaleString('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} London, moved from the futures to this price scale. ★ = headline. Tested: price held at them no more often than at made-up levels.` : '');
+    if (layers.touches && evDay?.ql?.length && !touchMarkers(evDay.ql, evDay.dayBars, rowsNow).length) out.push(tfNow === '1d' || tfNow === '4h' ? 'Lines reached are marked on candles of an hour or less.' : evDay.waiting ? 'No line of today\'s variant forecast has been reached yet.' : 'No forecast line has been reached yet today.');
+    const walls = (layers.walls && evDay && !evDay.hasBook ? `No option book is held for ${instLabel(inst)}, so there are no option walls to draw.` : layers.touches && evDay?.waiting && !evDay.ql.length ? 'Lines reached: today\'s forecast lines come with the morning desk run, about 06:55 London, so none is marked yet.' : layers.touches && evDay && !evDay.ql.length ? 'The forecast lines are not ready for this session, so no line has been reached yet.' : '');
     if (walls) out.push(walls);
+    if (layers.walls && evDay?.hasBook && bookAt) out.push(`Option lines: the Options tab's list, CME open interest saved ${new Date(bookAt).toLocaleString('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} London, moved from the futures to this price scale; a number in a name is the strike. ★ = headline. Tested: price held at them no more often than at made-up levels.`);
+    if (untagged) out.push(`${untagged} marked line${untagged === 1 ? ' is' : 's are'} drawn without a name because another tag is in the way: zoom in to read ${untagged === 1 ? 'it' : 'them'}${layers.walls && evDay?.hasBook ? ', or see the list on the Options tab' : ''}.`);
     layerNote(out.join(' '));
   }
 
@@ -217,7 +237,7 @@ ${practiceButton()}
   symEl.addEventListener('keydown', e => { if (e.key === 'Enter') setInst(symEl.value); });
   $('#kc-fit').addEventListener('click', () => { chart?.timeScale().scrollToRealTime(); chart?.priceScale('right').applyOptions({ autoScale: true }); });
   $('#kc-lv').addEventListener('click', e => { lvOn = !lvOn; saveLinesOn(ls, lvOn); press(e.currentTarget, lvOn); loadLines(); });
-  $('#kc-vr').addEventListener('click', e => { vrOn = !vrOn; saveVariantOn(ls, vrOn); press(e.currentTarget, vrOn); loadLines(); });
+  $('#kc-vr').addEventListener('click', e => { vrOn = !vrOn; saveVariantOn(ls, vrOn); press(e.currentTarget, vrOn); loadLines(); if (layers.touches) loadEvents(); });
   $('.kc-layers').addEventListener('click', e => {
     const b = e.target.closest?.('[data-kcl]'); if (!b) return;
     const id = b.getAttribute("data-kcl"); layers = { ...layers, [id]: !layers[id] }; saveLayers(ls, layers); press(b, layers[id]); if (!layers[id]) sayLayers(); loadEvents();

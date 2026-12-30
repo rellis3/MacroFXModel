@@ -135,6 +135,11 @@ assert.deepEqual(M.instCcys('NQ'), ['USD']);
   assert.ok(Math.log(c1.closeTilted[2] / 1.1) >= Math.log(c0.closeTilted[2] / 1.1) - 1e-12, 'the tilted median does not fall');
   const c2 = M.chosenPath(lib, { ...base, pUp: 0.6 });
   assert.deepEqual(c2.z, c1.z, 'deterministic');
+  // 2026-12-30: the line on the screen passes over a holiday and says which day the plain pick was; nothing else about the path set moves, and without skip nothing changes at all
+  const c3 = M.chosenPath(lib, { ...base, pUp: 0.6, skip: dt => dt === c1.date });
+  assert.notEqual(c3.date, c1.date); assert.equal(c3.passed, c1.date); assert.equal(c1.passed, undefined); assert.ok(c3.runners.every(r => r.date !== c1.date));
+  assert.deepEqual([c3.theta, c3.pUpCloud, c3.closeTilted], [c1.theta, c1.pUpCloud, c1.closeTilted]);
+  assert.equal(M.chosenPath(lib, { ...base, pUp: 0.6, skip: () => true }).date, c1.date, 'every day barred: the plain pick stands');
   const lean = M.leanFromOutlook({ horizons: { h1: { view: 'SHORT', prob: 0.6 }, h5: { view: 'NEUTRAL', prob: 0.5 } } }, 1);
   close(lean.pUp, 0.4, 1e-6, 'a 60% short is a 40% up'); assert.equal(lean.layers.length, 2);
   close(M.leanFromOutlook({ horizons: { h20: { view: 'LONG', prob: 0.6 } } }, 1).zDay ?? M.leanFromOutlook({ horizons: { h20: { view: 'LONG', prob: 0.6 } } }, 1).z, M.normInv(0.6) / Math.sqrt(20), 1e-12, 'a 20-day view is spread over 20 days');

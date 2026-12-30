@@ -223,8 +223,8 @@ async function openReplay(date) {
   const prevWeekday = () => { const d = new Date(); do { d.setUTCDate(d.getUTCDate() - 1); } while ([0, 6].includes(d.getUTCDay())); return d.toISOString().slice(0, 10); };
   const day0 = date || prevWeekday();
   globalThis.openModal?.(`<div class="ch"><span class="lbl">Replay a day · the live layer's record</span><span class="r"><button class="x" aria-label="Close">✕</button></span></div>
-<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0"><input type="date" id="lvrp-d" value="${E(day0)}" max="${new Date().toISOString().slice(0, 10)}"><button class="btn" type="button" id="lvrp-go">Load</button><span class="muted" id="lvrp-msg"></span></div>
-<input type="range" id="lvrp-t" min="0" max="0" value="0" style="width:100%" aria-label="time of day" disabled><div id="lvrp-f"><p class="muted">Pick a day. A record is written at 21:05 London on each day the live layer ran.</p></div>`);
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0"><input type="date" id="lvrp-d" style="color-scheme:dark;background:var(--bg2);color:var(--tx);border:1px solid var(--line2);border-radius:8px;padding:5px 8px;font:12px var(--mono)" value="${E(day0)}" max="${new Date().toISOString().slice(0, 10)}"><button class="btn" type="button" id="lvrp-go">Load</button><span class="muted" id="lvrp-msg"></span></div>
+<input type="range" id="lvrp-t" min="0" max="0" value="0" style="width:100%;accent-color:var(--pur2)" aria-label="time of day" disabled><div id="lvrp-f"><p class="muted">Pick a day. A record is written at 21:05 London on each day the live layer ran.</p></div>`);
   const $ = id => document.getElementById(id), load = async () => {
     const d = $('lvrp-d')?.value; if (!d) return;
     $('lvrp-msg').textContent = 'Loading…';

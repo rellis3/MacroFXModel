@@ -53,7 +53,7 @@ export function pairCard(d, inst) {
   const span = `Daily moves, ${esc(d.from ?? '?')} to ${esc(d.to ?? '?')}.`, all = [...(m.ledBy ?? []), ...(m.leads ?? [])];
   if (all.length && !all.some(x => x.isLead)) return `${hd}<p style="margin:4px 0">No market tested moves reliably before ${esc(me)}, and it moves reliably before none.</p>
 <details><summary class="muted">The nearest misses, each way</summary>${[[m.ledBy, `Before ${esc(me)}`], [m.leads, `After ${esc(me)}`]].map(([xs, lab]) => ((xs ?? []).length ? `<div class="lbl" style="margin-top:8px">${lab}</div>${xs.slice(0, 3).map(li).join('')}` : '')).join('')}</details>
-<p class="tt-note">${span} ${d.tested} pairs of markets tested at 1 to ${d.lags ?? 5} days. Description, not a signal.</p>`;
+<p class="tt-note">${span} ${d.tested} pairs of markets tested at 1 to ${d.lags ?? 5} days. r is the correlation of the two moves, from −1 to +1; under about 0.1 it is next to nothing. Description, not a signal.</p>`;
   const side = (xs, lab) => { const top = xs.slice(0, 3), pass = top.filter(x => x.isLead), rest = top.filter(x => !x.isLead);
     return `<div class="lbl" style="margin-top:8px">${lab}</div>${pass.map(li).join('') || '<div class="muted">none that passed</div>'}${rest.length ? `<details><summary class="muted">${rest.length} near miss${rest.length === 1 ? '' : 'es'} (did not pass the correction)</summary>${rest.map(li).join('')}</details>` : ''}`; };
   return `${hd}${side(m.ledBy, `Markets that move before ${esc(me)}`)}${side(m.leads, `Markets ${esc(me)} moves before`)}

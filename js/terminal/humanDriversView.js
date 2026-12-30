@@ -22,7 +22,7 @@ function pointHtml(p, esc, refYear) {
   const old = (p.staleFeeds ?? []).map(staleWords);
   return `<li class="hd-pt ${cls}"><span class="hd-dir ${cls}" title="${esc(`${word}: pushes this market ${p.push > 0 ? 'up' : 'down'} (weight ${Math.abs(p.push)})`)}"><i class="hd-dots" aria-hidden="true">${DOTS(p.push)}</i> ${word}</span>`
     + `<span class="hd-txt"><span class="hd-lead1">${emphasise(lead, esc, { refYear })}</span>${rest ? ` <span class="hd-rest">${emphasise(rest, esc, { refYear })}</span>` : ''}`
-    + `${p.list ? ' <span class="hd-note" title="Figures for several countries, which the analyst marked without saying what they do to this market.">several countries</span>' : ''}`
+    + `${p.list ? ' <span class="hd-note" title="Figures for several countries, which the analyst marked without saying what they do to this market.">several countries</span>' : p.noLean ? ' <span class="hd-note" title="The analyst marked this up or down, but the words themselves say it gives no direction. Read it as background.">its own words say no direction</span>' : ''}`
     + `${typeof globalThis.deskSharedClaim === 'function' && globalThis.deskSharedClaim(p.claim) ? ` ${SHARED_CHIP}` : ''}`
     + `${old.length ? ` <span class="hd-old" title="This point leans on a feed that was not fresh this morning">older data: ${esc(old.join(', '))}</span>` : ''}${lf.after}</span></li>`;
 }

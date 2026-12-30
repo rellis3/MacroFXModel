@@ -327,6 +327,9 @@ export function ratesLine(m, ym, dir, session) {
   let tail = '', w = null;
   if (m.group === 'fx' && signedLegs.length === 2) { const sp = signedLegs[0].bp - signedLegs[1].bp; tail = `; the 2y spread moved ${signed(sp, 1, ' bp')} for ${m.ccys[0]}`; }
   if (impl && dir) { w = impl === dir; tail += w ? ': rates moved the same way' : ': rates moved the other way'; }
+  // 2026-12-30: "rates moved too: US 2y 0.0 bp" said the opposite of its own figure. A related yield that did not move is said so, with the same issuer's 10-year when that one did
+  const still = have.every(l => Math.abs(l.bp) < 0.5), tens = still ? [...new Set(m.rates.filter(r => r[1] === 'y2').map(r => r[0]))].map(c => [c, ym?.[YIELD_ID(c, 'y10')]]).filter(([, y]) => fin(y?.bp) && Math.abs(y.bp) >= 1) : [];
+  if (still) return { text: `the related yields did not move: ${parts.join(', ')}${tens.length ? `; ${tens.map(([c, y]) => `${YIELD_OF[c].country} ${YIELD_OF[c].t10} ${signed(y.bp, 1, ' bp')}`).join(', ')}` : ''}`, with: w, legs };
   return { text: `rates moved too: ${parts.join(', ')}${tail}`, with: w, legs };
 }
 

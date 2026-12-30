@@ -317,3 +317,8 @@ test('a round trip is a second fact beside the ranking, and a late headline is n
   assert.equal(c.after, true); assert.equal(c.laterPush, true); assert.equal(c.timing, 'later in the session');
   assert.match(moverLine({ label: 'GBP/CAD', move: 0.4, unit: 'pct', z: 1.1, causes: [c], peak: { fromHm: '07:15', toHm: '08:15' } }), /came after the biggest part of the move \(07:15 to 08:15\)/);
 });
+test('a related yield that did not move is said so, with the same issuer\'s 10-year when that one did (2026-12-30)', () => {
+  const s = { date: '2026-12-29' }, m = { group: 'fx', ccys: ['EUR', 'USD'], rates: [['USD', 'y2', -1]] };
+  const t = ratesLine(m, { USD2y: { bp: 0, z: 0 }, USD10y: { bp: 3, z: 0.5 } }, -1, s).text;
+  assert.match(t, /^the related yields did not move: US 2y 0\.0 bp; US 10y \+3\.0 bp$/); assert.doesNotMatch(t, /moved too/);
+});

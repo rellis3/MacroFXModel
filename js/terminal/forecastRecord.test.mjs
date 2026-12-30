@@ -1,7 +1,7 @@
 // node --test js/terminal/forecastRecord.test.mjs : the forecast of record is one set of prices, printed by one function on the Pair ladder, the Chart tab and the live gamma chart.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { recordLines, recordFor } from './forecastRecord.js';
+import { recordLines, recordFor, oldForecast, lineDay } from './forecastRecord.js';
 import { mergedLevels, ladderHtml, statusStripHtml, tidyText } from './cardTidy.js';
 import { forecastLines, groupTitle, outOfView, loadVariantOn, saveVariantOn } from './kchartCore.js';
 import { volLines } from './gammaLivePanel.js';
@@ -21,11 +21,20 @@ test('one set of prices on the ladder, the chart and the gamma chart', () => {
   assert.deepEqual(prices(F.lines), six); assert.ok(F.lines.every(l => l.set === 'record')); assert.match(F.note, /forecast of record \(the chosen forecast\)/); assert.match(F.note, /17 Dec/);
   assert.deepEqual(prices(volLines('DE30', bars, qb, now, { card, runDate: '2026-12-17' }).lines), six);
 });
-test('the best-per-line set is a named variant beside the record, and stands in (said so) when the run is not today\'s', () => {
+test('the best-per-line set is a named variant beside the record; an earlier run\'s lines are drawn dated and greyed on every chart, with no stand-in unless the switch is on', () => {
   const both = forecastLines('DE30', bars, qb, now, {}, { card, runDate: '2026-12-17', showVariant: true });
   assert.ok(both.lines.filter(l => l.set === 'variant').length >= 8 && both.lines.filter(l => l.set === 'variant').every(l => /^variant: /.test(l.title)));
   const old = forecastLines('DE30', bars, qb, now, {}, { card, runDate: '2026-12-16' });
-  assert.ok(old.lines.length && old.lines.every(l => l.set === 'variant')); assert.match(old.note, /stands in for the forecast of record: the desk run on the page is dated 2026-12-16/);
+  // 2026-12-30: this used to draw the variant as a stand-in while its switch read "off", and the Pair chart drew the old lines as today's
+  assert.deepEqual(prices(old.lines), six); assert.ok(old.lines.every(l => l.set === 'old' && /^16 Dec /.test(l.title))); assert.match(old.note, /16 Dec's, drawn from that day's open.*morning desk run.*its switch draws it/); assert.equal(old.standsIn, false);
+  const oldBoth = forecastLines('DE30', bars, qb, now, {}, { card, runDate: '2026-12-16', showVariant: true }), v = oldBoth.lines.filter(l => l.set === 'variant');
+  assert.ok(v.length >= 8 && v.every(l => /^variant: /.test(l.title)) && oldBoth.lines.some(l => l.set === 'old'));
+  const G = volLines('DE30', bars, qb, now, { card, runDate: '2026-12-16' }); assert.deepEqual(prices(G.lines), six); assert.ok(G.old && G.lines.every(l => /^16 Dec /.test(l.title)));
+  assert.equal(oldForecast({ ...card.levels, date: '2026-12-16' }, null, now), 'yesterday\'s forecast'); assert.equal(lineDay('2026-12-16'), '16 Dec');
+  // a shut market keeps its last day: Friday's lines are still that day's when the live read is Friday's
+  assert.equal(forecastLines('DE30', bars, qb, now, {}, { card, runDate: '2026-12-16', move: { at: Date.parse('2026-12-16T21:00:00Z') } }).lines[0].set, 'record');
+  // a market with no desk card of any day: the variant stands in, says variant on every tag, and the switch is told
+  const none = forecastLines('DE30', bars, qb, now, {}, { card: null, runDate: '2026-12-17' }); assert.equal(none.standsIn, true); assert.ok(none.lines.every(l => l.set === 'variant' && /^variant: /.test(l.title))); assert.match(none.note, /stands in for the forecast of record/);
   assert.equal(recordFor(null, '2026-12-17', '2026-12-17').ok, false);
   const m = new Map(), s = { getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, v) }; assert.equal(loadVariantOn(s), false); saveVariantOn(s, true); assert.equal(loadVariantOn(s), true);
 });
@@ -48,4 +57,14 @@ test('the next high-impact release for the market\'s own currencies', () => {
 test('the feeds\' own codes in the analysts\' sentences read as words', () => {
   const t = tidyText('macro-regime-fx for 2026-12-24 is realUp|creditTighter|curveNormal: real yields rising (dReal 0.14), credit spreads tightening (dCredit -0.24). USDJPY carries a CONTINUE tag (ratio 1.303). Leg read is clean: USD bias +1 (currency ruling); the state card is BEAR (the levels read).');
   assert.match(t, /The macro state for 2026-12-24 is real yields up, credit tighter, curve normal/); assert.doesNotMatch(t, /dReal|dCredit|CONTINUE|\bLeg read|currency ruling|BEAR|\|/);
+});
+
+// 2026-12-30: a name tag is drawn only where it fits beside its own price; the lines themselves are all kept
+test('tagRoom: near tags give way, headlines first, the edge is left clear, no line is dropped', async () => {
+  const { tagRoom } = await import('./kchartCore.js');
+  const L = [{ price: 100, lineWidth: 1 }, { price: 101, lineWidth: 2 }, { price: 120, lineWidth: 1 }, { price: 150.2, lineWidth: 1 }];
+  const r = tagRoom(L, { taken: [119], room: 4, lo: 50, hi: 151 });
+  assert.deepEqual(r.map(x => x.tag), [false, true, false, false]);
+  assert.equal(r.length, 4);
+  assert.ok(tagRoom(L, { room: 0 }).every(x => x.tag));
 });

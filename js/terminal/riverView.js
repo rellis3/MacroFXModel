@@ -29,7 +29,7 @@ const CSS = `.rv-bar label{font:600 11px var(--mono);letter-spacing:.06em;text-t
 .rv-bar .btn[aria-pressed="false"]{opacity:.75}
 .rv-bar select:disabled,.rv-bar input:disabled{opacity:.4;cursor:not-allowed}
 #rv-legs{font-size:12px;margin:4px 0 8px}#rv-legs summary{cursor:pointer}
-#rv-legs div{display:grid;grid-template-columns:minmax(120px,1.2fr) repeat(4,minmax(86px,1fr));gap:4px 12px;padding:3px 0;border-top:1px solid var(--line2);font-family:var(--mono)}`;
+#rv-legs div{display:grid;grid-template-columns:minmax(120px,1.2fr) repeat(6,minmax(86px,1fr));gap:4px 12px;padding:3px 0;border-top:1px solid var(--line2);font-family:var(--mono)}`;
 /** The day a book finishes `need` scored sessions at one a weekday, from the last scored day. */
 export function doneBy(last, left) {
   const t = Date.parse(`${last}T12:00:00Z`); if (!Number.isFinite(t) || !(left > 0)) return null;
@@ -99,16 +99,18 @@ ${ownerLink('multiverse.html', 'Full page', { cls: 'btn', target: '_blank', hide
       // one name per market: the server's library symbols (NAS100, DE40, XAUUSD) are written as the Pair and Chart pages write them
       if (data?.ok) data.legs = (data.legs ?? []).map(l => ({ ...l, inst: LIB_OF[l.inst] ?? l.inst }));
       $('#rv-words').textContent = data?.ok ? `The same for every market. ${bookWords(data)} "Effective" is the number of sessions the weighting leaves; each past session is used twice, once mirrored, so it can be higher than the count of sessions.` : (data?.error ?? '');
-      if (data?.ok && data.legs.length) { const f = v => fmtPrice(v, v), R = v => (Number.isFinite(v) ? `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(2)}R` : '–'); $('#rv-legs').hidden = false; $('#rv-legs').innerHTML = `<summary>All ${data.legs.length} trades: entry, stop, price now and result so far</summary><div class="muted"><span>trade</span><span>entry</span><span>stop</span><span>now</span><span>so far</span></div>${data.legs.map(l => `<div><span>${l.side > 0 ? 'long' : 'short'} ${esc(l.inst)}</span><span>${f(l.entry)}</span><span>${f(l.stop)}</span><span>${f(l.price)}</span><span>${R(l.openR)}</span></div>`).join('')}`; }
+      if (data?.ok && data.legs.length) { const f = v => fmtPrice(v, v), R = v => (Number.isFinite(v) ? `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(2)}R` : '–'); $('#rv-legs').hidden = false; $('#rv-legs').innerHTML = `<summary>All ${data.legs.length} trades: entry, stop, price now, size and result so far</summary><div class="muted"><span>trade</span><span>entry</span><span>stop</span><span>now</span><span title="The share of a full position the book holds in this trade">size</span><span title="The result so far as if the trade were held at full size">so far, at full size</span><span title="The same result times the size: what it adds to the book. The picture and the figures above use this one">in the book</span></div>${data.legs.map(l => `<div><span>${l.side > 0 ? 'long' : 'short'} ${esc(l.inst)}</span><span>${f(l.entry)}</span><span>${f(l.stop)}</span><span>${f(l.price)}</span><span>×${Number.isFinite(l.size) ? l.size : 1}</span><span>${R(l.openR / (l.size || 1))}</span><span>${R(l.openR)}</span></div>`).join('')}`; }
       paint(); return;
     }
     pick = -1; $('#rv-why').style.display = 'none';
     data = await getJson(`/api/multiverse/cloud?inst=${encodeURIComponent(inst)}&levels=${lv}&paths=160${mode === 'live' ? '' : `&at=${mode}`}`);
     full = mode === 'live' ? null : await getJson(`/api/multiverse/cloud?inst=${encodeURIComponent(inst)}&paths=0`);
+    // before 07:00 the server can only give the river as it is now: it is shown as the live one and the words say so (2026-12-30: it read "as the river stood at 07:00" at 02:15)
+    const early = mode === '28' && data?.ok && data.k < 28 && !data.lastSession; if (early) full = null;
     const age = data?.ok && data.library?.last ? Math.floor((Date.now() - Date.parse(`${data.library.last}T12:00:00Z`)) / 864e5) : 0;
     $('#rv-st').textContent = data?.ok ? (data.library?.dev ? 'DEV LIBRARY: not for use' : age > 7 ? `Past sessions run to ${data.library.last} (${age} days ago); today's price is live.` : '') : '';
     if (data?.ok && data.close?.length === 5) $('#rv-lv').placeholder = `e.g. ${fmtPrice(data.close[0], data.price)}, ${fmtPrice(data.close[4], data.price)}`;
-    $('#rv-words').textContent = data?.ok ? [riverWords(data, mode === 'live' ? null : '07:00'), levelWords(data), chosenWords(data)].filter(Boolean).join(' ') : (data?.error ?? '');
+    $('#rv-words').textContent = data?.ok ? [early ? '07:00 has not come yet today, so this is the river as it is now.' : '', riverWords(data, mode === 'live' || early ? null : '07:00'), levelWords(data), chosenWords(data)].filter(Boolean).join(' ') : (data?.error ?? '');
     paint();
   }
   async function enter() {

@@ -9,7 +9,7 @@
 //   levelsFromDay   today's lines from a day payload (/api/replay/day shape): forecast lines, option walls within 3% of price, the session range.
 //               Described as where price has been drawn to, never as which way it goes. The Chart tab draws only its QLIKE lines.
 import { levelsOf, namedAt } from '../optionLevels.js';
-import { recordFor, VARIANT_WORD } from './forecastRecord.js';   // the forecast of record: the desk card's lines, the same function the Pair ladder prints
+import { recordFor, readDay, lineDay, oldLinesNote, VARIANT_WORD } from './forecastRecord.js';   // the forecast of record: the desk card's lines, the same function the Pair ladder prints
 import { INSTRUMENTS as REPLAY_INSTRUMENTS, sessionOpen, sessionWindow, londonDate, levelsAt, londonHM } from '../replayCore.js';
 
 export const NEAR = 0.03;   // option walls are drawn only within 3% of price
@@ -56,6 +56,22 @@ export function mergeNearLines(lines, tol) {
     return { ...g, id: g.parts.map(p => p.id).join('+'), text: same ? `${g.parts.map(p => p.label).join(' · ')} ${fmtLevel(g.price)}` : g.parts.map(p => `${p.label} ${fmtLevel(p.price, g.price)}`).join(' · ') };
   });
 }
+/**
+ * WHICH LINES GET A NAME TAG (2026-12-30). The chart library pushes tags that would overlap up or down the scale, so with the option walls on a tag could stand hundreds of points from its
+ * own line, and tags with no room were dropped without a word. Here a line whose tag would overlap one already placed (or be cut by the top or bottom edge) keeps its line and loses only
+ * the tag; the caller says how many. taken = prices already tagged; room = one tag's height in price. Order: headline option lines first, then the day's own lines, then the rest;
+ * an earlier day's greyed forecast lines come last.
+ */
+export function tagRoom(lines, { taken = [], room = 0, lo = null, hi = null } = {}) {
+  const used = taken.filter(fin), show = new Set(), rank = l => (l.layer === 'old' ? 3 : l.lineWidth >= 2 ? 0 : l.layer === 'range' ? 1 : 2);
+  const edge = p => fin(lo) && fin(hi) && p >= lo && p <= hi && (p - lo < room / 2 || hi - p < room / 2);
+  if (!(room > 0)) return (lines ?? []).map(l => ({ ...l, tag: true }));
+  for (const l of (lines ?? []).map((x, i) => ({ x, i })).sort((a, b) => rank(a.x) - rank(b.x) || a.i - b.i).map(o => o.x)) {
+    if (edge(l.price) || used.some(p => Math.abs(p - l.price) < room)) continue;
+    show.add(l); used.push(l.price);
+  }
+  return (lines ?? []).map(l => ({ ...l, tag: show.has(l) }));
+}
 /** Has the day's high-low already covered the usual day's range (the High-to-Low p50)? */
 export const rangeUsed = (q, openPrice, hi, lo) => [q?.hl_p50, openPrice, hi, lo].every(fin) && hi - lo >= openPrice * q.hl_p50 / 100;
 export function qlikeLines(q, openPrice, hi = null, lo = null) {
@@ -88,11 +104,11 @@ export function dayFromBars(inst, bars, now) {
 const OI_KIND = { call: 'call_wall', put: 'put_wall', maxpain: 'max_pain', gammaflip: 'gamma_flip', gexflip: 'gex_flip' };
 /** Today's option lines from the core option book (one list for the whole site), the ones within reach of the chart. Headlines first; one line per price. */
 export function coreOptionLines(market, price, near = NEAR) {
-  const by = new Map();
-  for (const l of levelsOf(market)) {
+  const by = new Map(), all = levelsOf(market), twins = l => all.filter(x => x.kind === l.kind && x.book === l.book && x.dte === l.dte).length > 1;
+  for (const l of all) {
     if (!fin(price) || !['gamma_switch', 'call_wall', 'put_wall', 'max_pain', 'gamma_flip', 'gex_flip'].includes(l.kind) || Math.abs(l.price / price - 1) > near) continue;
     if (!l.headline && l.book !== 'main' && l.book !== 'day') continue;
-    const n = namedAt(l, price), when = l.book === 'whole' ? 'whole book' : l.book === 'day' ? (l.dte === 0 ? 'today' : `${l.dte}d`) : `main ${l.dte ?? ''}d`, label = `${l.headline ? '★ ' : ''}${n.short} · ${when}`, k = fmtLevel(l.price, price), g = by.get(k);
+    const n = namedAt(l, price), when = l.book === 'whole' ? 'whole book' : l.book === 'day' ? (l.dte === 0 ? 'today' : `${l.dte}d`) : `main ${l.dte ?? ''}d`, label = `${l.headline ? '★ ' : ''}${n.short}${/_wall$/.test(l.kind) && l.strike != null && twins(l) ? ` ${l.strike}` : ''} · ${when}`, k = fmtLevel(l.price, price), g = by.get(k);
     if (g) { if (!g.labels.includes(label)) g.labels.push(label); } else by.set(k, { price: l.price, headline: !!l.headline, labels: [label] });
   }
   return [...by.values()].map(g => ({ id: `oi:core:${fmtLevel(g.price, price)}`, label: g.labels.slice(0, 2).join(' + ') + (g.labels.length > 2 ? ` + ${g.labels.length - 2} more` : ''), price: g.price, tone: 'pur2', kind: 'oi', headline: g.headline }));
@@ -180,27 +196,37 @@ export function chartLines(inst, bars, qb, now, tok = {}, { pxTol = 0, title = x
 export const groupTitle = parts => { const ls = (parts ?? []).map(p => p.label.replace(/ \((low|high) so far [^)]*\)/g, '')); return ls.length <= 2 ? ls.join(' · ') : `${ls[0]} to ${ls.at(-1)} · ${ls.length} lines`; };
 /**
  * What the Chart tab draws: the forecast of RECORD (the desk card's lines, js/terminal/forecastRecord.js) and, behind its own switch, the best-per-line set as a named
- * VARIANT. With no record for the day (no card, or the desk run on the page is another day's) the best-per-line set stands in and the note says so.
- * o: { card, runDate, showRecord, showVariant, pxTol (price per label height, so labels on a squeezed scale merge) }.
- * Returns { lines: [{ price, title, color, lineStyle, lineWidth, set }], note, record (recordFor's answer) }.
+ * VARIANT. 2026-12-30: with an EARLIER day's record on the page (midnight to the morning desk run) that day's lines are drawn greyed and dated, as on every other surface, and
+ * the variant only when its own switch is on (it stood in by itself, with its switch reading "off"). A market with no desk card at all has no record of any day: there the
+ * best-per-line set still stands in, labelled a variant (standsIn: the switch says so).
+ * o: { card, runDate, move (the live read: whose day it is), showRecord, showVariant, pxTol (price per label height, so labels on a squeezed scale merge) }.
+ * Returns { lines: [{ price, title, color, lineStyle, lineWidth, set }], note, record (recordFor's answer), standsIn }.
  */
-export function forecastLines(inst, bars, qb, now, tok = {}, { card = null, runDate = null, showRecord = true, showVariant = false, pxTol = 0 } = {}) {
-  const col = k => (tok?.[k] && String(tok[k]).trim()) || 'gray', day = londonDate(now), rec = recordFor(card, runDate, day), lines = [], notes = [];
-  const when = day.replace(/^(\d{4})-(\d{2})-(\d{2})$/, (_, y, m, d) => `${+d} ${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m - 1]}`);
+export function forecastLines(inst, bars, qb, now, tok = {}, { card = null, runDate = null, move = null, showRecord = true, showVariant = false, pxTol = 0 } = {}) {
+  const col = k => (tok?.[k] && String(tok[k]).trim()) || 'gray', day = readDay(move, now), rec = recordFor(card, runDate, day), lines = [], notes = [];
+  const when = lineDay(day), standsIn = showRecord && !rec.ok && !rec.old.length;
   const near = xs => { const ps = xs.map(l => l.price); return mergeNearLines(xs, Math.max((Math.max(...ps) - Math.min(...ps)) / 60, pxTol || 0)); };
   if (showRecord && rec.ok) {
     lines.push(...near(rec.lines).map(l => ({ price: l.price, title: groupTitle(l.parts), color: col('gold'), lineStyle: 2, lineWidth: 1, set: 'record' })));
     notes.push(`Forecast lines for ${when}: the site's forecast of record (the ${rec.family}), the same prices as the Pair page's ladder.`);
   }
-  if (showVariant || (showRecord && !rec.ok)) {
-    const v = chartLines(inst, bars, qb, now, tok, { pxTol, title: l => (rec.ok && showRecord ? `${VARIANT_WORD}: ${l}` : l) });
+  if (showRecord && rec.old.length) {
+    lines.push(...near(rec.old).map(l => ({ price: l.price, title: groupTitle(l.parts), color: col('tx3'), lineStyle: 1, lineWidth: 1, set: 'old' })));
+    notes.push(`${oldLinesNote(runDate)}${showVariant ? '' : ' "Best per line · variant" is a second forecast that is already out for today: its switch draws it.'}`);
+  }
+  let drewVariant = false;
+  if (showVariant || standsIn) {
+    // the variant is grey dots beside today's record, and gold beside an earlier day's greyed lines, so the two never look alike; its label always says variant
+    const v = chartLines(inst, bars, qb, now, tok, { pxTol, title: l => `${VARIANT_WORD}: ${l}` });
+    drewVariant = v.lines.length > 0;
     lines.push(...v.lines.map(l => ({ ...l, ...(rec.ok && showRecord ? { color: col('tx3'), lineStyle: 1 } : {}), set: 'variant' })));
     if (!v.lines.length) notes.push(v.note);
     else if (rec.ok) notes.push(`Best per line is a ${VARIANT_WORD}: each line from the method that has scored best for it, so its prices sit a little apart.${v.rangeUsed ? ' The day has already covered its usual range, so the projected high and low are no longer drawn.' : ''}`);
+    else if (rec.old.length) notes.push(`Best per line for ${when} is a ${VARIANT_WORD}, not the forecast of record: each line from the method that has scored best for it.`);
     else notes.push(`Best per line for ${when}, a ${VARIANT_WORD}, stands in for the forecast of record: ${rec.why}.`);
   }
   if (lines.length) notes.push('They say how far the day usually reaches from the 00:00 London open, not which way.');
-  return { lines, note: notes.join(' '), record: rec };
+  return { lines, note: notes.join(' '), record: rec, standsIn: standsIn && drewVariant };
 }
 /** "All 6 forecast lines are off the scale": the note when lines are drawn but the prices in view ([lo, hi]) hold none, or only some, of them. '' when all are in view. */
 export function outOfView(lines, lo, hi, last = null) {

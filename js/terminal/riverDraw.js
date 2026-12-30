@@ -13,7 +13,7 @@
 import * as T from './riverTree.js';
 
 export const SLOTS = 88, SLOT_MIN = 15;
-export const KEY = 'threads = past days like today, from now to 22:00 London · darker band = half of them, lighter band = nine in ten · the bands are symmetric by design: how far, never which way';
+export const KEY = 'threads = past days, the ones most like today drawn most often, from now to 22:00 London · darker band = half of them, lighter band = nine in ten · the bands are symmetric by design: how far, never which way';
 const fin = v => typeof v === 'number' && Number.isFinite(v);
 const hhmm = slot => `${String(Math.floor(slot * SLOT_MIN / 60)).padStart(2, '0')}:${String(slot * SLOT_MIN % 60).padStart(2, '0')}`;
 
@@ -63,7 +63,7 @@ export function riverWords(d, asOf = null, now = Date.now()) {
   if (d.lastSession && !asOf) asOf = `07:00 on ${d.date}`;
   const left = asOf ? `As the river stood at ${asOf}, with ${hrs} hours of the session to go.` : d.k >= SLOTS || sessionOver(d, now) ? 'The session is over.' : `${hrs} hours are left until 22:00 London, where this day ends.`;
   const weekend = d.lastSession ? 'Markets are closed: this is the last session, replayed. ' : '';
-  const band = fin(closeLo) && fin(closeHi) ? ` Nine in ten of the ${d.library?.used ?? 'past'} sessions like today would finish ${name} between ${fmtPrice(closeLo, d.price)} and ${fmtPrice(closeHi, d.price)}.` : '';
+  const band = fin(closeLo) && fin(closeHi) ? ` Nine in ten of ${fin(d.library?.used) ? `the ${d.library.used.toLocaleString('en-GB')} past sessions held` : 'the past sessions held'}, each counted by how like today it was, would finish ${name} between ${fmtPrice(closeLo, d.price)} and ${fmtPrice(closeHi, d.price)}.` : '';
   return `${weekend}${left}${band} It says how far, never which way.`;
 }
 
@@ -81,9 +81,10 @@ export function chosenWords(d) {
   // the 1-day bias engine's call is not named (2026-12-22, one bias on the site); the line is still chosen by the stored layers, which the forward test (prereg Q7) scores
   const parts = (ch.lean?.layers ?? []).filter(l => l.h !== 1).map(l => /LONG|SHORT/.test(l.view) && l.prob !== 0.5 ? `${hName[l.h] ?? `${l.h}-day`} ${l.view.replace('LEAN ', 'leans ').toLowerCase()} (right ${pctS(l.prob)} when tested)` : null).filter(Boolean);
   const lean = Math.abs(ch.pUp - 0.5) < 0.005 ? 'The layers add no tested lean today, so the line is chosen for its shape alone: when the day moves and how far, not which way.'
-    : `The bands are symmetric; only the gold line carries a tilt, a very slight one from the tested layers: ${pctS(Math.max(ch.pUp, 1 - ch.pUp))} of the tilted paths end ${ch.pUp > 0.5 ? 'above' : 'below'} the price it starts from, against 50% with no tilt${parts.length ? `, from ${parts.map(p => p.replace(/ (?:leans )?(?:long|short)\b/i, '')).join('; ')}` : ''}. The site's call for the market is the bias system's, not this tilt.`;
+    : `The bands are symmetric; only the gold line carries a tilt, a very slight one from the tested layers (it is the odds of the whole set of paths, not of this one line): ${pctS(Math.max(ch.pUp, 1 - ch.pUp))} of the tilted paths end ${ch.pUp > 0.5 ? 'above' : 'below'} the price it starts from, against 50% with no tilt${parts.length ? `, from ${parts.map(p => p.replace(/ (?:leans )?(?:long|short)\b/i, '')).join('; ')}` : ''}. The site's call for the market is the bias system's, not this tilt.`;
   const end = ch.pts.at(-1);
-  return `The gold line is one real past London session (${ch.date}${ch.mirror ? ', mirrored' : ''}), the most typical of all the paths once the layers have leaned them; it ends at ${fmtPrice(end, d.price)}. It is picked again as the day goes on, so another past day can take its place: read its shape, not its date. ${lean} Being scored every evening against a flat line and the untilted cloud.`;
+  return `The gold line is one real past London session (${ch.date}${ch.mirror ? ', mirrored' : ''}), the most typical of all the paths once the layers have leaned them; it ends at ${fmtPrice(end, d.price)}.${ch.passed ? ` US market holidays and half days are passed over for this line; the plain pick, ${ch.passed}, was one, and the record scored every evening keeps the plain pick.` : ''}`
+    + ` It is picked again as the day goes on, so another past day can take its place: read its shape, not its date. ${lean} Being scored every evening against a flat line and the untilted cloud.`;
 }
 
 /**
@@ -117,7 +118,7 @@ export function drawRiver(ctx, box, d, opts = {}) {
   // the price axis (2026-12-29: the picture had prices only at the 5% and 95% marks): round levels across the plot, labelled at the far right of the gutter,
   // a label left out where it would sit on one of those two marks
   {
-    const busy = d.close?.length === 5 ? [Y(d.close[4]) - fs * 0.7, Y(d.close[0]) + fs * 0.7] : [];
+    const busy = d.close?.length === 5 ? [Y(d.close[4]) - fs * 0.7, Y(d.close[0]) + fs * 0.7] : []; if (opts.chosen !== false && d.chosen?.pts?.length) busy.push(Y(d.chosen.pts.at(-1)));
     for (const p of priceTicks(p0, p1, compact ? 4 : 6)) {
       const y = Y(p); if (y < top + 2 || y > bot - 2) continue;
       ctx.globalAlpha = fade * 0.1; ctx.strokeStyle = C.tx2; ctx.beginPath(); ctx.moveTo(left, y); ctx.lineTo(right, y); ctx.stroke();
@@ -187,7 +188,7 @@ export function drawRiver(ctx, box, d, opts = {}) {
     ctx.globalCompositeOperation = 'source-over';
     if (cr > 0) { const xe = X(k + n), ye = Y(ch.pts[n - 1]); ctx.globalAlpha = fade; ctx.fillStyle = C.gold; ctx.beginPath(); ctx.arc(xe, ye, compact ? 3 : 4, 0, 6.2832); ctx.fill(); }
     ctx.restore();
-    if (cr >= 1) { ctx.globalAlpha = fade; ctx.font = `600 ${fs}px ui-monospace,monospace`; ctx.textAlign = 'left'; ctx.fillStyle = C.gold; ctx.fillText(`LINE · ${Math.round(ch.pUp * 100)}% up`, right + 4, Y(ch.pts.at(-1))); }
+    if (cr >= 1) { ctx.globalAlpha = fade; ctx.font = `600 ${fs}px ui-monospace,monospace`; ctx.textAlign = 'left'; ctx.fillStyle = C.gold; const yT = Y(ch.pts.at(-1)), yB = [4, 0].map(i => (d.close?.length === 5 ? Y(d.close[i]) + (i === 4 ? -fs * 0.7 : fs * 0.7) : NaN)); ctx.fillText('EXAMPLE DAY', right + 4, yB.reduce((y, b) => (Math.abs(y - b) < fs * 1.1 ? b + (b < (top + bot) / 2 ? 1 : -1) * fs * 1.2 : y), yT)); }
   }
   // band edges
   for (const [i, al] of [[0, 0.55], [4, 0.55], [1, 0.35], [3, 0.35]]) {
@@ -254,7 +255,7 @@ export function bookWords(b) {
   const [lo, , , , hi] = b.q, [ilo, , , , ihi] = b.independent.q, cm = b.comovement;
   const together = cm == null ? '' : cm > 1.15 ? ` The trades move together: the book's range is ${cm.toFixed(1)} times what it would be if they moved independently, so they add to each other's risk rather than offset it.`
     : cm < 0.85 ? ` The trades partly offset each other: the book's range is ${cm.toFixed(1)} times what independent trades would give.` : ' The trades neither stack up nor offset much: the book is about as wide as independent trades would make it.';
-  return `Nine in ten of ${b.n.toLocaleString('en-GB')} past sessions like today end the book between ${fmtR(lo)} and ${fmtR(hi)} by 22:00 (independent trades: ${fmtR(ilo)} to ${fmtR(ihi)}).${together} ` +
+  return `Every R here is at the trade's own size in the book: a half-size trade that gains one full stop distance counts as +0.50R. Nine in ten of ${b.n.toLocaleString('en-GB')} past sessions, each counted by how like today it was, end the book between ${fmtR(lo)} and ${fmtR(hi)} by 22:00 (independent trades: ${fmtR(ilo)} to ${fmtR(ihi)}).${together} ` +
     `At least one stop is reached in ${pctW(b.pAnyStop)} of them, two or more in ${pctW(b.pTwoStops)} (independent: ${pctW(b.independent.pAnyStop)} and ${pctW(b.independent.pTwoStops)}). ` +
     `${b.covered} of ${b.total} open trades are covered. These are trades opened on earlier days and still held, not today's calls: a market whose card reads FLAT or no call today can have a long or short here until its stop or its holding period ends. It says how wide, never which way.`;
 }
@@ -276,7 +277,7 @@ export function drawBook(ctx, box, b, opts = {}) {
   // title
   ctx.globalAlpha = fade; ctx.fillStyle = C.tx; ctx.font = `600 ${fs + 2}px ui-monospace,monospace`; ctx.textAlign = 'left';
   ctx.fillText('THE SWING BOOK\'S OPEN TRADES · opened on earlier days, still held · the rest of today together', left, box.y + fs);
-  ctx.font = F; ctx.fillStyle = C.tx2; ctx.fillText(`${b.covered} of ${b.total} trades · ${b.n.toLocaleString('en-GB')} shared past sessions · effective ${Math.round(b.ess)} · in R · being scored, not yet calibrated`, left, box.y + fs * 2.4);
+  ctx.font = F; ctx.fillStyle = C.tx2; ctx.fillText(`${b.covered} of ${b.total} trades · ${b.n.toLocaleString('en-GB')} shared past sessions · effective ${Math.round(b.ess)} · in R, each trade at its own size · being scored, not yet calibrated`, left, box.y + fs * 2.4);
   // the joint distribution: a lit curve over a soft fill; the independent one as a dashed gold line
   const sm = m => m.map((v, i) => 0.25 * (m[i - 1] ?? v) + 0.5 * v + 0.25 * (m[i + 1] ?? v));   // light smoothing: the bins carry sampling noise
   const H = b.hist ? { ...b.hist, joint: sm(b.hist.joint), independent: sm(b.hist.independent) } : null, curve = (mass, scale) => {
@@ -377,7 +378,7 @@ const sk = v => (Number.isFinite(v) ? `${v >= 0 ? '+' : '−'}${Math.abs(v * 100
 /** Plain words: one line per check. */
 export function scorecardWords(s) {
   const G = scorecardGates(s), name = { q1: 'Q1 realism', q2: 'Q2 oracle', a2: 'A2 noise floor', q3: 'Q3 coverage', q4: 'Q4 skill', q5: 'Q5 forward' };
-  return Object.entries(G).map(([k, v]) => `${name[k]}: ${v.state === 'WAIT' ? 'waiting' : v.state === 'DEV' ? 'dev data only' : v.state === 'LIVE' ? 'recorded' : v.state}. ${v.line}.`).join(' ');
+  return Object.entries(G).map(([k, v]) => `${name[k]}: ${v.state === 'WAIT' ? 'waiting' : v.state === 'DEV' ? 'dev data only' : v.state === 'LIVE' ? 'recorded' : v.state}. ${v.line}.`).join(' ') + ' In plain words: AUC is how often a detector can tell made-up paths from real ones, 0.50 = it cannot; a skill of +1% = 1% less error than simply using the time of day; the oracle check plants a known effect and a known leak to see that the test finds the first and catches the second.';
 }
 
 /**

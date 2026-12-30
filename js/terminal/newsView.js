@@ -344,7 +344,7 @@ export function pairCard(items, inst, { rating = null, now, name = inst } = {}) 
   const rows = xs.map(({ h, dir, stance }) => `<div class="nt-prow"><div class="nt-meta"><span class="mono">${esc(whenTxt(h.ms, now))}</span>${tierChip(tierOf(h))}<span class="nt-src">${esc(sources(h))}</span></div>${link(h)}
 <div class="nt-chips">${dir ? `<span class="chip ${dir > 0 ? 'up' : 'dn'}">${esc(inst)} ${arrow(dir)}</span>` : '<span class="chip">no read for this market</span>'}${STANCE[stance] ? `<span class="chip ${stance === 'supports' ? 'gold' : 'dn'}">${STANCE[stance][1]}</span>` : ''}</div></div>`).join('');
   return `${head}${rows || '<p class="muted">No tier-1/2 headlines for this market in the last 72 hours.</p>'}
-<p style="margin:8px 0 0"><a href="#" data-news-more="${esc(inst)}">More news →</a></p><p class="muted" style="font-size:12px">Times are London; a weekday in front means an earlier day. Arrow = the first move the headline implies for this market. Context, never a signal.</p>`;
+<p style="margin:8px 0 0"><a href="#" data-news-more="${esc(inst)}">More news →</a></p><p class="muted" style="font-size:12px">Times are London; a weekday in front means an earlier day. Arrow = the mark the site's news reader (a language model) gave the headline for this market. It is a guess at the first move, not what price did: it can disagree with the headline's own words, and two headlines can point opposite ways. T1 = moves markets, T2 = relevant. Context, never a signal.</p>`;
 }
 
 /**
@@ -353,7 +353,7 @@ export function pairCard(items, inst, { rating = null, now, name = inst } = {}) 
  * means for the market (USDCAD ↑), and whether that supports or goes against today's card. The headline title follows;
  * the analyst's one-line why is the tooltip.
  */
-export function latestLine(items, inst, rating = null, nowU = null) {
+export function latestLine(items, inst, rating = null, nowU = null, now = Date.now()) {
   // One euro headline was the news on twelve cards (review 2026-12-29). A currency pair takes the newest headline whose read moves its own non-dollar leg when
   // there is one from the 12 hours before its newest; otherwise its newest stays, and the read below names the currency it comes through.
   const list = marketNews(items, inst, { n: 12, rating }), own = newsKeysFor(inst).filter(k => k !== 'USD'), isFx = newsKeysFor(inst).length === 2;
@@ -368,5 +368,5 @@ export function latestLine(items, inst, rating = null, nowU = null) {
     ? `${drv ? `${esc(drv)} → ` : ''}<b class="${x.dir > 0 ? 'up' : 'dn'}">${esc(inst)} ${arrow(x.dir)}</b> · ${STANCE[x.stance] ? `<span class="${x.stance === 'supports' ? 'up' : 'dn'}">${STANCE[x.stance][1]}</span>` : live ? 'no read against the card' : 'card is flat'}${Number.isFinite(nowU) && Math.abs(nowU) >= 0.25 && nowU * x.dir < 0 ? ' · <span class="gold" title="The arrow is what the headline implies for a first move. Price since 00:00 London has gone the other way.">price has gone the other way today</span>' : ''}`
     : '<span class="muted">no read for this market</span>';
   const tip = [x.h.title, x.h?.read?.why].filter(Boolean).join(' · ');
-  return `<div class="nt-latest" title="${esc(tip)}"><span class="muted" title="What the news reader takes this headline to imply, not what price has done">headline implies:</span> ${meaning}<div class="nt-latest-h">${esc(x.h.title)}</div></div>`;
+  return `<div class="nt-latest" title="${esc(tip)}"><span class="muted" title="What the news reader takes this ONE headline to imply, not what price has done. Another headline, on this market or another, can be read as the opposite at the same time: the News tab lists them all with their times.">${Number.isFinite(+x.h.ms) ? `the ${esc(whenTxt(+x.h.ms, now))} headline implies:` : 'this headline implies:'}</span> ${meaning}<div class="nt-latest-h">${esc(x.h.title)}</div></div>`;
 }

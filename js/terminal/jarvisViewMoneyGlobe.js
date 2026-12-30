@@ -417,7 +417,9 @@ export async function setupMoneyGlobe(L, H, api) {
     if (!model) { msg(ctx, g, flow ? (lay === 'holders' ? 'Reading who holds US Treasuries...' : 'Reading the cost of dollars...') : S.busy ? 'Reading the BIS policy rates and bank statistics...' : 'Waiting for the data...'); keyBlock(ctx, g, keyY); ctx.restore(); return; }
     // readout block
     const ro = flow ? flowReadout(lay, hm, sm) : readout(lay, rm, cm, gm), rx = cpct ? 12 : 18, ry = cpct ? y + 10 : top;
-    ctx.font = '11px ui-monospace,monospace'; const rw = Math.min(cpct ? W - 24 : 330, Math.max(...ro.lines.map(l => ctx.measureText(l[0]).width)) + 24, W - 24), rh = 26 + ro.lines.length * 15;
+    // the box fits its title as well as its lines (the date ran out of it on Dollar stress)
+    ctx.font = '600 12px ui-monospace,monospace'; const tw = ctx.measureText(ro.title).width;
+    ctx.font = '11px ui-monospace,monospace'; const rw = Math.min(cpct ? W - 24 : 330, Math.max(tw, ...ro.lines.map(l => ctx.measureText(l[0]).width)) + 24, W - 24), rh = 26 + ro.lines.length * 15;
     if (!cpct && rw > (W - 2 * 330) / 2) { /* fits beside the centred buttons on desktop */ }
     card(ctx, rx, ry, rw, rh, C.blue, 0.72); ctx.textAlign = 'left'; ctx.fillStyle = C.blue; ctx.font = '600 12px ui-monospace,monospace'; ctx.fillText(ro.title, rx + 12, ry + 17);
     ctx.font = '11px ui-monospace,monospace'; ro.lines.forEach(([s, c], i) => { ctx.fillStyle = c ? C[c] : C.tx; ctx.fillText(s, rx + 12, ry + 33 + i * 15, rw - 24); });

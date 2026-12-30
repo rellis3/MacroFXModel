@@ -72,6 +72,7 @@ import * as NV from './newsView.js';
 globalThis.newsImpactSure = NV.impactSure;   // the Overview's wire uses the same rule for its arrows (desk-terminal.html impactChips / impactTxt)
 import * as NCV from './newsChannelView.js';
 import { createLevelChart } from '../levelChart.js';
+import { oldForecast, lineDay, oldLinesNote } from './forecastRecord.js';
 import { outOfView } from './kchartCore.js';   // which drawn lines sit off the price scale, in words
 import { mountTfBar } from './timeframePills.js';
 import { mountShade } from './signalShade.js';
@@ -652,7 +653,7 @@ function drawPairLead() {
     drives: '<a href="#" class="pl-s" data-pl-goto="pair.drives">the analysts\' reasons ↓</a>' }));
   const sh = E?.['session-heat'];
   set(root.querySelector('[data-pl-row]'), `${PL.sessionsHtml(n, m)}${PL.hoursHtml(sh?.ok ? PV.rowFor(sh.rows, n) : null, { now, window: sh?.window ?? '' })}${PL.chipsHtml({ cot: D.cot?.instruments?.[n], retail: live?.retail?.[n], gr: PAIR_GR.cards?.[n], risk: live?.risk })}`);
-  set(root.querySelector('[data-pl-news]'), D.news ? globalThis.newsLatestLine?.(D.news, n, c?.rating) ?? '' : '');
+  set(root.querySelector('[data-pl-news]'), D.news ? globalThis.newsLatestLine?.(D.news, n, c?.rating, m?.nowU) ?? '' : '');
   setPreview('pair.events', h(PL.eventsPreview(ev, now)), root);
   const evb = root.querySelector('[data-pl-events]'); set(evb, PL.eventsRows(ev, now) || '<p class="muted" style="margin:0">Nothing of medium or high impact is on the calendar for this market\'s currencies in the next seven days.</p>');
   for (const e of root.querySelectorAll('[data-mv]')) { const q = L?.move?.(e.dataset.mv); const t = Number.isFinite(q?.nowU) ? `${sg(q.nowU, 1)}u` : ''; if (e.textContent !== t) e.textContent = t; }
@@ -690,7 +691,7 @@ async function renderPair() {
 <div class="tt-lead"><div class="tt-lead-c"><div class="tfp-host" id="tt-tf"></div><div class="tt-chart" id="tt-lc"></div><p class="tt-note" id="tt-lc-note" role="status"></p>
 <div class="lv" data-lv-asset="${h(n)}" data-lv-full data-lv-rest></div><div class="lv" data-sr-asset="${h(n)}"></div>
 ${memFold({ id: 'pair.events', title: 'Releases ahead', body: '<div data-pl-events></div>', attrs: 'style="margin-top:12px"' })}
-${memFold({ id: 'pair.chartnote', title: 'About the chart', preview: 'the forecast lines of record and the candle sizes', cls: 'mf-small', body: `<p class="tt-note" style="margin:0">Chart: candles in the size you pick (5m to 1d; the choice is remembered) and the forecast lines of record (the open, and the high and low p50 / p75 / p90 from it: the same prices as the level list beside it and the Chart tab)${c?.call ? '. The site\'s calls carry a side and no entry, stop or size, so none is drawn' : '; with "Levels &amp; trade plan" open, also the entry zone and the invalidation where the plan names them'}.</p>` })}</div>
+${memFold({ id: 'pair.chartnote', title: 'About the chart', preview: 'the forecast lines of record and the candle sizes', cls: 'mf-small', body: `<p class="tt-note" style="margin:0">Chart: candles in the size you pick (5m to 1d; the choice is remembered) and the forecast lines of record (the open, and the high and low p50 / p75 / p90 from it: the same prices as the level list beside it and the Chart tab). They are fixed at the morning desk run, about 06:55 London on a weekday: from midnight until then the chart, the list and the Chart tab all draw the last run's lines, greyed, with their date${c?.call ? '. The site\'s calls carry a side and no entry, stop or size, so none is drawn' : '; with "Levels &amp; trade plan" open, also the entry zone and the invalidation where the plan names them'}.</p>` })}</div>
 <div class="tt-lead-l">${CT.details('<b>Levels</b> <span class="muted">· highest first, the price in its place</span>', `<div data-lv-ladder="${h(n)}">${c ? CT.ladderBox(CT.mergedLevels(tradeOpen() ? c : noPlan(c), null), null) : '<p class="muted" style="margin:0">Loading the live levels…</p>'}</div>`, true)}</div></div>
 ${c ? pairCallFold(n, c) : '<div class="muted" style="margin-top:10px">There is no card for this market today.</div>'}</div>
 ${deep ? `<div class="tt-grid2 tt-own" style="margin-top:14px">${deepCardsHtml(PAIR_LEAD)}</div>` : ''}${c ? pairDrivesFold(n) : ''}
@@ -766,15 +767,22 @@ async function pairChart(n, c) {
       candleColors: { upColor: up, downColor: dn, wickUpColor: up, wickDownColor: dn } });
     T.pairChart = v;
     v.setCandles(b); shade?.attach(v.chart, v.series);
-    const L = c?.levels, lv = [];
-    if (L) { lv.push({ price: L.open, kind: 'daily_open', label: 'open' }); for (const q of ['p50', 'p75', 'p90']) { lv.push({ price: L.up?.[q], kind: 'pdl', label: `high ${q}` }); lv.push({ price: L.down?.[q], kind: 'pdh', label: `low ${q}` }); } }
+    const L = c?.levels;
+    // 2026-12-30: from midnight to the morning desk run these are the last run's lines: drawn faint with their date on each tag, and today's own open beside them. Worked out at
+    // each drawing, so a page left open over midnight changes too.
+    const dayLines = () => {
+      const old = globalThis.deskOldLines?.(c, n) ?? null, w = old ? `${old.day} ` : '', lv = [], k = (a, b) => (old ? b : a);
+      if (L) { lv.push({ price: L.open, kind: k('daily_open', 'vbIdle'), label: `${w}open` }); for (const q of ['p50', 'p75', 'p90']) { lv.push({ price: L.up?.[q], kind: k('pdl', 'vbIdle'), label: `${w}high ${q}` }); lv.push({ price: L.down?.[q], kind: k('pdh', 'vbIdle'), label: `${w}low ${q}` }); } }
+      const o = old ? globalThis.liveLayer?.move?.(n)?.open : null; if (Number.isFinite(o)) lv.push({ price: o, kind: 'daily_open', label: 'today\'s open' });
+      return lv;
+    };
     const inRange = x => !L?.down?.p90 || (x > L.down.p90 * 0.97 && x < L.up.p90 * 1.03);
     // the plan's entry and invalidation are the trade layer: on the chart only while "Levels & trade plan" is open (js/terminal/biasLead.js)
     const tl = [], pl = CT.planLevels(c, b.at(-1)?.close), z = (pl.zone ?? []).filter(inRange);   // one rule for the card and the chart (cardTidy.js)
     if (z.length) { tl.push({ price: Math.min(...z), kind: 'zone', label: 'entry' }); if (z.length > 1) tl.push({ price: Math.max(...z), kind: 'zone', label: 'entry' }); }
     const inv = pl.invalid; if (Number.isFinite(inv) && inRange(inv)) tl.push({ price: inv, kind: 'resistance', label: 'invalid' });
     let extra = [], sig = '';
-    const all = () => [...lv, ...(globalThis.biasLead?.isOpen() ? tl : []), ...extra].filter(x => Number.isFinite(x.price));
+    const all = () => [...dayLines(), ...(globalThis.biasLead?.isOpen() ? tl : []), ...extra].filter(x => Number.isFinite(x.price));
     // a squeezed scale (4h, 1d, a zoom out) stacked seven tags on one spot: lines closer than a label's height are one tag, and the note names what is off the scale
     const scale = () => { try { const ht = 430 - (v.chart.timeScale().height?.() ?? 26), hi = v.series.coordinateToPrice(0), lo = v.series.coordinateToPrice(ht); return Number.isFinite(hi) && Number.isFinite(lo) && hi > lo ? { lo, hi, perPx: (hi - lo) / ht } : null; } catch { return null; } };
     const draw = () => {
@@ -786,7 +794,8 @@ async function pairChart(n, c) {
     const note = () => {
       const box2 = el('tt-lc-note'), s = scale(); if (!box2 || T.pairChart !== v) return;
       const names = all().map(x => ({ price: x.price, title: x.label })), out = [s ? outOfView(names, s.lo, s.hi, lastBar?.close) : ''];
-      if (nowTf === '4h' || nowTf === '1d') out.push('The lines are today\'s only: on this candle size they mean something for the last candle, not the ones before it.');
+      const old = globalThis.deskOldLines?.(c, n); if (old) out.push(old.note);
+      if (nowTf === '4h' || nowTf === '1d') out.push(old ? 'The lines are one day\'s only: on this candle size they mean nothing for the candles before it.' : 'The lines are today\'s only: on this candle size they mean something for the last candle, not the ones before it.');
       if (extra.length) out.push('"ST fair" is the short-term fair value model\'s price (Deep dive, Rates and value). It has done no better than chance and is not one of the day\'s levels.');
       const t = out.filter(Boolean).join(' '); if (box2.textContent !== t) box2.textContent = t;
     };
@@ -855,7 +864,7 @@ function pairGR(n, g) {
   const drv = (k.range?.drivers ?? []).map(d => `${h(d.why)} ×${d.mult}`).join(' · ') || 'no conditioner active';
   box.innerHTML = `<div class="ch"><span class="lbl">Global Read · the pair drill</span><span class="r">${stanceChip(k.plan?.stance)}</span></div>
 <div style="font-size:13px"><b>${h(londonHours(k.plan?.lines ?? ''))}</b></div>
-<div class="tt-tiles"><div class="tt-tile"><div class="lbl">Beyond p75</div><div class="v">${pctTxt(k.range?.pAbove75)}</div><div class="s">25% is a normal day</div></div><div class="tt-tile" title="The median high-to-low range of the chosen forecast, the site's forecast of record: half of days are smaller, half larger. 'Range used' at the top of the Pair page is measured against another ruler, the median day of the fitted forecast, so the two medians can differ by a few hundredths of a percent."><div class="lbl">Median day, high to low</div><div class="v">${k.range?.expectedHl ?? '—'}%</div><div class="s">${k.range?.mult === 1 ? 'the forecast of record, unchanged by today\'s conditions' : `the forecast of record's ${k.range?.hlP50 ?? '—'}% × ${k.range?.mult ?? '—'} for today's conditions`}</div></div></div>
+<div class="tt-tiles"><div class="tt-tile"><div class="lbl">Beyond p75</div><div class="v">${pctTxt(k.range?.pAbove75)}</div><div class="s">25% is a normal day</div></div><div class="tt-tile" title="The median high-to-low range of the chosen range line: half of days are smaller, half larger. It is NOT the ruler behind 'Range used' and the Morning sheet: those use the fitted volatility model's median day. The two are separate forecasts of the same day and can be far apart, most of all on the Nasdaq."><div class="lbl">Median day, chosen range line</div><div class="v">${k.range?.expectedHl ?? '—'}%</div><div class="s">${k.range?.mult === 1 ? 'unchanged by today\'s conditions' : `its own ${k.range?.hlP50 ?? '—'}% × ${k.range?.mult ?? '—'} for today's conditions`}${(() => { const ml = globalThis.liveLayer?.move?.(n), md = ml && ml.rangeUsed > 0 && ml.hi > ml.lo && ml.open > 0 ? (ml.hi - ml.lo) / ml.open * 100 / ml.rangeUsed : null; return `. Not the ruler for "range used": that is the fitted model's median day${md && ml.rangeUsed >= 0.2 ? `, about ${md.toPrecision(2)}%` : ''}`; })()}</div></div></div>
 <div class="muted">${drv}</div>
 <p class="tt-note">${h(k.behaviour?.label ?? '')}${k.behaviour?.why ? ` — ${h(k.behaviour.why)}` : ''}${g?.meta?.asOf ? ` · worked out ${h(new Date(g.meta.asOf).toLocaleString('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))} London` : ''}. The fast-start rule in the text is a rule to watch for; this card does not check it for today.</p>`;
 }
@@ -912,10 +921,12 @@ ${cr ? `<div class="tt-row"><b>Retail (OANDA)</b><span style="flex:1;min-width:1
 }
 function pairCarry(n, cv, sk) {
   const box = el('tt-p-carry'); if (!box) return;
-  const r = cv?.ok ? PV.rowFor(cv.rows, n) : null, s = sk?.ok ? PV.rowFor(sk.rows, n) : null;
+  // the skew board keys its rows by its own ids (NQ, ES, WTI ...), so the Nasdaq and the S&P were told "no options row" while the board held one (2026-12-30)
+  const SK_ID = { NQ: 'NQ', NAS100: 'NQ', SPX500: 'ES', US500: 'ES', WTI: 'WTI', GOLD: 'GOLD', XAUUSD: 'GOLD' }[n];
+  const r = cv?.ok ? PV.rowFor(cv.rows, n) : null, s = sk?.ok ? PV.rowFor(sk.rows, n) ?? (SK_ID ? (sk.rows ?? []).find(x => x.id === SK_ID) ?? null : null) : null;
   box.innerHTML = `<div class="lbl">Carry against vol</div>${r ? `<div class="tt-kv" style="margin-top:8px"><b>Carry</b><span class="mono ${dirCls(r.carry)}">${sg(r.carry)}% a year (${h(r.base)} ${cv.rates?.[r.base] ?? '?'}% − ${h(r.quote)} ${cv.rates?.[r.quote] ?? '?'}%)</span><b title="How much the pair has actually moved: the last 20 daily moves, scaled to a year">Realised vol, 20 days</b><span class="mono">${r.vol}% a year</span><b>Carry / vol</b><span class="mono">${r.ratio} · the side that receives it is ${h(r.side)}</span></div>` : `<p class="muted">${h(cv?.ok ? `${nice(n)} pays no interest difference, so it is not on the carry board.` : cv?.error ?? 'No carry board.')}</p>`}
-<div class="lbl" style="margin-top:14px">Options skew${s && sk?.asOf ? ` <span class="muted" style="text-transform:none;letter-spacing:0">CME options${s.data === 'delayed' ? ', delayed' : ''}, read ${h(new Date(sk.asOf).toLocaleString('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))} London</span>` : ''}</div>${s ? `<div class="tt-kv" style="margin-top:8px">${['1w', '1m', '3m'].map(t => `<b>RR ${t}</b><span class="mono ${dirCls(s.tenors?.[t]?.rr25)}">${s.tenors?.[t]?.rr25 != null ? sg(s.tenors[t].rr25 * (s.sign ?? 1)) : '–'}</span>`).join('')}<b>ATM 1m</b><span class="mono">${s.atm != null ? s.atm.toFixed(1) : '–'}</span><b>Reading</b><span>${h(s.reading ?? s.lean ?? s.label ?? '')}</span></div>` : `<p class="muted">${h(sk?.ok ? 'No options row for this market.' : sk?.error ?? 'No options pull.')}</p>`}
-${n === 'GOLD' && s ? '<p class="tt-note">ATM is the price of a one-month option on the CME gold future at the money. The gold vol in the analysts\' text is the GVZ index, on the gold ETF and over many strikes, so it reads higher.</p>' : ''}<p class="tt-note">Risk reversals shown for the pair as traded: call vol minus put vol, so positive = calls on the pair dearer, as on every panel of the site.</p>`;
+<div class="lbl" style="margin-top:14px">Options skew${s && sk?.asOf ? ` <span class="muted" style="text-transform:none;letter-spacing:0">CME options${s.data === 'delayed' ? ', delayed' : ''}, read ${h(new Date(sk.asOf).toLocaleString('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))} London</span>` : ''}</div>${s ? `<div class="tt-kv" style="margin-top:8px">${['1w', '1m', '3m'].map(t => `<b>RR ${t}</b><span class="mono ${dirCls(s.tenors?.[t]?.rr25 != null ? s.tenors[t].rr25 * (s.sign ?? 1) : null)}">${s.tenors?.[t]?.rr25 != null ? sg(s.tenors[t].rr25 * (s.sign ?? 1)) : '–'}</span>`).join('')}<b>ATM ${h(s.tenor ?? '1m')}</b><span class="mono">${s.atm != null ? s.atm.toFixed(1) : '–'}</span><b>Reading</b><span>${h(s.reading ?? s.lean ?? s.label ?? '')}</span></div>` : `<p class="muted">${h(sk?.ok ? 'No options row for this market.' : sk?.error ?? 'No options pull.')}</p>`}
+${n === 'GOLD' && s ? '<p class="tt-note">ATM is the price of a one-month option on the CME gold future at the money. The gold vol in the analysts\' text is the GVZ index, on the gold ETF and over many strikes, so it reads higher.</p>' : ''}<p class="tt-note">Risk reversals shown for the pair as traded: call vol minus put vol, so positive (green) = calls on the pair dearer, negative (red) = puts dearer, as on every panel of the site. RR = risk reversal, ATM = the vol of an at-the-money option.</p>`;
 }
 function pairHours(n, sh, ss) {
   const box = el('tt-p-hours'); if (!box) return;
@@ -937,7 +948,7 @@ function pairPrec(n, m) {
   const own = (l, k) => (l.alignedTo && l[k + '0'] ? l[k + '0'] : l[k]);
   const links = node && T.chain.inputs ? CB.chainLinks(T.chain.inputs, 20, { today: new Date().toISOString().slice(0, 10) }).filter(l => l.a?.key === node || l.b?.key === node) : [];
   box.innerHTML = `<div class="lbl">Precedent · days like today${m?.now?.date ? ` · state on ${h(m.now.date)}` : ''} <span class="chip" style="font-size:9px" title="Background: how past days in the same state went. It is not a call.">reference</span></div>${rows.length ? `<div class="muted" style="margin:6px 0">${h(m.now.describe)}</div>${rows.map(([hz, r]) => { const base = st.base?.[n]?.[hz], ok = r.all.enough, [w, c] = precVerdict(r, base); return `<div class="tt-row"><b>${hz} sessions</b><span class="chip ${c}">${h(w)}</span>${ok ? `<span class="mono ${dirCls(r.all.mean)}">${r.all.mean != null ? `${sg(r.all.mean)}%` : '–'}</span>` : ''}<span class="w" title="${h(`${r.all.n} days like today, but ${hz}-session moves from days close together overlap: about ${Math.max(1, Math.floor((r.all.n ?? 0) / hz))} independent ${hz}-session spells`)}">${ok ? `${r.all.hitRate ?? '–'}% up · ${precUsual(base)}${base ? ' · ' : ''}` : ''}n=${r.all.n}${hz > 1 ? ` (≈${Math.max(1, Math.floor((r.all.n ?? 0) / hz))} independent)` : ''}${r.unstable ? ' ⚠' : ''}</span></div>`; }).join('')}` : '<p class="muted">The past-days study behind this card covers currency pairs only, so there is no row for this market.</p>'}
-<div class="lbl" style="margin-top:14px">On the chain · change over 20 sessions</div>${node ? (links.length ? links.map(l => `<div class="tt-row"><span class="vchip ${CB.VCLS[l.verdict]}">${CB.vword(l)}</span><span style="flex:1;min-width:0">${h(l.short)} · ${h(l.a.label)} ${h(endTxt(own(l, 'a')))} → ${h(l.b.label)} ${h(endTxt(own(l, 'b')))}</span>${l.alignedTo ? `<span class="muted" style="flex-basis:100%;font-size:11px">judged on the dates both ends printed, to ${h(dMon(l.alignedTo))}: ${h(endTxt(l.a))} → ${h(endTxt(l.b))}</span>` : ''}${l.punch ? `<span class="muted" style="flex-basis:100%">${h(l.punch)}</span>` : ''}</div>`).join('') : '<p class="muted">Loading the chain…</p>') : '<p class="muted">Not a chip on the chain.</p>'}`;
+<div class="lbl" style="margin-top:14px">On the chain · change over 20 sessions</div>${node ? (links.length ? links.map(l => `<div class="tt-row"><span class="vchip ${CB.VCLS[l.verdict]}">${CB.vword(l)}</span><span style="flex:1;min-width:0">${h(l.short)} · ${h(l.a.label)} ${h(endTxt(own(l, 'a')))} → ${h(l.b.label)} ${h(endTxt(own(l, 'b')))}</span>${l.alignedTo ? `<span class="muted" style="flex-basis:100%;font-size:11px">the line above is each market's own latest 20 sessions; the verdict compares the two over the same dates, to ${h(dMon(l.alignedTo))}: ${h(endTxt(l.a))} → ${h(endTxt(l.b))}</span>` : ''}${l.punch ? `<span class="muted" style="flex-basis:100%">${h(l.punch)}</span>` : ''}</div>`).join('') : '<p class="muted">Loading the chain…</p>') : '<p class="muted">Not a chip on the chain.</p>'}`;
 }
 function pairResearch(n, rp, pp) {
   const box = el('tt-p-res'); if (!box) return;
@@ -945,7 +956,7 @@ function pairResearch(n, rp, pp) {
   // folded by default behind one line: proposals and papers are not results (review 2026-11-27: eight PROPOSED ideas and three papers filled Context)
   const cnt = [r.proposals.length ? `${r.proposals.length} research idea${r.proposals.length === 1 ? '' : 's'} (${[...new Set(r.proposals.map(p => p.lifecycle?.stage ?? 'proposed'))].join(', ')})` : '', r.papers.length ? `${r.papers.length} paper${r.papers.length === 1 ? '' : 's'}` : ''].filter(Boolean).join(' and ');
   box.innerHTML = `<div class="lbl">Research that names ${h(PV.pairLabel(n))}</div>
-<details${cnt ? '' : ' open'}><summary class="muted" style="cursor:pointer">${cnt ? `${h(cnt)} name it: ideas and reading, not results` : 'Nothing in the research library names it'}</summary>
+<details${cnt ? '' : ' open'}><summary class="muted" style="cursor:pointer">${cnt ? `${h(cnt)} name it: ideas and reading, not results. The titles and wording are the research tool's own drafts` : 'Nothing in the research library names it'}</summary>
 ${r.proposals.length ? r.proposals.map(p => `<div class="tt-row"><span class="chip ${['passed', 'paper', 'live'].includes(p.lifecycle?.stage) ? 'up' : p.lifecycle?.stage === 'failed' ? 'dn' : 'pur'}">${h(p.lifecycle?.stage ?? 'proposed')}</span><b style="flex:1;min-width:0">${h(resText(p.title))}</b><span class="w">${h(p.lens ?? '')}</span>${p.thesis ? `<span class="muted" style="flex-basis:100%">${h(CT.clipWords(resText(p.thesis), 200))}</span>` : ''}</div>`).join('') : '<div class="muted">No research pod proposal names it.</div>'}
 ${r.papers.length ? `<div class="lbl" style="margin-top:12px">Papers</div>${r.papers.map(p => `<div class="tt-row"><span class="w" style="margin-left:0">${h(p.year ?? 'year not given')}</span>${p.url ? `<a href="${h(p.url)}" target="_blank" rel="noopener" style="flex:1;min-width:0">${h(resText(p.title))}</a>` : `<b style="flex:1;min-width:0">${h(resText(p.title))}</b>`}${p.notes?.claim ? `<span class="muted" style="flex-basis:100%">${h(CT.clipWords(resText(p.notes.claim), 200))}</span>` : ''}</div>`).join('')}` : `<div class="muted" style="margin-top:8px">No paper in the library (${pp?.count ?? 0}) names it.</div>`}
 </details>
@@ -1599,7 +1610,10 @@ globalThis.analyseBoxHtml = AAV.boxHtml;
 globalThis.mountAnalyse = box => AAV.mount(box).catch(e => console.warn('analyse', e));
 globalThis.openNewsTab = openNews;
 // the Assets cards' one-line latest headline (desk-terminal.html assetCard reads it; D.news is tier 1-2, 24 h)
-globalThis.newsLatestLine = (items, inst, rating) => NV.latestLine(items, inst, rating);
+// nowU = the day's move from the open: with it the line says when price has gone the other way (2026-12-30: the wrapper dropped it, so no card ever said it)
+globalThis.newsLatestLine = (items, inst, rating, nowU) => NV.latestLine(items, inst, rating, nowU ?? null);
+// the ONE RULE for an earlier day's forecast lines (js/terminal/forecastRecord.js), for the asset cards, their pop-up chart and the sparklines: null = today's, else the day they are of
+globalThis.deskOldLines = (card, inst) => { const was = oldForecast(card?.levels, globalThis.liveLayer?.move?.(inst) ?? null); return was ? { was, day: lineDay(card.levels.date), note: oldLinesNote(card.levels.date) } : null; };
 // the Overview wire card (desk-terminal.html wireCard): the same tidied read, and the book line worked out from the arrows and the cards
 globalThis.newsTidyAll = newsTidyAll;
 globalThis.newsStories = NV.groupStories;   // the Overview wire card groups by story the same way
