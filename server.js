@@ -248,7 +248,7 @@ import { FETCHERS as SNB_FETCHERS } from './js/snbFetch.js';
 import { FISCAL_EVENTS, previousEvent as fiscalPrevious, htmlToText as fiscalHtmlToText, govukAttachment as fiscalAttachment, govukRedBookFromCollection as fiscalRedBookFromCollection,
   obrPageMeta as fiscalObrMeta, obrMainText as fiscalObrText, treasuryRefundingLinks as fiscalTreasuryLinks, treasuryPressText as fiscalTreasuryText, extractNumbers as fiscalNumbers,
   numberRows as fiscalRows, buildFiscalPrompt as fiscalPrompt, readiness as fiscalReadiness, shouldPoll as fiscalShouldPoll } from './js/fiscalEvents.js';
-import { eventDay as _evdBuild, frontEnds as _evdFrontEnds, scheduleFromCalendars as _evdSchedule, frontLegs as _evdLegs } from './js/eventDayContext.js';
+import { eventDay as _evdBuild, frontEnds as _evdFrontEnds, scheduleFromCalendars as _evdSchedule, frontLegs as _evdLegs, secondQuarterlyRolls as _evdSecondRolls } from './js/eventDayContext.js';
 import { shouldReplaceLatest as cbShouldReplaceLatest, pickLatest as cbPickLatest } from './js/cbLatest.js';
 import { latestAnalysisByMeeting as cbLatestByMeeting } from './js/cbLatestMeeting.js';
 import { cotSourceState as _cotSourceState } from './js/cotSource.js';
@@ -11162,10 +11162,11 @@ async function _seLeg15(name) {
 // Case 1's legs over time. SR3U6 stops trading on 15 Dec 2026 and IH7 stops being I2! on 14 Dec, so from those days the engine moves to the next 2nd-quarterly
 // contract (SR3H7 = SR32!, IM7 = I2!). Each earlier piece is shifted by the gap between the two contracts on the last 15-min bar both printed before the switch
 // (difference back-adjustment), so a roll cannot draw a spread turn that never happened. Before the first switch the series is the registered SR3U6 / IH7, unchanged.
-const _SE_ROLLS = {
-  usd: [{ from: 0, name: 'SR3U6' }, { from: Date.UTC(2026, 11, 15) / 1000, name: 'SR3H7' }],
-  eur: [{ from: 0, name: 'IH7' }, { from: Date.UTC(2026, 11, 14) / 1000, name: 'IM7' }],
-};
+// The later rolls come from the exchange's last-trading-day rule (js/eventDayContext.js secondQuarterlyRolls, 2026-12-30): the hand list ended in December 2026.
+const _seRolls = () => ({
+  usd: [{ from: 0, name: 'SR3U6' }, ..._evdSecondRolls('sofr', 'SR3', '2026-12-01')],
+  eur: [{ from: 0, name: 'IH7' }, ..._evdSecondRolls('euribor', 'I', '2026-12-01')],
+});
 async function _seRolled(sched) {
   const now = Date.now() / 1000, live = sched.filter(x => x.from <= now);
   const legs = await Promise.all(live.map(x => _seLeg15(x.name)));
@@ -11211,7 +11212,7 @@ async function _seTick(opts = {}) {
   try {
     if (!process.env.OANDA_KEY) throw new Error('OANDA_KEY not set');
     try {
-      const [s, e, nas] = await Promise.all([_seRolled(_SE_ROLLS.usd), _seRolled(_SE_ROLLS.eur), _seNasBars()]);
+      const [s, e, nas] = await Promise.all([_seRolled(_seRolls().usd), _seRolled(_seRolls().eur), _seNasBars()]);
       const F = _seBuild1({ sofr: s.bars, eur: e.bars, nas: nas.map(b => ({ t: b.time, c: b.close })) });
       if (F.n < 3000) throw new Error(`only ${F.n} aligned 15-min bars`);
       _seLast.F.case1 = F; _seLast.A.case1 = { ..._seAnalyse(F), legsAsOf: { [s.names.at(-1)]: s.asOf, [e.names.at(-1)]: e.asOf }, legs: { usd: s.names, eur: e.names }, stale: Date.now() / 1000 - F.T[F.n - 1] > 3 * 3600 };

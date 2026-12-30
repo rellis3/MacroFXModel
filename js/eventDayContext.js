@@ -166,6 +166,20 @@ export function liveQuarterlies(kind, day, n = 1, holidays) {
   }
   return out;
 }
+/**
+ * The SECOND quarterly contract over time (TradingView's SR32! / I2!): [{ from: epoch s, name }] for every roll up to `now`, starting with the contract `first` was
+ * paired against. A contract gives way on the last trading day of the front one, as the episodes engine's hand-written December 2026 rolls did.
+ */
+export function secondQuarterlyRolls(kind, prefix, afterDay, now = Date.now(), holidays) {
+  const out = []; let day = afterDay;
+  for (let k = 0; k < 40; k++) {
+    const front = liveQuarterlies(kind, day, 3, holidays), ltd = lastTradingDay(kind, front[0].y, front[0].m, holidays), from = Date.parse(`${ltd}T00:00:00Z`) / 1000;
+    if (from * 1000 > now) break;
+    out.push({ from, name: `${prefix}${front[2].code}` });
+    day = dayIso(Date.parse(`${ltd}T00:00:00Z`) + 864e5);
+  }
+  return out;
+}
 /** The legs of the line on `now`: [leg file name, label, area, contract month or null (a rolling front names its own)]. */
 export function frontLegs(now = Date.now()) {
   const day = londonDate(now), us = liveQuarterlies('sofr', day, 2), es = liveQuarterlies('sofr', day, 1, targetHolidays)[0], eu = liveQuarterlies('euribor', day, 1)[0];

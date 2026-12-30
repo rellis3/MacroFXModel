@@ -1,5 +1,5 @@
 // Tests for js/eventDayContext.js.   node js/eventDayContext.test.mjs
-import { eventDay, eventsToday, familyHistory, frontEnds, frontLegs, lastTradingDay, contractMonth, scheduleFromCalendars, zonedMs, londonDate } from './eventDayContext.js';
+import { eventDay, eventsToday, familyHistory, frontEnds, frontLegs, lastTradingDay, contractMonth, secondQuarterlyRolls, scheduleFromCalendars, zonedMs, londonDate } from './eventDayContext.js';
 let failures = 0;
 const ok = (n, c, e = '') => { console.log(`  ${c ? '✓' : '✗ FAIL'} ${n}${e ? '  ' + e : ''}`); if (!c) failures++; };
 
@@ -63,6 +63,9 @@ console.log('rate legs');
   ok('on 14 December the Euribor leg is still Dec26 (SOFR Sep26 trades to the 15th)', names('2026-12-14') === 'SR3U6 SR3Z6 ER3U6 IZ6');
   ok('from 15 December it is Mar27, and SOFR and €STR move on the 16th', names('2026-12-15') === 'SR3U6 SR3Z6 ER3U6 IH7' && names('2026-12-16') === 'SR3Z6 SR3H7 ER3Z6 IH7' && names('2027-01-04') === 'SR3Z6 SR3H7 ER3Z6 IH7');
   ok('after the March expiries every leg has moved on', names('2027-03-17') === 'SR3H7 SR3M7 ER3H7 IM7' && names('2028-01-05') === 'SR3Z7 SR3H8 ER3Z7 IH8');
+  { const r = (k, p, d) => secondQuarterlyRolls(k, p, '2026-12-01', Date.parse(d)).map(x => new Date(x.from * 1000).toISOString().slice(0, 10) + ' ' + x.name).join(', ');
+    ok('the second quarterly rolls as the hand-written December 2026 rolls did', r('sofr', 'SR3', '2026-12-30') === '2026-12-15 SR3H7' && r('euribor', 'I', '2026-12-30') === '2026-12-14 IM7');
+    ok('and goes on rolling in 2027', r('sofr', 'SR3', '2027-04-01') === '2026-12-15 SR3H7, 2027-03-16 SR3M7' && r('euribor', 'I', '2027-04-01') === '2026-12-14 IM7, 2027-03-15 IU7'); }
   ok('a rolling front names its contract month', contractMonth('ZNH7', Date.parse('2026-12-30')) === 'Mar27' && contractMonth('FGBL2703') === 'Mar27');
   { const now = Date.parse('2026-12-30T03:00:00Z'), d = s => Date.parse(s + 'T12:00:00Z') / 1000, frozen = { kind: 'rate', m5: { t: [d('2026-12-11'), d('2026-12-14')], c: [97.7, 97.7] } }, live = { kind: 'price', contract: 'ZNH7', since: d('2026-12-29'), m5: { t: [d('2026-12-28'), d('2026-12-29')], c: [110, 112] } };
     const g = frontEnds({ IZ6: frozen, IH7: frozen, ZN1: live }, { now });

@@ -238,7 +238,7 @@ export function skewHistCard(mx) {
   const s = mx?.skew; if (!s) return missing('panel.macro.skewhist', 'The SKEW index and the 2022 break', 'SKEW history not loaded yet.');
   const w = 560, h = 160, L = 34, R = 8, T = 12, B = 22, vals = s.series.map(p => p[1]), lo = Math.min(...vals) - 2, hi = Math.max(...vals) + 2;
   const t0 = Date.parse(s.series[0][0]), t1 = Date.parse(s.series.at(-1)[0]), tx = d => L + ((Date.parse(d) - t0) / (t1 - t0)) * (w - L - R), y = v => T + (1 - (v - lo) / (hi - lo)) * (h - T - B), id = uid('pbs');
-  const pts = s.series.map(p => [tx(p[0]), y(p[1])]), line = smoothPath(pts), bx = tx(s.brk.date), yr = [2021, 2022, 2023, 2024, 2025, 2026].filter(v => Date.parse(`${v}-01-01`) > t0);
+  const pts = s.series.map(p => [tx(p[0]), y(p[1])]), line = smoothPath(pts), bx = tx(s.brk.date), yr = Array.from({ length: new Date(t1).getUTCFullYear() - 2020 }, (_, i) => 2021 + i).filter(v => Date.parse(`${v}-01-01`) > t0);
   const seg = (a, b, m) => (m != null ? `<line x1="${f1(a)}" x2="${f1(b)}" y1="${f1(y(m))}" y2="${f1(y(m))}" stroke="var(--tx3)" stroke-dasharray="4 3"/><text x="${f1(b - 4)}" y="${h - B - 5}" text-anchor="end" font-size="9.5" fill="var(--tx3)" font-family="var(--mono)">avg ${m}</text>` : '');
   const svg = `<svg class="bv-svg" viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="Cboe SKEW index since ${esc(s.firstDate)} with the May 2022 break marked"><defs><filter id="${id}" x="-10%" y="-40%" width="120%" height="180%"><feGaussianBlur stdDeviation="2.6"/></filter></defs>
 <rect x="${f1(bx)}" y="${T}" width="${f1(w - R - bx)}" height="${h - T - B}" fill="var(--pur)" fill-opacity=".08"/>
