@@ -71,7 +71,8 @@ t('row parts: a weaker print says Weaker in words with the arrow and the basis; 
   assert.equal(w.dirWord, 'Weaker'); assert.equal(w.arrow, '▼'); assert.equal(w.dirCls, 'dn'); assert.equal(w.basis, 'vs expected'); assert.match(w.sub, /expected 4\.2% · prior 4\.2%/); assert.ok(w.ribbon.includes('cms-ribbon'));
   // 2026-12-29: a price reading is "Higher" / "Lower", not "Stronger" / "Weaker"
   assert.equal(rowParts('CAD', FAM('ppi'), BOARD.cells.CAD.ppi).dirWord, 'Higher'); assert.equal(rowParts('CAD', FAM('retail'), BOARD.cells.CAD.ppi).dirWord, 'Stronger');
-  const e = rowParts('CAD', FAM('gdp'), BOARD.cells.CAD.gdp); assert.equal(e.dirWord, 'Above its norm'); assert.equal(e.dirCls, 'up'); assert.match(e.print, /engine \+0\.49/);
+  // 2026-12-30: the page now says "level" where it said "engine" (readers could not tell what the engine was).
+  const e = rowParts('CAD', FAM('gdp'), BOARD.cells.CAD.gdp); assert.equal(e.dirWord, 'Above its norm'); assert.equal(e.dirCls, 'up'); assert.match(e.print, /level \+0\.49/);
   assert.match(rowParts('CAD', FAM('cpi'), BOARD.cells.CAD.cpi).sub, /series ended 2025-03/);
   assert.match(rowParts('CAD', FAM('pmi'), BOARD.cells.CAD.pmi).sub, /no feed/);
   assert.equal(rowParts('CAD', FAM('labour'), cell({ basis: 'prior', strength: 0, estimate: null })).dirWord, 'In line');
