@@ -33,6 +33,7 @@ import { RATE_DIFF_UNIVERSE } from './rateDiffEngine.js';
 import { viewInstrument, lineTag } from './core/rangeLine.js';   // which daily range line the forecast was made with (switch OFF since it was built, 2026-12-23)
 import { readIndex as readForecastIndex, readLatestPlain as readForecastLatestPlain, readDayPlain as readForecastDayPlain } from './core/volForecast.js';   // the core read of the forecast archive index
 import { chart as yahooChart } from './core/yahoo.js';   // the one Yahoo chart client (core layer 0)
+import { newestBarIsNextSession, restoreFinishedDay } from './yahooFuturesDay.js';
 
 // HAR-RV shadow forecast (challenger σ through the incumbent band math, stored
 // as `f.har` per instrument — purely additive). Kill switch: VOL_FORECAST_HAR=0.
@@ -169,8 +170,10 @@ export const forecastState = {
 
 // Cash indices whose incumbent runs on Yahoo cash-session bars: the ladder family (and the HAR shadow, the IV-adjusted
 // export) is built from OANDA NY-close bars instead, the bars its widths were fitted on (plans/DATA_SPEC.md fault 2:
-// Yahoo cash σ is 14-28% low, HL p75 passed 40-58% of days). NQ stays on NQ=F futures, which matches (ratio 1.02).
-export const LADDER_OANDA_INDICES = new Set(['SPX500', 'US30', 'US2000', 'DE30', 'UK100']);
+// Yahoo cash σ is 14-28% low, HL p75 passed 40-58% of days). NQ joined them on 2026-12-30 (DATA_SPEC fault 36): NQ=F jumps 1-3% at every
+// quarterly roll, which reads as volatility for ten sessions (1.60% against 1.36% in December 2026).
+// The chosen (persistence) forecast reads these bars too since the same day; until then it was fed the cash bars.
+export const LADDER_OANDA_INDICES = new Set(['NQ', 'SPX500', 'US30', 'US2000', 'DE30', 'UK100']);
 async function fetchLadderBars(cfg) {
   if (!LADDER_OANDA_INDICES.has(cfg.name) || !process.env.OANDA_KEY) return null;
   try { return await fetchOHLCOanda(cfg.oandaInstrument); }
@@ -227,6 +230,18 @@ async function fetchOHLCYahoo(ticker) {
     bars.push({ open: o, high: h, low: l, close: c, date: new Date(ts[i] * 1000).toISOString().slice(0, 10) });
   }
   if (bars.length < 60) throw new Error(`Only ${bars.length} valid bars for ${ticker}`);
+  // Futures only: from 18:00 New York Yahoo overwrites the finished day with the new session (js/yahooFuturesDay.js)
+  if (ticker.endsWith('=F') && newestBarIsNextSession(bars, Date.now())) {
+    let hours = [];
+    try {
+      const r = (await yahooChart(ticker, 'range=5d&interval=60m', { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; MacroFX/1.0; +https://macrofxmodel.com)' }, label: s => `Yahoo HTTP ${s} for ${ticker} hourly` })).chart?.result?.[0];
+      const h = r?.indicators?.quote?.[0];
+      hours = (r?.timestamp ?? []).map((t, i) => ({ t: t * 1000, open: h.open[i], high: h.high[i], low: h.low[i], close: h.close[i] }));
+    } catch (e) { console.warn(`[VOL-FORECAST] ${ticker} hourly bars failed: ${e.message}`); }
+    const fixed = restoreFinishedDay(bars, Date.now(), hours);
+    console.log(`[VOL-FORECAST] ${ticker}: the finished day ${bars.at(-1).date} ${fixed.length === bars.length ? 'rebuilt from hourly bars' : 'left out (no hourly bars)'}`);
+    return fixed;
+  }
   return bars;
 }
 

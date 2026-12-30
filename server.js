@@ -24890,7 +24890,7 @@ let _msFc = { date: null, at: 0, body: null }, _msCh = { date: null, at: 0, body
 async function _msChosen(date) {
   const L = forecastState.latest;
   if (L?.session_date === date) {
-    const ohlc = await ensureOhlcCache(), { instruments, adjusted, skipped } = buildPersistInstruments(L, ohlc, VOL_INSTRUMENTS, undefined, await _persistIvByName(ohlc));
+    const ohlc = await ensureLadderOhlcCache(), { instruments, adjusted, skipped } = buildPersistInstruments(L, ohlc, VOL_INSTRUMENTS, undefined, await _persistIvByName(ohlc));
     // a half-warmed bar cache after a restart leaves markets out: said as "not answered yet", never as "not covered by the chosen forecast"
     return (skipped ?? []).some(x => /^only 0 /.test(x.reason)) ? null : { date, instruments: Object.fromEntries(adjusted.map(a => [a.name, instruments[a.name].ladder])) };
   }
@@ -34744,7 +34744,7 @@ async function _sessionStatsForExport() {
 app.get('/api/vol-forecast/persist-ladder/export', async (req, res) => {
   if (!forecastState.latest) return res.status(202).type('text/plain').send('Forecast not yet available — check back in 60s.');
   try {
-    const ohlc = await ensureOhlcCache();
+    const ohlc = await ensureLadderOhlcCache();
     let { text, adjusted, skipped, instruments: _pInst } = buildPersistExportText(forecastState.latest, ohlc, VOL_INSTRUMENTS, await _persistIvByName(ohlc));
     res.set('X-Persist-Adjusted', adjusted.map(a => `${a.name}:${a.adj}:${a.form}`).join(',') || 'none');
     res.set('X-Persist-Skipped', skipped.map(s => `${s.name}:${s.reason}`).join(',').replace(/[^ -~]/g, '') || 'none');
@@ -34769,7 +34769,7 @@ mountFuturesBars(app);
 // Off: stampLine returns the object it was given. A stored day is never touched either way.
 const _rlFreezeMs = date => _dsLondonMs(date, _RL_FREEZE);
 async function _rlStamp(fc) {
-  const ohlc = await ensureOhlcCache();
+  const ohlc = await ensureLadderOhlcCache();
   return _rlStampForecast(fc, buildPersistInstruments(fc, ohlc, VOL_INSTRUMENTS, undefined, await _persistIvByName(ohlc, fc)), { now: Date.now(), prev: forecastState.latest });
 }
 forecastState.stampLine = async (fc, prev) => {
@@ -34790,7 +34790,7 @@ app.get('/api/vol-forecast/persist-ladder/json', async (req, res) => {
   // ?line=site: with the switch on, the very line this session was stamped with, so the Daily Plan and the desk cards cannot differ from range used
   if (req.query.line === 'site') { const st = _rlStamped(forecastState.latest); if (st) return res.json({ ok: true, session_date: forecastState.latest.session_date, instruments: st, adjusted: Object.entries(st).map(([name, l]) => ({ name, adj: l.persist_adjust, form: l.form })), skipped: [], stamped: forecastState.latest.range_line }); }
   try {
-    const ohlc = await ensureOhlcCache();
+    const ohlc = await ensureLadderOhlcCache();
     const { instruments, adjusted, skipped } = buildPersistInstruments(forecastState.latest, ohlc, VOL_INSTRUMENTS, undefined, await _persistIvByName(ohlc));
     res.json({ ok: true, session_date: forecastState.latest.session_date,
                instruments: Object.fromEntries(adjusted.map(a => [a.name, instruments[a.name].ladder])), adjusted, skipped });
@@ -34828,7 +34828,7 @@ async function _fcardTick() {
   // 1. morning snapshot of the IV-adjusted ladder for today's session
   const L = forecastState.latest;
   if (L.session_date === now.date && now.hour >= 7 && !store.snap[now.date]) {
-    const ohlc = await ensureOhlcCache();
+    const ohlc = await ensureLadderOhlcCache();
     let oiStore = {};
     try { const p = await _coreOiRead(kv); if (p) oiStore = p; } catch { /* no OI -> FX arms skipped */ }
     const { instruments, adjusted } = buildIvAdjInstruments(L, ohlc, oiStore, VOL_INSTRUMENTS, Date.now(), await _ivAdjCboeLatest());
@@ -34840,7 +34840,7 @@ async function _fcardTick() {
   //     the same capture as the IV-adjusted snapshot, so it waits for the same 07:00 London window.
   if (L.session_date === now.date && now.hour >= 7 && !store.snapP[now.date]) {
     try {
-      const ohlcP = await ensureOhlcCache();
+      const ohlcP = await ensureLadderOhlcCache();
       const { instruments, adjusted, skipped } = buildPersistInstruments(L, ohlcP, VOL_INSTRUMENTS, undefined, await _persistIvByName(ohlcP));
       // ensureOhlcCache can hand back a half-warmed cache (post-deploy): instruments with no bars yet show as
       // "only 0 daily bars". Don't freeze the day's snapshot without them; the next 30-min tick retries.
@@ -34970,7 +34970,7 @@ async function _sjTick() {
       let lines = null;
       try { const sc = JSON.parse(await kv.get(_FCARD_KEY) || 'null'); lines = sc?.snapP?.[now.date] ?? null; } catch { /* none */ }
       if (!lines) {
-        const ohlc = await ensureOhlcCache();
+        const ohlc = await ensureLadderOhlcCache();
         const { instruments, adjusted } = buildPersistInstruments(L, ohlc, VOL_INSTRUMENTS, undefined, await _persistIvByName(ohlc));
         if (adjusted.length >= 20) lines = Object.fromEntries(adjusted.map(a => [a.name, instruments[a.name].ladder]));
       }
@@ -39730,7 +39730,7 @@ async function _prChosenLadder(sym, date) {
   if (!fc || fc.session_date !== date) return null;
   const name = _PR_FC_NAME[sym] ?? sym;
   if (_prChosen.date !== date || !_prChosen.lad[name]) {
-    const ohlc = await ensureOhlcCache();
+    const ohlc = await ensureLadderOhlcCache();
     const { instruments, adjusted } = buildPersistInstruments(fc, ohlc, VOL_INSTRUMENTS, undefined, await _persistIvByName(ohlc));
     _prChosen = { date, lad: Object.fromEntries(adjusted.map(a => [a.name, instruments[a.name].ladder])) };
   }
