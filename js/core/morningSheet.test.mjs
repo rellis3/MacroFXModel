@@ -129,9 +129,9 @@ test('a source that has not answered is named, and the rest of the sheet still s
 test('events: the next one is the Pair tile\'s, a held usual move goes on its own release only, holidays are named', () => {
   const rows = [FOMC, { ms: Date.parse('2026-12-30T00:00:00Z'), ccy: 'EUR', event: 'Bank Holiday', impact: 'holiday', certainty: 'confirmed' }, { key: 'x', ms: AM + 36e5, ccy: 'EUR', event: 'CPI', impact: 'medium', certainty: 'expected' }];
   const e = eventsOf('EURUSD', rows, { key: 'US|fomc', times: 3.2, usual30Pct: 0.2, ordinary30Pct: 0.06, n: 40, size: 'words' }, AM);
-  assert.deepEqual(e.holidays, ['EUR']); assert.equal(e.today.length, 1); assert.equal(e.today[0].move.times, 3.2);
-  assert.equal(e.next.key, eventsAhead(rows.filter(r => r.certainty !== 'expected'), ['EUR', 'USD'], { now: AM, ccyOf: evCcy })[0].key);
-  assert.equal(eventsOf('EURUSD', rows, { key: 'other', times: 3 }, AM).today[0].move, null);
+  assert.deepEqual(e.holidays, ['EUR']); assert.deepEqual(e.today.map(x => x.sure), [false, true]); assert.equal(e.today.find(x => x.move).move.times, 3.2);
+  assert.equal(e.next.key, eventsAhead(rows, ['EUR', 'USD'], { now: AM, ccyOf: evCcy })[0].key);
+  assert.equal(eventsOf('EURUSD', rows, { key: 'other', times: 3 }, AM).today.find(x => x.move) ?? null, null);
 });
 test('the words never tell the reader to trade, and the foot names evidence that is on file', () => {
   const all = Object.keys(M).flatMap(k => { const s = S(k); return [...s.says, s.sizes.words, s.clock.line, s.lead?.words ?? '', ...s.flags]; }).concat(FOOT).join(' ');

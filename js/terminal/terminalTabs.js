@@ -675,7 +675,7 @@ function drawPairLead() {
   const n = T.pair, root = el('pair'), box = root?.querySelector('[data-pl-lead]'); if (!box || box.dataset.plLead !== n) return;
   const L = globalThis.liveLayer, live = L?.payload?.() ?? null, m = L?.move?.(n) ?? null, c = D.cards?.[n] ?? null, now = Date.now(), ccys = marketCcys(n);
   const q = pairCard(n, c), qc = q.card, mb = globalThis.pairStoryUi?.bias?.(n) ?? null;
-  const shown = tradeOpen() ? qc : noPlan(qc), at = L?.at?.() ?? null, ev = PL.eventsAhead(D.ev, ccys, { now, ccyOf: evCcy }), set = (e, t) => { if (e && e.innerHTML !== t) e.innerHTML = t; };
+  const shown = tradeOpen() ? qc : noPlan(qc), at = L?.at?.() ?? null, ev = PL.eventsAhead(D.cal ?? D.ev, ccys, { now, ccyOf: evCcy }), set = (e, t) => { if (e && e.innerHTML !== t) e.innerHTML = t; };
   const rows = CT.mergedLevels(shown, m, optionLevels(n));
   // the median day is core range used's own (the QLIKE lines' median): room left is read back from the share it reports, so the line and the tile cannot disagree
   const medianPct = m && m.rangeUsed > 0 && m.open > 0 && m.hi > m.lo ? ((m.hi - m.lo) / m.open * 100) / m.rangeUsed : qc?.levels?.medianPct ?? null;

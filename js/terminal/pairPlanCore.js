@@ -45,7 +45,7 @@ export function planLine(o) {
   const u = untouched(o.rows, m?.last), one = (x, w) => (x ? `${w} ${px(x.price)} (${plainLines(x.labels?.find((l, i) => x.kinds[i] === 'line') ?? x.labels?.[0] ?? '')}, ${distText(inst, x.price - m.last)} away)` : `none ${w}`);
   parts.push({ key: 'line', tone: '', text: !fin(m?.last) ? 'Next untouched line: needs a live price' : !u.above && !u.below ? (o.lineWhy ? `No forecast lines: ${o.lineWhy}` : 'Every forecast line has traded today') : `Next untouched line: ${one(u.above, 'above')}; ${one(u.below, 'below')}` });
   const e = (o.events ?? [])[0];
-  parts.push({ key: 'event', tone: e && /high/i.test(e.impact ?? '') ? 'gold' : '', text: e ? `Next release: ${e.cc} ${String(e.label ?? e.event ?? e.title ?? '')}, ${whenText(e.ms)} London, ${inText(e.ms, now)}` : 'No medium or high-impact release in the next 7 days' });
+  parts.push({ key: 'event', tone: e && /high/i.test(e.impact ?? '') ? 'gold' : '', text: e ? `Next release: ${e.cc} ${String(e.label ?? e.event ?? e.title ?? '')}, ${whenText(e.ms)} London${e.certainty === 'expected' ? ' (expected date)' : ''}, ${inText(e.ms, now)}` : 'No medium or high-impact release in the next 7 days' });
   return { parts, text: `${parts.map(p => p.text).join('. ')}.`, label: LABEL, linesDate: o.linesDate ?? null };
 }
 export function planHtml(p) {
@@ -56,7 +56,7 @@ export function planHtml(p) {
 /** "Due and just printed": the fold's closed line. events: eventsAhead; printed: { any: boolean } for the last 24 hours, or null while it is not known. */
 export function dueLine({ events = [], printed = null, ccys = [], now }) {
   const [a, b] = events, name = e => `${e.cc} ${String(e.label ?? e.event ?? e.title ?? '')}`;
-  const due = a ? `Due: ${name(a)}, ${whenText(a.ms)} (${/high/i.test(a.impact ?? '') ? 'high' : 'medium'} impact, ${inText(a.ms, now)})${b ? `, then ${name(b)}, ${whenText(b.ms)}` : ''}` : 'Due: nothing of medium or high impact in the next 7 days';
+  const due = a ? `Due: ${name(a)}, ${whenText(a.ms)} (${a.certainty === 'expected' ? 'expected date, ' : ''}${/high/i.test(a.impact ?? '') ? 'high' : 'medium'} impact, ${inText(a.ms, now)})${b ? `, then ${name(b)}, ${whenText(b.ms)}` : ''}` : 'Due: nothing of medium or high impact in the next 7 days';
   const was = printed == null ? '' : printed.any ? 'Printed in the last 24 hours: a high-impact release, shown below' : `Printed in the last 24 hours: no high-impact release for ${ccys.filter(Boolean).join(' or ') || 'this market'}`;
   return [due, was].filter(Boolean).join(' · ');
 }
