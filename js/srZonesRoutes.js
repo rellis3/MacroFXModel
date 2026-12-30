@@ -8,6 +8,7 @@ import { candles as oandaCandlesRaw } from './core/oanda.js';   // the one OANDA
 import { oiStoreToLevels } from './oiConfluence.js';
 import { readKey as readOiKey } from './core/oi.js';
 import { oiFuturesTermsPrice, oiPlacedByFuture } from './oi.js';
+import { liveBook } from './liveBook.js';
 import { priceDigits } from './hedgingBooks.js';
 import { tvTickers } from './deskBookPine.js';
 import { wallReachability, reachLabel } from './oiReachability.js';
@@ -95,7 +96,9 @@ export function createSrZones({ kv, getForecast, forecastKeyForPair, oandaFor, i
     // it settles into, days to expiry counted to the expiry date. The raw record rounds an index or gold expiry up a day, which is how this ladder said "30d" and "4d"
     // beside the tab's "29d" and "3d" (site review 2026-12-28). The OI Profile's gamma peak below keeps the stored record: its pin is scored forward on that basis.
     const instP = (() => { try { return oiPlacedByFuture({ ...inst, pair: inst.pair || k }) || inst; } catch (e) { log.warn?.('[sr-zones] placed', k, e.message); return inst; } })();
-    const oi = [...oiLegs((oiStoreToLevels(instP) || []).filter(l => Number.isFinite(l?.price) && l.price > 0), instP, spot), ...gexPeakLegs(instP, spot)];
+    // an expiry that has stopped trading is not a level (js/liveBook.js, the same book the Options tab's panels draw); days are counted from today
+    const instL = (() => { try { return liveBook(k, instP) || instP; } catch (e) { log.warn?.('[sr-zones] live book', k, e.message); return instP; } })();
+    const oi = [...oiLegs((oiStoreToLevels(instL) || []).filter(l => Number.isFinite(l?.price) && l.price > 0), instL, spot), ...gexPeakLegs(instL, spot)];
     // the OI Profile's gamma peak (the one line with a candidate read) as its own gamma leg
     let prof = null;
     try { prof = oiProfileFor(k, inst); } catch (e) { log.warn?.('[sr-zones] profile', k, e.message); }
@@ -145,9 +148,9 @@ export function createSrZones({ kv, getForecast, forecastKeyForPair, oandaFor, i
         : { source: 'implied', pct: +(sigma / spot * 100).toFixed(2), dailyPct: null, eventMult: null, session: null },
       // the main expiry the ladder's option legs are read from, as this route holds it: its code, day count, walls and max pain. The live check (server.js _pcRun)
       // holds these against the core option book, so the ladder and the Options tiles cannot drift apart unseen.
-      mainExpiry: { code: instP.primaryExpiry?.code ?? null, dte: Number.isFinite(instP.dte) ? instP.dte : null,
+      mainExpiry: { code: instP.primaryExpiry?.code ?? null, dte: Number.isFinite(instP.dte) ? instP.dte : null, dteNow: Number.isFinite(instL.dte) ? instL.dte : null, over: instL.mainGone ?? null,
         callWall: instP.callWall > 0 ? instP.callWall : null, putWall: instP.putWall > 0 ? instP.putWall : null, maxPain: instP.maxPain > 0 ? instP.maxPain : null },
-      gamma: ctx.core?.[k]?.gamma ?? null, regime: prof?.regime ?? null, gammaPeak: prof?.gammaPeak ?? null, gpSince: fresh ? inst.savedAtMs : null,
+      gamma: ctx.core?.[k]?.gamma ?? null, finished: (instL.finished ?? []).map(x => x.expiry), regime: prof?.regime ?? null, gammaPeak: prof?.gammaPeak ?? null, gammaPeakBook: prof?.book ?? null, gpSince: fresh ? inst.savedAtMs : null,
       gex: gexContext(ctx.core?.[k]), cot: cotContext(fk ? ctx.cot?.[fk] : null), desk: dk?.rating || null,
       stretch: stretchContext({ spot, open, sigma, ladder: fc?.ladder, cot: fk ? ctx.cot?.[fk] : null }),
       open, missing, zones, coreZones, profile: { npoc: vp.npoc, hvn: vp.hvn, lvn: vp.lvn, sessions: vp.sessions, binWidth: vp.binWidth, reason: vp.reason || null },

@@ -25,7 +25,7 @@ import { recordFor, readDay } from '../terminal/forecastRecord.js';
 import { mergedLevels, nearestLevels, isLevel } from '../terminal/cardTidy.js';
 import { eventsAhead, distText, px } from '../terminal/pairLead.js';
 import { ccysOf, evCcy } from './marketCcys.js';
-import { headlineRows } from '../optionLevels.js';
+import { headlineRows, levelsOf } from '../optionLevels.js';
 import { impliedKeyFor } from '../impliedMove.js';
 import { IV_MAX_AGE_H } from '../ivLadderExport.js';
 import { boardClosed } from '../marketCalendars.js';
@@ -207,7 +207,7 @@ export function sheetOf(market, inp, now, { board = false } = {}) {
   const size = daySizeOf(market, { levels: inp.run?.date === date ? inp.run?.instruments?.[market]?.levels ?? null : null, chosen: inp.chosen, fc, date });
   if (fc && size.family === 'chosen' && size.pct > 0) fc.reachSigma = size.pct;
   const src = { m: lm ? m : null, liveDate: inp.live?.date ?? null, levels: inp.run?.instruments?.[market]?.levels ?? null, runDate: inp.run?.date ?? null, fc,
-    options: (book?.withheld ? [] : book?.levels ?? []).filter(l => l.headline).map(({ kind, book: b, code, dte, price }) => ({ kind, book: b, code, dte, price, headline: true })) };
+    options: (Array.isArray(book?.levels) ? levelsOf(book, { now }) : []).filter(l => l.headline).map(({ kind, book: b, code, dte, price }) => ({ kind, book: b, code, dte, price, headline: true })) };
   const live = compose(market, src, now, { near: board }), ev = eventsOf(market, inp.cal?.data?.rows, inp.cal?.data?.impact?.[market] ?? null, now, inp.cal?.data?.homeMoves ?? null), rr = inp.ru?.data?.markets?.[market], ref = inp.refs?.data?.date === date ? inp.refs.data.instruments?.[market] : null;
   const flags = [];
   if (ev.holidays.length) flags.push(`Bank holiday today: ${ev.holidays.join(' and ')}. Trading can be thin.`);

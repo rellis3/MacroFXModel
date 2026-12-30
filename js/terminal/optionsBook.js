@@ -25,6 +25,7 @@
  */
 
 import { levelsOf, namedAt } from '../optionLevels.js';
+import { finishedWords } from '../liveBook.js';
 
 const fin = Number.isFinite;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -38,7 +39,7 @@ export const DESCRIPTIVE_NOTE = 'A picture of where the book sits. In our tests 
 /** Which book these pictures are drawn from, in one line: the open interest is the saved capture; the price is the live one the store was moved to when it was read (2026-12-29: none of them said so). */
 export function bookStamp(D) {
   const t = fin(D?.e?.savedAtMs) ? D.e.savedAtMs : null, at = t ? new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(t).replace(',', '') : D?.e?.savedAt ? String(D.e.savedAt) : null;
-  return `CME open interest captured ${at ? `${esc(at)} London` : 'at an unstated time'}${fin(D?.spot) ? `, drawn around the live price when this page read it, ${px(D.spot)}` : ''}.`;
+  return `CME open interest captured ${at ? `${esc(at)} London` : 'at an unstated time'}${fin(D?.spot) ? `, drawn around the live price when this page read it, ${px(D.spot)}` : ''}.${finishedWords(D?.e) ? ` ${finishedWords(D.e)}` : ''}`;
 }
 /** The one price grid of the by-price pictures (this file and the Greek layers), so a band has one centre everywhere. */
 export const GRID = { nb: 24, span: 1.6 };
@@ -86,7 +87,7 @@ export function zonesHtml(D, peaks = [], { n = 3, core = null } = {}) {
       + `<td><span style="display:inline-block;height:6px;border-radius:3px;background:${col};width:${Math.max(6, Math.round(Math.abs(f.v) / mx * 70))}px"></span> <span class="muted">${Math.round(Math.abs(f.v) / mx * 100)}</span></td>`
       + `<td class="muted">${esc(sourceAt(D, f.P))}</td></tr>`;
   };
-  return `<table class="ob-t"><thead><tr><th>Level</th><th title="From the live price when this page read the book, on the row in the middle">From the price</th><th>Modelled as</th><th title="Against the largest zone of this book, which is 100">Size, largest = 100</th><th title="The expiry that holds most of the gamma there, in days from the capture">Mostly from</th></tr></thead><tbody>`
+  return `<table class="ob-t"><thead><tr><th>Level</th><th title="From the live price when this page read the book, on the row in the middle">From the price</th><th>Modelled as</th><th title="Against the largest zone of this book, which is 100">Size, largest = 100</th><th title="The expiry that holds most of the gamma there, in days from today">Mostly from</th></tr></thead><tbody>`
     + above.map(row).join('')
     + `<tr class="ob-spot"><td>${px(D.spot, D.spot)}</td><td colspan="4">price when this page read the book</td></tr>`
     + below.map(row).join('')
@@ -104,7 +105,7 @@ export function expiryHtml(D, { core = null } = {}) {
       + `<b>${esc(s.rest ? 'later' : `${s.dte}d${s.dte === D.e?.dte ? ' main' : ''}`)}</b><span>${Math.round(share)}%</span></div>`;
   }).join('');
   return `<div class="ob-bar">${segs}</div>`
-    + `<p class="ob-note muted">${D.nearNone ? `Nothing in this book expires within three days${nextDte(D)}, so no block is amber.` : `The amber blocks are everything expiring within three days: <b>${pct1(D.nearShare)}</b> of the book's gamma. The more amber, the more of today's modelled hedging comes from contracts about to expire.`} ${D.ser.some(s => s.rest) && fin(D.e?.dte) && !D.ser.some(s => !s.rest && s.dte === D.e.dte) ? `The main expiry (${D.e.dte} days${mainShare(D, core) != null ? `, ${pct1(mainShare(D, core))} of the open contracts` : ''}) is inside "later". ` : ''}Days are counted from the day the book was captured. ${bookStamp(D)}</p>`;
+    + `<p class="ob-note muted">${D.nearNone ? `Nothing in this book expires within three days${nextDte(D)}, so no block is amber.` : `The amber blocks are everything expiring within three days: <b>${pct1(D.nearShare)}</b> of the book's gamma. The more amber, the more of today's modelled hedging comes from contracts about to expire.`} ${D.ser.some(s => s.rest) && fin(D.e?.dte) && !D.ser.some(s => !s.rest && s.dte === D.e.dte) ? `The main expiry (${D.e.dte} days${mainShare(D, core) != null ? `, ${pct1(mainShare(D, core))} of the open contracts` : ''}) is inside "later". ` : ''}Days are counted from today. ${bookStamp(D)}</p>`;
 }
 
 /** Bucket the book into NB price bands around spot: total net gamma and the near-expiry part of it. */
@@ -124,7 +125,8 @@ export function priceBuckets(D, { nb = GRID.nb, span = GRID.span } = {}) {
 /** ── OI Lab 05: net gamma per price band, whole book (faint) against the part expiring within three days (bright). */
 export function gammaPriceHtml(D, { width = 760, core = null } = {}) {
   const B = priceBuckets(D); if (!B) return empty('No gamma ladder in this book.');
-  const m = pctl(B.tot.map(Math.abs).concat(B.near.map(Math.abs)), 0.95) || 1;
+  // the longest bar is the scale: cut at the 95th percentile, a 14% band drew as long as a 9% one (2026-12-30)
+  const m = Math.max(...B.tot.map(Math.abs), ...B.near.map(Math.abs)) || 1;
   const rowH = 19, T = 30, L = 118, R = 210, H = T + B.nb * rowH + 12;
   const W = Math.max(520, width), zx = L + (W - L - R) / 2, half = (W - L - R) / 2 * 0.96;
   const bx = v => Math.max(-1, Math.min(1, v / m)) * half;
@@ -173,7 +175,7 @@ export function rippleHtml(D, book, { width = 760 } = {}) {
     for (const k in (r.absByBucket ?? {})) b[k] = (b[k] || 0) + r.absByBucket[k];
   }
   const totals = bands.map(b => RIPPLE_BUCKETS.reduce((a, x) => a + (b[x.k] || 0), 0));
-  const m = pctl(totals, 0.95) || 1, all = totals.reduce((a, b) => a + b, 0) || 1;
+  const m = Math.max(...totals) || 1, all = totals.reduce((a, b) => a + b, 0) || 1;
   const rowH = 18, T = 14, L = 118, R = 118, H = T + nb * rowH + 10, W = Math.max(520, width), full = W - L - R;
   let h = '';
   for (let r = 0; r < nb; r++) {
@@ -212,9 +214,10 @@ export function heatHtml(D, { width = 900, maxStrikes = 28 } = {}) {
   if (!D?.L?.strikes || !D.ser?.length) return empty('No strike-by-expiry book stored for this market.');
   // 2026-12-29: each expiry sits on its own future, so one listed strike lands at slightly different spot prices (gold 3612.0, 3612.2, 3612.7, 3612.9) and was drawn as
   // several rows. Strikes closer than a third of the listed spacing are one row.
-  const ks = groupStrikes(D)
-    .filter(x => Math.abs(x.k - D.spot) <= 2 * D.rm)
-    .sort((a, b) => Math.abs(a.k - D.spot) - Math.abs(b.k - D.spot))
+  // the strikes with the most gamma, not the nearest 28: on gold those were a five-dollar ladder with nothing in most rows (2026-12-30)
+  const held = x => D.ser.reduce((a, s) => a + Math.abs(x.ids.reduce((b, i) => b + (s.net[i] || 0), 0)), 0), inRange = groupStrikes(D).filter(x => Math.abs(x.k - D.spot) <= 2 * D.rm && held(x) > 0);
+  const ks = inRange.slice()
+    .sort((a, b) => held(b) - held(a))
     .slice(0, maxStrikes)
     .sort((a, b) => b.k - a.k);
   if (!ks.length) return empty('No strikes near spot in this book.');
@@ -238,5 +241,5 @@ export function heatHtml(D, { width = 900, maxStrikes = 28 } = {}) {
     });
   });
   return `<svg class="ob-svg" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Strike against expiry, by share of the book's gamma">${h}</svg>`
-    + `<p class="ob-note muted">Every cell is one strike in one expiry, shaded by its share of the book's gamma; green is long gamma at that strike, red short. The brightest cell is ${(mx / (D.total || 1) * 100).toFixed(1)}% of the book's gamma; an empty cell has no contracts at that strike. The strike nearest the price is in amber, and one strike listed in several expiries is one row. Strikes within two of the day's sizes of that price. ${bookStamp(D)} ${DESCRIPTIVE_NOTE}</p>`;
+    + `<p class="ob-note muted">Every cell is one strike in one expiry, shaded by its share of the book's gamma; green is long gamma at that strike, red short. The brightest cell is ${(mx / (D.total || 1) * 100).toFixed(1)}% of the book's gamma; an empty cell has no contracts at that strike. The strike nearest the price is in amber, and one strike listed in several expiries is one row. ${inRange.length > ks.length ? `The ${ks.length} strikes with the most gamma of the ${inRange.length} within two of the day's sizes of that price.` : `Strikes with gamma within two of the day's sizes of that price.`} ${bookStamp(D)} ${DESCRIPTIVE_NOTE}</p>`;
 }

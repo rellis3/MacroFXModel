@@ -5,6 +5,7 @@
  */
 import { idOf } from '../terminal/optionsView.js';
 import { ccysOf, evCcy } from '../core/marketCcys.js';
+import { levelsOf } from '../optionLevels.js';
 import { impliedKeyFor } from '../impliedMove.js';
 
 const SHEET = '/api/core/morning-sheet', fin = v => typeof v === 'number' && Number.isFinite(v);
@@ -16,7 +17,7 @@ export function sheetChecks({ sheet = null, run = null, oi = null, live = null, 
     const L = run?.head?.book?.instruments?.[n]?.levels, m = live?.markets?.[n], book = Object.values(oi?.data?.markets ?? {}).find(x => idOf(x.key) === n);
     if (s.lines?.ok && L && run.date === s.lines.date) for (const [side, word] of [['up', 'high'], ['down', 'low']]) for (const q of ['p50', 'p75', 'p90']) if (fin(L[side]?.[q]))
       same.push({ key: `ms:${n}:${side}_${q}`, label: `${n} forecast ${word} ${q} on the morning sheet`, pctTol: 0.00002, items: [{ route: SHEET, value: nearestTo(s.rows, L[side][q]) }, { route: '/api/desk-run', value: L[side][q] }] });
-    if (book && !book.withheld && book.oiAsOf === s.optionDay) for (const l of (book.levels ?? []).filter(x => x.headline)) {
+    if (book && !book.withheld && book.oiAsOf === s.optionDay) for (const l of levelsOf(book, { now }).filter(x => x.headline)) {
       const mine = (s.src?.options ?? []).find(x => x.kind === l.kind && x.book === l.book);   // the full list carried, not only the levels near enough to draw
       held.option++; if (!mine) { bad.option.push(`${n} ${String(l.kind).replace(/_/g, ' ')} ${l.price}`); continue; }
       same.push({ key: `ms:${n}:${l.kind}:${l.book}`, label: `${n} ${String(l.kind).replace(/_/g, ' ')} on the morning sheet`, pctTol: 0.0005, items: [{ route: SHEET, value: mine.price }, { route: '/api/core/oi', value: l.price }] }); }

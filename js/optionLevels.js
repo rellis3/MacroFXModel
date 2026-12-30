@@ -18,8 +18,9 @@
  *     Flip, re-priced                   one expiry's (or a few expiries') whole net gamma added up again at each price; where the total changes sign
  *     Call gamma wall 1 / 2             the OI Profile's walls: most call (put) GAMMA above (below) the price in one group of expiries, not most open interest
  *
- * Pure, no imports: no fetch, no clock. Nothing stored or scored is renamed or moved: this is display. Tested in js/optionLevels.test.mjs.
+ * Pure: no fetch. The one clock is `now` in levelsOf, which drops a level once its expiry has stopped trading (js/optionExpiry.js). Nothing stored or scored is renamed or moved: this is display. Tested in js/optionLevels.test.mjs.
  */
+import { bookExpiry, isExpired, dteOf, londonDate } from './optionExpiry.js';
 const fin = v => typeof v === 'number' && Number.isFinite(v);
 
 export const KIND = {
@@ -54,11 +55,25 @@ export const levelName = l => [KIND[l?.kind]?.name ?? String(l?.kind ?? 'level')
 export function namedAt(l, price) {
   if (fin(price) && l?.kind === 'call_wall' && l.price < price) return { ...l, itm: true, short: 'Call OI below price', name: ['Call OI below price', bookWords(l.book, l)].filter(Boolean).join(' · ') };
   if (fin(price) && l?.kind === 'put_wall' && l.price > price) return { ...l, itm: true, short: 'Put OI above price', name: ['Put OI above price', bookWords(l.book, l)].filter(Boolean).join(' · ') };
+  // the main expiry has several walls; one each side is the headline "Put wall" / "Call wall" every tile prints, so the others say they are others (gold 2026-12-30: "put wall" 3539.8 and 3590.0)
+  if (l?.headline === false && l.book === 'main' && /_wall$/.test(l.kind)) { const s = l.kind === 'call_wall' ? 'Another call wall' : 'Another put wall'; return { ...l, itm: false, short: s, name: [s, bookWords(l.book, l)].filter(Boolean).join(' · ') }; }
   return { ...l, itm: false, short: KIND[l?.kind]?.name ?? l?.kind, name: levelName(l) };
 }
 
-/** The list of one core market. A reply from before the list existed still yields its headline levels, from the same fields. */
-export function levelsOf(m) {
+/** One expiry of a core market now: { dte (days from today), expiry, over }. A market with no capture time keeps the count it was stored with. */
+export function expiryNow(m, dte, code = null, now = Date.now()) {
+  const t = Date.parse(m?.savedAt ?? ''), x = fin(t) && fin(dte) ? bookExpiry(londonDate(t), dte, code) : null;
+  return x ? { dte: dteOf(londonDate(now), x), expiry: x, over: isExpired(x, m.key ?? m.pair, now, code) } : { dte: fin(dte) ? dte : null, expiry: null, over: false };
+}
+/** The main expiry now: the count every panel prints, and whether it has stopped trading since the capture. */
+export const mainNow = (m, now = Date.now()) => expiryNow(m, m?.dte, m?.expiry ?? null, now);
+/** The list of one core market as it stands now: a level whose expiry has stopped trading is not in it, and days are counted from today. all: true gives the capture's own list.
+ *  A reply from before the list existed still yields its headline levels, from the same fields. */
+export function levelsOf(m, { now = Date.now(), all = false } = {}) {
+  const L = capturedLevels(m); if (all) return L;
+  return L.flatMap(l => { if (!fin(l.dte)) return [l]; const r = expiryNow(m, l.dte, l.code, now); return r.over ? [] : [{ ...l, dte: r.dte }]; });
+}
+function capturedLevels(m) {
   if (!m || m.withheld) return [];
   if (Array.isArray(m.levels)) return m.levels;
   const out = [], add = (kind, book, price, headline = false, oi = null) => { if (fin(price) && price > 0) out.push({ kind, book, code: book === 'main' ? m.expiry ?? null : null, dte: book === 'main' ? m.dte ?? null : null, price, strike: null, tier: null, oi, headline }); };
@@ -67,11 +82,11 @@ export function levelsOf(m) {
   add('gamma_flip', 'main', m.gammaFlip); add('gex_flip', 'main', m.gexFlip);
   return out;
 }
-export const levelOf = (m, kind, book) => levelsOf(m).find(l => l.kind === kind && (!book || l.book === book)) ?? null;
+export const levelOf = (m, kind, book, opts) => levelsOf(m, opts).find(l => l.kind === kind && (!book || l.book === book)) ?? null;
 
 /** The headline levels of one core market as rows for a level list ([{ price, label, kind: 'option' }]), named for the price: the Pair page's list, its tiles, the Monitor and the
  *  morning sheet all take them from here. */
-export const headlineRows = (m, last = null) => levelsOf(m).filter(l => l.headline && fin(l.price)).map(l => ({ price: l.price, label: namedAt(l, last).name, kind: 'option' }));
+export const headlineRows = (m, last = null, opts) => levelsOf(m, opts).filter(l => l.headline && fin(l.price)).map(l => ({ price: l.price, label: namedAt(l, last).name, kind: 'option' }));
 
 // ── the OI Profile's lines (the live gamma chart, Level orders, OI Replay) ──
 const GROUP = t => { const s = String(t ?? '').replace(/[–-]/g, '-').replace(/\s*(DTE|d)\b.*$/i, ''); return /^0-1/.test(s) ? 'd0_1' : /^2-7/.test(s) ? 'd2_7' : /^8-45/.test(s) ? 'd8_45' : /^46/.test(s) ? 'd46p' : null; };

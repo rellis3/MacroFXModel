@@ -1556,6 +1556,8 @@ export function oiBookLegs(inst) {
       strikes: gp.map(r => r.strike), calls: gp.map(r => r.callOI || 0), puts: gp.map(r => r.putOI || 0) }];
   }
   for (const l of legs) l.sigma = atmFor(l.dte, l.atmIv);
+  // the book as it stands now (js/liveBook.js): expiries that have stopped trading are out. Only a picture sets this
+  if (inst.legsNow) { legs = inst.legsNow(legs); if (!legs.length) return null; }
   const near = legs.slice().sort((a, b) => (a.dte ?? 1e9) - (b.dte ?? 1e9))[0];
   return { legs, near, spot, flat, mult, pts };
 }
