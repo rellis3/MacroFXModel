@@ -50,7 +50,7 @@ export function economyLead({ mb = null, rows = [], events = [], now = Date.now(
   const out = ccys.map(c => {
     const p = printsOf(mb?.cells?.[c] ?? {}), net = p.beat - p.miss, r = rows.find(x => x.ccy === c) ?? null;
     return { ccy: c, economy: economyName(c), ...p, net,
-      word: !p.n ? 'no scored print' : net >= 2 ? 'data beating' : net <= -2 ? 'data missing' : 'data mixed', tone: !p.n ? '' : net >= 2 ? 'up' : net <= -2 ? 'dn' : '',
+      word: !p.n ? 'no scored print' : net >= 2 ? 'above forecast' : net <= -2 ? 'below forecast' : 'mixed', tone: !p.n ? '' : net >= 2 ? 'up' : net <= -2 ? 'dn' : '',
       infl: fin(r?.cpi?.v) ? r.cpi.v : null, drift: driftOf(mb?.cells?.[c]?.cpi) };
   });
   const scored = out.filter(r => r.n), up = scored.filter(r => r.net >= 2).sort((a, b) => b.net - a.net), dn = scored.filter(r => r.net <= -2).sort((a, b) => a.net - b.net);
@@ -143,13 +143,13 @@ export function economyLeadHtml(lead, { flag = {} } = {}) {
   return `<div class="card mxl-lead" data-mxl="economy">${sayHtml('Which way is each economy heading, and what did the last prints say?', lead)}
 <div class="mxl-ecos">${lead.rows.map(chip).join('')}</div>
 <p class="muted mxl-note">Each tile counts that economy's newest prints that had a forecast: ▲ stronger than expected, ▼ weaker (the same cells as the grid below; a falling jobless rate counts as stronger). It says what printed, not what a currency will do. Press a tile to open that currency on Currencies.</p>
-${handHtml([{ go: 'ccy', label: 'Why each currency is strong or weak: Currencies', title: 'Rates, data and positioning for each currency: the Currencies tab' }, { go: 't:cal', label: due ? `${due}: Calendar` : 'What is due: Calendar', title: 'What prints today and this week, and how big it usually is: the Calendar' }, { go: 'g:rates', label: 'What central banks are priced to do: Rates', title: 'The Rates tab' }])}</div>`;
+${handHtml([{ go: 'ccy', label: 'Why each currency is strong or weak: Currencies', title: 'Rates, data and positioning for each currency: the Currencies tab' }, { go: 't:cal', label: due ? `${due}: Calendar` : 'What is due: Calendar', title: 'What prints today and this week, and how big it usually is: the Calendar' }, { go: 'g:rates', label: 'What central banks are priced to do: Rates', title: 'The Rates tab' }])}</div><div data-lnk="data"></div>`;
 }
 
 export function creditLeadHtml(lead) {
   if (!lead?.say?.length) return '';
   return `<div class="card mxl-lead" data-mxl="credit">${sayHtml('Is credit or dollar funding stressed, and is it getting better or worse?', lead)}
-${handHtml([{ go: 'ccyblock:panel.ccy.dollar', label: 'What it means for the dollar: Currencies', title: 'The dollar on the Currencies tab: DXY and the broad index, each dated' }, { go: 'g:rates', label: 'The rate evidence: Rates', title: 'What central banks are priced to do and the yield gaps: the Rates tab' }, { go: 'g:today', label: 'Back to Today', title: 'The currencies and pairs table' }])}</div>`;
+${handHtml([{ go: 'ccyblock:panel.ccy.dollar', label: 'What it means for the dollar: Currencies', title: 'The dollar on the Currencies tab: DXY and the broad index, each dated' }, { go: 'g:rates', label: 'The rate evidence: Rates', title: 'What central banks are priced to do and the yield gaps: the Rates tab' }, { go: 'g:today', label: 'Back to Today', title: 'The currencies and pairs table' }])}</div><div data-lnk="credit"></div>`;
 }
 
 const pc = (v, d = 2) => (fin(v) ? `${v.toFixed(d)}%` : '–');

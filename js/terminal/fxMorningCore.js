@@ -47,12 +47,14 @@ export function agreeOf(today, week, desk) {
   return { key: 'today', word: againstW ? 'today only: against the week' : againstD ? 'today only: against the desk' : 'today only' };
 }
 
+/** A forecast line in plain words: half of days reach the usual high, one in four the big-day high, one in ten the extreme one. */
+export const plainLine = t => String(t ?? '').replace(/^(?:QLIKE|chosen forecast|forecast) (high|low) (p50|p75|p90)$/, (_, side, q) => `${{ p50: 'usual', p75: 'big-day', p90: 'extreme' }[q]} ${side}`).replace(/^chosen forecast /, 'forecast ');
 /** What the morning sheet holds for one market, cut to what the table prints: the nearest level each side that has not traded, the median day in pips, today's releases. */
 export function sheetOf(s) {
   if (!s) return null;
   const pip = fin(s.median?.pct) && fin(s.open) && parseFloat(s.median?.dist) > 0 ? (s.median.pct / 100 * s.open) / parseFloat(s.median.dist) : null, unit = String(s.median?.dist ?? '').replace(/^[\d.,\s]+/, '') || 'pips';
   const pick = side => { const r = (s.rows ?? []).filter(x => x.side === side && !x.traded && fin(x.price) && fin(x.dist)).sort((a, b) => Math.abs(a.dist) - Math.abs(b.dist))[0];
-    return r ? { price: r.price, label: String(r.labels?.[0] ?? '').replace(/^chosen forecast /, 'forecast '), more: Math.max(0, (r.labels?.length ?? 1) - 1), pips: pip ? Math.abs(r.dist) / pip : null, p: fin(r.p) ? r.p : null } : null; };
+    return r ? { price: r.price, label: plainLine(r.labels?.[0]), more: Math.max(0, (r.labels?.length ?? 1) - 1), pips: pip ? Math.abs(r.dist) / pip : null, p: fin(r.p) ? r.p : null } : null; };
   return { price: fin(s.price) ? s.price : null, medianPips: parseFloat(s.median?.dist) > 0 ? parseFloat(s.median.dist) : null, unit, above: pick('above'), below: pick('below'),
     events: (s.events?.today ?? []).filter(e => !e.past && e.impact === 'high').map(e => ({ ms: e.ms, ccy: e.ccy, name: e.name })) };
 }
@@ -148,7 +150,7 @@ export function html(v, pick = null, { world = '', whys = null, whyHtml = () => 
 ${whys ? '<p class="muted fxm-foot">Each line sets the facts the site holds beside the move and says which point the same way. That is not proof that one caused the other.</p>' : ''}
 ${evLine}
 <table class="fxm-t">${head}<tbody>${shown.map(rowOf).join('') || none}${one ? '' : v.others.length ? `<tr class="fxm-sep"><td colspan="7">Other markets</td></tr>${v.others.map(rowOf).join('')}` : ''}</tbody></table>
-<p class="muted fxm-foot">${one ? `Every pair of ${esc(one)}, widest gap first. Press ${esc(one)} again for the widest gaps across all currencies.` : `The ${v.pairs.length} pairs are the widest gaps of ${v.n}, at most three for one currency, plus the dollar pair of the strongest and weakest. Press a currency for all of its pairs, its "why" for the Currencies tab on that currency, and a row for that market's page.`} This describes today so far: whether a strong currency keeps going is not tested here, and our level tests found fading or following these levels made no money after costs. ${v.onQlike ? 'The median day is the QLIKE lines\'.' : ''}${v.cotDate ? ` Crowd: CFTC report of ${esc(v.cotDate)}.` : ''}${calls ? ' The call is the bias system\'s, separate from strength.' : ''}</p></div>`;
+<p class="muted fxm-foot">${one ? `Every pair of ${esc(one)}, widest gap first. Press ${esc(one)} again for the widest gaps across all currencies.` : `The ${v.pairs.length} pairs are the widest gaps of ${v.n}, at most three for one currency, plus the dollar pair of the strongest and weakest. Press a currency for all of its pairs, its "why" for the Currencies tab on that currency, and a row for that market's page.`} This describes today so far: whether a strong currency keeps going is not tested here, and our level tests found fading or following these levels made no money after costs. Usual high or low: a line half of days are expected to reach; big-day: one in four; extreme: one in ten (their record is on Macro, Markets).${v.cotDate ? ` Crowd: CFTC report of ${esc(v.cotDate)}.` : ''}${calls ? ' The call is the bias system\'s, separate from strength.' : ''}</p></div>`;
 }
 
 /** The block's own styles, theme tokens only. The view adds them to the page once. */

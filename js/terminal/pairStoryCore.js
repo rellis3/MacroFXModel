@@ -3,7 +3,7 @@
 // (js/terminal/worldStoryCore.js why(), the same sentences as Today). For gold, an index or a commodity: what it has moved with lately and whether that holds today.
 // BY RULE, NO MODEL, NO CALL. Every figure is one another panel prints. "Pulling" means the fact usually goes with that side; it is not proof of a cause and says nothing about what
 // comes next, and the card says so. Pure: no DOM, no fetch. Tested in pairStoryCore.test.mjs.
-import { why, whyHtml, esc, pc, NAME, BANK } from './worldStoryCore.js';
+import { why, whyHtml, futuresGap, esc, pc, NAME, BANK } from './worldStoryCore.js';
 
 const fin = v => typeof v === 'number' && Number.isFinite(v);
 const dm = d => { const t = Date.parse(`${String(d ?? '').slice(0, 10)}T12:00:00Z`); return Number.isFinite(t) ? new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }) : ''; };
@@ -48,6 +48,7 @@ export function pairStory(o) {
   const gAge = g?.date ? (now - Date.parse(`${g.date}T12:00:00Z`)) / 864e5 : null, to7 = g?.stale ? ` (to ${dm(g.date)})` : '';
   if (g?.ok && fin(g.bp) && gAge <= 7.5) { const a = g.chg?.d20?.bp, c = g.chg?.d5?.bp, sa = fin(a) && Math.abs(a) >= 5 ? Math.sign(a) : 0, sc = fin(c) && Math.abs(c) >= 3 ? Math.sign(c) : 0, to = s => low(s > 0 ? b : q);
     if (sa && sc && sa !== sc) both.push(`the 2-year yield gap moved ${pts(a)} towards the ${to(sa)} in about a month, but ${pts(c)} back in the last five sessions${to7}`); else if (sa || sc) put(sa || sc, `the 2-year yield gap has moved ${pts(sa ? a : c)} towards the ${to(sa || sc)} in ${sa ? 'about a month' : 'five sessions'}${to7}`); else both.push(`the 2-year yield gap has barely moved${to7}`); }
+  else if (futuresGap(o.cbx, b, q, now)) { const f = futuresGap(o.cbx, b, q, now), s = Math.abs(f.d20) >= 5 ? Math.sign(f.d20) : 0; put(s, s ? `the rate markets expect a year from now has moved ${pts(f.d20)} towards the ${low(s > 0 ? b : q)} in four weeks (rate futures to ${dm(f.to)}; the 2-year yields are not current)` : `the rates markets expect a year from now have moved in step (rate futures to ${dm(f.to)})`); }
   else both.push(g?.date ? `the newest 2-year gap both countries hold is from ${dm(g.date)}, too old to explain today` : 'no 2-year yield gap is held for this pair');
   for (const [c, w, k] of [[b, wb, 1], [q, wq, -1]]) for (const f of w.facts) if (f.side && f.k !== 'rates') put(f.side * k, f.k === 'data' ? `the ${low(c)}'s ${f.text.replace(/^the /, '')}` : f.text);
   // the two central banks, side by side: what is expected next. A level, so it argues for neither side

@@ -8,6 +8,7 @@
 // Pure: no DOM, no fetch. Tested in worldStoryCore.test.mjs.
 import { leadCcy } from './movedWhyCore.js';
 import { lastSurprise, nextRelease, CCYS8 } from '../core/ccyLine.js';
+import { repriced } from './ratesRepricedCore.js';
 
 const fin = v => typeof v === 'number' && Number.isFinite(v);
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -66,17 +67,30 @@ export function world({ rates, priced, risk, stress, yields, live, monitor, news
 }
 
 /**
+ * THE STAND-IN FOR AN OLD 2-YEAR YIELD (2026-12-30). The UK, Swiss and Australian 2-year yields the site can get for free run days to weeks late, so the page could not say anything
+ * about rates there. The rate futures it already holds for those banks (/api/cb-expectations, the Rates tab's "what repriced") are a day old. This is the move in the rate each
+ * country's futures expect about a year out, less the same move for the other country: { d5, d20, to } in bp, or null when either is missing or the pull is over four days old.
+ * A different measure from a 2-year yield, and said so on screen.
+ */
+export function futuresGap(cbx, a, b, now = Date.now()) {
+  const at = Date.parse(cbx?.asOf ?? ''); if (!Number.isFinite(at) || now - at > 4 * 864e5) return null;
+  const R = repriced(cbx, now), x = R[a], y = R[b]; if (!x || !y || !fin(x.w4) || !fin(y.w4)) return null;
+  return { d20: x.w4 - y.w4, d5: fin(x.w1) && fin(y.w1) ? x.w1 - y.w1 : null, to: String(cbx.asOf).slice(0, 10) };
+}
+/**
  * Why one currency is where it is. inputs: today / week = strength scores, rr = core rates-read, priced = /api/priced-vs-desk, sz = core surprise-z, cot = core cot, news, cal.
  * out: { ccy, move, facts [{ k, text, side }], fit, text }. side: +1 the fact usually goes with a stronger currency, -1 a weaker one, 0 neither. fit says which facts point the way the
  * currency has moved: a side-by-side reading, not a proof.
  */
-export function why(ccy, { today, week, rr, priced, sz, cot, live, news, cal, now = Date.now() } = {}) {
+export function why(ccy, { today, week, rr, priced, sz, cot, live, news, cal, cbx, now = Date.now() } = {}) {
   const word = v => (!fin(v) || Math.abs(v) < MOVE ? 'flat' : v >= 1 ? 'strong' : v > 0 ? 'firm' : v <= -1 ? 'weak' : 'soft'), t = word(today), w = word(week), sg = v => (!fin(v) || Math.abs(v) < MOVE ? 0 : Math.sign(v));
   const dir = sg(today) || sg(week), move = t === 'flat' && w === 'flat' ? 'Little moved today or this week' : t === 'flat' ? `Flat today, ${w} over the week` : w === 'flat' ? `${cap(t)} today, flat over the week` : sg(today) === sg(week) ? `${cap(t)} today and ${w === t ? 'all week' : `${w} over the week`}` : `${cap(t)} today, but ${w} over the week`;
   const facts = [], R = rr?.data?.ccys?.[ccy], P = (priced?.rows ?? []).find(r => r.ccy === ccy)?.market;
   // rates: the 2-year gap to the US over five sessions and over about a month (the dollar: its own 2-year yield). When the two disagree the fact counts for neither side
   const g = R?.gap, y = R?.y2, usd = ccy === 'USD', C5 = usd ? y?.chg?.d5?.bp : g?.chg?.d5?.bp, C20 = usd ? y?.chg?.d20?.bp : g?.chg?.d20?.bp, age = usd ? y?.ageBd : g?.ageBd;
-  if (usd ? !fin(C5) && !fin(C20) : !g?.ok || !fin(g.bp)) facts.push({ k: 'rates', side: 0, text: usd ? 'no fresh US 2-year yield is held' : `no 2-year yield is held for it` });
+  const stale = !usd && (!g?.ok || !fin(g.bp) || (fin(age) && age > 4)), fg = stale ? futuresGap(cbx, ccy, 'USD', now) : null;
+  if (fg) { const s = Math.abs(fg.d20) >= MONTH_BP ? Math.sign(fg.d20) : 0; facts.push({ k: 'rates', side: s, futures: true, text: s ? `the rate markets expect a year from now has ${s > 0 ? 'risen' : 'fallen'} ${pts(fg.d20)} against the US one in four weeks (rate futures to ${dm(fg.to)}; its 2-year yield is not current)` : `the rate markets expect a year from now has moved in step with the US one (rate futures to ${dm(fg.to)}; its 2-year yield is not current)` }); }
+  else if (usd ? !fin(C5) && !fin(C20) : !g?.ok || !fin(g.bp)) facts.push({ k: 'rates', side: 0, text: usd ? 'no fresh US 2-year yield is held' : `no 2-year yield is held for it` });
   else if (fin(age) && age > 4) facts.push({ k: 'rates', side: 0, text: `the newest 2-year yield held is from ${dm(usd ? y.level?.date ?? y.date : g.date)}, too old to explain this week` });
   else {
     const s5 = fin(C5) && Math.abs(C5) >= GAP_BP ? Math.sign(C5) : 0, s20 = fin(C20) && Math.abs(C20) >= MONTH_BP ? Math.sign(C20) : 0, who = usd ? 'US 2-year yields' : 'its 2-year yield', vs = usd ? '' : ' on the US one', up = usd ? ['risen', 'fallen', 'rose', 'fell', 'have', 'have'] : ['gained', 'lost', 'gained', 'lost', 'has', 'has'];
