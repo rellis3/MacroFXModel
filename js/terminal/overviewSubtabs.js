@@ -1,5 +1,6 @@
 // js/terminal/overviewSubtabs.js: the Overview tab's sections, 2026-11-17. Four since 2026-12-27: Today / Currencies / Risk & markets, and Calls (id 'desk'), which
-// opens under Record > Calls. "News & events" is gone (its blocks were about the calls).
+// opens under Record > Calls. "News & events" is gone (its blocks were about the calls). Three since 2026-12-30: the Currencies section emptied (owner, site map change 2;
+// see OV_MERGED and OV_MOVED below) and the Currencies tab answers its question.
 // Pure: no DOM, no fetch. The DOM part is overviewSections.js (an OWNER-ONLY PREVIEW, registry surface widget.ov.sections): it adds a pill row under the
 // "At a glance" block and shows only the blocks of the open section. Every Overview block stays its own registered surface (panel.ov.*), so the Access page
 // switches work as before and a desk login keeps its hidden blocks hidden (trade, P&L and internal blocks are never shown by a section: a section only

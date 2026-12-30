@@ -1,4 +1,5 @@
-// js/terminal/overviewSections.js: the Overview tab in four sections (Today / Currencies / Risk & markets on its own pill row; Calls, opened from the Record tab).
+// js/terminal/overviewSections.js: the Overview tab in sections (Today / Risk & markets on its own pill row; Calls, opened from the Record tab). Until 2026-12-30 there was a
+// Currencies section too: it emptied (site map change 2), its two pointers show only by address and its old addresses open the Currencies tab.
 // An OWNER-ONLY PREVIEW (registry surface widget.ov.sections, loaded by terminalFeel.js only when the session may see it). With it off a desk login sees the
 // Overview exactly as it always was: one long page. With it on, this file adds a pill row UNDER the "At a glance" block and the market-open and time chips
 // (they stay on top, always visible) and shows only the blocks of the open section.
