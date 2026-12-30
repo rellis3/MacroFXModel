@@ -203,6 +203,16 @@ How the gaps are built (the section 3 rules, written out for the one family):
 - Scored: add of control + gaps(volume) over control; add of control + gaps(clock) over control; the twin gap
   (control + gaps(volume) over control + gaps(clock)). Primary next-hour big move; secondary 2-hour expansion (O2) beside it.
 
+### A3 — 2026-12-30 — PRE-RESULTS for the rerun (POST-HOC to the first gaps run; owner approval 2026-12-30)
+
+The first gaps run's volume-time arm is not interpretable (bug audit: A2 fed the clock-deseasonalised r~ into volume
+windows, which reinserts an inverse-volume time-of-day pattern). Fix, and nothing else: the 30m-1d, 2h-1w and 1d-4w
+volume-time gaps use **unadjusted 1-minute returns r** inside the volume windows (the volume clock does the time-of-day
+adjustment itself, the section 2 rationale), keeping the same availability mask (A2 warm-up sessions missing). The 5m-2h
+pair, the clock twin, rows, control, walk-forward, bootstrap, halves, outcomes and the pass / null / underpowered and
+beats-the-twin rules are unchanged. Gaps only. The first run's volume-time numbers are kept on file as the faulty build and
+are not used. The clock-time gaps are the comparison, not a new result, and are not banked.
+
 ## RESULTS
 
 ### Step 0 (history and power), 2026-12-30. No outcome computed
