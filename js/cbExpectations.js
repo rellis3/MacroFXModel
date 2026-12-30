@@ -26,7 +26,11 @@ export function bankView(b, policy, nowYm) {
   const base = b.kind === 'bill' ? rungs[0].rate : policy, vsPolicy = b.kind !== 'bill' && Number.isFinite(policy);
   const bp = r => (Number.isFinite(base) ? Math.round((r.rate - base) * 100) : null);
   const row = r => ({ month: r.month, local: r.local, rate: +r.rate.toFixed(3), bp: bp(r), steps: bp(r) == null ? null : +(bp(r) / 25).toFixed(1),
-    weekBp: Number.isFinite(r.rateWeekAgo) ? Math.round((r.rate - r.rateWeekAgo) * 100) : null });
+    weekBp: Number.isFinite(r.rateWeekAgo) ? Math.round((r.rate - r.rateWeekAgo) * 100) : null,
+    // 2026-12-30 (Rates tab, "what repriced"): the same contract's move over one day and four weeks, from the closes the pull already stores beside the week-ago one.
+    // Present only when the pull holds them; nothing else in the row changes.
+    ...(Number.isFinite(r.rateDayAgo) ? { dayBp: Math.round((r.rate - r.rateDayAgo) * 100) } : {}),
+    ...(Number.isFinite(r.rate4wAgo) ? { w4Bp: Math.round((r.rate - r.rate4wAgo) * 100) } : {}) });
   const h = m => { const r = at(rungs, nowYm, m); return r ? row(r) : null; };
   return { source: b.source, kind: b.kind, against: vsPolicy ? 'policy rate' : 'front contract', policy: Number.isFinite(policy) ? policy : null,
     rungs: rungs.map(row), m3: h(3), m6: h(6), m12: h(12) };

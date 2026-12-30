@@ -17,8 +17,9 @@ test('every tab button in the page has a page in the nav, every page is a real t
   for (const t of tabs) assert.ok(seen.some(p => tabOf(p) === t), `tab "${t}" is in no nav group, so it would vanish from the navigation`);
   for (const p of seen) assert.ok(tabs.includes(tabOf(p)), `group lists "${p}", whose tab is not a tab button`);
 });
+// 2026-12-30: the order along the bar changed (site map, approved change 1: "Yes to all six"); the eight tabs and what sits under each are the 27 Dec ones.
 test('eight tabs and a quiet More: the layout the owner approved on 2026-12-27', () => {
-  assert.deepEqual(GROUPS.filter(g => !g.quiet).map(g => g.label), ['Today', 'Markets', 'Currencies', 'Macro', 'Rates', 'Options', 'Calendar & News', 'Record']);
+  assert.deepEqual(GROUPS.filter(g => !g.quiet).map(g => g.label), ['Today', 'Currencies', 'Markets', 'Rates', 'Macro', 'Calendar & News', 'Options', 'Record']);
   assert.deepEqual(GROUPS.filter(g => g.quiet).map(g => g.tabs), [['workspace', 'media', 'infomap', 'datastatus']]);
   assert.deepEqual(GROUPS.find(g => g.id === 'today').tabs, ['overview', 'changed', 'today', 'read']);      // Chain and Trader's read fold into Today
   assert.ok(['corr', 'insight'].every(t => groupOf(t) === 'markets'));
@@ -34,7 +35,8 @@ test('views: every Macro section is one page, split between Macro and Rates; the
 });
 test('the nav follows the open view: pageOf and groupOf', () => {
   assert.equal(pageOf('macro', 'policy'), 'macro@policy'); assert.equal(groupOf('macro@policy'), 'rates'); assert.equal(groupOf('macro@credit'), 'macro');
-  assert.equal(pageOf('macro', null), 'macro@economy', 'the Macro tab before a section is known');
+  // 2026-12-30: Rates now sits before Macro in the bar, so the first listed section of the Macro tab is Rates & central banks (also the section the tab itself opens on first)
+  assert.equal(pageOf('macro', null), 'macro@policy', 'the Macro tab before a section is known');
   assert.equal(pageOf('overview', 'currencies'), 'overview'); assert.equal(groupOf(pageOf('overview', 'currencies')), 'today');
   assert.equal(pageOf('overview', CALLS_SUB), `overview@${CALLS_SUB}`); assert.equal(groupOf(pageOf('overview', CALLS_SUB)), 'record');
   assert.equal(groupOf('pair'), 'markets'); assert.equal(groupOf('today'), 'today');       // the tab called today is the Chain

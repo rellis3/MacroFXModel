@@ -13,6 +13,7 @@
 import { ownerLink } from './links.js';
 import * as TT from './toneTimelineView.js';
 import { stanceOf, rateOnly } from './cbBoardCore.js';
+import { cardFold } from './macroSubtabs.js';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fin = v => v != null && v !== '' && Number.isFinite(+v);
 const sg = (v, dp = 2) => (fin(v) ? `${+v > 0 ? '+' : ''}${(+v).toFixed(dp)}` : '–');
@@ -127,6 +128,9 @@ export function boardHtml(d, { cbx = null } = {}) {
   // the Beige Book is a report, not a bank: it is counted apart, so the figure matches the table's rows (2026-12-29: "8 of 9" stood under seven)
   const own = banks.filter(b => b.id !== 'beige'), nRead = own.filter(b => b.status === 'read').length, bb = banks.find(b => b.id === 'beige');
   const miss = own.filter(b => b.status !== 'read').map(b => b.bank);
-  return `${head}<div class="grid g3">${banks.map(b => (b.id === 'beige' ? { ...b, fedLast: banks.find(x => x.id === 'fomc')?.read?.date ?? null } : b)).map(b => tileHtml(b, b.id === 'fomc' ? banks.find(x => x.id === 'beige') : null)).join('')}</div>${rankHtml(d, cbx)}
+  // 2026-12-30 (site map 2.12; review: "3,000px of machine text", with the ranking, "which is the answer", at the very bottom): the ranking leads and the cards,
+  // one per bank, sit under it in a fold the page remembers. Nothing is cut from a card.
+  const tiles = `<div class="grid g3">${banks.map(b => (b.id === 'beige' ? { ...b, fedLast: banks.find(x => x.id === 'fomc')?.read?.date ?? null } : b)).map(b => tileHtml(b, b.id === 'fomc' ? banks.find(x => x.id === 'beige') : null)).join('')}</div>`;
+  return `${head}${rankHtml(d, cbx)}${cardFold('cbtiles', 'One card per bank: what each statement said, the vote and what changed', tiles, `${nRead} of ${own.length} banks read${bb?.status === 'read' ? ', and the Beige Book' : ''}`)}
 <p class="muted" style="font-size:12px">${nRead} of ${own.length} banks have a read for their latest meeting${bb?.status === 'read' ? ', and so does the Beige Book' : ''}${miss.length ? ` (no current read: ${miss.map(esc).join(', ')})` : ''}. Scores come from an AI read of each statement against the previous meeting's wording; they describe tone and are not a forecast, and what a summary said about a currency is left out (${ownerLink('evidence.html#ev-cb-tone-direction', 'tested here: no next-day lean', { target: '_blank' })}). Read as of ${esc(String(d.asOf ?? '').slice(0, 16).replace('T', ' '))} UTC.</p>`;
 }

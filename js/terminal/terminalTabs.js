@@ -107,6 +107,7 @@ import { describeCurve } from '../curveBoardCore.js';
 import { describe as describeCredit } from '../creditLiquidityCore.js';
 import { sayHtml as creditSayHtml } from './creditLiquidityView.js';
 import * as CbSummary from './cbSummaryCore.js';
+import './ratesLeadView.js';   // Rates tab leads (2026-12-30): what repriced, the line above the bank summary, what the 10-year is made of (globalThis.ratesLead)
 import { bpWhole } from './bpRound.js';
 import { curveAgeText, waitReason } from './boeCurveNote.js';
 import { clipWords as clipAtWord } from './cardTidy.js';

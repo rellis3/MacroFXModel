@@ -4,14 +4,16 @@
 // rates sections of the Macro tab are a tab of their own, the calls sit under Record, and Workspace / Media / Info map are a quiet "More" at the end of the bar.
 // A PAGE is a tab id ('assets') or one VIEW of a tab ('macro@policy' = the Macro tab on its Rates & central banks section; 'overview@desk' = the Overview on its
 // calls section). A tab with views shows whichever of them is open; the nav follows it.
+// SITE MAP, approved change 1 (owner, 2026-12-30: "Yes to all six"): the same eight tabs in the order of the morning walk: Today, Currencies, Markets, Rates, Macro,
+// Calendar & News, Options, Record, More. Rates sits before Macro because "why did this currency move" is answered first by the rate gaps and what central banks are priced to do.
 export const GROUPS = [
   { id: 'today', label: 'Today', tabs: ['overview', 'changed', 'today', 'read'] },
-  { id: 'markets', label: 'Markets', tabs: ['assets', 'monitor', 'world', 'pair', 'deep', 'kchart', 'river', 'corr', 'insight'] },
   { id: 'ccy', label: 'Currencies', tabs: ['ccy'] },
-  { id: 'macro', label: 'Macro', tabs: ['macro@economy', 'macro@credit', 'macro@markets'] },
+  { id: 'markets', label: 'Markets', tabs: ['assets', 'monitor', 'world', 'pair', 'deep', 'kchart', 'river', 'corr', 'insight'] },
   { id: 'rates', label: 'Rates', tabs: ['macro@policy', 'macro@rates'] },
-  { id: 'opts', label: 'Options', tabs: ['options', 'pos', 'oireplay'] },
+  { id: 'macro', label: 'Macro', tabs: ['macro@economy', 'macro@credit', 'macro@markets'] },
   { id: 'events', label: 'Calendar & News', tabs: ['cal', 'news', 'live'] },
+  { id: 'opts', label: 'Options', tabs: ['options', 'pos', 'oireplay'] },
   { id: 'record', label: 'Record', tabs: ['overview@desk', 'charts', 'ana', 'replay'] },
   { id: 'tools', label: 'More', quiet: true, tabs: ['workspace', 'media', 'infomap', 'datastatus'] },
 ];
