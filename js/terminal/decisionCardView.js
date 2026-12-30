@@ -21,7 +21,12 @@ export const CSS = `.dc-wrap{display:grid;grid-template-columns:repeat(auto-fill
 .dc-row{display:grid;grid-template-columns:92px 1fr;gap:8px;font-size:12px;line-height:1.45}.dc-row>span:first-child{color:var(--tx3);font:600 10px/1.6 var(--mono);letter-spacing:.1em;text-transform:uppercase}
 .dc-bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:4px}.dc-bar i{display:block;height:100%;background:var(--blue2,#4fb3ff)}
 .dc-lean{font-size:11.5px;color:var(--tx2);border-top:1px solid var(--line);padding-top:6px}.dc-lean .tag{font:600 10px var(--mono);letter-spacing:.08em;margin-right:6px}
-.dc-mk{display:flex;flex-wrap:wrap;gap:4px 12px}`;
+.dc-mk{display:flex;flex-wrap:wrap;gap:4px 12px}
+.dc-next .dc-nx{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:8px;margin-top:8px}
+.dc-next .dc-nxc{display:block;border:1px solid var(--line2);border-radius:10px;padding:8px 10px;background:var(--bg1);color:var(--tx);text-decoration:none;font-size:12.5px;min-width:0}
+.dc-next .dc-nxc:hover{border-color:rgba(var(--purrgb),.6)}
+.dc-next .dc-nxp{display:block;margin-top:3px;color:var(--tx2);font-size:12px;overflow-wrap:anywhere}
+.dc-next .ch a{color:var(--pur2)}`;
 
 function sizeHtml(size, note) {
   if (!size?.length) return `<span class="muted">${E(note ?? 'no options read and no release history held')}</span>`;
@@ -54,13 +59,22 @@ const BANK_OF = { USD: 'Fed', EUR: 'ECB', GBP: 'BoE', JPY: 'BoJ', CHF: 'SNB', CA
 /** The next decision of each bank on the one calendar (core event-calendar rows), soonest first. */
 export function nextDecisions(rows, now, n = 3) {
   const seen = new Set();
-  return (rows ?? []).filter(r => r.kind === 'decision' && r.ms > now).sort((a, b) => a.ms - b.ms).filter(r => !seen.has(r.ccy) && seen.add(r.ccy)).slice(0, n).map(r => ({ ms: r.ms, bank: BANK_OF[r.ccy] ?? r.ccy }));
+  return (rows ?? []).filter(r => r.kind === 'decision' && r.ms > now).sort((a, b) => a.ms - b.ms).filter(r => !seen.has(r.ccy) && seen.add(r.ccy)).slice(0, n).map(r => ({ ms: r.ms, bank: BANK_OF[r.ccy] ?? r.ccy, ccy: r.ccy, key: r.key }));
+}
+const RATES_LINK = '<a href="#macro/policy" data-dc-rates title="Rates, Rates and central banks: every bank meeting by meeting">priced paths on Rates \u203a</a>';
+export function nextChipsHtml(next, now) {
+  const days = ms => Math.max(0, Math.round((ms - now) / 864e5));
+  return `<div class="card dc-next" data-surface="panel.cal.decisions"><div class="ch"><span class="lbl">Central-bank decisions</span><span class="muted">none in the next 10 days · the next meeting of each bank that has published one</span><span class="r">${RATES_LINK}</span></div>
+<div class="dc-nx">${next.map(n => `<a class="dc-nxc" href="#macro/policy" data-dc-rates title="Open Rates on the central banks. Priced from rate futures and swaps: a price, not a forecast"><b>${E(n.bank)}</b> <span class="mono">${E(dayOf(n.ms))}</span> <span class="muted">in ${days(n.ms)} day${days(n.ms) === 1 ? '' : 's'}</span>${n.priced ? `<span class="dc-nxp">${E(n.priced)}</span>` : ''}</a>`).join('')}</div>${next.some(n => !n.priced) ? '<p class="muted" style="font-size:12px;margin:8px 0 0">A chip with no pricing line: the calendar holds no priced figure for that meeting yet. Every bank\'s priced path, meeting by meeting, is on Rates.</p>' : ''}</div>`;
 }
 /** The panel: one line saying so, with the next dates (`next`), when there is nothing in the next ten days; without `next`, '' when there is nothing in the next ten days and nothing decided in the last 36 hours. */
 export function panelHtml(cards, now = Date.now(), { next = null, failed = false } = {}) {
   const up = cards?.upcoming ?? [], done = cards?.decided ?? [];
   if (failed) return emptyLine('The central-bank meeting list could not be read, so this row cannot say whether a decision is due.');
+  // 30 Dec 2026 (site map 2.17): the empty line said three dates and no pricing. One chip per bank that has a date: the next meeting, how far off, and what
+  // rate futures and swaps price for it where the core holds it (the same text as the grid's last column; the home of the pricing is Rates).
+  if (!up.length && !done.length && next?.some(n => n.key)) return nextChipsHtml(next, now);
   if (!up.length && !done.length) return next ? emptyLine(`No central-bank decision in the next 10 days${next.length ? `; next: ${next.map(n => `${n.bank} ${dayOf(n.ms)}`).join(', ')}` : ''}.`) : '';
-  return `<div class="card" data-surface="panel.cal.decisions"><div class="ch"><span class="lbl">Central-bank decisions · priced, consensus, size</span><span class="r muted">priced from futures and OIS (core cb-pricing), not a forecast · size, never a direction</span></div>
+  return `<div class="card" data-surface="panel.cal.decisions"><div class="ch"><span class="lbl">Central-bank decisions · priced, consensus, size</span><span class="r muted">priced from rate futures and swaps, not a forecast · size, never a direction · ${RATES_LINK}</span></div>
 <div class="dc-wrap">${done.map(decidedCard).join('')}${up.map(c => upcomingCard(c, now)).join('')}</div></div>`;
 }

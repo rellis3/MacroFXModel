@@ -52,9 +52,10 @@ const opened = new Set();
 /** The calendar row's line. key: the row's key, kept so an opened one stays open when the list is drawn again. */
 export function homeMoveHtml(h, key = '', row = null) {
   if (!h) return row && notHeld(row) ? `<small class="hm-one muted">${NOT_HELD}</small>` : ''; if (few(h.all)) return `<small class="hm-one muted">${E(headText(h))}</small>`;
-  return `<details class="hm" data-hm="${E(key)}"${opened.has(key) ? ' open' : ''}><summary title="How much this release has usually moved its home currency">${E(headText(h))} <span class="muted">${E(ordText(h))}</span></summary><div class="hm-body" data-noexport>${splitHtml(h)}</div></details>`;
+  return `<details class="hm" data-hm="${E(key)}"${opened.has(key) ? ' open' : ''}><summary title="How much this release has usually moved its home currency">${E(headText(h))} <span class="muted">${E(ordText(h))}</span></summary><div class="hm-body" data-noexport>${splitHtml(h)}<p class="hm-go"><a href="#" data-hm-pair="${E(h.pair)}" title="Its levels, the size of its day and what is due, on the Pair page">Open ${E(pr(h.pair))} on the Pair page \u203a</a></p></div></details>`;
 }
 if (typeof document !== 'undefined' && !globalThis.deskHomeMove) {
   globalThis.deskHomeMove = (H, row) => (H ? homeMoveHtml(homeOf(H, row.key), row.key, row) : '');
+  document.addEventListener('click', e => { const a = e.target.closest?.('[data-hm-pair]'); if (!a) return; e.preventDefault(); globalThis.openPairPage?.(a.dataset.hmPair); });
   document.addEventListener('toggle', e => { const d = e.target; if (d?.matches?.('details.hm')) opened[d.open ? 'add' : 'delete'](d.dataset.hm); }, true);
 }

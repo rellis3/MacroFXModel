@@ -65,7 +65,9 @@ export function gridHtml(rows, { drill = false, moves = null, now = null, past =
   const old = today ? rows.filter(r => dayKey(r.ms) < today) : [], fold = old.length > 0 && old.length < rows.length;
   let day = null, lastShown = null, seen = !fold; const out = [];
   if (fold) out.push(`<tr class="eco-past"><td colspan="${cols}"><div class="filters"><button type="button" data-eco-past aria-expanded="${past}">${past ? 'Hide' : 'Show'} earlier days (${old.length} since ${esc(dayLondon(old[0].ms))})</button></div></td></tr>`);
-  const todayHead = () => { seen = true; out.push(head(now, ' · today')); };
+  // today's heading carries the count the impact filter hides (site map 2.17, 30 Dec 2026: "7 lower-rated releases hidden" said where the eye lands first)
+  const todayExtra = () => { const h = hiddenBy.get(today) ?? [], n = rows.filter(r => dayKey(r.ms) === today).length; return ` · today${h.length ? ` <span class="eco-hid">${n} shown · ${h.length} lower-rated release${h.length === 1 ? '' : 's'} hidden</span> <button type="button" class="btn eco-hidb" data-eco-showall title="Switch every impact tier on">show ${h.length === 1 ? 'it' : 'them'}</button>` : n ? ` <span class="eco-hid">${n} release${n === 1 ? '' : 's'}, nothing hidden</span>` : ''}`; };
+  const todayHead = () => { seen = true; out.push(head(now, todayExtra())); };
   // a day from today on that holds only filtered-out rows gets its heading and a line saying how many are hidden (placeholders, in time order with the rows)
   const haveDay = new Set(rows.map(r => dayKey(r.ms)));
   const gaps = today ? [...hiddenBy.entries()].filter(([k]) => k > today && !haveDay.has(k)).map(([k, h]) => ({ gap: k, ms: h[0].ms })) : [];
@@ -77,7 +79,7 @@ export function gridHtml(rows, { drill = false, moves = null, now = null, past =
     if (!later && farKey && k > farKey) continue;
     if (fold && k < today && !past) continue;
     if (!seen && k >= today) { todayHead(); if (k > today) emptyToday(); day = today; }
-    if (k !== day) { if (day && lastShown === day) out.push(plusMsg(day)); day = k; out.push(head(r.ms, k === today ? ' · today' : '')); }
+    if (k !== day) { if (day && lastShown === day) out.push(plusMsg(day)); day = k; out.push(head(r.ms, k === today ? todayExtra() : '')); }
     if (r.gap) { out.push(`<tr><td colspan="${cols}" class="muted">${hiddenMsg(k)}</td></tr>`); continue; }
     out.push(rowHtml(r, { drill, moves })); lastShown = k;
   }
@@ -147,7 +149,8 @@ const nowcastHeld = () => { try { const n = typeof E !== 'undefined' ? E?.nowcas
 /** Draw into `host`; filters are kept per browser. `drillOn()` says whether the release drill (a preview surface) may open. */
 export function mountEcoGrid(host, { drillOn = () => false } = {}) {
   let data = null, moves = null, past = false, later = false; const f = loadF();   // past is not kept: the calendar opens at today every time
-  const draw = () => { host.innerHTML = cardHtml(data, f, { drill: drillOn(), moves, now: Date.now(), past, later }); };
+  // the status filter is written on the body: the Released view carries the live-surprises panel under the grid (#cal-released, desk-terminal.html enrichCal)
+  const draw = () => { host.innerHTML = cardHtml(data, f, { drill: drillOn(), moves, now: Date.now(), past, later }); if (typeof document !== 'undefined' && document.body) document.body.dataset.ecost = f.status; };
   const toggle = (set, v) => { if (set.has(v)) set.delete(v); else set.add(v); };
   async function openDrill(tr) {
     const next = tr.nextElementSibling;

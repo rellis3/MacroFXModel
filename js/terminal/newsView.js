@@ -64,7 +64,7 @@ export function bookNote(book, n, name = x => x) {
 export function recordLine(r) {
   const o = r?.overall?.m30, p = r?.placebo?.m30; if (!(o?.n >= MIN_REC) || !p) return '';
   const a = Math.round(o.with / o.n * 100), b = Math.round(p.with * 100);
-  return `30 minutes on, the market had moved the arrow's way after ${a}% of ${o.n.toLocaleString('en-GB')} headlines${Math.abs(a - b) <= 3 ? `, the same as at unrelated times (${b}%): the arrows have not told you the direction` : ` (${b}% at unrelated times)`}`;
+  return `${NEWS_ARROWS ? '' : 'Why no arrows: '}30 minutes on, the market had moved the ${NEWS_ARROWS ? "arrow's" : "direction read's"} way after ${a}% of ${o.n.toLocaleString('en-GB')} headlines${Math.abs(a - b) <= 3 ? `, the same as at unrelated times (${b}%): ${NEWS_ARROWS ? 'the arrows have not told you the direction' : 'it did not tell you the direction, so it is not drawn'}` : ` (${b}% at unrelated times)`}`;
 }
 
 /**
@@ -239,10 +239,14 @@ const tierChip = t => `<span class="chip ${t === 1 ? 'gold' : ''}" title="tier $
  * 5-month low" JPY down (it is weak), two tags for one fact. A headline of that kind (near / approaching a level, a threshold, a warning, something that
  * could or may happen) shows the currency as mentioned, with no arrow; the read stays in the hover. An event headline keeps its arrow.
  */
+// Owner, 29 and 30 Dec 2026: headlines carry NO up or down arrows and no "moved with / against" mark (the direction read was right 35% of the time, the same as
+// chance). The headlines, the currencies and markets they name and the track record stay. The Today wire follows the same switch (NEWS_ARROWS in desk-terminal.html).
+export const NEWS_ARROWS = false;
 export const IMPACT_UNSURE = /\b(near|nears|nearing|approach\w*|threshold|interven\w*|could|may|might|warn\w*|eyes|eyeing|risks?|fears?|ahead of|awaits?|braces?|speculat\w*|watch\w*|-(?:month|week|year) (?:low|high))\b/i;
 export const impactSure = h => !IMPACT_UNSURE.test(String(h?.title ?? ''));
 export function impactChips(h) {
   const im = h?.read?.impact ?? {}, ks = Object.keys(im).filter(k => +im[k]);
+  if (ks.length && !NEWS_ARROWS) return ks.map(k => `<span class="chip" title="Named by the headline: ${esc(keyLabel(k))}. No direction is shown: the direction read was right no more often than chance.">${esc(keyLabel(k))}</span>`).join('');
   if (ks.length && !impactSure(h)) return ks.map(k => `<span class="chip" title="This headline reports a level or a risk, not an event, so no direction is shown for ${esc(keyLabel(k))}. The news analyst's read was ${+im[k] > 0 ? 'up' : 'down'}; on headlines like this that read is not reliable.">mentions ${esc(keyLabel(k))}</span>`).join('');
   if (ks.length) return ks.map(k => `<span class="chip ${+im[k] > 0 ? 'up' : 'dn'}" title="The news analyst's read of this headline: it pushes ${esc(keyLabel(k))} ${+im[k] > 0 ? 'up' : 'down'}${Math.abs(+im[k]) >= 2 ? ', strongly' : ''}. A model's read of the words, not a measured move.">${esc(keyLabel(k))} ${arrow(im[k])}</span>`).join('');
   return [...new Set(h?.touches ?? [])].map(k => `<span class="chip" title="touches ${esc(keyLabel(k))}; no read">${esc(keyLabel(k))}</span>`).join('');
@@ -251,6 +255,8 @@ const STANCE = { supports: ['sup', 'supports your card'], against: ['ag', 'again
 export function marketChips(h, max = 6) {
   const ps = (h?.pairs ?? []).filter(p => +p.dir).slice().sort((a, b) => (b.stance ? 1 : 0) - (a.stance ? 1 : 0)).slice(0, max);
   if (!ps.length) return '';
+  // no arrows and no "supports / against your card" (both come from the direction read): the markets the headline bears on, each one press from its Pair page
+  if (!NEWS_ARROWS) return `<div class="nwp nwp-go">${ps.map(p => `<span role="link" tabindex="0" data-nt-pair="${esc(p.inst)}" title="Open ${esc(p.inst)} on the Pair page">${esc(p.inst)} \u203a</span>`).join('')}${h.pairs.length > max ? `<span class="muted" title="${esc(h.pairs.slice(max).map(p => p.inst).join(', '))}">+${h.pairs.length - max} more market${h.pairs.length - max === 1 ? '' : 's'}</span>` : ''}</div>`;
   const more = (h.pairs.length > max) ? `<span class="muted" title="${esc(h.pairs.slice(max).map(p => p.inst).join(', '))}">+${h.pairs.length - max} more market${h.pairs.length - max === 1 ? '' : 's'}</span>` : '';
   return `<div class="nwp">${ps.map(p => `<span class="${STANCE[p.stance]?.[0] ?? ''}">${esc(p.inst)} ${arrow(p.dir)}${STANCE[p.stance] ? ` <b>${STANCE[p.stance][1]}</b>` : ''}</span>`).join('')}${more}</div>`;
 }
@@ -268,7 +274,8 @@ export function recordHtml(r) {
   return `<p><span class="chip pur">${esc(r.label)}</span></p><p class="muted">How often the market moved the way the read implied. ${P ? `"Other times" is the same scoring on ${P.reads.toLocaleString('en-GB')} stored reads at the same clock time on days that had nothing to do with them (${P.repeats} repeats, which ran from ${pct(P.withRange[0])} to ${pct(P.withRange[1])}). A rate near it says the headline added nothing we can see.` : ''}</p>${tbl('All headlines', r.overall ? [r.overall] : [])}${tbl('By source', r.bySource ?? [])}${tbl('By topic', r.byTopic ?? [])}<p class="muted">No percentage under ${MIN_REC} headlines. Many headlines land in the same half hour, so the counts overstate how much separate evidence there is, and with this many rows a few will sit away from ${P ? pct(P.m30.with) : 'the rest'} by luck.</p><details><summary class="muted">How it is scored</summary><p class="muted">${esc(r.method)}</p></details>`;
 }
 
-export function reactionHtml(h) {
+export function reactionHtml(h, { arrows = NEWS_ARROWS } = {}) {
+  if (!arrows) return '';
   if (h?.preview ?? isPreview(h?.title)) return '<div class="nwr"><span class="chip" title="A preview, forecast or bank-research piece has no event to react to, so no 5m / 30m verdict is scored">preview: no reaction scored</span></div>';
   const r = h?.react; if (!r) return '';
   const one = (k, lab) => (r[k]?.label ? `<span class="chip ${RX[r[k].label]?.[0] ?? ''}" title="mean move ${r[k].units > 0 ? '+' : ''}${esc(r[k].units)} typical ${lab} moves, the way of the read. What happened, not a score: over all headlines these reads have done no better than chance (the arrows' own record on this tab)">${lab}: ${RX[r[k].label]?.[1] ?? esc(r[k].label)}</span>` : '');
@@ -278,9 +285,9 @@ export function reactionHtml(h) {
 
 // a chip only for a market the headline names, or when no arrow is left at all: a row already carries plenty
 const unsaidShown = h => { const u = h?.read?.unsaid ?? []; return Object.keys(h?.read?.impact ?? {}).length ? u.filter(k => TITLE_RX[k]?.test(h.title)) : u; };
-const droppedTxt = h => (h?.read?.dropped?.length ? `<span class="chip" title="The analyst also read ${esc(h.read.dropped.map(keyLabel).join(', '))}, which the headline does not name; that part of the read is left out">no arrow for ${esc(h.read.dropped.map(keyLabel).join(', '))}: the headline does not mention it</span>` : '')
-  + (h?.read?.opposed?.length ? `<span class="chip" title="The analyst's read for ${esc(h.read.opposed.map(keyLabel).join(', '))} ran against the move the headline itself states, so it is left out">no arrow for ${esc(h.read.opposed.map(keyLabel).join(', '))}: the headline says the opposite</span>` : '')
-  + (unsaidShown(h).length ? `<span class="chip" title="The analyst gave ${esc(unsaidShown(h).map(keyLabel).join(', '))} a direction that neither the headline nor its own one-line reason supports, so none is drawn">no arrow for ${esc(unsaidShown(h).map(keyLabel).join(', '))}: the headline does not say which way</span>` : '')
+const droppedTxt = h => (!NEWS_ARROWS ? '' : h?.read?.dropped?.length ? `<span class="chip" title="The analyst also read ${esc(h.read.dropped.map(keyLabel).join(', '))}, which the headline does not name; that part of the read is left out">no arrow for ${esc(h.read.dropped.map(keyLabel).join(', '))}: the headline does not mention it</span>` : '')
+  + (NEWS_ARROWS && h?.read?.opposed?.length ? `<span class="chip" title="The analyst's read for ${esc(h.read.opposed.map(keyLabel).join(', '))} ran against the move the headline itself states, so it is left out">no arrow for ${esc(h.read.opposed.map(keyLabel).join(', '))}: the headline says the opposite</span>` : '')
+  + (NEWS_ARROWS && unsaidShown(h).length ? `<span class="chip" title="The analyst gave ${esc(unsaidShown(h).map(keyLabel).join(', '))} a direction that neither the headline nor its own one-line reason supports, so none is drawn">no arrow for ${esc(unsaidShown(h).map(keyLabel).join(', '))}: the headline does not say which way</span>` : '')
   + (h?.read?.otherCcy ? `<span class="chip" title="The headline is about a currency this desk does not follow; any arrow beside it is for the other markets the analyst read into it">about the ${esc(h.read.otherCcy)}, not followed here</span>` : '');
 const similarTxt = h => (h?.similar?.length ? `<span class="muted" title="${esc(h.similar.map(x => x.title).join(' | '))}" style="font-size:12px"> · ${h.similar.length} near-identical stor${h.similar.length === 1 ? 'y' : 'ies'} folded in</span>` : '');
 /** One headline row. `printed` = the calendar feed's printed rows (a headline about a print we hold shows it). */
@@ -304,6 +311,8 @@ export const inPreset = (h, key) => !PRESETS[key] || PRESETS[key].rx.test(String
  * The list grouped by story (js/terminal/newsStories.js, site review 2026-12-29): one card per story with its count, its first print and its latest headline in full;
  * the rest open underneath. A headline on its own is drawn as before. `open` = the story names the reader has opened (kept across the two-minute refresh).
  */
+/** A story opens to its ten newest other headlines; the older ones are one more press away (one story ran about 17,000 px, review 30 Dec 2026). */
+export const STORY_CAP = 10;
 export function storyListHtml(items, { now, limit = 120, printed = null, open = null, board = false, singlesOpen = false } = {}) {
   if (!items?.length) return listHtml(items, { now, limit, printed });
   const entries = groupStories(items), parts = [], lone = [], loneHs = []; let shown = 0, left = 0;
@@ -313,7 +322,7 @@ export function storyListHtml(items, { now, limit = 120, printed = null, open = 
     // the board view: a tier-1 headline of the last day stays in the open; the other lone ones go under one fold
     if (!e.story) { const r = rowHtml(e.latest, { now, printed }), top = board && tierOf(e.latest) === 1 && now - +e.latest.ms < 864e5; if (!board) parts.push(r); else if (top) lone.unshift(r); else { lone.push(r); loneHs.push(e.latest); } continue; }
     const rest = e.items.slice(1);
-    parts.push(`<div class="nt-story" data-story="${esc(e.name)}"><div class="nt-story-h"><span class="chip gold">story</span> <b>${esc(e.label)}</b> <span class="muted">${e.count} headlines · first print ${esc(whenTxt(e.firstMs, now))} · latest ${esc(whenTxt(e.lastMs, now))}</span></div>${rowHtml(e.latest, { now, printed })}<details class="nt-story-more"${open?.has?.(e.name) ? ' open' : ''}><summary>the other ${rest.length} headline${rest.length === 1 ? '' : 's'} on this story</summary>${rest.map(h => rowHtml(h, { now, printed })).join('')}</details></div>`);
+    parts.push(`<div class="nt-story" data-story="${esc(e.name)}"><div class="nt-story-h"><span class="chip gold">story</span> <b>${esc(e.label)}</b> <span class="muted">${e.count} headlines · first print ${esc(whenTxt(e.firstMs, now))} · latest ${esc(whenTxt(e.lastMs, now))}</span></div>${rowHtml(e.latest, { now, printed })}<details class="nt-story-more"${open?.has?.(e.name) ? ' open' : ''}><summary>the other ${rest.length} headline${rest.length === 1 ? '' : 's'} on this story</summary>${rest.slice(0, STORY_CAP).map(h => rowHtml(h, { now, printed })).join('')}${rest.length > STORY_CAP ? `<details class="nt-story-rest"><summary>show the ${rest.length - STORY_CAP} older headlines on this story</summary>${rest.slice(STORY_CAP).map(h => rowHtml(h, { now, printed })).join('')}</details>` : ''}</details></div>`);
   }
   const more = left ? `<p class="muted">${left} older headlines not shown; narrow the filters.</p>` : '';
   if (!board) return parts.join('') + more;
@@ -321,10 +330,13 @@ export function storyListHtml(items, { now, limit = 120, printed = null, open = 
   return `${parts.length ? `<div class="nt-board">${parts.join('')}</div>` : ''}${openRows.join('')}${folded.length ? `<details class="nt-singles" data-fold="nt-singles"${singlesOpen ? ' open' : ''}><summary><b>${folded.length} headline${folded.length === 1 ? '' : 's'} on ${folded.length === 1 ? 'its' : 'their'} own</b> <span class="muted">newest ${esc(whenTxt(nw.ms, now))}: ${esc(nw.title)}</span></summary>${folded.join('')}</details>` : ''}${more}`;
 }
 export { groupStories, storyCountText };
+export const TOP_CAP = 8;
 export function topStripHtml(items, now) {
   const xs = topStories(items, now);
   if (!xs.length) return '<div class="nt-top muted">No tier-1 headlines in the last 24 hours.</div>';
-  return `<details class="nt-top" data-fold="nt-top"><summary><span class="lbl">Top stories · tier 1, last 24 h</span> <span class="muted">same headlines, another view: ${xs.length} in time order · newest ${esc(whenTxt(xs[0].ms, now))}: ${esc(xs[0].title)}</span></summary>${xs.map(h => `<div class="nt-topi"><span class="mono muted">${esc(whenTxt(h.ms, now))}</span> ${link(h, 'nt-toph')} ${impactChips(h)}</div>`).join('')}</details>`;
+  // the lead of the News tab (site map 2.18, 30 Dec 2026): open, first, one line a headline; it was a fold at the foot
+  const row = h => `<div class="nt-topi"><span class="mono muted">${esc(whenTxt(h.ms, now))}</span> ${link(h, 'nt-toph')} <span class="nt-topc">${impactChips(h)}</span></div>`;
+  return `<div class="nt-top nt-lead"><div class="nt-lead-h"><span class="lbl">Top stories · tier 1, last 24 h</span> <span class="muted">${xs.length} headline${xs.length === 1 ? '' : 's'} rated market-moving, newest first · newest ${esc(whenTxt(xs[0].ms, now))}</span></div>${xs.slice(0, TOP_CAP).map(row).join('')}${xs.length > TOP_CAP ? `<details class="nt-top-rest" data-fold="nt-top-rest"><summary>show the ${xs.length - TOP_CAP} earlier top headlines</summary>${xs.slice(TOP_CAP).map(row).join('')}</details>` : ''}</div>`;
 }
 /** The filter bar. state = { tier, keys, market, onlyBook, q } */
 export function filtersHtml(st = {}) {
@@ -334,7 +346,7 @@ export function filtersHtml(st = {}) {
   const pb = k => `<button type="button" data-nt-preset="${k}" aria-pressed="${st.preset === k}" title="${esc(PRESETS[k].title)}">${esc(PRESETS[k].label)}</button>`;
   return `<div class="nt-frow"><div class="filters nt-f"><span class="lbl">Tier</span>${tb(1, '1')}${tb(2, '1-2')}${tb(3, 'All')}</div><div class="filters nt-f"><span class="lbl">Quick view</span>${pb('cb')}${pb('geo')}</div>
 <div class="filters nt-f"><button type="button" data-nt-key="" aria-pressed="${!keys.size}">All</button>${NEWS_KEYS.map(kb).join('')}${st.market ? `<span class="chip pur" title="filtered to this market's currencies">${esc(st.market)} <button type="button" data-nt-clear aria-label="Clear market filter" style="all:unset;cursor:pointer">✕</button></span>` : ''}</div></div>
-<div class="nt-f2"><label class="nt-book"><input type="checkbox" data-nt-book${st.onlyBook ? ' checked' : ''}> Only headlines on today's book</label><input type="search" data-nt-q placeholder="Search headlines" value="${esc(st.q ?? '')}" aria-label="Search headlines"><span class="chip nt-ctx" title="The arrows are the news analyst's reading of the first move a headline implies. The Evidence Book holds no validated headline-direction rule (the bad-versus-good surprise test, news-asymmetry, is null), so they describe what the wire says. They are not a signal.">arrows: context only</span></div>${st.record ? `<p class="muted" style="margin:4px 0 0;font-size:12.5px">${esc(st.record)}. <a href="#" data-nt-rec>Full record</a></p>` : ''}`;
+<div class="nt-f2"><label class="nt-book"><input type="checkbox" data-nt-book${st.onlyBook ? ' checked' : ''}> Only headlines on today's book</label><input type="search" data-nt-q placeholder="Search headlines" value="${esc(st.q ?? '')}" aria-label="Search headlines">${NEWS_ARROWS ? `<span class="chip nt-ctx" title="The arrows are the news analyst's reading of the first move a headline implies. The Evidence Book holds no validated headline-direction rule (the bad-versus-good surprise test, news-asymmetry, is null), so they describe what the wire says. They are not a signal.">arrows: context only</span>` : `<span class="chip nt-ctx" title="A chip names a currency or market the headline is about. The up and down arrows were taken off on 30 Dec 2026: on this wire's own record they were right as often as chance. Track record keeps counting.">no direction shown</span>`}</div>${st.record ? `<p class="muted" style="margin:4px 0 0;font-size:12.5px">${esc(st.record)}. <a href="#" data-nt-rec>Full record</a></p>` : ''}`;
 }
 
 /** The Pair tab's card: the 3 latest headlines that bear on this market. */
