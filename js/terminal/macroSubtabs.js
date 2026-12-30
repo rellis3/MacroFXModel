@@ -13,10 +13,14 @@ export const MACRO_SUBS = [
   // by default and remembered per viewer (FOLD_LS).
   { id: 'policy', alias: 'policy', label: 'Rates & central banks',
     // 2026-12-29 (page order): pricing (the meeting board, then the same figures drawn other ways), pairs, tone, reference
-    blocks: ['panel.macro.cbsummary', 'panel.macro.cbpricing', 'panel.macro.cbfutures', 'panel.macro.fedyields', 'panel.macro.boepath', 'panel.macro.pathdiff', 'panel.macro.ratediff', 'panel.macro.cbboard', 'panel.macro.speakers', 'panel.macro.speechdrift', 'panel.macro.cbcards', 'panel.macro.taylor', 'panel.macro.ratecycle', 'panel.macro.fomcstrip'] },
+    // 2026-12-30 (site map 2.12, owner: "Yes to all six"): the summary (it now carries what repriced, the rate cycle's line and the 10-year after inflation), the pair
+    // path gaps open, pricing as one table (the futures bars inside the meeting board's fold), what the banks say (statements, then one calendar fold), reference.
+    // MERGED_INTO_LEAD is drawn inside the summary card, not as a block of its own; CALENDAR_FOLD shares one fold.
+    blocks: ['panel.macro.cbsummary', 'panel.macro.pathdiff', 'panel.macro.cbpricing', 'panel.macro.cbfutures', 'panel.macro.fedyields', 'panel.macro.boepath', 'panel.macro.cbboard', 'panel.macro.speakers', 'panel.macro.speechdrift', 'panel.macro.fomcstrip', 'panel.macro.ratediff', 'panel.macro.cbcards', 'panel.macro.taylor', 'panel.macro.ratecycle'] },
   { id: 'rates', alias: 'rates', label: 'Curve & yields',
     // 2026-12-29: the US curve board (ratesboard) moved here from Rates & central banks; its two Fed-path cards are still drawn there, inside the Fed path fold
-    blocks: ['panel.macro.ratesboard', 'panel.macro.ratesnight', 'panel.macro.globalyields', 'panel.macro.realyields', 'panel.macro.inflation', 'panel.macro.termprem', 'panel.macro.curve', 'panel.macro.legchart', 'panel.macro.jgb', 'panel.macro.fiscalauct'] },
+    // 2026-12-30 (site map 2.13): Global yields second (the one home of the 2-year gaps), Rates overnight third
+    blocks: ['panel.macro.ratesboard', 'panel.macro.globalyields', 'panel.macro.ratesnight', 'panel.macro.realyields', 'panel.macro.inflation', 'panel.macro.termprem', 'panel.macro.curve', 'panel.macro.legchart', 'panel.macro.jgb', 'panel.macro.fiscalauct'] },
   { id: 'economy', alias: 'economy', label: 'Economy',
     blocks: ['panel.macro.nowcasts', 'panel.macro.engines', 'panel.macro.scorecard', 'panel.macro.releases', 'panel.macro.cli'] },
   { id: 'credit', alias: 'credit', label: 'Credit & liquidity',
@@ -25,6 +29,10 @@ export const MACRO_SUBS = [
     blocks: ['panel.macro.states', 'panel.macro.livelayer', 'panel.macro.regime', 'panel.macro.connected', 'panel.macro.signalnoise', 'panel.macro.vol', 'panel.macro.carry', 'panel.macro.copper', 'panel.macro.tot', 'panel.macro.commodfx', 'panel.macro.coupling', 'panel.macro.trendbasket', 'panel.macro.fairvalue', 'panel.macro.fxfv', 'panel.macro.analogues', 'panel.macro.gpr', 'panel.macro.uncertainty', 'panel.macro.walls', 'panel.macro.rangecoverage', 'panel.macro.skewhist'] },
 ];
 
+/** Rates & central banks, 2026-12-30: the rate cycle's one line is the first line of the summary card (its switch still hides it); the speakers, the speech drift and
+ *  FOMC day share one "Central-bank calendar" fold (each keeps its own surface and switch inside it). */
+export const MERGED_INTO_LEAD = ['panel.macro.ratecycle'];
+export const CALENDAR_FOLD = { id: 'cbcalendar', blocks: ['panel.macro.speakers', 'panel.macro.speechdrift', 'panel.macro.fomcstrip'] };
 /** panel.macro.carryside is a column inside the carry block, not a block of its own. */
 export const MACRO_CHILD_SURFACES = ['panel.macro.carryside'];
 

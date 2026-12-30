@@ -9,6 +9,7 @@
 import { esc } from './fxPerfView.js';
 import { bpWhole, bpExact } from './bpRound.js';
 import { waitReason } from './boeCurveNote.js';
+import { memFold } from './memFold.js';
 
 const fin = v => v != null && v !== '' && Number.isFinite(+v);
 const MINUS = '−';
@@ -102,7 +103,9 @@ function movesHtml(env) {
 }
 
 /** The panel's inner HTML (a card). env = the /api/core/rates-read answer; null = still loading. */
-export function panelHtml(env, { title = 'Rates overnight' } = {}) {
+// foldStale (2026-12-30, site map 2.13: "Rates overnight: keep, stale rows folded"): the rows with today's print stay on the card; the rows without one sit under one
+// line that names them and why, one press away, remembered per browser (js/terminal/memFold.js). Used on Rates > Curve & yields only; Today's copy is as it was.
+export function panelHtml(env, { title = 'Rates overnight', foldStale = false } = {}) {
   const head = sub => `<div class="ch"><span class="lbl">${esc(title)}</span>${sub ? `<span class="r muted">${sub}</span>` : ''}</div>`;
   if (!env) return `<div class="card rr-card">${head('')}<p class="muted">Loading the rates read…</p></div>`;
   if (!env.data?.ccys) return `<div class="card rr-card">${head('')}<p class="muted">${esc(env.error ?? 'The rates read is not available.')}</p></div>`;
@@ -118,7 +121,7 @@ export function panelHtml(env, { title = 'Rates overnight' } = {}) {
   const hdr = `<div class="rr-row rr-hdr"><div class="rr-c">Currency</div><div class="rr-c">2y yield</div><div class="rr-c">Gap to USD</div><div class="rr-c" title="USD row: the change in the US 2-year yield. Every other row: the change in that currency's 2-year gap to the US, on the dates both printed.">1-day change <span class="rr-sub">USD: its 2y yield · others: the gap</span></div><div class="rr-c">Policy rate</div><div class="rr-c" title="what is priced at the next meeting alone, from the rate the market expects just before it. The meeting board also prints the running total against today's policy rate, which can differ by a basis point.">Priced, next meeting <span class="rr-sub">that meeting alone</span></div></div>`;
   const foot = ['2y against 2y on a date both legs hold, in basis points; nothing is carried forward, a stale row keeps its own date', `z = the change less the average of its own past changes, in standard deviations, so a small fall reads above zero when the average change was a larger fall (n up to ${Math.max(0, ...order.map(c => d.ccys[c].gap?.chg?.d1?.n ?? d.ccys[c].y2?.chg?.d1?.n ?? 0))} days held)`,
     'priced, not forecast'].join(' · ');
-  return `<div class="card rr-card">${head(sub)}${movesHtml(env)}<div class="rr-grid">${hdr}${order.map(c => rowHtml(d.ccys[c], env)).join('')}</div>
+  return `<div class="card rr-card">${head(sub)}${movesHtml(env)}<div class="rr-grid">${hdr}${foldStale && staleN && staleN < order.length ? `${order.filter(c => !d.ccys[c].stale).map(c => rowHtml(d.ccys[c], env)).join('')}${memFold({ id: 'rr-stale-rows', cls: 'mf-lite', title: `${staleN} ${staleN === 1 ? 'row' : 'rows'} without today's print`, preview: esc(waits), body: order.filter(c => d.ccys[c].stale).map(c => rowHtml(d.ccys[c], env)).join('') })}` : order.map(c => rowHtml(d.ccys[c], env)).join('')}</div>
 <p class="muted rr-foot">${esc(foot)}. Description only: no figure here says which way a market should go.</p></div>`;
 }
 
@@ -176,7 +179,7 @@ export function get() {
   return state.p;
 }
 /** A host's inner HTML from the last fetch (the page calls this while it builds its own HTML, so a re-render keeps the panel). */
-export const inner = surface => (on(surface) ? panelHtml(state.data, { title: TITLES[surface] ?? 'Rates overnight' }) : '');
+export const inner = surface => (on(surface) ? panelHtml(state.data, { title: TITLES[surface] ?? 'Rates overnight', foldStale: surface === 'panel.macro.ratesnight' }) : '');
 /** Fill every host on the page: <div data-rr-host="<surface id>">. */
 export function fill() {
   if (typeof document === 'undefined') return;

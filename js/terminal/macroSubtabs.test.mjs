@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { MACRO_SUBS, MACRO_CHILD_SURFACES, SUB_IDS, ALL_BLOCKS, BLOCK_SUB, SUB_FEEDS, visibleSubs, parseHash, hashFor, pickSub, pillsHtml, stepSub, missingFeeds, subOfBlock } from './macroSubtabs.js';
+import { MACRO_SUBS, MACRO_CHILD_SURFACES, MERGED_INTO_LEAD, CALENDAR_FOLD, SUB_IDS, ALL_BLOCKS, BLOCK_SUB, SUB_FEEDS, visibleSubs, parseHash, hashFor, pickSub, pillsHtml, stepSub, missingFeeds, subOfBlock } from './macroSubtabs.js';
 import { SURFACE_IDS, surfaceById } from './tabRegistry.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -31,6 +31,8 @@ test('the page draws each block in the section that lists it', () => {
     assert.ok(line, `mxSection has no branch for '${s.id}'`);
     for (const b of s.blocks) {
       // 2026-12-29: some boards are now handed fold lines, more('curve-board', { ... }), so the closing bracket is left off the needle
+      // 2026-12-30 (site map 2.12): the rate cycle's line is drawn inside the summary card (mxBankSummary reads its switch), so it has no sf() of its own on the line
+      if (MERGED_INTO_LEAD.includes(b)) { assert.ok(html.includes("on('ratecycle') && wr?.ok"), 'the summary card draws the rate cycle line, behind its own switch'); continue; }
       const needle = (BOARD_KEY[b] ?? `sf('${b}'`).replace(/^(more\('[a-z-]+')\)$/, '$1');
       assert.ok(line.includes(needle), `${b} should be drawn in the '${s.id}' section (looked for ${needle})`);
     }
@@ -134,7 +136,11 @@ test('Rates & central banks: the central-bank boards in one section, the summary
   // on the page every board of the section is folded (a fold per block, the summary excepted)
   const src = html.slice(html.indexOf('function mxSection(sub)'), html.indexOf('function paintMacro()'));
   const line = src.split('\n').find(l => l.includes("sub === 'policy'"));
-  for (const b of pol.blocks.slice(1)) assert.ok(line.includes(`fd('${b.replace('panel.macro.', '')}'`), `${b} is folded`);
+  // 2026-12-30 (site map 2.12): the rate cycle is a line of the summary card, and the speakers, the speech drift and FOMC day share one calendar fold
+  assert.ok(line.includes(`fd('${CALENDAR_FOLD.id}'`), 'the central-bank calendar is one fold');
+  for (const b of pol.blocks.slice(1).filter(x => !MERGED_INTO_LEAD.includes(x) && !CALENDAR_FOLD.blocks.includes(x))) assert.ok(line.includes(`fd('${b.replace('panel.macro.', '')}'`), `${b} is folded`);
+  assert.ok(line.includes("fd('pathdiff', 'The priced policy path, pair by pair', paper('panel.macro.pathdiff'), { openByDefault: true })"), 'the pair-by-pair path gaps start open');
+  assert.ok(line.indexOf("sf('panel.macro.pathdiff'") < line.indexOf("sf('panel.macro.cbpricing'"), 'the pair path gaps come straight after the summary');
 });
 
 test('folds: closed by default, remembered as a sorted list, junk storage is none open, an empty board draws no fold', async () => {

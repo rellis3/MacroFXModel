@@ -29,6 +29,27 @@ export const PANELS = [
     why: 'Its levels tested no better than chance.', asked: '22 Dec 2026: OI Lab v2 card 00b ported to the Options tab.' },
   { surface: 'tab.oireplay', tab: 'Options \u203a OI Replay', hash: '#oireplay', title: 'The bot\'s backtest trade markers', state: 'folded', date: '2026-12-30',
     why: 'The backtest lost 0.14 of risk a trade. The markers start switched off; the Bot trades button turns them on.', asked: '27 Dec 2026: "run the backtest and add the trade markers".' },
+  // RATES (site map 2.12 and 2.13, step 4 of the build order)
+  { surface: 'panel.macro.ratecycle', tab: 'Rates \u203a Rates & central banks', hash: '#macro/policy', title: 'The world\'s rate cycle', state: 'moved', date: '2026-12-30', from: 'Rates \u203a Rates & central banks, a fold of its own',
+    why: 'Its fold held one sentence and a button. Both are now the first line of the bank summary, where the count of banks hiking and cutting opens the page.', asked: '26 Nov 2026: the rate cycle on the globe said "as of October" (the daily series was added). The pointer itself: no dated request found in the code.' },
+  { surface: 'panel.macro.cbfutures', tab: 'Rates \u203a Rates & central banks', hash: '#macro/policy/cbfutures', title: 'What the futures price, 3, 6 and 12 months', state: 'moved', date: '2026-12-30', from: 'Rates \u203a Rates & central banks, a fold of its own',
+    why: 'The same figures as the meeting-by-meeting board, drawn as bars. It now opens inside that board as another view of it, and the one thing only it held, each contract\'s four-week move, is in the summary row as "what repriced".', asked: 'No dated request found in the code.' },
+  { surface: 'panel.macro.cbcards', tab: 'Rates \u203a Rates & central banks', hash: '#macro/policy/cbcards', title: 'Central banks: the eight cards', state: 'folded', date: '2026-12-30',
+    why: 'Two thirds of each card repeats the summary row. The part only the cards held, the 10-year yield after inflation, is now the last column of the summary; the cards stay under Reference.', asked: 'No dated request found in the code.' },
+  { surface: 'panel.macro.speakers', tab: 'Rates \u203a Rates & central banks', hash: '#macro/policy/speakers', title: 'Central-bank speakers this week', state: 'moved', date: '2026-12-30', from: 'Rates \u203a Rates & central banks, a fold of its own',
+    why: 'Three thin boards about the same thing, when central bankers speak and what they said, now share one "Central-bank calendar" fold. Today\'s central-bank events are on the line above the summary.', asked: 'No dated request found in the code.' },
+  { surface: 'panel.macro.speechdrift', tab: 'Rates \u203a Rates & central banks', hash: '#macro/policy/speechdrift', title: 'Speech drift', state: 'moved', date: '2026-12-30', from: 'Rates \u203a Rates & central banks, a fold of its own',
+    why: 'Inside the "Central-bank calendar" fold, under the speakers it scores. With one speech a bank it says little on its own.', asked: '4 Nov 2026: every new central-bank speech scored against the last statement (build list item 4).' },
+  { surface: 'panel.macro.fomcstrip', tab: 'Rates \u203a Rates & central banks', hash: '#macro/policy/fomcstrip', title: 'FOMC day, the two windows', state: 'moved', date: '2026-12-30', from: 'Rates \u203a Rates & central banks, a fold of its own',
+    why: 'Inside the "Central-bank calendar" fold: it is a calendar of Fed days, and no measured figure is shown on it yet.', asked: 'No dated request found in the code.' },
+  { surface: 'panel.macro.cbboard', tab: 'Rates \u203a Rates & central banks', hash: '#macro/policy/cbboard', title: 'Central-bank statements board: the nine cards', state: 'peek', date: '2026-12-30',
+    why: 'About 3,000 pixels of generated text stood above the ranking table, which is the answer. The ranking now leads; the cards, one per bank, are one press under it.', asked: '13 Nov 2026: nothing that reads as a trade instruction (the board describes tone only).' },
+  { surface: 'panel.macro.curve', tab: 'Rates \u203a Curve & yields', hash: '#macro/rates/curve', title: 'The curve through time', state: 'folded', date: '2026-12-30',
+    why: 'The US curve card above it already carries the slopes and the sentence. The history sliders, the coupling card and the month-by-month ridge are reference, one press away, with the reading on the bar.', asked: 'No dated request found in the code.' },
+  { surface: 'panel.macro.ratesnight', tab: 'Rates \u203a Curve & yields', hash: '#macro/rates/ratesnight', title: 'Rates overnight: the rows without today\'s print', state: 'peek', date: '2026-12-30',
+    why: 'On most mornings six of the eight rows have no fresh print and were drawn dimmed. The rows with one stay; the rest sit under one line that names them and why.', asked: '22 Dec 2026: "the analysis made better and correct, one answer per quantity, every number dated" (the rates read).' },
+  { surface: 'panel.macro.fiscalauct', tab: 'Rates \u203a Curve & yields', hash: '#macro/rates/fiscalauct', title: 'Budgets and refundings', state: 'peek', date: '2026-12-30',
+    why: 'The auctions now lead the card, with a sentence on how the newest three went. The budget and refunding reads are older documents and fold under them.', asked: 'No dated request found in the code.' },
 ];
 export const TODAY_FOLDS = PANELS.filter(p => p.tab === 'Today' && (p.state === 'folded' || p.state === 'peek'));
 /** A fold that is not a registered panel is found by its selector (`sel`); the rest by their surface id. */
