@@ -178,7 +178,7 @@
           <dt>Cone (5/21/63/252d)</dt>
           <dd>The same idea as Term Structure, drawn as four tiny bars left to right (short window → long window). Taller bars on the <b>left</b> mean short-dated vol is running hot. Bars that shrink as you move left to right = compression; bars that grow = expansion. It's the visual version of the Term Structure badge — check them against each other as a sanity check.</dd>
           <dt>Vol Accel</dt>
-          <dd>Not the level of volatility — its <b>rate of change</b>. ▲ means the vol regime is speeding up day over day, ▼ means it's slowing down. A pair can be EXPANDING (term structure) but decelerating (accel) at the same time — that would mean vol is elevated but the trend of getting worse has already turned.</dd>
+          <dd>Not the level of volatility — its <b>rate of change</b>. ▲ means the vol regime is speeding up day over day, ▼ means it's slowing down. A pair can be EXPANDING (term structure) but decelerating (accel) at the same time — that would mean vol is elevated but the trend of getting worse has already turned. Description only: in our tests speed and acceleration of vol add nothing usable as early warning once recent vol is known (vol term structure book &sect;38; closed 30 Dec).</dd>
           <dt>Vol-of-Vol</dt>
           <dd>How much the volatility estimate itself is jumping around, day to day. "Unstable" is a flag to treat every other number on this page for that pair with a wider margin of error today — the ground itself is shaky, not just the price.</dd>
           <dt>Range Efficiency</dt>
@@ -186,7 +186,7 @@
           <dt>Skew</dt>
           <dd>Compares the size of this pair's down days to its up days. <b>Falls faster</b> means down moves have historically been bigger than up moves (common on JPY crosses) — a symmetric expectation is the wrong shape for a pair like that.</dd>
         </dl>
-        <div class="vi-ex">None of these are trade signals on their own — they're all descriptive state, the same "context, not a trigger" framing as everywhere else on this page. The value is in combining them: EXPANDING + accelerating + Unstable vol-of-vol is a very different market than EXPANDING + decelerating + Stable vol-of-vol, even though the headline badge looks the same.</div>
+        <div class="vi-ex">None of these are trade signals on their own — they're all descriptive state, the same "context, not a trigger" framing as everywhere else on this page. Combined they describe different states, e.g. EXPANDING + accelerating + Unstable vol-of-vol vs EXPANDING + decelerating + Stable, even though the headline badge looks the same; none of these combinations has been tested as a signal.</div>
       </div>
     </details>
     <div class="vi-scroll"><table class="vi-table" id="viRegimeTable"><thead><tr>

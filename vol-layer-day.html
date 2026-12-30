@@ -93,8 +93,8 @@
       <div class="top"><span class="num">3</span><div><h3>Price approaches a line</h3><div class="when">The key moment</div></div></div>
       <div class="q">Is vol building into this line?</div>
       <div class="split">
-        <div><b>Vol building, more expected</b>Likely a real move through the line: breakout territory.</div>
-        <div><b>Vol fading, less expected</b>Likely holds or fizzles: fade territory, or no trade.</div>
+        <div><b>Vol building, more expected</b>Expect bigger moves (size only; which way is base rates).</div>
+        <div><b>Vol fading, less expected</b>Likely holds or fizzles: expect smaller moves (size only).</div>
       </div>
       <p>Asia and late-session touches mostly go nowhere. Tested on every QLIKE level (Open, Proj H/L, Close&plusmn;), CFDs and futures: the vol state raises the odds of a <b>big move</b> at every level type (most at Proj H/L) and tells whether the touch <b>resolves or fizzles</b>.</p>
       <span class="chip c-done">Built: line odds page, every touch, CFD + futures</span>
@@ -103,19 +103,19 @@
       <div class="top"><span class="num">4</span><div><h3>Direction</h3><div class="when">From another layer</div></div></div>
       <div class="q">Which way, if it matters at all?</div>
       <div class="split">
-        <div><b>No direction needed</b>Trade the size: a position that gains from a big move either way, or set stop and size from the expected move.</div>
+        <div><b>No direction needed</b>Use the size: set stop and size from the expected move. A CFD position that gains from a big move either way fails after costs (tested NULL); only options can cash size (paper straddle test).</div>
         <div><b>With direction</b>Another layer picks the side; this one says when, how far (target) and how much room (stop).</div>
       </div>
-      <p>Tested at every level and vol jump: which way stays at normal odds, except about +1% at Proj H/L on gold and EURUSD (being watched). The line odds page can show the engine's lean at each touch (switch on/off) with its hit rate, so you can see it for yourself.</p>
+      <p>Tested at every level and vol jump: which way stays at normal odds (base rates). The +1% Proj H/L lead on gold and EURUSD did not survive the strong control (&sect;38). The line odds page can show the engine's lean at each touch (switch on/off) with its hit rate, so you can see it for yourself.</p>
       <span class="chip c-open">Open by design: vol gives no reliable direction</span>
     </div>
     <div class="step">
       <div class="top"><span class="num">5</span><div><h3>Manage the trade</h3><div class="when">While in it</div></div></div>
       <div class="q">Is the move still alive?</div>
       <ul><li>Expected vol dropping → the move is probably done: take profit or tighten</li><li>Still rising → give it room</li><li>A vol jump against you → get out, don't hope</li></ul>
-      <p><b>6 Dec, corrected 9 Dec (&sect;33, &sect;38):</b> a "vol peaking" flag does exist: in its top tenth a rising burst peaks within 30 min about 90% of the time vs about 63% normally, on 11 of 12 markets. But it is carried by vol speed and the last 5-15 minutes. C.OG's second derivative adds 0 to 0.7 points on top and changes its answer with the smoothing lag, so it is not the source of the signal.</p>
+      <p><b>6 Dec, corrected 9 Dec (&sect;33, &sect;38):</b> a "vol peaking" flag does exist: in its top tenth a rising burst peaks within 30 min about 90% of the time vs about 63% normally, on 11 of 12 markets (weaker control only; withdrawn by the strong control 9 Dec, &sect;38). But it is carried by vol speed and the last 5-15 minutes. C.OG's second derivative adds 0 to 0.7 points on top and changes its answer with the smoothing lag, so it is not the source of the signal.</p>
       <p>Untested as a rule: whether exiting on the flag beats a fixed-time exit.</p>
-      <span class="chip c-part">Input found: vol-peak flag from speed + recent activity (D2c); second derivative adds nothing usable</span>
+      <span class="chip c-part">Not an input: the vol-peak flag (D2c) was withdrawn by the strong control (9 Dec, &sect;38); speed and acceleration closed 30 Dec</span>
     </div>
     <div class="step">
       <div class="top"><span class="num">6</span><div><h3>Feedback</h3><div class="when">After the close</div></div></div>
@@ -137,9 +137,9 @@
       <tr><td>1 Set the stage</td><td>Daily QLIKE lines; regime sets size; implied vol adds at 1-2 weeks</td><td>Holdout Jul-Dec 2026, then live shadow</td></tr>
       <tr><td>2 When the day wakes up</td><td>Expected change 5 min-4 h; burst chance is recent vol + clock (&sect;38); quiet-end stand-aside holds</td><td>Live 2-hour checkpoint engine running (BE7)</td></tr>
       <tr><td>3 At the line</td><td>Line odds page: big move and resolve/fizzle odds at every QLIKE level</td><td>Add burst chance to the odds panel</td></tr>
-      <tr><td>4 Direction</td><td>None reliable from vol; engine lean shown on the line odds page (on/off)</td><td>Watch Proj H/L gold/EURUSD forward</td></tr>
-      <tr><td>5 Manage</td><td>Vol-peak flag from speed + last 5-15 min (D2c); second derivative adds nothing</td><td>Test it as an exit rule vs a fixed exit</td></tr>
-      <tr><td>6 Feedback</td><td>Daily rebuild + intraday update from 14:00 (FE1)</td><td>Configuration stage: "positive returns without a direction"</td></tr>
+      <tr><td>4 Direction</td><td>None reliable from vol; engine lean shown on the line odds page (on/off)</td><td>None: which way is base rates only</td></tr>
+      <tr><td>5 Manage</td><td>None: the vol-peak flag (D2c) was withdrawn by the strong control (9 Dec, &sect;38); second derivative adds nothing</td><td>Closed (30 Dec)</td></tr>
+      <tr><td>6 Feedback</td><td>Daily rebuild + intraday update from 14:00 (FE1)</td><td>Size used as context; CFD size trades closed, options straddle on paper</td></tr>
     </table>
   </div>
 </div>
