@@ -61,7 +61,7 @@ export function gridHtml(rows, { drill = false, moves = null, now = null, past =
   const plusMsg = k => { const h = hiddenBy.get(k) ?? []; if (!h.length || !today || k < today) return ''; const next = k === today ? h.filter(r => r.ms >= now) : h, ls = (next.length ? next : h);
     return `<tr><td colspan="${cols}" class="muted" data-eco-plus>+${h.length} lower-tier ${k === today ? 'today' : 'that day'}, hidden by the impact filter${next.length && next.length < h.length ? `, ${next.length} still to come` : ''}: ${esc(ls.slice(0, 4).map(r => `${new Date(r.ms).toLocaleTimeString('en-GB', { timeZone: LONDON, hour: '2-digit', minute: '2-digit' })} ${r.country} ${r.event}`).join(', '))}${ls.length > 4 ? ', …' : ''}. <button type="button" class="btn" style="padding:2px 8px" data-eco-showall title="Switch every impact tier on">Show them</button></td></tr>`; };
   if (!rows.length) { const n = [...hiddenBy.values()].reduce((s, a) => s + a.length, 0); return n ? `<p class="muted">No ${esc(tierWord)} release in the window; ${n} lower-tier one${n === 1 ? ' is' : 's are'} hidden by the impact filter. <button type="button" class="btn" style="padding:2px 8px" data-eco-showall>Show them</button></p>` : '<p class="muted">No release matches these filters.</p>'; }
-  const cols = moves ? 11 : 10, today = now == null ? null : dayKey(now), head = (ms, extra = '') => `<tr class="eco-day${extra ? ' eco-today' : ''}"><th colspan="${cols}" scope="rowgroup">${esc(dayLondon(ms))}${extra}</th></tr>`;
+  const cols = moves ? 11 : 10, today = now == null ? null : dayKey(now), head = (ms, extra = '') => `<tr class="eco-day${extra ? ' eco-today' : ''}"><th colspan="${cols}" scope="rowgroup"><span class="eco-dayin">${esc(dayLondon(ms))}${extra}</span></th></tr>`;
   const old = today ? rows.filter(r => dayKey(r.ms) < today) : [], fold = old.length > 0 && old.length < rows.length;
   let day = null, lastShown = null, seen = !fold; const out = [];
   if (fold) out.push(`<tr class="eco-past"><td colspan="${cols}"><div class="filters"><button type="button" data-eco-past aria-expanded="${past}">${past ? 'Hide' : 'Show'} earlier days (${old.length} since ${esc(dayLondon(old[0].ms))})</button></div></td></tr>`);
@@ -165,6 +165,7 @@ export function mountEcoGrid(host, { drillOn = () => false } = {}) {
   }
   host.addEventListener('click', e => {
     if (e.target.closest?.('details.hm')) return;
+    { const sh = e.target.closest?.('.eco-shut'); if (sh) { sh.classList.toggle('eco-shut-open'); return; } }
     const st = e.target.closest?.('[data-eco-st]'), im = e.target.closest?.('[data-eco-imp]'), ct = e.target.closest?.('[data-eco-ctry]');
     if (e.target.closest?.('[data-eco-past]')) { past = !past; draw(); host.querySelector('[data-eco-past]')?.focus({ preventScroll: true }); return; }
     if (e.target.closest?.('[data-eco-later]')) { later = !later; draw(); host.querySelector('[data-eco-later]')?.focus({ preventScroll: true }); return; }

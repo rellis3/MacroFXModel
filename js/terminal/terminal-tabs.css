@@ -516,7 +516,8 @@ details.nt-top{display:block;padding:0 12px} details.nt-top[open]{padding-bottom
 .nt-lead .nt-top-rest>summary,.nt-story-rest>summary{cursor:pointer;font:500 11px var(--mono);letter-spacing:.06em;color:var(--tx2);padding:6px 0;text-transform:none}
 .nwp.nwp-go span[data-nt-pair]{cursor:pointer;color:var(--pur2)}
 .nwp.nwp-go span[data-nt-pair]:hover{border-color:rgba(var(--purrgb),.6)}
-@media(max-width:640px){.nt-lead .nt-topi{grid-template-columns:minmax(0,1fr)}}
+.nt-lead .nt-topc{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end}
+@media(max-width:640px){.nt-lead .nt-topi{grid-template-columns:minmax(0,1fr);gap:3px;margin-top:8px}.nt-lead .nt-topc{justify-content:flex-start}}
 .nt-set{display:inline-block} .nt-set>summary{cursor:pointer;font:600 10.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--tx3);padding:4px 6px} .nt-set>span{display:inline-flex;gap:6px;margin-left:6px}
 /* an open bank row on wide screens: the market and the desk on the left, the quotes beside them, so an open row is half as tall (2026-12-29) */
 @media (min-width:1000px){.pvd-r[open]>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:0 26px;align-items:start}.pvd-r[open]>div>:nth-child(3){grid-column:2;grid-row:1/span 3}.pvd-r[open]>div>:not(:nth-child(3)){grid-column:1}}
