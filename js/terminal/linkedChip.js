@@ -22,7 +22,7 @@ export function chipHtml(sel) {
   if (!sel.inst) return '';
   const name = marketName(sel.inst), legs = ccyLegs(sel.inst);
   const where = `Pair, Chart${legs.length ? ", the Calendar's filter (" + legs.join(' and ') + ')' : ''} and Options open on ${name}, because it was the last market pressed. Each tab still has its own selector: picking another market there moves the link with it.`;
-  return `<span class="lkm-in"><button type="button" class="chip lkm-go" data-lkm="open" title="${E(where)} Press to open ${E(name)} on the Pair page.">\u26D3 Linked market: <b>${E(name)}</b></button><button type="button" class="chip lkm-x" data-lkm="clear" aria-label="${E(`Clear the linked market (${name})`)}" title="Clear: no market is linked until you press one again. Every tab keeps the market it shows now.">clear \u00d7</button></span>`;
+  return `<span class="lkm-in"><button type="button" class="chip lkm-go" data-lkm="open" title="${E(where)} Press to open ${E(name)} on the Pair page.">Linked market: <b>${E(name)}</b></button><button type="button" class="chip lkm-x" data-lkm="clear" aria-label="${E(`Clear the linked market (${name})`)}" title="Clear: no market is linked until you press one again. Every tab keeps the market it shows now.">clear \u00d7</button></span>`;
 }
 export const CSS = `
 #lkm { display: inline-block; vertical-align: top; margin: 0 8px 10px 0; }
@@ -46,6 +46,8 @@ export function mountLinkedChip({ doc = document, win = window } = {}) {
   const paint = () => {
     const s = win.deskSelection ?? null;
     if (s && s !== subbed) { subbed = s; try { s.subscribe(paint); } catch { /* the chip still paints on the next tab change */ } }
+    // beside the page pills: the nav bar is built after this file runs, so the chip takes its place next to the pills once they exist
+    const tp = doc.getElementById('tabPills'); if (tp && box.previousElementSibling !== tp) tp.parentNode.insertBefore(box, tp.nextSibling);
     const h = chipHtml(s ? { linked: !!s.linked?.(), inst: s.get?.()?.inst ?? null } : null);
     if (box.innerHTML !== h) box.innerHTML = h;
   };
