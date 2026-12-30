@@ -27,7 +27,14 @@ Run the bug audit before calling any null.
 
 ## First: plain words (owner, 30 Dec, late)
 Today was too wordy. The front of a page now says "the dollar is firm because X and Y", or "no clear reason"; figures, dates and sources open under "The details"
-(`js/terminal/todayPlain.js`). Today is done. Do NOT change another page this way until the owner has seen Today and said it is better; then Pair, then the top of every tab.
+(`js/terminal/todayPlain.js`). Today, Pair and the story at the top of Currencies are done (they give the same reason from the same function). Every tab was then read with the folds shut; what still needs it, worst first:
+1. Currencies below the story: about 2,900 words. Raw figures in the line table, a pair grid, the analysts' cards in jargon ("z -2.216, co1-state feed"), priced against desk.
+2. Rates: the chips and the board read in basis points and "repriced"; say what each bank is doing and why it matters to its currency.
+3. Chain: a wall of links; say which forces are working together and which one has broken, in words.
+4. Options "So, today": one plain sentence in place of four lines of figures.
+5. Calendar: say what a high or low number usually does, not "its usual move is not held: the release study never measured this one".
+6. River: the 200-word method note goes behind a fold.
+Also seen: a news reading said the Fed minutes push back rate CUTS while the page says rises are expected.
 
 ## Next, in this order, by Saturday 2 January
 1. Correct `plans/OWNER_DECISIONS.md`: some live work still says TO BUILD (e.g. the forecast lines, the "what usually happens" box). Check each against the code first.

@@ -50,7 +50,22 @@ export function plainParts(x) {
 }
 export const plainWhy = x => { const p = plainParts(x); return p ? p.a + p.b : ''; };
 export const plainWhyHtml = x => { const p = plainParts(x); return p ? `<span class="fxm-x"><b>${esc(p.a)}</b>${esc(p.b)}</span>` : ''; };
-export const moreHtml = x => (!x ? '' : `<details class="tdy-n tdy-c" data-keep="ccy-${esc(x.ccy)}"><summary>The details</summary>${howItWorks(x) ? `<span class="fxm-x"><b>How it works.</b> ${esc(howItWorks(x))}</span>` : ''}${whyHtml(x)}</details>`);
+export const moreHtml = x => (!x ? '' : `<details class="tdy-n tdy-c" data-keep="ccy-${esc(x.ccy)}"><summary>The details</summary>${howItWorks(x) ? `<span class="fxm-x"><b>How it works.</b> ${esc(howItWorks(x))}</span>` : ''}${whyHtml({ ...x, fit: '' })}</details>`);
+
+/** THE PAIR PAGE: which forces favour which currency today, whether they work together or against each other, and who is winning. s = pairStory()'s answer for a currency pair. */
+export function pairFit(s) {
+  if (!s?.fx) return ''; const KN = { rates: 'interest rates', data: 'the latest data', mood: 'the market mood', oil: 'the oil price', metals: 'the copper price', bonds: "today's yields" }, by = new Map(), sh = s.legs.map(sharesFact), any = sh.some(Boolean);
+  for (const v of s.votes) if (v.side && !(any && v.k === 'mood')) by.set(KN[v.k] ?? v.k, (by.get(KN[v.k] ?? v.k) ?? 0) + v.side);
+  const n = (sh[0]?.side ?? 0) - (sh[1]?.side ?? 0); if (n) by.set(s.legs[0].sp > 0 ? 'rising shares' : 'falling shares', n);
+  const f = d => [...by].filter(([, x]) => Math.sign(x) === d).map(([k]) => k), up = f(1), dn = f(-1), B = the(s.base), Q = the(s.quote), v = xs => (xs.length === 1 && !/^(interest rates|the latest data|rising shares|falling shares|today's yields)$/.test(xs[0]) ? 'favours' : 'favour'), m = s.dir ?? 0, win = m > 0 ? B : Q;
+  if (up.length && dn.length) return `Against each other: ${list(up)} ${v(up)} ${B}, but ${list(dn)} ${v(dn)} ${Q}.${m ? ` Today ${win} side is winning.` : ' Today neither side is winning.'}`;
+  const a = up.length ? up : dn, d = up.length ? 1 : -1, W = d > 0 ? B : Q; if (!a.length) return `Nothing on this page clearly favours either currency${m ? ', so the move has no clear reason in the data' : ''}.`;
+  return `${a.length > 1 ? `Working together: ${list(a)} ${v(a)}` : `${cap(a[0])} ${v(a)}`} ${W}${!m ? ', but the pair has not moved much' : m === d ? ', and the pair is moving that way' : ', yet the pair is going the other way. Something else is in charge today'}.`;
+}
+/** One line on how a market that is not a currency pair usually works. */
+const MARKET = [[/^(GOLD|SILVER|PLATINUM|PALLADIUM)$/, 'Metals like gold pay no interest, so rising yields and a strong dollar usually weigh on them. Fear can lift gold even then.'], [/^(NQ|SPX500|US30|US2000|DE30|UK100|JP225|EU50|AU200|HK33)$/, 'Higher interest rates make borrowing dearer and future profits worth less, so rising yields usually weigh on shares, unless they are rising because the economy is strong.'],
+  [/^(WTI|BRENT)$/, 'Oil follows how much is pumped against how much is used. Strong growth lifts it; bigger stocks or a slowdown pull it down.'], [/^COPPER$/, 'Copper goes into building and factories, so it usually rises when the world economy looks stronger.'], [/^BTCUSD$/, 'Bitcoin usually trades like a risky share: it does better when people are confident and money is easy.']];
+export const marketHow = id => MARKET.find(([rx]) => rx.test(id ?? ''))?.[1] ?? '';
 
 /** Why a market leans, from its votes (core macro-bias): which kinds of fact favour which side. null when the row carries no votes, so the caller prints the facts. */
 export function plainLean(r) {

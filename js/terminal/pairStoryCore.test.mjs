@@ -32,3 +32,6 @@ test('the loader keeps slow figures, and a route that fails leaves the last answ
   assert.equal(storyInputs(now), null); await loadStory({ now, fetcher: ok }); assert.equal(n, 17); assert.ok(storyInputs(now));
   await loadStory({ now: now + 61_000, fetcher: async () => { n++; throw new Error('down'); } }); assert.equal(n, 20); assert.ok(storyInputs(now).rates);
 });
+test("a link to companies' borrowing costs is never judged by the S&P 500's move", () => {
+  assert.equal(drivers({ pct: 46, sessions: 63, by: 'Risk mood', link: 'falls on days corporate credit spreads widen' }, { name: 'Nasdaq', chg: -0.8, spx: -0.9 }).now, '');
+});

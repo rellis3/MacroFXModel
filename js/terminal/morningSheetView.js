@@ -72,13 +72,13 @@ export function sheetHtml(s, { foot = '' } = {}) {
   const ql = s.lines?.source === 'qlike', cap = t => String(t ?? '').replace(/^./, c => c.toUpperCase()), fc = s.sizes?.forecast;
   // 2026-12-30 (owner): the lines are the QLIKE lines; a chance is the reach model's for that exact price, and the size of day it uses is said, never passed off as the lines'
   const flags = (s.flags ?? []).map(t => (ql ? String(t).replace('today\'s lines already allow for it', 'the chosen forecast (the size the chances use) already allows for it; the QLIKE lines were not part of that test') : t));
-  const notes = [s.clock.line, ql ? `Forecast lines: the QLIKE lines for ${dayText(s.lines.date)}, hung on the 00:00 London open and held all day.` : s.qlike?.why && s.qlike.covered === false ? `${cap(s.qlike.why)}: any forecast line below is the desk card's own (the ${s.lines.family}), not a QLIKE line.` : '',
-    ql && s.rows.some(r => fin(r.p)) ? `Each chance is the reach model's for that exact price. It sizes the day from the chosen forecast${fc?.pct ? ` (one standard deviation of ${fc.pct.toFixed(2)}%)` : ''}, which is how it was tested, not from the QLIKE lines: read it as how far, loosely.` : '',
-    !s.lines.ok ? `Today's forecast lines are not here yet: ${dated(s.lines.why)}. They come with the morning desk run (from 06:55 London on weekdays)${s.lines.date ? `; until then the last run's lines (${dayText(s.lines.date)}) are shown greyed and never count as a nearest level` : ''}.` : '', s.optionsWhy ? `Option levels: ${s.optionsWhy}.` : '', ...flags, ...noChanceNotes(s)].filter(Boolean);
+  const tech = [ql ? `Forecast lines: the QLIKE lines for ${dayText(s.lines.date)}, hung on the 00:00 London open and held all day.` : '',
+    ql && s.rows.some(r => fin(r.p)) ? `Each chance is the reach model's for that exact price. It sizes the day from the chosen forecast${fc?.pct ? ` (one standard deviation of ${fc.pct.toFixed(2)}%)` : ''}, which is how it was tested, not from the QLIKE lines: read it as how far, loosely.` : '', ...noChanceNotes(s)].filter(Boolean);
+  const notes = [s.clock.line, !ql && s.qlike?.why && s.qlike.covered === false ? `${cap(s.qlike.why)}: any forecast line below is the desk card's own (the ${s.lines.family}), not a QLIKE line.` : '',
+    !s.lines.ok ? `Today's forecast lines are not here yet: ${dated(s.lines.why)}. They come with the morning desk run (from 06:55 London on weekdays)${s.lines.date ? `; until then the last run's lines (${dayText(s.lines.date)}) are shown greyed and never count as a nearest level` : ''}.` : '', s.optionsWhy ? `Option levels: ${s.optionsWhy}.` : '', ...flags].filter(Boolean);
   return `<div class="ms-h"><b>Morning sheet</b><span class="chip">${E(nice(s.market))}</span><span class="muted">${dayText(s.date)}${s.priceAt ? ` · price ${hm(s.priceAt)} London` : ''}</span>${s.rows.some(r => fin(r.p)) ? (s.gap ? `<span class="chip gold" title="${E(s.gap.words)}">chances: read loosely, two models disagree</span>` : `<span class="chip" title="${E(s.chance.plain)}">chances: ${E(s.chance.word.toLowerCase())}, how far only</span>`) : ''}</div>
 ${usedLine(s)}${notes.length ? `<div class="ms-notes">${notes.map(t => `<p>${E(t)}</p>`).join('')}</div>` : ''}
-<div class="ms-g"><div class="ms-left">${ladderHtml(s)}</div><div class="ms-right">${sizesHtml(s)}${eventsHtml(s)}${readHtml(s)}<div class="ms-b" data-ms="words"><span class="lbl">In words</span>${s.says.map(t => `<p>${E(plainLines(t))}</p>`).join('') || '<p class="muted">Nothing to say until there is a price.</p>'}</div></div></div>
-<p class="ms-foot muted">${E(foot)} <span>Left strip: Asia, London, then today's range so far, in true price distance. u = a usual day's reach from its open.</span></p>`;
+<div class="ms-g"><div class="ms-left">${ladderHtml(s)}</div><div class="ms-right">${eventsHtml(s)}<details class="tdy-n" data-keep="sheet"><summary>About these lines, the size of the day and what has led it</summary>${tech.map(t => `<p class="muted">${E(t)}</p>`).join('')}${sizesHtml(s)}${readHtml(s)}<div class="ms-b" data-ms="words"><span class="lbl">In words</span>${s.says.map(t => `<p>${E(plainLines(t))}</p>`).join('') || '<p class="muted">Nothing to say until there is a price.</p>'}</div><p class="ms-foot muted">${E(foot)} <span>Left strip: Asia, London, then today's range so far, in true price distance. u = a usual day's reach from its open.</span></p></details></div></div>`;
 }
 
 /** One line of the board. */
@@ -105,7 +105,7 @@ if (typeof document !== 'undefined' && !globalThis.__morningSheet) {
   globalThis.__morningSheet = true;
   const KEEP = 5 * 60_000, S = { one: {}, board: null, foot: '' }, busy = new Set(), live = () => globalThis.liveLayer?.payload?.() ?? null, on = id => globalThis.deskSurfaceOn?.(id) !== false, vis = e => e && e.offsetParent !== null;
   const get = async q => { const r = await fetch(`/api/core/morning-sheet?${q}`, { cache: 'no-store' }); return r.ok ? r.json() : null; };
-  const put = (e, t) => { if (e.innerHTML !== t) e.innerHTML = t; };
+  const put = (e, t) => { if (e.msHtml === t && e.firstChild) return; const op = [...e.querySelectorAll('details')].map(d => d.open); e.innerHTML = t; e.msHtml = t; e.querySelectorAll('details').forEach((d, i) => { if (op[i]) d.open = true; }); };
   const favs = () => { try { return getFavourites().list(); } catch { return []; } };
   const boardList = () => { const f = favs(); return f.length ? f.slice(0, 24) : BOARD_DEFAULT; };
   const fresh = (x, now) => x && now - x.at < (x.body.late?.length ? 20_000 : KEEP);

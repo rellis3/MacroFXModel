@@ -15,7 +15,7 @@ export function pairEconomyHtml(env) {
   return `<div class="pec card"><div class="pec-h"><span class="lbl">The two economies: ${esc(d.names[0])} and ${esc(d.names[1])}</span><span class="chip">background, not a signal</span></div>
 <p class="pec-a">${esc(d.text.join(' '))}</p>
 <details class="pec-d"><summary>Topic by topic: ${esc(d.rows.map(r => r.name.toLowerCase()).join(', '))}, and why each one moves a currency</summary>${rows}</details>
-<p class="muted pec-f">"Strong", "soft" and "usual" compare each country with its own past, not with the other. This is the slow background and can differ from the macro bias above, which reads the last few weeks. Our tests found economy scores do not reliably say which way price goes next.${d.missing?.length ? ` Not loaded: ${esc(d.missing.join(', '))}.` : ''}</p></div>`;
+<details class="tdy-n" data-keep="eco"><summary>How to read this</summary><p class="muted pec-f">"Strong", "soft" and "usual" compare each country with its own past, not with the other. This is the slow background and can differ from the macro bias above, which reads the last few weeks. Our tests found economy scores do not reliably say which way price goes next.${d.missing?.length ? ` Not loaded: ${esc(d.missing.join(', '))}.` : ''}</p></details></div>`;
 }
 export const CSS = `
 .pec { margin: 0 0 14px; } .pec-h { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; } .pec-a { margin: 8px 0 12px; font-size: 15px; line-height: 1.55; color: var(--tx); }
@@ -29,7 +29,7 @@ export const CSS = `
 if (typeof document !== 'undefined' && !globalThis.pairEconomyUi) {
   if (!document.getElementById('pec-css')) { const st = document.createElement('style'); st.id = 'pec-css'; st.textContent = CSS; document.head.appendChild(st); }
   const held = new Map(), busy = new Set(), KEEP = 10 * 60_000, vis = e => !!e && e.offsetParent !== null, box = () => document.querySelector('[data-pair-economy]');
-  function paint() { const b = box(), h = b && held.get(b.dataset.pairEconomy); if (!h) return; const t = pairEconomyHtml(h.env); if (b.pecHtml !== t) { const open = b.querySelector('details')?.open; b.innerHTML = t; b.pecHtml = t; if (open) b.querySelector('details').open = true; } b.dataset.pecAt = '1'; }
+  function paint() { const b = box(), h = b && held.get(b.dataset.pairEconomy); if (!h) return; const t = pairEconomyHtml(h.env); if (b.pecHtml !== t) { const open = [...b.querySelectorAll('details')].map(x => x.open); b.innerHTML = t; b.pecHtml = t; b.querySelectorAll('details').forEach((x, i) => { x.open = !!open[i]; }); } b.dataset.pecAt = '1'; }
   async function draw() {
     const b = box(); if (document.hidden || !vis(b)) return; const n = b.dataset.pairEconomy, h = held.get(n); paint();
     if (busy.has(n) || (h && Date.now() - h.at < KEEP)) return; busy.add(n);

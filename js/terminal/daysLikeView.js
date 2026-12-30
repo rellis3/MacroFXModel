@@ -23,14 +23,17 @@ const row = (name, x, cls = '') => `<div class="dl-r ${cls}"><span class="dl-c">
 export function daysLikeHtml(env) {
   const d = env?.data; if (!d?.ok) return d?.why ? `<div class="dl card"><span class="lbl">Days like today</span><p class="muted">${E(d.why.replace(/^./, c => c.toUpperCase()))}.</p></div>` : '';
   const t = d.today, x = d.together, W = { vix: 'the market\'s mood', rel: 'the release', prev: 'yesterday\'s size' }, all = x.keys.length > 1;
+  const plain = !x.n || x.word === 'few' || x.word === 'nocomp' ? 'Too few past days began like today to say anything about its size.' : x.word === 'same' ? 'Days that began like today were <b>no clearly bigger or smaller</b> than any other day.' : `Days that began like today usually ran <b>${x.word} than normal</b>, by about ${p0(x.pct)}.`;
   const lead = !x.n ? `No past day matches today's conditions.` : x.word === 'few' ? `Only <b>${x.n}</b> past days match today's conditions, too few to say anything.` : x.word === 'nocomp' ? 'There are no other days to compare today with.'
     : `<b>${x.n}</b> past days began like today${x.word === 'same' ? '. <b>They were no clearly bigger or smaller than any other day.</b>' : `, and <b>they ran about ${p0(x.pct)} ${x.word} than usual.</b>`}`;
-  return `<div class="dl card"><div class="dl-h"><span class="lbl">Days like today</span><span class="chip">how far, never which way</span><span class="muted">${E(d.name)} · ${d.total.toLocaleString('en-GB')} days since ${E(day(d.from))}</span></div>
+  return `<div class="dl card"><div class="dl-h"><span class="lbl">Days like today</span><span class="chip">how far, never which way</span></div>
+<p class="dl-lead">${plain}${d.tested?.length ? ` ${E(d.tested.map(e => e.text).join('; ').replace(/^./, c => c.toUpperCase()))}.` : ''}</p>
+<details class="tdy-n" data-keep="dayslike"><summary>The days behind this</summary><p class="muted dl-f">${E(d.name)} · ${d.total.toLocaleString('en-GB')} days since ${E(day(d.from))}</p>
 <p class="dl-lead">${lead}${fin(x.up) && x.n >= 40 ? ` <span class="muted">${x.up} of the ${x.n} closed higher.</span>` : ''}</p>
 ${d.each.filter(e => e.value != null).map(e => row(COND[e.key](e.value, t), e)).join('')}${all ? row('All of these together', x, 'all') : ''}
 ${d.tested?.length ? `<p class="dl-t"><span class="lbl">Tested, and on today</span> ${E(d.tested.map(e => e.text).join('; ').replace(/^./, c => c.toUpperCase()))}. <span class="muted">Tested separately, and it held up.</span></p>` : ''}${x.dropped.length ? `<p class="muted dl-f">Left out of the match so there are enough days: ${E(x.dropped.map(k => W[k]).join(' and '))}.</p>` : ''}
 <p class="muted dl-f">A day's size is measured against its own previous 60 days, so quiet and wild years count alike. This does not change the forecast lines, which are the page's one size of day. Not a tested signal.</p>
-<p class="dl-l"><span class="lbl">More history</span><a href="#deep" data-pp-go="deep">What this market did after past releases ›</a><a href="#macro/markets/analogues" data-dl-hash="#macro/markets/analogues">Past months that looked like this one ›</a><a href="#macro/policy" data-dl-hash="#macro/policy">How the central banks' wording has changed ›</a></p></div>`;
+<p class="dl-l"><span class="lbl">More history</span><a href="#deep" data-pp-go="deep">What this market did after past releases ›</a><a href="#macro/markets/analogues" data-dl-hash="#macro/markets/analogues">Past months that looked like this one ›</a><a href="#macro/policy" data-dl-hash="#macro/policy">How the central banks' wording has changed ›</a></p></details></div>`;
 }
 export const CSS = `
 .dl { margin-top: 12px; } .dl-h { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: 12.5px; } .dl-lead { margin: 10px 0 8px; font-size: 15px; line-height: 1.5; color: var(--tx2); } .dl-lead b { color: var(--tx); }

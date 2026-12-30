@@ -10,3 +10,8 @@ test('counts and weak spots are printed, no trade words, wire text escaped', () 
   assert.match(h, /112 past releases to 2025, expected date/); assert.match(h, /4\.0 times/); assert.match(h, /day 2 of 5/); assert.doesNotMatch(h, /<i>jobs|undefined|NaN|\blong\b|\bshort\b|\bbuy\b|\bsell\b/i);
 });
 test('nothing ahead says so; not loaded draws nothing', () => { assert.match(fromHereHtml(d()), /Nothing in the next 10 days/); assert.equal(fromHereHtml(null), ''); assert.doesNotMatch(fromHereHtml(d({ missing: ['the calendar'] })), /Nothing in the next/); });
+test('the front says which way in plain words; the counts are under the fold', async () => {
+  const { plainDir } = await import('./fromHereView.js');
+  assert.equal(plainDir('After a print above forecast, USD/JPY rose in the first 30 minutes 46 times out of 66.'), 'A higher number than forecast more often than not lifts USD/JPY.'); assert.equal(plainDir('After a print below forecast, gold rose in the first 30 minutes 34 times out of 45.'), 'A lower number than forecast usually lifts gold.'); assert.equal(plainDir('Other.'), 'Other.');
+  const h = fromHereHtml(d({ releases: [{ name: 'US jobs', ms: Date.parse('2027-01-08T13:30:00Z'), sure: true, n: 112, times: 4, direction: ['After a print above forecast, X rose in the first 30 minutes 46 times out of 66.'] }] })); assert.ok(h.indexOf('46 times') > h.indexOf('How sure is this'));
+});

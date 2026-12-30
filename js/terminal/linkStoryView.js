@@ -9,7 +9,7 @@ import { CHAIN_LINKS } from '../macroChain.js';
 /* global E */
 if (typeof document !== 'undefined' && !globalThis.linkStory) {
   if (!document.getElementById('lnk-css')) { const st = document.createElement('style'); st.id = 'lnk-css'; st.textContent = CSS; document.head.appendChild(st); }
-  const vis = e => !!e && e.offsetParent !== null, put = (b, t) => { if (b.innerHTML !== t) b.innerHTML = t; b.dataset.done = '1'; }, hosts = () => [...document.querySelectorAll('[data-lnk],[data-ccy-story],[data-new-since],[data-deep-digest]')].filter(b => vis(b.parentElement));
+  const vis = e => !!e && e.offsetParent !== null, put = (b, t) => { if (b.lnkHtml !== t || (t && !b.firstChild)) { const op = [...b.querySelectorAll('details')].map(d => d.open); b.innerHTML = t; b.lnkHtml = t; b.querySelectorAll('details').forEach((d, n) => { if (op[n]) d.open = true; }); } b.dataset.done = '1'; }, hosts = () => [...document.querySelectorAll('[data-lnk],[data-ccy-story],[data-new-since],[data-deep-digest]')].filter(b => vis(b.parentElement));
   let pick = null, mb = null, asked = false, wasOpen = null;
   // the Deep dive's two slow reads (long-run value, option skew), asked for once an hour when its digest is on screen
   const X = { at: 0, fv: null, skew: null }, extra = () => { if (Date.now() - X.at < 36e5) return; X.at = Date.now(); for (const [k, u] of [['fv', 'fair-value'], ['skew', 'options-skew']]) fetch(`/api/${u}`, { credentials: 'same-origin' }).then(r => (r.ok ? r.json() : null)).then(j => { if (j?.ok) { X[k] = j; paint(); } }).catch(() => {}); };

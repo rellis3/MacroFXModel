@@ -4,6 +4,7 @@
 // The same facts and the same rules as Today and Pair (js/terminal/worldStoryCore.js why()), so the four pages cannot disagree. A side-by-side reading: not a cause, not a forecast.
 // Pure: no DOM, no fetch. Tested in linkStoryCore.test.mjs.
 import { why, esc, NAME, BANK, COUNTRIES, futuresGap } from './worldStoryCore.js';
+import { howItWorks, plainParts } from './todayPlain.js';
 import { repriced } from './ratesRepricedCore.js';
 import { shownZ } from '../core/surpriseZ.js';
 import { leadCcy } from './movedWhyCore.js';
@@ -63,7 +64,7 @@ export function ccyStory(c, i) {
   const heads = (i.news ?? []).filter(h => fin(h.ms) && h.ms <= now + 6e4 && now - h.ms < 2 * 864e5 && lead9(h) <= 2 && leadCcy(h.title) === c).sort((a, b) => Math.sign(causeScore(b.title)) - Math.sign(causeScore(a.title)) || b.ms - a.ms).slice(0, 3).map(h => ({ title: String(h.title).replace(/\s+[-–|]\s+(Reuters|Bloomberg|FXStreet|CNBC)$/i, ''), src: String((Array.isArray(h.sources) ? h.sources[0] : h.source) ?? '').split('/').at(-1), ms: h.ms }));
   const due = (i.cal ?? []).filter(r => r.ccy === c && fin(r.ms) && r.ms > now && r.kind !== 'holiday' && (r.tier === 1 || r.tier === 2)).sort((a, b) => a.ms - b.ms).slice(0, 3);
   const me = i.today?.[c], vs = fin(me) ? EIGHT.filter(x => x !== c && fin(i.today?.[x])).map(x => ({ ccy: x, gap: me - i.today[x] })).sort((a, b) => Math.abs(b.gap) - Math.abs(a.gap)).slice(0, 3) : [];
-  return { ccy: c, ...w, heads, due, vs, score: me };
+  return { ccy: c, ...w, sp: i.live?.markets?.SPX500?.chgPct ?? null, heads, due, vs, score: me };
 }
 const when = ms => new Date(ms).toLocaleString('en-GB', { timeZone: 'Europe/London', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).replace(',', '');
 /** pairName(a, b) -> the market that trades the two, or null (js/terminal/ccyLineView.js). */
@@ -72,8 +73,9 @@ export function ccyStoryHtml(s, { today = {}, pairName = () => null } = {}) {
   const row = (k, t) => (t ? `<div class="lnk-r"><span class="lnk-k">${esc(k)}</span><div>${t}</div></div>` : '');
   return `<div class="card lnk"><div class="lnk-h"><span class="lbl">The story of one currency</span><span class="chip">description, not a forecast</span></div>
 <div class="lnk-pick" role="tablist" aria-label="Choose a currency">${EIGHT.map(c => `<button type="button" role="tab" aria-selected="${c === s.ccy}" class="lnk-p" data-ccy-story-pick="${c}"><b>${c}</b><span class="mono ${today[c] >= 0.4 ? 'up' : today[c] <= -0.4 ? 'dn' : ''}">${fin(today[c]) ? `${today[c] > 0 ? '+' : today[c] < 0 ? '\u2212' : ''}${Math.abs(today[c]).toFixed(1)}` : '\u2013'}</span></button>`).join('')}</div>
-<p class="lnk-say"><b>${esc(NAME[s.ccy])}: ${esc(moveWord(s))}.</b> ${s.fit ? `<span class="lnk-fit">${esc(s.fit)}</span>` : ''}</p>
-${s.facts.map(f => row(KN[f.k] ?? cap(f.k), `${esc(cap(f.text))}. ${sd(f)}${HOME[f.k] ? ` <button type="button" class="lnk-go" data-lnk-go="${HOME[f.k]}">evidence \u203A</button>` : ''}`)).join('')}
+<p class="lnk-say">${(p => `<b>${esc(p.a)}</b>${esc(p.b)}`)(plainParts(s))}</p>
+${row('How it works', esc(howItWorks(s)))}
+<details class="tdy-n" data-keep="ccy-story"><summary>The details: figures, dates and sources</summary>${s.facts.map(f => row(KN[f.k] ?? cap(f.k), `${esc(cap(f.text))}. ${sd(f)}${HOME[f.k] ? ` <button type="button" class="lnk-go" data-lnk-go="${HOME[f.k]}">evidence \u203A</button>` : ''}`)).join('')}</details>
 ${row('Headlines', s.heads.map(h => `\u201C${esc(h.title)}\u201D <span class="muted">${esc([h.src, when(h.ms)].filter(Boolean).join(', '))}</span>`).join('<br>') || '<span class="muted">None led by this currency in two days.</span>')}
 ${row('Coming up', s.due.map(d => `${esc(d.event)} <span class="muted">${esc(when(d.ms))}${d.certainty === 'expected' ? ', date not confirmed' : ''}</span>`).join('<br>'))}
 ${row('Its pairs', s.vs.map(v => { const p = pairName(s.ccy, v.ccy); return p ? `<button type="button" class="btn" data-lnk-pair="${p}">${p.slice(0, 3)}/${p.slice(3)} \u203A</button>` : ''; }).join(' ') + (s.vs.length ? ' <span class="muted">the three furthest from it today</span>' : ''))}</div>`;

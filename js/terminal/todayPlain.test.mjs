@@ -32,3 +32,8 @@ test('the top answer: the ends, the clearest pair, the next release; a missing f
   assert.deepEqual(b.map(r => r.k), ['Currencies', 'Markets', 'How it fits', 'Next']); assert.match(b[0].text, /The yen is the strongest currency today and the Australian dollar the weakest\. The clearest pair is AUD\/JPY: lower today, and it has already had/); assert.match(b[1].text, /down 0\.9% today, against a month that has been good/); assert.match(b[3].text, /No big release until Monday 4 Jan/);
   assert.deepEqual(brief(null, { now }), []); assert.equal(briefHtml([], 'M'), 'M'); assert.doesNotMatch(briefHtml(b), /undefined|NaN|null/);
 });
+test('the pair: forces against each other, together, and a move nothing explains', async () => {
+  const { pairFit } = await import('./todayPlain.js'), s = (votes, dir, sp = null) => ({ fx: true, base: 'USD', quote: 'JPY', dir, votes, legs: [{ ccy: 'USD', sp }, { ccy: 'JPY', sp }] });
+  assert.equal(pairFit(s([{ k: 'rates', side: 1 }, { k: 'mood', side: 1 }], -1, -0.9)), 'Against each other: interest rates favour the dollar, but falling shares favour the yen. Today the yen side is winning.');
+  assert.match(pairFit(s([{ k: 'rates', side: 1 }, { k: 'data', side: 1 }], 1)), /Working together: interest rates and the latest data favour the dollar, and the pair is moving that way/); assert.match(pairFit(s([{ k: 'rates', side: 1 }], -1)), /Something else is in charge/); assert.match(pairFit(s([], 1)), /no clear reason/);
+});

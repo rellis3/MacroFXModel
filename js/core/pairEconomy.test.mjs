@@ -30,3 +30,6 @@ test('the funding line gives the strain at home and the quiet abroad together, s
   const t = build('EURUSD', O({ funding: { items: [{ id: 'swaplines', state: 'quiet' }] }, stress: { tiles: [{ id: 'funding', level: 'stress' }] } }), now).rows.find(r => r.id === 'funding').shared; assert.match(t, /strained.*red on the stress strip.*Abroad it is quiet/);
 });
 test('words and envelope', () => { assert.deepEqual([-0.6, -0.3, 0, 0.3, 0.9, null].map(x => word(x)), ['weak', 'soft', 'about usual', 'firm', 'strong', null]); const e = coreStore(build('EURUSD', O(), now), { now }); assert.equal(e.ok, true); checkEnvelope(e); });
+test('ahead on a single topic is called close, never the stronger economy', () => {
+  const d = build('EURUSD', O({ fund: { data: { currencies: { EUR: P(0.6, 0, 0, 0), USD: P(0, 0, 0, 0) } } } }), now); assert.equal(d.economy.side, 0); assert.match(d.text[0], /economies are close.*ahead only on jobs/); assert.doesNotMatch(d.text.join(' '), /stronger economy/);
+});
