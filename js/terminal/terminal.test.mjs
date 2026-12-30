@@ -522,7 +522,8 @@ test('option lines: today\'s expired book dropped, lines at one price merged, IT
   const g = after.rows.find(x => x.price === 3573.5);
   assert.deepEqual(g.items.map(i => i.label), ['Call OI below price', 'Put wall']); assert.equal(g.items[0].dte, 60);
   const html = OPV.ladderHtml(row, { now: Date.parse('2026-11-27T19:00:00Z'), legs });
-  assert.match(html, /\$ away/); assert.match(html, /\+\$221\.20/); assert.match(html, /\(ITM\)/); assert.match(html, /27 Nov\) stopped trading today/);
+  // 2026-12-30: the note stands all the next night too, so it says "has stopped trading" where it said "stopped trading today"
+  assert.match(html, /\$ away/); assert.match(html, /\+\$221\.20/); assert.match(html, /\(ITM\)/); assert.match(html, /27 Nov\) has stopped trading/);
   assert.equal(OPV.distUnit('SPX500_USD'), 'pts'); assert.equal(OPV.distUnit('EUR/USD'), 'pips');
 });
 test('calls against puts: a repeated (unsettled) day is dropped, a roll is flagged, the front is the nearest real book', () => {

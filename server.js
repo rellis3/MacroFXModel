@@ -610,6 +610,7 @@ import { createDataArchive, ICE_SPREAD_IDS as _ICE_SPREAD_IDS } from './js/dataA
 import { createSnapshotService as _createSnapshotService } from './js/deskSnapshotStore.js';   // the Desk Terminal time machine: CORE + FULL snapshots, KV window, R2 record (plans/TIME_MACHINE.md)
 import { parseFields as _snapParseFields } from './js/deskSnapshot.js';
 import { createExpiryTrackStore } from './js/expiryTrackStore.js';
+import { liveBook as _oiLiveBook } from './js/liveBook.js';
 import { isExpired as _optIsExpired, usMarketHoliday as _optHoliday } from './js/optionExpiry.js';   // one expiry rule for the path, lines and terrain
 import { buildSwingMap as _buildSwingMap, sigmaSeries as _swingSigma, THIN_FLOOR as _SWING_THIN_FLOOR } from './js/swingMap.js';
 import { zoneWalk as _swingZoneWalk } from './js/swingPaths.js';
@@ -35501,7 +35502,8 @@ app.get('/api/oi-profile/export', async (req, res) => {
     for (const sk of storeKeys) {
       if (!store[sk]?.spot) continue;
       // the JSON feeds the forward record of the hedging plan, which keeps the single basis it started on; the paste places each expiry on its own future
-      const inst = String(req.query.json || '') === '1' ? { ...store[sk], pair: store[sk].pair || sk, oneBasis: true } : _oiPlaced({ ...store[sk], pair: store[sk].pair || sk });
+      // the paste (and the Options tab's live chart, which reads it) leaves out an expiry once it has stopped trading (js/liveBook.js)
+      const inst = String(req.query.json || '') === '1' ? { ...store[sk], pair: store[sk].pair || sk, oneBasis: true } : _oiLiveBook(sk, _oiPlaced({ ...store[sk], pair: store[sk].pair || sk }));
       // ONE DAY's move = the forecast σ in price units. inst.refMove is the implied move to the PRIMARY expiry (gold: ±5% to a 41-day expiry) so it is only a fallback.
       const _fk = (() => { try { return _forecastKeyForPair(sk); } catch { return null; } })();
       const _sg = _fk ? forecastState.latest?.instruments?.[_fk]?.ladder?.sigma_daily_pct : null;
@@ -35652,7 +35654,7 @@ createSrZones({
     try { const bk = _cmeBook(sk, inst, { maxDte: 3 }); if (bk) { const half = Math.min(0.08, Math.max(0.008, 3.1 * rm / inst.spot)); hedge = hedgingScenario(bk.contracts, { spot: bk.spot, lo: bk.spot * (1 - half), hi: bk.spot * (1 + half), n: 81, shifts: [-2, 0, 2, 4], optMult: 1, futMult: 1 }); } } catch { hedge = null; }
     const prof = buildOiProfile({ ...inst, pair: inst.pair || sk }, { sym: sk, hedge, dayMove, windowRm: 3 });
     if (!prof) return null;
-    return { gammaPeak: prof.levels.find(l => l.type === 'gamma_peak')?.price ?? null, regime: prof.regime ?? null, dayMove };
+    return { gammaPeak: prof.levels.find(l => l.type === 'gamma_peak')?.price ?? null, regime: prof.regime ?? null, dayMove, book: prof.book?.label ?? null };
   },
   // today's desk book, read-only, as the trade watcher reads it: a card keeps its plan levels only while the session updates leave its direction unchanged
   deskCards: async () => {
@@ -42846,6 +42848,10 @@ async function _pcRun() {
     const sr = (skb?.rows ?? []).find(r => r.id === RR_ID[m.key]), a = rrSite(m.riskReversal), b = sr?.pairRr;
     if (Number.isFinite(a) && Number.isFinite(b) && Math.abs(a) >= 0.5 && Math.abs(b) >= 0.5 && Math.sign(a) !== Math.sign(b)) rrBad.push(`${m.key} ${a.toFixed(2)} on The read's own-book line, ${b.toFixed(2)} on the skew board`);
   }
+  // 2026-12-30: one rule for "this expiry has stopped trading" (js/optionExpiry.js). The S/R ladder kept a finished expiry's walls all night while the option lines had dropped them.
+  // Half an hour is allowed after the capture's own check, because the ladder is held a few minutes.
+  const { expiryNow: _olNow } = await import('./js/optionLevels.js'), oldExp = Object.values(coi?.data?.markets ?? {}).flatMap(m => { const it = (srz?.items ?? []).find(x => oiId(x.key) === oiId(m.key)); if (!it?.finished) return [];
+    const over = [...new Set((m.levels ?? []).map(l => _olNow(m, l.dte, l.code, Date.now() - 30 * 60e3)).filter(x => x.over).map(x => x.expiry))].filter(x => !it.finished.includes(x)); return over.length ? [`${m.key} ${over.join(', ')}`] : []; });
   // OI Replay's newest day: the same capture, so the main expiry's re-priced flip is the core's (both in spot terms; the gap to the future is re-read through the day, hence 0.1%)
   for (const key of ['XAU/USD', 'EUR/USD']) { const m = coi?.data?.markets?.[key], j = m ? await soft(`oi-replay?pair=${encodeURIComponent(key)}&from=${day}&to=${day}`) : null, d = j?.days?.[day];
     if (d && d.savedAtMs === Date.parse(m.savedAt)) same.push({ key: `lv:${key}:replay`, label: `${key} main-expiry flip, re-priced`, pctTol: 0.001, items: [{ route: '/api/core/oi', value: m.gexFlip }, { route: '/api/oi-replay', value: d.flips?.main?.gexFlip }] }); }
@@ -42891,6 +42897,7 @@ async function _pcRun() {
     { id: 'drill-partday', ok: spyDay && spyNy ? !(spyDay > spyNy || (spyDay === spyNy && spyHr < 17)) : null, text: `The daily bundle holds a ${spyDay} close for the S&P 500 ETF though it was built at ${spyHr}:00 New York that day, before the close` },
     { id: 'boe-curve-day', ok: boeP?.asOf && boeDay ? boeP.asOf === boeDay : null, text: `The Bank of England curve is dated ${boeP?.asOf} on its own board and ${boeDay} on the pricing boards` },
     { id: 'rr-sign', ok: skb?.rows && coi?.data?.markets ? rrBad.length === 0 : null, text: `The risk reversal points opposite ways on two panels: ${rrBad.join('; ')}` },
+    { id: 'expiry-over', ok: srz?.items && coi?.data?.markets ? oldExp.length === 0 : null, text: `The S/R zones still use an expiry that has stopped trading: ${oldExp.join('; ')}` },
     { id: 'level-orders-record', ok: hpl?.ok && hpl.record && !hpl.record.unread && wdL >= 1 && wdL <= 5 && ldnH >= 9 ? !!hpl.record.snapshotAt : null, text: 'Level orders has no stored plan for today, so the card can only show the redrawn one and the record will have a missing day' },
     { id: 'fx-matrix', ok: fxp?.rows ? fxBad.length === 0 : null, text: `The FX table and the currency matrix differ on the same closes: ${fxBad.slice(0, 4).join('; ')}` },
     { id: 'moved-universe', ok: mlv?.markets ? mwMiss.length === 0 : null, text: `What moved and why does not rank markets the live layer shows: ${mwMiss.join(', ')}` },

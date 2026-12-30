@@ -44,8 +44,8 @@ export function readCell(z) {
   const r = z?.read;
   if (!r) return '<td class="muted">–</td>';
   const star = r.grade === 'candidate' || /^candidate/.test(r.call ?? '');
-  const label = star ? '&#9733; candidate, being tested forward' : '50/50';
-  return `<td class="${star ? 'ol-cand' : 'muted'}" title="${esc(r.why ?? '')}">${label}${r.state ? ` · ${esc(r.state)}` : ''}</td>`;
+  const label = star ? '&#9733; candidate, being tested forward' : z.touch ? `${esc(String(z.touch).split('~')[0])} within 4h` : '50/50 if reached';
+  return `<td class="${star ? 'ol-cand' : 'muted'}" title="${esc(r.why ?? '')}">${[label, r.state ? esc(r.state) : ''].filter(Boolean).join(' · ')}</td>`;
 }
 
 /** The route's own names for a source it could not fill, in the reader's words (site review 2026-12-28: "empty sources: iv, desk" reached the page). */
@@ -79,7 +79,7 @@ export function sourceWords(label, it) {
   if (s === 'HVN') return 'busy price in the volume profile';
   if (s === 'LVN') return 'quiet price in the volume profile';
   if (!m) return kind;
-  const dte = +m[2]; return `${kind}, ${fin(main?.dte) && dte === main.dte ? bookWords('main', { dte }) : bookWords('day', { dte })}`;
+  const dte = +m[2]; return `${kind}, ${fin(main?.dteNow ?? main?.dte) && dte === (main.dteNow ?? main.dte) ? bookWords('main', { dte }) : bookWords('day', { dte })}`;
 }
 /** The families of a zone, and how many of them are separate evidence: the implied-vol lines are the forecast ladder scaled, so the two count once. */
 export function familyWords(z) {
@@ -96,7 +96,7 @@ export function contextParts(it, f) {
     it?.cot ? `COT ${it.cot}` : null,
     it?.desk ? `site call ${it.desk}` : null,
     it?.stretch?.text ? `today: ${String(it.stretch.text).split(' · ').filter(x => !(it.cot && /^COT/.test(x))).join(' · ')}` : null,
-    it?.gammaPeak != null ? `largest gamma strike ${f(it.gammaPeak)}` : null,
+    it?.gammaPeak != null ? `largest gamma strike ${f(it.gammaPeak)} (${it.gammaPeakBook ? `${String(it.gammaPeakBook).replace(/\s*DTE/, 'd')} expiries` : 'the OI Profile\'s expiry group'}; the main expiry\'s own is in Option lines)` : null,
     it?.basis != null ? `futures basis ${it.basis >= 0 ? '+' : ''}${f(it.basis)}${it.basisAgeH != null ? ` (${it.basisAgeH > 48 ? `${Math.round(it.basisAgeH / 24)} days old` : `${it.basisAgeH}h old`})` : ''}` : 'no futures basis',
     it?.missing?.length ? `not in today's ladder: ${missingWords(it.missing).join(', ')}` : null,
   ].filter(x => x && x !== 'today: ');
@@ -127,8 +127,8 @@ export function srZonesHtml(it) {
 
   return (ctx.length ? `<div class="ol-ctx">${ctx.map(x => `<span class="chip">${esc(x)}</span>`).join(' ')}</div>` : '')
     + '<div class="ol-wrap"><table class="ob-t ol-t"><thead><tr>'
-    + '<th>Zone</th><th>Spot terms</th><th>Futures</th><th title="How far from the price, in one-day sizes: the vol forecast\'s one-day σ after its event adjustment, printed on the spot row. The σ column of Option lines uses the same one.">Distance, one-day σ</th><th>Families</th><th>Sources</th>'
-    + '<th title="State since the London open, and the hold/break evidence for the next touch.">Read today</th>'
+    + '<th>Zone</th><th>Spot terms</th><th>Futures</th><th title="How far from the price, in one-day sizes: the vol forecast\'s one-day σ after its event adjustment, printed on the spot row. The σ column of Option lines uses the same one.">Distance, one-day <span style="text-transform:none">σ</span></th><th>Families</th><th>Sources</th>'
+    + '<th title="The simulated chance of price reaching the near edge of the zone within four hours, and what the zone has done since the London open. Whether a touch holds or breaks is 50/50 on every line: they held no more often than made-up lines beside them. A star marks the one candidate being tested forward.">Chance of a touch, and today so far</th>'
     + `</tr></thead><tbody>${res.length ? res.map(z => row(z, 'R')).join('') : none('resistance')}${spotRow}${sup.length ? sup.map(z => row(z, 'S')).join('') : none('support')}</tbody></table></div>`
-    + `<p class="ob-note muted">The option lines here are the main expiry's${it.mainExpiry?.code ? ` (${esc(it.mainExpiry.code)}${fin(it.mainExpiry.dte) ? `, ${it.mainExpiry.dte}d` : ''})` : ''} and the nearest expiry's, each named with its book; the largest gamma strike is the OI Profile's, from the expiry group holding the most gamma near the price. "Forecast" here is the standard daily forecast ladder off the 00:00 London open${it.date ? ` of ${esc(it.date)}` : ''}, and "IV-adj" the same ladder scaled by implied vol: not the desk card's ladder on the Pair page or the best-per-line lines on the Chart tab, so a rung can sit a little apart. ${esc(ZONES_NOTE)}</p>`;
+    + `<p class="ob-note muted">The option lines here are the main expiry's${it.mainExpiry?.code ? ` (${esc(it.mainExpiry.code)}${fin(it.mainExpiry.dteNow ?? it.mainExpiry.dte) ? `, ${it.mainExpiry.dteNow ?? it.mainExpiry.dte}d` : ''})` : ''} and the nearest expiry's still trading, each named with its book;${it.finished?.length ? ` the ${it.finished.map(x => new Date(`${x}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })).join(' and ')} expiry has stopped trading and is left out;` : ''} the largest gamma strike is the OI Profile's, from the expiry group holding the most gamma near the price. If price gets there, hold or break is 50/50 on every line without a star. "Forecast" here is the standard daily forecast ladder off the 00:00 London open${it.date ? ` of ${esc(it.date)}` : ''}, and "IV-adj" the same ladder scaled by implied vol: not the desk card's ladder on the Pair page or the best-per-line lines on the Chart tab, so a rung can sit a little apart. ${esc(ZONES_NOTE)}</p>`;
 }

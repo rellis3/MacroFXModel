@@ -41,6 +41,13 @@ test('a strike that left the top 8 is "below the top 8", never zero; a far-away 
   const junk = days.map(d => ({ ...d, calls: [{ k: 85.2, oi: 99999 }, ...d.calls] })), jm = C.drill(junk, 'callwall'); assert.ok(jm.ok); assert.ok(Math.abs(jm.anchorLevel - 24067.7) < 1, 'the strike at 85 (about -99% from price) is ignored');
 });
 
+// 2026-12-30: 29 and 30 December held one CME settlement (one save time) and were counted as two days held
+test('a capture of the same settlement again is shown but not counted as another day held', () => {
+  const own = days.map(d => ({ ...d, asOf: d.date })), rep = [...own.slice(0, 39), { ...own[39], asOf: own[38].asOf }], m = C.drill(rep, 'callwall');
+  assert.equal(m.summary.heldDays, 39); assert.equal(m.summary.captures, 39); assert.equal(m.summary.repeats, 1); assert.equal(m.rows.at(-1).repeat, true); assert.equal(m.rows.length, 30);
+  assert.match(C.words(m, 'NQ', 1), /39 straight settlements.*1 capture of a settlement already held is not counted/);
+});
+
 test('one expiry at a time: captures of another expiry are left out and said', () => {
   const mix = days.map((d, i) => (i < 30 ? { ...d, expiry: '2026-10-30' } : d)), m = C.drill(mix, 'callwall');
   assert.equal(m.rows.length, 10); assert.equal(m.expiry, '2026-11-20'); assert.equal(m.summary.heldDays, 10); assert.ok(Number.isFinite(m.rows[0].dist), 'the range before it still comes from the earlier days');
@@ -69,8 +76,8 @@ test('drill the biggest put strike, max pain and the gamma flip: levels followed
 
 test('words and evidence: plain sentences, the archive limit said, no direction or trade words', () => {
   const m = C.drill(days, 'callwall'), w = C.words(m, 'Nasdaq 100', 1);
-  assert.match(w, /biggest call strike for the 2026-11-20 expiry for 40 straight captures, and in the top 8 on 30 of the last 30/); assert.match(w, /Its open interest is [\d,]+ contracts, (up|down) [\d,]+ on five captures ago/); assert.match(w, /8 biggest strikes per side, so "below the top 8" is not zero/); assert.match(w, /Nasdaq 100: 40 captures of this expiry held, from 2026-10-01/);
-  assert.doesNotMatch(w, /\b(will|should|buy|sell|bullish|bearish|signal|target)\b/i, w); assert.match(C.words(C.drill(days, 'maxpain'), null, 1), /followed over the last 30 captures of that expiry/); assert.equal(C.words({ ok: false, why: 'x' }), 'x');
+  assert.match(w, /biggest call strike for the 2026-11-20 expiry for 40 straight settlements, and in the top 8 on 30 of the last 30/); assert.match(w, /Its open interest is [\d,]+ contracts, (up|down) [\d,]+ on five settlements ago/); assert.match(w, /8 biggest strikes per side, so "below the top 8" is not zero/); assert.match(w, /Nasdaq 100: 40 settlements of this expiry held, from the capture of 2026-10-01/);
+  assert.doesNotMatch(w, /\b(will|should|buy|sell|bullish|bearish|signal|target)\b/i, w); assert.match(C.words(C.drill(days, 'maxpain'), null, 1), /followed over the last 30 settlements of that expiry/); assert.equal(C.words({ ok: false, why: 'x' }), 'x');
   assert.deepEqual(C.evidenceWords([{ id: 'wall-placebo', verdict: 'null' }, { id: 'oi-max-pain', verdict: 'null' }]).map(e => e.verdict), ['NULL', 'NULL (reopened, not settled)'], 'oi-max-pain was reopened by the code audit: its chip may not read as a settled null');
   const csv = C.drillCsv(m).split('\n'); assert.equal(csv.length, 31); assert.match(csv[0], /^date,level,oi,rank_in_top8,close,distance_adr,traded_through/); assert.equal(C.drillCsv({ ok: false }), '');
   for (const [a, b] of [['call', 'callwall'], ['Max Pain', 'maxpain'], ['flip', 'gammaflip'], ['puts', 'putwall'], ['x', null]]) assert.equal(C.targetFromWord(a), b);

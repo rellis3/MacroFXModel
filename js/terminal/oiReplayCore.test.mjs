@@ -216,6 +216,20 @@ test('history: two picked dates become a range inside the archive', () => {
   assert.equal(K.dateRange(dates, '2026-01-01', '2026-02-01'), null); assert.equal(K.dateRange(dates, '', '2026-09-01'), null);
 });
 
+// 2026-12-30: a merged band printed the middle of its lines (gold "Put wall 3,591.53", where the wall is 3,589.96)
+test('a merged band is priced at the wall it is named after, with the ends of the band beside it', () => {
+  const z = K.clusterLines([{ type: 'put_wall', cp: 3589.96, strength: 0.9 }, { type: 'max_pain', cp: 3593.1, strength: 0.2 }], 5)[0], f = v => v.toFixed(2);
+  assert.deepEqual(K.zonePrices(z, f), ['3589.96 (3589.96 to 3593.10)', '3589.96']); assert.deepEqual(K.zonePrices({ ...z, n: 1 }, f), ['3589.96']);
+});
+test('a blind day names no date and no contract month', () => {
+  assert.match(K.dayMoveWords({ dayMove: 1, dayMoveSource: 'forecast', spot: 100 }, null), /for that day/);
+  assert.equal(K.noCodes('bars on GCG7, book on 6EH7: 12.8 calendar spread'), 'bars on one contract, book on one contract: 12.8 calendar spread');
+});
+test('a core wall a few hundredths from its own printed gap still matches, and the line lands exactly on it (the S&P, 30 Dec 2026)', () => {
+  const oi = { savedAtMs: 1, spot: 7430.95, dayMove: 60, futures: { basis: 53.846739, spotFut: 7484.8, slope: 1 }, lines: [{ src: 'walls', type: 'call_wall', price: 7446.1533 }] };
+  const m = K.onLiveBasis(oi, { basis: 52.905358, capturedAt: 1, anchors: [7447.116262] }); assert.ok(Math.abs(m.lines[0].price - 7447.116262) < 1e-6);
+});
+
 // site review 2026-12-28: gold's call wall printed 3,612.63 here and 3,612.4 on the Options tab on the same day: the capture's futures-to-spot gap against the live one
 test('the live day is put on the gap the Options tab uses; a past day and an unproven match stay as captured', () => {
   const oi = { savedAtMs: 1000, spot: 3605.3, dayMove: 48.67, dayMoveSource: 'forecast', futures: { basis: 12.37, spotFut: 3617.67, slope: 1 }, flips: { main: { gammaFlip: 3608.03, gexFlip: 3647.8, dte: 29 }, day: null, range: null },

@@ -24,6 +24,7 @@ export function cmeBookContracts(sym, e, { maxDte = 45 } = {}) {
   let legs = oiMatrixExpiryLegs(e.rawOI, { basis: 0, inverted, minOI: e.minOI ?? 1, cols: cols?.map(c => ({ ...c, basis: 0 })) });
   const ownBasis = new Map((cols ?? []).filter(c => Number.isFinite(c.basis)).map(c => [c.und, c.basis]));
   if (!legs?.length) return null;
+  if (e.legsNow) { legs = e.legsNow(legs); if (!legs.length) return null; }
   if (e.cpSwapped) legs = legs.map(l => ({ ...l, calls: l.puts, puts: l.calls }));
   const scale = inverted ? 1 : (oiSpec(sym)?.priceScale ?? 1);
   const basis = Number.isFinite(e.basis) ? e.basis : 0;

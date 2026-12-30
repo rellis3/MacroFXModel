@@ -29,7 +29,12 @@ export function levelListOf(inst, { gamma = null, futOf = null } = {}) {
   // the rest is the list every option panel and export already reads (js/oiConfluence.js), so there is one selection rule. It tags a level with days only when there is a
   // second, nearer book; a level tagged with that book's own list is the day book's (both can carry one day count, so the day book is told by what it holds)
   const n0 = day ? oiStoreToLevels({ ...inst, dayExpiry: null }).length : Infinity;
-  oiStoreToLevels(inst).forEach((l, i) => { const book = i < n0 ? (l.type === 'oi_volume' ? 'all' : 'main') : 'day';
+  // the largest gamma strike: the shared list looks for a per-strike gamma the profile rows do not carry, and so returned the first strike 10% under the price on every market
+  // (gold 3200, EUR/USD 0.9868, NQ 25064, S&P 6672, found 2026-12-30). Read here from the rows' own net gamma; the shared list feeds recorded engines and is left as it is.
+  const big = (inst.gexProfile ?? []).filter(g => fin(g?.netGex) && fin(g?.strike) && fin(inst.spot) && Math.abs(g.strike / inst.spot - 1) <= 0.10).reduce((a, g) => (!a || Math.abs(g.netGex) > Math.abs(a.netGex) ? g : a), null);
+  oiStoreToLevels(inst).forEach((l, i) => {
+    if (l.type === 'hvl') { if (i < n0 && big?.netGex) add('hvl', 'main', big.strike); return; }
+     const book = i < n0 ? (l.type === 'oi_volume' ? 'all' : 'main') : 'day';
     if (/_wall$/.test(l.type)) { const w = oiAt(book === 'day' ? day?.[l.type === 'call_wall' ? 'callWalls' : 'putWalls'] : inst[l.type === 'call_wall' ? 'callWalls' : 'putWalls'], l.price); add(l.type, book, l.price, { tier: l.tier ?? null, oi: w?.oi ?? null }); }
     else add(l.type, book, l.price); });
   return out;

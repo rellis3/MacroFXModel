@@ -196,7 +196,8 @@ ${chip('opt', 'hilo', cfg.hilo, 'day high / low')}${chip('opt', 'capLine', cfg.c
       say('Loading candles…');
       const [cr, oi, lb] = await Promise.all([fetchCandles(pair, from, to, cfg.tf, cfg.source), fetchOi(pair, from, to), liveBook(pair)]);
       if (my !== seq) return;
-      if (lb) for (const k of Object.keys(oi.days)) oi.days[k] = K.onLiveBasis(oi.days[k], lb);
+      // only a day still running: a finished day keeps the gap of its own capture
+      if (lb) for (const k of Object.keys(oi.days)) if (k >= K.sessOf(K.wallSec(Date.now()))) oi.days[k] = K.onLiveBasis(oi.days[k], lb);
       const vals = cr.values.filter(c => { const s = K.sessOf(K.chartT(c)); return s >= from && s <= to; });
       if (cr.error || !vals.length) { const m = (cr.error || 'No candles for those days.') + (cfg.source === 'futures' ? ' Switch the candles to Spot to see these days.' : ''); say(m); days = []; barTimes = []; rows = []; hintEl.hidden = false; hintEl.textContent = m; paintStrip(); paintSide(); return; }
       const built = K.buildDays(vals, oi.days, { futures: cfg.source === 'futures' });
@@ -332,8 +333,8 @@ ${d ? jump(d.act, 'Capture', 'The moment the book landed: the lines count from h
     const reg = d.reg && T >= d.act ? `<span class="or-tag or-bd-${K.REGIME_TONE[d.reg.label]}" title="Where this day's open sat against the main expiry's flip, strike by strike. A label for the replay day, not the dealer gamma state on the Options read (that is the whole book, now).">open vs the main-expiry flip: ${esc(d.reg.label === 'neutral' ? 'near it' : d.reg.label === 'long γ' ? 'above' : 'below')}</span>` : '';
     const head = `<div class="or-h"><span class="or-k">Selected day</span>${reg}</div>
 <div class="or-date">${blind ? 'Blind day' : esc(K.dayLabel(d.date))}</div>
-<div class="muted or-sub">${esc(K.nameOf(meta.pair))}${!oi ? ' · no capture for this day' : T < d.act ? ' · the book has not landed yet' : ` · one-day move ${fmt(d.dm)} (${esc(K.dayMoveWords(oi, d.oiKey) || oi.dayMoveSource)}) · ${d.carried ? `capture carried from ${blind ? 'an earlier day' : esc(d.carried.slice(5))}` : `capture ${K.hhmm(d.capT)}`}${oi.strongBook ? ` · strongest book ${esc(K.SOURCES.find(s => s.id === oi.strongBook)?.label.replace(' book', '') ?? oi.strongBook)}` : ''}`}</div>
-${d.spreadNote && T >= d.act ? `<div class="or-warn">${esc(d.spreadNote)}</div>` : ''}${d.oi?.rollNote && T >= d.act ? `<div class="or-warn">${esc(d.oi.rollNote)}</div>` : ''}${oi && T >= d.act && !blind && cfg.source !== 'futures' && K.basisWords(oi, fmt) ? `<div class="muted or-sub" data-or-basis>${esc(K.basisWords(oi, fmt))}</div>` : ''}
+<div class="muted or-sub">${esc(K.nameOf(meta.pair))}${!oi ? ' · no capture for this day' : T < d.act ? ' · the book has not landed yet' : ` · one-day move ${fmt(d.dm)} (${esc(K.dayMoveWords(oi, blind ? null : d.oiKey) || oi.dayMoveSource)}) · ${d.carried ? `capture carried from ${blind ? 'an earlier day' : esc(d.carried.slice(5))}` : `capture ${K.hhmm(d.capT)}`}${oi.strongBook ? ` · strongest book ${esc(K.SOURCES.find(s => s.id === oi.strongBook)?.label.replace(' book', '') ?? oi.strongBook)}` : ''}`}</div>
+${d.spreadNote && T >= d.act ? `<div class="or-warn">${esc(blind ? K.noCodes(d.spreadNote) : d.spreadNote)}</div>` : ''}${d.oi?.rollNote && T >= d.act ? `<div class="or-warn">${esc(blind ? K.noCodes(d.oi.rollNote) : d.oi.rollNote)}</div>` : ''}${oi && T >= d.act && !blind && cfg.source !== 'futures' && K.basisWords(oi, fmt) ? `<div class="muted or-sub" data-or-basis>${esc(K.basisWords(oi, fmt))}</div>` : ''}
 <div class="or-acts">${replay() ? '<button type="button" class="btn" data-act="explore">Back to every day</button>' : '<button type="button" class="btn or-go" data-act="replay">Replay this day</button><button type="button" class="btn" data-act="blind" title="A random loaded day with its date hidden, played from 07:00">Blind day</button>'}</div>`;
     const lv = K.levelRows(d, cfg, { T, price, hidden, all: true });
     // every wall says which expiry group it is read from: a line of the strongest group carried no tag, so "CALL WALL 1" here read as the same thing as the main-expiry call wall of the Options read
@@ -451,7 +452,7 @@ ${d.spreadNote && T >= d.act ? `<div class="or-warn">${esc(d.spreadNote)}</div>`
         if (want && wide && labelX - xs > 90 && used.every(u => Math.abs(u - ym) > 12)) {
           // the longest wording that fits inside the day, so a label never runs into the day before
           const name = z.top.label || K.typeLabel(z.top.type), room = labelX - xs - 6;
-          const text = (z.n > 1 ? [`${K.zoneShort(z)}  ${fmt(z.mid)}`, `${K.typeLabel(z.top.type)} +${z.n - 1}  ${fmt(z.mid)}`, `${K.typeLabel(z.top.type)} +${z.n - 1}`] : [`${name}  ${fmt(z.top.cp)}`, `${K.typeLabel(z.top.type)}  ${fmt(z.top.cp)}`, K.typeLabel(z.top.type)]).find(s => ctx.measureText(s).width <= room);
+          const text = (z.n > 1 ? [...K.zonePrices(z, fmt).map(p => `${K.zoneShort(z)}  ${p}`), `${K.typeLabel(z.top.type)} +${z.n - 1}  ${fmt(z.top.cp)}`, `${K.typeLabel(z.top.type)} +${z.n - 1}`] : [`${name}  ${fmt(z.top.cp)}`, `${K.typeLabel(z.top.type)}  ${fmt(z.top.cp)}`, K.typeLabel(z.top.type)]).find(s => ctx.measureText(s).width <= room);
           if (text) { used.push(ym); ctx.globalAlpha = 0.5 + 0.5 * w.s; ctx.fillStyle = col; ctx.textAlign = 'right'; ctx.fillText(text, labelX, ym - 8); }
         }
         ctx.restore();

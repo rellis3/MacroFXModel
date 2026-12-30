@@ -3,7 +3,7 @@
 // The arithmetic is oiFlowCore.js. Data: /api/fop-intraday?view=strikes. It follows the tab's day, market and replay clock and shows nothing after the clock.
 // CONTEXT ONLY: it names no trade. Its prices are the future's, not the spot chart's, so strikes sit where they really are.
 import * as F from './oiFlowCore.js';
-import { hhmm, DAY } from './oiReplayCore.js';
+import { hhmm, DAY, dayLabel } from './oiReplayCore.js';
 
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const KEY = 'deskOiFlow.v1', REFRESH_MS = 5 * 60e3;
@@ -49,6 +49,8 @@ export function attachOiFlow({ host, win = window, store = null, getJson, view }
   const holesSvg = (s, X, y0, y1) => F.holes(s).map(g => `<rect class="of-hole" x="${X(g.a).toFixed(1)}" y="${y0}" width="${Math.max(1, X(g.b) - X(g.a)).toFixed(1)}" height="${y1 - y0}"><title>No capture from ${hhmm(g.a)} to ${hhmm(g.b)}</title></rect>`).join('');
   const ticks = (a, b, w) => { const st = [1, 2, 3, 4, 6].map(h => h * 3600).find(h => (b - a) / h * 46 <= w) ?? 6 * 3600, out = []; for (let t = Math.ceil(a / st) * st; t <= b; t += st) out.push(t); return out; };
 
+  // an hour label is centred on its own tick (drawn to the right of it, 10:00 sat over 09:16)
+  const tickSvg = (x, y0, y, t) => `<line class="of-ax" x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${y0}" y2="${y0 + 4}"/><text class="of-t" x="${Math.max(15, x).toFixed(1)}" y="${y}" text-anchor="middle">${hhmm(t)}</text>`;
   function mainSvg(d, i, rows, W, blind) {
     const H = 380, top = 22, bot = H - 20, narrow = W < 560, axis = 56, pathW = Math.round((W - axis) * (narrow ? 0.4 : 0.5)), bx0 = pathW + axis, half = (W - bx0) / 2 - 4, mid = bx0 + half + 2;
     const path = d.px.slice(0, i + 1), px = path[i], xs = F.inView(rows, path, px); if (!xs.length) return '';
@@ -68,7 +70,7 @@ export function attachOiFlow({ host, win = window, store = null, getJson, view }
       return `<g class="of-row" data-strike="${r.K}"><rect class="of-hit${r.K === pick ? ' on' : ''}" x="${pathW}" y="${(y - Math.max(bh, Math.min(gmin, 14)) / 2).toFixed(1)}" width="${W - pathW}" height="${Math.max(bh, Math.min(gmin, 14)).toFixed(1)}"/>${bar('C')}${bar('P')}${lab}<title>Strike ${fmtK(r.K)}${r.late ? ' (first recorded part-way through)' : ''}\n${tip}</title></g>`;
     }).join('');
     return `<svg width="${W}" height="${H}" role="img" aria-label="Price through the day beside the gamma at each strike">
-${holesSvg(d.s.slice(0, i + 1), X, top, bot)}${ticks(s0, s1, pathW).map(t => `<text class="of-t" x="${X(t).toFixed(1)}" y="${H - 5}">${hhmm(t)}</text>`).join('')}
+${holesSvg(d.s.slice(0, i + 1), X, top, bot)}${ticks(s0, s1, pathW).map(t => tickSvg(X(t), bot, H - 5, t)).join('')}
 <text class="of-t" x="4" y="12">Future${blind ? '' : ` ${esc(d.fut ?? '')}`}</text><text class="of-t" x="${mid - 6}" y="12" text-anchor="end">puts</text><text class="of-t" x="${mid + 6}" y="12">calls</text><text class="of-t" x="${W - 2}" y="12" text-anchor="end">full bar ${F.money(max)}</text>
 <line class="of-ax" x1="${mid}" x2="${mid}" y1="${top}" y2="${bot}"/>${bars}
 <path class="of-px" d="${linePath(path.map((p, k) => ({ s: d.s[k], p })), X, Y, 'p')}"/><line class="of-now" x1="0" x2="${W}" y1="${Y(px).toFixed(1)}" y2="${Y(px).toFixed(1)}"/><circle class="of-dot" cx="${X(d.s[i]).toFixed(1)}" cy="${Y(px).toFixed(1)}" r="3.5"/></svg>`;
@@ -77,14 +79,14 @@ ${holesSvg(d.s.slice(0, i + 1), X, top, bot)}${ticks(s0, s1, pathW).map(t => `<t
     const H = 130, top = 8, bot = H - 18, pts = F.strikeLine(d, pick, b, i), max = Math.max(1, ...pts.flatMap(p => [p.size ?? 0, p.still ?? 0]));
     const s0 = d.s[0], s1 = Math.max(d.s[i], s0 + 3600), X = s => 4 + (s - s0) / (s1 - s0) * (W - 70), Y = v => bot - v / max * (bot - top);
     return `<svg width="${W}" height="${H}" role="img" aria-label="Size of the ${esc(fmtK(pick))} strike through the day">${holesSvg(d.s.slice(0, i + 1), X, top, bot)}<line class="of-ax" x1="0" x2="${W - 62}" y1="${bot}" y2="${bot}"/><path class="of-still" d="${linePath(pts, X, Y, 'still')}"/><path class="of-size" d="${linePath(pts, X, Y, 'size')}"/>
-<text class="of-t" x="${W - 58}" y="${top + 8}">${F.money(max)}</text>${ticks(s0, s1, W - 70).map(t => `<text class="of-t" x="${X(t).toFixed(1)}" y="${H - 4}">${hhmm(t)}</text>`).join('')}</svg>`;
+<text class="of-t" x="${W - 58}" y="${top + 8}">${F.money(max)}</text>${ticks(s0, s1, W - 70).map(t => tickSvg(X(t), bot, H - 4, t)).join('')}</svg>`;
   }
   function balSvg(d, i, W) {
     const H = 96, top = 6, bot = H - 18, m = (top + bot) / 2, pts = F.balance(d, i), s0 = d.s[0], s1 = Math.max(d.s[i], s0 + 3600), X = s => 4 + (s - s0) / (s1 - s0) * (W - 70), Y = v => m - v * (m - top);
     const area = F.runs(pts).map(r => `M${X(r[0].s).toFixed(1)} ${m}${r.map(p => `L${X(p.s).toFixed(1)} ${Y(p.bal).toFixed(1)}`).join('')}L${X(r.at(-1).s).toFixed(1)} ${m}Z`).join('');
     const id = 'of' + Math.random().toString(36).slice(2, 8);
     return `<svg width="${W}" height="${H}" role="img" aria-label="Calls against puts through the day"><clipPath id="${id}a"><rect x="0" y="0" width="${W}" height="${m}"/></clipPath><clipPath id="${id}b"><rect x="0" y="${m}" width="${W}" height="${H}"/></clipPath>${holesSvg(d.s.slice(0, i + 1), X, top, bot)}<path d="${area}" clip-path="url(#${id}a)" style="fill:${COL.C};opacity:.55"/><path d="${area}" clip-path="url(#${id}b)" style="fill:${COL.P};opacity:.55"/><line class="of-ax" x1="0" x2="${W - 62}" y1="${m}" y2="${m}"/>
-<text class="of-t" x="${W - 58}" y="${top + 9}">all calls</text><text class="of-t" x="${W - 58}" y="${bot}">all puts</text>${ticks(s0, s1, W - 70).map(t => `<text class="of-t" x="${X(t).toFixed(1)}" y="${H - 4}">${hhmm(t)}</text>`).join('')}</svg>`;
+<text class="of-t" x="${W - 58}" y="${top + 9}">all calls</text><text class="of-t" x="${W - 58}" y="${bot}">all puts</text>${ticks(s0, s1, W - 70).map(t => tickSvg(X(t), bot, H - 4, t)).join('')}</svg>`;
   }
 
   function body(v) {
@@ -110,7 +112,7 @@ ${holesSvg(d.s.slice(0, i + 1), X, top, bot)}${ticks(s0, s1, pathW).map(t => `<t
     if (hs.length) warn.push(`Not recorded: ${hs.map(g => `${hhmm(g.a)} to ${hhmm(g.b)}`).join(', ')} (shaded).`);
     const last = F.balance(d, i).at(-1), mv = F.movers(rows, 8);
     const cell = x => `<td class="num">${F.signed(x)}</td>`;
-    return `<div class="of-meta muted">Capture ${hhmm(d.s[i])} London${isToday ? ' (latest)' : ''} · prices in it are 10 to 15 minutes older · ${i + 1} capture${i ? 's' : ''} so far${v.blind ? '' : bookOf(v) === 'today' ? '' : ` · ${d.expiries.length} expiries, ${esc(d.expiries[0].slice(5))} to ${esc(d.expiries.at(-1).slice(5))}`} · future ${fmtK(d.px[i])} · strikes and prices here are the future's own, not the spot prices of the chart above</div>
+    return `<div class="of-meta muted">Capture ${hhmm(d.s[i])} London${isToday ? ' (latest)' : ''} · prices in it are 10 to 15 minutes older · ${i + 1} capture${i ? 's' : ''} so far${v.blind ? '' : bookOf(v) === 'today' ? ` · options expiring on ${esc(dayLabel(v.date, { year: false }))}${d.cutMs && Date.now() >= d.cutMs ? ', finished' : ''}` : ` · ${d.expiries.length} expiries, ${esc(d.expiries[0].slice(5))} to ${esc(d.expiries.at(-1).slice(5))}`} · future ${fmtK(d.px[i])} · strikes and prices here are the future's own, not the spot prices of the chart above</div>
 ${warn.map(w => `<div class="or-warn">${esc(w)}</div>`).join('')}
 <div class="of-svg">${mainSvg(d, i, rows, W, v.blind)}</div>
 <p class="or-note"><b class="of-swatch"></b>Bright part: new trading since ${hhmm(d.s[b])}. Pale part: what was already there, resized by price. ${esc(F.readOf(rows, fmtK))} Each figure is rounded on its own, so parts can miss their total by 0.1.</p>

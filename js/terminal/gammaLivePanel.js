@@ -11,7 +11,8 @@ import { OANDA, LINE_STYLE, MINOR_LINES, CHART_LOOK, deriveBook, gexCurve, parse
 import { gammaLine, gammaPx, londonTime } from '../gammaWords.js';
 import { levelsFromDay, dayFromBars, mergeNearLines, groupTitle } from './kchartCore.js';
 import { recordFor, readDay, oldLinesNote } from './forecastRecord.js';
-import { levelsOf, namedAt, profileLineName, bookWords } from '../optionLevels.js';
+import { levelsOf, namedAt, profileLineName, bookWords, mainNow } from '../optionLevels.js';
+import { liveBook, finishedWords } from '../liveBook.js';
 
 const TFS = [['M5', '5m'], ['M15', '15m'], ['M30', '30m'], ['H1', '1h'], ['H4', '4h']];
 const SWITCHES = [['bands', 'Gamma bands', 'Estimated dealer gamma by price: green long, red short'], ['lines', 'Option lines', 'Call and put walls, the flips, max pain and the expected move, as OI Lab and the TradingView indicator draw them'],
@@ -37,7 +38,7 @@ export function headlineLines(core) {
 }
 const onePrice = (a, b) => Math.abs(a / b - 1) < 1e-4;
 export function optionLines(profile, D, core = null) {
-  const head = headlineLines(core), main = core?.expiry ? { code: core.expiry, dte: core.dte } : null;
+  const head = headlineLines(core), main = core?.expiry ? { code: core.expiry, dte: mainNow(core).dte } : null;
   // a Profile line at a headline price joins its label, and the main expiry's max pain is not listed twice
   const join = own => { const H = head.map(h => ({ ...h })), rest = []; for (const l of own) { const h = H.find(x => onePrice(x.price, l.price)); if (!h) rest.push(l); else if (l.type !== h.kind || l.type !== 'max_pain') h.title += ` · ${l.title}`; } return [...H, ...rest]; };
   if (profile?.lines?.length) return join(profile.lines.filter(l => !MINOR_LINES.has(l.type)).map(l => ({ price: l.price, type: l.type, title: (() => { const n = profileLineName(l.type, { rank: +(/(\d)$/.exec(l.label ?? '')?.[1] ?? 0) || null, group: profile.meta?.book, main }); return [n.short, cut(n.book)].filter(Boolean).join(' · ') || l.label; })(), color: (LINE_STYLE[l.type] ?? LINE_STYLE.oi_volume)[0], lineStyle: (LINE_STYLE[l.type] ?? LINE_STYLE.oi_volume)[1], lineWidth: l.strength >= 0.7 ? 2 : 1 })));
@@ -97,7 +98,7 @@ export async function mountGammaLive(root, S, { id, store, gamma = null, core = 
   const $ = q => root.querySelector(q), host = $('#gl-host'); if (!host) return;
   const doc = root.ownerDocument;
   const shown = () => host.isConnected && host.offsetParent !== null && !doc.hidden;
-  const sym = Object.keys(store ?? {}).find(k => store[k]?.spot > 0 && idOf(k) === id) ?? null, D = sym ? deriveBook(store[sym], true) : null;
+  const sym = Object.keys(store ?? {}).find(k => store[k]?.spot > 0 && idOf(k) === id) ?? null, D = sym ? deriveBook(liveBook(sym, store[sym], now()), true) : null;
   const msg = t => { const m = $('#gl-msg'); if (m) { m.style.display = t ? 'flex' : 'none'; m.textContent = t || ''; } };
   $('#gl-name').textContent = nameOf(id);
   S.prefs ??= readPrefs((() => { try { return win.localStorage.getItem(LS); } catch { return null; } })());
@@ -133,6 +134,7 @@ export async function mountGammaLive(root, S, { id, store, gamma = null, core = 
     const c = S.rows?.at(-1)?.close, M = S.profile?.meta ?? {};
     $('#gl-stat').textContent = statLine(c, S.dp, S.gamma, /is live/.test(priceWord(S.rows, now())));
     $('#gl-note').textContent = [S.D?.L ? `Open interest saved ${M.saved ?? S.D.e.savedAt ?? 'at an unknown time'}${M.book ? `; the bands, the gamma walls and the gamma strikes are from the ${M.book} expiries only (the group with the most gamma near the price; it can change from one day to the next, and the lines move with it). Gamma wall 1 is the strike with the most call gamma above the price, or the most put gamma below it, in those expiries, and wall 2 the next, so a wall can change number as the price crosses a strike` : ''}. ${priceWord(S.rows, now())}${S.curve?.length ? S.curve[0].near != null ? ' The curve uses the expiries within 3 days.' : ' The curve uses the whole book: nothing in it expires within 3 days.' : ''}` : '',
+      finishedWords(S.D?.e),
       S.profileErr ? 'The full set of option lines did not load, so only the stored ones are shown.' : '', P.vol && S.vol?.note ? S.vol.note : P.vol && S.vol?.lines?.length ? (S.vol.old ? S.vol.words : `Blue dotted lines: ${S.vol.words}`) : '',
       'In our tests price held at these option lines no more often than at made-up lines beside them: a map of positioning, not a signal.'].filter(Boolean).join(' ');
   };
@@ -158,6 +160,8 @@ export async function mountGammaLive(root, S, { id, store, gamma = null, core = 
       S.profile = p; S.profileErr = null; S.bars = profileBars(p, now());
     } catch (e) { if (k !== S.sym) return; S.profileErr = e.message; }
     rebuild(); drawLines(); stat();
+    // the bar at the top of the tab names the nearest line each side from these lines too
+    try { S.onProfile?.(S.id); } catch { /* the bar redraws on its own refresh */ }
   }
   async function vol() {
     const k = S.sym; S.volAt = now(); if (!P.vol) return;
@@ -174,7 +178,7 @@ export async function mountGammaLive(root, S, { id, store, gamma = null, core = 
   $('#gl-sw').onclick = e => { const b = e.target.closest('[data-sw]'); if (!b) return; P[b.dataset.sw] = !P[b.dataset.sw]; save(); marks(); if (!S.D?.L) return; drawLines(); stat(); if (b.dataset.sw === 'vol' && P.vol && !S.vol?.lines?.length) vol(); };
   marks();
 
-  const stamp = D ? `${sym}|${store[sym].savedAtMs ?? store[sym].savedAt ?? ''}|${D.spot}` : null;
+  const stamp = D ? `${sym}|${store[sym].savedAtMs ?? store[sym].savedAt ?? ''}|${D.spot}|${D.e.finished?.length ?? 0}` : null;
   if (!D?.L) {
     win.clearInterval(S.timer); Object.assign(S, { sym: null, D: null, key: null, stamp: null, rows: null, profile: null, bars: null, vol: null, field: [], peaks: [], curve: null, sig: '' });
     drawLines(); S.series.setData([]); for (const q of ['#gl-bg', '#gl-bars', '#gl-curve']) { const c = $(q); c.width = c.clientWidth || 1; }

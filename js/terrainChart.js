@@ -89,7 +89,8 @@ export function drawTerrain(cv, o) {
   const steps = ks.slice(1).map((k, i) => k - ks[i]).sort((x, y) => x - y), step = steps[Math.floor(steps.length / 2)] || (hi - lo) / 40;
   const barH = Math.max(2.5, Math.min(14, step / (hi - lo) * ph * 0.78));
   const vals = [...oi.values()].flatMap(q => [q.c, q.p]).filter(v => v > 0).sort((x, y) => x - y);
-  const oiMax = Math.max(1, vals[Math.min(vals.length - 1, Math.floor(vals.length * 0.97))] || 1);
+  // the longest bar is the biggest strike: at the 97th percentile the biggest few were cut to one length (2026-12-30)
+  const oiMax = Math.max(1, vals.at(-1) || 1);
   // panels: left fan | OI | right fan
   const wl = pw * 0.31, wc = pw * 0.38, xl0 = PL, xc0 = PL + wl, xc1 = xc0 + wc, xr0 = xc1, xr1 = PL + pw, cx = xc0 + wc / 2;
   // grid + price labels
@@ -102,7 +103,7 @@ export function drawTerrain(cv, o) {
   const mp = D.mp; if (Number.isFinite(mp) && mp > lo && mp < hi) { g.fillStyle = 'rgba(255,255,255,.055)'; g.fillRect(PL, yOf(mp) - barH * 0.8, pw, barH * 1.6); }
   // fans
   // CME books carry their own per-strike smiles (QuikStrike); use them in the fans when the window has any, else gamma lines
-  const cme = !useSmile ? cmeSmiles(e, spot).filter(c => c.dte === '?' || c.dte <= maxDte) : [];
+  const cme0 = !useSmile ? cmeSmiles(e, spot) : [], cme = (o.legMap ? cme0.flatMap(c => (c.dte === '?' ? [c] : o.legMap([{ ...c, code: c.code ?? b.legs.find(l => l.dte === c.dte)?.code ?? null }]))) : cme0).filter(c => c.dte === '?' || c.dte <= maxDte);
   const smiles = useSmile && smile && smile.state === 'ok' ? smile.curves : (cme.length ? cme : null);
   let legTxt = '', drewSmile = false;   // the headings and the legend follow what was drawn: smiles (vol less at-the-money) or gamma by strike
   const clipY = (x0, x1) => { g.save(); g.beginPath(); g.rect(x0, PT, x1 - x0, ph); g.clip(); };

@@ -85,7 +85,8 @@ import { sparkSvg, ccysOf, evCcy, againstCall } from './liveLayer.js';
 import * as HD from './humanDrivers.js';
 import * as PL from './pairLead.js';   // the Pair page's first screen (2026-12-29)
 import { memFold, setPreview } from './memFold.js';
-import { levelsOf, namedAt } from '../optionLevels.js';
+import { levelsOf, namedAt, profileLineName } from '../optionLevels.js';
+import { liveBook as unexpiredBook } from '../liveBook.js';
 import { DEEP_SECTIONS, DEEP_ALL, PAIR_ORDER, CARD_LABELS, LOADING_WORDS, sectionOf, deepHash, parseDeepHash } from './deepDive.js';
 import { getFavourites } from './favourites.js';
 import * as FAVV from './favouritesView.js';
@@ -1203,7 +1204,7 @@ ${OSE.navHtml(OSE.DEFAULT_SECTION)}<p class="opt-secnote" id="opt-sec-note"></p>
     if (!D?.L) { for (const k of ['zones', 'ripple', 'hedgeflow', 'greeks', 'heat', 'intraday']) set(k, `no option book with strikes for ${h(nameOf(id))} today`); T.optNear = null; return; }
     const up = peaks.filter(p => p.P > D.spot).sort((x, y) => x.P - y.P)[0], dn = peaks.filter(p => p.P < D.spot).sort((x, y) => y.P - x.P)[0], j = D.share?.length ? D.share.indexOf(Math.max(...D.share)) : -1, big = j >= 0 ? D.ser[j] : null;
     set('zones', `${dn ? `nearest below ${h(px(dn.P))}` : 'none below'} · ${up ? `nearest above ${h(px(up.P))}` : 'none above'}${day}`);
-    set('ripple', `${D.nearNone ? 'nothing in this book expires' : `${D.nearShare.toFixed(1)}% of the gamma expires`} within three days of the capture${day}`);
+    set('ripple', `${D.nearNone ? 'nothing in this book expires' : `${D.nearShare.toFixed(1)}% of the gamma expires`} within three days${day}`);
     set('heat', `${D.ser.length} expiries${big ? `, the biggest ${big.rest ? 'is everything later' : `${big.dte} days out`} with ${Math.round(D.share[j])}% of the gamma` : ''}${day}`);
     set('hedgeflow', `dealers estimated ${h(C?.gamma?.state ?? 'not read')}${C?.gamma?.state ? ' gamma' : ''}: what the model has them trade on the way up and down${day}`);
     set('greeks', `${ODL.cleanLayers(T.optLayers).length} layer${ODL.cleanLayers(T.optLayers).length === 1 ? '' : 's'} on, by strike${day}`);
@@ -1215,17 +1216,20 @@ ${OSE.navHtml(OSE.DEFAULT_SECTION)}<p class="opt-secnote" id="opt-sec-note"></p>
     const box = el('opt-today'); if (!box) return;
     const C = coreOf(id), sp = C?.spot, bit = (l, v, tip = '') => `<span${tip ? ` title="${h(tip)}"` : ''}><span class="lbl" style="margin-right:6px">${l}</span>${v}</span>`;
     if (!Number.isFinite(sp)) { box.innerHTML = ''; return; }
-    const ls = levelsOf(C).filter(l => l.book !== 'day' && Number.isFinite(l.price)).sort((x, y) => x.price - y.price), up = ls.find(l => l.price > sp), dn = ls.filter(l => l.price < sp).at(-1);
-    const lv = l => (l ? `<b class="mono">${h(ORD.px(l.price))}</b> ${h(namedAt(l, sp).name)} <span class="muted mono">${sg((l.price / sp - 1) * 100)}%</span>` : '<span class="muted">none held</span>');
+    // the live chart's own lines count too (2026-12-30: EUR/USD's nearest below read 0.9868, 7% away, with a line at 1.0617 on the chart under it)
+    const G = T.gammaLive?.id === id ? T.gammaLive : null, own = (G?.profile?.lines ?? []).filter(l => Number.isFinite(l.price) && !['exp_hi', 'exp_lo'].includes(l.type)).map(l => { const n = profileLineName(l.type, { rank: +(/(\d)$/.exec(l.label ?? '')?.[1] ?? 0) || null, group: G.profile.meta?.book }); return { price: l.price, words: n.name }; });
+    const ls = [...levelsOf(C).filter(l => l.book !== 'day' && Number.isFinite(l.price)), ...own].sort((x, y) => x.price - y.price), up = ls.find(l => l.price > sp), dn = ls.filter(l => l.price < sp).at(-1);
+    if (T.gammaLive) T.gammaLive.onProfile = k => { if (k === T.optMkt) drawToday(k); };
+    const lv = l => (l ? `<b class="mono">${h(ORD.px(l.price))}</b> ${h(l.words ?? namedAt(l, sp).name)} <span class="muted mono">${sg((l.price / sp - 1) * 100)}%</span>` : '<span class="muted">none held</span>');
     const v = (typeof E !== 'undefined' ? E?.['vol-clock']?.tiles : null)?.find(x => x.sym === id), near = T.optNear?.id === id ? T.optNear : null;
-    box.innerHTML = [C.gamma?.state ? bit('Dealers', `<b>${h(C.gamma.state)} gamma</b> <span class="muted">(estimated)</span>`) : '', bit('Above', lv(up), 'The nearest line above the price in the Option lines table (Levels). Tested: no better than placebo lines beside them.'), bit('Below', lv(dn), 'The nearest line below the price in the Option lines table (Levels). Tested: no better than placebo lines beside them.'),
-      Number.isFinite(v?.ratio) && Number.isFinite(v?.sigma) ? bit('Today', `<b class="mono">±${(v.ratio * v.sigma).toFixed(2)}%</b> priced by options, <span class="mono">±${v.sigma.toFixed(2)}%</span> forecast`, 'One standard deviation of today\'s move, from the options and from the forecast before its event adjustment: the same two figures as the market\'s dial on Assets.') : '',
-      near ? bit('Expiring', near.none ? 'nothing within three days of the capture' : `<b class="mono">${near.share.toFixed(1)}%</b> of the gamma within three days of the capture`, 'When the gamma expires (Path & time) shows every expiry.') : ''].join('');
+    box.innerHTML = [C.gamma?.state ? bit('Dealers', `<b>${h(C.gamma.state)} gamma</b> <span class="muted">(estimated)</span>`) : '', bit('Above', lv(up), 'The nearest line above the price, from the Option lines table (Levels) and the live chart. Tested: no better than placebo lines beside them.'), bit('Below', lv(dn), 'The nearest line below the price, from the Option lines table (Levels) and the live chart. Tested: no better than placebo lines beside them.'),
+      Number.isFinite(v?.ratio) && Number.isFinite(v?.sigma) ? bit('Today', `<b class="mono">±${(v.ratio * v.sigma).toFixed(2)}%</b> priced by options, <span class="mono">±${v.sigma.toFixed(2)}%</span> forecast`, 'One standard deviation of today\'s move, from the options and from the forecast before its event adjustment: the same two figures as the market\'s dial on Assets.') : !v && (typeof E !== 'undefined') && E?.['vol-clock']?.tiles?.length ? bit('Today', '<span class="muted">no size here for this market: Assets has no volatility dial for it</span>') : '',
+      near ? bit('Expiring', near.none ? 'nothing within three days' : `<b class="mono">${near.share.toFixed(1)}%</b> of the gamma within three days`, 'When the gamma expires (Path & time) shows every expiry.') : ''].join('');
   };
   const drawBookPanels = id => {
     const sym = Object.keys(store ?? {}).find(k => store[k]?.spot > 0 && OPV.idOf(k) === id) ?? null;
     let D = null, peaks = [], ripple = null;
-    try { D = sym ? deriveBook(store[sym], true) : null; } catch (e) { console.warn('book', e); }
+    try { D = sym ? deriveBook(unexpiredBook(sym, store[sym]), true) : null; } catch (e) { console.warn('book', e); }
     try { if (D?.L) peaks = gammaField(D, null).peaks ?? []; } catch (e) { console.warn('peaks', e); }
     try { if (D?.e) ripple = oiRippleBook(D.e); } catch { /* no per-expiry book: the panel says so */ }
     const none = what => store == null ? LF.html('The stored option books', null, { inline: true }) : `<div class="card muted">No option book with strikes for ${h(nameOf(id))} today, so ${what} cannot be drawn.</div>`;
@@ -1398,7 +1402,7 @@ ${OSE.navHtml(OSE.DEFAULT_SECTION)}<p class="opt-secnote" id="opt-sec-note"></p>
     const smSym = SMILE_SYMS.find(k => OPV.idOf(k) === id), smBox = el('opt-smile'), smNone = el('opt-smile-none');
     if (smBox && smNone) {
       smBox.hidden = !smSym; smNone.hidden = !!smSym;
-      smNone.textContent = smSym ? '' : `No IV smile for ${name}. The smile needs a live Cboe chain with many strikes: S&P 500, Nasdaq 100 and Russell 2000 only. The CME book saved for this panel carries one vol per expiry (the skew table reads its few points from CME settlements); the terrain above shows gamma by strike instead.`;
+      smNone.textContent = smSym ? '' : `No IV smile for ${name}. The smile needs a live Cboe chain with many strikes: S&P 500, Nasdaq 100 and Russell 2000 only. The terrain above can draw a rougher one for this market from CME settlements, once a day; the skew table reads the same settlements.`;
       if (smSym) { if (!T.smile) { try { T.smile = mountSmile(smBox.querySelector('[data-sm="root"]'), { sym: smSym, fixed: true, sourceHtml: j => OPV.smileSourceHtml(j),
         // no Cboe chain: the CME at-the-money term structure from the same nightly capture, labelled as such
         fallback: k => { const ts = store?.[k]?.ivTermStructure; return ts?.points?.length ? { points: ts.points.map(p => [p.dte, p.iv]), asOf: store[k].savedAt ?? null } : null; } }); } catch (e) { console.warn('smile', e); } } else T.smile.setSym(smSym); }

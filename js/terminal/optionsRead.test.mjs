@@ -47,7 +47,8 @@ test('the risk reversal card refuses a direction read', () => {
 });
 
 test('the vol card reads the shape words the store writes, and opens a panel that exists for the market', () => {
-  const c = s => readCards({ ...BOOK, termShape: s, dte: 7 }, { id: 'EURUSD' })[3];
+  // 2026-12-30: days are counted from now, so the clock is the book's own
+  const c = s => readCards({ ...BOOK, termShape: s, dte: 7 }, { id: 'EURUSD', now: Date.parse(BOOK.savedAt ?? '') || Date.now() })[3];
   assert.match(c('inverted').words, /Near-dated vol is dearer/); assert.match(c('upward').words, /Far-dated vol is dearer/); assert.match(c('flat').words, /within half a point/); assert.match(c('flat').words, /7 days out/);
   assert.equal(c('flat').goto, 'panel.opt.terrain'); assert.equal(readCards(BOOK, { id: 'NQ' })[3].goto, 'panel.opt.smile');
 });

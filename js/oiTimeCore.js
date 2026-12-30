@@ -188,7 +188,7 @@ export function gaugeFrames(days) {
   for (let i = 0; i < (days ?? []).length; i++) {
     const d = days[i]; if (!fin(d.pc)) continue;
     const prev = [...days.slice(0, i)].reverse().find(x => x.px)?.px?.c ?? null, chg = d.px && prev > 0 ? (d.px.c - prev) / prev * 100 : null;
-    rows.push({ t: `${d.date}T12:00:00Z`, data: { i, date: d.date, pc: d.pc, expiry: expiryOf(d), dte: d.dte, moved: i > 0 && !sameExpiry(days[i - 1], d), callOI: d.callOI, putOI: d.putOI, gex: d.gex, chg } });
+    rows.push({ t: `${d.date}T12:00:00Z`, data: { i, date: d.date, asOf: d.asOf ?? null, repeat: i > 0 && !!d.asOf && days[i - 1].asOf === d.asOf, pc: d.pc, expiry: expiryOf(d), dte: d.dte, moved: i > 0 && !sameExpiry(days[i - 1], d), callOI: d.callOI, putOI: d.putOI, gex: d.gex, chg } });
   }
   return rows;
 }
@@ -196,7 +196,7 @@ export function gaugeCaption(frames, k, { label } = {}) {
   const f = frames?.[k]; if (!f) return '';
   const d = f.data, c = d.chg == null ? 'price change not held' : `price ${d.chg >= 0 ? 'rose' : 'fell'} ${Math.abs(d.chg).toFixed(2)}% that day`;
   const sh = d.pc / (1 + d.pc) * 100, past = frames.slice(0, k + 1).filter(x => x.data.expiry === d.expiry).map(x => x.data.pc), first = past[0];
-  return `${nice(d.date)}: the ${d.expiry ? `${nice(d.expiry)} ` : 'main '}expiry of ${label} options has ${d.pc.toFixed(2)} puts for every call (${fin(d.putOI) && fin(d.callOI) ? `${d.putOI.toLocaleString('en-GB')} puts, ${d.callOI.toLocaleString('en-GB')} calls; ` : ''}puts are ${sh.toFixed(0)}% of the total)${d.moved && k > 0 ? '. This is a different expiry from the capture before, so the two are not compared' : past.length > 1 && fin(first) ? `, against ${first.toFixed(2)} when this expiry was first captured` : ''}; ${c}. One expiry, not the whole book. This is CME option open interest, not COT positioning.`;
+  return `${nice(d.date)}: the ${d.expiry ? `${nice(d.expiry)} ` : 'main '}expiry of ${label} options has ${d.pc.toFixed(2)} puts for every call (${fin(d.putOI) && fin(d.callOI) ? `${d.putOI.toLocaleString('en-GB')} puts, ${d.callOI.toLocaleString('en-GB')} calls; ` : ''}puts are ${sh.toFixed(0)}% of the total)${d.moved && k > 0 ? '. This is a different expiry from the capture before, so the two are not compared' : past.length > 1 && fin(first) ? `, against ${first.toFixed(2)} when this expiry was first captured` : ''}; ${c}.${d.asOf ? ` Book of the ${nice(d.asOf)} settlement${d.repeat ? ', the same one as the capture before' : ''}.` : ''} One expiry, not the whole book, so it can differ a little from the Options tab's dial, which counts every expiry. This is CME option open interest, not COT positioning.`;
 }
 
 export const coverage = days => ({ n: days?.length ?? 0, from: days?.[0]?.date ?? null, to: days?.at(-1)?.date ?? null, withPrice: (days ?? []).filter(d => d.px).length });

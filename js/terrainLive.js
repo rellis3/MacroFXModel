@@ -118,7 +118,7 @@ export function distanceText(dir, d, dist = String) {
 
 /** The legend line under the chart: what the new line is, in words, with the sigma defined and the not-a-signal sentence. */
 export function liveNote(geom, live) {
-  const mv = geom?.refMove, sig = Number(mv?.move) > 0 ? ` σ is the snapshot's expected move (${mv.source === 'implied' ? 'from implied vol' : mv.source || 'stored'}).` : '';
+  const mv = geom?.refMove, sig = Number(mv?.move) > 0 ? ` σ is the snapshot's expected move (${mv.source === 'implied' ? 'from implied vol' : mv.source || 'stored'}), not the forecast day size Option lines counts in.` : '';
   const what = live ? 'The violet line is the price now (OANDA, the same price scale as the levels), with its age; ▲ and ▼ are the nearest labelled levels.' : 'The live price line is not available for this market right now.';
   return `${what}${sig} It shows where price is against these levels, not where it will go.`;
 }

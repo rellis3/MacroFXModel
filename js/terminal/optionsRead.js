@@ -32,7 +32,7 @@
 
 import { gammaLine, gammaShort, gammaSwitch, gammaMoved, gammaTimes, gammaEvidenceOf, DEALER_ASSUMPTION } from '../gammaWords.js';
 import { isIndex } from './optionsGroups.js';
-import { rrSite, rrSide } from '../optionLevels.js';
+import { rrSite, rrSide, mainNow, levelsOf } from '../optionLevels.js';
 
 const fin = Number.isFinite;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -68,7 +68,10 @@ const card = (n, q, value, words, tag, why, goto) => ({ n, q, value, words, tag,
  *        pcRatio, atmIV, riskReversal, termShape, totalCallOI, totalPutOI)
  * id     the terminal's market id, used only to decide what may be said about gamma
  */
-export function readCards(e, { id = null, skew = null } = {}) {
+export function readCards(e0, { id = null, skew = null, now = Date.now() } = {}) {
+  // the main expiry as it stands now: days from today, and no walls or implied move from it once it has stopped trading (js/optionLevels.js mainNow)
+  const mn = mainNow(e0, now), e = e0 && mn.expiry ? { ...e0, dte: mn.dte, ...(mn.over ? { expectedMove: null, callWall: null, putWall: null, maxPain: null } : {}) } : e0;
+  const over = mn.over ? `The main expiry${e?.expiry ? ` ${e.expiry}` : ''} stopped trading on ${new Date(`${mn.expiry}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })}: the next captured book brings a new one.` : null;
   const spot = fin(e?.spot) ? e.spot : null;
   const em = e?.expectedMove ?? null;
   const distPc = p => (fin(p) && fin(spot) && spot !== 0 ? (p - spot) / spot * 100 : null);
@@ -81,7 +84,7 @@ export function readCards(e, { id = null, skew = null } = {}) {
   const move = fin(em?.move) ? em.move : null;
   const c1 = card(1, 'How far can price go',
     move == null ? null : `± ${f(move)}`,
-    move == null ? 'No expected move in today\'s book.'
+    move == null ? over ?? 'No expected move in today\'s book.'
       : `${f(em.lower)} – ${f(em.upper)}${fin(em.pct) ? ` · ${em.pct.toFixed(2)}%` : ''}${fin(e?.dte) ? ` to the main expiry${e?.expiry ? ` ${e.expiry}` : ''}, ${e.dte}d away` : fin(em.dte) ? ` over ${Math.floor(em.dte)}d` : ''}, from the at-the-money straddle. Not one day's move.`,
     'descriptive', 'What the option market is charging for a move, not a forecast this desk has scored. The tested range lines are the vol forecast, on the Chart tab.', 'panel.opt.terrain');
 
@@ -92,12 +95,15 @@ export function readCards(e, { id = null, skew = null } = {}) {
   // for itself whether it is inside the implied move, and a wall outside it is called out of reach in so many words.
   const band = fin(em?.pct) ? `±${em.pct.toFixed(2)}% ` : '';
   const wallWord = (p, name) => `${name} ${pc(distPc(p))}${p == null || move == null ? '' : inBand(p) ? `, inside the ${band}implied move` : `, outside the ${band}implied move: out of reach on that measure (the option lines list the nearer strikes)`}`;
+  // a put wall above the price is puts already in the money, not a floor: said, with the nearest large put strike under the price (gold 2026-12-30: 3590 here, 3540 on the bar)
+  const under = pw != null && spot != null && pw > spot ? levelsOf(e0, { now }).filter(l => l.kind === 'put_wall' && l.book === 'main' && l.price < spot).sort((a, b) => b.price - a.price)[0] : null;
+  const itmTxt = pw != null && spot != null && pw > spot ? ` The put wall is above the price now, so those puts are in the money, not support${under ? `; the nearest large put strike below the price is ${f(under.price)}` : ''}.` : '';
   const c2 = card(2, 'Are the walls in reach',
     cw == null && pw == null ? null : `${pw == null ? '–' : f(pw)} / ${cw == null ? '–' : f(cw)}`,
-    cw == null && pw == null ? 'No walls in today\'s book.'
+    cw == null && pw == null ? over ?? 'No walls in today\'s book.'
       : `${e?.expiry || fin(e?.dte) ? `Main expiry${e?.expiry ? ` ${e.expiry}` : ''}${fin(e?.dte) ? `, ${e.dte}d` : ''}: p` : 'P'}${(move != null && pw != null && cw != null && inBand(pw) === inBand(cw)
         ? `ut wall ${pc(distPc(pw))}, call wall ${pc(distPc(cw))}: both ${inBand(pw) ? `inside the ${band}implied move` : `outside the ${band}implied move, out of reach on that measure`}`
-        : `${wallWord(pw, 'ut wall')}; ${wallWord(cw, 'call wall')}`)}.${move == null ? ' No implied move to compare.' : ''}`,
+        : `${wallWord(pw, 'ut wall')}; ${wallWord(cw, 'call wall')}`)}.${move == null ? ' No implied move to compare.' : ''}${itmTxt}`,
     'null', 'Our own captures, 3.5 years of Databento gold and 6 years of euro all found these lines no more respected than shifted placebo lines beside them. Where the book sits, not where price will turn.', 'panel.opt.lines');
 
   // ③ long or short gamma: the core's one state, a position. The tested range sentence is quoted on the S&P 500 only.

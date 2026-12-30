@@ -16,4 +16,6 @@ assert.ok(L.some(l => l.kind === 'put_wall' && l.book === 'day' && l.dte === 0 &
 assert.equal(new Set(L.map(l => `${l.kind}|${l.book}|${l.price}`)).size, L.length);
 // no gamma read: no sign change; nothing in: nothing out
 assert.ok(!levelListOf(inst, { gamma: { state: null, switchPrice: 1 } }).some(l => l.kind === 'gamma_switch')); assert.deepEqual(levelListOf(null), []);
+// 2026-12-30: the largest gamma strike is the row with the most net gamma within 10% of the price, not the first row 10% away
+{ const g = levelListOf({ ...inst, gexProfile: [{ strike: 3260, netGex: 1 }, { strike: 3490, netGex: -9 }, { strike: 3700, netGex: 4 }, { strike: 4200, netGex: 50 }] }, { gamma: null }).filter(l => l.kind === 'hvl'); assert.deepEqual(g.map(l => l.price), [3490]); }
 console.log('ok js/core/oiLevels.test.mjs');

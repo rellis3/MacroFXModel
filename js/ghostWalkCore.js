@@ -178,6 +178,18 @@ export function touchSummary(days, { upTo = null } = {}) {
   return { n, nDays, real, mirror, overlap, enough: nDays >= 30 };
 }
 
+/** How often the unit was passed: of the full earlier days held, how many had a high-to-low wider than one unit. A median range should be passed about half the time; where it was not, the
+ *  reader is told what the yardstick turned out to be. The forecast itself is not changed here. '' with fewer than 20 days. */
+export function unitCheck(days, { upTo = null } = {}) {
+  const rows = (days ?? []).filter(d => !d.partial && (!upTo || d.date < upTo) && fin(d.hiU) && fin(d.loU)), n = rows.length, over = rows.filter(d => d.hiU - d.loU > 1).length;
+  return { n, over, pct: n ? over / n * 100 : null };
+}
+export function unitSentence(c) {
+  if (!(c?.n >= 20)) return '';
+  const p = Math.round(c.pct), lo = `The day's high to low was wider than one unit on ${c.over} of the ${c.n} full days before this one (${p}%).`;
+  return `${lo} ${p < 40 ? 'A true middle day would be passed about half the time, so here one unit has been a wide day, not a usual one.' : p > 60 ? 'A true middle day would be passed about half the time, so here one unit has been a quiet day, not a usual one.' : 'That is close to the half a true middle day would give.'}`;
+}
+
 /** What the OI capture holds, in words and numbers, for the coverage line and the "where it goes back to" chip. */
 export function coverageOf(payload) {
   const f = payload?.firstOi ?? null, used = payload?.days?.length ?? 0;
