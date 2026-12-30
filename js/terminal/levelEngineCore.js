@@ -43,7 +43,7 @@ export const COMPONENTS = {
   drawdown:   { name: 'wider ranges after a 20-day fall in the S&P', plain: 'After a 20-day S&P 500 fall of 2% or more, FX and index ranges have run a little wider.', ev: 'drawdown-forecast-error-fx', ev2: 'drawdown-forecast-error-idx', verdict: 'validated', note: 'After a 20-day S&P fall of 2% or more, FX ranges run about 6.7% and index ranges about 2.8% wider than the shipped daily lines (validated on daily London sessions only, so the card never applies it to the week; the forward shadow record is research only).' },
   nextRung:   { name: 'touch of one line, then the next', plain: 'After one line is touched, the next has been reached before the close about as often as shown.', ev: 'line-touch-reach', verdict: 'validated', note: 'After a line is touched, the odds of the next line before the close held as measured: p50 to p75 about 50%, p75 to p90 about 40%. Banked validated, but unverified: the 2026-10-31 code audit did not trace it (a calibration check).' },
   exhaustion: { name: 'later touches run less far', plain: 'The later in the London day a line is touched, the less often the next one is reached.', ev: 'exhaustion-v2-lockbox', verdict: 'validated', note: 'Out of sample (2026-08-24 to 2026-11-18, ~1,560 touches a track): next-rung odds fall through the London day, 25-27% observed after 16:00.' },
-  adverse:    { name: 'how far against first', plain: 'A better model of this exists but is not wired in here, so these are the simple walk: approximate.', ev: 'vol-layer-stops-confirm-skill', verdict: 'validated', shown: 'context', note: 'The vol-clock + spread model of adverse-move odds beats sigma-only on unseen data; it is not wired into the terminal yet, so the adverse-move odds here are the plain geometry (the chip says context: that validation is not borrowed).' },
+  adverse:    { name: 'how far against first', plain: 'These are a simple random walk, so approximate.', ev: 'vol-layer-stops-confirm-skill', verdict: 'validated', shown: 'context', note: 'The vol-clock + spread model of adverse-move odds beats sigma-only on unseen data; it is not wired into the terminal yet, so the adverse-move odds here are the plain geometry (the chip says context: that validation is not borrowed).' },
   reaction:   { name: 'fade or follow at the touch', plain: 'Fading or following a touch lost money after costs, and our lines did no better than made-up ones.', ev: 'level-context-engine', verdict: 'null', note: 'Fading or following a touch: net -0.18R / -0.15R, line minus placebo about 0 (645k futures + 1.1M CFD touches, 2020-2026). Placebo after costs.' },
   nearMiss:   { name: 'turning just before a line', plain: 'Price turns just short of our lines no more often than short of made-up ones.', ev: 'level-near-miss-entry', verdict: 'null', note: 'Price turns before our lines no more than before placebo lines: 15.9% vs 15.8% (645k approach episodes).' },
   lineRace:   { name: 'continue or turn at a line', plain: 'Price carries on or turns at a real line as often as at a made-up one.', ev: 'live-range-line-race', verdict: 'null', note: 'Continue or fade at a touch: real = placebo within 1 point pooled (92,914 real vs 96,912 placebo touches).' },
@@ -113,6 +113,12 @@ export function weekOpenMs(nowMs) {
   return open;
 }
 /** No session at all on the London day: a weekend, 25 December or 1 January. */
+/** The week's last trading close in words: Friday's, or the day before a Friday everything shuts (1 January 2027). */
+export function weekCloseWords(nowMs) {
+  const { date, dow } = londonParts(nowMs), D = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']; if (dow === 0 || dow === 6) return 'Friday\'s 22:00 London close';
+  for (let k = 5; k >= dow; k--) if (!boardClosed(new Date(Date.parse(`${date}T12:00:00Z`) + (k - dow) * 864e5).toISOString().slice(0, 10))) return k === 5 ? 'Friday\'s 22:00 London close' : `${D[k]}'s 22:00 London close (Friday is a holiday)`;
+  return 'Friday\'s 22:00 London close';
+}
 const shutDay = (date, dow) => dow === 0 || dow === 6 || !!boardClosed(date);
 /** Sessions of time left until Friday 22:00 London, counting today's remaining London hours (00:00-22:00 = one session) as a fraction. A day everything shuts has no session. 0 at a weekend. */
 export function sessionsLeftInWeek(nowMs) {
@@ -238,7 +244,7 @@ export function levelCard({ sym, fc, bars, weekBars = null, nowMs, level, level2
   const sToday = sigmaPrice && todayLeft > 0 ? sigmaPrice * Math.sqrt(todayLeft) : null;
   const scaleAt = price => { const m = m1(price); return m.ok && m.p.end > 0 && m.p.end < 1 ? impliedScale(Math.abs(price - P), m.p.end) : null; };
   const scaleFor = (d, hz) => (hz === 'EOW' ? reachOut.EOWnow?.s ?? null : scaleAt(side === 'up' ? P + d : P - d) ?? sToday);
-  const horizonEnd = horizon === 'EOW' ? 'Friday\'s 22:00 London close' : 'the 22:00 London close';
+  const horizonEnd = horizon === 'EOW' ? weekCloseWords(nowMs) : 'the 22:00 London close';
 
   // Q2 RACE (two levels)
   let race = null;
@@ -304,7 +310,7 @@ export function levelCard({ sym, fc, bars, weekBars = null, nowMs, level, level2
 
   return {
     ok: true, sym, price: P, level, level2: fin(level2) ? +level2 : null, side, distancePct: (level - P) / P * 100, dSigma: sigmaPrice ? dist / sigmaPrice : null, sigmaPrice, sigmaPct: sig,
-    horizon, horizonEnd, open: r.open, started: r.started, alreadyTouched: r.alreadyTouched, sessionHigh: r.sessionHigh, sessionLow: r.sessionLow, checkpoint: r.checkpoint,
+    horizon, horizonEnd, weekClose: weekCloseWords(nowMs), open: r.open, started: r.started, alreadyTouched: r.alreadyTouched, sessionHigh: r.sessionHigh, sessionLow: r.sessionLow, checkpoint: r.checkpoint,
     reach: reachOut, race, mae, after, drawdown: dd, notes, asOfMs: nowMs, lastBarMs: base[base.length - 1].time * 1000,
   };
 }

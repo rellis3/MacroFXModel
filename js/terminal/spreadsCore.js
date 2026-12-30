@@ -127,7 +127,7 @@ export function rankPairs(bundle, pairs = PAIRS, book = DESK_EVIDENCE) {
   }
   const refDate = allLast.sort().at(-1) ?? null;
   const dates = bundle?.dates ?? [];
-  for (const r of rows) { const a = dates.indexOf(r.lastDate), b = dates.indexOf(refDate); r.stale = a >= 0 && b >= 0 && b - a > STALE_SESSIONS; }
+  for (const r of rows) { const a = dates.indexOf(r.lastDate), b = dates.indexOf(refDate); r.stale = a >= 0 && b >= 0 && b - a > STALE_SESSIONS; r.behind = a >= 0 && b > a; }
   rows.sort((a, b) => b.score - a.score);
   rows.forEach((r, i) => { r.rank = i + 1; });
   return { rows, missing, refDate };

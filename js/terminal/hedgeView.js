@@ -65,10 +65,10 @@ export function rowHtml(r, { cv = null, w = 60 } = {}) {
   return `<div class="ct-hrow"><span class="ct-hn"><b class="mono">${name(r.id)}</b> <span class="chip ${r.side === 'long' ? 'pur' : 'gold'}" title="${r.side === 'long' ? 'moves against: held long alongside' : 'moves with: held short against'}">${esc(r.side)}</span></span>
 <span class="ct-hb">${bar}<span class="mono">${sg(r.rho)}</span></span>
 <span class="ct-hms"><span class="ct-hm ct-lead mono" title="min-variance hedge ratio: units of this per unit of the exposure, from the window's volatilities">ratio ${fin(r.ratio) ? r.ratio.toFixed(2) : '–'}</span>
-<span class="ct-hm ct-lead mono" title="${fin(r.oos?.cut) ? `what this ratio really removed over the last ${esc(r.oos.n)} days, each day hedged with the ratio from the ${esc(w)} days before it${fin(r.oosEwma?.cut) ? `; the recency-weighted ratio removed ${Math.round(r.oosEwma.cut * 100)}%` : ''}` : 'not enough days'}">held up ${fin(r.oos?.cut) ? Math.round(r.oos.cut * 100) + '%' : '–'}</span>
+<span class="ct-hm ct-lead mono" title="${fin(r.oos?.cut) ? `what this ratio really removed over the last ${esc(r.oos.n)} days, each day hedged with the ratio from the ${esc(w)} days before it${fin(r.oosEwma?.cut) ? `; the recency-weighted ratio removed ${Math.round(r.oosEwma.cut * 100)}%` : ''}` : 'not enough days'}">really removed ${fin(r.oos?.cut) ? Math.round(r.oos.cut * 100) + '%' : '–'}</span>
 <span class="ct-hm ct-minor mono" title="share of ${esc(w)}-day windows over the last year with the same sign as today">sign held ${fin(r.share) ? Math.round(r.share * 100) + '%' : '–'}</span>
-<span class="ct-hm ct-minor mono" title="the same ratio from a recency-weighted fit (EWMA, 250 days, decay 0.97). Out of sample over 12 test sets it removed about 1pp more variance than the plain window ratio (hedge-method-comparison)">ewma ${fin(r.ratioEwma) ? r.ratioEwma.toFixed(2) : '–'}</span>
-<span class="ct-hm ct-minor mono" title="share of the exposure's variance that ratio would have removed in-window (r²)">cuts ${Math.round(r.varCut * 100)}%</span>
+<span class="ct-hm ct-minor mono" title="the same ratio from a recency-weighted fit (EWMA, 250 days, decay 0.97). Out of sample over 12 test sets it removed about 1pp more variance than the plain window ratio (hedge-method-comparison)">recent-weighted ${fin(r.ratioEwma) ? r.ratioEwma.toFixed(2) : '–'}</span>
+<span class="ct-hm ct-minor mono" title="share of the exposure's variance that ratio would have removed in-window (r²)">on paper ${Math.round(r.varCut * 100)}%</span>
 <span class="ct-hm">${carryTxt(carryOf(r.id, r.side === 'long' ? 1 : -1, cv), r.id, cv)}</span>${M.failedOos(r) ? '<span class="chip dn" title="this ratio added variance on the days it had not seen: ranked last">failed out of sample</span>' : ''}</span></span></div>`;
 }
 export function listHtml(rows, opts = {}) {
@@ -85,7 +85,7 @@ export function todayHtml(S, panel, { err = null } = {}) {
   let rows = rankToday(panel, sym, { view: view || null }).map(r => ({ ...r, id: M.idOf(r.sym) }));
   if (H.side < 0) rows = rows.map(r => ({ ...r, side: r.side === 'long' ? 'short' : 'long' }));   // hedging a short flips every leg
   const daily = new Map(M.rankHedges(S, H.target, rows.map(r => r.id).filter(id => M.has(S, id)), { w: 60, minAbs: 0 }).map(r => [r.id, r]));
-  const keep = rows.filter(r => !r.cutsView), cut = rows.filter(r => r.cutsView);
+  const useless = r => r.held && !(r.held.cut > 0.005), keep = [...rows.filter(r => !r.cutsView && !useless(r)), ...rows.filter(r => !r.cutsView && useless(r))], cut = rows.filter(r => r.cutsView);
   const W = 120, X = v => ((v + 1) / 2) * W;
   const row = r => {
     const d = daily.get(r.id), twin = r.shares.length && Math.abs(r.rho) >= 0.8;
@@ -94,15 +94,15 @@ export function todayHtml(S, panel, { err = null } = {}) {
       : twin ? ` <span class="chip gold" title="shares ${esc(r.shares.join(', '))} with ${name(H.target)} and moves almost one for one: holding it against the trade mostly closes the position">near-twin</span>` : '';
     return `<div class="ct-hrow"><span class="ct-hn"><b class="mono">${name(r.id)}</b> <span class="chip ${r.side === 'long' ? 'pur' : 'gold'}">${esc(r.side)}</span>${flag}</span>
 <span class="ct-hb">${bar}<span class="mono">${sg(r.rho)}</span></span>
-<span class="ct-hms"><span class="ct-hm mono" title="share of the last 120 sessions' 20-session correlations with today's sign">held ${fin(r.share) ? Math.round(r.share * 100) + '%' : '–'}</span>
+<span class="ct-hms"><span class="ct-hm mono" title="share of the last 120 sessions' 20-session correlations with today's sign">sign held ${fin(r.share) ? Math.round(r.share * 100) + '%' : '–'}</span>
 <span class="ct-hm mono" title="session ratio: units of this per unit of ${name(H.target)}, from 08:00-17:00 hourly moves over the last 120 sessions, recent ones weighted more (EWMA 0.95)"><b>session ${fin(r.ratio) ? r.ratio.toFixed(2) : '–'}</b></span>
 <span class="ct-hm mono" title="the daily 60-day ratio the Hedge finder below uses (NY close to NY close, overnight included)">daily ${fin(d?.ratio) ? d.ratio.toFixed(2) : '–'}</span>
-<span class="ct-hm mono" title="${r.held ? `what the session ratio really removed from ${name(H.target)}'s 08:00-17:00 move over the last ${esc(r.held.n)} sessions, each hedged with the ratio from the sessions before it` : 'not enough sessions'}">held up ${r.held ? Math.round(r.held.cut * 100) + '%' : '–'}</span></span></div>`;
+<span class="ct-hm mono" title="${r.held ? `what the session ratio really removed from ${name(H.target)}'s 08:00-17:00 move over the last ${esc(r.held.n)} sessions, each hedged with the ratio from the sessions before it` : 'not enough sessions'}">${r.held ? (r.held.cut > 0.005 ? `removed ${Math.round(r.held.cut * 100)}%` : `<span class="chip dn" title="over the sessions it had not seen, holding this left the exposure moving as much or more: not a hedge">${r.held.cut < -0.005 ? `added ${Math.round(-r.held.cut * 100)}%: not a hedge` : 'removed nothing: not a hedge'}</span>`) : 'removed –'}</span></span></div>`;
   };
   const pills = legs.length ? `<div class="tt-pills" role="group" aria-label="what the trade is a bet on"><button type="button" data-hview="" aria-pressed="${!view}">The whole move</button>${legs.map(c => `<button type="button" data-hview="${esc(c)}" aria-pressed="${view === c}">A bet on ${esc(c)}</button>`).join('')}</div>` : '';
   return `<div class="card ct-today">${head}${pills ? `<div class="ct-bar">${pills}</div>` : ''}
 <p class="tt-sum">Hedges for being <b>${H.side > 0 ? 'long' : 'short'} ${name(H.target)}</b> from the London morning to the New York afternoon${view ? `, keeping the ${esc(view)} view` : ''}.</p>
-${keep.length ? `<div class="ct-hlist">${keep.slice(0, 8).map(row).join('')}</div>` : '<p class="muted">No market with a session correlation of at least 0.10.</p>'}
+${keep.length ? `<p class="muted" style="font-size:11px;margin:0 0 4px">Each row: the market and side · how closely it has moved (−1 to +1) · how often that sign held · units per unit of ${name(H.target)}, for the session and for a day · how much of the risk it really removed</p><div class="ct-hlist">${keep.slice(0, 8).map(row).join('')}</div>` : '<p class="muted">No market with a session correlation of at least 0.10.</p>'}
 ${cut.length ? `<details class="ct-cut"><summary class="muted">${esc(cut.length)} more that carry ${esc(view)} (these cancel the view rather than hedge it)</summary><div class="ct-hlist">${cut.slice(0, 6).map(row).join('')}</div></details>` : ''}
 <p class="tt-note">Ranked by the 20-session correlation of 08:00–17:00 hourly moves × how often its sign held. "session" = the hedge size from those hourly moves, which is what a hedge opened in the morning and closed in the afternoon is exposed to; "daily" = the size the Hedge finder below uses, which carries the overnight relationship into the session. Tested 2017–2026: the session size removed about 5pp more of the session's variance than the daily one on 12 of 12 test sets, most where the hedge is another asset class (indices against gold or yen); ranking by session moves beat ranking by daily moves on 7 of 8 markets. Sizing from past release days only did not help. Variance, not profit: no costs, no direction. "A bet on" sets aside partners that carry the currency you are betting on: holding them against the trade cancels the view.</p>${chipsFor('today')}</div>`;
 }
@@ -125,8 +125,8 @@ export function html(S, { win = 60, book: D = {}, winPills = () => '' } = {}) {
   const opt = (id, lab) => `<option value="${esc(id)}"${id === H.target ? ' selected' : ''}>${esc(lab)}</option>`;
   const bookNote = book.length ? '' : '<option disabled>(no live book cards)</option>';
   const exp = callsExposure(D?.cards), bh = exp ? M.bookHedges(S, exp, S.ids, { w: win }) : null;
-  return `<div class="ct-bar">${winPills(win)}</div>
-${todayHtml(S, H.today, { err: H.todayErr })}
+  return `${todayHtml(S, H.today, { err: H.todayErr })}
+<div class="ct-bar"><span class="lbl">Window for the two cards below</span>${winPills(win)}</div>
 <div class="ct-grid${bh ? '' : ' ct-solo'}">
 <div class="card"><div class="ch"><span class="lbl">Hedge finder</span><span class="r muted">ranked by |correlation| × how often its sign held</span></div>
 <div class="ct-bar"><label class="ct-sel">Market <select data-htgt><optgroup label="Today's book">${book.map(c => opt(c.id, `${M.labelOf(c.id)} · ${c.side > 0 ? 'long' : 'short'}`)).join('')}${bookNote}</optgroup><optgroup label="Markets">${ids.map(id => opt(id, M.labelOf(id))).join('')}</optgroup></select></label>
@@ -134,7 +134,7 @@ ${todayHtml(S, H.today, { err: H.todayErr })}
 <div class="tt-pills" role="group"><button type="button" data-hinv="0" aria-pressed="${!H.inv}">Any sign</button><button type="button" data-hinv="1" aria-pressed="${H.inv}">Inverse only</button></div></div>
 <p class="tt-sum">Hedges for being <b>${H.side > 0 ? 'long' : 'short'} ${name(H.target)}</b> over the last ${esc(win)} days.${topText(rows[0], win)}</p>
 <div id="ct-hlist">${listHtml(rows.slice(0, 12), { cv: H.carry, w: win })}</div>
-<p class="tt-note">Bar: today's ${esc(win)}-day correlation (purple = moves with it, gold = moves against it); the shaded band is where that correlation sat 80% of the time over the last year. "sign held" = share of those windows with today's sign. "ratio" = the min-variance hedge size, "ewma" = the same size from a recency-weighted fit, "held up" = the variance the ratio really removed on the last 250 days it had not seen (against "cuts", which is in-window), "cuts" = the variance it would have removed in-window. Past co-movement only.</p>${chipsFor('hedges')}</div>
+<p class="tt-note">Bar: today's ${esc(win)}-day correlation (purple = moves with it, gold = moves against it); the shaded band is where that correlation sat 80% of the time over the last year. "sign held" = share of those windows with today's sign. "ratio" = the min-variance hedge size, "recent-weighted" = the same size with recent days counting more, "really removed" = the share of the variance the ratio took out on the last 250 days it had not seen, "on paper" = the share it would have taken out of the days it was fitted on. Past co-movement only.</p>${chipsFor('hedges')}</div>
 <div class="card"><div class="ch"><span class="lbl">Book hedge</span><span class="r"><span class="chip">descriptive · read-only</span></span></div>${bookHedgeHtml(bh, exp, win, D?.cards)}</div>
 </div>`;
 }

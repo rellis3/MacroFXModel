@@ -24,7 +24,9 @@ export function weekHtml(w7, w30) {
   const counts = w => ORDER.filter(v => w.counts?.[v]).map(v => `<span class="in-vd ${esc(v)}">${esc(w.counts[v])} ${esc(v)}</span>`).join(' ') || '<span class="in-cap">none</span>';
   const own = e => `<details class="in-fold"><summary>The study's own wording</summary><p class="in-cap"><b>Tested:</b> ${esc(e.claim)}</p>${e.result ? `<p class="in-cap">${esc(e.result)}</p>` : ''}${e.use && e.verdict !== 'validated' ? `<p class="in-cap"><b>How to use it:</b> ${esc(e.use)}</p>` : ''}<p class="in-cap muted">Evidence Book id: ${esc(e.id)}</p></details>`;
   const foot = e => `<p class="in-cap muted">${esc(day(e.date))} · ${esc(THEME[e.domain] ?? e.domain)}${e.instruments?.length ? ` · ${esc(e.instruments.join(', '))}` : ''}</p>`;
-  const card = e => `<div class="in-gcard"><p><span class="in-vd ${esc(e.verdict)}">${esc(WORD[e.verdict] ?? e.verdict)}</span> <b title="${esc(e.id)}">${esc(plainTitle(e.claim))}</b></p><p class="in-cap">${esc(PLAIN[e.verdict] ?? '')}</p>${e.use ? `<p class="in-cap"><b>How to use it:</b> ${esc(e.use)}</p>` : ''}${own(e)}${foot(e)}</div>`;
+  // a pass on the data it was found in is not a pass on new data, and the card's first line says which (2026-12-30: "Held up" stood over "validated in sample")
+  const plainOf = e => (e.verdict === 'validated' && /in[- ]sample/i.test(`${e.claim} ${e.result ?? ''} ${e.use ?? ''}`) && !/out[- ]of[- ]sample|\bOOS\b|unseen/i.test(`${e.claim} ${e.result ?? ''} ${e.use ?? ''}`) ? 'It passed its rule on the data it was found in. It has not been checked on new data yet.' : PLAIN[e.verdict] ?? '');
+  const card = e => `<div class="in-gcard"><p><span class="in-vd ${esc(e.verdict)}">${esc(WORD[e.verdict] ?? e.verdict)}</span> <b title="${esc(e.id)}">${esc(plainTitle(e.claim))}</b></p><p class="in-cap">${esc(plainOf(e))}</p>${e.use ? `<p class="in-cap"><b>How to use it:</b> ${esc(e.use)}</p>` : ''}${own(e)}${foot(e)}</div>`;
   const item = e => `<li><b title="${esc(e.id)}">${esc(plainTitle(e.claim))}</b> <span class="muted">${esc(day(e.date))}</span>${own(e)}</li>`;
   const folds = list => {
     const g = new Map();

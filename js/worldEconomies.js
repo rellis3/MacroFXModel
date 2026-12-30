@@ -50,7 +50,7 @@ export function worldEconomies({ cpi, gdp, labor, retail, conf, trade, real, cur
       ccy,
       growth: g && num(g.latestGrowth) !== null ? { v: g.latestGrowth, date: g.latestDate, z: num(g.z), recession: !!g.recessionFlag } : null,
       inflation: c.headlineLevel || c.coreLevel
-        ? { head: num(c.headlineLevel?.latestYoy), core: num(c.coreLevel?.latestYoy), aim: BANK_AIM[ccy], date: c.headlineLevel?.latestDate ?? c.coreLevel?.latestDate, cadence: c.headlineLevel?.cadence ?? by(cpi)[ccy]?.cadence ?? null }
+        ? { head: num(c.headlineLevel?.latestYoy), core: num(c.coreLevel?.latestYoy), coreSrc: c.coreLevel?.source ?? null, aim: BANK_AIM[ccy], date: c.headlineLevel?.latestDate ?? c.coreLevel?.latestDate, cadence: c.headlineLevel?.cadence ?? by(cpi)[ccy]?.cadence ?? null }
         : null,
       jobs: l.unemploymentTrend || l.wageGrowth
         ? { unemp: num(l.unemploymentTrend?.latestLevel), unempDate: l.unemploymentTrend?.latestDate, unempCadence: l.unemploymentTrend?.cadence ?? null, wage: num(l.wageGrowth?.latestYoyPct), wageDate: l.wageGrowth?.latestDate, wageCadence: l.wageGrowth?.cadence ?? null, payroll: num(l.payrollGrowth?.latestChange) }
@@ -78,7 +78,7 @@ export function withOfficial(world, country) {
     const c = by[r.ccy]; if (!c) return r;
     // never an older quarter than the engine already holds: with the country document missing, the picker fell back to Japan's Q2 print (2026-12-29)
     const growth = has(c.gdp) && !(r.growth?.date && c.gdp.date && c.gdp.date < r.growth.date) ? { ...(r.growth ?? { z: null, recession: false }), v: c.gdp.v, date: c.gdp.date, src: c.gdp.src ?? 'official print' } : r.growth;
-    const inflation = has(c.cpi) ? { ...(r.inflation ?? { core: null, aim: BANK_AIM[r.ccy] }), head: c.cpi.v, date: c.cpi.date, released: !!c.cpi.released, src: c.cpi.src, ...(c.cpi.quarter ? { cadence: 'quarterly' } : {}), ...(has(c.core) ? { core: c.core.v } : {}) } : r.inflation;
+    const inflation = has(c.cpi) ? { ...(r.inflation ?? { core: null, aim: BANK_AIM[r.ccy] }), head: c.cpi.v, date: c.cpi.date, released: !!c.cpi.released, src: c.cpi.src, ...(c.cpi.quarter ? { cadence: 'quarterly' } : {}), ...(has(c.core) ? { core: c.core.v, coreSrc: c.core.src ?? null } : {}) } : r.inflation;
     const jobs = has(c.unemp) || has(c.wages) ? { ...(r.jobs ?? { unemp: null, wage: null, payroll: null }),
       ...(has(c.unemp) ? { unemp: c.unemp.v, unempDate: c.unemp.date, unempReleased: !!c.unemp.released, unempSrc: c.unemp.src, ...(c.unemp.quarter ? { unempCadence: 'quarterly' } : {}) } : {}),
       ...(has(c.wages) ? { wage: c.wages.v, wageDate: c.wages.date, wageReleased: !!c.wages.released, wageTag: c.wages.tag ?? null, wageSrc: c.wages.src } : {}) } : r.jobs;

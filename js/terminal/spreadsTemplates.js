@@ -81,7 +81,7 @@ export function refLines(id) {
 const nthOf = p => { const n = Math.round(p * 100), t = n % 100; return `${n}${t >= 11 && t <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] ?? 'th')}`; };
 const cap1 = s => (s ? s[0].toUpperCase() + s.slice(1) : s);
 export const zoneFor = (zones, v) => (zones ?? []).find(z => v < z.below) ?? null;
-const part = side => (side === 'high' ? 'near the top of its own range' : side === 'low' ? 'near the bottom of its own range' : 'inside its usual range');
+const part = side => (side === 'upper' ? 'in the upper third of its own range' : side === 'lower' ? 'in the lower third of its own range' : side === 'high' ? 'near the top of its own range' : side === 'low' ? 'near the bottom of its own range' : 'inside its usual range');
 
 /** The state of a pair against its own trend: the last value against its 50-day and 200-day average. */
 export function trendState(vals) {
@@ -98,7 +98,7 @@ export function trendState(vals) {
  */
 export function meaningOf(row) {
   const p = row.pair, t = TEMPLATES[p.id], v = row.last, val = row.lastFmt, side = row.side;
-  const pctSay = () => (row.pct >= 0.66 ? `${cap1(part(side === 'mid' ? 'high' : side))}: ${p.up}.` : row.pct <= 0.34 ? `${cap1(part(side === 'mid' ? 'low' : side))}: ${p.down}.` : `Inside its usual range, so neither story is strong right now.`);
+  const pctSay = () => (row.pct >= 0.66 ? `${cap1(part(side === 'mid' ? 'upper' : side))}: ${p.up}.` : row.pct <= 0.34 ? `${cap1(part(side === 'mid' ? 'lower' : side))}: ${p.down}.` : `Inside its usual range, so neither story is strong right now.`);
   if (!t) return pctSay();
   const sayRef = r => r?.above ? (v >= 0 ? `${cap1(r.above)}.` : `${cap1(r.below)}.`) : null;
   switch (t.kind) {
@@ -122,8 +122,10 @@ export function meaningOf(row) {
       else if (ts.state === 'below50') s = `Below its 50-day average: ${p.down}.`;
       else s = pctSay();
       // the averages are the last ten weeks and longer; the latest close can go the other way, and the sentence says so instead of letting one mood stand for both (review 2026-12-29)
-      if (t.kind !== 'riskccy' || !row.c1) return s;
-      const trend = /^above/.test(ts.state) ? 1 : /^below/.test(ts.state) ? -1 : 0, other = trend && Math.sign(row.c1.v) === -trend;
+      const trend = /^above/.test(ts.state) ? 1 : /^below/.test(ts.state) ? -1 : 0;
+      // the detail prints the month's move in the same words, so when the month ran against the trend this line says it first (2026-12-30: "the dollar is gaining on gold" over "gold is gaining on the dollar")
+      if (t.kind !== 'riskccy' || !row.c1) return trend && row.c21 && Math.sign(row.c21.v) === -trend ? `${s} That is its trend; over the last month it has gone the other way (${row.c21.text}).` : s;
+      const other = trend && Math.sign(row.c1.v) === -trend;
       return `${s} That is its trend. On the last close it moved ${row.c1.text}${other ? ', the other way' : ''}.`;
     }
     case 'correlation': {

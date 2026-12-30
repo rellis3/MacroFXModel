@@ -230,7 +230,7 @@ test('todayHtml: loading line, market not in the panel, and ranked rows with the
   HState.target = 'GOLD'; assert.match(todayHtml(S, panelT), /not in the session panel/);
   HState.target = 'EURUSD'; HState.side = -1; HState.view = '';
   const h = todayHtml(S, panelT);
-  assert.match(h, /short EUR\/USD/); assert.match(h, /GBP\/USD/); assert.match(h, /session \d\.\d\d/); assert.match(h, /held up \d+%/);
+  assert.match(h, /short EUR\/USD/); assert.match(h, /GBP\/USD/); assert.match(h, /session \d\.\d\d/); assert.match(h, /(removed|added) \d+%|removed nothing/);
   assert.ok(h.indexOf('GBP/USD') < h.indexOf('USD/CHF'), 'GBP/USD (0.9) ranks above USD/CHF (0.8)');
   HState.view = 'USD';
   const hv = todayHtml(S, panelT);

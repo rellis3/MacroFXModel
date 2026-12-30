@@ -146,7 +146,7 @@ ${last ? `<circle class="sp-end sp-glow" cx="${f1(X(last[0]))}" cy="${f1(Y(last[
 const fullBounds = (xs, ys) => { const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), px = (x1 - x0) * 0.06 || 1, py = (y1 - y0) * 0.06 || 1; return { x0: x0 - px, x1: x1 + px, y0: y0 - py, y1: y1 + py }; };
 
 // ── the board ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-const flags = r => `${r.short ? ' · short record' : ''}${r.stale ? ` · stale (last common close ${niceDate(r.lastDate)})` : ''}`;
+const flags = r => `${r.short ? ' · short record' : ''}${r.stale ? ` · stale (last common close ${niceDate(r.lastDate)})` : r.behind ? ` · to ${niceDate(r.lastDate)}` : ''}`;
 const mentionsText = p => (p.mentions.n === 0 ? 'Added from general market knowledge: no line about it in the stored educator notes' : `${p.mentions.n} line${p.mentions.n === 1 ? '' : 's'} in the stored notes${p.mentions.shared ? ` (shared with the ${p.mentions.shared} pairs)` : ''}`);
 const kindTag = r => (r.kind ? `<span class="sp-kind sp-kind-${esc(r.kind)}" title="${esc(`${KINDS[r.kind].label}: ${KINDS[r.kind].blurb}. Reference: ${KINDS[r.kind].ref}.`)}">${esc(KINDS[r.kind].label)}</span>` : '');
 

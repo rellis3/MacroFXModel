@@ -16,13 +16,15 @@ const NEAR = 0.3;   // percentage points either side of a target that count as "
 
 /** The four readings of one economy as { key, label, arrow: 'up'|'down'|'flat'|null, word, value, date } rows. null arrow = no feed. */
 export function readings(r, isoDate) {
-  const now = Date.parse(`${isoDate}T00:00:00Z`), age = (d, cadence, what = '', released = false) => { if (d && released) return [{ period: `out ${new Date(`${d}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}`, behind: false, missed: 0, what }]; const a = d ? releaseAge(d, cadence, now) : null; return a ? [{ ...a, what }] : []; };
+  const now = Date.parse(`${isoDate}T00:00:00Z`), age = (d, cadence, what = '', released = false) => { const endQ = /-(03-31|06-30|09-30|12-31)$/.test(d ?? ''), wd = d ? new Date(`${d}T12:00:00Z`).getUTCDay() : 1;
+    // the calendar dates some prints by the period's last day (NZ: 30 Sep) or by a weekend day (Canada: Sunday 13 Dec): neither is a release day, so neither is called one
+    if (d && released) return [{ period: `${endQ ? 'period to' : wd === 0 || wd === 6 ? 'out about' : 'out'} ${new Date(`${d}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}`, behind: false, missed: 0, what }]; const a = d ? releaseAge(d, cadence, now) : null; return a ? [{ ...a, what }] : []; };
   const g = r.growth ? { arrow: r.growth.v >= 0 ? 'up' : 'down', word: r.growth.v >= 0 ? 'growing' : 'shrinking', value: `${sg(r.growth.v, r.growth.src ? 1 : 2, '%')} in the quarter${r.growth.official ? ` on the growth engine's series (the official print was ${sg(r.growth.official.v, 1, '%')}, the figure on Macro, Economy)` : ''}${r.growth.recession ? ' (recession flag on)' : ''}`, ages: age(r.growth.date, 'quarterly'), src: r.growth.src } : null;
   let p = null;
   if (r.inflation && r.inflation.head != null) {
     const t = r.inflation.aim, band = t && t.hi > t.lo, h = r.inflation.head, d = !t ? null : h > t.hi ? h - t.hi : h < t.lo ? h - t.lo : 0;
     p = { arrow: d == null ? 'flat' : Math.abs(d) <= NEAR ? 'flat' : d > 0 ? 'up' : 'down', word: d == null ? 'no target on file' : band && d === 0 ? 'inside target' : Math.abs(d) <= NEAR ? 'near target' : d > 0 ? 'above target' : 'below target',
-      value: `${pl(r.inflation.head, 1, '%')} a year${r.inflation.official ? ` on the inflation engine's series (the official print for the same month was ${pl(r.inflation.official.v, 1, '%')}, the figure on Macro, Economy)` : ''}${r.inflation.core != null ? `, core ${pl(r.inflation.core, 1, '%')}` : ''}${t != null ? `, target ${t.text ?? pl(t.hi, 1, '%')}` : ''}`, ages: age(r.inflation.date, r.inflation.cadence, '', r.inflation.released), src: r.inflation.src };
+      value: `${pl(r.inflation.head, 1, '%')} a year${r.inflation.official ? ` on the inflation engine's series (the official print for the same month was ${pl(r.inflation.official.v, 1, '%')}, the figure on Macro, Economy)` : ''}${r.inflation.core != null ? `, core ${pl(r.inflation.core, 1, '%')}${r.inflation.coreSrc ? ` (${String(r.inflation.coreSrc).replace(/, (UK|Canada|Australia|New Zealand|Japan|Switzerland|euro area)(?=,)/, '').replace(', y/y', '')}; the office's own core print can differ by a few tenths)` : ''}` : ''}${t != null ? `, target ${t.text ?? pl(t.hi, 1, '%')}` : ''}`, ages: age(r.inflation.date, r.inflation.cadence, '', r.inflation.released), src: r.inflation.src };
   }
   let j = null;
   if (r.jobs && (r.jobs.unemp != null || r.jobs.wage != null)) {

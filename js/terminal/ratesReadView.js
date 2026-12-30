@@ -137,13 +137,20 @@ export function lastPrints(env, a, b) {
   const late = [...L].sort((p, q) => (p[1] < q[1] ? -1 : 1))[0];
   return ` <span class="rr-sub">The gap needs a day both sides published: last print ${L.map(([c, d]) => `${esc(c)} ${esc(dShort(d, y))}`).join(', ')}. ${esc(late[0])}'s publisher has put out nothing newer.</span>`;
 }
+/** Which leg is an estimate, from what: ", EUR estimated from the German 2-year Bund, not yet an official print". */
+export function estLeg(env, g, a, b) {
+  if (!g?.estimated) return '';
+  const hit = [a, b].map(c => [c, env?.data?.ccys?.[c]?.y2?.newest]).find(([, n]) => n?.estimated && n.date === g.date);
+  if (!hit) return ', one leg estimated';
+  return `, ${hit[0]} estimated${/bund/i.test(hit[1].source ?? '') ? ' from the German 2-year Bund' : ''}: the official figure for that day is not out yet`;
+}
 export function pairRowsHtml(env, a, b) {
   const lab = (t, title = '') => `<b title="${esc(title)}">${t}</b>`;
   if (!env) return `${lab('2-year gap')}<span class="muted">loading the rates read…</span>`;
   const g = pairGap(env, a, b), y = yearOf(env), T = 'each leg\'s 2-year government yield on a date both hold (/api/core/rates-read): like for like, base minus quote';
   if (!g?.ok || !fin(g.bp)) return `${lab('2-year gap', T)}<span class="muted">${esc(g?.staleWhy ?? `no 2-year pair held for ${a}/${b}`)}</span>`;
   const c = k => { const x = g.chg?.[k]; return fin(x?.bp) ? `${k.slice(1)}d <span class="mono">${sg(x.bp, 1)}</span>${fin(x.z) ? ` <span class="rr-z${isUnusual(x.z, env) ? ' rr-zbig' : ''}">z ${sg(x.z, 1)}</span>` : ''}` : `${k.slice(1)}d –`; };
-  return `${lab(`2-year gap, as of ${esc(dShort(g.date, y))}`, T)}<span class="${g.stale ? 'rr-stale' : ''}"><span class="mono">${sg(g.bp, 1)} bp</span> <span class="muted">${esc(a)} ${(+g.legs.a.level).toFixed(2)}% ${MINUS} ${esc(b)} ${(+g.legs.b.level).toFixed(2)}%${g.estimated ? ', one leg estimated' : ''}</span>${g.stale ? ` <span class="chip rr-stalechip">stale · ${esc(dShort(g.date, y))}</span>${lastPrints(env, a, b)}` : ''}</span>
+  return `${lab(`2-year gap, as of ${esc(dShort(g.date, y))}`, T)}<span class="${g.stale ? 'rr-stale' : ''}"><span class="mono">${sg(g.bp, 1)} bp</span> <span class="muted">${esc(a)} ${(+g.legs.a.level).toFixed(2)}% ${MINUS} ${esc(b)} ${(+g.legs.b.level).toFixed(2)}%${esc(estLeg(env, g, a, b))}</span>${g.stale ? ` <span class="chip rr-stalechip">stale · ${esc(dShort(g.date, y))}</span>${lastPrints(env, a, b)}` : ''}</span>
 ${lab('Gap change, bp', 'the change of that gap over 1, 5 and 20 observations, with each change\'s z against its own past changes')}<span>${['d1', 'd5', 'd20'].map(c).join(' · ')}</span>`;
 }
 /** The currency modal's line: the 2y print and the like-for-like gap to USD, each with its date. */

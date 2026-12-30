@@ -101,10 +101,10 @@ export function heroHtml(row, bundle, win) {
 const dm = d => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
 /** The columns, named. */
 const HEAD = '<div class="in-row rc-row rc-hd"><span>market</span><span>place in its own history</span><span>rank</span><span>50-session move</span><span>change in speed, 20 sessions</span><span>state</span></div>';
-function rowHtml(r, open, bundle, win) {
+function rowHtml(r, open, bundle, win, refDate = null) {
   const unit = r.def.unit ?? '';
   return `<li class="in-li rc-li"><button type="button" class="in-row rc-row" data-key="${esc(r.def.key)}" aria-expanded="${open ? 'true' : 'false'}">
-<span class="in-nm"><b>${esc(r.def.label)}</b><i class="in-gr">${esc(SERIES_GROUPS[r.def.group] ?? r.def.group)}${r.short ? ' · short record' : ''}</i></span>
+<span class="in-nm"><b>${esc(r.def.label)}</b><i class="in-gr">${esc(SERIES_GROUPS[r.def.group] ?? r.def.group)}${r.short ? ' · short record' : ''}${refDate && r.date < refDate ? ` · ends ${esc(dm(r.date))}` : ''}</i></span>
 ${trackHtml(r)}<span class="rc-pc">${r.pct50 == null ? '–' : nth(r.pct50)}</span>
 <span class="in-val" title="${esc(`close of ${r.start} to close of ${r.date}`)}">${esc(fmtChange(r.roc50, r.kind, unit))}<i class="rc-from">since ${esc(dm(r.start))}</i></span><span class="rc-ac" title="change in the 50-session move over the last 20 sessions">${arrow(r)} ${r.pacc == null ? '' : nth(r.pacc)}</span>
 <span class="rc-chips">${stateChip(r)}</span></button>${open ? heroHtml(r, bundle, win) : ''}</li>`;
@@ -120,7 +120,7 @@ export function ladderHtml(rank, st, bundle) {
   const sp = [['move', 'Strongest 50-session move'], ['accel', 'Losing speed fastest'], ['stall', 'Stalled first']].map(([k, t]) => `<button type="button" class="in-pill" data-sort="${k}" aria-pressed="${st.sort === k}">${t}</button>`).join('');
   return `<div class="rc-tools"><div class="in-pills" role="group" aria-label="Filter by group">${gp}</div><div class="in-pills" role="group" aria-label="Sort">${sp}</div></div>
 <div class="rc-scale muted" aria-hidden="true"><span>left: bottom of its own history</span><span>right: top · the faint tick is where it stood 50 sessions ago</span></div>
-${HEAD}<ol class="in-list rc-list">${list.map(r => rowHtml(r, st.open === r.def.key, bundle, st.hw)).join('')}</ol>`;
+${HEAD}<ol class="in-list rc-list">${list.map(r => rowHtml(r, st.open === r.def.key, bundle, st.hw, rank.refDate)).join('')}</ol>`;
 }
 
 export function listsHtml(rank) {
