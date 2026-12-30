@@ -44,6 +44,13 @@ export function moverHtml(r, { callOf = null, maxCauses = 0, seen = null } = {})
   return `<div class="mw-row${unusual(r) ? '' : ' mw-ord'}" data-id="${esc(r.id)}"><div class="mw-hd"><b>${esc(r.label)}</b> <span class="mono ${cls(r.move)}">${esc(moveTxt(r))}</span>${mid} <span class="mono mw-z${Math.abs(r.z) >= 2 ? ' mw-zbig' : ''}" title="the move over the spread of this market's daily moves in the past year">z ${esc(sg(r.z, 1))}</span> ${peak}</div>${causes}${fin(r.chance) ? `<div class="muted mw-chance" title="How often at least one of as many items, placed at random times in the session, would have lined up with this move the same way">By chance alone an item would line up with this move ${Math.round(r.chance * 100)}% of the time, so ${r.chance >= 0.5 ? 'treat the match as weak' : 'the match is worth a look, not proof'}.</div>` : ''}${rates}${desk}</div>`;
 }
 
+/** THE ONE "WHAT MOVED" LEAD (site map section 3, 2026-12-30): three panels each named a different biggest mover because each used its own measure. The lead line of this
+ *  card is the same ranking At a glance prints: the net move since 00:00 London in u, largest first. net = [{ key, u }] (js/terminal/flowCore.js movedOf rows). */
+export function netHtml(net) {
+  if (!net?.length) return '';
+  return `<p class="mw-swing" title="Where each market stands now against its 00:00 London open, in u (that market's usual move from the open). This is the ranking At a glance uses. The rows below ask a different question: how unusual the move is against that market's own past year (z), counted from the New York close."><span class="lbl">Moved most since 00:00 London</span> ${net.map(r => `<b>${esc(r.key)}</b> <span class="mono ${cls(r.u)}">${esc(sg(r.u, 2, 'u'))}</span>`).join(' · ')} <span class="muted">· the same three as At a glance</span></p>`;
+}
+
 /** The day's largest swings from the 00:00 London open, held or not: a second fact beside the ranking of net moves (movedWhyCore daySwings). */
 export function swingsHtml(sw) {
   if (!sw?.rows?.length) return '';
@@ -55,7 +62,7 @@ export function swingsHtml(sw) {
  * The panel. opts.max = unusual movers shown before "show all" (0 = every mover, the ordinary ones under a divider); opts.callOf = the call of record;
  * opts.surface = the data-surface id. A mover is unusual at |z| >= 1 (movedWhyCore UNUSUAL_Z): on a quiet day the panel says so instead of ranking noise.
  */
-export function movedWhyHtml(data, { max = 5, callOf = null, surface = 'panel.ov.movedwhy', title = 'What moved and why', maxCauses = 0, dedupe = false } = {}) {
+export function movedWhyHtml(data, { max = 5, callOf = null, surface = 'panel.ov.movedwhy', title = 'What moved and why', maxCauses = 0, dedupe = false, net = null } = {}) {
   const head = sub => `<div class="ch"><span class="lbl">${esc(title)}</span>${sub ? `<span class="r muted">${sub}</span>` : ''}</div>`;
   if (!data?.ok && !data?.movers) return `<div class="card mw-card" data-surface="${esc(surface)}">${head('')}<p class="muted">${esc(data?.error ?? 'The recap is not available yet.')}</p></div>`;
   const s = data.session ?? {}, movers = data.movers ?? [];
@@ -78,7 +85,7 @@ export function movedWhyHtml(data, { max = 5, callOf = null, surface = 'panel.ov
   // say exactly what is covered: a market the live layer shows that could not be ranked is named with the reason, never silently absent
   const out = (data.skipped ?? []).filter(x => x.group && x.group !== 'yield'), outTxt = out.length ? `not ranked: ${out.slice(0, 6).map(x => `${x.label ?? x.id} (${x.why})`).join(', ')}${out.length > 6 ? ` and ${out.length - 6} more` : ''}` : '';
   const foot = [`ranked by z among ${data.ranked ?? movers.length} markets${data.rankedPrices ? ` (${data.rankedPrices} of the ${data.priceUniverse} prices${data.ranked > data.rankedPrices ? ', the rest government yields' : ''})` : ''}`, outTxt, data.heldBack ? `${data.heldBack} held-back release${data.heldBack === 1 ? '' : 's'} not used` : '', pending, s.why ?? ''].filter(Boolean).join(' · ');
-  return `<div class="card mw-card" data-surface="${esc(surface)}">${head(sub)}${quiet}${swingsHtml(data.swings)}${body}${more}
+  return `<div class="card mw-card" data-surface="${esc(surface)}">${head(sub)}${netHtml(net)}${quiet}${swingsHtml(data.swings)}${net?.length && body ? '<p class="mw-swing"><span class="lbl">Most unusual against its own past year, since the New York close</span></p>' : ''}${body}${more}
 <p class="muted mw-foot" title="${esc(data.note ?? '')}">${esc(foot)}. Coincidence in time, not proof; no model reads it.</p></div>`;
 }
 

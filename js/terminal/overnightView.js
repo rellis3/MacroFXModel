@@ -19,7 +19,7 @@ export function tileHtml(t, { top = false } = {}) {
   const chg = fin(c) ? (t.bp ? sg(c, 1, ' bp') : sg(c, 2, '%')) : t.shut ? 'shut' : '–', last = t.bp ? `${t.last.toFixed(2)}%` : num(t.last);
   const when = t.bp ? (t.shut ? `last price ${t.at ? whenText(t.at) : ''}` : `since the ${t.from ? whenText(t.from) : 'last'} bond close`) : t.stale && t.at ? `last price ${whenText(t.at)}` : '';
   const asia = t.asia ? `Asia${t.asia.partial ? ' so far' : ''} ${num(t.asia.low)} to ${num(t.asia.high)}${t.asia.where && !t.asia.partial ? `, now ${t.asia.where}` : ''}` : '';
-  const inner = `<span class="on-n">${E(t.name)}${top ? '<i class="on-top">largest</i>' : ''}</span><b class="on-c mono ${cls}">${chg}</b><span class="on-l mono">${last}</span>${t.path ? sparkSvg(t.path, t.open, 120, 24) : ''}${when ? `<small class="muted">${E(when)}</small>` : ''}${asia ? `<small>${E(asia)}</small>` : ''}`;
+  const inner = `<span class="on-n">${E(t.name)}${top ? '<i class="on-top" title="The largest percentage move of these eight tiles. At a glance and What moved rank every market by its move against its own usual day, so their leader can differ.">largest of these</i>' : ''}</span><b class="on-c mono ${cls}">${chg}</b><span class="on-l mono">${last}</span>${t.path ? sparkSvg(t.path, t.open, 120, 24) : ''}${when ? `<small class="muted">${E(when)}</small>` : ''}${asia ? `<small>${E(asia)}</small>` : ''}`;
   return OPENS(t) ? `<button type="button" class="on-t${top ? ' top' : ''}" data-lv-open="${t.id}" title="${E(`${t.name}: ${chg} since 00:00 London${fin(t.u) ? `, ${Math.abs(t.u).toFixed(1)} times its typical move` : ''}. Opens the market.`)}">${inner}</button>` : `<div class="on-t">${inner}</div>`;
 }
 

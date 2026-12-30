@@ -95,7 +95,8 @@ async function movedGet() {
 function movedFill() {
   const host = document.getElementById('ov-movedwhy'); if (!host) return;
   if (!on('panel.ov.movedwhy')) { host.innerHTML = ''; return; }
-  host.innerHTML = moved.data ? movedWhyHtml(moved.data, { max: 5, maxCauses: 2, callOf: callOfLive }) : '<div class="card muted">Loading what moved…</div>';
+  const mk = globalThis.liveLayer?.payload?.()?.markets ?? null, net = mk ? Object.entries(mk).filter(([, m]) => Number.isFinite(m?.nowU)).map(([key, m]) => ({ key, u: m.nowU })).sort((a, b) => Math.abs(b.u) - Math.abs(a.u)).slice(0, 3) : null;
+  host.innerHTML = moved.data ? movedWhyHtml(moved.data, { max: 5, maxCauses: 2, callOf: callOfLive, net }) : '<div class="card muted">Loading what moved…</div>';
   wireMovedWhy(host);
   dispatchEvent(new Event('movedwhy'));
 }
