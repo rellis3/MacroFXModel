@@ -1,0 +1,18 @@
+// js/terminal/pairStoryView.js: draws the story of the market the Pair page is on (js/terminal/pairStoryCore.js) into [data-pair-story], directly under the market's name.
+// Figures come from the loader Today shares (js/terminal/storyData.js); what the market has moved with comes from the morning sheet the page already loads.
+import { loadStory, storyInputs } from './storyData.js';
+import { pairStory, storyHtml, CSS } from './pairStoryCore.js';
+
+if (typeof document !== 'undefined' && !globalThis.pairStoryUi) {
+  if (!document.getElementById('pst-css')) { const st = document.createElement('style'); st.id = 'pst-css'; st.textContent = CSS; document.head.appendChild(st); }
+  const box = () => document.querySelector('[data-pair-story]'), vis = e => !!e && e.offsetParent !== null, leadOf = n => globalThis.morningSheet?.sheet?.(n)?.lead ?? null;
+  function paint() {
+    const b = box(), i = storyInputs(); if (!b || !i) return; const inst = b.dataset.pairStory, legs = (b.dataset.pstLegs || '').split(',').filter(Boolean);
+    try { const t = storyHtml(pairStory({ ...i, inst, name: b.dataset.pstName || inst, legs: legs.length === 2 ? legs : null, lead: leadOf(inst) })); b.dataset.pstLead = leadOf(inst) ? '1' : ''; if (b.innerHTML !== t) b.innerHTML = t; b.classList.add('ready'); } catch (e) { console.warn('pair story', e); b.innerHTML = ''; b.classList.add('ready'); }
+  }
+  function draw() { const b = box(); if (document.hidden || !vis(b)) return; paint(); loadStory().then(x => { if (x || !b.classList.contains('ready')) paint(); }).catch(() => {}); }
+  document.addEventListener('click', e => { const c = e.target.closest?.('[data-pst-ccy]'); if (c) globalThis.openCurrency?.(c.dataset.pstCcy); });
+  addEventListener('marketlive', draw);
+  let t = null; new MutationObserver(() => { if (t) return; t = setTimeout(() => { t = null; const b = box(); if (!vis(b)) return; if (!b.classList.contains('ready')) draw(); else if (!b.dataset.pstLead && leadOf(b.dataset.pairStory)) paint(); }, 150); }).observe(document.body, { childList: true, subtree: true });
+  globalThis.pairStoryUi = { draw }; draw();
+}

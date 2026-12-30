@@ -721,6 +721,7 @@ async function renderPair() {
   root.innerHTML = `<div class="pl-pick">${pickHtml(list, n, top)}${favEnabled() ? FAVV.toolsHtml(FAV) : ''}</div>
 <div data-lv-pstrip="${h(n)}"></div>
 <div class="card glow"><div class="pl-head"><h2>${h(nice(n))}</h2><span class="chip">${h(GROUPS[groupOf(n)] ?? '')}</span><span class="chip">${h(n)}</span><span data-pp-linked></span>${legs?.[0] ? `<span class="chip pur" data-ccy="${legs[0]}" style="cursor:pointer">${FLAG[legs[0]] ?? ''} ${legs[0]}</span><span class="chip pur" data-ccy="${legs[1]}" style="cursor:pointer">${FLAG[legs[1]] ?? ''} ${legs[1]}</span>` : ''}</div><div id="tt-p-tvmsg" class="muted" style="font-size:12px"></div>
+<div data-pair-story="${h(n)}" data-pst-name="${h(nice(n))}" data-pst-legs="${h((legs ?? []).join(','))}"><p class="muted" style="margin:0 0 12px">Reading what is moving ${h(nice(n))}…</p></div>
 <div data-pl-lead="${h(n)}"></div><div data-pp-plan></div>
 <div class="pp-stage"><div class="pp-col"><div class="sfc" data-surface="panel.pair.sheet"><div class="ms" data-ms-sheet="${h(n)}"><p class="muted" style="margin:0">Loading the morning sheet…</p></div></div></div>
 <div class="pp-col"><div class="tfp-host" id="tt-tf"></div><div class="tt-chart" id="tt-lc"></div><p class="tt-note" id="tt-lc-note" role="status"></p>
@@ -763,7 +764,7 @@ ${deep ? memFold({ id: 'pair.more', title: `More on ${h(nice(n))}`, preview: 'th
   if (wanted) setTimeout(() => { if (mine()) engineFold?.scrollIntoView({ block: 'center' }); window.deskLevelWant = null; }, 1500);
   globalThis.openPairEngine = () => { const d = el('pair')?.querySelector('[data-mf="pair.engine"]'); if (!d) return false; d.open = true; d.scrollIntoView({ block: 'center' }); return true; };
   // the two cards folded to a line each (the cards themselves are in the Deep dive): the closed line takes the card's own headline sentence once it has loaded
-  for (const [k, sel] of [['rates', '[data-rg-say], .rg-say, p b'], ['opt', 'p']]) { let tries = 0; const t = setInterval(() => { const card = mine() && el(`tt-p-${k}`), x = card?.querySelector(sel), txt = x?.textContent?.trim(); if (!mine() || ++tries > 60) return clearInterval(t); if (txt && txt.length > 20 && !/^Loading/.test(txt)) { clearInterval(t); setPreview(`pair.sum.${k}`, h(globalThis.clipWords?.(txt, 190) ?? txt.slice(0, 190)), root); } }, 700); }
+  for (const [k, sel] of [['rates', '[data-rg-say], .rg-say, p b'], ['opt', 'p']]) { let tries = 0; const t = setInterval(() => { if (!mine()) return clearInterval(t); const card = el(`tt-p-${k}`), x = card?.querySelector(sel), txt = x?.textContent?.trim(); if (!mine() || ++tries > 60) return clearInterval(t); if (txt && txt.length > 20 && !/^Loading/.test(txt)) { clearInterval(t); setPreview(`pair.sum.${k}`, h(globalThis.clipWords?.(txt, 190) ?? txt.slice(0, 190)), root); } }, 700); }
   J('/api/global-read').then(g => { if (g?.cards) { PAIR_GR.cards = g.cards; if (mine()) drawPairLead(); } });   /* the Rates card reads the same answer */
   root.querySelectorAll('[data-deep]').forEach(b => (b.onclick = () => openDeep(n, b.dataset.deep)));
   // a star, the Favourites pill, or a STAR / UNSTAR / FAV command repaints only the market row and the tools line (not the chart and the cards)

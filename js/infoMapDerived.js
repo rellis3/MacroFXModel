@@ -1352,7 +1352,6 @@ export const DERIVED = {
      "js/terminal/factorScorecardCore.js",
      "js/terminal/fedPathYieldsView.js",
      "js/terminal/flowView.js",
-     "js/terminal/fxMorningView.js",
      "js/terminal/helixFactCheckCore.js",
      "js/terminal/jarvisViewRatePaths.js",
      "js/terminal/liveFigures.js",
@@ -1364,6 +1363,7 @@ export const DERIVED = {
      "js/terminal/ratePathsCore.js",
      "js/terminal/ratesReadView.js",
      "js/terminal/ratesRepricedCore.js",
+     "js/terminal/storyData.js",
      "js/terminal/tabRegistry.js",
      "js/terminal/terminalTabs.js",
      "js/terminal/worldStoryCore.js"
@@ -1397,10 +1397,10 @@ export const DERIVED = {
     "terminal": [
      "desk-terminal.html",
      "js/terminal/ccyCardCore.js",
-     "js/terminal/fxMorningView.js",
      "js/terminal/jarvisViewMoneyGlobe.js",
      "js/terminal/mapLayers.js",
-     "js/terminal/moneyGlobeCore.js"
+     "js/terminal/moneyGlobeCore.js",
+     "js/terminal/storyData.js"
     ],
     "today": [],
     "atlas": [],
@@ -1633,6 +1633,7 @@ export const DERIVED = {
      "js/terminal/morningWalkCore.js",
      "js/terminal/movedWhyCore.js",
      "js/terminal/movedWhyView.js",
+     "js/terminal/pairStoryCore.js",
      "js/terminal/ratesBoardCore.js",
      "js/terminal/ratesBoardView.js",
      "js/terminal/ratesLeadView.js",
@@ -1702,12 +1703,12 @@ export const DERIVED = {
      "js/terminal/ccyCardCore.js",
      "js/terminal/creditLiquidityView.js",
      "js/terminal/deepWords.js",
-     "js/terminal/fxMorningView.js",
      "js/terminal/macroFoldLines.js",
      "js/terminal/mapLayers.js",
      "js/terminal/movedWhyCore.js",
      "js/terminal/ratesBoardView.js",
      "js/terminal/ratesRepricedCore.js",
+     "js/terminal/storyData.js",
      "js/terminal/terminalTabs.js",
      "js/terminal/worldMonitorCore.js"
     ],
@@ -2558,9 +2559,9 @@ export const DERIVED = {
     "terminal": [
      "desk-terminal.html",
      "js/terminal/flowView.js",
-     "js/terminal/fxMorningView.js",
      "js/terminal/liveFigures.js",
      "js/terminal/liveLayer.js",
+     "js/terminal/storyData.js",
      "js/terminal/terminalTabs.js",
      "js/terminal/whatChanged.js"
     ],
@@ -3848,7 +3849,6 @@ export const DERIVED = {
    "names": {
     "terminal": [
      "desk-terminal.html",
-     "js/terminal/fxMorningView.js",
      "js/terminal/helixLiveCore.js",
      "js/terminal/helixLiveView.js",
      "js/terminal/newsChannelView.js",
@@ -3857,6 +3857,7 @@ export const DERIVED = {
      "js/terminal/newsView.js",
      "js/terminal/recordBoardCore.js",
      "js/terminal/recordBoardView.js",
+     "js/terminal/storyData.js",
      "js/terminal/terminalFeel.js",
      "js/terminal/terminalTabs.js"
     ],

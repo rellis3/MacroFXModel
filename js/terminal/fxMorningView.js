@@ -4,6 +4,7 @@
 // Redrawn with the live layer, asked for again at most once a minute.
 import { fromCore } from './ccyStrengthRead.js';
 import { build, html, CSS } from './fxMorningCore.js';
+import { loadStory, storyInputs } from './storyData.js';
 import { world, whys, worldHtml, whyHtml, CSS as WCSS } from './worldStoryCore.js';
 
 if (typeof document !== 'undefined') {
@@ -32,18 +33,13 @@ if (typeof document !== 'undefined') {
     paint(); sheets().catch(e => console.warn('currencies and pairs: sheets', e)); story().catch(e => console.warn('world story', e));
   }
   // THE WORLD STORY and the why of each currency (owner, 2026-12-30; js/terminal/worldStoryCore.js): the routes behind the Rates, Macro, Positioning, News and Calendar tabs, read
-  // together every ten minutes (the live prices every minute). A route that does not answer leaves its sentence out; nothing here can start a paid call.
-  const W = { at: 0, busy: false, raw: {} }, LONG = 10 * 60_000, PATHS = { rates: 'world-rates', priced: 'priced-vs-desk', risk: 'core/risk-state', stress: 'world-stress', yields: 'global-yields', news: 'desk-news', cal: 'core/event-calendar', rr: 'core/rates-read', sz: 'core/surprise-z', cot: 'core/cot', live: 'market-live' };
-  async function story() {
-    if (W.busy) return; const old = Date.now() - W.at > LONG, ks = Object.keys(PATHS).filter(k => old || k === 'live' || k === 'news'); W.busy = true;
-    try { await Promise.all(ks.map(async k => { const r = await j(`/api/${PATHS[k]}`).catch(() => null); if (r) W.raw[k] = r; })); if (old) W.at = Date.now(); } finally { W.busy = false; }
-    paint();
-  }
+  // together by js/terminal/storyData.js, which the Pair page shares. A route that does not answer leaves its sentence out; nothing here can start a paid call.
+  const story = async () => { if (await loadStory()) paint(); };
   const extras = () => {
-    const r = W.raw; if (!W.at || !S.raw?.strength) return {};
+    const i = storyInputs(); if (!i || !S.raw?.strength) return {};
     try {
-      const i = { ...r, news: r.news?.items ?? [], cal: r.cal?.data?.rows ?? null, now: Date.now() }, H = S.raw.strength.horizons ?? {}, wk = Object.fromEntries((H['1W']?.scores ?? []).map(s => [s.ccy, s.score]));
-      return { world: worldHtml(world(i), { at: `read ${new Date(W.at).toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' })} London` }), whys: H.TODAY?.available ? whys(H.TODAY.scores, wk, i) : null, whyHtml };
+      const H = S.raw.strength.horizons ?? {}, wk = Object.fromEntries((H['1W']?.scores ?? []).map(s => [s.ccy, s.score]));
+      return { world: worldHtml(world(i), { at: `read ${new Date(i.readAt).toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' })} London` }), whys: H.TODAY?.available ? whys(H.TODAY.scores, wk, i) : null, whyHtml };
     } catch (e) { console.warn('world story', e); return {}; }
   };
   const TABS = { rates: ['macro', '#macro/policy'], yields: ['macro', '#macro/rates'], news: ['news'], cal: ['cal'], risk: ['overview', '#overview/risk'] };

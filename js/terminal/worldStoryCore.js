@@ -17,9 +17,9 @@ const ldn = (ms, o) => new Date(ms).toLocaleString('en-GB', { timeZone: 'Europe/
 const hm = ms => ldn(ms, { hour: '2-digit', minute: '2-digit' }), dayL = ms => ldn(ms, { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '');
 const pts = bp => `${(Math.abs(bp) / 100).toFixed(2)} points`;
 const list = xs => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`);
-const pc = p => { const n = Math.round(Math.abs(p) * 100); return `${n === 8 || n === 11 || n === 18 || (n >= 80 && n < 90) ? 'an' : 'a'} ${n}% chance`; };
+export const pc = p => { const n = Math.round(Math.abs(p) * 100); return `${n === 8 || n === 11 || n === 18 || (n >= 80 && n < 90) ? 'an' : 'a'} ${n}% chance`; };
 const cap = s => { const t = String(s ?? ''); return t ? t[0].toUpperCase() + t.slice(1) : ''; };
-export const NAME = { USD: 'Dollar', EUR: 'Euro', GBP: 'Pound', JPY: 'Yen', CHF: 'Swiss franc', CAD: 'Canadian dollar', AUD: 'Australian dollar', NZD: 'New Zealand dollar' };
+export const NAME = { USD: 'Dollar', EUR: 'Euro', GBP: 'Pound', JPY: 'Yen', CHF: 'Swiss franc', CAD: 'Canadian dollar', AUD: 'Australian dollar', NZD: 'New Zealand dollar', NOK: 'Norwegian krone', SEK: 'Swedish krona' };
 export const BANK = { USD: 'the Fed', EUR: 'the ECB', GBP: 'the Bank of England', JPY: 'the Bank of Japan', CHF: 'the Swiss National Bank', CAD: 'the Bank of Canada', AUD: 'the Reserve Bank of Australia', NZD: 'the Reserve Bank of New Zealand' };
 const tierOf = h => h?.read?.tier ?? h?.tier ?? 9, cleanTitle = t => String(t ?? '').replace(/\s+[-–|]\s+(Reuters|Bloomberg|FXStreet|CNBC|Yahoo[^-]*)$/i, '').trim();
 const srcOf = h => cap(String((Array.isArray(h.sources) && h.sources.length ? h.sources[0] : h.source) ?? '').split('/').at(-1));
