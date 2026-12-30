@@ -54,6 +54,8 @@ test('flow: a bigger arc runs faster; an end glows as a particle reaches it', ()
 });
 test('the headline of each mode, and none when its data is missing', () => {
   assert.deepEqual(heroFor('rates', { ok: true, summary: { cutting: 3, n: 38 } }), { value: '3 of 38', label: 'central banks cut over three months' });
+  // 2026-12-30: the larger side leads: "3 of 38 central banks cut" stood over a quarter in which 21 raised
+  assert.deepEqual(heroFor('rates', { ok: true, summary: { cutting: 3, hiking: 21, n: 38 } }), { value: '21 of 38', label: 'central banks raised rates over three months; 3 cut' });
   assert.deepEqual(heroFor('credit', null, { ok: true, usdG: 13.04, quarter: '2026-Q2' }), { value: '+13.0%', label: 'world cross-border dollar credit, a year to 2026-Q2' });
   assert.deepEqual(heroFor('gaps', null, null, { ok: true, widest: { gap: 34.5, from: 'JP', to: 'TR' } }), { value: '34.50pp', label: 'the widest policy-rate gap: JP to TR' });
   assert.equal(heroFor('rates', { ok: false }), null); assert.equal(heroFor('credit', null, { ok: true }), null); assert.equal(heroFor('gaps', null, null, { ok: false }), null);

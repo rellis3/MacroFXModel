@@ -185,3 +185,10 @@ test('dayWhy: a desk-run view tag never reaches the day forecast, and a position
   assert.equal(R.dayWhy('dealers are short gamma and the long end sold off').deskBook, false);
   assert.deepEqual(R.dayWhy(null), { text: '', deskBook: false });
 });
+
+test('2026-12-30: a stored count headline is counted again from the live calls; a headline in words is left alone', () => {
+  const B = globalThis.callOfRecord.bookHeadline, flat = { A: { call: 'NO CALL' }, B: { call: 'NO CALL' } }, h = '1 of 51 markets carry a call this morning; none on a validated rule.';
+  assert.equal(B(h, flat, '06:52 on 29 Dec').text, 'No market carries a call now (2 read). When this book was written (06:52 on 29 Dec), 1 did.');
+  assert.match(B(h, { A: { call: 'LONG', rating: 'LONG', tag: 'U' }, B: { call: 'NO CALL' } }, '').text, /^1 of 2 markets carries a call now; none on a validated rule\.$/);
+  assert.deepEqual(B('Dollar up, stocks flat', flat, ''), { text: 'Dollar up, stocks flat', count: false });
+});

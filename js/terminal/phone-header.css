@@ -44,7 +44,7 @@
   .fab#micbtn { right: 64px; bottom: 12px; width: 44px; height: 44px; opacity: .94; }
   #opt-mkt-bar { position: static !important; }
   .mx-index { position: static; flex-wrap: nowrap; overflow-x: auto; max-height: none; }
-  .cg-nv { font-size: 9px; } .cg-pt { font-size: 8.5px; }
+  .cg-nv { font-size: 8px; } .cg-nl { font-size: 10px; } .cg-pt { font-size: 8.5px; }
   :root.asof-dock-open .fab#askbtn { bottom: calc(var(--asof-dock-h, 96px) + 12px); }
 }
 @media (max-width: 700px) and (prefers-reduced-motion: no-preference) { .top.hm-open > .topin > .tright { animation: hm-in .14s ease-out; } @keyframes hm-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } } }
