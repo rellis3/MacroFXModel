@@ -82,8 +82,9 @@ export function coreStore(pricing, now = Date.now()) {
       next: priced ? { date: n0.date, stepBp: n0.stepBp, prob: n0.prob, cumBp: n0.cumBp } : (b.calendar?.[0] ? { date: b.calendar[0].date, stepBp: null, prob: null, cumBp: null } : null),
       m3: priced ? priceBy(meetings, HORIZONS.m3, now) : null,
       m6: priced ? priceBy(meetings, HORIZONS.m6, now) : null,
-      m12: priced ? priceBy(meetings, HORIZONS.m12, now) : null,
-      meetings, ...(b.history?.w1?.asOf ? { w1AsOf: b.history.w1.asOf } : {}), notes: b.notes ?? [],
+      // scoredBp: the figure on the assumed overnight spread of before 2026-12-30, read ONLY by the scored records (js/core/swingBias.js, js/core/macroRegime.js score); never printed
+      m12: priced ? (x => (x && fin(num(b.m12ScoredBp)) ? { ...x, scoredBp: r1(num(b.m12ScoredBp)) } : x))(priceBy(meetings, HORIZONS.m12, now)) : null,
+      meetings, ...(b.base ? { base: b.base } : {}), ...(b.history?.w1?.asOf ? { w1AsOf: b.history.w1.asOf } : {}), notes: b.notes ?? [],
     };
     const qi = priced ? qualityOf(bank, now) : null;
     if (qi) qItems[b.ccy] = qi;

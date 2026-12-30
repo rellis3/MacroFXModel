@@ -138,7 +138,7 @@ export function snapRow(cbPricing, date, now = Date.now()) {
   const banks = {};
   for (const [c, b] of Object.entries(cbPricing?.data?.banks ?? {})) {
     if (b?.status !== 'priced' || !b.next) continue;
-    banks[c] = { policy: fin(num(b.policy)) ? num(b.policy) : null, nextDate: b.next.date ?? null, nextBp: r1(num(b.next.stepBp)), m12Bp: r1(num(b.m12?.bp)), m12Date: b.m12?.date ?? null, asOf: b.source?.asOf ?? null };
+    banks[c] = { policy: fin(num(b.policy)) ? num(b.policy) : null, nextDate: b.next.date ?? null, nextBp: r1(num(b.next.stepBp)), m12Bp: r1(num(b.m12?.bp)), m12Date: b.m12?.date ?? null, asOf: b.source?.asOf ?? null, ...(fin(num(b.base?.spreadBp)) ? { onBp: num(b.base.spreadBp) } : {}) };
   }
   return { date, savedAt: new Date(now).toISOString(), pricingAsOf: cbPricing?.asOf ?? null, banks };
 }
@@ -160,6 +160,10 @@ export function pricedBefore(snaps, ccy, meetingDate) {
   return b && fin(b.nextBp) ? { stepBp: b.nextBp, probMove: Math.min(1, Math.round(Math.abs(b.nextBp) / 25 * 100) / 100), policy: b.policy ?? null, date: s.date, asOf: b.asOf ?? null } : null;
 }
 
+/** The overnight base of a stored row (bp over the policy rate). A row from before 2026-12-30 carries none: it was measured on the assumed spreads of the time. */
+const OLD_BASE_BP = { USD: 0, EUR: -6.3, GBP: 0, JPY: -2, CHF: 0, CAD: 0, AUD: 0 };
+const BASE_TOL_BP = 0.5;
+const baseMoved = (ccy, a, b) => Math.abs((fin(a?.onBp) ? a.onBp : OLD_BASE_BP[ccy] ?? 0) - (fin(b?.onBp) ? b.onBp : OLD_BASE_BP[ccy] ?? 0)) > BASE_TOL_BP;
 /** The stored day-on-day changes of one bank's priced figure (field 'nextBp' with the same next meeting on both days, or 'm12Bp'), newest last, days before `before`. */
 export function snapChanges(snaps, ccy, field, before) {
   const rows = (snaps ?? []).filter(s => s?.banks?.[ccy] && s.date < before), out = [];
@@ -168,6 +172,7 @@ export function snapChanges(snaps, ccy, field, before) {
     if (!fin(a[field]) || !fin(b[field])) continue;
     if (field === 'nextBp' && a.nextDate !== b.nextDate) continue;                       // the meeting rolled: not the same quantity
     if (fin(a.policy) && fin(b.policy) && Math.abs(a.policy - b.policy) > 1e-9) continue; // a decision between them: the base moved, not the pricing
+    if (baseMoved(ccy, a, b)) continue;                                                   // the overnight rate it is measured from moved, not the pricing
     if ((dayMs(rows[i].date) - dayMs(rows[i - 1].date)) / 864e5 > SNAP_MAX_AGE_D) continue;
     out.push(b[field] - a[field]);
   }
@@ -189,7 +194,7 @@ export function pricingMove(snaps, ccy, cur, today) {
   if (age > SNAP_MAX_AGE_D) return { ...none(`the previous stored snapshot (${prev.date}) is ${age} days old, limit ${SNAP_MAX_AGE_D}`), since: prev.date };
   const p = prev.banks[ccy];
   if (cur.asOf && p.asOf && cur.asOf === p.asOf) return { ...none(`the pricing source has not updated since the ${prev.date} snapshot (still as of ${String(cur.asOf).slice(0, 16)})`), since: prev.date };
-  const policyMoved = fin(cur.policy) && fin(p.policy) && Math.abs(cur.policy - p.policy) > 1e-9 ? `the policy rate changed between the two snapshots (${p.policy} to ${cur.policy}), so the priced change is against a new base` : null;
+  const policyMoved = fin(cur.policy) && fin(p.policy) && Math.abs(cur.policy - p.policy) > 1e-9 ? `the policy rate changed between the two snapshots (${p.policy} to ${cur.policy}), so the priced change is against a new base` : baseMoved(ccy, cur, p) ? `the ${prev.date} snapshot was measured from a different overnight rate, so a change against it would not be a repricing` : null;
   const one = (field, sameQty, whyNot) => {
     const bp = cur[field], was = p[field];
     if (!fin(bp) || !fin(was)) return { bp: fin(bp) ? bp : null, was: fin(was) ? was : null, chgBp: null, z: null, n: 0, why: 'one of the two snapshots holds no figure' };

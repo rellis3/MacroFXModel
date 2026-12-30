@@ -184,6 +184,23 @@ export function readOf(date, payload, now) {
  *   'no_read'        the newest past meeting has none (`unreadMeeting`); `read` is the last one it does have, if any (older)
  *   'headline_only'  no read, but the bank's own news feed gave the decision headline (RBNZ behind its firewall)
  */
+const CCY_WORD = '(?:the\\s+)?(?:US\\s+)?(?:dollar|greenback|euro|pound|sterling|yen|(?:Swiss\\s+)?franc|loonie|aussie|kiwi|USD|EUR|GBP|JPY|CHF|CAD|AUD|NZD)(?:\\s+(?:bid|supported|firm|offered|soft|higher|lower))?';
+const VERDICT = '(?:supports?|supporting|supportive\\s+of|keeps?|keeping|lifts?|weighs?\\s+on|boosts?|underpins?|helps?|hurts?|(?:is\\s+)?(?:bullish|bearish|positive|negative|good|bad)\\s+for)';
+/**
+ * A statement summary without its currency verdict (2026-12-30: a board tagged "description only" printed "a hawkish tilt that is bullish for CHF" and "a hawkish hold that supports
+ * AUD"). Only the clause about the currency goes; what the bank said and what it means for its rate stay. Idempotent.
+ */
+export function rateOnly(text) {
+  let s = String(text ?? '');
+  s = s.replace(new RegExp(`(\\s(?:that|which)\\s+(?:should|would|could|will|may)\\s+)${VERDICT}\\s+${CCY_WORD}\\s+and\\s+`, 'gi'), '$1')
+    .replace(new RegExp(`,?\\s+(?:that|which|and)\\s+(?:should|would|could|will|may|is|looks)?\\s*${VERDICT}\\s+${CCY_WORD}`, 'gi'), '')
+    .replace(new RegExp(`,?\\s+(?:keeping|supporting)\\s+${CCY_WORD}`, 'gi'), '')
+    .replace(new RegExp(`\\s+for\\s+${CCY_WORD}\\s+and\\s+`, 'gi'), ' for ')
+    .replace(new RegExp(`((?:hawkish|dovish)\\s+(?:signal|message|read))\\s+for\\s+${CCY_WORD}`, 'gi'), '$1')
+    .replace(/,\s+a\s+(?:\w+\s+)?(?:USD|EUR|GBP|JPY|CHF|CAD|AUD|NZD)-(?:positive|negative)\s+signal/g, '')
+    .replace(/(?:\s+that\s+is|,)?\s+(?:USD|EUR|GBP|JPY|CHF|CAD|AUD|NZD)-(?:positive|negative)/g, '');
+  return s.replace(/\s+([.,;])/g, '$1').replace(/\s{2,}/g, ' ').trim();
+}
 export function shapeBank(meta, { meetings, reads, now = Date.now(), headline = null, blocked = false, rate = null, decision = null } = {}) {
   const dates = pastDates(meetings, now, CB_HISTORY);
   const scored = dates.map(d => ({ d, r: readOf(d, reads?.[d], now) })).filter(x => x.r);

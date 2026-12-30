@@ -102,9 +102,10 @@ export function ratesPillar(cbPricing, fci, flags) {
   const us = (fci?.regions ?? []).find(r => r.region === 'US'), part = k => (us?.parts ?? []).find(p => p.key === k && p.held);
   const y2 = part('y2'), y10 = part('y10'), move = flags?.move;
   if (!usd?.m12 && !y2) return { score: null, trend: 0, inputs: [], line: 'rates not held', missing: true };
-  const m12 = usd?.m12?.bp, w1 = usd?.m12?.w1Bp;
+  // the score reads the pricing base its record began on (scoredBp); the line prints the site's figure
+  const m12 = usd?.m12?.bp, m12S = usd?.m12?.scoredBp ?? m12, w1 = usd?.m12?.w1Bp;
   let s = 0;
-  if (fin(m12)) s += m12 >= R.hikeBp ? -1 : m12 <= R.cutBp ? 1 : 0;
+  if (fin(m12S)) s += m12S >= R.hikeBp ? -1 : m12S <= R.cutBp ? 1 : 0;
   if (fin(y2?.z)) s += y2.z >= R.yieldZ ? -0.5 : y2.z <= -R.yieldZ ? 0.5 : 0;
   if (fin(move?.pct1y) && move.pct1y >= R.movePct) s -= 0.5;
   const t = fin(w1) ? (w1 >= R.repriceBp ? -1 : w1 <= -R.repriceBp ? 1 : 0) : 0;

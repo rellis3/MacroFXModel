@@ -45,6 +45,18 @@ export function curveShape20(d2, d10) {
   if (Math.abs(ds) < 5 && Math.abs(avg) < 8) return { key: 'still', word: 'little changed' };
   return shapeMove(d2, d10, 3);
 }
+/**
+ * ONE DAY THAT IS MOST OF A WINDOW'S MOVE (2026-12-30: "a bear steepener, 10y +14bp over 20 sessions" on one panel and "barely moved, +1bp over 28 days" on another were the
+ * same yields; the whole gap was 1 December, inside one window and outside the other). recent = [[date, value %], ...] ascending; from = the window's first date.
+ * -> { date, bp, window } when the largest single day in the window is at least 6bp and at least 60% of the window's change in the same direction, else null.
+ */
+export function bigDayOf(recent, from) {
+  const r = (recent ?? []).filter(p => p && fin(p[1])), i0 = r.findLastIndex(p => p[0] <= from), rows = i0 < 0 ? [] : r.slice(i0);
+  if (rows.length < 3) return null;
+  const window = (rows.at(-1)[1] - rows[0][1]) * 100; let best = null;
+  for (let i = 1; i < rows.length; i++) { const bp = (rows[i][1] - rows[i - 1][1]) * 100; if (bp * window > 0 && (!best || Math.abs(bp) > Math.abs(best.bp))) best = { date: rows[i][0], bp }; }
+  return best && Math.abs(best.bp) >= 5.95 && Math.abs(best.bp) >= 0.6 * Math.abs(window) ? { date: best.date, bp: +best.bp.toFixed(1), window: +window.toFixed(1) } : null;
+}
 const SHAPE_WHY = { bullsteep: 'yields fell, the front end most', bearsteep: 'yields rose, the long end most', bullflat: 'yields fell, the long end most', bearflat: 'yields rose, the front end most' };
 
 function monthEnds(a, months) {

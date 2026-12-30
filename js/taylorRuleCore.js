@@ -14,6 +14,8 @@
  * A RULE OF THUMB, not a forecast of the bank and not a signal. The gap to the policy rate says which way the simple rule leans, nothing more.
  */
 
+import { roundBp } from './terminal/bpRound.js';
+
 /** Per bank: inflation target π* (the mid-point of a band), neutral real rate r*, natural unemployment u*, and what each means. */
 export const TAYLOR_BANKS = {
   USD: { bank: 'Fed', target: 2.0, rStar: 1.0, uStar: 4.2, notes: 'π* 2% (PCE target; CPI used, CPI runs a little above PCE). r* 1.0 (FOMC long-run dot ~3% less 2%). u* 4.2 (CBO / FOMC long-run).' },
@@ -54,7 +56,8 @@ export function taylorBoard({ cpi = {}, unemp = {}, policy = {}, market = null, 
     return { ccy, bank: b.bank, ok: fin(t.rate),
       rule: r2(t.rate), policy: pr, market: mr,
       ruleLessPolicyBp: fin(t.rate) && pr != null ? Math.round((t.rate - pr) * 100) : null,
-      marketLessPolicyBp: mr != null && pr != null ? Math.round((mr - pr) * 100) : null,
+      // the store's own basis points, rounded once by the site's one rule: rounding the rate first read the RBA at -46 where every other panel says -47 (-46.5)
+      marketLessPolicyBp: mr != null && pr != null ? roundBp(fin(m?.bp) ? m.bp : (mr - pr) * 100) : null,
       terms: { rStar: b.rStar, infl: r2(t.infl ?? pi?.value ?? null), inflGapTerm: r2(t.inflGapTerm ?? null), gap: r2(t.gap ?? null), gapTerm: r2(t.gapTerm ?? null), gapFrom: t.gapFrom ?? null },
       inputs: {
         infl: pi && fin(pi.value) ? { value: pi.value, date: pi.date ?? null, measure: pi.measure ?? null } : null,
@@ -86,7 +89,7 @@ export function inputsFromStores({ cpiStore = null, labourStore = null, policy =
     const u = labourStore?.byCcy?.[ccy]?.dims?.unemploymentTrend;
     if (fin(u?.latestLevel)) unemp[ccy] = { value: u.latestLevel, date: u.latestDate ?? null, measure: u.source ?? (ccy === 'EUR' ? 'Germany, harmonised (OECD via FRED)' : ccy === 'USD' ? 'BLS U-3 (FRED UNRATE)' : 'harmonised unemployment rate (OECD via FRED)') };
     const m = cbx?.banks?.[ccy]?.m12;
-    if (market && fin(m?.rate)) market[ccy] = { rate: m.rate, month: m.month ?? null, source: cbx.banks[ccy].source ?? null, asOf: cbx.asOf ?? null };
+    if (market && fin(m?.rate)) market[ccy] = { rate: m.rate, ...(fin(m.bp) ? { bp: m.bp } : {}), month: m.month ?? null, source: cbx.banks[ccy].source ?? null, asOf: cbx.asOf ?? null };
   }
   return { cpi, unemp, policy: policy ?? {}, market, marketAsOf: cbx?.asOf ?? null };
 }
