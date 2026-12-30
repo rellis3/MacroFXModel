@@ -200,7 +200,9 @@ export function buildMacroBoard({ rows = [], scorecard = null, ahead = [], now =
   const store = (Array.isArray(rows) ? rows : []).filter(r => r && r.ms != null);
   // z for every release that has a consensus and enough history, scored once on the whole store (each series on its own scale)
   const scored = scoreReleases(store, { now }).scored;
-  const zBy = new Map(scored.map(s => [`${s.series}|${s.ms}`, s.z]));
+  // the site's one surprise scale (2026-12-30): the point-in-time z every calendar and the one-line currency panel print. The whole-history z this board showed until then
+  // gave the same EUR confidence print as +3.0 here and +4.0 there.
+  const zBy = new Map(scored.map(s => [`${s.series}|${s.ms}`, s.zPit]));
 
   // series -> printed rows, for the headline families on the eight currencies only
   const bySeries = new Map();

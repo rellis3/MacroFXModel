@@ -86,7 +86,7 @@ export function buildReleasesBoard({ events = [], cot = null, reactions = null, 
     const k = `${x.country}|${x.ms}`; if (!seen.has(k)) seen.set(k, { ...x, _names: [x.event] }); else if (!seen.get(k)._names.includes(x.event)) seen.get(k)._names.push(x.event);
   }
   const rec = [...seen.values()].slice(0, 6).map(x => ({
-    ms: x.ms, country: x.country, event: x._names.slice(0, 3).join(' · '), family: x.family ?? null, actual: x.surprise.actual ?? null, estimate: x.surprise.estimate ?? null, direction: x.surprise.direction ?? null, z: fin(x.surprise.z) ? Math.round(x.surprise.z * 100) / 100 : null,
+    ms: x.ms, country: x.country, event: x._names.slice(0, 3).join(' · '), family: x.family ?? null, actual: x.surprise.actual ?? null, estimate: x.surprise.estimate ?? null, direction: x.surprise.direction ?? null, z: fin(x.zCore) ? Math.round(x.zCore * 100) / 100 : null,
     size: x.surprise.size ?? null, tone: x.regime?.tone ?? null, source: x.source,
     markets: (x.markets ?? []).filter(m => ['eurusd', 'usdjpy', 'gold', 'nq', 'es'].includes(m.id) && fin(m.m30)).slice(0, 3).map(m => ({ id: m.id, label: m.label, m30: m.m30, unit: m.unit ?? '%', label30: m.label30 ?? null, m240: fin(m.m240) ? m.m240 : null, label240: m.label240 ?? null })) }));
   const regimes = ['calm', 'normal', 'stressed'].map(rg => { const s = (reactions?.summary ?? []).find(x => x.family === 'ALL' && x.regime === rg); if (!s) return null;
