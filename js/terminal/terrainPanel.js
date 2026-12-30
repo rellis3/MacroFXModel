@@ -87,7 +87,12 @@ export async function mountTerrain(root, J, state = {}, { idOf = k => k, nameOf 
   const keys = Object.keys(store).filter(k => store[k] && store[k].spot > 0);
   const sym = keys.find(k => idOf(k) === state.id) ?? null;
   if (nm) nm.textContent = nameOf(state.id);
-  state.maxDte ??= 3;
+  if (state.maxDte == null || state.autoDte) {
+    // opens on the nearest range that has something still trading in it: on gold after the day's expiry the three-day view was an empty box
+    const live = sym ? liveLegs(store[sym], sym)(bookLegs(store[sym])).map(l => l.dte).filter(Number.isFinite) : [], near = live.length ? Math.min(...live) : 0;
+    state.maxDte = [...exp.querySelectorAll('button')].map(b => +b.dataset.d).sort((a, b) => a - b).find(d => d >= Math.max(3, near)) ?? 3;
+    state.autoDte = true;
+  }
   exp.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.d === state.maxDte));
   // the live price line (js/terrainLive.js) is its own registry surface, so the Access page can switch it off
   const liveOn = () => globalThis.deskSurfaceOn?.('widget.terrainlive') !== false;
@@ -116,7 +121,7 @@ export async function mountTerrain(root, J, state = {}, { idOf = k => k, nameOf 
     const lab = root.querySelector('#tr-lab'); if (lab && lab.dataset.ownerLink !== undefined) lab.href = `oi-dashboard-v2.html#${encodeURIComponent(sym)}`;   // only the owner's anchor exists; a viewer has nothing to point
   };
   state.draw = draw;
-  exp.querySelectorAll('button').forEach(b => b.onclick = () => { state.maxDte = +b.dataset.d; exp.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); state.draw?.(); });
+  exp.querySelectorAll('button').forEach(b => b.onclick = () => { state.autoDte = false; state.maxDte = +b.dataset.d; exp.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); state.draw?.(); });
   if (!state.resize) { state.resize = true; let t = null; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { if (root.isConnected && root.offsetParent) try { state.draw?.(); } catch { /* tab hidden */ } }, 150); }); }
   draw();
 }

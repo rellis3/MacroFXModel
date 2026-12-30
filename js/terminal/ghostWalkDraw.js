@@ -88,6 +88,6 @@ export function ghostStage(frames, i, extra, { w = 640, reduced = false } = {}) 
     ...(extra.evChips ?? []),
   ].filter(Boolean).join('');
   return `${svg}<div class="gw-meta">${meta}</div>
-<p class="gw-touch muted">${esc(extra.touchText)}</p>
+${extra.unitText ? `<p class="gw-touch muted">${esc(extra.unitText)}</p>` : ''}<p class="gw-touch muted">${esc(extra.touchText)}</p>
 <div class="gw-ex" data-noexport><button type="button" class="btn" data-gw-ex="csv" title="Save this day's path and levels as a CSV file (made in this browser)">CSV</button><button type="button" class="btn" data-gw-ex="png" title="Save the chart as a PNG image (made in this browser)">PNG</button></div>`;
 }

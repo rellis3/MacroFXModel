@@ -5,7 +5,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { toUnits, fromUnits, wilson, buildDay, buildGhostPayload, groupByLondonDate, selectGhosts, yAt, bandAt, makeFrames, touchTimes, levelLines, touchSummary, coverageOf, touchSentence,
-  captionFor, hmOf, fmtU, ghostCsv, STEP_MS, MIN_GHOSTS, MIN_BAND, GHOST_MARKETS } from './ghostWalkCore.js';
+  unitCheck, unitSentence, captionFor, hmOf, fmtU, ghostCsv, STEP_MS, MIN_GHOSTS, MIN_BAND, GHOST_MARKETS } from './ghostWalkCore.js';
 import { sessionWindow } from './replayCore.js';
 import { mountGhostWalk } from './ghostWalkRoutes.js';
 
@@ -180,6 +180,13 @@ test('the markets are exactly those with an option-OI capture', () => { assert.o
 
 function fakeApp() { const routes = {}; return { routes, get(path, fn) { routes[path] = fn; } }; }
 const call = async (app, query) => { let status = 200, body = null; const res = { headersSent: false, set() {}, status(c) { status = c; return this; }, json(b) { body = b; this.headersSent = true; return this; } }; await app.routes['/api/replay/ghosts']({ query }, res); return { status, body }; };
+// 2026-12-30: the unit is called the day's median range, and only 19% of the S&P days held had passed it
+test('the unit says how often it was passed: a wide day, about right, or too few days to say', () => {
+  const d = (n, over) => Array.from({ length: n }, (_, i) => ({ date: `2026-10-${String(i + 1).padStart(2, '0')}`, hiU: i < over ? 0.8 : 0.3, loU: -0.4 }));
+  assert.match(unitSentence(unitCheck(d(25, 5))), /on 5 of the 25 full days before this one \(20%\).*has been a wide day/);
+  assert.match(unitSentence(unitCheck(d(24, 12))), /close to the half/); assert.equal(unitSentence(unitCheck(d(10, 1))), '');
+  assert.equal(unitCheck(d(25, 5), { upTo: '2026-10-11' }).n, 10, 'only days before the one shown');
+});
 test('route: serves days from the first capture, drops what has no forecast, refuses unknown markets, and writes nothing', async () => {
   const s = series(20), app = fakeApp(), writes = [];
   const candles = s.bars.map(b => ({ t: b[0] / 1000, open: String(b[1]), high: String(b[2]), low: String(b[3]), close: String(b[4]) }));

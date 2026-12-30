@@ -12,7 +12,7 @@ import { INSTRUMENTS, londonDate } from '../replayCore.js';
 import { recentSessions, londonDay, niceDate } from '../replayVizCore.js';
 import { DESK_EVIDENCE } from '../deskEvidence.js';
 import { auditStatus } from '../evidenceAudit.js';
-import { GHOST_MARKETS, GHOST_FILTERS, MIN_GHOSTS, selectGhosts, makeFrames, bandAt, levelLines, touchTimes, touchSummary, touchSentence, coverageOf, captionFor, hmOf, ghostCsv, STEP_MS, fin } from '../ghostWalkCore.js';
+import { GHOST_MARKETS, GHOST_FILTERS, MIN_GHOSTS, selectGhosts, makeFrames, bandAt, levelLines, touchTimes, touchSummary, touchSentence, unitCheck, unitSentence, coverageOf, captionFor, hmOf, ghostCsv, STEP_MS, fin } from '../ghostWalkCore.js';
 import { chartToPng, saveBlob } from './exportView.js';
 
 const J = async u => { const r = await fetch(u, { credentials: 'same-origin' }); const j = await r.json().catch(() => null); if (!r.ok || !j || j.ok === false) throw new Error(j?.error ?? `HTTP ${r.status}`); return j; };
@@ -74,7 +74,7 @@ export function ghostDef(inst0, date0, { fetchJson = J, now = () => Date.now() }
       const noGhostsWhy = sel.pool < MIN_GHOSTS ? `only ${sel.pool} earlier days held` : `only ${sel.n} ${sel.label}`;
       const oiLine = focus.oi ? `levels: capture of ${focus.oi.asOf ?? focus.oi.date ?? 'an earlier day'}, from ${hmOf(Math.max(0, focus.oi.savedX))} London${focus.oi.stale ? ' (an old capture)' : ''}` : null;
       const extra = { focus, ghosts: sel.ghosts, ghostsOn, filterLabel: sel.label, noGhostsWhy, bandSeries, lines, touchAt, levelsFrom: Math.max(focus.openX ?? 0, focus.oi?.savedX ?? 0), dp: p.dp, label: p.label, unitPct: focus.unitPct, unitPts,
-        touchText: touchSentence(summary), oiLine, evChips: evidenceChips(), cov, summary, inst: picks.inst };
+        touchText: touchSentence(summary), unitText: unitSentence(unitCheck(p.days, { upTo: focus.date })), oiLine, evChips: evidenceChips(), cov, summary, inst: picks.inst };
       current = { focus, extra };
       return { frames, extra, wanted: null,
         coverage: `${cov.oiDays} days of option-OI held for ${p.label}, from ${niceDate(cov.from)}: the walk only goes back as far as that capture. ${sel.pool} earlier days could be ghosts (${cov.dropped?.['no-forecast'] ?? 0} dropped for no forecast in the first hour of the day, ${cov.dropped?.['few-bars'] ?? 0} for thin bars). ${frames.length} steps of 15 minutes.${ghostsOn ? '' : ` No ghosts are drawn: ${noGhostsWhy}, and a handful of paths is an anecdote, not a spread.`}` };

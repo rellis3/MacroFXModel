@@ -88,13 +88,15 @@ export function drill(days, targetId, { last = 30, inverted = false } = {}) {
       level = at >= 0 ? ladder[at].k : turn(anchorId * step + offs[i]); inLadder = at >= 0; if (inLadder) { oi = ladder[at].oi; rank = at + 1; top = at === 0; }
     } else level = d[t.id === 'maxpain' ? 'maxPain' : 'gammaFlip'];
     const dist = fin(level) && fin(c) && adr ? (level - c) / adr : null, through = fin(level) && fin(h) && fin(l) ? l <= level && level <= h : null;
-    return { date: d.date, level: fin(level) ? level : null, oi, rank, top, inLadder, close: fin(c) ? c : null, dist, through, regime: d.regime ?? null, dte: d.dte ?? null };
+    // a capture of the same CME settlement again (a holiday, or the night copy before the 06:45 book): shown, not counted as another day held
+    const repeat = i > 0 && !!d.asOf && d.asOf === ds[i - 1].asOf;
+    return { date: d.date, asOf: d.asOf ?? null, repeat, level: fin(level) ? level : null, oi, rank, top, inLadder, close: fin(c) ? c : null, dist, through, regime: d.regime ?? null, dte: d.dte ?? null };
   });
-  const tail = rows.slice(-last), heldDays = (() => { let n = 0; for (let i = rows.length - 1; i >= 0 && (isStrike ? rows[i].top : true); i--) n++; return isStrike ? n : null; })();
-  const inTop = isStrike ? tail.filter(r => r.inLadder).length : null, oiNow = rows.at(-1).oi, oi5 = rows.at(-6)?.oi ?? null;
+  const tail = rows.slice(-last), own = rows.filter(r => !r.repeat), ownTail = own.slice(-last), heldDays = (() => { let n = 0; for (let i = own.length - 1; i >= 0 && (isStrike ? own[i].top : true); i--) n++; return isStrike ? n : null; })();
+  const inTop = isStrike ? ownTail.filter(r => r.inLadder).length : null, oiNow = rows.at(-1).oi, oi5 = own.at(-6)?.oi ?? null;
   const closeBy = tail.filter(r => fin(r.dist) && Math.abs(r.dist) <= 0.5).length, thr = tail.filter(r => r.through === true).length, withPx = tail.filter(r => r.through !== null).length;
   const firstSeen = isStrike ? (rows.find(r => r.inLadder)?.date ?? null) : null;
-  return { ok: true, target: t, rows: tail, all: rows.length, step, anchorLevel, expiry: expiryOf(latest), otherExpiries: from, summary: { heldDays, inTop, window: tail.length, oiNow, oi5, oiChange: fin(oiNow) && fin(oi5) ? oiNow - oi5 : null, near: closeBy, thr, withPx, firstSeen, from: ds[0].date, to: ds.at(-1).date, captures: ds.length } };
+  return { ok: true, target: t, rows: tail, all: rows.length, step, anchorLevel, expiry: expiryOf(latest), otherExpiries: from, summary: { heldDays, inTop, window: ownTail.length, oiNow, oi5, oiChange: fin(oiNow) && fin(oi5) ? oiNow - oi5 : null, near: closeBy, thr, withPx, firstSeen, from: ds[0].date, to: ds.at(-1).date, captures: own.length, repeats: rows.length - own.length } };
 }
 
 const f0 = v => (fin(v) ? Math.round(v).toLocaleString('en-GB') : '–');
@@ -106,12 +108,12 @@ export function words(m, label, dp = 1) {
   if (!m.ok) return m.why;
   const s = m.summary, t = m.target, lv = fmtLevel(m.anchorLevel, dp), ex = m.expiry ? ` for the ${m.expiry} expiry` : '', out = [];
   if (t.side) {
-    out.push(`The ${t.label.toLowerCase()} in the latest capture is ${lv} (${t.what}). It has been the biggest ${t.side === 'calls' ? 'call' : 'put'} strike${ex} for ${s.heldDays} straight capture${s.heldDays === 1 ? '' : 's'}, and in the top 8 on ${s.inTop} of the last ${s.window}.`);
-    if (fin(s.oiChange)) out.push(`Its open interest is ${f0(s.oiNow)} contracts, ${s.oiChange >= 0 ? 'up' : 'down'} ${f0(Math.abs(s.oiChange))} on five captures ago.`);
-    else if (fin(s.oiNow)) out.push(`Its open interest is ${f0(s.oiNow)} contracts; five captures ago it was below the top 8 or not yet held.`);
-  } else out.push(`${t.label} in the latest capture is ${lv} (${t.what})${ex}, and it has been followed over the last ${s.window} captures of that expiry.`);
+    out.push(`The ${t.label.toLowerCase()} in the latest capture is ${lv} (${t.what}). It has been the biggest ${t.side === 'calls' ? 'call' : 'put'} strike${ex} for ${s.heldDays} straight settlement${s.heldDays === 1 ? '' : 's'}, and in the top 8 on ${s.inTop} of the last ${s.window}.`);
+    if (fin(s.oiChange)) out.push(`Its open interest is ${f0(s.oiNow)} contracts, ${s.oiChange >= 0 ? 'up' : 'down'} ${f0(Math.abs(s.oiChange))} on five settlements ago.`);
+    else if (fin(s.oiNow)) out.push(`Its open interest is ${f0(s.oiNow)} contracts; five settlements ago it was below the top 8 or not yet held.`);
+  } else out.push(`${t.label} in the latest capture is ${lv} (${t.what})${ex}, and it has been followed over the last ${s.window} settlements of that expiry.`);
   if (s.withPx) out.push(`Price traded through ${t.side ? 'it' : 'that level'} on ${s.thr} of ${s.withPx} sessions, and closed within half an average daily range of it on ${s.near}.`);
-  out.push(`${label ? `${label}: ` : ''}${s.captures} captures of this expiry held, from ${s.from}.${m.otherExpiries ? ' Earlier captures were of other expiries and are not mixed in.' : ''}${t.side ? ' The archive keeps only the 8 biggest strikes per side, so "below the top 8" is not zero.' : ''}`);
+  out.push(`${label ? `${label}: ` : ''}${s.captures} settlements of this expiry held, from the capture of ${s.from}.${s.repeats ? ` ${s.repeats} capture${s.repeats === 1 ? '' : 's'} of a settlement already held ${s.repeats === 1 ? 'is' : 'are'} not counted.` : ''}${m.otherExpiries ? ' Earlier captures were of other expiries and are not mixed in.' : ''}${t.side ? ' The archive keeps only the 8 biggest strikes per side, so "below the top 8" is not zero.' : ''}`);
   return out.join(' ');
 }
 

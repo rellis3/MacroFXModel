@@ -224,11 +224,13 @@ export function buildDays(values, oiDays = {}, { futures = false } = {}) {
 export function onLiveBasis(oi, live) {
   const cap = oi?.futures?.basis, now = live?.basis;
   if (!oi || !fin(cap) || !fin(now) || !fin(oi.savedAtMs) || oi.savedAtMs !== live.capturedAt || oi.liveBasis) return oi;
-  const d = cap - now;
-  if (!d || !(Math.abs(d) < Math.abs(oi.spot) * 0.01)) return oi;
-  const anchors = (live.anchors ?? []).filter(fin), tol = v => Math.abs(v) * 2e-6;
-  const ok = (oi.lines ?? []).some(l => l.src === 'walls' && fin(l.price) && anchors.some(a => Math.abs(l.price + d - a) <= tol(a)));
-  if (!ok) return oi;
+  const d0 = cap - now;
+  if (!d0 || !(Math.abs(d0) < Math.abs(oi.spot) * 0.01)) return oi;
+  // the core's walls can sit a few hundredths from its own printed gap (the S&P on 30 Dec 2026: 0.02 points, which failed a tighter test and left that market a point apart), so the
+  // match allows 1 part in 100,000 and the shift is then the one that lands the line exactly on the core's price
+  const anchors = (live.anchors ?? []).filter(fin), tol = v => Math.abs(v) * 1e-5;
+  const d = (oi.lines ?? []).filter(l => l.src === 'walls' && fin(l.price)).flatMap(l => anchors.filter(a => Math.abs(l.price + d0 - a) <= tol(a)).map(a => a - l.price)).sort((a, b) => Math.abs(a - d0) - Math.abs(b - d0))[0];
+  if (d == null) return oi;
   const s = v => (fin(v) ? +(v + d).toFixed(8) : v), fl = f => (f ? { ...f, gammaFlip: s(f.gammaFlip), gexFlip: s(f.gexFlip) } : f);
   return { ...oi,
     lines: oi.lines.map(l => ({ ...l, price: s(l.price), sig: fin(l.sig) && oi.dayMove > 0 ? +(l.sig + d / oi.dayMove).toFixed(3) : l.sig })),
@@ -242,9 +244,11 @@ export function onLiveBasis(oi, live) {
 export function basisWords(oi, fmt = v => String(v)) {
   const b = oi?.futures?.basis; if (!oi || !fin(b)) return '';
   const lb = oi.liveBasis;
-  if (lb) return `Today's lines are on the futures-to-spot gap as last read${fin(lb.at) ? ` at ${hhmm(wallSec(lb.at))} London` : ''} (${fmt(lb.live)}), the same one the Options tab uses, so a strike prints one price on both. The capture itself was taken at ${fmt(lb.capture)}.`;
+  if (lb) return `Today's lines are on the futures-to-spot gap as last read${fin(lb.at) ? ` at ${hhmm(wallSec(lb.at))} London` : ''} (${fmt(lb.live)}), the same one the Options tab uses, so a strike prints one price on both. The capture itself was taken at ${fmt(lb.capture)}. The first touches on this day are counted on these moved prices; once the next book lands, the day goes back to its own capture's gap.`;
   return `Prices are on this capture's own futures-to-spot gap (${fmt(b)}). The Options tab re-reads that gap through the day, so the same strike there can print a little differently.`;
 }
+/** A note without its contract codes (GCG7, 6EH7): on a blind day the month letter gives the time of year away. */
+export const noCodes = s => String(s ?? '').replace(/\b[0-9A-Z]{2,3}[FGHJKMNQUVXZ]\d{1,2}\b/g, 'one contract');
 /** What the day's one-day move is, in words: which forecast, of which price. */
 export function dayMoveWords(oi, date = null) {
   if (!oi || !(oi.dayMove > 0)) return '';
@@ -333,6 +337,8 @@ export function clusterLines(lines, tol, maxSpan = tol * 2.5) {
 }
 /** A zone's short name: "3 lines: Put wall, GEX flip, Charm flip". */
 /** On the chart: "3 lines · Put wall" (the strongest names it; the tooltip and the levels panel list the rest). */
+/** The price a band's label prints: the wall it is named after, at that wall's own strike, and where the rest of the band runs (an average of merged lines is a price nothing sits at). */
+export const zonePrices = (z, fmt = String) => (z.n === 1 || fmt(z.lo) === fmt(z.hi) ? [fmt(z.top.cp)] : [`${fmt(z.top.cp)} (${fmt(z.lo)} to ${fmt(z.hi)})`, fmt(z.top.cp)]);
 export const zoneShort = z => (z.n === 1 ? z.top.label || typeLabel(z.top.type) : `${z.n} lines · ${typeLabel(z.top.type)}`);
 export const zoneLabel = z => (z.n === 1 ? z.top.label || typeLabel(z.top.type) : `${z.n} lines: ${[...new Set(z.lines.map(l => typeLabel(l.type)))].join(', ')}`);
 
@@ -379,7 +385,9 @@ export function ghostRead(g) {
   const gt = GHOST_OFFS.reduce((a, o) => a + g[o].t, 0), gr = GHOST_OFFS.reduce((a, o) => a + g[o].r, 0);
   if (!gt) return 'No ghost line was touched on these days, so there is nothing to compare.';
   const a = real.r / real.t, b = gr / gt, diff = Math.round((a - b) * 100);
-  const small = real.t < 30 ? ` Only ${real.t} real touches: too few to conclude anything.` : '';
+  // how far apart the two shares can be by chance alone at these counts (two shares, 95%); touches on one day move together, so the true figure is wider
+  const moe = Math.round(196 * Math.sqrt(a * (1 - a) / real.t + b * (1 - b) / gt));
+  const small = real.t < 30 ? ` Only ${real.t} real touches: too few to conclude anything.` : Math.abs(diff) <= moe ? ` With ${real.t} real touches a gap of up to about ${moe} points can be chance, so this shows no difference.` : ` With ${real.t} real touches chance alone gives gaps of up to about ${moe} points, and more when touches bunch on a few days: these days only, not a tested result.`;
   return `Real lines reacted ${pct(real.r, real.t)} of the time; the same lines moved off their price reacted ${pct(gr, gt)} (${diff >= 0 ? '+' : ''}${diff} points).${small}`;
 }
 

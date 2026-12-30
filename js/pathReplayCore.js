@@ -122,6 +122,8 @@ export function captionFor(st, ts, price, { label, dp = 2, anchorLabel = 'level'
   let s = `${stamp(ts)}: ${label} is at ${pxF(price, dp)}.`;
   const near = [...st.live].sort((a, b) => Math.abs(a.away ?? 1e9) - Math.abs(b.away ?? 1e9))[0];
   if (near) s += ` The nearest live ${anchorLabel} is the ${near.dte}-day expiry at ${pxF(near.px, dp)}, ${sg(near.away)} daily sigma ${near.away >= 0 ? 'above' : 'below'} the price.`;
+  // the same expiry prints another price on The path, which weighs it from the price now (gold, 30 Dec 2026: 3,607 here, 3,561 there)
+  if (near && fin(st.rec?.close) && st.rec.closeDate) s += ` The levels are as worked out from the ${st.rec.closeDate} close (${pxF(st.rec.close, dp)}); The path on the Options tab works them out from the price now, so its figures differ.`;
   const p = st.past[0];
   if (p) s += ` The expiry that ended ${p.ago} day${p.ago === 1 ? '' : 's'} ago finished at ${pxF(p.px, dp)}; price came ${p.closest?.touched ? 'to it (touched it)' : `within ${fin(p.sigma) ? p.sigma.toFixed(1) : '–'} daily sigma of it`} while it was live. Where price is against the levels, not where it will go.`;
   return s;
