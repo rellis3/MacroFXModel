@@ -29,7 +29,7 @@ export function cleanSel(raw) {
 const safeStore = () => { try { return globalThis.localStorage ?? null; } catch { return null; } };
 
 /**
- * createSelection({ store }) -> { get, set, subscribe, linked, setLinked, clear }
+ * createSelection({ store }) -> { get, set, subscribe, linked, setLinked, clear, unset }
  *   set(patch, source) merges the valid parts of patch; returns the list of keys that changed (empty = nothing to tell anyone).
  *   subscribe(fn) calls fn({ sel, changed, source }) on every real change; returns an unsubscribe function.
  *   A change of market alone keeps the date and moment (the same moment in another market is the point of linking).
@@ -61,6 +61,8 @@ export function createSelection({ store = safeStore() } = {}) {
       return link;
     },
     clear() { sel = {}; save(); emit(['inst', 'tf', 'date', 'ts'], 'clear'); },
+    /** Drop some parts and keep the rest (2026-12-30: the frame's "clear" drops the linked market, not the candle size). Returns the keys that were dropped. */
+    unset(keys = [], source = '') { const gone = keys.filter(k => k in sel); for (const k of gone) delete sel[k]; if (gone.length) { save(); emit(gone, source); } return gone; },
   };
 }
 

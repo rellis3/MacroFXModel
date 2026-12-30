@@ -6,6 +6,8 @@ import { filterEco, IMPACTS } from './ecoGridCore.js';
 import { esc } from './fxPerfView.js';
 import { closuresBetween } from '../marketCalendars.js';
 import { homeMoveHtml, homeOf } from './homeMoveView.js';
+import { linkedMarket, followLinked } from './pairPlanCore.js';
+import { ccyLegs } from './selectionCore.js';
 
 const fin = v => v != null && Number.isFinite(+v);
 const LONDON = 'Europe/London';
@@ -95,7 +97,7 @@ export function filtersHtml(data, f) {
   const btn = (attr, v, label, on) => `<button type="button" ${attr}="${esc(v)}" aria-pressed="${on}">${esc(label)}</button>`;
   return `<div class="eco-frow"><div class="filters" role="group" aria-label="Released or upcoming">${[['all', 'All'], ['released', 'Released'], ['upcoming', 'Upcoming']].map(([v, l]) => btn('data-eco-st', v, l, f.status === v)).join('')}</div>
 <div class="filters" role="group" aria-label="Impact">${IMPACTS.map(i => btn('data-eco-imp', i, i, f.impacts.has(i))).join('')}</div>
-<div class="filters" role="group" aria-label="Country">${btn('data-eco-ctry', '*', 'Any country', !f.countries.size)}${cs.map(c => btn('data-eco-ctry', c, c, f.countries.has(c))).join('')}</div></div>`;
+<div class="filters" role="group" aria-label="Country">${btn('data-eco-ctry', '*', 'Any country', !f.countries.size)}${cs.map(c => btn('data-eco-ctry', c, c, f.countries.has(c))).join('')}</div>${f.linked ? `<span class="muted eco-lk" style="font-size:12px">Showing ${esc(f.linked.legs.join(' and '))}: the two currencies of the linked market, ${esc(f.linked.name)}. Press Any country for every release.</span>` : ''}</div>`;
 }
 
 const dmy = s => (s ? new Date(`${s}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : '');
@@ -139,10 +141,12 @@ ${now != null ? shutHtml(data, now) : ''}${filtersHtml(data, f)}${gridHtml(rows,
 <p class="muted fxp-foot">${esc(data.note ?? '')} <span class="eco-src">${src}</span></p></div>`;
 }
 
+/** The calendar's countries behind each of the eight currencies (the euro's are the area and its members on the calendar). */
+export const CCY_COUNTRIES = { USD: ['US'], EUR: ['EU', 'DE', 'FR', 'IT', 'ES'], GBP: ['GB'], JPY: ['JP'], AUD: ['AU'], NZD: ['NZ'], CAD: ['CA'], CHF: ['CH'] };
 const LS = 'deskEcoFilters';
 export const defaultFilters = () => ({ status: 'all', impacts: new Set(['high', 'medium']), countries: new Set() });
 const loadF = () => { const f = defaultFilters(); try { const j = JSON.parse(localStorage.getItem(LS) ?? 'null'); if (j) { f.status = j.status ?? f.status; f.impacts = new Set(j.impacts ?? [...f.impacts]); f.countries = new Set(j.countries ?? []); } } catch { /* fine */ } return f; };
-const saveF = f => { try { localStorage.setItem(LS, JSON.stringify({ status: f.status, impacts: [...f.impacts], countries: [...f.countries] })); } catch { /* fine */ } };
+const saveF = f => { try { localStorage.setItem(LS, JSON.stringify({ status: f.status, impacts: [...f.impacts], countries: [...(f.linked ? f.own ?? [] : f.countries)] })); } catch { /* fine */ } };
 
 // the nowcast the page holds, so this drill and the day list's drill say the same about a release (2026-12-29: the grid's left the nowcast gap out)
 const nowcastHeld = () => { try { const n = typeof E !== 'undefined' ? E?.nowcast : null; return n?.ok ? n : null; } catch { return null; } };
@@ -152,6 +156,19 @@ export function mountEcoGrid(host, { drillOn = () => false } = {}) {
   // the status filter is written on the body: the Released view carries the live-surprises panel under the grid (#cal-released, desk-terminal.html enrichCal)
   const draw = () => { host.innerHTML = cardHtml(data, f, { drill: drillOn(), moves, now: Date.now(), past, later }); if (typeof document !== 'undefined' && document.body) document.body.dataset.ecost = f.status; };
   const toggle = (set, v) => { if (set.has(v)) set.delete(v); else set.add(v); };
+  // THE LINKED MARKET (approved change 5, 2026-12-30): a pair pressed on Today or Currencies is the market the walk is on, so the calendar opens on its two
+  // currencies' releases and says so beside the filter. It is not saved as the reader's own filter, and any press on a country, or Any country, takes over.
+  let lkWas = null;
+  // A linked market that is not a pair (gold, an index), or no linked market, has no two currencies: a filter the link set is then taken off again.
+  const adopt = () => {
+    const n = linkedMarket(); if (n === lkWas) return false; lkWas = n;
+    const legs = n ? ccyLegs(n) : [];
+    if (legs.length !== 2) { if (!f.linked) return false; f.linked = null; f.countries = new Set(f.own ?? []); return true; }
+    if (!f.linked) f.own = [...f.countries];
+    f.countries = new Set(legs.flatMap(c => CCY_COUNTRIES[c] ?? [])); f.linked = { name: `${legs[0]}/${legs[1]}`, legs }; return true;
+  };
+  const follow = () => { if (adopt() && data) draw(); };
+  try { followLinked(follow); globalThis.deskSelection?.subscribe?.(follow); } catch { /* no shared selection on this page */ }
   async function openDrill(tr) {
     const next = tr.nextElementSibling;
     if (next?.classList.contains('eco-drill')) { next.remove(); return; }
@@ -173,10 +190,10 @@ export function mountEcoGrid(host, { drillOn = () => false } = {}) {
     const rp = e.target.closest?.('[data-eco-replay]'); if (rp) { globalThis.deskEventReplay?.open?.(rp.dataset.ecoReplay, null, rp); return; }
     if (st) f.status = st.dataset.ecoSt;
     else if (im) toggle(f.impacts, im.dataset.ecoImp);
-    else if (ct) { if (ct.dataset.ecoCtry === '*') f.countries.clear(); else toggle(f.countries, ct.dataset.ecoCtry); }
+    else if (ct) { f.linked = null; if (ct.dataset.ecoCtry === '*') f.countries.clear(); else toggle(f.countries, ct.dataset.ecoCtry); }
     else { const tr = e.target.closest?.('tr.eco-click'); if (tr && drillOn()) openDrill(tr); return; }
     saveF(f); draw();
   });
   host.addEventListener('keydown', e => { if (e.key !== 'Enter' || e.target.closest?.('button, details.hm')) return; const tr = e.target.closest?.('tr.eco-click'); if (tr && drillOn()) openDrill(tr); });
-  return { set(d) { data = d; draw(); }, setMoves(m) { moves = m && m.size ? m : null; if (data) draw(); } };
+  return { set(d) { data = d; adopt(); draw(); }, setMoves(m) { moves = m && m.size ? m : null; if (data) draw(); } };
 }

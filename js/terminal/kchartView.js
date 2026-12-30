@@ -12,6 +12,7 @@ import { LAYERS, loadLayers, saveLayers, releaseMarkers, sessionMarkers, touchMa
 import { londonDate } from '../replayCore.js';
 import { recordFor, readDay } from './forecastRecord.js';
 import { idOf } from './optionsView.js';
+import { linkedMarket } from './pairPlanCore.js';
 
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const LAST_KEY = 'deskKchartInst';
@@ -41,7 +42,7 @@ export function mountKChart({ doc = document, win = window, fetchJson = null, st
 <span class="kc-sep"></span>
 ${practiceButton()}
 </div><div class="kc-layers" role="group" aria-label="Events on the chart"><span class="kc-l">On the chart</span>${LAYERS.map(l => `<button type="button" class="btn" data-kcl="${l.id}" aria-pressed="${!!layers[l.id]}" title="${esc(l.title)}">${esc(l.label)} ${st(!!layers[l.id])}</button>`).join('')}<span class="kc-layernote muted" id="kc-layernote"></span></div><div id="kc-info" class="kc-info" role="status" aria-live="polite"></div><div id="kc-chart" class="kc-chart"></div>${practiceHtml()}
-<p class="kc-foot muted">Candles are the terminal's own OANDA mid-price bars, in London time. The forecast lines say how big the day is likely to be, not which way it goes. The market follows the Pair page when you change it there. The switches under the market mark where things happened (releases, session opens, a line reached, today's range, option walls); none is a level to trade from. Chart by TradingView Lightweight Charts.</p>`;
+<p class="kc-foot muted">Candles are the terminal's own OANDA mid-price bars, in London time. The forecast lines say how big the day is likely to be, not which way it goes. The market is the linked market (the chip under the tab bar names it): one pressed on Today, Currencies or Pair opens here; pick another in the Market box and the link moves with it. The switches under the market mark where things happened (releases, session opens, a line reached, today's range, option walls); none is a level to trade from. Chart by TradingView Lightweight Charts.</p>`;
   const $ = s => sec.querySelector(s);
   const symEl = $('#kc-sym'), infoEl = $('#kc-info'), box = $('#kc-chart');
 
@@ -233,6 +234,9 @@ ${practiceButton()}
     const p = pairNow();
     if (inst && known(p) && p !== pairSeen) { const was = inst; setInst(p, true); if (was !== inst) shown = null; }
     if (known(p)) pairSeen = p;
+    // approved change 5 (2026-12-30): the linked market wins. A market pressed on Today or Currencies is the one this tab opens on, even when the link arrived
+    // after this tab was built; with the link off, or nothing linked, the tab keeps its own market as before.
+    const lm = linkedMarket(win); if (inst && lm && known(lm) && lm !== inst) { setInst(lm, true); shown = null; }
     if (!inst) inst = startInst();
     symEl.value = inst;
     prac ??= attachPractice({ sec, win, doc, getJson, store: ls, tc, series: () => series, chart: () => chart, inst: () => inst, bars: () => rowsNow, dp: () => dp });
