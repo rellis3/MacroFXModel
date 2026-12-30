@@ -730,6 +730,7 @@ async function renderPair() {
 <div class="pp-col"><div class="tfp-host" id="tt-tf"></div><div class="tt-chart" id="tt-lc"></div><p class="tt-note" id="tt-lc-note" role="status"></p>
 <div class="lv" data-lv-asset="${h(n)}" data-lv-full data-lv-rest></div><div class="lv" data-sr-asset="${h(n)}"></div>
 <div class="pl-row" data-pl-row></div>
+<div class="sfc" data-surface="panel.pair.fromhere"><div data-from-here="${h(n)}"><p class="muted" style="margin:12px 0 0">Gathering what usually happens from here…</p></div></div>
 <div class="sfc" data-surface="panel.pair.dayslike"><div data-days-like="${h(n)}"><p class="muted" style="margin:12px 0 0">Counting the days that began like today…</p></div></div>
 ${memFold({ id: 'pair.events', title: 'Due and just printed', body: `${c ? impactLineHtml(D.impact?.[n], { full: true }) : ''}<div data-pl-events></div><div class="sfc" data-surface="panel.pair.surprises"><div id="tt-p-sp" style="margin-top:10px" hidden></div></div><p class="tt-note" style="margin:8px 0 0"><a href="#cal" data-pp-go="cal">The whole calendar ›</a></p>`, attrs: 'style="margin-top:12px"' })}
 ${memFold({ id: 'pair.engine', title: 'Level engine', preview: `the chance of any price on ${h(nice(n))} today or this week, and which of two prices comes first · how far, never which way`, cls: 'mf-small', body: '<div class="sfc" data-surface="panel.insight.reach"><div class="in-panel" data-pp-engine><p class="muted" style="margin:0">Opening the Level engine…</p></div></div>' })}

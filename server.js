@@ -24509,6 +24509,14 @@ async function _coreDaysLikeStore(market) {
   })().finally(() => _dlkBusy.delete(market));
   _dlkBusy.set(market, job); return job;
 }
+// GET /api/core/from-here?market=EURUSD   the banked base rates that apply to this market now (js/core/fromHere.js): gathered, nothing worked out here
+app.get('/api/core/from-here', async (req, res) => {
+  try {
+    const m = String(req.query.market ?? '').toUpperCase(); if (!_dsOanda[m]) return res.status(400).json({ ok: false, error: 'unknown market' });
+    const [FH, book, cal, horizon, bias] = await Promise.all([import('./js/core/fromHere.js'), import('./js/core/releaseBook.js').then(x => x.loadBook()).catch(() => null), _coreLocal('core/event-calendar'), _coreLocal('core/state-horizon'), _coreLocal('core/macro-bias')]), now = Date.now();
+    res.set('Cache-Control', 'no-store'); res.json(FH.coreStore(FH.build({ market: m, book, cal, horizon, bias, meetings: _cah.cbDecisions({ from: now - 60 * 864e5, to: now + 90 * 864e5 }), now }), { now }));
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
 // GET /api/core/days-like?market=EURUSD
 app.get('/api/core/days-like', async (req, res) => {
   try { const m = String(req.query.market ?? '').toUpperCase(); if (!_dsOanda[m]) return res.status(400).json({ ok: false, error: 'unknown market' }); res.set('Cache-Control', 'no-store'); res.json(await _coreDaysLikeStore(m)); } catch (e) { res.status(500).json({ ok: false, error: e.message }); }

@@ -311,6 +311,15 @@ export const DATASETS = {
     readers: ['Desk terminal: Today, Pair, Record'],
     findings: ['2026-12-30 BUILT (owner: "Yes, build the macro bias"): a description the owner weighs, not a signal. 46 related tests found no proven edge in macro facts agreeing; forge/MACRO_BIAS_FORWARD_PREREG.md scores the lean itself, forward only.'],
   },
+  'from-here': {
+    layer: 4, status: 'shadow', name: 'What usually happens from here (the banked base rates that apply to one market now)', since: '2026-12-30',
+    module: 'js/core/fromHere.js', routes: { core: '/api/core/from-here' },
+    shape: 'data: { market, name, releases[] { key, name, ms, sure, n, times, usual30Pct, ordinary30Pct, direction[] }, days, bookTo, fed { on, last, next, session, n, share, meanPct, text, weak } | null, crowd { text, ms } | null, macro { state, third, pct, asOf, text, weak } | null, missing[] }',
+    builtOn: 'the release book (analysis/output/release-book, js/releaseImpact.js), core event-calendar, the central banks own dates, core state-horizon, core macro-bias (its crowding note). Nothing is worked out here: each figure is the one its study banked',
+    oldWays: [],
+    readers: ['Desk terminal: Pair'],
+    findings: ['2026-12-30 BUILT (owner: "Yes, build the box"): the tested base rates were spread over the calendar, the state board and the podcast; one box per pair now names those that apply today, with their counts and weak spots.'],
+  },
   'days-like': {
     layer: 3, status: 'shadow', name: 'Days like today (how big days have been that began in the same conditions, against all days)', since: '2026-12-30',
     module: 'js/core/daysLike.js', routes: { core: '/api/core/days-like' },
