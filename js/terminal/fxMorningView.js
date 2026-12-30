@@ -35,6 +35,8 @@ if (typeof document !== 'undefined') {
     const box = document.querySelector('[data-fxm]'); if (document.hidden || !box || !on('panel.ov.fxmorning') || !vis(box)) return;
     paint(); if (Date.now() - S.at > KEEP) load();
   }
+  // the hand-off to Currencies (site map 2.1): the chip's small "why" opens that tab on the currency; the chip itself still lists the currency's pairs
+  document.addEventListener('click', e => { const w = e.target.closest?.('[data-fxm-why]'); if (w) globalThis.openCurrency?.(w.dataset.fxmWhy); });
   document.addEventListener('click', e => { const b = e.target.closest?.('[data-fxm-ccy]'); if (b) { S.pick = S.pick === b.dataset.fxmCcy ? null : b.dataset.fxmCcy; paint(); sheets().catch(() => {}); } });
   const open = e => { const r = e.target.closest?.('[data-fxm-open]'); if (r && (e.type === 'click' || e.key === 'Enter')) globalThis.openPairPage?.(r.dataset.fxmOpen); };
   document.addEventListener('click', open); document.addEventListener('keydown', open);
