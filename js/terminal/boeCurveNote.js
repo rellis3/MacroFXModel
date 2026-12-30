@@ -40,8 +40,8 @@ export function waitReason(ccy, date, now = Date.now()) {
   // only the closures of the country that publishes the yield (2026-12-30: a missing yen yield was put down to Christmas Day and Boxing Day, which Japan does not keep); none are held here
   // for Japan, Canada, New Zealand, Switzerland, Norway or Sweden, so a short gap there is said without a reason
   const HOME = { USD: /^US\b/, GBP: /^UK\b/, EUR: /^Euro area/ }[ccy];
-  const shut = HOME ? closuresBetween(d, today).filter(x => /closed|holiday/.test(x.kind) && HOME.test(x.market)) : [];
-  if (n === 2 && !HOME) return { word: 'late print', why: `The newest official print is ${ageWords(d, today)}. This site holds no holiday calendar for ${ccy}, so it cannot say whether a holiday explains it.` };
+  const away = closuresBetween(d, today).filter(x => /closed|holiday/.test(x.kind)), shut = HOME ? away.filter(x => HOME.test(x.market)) : [];
+  if (n === 2 && !HOME && away.length) return { word: 'late print', why: `The newest official print is ${ageWords(d, today)}. This site holds no holiday calendar for ${ccy}, so it cannot say whether a holiday explains it.` };
   if (n <= 2 && shut.length) return { word: 'holiday gap', why: `The last print before the holidays (${[...new Set(shut.map(x => x.name))].slice(0, 3).join(', ')}): ${n} finished trading day${n === 1 ? '' : 's'} behind.` };
   return n > 2 ? { word: 'stale', why: `The newest official print is ${ageWords(d, today)}.` } : null;
 }

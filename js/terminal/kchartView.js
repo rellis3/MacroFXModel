@@ -110,6 +110,7 @@ ${practiceButton()}
     { const s = $('#kc-vr .kc-st'); if (s) s.textContent = vrOn ? 'on' : r.standsIn ? 'standing in' : 'off'; }
     drawn.lines = r.lines; lvNote = r.lines.length ? r.note : r.note.replace('this market', instLabel(sym)); drawInfo();
     priceLines = r.lines.map(({ set, ...l }) => series.createPriceLine({ ...l, axisLabelVisible: true, lineVisible: true }));
+    evKey = null; drawEvLines();
     sayView();
   }
   // a zoom that changes the scale by a third or more merges the labels again for the new scale; any zoom checks what is in view
@@ -146,11 +147,14 @@ ${practiceButton()}
   let evKey = '', untagged = 0;
   function drawEvLines() {
     if (!series) return;
-    const s = scaleNow(), rows = tagRoom(evDay?.lines ?? [], { taken: [...(drawn?.lines ?? []).map(l => l.price), rowsNow.at(-1)?.close], room: (s?.perPx ?? 0) * 17, lo: s?.lo, hi: s?.hi }), key = rows.map(l => `${l.price}|${l.title}|${l.tag}`).join();
+    const ev = evDay?.lines ?? [], fl = drawn?.lines ?? [], old = ev.length ? fl.map((l, i) => ({ l, i })).filter(o => o.l.set === 'old') : [];
+    const s = scaleNow(), all = tagRoom([...ev, ...old.map(o => ({ ...o.l, layer: 'old' }))], { taken: [...fl.filter(l => !(ev.length && l.set === 'old')).map(l => l.price), rowsNow.at(-1)?.close], room: (s?.perPx ?? 0) * 17, lo: s?.lo, hi: s?.hi }), rows = all.slice(0, ev.length), key = all.map(l => `${l.price}|${l.title}|${l.tag}`).join();
     if (key === evKey) return;
     evKey = key; clearEvLines();
     evLines = rows.map(({ layer, tag, ...l }) => series.createPriceLine({ ...l, title: tag ? l.title : '', axisLabelVisible: tag, lineVisible: true }));
-    const n = rows.filter(l => !l.tag).length; if (n !== untagged) { untagged = n; if (evDay) sayLayers(); }
+    old.forEach((o, j) => { const g = all[ev.length + j]; try { priceLines[o.i]?.applyOptions({ axisLabelVisible: g.tag, title: g.tag ? o.l.title : '' }); } catch { /* the line went */ } });
+    if (!ev.length) fl.forEach((l, i) => { if (l.set === 'old') try { priceLines[i]?.applyOptions({ axisLabelVisible: true, title: l.title }); } catch { /* the line went */ } });
+    const n = all.filter(l => !l.tag).length; if (n !== untagged) { untagged = n; if (evDay) sayLayers(); }
   }
   async function loadEvents() {
     const my = ++evSeq; clearInterval(evTimer); evTimer = null;
@@ -188,9 +192,10 @@ ${practiceButton()}
       out.push(`No high-impact release for ${instLabel(inst)} falls on the candles loaded.${nx ? ` Next: ${nx.name}, ${when(nx.ms)} London.` : ''}`);
     }
     if (layers.touches && evDay?.ql?.length && !touchMarkers(evDay.ql, evDay.dayBars, rowsNow).length) out.push(tfNow === '1d' || tfNow === '4h' ? 'Lines reached are marked on candles of an hour or less.' : evDay.waiting ? 'No line of today\'s variant forecast has been reached yet.' : 'No forecast line has been reached yet today.');
-    const walls = (layers.walls && evDay && !evDay.hasBook ? `No option book is held for ${instLabel(inst)}, so there are no option walls to draw.` : layers.touches && evDay?.waiting && !evDay.ql.length ? 'Lines reached: today\'s forecast lines come with the morning desk run, about 06:55 London, so none is marked yet.' : layers.touches && evDay && !evDay.ql.length ? 'The forecast lines are not ready for this session, so no line has been reached yet.' : layers.walls && bookAt ? `Option lines: the Options tab's list, CME open interest saved ${new Date(bookAt).toLocaleString('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} London, moved from the futures to this price scale. ★ = headline. Tested: price held at them no more often than at made-up levels.` : '');
+    const walls = (layers.walls && evDay && !evDay.hasBook ? `No option book is held for ${instLabel(inst)}, so there are no option walls to draw.` : layers.touches && evDay?.waiting && !evDay.ql.length ? 'Lines reached: today\'s forecast lines come with the morning desk run, about 06:55 London, so none is marked yet.' : layers.touches && evDay && !evDay.ql.length ? 'The forecast lines are not ready for this session, so no line has been reached yet.' : '');
     if (walls) out.push(walls);
-    if (untagged) out.push(`${untagged} marked line${untagged === 1 ? ' is' : 's are'} drawn without a name because another tag is in the way: zoom in to read ${untagged === 1 ? 'it' : 'them'}.`);
+    if (layers.walls && evDay?.hasBook && bookAt) out.push(`Option lines: the Options tab's list, CME open interest saved ${new Date(bookAt).toLocaleString('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} London, moved from the futures to this price scale; a number in a name is the strike. ★ = headline. Tested: price held at them no more often than at made-up levels.`);
+    if (untagged) out.push(`${untagged} marked line${untagged === 1 ? ' is' : 's are'} drawn without a name because another tag is in the way: zoom in to read ${untagged === 1 ? 'it' : 'them'}${layers.walls && evDay?.hasBook ? ', or see the list on the Options tab' : ''}.`);
     layerNote(out.join(' '));
   }
 

@@ -59,10 +59,11 @@ export function mergeNearLines(lines, tol) {
 /**
  * WHICH LINES GET A NAME TAG (2026-12-30). The chart library pushes tags that would overlap up or down the scale, so with the option walls on a tag could stand hundreds of points from its
  * own line, and tags with no room were dropped without a word. Here a line whose tag would overlap one already placed (or be cut by the top or bottom edge) keeps its line and loses only
- * the tag; the caller says how many. taken = prices already tagged; room = one tag's height in price. Order: headline option lines first, then the day's own lines, then the rest.
+ * the tag; the caller says how many. taken = prices already tagged; room = one tag's height in price. Order: headline option lines first, then the day's own lines, then the rest;
+ * an earlier day's greyed forecast lines come last.
  */
 export function tagRoom(lines, { taken = [], room = 0, lo = null, hi = null } = {}) {
-  const used = taken.filter(fin), show = new Set(), rank = l => (l.lineWidth >= 2 ? 0 : l.layer === 'range' ? 1 : 2);
+  const used = taken.filter(fin), show = new Set(), rank = l => (l.layer === 'old' ? 3 : l.lineWidth >= 2 ? 0 : l.layer === 'range' ? 1 : 2);
   const edge = p => fin(lo) && fin(hi) && p >= lo && p <= hi && (p - lo < room / 2 || hi - p < room / 2);
   if (!(room > 0)) return (lines ?? []).map(l => ({ ...l, tag: true }));
   for (const l of (lines ?? []).map((x, i) => ({ x, i })).sort((a, b) => rank(a.x) - rank(b.x) || a.i - b.i).map(o => o.x)) {
@@ -107,7 +108,7 @@ export function coreOptionLines(market, price, near = NEAR) {
   for (const l of all) {
     if (!fin(price) || !['gamma_switch', 'call_wall', 'put_wall', 'max_pain', 'gamma_flip', 'gex_flip'].includes(l.kind) || Math.abs(l.price / price - 1) > near) continue;
     if (!l.headline && l.book !== 'main' && l.book !== 'day') continue;
-    const n = namedAt(l, price), when = l.book === 'whole' ? 'whole book' : l.book === 'day' ? (l.dte === 0 ? 'today' : `${l.dte}d`) : `main ${l.dte ?? ''}d`, label = `${l.headline ? '★ ' : ''}${n.short}${/_wall$/.test(l.kind) && l.strike != null && twins(l) ? `, strike ${l.strike}` : ''} · ${when}`, k = fmtLevel(l.price, price), g = by.get(k);
+    const n = namedAt(l, price), when = l.book === 'whole' ? 'whole book' : l.book === 'day' ? (l.dte === 0 ? 'today' : `${l.dte}d`) : `main ${l.dte ?? ''}d`, label = `${l.headline ? '★ ' : ''}${n.short}${/_wall$/.test(l.kind) && l.strike != null && twins(l) ? ` ${l.strike}` : ''} · ${when}`, k = fmtLevel(l.price, price), g = by.get(k);
     if (g) { if (!g.labels.includes(label)) g.labels.push(label); } else by.set(k, { price: l.price, headline: !!l.headline, labels: [label] });
   }
   return [...by.values()].map(g => ({ id: `oi:core:${fmtLevel(g.price, price)}`, label: g.labels.slice(0, 2).join(' + ') + (g.labels.length > 2 ? ` + ${g.labels.length - 2} more` : ''), price: g.price, tone: 'pur2', kind: 'oi', headline: g.headline }));
