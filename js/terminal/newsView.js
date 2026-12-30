@@ -354,6 +354,14 @@ export function pairCard(items, inst, { rating = null, now, name = inst } = {}) 
   const head = `<div class="ch"><span class="lbl">Latest news for ${esc(name)}</span></div>`;
   if (!newsKeysFor(inst).length && !(items ?? []).some(h => (h.pairs ?? []).some(p => p.inst === inst))) return `${head}<p class="muted">The news wire has no read key for this market (it reads currencies, equities, gold and oil).</p>`;
   const xs = marketNews(items, inst, { n: 3, rating });
+  // Owner, 29 and 30 Dec 2026: no up or down arrows and no "supports / against your card" mark here either (the same decision as the News tab and Today's wire):
+  // the headline stays, with the currencies and markets it names. The arrow version below is kept behind the one switch.
+  if (!NEWS_ARROWS) {
+    const plain = xs.map(({ h }) => `<div class="nt-prow"><div class="nt-meta"><span class="mono">${esc(whenTxt(h.ms, now))}</span>${tierChip(tierOf(h))}<span class="nt-src">${esc(sources(h))}</span></div>${link(h)}
+<div class="nt-chips">${impactChips(h) || '<span class="chip">names no currency of this market</span>'}</div></div>`).join('');
+    return `${head}${plain || '<p class="muted">No tier-1/2 headlines for this market in the last 72 hours.</p>'}
+<p style="margin:8px 0 0"><a href="#" data-news-more="${esc(inst)}">More news →</a></p><p class="muted" style="font-size:12px">Times are London; a weekday in front means an earlier day. A chip names a currency or market the headline is about. No direction is shown: on this wire's own record the direction read was right about as often as chance. T1 = moves markets, T2 = relevant. Context, never a signal.</p>`;
+  }
   const rows = xs.map(({ h, dir, stance }) => `<div class="nt-prow"><div class="nt-meta"><span class="mono">${esc(whenTxt(h.ms, now))}</span>${tierChip(tierOf(h))}<span class="nt-src">${esc(sources(h))}</span></div>${link(h)}
 <div class="nt-chips">${dir ? `<span class="chip ${dir > 0 ? 'up' : 'dn'}">${esc(inst)} ${arrow(dir)}</span>` : '<span class="chip">no read for this market</span>'}${STANCE[stance] ? `<span class="chip ${stance === 'supports' ? 'gold' : 'dn'}">${STANCE[stance][1]}</span>` : ''}</div></div>`).join('');
   return `${head}${rows || '<p class="muted">No tier-1/2 headlines for this market in the last 72 hours.</p>'}
@@ -373,6 +381,9 @@ export function latestLine(items, inst, rating = null, nowU = null, now = Date.n
   const x = (isFx ? list.find(e => own.some(k => +(e.h?.read?.impact ?? {})[k]) && !(+list[0].h.ms - +e.h.ms > 12 * 3600e3)) : null) ?? list[0];
   if (!x) return '';
   const im = x.h?.read?.impact ?? {}, keys = newsKeysFor(inst).filter(k => Number.isFinite(+im[k]) && +im[k] !== 0);
+  // Owner, 29 and 30 Dec 2026: no arrows and no "supports / against your card" on a headline. The card's news line keeps the newest headline that bears on this
+  // market and says which of the market's own currencies or keys it names; it gives no direction and is not set against the call.
+  if (!NEWS_ARROWS) return `<div class="nt-latest" title="${esc(x.h.title)}"><span class="muted" title="The newest tier 1 or 2 headline that bears on this market. No direction is shown: on the wire's own record the direction read was right about as often as chance.">${Number.isFinite(+x.h.ms) ? `latest headline, ${esc(whenTxt(+x.h.ms, now))}` : 'latest headline'}${keys.length ? `, names ${esc(keys.map(keyLabel).join(' and '))}` : ''}:</span><div class="nt-latest-h">${esc(x.h.title)}</div></div>`;
   const drv = keys.map(k => `${keyLabel(k)} ${arrow(+im[k])}`).join(', ');
   const live = /LONG|SHORT/.test(String(rating ?? ''));
   // judged against the card on screen, not the book the wire saw when it read the headline (the card can change in the day)
