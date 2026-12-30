@@ -45,7 +45,7 @@ export function dollarHtml({ ml, wm, moved, cot, events, trend, now } = {}) {
 <div class="dp-g"><div class="dp-ixs">${dx}${br}</div>
 <div class="dp-ag"><span class="lbl">Against each currency since 00:00 London</span><small class="muted">Bar to the right: the dollar is up. The figure is the pair's own change, so EUR/USD falling is a bar to the right.</small>${bars}${ag.missing.length ? `<small class="muted">No live price: ${ag.missing.join(', ')}.</small>` : ''}</div>
 <div class="dp-mv"><span class="lbl">What it has moved with</span>${mw}</div></div>
-<div class="dp-f"><div><span class="lbl">Positioning</span><p>${pos}</p>${go('pos', 'open Positioning')}</div><div><span class="lbl">Next US release</span><p>${rel}</p>${go('cal', 'open the Calendar')}</div>${trend ? `<div><span class="lbl">Trend over a year</span><p>${E(trend[0].toUpperCase() + trend.slice(1))}.</p>${go('macro', 'open Macro')}</div>` : ''}</div>`;
+<div class="dp-f"><div><span class="lbl">Positioning</span><p>${pos}</p>${go('pos', 'open Positioning')}</div><div><span class="lbl">Next US release, medium or high impact</span><p>${rel}</p>${go('cal', 'open the Calendar')}</div>${trend ? `<div><span class="lbl">Trend over a year</span><p>${E(trend[0].toUpperCase() + trend.slice(1))}.</p>${go('macro', 'open Macro')}</div>` : ''}</div>`;
 }
 
 // ── the page ──

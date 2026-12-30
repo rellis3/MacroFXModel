@@ -105,15 +105,20 @@ export function fromCore(env) {
  * closures the site holds (js/marketCalendars.js: the US, UK, German and euro-area days) and the bank holidays the calendar feed itself lists by country.
  * Nothing in the window prints nothing.
  */
+const HOME_TZ = { NZ: 'Pacific/Auckland', AU: 'Australia/Sydney', JP: 'Asia/Tokyo', CN: 'Asia/Shanghai', GB: LONDON, CH: 'Europe/Zurich', EU: 'Europe/Berlin', DE: 'Europe/Berlin', FR: 'Europe/Paris', IT: 'Europe/Rome', ES: 'Europe/Madrid', US: 'America/New_York', CA: 'America/Toronto' };
+/** The day a bank holiday falls on at home. The feed stamps it at that country's morning, so New Zealand's 1 January is 31 December in London (2026-12-30: the line was a day early for NZ and AU). */
+export const holidayDay = h => new Date(h.ms).toLocaleDateString('en-CA', { timeZone: HOME_TZ[h.country] ?? LONDON });
+/** Whose holiday: the feed files one country's day under the whole euro area ("German Bank Holiday"). */
+export const holidayWho = h => (/^EU$/.test(h.country) ? ({ german: 'DE', french: 'FR', italian: 'IT', spanish: 'ES' }[(/^(German|French|Italian|Spanish)\b/i.exec(h.event ?? '')?.[1] ?? '').toLowerCase()] ?? 'EU') : h.country);
 export function shutHtml(data, now) {
   const today = dayKey(now), to = dayKey(now + 7 * 864e5), byDay = new Map(), add = (d, t) => byDay.set(d, [...(byDay.get(d) ?? []), t]);
   for (const c of closuresBetween(today, to)) add(c.date, `${c.market} ${/^early/.test(c.kind) ? c.kind : 'closed'}`);
   const bank = new Map();
-  for (const h of data?.holidays ?? []) { const d = dayKey(h.ms); if (d >= today && d <= to) bank.set(d, [...new Set([...(bank.get(d) ?? []), h.country])]); }
+  for (const h of data?.holidays ?? []) { const d = holidayDay(h); if (d >= today && d <= to) bank.set(d, [...new Set([...(bank.get(d) ?? []), holidayWho(h)])]); }
   for (const [d, cs] of bank) add(d, `bank holiday in ${cs.join(', ')}`);
   if (!byDay.size) return '';
   const lab = d => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
-  return `<p class="muted eco-shut" style="font-size:12px;margin:2px 0 8px"><b>Shut or closing early, today to ${esc(lab(to))}:</b> ${[...byDay.entries()].sort().map(([d, v]) => `<span${d === today ? ' style="color:var(--gold)"' : ''}>${esc(d === today ? 'today' : lab(d))}: ${esc(v.join('; '))}</span>`).join(' · ')}${byDay.has(today) ? '' : ' · nothing shut today'}. <span title="Exchange days are the site's own list (US, UK, German and euro-area markets); bank holidays are the ones the calendar feed lists. A country with no entry may still be shut.">ⓘ</span></p>`;
+  return `<p class="muted eco-shut" style="font-size:12px;margin:2px 0 8px"><b>Shut or closing early, today to ${esc(lab(to))}:</b> ${[...byDay.entries()].sort().map(([d, v]) => `<span${d === today ? ' style="color:var(--gold)"' : ''}>${esc(d === today ? 'today' : lab(d))}: ${esc(v.join('; '))}</span>`).join(' · ')}${byDay.has(today) ? '' : ' · nothing shut today'}. <span title="Exchange days are the site's own list (US, UK, German and euro-area markets); bank holidays are the ones the calendar feed lists, each on that country's own date. A country with no entry may still be shut.">ⓘ</span></p>`;
 }
 
 export function cardHtml(data, f, { drill = false, moves = null, now = null, past = false, later = true } = {}) {

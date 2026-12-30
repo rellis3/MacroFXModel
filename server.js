@@ -25504,7 +25504,9 @@ app.get('/api/priced-vs-desk', async (_req, res) => {
       if (!_cbpCache.body || Date.now() - _cbpCache.at > 5 * 60_000) _cbpCache = { at: Date.now(), body: await _cbpBuild() };
       let run = _drLatest; if (!run) { const last = (await _drLoadIndex()).at(-1); if (last) run = await _drLoad(last.date); }
       const prev = run?.date ? await _pvdRunWeekBefore(run.date).catch(() => null) : null;
-      _pvdCache = { at: Date.now(), body: _pvdBuild({ pricing: _cbpCache.body, run, prev, now: Date.now() }) };
+      // the published form of the run (2026-12-30): a reason that failed its figure check was left off the currency's card and printed in full in this panel's fold
+      const pub = run ? await _drPublic(run).catch(() => run) : run;
+      _pvdCache = { at: Date.now(), body: _pvdBuild({ pricing: _cbpCache.body, run: pub, prev, now: Date.now() }) };
     }
     res.json(_pvdCache.body);
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }

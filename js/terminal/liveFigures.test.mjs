@@ -37,6 +37,20 @@ test('GDP, factors, the 2-year, the regime word and the basis are followed by th
   assert.deepEqual(keys('the dollar basis reads CHF −38.9bp, EUR −3.2bp'), ['basis.CHF', 'basis.EUR']);
   assert.deepEqual(keys('the 2-year gap is 32.7bp'), []);
 });
+test('2026-12-30: the euro gap over 20 days is followed by the site\'s own; a figure that agrees, or names no window, is left alone', () => {
+  const G = { gap20: { EUR: { bp: -11, from: '2026-11-30', to: '2026-12-29', estimated: true }, AUD: { bp: -22.7, from: '2026-11-24', to: '2026-12-23' } } };
+  const n = t => liveCheck(t, G).notes;
+  assert.match(n('The 2y gap moved 18.7bp further against EUR and EUR fell 2.43% in 20 days; the crowded short.')[0].text, /EUR 2-year gap to the US −11\.0bp over 20 trading sessions \(30 Nov to 29 Dec; the 29 Dec EUR yield is an estimate\)/);
+  assert.equal(n('The 2y gap moved 11bp against EUR and EUR fell in 20 days.').length, 0); assert.equal(n('the RBA on hold while the 2y gap moved 18.7bp against AUD; next').length, 0);
+});
+test('2026-12-30: claims of rank are worked out from the policy rates', () => {
+  const R = { policy: Object.fromEntries(Object.entries({ USD: 4.125, AUD: 4.85, GBP: 4, NZD: 3, CAD: 2.75, EUR: 2.75, JPY: 1.5, CHF: 0 }).map(([c, rate]) => [c, { rate }])) }, n = t => liveCheck(t, R).notes.map(x => x.text);
+  assert.match(n('Policy rates: AUD 4.85, CHF 0.00 — AUD/USD/CAD/EUR are the highest-yielding G10 legs, CHF and JPY the lowest.')[0], /the 4 highest are AUD 4\.85%, USD 4\.13%, GBP 4\.00%, NZD 3\.00%/);
+  assert.equal(n('AUD/USD/GBP are the highest-yielding legs.').length, 0); assert.equal(n('AUD, USD, GBP, NZD and CAD are the highest-yielding legs.').length, 0, 'a tie at the edge is not a fault');
+  assert.match(n('JPY carries the widest gap to USD (−262 bp).')[0], /widest policy gap to the US is CHF's, −413bp; JPY's is −262bp|−412bp/);
+  assert.equal(n('CHF sits at 0%, 412 bp below USD — the widest discount, standing still.').length, 0); assert.equal(n('JPY has the widest gap in 2-year yields (−296 bp).').length, 0, 'another measure');
+  assert.equal(liveCheck('AUD/USD/CAD/EUR are the highest-yielding legs.', { policy: { USD: { rate: 4 } } }).notes.length, 0, 'not every rate held');
+});
 test('form: the Fed midpoint is written as its range, the effective rate is named, and nothing else is reworded', () => {
   assert.equal(fedForm('the 4.125% policy rate', F), 'the 4.00–4.25% (midpoint 4.125%) policy rate');
   assert.match(fedForm('a policy rate of 4.14% (gap +71bp)', F), /4\.14% \[the effective rate; the target range is 4\.00–4\.25%\]/);

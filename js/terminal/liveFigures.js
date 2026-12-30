@@ -51,6 +51,8 @@ export function liveFacts({ policy = null, effr = null, sc = null, fx = null, re
   const lastQ = rows.map(r => r.gdp?.date).filter(Boolean).sort().at(-1);
   for (const r of rows) { if (r.gdp && r.gdp.date === lastQ) F.gdp[r.ccy] = r.gdp; if (r.cpi) F.cpi[r.ccy] = r.cpi; }
   const y2 = rr?.ccys?.USD?.y2?.chg?.d20; if (fin(y2?.bp)) F.us2y20 = { bp: y2.bp, from: y2.fromDate, to: y2.toDate };
+  // the 2-year gap to the US over 20 sessions, by currency (2026-12-30: a card said the euro's moved 18.7bp while the line above it said 11.0)
+  F.gap20 = {}; for (const c of CCYS) { const g = rr?.ccys?.[c]?.gap, d = g?.chg?.d20; if (fin(d?.bp)) F.gap20[c] = { bp: d.bp, from: d.fromDate, to: d.toDate, estimated: !!g.estimated }; }
   const nc = nowcast?.cleveland; if (fin(nc?.cpi)) F.nowcast = { month: nc.month, cpi: nc.cpi, core: nc.core };
   const q = (rb?.frames ?? []).find(f => f.id === 'quadrant'); if (q?.state) F.quadrant = { state: q.state, basis: q.basis ?? null };
   const b = (ws?.tiles ?? []).find(t => t.id === 'basis'); for (const m of String(b?.detail ?? '').matchAll(/\b(EUR|GBP|JPY|CHF) ([+\-−]?\d+(?:\.\d+)?)bp/g)) F.basis[m[1]] = num(m[2]);
@@ -103,9 +105,38 @@ export function liveNotes(text, F, { ccy = null } = {}) {
   const ms = /macro scorecard ([+\-−]?\d+\.\d+)/i.exec(s), mz = F.macro?.[ccy]; if (ms && fin(mz) && Math.abs(num(ms[1]) - mz) >= 0.02) add('macro', `macro scorecard ${sg(mz)}`);
   const y = /20[- ]day change in (?:the )?US 2y(?:ear)?(?: yield)? is ([+\-−]?\d+) ?bp|over 20 days[^;.]{0,120}?\b2y \(([+\-−]\d+)bp\)/i.exec(s);
   if (y && F.us2y20 && Math.abs(num(y[1] ?? y[2]) - F.us2y20.bp) >= 2) add('us2y', `US 2-year ${sg(F.us2y20.bp, 0)}bp over 20 trading sessions (${day(F.us2y20.from)} to ${day(F.us2y20.to)}); the text counts calendar days`);
+  // "The 2y gap moved 18.7bp further against EUR and EUR fell 2.43% in 20 days"
+  for (const m of s.matchAll(/\b2(?:y|-year) gap (?:to (?:the )?US )?moved ([+\-−]?\d+(?:\.\d+)?) ?bp (?:further )?(against|for|towards|in favour of) (EUR|GBP|JPY|AUD|NZD|CAD|CHF)\b(?=(?:[^.;]|\.\d){0,80}?\b20[- ])/g)) {
+    const g = F.gap20?.[m[3]], said = Math.abs(num(m[1])) * (m[2] === 'against' ? -1 : 1);
+    if (g && Math.abs(said - g.bp) >= 2) add(`gap20.${m[3]}`, `${m[3]} 2-year gap to the US ${sg(g.bp, 1)}bp over 20 trading sessions (${day(g.from)} to ${day(g.to)}${g.estimated ? `; the ${day(g.to)} ${m[3]} yield is an estimate` : ''})`);
+  }
+  for (const [k, t] of rankNotes(s, F)) add(k, t);
   const rg = /\bRegime is (?:in )?(\w+)/i.exec(s); if (rg && F.quadrant && !F.quadrant.state.toLowerCase().startsWith(rg[1].toLowerCase())) add('quad', `the Economy headline's US quadrant is ${F.quadrant.state}${F.quadrant.basis === 'nowcasts' ? ', built on nowcasts; the text reads the published monthly data' : ''}`);
   if (/\bbasis\b/i.test(s)) for (const m of s.matchAll(/\b(EUR|GBP|JPY|CHF) ([+\-−]?\d+(?:\.\d+)?)bp/g)) { const b = F.basis?.[m[1]]; if (fin(b) && Math.sign(b) === Math.sign(num(m[2])) && Math.abs(b - num(m[2])) >= 0.5 && Math.abs(b - num(m[2])) < 15) add(`basis.${m[1]}`, `${m[1]} basis ${sg(b, 1)}bp`); }
   return [...out].map(([key, t]) => ({ key, text: t }));
+}
+
+/**
+ * A claim of rank ("AUD/USD/CAD/EUR are the highest-yielding", "JPY carries the widest gap to USD (−262 bp)") worked out again from the policy rates the site holds.
+ * Judged only with all eight rates held, and a gap only when the figure beside the claim is that currency's own policy gap (a claim about 2-year or real yields is another measure).
+ */
+export function rankNotes(text, F) {
+  const s = String(text ?? ''), out = [], have = CCYS.filter(c => fin(F?.policy?.[c]?.rate)); if (have.length < CCYS.length) return out;
+  const rate = c => F.policy[c].rate, C = '(?:USD|EUR|GBP|JPY|AUD|NZD|CAD|CHF)';
+  for (const m of s.matchAll(new RegExp(`\\b(${C}(?:(?:/|, | and |, and )${C})+) (?:are|remain|stay) the (highest|lowest)[- ]yielding`, 'g'))) {
+    const said = m[1].match(new RegExp(C, 'g')), order = [...CCYS].sort((a, b) => (m[2] === 'highest' ? rate(b) - rate(a) : rate(a) - rate(b))), n = said.length, cut = rate(order[n - 1]);
+    // a tie at the edge of the list is not a fault
+    if (said.every(c => (m[2] === 'highest' ? rate(c) >= cut : rate(c) <= cut))) continue;
+    out.push([`rank.${m[2]}`, `by policy rate the ${n} ${m[2]} are ${order.slice(0, n).map(c => `${c} ${rate(c).toFixed(2)}%`).join(', ')}`]);
+  }
+  const gap = c => Math.round((rate(c) - rate('USD')) * 100), widest = CCYS.filter(c => c !== 'USD').sort((a, b) => Math.abs(gap(b)) - Math.abs(gap(a)))[0];
+  for (const m of s.matchAll(/\bwidest (?:policy |rate )?(?:gap|discount|differential)\b/g)) {
+    const near = s.slice(Math.max(0, m.index - 90), m.index + 60), who = [...s.slice(Math.max(0, m.index - 90), m.index).matchAll(new RegExp(`\\b${C}\\b`, 'g'))].map(x => x[0]).filter(c => c !== 'USD').at(-1);
+    if (!who || who === widest || Math.abs(gap(who)) === Math.abs(gap(widest))) continue;
+    if (![...near.matchAll(/([+\-−]?\d+(?:\.\d+)?) ?bp/g)].some(x => Math.abs(Math.abs(num(x[1])) - Math.abs(gap(who))) <= 2)) continue;
+    out.push(['rank.gap', `the widest policy gap to the US is ${widest}'s, ${sg(gap(widest), 0)}bp; ${who}'s is ${sg(gap(who), 0)}bp`]);
+  }
+  return out;
 }
 
 // ── form: one way to write the Fed's rate; a text stored cut off ends on a whole phrase ────────────────────────────────────────────────────────

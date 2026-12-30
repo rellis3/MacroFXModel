@@ -32,7 +32,8 @@ export function geometry(h, prevH) {
 
 /** The "as of" stamp: the last price bar, in London time, whether the market is shut, and the core's quality word when it is not a pass. */
 export function stampHtml(payload) {
-  const asOf = payload?.asOf ? new Date(payload.asOf) : null, q = payload?.quality;
+  // a bar is named by its close, so the bar still forming is stamped a few minutes ahead: the stamp never passes the minute the board was built
+  const last = Date.parse(payload?.asOf ?? ''), built = Date.parse(payload?.builtAt ?? ''), asOf = fin(last) ? new Date(fin(built) ? Math.min(last, built) : last) : null, q = payload?.quality;
   return `as of ${asOf ? asOf.toLocaleString('en-GB', { timeZone: 'Europe/London', weekday: 'short', hour: '2-digit', minute: '2-digit' }) : '–'} London${payload?.closed ? ` · <span class="chip gold mkt-chip" title="${esc(payload.closeLabel ?? '')}">market closed · windows end at the close</span>` : ''}${q && q.status !== 'pass' ? ` · <span class="chip ${q.status === 'fail' ? 'dn' : 'gold'}" title="${esc(`The core's quality checks: ${q.issues.join('; ')}`)}">checks: ${esc(q.status)}</span>` : ''}${payload?.stale ? ` · <span class="chip gold" title="${esc(payload.staleWhy ?? '')}">stale</span>` : ''}`;
 }
 
