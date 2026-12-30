@@ -30,7 +30,7 @@ export function linkVotes(id, item, { rr, week, risk } = {}) {
   if (fin(d) && !(y.ageBd > 4)) say('yield', Math.abs(d) >= 5 ? Math.sign(d) : 0, `${word} 2-year yields have ${d > 0 ? 'risen' : 'fallen'} ${pts(d)} in about a month`);
   const u = week?.USD; if (fin(u)) say('dollar', Math.abs(u) >= 0.4 ? Math.sign(u) : 0, `the dollar is ${u > 0 ? 'stronger' : 'weaker'} over the week`);
   if (CREDIT.has(id)) { const c = risk?.data?.components?.credit?.chg20bp; if (fin(c)) say('risk', Math.abs(c) >= 5 ? Math.sign(c) : 0, `company borrowing spreads have ${c > 0 ? 'widened' : 'narrowed'} ${pts(c)} in 20 days`); }
-  else { const m = { 'risk-on': 1, 'risk-off': -1 }[risk?.data?.direction] ?? 0; say('risk', m, `the mood in markets is ${risk?.data?.direction}`); }
+  else { const rd = String(risk?.data?.direction ?? ''), m = rd.endsWith('-on') ? 1 : rd.endsWith('-off') ? -1 : 0; say('risk', m, `the mood in markets is ${risk?.data?.direction}`); }
   return out;
 }
 /** One vote for each kind of fact: the sign of what that kind says in total. */
