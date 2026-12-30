@@ -62,3 +62,7 @@ Direction; making money; other markets; the spread around the forecast (p75, p90
 An independent bug audit runs before any verdict is reported.
 
 ## Amendments
+
+### A1 - 2026-12-30 - POST-HOC (results seen)
+The owner made the QLIKE lines the Desk Terminal's size of day on 2026-12-30, so the chosen line in V2 is no longer the one the terminal shows. The option price is also compared with the QLIKE line
+(`qlike.py`, `qlike.json`), as description only. The verdicts are unchanged.

@@ -70,3 +70,7 @@ Direction; whether buying or selling the option makes money; next-day range; lat
 An independent bug audit runs before any verdict is reported.
 
 ## Amendments
+
+### A1 - 2026-12-30 - POST-HOC (results seen)
+Demotion. H1 passed all five gates above, but its interval [0.078, 0.173] starts below the 0.10 bar, and the repo's QA gate does not let such a cell be banked as validated. H1 is banked as **CONTEXT**.
+Cells that are only described no longer carry a verdict word.

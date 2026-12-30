@@ -5,6 +5,14 @@
 // should...); 3. no internal label (ids, file names, V3/E1/H3, p75); 4. faithful to the claim, never its result. Drafted 2026-12-21 from each claim and checked by code.
 // Banking a new entry? Add its line here (scripts/bank_result.mjs entries without one fall back to the cleaned claim). Editing a claim? Check its line still fits.
 export const EVIDENCE_PLAIN = {
+  "es-option-size-implied": "what traders pay for options on the S&P that expire the same day tells you how big the rest of the day's move will be",
+  "es-option-size-volume": "unusually busy trading in same-day options on the S&P means a bigger move for the rest of the day",
+  "es-option-size-putcall": "when puts outweigh calls in same-day options on the S&P, the rest of the day's move is a different size from usual",
+  "es-option-size-net": "when more same-day options on the S&P are taken up than let go, the rest of the day's move is bigger",
+  "es-option-size-pin": "when trading in same-day options on the S&P gathers close to the current price, the rest of the day stays quieter",
+  "es-option-size-vs-cloud": "the price of same-day options on the S&P forecasts the rest of the day's range better than looking at past days like this one",
+  "es-option-size-vs-line": "the price of same-day options on the S&P forecasts the rest of the day's range better than our own daily range forecast",
+  "es-option-size-adds-cloud": "adding the price of same-day options to a forecast built from similar past days makes it better at judging the rest of the S&P's day",
   "es-strike-bought": "when keen demand for options on the S&P piles up at one price, the index then heads towards that price, or away from it, over the next hour",
   "es-strike-sold": "when keen supply of options on the S&P piles up at one price, the index then heads away from that price, or towards it, over the next hour",
   "es-option-flow-close": "when option traders on the S&P lean hard one way for half an hour, the index carries on that way into the close",

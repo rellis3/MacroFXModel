@@ -6092,6 +6092,44 @@
     ]
    ],
    "from": []
+  },
+  {
+   "id": "es-option-size",
+   "programme": "Options",
+   "column": "forward",
+   "verdict": "CONTEXT / UNDERPOWERED",
+   "title": "S&P option prices as a guide to how big the day will be",
+   "theory": "What traders pay for same-day S&P options says how much range is left in the day, better than the site's own forecasts.",
+   "why": "Owner, 30 Dec 2026: \"test if it says how big the day's move will be\", then \"test if it beats the range forecasts on the site\", then \"set up the free capture to confirm it\".",
+   "objective": "Find out if the option price should feed the site's rest-of-day range.",
+   "steps": [
+    {
+     "t": "Does it say anything about size? Tested and audited",
+     "done": true
+    },
+    {
+     "t": "Against the site's own forecasts. Tested and audited",
+     "done": true
+    },
+    {
+     "t": "Free capture recording new days",
+     "done": true
+    },
+    {
+     "t": "First look at 130 new days, about July 2027",
+     "done": false
+    }
+   ],
+   "outcome": "The option price adds to what the chart knows (+13.8% range per unusual step). Volume, puts against calls, net buying and concentration add nothing clear. Against the site's forecasts: 12% to 13% less error on 94 days, not proven; 6% to 8% without Fed days.",
+   "next": "Wait for 130 forward days (about 9 July 2027). Nothing changes on the site.",
+   "links": [],
+   "log": [
+    [
+     "2026-12-30",
+     "Two studies run, audited and banked; the forward record starts 31 December."
+    ]
+   ],
+   "from": []
   }
  ],
  "cog_questions": {
