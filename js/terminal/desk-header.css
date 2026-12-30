@@ -27,7 +27,10 @@
   .top > #tabsMerged button, .top > #tabsMerged .tablink { padding: 6px 12px; white-space: nowrap; flex: none; }
   main > .tabpills { margin-top: 0; }
 }
-@media (min-width: 701px) and (max-width: 1180px) { .topin > .clocks .clk b { font-size: 0; } .topin > .clocks .clk b::after { content: attr(data-ab); font-size: 10px; color: var(--tx2); } .tpin #cmdbtn.cmdbar { width: 120px; } }
+/* the short codes at every desktop width: the bar is never wider than 1440px, and with the risk chip and the book's button on it the full names cut New York off at 1440, 1500, 1600 and 1920 (2026-12-30) */
+@media (min-width: 701px) { .topin > .clocks .clk b { font-size: 0; } .topin > .clocks .clk b::after { content: attr(data-ab); font-size: 10px; color: var(--tx2); } }
+/* narrower than the bar's own 1440px the risk chip takes two lines and the command box is shorter, so the four clocks stay whole at 1280 and 1366 too */
+@media (min-width: 701px) and (max-width: 1439px) { .tpin #cmdbtn.cmdbar { width: 120px; } .tpin #lvtape { max-width: 205px; white-space: normal; line-height: 1.25; border-radius: 12px; } }
 @media (min-width: 701px) and (max-width: 900px) { .topin > .clocks { display: none; } }
 @media (max-width: 700px) { .hm-more .hm-lbl { display: none; } .tpin { display: none; } }
 /* With the Ask panel docked the page is 480px narrower but the screen is not, so the two rules above did not fire and the clocks were squeezed to one clipped

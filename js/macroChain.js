@@ -156,7 +156,7 @@ export const CHAIN_LINKS = [
   {
     id: 'bei-us10y',
     short: 'inflation pricing → yields',
-    punch: { holds: 'Yields rising with inflation pricing — partly an inflation move.', up: 'Inflation pricing up, yields down — real yields collapsing: the stagflation shape.', down: 'Inflation pricing down, yields up — real yields doing all the work: tighter money.' }, from: 'bei', to: 'us10y', sign: +1,
+    punch: { holds: 'Yields rising with inflation pricing — partly an inflation move.', holdsDown: 'Yields falling with inflation pricing — partly an inflation move.', up: 'Inflation pricing up, yields down — real yields collapsing: the stagflation shape.', down: 'Inflation pricing down, yields up — real yields doing all the work: tighter money.' }, from: 'bei', to: 'us10y', sign: +1,
     textbook: 'Higher expected inflation pushes nominal yields up',
     holds: 'Nominal yields are moving with inflation expectations — the yield move is at least partly an inflation move.',
     broken: {
@@ -167,7 +167,7 @@ export const CHAIN_LINKS = [
   {
     id: 'us10y-real',
     short: 'nominal → real yield',
-    punch: { holds: 'Real yields moved with nominal — money is genuinely tighter or looser.', up: 'Nominal up, real down — the whole rise is inflation compensation; money is looser.', down: 'Nominal down, real up — money tighter in real terms despite the lower headline.' }, from: 'us10y', to: 'real', sign: +1,
+    punch: { holds: 'Real yields rose with nominal — money is genuinely tighter.', holdsDown: 'Real yields fell with nominal — money is genuinely looser.', up: 'Nominal up, real down — the whole rise is inflation compensation; money is looser.', down: 'Nominal down, real up — money tighter in real terms despite the lower headline.' }, from: 'us10y', to: 'real', sign: +1,
     textbook: 'A nominal yield move is usually mostly a real-yield move',
     holds: 'The real yield moved with the nominal — the market is repricing the cost of money, not just inflation.',
     broken: {
@@ -215,9 +215,10 @@ export const CHAIN_LINKS = [
   {
     id: 'real-dxy',
     short: 'real yields → dollar',
-    punch: { holds: 'Dollar following real yields — capital is being paid to come in.', up: 'Paid more to hold US assets, still not buying the dollar → risk premium, not carry.', down: 'Real yields down, dollar up → a safety bid, not a yield bid.' }, from: 'real', to: 'dxy', sign: +1,
+    punch: { holds: 'Dollar following real yields — capital is being paid to come in.', holdsDown: 'Dollar following real yields down — capital is being paid less to come in.', up: 'Paid more to hold US assets, still not buying the dollar → risk premium, not carry.', down: 'Real yields down, dollar up → a safety bid, not a yield bid.' }, from: 'real', to: 'dxy', sign: +1,
     textbook: 'Higher real yields pull capital in and lift the dollar',
     holds: 'The dollar is following real yields — the carry version of a rate move. Capital is being paid to come in, and it is coming.',
+    holdsDown: 'The dollar is following real yields down — the carry version of a rate move. Capital is being paid less to come in, and the dollar is softer for it.',
     broken: {
       up:   'Real yields rose but the dollar fell. Investors are demanding MORE to hold US assets and still not buying the currency: that is a risk-premium or credibility story, not a carry story. The 2022 gilt shape, on the dollar. Tested here (55 such breaks since 2008): over the next 20 sessions the dollar caught up 47% of the time and fell further 36%; the real yield gave back 40% and rose further 36% — history does not say which leg gives way.',
       down: 'Real yields fell but the dollar rose. Money is buying dollars for safety rather than for yield — the flight-to-quality shape.',
@@ -550,10 +551,11 @@ export const CHAIN_LINKS = [
   {
     id: 'emoas-hy',
     short: 'EM credit → junk credit',
-    punch: { holds: 'Emerging-market credit stress is showing in US junk.', up: 'EM credit wider, US junk tighter → the stress is staying outside the US.', down: 'EM credit tighter, US junk wider → the stress is a US story.' },
+    punch: { holds: 'Emerging-market credit stress is showing in US junk.', holdsDown: 'Emerging-market and US junk credit are easing together.', up: 'EM credit wider, US junk tighter → the stress is staying outside the US.', down: 'EM credit tighter, US junk wider → the stress is a US story.' },
     from: 'emoas', to: 'hy', sign: +1,
     textbook: 'Nervous lenders pull back from emerging-market and US junk borrowers together',
     holds: 'Emerging-market and US junk spreads moved the same way: the same lenders are getting nervous in both places.',
+    holdsDown: 'Emerging-market and US junk spreads both narrowed: the same lenders are getting more comfortable in both places.',
     broken: {
       up:   'Emerging-market credit widened but US junk tightened. The stress is staying outside the US for now.',
       down: 'Emerging-market credit tightened but US junk widened. The stress is a US story.',
@@ -640,8 +642,10 @@ export function alignPair(va, vb, na, nb, window) {
 export function evaluateChain(vals = {}, links = CHAIN_LINKS, nodes = CHAIN_NODES, window = CHAIN_WINDOW_DAYS, { today = null } = {}) {
   const scaled = window !== CHAIN_WINDOW_DAYS;
   const end = (key, v = vals[key]) => {
-    const n = nodes[key];
-    if (!n) return null;
+    const n0 = nodes[key];
+    if (!n0) return null;
+    // a value can name its own series: on the short windows the dollar is the DXY rebuilt from daily closes, not the Fed's weekly index (js/terminal/chainBoard.js)
+    const n = vals[key]?.label ? { ...n0, label: vals[key].label } : n0;
     if (!v || v.delta == null || !Number.isFinite(v.delta)) return { key, label: n.label, unit: n.unit, delta: null, moved: false, dir: null, text: '—', asOf: null, window };
     const basis = v.basis ?? null;
     let floor = scaledFloor(n, window);
@@ -698,10 +702,11 @@ export function evaluateChain(vals = {}, links = CHAIN_LINKS, nodes = CHAIN_NODE
       const agree = Math.sign(a.delta) * Math.sign(b.delta) === l.sign;
       verdict = agree ? 'holding' : 'broken';
       if (!scaled) {
-        read = agree ? l.holds : l.broken[a.dir];
-        // a sentence written for one direction only ("yen bid") is wrong when both ends moved the other way: those links carry holdsDown (2026-12-30)
-        if (agree && a.dir === 'down' && l.holdsDown) read = l.holdsDown;
-        punch = agree ? ((a.dir === 'down' ? l.punch?.holdsDown : null) ?? l.punch?.holds ?? '') : (l.punch?.[a.dir] ?? '');
+        // a link can hold with the first end falling: a sentence written for the rising case is then false ("Japanese yields catching up, yen bid" beside a gap
+        // down 13bp and USD/JPY up 2.0%, 2026-12-30), so a one-way sentence carries its mirror in holdsDown
+        const mirror = agree && a.dir === 'down';
+        read = agree ? (mirror ? l.holdsDown ?? l.holds : l.holds) : l.broken[a.dir];
+        punch = agree ? ((mirror ? l.punch?.holdsDown : null) ?? l.punch?.holds ?? '') : (l.punch?.[a.dir] ?? '');
       } else {
         // the mechanism and hit-rate sentences are written and tested on 20-day windows: do not
         // present them as if they described this shorter one

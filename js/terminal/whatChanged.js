@@ -28,6 +28,8 @@ const cardsOf = instruments => Object.fromEntries(Object.entries(instruments ?? 
     : { rating: c.rating ?? 'FLAT', dir: DIRN[c.rating] ?? 0, conviction: c.conviction ?? null, size: Number(c.size) || 0, why: c.why ?? '' }]));
 /** A public call that only just crossed the score a call needs: the score moved less than this, so nothing much changed. */
 const SMALL_MOVE = 0.05;
+// the moves in a link's line are the ones it was judged on, at that check: dated, because the map one click away has moved on since (S&P 500 +1.7% here, +0.7% there, 2026-12-30)
+const asJudged = e => { const t = Date.parse(e?.at ?? ''), d = String(e?.detail ?? '').slice(0, 220); return d && Number.isFinite(t) ? `${d} Moves as judged at ${new Date(t).toLocaleString('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} London; the Chain map has today's.` : d; };
 const sc = v => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(2)}`;
 /** { text, small } for a call that appeared, went or turned: its score then and now. */
 function scoreMove(a, b) {
@@ -128,8 +130,8 @@ export function chainFlips(log, sinceMs, untilMs = Infinity, bookInsts = []) {
     const link = e.id.slice('chain-'.length), touches = link.split('-').some(n => held.has(n === 'spx' ? 'spx500' : n));
     const label = String(e.label ?? link).replace(/^Chain link broken:\s*/, '');
     return e.event === 'started'
-      ? { kind: 'chain', key: link, change: 'broke', title: `${label}: holding → broken`, detail: String(e.detail ?? '').slice(0, 220), weight: 2 + (touches ? 1.5 : 0), dir: 1, at: e.at }
-      : { kind: 'chain', key: link, change: 'healed', title: `${label}: broken → no longer broken`, detail: String(e.detail ?? '').slice(0, 220), weight: 1 + (touches ? 1 : 0), dir: -1, at: e.at };
+      ? { kind: 'chain', key: link, change: 'broke', title: `${label}: holding → broken`, detail: asJudged(e), weight: 2 + (touches ? 1.5 : 0), dir: 1, at: e.at }
+      : { kind: 'chain', key: link, change: 'healed', title: `${label}: broken → no longer broken`, detail: asJudged(e), weight: 1 + (touches ? 1 : 0), dir: -1, at: e.at };
   });
 }
 

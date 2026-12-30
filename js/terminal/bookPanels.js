@@ -44,7 +44,7 @@ async function drawBookIntel(el) {
     const card = `<div class="card bi"><div class="ch"><span class="lbl">Book intelligence</span><span class="r muted">${h(EQUAL_SIZE)} · descriptive, not a forecast</span></div>
 <div class="bi-tiles">${x.tiles.map(t => `<div class="bi-tile"><div class="lbl">${h(t.k)}</div><div class="v ${h(t.tone)}">${h(t.v)}</div><div class="s">${h(t.s)}</div></div>`).join('')}</div>
 <ul class="bi-list">${x.bullets.map(b => `<li>${h(b)}</li>`).join('')}</ul>
-<div class="tt-note">Written by template from the published calls, their daily correlations and the scenario engine. Card-σ: one call at size 1 moving one usual day (one daily σ). No model call.</div></div>`;
+<div class="tt-note">Written by template from the published calls, their daily correlations and the scenario engine. The unit: one call at size 1 moving one usual day. No model call.</div></div>`;
     const t = x.tiles, say = t.length ? `${t.filter(k => k.v && k.v !== '–').map(k => `${k.k.toLowerCase()}: ${k.v}`).join(' · ')}` : 'loading';
     el.innerHTML = globalThis.memFold ? globalThis.memFold('ov.bookintel', 'The calls as one book', say, card, { open: sidedCalls(cards()).length > 3 }) : card;
   };

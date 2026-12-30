@@ -25,7 +25,7 @@ const noteWords = t => String(t ?? '').replace(/\b(o[hl]_p(?:50|75|90))\b/g, m =
 export function qlikeHtml(q, n = 8) {
   if (!q?.ok) return '';
   const rows = (q.log ?? []).slice(0, n).map(e => `<li class="al-r${e.send ? '' : ' off'}"><div><b>${esc(e.market ?? '')}</b><span>${esc(e.text ?? '')}${e.at ? ` · ${esc(when(e.at) ?? '')}` : ''}${e.send ? '' : ` · ${esc(e.held ?? 'not sent')}`}</span></div></li>`).join('');
-  return `<h4 class="al-sh">QLIKE level alerts (automatic)</h4><ul class="al-list">${rows || '<li class="muted">No QLIKE level reached yet this session.</li>'}</ul><p class="muted al-foot">${esc(q.rules ? `${q.rules.lines.map(lineWords).join(', ')} on ${q.rules.markets.length} markets, ${q.rules.once}, quiet ${q.rules.quiet}, at most ${q.rules.dailyCap} a day; ${q.sentToday ?? 0} sent today${q.muted ? ' (these Telegram messages are switched off)' : ''}. ` : '')}${esc(noteWords(q.note))}</p>`;
+  return `<h4 class="al-sh">Forecast-level alerts (automatic)</h4><ul class="al-list">${rows || '<li class="muted">No forecast level reached yet this session.</li>'}</ul><p class="muted al-foot">${esc(q.rules ? `${q.rules.lines.map(lineWords).join(', ')} on ${q.rules.markets.length} markets, ${q.rules.once}, quiet ${q.rules.quiet}, at most ${q.rules.dailyCap} a day; ${q.sentToday ?? 0} sent today${q.muted ? ' (these Telegram messages are switched off)' : ''}. ` : '')}${esc(noteWords(q.note))}</p>`;
 }
 
 export function mountAlerts({ doc = document, win = window, canEdit = () => !(win.deskIsViewer?.() ?? false), fetchJson = null } = {}) {

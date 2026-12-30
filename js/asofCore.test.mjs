@@ -1,4 +1,5 @@
 // js/asofCore.test.mjs: the pure rules of the as-of clock. node --test js/asofCore.test.mjs
+// 2026-12-30: the time machine prints and takes London time, as every other clock on the page (it was UTC)
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as C from './asofCore.js';
@@ -20,7 +21,7 @@ test('the address: ?asof= and #asof= read the same way; a date alone is 12:00 UT
 });
 
 test('the banner says when, and that it is not live', () => {
-  assert.equal(C.bannerText(T('2026-11-12T14:30Z')), 'Viewing Thu 12 Nov 14:30 UTC, not live');
+  assert.equal(C.bannerText(T('2026-11-12T14:30Z')), 'Viewing Thu 12 Nov 14:30 London, not live');
   assert.equal(C.dayLabel('2026-11-14'), '14 Nov 2026');
 });
 
@@ -99,7 +100,7 @@ test('strength overlay: the route shape stays, the scores come from the five-min
 
 test('refusal: a normal not-ok body that says nothing live is shown and when snapshots start', () => {
   const r = C.refusal(T('2026-11-10T10:00Z'), T('2026-11-14T17:49Z'), 'live-layer');
-  assert.equal(r.ok, false); assert.equal(r.noRecord, true); assert.match(r.error, /No record of this at Tue 10 Nov 10:00 UTC/); assert.match(r.error, /snapshots start 14 Nov 2026/); assert.match(r.error, /Nothing live/);
+  assert.equal(r.ok, false); assert.equal(r.noRecord, true); assert.match(r.error, /No record of this at Tue 10 Nov 10:00 London/); assert.match(r.error, /snapshots start 14 Nov 2026/); assert.match(r.error, /Nothing live/);
   assert.match(C.refusal(1, null).error, /no snapshots are held/);
 });
 
@@ -109,7 +110,7 @@ test('coverage: first and last point, count, gaps over 50 minutes, the daily day
   const cv = C.coverage({ fullDays: ['2026-11-15', '2026-11-14'], coreDays: ['2026-11-14'] }, pts);
   assert.equal(cv.nCore, 5); assert.equal(cv.gaps.length, 1); assert.equal(cv.gaps[0].minutes, 140); assert.deepEqual(cv.fullDays, ['2026-11-14', '2026-11-15']);
   const txt = C.coverageText(cv);
-  assert.match(txt, /Sat 14 Nov 17:49 UTC/); assert.match(txt, /1 gap over 50 minutes \(longest 140 minutes\)/); assert.match(txt, /Capture began on 14 Nov 2026, so earlier dates have nothing/);
+  assert.match(txt, /Sat 14 Nov 17:49 London/); assert.match(txt, /1 gap over 50 minutes \(longest 140 minutes\)/); assert.match(txt, /Capture began on 14 Nov 2026, so earlier dates have nothing/);
   assert.match(C.coverageText(C.coverage({}, [])), /nothing to go back to/);
   assert.equal(C.position(cv, t0 - 1), 'before'); assert.equal(C.position(cv, t0 + 10 * m), 'inside'); assert.equal(C.position(cv, t0 + 1000 * m), 'after'); assert.equal(C.position(null, 1), 'empty');
 });

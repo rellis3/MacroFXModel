@@ -165,7 +165,7 @@ test('reasoningLeft: sentences the commentary already printed are not printed tw
 test('sweep 2026-12-29: the Chain tab data problems, an Evidence Book bracket, an id ending in a pair, a pair written with an underscore', async () => {
   const { plainProblem, alertLogText } = await import('./cardTidy.js');
   assert.equal(plainProblem('feed kv:index_book_ibkr_ndx_v1: lagging'), 'Data feed index book IBKR NDX is running late');
-  assert.equal(plainProblem('feed fredDash: stale'), 'Data feed FRED Dash has stopped updating');
+  assert.equal(plainProblem('feed fredDash: stale'), 'The set of official US series (from the St. Louis Fed) has stopped updating');
   assert.equal(plainProblem('broad dollar last printed 2026-12-24 (5d old) (today.html)'), 'broad dollar last printed 2026-12-24 (5d old)');
   assert.equal(plainProblem('intraday HMM (5m/1h) serve {}: those services are off by default (SVC_HMM5M_V2/SVC_HMM1H), so the input is absent (not on today.html)'), 'intraday HMM (5m/1h) return nothing: those services are off by default, so the input is absent');
   assert.equal(tidyText('no move has been shown to give direction (Evidence Book cog-spread-direction, yield-ladder-nq), and'), 'no move has been shown to give direction (tested; the entries are in the Evidence Book), and');

@@ -167,7 +167,7 @@ export function speedsHtml(info, liveAt) {
     ['RECORD', '', 'the live layer\'s whole day is saved at 21:05 London: Replay a day steps through any saved day', 'once a day'],
     ['DAILY / WEEKLY', '', `forecast lines (with the book), rates, central-bank pricing, macro prints as published${info?.cot ? `; COT twice a week, report of ${d(info.cot)}` : '; COT twice a week'}`, 'not live'],
   ];
-  return `<details class="lv-speeds"><summary><span class="lv-tag">DATA</span> what is live and what is not · prices ${liveAt ? hhmm(liveAt) : '–'}${info?.book ? ` · desk call ${hhmm(info.book)}` : ''}</summary><table>${rows.map(([k, c, w, t]) => `<tr><td><span class="chip ${c}">${E(k)}</span></td><td>${E(w)}</td><td class="muted mono">${E(t)}</td></tr>`).join('')}</table><button class="btn" type="button" data-lv-replay style="margin-top:6px">▶ Replay a day</button></details>`;
+  return `<details class="lv-speeds"><summary><span class="lv-tag">DATA</span> what is live and what is not · prices ${liveAt ? hhmm(liveAt) : '–'}${info?.book ? ` · desk call ${d(info.book)} ${hhmm(info.book)}` : ''}</summary><table>${rows.map(([k, c, w, t]) => `<tr><td><span class="chip ${c}">${E(k)}</span></td><td>${E(w)}</td><td class="muted mono">${E(t)}</td></tr>`).join('')}</table><button class="btn" type="button" data-lv-replay style="margin-top:6px">▶ Replay a day</button></details>`;
 }
 
 const stripPlan = c => (c ? { ...c, plan: null, invalidation: null } : c);
@@ -246,7 +246,9 @@ export function tapeOrder(names) { const set = new Set(names); return [...TAPE_F
 /** One market's text on the tape: { v, c, cls, u }. */
 export function tapeBits(m) {
   const c = fin(m?.chgPct) ? m.chgPct : null;
-  return { v: px(m?.last), c: c == null ? '–' : `${c > 0 ? '▲' : c < 0 ? '▼' : '▬'}${Math.abs(c).toFixed(2)}%`, cls: c > 0 ? 'up' : c < 0 ? 'dn' : '', u: fin(m?.nowU) ? `${sg(m.nowU)}u` : '' };
+  // a move that prints as 0.00% has no arrow and no colour
+  const s = c == null || Math.abs(c) < 0.005 ? 0 : Math.sign(c);
+  return { v: px(m?.last), c: c == null ? '–' : `${s > 0 ? '▲' : s < 0 ? '▼' : '▬'}${Math.abs(c).toFixed(2)}%`, cls: s > 0 ? 'up' : s < 0 ? 'dn' : '', u: fin(m?.nowU) ? `${sg(m.nowU)}u` : '' };
 }
 /** The weekdays before `now` (London date), newest first: where the last stored session's record is looked for while the live layer has no prices. */
 export function lastSessionDates(now = Date.now(), n = 4) {
@@ -357,7 +359,9 @@ export function patch(doc = document) {
     const bt = called.slice().sort((a, b) => str(b[1]) - str(a[1]) || (+b[1].size || 0) - (+a[1].size || 0)).map(([n, c]) => ({ n, rating: c.rating, grade: c.call ? c.grade ?? null : null, size: tradeOn() && !c.call ? c.size : null, conviction: c.call ? null : c.conviction ?? null, upd: c.update ?? null, m: mk[n], against: againstCall(c.rating, mk[n]),
       plan: tradeOn() ? (globalThis.twChip?.(n) ?? '') : null, next: evs.find(e => ccysOf(n).includes(evCcy(e))) ?? null }));
     doc.querySelectorAll('[data-lv-callrisk]').forEach(el => set(el, callRiskHtml(bt)));
-    doc.querySelectorAll('[data-lv-booktape]').forEach(el => set(el, bookTapeHtml(bt, { at, open: !!LIVE?.open, trade: tradeOn(), ru: LIVE?.rangeUsed ?? null })));
+    doc.querySelectorAll('[data-lv-booktape]').forEach(el => set(el, bt.length || !Object.keys(cards).length ? bookTapeHtml(bt, { at, open: !!LIVE?.open, trade: tradeOn(), ru: LIVE?.rangeUsed ?? null })
+      // the panel was on the page and blank when no market carries a call: it says why
+      : '<div class="lv-row lv-sub muted"><span class="lv-tag">CALLS</span>No market carries a call now, so there is no call to set against today\'s prices. Each call appears here with the range used, the lines traded and the next release.</div>'));
   }
   const favs = (globalThis.assetFav?.fav?.list?.() ?? []).filter(n => cards[n] || mk[n]).map(n => { const c = cards[n], ev = eventHtml(n, globalThis.deskEvents?.(), []); return { n, call: c?.rating, dir: DIRN[c?.rating] ?? 0, m: mk[n], against: againstCall(c?.rating, mk[n]), next: ev ? ev.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim() : '' }; });
   doc.querySelectorAll('[data-lv-favs]').forEach(el => set(el, favsHtml(favs)));

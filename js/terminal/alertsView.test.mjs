@@ -21,6 +21,6 @@ ok(/add: async b => \{ if \(!canEdit\(\)\)/.test(src), 'deskAlerts.add checks ca
 // the automatic QLIKE level alerts list: nothing when the route is down, rows escaped, held rows say why, the rules and the evidence note shown
 ok(qlikeHtml(null) === '' && qlikeHtml({ ok: false }) === '', 'no QLIKE list without the route');
 { const h = qlikeHtml({ ok: true, log: [{ market: 'EURUSD', text: 'EURUSD reached its upper QLIKE level (1.09120) <x>', send: false, held: 'quiet hours', at: '2026-11-30T06:00:00Z' }], rules: { lines: ['oh_p75'], markets: ['EURUSD'], once: 'once per level per session', quiet: '22:00-07:00 London', dailyCap: 20 }, sentToday: 0, note: 'not a signal (level-touch)' });
-  ok(h.includes('QLIKE level alerts') && h.includes('&lt;x&gt;') && h.includes('quiet hours') && h.includes('level-touch') && h.includes('at most 20 a day'), 'QLIKE rows, rules and note'); }
-ok(qlikeHtml({ ok: true, log: [] }).includes('No QLIKE level reached'), 'an empty QLIKE log says so');
+  ok(h.includes('Forecast-level alerts') && h.includes('&lt;x&gt;') && h.includes('quiet hours') && h.includes('level-touch') && h.includes('at most 20 a day'), 'QLIKE rows, rules and note'); }
+ok(qlikeHtml({ ok: true, log: [] }).includes('No forecast level reached'), 'an empty QLIKE log says so');
 console.log(`alertsView: ${n} checks OK`);

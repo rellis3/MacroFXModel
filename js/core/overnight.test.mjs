@@ -30,6 +30,6 @@ test("the headline is the engine's credited cause or a reason", () => {
   assert.match(headlineOf({ id: 'WTI' }, mv([c]), date).why, /ten largest/); assert.equal(headlineOf(top, undefined, date).why, null); assert.match(headlineOf(top, null, date).why, /did not answer/);
 });
 test('the strip in words', () => {
-  const h = stripHtml({ ml, ll, refs, moved: null, now }); assert.match(h, /since the .*22:00 bond close/); assert.match(h, /Gold<\/b> moved most for its size: −1\.61%, 2\.1 times/); assert.match(h, /Asia 3,590 to 3,617, now below it/); assert.doesNotMatch(h, /NaN|undefined/);
+  const h = stripHtml({ ml, ll, refs, moved: null, now }); assert.match(h, /since the .*22:00 bond close/); assert.match(h, /Gold<\/b> moved most for its size of the markets here: −1\.61%, 2\.1 times/); assert.match(h, /Asia 3,590 to 3,617, now below it/); assert.doesNotMatch(h, /NaN|undefined/);
   assert.match(stripHtml({ ml: null }), /Loading/);
 });

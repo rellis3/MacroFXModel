@@ -26,7 +26,7 @@ export const GUIDES = {
     lesson: L('garch-volatility'), lessonName: 'Volatility clusters (GARCH)', evidence: ['forecast-pick', 'line-touch-reach'] },
   'panel.asset.volclock': { so: 'Range used is how much of the forecast median day (high-low) a market has travelled since 00:00 London, so a market near the top of the list has had the bigger day so far; by itself that says little about the rest of the day (tested: it adds almost nothing beyond the time of day); one whose options imply more than the forecast is being priced for a bigger day than its recent past.',
     lesson: L('variance-risk-premium'), lessonName: 'Implied against realised volatility', evidence: ['iv-forecast', 'first-hour-fraction'] },
-  'panel.ov.priceread': { so: 'Where the morning read and the price of the last hours agree, the two tell one story; where they disagree, one of them is out of date, so that currency is the one to check.',
+  'panel.ov.priceread': { so: 'Where the morning read and the price of the last hours agree, the two tell one story; where they disagree, an opinion from the morning and the last hours of price point different ways, so that currency is the one to look into.',
     lesson: L('reading-macro-research'), lessonName: 'Reading macro research' },
   'panel.ov.ccystrength': { so: 'A pair is two currencies, so the cleanest picture of the day is the strongest against the weakest. Strength describes the last hours; nothing banked says it continues.',
     lesson: L('interest-rate-parity'), lessonName: 'Why currencies move with rates' },
@@ -34,7 +34,7 @@ export const GUIDES = {
     lesson: L('reading-macro-research'), lessonName: 'Reading macro research' },
   'panel.ov.regime': { so: 'The regime is a label for the mood the data describes, so the useful line is "what would flip it": that is what to watch for today.',
     lesson: L('regime-switching-state-space'), lessonName: 'Market regimes' },
-  'panel.ov.riskwarn': { so: 'These are the ways today\'s read could be wrong, so each one is something to check before the read is relied on.',
+  'panel.ov.riskwarn': { so: 'Each way listed here is one the read could be wrong, so it is something to check before the read is relied on. With no call and nothing listed there is nothing to check.',
     lesson: L('stress-testing-scenario-analysis'), lessonName: 'Stress tests and scenarios' },
 };
 export const GUIDED = Object.keys(GUIDES);
@@ -61,7 +61,7 @@ export function soEvents(events, now) {
   const name = `${String(next.country ?? '').toUpperCase()} ${String(next.event ?? 'release').trim()}`.trim(), hm = LDN_HM.format(new Date(+next.ms));
   if (LDN_DAY.format(new Date(+next.ms)) !== today) return `No high-impact release is left today; the next is ${name} at ${hm} London on ${LDN_DAY.format(new Date(+next.ms))}, so today's range forecast stands without an event to widen it.`;
   const same = ahead.filter(e => +e.ms === +next.ms).length;
-  return `The next high-impact release is ${name}${same > 1 ? ` (with ${same - 1} more at the same time)` : ''} at ${hm} London, in ${wait(+next.ms - now)}, so the hours into it tend to be quieter and about half of a release day's range comes after the print.`;
+  return `The next high-impact release is ${name}${same > 1 ? ` (with ${same - 1} more at the same time)` : ''} at ${hm} London, in ${wait(+next.ms - now)}, so the hours into it tend to be quieter${next.numberless || /minutes|speech|speaks|statement|press conference/i.test(name) ? '. It carries no number to beat or miss, so the release study has no size for it' : ' and about half of a release day\'s range comes after the print'}.`;
 }
 
 /** The line for a panel: its built sentence when the data gives one, else its fixed one. ctx = { riskFlags, retired, events, now }. null for a panel with no guide. */

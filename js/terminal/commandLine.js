@@ -10,6 +10,8 @@ import { hashFor } from './macroSubtabs.js';
 import { whyNot } from './featureStatus.js';
 import { parseHelixHash } from './helixNav.js';
 
+/** What can follow a command, in words: "[market] [rates|positioning]" was printed as it stands in the code (2026-12-30). */
+export const argWords = a => String(a ?? '').replace(/\[([^\[\]]*)\]/g, (m, x) => `${x.replace(/\|/g, ' / ')} (optional)`).replace(/<([^<>]*)>/g, (m, x) => x.replace(/\|/g, ' / ')).replace(/\|/g, ' / ');
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const RECENT_KEY = 'deskCmdRecent';
 const store = () => { try { return globalThis.localStorage ?? null; } catch { return null; } };
@@ -97,7 +99,7 @@ export function mountCommandLine({ doc = document, win = window, isOn = id => wi
   }
   function listView() {
     const g = grouped(cmds);
-    main.innerHTML = `<div class="cmdk-all">${g.map(({ group, items }) => `<div class="cmdk-g">${esc(group)} (${items.length})</div><table>${items.map(c => `<tr><td>${esc(c.name)}${c.args ? ` <i class="muted" style="font-weight:500">${esc(c.args)}</i>` : ''}</td><td>${esc(c.help)}</td><td class="ex"><code class="cmdk-btn" data-fill="${esc(c.example)}" tabindex="0" role="button">${esc(c.example)}</code></td></tr>`).join('')}</table>`).join('')}</div>`;
+    main.innerHTML = `<div class="cmdk-all">${g.map(({ group, items }) => `<div class="cmdk-g">${esc(group)} (${items.length})</div><table>${items.map(c => `<tr><td>${esc(c.name)}${c.args ? ` <i class="muted" style="font-weight:500">${esc(argWords(c.args))}</i>` : ''}</td><td>${esc(c.help)}</td><td class="ex"><code class="cmdk-btn" data-fill="${esc(c.example)}" tabindex="0" role="button">${esc(c.example)}</code></td></tr>`).join('')}</table>`).join('')}</div>`;
     note.textContent = `${cmds.length} commands`;
   }
   function render() {
@@ -108,7 +110,7 @@ export function mountCommandLine({ doc = document, win = window, isOn = id => wi
     if (!results.length) { main.innerHTML = `<div class="cmdk-empty">Nothing matches "${esc(q)}". Press <kbd>?</kbd> to see every command.</div>`; note.textContent = ''; return; }
     const cur = results[idx], c = cur.cmd;
     main.innerHTML = `<div class="cmdk-body"><div class="cmdk-list" id="cmdk-list" role="listbox" aria-label="${q ? 'Matches' : 'Try one of these'}">${q ? '' : '<div class="cmdk-g">Try</div>'}${results.map((r, i) => `<button type="button" class="cmdk-opt${r.error ? ' err' : ''}" role="option" id="cmdk-o${i}" data-i="${i}" aria-selected="${i === idx}"><span class="nm">${esc(r.typed ?? (r.args != null ? `${r.cmd.name} ${r.args}` : r.cmd.name))}${!q || r.args != null ? '' : r.cmd.args ? ` <i>${esc(r.cmd.args)}</i>` : ''}</span><span class="sm">${esc(r.error ?? r.summary ?? r.cmd.help)}</span></button>`).join('')}</div>
-<div class="cmdk-detail"><h4>${esc(c.name)}${c.args ? ` <span class="muted" style="font-weight:500">${esc(c.args)}</span>` : ''}</h4><div>${esc(c.help)}</div>
+<div class="cmdk-detail"><h4>${esc(c.name)}${c.args ? ` <span class="muted" style="font-weight:500">${esc(argWords(c.args))}</span>` : ''}</h4><div>${esc(c.help)}</div>
 <dl><dt>Opens</dt><dd>${esc(c.opens)}</dd><dt>Example</dt><dd><code class="cmdk-btn" data-fill="${esc(c.example)}" tabindex="0" role="button">${esc(c.example)}</code></dd>${cur.error ? `<dt>Problem</dt><dd class="warn">${esc(cur.error)}</dd>` : cur.summary && cur.args != null ? `<dt>Will do</dt><dd>${esc(cur.summary)}</dd>` : ''}</dl></div></div>`;
     input.setAttribute('aria-activedescendant', `cmdk-o${idx}`);
     note.textContent = `${results.length} ${q ? 'match' + (results.length === 1 ? '' : 'es') : 'suggestions'}`;

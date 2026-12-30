@@ -46,7 +46,7 @@ export function cardHtml(state) {
 }
 
 // In a past view (the time machine) "now" is the moment on screen: the card compared the live record while 28 Dec was being viewed (2026-12-29).
-const clockNow = win => () => (win.__deskAsof?.active && Number.isFinite(win.__deskAsof.t) ? win.__deskAsof.t : Date.now());
+const clockNow = win => () => ((win.__deskAsof?.active || win.__deskAsof?.holding) && Number.isFinite(win.__deskAsof.t) ? win.__deskAsof.t : Date.now());
 export function mountSinceLast({ doc = document, win = window, fetchJson = J, now = clockNow(win), store = win.localStorage } = {}) {
   if (!doc.body || doc.body.dataset?.slMounted) return null;
   if (doc.body.dataset) doc.body.dataset.slMounted = '1';
@@ -57,8 +57,10 @@ export function mountSinceLast({ doc = document, win = window, fetchJson = J, no
   win.addEventListener?.('pagehide', stamp); doc.addEventListener?.('visibilitychange', () => { if (doc.visibilityState === 'hidden') stamp(); });
   let rows = null;
   const paint = () => { const h = doc.querySelector('[data-sl-card]'); if (h) h.outerHTML = cardHtml(st); };
-  async function run(id) {
-    st.range = id; st.loading = true; st.error = null; paint();
+  async function run(id, quiet = false) {
+    // the start of "last hour" is an hour before NOW, not before the page was opened
+    st.ranges = ranges(now(), lastLook, bookAt()); if (!st.ranges.some(r => r.id === id)) id = st.ranges[0].id;
+    st.range = id; st.loading = !quiet; st.error = null; if (!quiet) paint();
     try {
       if (!rows) rows = (await fetchJson('/api/release-layer1').catch(() => ({ rows: [] }))).rows ?? [];
       st.res = await build(st.ranges.find(r => r.id === id) ?? st.ranges[0], now(), { fetchJson, rows });
@@ -77,6 +79,9 @@ export function mountSinceLast({ doc = document, win = window, fetchJson = J, no
   win.addEventListener?.('deskasof', () => { st.res = null; st.error = null; st.ranges = ranges(now(), lastLook, bookAt()); st.range = st.ranges[0].id; doc.querySelector('[data-sl-card]')?.remove(); schedule(); });
   doc.addEventListener('click', onClick);
   decorate();
+  // read again every five minutes while the tab is on screen: the card kept the comparison made when the page was opened (2026-12-30)
+  const again = win.setInterval?.(() => { const root = doc.getElementById('changed'); if (root && !root.hidden && doc.visibilityState !== 'hidden' && st.res && !st.loading && !root.querySelector('.sl-rest[open]')) run(st.range, true); }, 5 * 60e3);
+  again?.unref?.();
   win.deskSince = { open: (range = null) => { const id = range && st.ranges.some(r => r.id === range) ? range : st.range; doc.querySelector('button[data-t="changed"]')?.click?.(); win.setTimeout?.(() => run(id), 500); return true; }, ranges: () => st.ranges.map(r => r.id) };
-  return { decorate, run, destroy() { obs?.disconnect?.(); doc.removeEventListener('click', onClick); doc.querySelectorAll('[data-sl-card]').forEach(c => c.remove()); delete win.deskSince; delete doc.body.dataset?.slMounted; } };
+  return { decorate, run, destroy() { win.clearInterval?.(again); obs?.disconnect?.(); doc.removeEventListener('click', onClick); doc.querySelectorAll('[data-sl-card]').forEach(c => c.remove()); delete win.deskSince; delete doc.body.dataset?.slMounted; } };
 }

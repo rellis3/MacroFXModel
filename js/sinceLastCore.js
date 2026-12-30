@@ -122,8 +122,8 @@ export function compare(a, b, ctx = {}) {
   if (A.market && B.market && A.market.name && B.market.name && A.market.name !== B.market.name) push('market', 'mkt', 4, `The wider-market state went from ${A.market.name} to ${B.market.name}`);
   // feeds that went missing or came back
   const ga = new Set((a?.gaps ?? []).map(gapId).filter(Boolean)), gb = new Set((b?.gaps ?? []).map(gapId).filter(Boolean)), gn = g => GAP_NAME[g] ?? g;
-  for (const g of gb) if (!ga.has(g)) push('feed', `gap-${g}`, 3, `The ${gn(g)} feed went missing from the capture`, 'its section is a gap, not a carried value');
-  for (const g of ga) if (!gb.has(g)) push('feed', `back-${g}`, 1, `The ${gn(g)} feed is back`);
+  for (const g of gb) if (!ga.has(g)) push('feed', `gap-${g}`, 3, `The latest saved snapshot has no ${gn(g)} reading`, 'so it could not be compared; the board itself may still be working');
+  for (const g of ga) if (!gb.has(g)) push('feed', `back-${g}`, 1, `The saved snapshots hold a ${gn(g)} reading again`);
   // releases that printed in between, with the move in the 30 minutes after
   for (const r of ctx.printed ?? []) {
     const mk = r.family === 'BOE' ? 'gbpusd' : r.family === 'BOJ' ? 'usdjpy' : r.family === 'ECB' ? 'eurusd' : 'nq', m = num(r.M?.[mk]?.m30), u = unitFor(ctx.rows ?? [], r.family, mk);
@@ -154,5 +154,5 @@ export function spanText(a, b, early, n) {
 /** The context line for an empty result, so "nothing moved" is not read as "nothing was checked". */
 export function quietText(a, b) {
   const checked = FIELDS.filter(f => a?.d?.[f] && b?.d?.[f]);
-  return `Nothing moved past this card's set cut-offs across ${checked.length} of ${FIELDS.length} sections checked (${checked.join(', ')}).`;
+  return `Nothing moved past this card's set cut-offs across ${checked.length} of ${FIELDS.length} sections checked (${checked.map(f => GAP_NAME[f] ?? f).join(', ')}). Prices of gold, oil, stocks and bonds are not among them: What moved and why, below, and Overnight on Today carry those.`;
 }

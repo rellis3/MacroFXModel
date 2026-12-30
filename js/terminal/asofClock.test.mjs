@@ -1,5 +1,6 @@
 // js/terminal/asofClock.test.mjs: the as-of clock's answerer, banner and controls over a stand-in page and a fake server. It proves the rules (never a later record,
 // never a live number in a past view, an honest refusal) and the wiring. It does NOT prove the look or the feel in a real browser. node --test js/terminal/asofClock.test.mjs
+// 2026-12-30: the time machine prints and takes London time, as every other clock on the page (it was UTC)
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -73,7 +74,7 @@ test('opening the control shows the coverage honestly and the controls', async (
   const s = setup(); await settle();
   s.doc.getElementById('ad-read').click(); await settle();
   const pop = s.doc.getElementById('asofpop'); assert.equal(pop.hidden, false);
-  assert.match(pop.textContent, /Snapshots run from Sat 14 Nov 17:49 UTC to Mon 16 Nov 12:00 UTC: 4 points/); assert.match(pop.textContent, /Capture began on 14 Nov 2026, so earlier dates have nothing/);
+  assert.match(pop.textContent, /Snapshots run from Sat 14 Nov 17:49 London to Mon 16 Nov 12:00 London: 4 points/); assert.match(pop.textContent, /Capture began on 14 Nov 2026, so earlier dates have nothing/);
   assert.ok(pop.querySelector('#asof-dt')); assert.ok(pop.querySelector('#asof-scrub')); assert.equal(pop.querySelectorAll('[data-asof-speed]').length, 4);
   assert.match(pop.textContent, /your own settings .* stay live/i);
 });
@@ -85,7 +86,7 @@ test('a page opened with ?asof=: the clock comes up, the held reads go, the bann
   assert.equal(s.A.active, true); assert.equal(s.A.holding, false);
   const j = await body(await p);
   assert.equal(j.asofRecord.ld, '2026-11-15'); assert.equal(j.asofRecord.ts, T('2026-11-15T10:03Z'));
-  const bar = s.doc.getElementById('asofbar'); assert.equal(bar.hidden, false); assert.match(bar.textContent, /Viewing Sun 15 Nov 12:00 UTC, not live/); assert.match(bar.textContent, /Back to live/);
+  const bar = s.doc.getElementById('asofbar'); assert.equal(bar.hidden, false); assert.match(bar.textContent, /Viewing Sun 15 Nov 12:00 London, not live/); assert.match(bar.textContent, /Back to live/);
 });
 
 test('NEVER LATER: the record used was taken at or before the as-of time (the 15th at 09:00 UTC is before that day\'s 10:03 record, so the 14th is used)', async () => {
@@ -98,7 +99,7 @@ test('NEVER LATER: the record used was taken at or before the as-of time (the 15
 test('before the first record: every board gets a plain refusal, with the date snapshots start', async () => {
   const s = setup({ search: '?asof=2026-11-10T09:00Z' }); await settle();
   const j = await body(await ask(s.A, '/api/ccy-strength'));
-  assert.equal(j.ok, false); assert.equal(j.noRecord, true); assert.match(j.error, /No record of this at Tue 10 Nov 09:00 UTC/); assert.match(j.error, /snapshots start 14 Nov 2026/); assert.match(j.error, /Nothing live/);
+  assert.equal(j.ok, false); assert.equal(j.noRecord, true); assert.match(j.error, /No record of this at Tue 10 Nov 09:00 London/); assert.match(j.error, /snapshots start 14 Nov 2026/); assert.match(j.error, /Nothing live/);
 });
 
 test('LIVE-LEAK GUARD: a route the record does not hold is refused and the live server is never asked for it; a failed feed in the record is refused too', async () => {
@@ -136,7 +137,7 @@ test('commands: ASOF set goes to the address and reloads; ASOF live leaves; step
   assert.match(s.assigned.at(-1), /asof=2026-11-12T14%3A30Z/);
   s.win.deskAsof.act({ op: 'step', ms: 3_600_000 });
   assert.equal(s.A.t, T('2026-11-15T13:00Z')); assert.equal(s.loads.at(-1), s.A.t); assert.ok(s.events.includes('deskasof')); assert.match(s.replaced.at(-1), /asof=2026-11-15T13%3A00Z/);
-  assert.match(s.doc.getElementById('asofbar').textContent, /Sun 15 Nov 13:00 UTC/);
+  assert.match(s.doc.getElementById('asofbar').textContent, /Sun 15 Nov 13:00 London/);
   s.win.deskAsof.act({ op: 'live' });
   assert.ok(!/asof/.test(s.assigned.at(-1)), 'back to live drops the as-of value'); assert.equal(s.A.active, false);
 });
@@ -200,7 +201,7 @@ test('DOCK, live: a green LIVE pill (not a button), the step and play controls, 
   assert.ok(rects.some(r => r.attrs.class.includes('hl1')) && rects.some(r => r.attrs.class.includes('hl0')), 'recorded hours and visible gaps (this fake day has 4 points)');
   assert.equal(s.doc.getElementById('ad-marks').querySelectorAll('i').length, 2, 'the 15th and 16th daily records are inside the range');
   assert.match(s.doc.getElementById('ad-ticks').textContent, /Sun 15.*Mon 16/);
-  assert.match(s.doc.getElementById('ad-cov').textContent, /First record Sat 14 Nov 17:49 UTC · 4 points · 3 daily records/);
+  assert.match(s.doc.getElementById('ad-cov').textContent, /First record Sat 14 Nov 17:49 London · 4 points · 3 daily records/);
   assert.equal(s.doc.getElementById('ad-read').textContent, 'Now · pick a time'); assert.equal(trackOf(s).getAttribute('aria-valuetext'), 'Now (live)');
 });
 
@@ -208,8 +209,8 @@ test('DOCK, past: the pill turns into one big Back to live button, the chip says
   const s = setup({ search: '?asof=2026-11-15T12:00Z' }); await settle();
   const dock = s.doc.getElementById('asofdock');
   const pill = dock.querySelector('.ad-past'); assert.ok(pill); assert.match(pill.textContent, /Back to live/); assert.ok(!dock.querySelector('.ad-isLive'));
-  assert.equal(s.chipEl.textContent, 'PAST'); assert.match(s.chipEl.attrs.class, /gold/); assert.equal(s.doc.getElementById('ad-read').textContent, 'Sun 15 Nov 12:00 UTC');
-  assert.match(trackOf(s).getAttribute('aria-valuetext'), /Sun 15 Nov 12:00 UTC/); assert.match(s.doc.getElementById('ad-handle').getAttribute('style'), /left:\d/);
+  assert.equal(s.chipEl.textContent, 'PAST'); assert.match(s.chipEl.attrs.class, /gold/); assert.equal(s.doc.getElementById('ad-read').textContent, 'Sun 15 Nov 12:00 London');
+  assert.match(trackOf(s).getAttribute('aria-valuetext'), /Sun 15 Nov 12:00 London/); assert.match(s.doc.getElementById('ad-handle').getAttribute('style'), /left:\d/);
   pill.click(); assert.ok(!/asof/.test(s.assigned.at(-1)), 'the pill goes back to live');
   const s2 = setup({ search: '?asof=2026-11-15T12:00Z' }); await settle(); s2.chipEl.click(); assert.ok(!/asof/.test(s2.assigned.at(-1)), 'the chip goes back to live');
   const s3 = setup({ search: '?asof=2026-11-15T12:00Z' }); await settle(); s3.doc.getElementById('asofbar').querySelector('[data-asof="live"]').click(); assert.ok(!/asof/.test(s3.assigned.at(-1)), 'the banner button too');
@@ -220,7 +221,7 @@ test('the Back to live path is always reachable: the exact-time box has the butt
   const s = setup({ search: '?asof=2026-11-15T12:00Z', hangIndex: true });
   await settle();
   assert.equal(s.A.holding, true, 'the records have not loaded yet');
-  const bar = s.doc.getElementById('asofbar'); assert.equal(bar.hidden, false); assert.match(bar.textContent, /Viewing Sun 15 Nov 12:00 UTC, not live/); assert.match(bar.textContent, /loading the saved records/); assert.ok(bar.querySelector('[data-asof="live"]'));
+  const bar = s.doc.getElementById('asofbar'); assert.equal(bar.hidden, false); assert.match(bar.textContent, /Viewing Sun 15 Nov 12:00 London, not live/); assert.match(bar.textContent, /loading the saved records/); assert.ok(bar.querySelector('[data-asof="live"]'));
   assert.ok(s.doc.getElementById('asofdock').querySelector('.ad-past'), 'and so does the bar');
   const s2 = setup({ search: '?asof=2026-11-15T12:00Z' }); await settle(); s2.doc.getElementById('ad-read').click(); await settle();
   const b = s2.doc.getElementById('asofpop').querySelector('.asof-livebtn'); assert.ok(b); assert.match(b.textContent, /Back to live/); b.click(); assert.ok(!/asof/.test(s2.assigned.at(-1)));

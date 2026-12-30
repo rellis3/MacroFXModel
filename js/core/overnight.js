@@ -19,6 +19,8 @@ const lonDate = ms => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Londo
 export function asiaOf(refs, id, last, date) {
   const d = refs?.data ?? refs, r = d?.instruments?.[id], a = r?.asia0006;
   if (!a || !fin(a.high) || !fin(a.low) || (r.date ?? d.date) !== date) return null;
+  // a range still forming is read a few minutes behind the live price: the price now is part of it (2026-12-30: gold 3,556 over "Asia so far 3,531 to 3,554")
+  if (r.partial?.asia0006 && fin(last)) return { high: Math.max(a.high, last), low: Math.min(a.low, last), partial: true, where: 'inside it' };
   return { high: a.high, low: a.low, partial: !!r.partial?.asia0006, where: !fin(last) ? null : last > a.high ? 'above it' : last < a.low ? 'below it' : 'inside it' };
 }
 
@@ -27,7 +29,7 @@ export function stripOf({ ml, ll, refs, now } = {}) {
   return STRIP.map(([id, name]) => {
     if (id === 'US10Y') {
       const y = ll?.yields, r = (y?.rows ?? []).find(x => x.key === 'us10y'), at = Date.parse(r?.asOf ?? ''), ref = Date.parse(y?.refAt ?? '');
-      if (!r || !fin(r.implied)) return { id, name, ok: false, why: ll === undefined ? 'loading' : 'the live yield did not answer' };
+      if (!r || !fin(r.implied)) return { id, name, ok: false, why: ll === undefined ? 'waiting for the live bond feed (up to two minutes on a first read)' : 'the live bond feed did not answer; asked again every minute' };
       // the bond market is shut until after midnight: its last price is the close itself, so a 0.0 would be a move nobody made
       const shut = !!r.closed || (fin(at) && fin(ref) && at <= ref);
       return { id, name, ok: true, bp: true, last: r.implied, chg: shut ? null : r.deltaBp, at: fin(at) ? at : null, from: fin(ref) ? ref : null, shut, asia: null, path: null };

@@ -70,7 +70,8 @@ export function mountFlow({ doc = document, win = window } = {}) {
   const niceName = k => (typeof win.nice === 'function' ? win.nice(k) : k);
   let cbpOwn = null;   // the pricing board as this block fetched it, used until the page holds its own (Macro loads it)
   const liveNow = () => { const cbp = page().E?.['cb-pricing'] ?? cbpOwn; return { markets: win.liveLayer?.payload?.()?.markets ?? null, priced: cbp?.ok ? (win.cbPricing?.nextPriced?.(cbp) ?? null) : null }; };
-  const paintGlance = input => glanceHtml(buildGlance({ ...liveNow(), ...input }), { nice: niceName });
+  const bookNow = input => win.callOfRecord?.bookHeadline?.(input.run?.head?.book?.headline, page().D?.cards ?? {}, win.deskRunAt?.() ?? '') ?? null;
+  const paintGlance = input => glanceHtml(buildGlance({ ...liveNow(), book: bookNow(input), ...input }), { nice: niceName });
   let glanceBusy = false, glanceTries = 0, G = null;   // G: the last glance drawn ({ host, input, extra }), repainted in place when the live layer reads
   // the header chip's words changed (the Data status counts landed): the At a glance line repeats them, so it is painted again
   win.addEventListener?.('datastatus', () => { if (!G?.host?.isConnected) return; G.input.dqText = doc.getElementById('dqchip')?.textContent ?? G.input.dqText; G.host.innerHTML = paintGlance({ ...G.input, ws: page().E?.['world-stress'] ?? G.input.ws, ...G.extra }); });

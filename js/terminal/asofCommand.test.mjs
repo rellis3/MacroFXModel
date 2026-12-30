@@ -1,4 +1,5 @@
 // js/terminal/asofCommand.test.mjs: the ASOF command line commands and the date reader. node --test js/terminal/asofCommand.test.mjs
+// 2026-12-30: the time machine prints and takes London time, as every other clock on the page (it was UTC)
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildCommands, search, plainAction, parseAsofText } from './commandCore.js';
@@ -20,7 +21,7 @@ test('ASOF turns into the right action: open, live, step, set; an unreadable tim
   const bare = plainAction(a('asof').cmd); assert.equal(bare.action.kind, 'asof'); assert.equal(bare.action.op, 'open');
   assert.equal(a('asof live').action.op, 'live');
   const st = a('asof -1d'); assert.equal(st.action.op, 'step'); assert.equal(st.action.ms, -86_400_000);
-  const set = a('asof 12 nov 14:30'); assert.equal(set.action.op, 'set'); assert.equal(set.action.t, Date.parse('2026-11-12T14:30:00Z')); assert.match(set.summary, /Thu 12 Nov 14:30 UTC/);
+  const set = a('asof 12 nov 14:30'); assert.equal(set.action.op, 'set'); assert.equal(set.action.t, Date.parse('2026-11-12T14:30:00Z')); assert.match(set.summary, /Thu 12 Nov 14:30 London/);
   assert.match(a('asof banana').error ?? '', /could not read "banana"/);
 });
 

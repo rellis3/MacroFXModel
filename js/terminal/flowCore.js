@@ -93,7 +93,7 @@ export function strengthOf(ranking, strength, biases = null) {
       // a payload without the core's lead block (an older shape) names its two ends as they stand; the core's answer always carries it
       const h = { ...h0, scores: rows, lead: h0.lead ?? { leader: rows[0].ccy, laggard: rows.at(-1).ccy } }, e = endsOf(h);
       out.price = { window: hz, pill: windowOf(hz)?.pill ?? hz, words: windowOf(hz)?.words ?? hz, top: e.leader ? { ccy: e.leader.ccy, score: e.leader.score } : null, bottom: e.laggard ? { ccy: e.laggard.ccy, score: e.laggard.score } : null,
-        text: e.text, floor: h0.noise?.floor ?? null, flat: !!h0.flat, from: h0.from ?? null };
+        text: e.text, floor: h0.noise?.floor ?? null, flat: !!h0.flat, from: h0.from ?? null, at: strength.asOf ?? null };
     }
   }
   return out;
@@ -157,12 +157,14 @@ export function crowdOf(cot, cap = 3) {
 }
 
 /** The whole model from what the page holds. Every part is null when its feed is missing (the view then says "not available"). */
-export function buildGlance({ run = null, ws = null, ranking = null, biases = null, strength = null, rank = null, expected = null, events = null, dqText = '', now = Date.now(), risk = null, flags = null, tape = null, markets = null, priced = null, cot = null } = {}) {
+export function buildGlance({ run = null, ws = null, ranking = null, biases = null, strength = null, rank = null, expected = null, events = null, dqText = '', now = Date.now(), risk = null, flags = null, tape = null, markets = null, priced = null, cot = null, book = null } = {}) {
   const ok = !!(run?.ok && run.head?.ok !== false);
   return {
     regime: ok ? regimeOf(run) : null,                                  // the desk's word (commentary)
     risk: riskOf({ risk, flags, ws, tape, run: ok ? run : null }),      // the lead: the core risk state and its components
-    ruling: ok ? (run?.head?.book?.headline ? String(run.head.book.headline) : null) : null,
+    // book = the headline counted again from the live calls when it is only a count (js/terminal/callOfRecord.js bookHeadline)
+    rulingCount: !!(ok && book?.count),
+    ruling: ok && book?.text ? book.text : ok ? (run?.head?.book?.headline ? String(run.head.book.headline) : null) : null,
     stress: stressOf(ws),
     strength: strengthOf(ok ? ranking : null, strength, biases),
     unusual: unusualOf(rank, expected),
@@ -202,7 +204,7 @@ export function glanceHtml(m, { nice = k => k } = {}) {
   const s = m.strength;
   if (s?.price || s?.desk) {
     const end = (x, word) => (x ? `<b class="${word === 'strongest' ? 'up' : 'dn'}">${esc(x.ccy)}</b> ${esc(fmtStrength(x.score))}` : `no clear ${word === 'strongest' ? 'leader' : 'laggard'}`);
-    const price = s.price ? `<span class="fl-sub">price (${esc(s.price.pill)}): ${s.price.flat ? 'no currency has moved' : `${end(s.price.top, 'strongest')} · ${end(s.price.bottom, 'weakest')}`}</span>` : '';
+    const price = s.price ? `<span class="fl-sub">price (${esc(s.price.pill)}${s.price.at && Number.isFinite(Date.parse(s.price.at)) ? `, at ${new Date(s.price.at).toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' })}` : ''}): ${s.price.flat ? 'no currency has moved' : `${end(s.price.top, 'strongest')} · ${end(s.price.bottom, 'weakest')}`}</span>` : '';
     const desk = s.desk ? `<span class="fl-sub">desk read: ${s.desk.bottomTied?.length === 0 ? esc(endsText(s.desk)) : `<b class="up">${esc(s.desk.top)}</b> ${s.desk.topTied?.length > 1 ? 'tie as strongest' : 'strongest'} · <b class="dn">${esc(s.desk.bottom)}</b> ${s.desk.bottomTied?.length > 1 ? 'tie as weakest' : 'weakest'}`}</span>` : '';
     t.push(tile('6 \u00b7 Strong and weak', `${price}${desk}`, { go: 'ccy.strength', title: `Two different measures: what price did (the core dataset, ${s.price?.words ?? 'today'}, in ${UNIT.name}: ${UNIT.short}; a leader is named only past the noise floor) and what the desk rules. Open the currency strength board for all eight` }));
   } else t.push(tile('6 \u00b7 Strong and weak', na));
@@ -211,7 +213,7 @@ export function glanceHtml(m, { nice = k => k } = {}) {
   t.push(tile('7 \u00b7 Where the crowd is', C ? (C.n ? `<b class="fl-med">${esc(C.n)} of ${esc(C.of)} crowded</b><span class="fl-sub">${C.rows.map(r => `${esc(nice(r.key))} <span class="${r.side === 'long' ? 'up' : 'dn'}">${r.side}</span>`).join(' \u00b7 ')}</span>` : `<b class="fl-med">none crowded</b><span class="fl-sub">no market in the top or bottom tenth of its own history</span>`) + (C.reportDate ? `<span class="fl-sub fl-dim">CFTC positions of ${esc(dm(C.reportDate))}</span>` : '') : na,
     { go: 'pos.cot', title: 'Markets where speculators\' net position is in the top or bottom tenth of its own three-year history (CFTC). The tested result is about pullbacks in a crowded trend, not tops and bottoms. Opens Positioning at the CFTC table.' }));
   // 8 WHAT THE DESK THINKS: commentary, read last
-  t.push(tile('8 \u00b7 What the desk thinks', m.ruling ? `<span class="fl-sub" style="color:var(--tx)">${esc(m.ruling)}</span><span class="fl-sub fl-dim">an argument over this morning's data, not a tested forecast</span>` : `${na}<span class="fl-sub">no desk run today</span>`,
+  t.push(tile('8 \u00b7 What the desk thinks', m.ruling ? `<span class="fl-sub" style="color:var(--tx)">${esc(m.ruling)}</span><span class="fl-sub fl-dim">${m.rulingCount ? 'the bias system\'s live calls; the desk run wrote no line of its own' : 'an argument over the data the desk run had, not a tested forecast'}</span>` : `${na}<span class="fl-sub">no desk run today</span>`,
     { go: 'ov.desk', cls: 'fl-wide', title: 'The desk run\'s one-line read of the day. Commentary: read it last, with your own picture already formed. Opens The desk.' }));
   t.push(tile('Also \u00b7 most unusual', m.unusual ? `<b class="fl-med">${esc(m.unusual.label)}</b><span class="fl-sub">${esc(m.unusual.text)}</span>${m.unusual.count != null && m.unusual.usual != null ? `<span class="fl-sub">${esc(m.unusual.count)} readings hot; ${esc(Math.round(m.unusual.usual))} is usual, ${esc(Math.round(m.unusual.lo))} to ${esc(Math.round(m.unusual.hi))} is ordinary</span>` : ''}` : na, { go: 'insight.unusual', title: 'Ranked against its own history, not by size' }));
   return `<div class="fl-glance" data-surface="panel.ov.glance" role="region" aria-label="The market at a glance"><div class="fl-head"><span class="fl-title">At a glance \u00b7 the day in eight questions</span>${m.fresh ? `<span class="fl-age">${esc(m.fresh)}</span>` : ''}</div>`

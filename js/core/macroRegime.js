@@ -135,7 +135,7 @@ export function plumbingPillar(liquidity, funding) {
   for (const id of ['sofrIorb', 'sofrVol']) { const x = f(id); if (x) inputs.push(inp(x.label, x.stat?.value, x.unit, x.stat?.date, { pctile: x.stat?.pctile, state: x.state })); }
   const flagWords = flags.map(id => f(id)?.label ?? id);
   return { score: r2(clip(s)), trend: t, inputs, asOf: net?.asOf ?? null, flags, transmission: transmissionNote({ net, walcl, tga, rrp, res }),
-    line: `${flags.length ? `${flags.length} plumbing flag${flags.length > 1 ? 's' : ''} on (${flagWords.join(', ')})` : 'plumbing quiet'}; net liquidity ${fin(net?.chg4w) ? `${net.chg4w >= 0 ? '+' : ''}${Math.round(net.chg4w)}bn in 4 weeks` : 'n/a'}${rrp ? `; RRP $${rrp.value}bn (${ord(rrp.pctile)} pct: ${rrp.pctile <= 10 ? 'buffer gone' : 'buffer left'})` : ''}${res ? `; reserves $${(res.value / 1000).toFixed(2)}tn` : ''}` };
+    line: `${flags.length ? `${flags.length} plumbing flag${flags.length > 1 ? 's' : ''} on (${flagWords.join(', ')})` : 'plumbing quiet'}; net liquidity ${fin(net?.chg4w) ? `${net.chg4w >= 0 ? '+' : ''}${Math.round(net.chg4w)}bn in 4 weeks` : 'not held'}${rrp && fin(rrp.value) ? `; RRP $${rrp.value}bn (${fin(rrp.pctile) ? `${ord(rrp.pctile)} pct: ${rrp.pctile <= 10 ? 'buffer gone' : 'buffer left'}` : 'its place in history not held'})` : ''}${res && fin(res.value) ? `; reserves $${(res.value / 1000).toFixed(2)}tn` : ''}` };
 }
 
 /** The legs of the identity, with the sign each carries in it. A RISE in the balance sheet ADDS liquidity; a rise in the TGA or
