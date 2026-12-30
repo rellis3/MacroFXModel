@@ -15,9 +15,8 @@ if (typeof document !== 'undefined') {
   const vis = e => !!e && e.offsetParent !== null;
   const j = async u => { const r = await fetch(u, { cache: 'no-store', credentials: 'same-origin' }); return r.ok ? r.json() : null; };
   const put = (e, t) => { if (e._t === t) return; const op = !!e.querySelector('.mbi-n[open]'); e._t = t; e.innerHTML = t; if (op) e.querySelector('.mbi-n')?.setAttribute('open', ''); };
-  // the page script's own `let D` (the desk run and its currency views); a module can read it, and a page without one has no desk column
-  const desk = () => { try { return (typeof D === 'undefined' ? globalThis.D : D)?.ccy ?? null; } catch { return null; } };
-  const make = () => { if (S.raw) S.view = build({ ...S.raw, desk: desk(), sheets: S.sheets }); };
+  // the desk's bullish / bearish mark on each currency left this block (owner, 2026-12-30, item 4 of the list: the analysts' up and down reads); its score is in Record
+  const make = () => { if (S.raw) S.view = build({ ...S.raw, sheets: S.sheets }); };
   const wanted = () => { const v = S.view; if (!v?.ok) return []; const pk = S.pick ? v.all.filter(p => p.base === S.pick || p.quote === S.pick) : []; return [...new Set([...v.pairs, ...v.others, ...pk].map(p => p.name))]; };
   async function sheets() {
     const need = wanted().filter(n => !S.sheets[n] || Date.now() - S.sheets[n]._at > KEEP); if (!need.length) return;

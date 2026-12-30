@@ -78,7 +78,7 @@ test('with no call the line and the tiles open on the macro bias; a call keeps i
   const bias = { id: 'USDJPY', lean: 'up', for: ['rates'], against: [], matters: { word: 'a lot', pct: 62, text: 'About 62% of its moves went with macro' } }, flat = { call: 'FLAT', score: 0.1, topLayers: [{ name: 'Carry', contribution: 0.1 }] };
   assert.equal(planLine({ inst: 'USDJPY', card: flat, bias, now: 0 }).parts[0].text, 'Macro facts lean up');
   assert.match(planLine({ inst: 'USDJPY', card: { call: 'LONG' }, bias, now: 0 }).parts[0].text, /call is LONG/);
-  const a = leadHtml({ inst: 'USDJPY', card: flat, bias, now: 0, callHtml: 'NOCALL' }); assert.match(a, /Macro lean and desk read/); assert.match(a, /Does macro drive it/); assert.doesNotMatch(a, /NOCALL|What drives it/);
+  const a = leadHtml({ inst: 'USDJPY', card: flat, bias, now: 0, callHtml: 'NOCALL' }); assert.match(a, /Macro lean/); assert.match(a, /Does macro drive it/); assert.doesNotMatch(a, /NOCALL|What drives it/);
   const b = leadHtml({ inst: 'USDJPY', card: { ...flat, call: 'LONG' }, bias, now: 0, callHtml: 'CALLCHIP' }); assert.match(b, /CALLCHIP/); assert.match(b, /What drives it/);
   assert.equal(plainLines('QLIKE high p50 · put wall'), 'usual high · put wall'); assert.equal(plainLines('up p50, down p90'), 'usual high, extreme low'); assert.equal(plainLines('main expiry put wall'), 'main expiry put wall');
 });

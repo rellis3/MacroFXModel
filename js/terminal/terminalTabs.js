@@ -653,10 +653,10 @@ ${(() => {
 // What drives this follows the rates and options cards (2026-12-29), folded with the analysts' one-line sum on the closed line
 function pairDrivesFold(n) {
   const body = whatDrivesHtml(n); if (!body) return '';
-  let pre = ''; try { const x = HD.directional(cardDrivers(D.run, n, { cap: 12 })), pts = (x.analysts ?? []).reduce((a, b) => a + (b.points?.length ?? 0), 0); pre = `${pts} point${pts === 1 ? '' : 's'} from the analysts${globalThis.deskRunAt?.() ? `, ${h(globalThis.deskRunAt())}` : ''}: ${h(HD.summaryLine(x.analysts, nice(n)))}`; } catch { /* the closed line stays bare */ }
+  let pre = ''; try { const x = HD.directional(cardDrivers(D.run, n, { cap: 12 })), pts = (x.analysts ?? []).reduce((a, b) => a + (b.points?.length ?? 0), 0); pre = `${pts} point${pts === 1 ? '' : 's'} from the site's AI analysts${globalThis.deskRunAt?.() ? `, ${h(globalThis.deskRunAt())}` : ''}. Read them for the reasons: their up or down marks have been right about half the time, and the count is in Record.`; } catch { /* the closed line stays bare */ }
   // 2026-12-30 (site map 2.8): "The desk's view" (the group analysts before the Head of Desk) is the first block inside this panel, not a fold of its own
   let desk = ''; try { const dv = globalThis.deskViewHtml?.(n) ?? ''; if (dv) desk = `<div class="pp-desk"><span class="lbl">The ${h(GROUPS[groupOf(n)] ?? '')} desk's view <span class="muted">· the group analysts before the Head of Desk${globalThis.deskRunAt?.() ? `, written ${h(globalThis.deskRunAt())}` : ''}</span></span>${dv}</div>`; } catch { /* the panel keeps the analysts' points */ }
-  return memFold({ id: 'pair.drives', title: 'What drives this', preview: pre, body: desk + body, attrs: 'id="tt-p-drives" style="margin-top:14px"' });
+  return memFold({ id: 'pair.drives', title: 'What the morning analysts said', preview: pre, body: desk + body, attrs: 'id="tt-p-drives" style="margin-top:14px"' });
 }
 // ── the first screen (2026-12-29): price, range used, the nearest levels, the call and the desk's read, the next release, what pushes the score. Every figure is one the page
 // already holds; it is drawn again with each live read, in place.

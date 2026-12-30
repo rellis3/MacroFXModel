@@ -54,7 +54,6 @@ export function scoreBar(score, need = 0.35) {
 /** The share of the day's median range used, with 100% marked, and the price's place inside the day so far. */
 const usedBar = r => `<span class="pl-bar pl-used" role="img" aria-label="${Math.round(r * 100)}% of the forecast median range"><i class="${r >= 1 ? 'gold' : 'pur'}" style="left:0;width:${Math.min(100, (r / 2) * 100).toFixed(1)}%"></i><em class="z" style="left:50%"></em></span>`;
 
-const BIASW = v => (v > 0 ? 'up' : v < 0 ? 'dn' : '');
 /**
  * o: { inst, m (one market of /api/market-live), card, rows (mergedLevels), biases (the desk run's currency rulings), ccys, runAt, events (eventsAhead), now, readAt, risk, against,
  *      callHtml (the call and grade chips), spark (the day's path, HTML), drives (one line: where the full reading is) }
@@ -71,12 +70,12 @@ export function leadHtml(o) {
     : tile('range', 'Range used today', '<span class="pl-big mono">–</span>', [sub('needs a live price and today\'s forecast')]));
   const nl = nearestLevels(o.rows, m?.last), lv = (r, a) => (r ? `<span class="pl-lv"><i class="${a > 0 ? 'up' : 'dn'}">${a > 0 ? '▲' : '▼'}</i><b class="mono">${px(r.price)}</b><span>${E(plainLines(r.labels.join(' · ')))} <span class="muted">${fin(r.dU) ? `${sg(r.dU)}u` : ''}${fin(m?.last) ? ` · ${distText(inst, r.price - m.last)}` : ''}${r.traded ? ' · traded today' : ''}</span></span></span>` : `<span class="pl-lv"><i>${a > 0 ? '▲' : '▼'}</i><span class="muted">no forecast, option or earlier level ${a > 0 ? 'above' : 'below'} price</span></span>`);
   T.push(tile('levels', 'Nearest levels', '', [m ? lv(nl.above, 1) : '', m ? lv(nl.below, -1) : sub('needs a live price; the list below has every level'), sub('today\'s open, high and low are not counted on their own; how far, never which way')]));
-  const bs = (o.ccys ?? []).map(k => [k, o.biases?.[k]]).filter(([, b]) => fin(b?.bias));
   // 2026-12-30: with no call, the tile leads on the macro bias; the call's own chip and score stay in the call card further down
   const flat = !/^(LONG|SHORT)$/.test(c?.call ?? ''), lean = flat && !c?.plan ? leanText(o.bias) : null, mt = lean ? o.bias.matters : null;
-  T.push(tile('bias', lean ? 'Macro lean and desk read' : 'Call and desk read', lean ? `<span class="pl-med"><b class="${lean.tone}">${E(lean.text)}</b></span>` : `<span class="pl-chips">${o.callHtml ?? ''}</span>`,
+  T.push(tile('bias', lean ? 'Macro lean' : 'The call', lean ? `<span class="pl-med"><b class="${lean.tone}">${E(lean.text)}</b></span>` : `<span class="pl-chips">${o.callHtml ?? ''}</span>`,
     [lean ? sub('a guide to weigh, not a signal; the reasons are in the story above') : c && fin(c.score) ? `${scoreBar(c.score)}${sub(`score ${sg(c.score)}${c.call === 'FLAT' ? `; a call needs 0.35 either way${Math.abs(c.score) >= 0.3 && Math.abs(c.score) < 0.35 ? `, so this is ${(0.35 - Math.abs(c.score)).toFixed(2)} short of one` : ''}` : ''}`)}` : '',
-      bs.length ? `<span class="pl-chips">${bs.map(([k, b]) => `<span class="chip ${BIASW(b.bias)}" title="${E(`${b.why ?? ''} What would flip it: ${b.flip ?? 'not said'}`)}">${E(k)} ${b.bias === 0 ? 'neutral' : `${b.bias > 0 ? 'bullish' : 'bearish'} ${sg(b.bias, 0)}`}${b.conviction ? ` <span class="pl-cv">${E(b.conviction)}</span>` : ''}</span>`).join('')}</span>${sub(`the desk run's read of each currency, −2 to +2${o.runAt ? `, written ${E(o.runAt)}` : ''}; commentary, untested`)}` : sub('no desk read of its currency today')]));
+      // the analysts' up or down marks left the first screen (owner, 2026-12-30, item 4 of the list); they are in the fold below, their score is in Record
+      '']));
   const [a, ...more] = o.events ?? [], hi = a && !/high/i.test(a.impact) ? more.find(e => /high/i.test(e.impact)) : null, second = hi ?? more[0];
   T.push(a ? tile('event', 'Next release', `<span class="pl-med"><b class="${/high/i.test(a.impact) ? 'gold' : ''}">${E(a.cc)} ${E(evName(a))}</b></span>`,
     [sub(`<b>${whenText(a.ms)}</b> London · ${inText(a.ms, now)}`), sub(`${/high/i.test(a.impact) ? 'high' : 'medium'} impact${a.certainty === 'expected' ? ' · date expected, not confirmed' : ''}${est(a)}`), second ? sub(`${hi ? 'next high-impact' : 'then'}: ${E(second.cc)} ${E(evName(second))}, ${whenText(second.ms)}`) : ''])
