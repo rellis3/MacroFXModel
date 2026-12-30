@@ -93,7 +93,7 @@ export function editorPack(e, prev = null, facts = null) {
     chain: e.chain ? { holding: e.chain.holding, broken: e.chain.broken, quiet: e.chain.quiet, links: e.chain.links, ...(e.chain.over ? { judged_over: e.chain.over, breaks: e.chain.map?.breaks ?? [] } : {}) } : null,
     scorecard: (e.scorecard ?? []).map(o => ({ release: `${o.country} ${o.event}`, printed: o.actual, consensus: o.consensus, chance_of_a_print_this_far_out: o.tail?.p ?? null })),
     odds_ahead: (e.odds ?? []).map(o => ({ release: `${o.country} ${o.event}`, middle: o.middle, range80: o.range80, consensus: o.consensus })),
-    calendar_is_for: e.calendarDay ?? e.date, released_today: (e.released ?? []).slice(0, 12).map(c => ({ time: c.time, where: c.country, release: c.event, impact: c.impact, expected: c.forecast, previous: c.previous, actual: c.actual })),
+    calendar_is_for: e.calendarDay ?? e.date, still_to_come_tonight: laterToday(e).slice(0, 6).map(c => ({ time: c.time, where: c.country, release: c.event, expected: c.forecast, previous: c.previous })), released_today: (e.released ?? []).filter(c => !laterToday(e).includes(c)).slice(0, 12).map(c => ({ time: c.time, where: c.country, release: c.event, impact: c.impact, expected: c.forecast, previous: c.previous, actual: c.actual })),
     calendar: (e.calendar ?? []).slice(0, 15).map(c => ({ time: c.time, where: c.country, release: c.event, impact: c.impact, expected: c.forecast, previous: c.previous, actual: c.actual })),
     expiries: e.expiries ? { when: e.expiries.when, biggest: (e.expiries.list ?? []).slice(0, 5).map(x => ({ pair: x.pair, strike: x.k, size: x.n, pips_from_price: x.pips, side: x.side })) } : null,
     range_book: e.ranges ? { day: e.ranges.date, widest: e.ranges.rows.slice(0, 5).map(x => ({ market: x.name, range_pct: x.range, x_median: x.x, rank_of_60: x.rank, run: x.streak })), narrowest: e.ranges.rows.slice(-3).map(x => ({ market: x.name, range_pct: x.range, x_median: x.x, rank_of_60: x.rank })) } : null,
@@ -114,6 +114,11 @@ export function editorPack(e, prev = null, facts = null) {
   };
 }
 
+/** Today's rows that fall after the issue was written (Tokyo's 23:30 inflation figure, in a 21:00 letter): not "released", whatever the list is called. */
+export function laterToday(e) {
+  const t = Date.parse(e?.builtAt ?? ''); if (!fin(t)) return []; const now = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(t));
+  return (e.released ?? []).filter(c => /^\d\d:\d\d$/.test(c?.time ?? '') && c.time > now && c.actual == null);
+}
 /** The Editor's brief (system prompt). */
 export const EDITOR_SYSTEM = `You are the Helix Editor. You write The Helix Letter, a free daily markets letter read by a small group of friends who are NOT traders. You turn a trading desk's data into something a curious normal person enjoys reading and understands.
 
@@ -205,7 +210,7 @@ export function applyEditor(out, pack, { rules = [], facts = null } = {}) {
   if (out?.story) {      // with no desk story (the evening) the Editor tells the day's thread from the rest of the pack, no cards
     const t = g(out.story.text, BUDGET.story, 'story');
     const n = pack.story?.stories?.length ?? 0, cards = (Array.isArray(out.story.cards) ? out.story.cards : []).slice(0, n).map((c, i) => ({ title: g(c?.title, BUDGET.title, `story.card${i}.title`), text: g(c?.text, BUDGET.card, `story.card${i}`) }));
-    if (t) f.story = { title: g(out.story.title, BUDGET.title, 'story.title') || null, text: t, against: g(out.story.against, BUDGET.against, 'story.against') || null, cards: cards.length === n ? cards : [] };      // the cards only as a full set, matched by order
+    if (t) f.story = { title: g(out.story.title, BUDGET.title, 'story.title') || null, text: t, against: wholeOnly(out.story.against, x => { const n0 = dropped.length, y = g(x, BUDGET.against, 'story.against'); return dropped.length === n0 ? y : ''; }), cards: cards.length === n ? cards : [] };      // the cards only as a full set, matched by order
   }
   const ids = new Set((pack.chapters ?? []).map(c => c.id));
   const ch = (Array.isArray(out?.chapters) ? out.chapters : []).filter(c => ids.has(c?.id)).map(c => ({ id: c.id, title: g(c.title, BUDGET.title, `ch:${c.id}.title`), text: g(c.text, BUDGET.chapter, `ch:${c.id}`) })).filter(c => c.text);
@@ -259,12 +264,15 @@ export function consistencyGuard(f, facts, dropped) {
   if (f.headline) { f.headline = title(f.headline, 'headline'); if (!f.headline) delete f.headline; }
   if (f.dek) { f.dek = body(f.dek, 'dek'); if (!f.dek) delete f.dek; }
   if (f.three) f.three = f.three.map((x, i) => ({ ...x, title: title(x.title, `three${i}.title`), text: body(x.text, `three${i}.text`), watch: body(x.watch, `three${i}.watch`) })).filter(x => x.title && x.text);
-  if (f.story) { f.story.title = title(f.story.title, 'story.title') || null; f.story.text = body(f.story.text, 'story'); f.story.against = body(f.story.against, 'story.against') || null; const n = f.story.cards?.length ?? 0, cs = (f.story.cards ?? []).map((c, i) => ({ title: title(c.title, `story.card${i}.title`), text: body(c.text, `story.card${i}`) })); f.story.cards = cs.length === n && cs.every(c => c.text) ? cs : []; if (!f.story.text) delete f.story; }
+  if (f.story) { f.story.title = title(f.story.title, 'story.title') || null; f.story.text = body(f.story.text, 'story'); f.story.against = wholeOnly(f.story.against, x => (body(x, 'story.against') === x ? x : '')); const n = f.story.cards?.length ?? 0, cs = (f.story.cards ?? []).map((c, i) => ({ title: title(c.title, `story.card${i}.title`), text: body(c.text, `story.card${i}`) })); f.story.cards = cs.length === n && cs.every(c => c.text) ? cs : []; if (!f.story.text) delete f.story; }
   if (f.chapters) for (const [id, c] of Object.entries(f.chapters)) { const had = c.title, text0 = c.text; c.title = title(c.title, `ch:${id}.title`) || null; c.text = body(c.text, `ch:${id}`); if (!c.text || (had && !c.title && c.text !== text0)) delete f.chapters[id]; }
   for (const [k, p] of [['followUp', 'answer'], ['word', 'text'], ['chart', 'caption']]) if (f[k]?.[p]) { f[k][p] = body(f[k][p], k); if (!f[k][p]) delete f[k]; }
   if (f.since) keepSince(f, x => body(x.said, 'since') === x.said && body(x.happened, 'since') === x.happened);
 }
 
+/** THE CASE AGAINST IS ALL OR NOTHING (2026-12-30): on 24 December a check took out its first sentence and readers got "... which fits that reading" with no reading named.
+ *  An argument with a piece missing is not one, so a refused sentence takes the box with it. */
+function wholeOnly(t, check) { return (t ? check(t) : '') || null; }
 export const editOk = f => !!(f?.headline && (f.three?.length ?? 0) >= 2);
 const norm = t => String(t ?? '').toLowerCase().replace(/[^a-z0-9%.]+/g, ' ').trim();
 /**
@@ -280,7 +288,7 @@ export function salvageClaims(fields, high) {
     const body = t => { if (!t) return t; const ss = sentences(t), keep = ss.filter(s => !has(s)); if (keep.length < ss.length) { hit = true; ss.filter(has).forEach(s => removed.push(s)); return keep.join(' '); } if (has(t)) { hit = true; removed.push(t); return ''; } return t; };
     f.headline = title(f.headline); f.dek = body(f.dek);
     f.three = (f.three ?? []).map(y => ({ ...y, title: title(y.title), text: body(y.text), watch: body(y.watch) })).filter(y => y.title && y.text);
-    if (f.story) { f.story.title = title(f.story.title) || null; f.story.text = body(f.story.text); f.story.against = body(f.story.against) || null; const cs = (f.story.cards ?? []).map(c => ({ title: title(c.title), text: body(c.text) })); f.story.cards = cs.every(c => c.text) ? cs : []; if (!f.story.text) delete f.story; }
+    if (f.story) { f.story.title = title(f.story.title) || null; f.story.text = body(f.story.text); f.story.against = wholeOnly(f.story.against, x => (body(x) === x ? x : '')); const cs = (f.story.cards ?? []).map(c => ({ title: title(c.title), text: body(c.text) })); f.story.cards = cs.every(c => c.text) ? cs : []; if (!f.story.text) delete f.story; }
     for (const [id, c] of Object.entries(f.chapters ?? {})) { c.title = title(c.title) || null; c.text = body(c.text); if (!c.text) delete f.chapters[id]; }
     for (const [k, p] of [['followUp', 'answer'], ['word', 'text'], ['chart', 'caption']]) if (f[k]?.[p]) { f[k][p] = body(f[k][p]); if (!f[k][p]) delete f[k]; }
     if (f.since) keepSince(f, y => { const t = `${y.said} ${y.happened}`; if (!has(t) && !has(y.happened) && !has(y.said)) return true; hit = true; removed.push(t); return false; });
