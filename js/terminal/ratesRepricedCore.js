@@ -73,19 +73,24 @@ const bpCls = v => (!fin(v) || Math.abs(v) < QUIET_BP ? 'muted' : v > 0 ? 'up' :
 const pcCls = v => (!fin(v) || Math.abs(v) < 0.3 ? 'muted' : v > 0 ? 'up' : 'dn');
 const num = v => (!fin(v) ? '\u2013' : `${v > 0 ? '+' : v < 0 ? '\u2212' : ''}${Math.abs(Math.round(v))}`);
 
-/** The six cells of one bank's row: contract move 1d / 1w / 4w in bp, then the currency 1d / 1w / 20 sessions in %. */
-export function cellsHtml(ccy, R, M) {
+/** The six cells of one bank's row: contract move 1d / 1w / 4w in bp, then the currency 1d / 1w / 20 sessions in %. x = a class on every cell (the wide table's
+ *  cells carry cbs-x, which a phone hides: there the same six cells are the compact table under it, phoneHtml). */
+export function cellsHtml(ccy, R, M, x = '') {
   const r = R?.[ccy] ?? null, m = M?.[ccy] ?? null;
   const tip = r ? `Move in the implied rate of the futures contract ending ${r.contract}${r.source ? ` (${r.source})` : ''}, in basis points. A move in the rate itself, so a policy change inside the window does not distort it.` : 'No futures contract about 12 months out is held for this bank.';
-  const bp = (k, first) => `<td class="n mono ${bpCls(r?.[k])}${first ? ' cbs-g' : ''}" title="${esc(tip)}">${num(r?.[k])}</td>`;
-  const fx = (k, first, words) => `<td class="n mono ${pcCls(m?.[k])}${first ? ' cbs-g' : ''}" title="${esc(`${ccy} ${words}`)}">${k === 'w4' && ccy === 'USD' ? '<span class="muted">base</span>' : pctWords(m?.[k])}</td>`;
+  const bp = (k, first) => `<td class="n mono ${bpCls(r?.[k])}${first ? ' cbs-g' : ''}${x ? ` ${x}` : ''}" title="${esc(tip)}">${num(r?.[k])}</td>`;
+  const fx = (k, first, words) => `<td class="n mono ${pcCls(m?.[k])}${first ? ' cbs-g' : ''}${x ? ` ${x}` : ''}" title="${esc(`${ccy} ${words}`)}">${k === 'w4' && ccy === 'USD' ? '<span class="muted">base</span>' : pctWords(m?.[k])}</td>`;
   return bp('d1', true) + bp('w1') + bp('w4') + fx('d1', true, 'over the last 24 hours, against the other seven currencies') + fx('w1', false, 'over the last week, against the other seven currencies') + fx('w4', false, 'against the dollar over 20 sessions (the Global yields board\u2019s figure)');
 }
 /** The two header rows' extra cells: [group row, column row]. */
 export const HEAD = {
-  group: '<th colspan="3" class="cbs-g cbs-gh" title="How far the futures contract about 12 months out moved, in basis points of implied rate">What repriced, bp</th><th colspan="3" class="cbs-g cbs-gh" title="The currency\u2019s own move over nearly the same windows, in percent">The currency, %</th>',
-  cols: '<th class="n cbs-g">1 day</th><th class="n">1 week</th><th class="n">4 weeks</th><th class="n cbs-g" title="against the other seven currencies, last 24 hours">1 day</th><th class="n" title="against the other seven currencies, last week">1 week</th><th class="n" title="against the dollar, 20 sessions">20 sess.</th>',
+  group: '<th colspan="3" class="cbs-g cbs-gh cbs-x" title="How far the futures contract about 12 months out moved, in basis points of implied rate">What repriced, bp</th><th colspan="3" class="cbs-g cbs-gh cbs-x" title="The currency\u2019s own move over nearly the same windows, in percent">The currency, %</th>',
+  cols: '<th class="n cbs-g cbs-x">1 day</th><th class="n cbs-x">1 week</th><th class="n cbs-x">4 weeks</th><th class="n cbs-g cbs-x" title="against the other seven currencies, last 24 hours">1 day</th><th class="n cbs-x" title="against the other seven currencies, last week">1 week</th><th class="n cbs-x" title="against the dollar, 20 sessions">20 sess.</th>',
 };
+/** The same six figures per bank as a narrow table, shown on a phone only (the wide table hides them there, so no figure is a sideways scroll away). */
+export function phoneHtml(banks, R, M) {
+  return `<div class="cbs-phone"><table><thead><tr><th></th><th colspan="3" class="cbs-g cbs-gh">What repriced, bp</th><th colspan="3" class="cbs-g cbs-gh">The currency, %</th></tr><tr><th>Bank</th><th class="n cbs-g">1d</th><th class="n">1w</th><th class="n">4w</th><th class="n cbs-g">1d</th><th class="n">1w</th><th class="n">20s</th></tr></thead><tbody>${(banks ?? []).map(b => `<tr><td><b>${esc(b.bank)}</b></td>${cellsHtml(b.ccy, R, M)}</tr>`).join('')}</tbody></table></div>`;
+}
 export const NOTE = 'What repriced: the move in the implied rate of each bank\u2019s futures contract about 12 months out (hover a figure for the contract). The currency: 1 day and 1 week against the other seven, 20 sessions against the dollar. Two descriptions side by side: a repricing was tested here as a lead on the currency and showed nothing, so neither column says where the other goes next.';
 
 // ── the line above the table: the world's rate cycle, and what a central bank has on the calendar today ──
@@ -121,4 +126,5 @@ export const CSS = `.cbs-lead{display:flex;flex-wrap:wrap;gap:6px 26px;align-ite
 .cbs-say{margin:2px 0 10px;font-size:13.5px;line-height:1.5;color:var(--tx)}.cbs-say .lbl{margin-right:6px}
 .cbs-card th.cbs-gh{text-align:center;border-bottom:1px solid var(--line2);padding-bottom:3px}.cbs-card .cbs-g{border-left:1px solid var(--line2);padding-left:12px}
 .cbs-card td:nth-child(4){min-width:158px}.cbs-card td.cbs-real{white-space:nowrap}.cbs-card td.cbs-real small{display:block;font-size:10.5px;color:var(--tx3)}
-@media(max-width:700px){.cbs-lead{font-size:12.5px;gap:6px 14px}.cbs-say{font-size:13px}}`;
+.cbs-phone{display:none}
+@media(max-width:700px){.cbs-lead{font-size:12.5px;gap:6px 14px}.cbs-say{font-size:13px}.cbs-card .cbs-x{display:none}.cbs-phone{display:block;margin:0 0 10px}.cbs-card .cbs-phone table{min-width:0;width:100%}.cbs-card .cbs-phone td,.cbs-card .cbs-phone th{padding:5px 4px;font-size:11.5px}.cbs-card .cbs-phone .cbs-g{padding-left:6px}.cbs-card .cbs-phone td:nth-child(4){min-width:0}}`;
