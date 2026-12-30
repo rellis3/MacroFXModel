@@ -8,6 +8,7 @@
 //   REFUSED with a plain "no record at that time" body that the board shows in its own empty state.
 // There is no fourth path. Descriptive only: nothing here is a signal.
 
+import { zonedEpoch } from './yieldLegs.js';
 export const PARAM = 'asof';
 const MIN = 60_000, HOUR = 3_600_000, DAY = 86_400_000;
 const pad = n => String(n).padStart(2, '0');
@@ -33,10 +34,15 @@ export function parseAsofValue(raw) {
 }
 /** ms -> the value kept in the URL: 2026-11-12T14:30Z */
 export const formatAsofParam = ms => { const d = new Date(ms); return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}T${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}Z`; };
-/** ms -> the value for an <input type="datetime-local"> (UTC): 2026-11-12T14:30 */
-export const formatLocalInput = ms => formatAsofParam(ms).slice(0, 16);
-/** Thu 12 Nov 14:30 UTC */
-export function formatClock(ms) { const d = new Date(ms); return `${DOW[d.getUTCDay()]} ${d.getUTCDate()} ${MON[d.getUTCMonth()]} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())} UTC`; }
+// What a reader sees and types is London time, as every other clock on the page (2026-12-30: the time machine alone was in UTC). The URL and every record stay in UTC.
+const londonShift = ms => { const p = Object.fromEntries(LONDON_FMT.formatToParts(new Date(ms)).map(x => [x.type, x.value])); return new Date(Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour % 24, +p.minute)); };
+const LONDON_FMT = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+/** ms -> the value for an <input type="datetime-local"> in London time: 2026-11-12T14:30 */
+export const formatLocalInput = ms => formatAsofParam(londonShift(ms).getTime()).slice(0, 16);
+/** The reverse: a London wall time "2026-11-12T14:30" (or with a space) -> ms, null when it is not a time. */
+export function parseLondonInput(v) { const m = /^(\d{4}-\d{2}-\d{2})[T ](\d{2}):(\d{2})/.exec(String(v ?? '').trim()); if (!m || parseAsofValue(`${m[1]}T${m[2]}:${m[3]}Z`) == null) return null; return zonedEpoch(m[1], Number(m[2]), Number(m[3]), 'Europe/London') * 1000; }
+/** Thu 12 Nov 14:30 London */
+export function formatClock(ms) { const d = londonShift(ms); return `${DOW[d.getUTCDay()]} ${d.getUTCDate()} ${MON[d.getUTCMonth()]} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())} London`; }
 export const bannerText = ms => `Viewing ${formatClock(ms)}, not live`;
 /** 2026-11-14 -> 14 Nov 2026 */
 export function dayLabel(iso) { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso ?? '')); return m ? `${Number(m[3])} ${MON[Number(m[2]) - 1]} ${m[1]}` : String(iso ?? ''); }

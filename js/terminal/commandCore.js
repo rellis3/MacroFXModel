@@ -27,7 +27,7 @@ import { STARTERS as MON_STARTERS } from './monitorCore.js';
 import { STARTERS as WS_STARTERS, cleanName as wsCleanName } from './workspaceCore.js';
 import { KINDS as AL_KINDS, FEEDS as AL_FEEDS } from '../deskAlertRulesCore.js';
 import { VISUALS as REPLAY_VISUALS, vizByWord } from '../replayVizCore.js';
-import { parseOffset as parseAsofOffset, parseAsofValue, formatClock as formatAsofClock } from '../asofCore.js';
+import { parseOffset as parseAsofOffset, parseAsofValue, parseLondonInput, formatClock as formatAsofClock } from '../asofCore.js';
 import { INSTRUMENTS as REPLAY_INSTRUMENTS, validDate, londonDate, londonWall } from '../replayCore.js';
 import { GHOST_MARKETS } from '../ghostWalkCore.js';
 import { PATH_MARKETS } from '../pathReplayCore.js';
@@ -188,17 +188,17 @@ const INDICATORS = [
 
 // ── building the list ──
 const ASOF_MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
-/** "12 nov 14:30", "12 nov", "2026-11-12 14:30", "2026-11-12" -> UTC ms (a date alone is 12:00; no year means the year of now). null when unreadable. */
+/** "12 nov 14:30", "12 nov", "2026-11-12 14:30", "2026-11-12", in London time -> ms (a date alone is 12:00; no year means the year of now). null when unreadable. */
 export function parseAsofText(text, nowMs = Date.now()) {
   const s = String(text ?? '').trim().toLowerCase();
-  const iso = parseAsofValue((s.replace(/\s+/, 't').replace(/z$/, '') + (/\d:\d\d/.test(s) ? 'Z' : '')).toUpperCase());
-  if (iso != null && /^\d{4}-/.test(s)) return iso;
+  // a trailing z still means UTC, as in the address bar
+  if (/^\d{4}-/.test(s)) { const iso = parseAsofValue((s.replace(/\s+/, 't').replace(/z$/, '') + (/\d:\d\d/.test(s) ? 'Z' : '')).toUpperCase()); if (iso != null) return /z$/.test(s) ? iso : parseLondonInput(new Date(iso).toISOString().slice(0, 16)); }
   const m = /^(\d{1,2})\s+([a-z]{3})[a-z]*(?:\s+(\d{4}))?(?:\s+(\d{1,2}):(\d{2}))?$/.exec(s);
   if (!m) return null;
   const mon = ASOF_MONTHS.indexOf(m[2]); if (mon < 0) return null;
   const y = m[3] ? Number(m[3]) : new Date(nowMs).getUTCFullYear();
   const t = Date.UTC(y, mon, Number(m[1]), m[4] ? Number(m[4]) : 12, m[5] ? Number(m[5]) : 0);
-  return Number.isFinite(t) && new Date(t).getUTCMonth() === mon ? t : null;
+  return Number.isFinite(t) && new Date(t).getUTCMonth() === mon ? parseLondonInput(new Date(t).toISOString().slice(0, 16)) : null;
 }
 
 /**
@@ -303,7 +303,7 @@ export function buildCommands({ isOn = () => true, now = () => Date.now(), works
   add({ id: 'newsletter', group: 'Owner tools', name: 'NEWSLETTER', aliases: ['NEWS-PDF', 'ISSUE'], help: 'Open the Atlas page where the terminal newsletter is built: a written issue (yesterday, today, what could happen) with the terminal charts beside the paragraphs, saved as a PDF, plus a one-page pictogram of the key points. Owner only.',
     example: 'newsletter', opens: 'The Atlas page, Newsletter section (a new tab)', surface: 'nav.deskoffice', action: { kind: 'page', href: 'atlas.html#newsletter' }, summary: 'Opens the Atlas newsletter page in a new tab.' });
   add({ id: 'asof', group: 'Look and feel', name: 'ASOF', aliases: ['TIMEMACHINE', 'WAYBACK'], args: '<date time | live | +1h | -1d>',
-    help: 'See the whole terminal as the saved snapshots showed it at an earlier moment (UTC). ASOF 12 nov 14:30 jumps there, ASOF +1h or ASOF -1d moves from where you are, ASOF live comes back, bare ASOF opens the time controls. A board with no record at that time says so; nothing live is shown in a past view. Snapshots start on 14 Nov 2026.',
+    help: 'See the whole terminal as the saved snapshots showed it at an earlier moment (London time). ASOF 12 nov 14:30 jumps there, ASOF +1h or ASOF -1d moves from where you are, ASOF live comes back, bare ASOF opens the time controls. A board with no record at that time says so; nothing live is shown in a past view. Snapshots start on 14 Nov 2026.',
     example: 'asof 15 nov 09:30', opens: 'The whole page, redrawn as it was then (a banner says so; Back to live returns)', surface: 'widget.asof', action: { kind: 'asof', op: 'open' }, run: args => asofRun(args) });
   add({ id: 'replay.viz', group: 'Look and feel', name: 'PLAY', aliases: ['PLAYBACK'], args: `<${REPLAY_VISUALS.map(v => v.id).join('|')}>`,
     help: `Replay one visualisation's own history in a window over the page: ${REPLAY_VISUALS.map(v => `${v.id} is ${v.what}`).join('; ')}. Play, pause, step, x1 x4 x16, loop and a scrubber; it says how much history is held. Also works as REPLAY <visual>.`,
@@ -414,7 +414,7 @@ export function buildCommands({ isOn = () => true, now = () => Date.now(), works
     const off = parseAsofOffset(a);
     if (off != null) return { action: { kind: 'asof', op: 'step', ms: off }, summary: `Moves the time ${a} ${a.startsWith('-') ? 'earlier' : 'later'}.` };
     const t = parseAsofText(a, now());
-    if (t == null) return { error: `I could not read "${a}" as a time. Try ASOF 12 nov 14:30, ASOF 2026-11-12 14:30, ASOF +1h, ASOF -1d or ASOF live (times are UTC).` };
+    if (t == null) return { error: `I could not read "${a}" as a time. Try ASOF 12 nov 14:30, ASOF 2026-11-12 14:30, ASOF +1h, ASOF -1d or ASOF live (times are London).` };
     return { action: { kind: 'asof', op: 'set', t }, summary: `Shows the terminal as it was at ${formatAsofClock(t)}.` };
   }
   function vizRun(args) {

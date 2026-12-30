@@ -232,6 +232,8 @@ export function causeFits(c, m) {
     // a story led by another currency is about that currency: "Australian Dollar edges higher ... hawkish Fed backdrop" is an AUD story, not a
     // gold or EUR/USD cause, though it names the Fed. The subject is the G10 currency named first in the title.
     const own = m.news?.[0]?.test(c.title) ?? false;   // the headline names this market itself
+    // a story that opens on gold or silver is about that metal, not about a currency pair it happens to mention
+    if (m.group === 'fx' && /^\s*(gold|silver|xau|xag)\b/i.test(String(c.title ?? ''))) return false;
     if (m.group === 'fx' || m.group === 'metal') {
       const metal = m.group === 'metal' && own;
       if (!metal) { const lead = leadCcy(c.title); if (lead && !m.ccys.includes(lead)) return false; }
@@ -267,7 +269,9 @@ function creditAt(ms, m, { pts, peak, dir, dayMove }) {
   // move whose biggest part was 07:15 to 08:15). A second leg of a quarter of the day's move or more is recorded as laterPush and said as that.
   if (ms > peak.to) return { timing: 'later in the session', rank: 0.5, react, against: false, after: true, laterPush: !!(fin(react) && fin(dayMove) && Math.abs(dayMove) > 0 && react * dir >= 0.25 * Math.abs(dayMove)) };
   if (fin(react) && fin(dayMove) && Math.abs(dayMove) > 0 && react * dir >= 0.25 * Math.abs(dayMove)) return { timing: 'the market moved after it', rank: 2, react, against: false };
-  return { timing: 'earlier in the session', rank: 1, react, against: false, after: false };
+  // earlier, and the market then went the other way: listed, but never as what moved it (2026-12-30: a 14:08 headline after which EUR/USD rose stood as the cause of its fall)
+  const other = !!(fin(react) && dir && react * dir < 0);
+  return { timing: 'earlier in the session', rank: other ? 0.7 : 1, react, against: other, after: false };
 }
 /**
  * The chance rate beside a cause: how often a time picked at random in the session (every 15 minutes) would have been credited with this move, and so how often
@@ -327,7 +331,9 @@ export function ratesLine(m, ym, dir, session) {
   let tail = '', w = null;
   if (m.group === 'fx' && signedLegs.length === 2) { const sp = signedLegs[0].bp - signedLegs[1].bp; tail = `; the 2y spread moved ${signed(sp, 1, ' bp')} for ${m.ccys[0]}`; }
   if (impl && dir) { w = impl === dir; tail += w ? ': rates moved the same way' : ': rates moved the other way'; }
-  return { text: `rates moved too: ${parts.join(', ')}${tail}`, with: w, legs };
+  // "rates moved too: US 2y 0.0 bp" stood on five rows (2026-12-30): a yield that printed unchanged did not move
+  const still = have.every(l => Math.abs(l.bp) < 0.05);
+  return { text: `${still ? 'rates did not move' : 'rates moved too'}: ${parts.join(', ')}${tail}`, with: w, legs };
 }
 
 // ── the desk's view against the move ──
@@ -349,8 +355,8 @@ export function deskLine(call, mover) {
 /** The one-line summary of a mover. */
 export function moverLine(r) {
   const head = `${r.label} ${fmtMove(r.move, r.unit)}${fin(r.z) ? ` (z ${signed(r.z, 1)})` : ''}`;
-  const top = r.causes.find(c => !c.noReact && !c.after);
-  if (!top && r.causes.length) return `${head}: ${r.causes.some(c => !c.noReact) ? `what matched came after the biggest part of the move${r.peak ? ` (${r.peak.fromHm} to ${r.peak.toHm})` : ''}` : 'nothing matched that it reacted to'}`;
+  const top = r.causes.find(c => !c.noReact && !c.after && !(c.against && c.timing === 'earlier in the session'));
+  if (!top && r.causes.length) return `${head}: ${r.causes.some(c => !c.noReact && c.after) ? `what matched came after the biggest part of the move${r.peak ? ` (${r.peak.fromHm} to ${r.peak.toHm})` : ''}` : 'nothing matched that it reacted to'}`;
   return top ? `${head}: ${top.text}${top.time ? ` at ${top.time}` : ''}${top.timing !== 'same day' ? `, ${top.timing}` : ''}` : `${head}: no matched cause`;
 }
 

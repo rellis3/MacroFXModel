@@ -43,7 +43,9 @@ test('the live line says who is open and who is strong, and says so when it cann
   assert.equal(liveLine(c, strengthSpots({ data: { ccys: { USD: { today: { score: 1.2 } }, JPY: { today: { score: -0.94 } } } } })), '● open now: London, New York  ·  by price since 00:00 London: strongest USD +1.2×, weakest JPY −0.9×');   // typical moves (×), labelled σ until 2026-12-22; numbers unchanged
   // the core's noise-floor rule: a first place inside the floor is not named
   assert.match(liveLine(c, strengthSpots({ data: { windows: { today: { lead: { leader: null, laggard: 'JPY' } } }, ccys: { USD: { today: { score: 1.2 } }, EUR: { today: { score: 1.19 } }, JPY: { today: { score: -0.94 } } } } })), /no clear leader, weakest JPY −0\.9×$/);
-  assert.match(liveLine([{ name: 'Tokyo', open: false }], []), /none of the four centres.*not available/);
+  assert.match(liveLine([{ name: 'Tokyo', open: false }], []), /none of the four centres.*no reading since 00:00 London yet/);
+  // 2026-12-30: "not available" stood for a read still on its way and for one that failed
+  assert.match(liveLine([], [], 'reading'), /reading today's currency strength/); assert.match(liveLine([], [], 'failed'), /did not answer, asking again/);
   assert.match(liveLine(c, strengthSpots({ data: { ccys: { USD: { today: { score: 0.1 } }, JPY: { today: { score: -0.1 } } } } })), /inside a quarter of a typical move/);
 });
 test('flow: a bigger arc runs faster; an end glows as a particle reaches it', () => {

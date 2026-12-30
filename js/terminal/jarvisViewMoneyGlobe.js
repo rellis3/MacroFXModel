@@ -59,7 +59,9 @@ function loadFlows(api) {
 function loadLive(api) {
   const lv = S.live; if (lv.busy || Date.now() - lv.at < LIVE_TTL) return;
   lv.busy = true;
-  Promise.resolve().then(() => api.jf('/api/core/ccy-strength')).then(j => strengthSpots(j), () => []).then(sp => { lv.spots = sp; lv.at = Date.now(); lv.ver++; lv.busy = false; });
+  Promise.resolve().then(() => api.jf('/api/core/ccy-strength')).then(j => { lv.state = j?.ok === false ? 'failed' : 'ok'; return strengthSpots(j); }).catch(() => { lv.state = 'failed'; return []; })
+    // a failed read is asked again after half a minute, not after the five an answer is kept
+    .then(sp => { lv.spots = sp; lv.at = lv.state === 'failed' ? Date.now() - LIVE_TTL + 30_000 : Date.now(); lv.ver++; lv.busy = false; });
 }
 const showing = () => S.showP >= 0 && Date.now() - S.showAt < 1500;
 
@@ -431,7 +433,7 @@ export async function setupMoneyGlobe(L, H, api) {
       obst.push({ x: hx - 4, y: hy - 44, w: Math.max(hw, ctx.measureText(hero.label.toUpperCase()).width) + 12, h: 72 });
     }
     // THE LIVE LINE: who is open and who is strong, right now
-    { ctx.font = '600 11px ui-monospace,monospace'; ctx.textAlign = 'center'; ctx.fillStyle = C.tx; ctx.globalAlpha = fade * 0.92; const ll = wrap(ctx, liveLine(S.live.centres, S.live.spots), W - 24, 2); ll.forEach((l, i) => ctx.fillText(l, W / 2, keyY - 10 - (ll.length - 1 - i) * 14)); ctx.globalAlpha = fade; }
+    { ctx.font = '600 11px ui-monospace,monospace'; ctx.textAlign = 'center'; ctx.fillStyle = C.tx; ctx.globalAlpha = fade * 0.92; const ll = wrap(ctx, liveLine(S.live.centres, S.live.spots, S.live.state ?? 'reading'), W - 24, 2); ll.forEach((l, i) => ctx.fillText(l, W / 2, keyY - 10 - (ll.length - 1 - i) * 14)); ctx.globalAlpha = fade; }
     // the card (before labels, so labels steer round it)
     const sp = selParts(), cd = !sp ? null : sp.kind === 'holder' || sp.kind === 'route' ? flowCard(sp.kind, sp.code, hm, sm) : cardFor(sp.kind, sp.code, { rates: rm, credit: cm });
     if (cd) obst.push(drawCard(ctx, g, cd, cpct ? keyY - 8 : ry + rh + 12, keyY));

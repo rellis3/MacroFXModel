@@ -84,10 +84,11 @@ export function strengthSpots(core) {
 }
 const sig = v => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(1)}×`;
 /** The live line under the globe: which centres are open, and the strongest and weakest currency by price today. Says so plainly when the strength feed has nothing. */
-export function liveLine(centres, spots) {
+/** state: 'reading' before the first answer, 'failed' when the feed did not answer (it is asked again), else the feed answered and holds no window for today. */
+export function liveLine(centres, spots, state = null) {
   const open = (centres ?? []).filter(c => c.open).map(c => c.name);
   const a = `● open now: ${open.length ? open.join(', ') : 'none of the four centres'}`;
-  if (!spots?.length) return `${a}  ·  today's currency strength: not available`;
+  if (!spots?.length) return `${a}  ·  ${state === 'reading' ? 'reading today\'s currency strength' : state === 'failed' ? 'today\'s currency strength: the feed did not answer, asking again' : 'today\'s currency strength: no reading since 00:00 London yet'}`;
   const top = spots[0], bot = spots[spots.length - 1];
   if (spots.every(s => s.tone === 'flat')) return `${a}  ·  every currency is inside a quarter of a typical move today`;
   const one = (s, word) => (s.clear === false ? `no clear ${word === 'strongest' ? 'leader' : 'laggard'}` : `${word} ${s.ccy} ${sig(s.score)}`);
@@ -104,5 +105,8 @@ export const arrival = pos => Math.exp(-Math.max(0, pos) * 9);
 export function heroFor(layer, rm, cm, gm) {
   if (layer === 'credit') return cm?.ok && fin(cm.usdG) ? { value: `${cm.usdG > 0 ? '+' : ''}${(+cm.usdG).toFixed(1)}%`, label: `world cross-border dollar credit, a year to ${cm.quarter ?? 'the latest quarter'}` } : null;
   if (layer === 'gaps') return gm?.ok && gm.widest ? { value: `${gm.widest.gap.toFixed(2)}pp`, label: `the widest policy-rate gap: ${gm.widest.from} to ${gm.widest.to}` } : null;
-  return rm?.ok ? { value: `${rm.summary.cutting} of ${rm.summary.n}`, label: 'central banks cut over three months' } : null;
+  if (!rm?.ok) return null;
+  // the larger side of the cycle leads (2026-12-30: "3 of 38 central banks cut" was the giant figure in a quarter when 21 raised)
+  const s = rm.summary, up = fin(s.hiking) && s.hiking > s.cutting;
+  return up ? { value: `${s.hiking} of ${s.n}`, label: `central banks raised rates over three months; ${s.cutting} cut` } : { value: `${s.cutting} of ${s.n}`, label: `central banks cut over three months${fin(s.hiking) ? `; ${s.hiking} raised` : ''}` };
 }

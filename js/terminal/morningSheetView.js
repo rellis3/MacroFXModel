@@ -76,7 +76,7 @@ ${usedLine(s)}${notes.length ? `<div class="ms-notes">${notes.map(t => `<p>${E(t
 
 /** One line of the board. */
 export function boardRow(s) {
-  const n = s.market, side = (r, w) => (r ? `<span class="ms-bl" title="${E(r.labels.join(' · '))}"><i>${w > 0 ? '▲' : '▼'}</i><b class="mono">${px(r.price)}</b><small>${E(r.labels[0])}${r.labels.length > 1 ? ` +${r.labels.length - 1}` : ''}</small><em class="${r.traded ? 'done' : 'mono'}"${!r.traded && fin(r.p) && s.gap ? ` title="${E(s.gap.words)}"` : ''}>${r.traded ? 'traded' : fin(r.p) ? `${s.gap ? '~' : ''}${pcText(r.p)}` : ''}</em></span>` : `<span class="ms-bl"><i>${w > 0 ? '▲' : '▼'}</i><small>none on the list</small></span>`);
+  const n = s.market, side = (r, w) => (r ? `<span class="ms-bl" title="${E(r.labels.join(' · '))}"><i>${w > 0 ? '▲' : '▼'}</i><b class="mono">${px(r.price)}</b><small>${E(String(r.labels[0]).replace(/main expiry [A-Z0-9]{4,6},/, 'main expiry,'))}${r.labels.length > 1 ? ` +${r.labels.length - 1}` : ''}</small><em class="${r.traded ? 'done' : 'mono'}"${!r.traded && fin(r.p) && s.gap ? ` title="${E(s.gap.words)}"` : ''}>${r.traded ? 'traded' : fin(r.p) ? `${s.gap ? '~' : ''}${pcText(r.p)}` : ''}</em></span>` : `<span class="ms-bl"><i>${w > 0 ? '▲' : '▼'}</i><small>none on the list</small></span>`);
   const nx = s.events.next, z = s.sizes, mx = Math.max(z.forecast?.pct ?? 0, z.implied?.pct ?? 0) || 1, today = nx && dayText(nx.ms) === dayText(s.date), used = fin(s.used) ? s.used : null;
   return `<button type="button" class="ms-br" data-ms-open="${E(n)}" aria-label="${E(`Open the morning sheet for ${nice(n)}`)}">
 <span class="ms-bn"><b>${E(nice(n))}</b><span class="mono">${fin(s.price) ? px(s.price) : 'no price'}</span></span>

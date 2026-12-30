@@ -229,13 +229,18 @@ export function worldStress(i = {}) {
       const easing = h.chg20d < 0 ? `, ${Math.abs(h.chg20d)}bp tighter` : `, ${h.chg20d >= 0 ? '+' : ''}${h.chg20d}`;
       const byLevel = lvl !== 'ok' && !(h.chg20d >= (lvl === 'stress' ? 75 : 30));   // the colour came from the level against the year, not from the 20-day move
       return byLevel && pc ? `${i.credit.stateName ?? i.credit.state}: HY ${h.oas}bp at the ${pc}${easing} in 20d` : lvl !== 'ok' ? `${i.credit.stateName ?? i.credit.state}: ${base}` : base; })(), i.credit.rows.find(r => r.id === 'BAMLH0A0HYM2')?.asOf); }
-  if (i.funding?.items) { const fl = i.funding.flags?.length ?? 0; add('funding', 'Dollar funding', fl >= 2 ? 'stress' : fl === 1 ? 'watch' : 'ok', fl ? `${fl} funding warning${fl > 1 ? 's' : ''}: ${i.funding.flags.map(id => i.funding.items.find(x => x.id === id)?.label ?? String(id)).join('; ')}` : 'plumbing quiet'); }
+  if (i.funding?.items) { const fl = i.funding.flags?.length ?? 0; add('funding', 'Dollar funding', fl >= 2 ? 'stress' : fl === 1 ? 'watch' : 'ok', fl ? `${fl} funding warning${fl > 1 ? 's' : ''}: ${i.funding.flags.map(id => { const x = i.funding.items.find(y => y.id === id), fig = String(x?.text ?? '').split(' (')[0], pc = /\d+(?:st|nd|rd|th) pct(?: since \d{4})?/.exec(x?.text ?? '')?.[0];
+    return `${x?.label ?? String(id)}${/\d/.test(fig) && fig.length < 20 ? ` ${fig}${pc ? ` (${pc})` : ''}` : ''}`; }).join('; ')}` : 'plumbing quiet',
+    // the date of the oldest figure behind the colour
+    fl ? i.funding.flags.map(id => i.funding.items.find(y => y.id === id)?.stat?.date).filter(Boolean).sort()[0] : undefined); }
   if (i.basis?.state) { const lvl = i.basis.state === 'dollar squeeze' ? 'stress' : i.basis.state === 'dollars dear' ? 'watch' : 'ok', b = i.basis;
     const shown = [b.eur != null ? `EUR ${b.eur}bp` : '', b.jpy != null ? `JPY ${b.jpy}bp` : ''].filter(Boolean);
     // the state comes from the most negative of EUR, GBP, JPY and CHF: when that is not one of the two printed, print it and say it set the colour
     const wc = b.worstCcy ?? (Array.isArray(b.rows) ? [...b.rows].filter(r => Number.isFinite(r.basis)).sort((x, y) => x.basis - y.basis)[0]?.ccy : null), wv = b.worst ?? b.rows?.find(r => r.ccy === wc)?.basis;
-    if (lvl !== 'ok' && wc && Number.isFinite(wv)) { if (wc === 'EUR' || wc === 'JPY') shown[wc === 'EUR' ? 0 : shown.length - 1] += ' (sets the colour)'; else shown.push(`${wc} ${wv}bp (sets the colour)`); }
-    add('basis', BASIS_NAME, lvl, `${lvl !== 'ok' ? `${basisSays(b.state)}: ` : ''}${shown.join(', ')}`, b.asOf); }
+    if (lvl !== 'ok' && wc && Number.isFinite(wv)) { 
+      // the threshold belongs to the currency that crossed it (2026-12-30: "beyond -30bp: EUR -3bp, JPY -7bp, CHF -37.5bp" read as if all three were)
+      const others = shown.filter(s => !s.startsWith(wc)); add('basis', BASIS_NAME, lvl, `${wc} ${wv}bp, ${basisSays(b.state)} (sets the colour)${others.length ? `; ${others.join(', ')}` : ''}`, b.asOf); }
+    else add('basis', BASIS_NAME, lvl, `${lvl !== 'ok' ? `${basisSays(b.state)}: ` : ''}${shown.join(', ')}`, b.asOf); }
   if (i.em?.stress) add('em', 'EM carry', i.em.stress.level === 'stress' ? 'stress' : i.em.stress.level === 'watch' ? 'watch' : 'ok', `z ${i.em.stress.z}`);
   if (i.liquidity?.state) add('liquidity', 'Fed liquidity', i.liquidity.state === 'draining' ? 'watch' : 'ok', i.liquidity.items?.[0]?.chg4w != null ? `net ${i.liquidity.items[0].chg4w >= 0 ? '+' : ''}${i.liquidity.items[0].chg4w}bn in 4w` : '', i.liquidity.items?.[0]?.asOf);
   if (i.termPremium?.chg20d != null) add('tp', 'Term premium', i.termPremium.chg20d >= 25 ? 'watch' : 'ok', `${i.termPremium.value}% (${i.termPremium.chg20d >= 0 ? '+' : ''}${i.termPremium.chg20d}bp in 20d)`, i.termPremium.asOf);

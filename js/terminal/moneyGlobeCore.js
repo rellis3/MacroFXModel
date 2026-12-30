@@ -265,7 +265,8 @@ export function moneyScript(rm, cm) {
 }
 /** The broadcast figure: banks cutting over 3 months (or world USD credit growth when there are no rates). */
 export function moneyFigure(rm, cm) {
-  if (rm?.ok) return { value: String(rm.summary.cutting), label: `of ${rm.summary.n} central banks cut over 3 months` };
+  // the larger side of the cycle, as on the globe itself (moneyGlobeLive.js heroFor)
+  if (rm?.ok) return rm.summary.hiking > rm.summary.cutting ? { value: String(rm.summary.hiking), label: `of ${rm.summary.n} central banks raised rates over 3 months` } : { value: String(rm.summary.cutting), label: `of ${rm.summary.n} central banks cut over 3 months` };
   if (cm?.ok && cm.usdG != null) return { value: sg(cm.usdG), label: `world cross-border USD credit, a year to ${cm.quarter}` };
   return null;
 }

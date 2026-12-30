@@ -44,10 +44,10 @@ test('basis: the state is set by the most negative of the four, and the tile pri
   const b = basisBoard(pull, rates);
   assert.equal(b.state, 'dollars dear'); assert.equal(b.worstCcy, 'GBP'); assert.equal(b.worst, -41); assert.match(b.stateWhy, /most negative basis is GBP -41bp/); assert.match(b.note, /rate moves the market expects/); assert.equal(b.stateSays, 'beyond -30bp');
   const t = worldStress({ basis: b }).tiles[0];
-  assert.equal(t.level, 'watch'); assert.equal(t.detail, 'beyond -30bp: EUR -8bp, JPY -12bp, GBP -41bp (sets the colour)');
+  assert.equal(t.level, 'watch'); assert.equal(t.detail, 'GBP -41bp, beyond -30bp (sets the colour); EUR -8bp, JPY -12bp');
   // when the shown currency is the one that set it, it is marked, not repeated
   const j = basisBoard({ asOf: 'x', legs: { EUR: leg(-8), JPY: leg(-35), GBP: leg(-10, 365), CHF: leg(-5) } }, rates);
-  assert.equal(worldStress({ basis: j }).tiles[0].detail, 'beyond -30bp: EUR -8bp, JPY -35bp (sets the colour)');
+  assert.equal(worldStress({ basis: j }).tiles[0].detail, 'JPY -35bp, beyond -30bp (sets the colour); EUR -8bp');
   // green: the two as before, nothing marked
   const ok = basisBoard({ asOf: 'x', legs: { EUR: leg(-8), JPY: leg(-12) } }, rates);
   assert.equal(worldStress({ basis: ok }).tiles[0].detail, 'EUR -8bp, JPY -12bp');

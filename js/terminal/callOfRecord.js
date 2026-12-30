@@ -135,6 +135,19 @@
       s.n++; s.names.push(e[0]); if (c.tag === 'V') s.validated++; else s.untested++; });
     return o;
   }
+  /**
+   * The book's headline as a reader should see it. When the desk wrote no line of its own the server stores a COUNT ("1 of 51 markets carry a call this morning; none on a
+   * validated rule."), frozen at publication, while the calls under it are live: on 2026-12-30 it said 1 beside five panels saying none. Such a line is counted again
+   * from the live cards, and the book's own count is kept, dated. Any other headline is returned as it is. Returns { text, count }.
+   */
+  function bookHeadline(headline, cards, when) {
+    var t = String(headline || ''), m = /^(?:(\d+) of \d+ markets|No market) carr(?:y|ies) a call this morning/.exec(t);
+    if (!m) return { text: t, count: false };
+    var o = tallyCalls(cards), n = o.long.n + o.short.n, all = Object.keys(cards || {}).length, was = m[1] ? Number(m[1]) : 0, at = when ? ' (' + when + ')' : '';
+    if (!all || o.unavailable === all) return { text: 'The bias system is not answering now. When this book was written' + at + ', ' + was + ' market' + (was === 1 ? '' : 's') + ' carried a call.', count: true };
+    var v = o.long.validated + o.short.validated, now = n ? n + ' of ' + all + ' markets carr' + (n === 1 ? 'ies' : 'y') + ' a call now; ' + (v ? v + ' on a validated rule' : 'none on a validated rule') + '.' : 'No market carries a call now (' + all + ' read).';
+    return { text: now + (was !== n ? ' When this book was written' + at + ', ' + was + ' did.' : ''), count: true };
+  }
   /** "3 validated, 9 untested" for one side of tallyCalls. */
   function tallyWord(s) { return s && s.n ? s.validated + ' validated, ' + s.untested + ' untested' : 'none'; }
   /** The evidence grade as a chip, visible without hovering: "validated rule" / "untested lean" / "no view" (the full sentence in the title). */
@@ -332,7 +345,7 @@
   }
 
   g.callOfRecord = { DIR: DIR, GRADE: GRADE, UNAVAILABLE: UNAVAILABLE, NO_COMMENTARY: NO_COMMENTARY, dirOf: dirOf, dirOfRating: dirOfRating, currentCard: currentCard, currentCards: currentCards,
-    callRows: callRows, publicCard: publicCard, publicCards: publicCards, rankCards: rankCards, tallyCalls: tallyCalls, tallyWord: tallyWord, gradeChip: gradeChip, watchChip: watchChip, callChip: callChip, layersText: layersText, callLines: callLines, callLinesHtml: callLinesHtml, commentaryHtml: commentaryHtml,
+    callRows: callRows, publicCard: publicCard, publicCards: publicCards, rankCards: rankCards, tallyCalls: tallyCalls, bookHeadline: bookHeadline, tallyWord: tallyWord, gradeChip: gradeChip, watchChip: watchChip, callChip: callChip, layersText: layersText, callLines: callLines, callLinesHtml: callLinesHtml, commentaryHtml: commentaryHtml,
     callOf: callOf, callOfCcy: callOfCcy, callWord: callWord, dayWhy: dayWhy,
     relation: relation, evidenceText: evidenceText, evidenceRow: evidenceRow, tally: tally, tallyText: tallyText, sinceText: sinceText, firstSentence: firstSentence };
 })();

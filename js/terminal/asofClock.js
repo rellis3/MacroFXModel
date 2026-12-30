@@ -123,7 +123,7 @@ export function mountAsof({ doc = globalThis.document, win = globalThis.window ?
   }
   function paintBtn() {
     btn.hidden = false;
-    btn.textContent = A.active || A.holding ? `As of ${C.formatClock(A.t).replace(' UTC', '')}` : 'Time machine';
+    btn.textContent = A.active || A.holding ? `As of ${C.formatClock(A.t).replace(' London', '')}` : 'Time machine';
     btn.setAttribute('aria-expanded', String(st.popOpen));
     btn.classList?.toggle?.('asof-live', !!A.active);
     updateDock();
@@ -145,7 +145,7 @@ export function mountAsof({ doc = globalThis.document, win = globalThis.window ?
     pop.innerHTML = `<div class="asof-h"><b>Time machine</b><span class="chip">preview</span><button type="button" class="btn" data-asof="close" aria-label="Close the time controls">×</button></div>
 <p class="asof-p">Pick a moment and the whole terminal redraws as the saved records showed it then. Nothing live is shown in a past view: a board with no record at that time says so. It describes what was shown; it is not a forecast.</p>
 <div class="asof-row"><button type="button" class="btn asof-livebtn" data-asof="live"${A.active || A.holding ? '' : ' disabled'}>${A.active || A.holding ? '⮌ Back to live' : 'You are on the live terminal'}</button></div>
-<div class="asof-row"><label for="asof-dt">Date and time (UTC)</label><input id="asof-dt" type="datetime-local" value="${esc(C.formatLocalInput(t))}"${cv?.firstCore ? ` min="${esc(C.formatLocalInput(cv.firstCore))}"` : ''}><button type="button" class="btn" data-asof="go">Go</button></div>
+<div class="asof-row"><label for="asof-dt">Date and time (London)</label><input id="asof-dt" type="datetime-local" value="${esc(C.formatLocalInput(t))}"${cv?.firstCore ? ` min="${esc(C.formatLocalInput(cv.firstCore))}"` : ''}><button type="button" class="btn" data-asof="go">Go</button></div>
 <div class="asof-row asof-q" role="group" aria-label="Move the time">${[['-1d', '−1 day'], ['-1h', '−1 hour'], ['+1h', '+1 hour'], ['+1d', '+1 day']].map(([o, l]) => `<button type="button" class="btn" data-asof-off="${o}">${l}</button>`).join('')}</div>
 ${cv?.nCore ? `<div class="asof-row"><input id="asof-scrub" type="range" aria-label="Scrub through the snapshots" min="${cv.firstCore}" max="${cv.lastCore}" step="300000" value="${Math.min(Math.max(t, cv.firstCore), cv.lastCore)}"><span id="asof-scrubl" class="asof-sl">${esc(C.formatClock(Math.min(Math.max(t, cv.firstCore), cv.lastCore)))}</span></div>` : ''}
 <div class="asof-row asof-play" role="group" aria-label="Play forward"><button type="button" class="btn" data-asof="play" aria-pressed="${st.playing}">${st.playing ? '❚❚ Pause' : '▶ Play'}</button>${C.SPEEDS.map(s => `<button type="button" class="btn" data-asof-speed="${s}" aria-pressed="${s === st.speed}">x${s}</button>`).join('')}</div>
@@ -194,7 +194,7 @@ ${warn}<p class="asof-p muted" id="asof-cov">${esc(cv ? C.coverageText(cv) : st.
     }, 1500);
   }
   function togglePlay() {
-    if (!A.active) { const v = pop.querySelector('#asof-dt')?.value; const t = C.parseAsofValue(v ? `${v}Z` : null) ?? (st.cv?.firstCore ?? null); return t != null ? setTime(t, { play: true }) : false; }
+    if (!A.active) { const v = pop.querySelector('#asof-dt')?.value; const t = C.parseLondonInput(v) ?? (st.cv?.firstCore ?? null); return t != null ? setTime(t, { play: true }) : false; }
     st.playing = !st.playing; st.last = now(); paintPop(); updateDock(); loop(); return true;
   }
 
@@ -248,7 +248,7 @@ ${warn}<p class="asof-p muted" id="asof-cov">${esc(cv ? C.coverageText(cv) : st.
     const track = dock.querySelector('#asof-track');
     if (track) { track.setAttribute('aria-valuemin', String(from)); track.setAttribute('aria-valuemax', String(to)); track.setAttribute('aria-valuenow', String(Math.round(t ?? now()))); track.setAttribute('aria-valuetext', past || st.preview != null ? C.formatClock(t) : 'Now (live)'); }
     const shut = !past && doc.documentElement?.dataset?.market === 'closed';
-    tab.textContent = past ? `⏱ PAST · ${C.formatClock(A.t ?? now()).replace(' UTC', '')}` : shut ? '⏱ CLOSED' : '⏱ LIVE';
+    tab.textContent = past ? `⏱ PAST · ${C.formatClock(A.t ?? now()).replace(' London', '')}` : shut ? '⏱ CLOSED' : '⏱ LIVE';
     tab.className = `asof-tab${past ? ' ad-pastmode' : ''}`;
     // markets shut (js/terminal/marketStateView.js stamps <html data-market>): the chip never says LIVE over Thursday's close (site review, 2026-12-27)
     if (chip) { chip.hidden = false; chip.textContent = past ? 'PAST' : shut ? 'CLOSED' : 'LIVE'; chip.className = `chip ${past || shut ? 'gold' : 'up'} asof-chip`; chip.setAttribute('title', past ? `Viewing ${C.formatClock(A.t ?? now())}: click to go back to live` : shut ? 'Markets are closed: the terminal shows the last prices. Click to show or hide the time bar' : 'Live. Click to show or hide the time bar'); chip.setAttribute('aria-label', past ? 'Past view. Go back to live.' : shut ? 'Markets closed. Show or hide the time bar.' : 'Live. Show or hide the time bar.'); }
@@ -321,7 +321,7 @@ ${warn}<p class="asof-p muted" id="asof-cov">${esc(cv ? C.coverageText(cv) : st.
       case 'open': openPop(); break;
       case 'live': goLive(); break;
       case 'play': togglePlay(); break;
-      case 'go': { const v = pop.querySelector('#asof-dt')?.value; const ms = C.parseAsofValue(v ? `${v}Z` : null); if (ms != null) setTime(ms); break; }
+      case 'go': { const v = pop.querySelector('#asof-dt')?.value; const ms = C.parseLondonInput(v); if (ms != null) setTime(ms); break; }
       default: break;
     }
   };

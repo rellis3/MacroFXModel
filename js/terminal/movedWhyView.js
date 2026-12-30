@@ -21,7 +21,7 @@ function causeHtml(c, unit, seen = null, label = '') {
   if (first) c = { ...c, text: `the same item as under ${first}` };
   if (c.noReact) return `<li class="mw-c mw-flat mw-${esc(c.kind)}"><span class="mono mw-t">${esc(c.time ?? 'day')}</span> <span class="chip mw-k">${esc(KIND[c.kind] ?? c.kind)}</span> ${esc(c.text)} <span class="mw-nr" title="the market's move in the 30 minutes after: under a tenth of the day's move">· no reaction (${esc(reactTxt(c, unit))} in 30 min)</span></li>`;
   const react = fin(c.react) ? ` <span class="muted" title="the market's move in the 30 minutes after">(${reactTxt(c, unit)} in 30 min)</span>` : '';
-  const read = c.readWith === true ? ' <span class="muted">· the read pointed this way</span>' : c.readWith === false ? ' <span class="muted">· the read pointed the other way</span>' : '';
+  const read = c.readWith === true ? ` <span class="muted">· the headline's own read pointed the way the day went${c.against ? ', price did not follow it' : ''}</span>` : c.readWith === false ? ' <span class="muted">· the headline\'s own read pointed the other way</span>' : '';
   return `<li class="mw-c mw-${esc(c.kind)}"><span class="mono mw-t">${esc(c.time ?? 'day')}</span> <span class="chip mw-k">${esc(KIND[c.kind] ?? c.kind)}</span> ${esc(c.text)} <span class="muted">· ${esc(c.after ? (c.laterPush ? 'after the biggest part of the move: it came before a second, smaller push' : 'after the biggest part of the move, so not its cause') : c.timing)}</span>${react}${c.against ? ' <span class="mw-nr" title="the 30 minutes after it went against the day\'s direction, so it is unlikely to be the cause">· the market went the other way after</span>' : ''}${read}</li>`;
 }
 

@@ -130,7 +130,7 @@ function inner(p) {
 // ── the price read beside the dawn read (Overview) ────────────────────────────────────────────────────────────────────────────────────
 const RT = { firm: 'up', soft: 'dn', mixed: '' };
 export function priceReadHtml(pr, { closed = false } = {}) {
-  const head = `<div class="sec"><h2>Analyst read vs price read <span class="cs-tag">price-based, live</span></h2><span class="lbl">the desk's dawn read per currency beside how each has actually been moving since · by sign only</span></div>`;
+  const head = `<div class="sec"><h2>Analyst read vs price read <span class="cs-tag">price-based, live</span></h2><span class="lbl">the desk's morning read per currency${globalThis.deskRunAt?.() ? ` (written ${esc(globalThis.deskRunAt())})` : ''} beside how each has moved over the last 4 hours and the last day, not since the read · by sign only</span></div>`;
   if (!pr?.ok) return `${head}<div class="card"><p class="muted">${esc(pr?.error ?? 'loading the price bars')}.</p></div>`;
   const rows = pr.rows.map(r => {
     const a = r.analyst, aw = fin(a) ? Math.min(50, Math.abs(a) / 2 * 50) : 0, pw = Math.min(50, Math.abs(r.s4h + r.s1d) / 2 / 2 * 50);
@@ -139,7 +139,7 @@ export function priceReadHtml(pr, { closed = false } = {}) {
 <span class="mono ${tone(a)}">${fin(a) ? sg(a, 0) : '–'}</span>
 <div class="ll-pt" aria-hidden="true"><i class="ll-pz"></i><i class="ll-pa ${r.s4h + r.s1d > 0 ? 'pos' : 'neg'}" style="${r.s4h + r.s1d > 0 ? 'left:50%' : `left:${50 - pw}%`};width:${pw}%"></i></div>
 <span class="chip ${RT[r.read]}">${r.read}</span><span class="muted mono ll-ps">4H ${sg(r.s4h, 1)} · 1D ${sg(r.s1d, 1)}</span>
-<span class="ll-tag ${r.state}">${r.state === 'disagree' ? 'disagree' : r.state === 'agree' ? 'agree' : r.state === 'no-analyst' ? '' : 'open'}</span></div>`;
+<span class="ll-tag ${r.state}">${r.state === 'disagree' ? 'disagree' : r.state === 'agree' ? 'agree' : r.state === 'no-analyst' ? '' : 'no compare'}</span></div>`;
   }).join('');
   return `${head}<div class="card" data-mktboard><div class="ch"><span class="lbl">Dawn read (left) · price read (right)</span><span class="r">${closed ? `<span class="chip gold">${esc(closedLabel())}</span>` : ''}</span></div>
 <div class="ll-prh"><span></span><span>analyst bias</span><span></span><span>4H + 1D strength</span><span></span><span></span><span></span></div>${rows}

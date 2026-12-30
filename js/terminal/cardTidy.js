@@ -363,10 +363,14 @@ export function clipWords(text, n = 260) {
   const open = cut.lastIndexOf('('); if (open > cut.lastIndexOf(')')) cut = cut.slice(0, open);
   return `${cut.replace(/[\s,;:(]+$/, '')}…`;
 }
+const FEED_PLAIN = { cog_shadow_log: 'The daily record of the untraded copy of the three-gate Nasdaq system', cogshadowlog: 'The daily record of the untraded copy of the three-gate Nasdaq system', oi_shadow: 'The daily record of the untraded open-interest orders', oishadow: 'The daily record of the untraded open-interest orders', freddash: 'The set of official US series (from the St. Louis Fed)', fred_dash: 'The set of official US series (from the St. Louis Fed)', research_pod_sessions: 'The research rooms\' session list', boepath: 'The Bank of England\'s own rate curve', boe_path: 'The Bank of England\'s own rate curve' };
 /** One line of the Chain tab's "Data problems" list: a feed by a readable name and its state in words; page names and service switches are not the reader's concern. */
 export function plainProblem(p) {
   const raw = String(p ?? ''), f = /^feed ([\w:.-]+): (\w+)$/.exec(raw);
   if (f) {
+    // the stores whose id says nothing to a reader (2026-12-30: "cog shadow log", "FRED Dash", "OI shadow")
+    const plain = FEED_PLAIN[f[1].replace(/^kv:/, '').replace(/_v\d+$/, '').toLowerCase()];
+    if (plain) return `${plain} ${{ stale: 'has stopped updating', dead: 'has stopped updating', lagging: 'is running late', fresh: 'is up to date' }[f[2]] ?? `is ${f[2]}`}`;
     const name = f[1].replace(/^kv:/, '').replace(/_v\d+$/, '').replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/[_:]+/g, ' ').replace(/\b(ibkr|oi|spx|ndx|rut|spy|cvol|boe|fred)\b/gi, m => m.toUpperCase()).trim();
     const st = { stale: 'has stopped updating', dead: 'has stopped updating', lagging: 'is running late', fresh: 'is up to date' }[f[2]] ?? `is ${f[2]}`;
     return `Data feed ${name} ${st}`;
@@ -381,6 +385,8 @@ export function alertLogText(html) {
     .replace(/\bexit (\d+)(?: \(0x[0-9A-F]+\))?(?= at\b|$|[;.,])/g, (_, c) => (Number(c) > 0xffff ? 'stopped by Windows before it finished' : 'ended with an error'))
     .replace(/\b([A-Z]{3})\.([a-z]+(?:[A-Z][a-z0-9]*)*)\b/g, (_, c, f) => `${c} ${f.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/\bgdp\b/i, 'GDP').replace(/\bcpi\b/i, 'CPI').replace(/ ([A-Z])/g, (x, l) => ` ${l.toLowerCase()}`)}`)
     .replace(/\bwithholds a values\b/g, 'withholds some values')
+    .replace(/\bCOG shadow log\b/g, 'daily record of the untraded copy of the three-gate Nasdaq system')
+    .replace(/\bagent run ROE\b/g, 'the laptop\'s pull of central-bank futures')
     .replace(/\bDownlaod\b/g, 'Download')
     .replace(/\b(aud|nzd|eur|gbp|usd|cad|chf|jpy)_(aud|nzd|eur|gbp|usd|cad|chf|jpy)\b/g, (_, a, b) => `${a.toUpperCase()}/${b.toUpperCase()}`);
 }

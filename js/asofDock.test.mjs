@@ -1,4 +1,5 @@
 // js/asofDock.test.mjs: the pure rules of the docked time bar. node --test js/asofDock.test.mjs
+// 2026-12-30: the time machine prints and takes London time, as every other clock on the page (it was UTC)
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as D from './asofDock.js';
@@ -59,11 +60,11 @@ test('keys: arrows step 15 minutes (shift an hour), PageUp/PageDown a day, Home 
 
 test('the words: live says Now, a past view the time, a drag says it is a preview, loading says loading; the first-record line is honest', () => {
   assert.equal(D.readout({ active: false }), 'Now · pick a time');   // 2026-12-29: the readout is the button that opens the exact-time box
-  assert.equal(D.readout({ active: true, t: T('2026-11-15T12:00Z') }), 'Sun 15 Nov 12:00 UTC');
-  assert.match(D.readout({ active: true, t: 1, preview: T('2026-11-15T12:00Z') }), /Sun 15 Nov 12:00 UTC .*let go/);
-  assert.match(D.readout({ active: true, t: T('2026-11-15T12:00Z'), loading: true }), /^Loading Sun 15 Nov 12:00 UTC…$/);
+  assert.equal(D.readout({ active: true, t: T('2026-11-15T12:00Z') }), 'Sun 15 Nov 12:00 London');
+  assert.match(D.readout({ active: true, t: 1, preview: T('2026-11-15T12:00Z') }), /Sun 15 Nov 12:00 London .*let go/);
+  assert.match(D.readout({ active: true, t: T('2026-11-15T12:00Z'), loading: true }), /^Loading Sun 15 Nov 12:00 London…$/);
   const cv = coverage({ fullDays: ['2026-11-14', '2026-11-15'] }, [{ ts: T('2026-11-14T17:49Z') }, { ts: T('2026-11-14T17:54Z') }]);
-  assert.match(D.firstRecordText(cv), /First record Sat 14 Nov 17:49 UTC · 2 points · 2 daily records \(14 Nov 2026, 15 Nov 2026\)/);
+  assert.match(D.firstRecordText(cv), /First record Sat 14 Nov 17:49 London · 2 points · 2 daily records \(14 Nov 2026, 15 Nov 2026\)/);
   assert.equal(D.firstRecordText(coverage({}, [])), 'No records yet');
   assert.deepEqual(D.STEP_BUTTONS.map(b => b[0]), ['-1d', '-1h', '-15m', '+15m', '+1h', '+1d']); assert.deepEqual(D.SPEEDS, [2, 10, 60, 300]);
 });
