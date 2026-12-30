@@ -303,3 +303,10 @@ test('THE PUBLISHED CALLS: a side the site does not have is taken out; positions
   assert.equal(contradictions('GBP/AUD long lost.', F).filter(x => x.kind === 'call').length, 0);
   assert.equal(callFacts({ call: { available: false }, instruments: { GOLD: { call: 'SHORT' } } }), null);
 });
+
+test('the size of a day the Letter, the videos and the podcast say is the terminal\'s: the QLIKE median for the same session, else the fitted one (2026-12-30)', () => {
+  const env = { ok: true, data: { sessionDate: '2026-12-30', instruments: { NQ: { hl_p50: 2.34, hl_p75: 3.14 }, SUGAR: { hl_p50: 2.16 } } } };
+  const ql = { session: '2026-12-30', levels: { NQ: { hl_p50: 1.4758, hl_p75: 1.948 } } };
+  const r = rangeFacts(env, ql).rows; assert.deepEqual(r.NQ, { p50: 1.48, p75: 1.95 }); assert.equal(r.SUGAR.p50, 2.16);
+  assert.equal(rangeFacts(env, { ...ql, session: '2026-12-29' }).rows.NQ.p50, 2.34); assert.equal(rangeFacts(env).rows.NQ.p50, 2.34);
+});

@@ -82,10 +82,15 @@ export function toneSentence(risk, legs = null) {
  * A market with no hl_p50 is left out (never filled from another forecast).
  */
 const CRYPTO_KEY = /^(?:BTC|ETH|SOL|XRP|LTC|BCH)/;
-export function rangeFacts(env) {
+/* 2026-12-30 (owner: the size of day is the QLIKE per-line median, and since 22 Dec Helix says what the terminal says): ql = the QLIKE board ({ session, levels: { KEY: { hl_p50,
+ * hl_p75 } } }). Where it is for the forecast's own session and holds the market, its median replaces the fitted ladder's, exactly as core range used does (js/core/rangeUsed.js),
+ * so the Letter never prints one day size beside a share of another. No board, or another session's: the fitted median, as before. */
+export function rangeFacts(env, ql = null) {
   const d = env?.data ?? null; if (!d?.instruments || env.ok === false) return null;
   const rows = {};
   for (const [k, v] of Object.entries(d.instruments)) if (fin(v?.hl_p50) && v.hl_p50 > 0) rows[k] = { p50: v.hl_p50, p75: fin(v.hl_p75) ? v.hl_p75 : null };
+  const Q = ql?.session && ql.session === d.sessionDate ? ql.levels ?? {} : {};
+  for (const k of Object.keys(rows)) { const q = Q[k.toUpperCase()]; if (fin(q?.hl_p50) && q.hl_p50 > 0) rows[k] = { p50: Math.round(q.hl_p50 * 100) / 100, p75: fin(q.hl_p75) ? Math.round(q.hl_p75 * 100) / 100 : null }; }
   // which line the forecast was made with, only when it was stamped (js/core/rangeLine.js; the switch is off since it was built): the markets left on the older one
   for (const k of Object.keys(closedMarkets(d.sessionDate))) delete rows[k];      // no session, no day range (2026-12-24: "the DAX 1.19 percent" on a day Frankfurt was shut)
   if (boardClosed(d.sessionDate)) for (const k of Object.keys(rows)) if (!CRYPTO_KEY.test(k)) delete rows[k];      // 25 December and 1 January: nothing but crypto has a day range
@@ -154,14 +159,14 @@ export function gradeFactsFromCalls(env) {
  * The day's core facts. Each input is the core's own answer (an envelope, the credit board, the public book); a missing one leaves its fact null and its
  * check is then skipped. Returns { v, date, risk, credit, ranges, rates, grades, strength?, size?, nqRates?, jobs? }.
  */
-export function coreFacts({ date = null, risk = null, credit = null, vf = null, rates = null, ccy = null, book = null, biasCall = null, size = null, nqRates = null, jobs = null, oi = null, dailyRead = null, now = null } = {}) {
+export function coreFacts({ date = null, risk = null, credit = null, vf = null, rates = null, ccy = null, book = null, biasCall = null, size = null, nqRates = null, jobs = null, oi = null, dailyRead = null, qlike = null, now = null } = {}) {
   const ivrv = ivrvFacts(dailyRead);
   const flips = flipFacts(oi);
   const sz = size?.ok && size.data?.line ? { line: `${size.data.line}. ${size.data.words}`, on: size.data.on, n: size.data.n, stale: !!size.stale } : null;
   const st = strengthFact(ccy);
   const nq = nqRates?.ok && !nqRates.stale && nqRates.data?.line ? { line: `${nqRates.data.line}.`, sharePct: nqRates.data.sharePct, date: nqRates.data.date } : null, jb = jobsFacts(jobs, now);
   const shut = boardClosed(date), closed = shut ? {} : closedMarkets(date), last = shut ? WDAYS[new Date(`${sessionBefore(date)}T12:00:00Z`).getUTCDay()] : null;
-  return { v: CONSISTENCY_VERSION, date, ...(Object.keys(closed).length ? { closed } : {}), ...(shut ? { boardClosed: { ...shut, lastDay: last[0].toUpperCase() + last.slice(1) } } : {}), risk: riskFact(risk), credit: creditFact(credit), ranges: rangeFacts(vf), rates: ratesFacts(rates), grades: gradeFacts(book) ?? gradeFactsFromCalls(biasCall),
+  return { v: CONSISTENCY_VERSION, date, ...(Object.keys(closed).length ? { closed } : {}), ...(shut ? { boardClosed: { ...shut, lastDay: last[0].toUpperCase() + last.slice(1) } } : {}), risk: riskFact(risk), credit: creditFact(credit), ranges: rangeFacts(vf, qlike), rates: ratesFacts(rates), grades: gradeFacts(book) ?? gradeFactsFromCalls(biasCall),
     ...(st && !shut ? { strength: st } : {}), ...(flips ? { flips } : {}), ...(ivrv ? { ivrv } : {}), ...(sz ? { size: sz } : {}), ...(nq ? { nqRates: nq } : {}), ...(jb.length ? { jobs: jb } : {}) };
 }
 const FLIP_PAIR = { NQ: 'NAS100_USD', SPX500: 'SPX500_USD', US2000: 'US2000_USD', US30: 'US30_USD', GOLD: 'XAU/USD', EURUSD: 'EUR/USD', GBPUSD: 'GBP/USD', USDJPY: 'USD/JPY', AUDUSD: 'AUD/USD', USDCAD: 'USD/CAD', USDCHF: 'USD/CHF' };

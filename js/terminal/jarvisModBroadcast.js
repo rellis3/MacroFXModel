@@ -352,7 +352,7 @@ registerJarvisModule({
       for (const b of Object.values(hb?.blocks ?? {})) if (b?.prime && b.data != null && !b.degraded) api.jf.prime?.(b.prime, b.data);
       const cd = await api.candles({ air: true, force }).catch(() => null); if (cd) cd.hold = true;      // the on-air board (no desk calls), held so the screen counts what the voice counts
       // ONE RANGE FIGURE (owner 2026-12-22): every range the programme says is the core vol-forecast's forecast median day range (hl_p50), with the forecast's date
-      let coreRanges = null; try { coreRanges = rangeFacts(await api.jf('/api/core/vol-forecast', { timeoutMs: 20_000 })); } catch (e) { coreRanges = null; }
+      let coreRanges = null; try { coreRanges = rangeFacts(await api.jf('/api/core/vol-forecast', { timeoutMs: 20_000 }), await api.jf('/api/vol-forecast/ladder-v2/qlike-today?track=cfd', { timeoutMs: 20_000 }).catch(() => null)); } catch (e) { coreRanges = null; }
       // and how much of it is used is the core range-used's (2026-12-23), the figure on the terminal's cards
       let coreUsed = null; try { coreUsed = await api.jf('/api/core/range-used', { timeoutMs: 20_000 }); } catch (e) { coreUsed = null; }
       const rows = withCoreUsed(withCoreRanges(cd?.rows ?? [], coreRanges), coreUsed);

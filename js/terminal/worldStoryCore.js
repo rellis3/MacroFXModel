@@ -35,7 +35,9 @@ export function pickHeadlines(items, { now = Date.now(), max = 3, hours = 24 } =
 }
 
 /** The world in a few lines. Each: { k, text, go } (go = the tab that holds the evidence). */
-export function world({ rates, priced, risk, stress, yields, live, news, cal, now = Date.now() } = {}) {
+/** The countries' main share indices, as the World monitor lists them (closes; owner, 2026-12-30: "should we include a few other countries' indices?"). */
+export const COUNTRIES = [['SPX500', 'the US'], ['EU50', 'the euro zone'], ['UK100', 'the UK'], ['JP225', 'Japan'], ['HK33', 'Hong Kong'], ['AU200', 'Australia']];
+export function world({ rates, priced, risk, stress, yields, live, monitor, news, cal, now = Date.now() } = {}) {
   const out = [], s = rates?.summary, P = (priced?.rows ?? []).filter(r => r.market?.next || r.market?.m12);
   if (fin(s?.hiking) && fin(s?.cutting)) {
     const n = s.banks ?? null, dir = s.hiking > s.cutting * 1.5 ? 'Interest rates are rising around the world' : s.cutting > s.hiking * 1.5 ? 'Interest rates are falling around the world' : 'Central banks are split';
@@ -51,6 +53,11 @@ export function world({ rates, priced, risk, stress, yields, live, news, cal, no
   }
   const us = (yields?.rows ?? []).find(r => r.ccy === 'USD'), m = live?.markets ?? {}, mv = [['GOLD', 'gold'], ['BRENT', 'Brent oil'], ['SPX500', 'the S&P 500']].filter(([k]) => fin(m[k]?.chgPct)).map(([k, n]) => `${n} ${m[k].chgPct > 0 ? 'up' : m[k].chgPct < 0 ? 'down' : 'flat'} ${Math.abs(m[k].chgPct).toFixed(1)}%`);
   if (fin(us?.y10)) out.push({ k: 'Markets', go: 'yields', text: `The US 10-year yield is ${us.y10.toFixed(2)}% (${dm(us.y10AsOf ?? us.asOf)})${fin(us.chg10y20d) && Math.abs(us.chg10y20d) >= 3 ? `, ${us.chg10y20d > 0 ? 'up' : 'down'} ${pts(us.chg10y20d)} in a month` : ', little changed in a month'}.${mv.length ? ` Today: ${list(mv)}.` : ''}` });
+  const rowsM = new Map((monitor?.sections ?? []).flatMap(x => x.rows ?? []).map(r => [r.id, r])), st = COUNTRIES.map(([id, n]) => ({ n, r: rowsM.get(id) })).filter(x => x.r?.ok && !x.r.stale && fin(x.r.w1)).sort((a, b) => b.r.w1 - a.r.w1);
+  if (st.length >= 3) {
+    const wd = x => `${x.n} ${x.r.w1 >= 0 ? '+' : '\u2212'}${Math.abs(x.r.w1).toFixed(1)}%`, nUp = st.filter(x => x.r.w1 > 0).length, d = st.map(x => x.r.asOf).sort().at(-1);
+    out.push({ k: 'Shares', go: 'world', text: `Over the past week share markets ${nUp === st.length ? 'rose everywhere on this list' : nUp === 0 ? 'fell everywhere on this list' : nUp > st.length / 2 ? 'mostly rose' : nUp < st.length / 2 ? 'mostly fell' : 'were split'}: ${list(st.map(wd))} (closes to ${dm(d)}).` });
+  }
   const H = pickHeadlines(news, { now });
   if (H.length) out.push({ k: 'Headlines', go: 'news', heads: H, text: H.map(h => `\u201C${h.title}\u201D (${h.src ? `${h.src}, ` : ''}${dayL(h.ms) === dayL(now) ? '' : `${dayL(h.ms)} `}${hm(h.ms)})`).join(' ') });
   const due = (cal ?? []).filter(r => fin(r.ms) && r.ms > now && r.kind !== 'holiday' && r.tier === 1).sort((a, b) => a.ms - b.ms)[0];
@@ -95,7 +102,7 @@ export function why(ccy, { today, week, rr, priced, sz, cot, live, news, cal, no
 }
 export const whys = (scores, week, inputs) => Object.fromEntries((scores ?? CCYS8.map(c => ({ ccy: c }))).map(s => [s.ccy, why(s.ccy, { ...inputs, today: s.score, week: week?.[s.ccy] })]));
 
-const GO = { rates: 'Rates', risk: 'Risk & markets', yields: 'Curve & yields', news: 'News', cal: 'Calendar' };
+const GO = { rates: 'Rates', risk: 'Risk & markets', yields: 'Curve & yields', news: 'News', cal: 'Calendar', world: 'World' };
 export function worldHtml(rows, { at = '' } = {}) {
   if (!rows?.length) return '';
   return `<div class="card fxm wst"><div class="fxm-h"><span class="lbl">What is happening in the world</span><span class="r muted">${esc(at)}</span></div>${rows.map(r => `<div class="wst-r"><span class="wst-k">${esc(r.k)}</span><span class="wst-t">${r.heads ? r.heads.map(h => `${h.link && /^https?:/.test(h.link) ? `<a href="${esc(h.link)}" target="_blank" rel="noopener">${esc(h.title)}</a>` : `<b>${esc(h.title)}</b>`} <span class="muted">${esc([h.src, hm(h.ms)].filter(Boolean).join(', '))}</span>`).join('<br>') : esc(r.text)}</span><button type="button" class="fxm-why wst-go" data-ws-go="${esc(r.go)}" title="Opens ${esc(GO[r.go] ?? '')}, where these figures live">${esc(GO[r.go] ?? 'more')} \u203A</button></div>`).join('')}</div>`;

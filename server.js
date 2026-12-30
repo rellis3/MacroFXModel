@@ -10803,7 +10803,8 @@ async function _hxFacts(date, { book = null } = {}) {
   const [oi, size, nqRates, jobs, dailyRead] = await Promise.all([soft(() => _coreOiStore()), soft(() => _coreRpStore()), soft(() => _coreNqrStore()), soft(() => _coreLocal('jobs-read?n=1')), soft(() => _coreLocal('daily-read'))]);   // 2026-12-23: what the terminal shows, Helix says
   const [risk, vf, rates, ccy, biasCall, credit] = await Promise.all([soft(() => _coreRiskStore()), soft(() => _coreVfStore()), soft(() => _coreRatesReadStore()), soft(() => _coreCcysStore()), book ? null : soft(() => _coreBiasCallStore()),
     soft(async () => { const r = await _dpFetchFeed({ path: 'credit-board', timeoutMs: 20_000 }); return r.json?.ok === false ? null : r.json; })]);
-  const facts = HC.coreFacts({ date, risk, credit, vf, rates, ccy, book, biasCall, size, nqRates, jobs, oi, dailyRead, now: Date.now() });
+  const qlike = await soft(() => _ruQlike(vf?.data?.sessionDate ?? date));   // the terminal's size of day (owner 2026-12-30), so the Letter, the videos and the podcast say the same one
+  const facts = HC.coreFacts({ date, risk, credit, vf, rates, ccy, book, biasCall, size, nqRates, jobs, oi, dailyRead, qlike, now: Date.now() });
   if (!book) _hxFactsCache = { at: Date.now(), date, facts };
   return facts;
 }

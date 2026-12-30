@@ -42,7 +42,7 @@ if (typeof document !== 'undefined') {
       return { world: worldHtml(world(i), { at: `read ${new Date(i.readAt).toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' })} London` }), whys: H.TODAY?.available ? whys(H.TODAY.scores, wk, i) : null, whyHtml };
     } catch (e) { console.warn('world story', e); return {}; }
   };
-  const TABS = { rates: ['macro', '#macro/policy'], yields: ['macro', '#macro/rates'], news: ['news'], cal: ['cal'], risk: ['overview', '#overview/risk'] };
+  const TABS = { rates: ['macro', '#macro/policy'], yields: ['macro', '#macro/rates'], news: ['news'], cal: ['cal'], world: ['world'], risk: ['overview', '#overview/risk'] };
   document.addEventListener('click', e => { const b = e.target.closest?.('[data-ws-go]'), g = b && TABS[b.dataset.wsGo]; if (!g) return; if (g[0] === 'overview') { globalThis.openOverviewSection?.('risk'); return; } document.querySelector(`#tabs [data-t="${g[0]}"]`)?.click(); if (g[1]) location.hash = g[1]; });
   function paint() { const box = document.querySelector('[data-fxm]'); if (box && S.view) { put(box, html(S.view, S.pick, extras())); box.classList.add('ready'); } }
   function draw() {

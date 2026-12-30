@@ -28,3 +28,8 @@ test('the world lines read the figures given, leave out what is missing, and esc
   const h = worldHtml(world({ news: [H('<img src=x> dollar rises', { link: 'javascript:alert(1)' })], now })); assert.doesNotMatch(h, /<img|javascript:/);
   assert.doesNotMatch(whyHtml(why('EUR', { today: -1, week: 0, rr: rr(-6, -11), news: [H('Euro <b>falls</b>')], now })), /<b>falls/);
 });
+test('the share markets line ranks the countries by the week, and leaves out a stale one', () => {
+  const r = (id, w1, o = {}) => ({ id, ok: true, w1, asOf: '2026-12-29', stale: false, ...o });
+  const w = world({ monitor: { sections: [{ rows: [r('AU200', 1.89), r('EU50', 1.66), r('HK33', 0.24), r('JP225', -0.65), r('UK100', 9, { stale: true })] }] }, now });
+  assert.equal(w[0].k, 'Shares'); assert.match(w[0].text, /mostly rose: Australia \+1\.9%, the euro zone \+1\.7%, Hong Kong \+0\.2% and Japan −0\.7% \(closes to 29 Dec\)/); assert.doesNotMatch(w[0].text, /the UK/);
+});
