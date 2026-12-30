@@ -23,6 +23,13 @@ import { EVIDENCE_AUDIT, EVIDENCE_AUDIT_DATE } from './evidenceAudit.js';
 
 export const DESK_EVIDENCE = [
   {
+    id: 'vol-surface-volume-time', domain: 'volatility', verdict: 'context', date: '2026-12-30', doc: 'forge/VOL_SURFACE_VOLUME_TIME_PREREG.md', also: ['analysis/output/vol-surface-volume-time/RESULTS.md'],
+    claim: 'C.OG\'s short-vs-long vol gaps, measured on a traded-volume clock instead of a minute clock, add to next-hour big-move odds beyond the strong control (recent realised vol 30 min / 2 h / day, releases, 15-min clock, forecast) and beat the same gaps on the clock (NT8 NQ, GC, 6E futures; 5-minute rows 07:00-20:00 London; size only).',
+    result: 'run by 2026-12-30 (pre-registered, A1-A3 amendments before each run; bug audit clean on the A3 rerun). Next hour, volume-time gaps over control: NQ +0.38% [0.10, 0.66], GOLD +0.30% [0.13, 0.46], EURUSD -0.05% [-0.14, 0.03]; volume over the clock twin -0.37 / -0.20 / -0.49% (worse on 3 of 3; ranges below 0 on NQ and EURUSD). Pass rule (add passes and beats the twin on 2 of 3) met on 0 of 3. 2-hour expansion: same picture. Power was adequate for an 8-column family (60% on 2 of 3 at +0.3%). Speed and acceleration not run (0-1% power in the A1 power run; owner closed them for this reading). The clock-time gaps were the comparison only and are not banked as a new result.',
+    use: 'Volume time brings no new information for the vol layer: keep the gaps in clock time (time-of-day adjusted). No new validated edge; never cite this as direction or as a trade.',
+    instruments: ['NQ', 'GOLD', 'EURUSD'],
+  },
+  {
     id: 'es-option-size-implied', domain: 'volatility', verdict: 'context', date: '2026-12-30', doc: 'forge/ES_OPTION_MOVE_SIZE_PREREG.md', also: ['analysis/output/es-option-move-size/RESULTS.md'],
     instruments: ['SPX500'],
     claim: 'The price of same-day ES options, read at 10:30 to 14:30 New York, says how big the rest of the S&P day will be beyond recent and same-day volatility, the range so far and Fed days',
@@ -7396,6 +7403,7 @@ export function evidenceFor(instrument) {
 // recorded the power yet", and it reads as "single test, power not recorded"
 // until someone does. That default is the safe direction.
 const POWER = {
+  'vol-surface-volume-time': { n: '1450-1464 test sessions a market (day-clustered bootstrap)', note: 'A1 power run: 8-column gaps family 30-81% power per market at +0.3% (60% on 2 of 3); MDE 0.30-0.40% under the full rule' },
   'es-option-size-implied': { n: '124 days (620 checkpoints), whole-day bootstrap', note: 'MDE 0.085 log vs bar 0.10; interval clears zero, not the bar' },
   'es-option-size-volume': { n: '114 days (570 checkpoints), whole-day bootstrap', note: 'MDE 0.095 log vs bar 0.10: powered, bar ruled out' },
   'es-option-size-putcall': { n: '124 days (620 checkpoints), whole-day bootstrap', note: 'MDE 0.075 log vs bar 0.10: powered, bar ruled out' },
