@@ -15,7 +15,7 @@ Generated 2026-12-30.
 | null | 387 |
 | underpowered | 306 |
 | context (base rates, descriptions: not counted as tests) | 128 |
-| pre-registrations with no banked verdict (below) | 37 |
+| pre-registrations with no banked verdict (below) | 38 |
 
 **What the count says (Lesson 02 §05).** If none of the 911 claims were real, tests at the usual 5% size would still pass
 about **45.6** of them by luck. 218 passed, so most passes are unlikely to be luck alone, but
@@ -1097,6 +1097,7 @@ These were designed as tests but never reached the Evidence Book. Each is either
 - `forge/RULE_A_BOOK_FORWARD_PREREG.md`: rule-a-book-forward: forward record of rule A on the chosen lines, alongside the portfolio book, as one combin
 - `forge/RUSSELL_FED_PATH_LEAD_PREREG.md`: russell-fed-path-lead — does the Russell 2000's relative return lead the fed path, or only move with it?
 - `forge/SAME_DAY_IV_RANGE_FORWARD_PREREG.md`: same-day-iv-range-forward — does the price of an option expiring today improve today's range forecast, once we
+- `forge/SHOWN_CALL_FORWARD_PREREG.md`: shown-call-forward: are the calls the Desk Terminal shows each morning any good, after costs?
 - `forge/SIGNAL_JOURNAL_PREREG.md`: Signal Journal — live alerts with stated odds, tracked forward (Lesson 01 card 10, Lesson 16)
 - `forge/SNR_STATE_DRIVERS_FORWARD_PREREG.md`: snr-state-drivers-forward: does the driver state still carry over on data that did not exist when it was froze
 - `forge/SPREAD_SLOPE_FX_PREREG.md`: spread-slope-fx — Does the yield spread move the currency only when hedging the bond trade is unattractive?
