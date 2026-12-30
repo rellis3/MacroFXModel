@@ -29,6 +29,19 @@ export const PANELS = [
     why: 'Its levels tested no better than chance.', asked: '22 Dec 2026: OI Lab v2 card 00b ported to the Options tab.' },
   { surface: 'tab.oireplay', tab: 'Options \u203a OI Replay', hash: '#oireplay', title: 'The bot\'s backtest trade markers', state: 'folded', date: '2026-12-30',
     why: 'The backtest lost 0.14 of risk a trade. The markers start switched off; the Bot trades button turns them on.', asked: '27 Dec 2026: "run the backtest and add the trade markers".' },
+  // ── site map step 2, Markets > Pair (2026-12-30) ──
+  { surface: 'panel.insight.reach', tab: 'Markets \u203a Pair', hash: '#pair', title: 'Level engine', state: 'moved', date: '2026-12-30', from: 'Markets \u203a Insight',
+    why: 'It gives the chance of reaching any price, which is a question about one market. On Insight you had to pick the market again; on Pair it opens on the market already chosen, folded under the chart. Insight keeps a line that says where it went.', asked: 'No dated request found in the code. 14 Dec 2026 applies: "How far only, never which way."' },
+  { surface: 'tab.pair', tab: 'Markets \u203a Pair', hash: '#pair', title: 'Pair: the Levels list, the headline line, Deep read and More', state: 'moved', date: '2026-12-30', from: 'their own places on Pair',
+    why: 'The Levels list repeated the Morning sheet\'s sixteen rows, so the sheet is now the one ladder, beside the chart. The headline line (undated, right about as often as chance), the paid Deep read and the More links are each folded to one line. The forecast lines on the page are now the QLIKE lines, dated on every tag.', asked: '24 Nov 2026: the full market view is tidy, with one level ladder. 26 Nov and 30 Dec 2026: the QLIKE lines are the terminal\'s forecast lines. 29 Dec 2026: news arrows removed.' },
+  { surface: 'panel.pair.surprises', tab: 'Markets \u203a Pair', hash: '#pair', title: 'Surprises since the last close', state: 'moved', date: '2026-12-30', from: 'its own line on Pair',
+    why: 'Merged with Releases ahead into one fold, "Due and just printed": what is coming and what has just come out are one question.', asked: 'No dated request found in the code.' },
+  { surface: 'panel.pair.driveshort', tab: 'Markets \u203a Pair', hash: '#pair', title: 'The desk\'s view (group analysts)', state: 'moved', date: '2026-12-30', from: 'its own fold on Pair',
+    why: 'Four panels answered "what drives this" in four vocabularies. The group analysts\' note is now the first block inside What drives this, with its time.', asked: 'No dated request found in the code.' },
+  { surface: 'panel.deep.rates', tab: 'Markets \u203a Pair', hash: '#pair', title: 'Rates and the rate gap (on Pair)', state: 'folded', date: '2026-12-30',
+    why: 'The same card is in the Deep dive. On Pair it is one line that carries its own headline sentence; one press opens the card.', asked: '29 Dec 2026: the rate gap against price, one pair on one dated chart.' },
+  { surface: 'panel.deep.opt', tab: 'Markets \u203a Pair', hash: '#pair', title: 'Options, positioning and lines (on Pair)', state: 'folded', date: '2026-12-30',
+    why: 'The same card is in the Deep dive and on the Options tab. On Pair it is one line; one press opens the card.', asked: '4 Nov 2026: options are a lens on positioning, never a signal on their own.' },
 ];
 export const TODAY_FOLDS = PANELS.filter(p => p.tab === 'Today' && (p.state === 'folded' || p.state === 'peek'));
 /** A fold that is not a registered panel is found by its selector (`sel`); the rest by their surface id. */

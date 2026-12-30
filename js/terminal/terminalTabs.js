@@ -85,6 +85,8 @@ import { sparkSvg, ccysOf, evCcy, againstCall } from './liveLayer.js';
 import * as HD from './humanDrivers.js';
 import * as PL from './pairLead.js';   // the Pair page's first screen (2026-12-29)
 import { memFold, setPreview } from './memFold.js';
+import * as PP from './pairPlanCore.js';   // the line the Pair page's first screen ends in, the linked-market chip, the hand-offs (site map step 2, 2026-12-30)
+import { linesNote } from './qlikeDay.js';   // one set of forecast lines: the QLIKE lines, for the Pair page, its sheet and the Chart tab
 import { levelsOf, namedAt, profileLineName } from '../optionLevels.js';
 import { liveBook as unexpiredBook } from '../liveBook.js';
 import { DEEP_SECTIONS, DEEP_ALL, PAIR_ORDER, CARD_LABELS, LOADING_WORDS, sectionOf, deepHash, parseDeepHash } from './deepDive.js';
@@ -644,26 +646,45 @@ ${(() => {
 function pairDrivesFold(n) {
   const body = whatDrivesHtml(n); if (!body) return '';
   let pre = ''; try { const x = HD.directional(cardDrivers(D.run, n, { cap: 12 })), pts = (x.analysts ?? []).reduce((a, b) => a + (b.points?.length ?? 0), 0); pre = `${pts} point${pts === 1 ? '' : 's'} from the analysts${globalThis.deskRunAt?.() ? `, ${h(globalThis.deskRunAt())}` : ''}: ${h(HD.summaryLine(x.analysts, nice(n)))}`; } catch { /* the closed line stays bare */ }
-  return memFold({ id: 'pair.drives', title: 'What drives this', preview: pre, body, attrs: 'id="tt-p-drives" style="margin-top:14px"' });
+  // 2026-12-30 (site map 2.8): "The desk's view" (the group analysts before the Head of Desk) is the first block inside this panel, not a fold of its own
+  let desk = ''; try { const dv = globalThis.deskViewHtml?.(n) ?? ''; if (dv) desk = `<div class="pp-desk"><span class="lbl">The ${h(GROUPS[groupOf(n)] ?? '')} desk's view <span class="muted">· the group analysts before the Head of Desk${globalThis.deskRunAt?.() ? `, written ${h(globalThis.deskRunAt())}` : ''}</span></span>${dv}</div>`; } catch { /* the panel keeps the analysts' points */ }
+  return memFold({ id: 'pair.drives', title: 'What drives this', preview: pre, body: desk + body, attrs: 'id="tt-p-drives" style="margin-top:14px"' });
 }
 // ── the first screen (2026-12-29): price, range used, the nearest levels, the call and the desk's read, the next release, what pushes the score. Every figure is one the page
 // already holds; it is drawn again with each live read, in place.
 const PAIR_GR = { cards: null }, marketCcys = n => (PV.isFx(n) ? PV.legsOf(n) : ccysOf(n));
+// 2026-12-30 (owner: "use the qlike export lines"): the Pair page's forecast lines are today's QLIKE lines, the same copy the Morning sheet and the Chart tab read
+// (js/terminal/qlikeDay.js). { card, qlike, why }: a market they do not cover keeps the desk card's own lines, and the page says so.
+const pairCard = (n, c) => globalThis.deskQlike?.cardOf?.(n, c ?? null) ?? { card: c ?? null, qlike: false, covered: null, why: 'the QLIKE lines have not answered yet' };
+const pairGo = (n, go) => { if (go === 'deep') return openDeep(n); const b = go.startsWith('g:') ? document.querySelector(`#tabsMerged button[data-g="${go.slice(2)}"]`) : document.querySelector(`#tabs [data-t="${go}"]`); b?.click(); };
+function paintPairLinked(root, n) {
+  const box = root?.querySelector('[data-pp-linked]'); if (!box) return;
+  const s = globalThis.deskSelection ?? null, t = PP.linkedHtml({ inst: n, name: nice(n), sel: s ? { linked: !!s.linked?.(), inst: s.get?.()?.inst ?? null } : null, from: T.pairFrom });
+  if (box.innerHTML !== t) box.innerHTML = t;
+  if (s?.subscribe && !T.ppSub) T.ppSub = s.subscribe(() => { if (T.tab === 'pair') paintPairLinked(el('pair'), T.pair); });
+}
 function drawPairLead() {
   const n = T.pair, root = el('pair'), box = root?.querySelector('[data-pl-lead]'); if (!box || box.dataset.plLead !== n) return;
   const L = globalThis.liveLayer, live = L?.payload?.() ?? null, m = L?.move?.(n) ?? null, c = D.cards?.[n] ?? null, now = Date.now(), ccys = marketCcys(n);
-  const shown = tradeOpen() ? c : noPlan(c), at = L?.at?.() ?? null, ev = PL.eventsAhead(D.ev, ccys, { now, ccyOf: evCcy }), set = (e, t) => { if (e && e.innerHTML !== t) e.innerHTML = t; };
-  set(box, PL.leadHtml({ inst: n, m, card: c, now, rows: CT.mergedLevels(shown, m, optionLevels(n)), biases: D.ccy, ccys, runAt: globalThis.deskRunAt?.() ?? '', events: ev, readAt: at ? `${hm(at)} London` : '', against: againstCall(c?.rating, m),
+  const q = pairCard(n, c), qc = q.card;
+  const shown = tradeOpen() ? qc : noPlan(qc), at = L?.at?.() ?? null, ev = PL.eventsAhead(D.ev, ccys, { now, ccyOf: evCcy }), set = (e, t) => { if (e && e.innerHTML !== t) e.innerHTML = t; };
+  const rows = CT.mergedLevels(shown, m, optionLevels(n));
+  // the median day is core range used's own (the QLIKE lines' median): room left is read back from the share it reports, so the line and the tile cannot disagree
+  const medianPct = m && m.rangeUsed > 0 && m.open > 0 && m.hi > m.lo ? ((m.hi - m.lo) / m.open * 100) / m.rangeUsed : qc?.levels?.medianPct ?? null;
+  set(root.querySelector('[data-pp-plan]'), PP.planHtml(PP.planLine({ inst: n, name: nice(n), card: c, m, medianPct, rows, events: ev, now, linesDate: qc?.levels?.date ?? null, lineWhy: qc?.levels ? '' : q.why })));
+  paintPairLinked(root, n);
+  T.pairDue = { ev, ccys }; setPreview('pair.events', h(PP.dueLine({ events: ev, printed: T.pairPrinted?.n === n ? T.pairPrinted : null, ccys, now })), root);
+  set(box, PL.leadHtml({ inst: n, m, card: c, now, rows, biases: D.ccy, ccys, runAt: globalThis.deskRunAt?.() ?? '', events: ev, readAt: at ? `${hm(at)} London` : '', against: againstCall(c?.rating, m),
     spark: m ? sparkSvg(m.path, m.open, 160, 30) : '', callHtml: c ? `${callChipHtml(c)}${gradeChip(c)}${globalThis.deskUpdChip?.(n) ?? ''}` : '<span class="chip">no card today</span>',
     drives: '<a href="#" class="pl-s" data-pl-goto="pair.drives">the analysts\' reasons ↓</a>' }));
   const sh = E?.['session-heat'];
   set(root.querySelector('[data-pl-row]'), `${PL.sessionsHtml(n, m)}${PL.hoursHtml(sh?.ok ? PV.rowFor(sh.rows, n) : null, { now, window: sh?.window ?? '' })}${PL.chipsHtml({ cot: D.cot?.instruments?.[n], retail: live?.retail?.[n], gr: PAIR_GR.cards?.[n], risk: live?.risk })}`);
   set(root.querySelector('[data-pl-news]'), D.news ? globalThis.newsLatestLine?.(D.news, n, c?.rating, m?.nowU) ?? '' : '');
-  setPreview('pair.events', h(PL.eventsPreview(ev, now)), root);
   const evb = root.querySelector('[data-pl-events]'); set(evb, PL.eventsRows(ev, now) || '<p class="muted" style="margin:0">Nothing of medium or high impact is on the calendar for this market\'s currencies in the next seven days.</p>');
   for (const e of root.querySelectorAll('[data-mv]')) { const q = L?.move?.(e.dataset.mv); const t = Number.isFinite(q?.nowU) ? `${sg(q.nowU, 1)}u` : ''; if (e.textContent !== t) e.textContent = t; }
 }
 addEventListener('marketlive', () => { if (T.tab === 'pair') { try { drawPairLead(); } catch (e) { console.warn('pair lead', e); } } });
+addEventListener('qlikeday', () => { if (T.tab === 'pair') { try { drawPairLead(); } catch (e) { console.warn('pair lead', e); } } });
 // the pinned strip repeats the tiles, so it comes in only when they have scrolled away
 function watchPairLead(root) {
   T.pairPin?.disconnect?.(); T.pairPin = null;
@@ -689,20 +710,24 @@ async function renderPair() {
   // the picker's shortcuts: the kept bias system's strongest calls (validated rules first, then by its score); there is no size to order by
   const top = (globalThis.callOfRecord?.rankCards(D.cards ?? {}) ?? []).filter(([, x]) => (DIR[x.rating] ?? 0) !== 0).slice(0, 8);
   T.pairChart?.destroy?.(); T.pairChart = null;
+  try { T.pairEngine?.destroy?.(); } catch { /* it had already gone */ } T.pairEngine = null; if (T.pairPrinted?.n !== n) T.pairPrinted = null;
   root.innerHTML = `<div class="pl-pick">${pickHtml(list, n, top)}${favEnabled() ? FAVV.toolsHtml(FAV) : ''}</div>
 <div data-lv-pstrip="${h(n)}"></div>
-<div class="card glow"><div class="pl-head"><h2>${h(nice(n))}</h2><span class="chip">${h(GROUPS[groupOf(n)] ?? '')}</span><span class="chip">${h(n)}</span>${legs?.[0] ? `<span class="chip pur" data-ccy="${legs[0]}" style="cursor:pointer">${FLAG[legs[0]] ?? ''} ${legs[0]}</span><span class="chip pur" data-ccy="${legs[1]}" style="cursor:pointer">${FLAG[legs[1]] ?? ''} ${legs[1]}</span>` : ''}</div><div id="tt-p-tvmsg" class="muted" style="font-size:12px"></div>
-<div data-pl-lead="${h(n)}"></div><div class="sfc" data-surface="panel.pair.sheet"><div class="ms" data-ms-sheet="${h(n)}"><p class="muted" style="margin:0">Loading the morning sheet…</p></div></div><div class="pl-row" data-pl-row></div><div class="pl-news" data-pl-news></div>${c ? impactLineHtml(D.impact?.[n], { full: true }) : ''}
-<div class="tt-lead"><div class="tt-lead-c"><div class="tfp-host" id="tt-tf"></div><div class="tt-chart" id="tt-lc"></div><p class="tt-note" id="tt-lc-note" role="status"></p>
+<div class="card glow"><div class="pl-head"><h2>${h(nice(n))}</h2><span class="chip">${h(GROUPS[groupOf(n)] ?? '')}</span><span class="chip">${h(n)}</span><span data-pp-linked></span>${legs?.[0] ? `<span class="chip pur" data-ccy="${legs[0]}" style="cursor:pointer">${FLAG[legs[0]] ?? ''} ${legs[0]}</span><span class="chip pur" data-ccy="${legs[1]}" style="cursor:pointer">${FLAG[legs[1]] ?? ''} ${legs[1]}</span>` : ''}</div><div id="tt-p-tvmsg" class="muted" style="font-size:12px"></div>
+<div data-pl-lead="${h(n)}"></div><div data-pp-plan></div>
+<div class="pp-stage"><div class="pp-col"><div class="sfc" data-surface="panel.pair.sheet"><div class="ms" data-ms-sheet="${h(n)}"><p class="muted" style="margin:0">Loading the morning sheet…</p></div></div></div>
+<div class="pp-col"><div class="tfp-host" id="tt-tf"></div><div class="tt-chart" id="tt-lc"></div><p class="tt-note" id="tt-lc-note" role="status"></p>
 <div class="lv" data-lv-asset="${h(n)}" data-lv-full data-lv-rest></div><div class="lv" data-sr-asset="${h(n)}"></div>
-${memFold({ id: 'pair.events', title: 'Releases ahead', body: '<div data-pl-events></div>', attrs: 'style="margin-top:12px"' })}
-${memFold({ id: 'pair.chartnote', title: 'About the chart', preview: 'the forecast lines of record and the candle sizes', cls: 'mf-small', body: `<p class="tt-note" style="margin:0">Chart: candles in the size you pick (5m to 1d; the choice is remembered) and the forecast lines of record (the open, and the high and low p50 / p75 / p90 from it: the same prices as the level list beside it and the Chart tab). They are fixed at the morning desk run, about 06:55 London on a weekday: from midnight until then the chart, the list and the Chart tab all draw the last run's lines, greyed, with their date${c?.call ? '. The site\'s calls carry a side and no entry, stop or size, so none is drawn' : '; with "Levels &amp; trade plan" open, also the entry zone and the invalidation where the plan names them'}.</p>` })}</div>
-<div class="tt-lead-l">${CT.details('<b>Levels</b> <span class="muted">· highest first, the price in its place</span>', `<div data-lv-ladder="${h(n)}">${c ? CT.ladderBox(CT.mergedLevels(tradeOpen() ? c : noPlan(c), null), null) : '<p class="muted" style="margin:0">Loading the live levels…</p>'}</div>`, true)}</div></div>
-${c ? pairCallFold(n, c) : '<div class="muted" style="margin-top:10px">There is no card for this market today.</div>'}</div>
-${deep ? `<div class="tt-grid2 tt-own" style="margin-top:14px">${deepCardsHtml(PAIR_LEAD)}</div>` : ''}${c ? pairDrivesFold(n) : ''}
-${AAV.boxHtml(n)}${CT.details(`The ${h(GROUPS[groupOf(n)] ?? '')} desk's view <span class="muted">· the group analysts before the Head of Desk</span>`, globalThis.deskViewHtml?.(n) ?? '')}
-<div class="sfc" data-surface="panel.pair.surprises"><div class="card" id="tt-p-sp" style="margin-top:14px" hidden></div></div>
-${deep ? deepLinksHtml(n) : `<div class="tt-grid2" style="margin-top:14px">${deepCardsHtml(PAIR_ORDER)}</div>`}`;
+<div class="pl-row" data-pl-row></div>
+${memFold({ id: 'pair.events', title: 'Due and just printed', body: `${c ? impactLineHtml(D.impact?.[n], { full: true }) : ''}<div data-pl-events></div><div class="sfc" data-surface="panel.pair.surprises"><div id="tt-p-sp" style="margin-top:10px" hidden></div></div><p class="tt-note" style="margin:8px 0 0"><a href="#cal" data-pp-go="cal">The whole calendar ›</a></p>`, attrs: 'style="margin-top:12px"' })}
+${memFold({ id: 'pair.engine', title: 'Level engine', preview: `the chance of any price on ${h(nice(n))} today or this week, and which of two prices comes first · how far, never which way`, cls: 'mf-small', body: '<div class="sfc" data-surface="panel.insight.reach"><div class="in-panel" data-pp-engine><p class="muted" style="margin:0">Opening the Level engine…</p></div></div>' })}
+${memFold({ id: 'pair.headline', title: 'Latest headline', preview: 'what the news reader made of the newest headline on this market: a reading of the words, not what price has done', cls: 'mf-small', body: '<div class="pl-news" data-pl-news></div><p class="tt-note" style="margin:6px 0 0">The reading of a headline has been right about as often as chance. Every headline, with its time, is on the News tab.</p>' })}
+${memFold({ id: 'pair.chartnote', title: 'About the chart', preview: 'which forecast lines these are, and the candle sizes', cls: 'mf-small', body: `<p class="tt-note" style="margin:0">Chart: candles in the size you pick (5m to 1d; the choice is remembered) and today's forecast lines, each tagged with its date. They are the QLIKE lines: the open, and how far the day's high and low usually reach from it (p50, p75, p90), each line from the method that scored best for that line. They are hung on the 00:00 London open and held all day, and they are the same prices as the Morning sheet beside the chart and the Chart tab. A market the QLIKE lines do not cover keeps the desk card's own lines, and the note under the chart says so${c?.call ? '. The site\'s calls carry a side and no entry, stop or size, so none is drawn' : '; with "Levels &amp; trade plan" open, also the entry zone and the invalidation where the plan names them'}.</p>` })}
+${c ? pairCallFold(n, c) : '<div class="muted" style="margin-top:10px">There is no card for this market today.</div>'}</div></div>
+${PP.handoffHtml(PP.handoffs({ inst: n, name: nice(n), legs: legs ?? [] }))}</div>
+${deep ? `<div class="tt-own" style="margin-top:14px">${PAIR_LEAD.map(k => memFold({ id: `pair.sum.${k}`, title: k === 'rates' ? 'Rates and the rate gap' : 'Options, positioning and lines', preview: k === 'rates' ? 'what is priced on each side and the 2-year gap against price; the same card is in the Deep dive' : 'where the option book sits; a lens on positioning, never a signal; the same card is in the Deep dive and on Options', body: deepCardsHtml([k]) })).join('')}</div>` : ''}${c ? pairDrivesFold(n) : ''}
+${memFold({ id: 'pair.deepread', title: 'Deep read · Desk version', preview: 'a written read of this market on request; each press is a paid call of about a cent', body: AAV.boxHtml(n) })}
+${deep ? memFold({ id: 'pair.more', title: `More on ${h(nice(n))}`, preview: 'the Deep dive sections, Chart, River and Options on this market', body: deepLinksHtml(n) }) : `<div class="tt-grid2" style="margin-top:14px">${deepCardsHtml(PAIR_ORDER)}</div>`}`;
   const mine = () => T.pair === n;
   const wirePick = () => {
     root.querySelector('#tt-sel').onchange = e => openPair(e.target.value);
@@ -712,6 +737,26 @@ ${deep ? deepLinksHtml(n) : `<div class="tt-grid2" style="margin-top:14px">${dee
   try { drawPairLead(); watchPairLead(root); } catch (e) { console.warn('pair lead', e); }
   root.querySelector('[data-pl-lead]').onclick = e => { const g = e.target.closest?.('[data-pl-goto]'); if (!g) return; e.preventDefault(); const d = root.querySelector(`[data-mf="${g.dataset.plGoto}"]`); if (d) { d.open = true; d.scrollIntoView({ block: 'center', behavior: 'smooth' }); } };
   root.querySelectorAll('[data-pl-tab]').forEach(b => (b.onclick = () => document.querySelector(`#tabs [data-t="${b.dataset.plTab}"]`)?.click()));
+  // the hand-offs (why, evidence, due, were the lines right) and the linked-market chip (approved change 5: the header says which market is linked)
+  root.querySelectorAll('[data-pp-go]').forEach(b => (b.onclick = e => { e.preventDefault(); pairGo(n, b.dataset.ppGo); }));
+  root.querySelector('.pl-head').addEventListener('click', e => { if (!e.target.closest?.('[data-pp-link]')) return; const s = globalThis.deskSelection; if (!s) return; const on = !s.linked(); s.setLinked(on, 'ui'); if (on) s.set({ inst: n }, 'ui'); paintPairLinked(root, n); });
+  // the Level engine (moved here from Insight, 2026-12-30): mounted on this market the first time its fold is open
+  const engineFold = root.querySelector('[data-mf="pair.engine"]');
+  const mountEngine = () => {
+    const host = root.querySelector('[data-pp-engine]'); if (!host || host.dataset.on || !engineFold?.open) return; host.dataset.on = '1';
+    if (!document.getElementById('inCss')) { const l = document.createElement('link'); l.id = 'inCss'; l.rel = 'stylesheet'; l.href = 'js/terminal/insight.css'; document.head.appendChild(l); }
+    window.deskLevelWant = { ...(window.deskLevelWant ?? {}), inst: n };
+    import('./levelEngineView.js').then(m => { if (!mine() || !host.isConnected) return; T.pairEngine = m.mountLevelEngine(host, { win: window, fetchJson: getJson });
+      // a market the engine holds no forecast for opens on another one: say so, never leave another market's chances under this page's name
+      let k = 0; const chk = setInterval(() => { const v = host.querySelector('#le-sym')?.value; if (v || ++k > 40) clearInterval(chk); if (v && v !== n && host.isConnected) host.insertAdjacentHTML('afterbegin', `<p class="in-cap gold">The Level engine holds no forecast for ${h(nice(n))}, so it opened on ${h(nice(v))}. Pick a market in its box.</p>`); }, 500); }).catch(e => { host.innerHTML = `<p class="muted" style="margin:0">The Level engine did not load (${h(e?.message ?? e)}).</p>`; });
+  };
+  // a REACH command or the Insight pointer asked for the engine: its fold opens and comes into view
+  const wanted = !!window.deskLevelWant; if (wanted && engineFold) engineFold.open = true;
+  engineFold?.addEventListener('toggle', mountEngine); mountEngine();
+  if (wanted) setTimeout(() => { if (mine()) engineFold?.scrollIntoView({ block: 'center' }); window.deskLevelWant = null; }, 1500);
+  globalThis.openPairEngine = () => { const d = el('pair')?.querySelector('[data-mf="pair.engine"]'); if (!d) return false; d.open = true; d.scrollIntoView({ block: 'center' }); return true; };
+  // the two cards folded to a line each (the cards themselves are in the Deep dive): the closed line takes the card's own headline sentence once it has loaded
+  for (const [k, sel] of [['rates', '[data-rg-say], .rg-say, p b'], ['opt', 'p']]) { let tries = 0; const t = setInterval(() => { const card = mine() && el(`tt-p-${k}`), x = card?.querySelector(sel), txt = x?.textContent?.trim(); if (!mine() || ++tries > 60) return clearInterval(t); if (txt && txt.length > 20 && !/^Loading/.test(txt)) { clearInterval(t); setPreview(`pair.sum.${k}`, h(globalThis.clipWords?.(txt, 190) ?? txt.slice(0, 190)), root); } }, 700); }
   J('/api/global-read').then(g => { if (g?.cards) { PAIR_GR.cards = g.cards; if (mine()) drawPairLead(); } });   /* the Rates card reads the same answer */
   root.querySelectorAll('[data-deep]').forEach(b => (b.onclick = () => openDeep(n, b.dataset.deep)));
   // a star, the Favourites pill, or a STAR / UNSTAR / FAV command repaints only the market row and the tools line (not the chart and the cards)
@@ -744,15 +789,20 @@ ${deep ? deepLinksHtml(n) : `<div class="tt-grid2" style="margin-top:14px">${dee
     const b = mine() && el('tt-p-sp'); if (!b || !r?.ok || !legs) return;
     const html = pairStripHtml(r.log, Date.now(), legs);
     // nothing printed: say so in one line, so an empty place is not taken for a panel that failed
-    if (html && /No high-impact print/.test(html)) { b.className = 'muted'; b.style.cssText = 'margin:14px 2px 0;font-size:12px'; b.textContent = `No high-impact release for ${legs.filter(Boolean).join(' or ')} in the last 24 hours.`; b.hidden = false; }
-    if (html && !/No high-impact print/.test(html)) { b.innerHTML = `<div class="ch"><span class="lbl">Surprises since the last close</span><span class="r muted">${legs.filter(Boolean).join(' / ')} · high-impact prints only</span></div>${html}`; b.hidden = false; }
+    if (html && /No high-impact print/.test(html)) { b.className = 'muted'; b.style.cssText = 'margin:10px 2px 0;font-size:12px'; b.textContent = `Just printed: no high-impact release for ${legs.filter(Boolean).join(' or ')} in the last 24 hours.`; b.hidden = false; T.pairPrinted = { n, any: false }; }
+    if (html && !/No high-impact print/.test(html)) { b.innerHTML = `<div class="ch"><span class="lbl">Just printed: surprises since the last close</span><span class="r muted">${legs.filter(Boolean).join(' / ')} · high-impact prints only</span></div>${html}`; b.hidden = false; T.pairPrinted = { n, any: true }; }
+    drawPairLead();
   }).catch(() => {});
 }
 async function pairChart(n, c) {
   const box = el('tt-lc'); if (!box) return;
   if (!window.LightweightCharts) { box.innerHTML = '<p class="muted" style="padding:12px">The chart library did not load.</p>'; return; }
   T.pairTf?.stop(); T.pairShade?.stop();
-  let v = null, shade = null, lastBar = null, nowTf = null, barSec = 0;
+  let v = null, shade = null, lastBar = null, nowTf = null, barSec = 0, redraw = null, lineKey = '';
+  // the lines are today's QLIKE lines (pairCard): they arrive with the board and the 00:00 open, so the chart draws them again when either changes
+  const lineSig = () => { const q = pairCard(n, c); return `${q.qlike}|${q.card?.levels?.open ?? ''}|${q.card?.levels?.date ?? ''}`; };
+  const onLines = () => { if (T.pair !== n || !el('tt-lc') || (v && T.pairChart !== v)) { removeEventListener('qlikeday', onLines); return; } const k = lineSig(); if (redraw && k !== lineKey) redraw(); };
+  addEventListener('qlikeday', onLines);
   // the strip's live price is newer than the last bar the chart loaded: between bar reloads the last candle follows it, so the chart's price tag and the strip agree
   const follow = () => {
     if (T.pair !== n || !el('tt-lc') || !v || T.pairChart !== v) { removeEventListener('marketlive', follow); return; }
@@ -760,6 +810,7 @@ async function pairChart(n, c) {
     if (!(p > 0) || !lastBar || !(at >= lastBar.time) || at >= lastBar.time + barSec || Math.abs(p / lastBar.close - 1) > 0.02) return;   // a price from another candle is never drawn into this one
     lastBar = { ...lastBar, close: p, high: Math.max(lastBar.high, p), low: Math.min(lastBar.low, p) };
     try { v.series.update(lastBar); } catch { /* the chart has gone */ }
+    onLines();
   };
   addEventListener('marketlive', follow);
   // the candle size is the pills' (js/terminal/timeframePills.js); the chart is built from the first bars it gets, then only re-fed
@@ -772,16 +823,16 @@ async function pairChart(n, c) {
       candleColors: { upColor: up, downColor: dn, wickUpColor: up, wickDownColor: dn } });
     T.pairChart = v;
     v.setCandles(b); shade?.attach(v.chart, v.series);
-    const L = c?.levels;
-    // 2026-12-30: from midnight to the morning desk run these are the last run's lines: drawn faint with their date on each tag, and today's own open beside them. Worked out at
-    // each drawing, so a page left open over midnight changes too.
+    // 2026-12-30 (owner): the lines are today's QLIKE lines, dated on every tag, the same copy as the Morning sheet and the Chart tab. A market they do not cover keeps the desk
+    // card's lines: an earlier run's are drawn faint with their date, and today's own open beside them. Worked out at each drawing, so a page left open over midnight changes too.
+    const lineCard = () => pairCard(n, c);
     const dayLines = () => {
-      const old = globalThis.deskOldLines?.(c, n) ?? null, w = old ? `${old.day} ` : '', lv = [], k = (a, b) => (old ? b : a);
+      const q = lineCard(), L = q.card?.levels, old = q.qlike ? null : globalThis.deskOldLines?.(c, n) ?? null, w = q.qlike ? `${lineDay(L.date)} ` : old ? `${old.day} ` : '', lv = [], k = (a, b) => (old ? b : a);
       if (L) { lv.push({ price: L.open, kind: k('daily_open', 'vbIdle'), label: `${w}open` }); for (const q of ['p50', 'p75', 'p90']) { lv.push({ price: L.up?.[q], kind: k('pdl', 'vbIdle'), label: `${w}high ${q}` }); lv.push({ price: L.down?.[q], kind: k('pdh', 'vbIdle'), label: `${w}low ${q}` }); } }
       const o = old ? globalThis.liveLayer?.move?.(n)?.open : null; if (Number.isFinite(o)) lv.push({ price: o, kind: 'daily_open', label: 'today\'s open' });
       return lv;
     };
-    const inRange = x => !L?.down?.p90 || (x > L.down.p90 * 0.97 && x < L.up.p90 * 1.03);
+    const inRange = x => { const L = lineCard().card?.levels; return !L?.down?.p90 || (x > L.down.p90 * 0.97 && x < L.up.p90 * 1.03); };
     // the plan's entry and invalidation are the trade layer: on the chart only while "Levels & trade plan" is open (js/terminal/biasLead.js)
     const tl = [], pl = CT.planLevels(c, b.at(-1)?.close), z = (pl.zone ?? []).filter(inRange);   // one rule for the card and the chart (cardTidy.js)
     if (z.length) { tl.push({ price: Math.min(...z), kind: 'zone', label: 'entry' }); if (z.length > 1) tl.push({ price: Math.max(...z), kind: 'zone', label: 'entry' }); }
@@ -794,17 +845,17 @@ async function pairChart(n, c) {
       const s = scale(), tol = (s?.perPx ?? 0) * 15, xs = all(), groups = [];
       for (const x of xs.slice().sort((a, b) => b.price - a.price)) { const g = groups.at(-1); if (g && Math.abs(g[0].price - x.price) <= tol) g.push(x); else groups.push([x]); }
       v.setLevels(groups.map(g => ({ ...g[0], label: g.length <= 2 ? g.map(x => x.label).join(' · ') : `${g[0].label} to ${g.at(-1).label} · ${g.length} lines` })));
-      sig = `${tol}`; note(); return v;
+      sig = `${tol}`; lineKey = lineSig(); note(); return v;
     };
     const note = () => {
       const box2 = el('tt-lc-note'), s = scale(); if (!box2 || T.pairChart !== v) return;
       const names = all().map(x => ({ price: x.price, title: x.label })), out = [s ? outOfView(names, s.lo, s.hi, lastBar?.close) : ''];
-      const old = globalThis.deskOldLines?.(c, n); if (old) out.push(old.note);
+      const q = lineCard(), old = q.qlike ? null : globalThis.deskOldLines?.(c, n); out.push(q.qlike ? `Forecast lines: the QLIKE lines for ${lineDay(q.card.levels.date)}, hung on the 00:00 London open and held all day; the same prices as the Morning sheet and the Chart tab.` : linesNote(q, { market: nice(n), fallback: !!q.card?.levels })); if (old) out.push(old.note);
       if (nowTf === '4h' || nowTf === '1d') out.push(old ? 'The lines are one day\'s only: on this candle size they mean nothing for the candles before it.' : 'The lines are today\'s only: on this candle size they mean something for the last candle, not the ones before it.');
       if (extra.length) out.push('"ST fair" is the short-term fair value model\'s price (Deep dive, Rates and value). It has done no better than chance and is not one of the day\'s levels.');
       const t = out.filter(Boolean).join(' '); if (box2.textContent !== t) box2.textContent = t;
     };
-    draw().fit();
+    draw().fit(); redraw = draw;
     let zt = 0; try { v.chart.timeScale().subscribeVisibleLogicalRangeChange(() => { clearTimeout(zt); zt = setTimeout(() => { if (T.pairChart !== v) return; const p = (scale()?.perPx ?? 0) * 15, was = Number(sig); if (p > 0 && (!was || p / was > 1.33 || was / p > 1.33)) draw(); else note(); }, 180); }); } catch { /* an older library build */ }
     setTimeout(() => { if (T.pairChart === v) draw(); }, 500);
     const onFold = () => { if (T.pairChart !== v) { removeEventListener('tradefold', onFold); return; } draw(); };

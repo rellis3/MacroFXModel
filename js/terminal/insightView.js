@@ -13,7 +13,7 @@ export const PANELS = [
   { key: 'unusual', surface: 'panel.insight.unusual', pill: '<button type="button" class="in-tab" data-p="unusual" data-surface="panel.insight.unusual">Unusual now</button>', load: () => import('./unusualView.js').then(m => m.mountUnusual) },
   { key: 'matrix', surface: 'panel.insight.matrix', pill: '<button type="button" class="in-tab" data-p="matrix" data-surface="panel.insight.matrix">Cross-asset</button>', load: () => import('./matrixView.js').then(m => m.mountCross) },
   { key: 'flags', surface: 'panel.insight.flags', pill: '<button type="button" class="in-tab" data-p="flags" data-surface="panel.insight.flags">Risk flags</button>', load: () => import('./flagsView.js').then(m => m.mountFlags) },
-  { key: 'reach', surface: 'panel.insight.reach', pill: '<button type="button" class="in-tab" data-p="reach" data-surface="panel.insight.reach">Level engine</button>', load: () => import('./levelEngineView.js').then(m => m.mountLevelEngine) },   // was Level reach (reachView.js, retired 2026-11-28); the surface id is kept
+  { key: 'reach', surface: 'panel.insight.reach', pill: '<button type="button" class="in-tab" data-p="reach" data-surface="panel.insight.reach">Level engine</button>', load: () => Promise.resolve(mountReachPointer) },   // 2026-12-30 (site map change 3): the Level engine moved to the Pair page; this pill says so and opens it there. The surface id is kept
   { key: 'spreads', surface: 'panel.insight.spreads', pill: '<button type="button" class="in-tab" data-p="spreads" data-surface="panel.insight.spreads">Spreads &amp; ratios</button>', load: () => import('./spreadsView.js').then(m => m.mountSpreads) },
   { key: 'gold', surface: 'panel.insight.gold', pill: '<button type="button" class="in-tab" data-p="gold" data-surface="panel.insight.gold">Gold</button>', load: () => import('./goldView.js').then(m => m.mountGold) },
   { key: 'roc', surface: 'panel.insight.roc', pill: '<button type="button" class="in-tab" data-p="roc" data-surface="panel.insight.roc">Momentum</button>', load: () => import('./rocView.js').then(m => m.mountRoc) },
@@ -23,6 +23,14 @@ export const PANELS = [
   { key: 'bis', surface: 'panel.insight.bis', pill: '<button type="button" class="in-tab" data-p="bis" data-surface="panel.insight.bis">Bank credit</button>', load: () => import('./bisView.js').then(m => m.mountBis) },
   { key: 'evidence', surface: 'panel.insight.evidence', pill: '<button type="button" class="in-tab" data-p="evidence" data-surface="panel.insight.evidence">Evidence week</button>', load: () => import('./evidenceWeekView.js').then(m => m.mountEvidenceWeek) },   // 2026-12-13: what the Evidence Book banked this week
 ];
+/** The Level engine's old place on Insight: one line that says where it went, and the button that opens it on the market the terminal is on. */
+export function mountReachPointer(host, ctx) {
+  const win = ctx.win ?? window;
+  host.innerHTML = '<p class="in-cap">The Level engine moved to the <b>Pair page</b> on 30 Dec 2026: it opens there on the market you have picked, beside that market\'s levels and chart. It works as before: the chance of any price today or this week, and which of two prices comes first. How far, never which way.</p><p><button type="button" class="btn" data-reach-go>Open the Level engine on the Pair page</button></p>';
+  const onClick = e => { if (!e.target.closest?.('[data-reach-go]')) return; win.deskLevelWant = { ...(win.deskLevelWant ?? {}) }; win.openPairPage?.(win.deskPairMarket?.() ?? win.deskSelection?.get?.()?.inst ?? 'EURUSD'); };
+  host.addEventListener('click', onClick);
+  return { destroy() { host.removeEventListener('click', onClick); } };
+}
 const LS = 'deskInsight:v1';
 
 /** '#insight/unusual' -> 'unusual' (any other hash -> null). */

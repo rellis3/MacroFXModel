@@ -256,7 +256,7 @@ export function anaPillsHtml(active, isOn = () => true) {
 /** Where an Insight board is linked from. `where` names the host; `target` is the registry surface of the board that is opened. */
 export const PROMOS = [
   { id: 'gold', host: 'assets', label: 'Gold board', text: 'Gold against the real yield, the dollar, its own vol, positioning and the ETF holdings', target: 'panel.insight.gold' },
-  { id: 'reach', host: 'pair', label: 'Level engine', text: 'The chance price touches a level today or this week, which of two levels comes first, and how far it may go the other way, each with its evidence', target: 'panel.insight.reach' },
+  // (2026-12-30) no Level engine link on the Pair page any more: the engine itself is on that page now (site map change 3), so the link would point at its own page
   { id: 'flags', host: 'stress', label: 'Risk flags with their evidence', text: 'Each stress light beside what the tests found for it', target: 'panel.insight.flags' },
   // (2026-11-29) no promo on the Overview strength line any more: the line itself is the link to the one board (Currencies tab), so a second button would repeat it
   { id: 'unusual', host: 'overview', label: 'What is unusual right now', text: 'Every series ranked by how extreme it is against its own history', target: 'panel.insight.unusual' },

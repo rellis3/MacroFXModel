@@ -206,6 +206,25 @@ export function forecastLines(inst, bars, qb, now, tok = {}, { card = null, runD
   const col = k => (tok?.[k] && String(tok[k]).trim()) || 'gray', day = readDay(move, now), rec = recordFor(card, runDate, day), lines = [], notes = [];
   const when = lineDay(day), standsIn = showRecord && !rec.ok && !rec.old.length;
   const near = xs => { const ps = xs.map(l => l.price); return mergeNearLines(xs, Math.max((Math.max(...ps) - Math.min(...ps)) / 60, pxTol || 0)); };
+  // 2026-12-30 (owner: "use the qlike export lines"): a card whose lines are today's QLIKE lines (js/terminal/qlikeDay.js) IS the record. Every tag carries the date, the
+  // prices are the Pair page's, and the second switch adds that same board's other lines (where the day closes, and the projected high and low), never a second forecast.
+  if (card?.levels?.source === 'qlike' && rec.ok) {
+    const L = card.levels, dated = l => ({ ...l, label: `${when} ${l.label}` });
+    if (showRecord) {
+      lines.push(...near(rec.lines.map(dated)).map(l => ({ price: l.price, title: groupTitle(l.parts), color: col('gold'), lineStyle: 2, lineWidth: 1, set: 'record' })));
+      notes.push(`Forecast lines for ${when}: the QLIKE lines, hung on the 00:00 London open and held all day. The same prices as the Pair page's Morning sheet and chart.`);
+    }
+    if (showVariant) {
+      const ex = [];
+      for (const q of ['p50', 'p75']) { if (fin(L.close?.up?.[q])) ex.push({ id: `ql:cup_${q}`, label: `close up ${q}`, price: L.close.up[q] }); if (fin(L.close?.down?.[q])) ex.push({ id: `ql:cdn_${q}`, label: `close down ${q}`, price: L.close.down[q] }); }
+      const r = fin(L.rangePct?.p50) ? L.open * L.rangePct.p50 / 100 : null, used = r != null && fin(move?.hi) && fin(move?.lo) && move.hi - move.lo >= r;
+      if (r != null && fin(move?.hi) && fin(move?.lo) && !used) ex.push({ id: 'ql:projH', label: 'projected high', price: move.lo + r }, { id: 'ql:projL', label: 'projected low', price: move.hi - r });
+      if (ex.length) lines.push(...near(ex.map(dated)).map(l => ({ price: l.price, title: groupTitle(l.parts), color: col('tx2'), lineStyle: 1, lineWidth: 1, set: 'extra' })));
+      notes.push(`Close and projected lines: the same QLIKE lines' read of where the day closes (p50, p75 each way), and the projected high and low (the low so far plus a usual day, the high so far less one).${used ? ' The day has already covered its usual range, so the projected high and low are no longer drawn.' : ''}`);
+    }
+    if (lines.length) notes.push('They say how far the day usually reaches from the 00:00 London open, not which way.');
+    return { lines, note: notes.join(' '), record: rec, standsIn: false, qlike: true };
+  }
   if (showRecord && rec.ok) {
     lines.push(...near(rec.lines).map(l => ({ price: l.price, title: groupTitle(l.parts), color: col('gold'), lineStyle: 2, lineWidth: 1, set: 'record' })));
     notes.push(`Forecast lines for ${when}: the site's forecast of record (the ${rec.family}), the same prices as the Pair page's ladder.`);
