@@ -37,7 +37,7 @@ export function mountKChart({ doc = document, win = window, fetchJson = null, st
 <label class="kc-l" for="kc-sym">Market</label><input id="kc-sym" list="kc-syms" autocomplete="off" spellcheck="false" maxlength="12"><datalist id="kc-syms">${ALL_INSTRUMENTS.map(k => `<option value="${k}">${esc(instLabel(k))}</option>`).join('')}</datalist>
 <div id="kc-tf" class="kc-tf"></div>
 <span class="kc-sep"></span>
-<button type="button" class="btn" id="kc-lv" aria-pressed="${lvOn}" title="Today's forecast lines of record: how far the day's high and low usually reach from the 00:00 London open (p50, p75, p90). The same prices as the level ladder on the Pair page. Between midnight and the morning desk run these are the last run's lines, greyed, with their date on each tag.">Forecast lines ${st(lvOn)}</button><button type="button" class="btn" id="kc-vr" aria-pressed="${vrOn}" title="A variant of the forecast: each line from the method that has scored best for that line, with close up and down (p50, p75) and the projected high and low. Its prices sit a little apart from the forecast of record. Every one of its tags starts with 'variant'. On a market with no desk card it stands in for the forecast of record, and this switch says so.">Best per line · variant ${st(vrOn)}</button><button type="button" class="btn" id="kc-fit">Latest</button>
+<button type="button" class="btn" id="kc-lv" aria-pressed="${lvOn}" title="Today's forecast lines: the QLIKE lines, how far the day's high and low usually reach from the 00:00 London open (p50, p75, p90), each tagged with its date. The same prices as the Morning sheet and the chart on the Pair page. On a market the QLIKE lines do not cover these are the desk card's lines, and the note under the chart says so.">Forecast lines ${st(lvOn)}</button><button type="button" class="btn" id="kc-vr" aria-pressed="${vrOn}" title="The QLIKE lines' other lines: where the day closes, up and down (p50, p75), and the projected high and low. On a market the QLIKE lines do not cover, this draws the best-per-line set as a variant, each tag starting with 'variant'.">Best per line · variant ${st(vrOn)}</button><button type="button" class="btn" id="kc-fit">Latest</button>
 <span class="kc-sep"></span>
 ${practiceButton()}
 </div><div class="kc-layers" role="group" aria-label="Events on the chart"><span class="kc-l">On the chart</span>${LAYERS.map(l => `<button type="button" class="btn" data-kcl="${l.id}" aria-pressed="${!!layers[l.id]}" title="${esc(l.title)}">${esc(l.label)} ${st(!!layers[l.id])}</button>`).join('')}<span class="kc-layernote muted" id="kc-layernote"></span></div><div id="kc-info" class="kc-info" role="status" aria-live="polite"></div><div id="kc-chart" class="kc-chart"></div>${practiceHtml()}
@@ -45,6 +45,7 @@ ${practiceButton()}
   const $ = s => sec.querySelector(s);
   const symEl = $('#kc-sym'), infoEl = $('#kc-info'), box = $('#kc-chart');
 
+  win.addEventListener?.('qlikeday', () => { if (open) loadLines(); });
   let rowsNow = [], prac = null, chart = null, series = null, tfbar = null, open = false, inst = null, lastTime = null, priceLines = [], lvTimer = null, lvSeq = 0, err = '', lvNote = '', viewNote = '', dp = null, shown = null, drawn = null, tfNow = null, pairSeen = null;
   const drawInfo = () => { infoEl.innerHTML = [err && `<span>${esc(err)}</span>`, (lvOn || vrOn) && viewNote && `<span class="kc-view">${esc(viewNote)}</span>`, (lvOn || vrOn) && lvNote && `<span class="muted">${esc(lvNote)}</span>`].filter(Boolean).join(' '); };
   const say = t => { err = t || ''; drawInfo(); };
@@ -101,14 +102,23 @@ ${practiceButton()}
   }
   function sayView() { const s = drawn?.lines?.length ? scaleNow() : null, t = s ? outOfView(drawn.lines, s.lo, s.hi, rowsNow.at(-1)?.close) : ''; if (t !== viewNote) { viewNote = t; drawInfo(); } }
   // the live read says which day it is (a shut market keeps its last day); a past view goes by its own clock
-  const recordArgs = () => ({ card: win.deskCardOf?.(inst) ?? null, runDate: win.deskRunDate?.() ?? null, move: win.__deskAsof?.active ? null : win.liveLayer?.move?.(inst) ?? null });
+  // 2026-12-30 (owner): today's lines are the QLIKE lines, the page's one copy (js/terminal/qlikeDay.js), so this chart and the Pair page draw the same prices. A past view
+  // (the time machine) and a market the QLIKE lines do not cover keep the desk card's lines, and the note says which.
+  const recordArgs = () => {
+    const base = { card: win.deskCardOf?.(inst) ?? null, runDate: win.deskRunDate?.() ?? null, move: win.__deskAsof?.active ? null : win.liveLayer?.move?.(inst) ?? null };
+    if (win.__deskAsof?.active) return base;
+    const q = win.deskQlike?.cardOf?.(inst, base.card) ?? null;
+    return q?.qlike ? { ...base, card: q.card, runDate: q.card.levels.date } : { ...base, why: q?.covered === false ? q.why : '' };
+  };
   function drawLines() {
     clearLines(); if (!drawn?.input || !series) return;
     const { sym, b5, qb } = drawn.input; if (sym !== inst) return;
     drawn.px = scaleNow()?.perPx ?? 0;
     const r = forecastLines(sym, b5?.ok ? b5.bars : null, qb, clockNow(), tokens(), { ...recordArgs(), showRecord: lvOn, showVariant: vrOn, pxTol: drawn.px * 15 });
     { const s = $('#kc-vr .kc-st'); if (s) s.textContent = vrOn ? 'on' : r.standsIn ? 'standing in' : 'off'; }
-    drawn.lines = r.lines; lvNote = r.lines.length ? r.note : r.note.replace('this market', instLabel(sym)); drawInfo();
+    { const b = $('#kc-vr'); if (b && b.firstChild && b.dataset.q !== String(!!r.qlike)) { b.dataset.q = String(!!r.qlike); b.firstChild.textContent = r.qlike ? 'Close and projected lines ' : 'Best per line · variant '; } }
+    const ra = recordArgs(), nq = !r.qlike && ra.why ? ` ${ra.why.replace(/^./, c => c.toUpperCase())}: the lines here are not QLIKE lines.` : '';
+    drawn.lines = r.lines; lvNote = (r.lines.length ? r.note : r.note.replace('this market', instLabel(sym))) + nq; drawInfo();
     priceLines = r.lines.map(({ set, ...l }) => series.createPriceLine({ ...l, axisLabelVisible: true, lineVisible: true }));
     evKey = null; drawEvLines();
     sayView();

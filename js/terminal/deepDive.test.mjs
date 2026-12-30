@@ -35,7 +35,8 @@ test('hash: #deep=GOLD, #deep=GOLD/rates, #deep/context, and the writer round-tr
 test('the Pair page keeps all 13 cards for a desk login while the Deep dive is a preview; the switch decides where they render', () => {
   const t = read('./terminalTabs.js');
   assert.match(t, /const deepOn = \(\) => !!globalThis\.deskAccessState && !!globalThis\.deskSurfaceOn\?\.\('tab\.deep'\)/, 'unknown access state shows the full Pair page');
-  assert.match(t, /\$\{deep \? deepLinksHtml\(n\) : `<div class="tt-grid2" style="margin-top:14px">\$\{deepCardsHtml\(PAIR_ORDER\)\}<\/div>`\}/);
+  // 2026-12-30 (site map step 2): with the Deep dive on, its links sit in a fold ("More on ..."); a desk login without the tab still gets all 13 cards on the Pair page
+  assert.match(t, /\$\{deep \? memFold\(\{ id: 'pair\.more'[^\n]*body: deepLinksHtml\(n\) \}\) : `<div class="tt-grid2" style="margin-top:14px">\$\{deepCardsHtml\(PAIR_ORDER\)\}<\/div>`\}/);
   assert.match(t, /if \(!deep\) loadCards\(n, c, legs, PAIR_ORDER\);/);
   assert.match(t, /RENDER = \{[^}]*deep: renderDeep/);
   assert.match(t, /globalThis\.openDeepPage = openDeep;/);

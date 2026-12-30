@@ -9,7 +9,8 @@
 export const GROUPS = [
   { id: 'today', label: 'Today', tabs: ['overview', 'changed', 'today', 'read'] },
   { id: 'ccy', label: 'Currencies', tabs: ['ccy'] },
-  { id: 'markets', label: 'Markets', tabs: ['assets', 'monitor', 'world', 'pair', 'deep', 'kchart', 'river', 'corr', 'insight'] },
+  // 2026-12-30, site map step 2 (owner: "Yes to all six"): Pair is the first pill of Markets (the walk lands on ONE market), then its bigger chart; the boards of many markets follow
+  { id: 'markets', label: 'Markets', tabs: ['pair', 'kchart', 'monitor', 'assets', 'world', 'deep', 'river', 'corr', 'insight'] },
   { id: 'rates', label: 'Rates', tabs: ['macro@policy', 'macro@rates'] },
   { id: 'macro', label: 'Macro', tabs: ['macro@economy', 'macro@credit', 'macro@markets'] },
   { id: 'events', label: 'Calendar & News', tabs: ['cal', 'news', 'live'] },

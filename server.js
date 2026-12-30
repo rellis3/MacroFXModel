@@ -24956,7 +24956,7 @@ function _msInputs() {
   const now = Date.now(), date = _dpLondonDate(now);
   const p = (async () => {
     const { idOf } = await import('./js/terminal/optionsView.js'), days = date === _msFc.date && now - _msFc.at < 10 * 60_000 ? _msFc.body : null;
-    const [live, run, fc, ru, calls, oi, refs, cal, implied, horizon, chosen] = await Promise.all([
+    const [live, run, fc, ru, calls, oi, refs, cal, implied, horizon, chosen, qlike] = await Promise.all([
       _msAsk('live', async () => { if (!_ml.at) await _mlTick().catch(() => {}); return _ml.at ? { date: _ml.date, at: _ml.at, markets: _ml.view } : null; }),
       _msAsk('run', async () => { const last = _drLatest ? null : (await _drLoadIndex()).at(-1), r = _drLatest ? await _drPublic(_drLatest) : last ? await _drPublic(await _drLoad(last.date)) : null; return r ? { date: r.date, instruments: r.head?.book?.instruments ?? {} } : { date: null, instruments: {} }; }),
       days ?? _msAsk('fc', async () => { const f = await _msForecast(date); if (f.date === date) _msFc = { date, at: Date.now(), body: f }; return f; }),
@@ -24964,8 +24964,8 @@ function _msInputs() {
       _msAsk('oi', async () => { const m = (await _coreOiStore())?.data?.markets; return m ? Object.fromEntries(Object.values(m).map(x => [idOf(x.key), x])) : null; }),
       _msAsk('refs', () => _coreSessionRefsStore()), _msAsk('cal', () => _coreEventCalendarStore()),
       _msAsk('implied', async () => _oiImplied((await _coreOiRead(kv, { kvSafe: true })) ?? {})), _msAsk('horizon', () => _coreStateHorizonStore()),
-      _msAsk('chosen', () => _msChosenHeld(date))]);
-    return { live, run, fc, ru, calls, oi, refs, cal, implied, horizon, chosen };
+      _msAsk('chosen', () => _msChosenHeld(date)), _msAsk('qlike', () => _ruQlike(date, now))]);
+    return { live, run, fc, ru, calls, oi, refs, cal, implied, horizon, chosen, qlike };
   })();
   _msIn = { at: now, p }; p.catch(() => { _msIn = { at: 0, p: null }; });
   return p;

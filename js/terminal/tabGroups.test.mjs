@@ -43,7 +43,8 @@ test('the nav follows the open view: pageOf and groupOf', () => {
   assert.equal(groupOf('nope'), null); assert.equal(pageOf('nope'), null);
 });
 test('visibility under access rules: a tab switched off takes its views with it; one view can be off alone', () => {
-  assert.deepEqual(pillsFor('markets', new Set(['deep', 'kchart', 'river'])), ['assets', 'monitor', 'world', 'pair', 'corr', 'insight']);
+  // 2026-12-30 (site map step 2): Pair is the first pill of Markets
+  assert.deepEqual(pillsFor('markets', new Set(['deep', 'kchart', 'river'])), ['pair', 'monitor', 'assets', 'world', 'corr', 'insight']);
   assert.ok(!visibleGroups(new Set(['workspace', 'infomap', 'media', 'datastatus'])).some(g => g.id === 'tools'));
   assert.ok(!visibleGroups(new Set(['macro'])).some(g => g.id === 'macro' || g.id === 'rates'));
   assert.deepEqual(pillsFor('record', new Set([`overview@${CALLS_SUB}`])), ['charts', 'ana', 'replay']);
