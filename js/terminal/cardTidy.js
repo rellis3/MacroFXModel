@@ -385,6 +385,7 @@ export function alertLogText(html) {
     .replace(/\bexit (\d+)(?: \(0x[0-9A-F]+\))?(?= at\b|$|[;.,])/g, (_, c) => (Number(c) > 0xffff ? 'stopped by Windows before it finished' : 'ended with an error'))
     .replace(/\b([A-Z]{3})\.([a-z]+(?:[A-Z][a-z0-9]*)*)\b/g, (_, c, f) => `${c} ${f.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/\bgdp\b/i, 'GDP').replace(/\bcpi\b/i, 'CPI').replace(/ ([A-Z])/g, (x, l) => ` ${l.toLowerCase()}`)}`)
     .replace(/\bwithholds a values\b/g, 'withholds some values')
+    .replace(/RRP \$nullbn(?: \([^)]*\))?/g, 'reverse repo not held at that check')
     .replace(/\bCOG shadow log\b/g, 'daily record of the untraded copy of the three-gate Nasdaq system')
     .replace(/\bagent run ROE\b/g, 'the laptop\'s pull of central-bank futures')
     .replace(/\bDownlaod\b/g, 'Download')
