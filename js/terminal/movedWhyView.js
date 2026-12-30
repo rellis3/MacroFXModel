@@ -77,7 +77,7 @@ export function movedWhyHtml(data, { max = 5, callOf = null, surface = 'panel.ov
   const pending = movers.some(r => r.rates?.pending) ? 'today\'s government yields are not published yet' : '';
   // say exactly what is covered: a market the live layer shows that could not be ranked is named with the reason, never silently absent
   const out = (data.skipped ?? []).filter(x => x.group && x.group !== 'yield'), outTxt = out.length ? `not ranked: ${out.slice(0, 6).map(x => `${x.label ?? x.id} (${x.why})`).join(', ')}${out.length > 6 ? ` and ${out.length - 6} more` : ''}` : '';
-  const foot = [`ranked by z among ${data.ranked ?? movers.length} markets${data.rankedPrices ? ` (${data.rankedPrices} of the ${data.priceUniverse} prices, the rest government yields)` : ''}`, outTxt, data.heldBack ? `${data.heldBack} held-back release${data.heldBack === 1 ? '' : 's'} not used` : '', pending, s.why ?? ''].filter(Boolean).join(' · ');
+  const foot = [`ranked by z among ${data.ranked ?? movers.length} markets${data.rankedPrices ? ` (${data.rankedPrices} of the ${data.priceUniverse} prices${data.ranked > data.rankedPrices ? ', the rest government yields' : ''})` : ''}`, outTxt, data.heldBack ? `${data.heldBack} held-back release${data.heldBack === 1 ? '' : 's'} not used` : '', pending, s.why ?? ''].filter(Boolean).join(' · ');
   return `<div class="card mw-card" data-surface="${esc(surface)}">${head(sub)}${quiet}${swingsHtml(data.swings)}${body}${more}
 <p class="muted mw-foot" title="${esc(data.note ?? '')}">${esc(foot)}. Coincidence in time, not proof; no model reads it.</p></div>`;
 }

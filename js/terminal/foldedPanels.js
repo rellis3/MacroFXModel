@@ -9,6 +9,10 @@
 // Pure data. The Today tab's folds read it (js/terminal/overviewSections.js); the Access page lists it (desk-admin.html).
 export const FOLD_LS = 'deskOvFolds:v1';
 export const PANELS = [
+  { surface: 'panel.ov.morningboard', tab: 'Today', hash: '#overview/morningboard', title: 'Morning sheet board', state: 'folded', date: '2026-12-30',
+    why: 'Merged into the currencies and pairs table above it: range used, the nearest level each side, the release and the call are all there, once. The board repeated them eight times, with the same release on every row.', asked: '29 Dec 2026: "By January I want this dashboard to be my morning review" (the morning sheet).' },
+  { surface: 'panel.risk.strip', sel: '.rfs-compact', tab: 'Today', hash: '#overview/today', title: 'Risk flags over time', state: 'folded', date: '2026-12-30',
+    why: 'A history chart of alarms. On most mornings none is on; the flags that are on show in At a glance.', asked: 'No dated request found in the code.' },
   { surface: 'panel.ov.overnight', tab: 'Today', hash: '#overview/overnight', title: 'Overnight moves', state: 'folded', date: '2026-12-30',
     why: 'The first screen of Today now answers which currencies are strong and what that means for the pairs. The overnight strip repeats the price tape.', asked: 'No dated request found in the code.' },
   { surface: 'panel.ov.ratesnight', tab: 'Today', hash: '#overview/ratesnight', title: 'Rates overnight', state: 'folded', date: '2026-12-30',
@@ -27,6 +31,8 @@ export const PANELS = [
     why: 'The backtest lost 0.14 of risk a trade. The markers start switched off; the Bot trades button turns them on.', asked: '27 Dec 2026: "run the backtest and add the trade markers".' },
 ];
 export const TODAY_FOLDS = PANELS.filter(p => p.tab === 'Today' && (p.state === 'folded' || p.state === 'peek'));
+/** A fold that is not a registered panel is found by its selector (`sel`); the rest by their surface id. */
+export const selOf = p => p.sel ?? `.sfc[data-surface="${p.surface}"]`;
 export const foldOf = surface => TODAY_FOLDS.find(p => p.surface === surface) ?? null;
 /** Is this panel shut now? stored = { [surface]: 'open' | 'shut' } (the reader's own choice, kept per browser); with no choice a listed panel starts shut. */
 export const isShut = (surface, stored = {}) => !!foldOf(surface) && stored?.[surface] !== 'open';

@@ -13,7 +13,7 @@
 // Pure rules: overviewSubtabs.js (tested by overviewSubtabs.test.mjs); the DOM part is tested over the stand-in DOM by overviewSections.test.mjs.
 import { CALLS_SUB, CALLS_NOTE, OV_SUBS, ALL_BLOCKS, BLOCK_SUB, SURFACE, LS_KEY, HERO_LS, OV_PINNED, visibleSubs, parseHash, hashFor, pickSub, pillsHtml, stepSub, edgeSub, subById, subOfBlock, heroFolded, heroGroup } from './overviewSubtabs.js';
 
-import { TODAY_FOLDS, FOLD_LS, isShut, barHtml } from './foldedPanels.js';
+import { TODAY_FOLDS, FOLD_LS, isShut, barHtml, selOf } from './foldedPanels.js';
 
 const OFF = 'ovs-off', SOLO = 'ovs-solo', ON = 'ovs-on', FOLDED = 'ovs-folded', SHUT = 'ovs-shut', PEEK = 'ovs-peek';
 const HERO = OV_PINNED[0];
@@ -113,11 +113,12 @@ export function mountOverviewSections({ doc = document, win = window } = {}) {
   function folds(on) {
     const st = on ? foldStored() : {};
     for (const p of TODAY_FOLDS) {
-      const b = sec.querySelector(`.sfc[data-surface="${p.surface}"]`); if (!b) continue;
-      const bar = kidsOf(b).find(k => hasCls(k, 'ovs-foldbar'));
+      const b = sec.querySelector(selOf(p)); if (!b) continue;
+      // a registered panel (.sfc, display: contents) carries its bar as its first child; anything else gets the bar as the sibling before it
+      const inside = !p.sel, bar = inside ? kidsOf(b).find(k => hasCls(k, 'ovs-foldbar')) : [...sec.querySelectorAll('.ovs-foldbar')].find(k => k.getAttribute('data-ovs-fold') === p.surface);
       if (!on || !hasContent(b) || hasCls(b, OFF)) { if (!on) { bar?.remove(); setCls(b, SHUT, false); setCls(b, PEEK, false); } continue; }
       const shut = isShut(p.surface, st), want = barHtml(p, shut);
-      if (!bar || bar.outerHTML !== want) { const w = doc.createElement('div'); w.innerHTML = want; const el = w.firstChild; if (el) { bar?.remove(); b.insertBefore(el, b.firstChild); } }
+      if (!bar || bar.outerHTML !== want) { const w = doc.createElement('div'); w.innerHTML = want; const el = w.firstChild; if (el) { bar?.remove(); if (inside) b.insertBefore(el, b.firstChild); else b.parentNode.insertBefore(el, b); } }
       setCls(b, SHUT, shut && p.state === 'folded'); setCls(b, PEEK, shut && p.state === 'peek');
     }
   }
@@ -126,7 +127,8 @@ export function mountOverviewSections({ doc = document, win = window } = {}) {
     const hero = heroEl(); let bar = sec.querySelector('.ovs-herobar');
     if (!hero || !split) { bar?.remove(); if (hero) setCls(hero, FOLDED, false); barSig = ''; return; }
     const folded = heroFolded(active, heroStored(), phone());
-    const title = String(hero.querySelector('h2')?.textContent ?? '').trim(), lbl = String(hero.querySelector('.lbl')?.textContent ?? '').trim();
+    // on Today the currencies card just below carries the desk's view and the price read side by side, so the folded strip does not print a second, unlabelled pairing of them
+    const title = active === 'today' ? '' : String(hero.querySelector('h2')?.textContent ?? '').trim(), lbl = String(hero.querySelector('.lbl')?.textContent ?? '').trim();
     const next = `${folded}|${folded ? `${lbl}|${title}` : ''}`;
     if (!bar) { bar = doc.createElement('div'); bar.className = 'ovs-herobar'; bar.setAttribute('data-surface', 'widget.ov.sections'); (hero.parentNode ?? sec).insertBefore(bar, hero); barSig = ''; }   // the map may sit inside the More on the day fold
     if (next !== barSig) {

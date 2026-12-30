@@ -30,7 +30,7 @@ test('the lead: the core word leads, the others are its named, dated components 
   assert.deepEqual(L.components.map(c => c.id), ['flags', 'world', 'equity']);
   const [f, w, e] = L.components;
   assert.match(f.name, /^daily stress flags \(closes of 21 Dec\)$/); assert.equal(f.word, 'calm'); assert.match(f.detail, /0 of 6 on/); assert.match(f.detail, /calm means no alarm, not risk-on/);
-  assert.equal(w.name, 'world stress tiles (3 areas)'); assert.equal(w.word, 'watch'); assert.match(w.detail, /0 red, 2 amber, 1 green: Credit, Cross-currency basis/);
+  assert.equal(w.name, 'world stress tiles (3 areas)'); assert.equal(w.word, 'watch'); assert.match(w.detail, /0 red, 2 amber, 1 green; not green: Credit, Cross-currency basis/);
   assert.equal(e.name, 'equity leg today'); assert.equal(e.word, 'down'); assert.match(e.detail, /\u22121\.15u/);
   assert.deepEqual(L.desk, { word: 'Risk-on', conviction: 'low' }, 'the desk word is carried apart, as commentary');
 });

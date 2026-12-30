@@ -9,7 +9,7 @@ test('every folded, moved or retired panel is a registered surface and carries i
 });
 test('a listed panel starts shut, the reader\'s own choice is kept, and an unlisted panel is never shut', () => {
   const s = TODAY_FOLDS[0].surface;
-  assert.equal(isShut(s, {}), true); assert.equal(isShut(s, { [s]: 'open' }), false); assert.equal(isShut(s, { [s]: 'shut' }), true); assert.equal(isShut('panel.ov.morningboard', {}), false);
+  assert.equal(isShut(s, {}), true); assert.equal(isShut(s, { [s]: 'open' }), false); assert.equal(isShut(s, { [s]: 'shut' }), true); assert.equal(isShut('panel.ov.fxmorning', {}), false);
   assert.match(barHtml(TODAY_FOLDS[0], true), /aria-expanded="false"/); assert.match(barHtml(TODAY_FOLDS[0], false), /aria-expanded="true"/);
 });
 test('the Access page list names every panel and says that nothing is deleted', () => {

@@ -3180,6 +3180,8 @@ export const DERIVED = {
      "js/terminal/factorScorecardCore.js",
      "js/terminal/flowCore.js",
      "js/terminal/flowView.js",
+     "js/terminal/fxMorningCore.js",
+     "js/terminal/fxMorningView.js",
      "js/terminal/goldCore.js",
      "js/terminal/goldView.js",
      "js/terminal/jarvisViewCot.js",

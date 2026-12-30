@@ -64,7 +64,7 @@ export function riskLead({ risk = null, flags = null, ws = null, tape = null, de
   if (ws?.ok !== false && Array.isArray(ws?.tiles) && ws.tiles.length) {
     const n = ws.tiles.length, red = ws.tiles.filter(t => t.level === 'stress'), amb = ws.tiles.filter(t => t.level === 'watch');
     comps.push({ id: 'world', name: `world stress tiles (${n} areas)`, word: String(ws.overall ?? ''), level: ws.overall === 'stress' ? 'stress' : ws.overall === 'watch' ? 'watch' : 'ok',
-      detail: `${red.length} red, ${amb.length} amber, ${n - red.length - amb.length} green${[...red, ...amb].length ? `: ${[...red, ...amb].slice(0, 4).map(t => t.label).join(', ')}` : ''}`, date: ws.asOf ?? ws.builtAt ?? ws.fetchedAt ?? null });
+      detail: `${red.length} red, ${amb.length} amber, ${n - red.length - amb.length} green${[...red, ...amb].length ? `; not green: ${[...red, ...amb].slice(0, 4).map(t => t.label).join(', ')}` : ''}`, date: ws.asOf ?? ws.builtAt ?? ws.fetchedAt ?? null });
   }
   const eq = tape?.equity ?? (fin(tape?.legs?.equities) ? { u: tape.legs.equities, word: tape.legs.equities > 0.25 ? 'up' : tape.legs.equities < -0.25 ? 'down' : 'flat' } : null);
   if (eq) comps.push({ id: 'equity', name: 'equity leg today', word: eq.word ?? '', level: null, detail: `${sg(eq.u)}u since 00:00 London, the mean of the equity indices the live layer prices (u = a typical day's move from the open); live`, date: null, u: eq.u });
