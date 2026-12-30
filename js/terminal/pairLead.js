@@ -147,5 +147,7 @@ export const CSS = `.pl-head{display:flex;flex-wrap:wrap;align-items:center;gap:
 #pair [data-lv-pstrip].on{opacity:1;pointer-events:auto}
 #pair [data-lv-pstrip] .ct-strip{position:static;margin:0}
 .pl-pick{display:flex;flex-wrap:wrap;gap:0 14px;align-items:flex-start;margin-bottom:10px}.pl-pick .tt-pick{margin:0;flex:1 1 520px}.pl-pick .fav-tools{margin:7px 0 0}.pl-pick .fav-tools[open]{flex-basis:100%}
+/* owner 2026-12-30: on a phone the strip covered about a fifth of the screen over the chart */
+@media (max-width:700px){#pair [data-lv-pstrip]{display:none}}
 @media (prefers-reduced-motion:reduce){#pair [data-lv-pstrip]{transition:none}}`;
 if (typeof document !== 'undefined' && !document.getElementById('pairLeadCss')) { const st = document.createElement('style'); st.id = 'pairLeadCss'; st.textContent = CSS; document.head?.appendChild(st); }

@@ -1325,10 +1325,19 @@ function mxBankSummary() {
 }
 // the 10-year after inflation per bank, for the summary's last column: the same figures the eight cards print (mxCards realLine), nothing new. US: the 10-year
 // inflation-protected Treasury yield, daily. Euro area and Switzerland: the 10-year's monthly average minus consumer-price inflation. The rest: none is held.
+// the core's inflation level per currency, asked for once when the Rates section draws before the Economy section has loaded it; the summary redraws when it lands
+function mxLvAsk() { if (globalThis._mxLv || globalThis._mxLvBusy || E?.['core/econ-levels']?.data?.ccys) return; globalThis._mxLvBusy = true;
+  fetch('/api/core/econ-levels', { credentials: 'same-origin' }).then(r => (r.ok ? r.json() : null)).then(j => { globalThis._mxLv = j?.data?.ccys ?? {}; try { globalThis.ratesLeadRepaint?.(); } catch { /* next draw */ } }).catch(() => { globalThis._mxLv = {}; }); }
 function mxReal10() {
+  mxLvAsk();
   const ry = D.ry?.byCcy ?? {}, rn = D.rates?.now ?? {}, out = {}, mon = s => { const t = Date.parse(`${String(s ?? '').slice(0, 7)}-15T12:00:00Z`); return Number.isFinite(t) ? new Date(t).toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' }) : String(s ?? ''); };
   if (Number.isFinite(rn.real?.value)) out.USD = { text: `${f(rn.real.value)}%`, sub: `inflation-protected · ${new Date(`${rn.real.date}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })}`, title: `US 10-year inflation-protected Treasury yield, ${rn.real.date}` };
   for (const c of CCYS) { const x = ry[c]; if (!x || out[c] || !Number.isFinite(+x.latestReal)) continue; out[c] = { text: `${f(x.latestReal)}%`, sub: `monthly · ${mon(x.latestDate)}`, title: `10-year yield, monthly average, ${x.latestY10}% minus inflation ${x.latestCpiYoy}%, for ${mon(x.latestDate)}. Not today's yield.` }; }
+  // OWNER 2026-12-30: a bank with no stored real-yield series shows today's 10-year yield less the latest inflation print, labelled as its own measure (it is not the
+  // inflation-protected yield the Fed row prints, nor the monthly average of the ECB and SNB rows). Both parts come from their homes: Global yields and the core's inflation level.
+  const gy = Object.fromEntries((E?.['global-yields']?.rows ?? []).map(r => [r.ccy, r])), lv = E?.['core/econ-levels']?.data?.ccys ?? globalThis._mxLv ?? {}, dm = s => new Date(`${s}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+  for (const c of CCYS) { const y = gy[c], cp = lv[c]?.cpiHeadline; if (out[c] || !Number.isFinite(+y?.y10) || !Number.isFinite(+cp?.value)) continue;
+    out[c] = { text: `${f(y.y10 - cp.value)}%`, sub: `10-year less inflation · ${dm(y.y10AsOf ?? y.asOf)}`, title: `Today's 10-year yield ${f(y.y10)}% (${y.y10AsOf ?? y.asOf}) less the latest inflation print ${f(cp.value)}% y/y (${mon(cp.date)}). A different measure from the Fed row, which is the inflation-protected yield.` }; }
   return out;
 }
 // the strength read landed after the section was drawn: redraw the summary card only (js/terminal/ratesLeadView.js)
