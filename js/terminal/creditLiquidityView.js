@@ -110,6 +110,11 @@ export function boardHtml(cl, extra = {}) {
   ].filter(Boolean).join('');
   const stamp = `<div class="bv-stamp"><span class="lbl">Evidence Book</span>${ev}<span class="muted">Context, not a signal: these describe how tight money is today. None of them has been shown to call the next move, so none is turned into a lean.</span></div>`;
   const links = ownerOnly(` ${ownerLink('credit-stress.html', 'Credit stress page')} · ${ownerLink('liquidity-pulse.html', 'Liquidity pulse page')} · ${ownerLink('global-liquidity.html', 'Global liquidity page')}.`);
+  // SITE MAP 2.15 (2026-12-30): 'baa' is the Baa card alone, drawn beside Credit spreads ("this year" beside "twenty years"); 'rest' is the stress index and the two
+  // liquidity cards, each folded as reference with its reading on the bar.
+  if (extra.part === 'baa') return `<div class="sfc" data-surface="panel.macro.creditliq"><div data-jump="Baa over the 10-year, twenty years" data-jump-top>${spreadCard(cl)}</div></div>`;
+  if (extra.part === 'rest') return `<div class="sfc" data-surface="panel.macro.creditliq"><div data-jump="Stress index and global liquidity">${cardFold('csi', 'Credit Stress Index (credit spreads plus the VIX)', csiCard(cl, extra.E?.['credit-board']?.ok ? extra.E['credit-board'] : null), lines.csi ?? '')}${cardFold('globalliq', 'Global liquidity: four central banks together', globalCard(cl, extra.E?.['liquidity-board']?.ok ? extra.E['liquidity-board'] : null), lines.globalliq ?? '')}${cardFold('liqgate', 'Liquidity conditions and the settlement pulse', gateCard(cl, extra.E?.['global-yields']?.ok ? extra.E['global-yields'] : null), lines.liqgate ?? '')}
+<p class="muted bv-note" style="margin-top:8px">${links}</p>${stamp}</div></div>`;
   return `<div class="sfc" data-surface="panel.macro.creditliq">${head}
 ${say && !extra.sayAbove ? sayHtml(say) : ''}
 <div class="grid g2" style="margin-top:14px;align-items:start">${csiCard(cl, extra.E?.['credit-board']?.ok ? extra.E['credit-board'] : null)}${spreadCard(cl)}</div>

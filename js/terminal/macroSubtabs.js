@@ -22,11 +22,17 @@ export const MACRO_SUBS = [
     // 2026-12-30 (site map 2.13): Global yields second (the one home of the 2-year gaps), Rates overnight third
     blocks: ['panel.macro.ratesboard', 'panel.macro.globalyields', 'panel.macro.ratesnight', 'panel.macro.realyields', 'panel.macro.inflation', 'panel.macro.termprem', 'panel.macro.curve', 'panel.macro.legchart', 'panel.macro.jgb', 'panel.macro.fiscalauct'] },
   { id: 'economy', alias: 'economy', label: 'Economy',
-    blocks: ['panel.macro.nowcasts', 'panel.macro.engines', 'panel.macro.scorecard', 'panel.macro.releases', 'panel.macro.cli'] },
+    // 2026-12-30 (site map 2.14): the eight economies lead (the lead sentence, the table and World economies, which arrived from Insight, are drawn above the grid and are
+    // not blocks of their own), then the surprise grid, the US card (headline word + nowcasts), the releases fold, and the reference folds
+    blocks: ['panel.macro.engines', 'panel.macro.nowcasts', 'panel.macro.releases', 'panel.macro.scorecard', 'panel.macro.cli'] },
   { id: 'credit', alias: 'credit', label: 'Credit & liquidity',
-    blocks: ['panel.macro.fci', 'panel.macro.plumbing', 'panel.macro.fedliq', 'panel.macro.creditspreads', 'panel.macro.xccy', 'panel.macro.creditliq', 'panel.macro.creditcycle', 'panel.macro.bankcredit'] },
+    // 2026-12-30 (site map 2.15): the headline word leads, then credit spreads beside the Baa line (a part of creditliq), the plumbing read with its figures in one fold
+    // (the table and Fed liquidity), financial conditions, then reference folds and one BIS fold (Bank credit by quarter arrived from Insight)
+    blocks: ['panel.macro.creditspreads', 'panel.macro.plumbing', 'panel.macro.fedliq', 'panel.macro.fci', 'panel.macro.xccy', 'panel.macro.creditliq', 'panel.macro.creditcycle', 'panel.macro.bankcredit'] },
   { id: 'markets', alias: 'markets', label: 'Markets & FX',
-    blocks: ['panel.macro.states', 'panel.macro.livelayer', 'panel.macro.regime', 'panel.macro.connected', 'panel.macro.signalnoise', 'panel.macro.vol', 'panel.macro.carry', 'panel.macro.copper', 'panel.macro.tot', 'panel.macro.commodfx', 'panel.macro.coupling', 'panel.macro.trendbasket', 'panel.macro.fairvalue', 'panel.macro.fxfv', 'panel.macro.analogues', 'panel.macro.gpr', 'panel.macro.uncertainty', 'panel.macro.walls', 'panel.macro.rangecoverage', 'panel.macro.skewhist'] },
+    // 2026-12-30 (site map 2.16): the state of the market, Registered range edges (a part of regime) with "Did the range lines hold?" under it, the size-of-day table,
+    // range used, signal or noise, the fear complex; then one group each for correlation, the regime detail, the currency cards and the commodity-currency cards
+    blocks: ['panel.macro.states', 'panel.macro.regime', 'panel.macro.rangecoverage', 'panel.macro.livelayer', 'panel.macro.signalnoise', 'panel.macro.vol', 'panel.macro.connected', 'panel.macro.carry', 'panel.macro.fairvalue', 'panel.macro.fxfv', 'panel.macro.trendbasket', 'panel.macro.tot', 'panel.macro.commodfx', 'panel.macro.coupling', 'panel.macro.copper', 'panel.macro.analogues', 'panel.macro.gpr', 'panel.macro.uncertainty', 'panel.macro.walls', 'panel.macro.skewhist'] },
 ];
 
 /** Rates & central banks, 2026-12-30: the rate cycle's one line is the first line of the summary card (its switch still hides it); the speakers, the speech drift and

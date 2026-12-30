@@ -9,6 +9,7 @@
 import { bpWhole } from './bpRound.js';
 import { weakModel } from './fairValueView.js';
 import { describeReleases } from '../releasesBoardCore.js';
+import { creditWords } from '../creditWords.js';
 
 const fin = v => v != null && Number.isFinite(+v);
 const M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -45,11 +46,17 @@ const LINES = {
   fedliq: E => { const l = E['liquidity-board'], n = (l?.items ?? []).find(i => /^Net liquidity/.test(i.label)); return n ? dot(`net liquidity $${Math.round(n.value).toLocaleString('en-GB')}bn, ${sg(n.chg4w, 0)}bn in 4 weeks`, l.state, day(n.asOf)) : ''; },
   globalliq: E => { const g = E['credit-liquidity']?.g4; return g ? dot(`four central banks: ${String(g.phase ?? '').toLowerCase()}`, `impulse ${sg(g.impulse, 2)}, level ${sg(g.level, 2)}`, day(g.asOf)) : ''; },
   liqgate: E => { const z = E['credit-liquidity']?.gateZ; return z ? dot(`against a normal year: net liquidity ${sg(z.netliq)}, curve ${sg(z.curve)}, high-yield spread ${sg(fin(z.credit) ? -z.credit : null)}`, 'the pulse was tested, no effect', day(z.asOf)) : ''; },
+  // 2026-12-30 (site map 2.15 and 2.16): the bars of the folds made when the sections were re-ordered
+  csi: E => { const c = E['credit-liquidity']?.csi; return c && fin(c.value) ? dot(`stress index ${sg(c.value, 2)} (0 = the average of the year before)`, 'above 1 is stretched, above 2 stressed', day(c.asOf)) : ''; },
+  xccy: E => { const x = E['xccy-basis']; return x?.ok ? dot(x.stateSays ?? x.state ?? '', 'mostly noise by its own account: a rate decision moves it with no change in funding') : ''; },
+  stressflags: E => { const r = E['regime-board']?.risk, c = E['regime-board']?.corr; return r ? dot(r.active ? `${r.active} of ${r.available} alarms on` : `no alarm on (0 of ${r.available})`, c?.state ? `correlation regime ${String(c.state).toLowerCase()}` : '', day(E['regime-board'].asOf)) : ''; },
   creditcycle: E => { const c = E['credit-cycle'], r = (c?.rows ?? []).filter(x => fin(x.gap?.value)); if (!r.length) return ''; const up = r.filter(x => x.gap.value > 2).sort((a, b) => b.gap.value - a.gap.value); return dot(up.length ? `credit above trend: ${up.map(x => `${x.name} ${sg(x.gap.value)} points`).join(', ')}` : 'no economy above trend', c.period); },
   bankcredit: E => { const b = E['bank-credit'], h = b?.headline; return h ? dot(`all cross-border ${sg(h.totalG)}% on the year`, `in dollars ${sg(h.usdG)}% (${h.regime})`, b.latest) : ''; },
   // Markets & FX
-  quadrant: E => { const q = E['regime-board']?.quadrant; return q ? dot(q.name, q.why, day(E['regime-board'].asOf)) : ''; },
-  lenses: E => { const f = E['regime-board']?.frames ?? []; return f.length ? dot(...f.slice(0, 5).filter(x => !(x.conformity?.judged > 0 && x.conformity.met === 0)).map(x => `${x.name}: ${x.state}`), (n => (n ? `${n} textbook name${n > 1 ? 's' : ''} left off: the market is not acting ${n > 1 ? 'them' : 'it'} out` : ''))(f.slice(0, 5).filter(x => x.conformity?.judged > 0 && x.conformity.met === 0).length), day(E['regime-board'].asOf)) : ''; },
+  // 2026-12-30 (site map section 3): the US growth word and the credit word each have one home (the headline words on Economy and on Credit & liquidity). These two bars
+  // print that word first and the textbook's name after it, as a name, so a bar no longer reads "Stagflation" or "wide but tightening" beside "below trend" and "wide, narrowing".
+  quadrant: E => { const q = E['regime-board']?.quadrant; return q ? dot(q.growth === 'up' || q.growth === 'down' ? `US growth ${q.growth === 'up' ? 'above' : 'below'} trend` : '', `the textbook calls this mix ${q.name}`, q.why, day(E['regime-board'].asOf)) : ''; },
+  lenses: E => { const f = E['regime-board']?.frames ?? []; return f.length ? dot(...f.slice(0, 5).filter(x => !(x.conformity?.judged > 0 && x.conformity.met === 0)).map(x => (x.id === 'credit' && creditWords(E['credit-board']?.ok ? E['credit-board'] : null) ? `Credit: ${creditWords(E['credit-board']).word} (textbook name: ${String(x.state).split(' (')[0]})` : x.id === 'quadrant' ? `Growth × inflation, textbook name: ${x.state}` : `${x.name}: ${x.state}`)), (n => (n ? `${n} textbook name${n > 1 ? 's' : ''} left off: the market is not acting ${n > 1 ? 'them' : 'it'} out` : ''))(f.slice(0, 5).filter(x => x.conformity?.judged > 0 && x.conformity.met === 0).length), day(E['regime-board'].asOf)) : ''; },
   quietactive: E => { const h = E['regime-board']?.hmm; if (!h) return ''; const a = (h.rows ?? []).filter(r => r.regime === 'TREND').map(r => pairName(r.sym)); return dot(`${h.active} active${a.length ? `: ${a.slice(0, 6).join(', ')}` : ''}`, `${h.quiet} quiet`, day(E['regime-board'].asOf)); },
   voltiles: E => { const g = E['vol-board']?.gauges ?? []; return g.length ? dot(...g.slice(0, 5).map(x => `${x.label} ${x.last}${fin(x.pct5y) ? ` (${nth(x.pct5y)})` : ''}`), day(g[0].asOf)) : ''; },
   volrealised: E => { const r = (E['vol-board']?.realised?.rows ?? []).filter(x => fin(x.pct) && !x.stale).sort((a, b) => b.pct - a.pct); return r.length > 3 ? dot(`highest for the year: ${r.slice(0, 3).map(x => `${pairName(x.sym)} ${nth(x.pct)}`).join(', ')}`, `lowest: ${r.slice(-2).reverse().map(x => `${pairName(x.sym)} ${nth(x.pct)}`).join(', ')}`) : ''; },

@@ -1,0 +1,28 @@
+/* js/terminal/macro-lead.css: the lead card of each Macro section (js/terminal/macroLeadCore.js). Theme tokens only; every class is scoped .mxl- */
+.mxl-lead{margin:0 0 14px;border-color:rgba(var(--goldrgb),.45);background:linear-gradient(180deg,rgba(var(--goldrgb),.06),transparent 70%),var(--bg2)}
+.mxl-q{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 6px}
+.mxl-q .lbl{color:var(--gold)}
+.mxl-say{margin:4px 0 0;font-size:13.5px;line-height:1.5;color:var(--tx2);overflow-wrap:anywhere}
+.mxl-say.first{font-size:15px;color:var(--tx);font-weight:600}
+.mxl-note{font-size:12px;margin:8px 0 0}
+.mxl-hand{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:12px 0 0;padding-top:10px;border-top:1px solid var(--line)}
+.mxl-hand .lbl{font-size:10px;color:var(--gold)}
+.mxl-hand .btn{white-space:normal;text-align:left}
+.mxl-ecos{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;margin:12px 0 0}
+.mxl-eco{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;padding:8px 10px;border-radius:10px;border:1px solid var(--line2);background:var(--bg3);color:var(--tx);font:inherit;text-align:left;cursor:pointer}
+.mxl-eco:hover,.mxl-eco:focus-visible{border-color:var(--gold)}
+.mxl-eco.up{border-color:rgba(var(--uprgb),.55)}.mxl-eco.dn{border-color:rgba(var(--dnrgb),.55)}
+.mxl-eco b{font-size:13px}
+.mxl-eco .mxl-w{font-size:12px;color:var(--tx2)}
+.mxl-eco.up .mxl-w{color:var(--up)}.mxl-eco.dn .mxl-w{color:var(--dn)}
+.mxl-eco .mxl-n{font:12px var(--mono);color:var(--tx)}
+.mxl-eco .mxl-l{font-size:10.5px;color:var(--tx3);overflow-wrap:anywhere}
+.mxl-size{margin:14px 0}
+.mxl-size tr[data-mxl-go]{cursor:pointer}
+.mxl-size tr[data-mxl-go]:hover td,.mxl-size tr[data-mxl-go]:focus-visible td{background:rgba(var(--goldrgb),.07)}
+.mxl-bar{display:inline-block;vertical-align:middle;width:64px;height:6px;border-radius:3px;background:var(--bg3);overflow:hidden;margin-right:4px}
+.mxl-bar i{display:block;height:100%;background:var(--gold)}
+.mxl-world{margin:14px 0}
+.mxl-moved{font-size:12px;margin:6px 0 0}
+@media (max-width:1100px){.mxl-ecos{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:520px){.mxl-ecos{grid-template-columns:repeat(2,minmax(0,1fr))}.mxl-say.first{font-size:14px}.mxl-bar{width:36px}.mxl-hand .btn{flex:1 1 100%}}

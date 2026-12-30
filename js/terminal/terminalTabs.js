@@ -109,6 +109,7 @@ import { describeCurve } from '../curveBoardCore.js';
 import { describe as describeCredit } from '../creditLiquidityCore.js';
 import { sayHtml as creditSayHtml } from './creditLiquidityView.js';
 import * as CbSummary from './cbSummaryCore.js';
+import './macroLeadView.js';   // Macro tab leads (2026-12-30, site map 2.14 to 2.16): each section's first sentence and hand-off, the size-of-day table, World economies and Bank credit from Insight (globalThis.macroLead)
 import './ratesLeadView.js';   // Rates tab leads (2026-12-30): what repriced, the line above the bank summary, what the 10-year is made of (globalThis.ratesLead)
 import { bpWhole } from './bpRound.js';
 import { curveAgeText, waitReason } from './boeCurveNote.js';
