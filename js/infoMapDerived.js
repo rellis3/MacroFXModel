@@ -1352,6 +1352,7 @@ export const DERIVED = {
      "js/terminal/pricedVsDeskView.js",
      "js/terminal/ratePathsCore.js",
      "js/terminal/ratesReadView.js",
+     "js/terminal/ratesRepricedCore.js",
      "js/terminal/tabRegistry.js",
      "js/terminal/terminalTabs.js"
     ],
@@ -1602,6 +1603,7 @@ export const DERIVED = {
      "js/terminal/broadcastPanels.js",
      "js/terminal/cardTidy.js",
      "js/terminal/ccyCardCore.js",
+     "js/terminal/ccyLineView.js",
      "js/terminal/cotHoloCore.js",
      "js/terminal/deepDive.js",
      "js/terminal/fedPathYieldsView.js",
@@ -1620,6 +1622,7 @@ export const DERIVED = {
      "js/terminal/movedWhyView.js",
      "js/terminal/ratesBoardCore.js",
      "js/terminal/ratesBoardView.js",
+     "js/terminal/ratesLeadView.js",
      "js/terminal/replayViz.js",
      "js/terminal/spreadsDerived.js",
      "js/terminal/spreadsLibrary.js",
@@ -1688,6 +1691,7 @@ export const DERIVED = {
      "js/terminal/mapLayers.js",
      "js/terminal/movedWhyCore.js",
      "js/terminal/ratesBoardView.js",
+     "js/terminal/ratesRepricedCore.js",
      "js/terminal/terminalTabs.js",
      "js/terminal/worldMonitorCore.js"
     ],
@@ -1805,6 +1809,7 @@ export const DERIVED = {
      "js/terminal/helixGuides.js",
      "js/terminal/macroFoldLines.js",
      "js/terminal/macroSubtabs.js",
+     "js/terminal/tenYearPartsCore.js",
      "js/terminal/terminalTabs.js"
     ],
     "today": [
@@ -2710,6 +2715,7 @@ export const DERIVED = {
      "desk-terminal.html",
      "js/terminal/broadcastHeadline.js",
      "js/terminal/dayAheadCore.js",
+     "js/terminal/forecastRecord.js",
      "js/terminal/gammaLivePanel.js",
      "js/terminal/helixScoreCore.js",
      "js/terminal/jarvisCandles.js",
@@ -2737,6 +2743,7 @@ export const DERIVED = {
      "js/terminal/monitorCore.js",
      "js/terminal/monitorView.js",
      "js/terminal/optionsExport.js",
+     "js/terminal/qlikeDay.js",
      "js/terminal/reachCore.js",
      "js/terminal/terminalTabs.js",
      "js/terminal/volClockView.js"
@@ -5132,6 +5139,7 @@ export const DERIVED = {
      "js/terminal/mapLayers.js",
      "js/terminal/paperBoardsView.js",
      "js/terminal/ratePathsCore.js",
+     "js/terminal/ratesRepricedCore.js",
      "js/terminal/regimeBoardView.js",
      "js/terminal/terminalTabs.js"
     ],
