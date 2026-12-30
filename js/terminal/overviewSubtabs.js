@@ -1,5 +1,6 @@
 // js/terminal/overviewSubtabs.js: the Overview tab's sections, 2026-11-17. Four since 2026-12-27: Today / Currencies / Risk & markets, and Calls (id 'desk'), which
-// opens under Record > Calls. "News & events" is gone (its blocks were about the calls).
+// opens under Record > Calls. "News & events" is gone (its blocks were about the calls). Three since 2026-12-30: the Currencies section emptied (owner, site map change 2;
+// see OV_MERGED and OV_MOVED below) and the Currencies tab answers its question.
 // Pure: no DOM, no fetch. The DOM part is overviewSections.js (an OWNER-ONLY PREVIEW, registry surface widget.ov.sections): it adds a pill row under the
 // "At a glance" block and shows only the blocks of the open section. Every Overview block stays its own registered surface (panel.ov.*), so the Access page
 // switches work as before and a desk login keeps its hidden blocks hidden (trade, P&L and internal blocks are never shown by a section: a section only
@@ -17,9 +18,8 @@ export const OV_SUBS = [
   // section, see OV_PINNED; the At a glance block and the risk-flag history card belong to Today only: overview-sections.css hides them on the others.)
   { id: 'today', alias: 'today', label: 'Today',
     blocks: ['panel.ov.fxmorning', 'panel.ov.morningboard', 'panel.ov.sizesignals', 'panel.ov.releases', 'panel.ov.movedwhy', 'panel.ov.overnight', 'panel.ov.ratesnight', 'panel.ov.regime', 'panel.ov.wire', 'panel.ov.alerts'] },
-  // every currency read side by side: the desk ranking, the price read in sigma, analyst against price
-  { id: 'currencies', alias: 'currencies', label: 'Currencies',
-    blocks: ['panel.ov.strength', 'panel.ov.ccystrength', 'panel.ov.priceread'] },
+  // 2026-12-30 (owner, site map change 2: "Yes to all six"): the Overview's own Currencies section is empty, so it has no pill. Its two one-line pointers are covered by
+  // Today's currencies and pairs table (OV_MERGED below) and "Analyst read vs price read" is drawn on the Currencies tab (OV_MOVED). Nothing is deleted: js/terminal/foldedPanels.js.
   { id: 'risk', alias: 'risk', label: 'Risk & markets',
     blocks: ['panel.ov.riskstate', 'panel.ov.em', 'panel.ov.dayshape'] },
   // THE CALLS: the book and everything said about it, in the order the page draws them
@@ -29,6 +29,14 @@ export const OV_SUBS = [
 /** The calls section: reached from the Record tab (js/terminal/tabGroupsCore.js), not from the Overview's own pill row. */
 export const CALLS_SUB = 'desk';
 export const CALLS_NOTE = 'The calls are the bias system\'s; none has a forward record long enough to call an edge. The state of the world is on Today.';
+
+/** MERGED (2026-12-30): the two one-line strength pointers. Today's currencies and pairs table carries both answers (price strength, and the desk's view as its own column), so
+ *  with sections on they are in no section and no section shows them. They are still drawn and keep their Access switches; the address #overview/strength or
+ *  #overview/ccystrength opens Today with that one pointer shown (the Access page's list links there). With sections off the long page shows them as before. */
+export const OV_MERGED = ['panel.ov.strength', 'panel.ov.ccystrength'];
+/** MOVED (2026-12-30): drawn on another tab now. The old addresses (#overview/currencies, #overview/priceread) open that tab. */
+export const OV_MOVED = { 'panel.ov.priceread': 'ccy' };
+export const OV_GONE_ALIAS = { currencies: 'ccy', priceread: 'ccy' };
 
 /** The block that stays on screen above the pills for EVERY section: the globe and map ("The desk's world"). It keeps its surface id and its Access switch; a small
  *  fold control (remembered per browser) shrinks it to a slim strip. It is in no section, so no section ever hides it. */
@@ -62,7 +70,9 @@ export function visibleSubs(isOn = () => true, present = null) {
   return OV_SUBS.filter(s => s.blocks.some(b => isOn(b) && (!present || present(b)))).map(s => s.id);
 }
 
-/** "#overview/currencies" -> { sub: 'currencies', block: null }; "#overview/priceread" -> { sub: 'currencies', block: 'panel.ov.priceread' }; "#overview" -> { sub: null, block: null }; else null. */
+/** "#overview/risk" -> { sub: 'risk', block: null }; "#overview/week" -> { sub: 'desk', block: 'panel.ov.week' }; "#overview" -> { sub: null, block: null }; else null.
+ *  Since 2026-12-30: "#overview/currencies" and "#overview/priceread" -> { sub: null, block: null, tab: 'ccy' } (the section emptied; the reader is sent to the Currencies tab);
+ *  "#overview/strength" -> { sub: 'today', block: 'panel.ov.strength', merged: true } (a merged pointer, shown only when asked for by address). */
 export function parseHash(h) {
   const m = /^#?overview(?:\/([a-z]+))?$/i.exec(String(h ?? '').trim());
   if (!m) return null;
@@ -70,7 +80,9 @@ export function parseHash(h) {
   if (!a) return { sub: null, block: null };
   const byAlias = OV_SUBS.find(s => s.alias === a)?.id ?? null;
   if (byAlias) return { sub: byAlias, block: null };
+  if (OV_GONE_ALIAS[a]) return { sub: null, block: null, tab: OV_GONE_ALIAS[a] };
   const id = `panel.ov.${a}`;
+  if (OV_MERGED.includes(id)) return { sub: 'today', block: id, merged: true };
   return ALL_BLOCKS.includes(id) ? { sub: BLOCK_SUB[id], block: id } : { sub: null, block: null };
 }
 export const hashFor = sub => `#overview/${subById(sub)?.alias ?? 'today'}`;

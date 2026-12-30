@@ -34,7 +34,10 @@ export function ccyLineHtml(p, ccy) {
   return `<div class="muted pvd-l" style="font-size:11px;margin-top:4px" title="${E(r.gap?.text ?? '')}">Priced vs desk: ${E(f ? String(r.line).replace(/, desk unmoved$/, '') : r.line)}${f}</div>`;
 }
 
-function rowHtml(r, flag, ref) {
+// 2026-12-30 (site map step 3: "drawn as bars"): each row opens with a bar of its 12-month pricing on one scale for all banks (zero in the middle, hikes to the right), so the
+// outlier is seen before the figures are read. The bar is the same figure the row prints; nothing is computed here.
+const barHtml = (v, mx) => (fin(v) && mx > 0 ? `<span class="dp-track pvd-bar" aria-hidden="true" style="display:inline-block;width:110px;vertical-align:middle"><b class="${v > 0 ? 'up' : v < 0 ? 'dn' : ''}" style="left:${(v >= 0 ? 50 : 50 - Math.abs(v) / mx * 50).toFixed(1)}%;width:${(Math.abs(v) / mx * 50).toFixed(1)}%"></b></span>` : '<span class="pvd-bar" aria-hidden="true" style="display:inline-block;width:110px"></span>');
+function rowHtml(r, flag, ref, mx = 0) {
   const m = r.market ?? {}, d = r.desk, w = r.week ?? {};
   const mk = m.status === 'priced'
     ? `<span class="mono ${tone(m.m12?.bp)}" title="bp priced by the ${E(m.bank)} meeting of ${E(m.m12?.date ?? '')}, against today's policy rate">${bp(m.m12?.bp)}/12m</span>${fin(r.relBasketBp) ? ` <span class="muted mono" title="12-month pricing less the average of the other priced banks">${bp(r.relBasketBp)} vs others</span>` : ''}${fin(r.relUsdBp) ? ` <span class="muted mono" title="12-month pricing less the Fed's: what the dollar pair trades">${bp(r.relUsdBp)} vs Fed</span>` : ''}${fin(m.source?.ageH) && m.source.ageH > 72 ? ` <span class="chip gold" title="the pricing on this row was last updated then">${sourceAge(m.source)}</span>` : ''}`
@@ -48,7 +51,7 @@ function rowHtml(r, flag, ref) {
     : `<p style="margin:4px 0"><b>Market:</b> ${E(m.note ?? 'no market pricing source')}.</p>`;
   const why = d ? `<p style="margin:4px 0"><b>Desk:</b> ${E(r.ccy)} ${sgn(d.bias)}${Math.abs(d.bias)} (${E(plainSource(d.source))}): ${live(d.why, r.ccy)}</p>` : '<p class="muted" style="margin:4px 0">The desk run has no bias on this currency.</p>';
   return `<details class="pvd-r" data-ccy="${E(r.ccy)}" style="border-top:1px solid var(--line,rgba(127,127,127,.25));padding:5px 0">
-<summary style="cursor:pointer;text-transform:none;letter-spacing:normal;font:13px/1.45 var(--sans);color:var(--tx)"><span style="display:inline-flex;flex-wrap:wrap;gap:6px;align-items:baseline"><span><span aria-hidden="true">${flag[r.ccy] ?? ''}</span> <b>${E(r.ccy)}</b> <span class="muted">${E(r.bank)}</span></span>${mk}${dk}${wk}${fl}</span>
+<summary style="cursor:pointer;text-transform:none;letter-spacing:normal;font:13px/1.45 var(--sans);color:var(--tx)"><span style="display:inline-flex;flex-wrap:wrap;gap:6px;align-items:baseline"><span style="display:inline-block;min-width:84px"><span aria-hidden="true">${flag[r.ccy] ?? ''}</span> <b>${E(r.ccy)}</b> <span class="muted">${E(r.bank)}</span></span>${barHtml(m.status === 'priced' ? m.m12?.bp : null, mx)}${mk}${dk}${wk}${fl}</span>
 <div style="font-size:12px;margin:2px 0 0 16px;color:var(--tx2)">${E(r.gap?.text ?? '')}</div></summary>
 <div style="font-size:12px;padding:4px 0 2px">${nx}${why}<div><b>Stated central-bank view:</b>${views}</div><p class="muted" style="margin:4px 0">${E(w.text ?? '')}</p></div></details>`;
 }
@@ -60,7 +63,7 @@ export function panelHtml(p, { flag = {} } = {}) {
   const sub = [`desk run ${E(p.deskDate ?? '–')}`, p.prevDate ? `bias compared with ${E(p.prevDate)}` : 'no earlier run held', p.pricingOk ? 'pricing from interest-rate futures' : 'no futures pricing held'].join(' · ');
   return `<div class="card pvd-card" data-surface="panel.ccy.pricedvsdesk" style="margin-bottom:14px"><div class="ch"><span class="lbl" title="The desk side here is the desk run's currency read (-2..+2): desk commentary, untested, and not the call on any pair. A pair's call is its card, from the kept bias system.">What's priced vs what the desk thinks · the desk side is commentary, untested</span><span class="r muted">${sub} · <a href="#macro/policy" title="The market half of each row is the pricing the Rates boards draw meeting by meeting">full pricing boards on Rates →</a></span></div>
 ${n ? `<p style="margin:4px 0 2px;font-size:12px"><span class="chip gold">${n} repriced, desk unmoved</span> <span class="muted">the 12-month pricing moved 10bp or more in a week and the desk's bias did not</span></p>` : p.pricingOk ? '<p class="muted" style="margin:4px 0 2px;font-size:12px">No bank\'s 12-month pricing moved 10bp or more this week with the desk\'s bias unchanged. When one does, its row carries a gold flag. Each quote below is the desk\'s, written on the run date, about the meetings it names; the Market line is the next meeting, live.</p>' : ''}
-${p.rows.map(r => rowHtml(r, flag, p.deskDate)).join('')}
+${(() => { const mx = Math.max(0, ...p.rows.map(r => (r.market?.status === 'priced' && fin(r.market.m12?.bp) ? Math.abs(r.market.m12.bp) : 0))); return p.rows.map(r => rowHtml(r, flag, p.deskDate, mx)).join(''); })()}
 <p class="muted" style="font-size:11px;margin:6px 0 0">${E(tidyText(p.method))}</p></div>`;
 }
 

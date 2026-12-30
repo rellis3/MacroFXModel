@@ -24,7 +24,8 @@ const BOARDS = [
 
 /** The Overview's extra block. Since 2026-11-29 (declutter: currency strength was drawn in five places) the live board itself is on the Currencies tab
  *  (panel.ccy.strength, #csx); the Overview keeps a one-line summary of it (#csxsum) with the link to the board. */
-export const overviewMoreHtml = () => `<div class="sfc" data-surface="panel.ov.ccystrength"><div id="csxsum"></div></div>${LV.priceReadSlot()}`;
+// 2026-12-30 (owner, site map change 2): "Analyst read vs price read" is drawn on the Currencies tab now (desk-terminal.html currencies(), the same #prx slot); the Overview keeps the one-line pointer
+export const overviewMoreHtml = () => `<div class="sfc" data-surface="panel.ov.ccystrength"><div id="csxsum"></div></div>`;
 /** Attach the live board to its slot wherever it is on the page (idempotent: the tab re-renders its slot, the state survives), and fill the Overview's one-line
  *  summary. getJson = the page's fetcher. */
 export function mountOverview(getJson) {

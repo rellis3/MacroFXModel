@@ -19,7 +19,7 @@ ${BLOCK('panel.ov.book')}${BLOCK('panel.ov.playbooks')}${BLOCK('panel.ov.movedwh
 <div class="sec" id="h-news"><h2>News and events</h2></div>${BLOCK('panel.ov.wire')}
 <div class="ov-more" id="ovmore"><button type="button" class="ov-more-btn" data-ovmore>More on the day</button><div class="ov-more-body" id="ovmorebody">${BLOCK('panel.ov.hero', '<div class="card hero"><div class="hhead"><span class="lbl">The desk\'s world · 2026-11-16</span><h2>USD strongest, NZD weakest</h2></div></div>')}${BLOCK('panel.ov.booktape')}${BLOCK('panel.ov.bookintel', '<div id="bkintel">book intel</div>')}
 <div class="grid g2" id="g-col">${BLOCK('panel.ov.strength')}${BLOCK('panel.ov.exposure')}${BLOCK('panel.ov.record')}</div>
-${BLOCK('panel.ov.week')}<div id="xo">${BLOCK('panel.ov.riskstate')}${BLOCK('panel.ov.em')}${BLOCK('panel.ov.alerts')}${BLOCK('panel.ov.ccystrength')}${BLOCK('panel.ov.priceread')}</div>${BLOCK('panel.ov.dayshape')}
+${BLOCK('panel.ov.week')}<div id="xo">${BLOCK('panel.ov.riskstate')}${BLOCK('panel.ov.em')}${BLOCK('panel.ov.alerts')}${BLOCK('panel.ov.ccystrength')}</div>${BLOCK('panel.ov.dayshape')}
 ${BLOCK('panel.ov.riskwarn')}</div></div>`;
 
 function setup({ isOn = () => true, hash = '', saved = null, hero = null, phone = false } = {}) {
@@ -53,8 +53,9 @@ test('the pill row follows the map in the page, offers all four sections, and To
   assert.ok(inner[iHero - 1].includes('ovs-herobar'), 'the fold bar sits right above the map');
   const order = kids(sec).map(k => k.attrs.class ?? ''), iMore = kids(sec).findIndex(k => k.attrs.id === 'ovmore');
   assert.ok(order[iMore + 1].includes('ovs-pills'), 'the pills come right after the fold that holds the map');
-  assert.deepEqual(sec.querySelectorAll('.ovs-pills [data-ovsub]').map(b => b.attrs['data-ovsub']), ['today', 'currencies', 'risk', 'desk'], 'four pills in the row (the link to the calls at the foot of Today is counted in its own test)');
-  assert.deepEqual(sec.querySelectorAll('.ovs-pills [data-ovsub]').map(b => b.textContent), ['Today', 'Currencies', 'Risk & markets', 'Calls']);
+  assert.deepEqual(sec.querySelectorAll('.ovs-pills [data-ovsub]').map(b => b.attrs['data-ovsub']), ['today', 'risk', 'desk'], 'three pills in the row (the link to the calls at the foot of Today is counted in its own test)');
+  // 2026-12-30 (owner, site map change 2): the Overview's Currencies section is empty, so its pill is gone; this line pinned four pills before that date
+  assert.deepEqual(sec.querySelectorAll('.ovs-pills [data-ovsub]').map(b => b.textContent), ['Today', 'Risk & markets', 'Calls']);
   assert.deepEqual(open().filter(id => id !== 'panel.ov.hero').sort(), ['panel.ov.movedwhy', 'panel.ov.regime', 'panel.ov.releases', 'panel.ov.wire', 'panel.ov.alerts'].sort());
   assert.equal(shown('panel.ov.hero'), true);
   assert.equal(shown('panel.ov.book'), false, 'the book is a call block: not on Today');
@@ -67,12 +68,12 @@ test('with sections on the Overview is a flex column and says which section is o
   const t = setup(), { sec, events } = t;
   assert.ok((sec.attrs.class ?? '').split(/\s+/).includes('ovs-on'));
   assert.equal(sec.attrs['data-ovs-sub'], 'today');
-  go(t, 'currencies');
-  assert.equal(sec.attrs['data-ovs-sub'], 'currencies');
+  go(t, 'risk');
+  assert.equal(sec.attrs['data-ovs-sub'], 'risk');
   go(t, 'desk');
   assert.equal(sec.attrs['data-ovs-sub'], 'desk', 'the calls section keeps the address word desk (the css that hides the pill row there reads it)');
   // the window hears each change of the open section, once
-  assert.deepEqual(events, [['ovsection', 'today'], ['ovsection', 'currencies'], ['ovsection', 'desk']]);
+  assert.deepEqual(events, [['ovsection', 'today'], ['ovsection', 'risk'], ['ovsection', 'desk']]);
   go(t, 'desk');
   assert.equal(events.length, 3, 'opening the section that is already open sends nothing');
   // the glance wrapper and the flag card are not touched by script: they are still in the page (css places and hides them)
@@ -82,7 +83,7 @@ test('with sections on the Overview is a flex column and says which section is o
 
 test('the map is pinned for every section: never hidden by a section, on every pill', () => {
   const t = setup(), { sec, shown } = t;
-  for (const id of ['today', 'currencies', 'risk', 'desk']) {
+  for (const id of ['today', 'risk', 'desk']) {
     go(t, id);
     assert.equal(sec.attrs['data-ovs-sub'], id);
     assert.equal(shown('panel.ov.hero'), true, `the map is on screen on ${id}`);
@@ -94,7 +95,7 @@ test('the fold control: once opened, Fold shrinks the map to a slim strip with i
   assert.equal(folded(setup().sec), true, 'with no choice yet the map starts folded (review 2026-11-27)');
   const t = setup({ hero: { today: 'open', other: 'open' } }), { sec, doc, store, win } = t;   // an owner who opened it on both
   assert.equal(folded(sec), false);
-  go(t, 'currencies');
+  go(t, 'risk');
   assert.equal(folded(sec), false);
   doc.fire('click', sec.querySelector('[data-ovs-hero]'));
   assert.equal(folded(sec), true, 'folded on the other three');
@@ -135,11 +136,12 @@ test('the map starts folded on every section and device until the owner opens it
 
 test('choosing a section shows its blocks only, remembers it, and puts it in the address', () => {
   const { sec, win, store, open, doc } = setup();
-  doc.fire('click', sec.querySelector('[data-ovsub="currencies"]'));
-  assert.deepEqual(open().filter(id => id !== 'panel.ov.hero').sort(), ['panel.ov.ccystrength', 'panel.ov.priceread', 'panel.ov.strength'].sort(), 'exposure moved to the calls section');
-  assert.equal(store.getItem(LS_KEY), 'currencies');
-  assert.equal(win.location.hash, '#overview/currencies');
-  assert.equal(pressed(sec, 'currencies'), 'true');
+  // 2026-12-30: this test chose the Currencies section before the section was emptied (site map change 2); it now chooses Risk & markets
+  doc.fire('click', sec.querySelector('[data-ovsub="risk"]'));
+  assert.deepEqual(open().filter(id => id !== 'panel.ov.hero').sort(), ['panel.ov.riskstate', 'panel.ov.em', 'panel.ov.dayshape'].sort(), 'the two merged strength pointers are in no section, so no section shows them');
+  assert.equal(store.getItem(LS_KEY), 'risk');
+  assert.equal(win.location.hash, '#overview/risk');
+  assert.equal(pressed(sec, 'risk'), 'true');
   assert.equal(pressed(sec, 'today'), 'false');
   // the calls section holds every call block, and only those
   win.deskOverviewSections.show('desk');
@@ -153,9 +155,10 @@ test('a grid that holds only hidden blocks is hidden; a grid left with one visib
   assert.ok(sec.querySelector('#g-col').attrs.class.includes('ovs-off'));
   assert.ok(!sec.querySelector('#g-top').attrs.class.includes('ovs-solo'), 'regime beside releases: two columns on Today');
   assert.ok(!sec.querySelector('#g-top').attrs.class.includes('ovs-off'));
-  go(t, 'currencies');
-  assert.ok(sec.querySelector('#g-col').attrs.class.includes('ovs-solo'), 'only the ranking of that column belongs to Currencies: it takes the whole row');
-  assert.ok(sec.querySelector('#g-top').attrs.class.includes('ovs-off'));
+  // 2026-12-30: the lone-child case was the desk ranking on the Currencies section. That section is empty now; the same pointer asked for by its address is the lone child
+  const s = setup({ hash: '#overview/strength' });
+  assert.ok(s.sec.querySelector('#g-col').attrs.class.includes('ovs-solo'), 'only the ranking of that column is on screen: it takes the whole row');
+  assert.ok(!s.sec.querySelector('#g-top').attrs.class.includes('ovs-off'), 'the address opens Today, so Today\'s own grid stays');
   go(t, 'desk');
   const col = sec.querySelector('#g-col').attrs.class;
   assert.ok(!col.includes('ovs-solo') && !col.includes('ovs-off'), 'exposure beside the record: two of that column belong to Calls, so it keeps its columns');
@@ -186,7 +189,7 @@ test('the remembered section opens on the next visit; a #overview/ address wins 
 test('a section whose blocks are all off for the session is not offered; with one section left there is no pill row, no fold bar and nothing is hidden', () => {
   const deskOff = new Set(['panel.ov.record', 'panel.ov.playbooks', 'panel.ov.alerts']);   // what a desk login does not get
   const a = setup({ isOn: id => !deskOff.has(id) });
-  assert.equal(a.sec.querySelectorAll('.ovs-pills [data-ovsub]').length, 4, 'Calls keeps the book and book intelligence, so it is still offered');
+  assert.equal(a.sec.querySelectorAll('.ovs-pills [data-ovsub]').length, 3, 'Calls keeps the book and book intelligence, so it is still offered (three sections since 2026-12-30)');
   const keep = new Set(['panel.ov.movedwhy', 'panel.ov.regime', 'panel.ov.releases', 'panel.ov.wire', 'panel.ov.hero']);   // Today's blocks and the pinned map only
   const b = setup({ isOn: id => keep.has(id) });
   assert.equal(b.sec.querySelectorAll('.ovs-pills').length, 0, 'one section: no row');
@@ -196,15 +199,17 @@ test('a section whose blocks are all off for the session is not offered; with on
   assert.ok(!(b.sec.attrs.class ?? '').includes('ovs-on'), 'and the Overview is not turned into the flex column');
   const c = setup({ isOn: id => !['panel.ov.riskstate', 'panel.ov.em', 'panel.ov.dayshape'].includes(id) });
   assert.equal(c.sec.querySelector('[data-ovsub="risk"]'), null, 'Risk & markets is not offered when its blocks are off');
-  assert.deepEqual(c.sec.querySelectorAll('.ovs-pills [data-ovsub]').map(x => x.attrs['data-ovsub']), ['today', 'currencies', 'desk']);
+  assert.deepEqual(c.sec.querySelectorAll('.ovs-pills [data-ovsub]').map(x => x.attrs['data-ovsub']), ['today', 'desk']);
 });
 
 test('keys: arrows move along the pills on the row, Home and End jump, the arrow keys are consumed, and they never land on the calls (which have no pill on the row)', () => {
   const { sec, doc, open } = setup();
   const pill = id => sec.querySelector(`[data-ovsub="${id}"]`);
   doc.fire('keydown', pill('today'), { key: 'ArrowRight' });
-  assert.equal(pressed(sec, 'currencies'), 'true');
-  doc.fire('keydown', pill('currencies'), { key: 'End' });
+  assert.equal(pressed(sec, 'risk'), 'true');
+  doc.fire('keydown', pill('today'), { key: 'Home' });
+  assert.equal(pressed(sec, 'today'), 'true');
+  doc.fire('keydown', pill('today'), { key: 'End' });
   assert.equal(pressed(sec, 'risk'), 'true', 'End is the last pill on the row, not the calls');
   doc.fire('keydown', pill('risk'), { key: 'ArrowRight' });
   assert.equal(pressed(sec, 'today'), 'true', 'wraps past the calls');
@@ -224,8 +229,11 @@ test('the hook: openOverviewSection takes a section id or a block id, and opens 
   assert.equal(win.openOverviewSection('desk'), true);
   assert.equal(tab.attrs['aria-selected'], 'true', 'the tab was opened');
   assert.ok(open().includes('panel.ov.week'));
-  assert.equal(win.openOverviewSection('priceread'), true);
-  assert.ok(open().includes('panel.ov.priceread') && !open().includes('panel.ov.week'));
+  // 2026-12-30: "Analyst read vs price read" is on the Currencies tab; the old names hand the reader to that tab and leave the Overview as it was
+  const sent = []; win.openCurrency = (c, o) => { sent.push([c, o]); return true; };
+  assert.equal(win.openOverviewSection('priceread'), true); assert.equal(win.openOverviewSection('currencies'), true);
+  assert.deepEqual(sent, [[null, { block: 'panel.ov.priceread' }], [null, {}]]);
+  assert.ok(open().includes('panel.ov.week'), 'the Overview section did not change');
   assert.equal(win.openOverviewSection('panel.ov.dayshape'), true);
   assert.ok(open().includes('panel.ov.dayshape'));
   assert.equal(win.openOverviewSection('nonsense'), false);
@@ -274,7 +282,7 @@ test('the calls section says what it is: the experimental line sits right under 
   assert.ok((top[top.indexOf(note) - 1].attrs.class ?? '').includes('ovs-pills'), 'right after the pill row');
   go(t, CALLS_SUB); t.win.deskOverviewSections.show(CALLS_SUB);
   assert.equal(sec.querySelectorAll('.ovs-note').length, 1, 'drawn once, however often the section is applied');
-  for (const id of ['currencies', 'risk', 'today']) {
+  for (const id of ['risk', 'today']) {
     go(t, CALLS_SUB); go(t, id);
     assert.equal(sec.querySelectorAll('.ovs-note').length, 0, `gone on ${id}`);
   }
@@ -293,7 +301,7 @@ test('Today carries one way in to the calls: a card at the foot with a control f
   assert.equal(sec.attrs['data-ovs-sub'], CALLS_SUB, 'the control opens the calls section');
   assert.ok(open().includes('panel.ov.book') && !open().includes('panel.ov.regime'));
   assert.equal(sec.querySelectorAll('.ovs-callslink').length, 0, 'absent on the calls section');
-  for (const id of ['currencies', 'risk']) { go(t, id); assert.equal(sec.querySelectorAll('.ovs-callslink').length, 0, `absent on ${id}`); }
+  for (const id of ['risk']) { go(t, id); assert.equal(sec.querySelectorAll('.ovs-callslink').length, 0, `absent on ${id}`); }
   go(t, 'today'); t.win.deskOverviewSections.show('today');
   assert.equal(sec.querySelectorAll('.ovs-callslink').length, 1, 'back on Today, drawn once');
   // a session with every call block off: the calls section is not on offer, so Today does not point at it
@@ -302,4 +310,21 @@ test('Today carries one way in to the calls: a card at the foot with a control f
   assert.equal(off.sec.attrs['data-ovs-sub'], 'today');
   assert.equal(off.sec.querySelectorAll('.ovs-callslink').length, 0);
   assert.equal(off.sec.querySelector(`[data-ovsub="${CALLS_SUB}"]`), null, 'no pill and no link for it');
+});
+
+// 2026-12-30 (owner, site map change 2: the Overview's own Currencies section empties and its pill goes)
+test('the two merged strength pointers are in no section; an address shows one on Today until a pill is pressed; the old Currencies address opens the Currencies tab', () => {
+  const t = setup();
+  for (const id of ['today', 'risk', 'desk']) { go(t, id); assert.equal(t.shown('panel.ov.strength'), false, `desk ranking hidden on ${id}`); assert.equal(t.shown('panel.ov.ccystrength'), false, `price pointer hidden on ${id}`); }
+  const a = setup({ hash: '#overview/ccystrength' });
+  assert.equal(a.sec.attrs['data-ovs-sub'], 'today'); assert.equal(a.shown('panel.ov.ccystrength'), true, 'the pointer the address asked for'); assert.equal(a.shown('panel.ov.strength'), false, 'only that one');
+  assert.ok(a.shown('panel.ov.movedwhy'), 'Today is otherwise as it was');
+  go(a, 'risk'); go(a, 'today');
+  assert.equal(a.shown('panel.ov.ccystrength'), false, 'a pill press ends it');
+  const sent = [], doc = makePage(); doc.getElementById('overview').innerHTML = OVERVIEW;
+  const win = makeWin(doc, { deskSurfaceOn: () => true, localStorage: memStore(), location: { hash: '#overview/currencies' }, matchMedia: () => ({ matches: false }), history: { replaceState: () => {} }, openCurrency: (c, o) => { sent.push([c, o]); return true; },
+    CustomEvent: class { constructor(type) { this.type = type; } }, dispatchEvent: () => true });
+  mountOverviewSections({ doc, win });
+  assert.deepEqual(sent, [[null, {}]], 'the old section address hands the reader to the Currencies tab');
+  assert.equal(doc.getElementById('overview').attrs['data-ovs-sub'], 'today', 'and the Overview itself opens on Today');
 });

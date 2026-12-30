@@ -1,4 +1,5 @@
-// js/terminal/overviewSections.js: the Overview tab in four sections (Today / Currencies / Risk & markets on its own pill row; Calls, opened from the Record tab).
+// js/terminal/overviewSections.js: the Overview tab in sections (Today / Risk & markets on its own pill row; Calls, opened from the Record tab). Until 2026-12-30 there was a
+// Currencies section too: it emptied (site map change 2), its two pointers show only by address and its old addresses open the Currencies tab.
 // An OWNER-ONLY PREVIEW (registry surface widget.ov.sections, loaded by terminalFeel.js only when the session may see it). With it off a desk login sees the
 // Overview exactly as it always was: one long page. With it on, this file adds a pill row UNDER the "At a glance" block and the market-open and time chips
 // (they stay on top, always visible) and shows only the blocks of the open section.
@@ -11,7 +12,7 @@
 // ORDER with sections on (a flex column in overview-sections.css, so the order does not depend on which module drew first): the map ("The desk's world", pinned for
 // EVERY section, with a fold control remembered per browser) > the pills > Today only: the At a glance block, then the risk-flag history card > the open section's blocks.
 // Pure rules: overviewSubtabs.js (tested by overviewSubtabs.test.mjs); the DOM part is tested over the stand-in DOM by overviewSections.test.mjs.
-import { CALLS_SUB, CALLS_NOTE, OV_SUBS, ALL_BLOCKS, BLOCK_SUB, SURFACE, LS_KEY, HERO_LS, OV_PINNED, visibleSubs, parseHash, hashFor, pickSub, pillsHtml, stepSub, edgeSub, subById, subOfBlock, heroFolded, heroGroup } from './overviewSubtabs.js';
+import { CALLS_SUB, CALLS_NOTE, OV_SUBS, ALL_BLOCKS, BLOCK_SUB, SURFACE, LS_KEY, HERO_LS, OV_PINNED, visibleSubs, parseHash, hashFor, pickSub, pillsHtml, stepSub, edgeSub, subById, subOfBlock, heroFolded, heroGroup, OV_MERGED, OV_GONE_ALIAS } from './overviewSubtabs.js';
 
 import { TODAY_FOLDS, FOLD_LS, isShut, barHtml, selOf } from './foldedPanels.js';
 
@@ -38,14 +39,17 @@ export function mountOverviewSections({ doc = document, win = window } = {}) {
   const isOn = id => win.deskSurfaceOn?.(id) ?? true;
   const store = () => { try { return win.localStorage ?? null; } catch { return null; } };
   let current = null, sig = '', applying = false, timer = null, mo = null, barSig = '';
+  // a merged pointer (OV_MERGED, 2026-12-30) is in no section; it shows only while an address asked for it (#overview/strength), until a pill is pressed
+  let asked = null;
+  const goneTab = id => { const k = OV_GONE_ALIAS[String(id ?? '').replace(/^panel\.ov\./, '')]; if (!k) return false; if (typeof win.openCurrency === 'function' && k === 'ccy') win.openCurrency(null, String(id).includes('priceread') ? { block: 'panel.ov.priceread' } : {}); else doc.querySelector(`#tabs [data-t="${k}"]`)?.click?.(); return true; };
   const phone = () => { try { return !!win.matchMedia?.('(max-width: 700px)')?.matches; } catch { return false; } };
   const heroStored = () => { try { const j = JSON.parse(store()?.getItem(HERO_LS) ?? '{}'); return j && typeof j === 'object' ? j : {}; } catch { return {}; } };
   const heroEl = () => sec.querySelector(`.sfc[data-surface="${HERO}"]`);
   const topOf = e => { let n = e; while (n && n.parentNode && n.parentNode !== sec) n = n.parentNode; return n && n.parentNode === sec ? n : null; };
 
-  const blocks = () => [...sec.querySelectorAll('.sfc')].filter(e => ALL_BLOCKS.includes(surfaceOf(e)));
+  const blocks = () => [...sec.querySelectorAll('.sfc')].filter(e => ALL_BLOCKS.includes(surfaceOf(e)) || OV_MERGED.includes(surfaceOf(e)));
   const saved = () => { try { const v = store()?.getItem(LS_KEY) ?? ''; return v === CALLS_SUB ? '' : v; } catch { return ''; } };   // a new visit opens on the state of the world, never on the calls (an address can still ask for them)
-  const isBlock = e => e.matches?.('.sfc') && ALL_BLOCKS.includes(surfaceOf(e));
+  const isBlock = e => e.matches?.('.sfc') && (ALL_BLOCKS.includes(surfaceOf(e)) || OV_MERGED.includes(surfaceOf(e)));
   const isGrid = e => e.matches?.('.grid');
 
   /** Show the open section: toggle the class on blocks, then on the grids that wrap them (innermost first), and put the pill row in place. */
@@ -92,7 +96,7 @@ export function mountOverviewSections({ doc = document, win = window } = {}) {
       if (was !== sec.dataset.ovsSub) { try { win.dispatchEvent?.(new win.CustomEvent('ovsection', { detail: split ? active : null })); } catch { /* a stand-in window */ } }
       pinHero(split, active);
       // blocks
-      for (const b of bs) setCls(b, OFF, split && BLOCK_SUB[surfaceOf(b)] !== active);
+      for (const b of bs) setCls(b, OFF, split && BLOCK_SUB[surfaceOf(b)] !== active && !(active === 'today' && asked && asked === surfaceOf(b)));
       folds(split && active === 'today');
       // the one heading Overview draws between blocks ("News, releases and risks"): the pills name the sections now
       for (const k of [...kidsOf(sec), ...kidsOf(sec.querySelector('.ov-more-body') ?? { kids: [] })]) if (hasCls(k, 'sec')) setCls(k, OFF, split);
@@ -165,7 +169,7 @@ export function mountOverviewSections({ doc = document, win = window } = {}) {
     }
     const fd = e.target.closest?.('[data-ovs-fold]');
     if (fd) { const st = foldStored(), id = fd.dataset.ovsFold; st[id] = isShut(id, st) ? 'open' : 'shut'; try { store()?.setItem(FOLD_LS, JSON.stringify(st)); } catch { /* private window */ } apply(); try { win.dispatchEvent?.(new win.Event('resize')); } catch { /* a stand-in window */ } return; }
-    const b = e.target.closest?.('[data-ovsub]'); if (b) choose(b.dataset.ovsub, { focus: true });
+    const b = e.target.closest?.('[data-ovsub]'); if (b) { asked = null; choose(b.dataset.ovsub, { focus: true }); }
   });
   sec.addEventListener('keydown', e => {
     const b = e.target.closest?.('[data-ovsub]'); if (!b) return;
@@ -176,7 +180,9 @@ export function mountOverviewSections({ doc = document, win = window } = {}) {
   // an address like #overview/currencies lands on that section (and opens the Overview tab if another tab is showing)
   const onHash = () => {
     const p = parseHash(win.location?.hash);
+    if (p?.tab) { goneTab(String(win.location?.hash ?? '').split('/')[1]); return; }
     if (!p?.sub) return;
+    asked = p.merged ? p.block : null;
     const tab = doc.querySelector('#tabs [data-t="overview"]');
     if (tab && tab.getAttribute('aria-selected') !== 'true') tab.click();
     choose(p.sub);
@@ -188,6 +194,7 @@ export function mountOverviewSections({ doc = document, win = window } = {}) {
 
   /** The hook for other places (the command line, links): a section id (today, currencies...) or one block (panel.ov.priceread or priceread). */
   win.openOverviewSection = id => {
+    if (goneTab(id)) return true;
     const sub = subById(id) ? id : subOfBlock(id);
     if (!sub) return false;
     const tab = doc.querySelector('#tabs [data-t="overview"]');

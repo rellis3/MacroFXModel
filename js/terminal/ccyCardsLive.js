@@ -8,6 +8,7 @@
 import { last as lastStrength, fmt, HEADLINE } from './ccyStrengthRead.js';
 
 import { shutHtml } from './ecoGridView.js';
+import { nextRelease } from '../core/ccyLine.js';
 
 const fin = v => typeof v === 'number' && Number.isFinite(v);
 const E = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -36,8 +37,17 @@ export const orderOf = (payload, mode) => { const h = payload?.horizons?.[HEADLI
 /** The holiday-week line under the board: the shut markets of the next seven days, from the page's own calendar rows. '' when nothing is shut. */
 export function thinHtml(rows, now = Date.now()) {
   const h = shutHtml({ holidays: (rows ?? []).filter(r => r.kind === 'holiday').map(r => ({ ms: r.ms, country: r.country, event: r.event })) }, now);
-  return h ? h.replace('</p>', ' With desks away a small move in per cent can still print as a large multiple.</p>') : '';
+  // 2026-12-30 (site map step 3): the line sits at the top of the tab and opens with a gold chip, so a week with desks away is seen before the strength figures are read
+  return h ? h.replace(/<b>([^<]*?):<\/b>/, '<span class="chip gold">$1</span>').replace('</p>', ' With desks away a small move in per cent can still print as a large multiple.</p>') : '';
 }
+/** The card's one date: what is next for the currency on the one calendar (core event-calendar rows; js/core/ccyLine.js nextRelease). '' when the calendar lists none. */
+export function nextHtml(rows, ccy, now = Date.now()) {
+  const d = Array.isArray(rows) ? nextRelease(rows, ccy, now) : null; if (!d) return '';
+  const when = new Date(d.ms).toLocaleString('en-GB', { timeZone: 'Europe/London', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).replace(',', '');
+  return `<span class="lbl">Next</span> ${E(d.event)} <span class="mono">${E(when)}</span>${d.expected ? ' <span title="The calendar expects this date; the publisher has not confirmed it.">(date not confirmed)</span>' : ''}`;
+}
+const FACE = 'deskCcyFace:v1';
+const face = () => { try { return localStorage.getItem(FACE) === 'full' ? 'full' : 'short'; } catch { return 'short'; } };
 /** What else the currency is read against, from prices this page already holds: the level, today's move and the day's range used. Size and level only. */
 const BESIDE = { CAD: ['WTI', 'Crude oil (WTI)', 2, 'Canada\'s largest export'], AUD: ['COPPER', 'Copper', 4, 'no iron-ore price is held'], CHF: ['EURCHF', 'EUR/CHF', 4, 'the pair the Swiss National Bank watches; its weekly sight deposits are not held'], JPY: ['USDJPY', 'USD/JPY', 2, 'the pair the Ministry of Finance acts on; its past intervention levels are not held'] };
 export function besideHtml(ccy, moveOf, factors = null) {
@@ -51,7 +61,11 @@ const mode = () => { try { return localStorage.getItem(KEY) === 'desk' ? 'desk' 
 export function apply(root = document, payload = lastStrength()) {
   globalThis.ccyWhyFill?.();
   const thin = root.querySelector?.('[data-ccy-shut]');
-  if (thin) { let rows = null; try { rows = typeof D !== 'undefined' ? D?.cal : null; } catch { /* the page has no calendar yet */ } const h = thinHtml(rows); if (thin.innerHTML !== h) thin.innerHTML = h; }
+  let rows = null; try { rows = typeof D !== 'undefined' ? D?.cal : null; } catch { /* the page has no calendar yet */ }
+  if (thin) { const h = thinHtml(rows); if (thin.innerHTML !== h) thin.innerHTML = h; }
+  root.querySelectorAll?.('[data-ccy-next]').forEach(el => { const h = nextHtml(rows, el.dataset.ccyNext); if (el.innerHTML !== h) el.innerHTML = h; });
+  const fc = face(); root.querySelectorAll?.('[data-ccy-grid]').forEach(g => g.classList?.toggle('ccy-full', fc === 'full'));
+  root.querySelectorAll?.('[data-ccy-face]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.ccyFace === fc)));
   const m = mode(), pos = orderOf(payload, m);
   root.querySelectorAll?.('[data-ccy-grid] > [data-ccy]').forEach(el => { el.style.order = pos ? String(pos[el.dataset.ccy] ?? 99) : ''; });
   root.querySelectorAll?.('[data-ccy-vs]').forEach(el => { const b = el.dataset.bias === '' ? null : Number(el.dataset.bias); const h = againstHtml(payload, el.dataset.ccyVs, b); if (el.innerHTML !== h) el.innerHTML = h; });
@@ -62,5 +76,6 @@ if (typeof document !== 'undefined') {
   globalThis.ccyBesideHtml = ccy => besideHtml(ccy, globalThis.liveLayer?.move, globalThis.fxFactorsData?.());
   globalThis.ccyCardsApply = () => apply();
   addEventListener('ccystrength', () => { try { apply(); } catch { /* the tab is not drawn */ } });
+  document.addEventListener('click', e => { const f = e.target.closest?.('[data-ccy-face]'); if (!f) return; try { localStorage.setItem(FACE, f.dataset.ccyFace); } catch { /* private window: this visit only */ } apply(); });
   document.addEventListener('click', e => { const b = e.target.closest?.('[data-ccy-order]'); if (!b) return; try { localStorage.setItem(KEY, b.dataset.ccyOrder); } catch { /* private window: this visit only */ } apply(); });
 }
