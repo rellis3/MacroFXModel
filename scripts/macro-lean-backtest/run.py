@@ -18,16 +18,22 @@ rng = np.random.default_rng(SEED)
 
 # prices: the first bar at or after a London time
 def london(path, cols):
-    m = pd.read_parquet(path, columns=['time'] + cols)
-    lt = pd.to_datetime(m.time).dt.tz_localize('UTC').dt.tz_convert('Europe/London')
-    m['D'] = lt.dt.strftime('%Y-%m-%d'); m['mod'] = lt.dt.hour * 60 + lt.dt.minute; m['wd'] = lt.dt.dayofweek
-    return m[(m.wd < 5) & (m.D >= '2018-01-01') & (m.D <= LOCK)]
+    m = pd.read_parquet(path, columns=['time'] + cols); m['time'] = pd.to_datetime(m.time)
+    m = m[(m.time >= '2017-12-30') & (m.time < '2026-08-23')].reset_index(drop=True)      # a day wider than the window on each side; the exact cut is below, on London dates
+    lt = m.time.dt.tz_localize('UTC').dt.tz_convert('Europe/London').dt.tz_localize(None).values.astype('datetime64[m]'); day = lt.astype('datetime64[D]')
+    u, ix = np.unique(day, return_inverse=True); m['D'] = pd.Categorical.from_codes(ix, u.astype(str)); m['mod'] = (lt - day).astype(int); wd = pd.DatetimeIndex(u).dayofweek.values[ix]
+    m = m[(wd < 5) & (day >= np.datetime64('2018-01-01')) & (day <= np.datetime64(LOCK))]
+    return m
 
 
-def first(m, t0, late): return m[(m['mod'] >= t0) & (m['mod'] <= t0 + late)].groupby('D').first()
+def by_day(m, how):
+    g = getattr(m.groupby('D', observed=True), how)(); g.index = pd.Index(g.index.astype(str), dtype=object, name='D'); return g
 
 
-def last(m, t1, early): return m[(m['mod'] >= t1 - early) & (m['mod'] < t1)].groupby('D').last()
+def first(m, t0, late): return by_day(m[(m['mod'] >= t0) & (m['mod'] <= t0 + late)], 'first')
+
+
+def last(m, t1, early): return by_day(m[(m['mod'] >= t1 - early) & (m['mod'] < t1)], 'last')
 
 
 COLS = ['open', 'close', 'bid_o', 'bid_h', 'bid_l', 'ask_o', 'ask_h', 'ask_l']
@@ -35,7 +41,7 @@ fx = {}
 for p in PAIRS:
     m = london(f'data/m1_bidask/{p.lower()}_m1.parquet', COLS)
     e, x = first(m, 480, 30), first(m, 1260, 5)
-    x = x.combine_first(m[m['mod'] == 1259].groupby('D').first())      # 20:59 where 21:00-21:05 holds no bar
+    x = x.combine_first(by_day(m[m['mod'] == 1259], 'first'))      # 20:59 where 21:00-21:05 holds no bar
     fx[p] = (e, x)
 # trading mornings: every pair's own; the calendar is the union
 DAYS = sorted(set().union(*[set(e.index) for e, _ in fx.values()]))
