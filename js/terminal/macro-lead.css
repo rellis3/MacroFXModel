@@ -25,4 +25,5 @@
 .mxl-world{margin:14px 0}
 .mxl-moved{font-size:12px;margin:6px 0 0}
 @media (max-width:1100px){.mxl-ecos{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media (max-width:520px){.mxl-ecos{grid-template-columns:repeat(2,minmax(0,1fr))}.mxl-say.first{font-size:14px}.mxl-bar{width:36px}.mxl-hand .btn{flex:1 1 100%}}
+@media (max-width:520px){.mxl-ecos{grid-template-columns:repeat(2,minmax(0,1fr))}.mxl-say.first{font-size:14px}.mxl-bar{display:none}.mxl-hand .btn{flex:1 1 100%}
+.mxl-size th,.mxl-size td{padding:6px 3px;font-size:11.5px}.mxl-size td .muted{display:block}.mxl-size .ch .r{display:block;margin-top:4px}}
