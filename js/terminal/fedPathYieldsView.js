@@ -11,6 +11,8 @@ import { fedPathYields, atlantaWindows } from '../fedPathYieldsCore.js';
 import { tileChip } from './dataAge.js';
 import { chipFor } from './corrEvidence.js';
 import { bpWhole } from './bpRound.js';
+import { bigDayOf } from '../curveBoardCore.js';
+import { baseText } from './cbPricingCore.js';
 import { ownerLink, ownerOnly } from './links.js';
 import { pathRibbonSvg, curveSvg, flowSvg, restBp } from './fedPathYieldsViz.js';
 
@@ -49,6 +51,13 @@ function atlantaCard(a, esc) {
 <p class="muted" style="font-size:12px">The probability that the 3-month <b>average</b> rate over each forward <b>window</b> ends above the current target range${a.currentRange ? ` (${esc(String(a.currentRange).replace(/^(\d+)\s*bps\s*-\s*(\d+)\s*bps$/i, (_, lo, hi) => `${(lo / 100).toFixed(2)}–${(hi / 100).toFixed(2)}%`))})` : ''}, from CME three-month SOFR options. These are windows, not FOMC meetings: the per-meeting numbers above come from fed funds futures and will differ by a few points. Changes are percentage points.</p></div>`;
 }
 
+/** Why the 28-day row and the curve card's 20-session change can disagree: one large day just outside this window. '' when there is none. */
+export function windowGap(rb, windows) {
+  const w = (windows ?? []).find(x => x.win === 20), ten = rb?.tenors?.find(t => t.k === '10y'), b = bigDayOf(ten?.recent, ten?.from20d);
+  if (!w?.yFrom || !b || b.date > w.yFrom || !Number.isFinite(ten.chg20d)) return '';
+  return ` The curve card's 20 sessions start on ${dMon(ten.from20d)} and read ${bp(ten.chg20d)} on the 10-year, because they still include ${dMon(b.date)}, when it moved ${bp(b.bp)} in a day; this 28-day window starts from that day's close.`;
+}
+
 /**
  * The whole board. fp = /api/fed-path, rb = /api/rates-board, tp = /api/term-premium (optional).
  * h = { esc, core } from the page; the default makes it testable on its own. core (CORE BRAIN, 2026-12-03) = /api/core/cb-pricing data.banks (the page
@@ -76,11 +85,11 @@ export function boardHtml(fp, rb, tp, h = {}, now = Date.now()) {
 ${avail.length ? `<div style="font-size:13.5px;line-height:1.5;margin-bottom:10px">${sentences}</div>` : ''}
 ${matrix(res, esc)}
 ${missing ? `<div class="muted" style="font-size:12px;margin-top:6px">Not shown: ${missing}.</div>` : ''}
-${proxyLine}${notes}
-<p class="muted" style="font-size:12px;margin-top:8px">These windows are <b>calendar days</b>, the futures archive's own spans, so they differ from the 5D and 20D (trading sessions) on the curve card and Rates overnight. Path and yields start on the same date. More priced after a meeting is green, less is red; yields carry no colour.${esc(term)}${link}</p>
+${h.core?.USD?.base ? `<div class="muted" style="font-size:12px;margin-top:6px">${esc(baseText(h.core.USD))}</div>` : ''}${proxyLine}${notes}
+<p class="muted" style="font-size:12px;margin-top:8px">These windows are <b>calendar days</b>, the futures archive's own spans, so they differ from the 5D and 20D (trading sessions) on the curve card and Rates overnight. Path and yields start on the same date.${esc(windowGap(rb, avail))} More priced after a meeting is green, less is red; yields carry no colour.${esc(term)}${link}</p>
 <details style="margin-top:4px"><summary class="muted" style="cursor:pointer;font-size:12px;text-transform:none;letter-spacing:normal">How the futures path share is worked out</summary><p class="muted" style="font-size:12px;margin:6px 0 0">"The futures path accounts for" is the change in the average policy rate priced over the next two years (the 2Y's horizon), taking the strip as far as its liquid contracts and holding the last liquid rate flat; it is an approximation, not a decomposition. What the strip does not explain can be term premium, policy past the strip, or two sources read at different hours; this card cannot tell them apart. The yields start on the day the earlier strip was taken and end at their last daily print.</p></details>${stamp}</div>`;
   // the drawings: the priced path as a ribbon, the curve with a switchable ghost, the 2Y split as a flow (js/terminal/fedPathYieldsViz.js)
   const ribbon = pathRibbonSvg(res, res.zq ?? fp.zq), curve = curveSvg(rb), flow = flowSvg(res);
-  const vizCards = `${ribbon || curve ? `<div class="grid g2">${ribbon ? `<div class="card"><div class="ch"><span class="lbl">The priced path · fed funds after each meeting</span><span class="r muted">solid = liquid contracts, dashed = held flat</span></div>${ribbon}</div>` : ''}${curve ? `<div class="card"><div class="ch"><span class="lbl">The curve · now against the pill's date</span><span class="r muted">${esc(rb.asOf ?? '')}</span></div>${curve}</div>` : ''}</div>` : ''}${flow ? `<div class="card" style="margin-top:14px"><div class="ch"><span class="lbl">Where the 2Y's move came from</span><span class="r muted">the futures path against the rest</span></div>${flow}</div>` : ''}`;
+  const vizCards = `${ribbon || curve ? `<div class="grid g2">${ribbon ? `<div class="card"><div class="ch"><span class="lbl">The priced path · fed funds after each meeting</span><span class="r muted">solid = liquid contracts, dashed = held flat</span></div>${ribbon}</div>` : ''}${curve ? `<div class="card"><div class="ch"><span class="lbl">The curve · now against the earlier day picked on the chart</span><span class="r muted">${esc(rb.asOf ?? '')}</span></div>${curve}</div>` : ''}</div>` : ''}${flow ? `<div class="card" style="margin-top:14px"><div class="ch"><span class="lbl">Where the 2Y's move came from</span><span class="r muted">the futures path against the rest</span></div>${flow}</div>` : ''}`;
   return `<div class="sfc" data-surface="panel.macro.fedyields">${head}${vizCards}<div class="grid g2" style="margin-top:14px">${card}${atlantaCard(atlantaWindows(fp), esc)}</div></div>`;
 }

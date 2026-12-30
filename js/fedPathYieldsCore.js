@@ -192,7 +192,7 @@ export function fedPathYields({ fp, board, tp = null, now = Date.now(), core } =
     if (o) { fromZq++; return { ...o, src: 'zq' }; }
     return { ...w, src: 'core' };
   });
-  const notes = [...res.notes, ...(fromZq ? ['the 1-day and 28-day windows read the second fed funds pull end to end (the core pricing store keeps a week change only)'] : [])];
+  const notes = [...res.notes, ...(fromZq ? ['the 1-day and 28-day columns use the evening futures pull at both ends; the 7-day column uses the main daily pull'] : [])];
   return { ...res, windows, notes, src: 'core', zq: cfp.zq };
 }
 

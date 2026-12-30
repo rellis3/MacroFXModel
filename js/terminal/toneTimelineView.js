@@ -8,6 +8,7 @@
  * bank's language has moved and when, never which way a currency will go. A meeting with no stored read is a hollow gap, never filled in.
  * Colour follows the board's rule: gold above the line = hawkish, purple below = dovish. Theme tokens only.
  */
+import { rateOnly } from './cbBoardCore.js';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fin = v => v != null && v !== '' && Number.isFinite(+v);
 const sg = (v, dp = 2) => (fin(v) ? `${+v > 0 ? '+' : ''}${(+v).toFixed(dp)}` : '–');
@@ -56,7 +57,7 @@ export function ribbonSvg(timeline, { w = 300, h = 86 } = {}) {
     const lab = showLbl(i) ? `<text x="${cx}" y="${h - 8}" text-anchor="${i === 0 ? 'start' : i === tl.length - 1 ? 'end' : 'middle'}" class="tt-d">${esc(when(x.date))}</text>` : '';
     if (x.unread || !fin(x.score)) return `${lab}<circle cx="${cx}" cy="${mid.toFixed(1)}" r="3" class="tt-gap"><title>${esc(dshort(x.date))}: no stored read for this meeting</title></circle>`;
     const hawk = +x.score >= 0, cy = Y(x.score).toFixed(1);
-    return `${lab}<circle cx="${cx}" cy="${cy}" r="${i === tl.length - 1 ? 3.6 : 2.4}" fill="${hawk ? 'var(--gold)' : 'var(--pur)'}"><title>${esc(dshort(x.date))}: ${esc(sg(x.score))}${x.regime ? ` (${esc(String(x.regime).toLowerCase())})` : ''}${x.headline ? `. ${esc(x.headline)}` : ''}</title></circle>`;
+    return `${lab}<circle cx="${cx}" cy="${cy}" r="${i === tl.length - 1 ? 3.6 : 2.4}" fill="${hawk ? 'var(--gold)' : 'var(--pur)'}"><title>${esc(dshort(x.date))}: ${esc(sg(x.score))}${x.regime ? ` (${esc(String(x.regime).toLowerCase())})` : ''}${x.headline ? `. ${esc(rateOnly(x.headline))}` : ''}</title></circle>`;
   }).join('');
   const aria = `Tone at ${scored.length} of the last ${tl.length} meetings, oldest to newest: ${scored.map(x => `${dshort(x.date)} ${sg(x.score)}`).join(', ')}. Context only.`;
   return `<svg class="tt" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(aria)}">

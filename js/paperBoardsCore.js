@@ -89,7 +89,9 @@ export function fomcEventTimes(meetings, now, zoned, { past = 4, future = 4 } = 
     return { date: m.date, sep: !!m.sep, statementMs: st, pressMs: pc, statementLondon: lon(st), pressLondon: lon(pc), statementET: '14:00', pressET: '14:30', done: pc + 90 * 60e3 < now, source: 'standard schedule (statement 14:00 ET, press conference 14:30 ET)' };
   }).sort((a, b) => a.statementMs - b.statementMs);
   const i = rows.findIndex(r => !r.done), k = i < 0 ? rows.length : i;
-  return { next: rows[k] ?? null, rows: rows.slice(Math.max(0, k - past), k + future) };
+  // the minutes: three weeks after the meeting, 14:00 New York (the Fed's own standing schedule); named from the day after the meeting until they are out
+  const md = k > 0 ? new Date(Date.parse(`${rows[k - 1].date}T12:00:00Z`) + 21 * 864e5).toISOString().slice(0, 10) : null, mt = md ? zoned(md, 14, 0, 'America/New_York') * 1000 : null;
+  return { minutes: md ? { of: rows[k - 1].date, date: md, ms: mt, london: lon(mt), out: mt < now } : null, next: rows[k] ?? null, rows: rows.slice(Math.max(0, k - past), k + future) };
 }
 const lon = ms => new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(ms));
 

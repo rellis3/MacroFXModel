@@ -46,7 +46,7 @@ export function fomcCard(px) {
   const rs = f.rangeShare;
   const share = rs?.available ? `<p class="bv-note">Share of the day's range in each window: statement ${esc(String(rs.statement))}%, press conference ${esc(String(rs.press))}% (${esc(rs.verdict ?? '')}).</p>` : `<p class="muted bv-note">How much of the day's range falls in each window is being measured; no number is shown until the result is banked in the Evidence Book. The strip marks the two windows only.</p>`;
   return wrap('panel.macro.fomcstrip', 'FOMC day: the two windows', 'the statement and the press conference are two separate events inside one afternoon',
-    `<div class="grid g2"><div class="card"><div class="ch"><span class="lbl">Next meeting · ${esc(dateWord(m.date))}${m.sep ? ' · with projections' : ''}</span><span class="r muted">London times (14:00 and 14:30 in New York)</span></div>${fomcClock(m)}${share}</div>
+    `<div class="grid g2"><div class="card"><div class="ch"><span class="lbl">Next meeting · ${esc(dateWord(m.date))}${m.sep ? ' · with projections' : ''}</span><span class="r muted">London times (14:00 and 14:30 in New York)</span></div>${fomcClock(m)}${f.minutes && !f.minutes.out ? `<p style="margin:6px 0 0;font-size:12.5px"><b>Before that: the minutes of the ${esc(dateWord(f.minutes.of))} meeting</b>, due ${esc(dateWord(f.minutes.date))} at ${esc(f.minutes.london)} London (the Fed publishes them three weeks after each meeting).</p>` : ''}${share}</div>
 <div class="card"><div class="ch"><span class="lbl">Schedule</span><span class="r muted">London times</span></div><div class="scroll"><table><thead><tr><th>Meeting</th><th>Statement</th><th>Press conf.</th><th></th></tr></thead><tbody>${rows}</tbody></table></div><p class="muted bv-note">${esc(f.note ?? '')}</p></div></div>`,
     untestedChip('The Evidence Book has the dollar drifting after FOMC meetings over days, but nothing on how the day\'s range splits between the statement and the press conference.'));
 }
@@ -100,7 +100,7 @@ export function inflationCard(rx) {
   const f = I.fwd5y5y, p = I.corePce;
   const big = (label, v, sub, spark, tone, from = '', to = '') => `<div class="card"><div class="ch"><span class="lbl">${esc(label)}</span></div><div class="pb-big mono">${v}</div><div class="muted" style="font-size:11.5px">${sub}</div>${spark ? glowLine(spark, { w: 300, h: 78, tone, label, unit: '%', from, to }) : ''}</div>`;
   const cards = [
-    f ? big('5y5y forward breakeven', `${f.value.toFixed(2)}%`, `${fin(f.pct5y) ? `${ordinal(Math.round(f.pct5y))} percentile of five years · ` : ''}${sg(f.chg20, 2)} over 20 days, ${sg(f.chg60, 2)} over 60 · as of ${esc(f.asOf)}`, f.spark, 'var(--pur2)', monY(f.sparkFrom), dMon(f.asOf)) : '',
+    f ? big('5y5y forward breakeven', `${f.value.toFixed(2)}%`, `${fin(f.pct5y) ? `${ordinal(Math.round(f.pct5y))} percentile of five years · ` : ''}${sg(f.chg20, 2)} points over 20 days, ${sg(f.chg60, 2)} points over 60 · as of ${esc(f.asOf)}`, f.spark, 'var(--pur2)', monY(f.sparkFrom), dMon(f.asOf)) : '',
     p ? big('Core PCE inflation, year on year', `${p.yoy.toFixed(2)}%`, `3-month annualised ${p.ann3m.toFixed(2)}% · a year ago ${fin(p.yoy12ago) ? p.yoy12ago.toFixed(2) + '%' : '–'} · for ${esc(monY(p.asOf))}, the latest month published`, p.spark, 'var(--gold)', monY(p.sparkFrom), monY(p.asOf)) : '',
   ].join('');
   return wrap('panel.macro.inflation', '5y5y and core PCE', 'market-implied long-run inflation beside the Fed\'s preferred realised gauge',

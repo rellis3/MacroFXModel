@@ -208,7 +208,7 @@ test('fedPathYields with the core: path, 5D and the proxy from the core; 1D and 
   assert.equal(w[1].src, 'zq'); assert.equal(w[1].available, true); assert.equal(w[20].src, 'zq');
   const old = C.fedPathYields({ fp, board: BOARD(20), now: NOW });
   assert.deepEqual(w[1], { ...old.windows.find(x => x.win === 1), src: 'zq' }, 'the 1D window is the old pull end to end, never core now against an old then');
-  assert.ok(r.notes.some(n => /1-day and 28-day windows read the second fed funds pull/.test(n)));
+  assert.ok(r.notes.some(n => /1-day and 28-day columns use the evening futures pull/.test(n)), 'plain words since 2026-12-30');
   // no second pull: those windows say why
   const only = C.fedPathYields({ fp: { ok: false }, board: BOARD(20), now: NOW, core: { USD: CORE_USD } });
   assert.equal(only.ok, true); assert.equal(only.windows.find(x => x.win === 1).available, false); assert.match(only.windows.find(x => x.win === 1).reason, /week change only/);

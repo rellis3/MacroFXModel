@@ -51,7 +51,7 @@ assert.doesNotMatch(h, /class="[^"]*\b(up|dn)\b/); assert.doesNotMatch(h, /bulli
 assert.match(h, /Description only/);
 // a quiet day says so
 const quiet = coreStore({ yield2y: y2, series: { ...series, JPY: mk(1.87, 4, D.slice(0, -1)) }, cbPricing: cb, policyRates: pol, snaps: [] }, now, today);
-assert.match(panelHtml(quiet), /Nothing unusual\./); assert.match(panelHtml(quiet), /no earlier snapshot stored yet/); assert.match(panelHtml(quiet), /moved: no earlier day stored yet/);
+assert.match(panelHtml(quiet), /Nothing unusual in a day\./); assert.match(panelHtml(quiet), /no earlier snapshot stored yet/); assert.match(panelHtml(quiet), /moved: no earlier day stored yet/);
 
 // the pair card: like for like, dated, flipped when asked the other way round
 const pg = pairGap(env, 'USD', 'JPY'), inv = pairGap(env, 'JPY', 'USD');
