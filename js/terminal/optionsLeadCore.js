@@ -1,0 +1,129 @@
+// js/terminal/optionsLeadCore.js: THE LINE THE OPTIONS TAB OPENS ON, and the joined positioning row (site map step 7, 2.19 and 2.20; owner, 2026-12-30: "Yes to all six,
+// continue with the build order" and "All with the focus of the main direction in mind").
+// The tab's one question is "how is the crowd placed, and where does the option book sit (a lens, never a signal)" (owner, 2026-11-04: "Options are a lens on positioning,
+// never a signal on their own"). The panels each answered a part of it; nothing said it in one sentence for the market the reader arrived with.
+//   leadLine(o)     "So, today": how far options say price can go, the dealers' estimated gamma state, the one headline wall each side, and how the crowd is placed
+//   posRow / posRows  one joined line per market: funds (CFTC), retail (OANDA clients), the trend the CFTC read is set against, options skew. Side by side, never added up
+//   cotAge(o)       the one age of the CFTC report, in calendar days (the COT card and the joined line both print this one)
+//   handoffs(o)     where the next question is answered: Pair (how far against the forecast day), Positioning (who is crowded), OI Replay, Calendar, Record
+// IT WORKS NOTHING OUT. Every figure is one a panel on these tabs already prints: the core option book's headline levels (js/optionLevels.js levelsOf: the headline wall is the
+// largest strike on its side, owner 2026-12-29), its gamma state, core range used, /api/cot-state, the OANDA position book and the options skew pull. It names no direction
+// of its own, no entry, stop or target, and it never joins the three positioning reads into a score.
+// Pure: no fetch, no DOM. Tested in js/terminal/optionsLeadCore.test.mjs.
+import { levelsOf, namedAt, mainNow, rrSide } from '../optionLevels.js';
+
+const fin = v => typeof v === 'number' && Number.isFinite(v);
+export const LABEL = 'A description of what this tab already shows. Options are a lens on positioning, never a signal on their own: this says how far and where, never which way.';
+const dp = p => (!fin(p) ? 2 : Math.abs(p) >= 1000 ? 1 : Math.abs(p) >= 100 ? 2 : Math.abs(p) < 10 ? 4 : 2);
+const px = (p, d) => (fin(p) ? (+p).toFixed(d ?? dp(p)) : '\u2013');
+const sgPct = v => `${v > 0 ? '+' : v < 0 ? '\u2212' : ''}${Math.abs(v).toFixed(2)}%`;
+const sg = (v, d = 2) => `${v > 0 ? '+' : v < 0 ? '\u2212' : ''}${Math.abs(v).toFixed(d)}`;
+const nth = n => { const k = Math.round(n), t = k % 100; return `${k}${t >= 11 && t <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][k % 10] ?? 'th'}`; };
+/** "30 Dec" from 2026-12-30. */
+export const dayMon = d => (/^\d{4}-\d\d-\d\d/.test(String(d ?? '')) ? new Date(`${String(d).slice(0, 10)}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }) : '');
+const londonDay = now => new Date(now).toLocaleDateString('en-CA', { timeZone: 'Europe/London' });
+
+/** The one age of the CFTC report: whole calendar days from the positions' date to today in London. { days, words } or null. */
+export function cotAge(reportDate, now = Date.now()) {
+  if (!/^\d{4}-\d\d-\d\d$/.test(String(reportDate ?? ''))) return null;
+  const days = Math.round((Date.parse(`${londonDay(now)}T12:00:00Z`) - Date.parse(`${reportDate}T12:00:00Z`)) / 864e5);
+  return fin(days) ? { days, words: `positions ${days} day${days === 1 ? '' : 's'} old` } : null;
+}
+
+/** The headline levels of a core market at this price: the one wall each side, the whole book's gamma sign change and max pain (js/optionLevels.js). */
+export function headline(C, now = Date.now()) {
+  const sp = fin(C?.spot) ? C.spot : null, ls = levelsOf(C, { now }).filter(l => l.headline && fin(l.price)), of = k => ls.find(l => l.kind === k) ?? null;
+  const one = l => (l ? { ...namedAt(l, sp), pct: sp ? (l.price / sp - 1) * 100 : null } : null);
+  return { spot: sp, put: one(of('put_wall')), call: one(of('call_wall')), flip: one(of('gamma_switch')), pain: one(of('max_pain')) };
+}
+
+/** A speculator read in words: "net short 9.4% of open interest, 0th percentile of 3 years". c: one /api/cot-state instrument. */
+export function fundsWords(c) {
+  if (!c || !c.side) return null;
+  const share = fin(+c.share) ? ` ${Math.abs(+c.share).toFixed(1)}% of open interest` : '';
+  return { side: c.side, crowded: c.crowd === 1 || c.crowd === -1, pct: fin(c.pct) ? c.pct : null, trend: c.trend > 0 ? 'up' : c.trend < 0 ? 'down' : null,
+    text: `net ${c.side}${share}${fin(c.pct) ? `, ${nth(c.pct)} percentile of 3 years` : ''}` };
+}
+/** A retail read: r = one OANDA position-book instrument ({ latest: [ms, price, % long, ...], change24h: { delta } }). */
+export function retailWords(r) {
+  const long = r?.latest?.[2]; if (!fin(long)) return null;
+  const d = r?.change24h?.delta;
+  return { long, at: fin(r.latest[0]) ? r.latest[0] : null, d24: fin(d) ? d : null, text: `${Math.round(long)}% of retail clients long` };
+}
+/** A skew read: s = one /api/options-skew row. Call vol minus put vol for the pair as traded (the site's one sign). */
+export function skewWords(s) {
+  const rr = fin(s?.pairRr) ? s.pairRr : null; if (rr == null) return null;
+  const tenor = { '1w': '1-week', '3m': '3-month' }[s.tenor] ?? '1-month';
+  return { rr, tenor, side: rr < -0.005 ? 'puts' : rr > 0.005 ? 'calls' : null, text: `${rrSide(rr).replace(/^Puts are/, 'puts are').replace(/^Calls are/, 'calls are').replace(/^Neither/, 'neither')} (${sg(rr)}, ${tenor})` };
+}
+
+/**
+ * The line. o: { name, core (one /api/core/oi market), used (core range used, 1 = the whole median day), today ({ opt, fc }: one standard deviation of today's move from the
+ * options and from the forecast, in %, the bar's own two figures), cot (one cot-state instrument), cotDate, retail (one position-book instrument), skew (one skew row), now }.
+ */
+export function leadLine(o) {
+  const C = o.core ?? null, now = o.now ?? Date.now(), parts = [], H = headline(C, now), d = dp(H.spot ?? 1);
+  // 1. how far: the options' own figure for today when the tab holds it, else the move priced to the main expiry (named as that, never as a day)
+  const em = C?.expectedMove, mn = C ? mainNow(C, now) : null, t = o.today ?? null;
+  const far = fin(t?.opt) ? `Options price about \u00b1${t.opt.toFixed(2)}% for today${fin(t.fc) ? ` (the forecast: \u00b1${t.fc.toFixed(2)}%)` : ''}`
+    : fin(em?.pct) && !mn?.over ? `Options price \u00b1${em.pct.toFixed(2)}% to the main expiry${fin(mn?.dte) ? `, ${mn.dte} day${mn.dte === 1 ? '' : 's'} away` : ''}: not one day's move` : null;
+  const used = fin(o.used) ? `${Math.round(o.used * 100)}% of the median day used so far` : null;
+  parts.push({ key: 'far', tone: fin(o.used) && o.used >= 1 ? 'gold' : '', text: [far, used].filter(Boolean).join('; ') || `How far: no option book for ${o.name ?? 'this market'} today` });
+  // 2. the dealers' state: a position, with the price it turns at. Size only (a range statement on the S&P, nothing on FX): never a direction
+  const g = C?.gamma;
+  if (g?.state === 'long' || g?.state === 'short') parts.push({ key: 'gamma', tone: '', text: `Dealers estimated ${g.state} gamma${H.flip ? `, turning at ${px(H.flip.price, d)} (${sgPct(H.flip.pct)})` : ''}: about size, never direction` });
+  // 3. where the book sits: the one headline wall each side
+  const wall = (h, word) => (h ? `${h.itm ? h.short.toLowerCase() : word} ${px(h.price, d)} (${sgPct(h.pct)})` : null);
+  const walls = [wall(H.put, 'put wall'), wall(H.call, 'call wall')].filter(Boolean);
+  if (walls.length) parts.push({ key: 'walls', tone: '', text: `Largest strikes: ${walls.join(', ')}. Places to look: tested no better than chance` });
+  // 4. the crowd: funds, retail and the skew side by side
+  const f = fundsWords(o.cot), r = retailWords(o.retail), s = skewWords(o.skew);
+  const crowd = [f ? `funds ${f.text}${f.crowded ? ' (crowded)' : ''}${o.cotDate ? `, report of ${dayMon(o.cotDate)}` : ''}` : null, r ? r.text : null, s ? `in options ${s.text}` : null].filter(Boolean);
+  parts.push({ key: 'crowd', tone: f?.crowded ? 'gold' : '', text: crowd.length ? `Crowd: ${crowd.join('; ')}` : 'Crowd: no CFTC, retail or skew read is held for this market' });
+  return { parts, text: `${parts.map(p => p.text).join('. ')}.`, label: LABEL };
+}
+
+/** The next question and the tab that answers it. */
+export function handoffs({ name }) {
+  return [
+    { key: 'pair', go: 'pair', label: `How far, against the forecast day: ${name ?? 'Pair'}`, title: `The Pair page for ${name ?? 'this market'}: the forecast lines, the median day and how much of it is used, beside what options price` },
+    { key: 'pos', go: 'pos', label: 'Who is crowded: Positioning', title: 'Funds, retail and options skew, one line per market: the Positioning tab' },
+    { key: 'replay', go: 'oireplay', label: 'Did the lines matter on past days: OI Replay', title: 'The option book on past days, with the real lines against shifted ones: the OI Replay tab' },
+    { key: 'due', go: 'cal', label: 'Due: Calendar', title: 'What prints today and this week, and how big it usually is: the Calendar' },
+    { key: 'record', go: 'g:record', label: 'Were the reads right: Record', title: 'How the calls and the lines have done: the Record tab' },
+  ];
+}
+
+// ── the joined positioning line (site map 2.20 and section 4 item 11) ──
+/** The OANDA position-book key of a desk market: EURUSD -> EUR_USD, GOLD -> XAU_USD, SILVER -> XAG_USD. null for a market the book does not hold. */
+export const retailKey = (id, book = {}) => { const k = id === 'GOLD' ? 'XAU_USD' : id === 'SILVER' ? 'XAG_USD' : /^[A-Z]{6}$/.test(id) ? `${id.slice(0, 3)}_${id.slice(3)}` : null; return k && book[k] ? k : null; };
+const NAME = { GOLD: 'Gold', SILVER: 'Silver', NQ: 'Nasdaq 100', SPX500: 'S&P 500', US30: 'Dow', US2000: 'Russell 2000', WTI: 'WTI crude' };
+export const niceName = id => NAME[id] ?? (/^[A-Z]{6}$/.test(id) ? `${id.slice(0, 3)}/${id.slice(3)}` : id);
+const CCYS = ['USD', 'EUR', 'GBP', 'JPY', 'AUD', 'NZD', 'CAD', 'CHF'];
+/** The two currencies of a pair of the eight, else none. */
+export const legsOf = id => (/^[A-Z]{6}$/.test(id) && CCYS.includes(id.slice(0, 3)) && CCYS.includes(id.slice(3)) ? [id.slice(0, 3), id.slice(3)] : []);
+
+/**
+ * One row per market that at least two of the three sources hold. cot: /api/cot-state; book: the position book's instruments; skew: /api/options-skew;
+ * skewId(row) maps a skew row to a desk market id. Order: the markets where funds are furthest from the middle of their own history first.
+ */
+export function posRows({ cot = null, book = null, skew = null, skewId = r => r?.id } = {}) {
+  const C = cot?.instruments ?? {}, B = book ?? {}, S = Object.fromEntries((skew?.rows ?? []).map(r => [skewId(r), r]).filter(([k]) => k));
+  const ids = [...new Set([...Object.keys(C), ...Object.keys(S)])];
+  return ids.map(id => { const bk = retailKey(id, B), funds = fundsWords(C[id]), retail = bk ? retailWords(B[bk]) : null, sk = skewWords(S[id]);
+    return { id, name: niceName(id), legs: legsOf(id), funds, retail, skew: sk, lean: S[id]?.lean ?? null, held: [funds, retail, sk].filter(Boolean).length }; })
+    .filter(r => r.held >= 2)
+    .sort((a, b) => Math.abs((b.funds?.pct ?? 50) - 50) - Math.abs((a.funds?.pct ?? 50) - 50) || Math.abs((b.retail?.long ?? 50) - 50) - Math.abs((a.retail?.long ?? 50) - 50));
+}
+/** The sentence above the rows: how many markets have funds at an extreme, named. A count of what the rows show. */
+export function posHeadline(rows) {
+  const x = rows.filter(r => r.funds?.crowded);
+  return x.length ? `Funds are at an extreme of their own three years in ${x.length} of ${rows.length} markets: ${x.map(r => `${r.name} (net ${r.funds.side})`).join(', ')}` : `Funds are at an extreme of their own three years in none of the ${rows.length} markets`;
+}
+
+// the first screen's two columns: the live chart, and The read beside it on a wide screen. Scoped to the Options tab.
+export const CSS = `.opt-stage{display:grid;gap:0 16px;grid-template-columns:minmax(0,1fr);align-items:start}.opt-stage>.opt-col{min-width:0}
+@media (min-width:1280px){.opt-stage{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}.opt-stage .oprd-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#options [data-opt-lead] .pp-line{margin:10px 0 12px}#options [data-opt-hand] .pp-hand{margin:12px 0 4px}
+#opt-mkt-bar [data-opt-linked]{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-width:0}#opt-mkt-bar .opt-how>summary{cursor:pointer;color:var(--tx3);font-size:11.5px}`;
+if (typeof document !== 'undefined' && !document.getElementById('optionsLeadCss')) { const st = document.createElement('style'); st.id = 'optionsLeadCss'; st.textContent = CSS; document.head?.appendChild(st); }

@@ -15,6 +15,11 @@
  * The read section is the default, and holds the live chart and the six-question read, so the tab still opens on the
  * answer. The chart stays first inside it (owner, 2026-12-17).
  *
+ * SITE MAP STEP 7 (owner, 2026-12-30: "Yes to all six", change 4). The day ahead moves from Path & time into The read, so the
+ * first screen is the chart, the six tiles and the cone. Zones near price is drawn directly under the chart it describes, and
+ * the fear gauge sits beside The read on the equity indices. The IV smile follows the terrain (it folds itself when its pull
+ * is more than a day old). Option walls in expected moves arrives in Levels from Macro, folded. Nothing leaves the tab.
+ *
  * Pure: no DOM, no fetch, no storage. Tested in js/terminal/optionsSections.test.mjs.
  */
 
@@ -29,20 +34,20 @@ export const LS_KEY = 'deskOptSection:v1';
  */
 export const SECTIONS = [
   { key: 'read', label: 'The read', words: ['read', 'brief', 'summary'],
-    note: 'What the book says right now: the live gamma chart and the six questions in order.',
-    cards: ['panel.opt.gammalive', 'panel.opt.read'] },
+    note: 'How far options say price can go, and where the book sits: the live gamma chart, the six questions in order, and the day ahead.',
+    cards: ['panel.opt.gammalive', 'panel.opt.zones', 'panel.opt.read', 'panel.opt.ahead', 'panel.opt.vix'] },
   { key: 'levels', label: 'Levels', words: ['levels', 'walls', 'zones', 'lines'],
-    note: 'Where the book sits: the support and resistance zones first, then the option lines behind them and the zones nearest price. Our tests found these lines no better than placebo lines beside them, and the panels say so.',
-    cards: ['panel.opt.srzones', 'panel.opt.lines', 'panel.opt.zones', 'panel.opt.orders'] },
+    note: 'Where the book sits: the support and resistance zones first, then the option lines behind them. The zones nearest price are under the live chart in The read. Our tests found these lines no better than placebo lines beside them, and the panels say so.',
+    cards: ['panel.opt.srzones', 'panel.opt.lines', 'panel.opt.orders'] },
   { key: 'dealers', label: 'Dealers', words: ['dealers', 'hedging', 'hedge', 'gamma'],
     note: 'What the people who sold the options have to trade: the hedging read, net gamma at each price (with what each level is made of and the same gamma by expiry folded under it), the flow to each price, the Greek layers, and calls against puts.',
     cards: ['panel.opt.dealers', 'panel.opt.gammaprice', 'panel.opt.ripple', 'panel.opt.heat', 'panel.opt.hedgeflow', 'panel.opt.greeks', 'panel.opt.putcall'] },
   { key: 'vol', label: 'Vol & structure', words: ['vol', 'volatility', 'iv', 'smile', 'skew', 'terrain'],
-    note: 'What vol is being charged and how it is shaped: the skew and risk reversals, the smile, the terrain, and the VIX.',
-    cards: ['panel.opt.skew', 'panel.opt.smile', 'panel.opt.terrain', 'panel.opt.vix'] },
+    note: 'What vol is being charged and how it is shaped: the skew and risk reversals, the terrain, and the smile. The VIX is beside The read on the equity indices.',
+    cards: ['panel.opt.skew', 'panel.opt.terrain', 'panel.opt.smile'] },
   { key: 'path', label: 'Path & time', words: ['path', 'time', 'expiry'],
-    note: 'The book across time: open interest by expiry and strike, where the simulated paths can plausibly take price next, and how much of the gamma leaves at each expiry.',
-    cards: ['panel.opt.path', 'panel.opt.ahead', 'panel.opt.expiry', 'panel.opt.intraday'] },
+    note: 'The book across time: open interest by expiry and strike, and how much of the gamma leaves at each expiry. The day ahead is in The read.',
+    cards: ['panel.opt.path', 'panel.opt.expiry', 'panel.opt.intraday'] },
   { key: 'export', label: 'Export', words: ['export', 'exports', 'paste', 'tradingview', 'tv'],
     note: 'The pastes for the TradingView indicators. Every one of them draws levels, and those levels were not respected more often than placebo lines beside them, so a paste is a drawing aid rather than a trade list.',
     cards: ['panel.opt.export'] },
@@ -52,6 +57,9 @@ export const SECTION_KEYS = SECTIONS.map(s => s.key);
 export const DEFAULT_SECTION = 'read';
 /** Every panel surface the tab can draw, in section order. */
 export const ALL_CARDS = SECTIONS.flatMap(s => s.cards);
+/** A panel that arrives from another tab and is hosted in a section here: it keeps its own surface id (and its Access switch), so it is not one of ALL_CARDS. */
+export const GUESTS = { levels: ['panel.macro.walls'] };
+export const guestsOf = key => GUESTS[pickSection(key)] ?? [];
 export const sectionOfCard = surface => SECTIONS.find(s => s.cards.includes(surface)) ?? null;
 
 /** A valid section from anything (a remembered one, a hash, a typed word), else the default. */
