@@ -63,6 +63,7 @@ const _CF_EXACT = new Set([
                              // from Railway). Merged over analysis/output/cog_line/cog_line_15m.json by /api/cog-line. Must also be in _worker.js isAllowedKVKey + PERMANENT_KEYS.
   'helix_published_v1',     // H.E.L.I.X. broadcasts: the videos/episodes the laptop published (dedupe by video id, so a retried notify never re-sends) + the day's note counts (js/jarvis/helixBroadcast.js). Also in _worker.js (both lists).
   'jarvis_watch_v1',        // Jarvis server watcher: last chain snapshot + the alert log, so a redeploy never re-alerts old events (js/jarvis/jarvisWatch.js). Also in _worker.js (both lists).
+  'official_calendar_v1',   // the last good release dates from each statistics office (js/core/officialCalendar.js): shown when an office refuses. Without it a restart lost them (euro CPI of 6 Jan 2027 vanished, 2026-12-30). Also in _worker.js (both lists) and js/storeRegistry.js.
   'world_rates_last_v1',    // the last good BIS policy-rate answer (js/worldRates.js lastGood): shown when BIS is down. Also in _worker.js (both lists) and js/storeRegistry.js.
   'fair_value_last_v1',     // the last good BIS real-exchange-rate board (/api/fair-value, js/globalBoards.js): shown when BIS is down. Same lists.
   'bank_credit_v1',         // BIS bank-credit snapshot + the date each quarter was FIRST seen (point-in-time release record;

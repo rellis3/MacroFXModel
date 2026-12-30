@@ -32,7 +32,7 @@ export const MACRO_SUBS = [
   { id: 'markets', alias: 'markets', label: 'Markets & FX',
     // 2026-12-30 (site map 2.16): the state of the market, Registered range edges (a part of regime) with "Did the range lines hold?" under it, the size-of-day table,
     // range used, signal or noise, the fear complex; then one group each for correlation, the regime detail, the currency cards and the commodity-currency cards
-    blocks: ['panel.macro.states', 'panel.macro.regime', 'panel.macro.rangecoverage', 'panel.macro.livelayer', 'panel.macro.signalnoise', 'panel.macro.vol', 'panel.macro.connected', 'panel.macro.carry', 'panel.macro.fairvalue', 'panel.macro.fxfv', 'panel.macro.trendbasket', 'panel.macro.tot', 'panel.macro.commodfx', 'panel.macro.coupling', 'panel.macro.copper', 'panel.macro.analogues', 'panel.macro.gpr', 'panel.macro.uncertainty', 'panel.macro.walls', 'panel.macro.skewhist'] },
+    blocks: ['panel.macro.states', 'panel.macro.regime', 'panel.macro.rangecoverage', 'panel.macro.livelayer', 'panel.macro.signalnoise', 'panel.macro.vol', 'panel.macro.connected', 'panel.macro.carry', 'panel.macro.fairvalue', 'panel.macro.fxfv', 'panel.macro.trendbasket', 'panel.macro.tot', 'panel.macro.commodfx', 'panel.macro.coupling', 'panel.macro.copper', 'panel.macro.analogues', 'panel.macro.gpr', 'panel.macro.uncertainty'] },
 ];
 
 /** Rates & central banks, 2026-12-30: the rate cycle's one line is the first line of the summary card (its switch still hides it); the speakers, the speech drift and
@@ -41,6 +41,8 @@ export const MERGED_INTO_LEAD = ['panel.macro.ratecycle'];
 export const CALENDAR_FOLD = { id: 'cbcalendar', blocks: ['panel.macro.speakers', 'panel.macro.speechdrift', 'panel.macro.fomcstrip'] };
 /** panel.macro.carryside is a column inside the carry block, not a block of its own. */
 export const MACRO_CHILD_SURFACES = ['panel.macro.carryside'];
+/** Boards that left Macro but keep their surface id and Access switch: where each one opens now (js/terminal/macroLeadView.js go). 2026-12-30. */
+export const MOVED_OUT = { 'panel.macro.walls': 'opt:levels', 'panel.macro.skewhist': 'rec:skewhist' };
 
 export const SUB_IDS = MACRO_SUBS.map(s => s.id);
 export const ALL_BLOCKS = MACRO_SUBS.flatMap(s => s.blocks);

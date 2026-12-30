@@ -133,7 +133,7 @@ export function sizeRows({ range = [], board = null, live = {}, names = SIZE_MAR
 
 // ── HTML (theme tokens only; classes are scoped .mxl-, js/terminal/macro-lead.css) ──────────────────────────────────────────────────────
 /** The hand-off row every lead ends on. xs: [{ go, label, title }]. go: 'ccy' | 'ccy:EUR' | 'ccyblock:panel.ccy.dollar' | 't:cal' | 'g:today' | 'pair:EURUSD' | 'm:panel.macro.x'. */
-export const handHtml = xs => (xs?.length ? `<div class="mxl-hand" role="navigation" aria-label="Where the next question is answered"><span class="lbl">Next</span>${xs.map(x => `<button type="button" class="btn" data-mxl-go="${esc(x.go)}" title="${esc(x.title ?? '')}">${esc(x.label)} ›</button>`).join('')}</div>` : '');
+export const handHtml = (xs, word = 'Next') => (xs?.length ? `<div class="mxl-hand" role="navigation" aria-label="Where the next question is answered"><span class="lbl">${esc(word)}</span>${xs.map(x => `<button type="button" class="btn" data-mxl-go="${esc(x.go)}" title="${esc(x.title ?? '')}">${esc(x.label)} ›</button>`).join('')}</div>` : '');
 const sayHtml = (q, lead) => `<div class="mxl-q"><span class="lbl">${esc(q)}</span><span class="chip" title="${esc(lead.label)}">a description, not a tested signal</span></div>${lead.say.map((s, i) => `<p class="mxl-say${i ? '' : ' first'}">${esc(s)}</p>`).join('')}`;
 
 export function economyLeadHtml(lead, { flag = {} } = {}) {

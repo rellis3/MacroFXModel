@@ -255,7 +255,7 @@ textarea:focus{outline:none;border-color:var(--pur)}
 .mx-index .mx-ig{margin:0 2px 0 8px;color:var(--gold)}
 /* the World economies link belongs to the Economy section (2026-12-29) */
 #macro:has(#msub[data-sub]:not([data-sub="economy"])) .fl-promos[data-host="macro"]{display:none}
-.mx-index{position:sticky;top:0;z-index:6;display:flex;flex-wrap:wrap;gap:5px 6px;align-items:center;max-height:104px;overflow-y:auto;scrollbar-width:thin;margin:0 0 12px;padding:7px 10px;border:1px solid var(--line);border-radius:12px;background:rgba(var(--bgrgb),.92);backdrop-filter:blur(8px)}
+.mx-index{position:sticky;top:0;z-index:6;display:flex;flex-wrap:nowrap;gap:5px 6px;align-items:center;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;margin:0 0 12px;padding:7px 10px;border:1px solid var(--line);border-radius:12px;background:rgba(var(--bgrgb),.92);backdrop-filter:blur(8px)}
 .mx-index .lbl{flex:0 0 auto;margin-right:4px}
 .mx-index button{flex:0 0 auto;white-space:nowrap;cursor:pointer;background:var(--bg1);border:1px solid var(--line);color:var(--tx2);padding:4px 10px;border-radius:999px;font:500 11px var(--sans)}
 .mx-index button:hover{border-color:var(--pur2);color:var(--tx)}
@@ -1423,7 +1423,7 @@ function mxSection(sub) {
       + grp('Bank credit, BIS', 'quarterly backdrop', ['creditcycle', 'bankcredit'], fd('bis', 'Bank credit (BIS, quarterly): the credit cycle by country, global bank credit, and bank credit by quarter', sf('panel.macro.creditcycle', BB.creditcycle) + sf('panel.macro.bankcredit', OB.bankcredit ? `<div class="mx-gap"></div>${OB.bankcredit}` : '') + (insOn('bis') ? '<div class="sfc" data-surface="panel.insight.bis"><div class="card" style="margin-top:14px"><div class="ch"><span class="lbl">Bank credit by quarter, since 1999</span><span class="r muted">arrived from Markets, Insight on 30 Dec 2026</span></div><div data-mxl-bis><p class="muted">Opens with this fold.</p></div></div></div>' : ''))); }
   // MARKETS & FX: the lead sentence and The state of the market, then Registered range edges with "Did the range lines hold?" directly under it (it was the last fold but
   // one), the size of a day in one table (the QLIKE lines), range used so far, signal or noise, the fear complex; the correlation cards, the regime detail, the currency
-  // cards and the commodity-currency cards are one group each, folded; walls and the SKEW study stay folded here until Options and Record take them
+  // cards and the commodity-currency cards are one group each, folded; the option walls live in Options, Levels and the SKEW study in Record, Calls
   if (sub === 'markets') { const range = E['live-layer']?.state?.range?.rows ?? null, linked = (() => { try { const s = globalThis.deskSelection; return s?.linked?.() ? s.get?.()?.inst ?? null : null; } catch { return null; } })();
     const lead = ML?.marketsLeadHtml?.(ML.marketsLead({ rb: E['regime-board'], vb: E['vol-board'], hw: ML.headlineWords?.(hwIn) ?? null, range: range ?? [] }), { linked }) ?? '';
     PV.commodity = [PV.commodfx, PV.coupling].filter(Boolean).join(' · ');
@@ -1436,7 +1436,7 @@ function mxSection(sub) {
       + grp('Currencies', 'carry, value and trend for each currency; why each is strong or weak is the Currencies tab', ['carry', 'fairvalue', 'fxfv', 'trendbasket'], sf('panel.macro.carry', fd('carry', 'Carry against volatility: the best-paid carry for its risk', DB.carry)) + sf('panel.macro.fairvalue', fd('fairvalue', 'Fair value: real exchange rate against its 20-year average (monthly)', DB.fairvalue)) + sf('panel.macro.fxfv', fd('fxfv', 'Short-term fair value: price against a rates-and-VIX model', DB.fxfv)) + sf('panel.macro.trendbasket', fd('trendbasket', 'The trend basket and its record: each currency against the dollar over a year', paper('panel.macro.trendbasket'))) + (ML?.handHtml?.([{ go: 'ccy', label: 'Each currency in one line: Currencies', title: 'The Currencies tab' }]) ?? ''))
       + grp('Commodity currencies', 'AUD, NZD, CAD and NOK against what they export', ['tot', 'commodfx', 'coupling', 'copper'], fd('commodity', 'Commodity currencies: terms of trade, their exports over 12 months, their commodity over 60 days, and growth against fear', sf('panel.macro.tot', MM()?.tot?.(E['tot-board']) ?? '') + sf('panel.macro.commodfx', DB.commodfx ? `<div class="mx-gap"></div>${DB.commodfx}` : '') + sf('panel.macro.coupling', (h => (h ? `<div class="mx-gap"></div>${h}` : ''))(paper('panel.macro.coupling'))) + sf('panel.macro.copper', DB.copper ? `<div class="mx-gap"></div>${DB.copper}` : '')))
       + grp('Reference', 'slow readings: the answer is on each bar', ['analogues', 'gpr', 'uncertainty'], sf('panel.macro.analogues', fd('analogues', 'Has this happened before? Past days that looked like today', globalThis.ttAnalogueHtml?.() ?? '')) + sf('panel.macro.gpr', fd('gpr', 'Geopolitical risk index (newspaper counts)', mxGpr())) + sf('panel.macro.uncertainty', fd('uncertainty', 'Policy uncertainty (newspaper counts)', paper('panel.macro.uncertainty'))))
-      + grp('Moving to another tab', 'these stay here, folded, until the tab that takes them is rebuilt', ['walls', 'skewhist'], sf('panel.macro.walls', fd('walls', 'Option walls in expected moves · moving to Options, Levels', paper('panel.macro.walls'))) + sf('panel.macro.skewhist', fd('skewhist', 'Research: the SKEW index and the 2022 break · moving to Record', paper('panel.macro.skewhist')))); }
+      + (ML?.handHtml?.([on('walls') && { go: 'opt:levels', label: 'Option walls in expected moves: Options, Levels', title: 'Moved to the Options tab on 30 Dec' }, on('skewhist') && { go: 'rec:skewhist', label: 'The SKEW index and the 2022 break: Record', title: 'Moved to Record, Studies and reference on 30 Dec' }].filter(Boolean), 'Moved') ?? ''); }
   return '';
 }
 // build the open section into #msub and the pills into #msubs. Safe before the enrichment lands (E is null): the section is then built on empty feeds.
@@ -1513,6 +1513,7 @@ function setMacroSub(id, o = {}) {
 }
 // any other place (the Info map, an Overview link) jumps straight to a board: openMacroBoard('panel.macro.fedyields') or openMacroBoard('fedyields')
 globalThis.openMacroBoard = id => {
+  const to = mxSubs()?.MOVED_OUT?.[String(id).startsWith('panel.macro.') ? id : `panel.macro.${id}`]; if (to && globalThis.macroLead?.go) { globalThis.macroLead.go(to); return true; }   // moved 2026-12-30: the option walls to Options, the SKEW study to Record
   const m = mxSubs(); const sub = m?.subOfBlock(id); if (!sub) return false;
   const block = String(id).startsWith('panel.macro.') ? id : `panel.macro.${id}`;
   const tab = document.querySelector('#tabs [data-t="macro"]'); if (tab && tab.getAttribute('aria-selected') !== 'true') tab.click();

@@ -6,10 +6,10 @@ import { fromCore } from './ccyStrengthRead.js';
 import { build, html, CSS } from './fxMorningCore.js';
 import { loadStory, storyInputs } from './storyData.js';
 import { world, whys, worldHtml, whyHtml, CSS as WCSS } from './worldStoryCore.js';
-import { biasHtml, CSS as BCSS } from './macroBiasCard.js';
+import { biasHtml, CSS as BCSS } from './macroBiasCard.js'; import { changeHtml, CSS as SCSS } from './storyChangeCard.js';
 
 if (typeof document !== 'undefined') {
-  if (!document.getElementById('fxm-css')) { const st = document.createElement('style'); st.id = 'fxm-css'; st.textContent = CSS + WCSS + BCSS; document.head.appendChild(st); }
+  if (!document.getElementById('fxm-css')) { const st = document.createElement('style'); st.id = 'fxm-css'; st.textContent = CSS + WCSS + BCSS + SCSS; document.head.appendChild(st); }
   const KEEP = 60_000, S = { at: 0, busy: false, view: null, pick: null, raw: null, sheets: {} };
   const on = id => globalThis.deskSurfaceOn?.(id) ?? true;
   const vis = e => !!e && e.offsetParent !== null;
@@ -40,7 +40,7 @@ if (typeof document !== 'undefined') {
     const i = storyInputs(); if (!i || !S.raw?.strength) return {};
     try {
       const H = S.raw.strength.horizons ?? {}, wk = Object.fromEntries((H['1W']?.scores ?? []).map(s => [s.ccy, s.score]));
-      return { world: worldHtml(world(i), { at: `read ${new Date(i.readAt).toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' })} London` }) + biasHtml(i.bias), whys: H.TODAY?.available ? whys(H.TODAY.scores, wk, i) : null, whyHtml };
+      return { world: worldHtml(world(i), { at: `read ${new Date(i.readAt).toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' })} London` }) + biasHtml(i.bias) + changeHtml(i.bias), whys: H.TODAY?.available ? whys(H.TODAY.scores, wk, i) : null, whyHtml };
     } catch (e) { console.warn('world story', e); return {}; }
   };
   const TABS = { rates: ['macro', '#macro/policy'], yields: ['macro', '#macro/rates'], news: ['news'], cal: ['cal'], world: ['world'], risk: ['overview', '#overview/risk'] };

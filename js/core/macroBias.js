@@ -14,6 +14,7 @@ import { envelope } from './registry.js';
 import * as Q from './quality.js';
 import { pairStory } from '../terminal/pairStoryCore.js';
 import { evCcy } from './marketCcys.js';
+import { changesFor } from './storyChange.js';
 
 export const DATASET = 'macro-bias', VERSION = 'macro-bias-1', LINK = 0.25;
 export const MARKETS = Object.freeze([
@@ -66,6 +67,11 @@ export function biasOf(id, name, o) {
   return { id, name, lean: t.lean, clear: t.clear, for: votes.filter(v => v.side > 0).map(v => v.text), against: votes.filter(v => v.side < 0).map(v => v.text), votes: votes.map(({ k, side }) => ({ k, side })), neither: s ? s.both : [], matters: mattersOf(item), crowd: crowdNote(id, o) };
 }
 export const build = o => MARKETS.map(([id, name]) => biasOf(id, name, o));
+/** What would change each lean (js/core/storyChange.js): the same rules asked again with one fact changed. Currency pairs only: the other markets' leans take no data surprise. */
+export function changes(o) {
+  const ask = (id, name) => (o2, rates) => { const b = biasOf(id, name, o2); if (!rates) return { lean: b.lean, clear: b.clear }; const t = tally([...b.votes.filter(v => v.k !== 'rates'), { k: 'rates', side: rates.ccy === id.slice(0, 3) ? rates.side : -rates.side }]); return { lean: t.lean, clear: t.clear }; };
+  return Object.fromEntries(MARKETS.map(([id, name]) => [id, changesFor(id, o, ask(id, name))]).filter(([, c]) => c));
+}
 
 /** The part kept in the 08:00 read, in the shape js/core/shownCalls.js scores: a lean up is scored as a long, down as a short, mixed and none as no position. */
 export function freeze(env, now) {
@@ -85,5 +91,5 @@ export function coreStore(o, { frozen = null, now = Date.now(), date } = {}) {
   const quality = Q.summarise({ bias: Q.item([Q.rule('held', ok, 'fail', 'the rates or data facts did not answer'), miss.length ? Q.rule('sources', false, 'warn', `did not answer: ${miss.map(k => need[k]).join(', ')}`) : null]) }, { now });
   return envelope(DATASET, { ok: ok || !!fz, version: VERSION, builtAt: new Date(now).toISOString(), asOf: fz ? fz.at : new Date(now).toISOString(), stale: false, staleWhy: null,
     sources: ['core/rates-read', 'core/surprise-z', 'core/risk-state', 'core/state-horizon', 'core/cot', 'core/event-calendar', 'core/ccy-strength', 'cb-expectations', 'market-live'].map(id => ({ id: `/api/${id}`, label: id, asOf: null, ageH: null })),
-    notes: ['Which way the macro facts lean, not a forecast. Past tests found no proven edge in macro facts agreeing.'], quality, data: { date, frozenAt: fz?.at ?? null, missing: miss.map(k => need[k]), rows, now: live, changed } });
+    notes: ['Which way the macro facts lean, not a forecast. Past tests found no proven edge in macro facts agreeing.'], quality, data: { date, frozenAt: fz?.at ?? null, missing: miss.map(k => need[k]), rows, now: live, changed, ahead: ok ? changes({ ...o, now }) : {} } });
 }

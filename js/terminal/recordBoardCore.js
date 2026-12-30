@@ -237,7 +237,8 @@ export function emptyBarHtml(where, shut) {
 // ── studies and reference (site map 2.21: "Arriving ... keep, folded, under studies and reference") ──
 /** The studies and records that are not a morning read. `here` ones are drawn in this fold; the others open where they are drawn today. */
 export const STUDIES = [
-  { id: 'evidence', title: 'Evidence week', says: 'What the Evidence Book banked in the last 7 and 30 days, validated first.', here: true, surface: 'panel.insight.evidence' },
+  { id: 'evidence', title: 'Evidence week', says: 'What the Evidence Book banked in the last 7 and 30 days, validated first.', here: true, from: 'Markets, Insight', surface: 'panel.insight.evidence' },
+  { id: 'skewhist', title: 'The SKEW index and the 2022 break', says: 'What the price of S&P crash protection has done since 2020, and what the test of it found.', here: true, from: 'Macro, Markets', surface: 'panel.macro.skewhist' },
   { id: 'season', title: 'Seasonality', says: 'How each market has moved by calendar month and weekday.', go: 'hash:#ana/market' },
   { id: 'rank', title: 'Currency ranking against what happened', says: 'The desk\'s morning order of the currencies against how they finished.', go: 'tab:charts' },
   { id: 'thesis', title: 'Morning thesis against the evening', says: 'What the morning said and what the day did. A description of the day.', go: 'tab:changed' },
@@ -246,6 +247,6 @@ export const STUDIES = [
 ];
 export function studiesHtml(isOn = () => true) {
   return STUDIES.filter(s => !s.surface || isOn(s.surface)).map(s => (s.here
-    ? `<details class="ct-acc mfold rb-here" data-rb-study="${E(s.id)}" data-surface="${E(s.surface)}"><summary><b>${E(s.title)}</b><span class="mf-pre">${E(s.says)} Arrived from Markets, Insight on 30 Dec.</span></summary><div class="ct-acc-body" data-rb-study-body="${E(s.id)}"><p class="muted">Opening\u2026</p></div></details>`
+    ? `<details class="ct-acc mfold rb-here" data-rb-study="${E(s.id)}" data-surface="${E(s.surface)}"><summary><b>${E(s.title)}</b><span class="mf-pre">${E(s.says)} Arrived from ${E(s.from)} on 30 Dec.</span></summary><div class="ct-acc-body" data-rb-study-body="${E(s.id)}"><p class="muted">Opening\u2026</p></div></details>`
     : `<div class="rb-st-row"><b>${E(s.title)}</b><span>${E(s.says)}</span><button type="button" class="btn" data-rb-go="${E(s.go)}">open \u203a</button></div>`)).join('');
 }

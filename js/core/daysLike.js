@@ -77,6 +77,10 @@ export function build({ market, name = market, bars, vix, store, ccys = [], toda
   return { ok: true, market, name, tested: testedToday(market, edges), day: today, from: rows[0].day, to: rows.at(-1).day, total: rows.length, today: { ...t, vixValue: now.vixAt?.[1] ?? null, vixDay: now.vixAt?.[0] ?? null, prevR: now.prevR, events: ev.map(e => ({ ms: +e.ms, ccy: ccyOf(e), event: e.event })) },
     each: KEYS.map(one), together: { keys: use, dropped, ...compare(hit, all) }, last: hit.slice(-3).reverse().map(x => ({ day: x.day, r: x.r, up: x.up })) };
 }
+export const QUALITY = [
+  { id: 'held', what: 'enough daily bars to size the days', fail: 'no answer for this market: the card says why' },
+  { id: 'vix', what: 'a recent VIX close', warn: 'none: the mood condition is left out' },
+];
 export function coreStore(d, { now = Date.now() } = {}) {
   const ok = !!d?.ok, quality = Q.summarise({ [d?.market ?? 'market']: Q.item([Q.rule('held', ok, 'fail', d?.why ?? 'no answer'), ok && d.today.vix == null ? Q.rule('vix', false, 'warn', 'no recent VIX close') : null]) }, { now });
   return envelope(DATASET, { ok, version: VERSION, builtAt: new Date(now).toISOString(), asOf: new Date(now).toISOString(), stale: false, staleWhy: null, sources: ['desk-bars (daily)', 'drill-series (VIX closes)', 'surprise store (release days)', 'core/event-calendar', 'regime-board (tested conditions)'].map(id => ({ id, label: id, asOf: null, ageH: null })),

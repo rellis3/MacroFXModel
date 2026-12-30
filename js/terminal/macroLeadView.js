@@ -18,6 +18,8 @@ if (typeof document !== 'undefined') {
     if (g.startsWith('ccyblock:')) return void globalThis.openCurrency?.(null, { block: g.slice(9) });
     if (g === 'pair') return void document.querySelector('#tabs [data-t="pair"]')?.click();
     if (g.startsWith('pair:')) return void globalThis.openPairPage?.(g.slice(5));
+    if (g.startsWith('opt:')) { document.querySelector('#tabs [data-t="options"]')?.click(); let n = 0; const t = setInterval(() => { const b = document.querySelector(`[data-optsec="${g.slice(4)}"]`); if (b?.getAttribute('aria-selected') === 'true' || ++n > 40) return clearInterval(t); b?.click(); }, 250); return; }
+    if (g.startsWith('rec:')) return void globalThis.deskRecordBoard?.open?.(g.slice(4));
     if (g.startsWith('m:')) return void globalThis.openMacroBoard?.(g.slice(2));
     tabBtn(g)?.click();
   };
@@ -55,5 +57,5 @@ if (typeof document !== 'undefined') {
 
   /** Called by the page after it paints a Macro section. */
   const mount = (root = document.getElementById('macro')) => { if (!root) return; try { world(); paintSize(); bis(root); } catch (e) { console.warn('macro lead', e); } };
-  globalThis.macroLead = { ...ML, headlineWords, sizeHtml, mount };
+  globalThis.macroLead = { ...ML, headlineWords, sizeHtml, mount, go };
 }

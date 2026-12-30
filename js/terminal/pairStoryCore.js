@@ -65,13 +65,13 @@ export function pairStory(o) {
 }
 
 const hm = ms => new Date(ms).toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' });
-export function storyHtml(s, bias = '') {
+export function storyHtml(s, bias = '', change = '') {
   if (!s) return '';
   const row = (k, t, c = '') => (t ? `<div class="pst-r"><span class="pst-k ${c}">${esc(k)}</span><span>${t}</span></div>` : ''), sg = v => (!fin(v) ? '' : `${v > 0 ? '+' : v < 0 ? '\u2212' : ''}${Math.abs(v).toFixed(1)}`);
   const pull = s.fx ? row('Pulling up', s.up.length ? esc(cap(list(s.up)) + '.') : '<span class="muted">Nothing the site holds.</span>', 'up') + row('Pulling down', s.down.length ? esc(cap(list(s.down)) + '.') : '<span class="muted">Nothing the site holds.</span>', 'dn') + row('Neither way', s.both.length ? esc(cap(list(s.both)) + '.') : '') + row('Central banks', esc(s.banks)) + row('From the source', esc(s.official)) : row('Around it', esc(s.back.replace(/^Around it: /, '').replace(/^./, c => c.toUpperCase()))) + row('Headline', s.head ? `\u201C${esc(s.head.title)}\u201D <span class="muted">${esc([s.head.src, hm(s.head.ms)].filter(Boolean).join(', '))}</span>` : '');
   const d = s.drivers ? row('Moves with', `${esc(s.drivers.text)}${s.drivers.now ? ` <b>${esc(s.drivers.now)}</b>` : ''}`) : '';
   const legs = s.fx ? `<div class="pst-legs">${s.legs.map(l => `<div class="pst-leg"><button type="button" class="pst-c" data-pst-ccy="${esc(l.ccy)}" title="Opens the Currencies tab on ${esc(l.ccy)}">${esc(NAME[l.ccy] ?? l.ccy)} <span class="mono ${l.score >= 0.4 ? 'up' : l.score <= -0.4 ? 'dn' : ''}">${sg(l.score)}</span> \u203A</button>${whyHtml(l)}</div>`).join('')}</div>` : '';
-  return `<div class="pst"><p class="pst-lead"><b>${esc(s.lead)}</b> ${esc(s.side)}${s.verdict ? ` <b class="pst-v">${esc(s.verdict)}</b>` : ''}</p>${row('Macro bias', bias)}${pull}${d}${legs}<p class="muted pst-foot">Facts the site holds, set beside the move. "Pulling" means the fact usually goes with that side. It is not proof of a cause, and not a view on what comes next.</p></div>`;
+  return `<div class="pst"><p class="pst-lead"><b>${esc(s.lead)}</b> ${esc(s.side)}${s.verdict ? ` <b class="pst-v">${esc(s.verdict)}</b>` : ''}</p>${row('Macro bias', bias)}${row('What would change it', change)}${pull}${d}${legs}<p class="muted pst-foot">Facts the site holds, set beside the move. "Pulling" means the fact usually goes with that side. It is not proof of a cause, and not a view on what comes next.</p></div>`;
 }
 export const CSS = `
 .pst { margin: 0 0 14px; padding: 12px 14px; border: 1px solid var(--line2); border-radius: 12px; background: var(--bg2); }

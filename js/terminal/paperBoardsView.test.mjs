@@ -48,8 +48,8 @@ test('range coverage: a shortfall is said plainly and carries no validated chip 
   assert.equal(V.coverageVerdict(s(74, 600, -0.6), 75), 'The 75% line kept about what it promised.'); assert.match(V.coverageVerdict(s(82, 600, 4), 75), /7 points more/);
 });
 test('every board is in exactly one feed, and the surface ids are the ones the registry and sections know', async () => {
-  const { MACRO_SUBS } = await import('./macroSubtabs.js'), blocks = MACRO_SUBS.flatMap(s => s.blocks);
-  for (const id of ALL) assert.ok(blocks.includes(id), `${id} is not in a Macro section`);
+  const { MACRO_SUBS, MOVED_OUT } = await import('./macroSubtabs.js'), blocks = MACRO_SUBS.flatMap(s => s.blocks);
+  for (const id of ALL) assert.ok(blocks.includes(id) || MOVED_OUT[id], `${id} is not in a Macro section`);
   assert.equal(new Set(ALL).size, ALL.length);
   assert.equal(V.feedOf('panel.macro.walls'), 'markets-extra'); assert.equal(V.feedOf('panel.macro.nope'), null);
 });

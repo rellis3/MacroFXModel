@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { MACRO_SUBS, MACRO_CHILD_SURFACES, MERGED_INTO_LEAD, CALENDAR_FOLD, SUB_IDS, ALL_BLOCKS, BLOCK_SUB, SUB_FEEDS, visibleSubs, parseHash, hashFor, pickSub, pillsHtml, stepSub, missingFeeds, subOfBlock } from './macroSubtabs.js';
+import { MACRO_SUBS, MACRO_CHILD_SURFACES, MOVED_OUT, MERGED_INTO_LEAD, CALENDAR_FOLD, SUB_IDS, ALL_BLOCKS, BLOCK_SUB, SUB_FEEDS, visibleSubs, parseHash, hashFor, pickSub, pillsHtml, stepSub, missingFeeds, subOfBlock } from './macroSubtabs.js';
 import { SURFACE_IDS, surfaceById } from './tabRegistry.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -16,11 +16,12 @@ test('every panel.macro.* surface is a block in exactly one section (or a child 
   const registered = SURFACE_IDS.filter(id => id.startsWith('panel.macro.'));
   for (const id of registered) {
     if (MACRO_CHILD_SURFACES.includes(id)) continue;
+    if (MOVED_OUT[id]) { assert.ok(!ALL_BLOCKS.includes(id)); assert.ok(html.includes(`go: '${MOVED_OUT[id]}'`), `${id} left Macro without a button to where it went`); continue; }
     assert.ok(ALL_BLOCKS.includes(id), `${id} is registered but sits in no Macro section: add it to MACRO_SUBS in js/terminal/macroSubtabs.js`);
   }
   for (const b of ALL_BLOCKS) assert.ok(surfaceById(b), `${b} is in a Macro section but not in the registry (js/terminal/tabRegistry.js)`);
   assert.equal(new Set(ALL_BLOCKS).size, ALL_BLOCKS.length, 'a block is listed in two sections');
-  assert.equal(ALL_BLOCKS.length, registered.length - MACRO_CHILD_SURFACES.length);
+  assert.equal(ALL_BLOCKS.length, registered.length - MACRO_CHILD_SURFACES.length - Object.keys(MOVED_OUT).length);
 });
 
 test('the page draws each block in the section that lists it', () => {
