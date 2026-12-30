@@ -7,6 +7,13 @@
 // Reaction after a touch has no validated edge: callers must show it as ~50/50, never as a direction.
 import { REACH_PARAMS } from './levelReachParams.js';
 
+/**
+ * The size of day the displayed chances are measured in: the chosen forecast's where it covers the market (fc.reachSigma, set by whoever holds that forecast), else the plain ladder's.
+ * Tested 2026-12-30 (forge/REACH_CHOSEN_SIGMA_PREREG.md, 2022-2026, 34 markets): the same frozen model is the better forecaster on the chosen size, most of all where the two sizes
+ * are 20% or more apart. The shadow record (js/levelScenarioShadowRoutes.js) stays on the plain one it was registered with.
+ */
+export const reachSigmaPct = fc => (fc?.reachSigma > 0 ? fc.reachSigma : fc?.ladder?.sigma_daily_pct);
+
 export const HORIZONS = [['30', 30], ['60', 60], ['120', 120], ['240', 240], ['end', null]];
 export const END_MIN = 22 * 60;
 const MAJORS = new Set(['EURUSD', 'GBPUSD', 'AUDUSD', 'NZDUSD', 'USDCAD', 'USDCHF', 'USDJPY']);

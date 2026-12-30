@@ -23874,9 +23874,9 @@ async function _techTick() {
 svcInterval('technicalEngines', () => _techTick().catch(e => console.error('[technical]', e.message)), 5 * 60_000);
 async function _techInputs(names) {   // what the core-fed engines read, one slice per market
   const [ru, sr, il, vf, T] = await Promise.all([_stateSafe('range-used', _coreRuStore()), _stateSafe('session-refs', _coreSessionRefsStore()), _stateSafe('intraday-levels', _coreIntradayLevelsStore()), _stateSafe('vol-forecast', _coreVfStore()), import('./js/core/technical.js')]);
-  const S = T.byId('tech-structure'), date = _dpLondonDate(Date.now()), own = vf?.data?.sessionDate === date;
+  const S = T.byId('tech-structure'), date = _dpLondonDate(Date.now()), own = vf?.data?.sessionDate === date, chosen = own ? await _msChosenHeld(date).catch(() => null) : null;
   return Object.fromEntries(names.map(n => { const m = _techBook.markets[n];
-    return [n, { range: ru?.data?.date === date ? ru.data.markets?.[n] : null, refs: sr?.data?.instruments?.[n] ?? null, conf: il?.data?.instruments?.[n] ?? null, sigmaPct: own ? vf.data.instruments?.[n]?.ladder?.sigma_daily_pct ?? null : null,
+    return [n, { range: ru?.data?.date === date ? ru.data.markets?.[n] : null, refs: sr?.data?.instruments?.[n] ?? null, conf: il?.data?.instruments?.[n] ?? null, sigmaPct: own ? vf.data.instruments?.[n]?.ladder?.sigma_daily_pct ?? null : null, reachPct: chosen?.instruments?.[n]?.sigma_used_pct ?? null,
       sigmaWhy: own ? 'the forecast does not cover this market' : `the forecast held is for ${vf?.data?.sessionDate ?? 'no day'}, not ${date}`, swings: S.read(m.eng[S.id].s, { price: m.close, asOf: new Date(m.last * 1000).toISOString() }).components }]; }));
 }
 async function _techStore(id) {
@@ -24897,12 +24897,15 @@ async function _msChosen(date) {
   const lad = JSON.parse(await kv.get(_FCARD_KEY) || 'null')?.snapP?.[date] ?? null;
   return lad ? { date, instruments: lad } : { date: null, instruments: {} };
 }
+async function _msChosenHeld(date) {   // the chosen forecast of one day, kept ten minutes: the morning sheet and the technical room read one copy
+  if (_msCh.date === date && Date.now() - _msCh.at < 10 * 60_000) return _msCh.body;
+  const c = await _msChosen(date); if (c?.date === date) _msCh = { date, at: Date.now(), body: c }; return c;
+}
 function _msInputs() {
   if (_msIn.p && Date.now() - _msIn.at < 20_000) return _msIn.p;
   const now = Date.now(), date = _dpLondonDate(now);
   const p = (async () => {
     const { idOf } = await import('./js/terminal/optionsView.js'), days = date === _msFc.date && now - _msFc.at < 10 * 60_000 ? _msFc.body : null;
-    const held = date === _msCh.date && now - _msCh.at < 10 * 60_000 ? _msCh.body : null;
     const [live, run, fc, ru, calls, oi, refs, cal, implied, horizon, chosen] = await Promise.all([
       _msAsk('live', async () => { if (!_ml.at) await _mlTick().catch(() => {}); return _ml.at ? { date: _ml.date, at: _ml.at, markets: _ml.view } : null; }),
       _msAsk('run', async () => { const last = _drLatest ? null : (await _drLoadIndex()).at(-1), r = _drLatest ? await _drPublic(_drLatest) : last ? await _drPublic(await _drLoad(last.date)) : null; return r ? { date: r.date, instruments: r.head?.book?.instruments ?? {} } : { date: null, instruments: {} }; }),
@@ -24911,7 +24914,7 @@ function _msInputs() {
       _msAsk('oi', async () => { const m = (await _coreOiStore())?.data?.markets; return m ? Object.fromEntries(Object.values(m).map(x => [idOf(x.key), x])) : null; }),
       _msAsk('refs', () => _coreSessionRefsStore()), _msAsk('cal', () => _coreEventCalendarStore()),
       _msAsk('implied', async () => _oiImplied((await _coreOiRead(kv, { kvSafe: true })) ?? {})), _msAsk('horizon', () => _coreStateHorizonStore()),
-      held ?? _msAsk('chosen', async () => { const c = await _msChosen(date); if (c?.date === date) _msCh = { date, at: Date.now(), body: c }; return c; })]);
+      _msAsk('chosen', () => _msChosenHeld(date))]);
     return { live, run, fc, ru, calls, oi, refs, cal, implied, horizon, chosen };
   })();
   _msIn = { at: now, p }; p.catch(() => { _msIn = { at: 0, p: null }; });

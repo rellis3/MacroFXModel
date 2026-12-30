@@ -124,7 +124,7 @@ export function compose(market, src, now, { near: nearOnly = false } = {}) {
 
 /**
  * One standard deviation of the day from the forecast the sheet's own lines come from: the chosen forecast (/api/vol-forecast/persist-ladder/json), or the standard one on the markets
- * the chosen one does not cover (the desk card says which: levels.source). Never the other one in its place: with no answer it says so. The chance model reads its own input, not this.
+ * the chosen one does not cover (the desk card says which: levels.source). Never the other one in its place: with no answer it says so. The chances are measured in it too (sheetOf).
  */
 export function daySizeOf(market, { levels = null, chosen = null, fc = null, date } = {}) {
   const c = chosen?.date === date ? chosen.instruments?.[market] ?? null : null, plain = levels?.source === 'plain' || (levels?.source !== 'chosen' && chosen?.date === date && !c);
@@ -175,12 +175,23 @@ export function leadOf(it) {
     words: `${LED[it.state] ?? it.state}: ${pct}% of its daily movement over the last ${it.n ?? 63} sessions went with yields, the dollar and risk mood${lead ? `, most of it with ${/^risk/i.test(lead.name) ? 'risk mood' : lead.id === 'dollar' ? 'the dollar' : lead.name.replace(/^2-year/, 'the 2-year')}` : ''} (to ${dayText(it.asOf)})` };
 }
 
+/**
+ * The last finished New York day against its own normal size, from the chosen forecast's own input (features.res1 = log of its range over the sigma that applied to it).
+ * Tested 2026-12-30 (forge/BIG_DAY_TOMORROW_PREREG.md): after a day at 1.5 times normal or more the next one runs bigger, and this forecast has already allowed for it.
+ */
+export const BIG_DAY = 1.5;
+export function afterBigDay(l) {
+  const r = l?.features?.res1, norm = l?.hl?.p50 / l?.sigma_used_pct; if (!fin(r) || !fin(norm) || !(norm > 0)) return null;
+  const times = Math.round(Math.exp(r) / norm * 10) / 10; if (times < BIG_DAY) return null;
+  return { times, words: `The last full day ran ${times} times its normal size. Big days are usually followed by bigger ones, and today's lines already allow for it: over 7,467 tested cases about 2% was left over, not clear of zero. It says nothing about direction.` };
+}
 export const APART = 0.2;
 /**
- * The chance model works from the older day size (sigma_daily_pct, what it was fitted and tested on); the sheet's lines come from the chosen forecast. Where the two are more than a fifth
+ * Only when the chosen size did not reach the chance model (since 2026-12-30 it does): the chances then fall back to the older day size (sigma_daily_pct). Where the two are more than a fifth
  * apart the sheet would print "about one day in ten" and "23%" for one line (Nasdaq, 2026-12-29: 1.60% against 1.04%). Which is nearer in that case is untested, so it is said, not hidden.
  */
 export function sizeGap(size, fc) {
+  if (fc?.reachSigma > 0) return null;
   const a = fc?.ladder?.sigma_daily_pct, b = size?.pct; if (size?.family !== 'chosen' || !fin(a) || !fin(b) || !(a > 0) || !(b > 0)) return null;
   const ratio = r3(a / b), by = Math.round(Math.abs(ratio - 1) * 100); if (Math.abs(ratio - 1) <= APART) return null;
   return { ratio, chance: a, lines: b, words: `Two of our models disagree on the size of this day. The chances assume a day ${by}% ${ratio > 1 ? 'bigger' : 'smaller'} than the forecast the lines come from, so they may be too ${ratio > 1 ? 'high' : 'low'}. Which is right has not been tested: read the chances loosely.` };
@@ -192,13 +203,17 @@ const slimFc = f => (f ? { ladder: f.ladder ? { sigma_daily_pct: f.ladder.sigma_
  */
 export function sheetOf(market, inp, now, { board = false } = {}) {
   const lm = inp.live?.markets?.[market], { path, pathT, ...m } = lm ?? {}, date = londonDate(now), book = inp.oi?.[market] ?? null, fcOk = inp.fc?.date === date, fc = fcOk ? slimFc(inp.fc.instruments?.[market]) : null;
+  // the chances are measured in the same size of day as the lines, where the chosen forecast covers the market (js/levelReach.js reachSigmaPct)
+  const size = daySizeOf(market, { levels: inp.run?.date === date ? inp.run?.instruments?.[market]?.levels ?? null : null, chosen: inp.chosen, fc, date });
+  if (fc && size.family === 'chosen' && size.pct > 0) fc.reachSigma = size.pct;
   const src = { m: lm ? m : null, liveDate: inp.live?.date ?? null, levels: inp.run?.instruments?.[market]?.levels ?? null, runDate: inp.run?.date ?? null, fc,
     options: (book?.withheld ? [] : book?.levels ?? []).filter(l => l.headline).map(({ kind, book: b, code, dte, price }) => ({ kind, book: b, code, dte, price, headline: true })) };
   const live = compose(market, src, now, { near: board }), ev = eventsOf(market, inp.cal?.data?.rows, inp.cal?.data?.impact?.[market] ?? null, now), rr = inp.ru?.data?.markets?.[market], ref = inp.refs?.data?.date === date ? inp.refs.data.instruments?.[market] : null;
   const flags = [];
   if (ev.holidays.length) flags.push(`Bank holiday today: ${ev.holidays.join(' and ')}. Trading can be thin.`);
   if (market === 'GOLD' && live.rows.some(r => fin(r.p))) flags.push('Gold\'s chances have run about 3 points high in testing.');
-  const size = daySizeOf(market, { levels: src.runDate === date ? src.levels : null, chosen: inp.chosen, fc, date }), gap = sizeGap(size, fc);
+  const gap = sizeGap(size, fc);
+  const big = afterBigDay(inp.chosen?.date === date && size.family === 'chosen' ? inp.chosen.instruments?.[market] : null); if (big) flags.push(big.words);
   if (gap && live.rows.some(r => fin(r.p))) flags.push(gap.words);
   const late = [];
   for (const [k, w] of [['live', 'the live price'], ['run', 'the desk run'], ['fc', 'the forecast'], ['chosen', 'the chosen forecast'], ['ru', 'the range used'], ['calls', 'the call'], ['oi', 'the option levels'], ['cal', 'the calendar']]) if (inp[k] == null) late.push(w);

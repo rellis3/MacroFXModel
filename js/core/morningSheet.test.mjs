@@ -1,7 +1,7 @@
 // node --test js/core/morningSheet.test.mjs: the morning sheet copies, never works out (js/core/morningSheet.js).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { LEANS, sheetOf, withLive, answer, compose, chanceText, pcText, sizesOf, clockOf, eventsOf, callOf, leadOf, FOOT, EVIDENCE, BOARD_DEFAULT } from './morningSheet.js';
+import { LEANS, afterBigDay, sheetOf, withLive, answer, compose, chanceText, pcText, sizesOf, clockOf, eventsOf, callOf, leadOf, FOOT, EVIDENCE, BOARD_DEFAULT } from './morningSheet.js';
 import { ccysOf, evCcy } from './marketCcys.js';
 import { levelCard } from '../terminal/levelEngineCore.js';
 import { londonOpenMs } from '../terminal/reachCore.js';
@@ -89,10 +89,10 @@ test('the two days are compared on one basis, one standard deviation, and the wi
   // NQ: the lines are the chosen forecast's, so the size is too (0.8). Against the standard one (1.2) the sheet said options were 25% smaller, the opposite of the truth
   assert.equal(S('NQ').sizes.forecast.pct, 0.8); assert.equal(S('NQ').sizes.words, 'Options price a day 13% bigger than the forecast.'); assert.equal(S('NQ').sizes.note, LEANS);
   assert.equal(S('GBPJPY').sizes.note, undefined); assert.equal(S('SILVER').sizes.forecast.family, 'standard'); assert.equal(S('SILVER').sizes.forecast.pct, 2.2);
-  // the chances assume a day 50% bigger than the lines (1.2 against 0.8): the sheet says the two disagree; EURUSD (0.33 both) says nothing
-  assert.equal(S('NQ').gap.ratio, 1.5); assert.ok(S('NQ').flags.some(t => /50% bigger/.test(t) && /may be too high/.test(t))); assert.equal(S('EURUSD').gap, null);
-  const none = S('NQ', { chosen: { date: null, instruments: {} } }); assert.equal(none.sizes.forecast, null); assert.match(none.sizes.words, /chosen forecast for today is not held/); assert.ok(none.rows.some(r => r.p > 0), 'the chance reads its own input');
-  assert.deepEqual(S('NQ').rows.map(r => r.p), none.rows.map(r => r.p), 'the chosen size never touches a chance');
+  // the chances are measured in the lines' own size of day (0.8), not the older 1.2, so there is no disagreement left to warn about
+  assert.equal(S('NQ').src.fc.reachSigma, 0.8); assert.equal(S('NQ').gap, null); assert.ok(!S('NQ').flags.some(t => /disagree/.test(t))); assert.equal(S('SILVER').src.fc.reachSigma, undefined);
+  const none = S('NQ', { chosen: { date: null, instruments: {} } }); assert.equal(none.sizes.forecast, null); assert.match(none.sizes.words, /chosen forecast for today is not held/); assert.ok(none.rows.some(r => r.p > 0), 'without the chosen forecast the chance falls back to the standard size');
+  { const a = S('NQ').rows.filter(r => r.p > 0), b = new Map(none.rows.map(r => [r.price, r.p])); assert.ok(a.length && a.every(r => r.p <= b.get(r.price)), 'a smaller day gives no level a bigger chance'); }
  assert.equal(S('GOLD').sizes.wider, 'same');
   assert.equal(sizesOf({ market: 'EURUSD', size: null, implied: { sigmaDayPct: 0.4, savedAtMs: AM }, now: AM }).words, 'No forecast held for today to set beside it.');
 });
@@ -149,4 +149,10 @@ test('small helpers', () => {
   assert.equal(pcText(0.004), 'under 1%'); assert.equal(pcText(0.361), '36%'); assert.equal(pcText(0.996), 'over 99%'); assert.deepEqual(ccysOf('EURNOK'), ['EUR', 'NOK']); assert.deepEqual(ccysOf('GOLD'), ['USD']);
   assert.equal(callOf({ call: 'NO VIEW', why: 'not covered' }, true).line, 'No call today: not covered.'); assert.equal(leadOf(null), null);
   assert.equal(compose('EURUSD', { m: null, levels: null, runDate: null }, AM).rows.length, 0);
+});
+test('after a big day the sheet says the forecast already allows for it, and stays quiet otherwise', () => {
+  // EUR/USD, 30 December 2026: res1 0.744, median 0.51 on a sigma of 0.38
+  const l = { sigma_used_pct: 0.38, hl: { p50: 0.51 }, features: { res1: 0.744 } };
+  assert.equal(afterBigDay(l).times, 1.6); assert.match(afterBigDay(l).words, /already allow for it/); assert.match(afterBigDay(l).words, /nothing about direction/);
+  assert.equal(afterBigDay({ ...l, features: { res1: 0.3 } }), null); assert.equal(afterBigDay(null), null); assert.equal(afterBigDay({ ...l, features: undefined }), null);
 });

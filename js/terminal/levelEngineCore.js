@@ -16,7 +16,7 @@
 //
 // Pure: no DOM, no fetch, no clock (nowMs is passed in, so the time machine's as-of time works). No lookahead: bars later than nowMs are dropped before use.
 import { reach, exceedance, harSigmaDailyPct, londonOpenMs, checkpointAt } from './reachCore.js';
-import { scenarios as m1Scenarios, END_MIN } from '../levelReach.js';
+import { scenarios as m1Scenarios, END_MIN, reachSigmaPct } from '../levelReach.js';
 import { boardClosed } from '../marketCalendars.js';
 
 const fin = v => v != null && Number.isFinite(+v);
@@ -194,7 +194,7 @@ export function levelCard({ sym, fc, bars, weekBars = null, nowMs, level, level2
   const m1 = price => {
     if (!M1_SYMS.has(sym)) return { ok: false, why: 'not fitted' };
     if (!(todayLeft > 0) || !r.started || londonMin >= END_MIN) return { ok: false, why: todayLeft > 0 ? 'the session has not started' : 'the market is shut today or the London day is over' };
-    const sc = m1Scenarios({ sym, open: r.open, price: P, high: r.sessionHigh, low: r.sessionLow, sigmaDailyPct: fc.ladder?.sigma_daily_pct, londonMin }, [{ price, family: 'typed', label: 'typed' }]);
+    const sc = m1Scenarios({ sym, open: r.open, price: P, high: r.sessionHigh, low: r.sessionLow, sigmaDailyPct: reachSigmaPct(fc), londonMin }, [{ price, family: 'typed', label: 'typed' }]);
     if (!sc.ok) return { ok: false, why: sc.why };
     const x = sc.levels[0];
     if (!x.eligible) return { ok: false, why: x.why };

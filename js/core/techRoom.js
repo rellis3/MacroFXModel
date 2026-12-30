@@ -28,15 +28,15 @@ export const ENGINE = {
   evidence: [{ id: 'level-p2-reach', verdict: 'validated' }, { id: 'extreme-in-probability', verdict: 'validated' }, { id: 'level-p2-identity', verdict: 'null' }],
   falsifier: 'Over many days, levels given a 70% chance of being touched are touched far more or far less often than 70% of the time.',
   windows: { day: 'London day from 00:00', touch: 'from now to 22:00 London' },
-  /** inputs: this market's slice { range, refs, conf, sigmaPct, sigmaWhy, swings }; ctx: { market, price, asOf, londonMin }. */
+  /** inputs: this market's slice { range, refs, conf, sigmaPct, reachPct (the chosen forecast's day, for the touch chances), sigmaWhy, swings }; ctx: { market, price, asOf, londonMin }. */
   read(inputs, { market, price, asOf, ageMin = 0, londonMin }) {
-    const { range, refs, conf, sigmaPct, sigmaWhy, swings } = inputs ?? {}, used = range?.used, shut = ageMin > SHUT_MIN ? 'the market is shut or on a break (its last price is over an hour old)' : null, day = [range?.open, range?.high, range?.low].every(fin), out = [];
+    const { range, refs, conf, sigmaPct, reachPct, sigmaWhy, swings } = inputs ?? {}, used = range?.used, shut = ageMin > SHUT_MIN ? 'the market is shut or on a break (its last price is over an hour old)' : null, day = [range?.open, range?.high, range?.low].every(fin), out = [];
     out.push(fin(used) ? { id: 'range', name: 'Range used', held: true, value: Math.round(used * 100), unit: '% of a normal day', state: used >= 1 ? WORDS[1] : WORDS[0], window: 'today against the forecast median day', asOf: range.at ?? asOf, source: 'range-used' }
       : { id: 'range', name: 'Range used', held: false, value: null, why: range?.why ?? 'no range-used row for this market' });
     const x = !shut && day && fin(price) && sigmaPct > 0 ? extremeIn({ h: Math.floor(londonMin / 60), runHigh: Math.max(range.high, price), runLow: Math.min(range.low, price), close: price }, { instrument: market, open: range.open, sigmaDailyPct: sigmaPct }) : null;
     for (const [id, name, p] of [['highIn', 'Chance today\'s high is in', x?.pHigh], ['lowIn', 'Chance today\'s low is in', x?.pLow]])
       out.push(fin(p) ? { id, name, held: true, value: pct(p), unit: '%', window: 'the hour, the range used and the pullback', asOf, source: 'extreme-in-probability' } : { id, name, held: false, value: null, why: shut ? shut : !(sigmaPct > 0) ? (sigmaWhy ?? 'no forecast for today') : 'no table for this market and hour, or no range yet' });
-    const sc = shut ? { ok: false, why: shut } : day && fin(price) ? scenarios({ sym: market, open: range.open, price, high: Math.max(range.high, price), low: Math.min(range.low, price), sigmaDailyPct: sigmaPct, londonMin }, levelsOf({ refs, conf, swings }, londonMin)) : { ok: false, why: 'no range for the day yet' };
+    const sc = shut ? { ok: false, why: shut } : day && fin(price) ? scenarios({ sym: market, open: range.open, price, high: Math.max(range.high, price), low: Math.min(range.low, price), sigmaDailyPct: reachPct > 0 ? reachPct : sigmaPct, londonMin }, levelsOf({ refs, conf, swings }, londonMin)) : { ok: false, why: 'no range for the day yet' };
     const near = side => (sc.levels ?? []).filter(l => l.eligible && l.side === side).sort((a, b) => Math.abs(a.dist) - Math.abs(b.dist)).slice(0, NEAR)
       .map(l => ({ price: l.price, what: l.label, family: l.family, distanceDays: Math.round(Math.abs(l.dist) * 100) / 100, touchPct: pct(l.p.end) }));
     const above = near('above'), below = near('below');
