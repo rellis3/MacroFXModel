@@ -8,6 +8,7 @@ const CCY = { USD: 'the dollar', EUR: 'the euro', GBP: 'the pound', JPY: 'the ye
 const mon = d => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' }), cap = s => s[0].toUpperCase() + s.slice(1);
 /** The entry for one calendar row, or null. */
 export const homeOf = (H, key) => H?.series?.[H?.rows?.[key]] ?? null;
+const noSides = h => ![h.above, h.inline, h.below].some(c => c?.n);
 const few = c => !(c?.n >= MIN && c.m30), hasClose = c => c?.nClose >= MIN && c.close;
 
 /** "EUR/USD usually 0.18% in 30 minutes, 0.27% by 21:00": the one line. */
@@ -26,17 +27,17 @@ export function wayText(h) {
 export function sheetText(h) {
   if (few(h.all)) return `${headText(h)}.`;
   const c = (x, w) => `${w} ${few(x) ? (x.n ? `too few (${x.n})` : 'none') : `${pct(x.m30[0])}${hasClose(x) ? ` and ${pct(x.close[0])}` : ''}`}`;
-  return `${headText(h)}${hasClose(h.all) && fin(h.ordClose) ? ` (an ordinary day ${fin(h.ord30) ? `${pct(h.ord30)} and ` : ''}${pct(h.ordClose)})` : ''}. ${c(h.above, 'Above forecast')}, ${c(h.inline, 'in line')}, ${c(h.below, 'below')}. ${h.n} releases to ${mon(h.last)}.`;
+  return `${headText(h)}${hasClose(h.all) && fin(h.ordClose) ? ` (an ordinary day ${fin(h.ord30) ? `${pct(h.ord30)} and ` : ''}${pct(h.ordClose)})` : ''}. ${noSides(h) ? '' : `${c(h.above, 'Above forecast')}, ${c(h.inline, 'in line')}, ${c(h.below, 'below')}. `}${h.n} releases to ${mon(h.last)}.`;
 }
 const bar = (v, max) => `<i class="hm-b"><b style="left:${(v[1] / max * 100).toFixed(1)}%;width:${Math.max(1, (v[2] - v[1]) / max * 100).toFixed(1)}%"></b><u style="left:${(v[0] / max * 100).toFixed(1)}%"></u></i>`;
 export function splitHtml(h) {
-  const rows = [['Every release', h.all], ['Above forecast', h.above], ['In line', h.inline], ['Below forecast', h.below]], max = Math.max(...rows.filter(([, c]) => !few(c)).flatMap(([, c]) => [c.m30[2], hasClose(c) ? c.close[2] : 0]), h.ordClose ?? 0, 1);
+  const rows = [['Every release', h.all], ['Above forecast', h.above], ['In line', h.inline], ['Below forecast', h.below]].filter(([, c], i) => !i || !noSides(h)), max = Math.max(...rows.filter(([, c]) => !few(c)).flatMap(([, c]) => [c.m30[2], hasClose(c) ? c.close[2] : 0]), h.ordClose ?? 0, 1);
   const td = (v, ok, why) => (ok ? `<span class="hm-c"><b class="mono">${pct(v[0])}</b>${bar(v, max)}</span>` : `<span class="hm-c muted">${why}</span>`);
   const row = ([w, c]) => `<div class="hm-r"><span>${w} <em class="mono">${c.n}</em></span>${few(c) ? `<span class="hm-few muted">${c.n ? `too few to say: ${c.n} release${c.n === 1 ? '' : 's'}` : 'none held'}</span>` : `${td(c.m30, true)}${td(c.close, hasClose(c), 'out after 21:00')}`}</div>`;
   const ord = `<div class="hm-r muted"><span>Ordinary day, same clock</span><span class="hm-c"><b class="mono">${fin(h.ord30) ? pct(h.ord30) : '–'}</b></span><span class="hm-c"><b class="mono">${fin(h.ordClose) ? pct(h.ordClose) : '–'}</b></span></div>`;
   return `<div class="hm-g"><div class="hm-r hm-h"><span>${E(pr(h.pair))}, size of move</span><span>30 minutes</span><span>by 21:00 London</span></div>${rows.map(row).join('')}${ord}</div>
 ${wayText(h) ? `<p>${E(wayText(h))}</p>` : ''}${h.with?.length ? `<p>Usually out at the same minute: ${E(h.with.join(', '))}. The move belongs to all of them together.</p>` : ''}
-<p class="muted">The figure is the middle move, the bar the middle half of them. Counted from just before the number, so not a move anyone could have joined. ${h.n} releases, ${E(mon(h.first))} to ${E(mon(h.last))}; newer ones are not in it yet.</p>`;
+<p class="muted">The figure is the middle move, the bar the middle half of them. Counted from just before ${noSides(h) ? 'it came out' : 'the number'}, so not a move anyone could have joined. ${h.n} releases, ${E(mon(h.first))} to ${E(mon(h.last))}; newer ones are not in it yet.</p>`;
 }
 /** A top release with a number that the study never measured (Canada's rate decision and unemployment rate, the Swiss rate decision): said, not left blank. */
 export const NOT_HELD = 'Its usual move is not held: the release study never measured this one', notHeld = r => r.impact === 'high' && ['release', 'decision'].includes(r.kind) && !r.numberless;

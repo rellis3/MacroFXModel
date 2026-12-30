@@ -92,8 +92,10 @@ const sizeOf = x => (x ? [x.med, x.lo, x.hi] : null), upOf = x => (x?.ci ? [x.ro
 export function homeMovesFor(H, B, rows) {
   const out = { window: H?.window ?? null, series: {}, rows: {} }; if (!H) return out;
   for (const r of rows ?? []) {
-    if (!r.key || r.numberless || !['release', 'decision'].includes(r.kind)) continue;
+    if (!r.key) continue;
     const k = [r.ratedAs, r.event].filter(Boolean).map(n => key(r.country, n)).find(x => H.by.has(x)); if (!k) continue;
+    // the Fed minutes carry no figure (2026-12-30, home_moves_minutes.py): a row without a number passes only when its series was measured without forecasts
+    if ((r.numberless || !['release', 'decision'].includes(r.kind)) && H.by.get(k).noForecast !== H.by.get(k).n) continue;
     out.rows[r.key] = k; if (out.series[k]) continue;
     const s = H.by.get(k), c = x => ({ n: x.n, m30: sizeOf(x.m30), close: sizeOf(x.close), nClose: x.close?.n ?? 0, up30: upOf(x.m30), upClose: upOf(x.close) });
     out.series[k] = { pair: s.pair, ccy: s.ccy, n: s.n, first: s.first, last: s.last, ord30: s.ord30, ordClose: s.ordClose, all: c(s.all), above: c(s.above), inline: c(s.inline), below: c(s.below), with: s.with,

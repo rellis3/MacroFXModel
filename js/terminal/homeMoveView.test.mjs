@@ -41,3 +41,11 @@ test('the live check holds the calendar to the study\'s own line and the sheet t
   const k = rows[0].key, cal = { data: { homeMoves: M, releaseImpact: { [k]: { market: 'EURUSD', country: 'US', event: 'NFP', usual30Pct: 0.182 } } } }, sheet = { sheets: { EURUSD: { events: { today: [{ key: k, home: nfp }] } } } };
   assert.deepEqual(homeMoveChecks({ cal, sheet }).same.map(x => Math.abs(x.items[0].value - x.items[1].value) <= x.tol), [true, true]);
 });
+
+test('the Fed minutes carry no figure and still say how much they usually move; no above or below side is offered', () => {
+  const r = [{ key: 'm', event: 'FOMC Meeting Minutes', country: 'US', kind: 'release', numberless: true }, { key: 'x', event: 'Non-Farm Employment Change', country: 'US', kind: 'release', numberless: true }];
+  const m = homeMovesFor(H, B, r), h = homeOf(m, 'm');
+  assert.deepEqual(Object.keys(m.rows), ['m']);
+  assert.equal(h.all.n, 67);
+  assert.doesNotMatch(sheetText(h) + splitHtml(h), /forecast|In line/i);
+});

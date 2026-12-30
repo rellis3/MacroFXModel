@@ -5321,7 +5321,7 @@ async function _deskRun(trigger, job, mode = 'full') {
   if (run.date === _dpLondonDate(Date.now()) && Object.keys(run.analysts ?? {}).length) _hsBuild(run.date, { force: true }).catch(e => console.warn('[helix-story]', e.message));   // Helix's morning story, from this run
   // Phase 3's day-forecast writer, after the save. Its outcome is kept and logged: a writer that answered "not written" used to leave no trace, and by
   // 2026-12-28 it had never produced a forecast on any day with nothing to say why (the panel read "none written yet" every evening).
-  if (run.mode === 'full' && run.head?.ok) { job.stage = 'day forecast'; const dfr = await _dfRun(run.date).catch(e => ({ ok: false, error: e.message })); _dfLast = { date: run.date, at: new Date().toISOString(), ok: !!dfr?.ok, error: dfr?.ok ? null : (dfr?.error ?? 'no reply') }; if (!dfr?.ok) console.warn(`[desk-dayfc] ${run.date}: not written: ${_dfLast.error}`); }
+  if (run.mode === 'full' && run.head?.ok) { job.stage = 'day forecast'; const dfr = await _dfRun(run.date).catch(e => ({ ok: false, error: e.message })); _dfLast = { date: run.date, at: new Date().toISOString(), ok: !!dfr?.ok, error: dfr?.ok ? null : (dfr?.error ?? 'no reply') }; await kv.put(_DF_LAST_KEY, JSON.stringify(_dfLast)).catch(() => {}); if (!dfr?.ok) console.warn(`[desk-dayfc] ${run.date}: not written: ${_dfLast.error}`); }
   console.log(`[desk-run] ${run.date} (${run.mode}): ${Object.values(run.analysts).filter(a => a.ok).length}/${Object.keys(run.analysts).length} analysts, debate failures ${run.debate?.failed?.length ?? '-'}, head ${run.head?.ok ? 'ok' : 'FAILED'}, ${run.calls} calls, tokens in ${run.usage.in} out ${run.usage.out}`);
   return run;
 }
@@ -8803,7 +8803,8 @@ app.post('/api/desk-cos/send', async (req, res) => {
 // sets the extremes) for the main markets, one model call. Scored in the evening from the same bars as the book
 // (descriptive, against chance and the most common outcome; never part of the pre-registered test).
 const _DF_KEY = d => `desk_dayfc_${d}`, _DF_SCORE_KEY = d => `desk_dayfc_score_${d}`, _DF_INDEX = 'desk_dayfc_index';
-// the last attempt after a morning run: { date, at, ok, error }. In memory only, so it is null after a restart until the next morning run.
+// the last attempt after a morning run: { date, at, ok, error }. Kept in KV too (2026-12-30): in memory only, every restart wiped the one record of why it had never written.
+const _DF_LAST_KEY = 'desk_dayfc_last';
 let _dfLast = null;
 async function _dfRun(date) {
   const run = await _drLoad(date);
@@ -8852,6 +8853,7 @@ app.get('/api/desk-dayfc', async (req, res) => {
     res.set('Cache-Control', 'no-store');
     const date = /^\d{4}-\d{2}-\d{2}$/.test(String(req.query.date ?? '')) ? String(req.query.date) : _dpLondonDate(Date.now());
     const [fc, sc, ix] = await Promise.all([kv.get(_DF_KEY(date)), kv.get(_DF_SCORE_KEY(date)), kv.get(_DF_INDEX)].map(p => p.catch(() => null)));
+    if (!_dfLast) _dfLast = JSON.parse((await kv.get(_DF_LAST_KEY).catch(() => null)) ?? 'null');
     const { levels, ...forecast } = fc ? JSON.parse(fc) : {};
     res.json({ ok: !!fc, date, forecast: fc ? forecast : null, result: sc ? JSON.parse(sc) : null, record: _dfRecord(JSON.parse(ix ?? '[]')), lastAttempt: _dfLast, ...(fc ? {} : { error: 'no day forecast for this date: it is written after the full morning run' }) });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
