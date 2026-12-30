@@ -25,7 +25,7 @@ export function chipHtml(sel) {
   return `<span class="lkm-in"><button type="button" class="chip lkm-go" data-lkm="open" title="${E(where)} Press to open ${E(name)} on the Pair page.">Linked market: <b>${E(name)}</b></button><button type="button" class="chip lkm-x" data-lkm="clear" aria-label="${E(`Clear the linked market (${name})`)}" title="Clear: no market is linked until you press one again. Every tab keeps the market it shows now.">clear \u00d7</button></span>`;
 }
 export const CSS = `
-#lkm { display: inline-block; vertical-align: top; margin: 0 8px 10px 0; }
+#lkm { display: inline-block; vertical-align: top; margin: 7px 8px 10px 0; }
 #lkm:empty { display: none; }
 #lkm .lkm-in { display: inline-flex; align-items: stretch; }
 #lkm .chip { cursor: pointer; font-family: var(--mono); font-size: 10.5px; letter-spacing: .06em; padding: 4px 10px; background: var(--bg1); color: var(--tx2); border: 1px solid var(--line2); }
@@ -33,7 +33,7 @@ export const CSS = `
 #lkm .lkm-x { border-radius: 0 999px 999px 0; border-left: 0; color: var(--tx3); border-color: rgba(var(--purrgb), .55); }
 #lkm .lkm-off { border-style: dashed; color: var(--tx3); background: transparent; }
 #lkm .chip:hover { color: var(--tx); border-color: var(--pur2); } #lkm .chip:focus-visible { outline: 2px solid var(--pur2); outline-offset: 2px; }
-@media (min-width: 1280px) { #tabPills:not([hidden]) + #lkm { float: right; margin: -44px 0 0 0; position: relative; z-index: 1; } }
+@media (min-width: 1280px) { #tabPills:not([hidden]) + #lkm { float: right; margin: -39px 0 0 0; position: relative; z-index: 1; } }
 `;
 
 export function mountLinkedChip({ doc = document, win = window } = {}) {
