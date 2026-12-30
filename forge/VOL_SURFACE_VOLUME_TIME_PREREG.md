@@ -180,6 +180,29 @@ No surface, gap, speed or acceleration feature has been computed against any out
    - The beats-its-twin test cannot be sized without the real features. Reported as not measurable before scoring.
 4. Seed 20261230 for every random draw; bootstrap B = 1000 by session.
 
+### A2 — 2026-12-30 — PRE-RESULTS (scope; owner decision 2026-12-30 in `plans/OWNER_DECISIONS.md`)
+
+Speed and acceleration families dropped for this volume-time reading on power grounds (power run: 0-1% chance of
+passing at a true +0.3%); gaps only. The level family is not run either (11% on 2 of 3; the owner named gaps only).
+Governing object remains C.OG's multi-horizon distribution + derivatives + regime transition as an information layer.
+No real feature had been computed against any outcome. Nothing else changes: 5-minute rows (A1), strong control,
+walk-forward, day bootstrap, halves, 2 of 3 markets, beats the clock-time twin, pass / null / underpowered rules.
+
+How the gaps are built (the section 3 rules, written out for the one family):
+- **Clock twin**: `a3_state_vars.Inputs.slope` and `trailing_pct` unchanged, on each future's own `a1_grid` and A2 run 3
+  `a2_rtilde`, rebuilt with `a1_surface.py` / `a2_seasonal.py --run 3`: 30m-1d, 2h-1w, 1d-4w = y_a - y_b with
+  y_h = log mean r~^2 over the trailing h grid minutes; 5m-2h = log slot-relative 5m - log slot-relative 2h on raw r.
+  Percentile vs the previous 252 sessions every 30 minutes. Read at the 5-minute mark ending the minute before the row.
+- **Volume time**: the same, with the trailing window = the last h x B(s) contracts instead of the last h minutes
+  (variance per volume minute = sum of r~^2 in the window / h; the oldest bar weighted by the share of it needed).
+  Same r~ (A2 run 3) input, same slot-relative step for 5m-2h (raw r, trailing 60-session median of the same clock key),
+  same percentiles. A window covering fewer than 2 clock minutes is missing.
+- **One row set for every model**: rows where any clock or volume gap is missing are dropped from all models, so the
+  control, the twin and the volume-time model are scored on the same rows.
+- Families: 4 gap columns + their side copies (8), as `c1_strong`.
+- Scored: add of control + gaps(volume) over control; add of control + gaps(clock) over control; the twin gap
+  (control + gaps(volume) over control + gaps(clock)). Primary next-hour big move; secondary 2-hour expansion (O2) beside it.
+
 ## RESULTS
 
 ### Step 0 (history and power), 2026-12-30. No outcome computed
