@@ -561,7 +561,7 @@ ${d.spreadNote && T >= d.act ? `<div class="or-warn">${esc(blind ? K.noCodes(d.s
       else if (c.dataset.src) cfg.src[c.dataset.src] = !cfg.src[c.dataset.src];
       else if (c.dataset.alltypes) for (const k of Object.keys(K.TYPES)) cfg.types[k] = c.dataset.alltypes === '1';
       else if (c.dataset.fam) { const ts = Object.keys(K.TYPES).filter(k => K.TYPES[k][2] === c.dataset.fam), on = ts.some(k => cfg.types[k]); for (const k of ts) cfg.types[k] = !on; }
-      else if (c.dataset.opt) setPath(c.dataset.opt, !getPath(c.dataset.opt));
+      else if (c.dataset.opt) { if (c.dataset.opt === 'bot') cfg.botPick = true; setPath(c.dataset.opt, !getPath(c.dataset.opt)); }
       changed(); return;
     }
     const pb = t.closest?.('[data-play]');

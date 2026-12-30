@@ -91,7 +91,7 @@ export const DEFAULTS = {
   pair: 'XAU/USD', tf: 'M15', source: 'oanda', dteMin: null, dteMax: null, wallSide: 'price',
   src: { profile: true, d0_1: true, d2_7: true, d8_45: true, d46p: false, walls: false },
   types: Object.fromEntries(Object.keys(TYPES).map(t => [t, !['exp_hi', 'exp_lo', 'hvl'].includes(t)])),
-  minStrength: 0.3, touchOnly: false, labels: 'top', hilo: true, capLine: true, sessions: true, drift: true, ghostDraw: false, bot: true,
+  minStrength: 0.3, touchOnly: false, labels: 'top', hilo: true, capLine: true, sessions: true, drift: true, ghostDraw: false, bot: false,
   zones: 0.1, profile: 'oi', regime: { on: true, flip: 'gamma', book: 'main', band: 0.25 }, span: 8,
 };
 /** How much history the tab opens with, in capture days (0 = every capture day held). */
@@ -108,6 +108,9 @@ export const spanFrom = (dates, span) => { const xs = (dates ?? []).slice().sort
 export function loadCfg(store) {
   let s = {}; try { s = JSON.parse(store?.getItem(CFG_KEY) || '{}') || {}; } catch { s = {}; }
   const c = { ...DEFAULTS, ...s };
+  // owner 2026-12-30: the bot's backtest trades start switched off, one press away (the test lost 0.14R a trade). A setting saved before that date was the old
+  // default, not a choice, so it is read as off until the button is pressed once (botPick)
+  if (!s.botPick) c.bot = false;
   c.src = { ...DEFAULTS.src, ...(s.src || {}) }; c.types = { ...DEFAULTS.types, ...(s.types || {}) }; c.regime = { ...DEFAULTS.regime, ...(s.regime || {}) };
   if (!TFS.some(([g]) => g === c.tf)) c.tf = DEFAULTS.tf;
   if (!ZONE_STEPS.includes(c.zones)) c.zones = DEFAULTS.zones;

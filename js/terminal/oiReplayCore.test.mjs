@@ -251,3 +251,10 @@ test('the live day is put on the gap the Options tab uses; a past day and an unp
   assert.equal(K.dayMoveWords(oi, '2026-12-28'), "the vol forecast's one-day σ for Mon 28 Dec, 1.35% of the capture price, before its event adjustment");
   assert.match(K.dayMoveWords({ ...oi, dayMoveSource: 'options implied (no forecast that day)' }), /^options implied \(no forecast that day\), 1\.35% of the capture price$/);
 });
+
+test('the bot trades start switched off; an older saved "on" was the old default, so it counts only after the button is pressed (owner 2026-12-30)', () => {
+  const st = v => ({ getItem: () => JSON.stringify(v) });
+  assert.equal(K.loadCfg(st({})).bot, false);
+  assert.equal(K.loadCfg(st({ bot: true })).bot, false);
+  assert.equal(K.loadCfg(st({ bot: true, botPick: true })).bot, true);
+});
