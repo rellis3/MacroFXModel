@@ -29,3 +29,58 @@ Status: DONE (built and live), TO BUILD (decided, not built yet: whoever touches
 Note on the podcast row: the 22 Dec session judged the rollout "its own piece of work", and its handoff summary then recorded it as
 "unconfirmed, do not start without the owner's go-ahead". The owner had already given that go. Nothing was built, and the episodes
 of 23 to 27 Dec went out on VibeVoice or Edge. The 27 Dec weekly went out entirely on Edge.
+
+## Earlier standing decisions, backfilled 2026-12-30
+
+The table above starts on 22 Dec 2026. These rows were gathered on 2026-12-30 from the dated owner notes in the code (about 790 of them), after a plan
+proposed a forecast line the owner had already replaced on 26 Nov. They are standing choices, not build requests. A missing row means "not checked",
+never "no decision": search the code for `owner` with a date before proposing a change, and add the row here when one is found.
+
+| Date | Area | Decision | Where it lives |
+|---|---|---|---|
+| 2026-10-07 | Telegram: vol line touches | Only touches on instruments with an open position are sent; the all-instrument digest was noise. | `server.js (vol level alerts)` |
+| 2026-10-16 | NQ gamma: one definition | NQ gamma is the sign of net dealer GEX, the same for the OI bot and the global read. | `js/globalReadInputs.js` |
+| 2026-10-24 | Paused bots | Paused bots are marked retired, never counted as needing attention. | `js/storeRegistry.js` |
+| 2026-11-04 | Options tab | Options are a lens on positioning, never a signal on their own. | `js/terminal/optionsView.js` |
+| 2026-11-05 | Telegram | One master kill switch for every Telegram message the server sends. | `js/telegramGuard.js` |
+| 2026-11-08 | Library model calls | Caps on model calls, ever: 600 for figures, 1,500 for maths. | `js/libraryFigs.js, js/libraryMath.js` |
+| 2026-11-10 | One market per tab | One market selector per tab ("I was looking at something which I thought was gold"). | `js/terminal/terminalTabs.js, optionsView.js` |
+| 2026-11-10 | News line on asset cards | The news line says what the headline means for that market. | `js/terminal/newsView.js` |
+| 2026-11-13 | Desk login: the three rules | The desk login is an education tool and a macro dashboard, not a signal service. Hide only (1) what reads as a trade instruction, (2) what costs money, (3) the third rule in tabRegistry.js. No links back to the main site. | `js/terminal/tabRegistry.js, links.js, js/deskAccess.js` |
+| 2026-11-13 | Shared daily reads | One AI read per window per London day, written by the first press for everyone; only the owner can refresh. | `js/deskSharedReads.js` |
+| 2026-11-17 | Evening writer | Built without a Railway variable ("why add a variable, build it without"). | `js/eveningPromptV2.js` |
+| 2026-11-18 | Asset cards: not reviewed | A grey card must not read as a call: reviewed, not reviewed and no view are told apart. | `js/terminal/reviewState.js` |
+| 2026-11-23 | Live layer | The terminal is a moving dashboard that follows the day. | `js/terminal/liveLayer.js, js/marketLive.js` |
+| 2026-11-24 | Terminal header and cards | Two tapes: live prices on top, news and desk notes under it. The World stress box folds to one line. The full market view is tidy: status strip, then and now, one level ladder, accordions. Field names and raw timestamps are put in words. | `desk-terminal.html, js/terminal/cardTidy.js` |
+| 2026-11-26 | Desk Terminal: forecast lines | The QLIKE per-line lines are "the strongest levels": each line its own best-QLIKE calc, off the 00:00 London open. (Restated 2026-12-30, top of this file.) | `js/terminal/kchartCore.js` |
+| 2026-11-26 | Markets the desk trades first | NQ, gold and S&P 500 come first in pickers. | `js/terminal/gammaHoloCore.js` |
+| 2026-11-28 | QLIKE level alerts; real yields | A note when price reaches a QLIKE p75 or p90 line on the CFD board. Real yields and breakevens sit beside the nominal curve, never in place of it. | `js/qlikeLevelAlerts.js, js/realYields.js` |
+| 2026-11-29 | Bias first, one voice | The terminal is a macro and directional-bias terminal with Bloomberg-style analytics, not a trade service. The call leads as direction; size and the trade plan are folded under "Levels & trade plan". The model decides the call and code builds the plan's numbers. A read has no up/down colour of its own. Helix shows only the desk's direction. | `js/terminal/biasLead.js, js/planBuilder.js, desk-terminal.html` |
+| 2026-12-02 | Core brain | One central brain: build alongside, compare, switch one reader at a time, then delete the old way. | `js/core/registry.js, plans/CORE_BRAIN_ARCHITECTURE.md` |
+| 2026-12-03 | Currency strength: today | "Today" for currency strength is since 00:00 London. | `js/core/ccyStrength.js` |
+| 2026-12-03 | COT: one scale | Share-of-open-interest percentile only; the raw contract-count percentile is retired. | `js/core/cot.js` |
+| 2026-12-03 | Risk word | Neutral when the risk score is inside plus or minus 0.3. | `js/core/riskState.js` |
+| 2026-12-03 | GBP 2-year | A true 2-year from the Bank of England curve, not the 5-year. | `js/core/registry.js, js/boeSeries.js` |
+| 2026-12-03 | Bots | Atlas, fib, vol, motif and OI bots are off; only the Signal Copier trades. | `js/storeRegistry.js` |
+| 2026-12-04 | Asia session | Asia is 00:00 to 06:00 London, one definition everywhere. | `js/core/sessions.js` |
+| 2026-12-04 | Bias engine | V2 switched off (three biases is too many). V1 also runs at 22:00 London for the next day. | `js/storeRegistry.js, js/serviceFlags.js` |
+| 2026-12-05 | Core for all but bias; dormant systems off | Readers move to the core, except the bias engine's inputs, which are frozen. Dormant services switched off. | `server.js, js/serviceFlags.js` |
+| 2026-12-06 | Surprise z: readers keep their own scale | SETTLED: the Economy grid, the live reader, its Telegram line and the bias rule keep their own scale (SD of the last 60 prints). The core's point-in-time z stays a side column. No switch planned. | `js/core/registry.js line 91` |
+| 2026-12-06 | Swing book | Unproven inputs get a small vote, confidence capped. No NZD 2-year pull. | `js/core/swingBook.js, js/yield2y.js` |
+| 2026-12-10 | Release slots; release specials | A big release gets its own desk update about 30 minutes after it prints. The card and the voice say the same figure. | `js/deskUpdate.js, js/terminal/shockwaveCore.js` |
+| 2026-12-12 | Liquidity gate | Information only: it describes, and blocks or vetoes nothing. | `js/globalReadCore.js, js/netLiqMomentum.js` |
+| 2026-12-12 | Commodity rules | Dollar to metals and US 2-year to energy rules are shadow only, no vote. | `js/core/swingBook.js` |
+| 2026-12-13 | Research QA; release direction | Mechanical QA checks are gates, heuristic ones are prompts. Banking VALIDATED opens a forward test. The 30-minute release direction may be said in published media ("that's based on analysis not a decision"). | `js/researchQa.js, js/core/releaseScenarios.js` |
+| 2026-12-14 | Multiverse | How far only, never which way. | `js/multiverseRoutes.js` |
+| 2026-12-17 | Chart tab; Options chart | The KLineChart chart was removed for a standard chart whose one extra feature is the QLIKE lines. On Options the live gamma chart stays first inside The read. | `js/terminal/kchartCore.js, optionsSections.js` |
+| 2026-12-18 to 12-22 | Options tab panels | OI Lab v2's cards ported in as terminal panels at the owner's request: The read (18 Dec), day ahead, dealers, levels, export (20 Dec), Level orders and Through the day (22 Dec). | `js/terminal/options*.js` |
+| 2026-12-20 | The morning | "I built so much I'm overwhelmed by data": a Morning walk and a first-to-last morning page in Workspace. | `js/terminal/morningWalkCore.js, workspaceCore.js` |
+| 2026-12-20 to 12-27 | OI Replay tab | Rebuilt as a terminal tab with a practice account (20 Dec), a right-hand dock and Strikes through the day (23 Dec), and the bot's backtest trade markers (27 Dec: "run the backtest and add the trade markers"). | `js/terminal/oiReplay*.js, oiBot.js` |
+| 2026-12-21 | Terminal look and navigation | Clean theme with one gold accent. The tab bar stays visible when scrolling. Oversized panels are fitted. Risk flags: the ones that are on as chips, the rest in one quiet line. Ask the desk is a docked panel, not a pop-up. Each chart event is a layer to switch on and off. | `js/terminal/themes.js, phoneHeader.js, svgFit.js, askChat.js` |
+| 2026-12-22 | One answer per quantity | "I don't want the same site showing contradictory info." One bias system (swing bias, swing book, asset bias); the desk run's own ratings are not drawn. Range used has one definition: today's high minus low over the forecast's fitted median day. One set of session windows, one risk lead, one currency-strength read. Helix and the terminal give the same analysis. | `js/core/rangeUsed.js, biasCall.js, sessions.js, riskLead.js` |
+| 2026-12-23 | Range line switch | The chosen-line switch was built and left OFF ("switch if it passes"); the owner later withdrew its test. | `js/core/rangeLine.js, service flag chosenRangeLine` |
+| 2026-12-23 | Asset Bias link; size reads | The Asset Bias page is linked from the tab bar. Three core size reads are shown where the owner looks. | `js/terminal/tabRegistry.js, sizeReads.js` |
+| 2026-12-24 | Chain | Links that rarely move together are drawn but never counted as held or broken. | `js/macroChain.js` |
+| 2026-12-25 | Trade watch | Silent on Telegram until switched on: it follows the desk's draft book and can disagree with the published calls. | `js/telegramGuard.js` |
+| 2026-12-26 | Signal or noise; lessons | Signal / noise is an option on each chart and one output of the engines panel, where nothing is added up. Three sets of lessons kept apart. | `js/terminal/signalShade.js, stateEnginesView.js, js/learnClasses.js` |
+| 2026-12-27 | Site review plan | Stale rule: more than 4 finished trading days old is not judged. Eight tabs ("Yes, build both parts"): Chain and Trader's read under Today, Correlations and Insight under Markets, calls in their own section reached from Record. One headline word each for credit, liquidity and growth. Euro GDP is the euro area's. Fib levels are drawn, never counted. | `js/terminal/tabGroupsCore.js, overviewSubtabs.js, plumbingView.js` |
