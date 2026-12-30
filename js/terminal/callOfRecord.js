@@ -167,7 +167,7 @@
     if (card.watchOnly) L.push({ k: 'watch', text: WATCH_WHY });
     if (card.evidence && card.evidence.text && card.call !== 'NO VIEW') L.push({ k: 'evidence', text: card.evidence.text });
     if (card.topLayers && card.topLayers.length) L.push({ k: 'layers', text: 'Top ' + (card.topLayers.length === 1 ? 'layer' : card.topLayers.length + ' layers') + ': ' + layersText(card) + (fin(card.score) ? '. Every layer counts towards the score of ' + (card.score > 0 ? '+' : card.score < 0 ? '−' : '') + Math.abs(card.score).toFixed(2) + ', so these need not add up to it' : '') });
-    if (card.changed) L.push({ k: 'changed', text: 'Changed: the bias system\'s read of this market is not the one it had a few sessions ago; the feed says that it changed, not what moved.' });
+    if (card.changed) L.push({ k: 'changed', text: 'Changed: the bias system\'s read of this market is different from the one it had a few sessions ago. What moved it is not recorded.' });
     if (card.stale) L.push({ k: 'stale', text: 'Stale: ' + (card.staleWhy || 'old data') });
     return L;
   }
@@ -219,12 +219,14 @@
       }
       if (mkt && typeof mkt.rangeUsed === 'number' && isFinite(mkt.rangeUsed) && card.timing && /range/i.test(card.timing)) usedNote = ' <span data-timing-live>Live, ' + hm + ' London: the day has used ' + Math.round(mkt.rangeUsed * 100) + '% of its forecast median range.</span>';
     } catch (e) { /* no live layer: the dated head line stands alone */ }
+    // 2026-12-30: the commentary wrote "the site's lean higher" on a market the site scores +0.11, where it has no view (a lean starts at 0.15). The morning's words stay; this says what the score says
+    var leanNote = function (t) { var s = card.score; return fin(s) && Math.abs(s) < 0.15 && /\blean(?:s|ing)?\b/i.test(t) ? '<div class="muted" data-no-lean style="font-size:12px">The site itself has no lean here: its score is ' + (s > 0 ? '+' : s < 0 ? '−' : '') + Math.abs(s).toFixed(2) + ', and a lean starts at 0.15 either way. Any lean in the text above is the desk writer\'s wording.</div>' : ''; };
     return '<div class="cor-com" data-commentary="yes" style="margin:6px 0 2px;font-size:12.5px;line-height:1.5">' + head + ' ' + ag + since +
       (ex ? '<div class="cor-ex">' + esc(ex) + '</div>' : '') +
       (agreeWhy && (opts.full || card.agrees === false) ? '<div class="muted"><b>' + (card.agrees === false ? 'Strongest evidence against' : card.call === 'FLAT' || card.call === 'NO VIEW' ? 'Why the desk agrees there is no call' : 'Strongest evidence for') + ':</b> ' + esc(tidy(agreeWhy)) + '</div>' : '') +
       (wouldChange ? '<div class="muted"><b>What would change it' + (at ? ' (as written ' + esc(at) + ')' : '') + ':</b> ' + esc(tidy(wouldChange)) + liveNote + optNote(wouldChange) + '</div>' : '') +
       (card.timing ? '<div class="muted"><b>Timing' + (at ? ' (as written ' + esc(at) + ')' : '') + ':</b> ' + esc(tidy(card.timing)) + usedNote + '</div>' : '') +
-      nowNotes + (gone.length && typeof globalThis !== 'undefined' && typeof globalThis.deskFactsNote === 'function' ? globalThis.deskFactsNote(gone, esc) : '') + '</div>';
+      leanNote([ex, agreeWhy, wouldChange, card.timing].join(' ')) + nowNotes + (gone.length && typeof globalThis !== 'undefined' && typeof globalThis.deskFactsNote === 'function' ? globalThis.deskFactsNote(gone, esc) : '') + '</div>';
   }
 
   /**

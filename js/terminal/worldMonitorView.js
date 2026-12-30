@@ -20,7 +20,7 @@ export function asOfHtml(r, today = new Date().toLocaleDateString('en-CA', { tim
   // the age in the site's one unit (trading days since the print), the same words Data status and Rates use for this print (2026-12-29)
   const age = ageWords(r.asOf, today) ?? `${r.behind} weekday${r.behind === 1 ? '' : 's'} old`;
   const d = new Date(`${r.asOf}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
-  return r.stale ? `<span class="chip gold wm-stale" title="this source is behind its normal publishing lag: ${r.behind} close${r.behind === 1 ? '' : 's'} of its own market missed">${esc(d)} · ${esc(age)}</span>` : `<span class="muted mono"${r.behind > 0 ? ' title="inside this source\'s usual publishing lag"' : ''}>${esc(d)}${r.behind > 0 ? ` · ${esc(age)}` : ''}</span>`;
+  return r.stale ? `<span class="chip gold wm-stale" title="this source is behind its normal publishing lag: ${r.behind} close${r.behind === 1 ? '' : 's'} of its own market missed. The age beside it is in the site's trading days, which count that market's own bank holidays too, so it can be a day or two more.">${esc(d)} · ${esc(age)}</span>` : `<span class="muted mono"${r.behind > 0 ? ' title="inside this source\'s usual publishing lag"' : ''}>${esc(d)}${r.behind > 0 ? ` · ${esc(age)}` : ''}</span>`;
 }
 
 /** Today so far, from the live layer (/api/market-live: since 00:00 London), under the same number as the price tape. No live price: an empty cell. */

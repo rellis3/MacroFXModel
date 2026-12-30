@@ -103,3 +103,9 @@ test('formatting and the export table carry the same columns as the screen', () 
   assert.equal(buildRows({ items: ['UK100'], bars: { UK100: { bars: [{ time: 86400 * 4, close: 5 }] } }, now: 86400000 * 4 })[0].why.chg, 'shut 24h ago');
 });
 test('every column has help words (the header tooltips and the command line read them)', () => { for (const c of COLUMNS) assert.ok(c.label && c.help.length > 20, c.id); });
+test('one read per row: the price, the move, the 24-hour change and the age come from the live read (2026-12-30)', () => {
+  const now = 1_800_000_000_000, sec = now / 1000, b = { bars: [{ time: sec - 90000, close: 1 }, { time: sec - 1800, close: 1.05, forming: true }], asOf: now - 4 * 60000 };
+  const r = buildRows({ items: ['EURUSD'], bars: { EURUSD: b }, live: { EURUSD: { last: 1.1, at: now - 20000, chgPct: 0.4, nowU: 1 } }, now })[0];
+  assert.equal(r.last, 1.1); assert.ok(Math.abs(r.chgPct - 10) < 1e-9); assert.equal(r.dayPct, 0.4); assert.equal(r.age.text, 'now');
+  const bare = buildRows({ items: ['EURUSD'], bars: { EURUSD: b }, now })[0]; assert.equal(bare.last, 1.05); assert.ok(Math.abs(bare.chgPct - 5) < 1e-9);
+});

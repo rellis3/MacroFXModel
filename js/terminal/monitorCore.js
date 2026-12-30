@@ -53,7 +53,7 @@ export function sanitizeStore(raw) {
 // ── columns ──
 export const COLUMNS = [
   { id: 'inst', label: 'Market', help: 'Click a row to select it: the Pair page, chart and Replay follow when linked selection is on.', align: 'l' },
-  { id: 'last', label: 'Last', help: 'The latest price from the terminal\'s own OANDA bars (mid).', align: 'r' },
+  { id: 'last', label: 'Last', help: 'The latest OANDA mid price, from the same live read as the move beside it (/api/market-live); the hourly bars where that read does not hold the market.', align: 'r' },
   { id: 'day', label: 'Since 00:00 London', help: 'Today\'s move from the 00:00 London open, in % and in u (the day\'s usual move from the open for that market): the same figure as the asset cards and the price tape (/api/market-live).', align: 'r' },
   { id: 'chg', label: 'Past 24h', help: 'Change against the close 24 hours before the latest bar (a different start from the column before it, so the two can have opposite signs). While a market is shut it is the last day of trading.', align: 'r' },
   { id: 'used', label: 'Range used', help: 'The site\'s one definition (the core, /api/core/range-used): today\'s high minus low since 00:00 London, divided by the forecast\'s fitted median daily high-low range for that market and day (100% = the forecast median day). The same number as the asset cards. While a market is shut: the last finished session. Only for markets the forecast covers.', align: 'r' },
@@ -181,15 +181,19 @@ export function buildRows({ items, bars = {}, vc = null, ru = null, cards = {}, 
     const used = live && fin(live.used) ? +live.used : last ? +last.used : null;
     const usedMode = live && fin(live.used) ? 'live' : last ? 'last' : null;
     const ev = nextEventFor(inst, events, now, impact);
+    // ONE READ PER ROW (2026-12-30: LAST was the hourly bars' price of four minutes ago beside a move, a range and levels from the live read: 1.06231 beside "0.00%"). Where the
+    // live read holds the market, the price, the move, the 24-hour change and the age all come from it; the bars give only the price of 24 hours ago.
+    const lm = liveM?.[inst], own = fin(lm?.last) && fin(lm?.at) && fin(lm?.chgPct), ref24 = fin(lc.chgPct) && fin(lc.last) ? lc.last / (1 + lc.chgPct / 100) : null;
+    const lastPx = own ? +lm.last : lc.last;
     return {
-      inst, label: instLabel(inst), last: lc.last, chgPct: lc.chgPct,
+      inst, label: instLabel(inst), last: lastPx, chgPct: own && ref24 ? (lastPx / ref24 - 1) * 100 : lc.chgPct,
       dayPct: fin(liveM?.[inst]?.chgPct) ? +liveM[inst].chgPct : null, dayU: fin(liveM?.[inst]?.nowU) ? +liveM[inst].nowU : null,
       used, usedMode, usedOf: usedMode === 'live' ? { forecastDate: live.forecastDate ?? null, basis: live.basis ?? null, ...(live.line ? { line: live.line } : {}) } : usedMode === 'last' ? { forecastDate: last.date ?? null, basis: 'hl_p50' } : null, ratio: fin(t?.ratio) ? +t.ratio : null, tag: t?.tag ?? null,
-      call: deskCallOf(cards?.[inst]), dist: planDistance(cards?.[inst], lc.last),
+      call: deskCallOf(cards?.[inst]), dist: planDistance(cards?.[inst], lastPx),
       next: ev ? { ...ev, when: inWords(ev.ms, now) } : null,
       // the age of the QUOTE, not of the bar it sits in: a forming hourly bar opened up to an hour ago while its close is the price just read (site review
       // 2026-12-28: every row said "57m" in amber beside a live price). Forming bar = when the bars were read; a finished bar = when it closed.
-      age: ageOf(lc.forming && b?.asOf ? b.asOf : lc.at != null ? (lc.forming ? lc.at : lc.at + 3600e3) : b?.asOf, now, closed),
+      age: ageOf(own ? +lm.at : lc.forming && b?.asOf ? b.asOf : lc.at != null ? (lc.forming ? lc.at : lc.at + 3600e3) : b?.asOf, now, closed),
       why: { chg: lc.chgPct != null ? null : lc.last == null ? 'no price loaded' : 'shut 24h ago', used: used != null ? null : live?.why ?? (ru?.markets || t ? 'no range reading for this market yet' : 'the forecast does not cover this market'), iv: t && !fin(t.ratio) ? 'no implied-vol number for this market' : t ? null : 'no implied-vol number for this market' },
     };
   });

@@ -10,8 +10,7 @@
 import { OANDA, LINE_STYLE, MINOR_LINES, CHART_LOOK, deriveBook, gexCurve, parseProfileText, profileBars, gammaField, paintBands, paintCurve, paintStrengthBars, candleRows } from '../gammaLiveChart.js';
 import { gammaLine, gammaPx, londonTime } from '../gammaWords.js';
 import { levelsFromDay, dayFromBars, mergeNearLines, groupTitle } from './kchartCore.js';
-import { recordFor } from './forecastRecord.js';
-import { londonDate } from '../replayCore.js';
+import { recordFor, readDay, oldLinesNote } from './forecastRecord.js';
 import { levelsOf, namedAt, profileLineName, bookWords } from '../optionLevels.js';
 
 const TFS = [['M5', '5m'], ['M15', '15m'], ['M30', '30m'], ['H1', '1h'], ['H4', '4h']];
@@ -47,8 +46,13 @@ export function optionLines(profile, D, core = null) {
     .map(([k, price, title]) => ({ price, type: k, title, color: LINE_STYLE[k][0], lineStyle: LINE_STYLE[k][1], lineWidth: 1 })));
 }
 /** Today's forecast lines for the chart, near ones sharing a label: the forecast of record (js/terminal/forecastRecord.js, as the Pair ladder and the Chart tab), else the best-per-line variant. */
-export function volLines(inst, bars, qb, now, { card = null, runDate = null } = {}) {
-  const rec = recordFor(card, runDate, londonDate(now));
+export function volLines(inst, bars, qb, now, { card = null, runDate = null, move = null } = {}) {
+  const rec = recordFor(card, runDate, readDay(move, now));
+  // 2026-12-30: an earlier day's lines are drawn dotted, faint and dated, as on the Pair page and the Chart tab; no variant stands in for them
+  if (rec.old.length) {
+    const op = rec.old.map(l => l.price), ot = (Math.max(...op) - Math.min(...op)) / 60;
+    return { lines: mergeNearLines(rec.old, ot).map(l => ({ price: l.price, title: groupTitle(l.parts), color: CHART_LOOK.options.layout.textColor, lineStyle: 4, lineWidth: 1 })), note: '', old: true, words: oldLinesNote(runDate) };
+  }
   if (rec.ok) {
     const rp = rec.lines.map(l => l.price), rt = (Math.max(...rp) - Math.min(...rp)) / 60;
     return { lines: mergeNearLines(rec.lines, rt).map(l => ({ price: l.price, title: groupTitle(l.parts), color: CHART_LOOK.vol, lineStyle: 1, lineWidth: 1 })), note: '', words: `today's forecast of record (the ${rec.family}), the same prices as the Pair page's ladder and the Chart tab.` };
@@ -129,7 +133,7 @@ export async function mountGammaLive(root, S, { id, store, gamma = null, core = 
     const c = S.rows?.at(-1)?.close, M = S.profile?.meta ?? {};
     $('#gl-stat').textContent = statLine(c, S.dp, S.gamma, /is live/.test(priceWord(S.rows, now())));
     $('#gl-note').textContent = [S.D?.L ? `Open interest saved ${M.saved ?? S.D.e.savedAt ?? 'at an unknown time'}${M.book ? `; the bands, the gamma walls and the gamma strikes are from the ${M.book} expiries only (the group with the most gamma near the price; it can change from one day to the next, and the lines move with it). Gamma wall 1 is the strike with the most call gamma above the price, or the most put gamma below it, in those expiries, and wall 2 the next, so a wall can change number as the price crosses a strike` : ''}. ${priceWord(S.rows, now())}${S.curve?.length ? S.curve[0].near != null ? ' The curve uses the expiries within 3 days.' : ' The curve uses the whole book: nothing in it expires within 3 days.' : ''}` : '',
-      S.profileErr ? 'The full set of option lines did not load, so only the stored ones are shown.' : '', P.vol && S.vol?.note ? S.vol.note : P.vol && S.vol?.lines?.length ? `Blue dotted lines: ${S.vol.words}` : '',
+      S.profileErr ? 'The full set of option lines did not load, so only the stored ones are shown.' : '', P.vol && S.vol?.note ? S.vol.note : P.vol && S.vol?.lines?.length ? (S.vol.old ? S.vol.words : `Blue dotted lines: ${S.vol.words}`) : '',
       'In our tests price held at these option lines no more often than at made-up lines beside them: a map of positioning, not a signal.'].filter(Boolean).join(' ');
   };
   const text = async u => { const r = await win.fetch(u, { cache: 'no-store' }); if (!r.ok) throw new Error(`HTTP ${r.status}`); return r; };
@@ -159,7 +163,7 @@ export async function mountGammaLive(root, S, { id, store, gamma = null, core = 
     const k = S.sym; S.volAt = now(); if (!P.vol) return;
     const [b, q] = await Promise.all([`/api/desk-bars?inst=${S.id}&tf=5m&days=2`, '/api/vol-forecast/ladder-v2/qlike-today?track=cfd'].map(u => text(u).then(r => r.json()).catch(() => null)));
     if (k !== S.sym) return;
-    S.vol = volLines(S.id, b?.bars, q, now(), { card: globalThis.deskCardOf?.(S.id) ?? null, runDate: globalThis.deskRunDate?.() ?? null }); drawLines(); stat();
+    S.vol = volLines(S.id, b?.bars, q, now(), { card: globalThis.deskCardOf?.(S.id) ?? null, runDate: globalThis.deskRunDate?.() ?? null, move: globalThis.__deskAsof?.active ? null : globalThis.liveLayer?.move?.(S.id) ?? null }); drawLines(); stat();
   }
   function load() {
     S.key = `${S.sym}|${P.tf}`; S.rows = null; S.series.setData([]); msg(`Loading ${nameOf(S.id)} candles…`);

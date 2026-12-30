@@ -72,6 +72,7 @@ import * as NV from './newsView.js';
 globalThis.newsImpactSure = NV.impactSure;   // the Overview's wire uses the same rule for its arrows (desk-terminal.html impactChips / impactTxt)
 import * as NCV from './newsChannelView.js';
 import { createLevelChart } from '../levelChart.js';
+import { oldForecast, lineDay, oldLinesNote } from './forecastRecord.js';
 import { outOfView } from './kchartCore.js';   // which drawn lines sit off the price scale, in words
 import { mountTfBar } from './timeframePills.js';
 import { mountShade } from './signalShade.js';
@@ -652,7 +653,7 @@ function drawPairLead() {
     drives: '<a href="#" class="pl-s" data-pl-goto="pair.drives">the analysts\' reasons ↓</a>' }));
   const sh = E?.['session-heat'];
   set(root.querySelector('[data-pl-row]'), `${PL.sessionsHtml(n, m)}${PL.hoursHtml(sh?.ok ? PV.rowFor(sh.rows, n) : null, { now, window: sh?.window ?? '' })}${PL.chipsHtml({ cot: D.cot?.instruments?.[n], retail: live?.retail?.[n], gr: PAIR_GR.cards?.[n], risk: live?.risk })}`);
-  set(root.querySelector('[data-pl-news]'), D.news ? globalThis.newsLatestLine?.(D.news, n, c?.rating) ?? '' : '');
+  set(root.querySelector('[data-pl-news]'), D.news ? globalThis.newsLatestLine?.(D.news, n, c?.rating, m?.nowU) ?? '' : '');
   setPreview('pair.events', h(PL.eventsPreview(ev, now)), root);
   const evb = root.querySelector('[data-pl-events]'); set(evb, PL.eventsRows(ev, now) || '<p class="muted" style="margin:0">Nothing of medium or high impact is on the calendar for this market\'s currencies in the next seven days.</p>');
   for (const e of root.querySelectorAll('[data-mv]')) { const q = L?.move?.(e.dataset.mv); const t = Number.isFinite(q?.nowU) ? `${sg(q.nowU, 1)}u` : ''; if (e.textContent !== t) e.textContent = t; }
@@ -690,7 +691,7 @@ async function renderPair() {
 <div class="tt-lead"><div class="tt-lead-c"><div class="tfp-host" id="tt-tf"></div><div class="tt-chart" id="tt-lc"></div><p class="tt-note" id="tt-lc-note" role="status"></p>
 <div class="lv" data-lv-asset="${h(n)}" data-lv-full data-lv-rest></div><div class="lv" data-sr-asset="${h(n)}"></div>
 ${memFold({ id: 'pair.events', title: 'Releases ahead', body: '<div data-pl-events></div>', attrs: 'style="margin-top:12px"' })}
-${memFold({ id: 'pair.chartnote', title: 'About the chart', preview: 'the forecast lines of record and the candle sizes', cls: 'mf-small', body: `<p class="tt-note" style="margin:0">Chart: candles in the size you pick (5m to 1d; the choice is remembered) and the forecast lines of record (the open, and the high and low p50 / p75 / p90 from it: the same prices as the level list beside it and the Chart tab)${c?.call ? '. The site\'s calls carry a side and no entry, stop or size, so none is drawn' : '; with "Levels &amp; trade plan" open, also the entry zone and the invalidation where the plan names them'}.</p>` })}</div>
+${memFold({ id: 'pair.chartnote', title: 'About the chart', preview: 'the forecast lines of record and the candle sizes', cls: 'mf-small', body: `<p class="tt-note" style="margin:0">Chart: candles in the size you pick (5m to 1d; the choice is remembered) and the forecast lines of record (the open, and the high and low p50 / p75 / p90 from it: the same prices as the level list beside it and the Chart tab). They are fixed at the morning desk run, about 06:55 London on a weekday: from midnight until then the chart, the list and the Chart tab all draw the last run's lines, greyed, with their date${c?.call ? '. The site\'s calls carry a side and no entry, stop or size, so none is drawn' : '; with "Levels &amp; trade plan" open, also the entry zone and the invalidation where the plan names them'}.</p>` })}</div>
 <div class="tt-lead-l">${CT.details('<b>Levels</b> <span class="muted">· highest first, the price in its place</span>', `<div data-lv-ladder="${h(n)}">${c ? CT.ladderBox(CT.mergedLevels(tradeOpen() ? c : noPlan(c), null), null) : '<p class="muted" style="margin:0">Loading the live levels…</p>'}</div>`, true)}</div></div>
 ${c ? pairCallFold(n, c) : '<div class="muted" style="margin-top:10px">There is no card for this market today.</div>'}</div>
 ${deep ? `<div class="tt-grid2 tt-own" style="margin-top:14px">${deepCardsHtml(PAIR_LEAD)}</div>` : ''}${c ? pairDrivesFold(n) : ''}
@@ -766,15 +767,22 @@ async function pairChart(n, c) {
       candleColors: { upColor: up, downColor: dn, wickUpColor: up, wickDownColor: dn } });
     T.pairChart = v;
     v.setCandles(b); shade?.attach(v.chart, v.series);
-    const L = c?.levels, lv = [];
-    if (L) { lv.push({ price: L.open, kind: 'daily_open', label: 'open' }); for (const q of ['p50', 'p75', 'p90']) { lv.push({ price: L.up?.[q], kind: 'pdl', label: `high ${q}` }); lv.push({ price: L.down?.[q], kind: 'pdh', label: `low ${q}` }); } }
+    const L = c?.levels;
+    // 2026-12-30: from midnight to the morning desk run these are the last run's lines: drawn faint with their date on each tag, and today's own open beside them. Worked out at
+    // each drawing, so a page left open over midnight changes too.
+    const dayLines = () => {
+      const old = globalThis.deskOldLines?.(c, n) ?? null, w = old ? `${old.day} ` : '', lv = [], k = (a, b) => (old ? b : a);
+      if (L) { lv.push({ price: L.open, kind: k('daily_open', 'vbIdle'), label: `${w}open` }); for (const q of ['p50', 'p75', 'p90']) { lv.push({ price: L.up?.[q], kind: k('pdl', 'vbIdle'), label: `${w}high ${q}` }); lv.push({ price: L.down?.[q], kind: k('pdh', 'vbIdle'), label: `${w}low ${q}` }); } }
+      const o = old ? globalThis.liveLayer?.move?.(n)?.open : null; if (Number.isFinite(o)) lv.push({ price: o, kind: 'daily_open', label: 'today\'s open' });
+      return lv;
+    };
     const inRange = x => !L?.down?.p90 || (x > L.down.p90 * 0.97 && x < L.up.p90 * 1.03);
     // the plan's entry and invalidation are the trade layer: on the chart only while "Levels & trade plan" is open (js/terminal/biasLead.js)
     const tl = [], pl = CT.planLevels(c, b.at(-1)?.close), z = (pl.zone ?? []).filter(inRange);   // one rule for the card and the chart (cardTidy.js)
     if (z.length) { tl.push({ price: Math.min(...z), kind: 'zone', label: 'entry' }); if (z.length > 1) tl.push({ price: Math.max(...z), kind: 'zone', label: 'entry' }); }
     const inv = pl.invalid; if (Number.isFinite(inv) && inRange(inv)) tl.push({ price: inv, kind: 'resistance', label: 'invalid' });
     let extra = [], sig = '';
-    const all = () => [...lv, ...(globalThis.biasLead?.isOpen() ? tl : []), ...extra].filter(x => Number.isFinite(x.price));
+    const all = () => [...dayLines(), ...(globalThis.biasLead?.isOpen() ? tl : []), ...extra].filter(x => Number.isFinite(x.price));
     // a squeezed scale (4h, 1d, a zoom out) stacked seven tags on one spot: lines closer than a label's height are one tag, and the note names what is off the scale
     const scale = () => { try { const ht = 430 - (v.chart.timeScale().height?.() ?? 26), hi = v.series.coordinateToPrice(0), lo = v.series.coordinateToPrice(ht); return Number.isFinite(hi) && Number.isFinite(lo) && hi > lo ? { lo, hi, perPx: (hi - lo) / ht } : null; } catch { return null; } };
     const draw = () => {
@@ -786,7 +794,8 @@ async function pairChart(n, c) {
     const note = () => {
       const box2 = el('tt-lc-note'), s = scale(); if (!box2 || T.pairChart !== v) return;
       const names = all().map(x => ({ price: x.price, title: x.label })), out = [s ? outOfView(names, s.lo, s.hi, lastBar?.close) : ''];
-      if (nowTf === '4h' || nowTf === '1d') out.push('The lines are today\'s only: on this candle size they mean something for the last candle, not the ones before it.');
+      const old = globalThis.deskOldLines?.(c, n); if (old) out.push(old.note);
+      if (nowTf === '4h' || nowTf === '1d') out.push(old ? 'The lines are one day\'s only: on this candle size they mean nothing for the candles before it.' : 'The lines are today\'s only: on this candle size they mean something for the last candle, not the ones before it.');
       if (extra.length) out.push('"ST fair" is the short-term fair value model\'s price (Deep dive, Rates and value). It has done no better than chance and is not one of the day\'s levels.');
       const t = out.filter(Boolean).join(' '); if (box2.textContent !== t) box2.textContent = t;
     };
@@ -1599,7 +1608,10 @@ globalThis.analyseBoxHtml = AAV.boxHtml;
 globalThis.mountAnalyse = box => AAV.mount(box).catch(e => console.warn('analyse', e));
 globalThis.openNewsTab = openNews;
 // the Assets cards' one-line latest headline (desk-terminal.html assetCard reads it; D.news is tier 1-2, 24 h)
-globalThis.newsLatestLine = (items, inst, rating) => NV.latestLine(items, inst, rating);
+// nowU = the day's move from the open: with it the line says when price has gone the other way (2026-12-30: the wrapper dropped it, so no card ever said it)
+globalThis.newsLatestLine = (items, inst, rating, nowU) => NV.latestLine(items, inst, rating, nowU ?? null);
+// the ONE RULE for an earlier day's forecast lines (js/terminal/forecastRecord.js), for the asset cards, their pop-up chart and the sparklines: null = today's, else the day they are of
+globalThis.deskOldLines = (card, inst) => { const was = oldForecast(card?.levels, globalThis.liveLayer?.move?.(inst) ?? null); return was ? { was, day: lineDay(card.levels.date), note: oldLinesNote(card.levels.date) } : null; };
 // the Overview wire card (desk-terminal.html wireCard): the same tidied read, and the book line worked out from the arrows and the cards
 globalThis.newsTidyAll = newsTidyAll;
 globalThis.newsStories = NV.groupStories;   // the Overview wire card groups by story the same way

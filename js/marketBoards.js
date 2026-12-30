@@ -234,8 +234,9 @@ export function worldStress(i = {}) {
     const shown = [b.eur != null ? `EUR ${b.eur}bp` : '', b.jpy != null ? `JPY ${b.jpy}bp` : ''].filter(Boolean);
     // the state comes from the most negative of EUR, GBP, JPY and CHF: when that is not one of the two printed, print it and say it set the colour
     const wc = b.worstCcy ?? (Array.isArray(b.rows) ? [...b.rows].filter(r => Number.isFinite(r.basis)).sort((x, y) => x.basis - y.basis)[0]?.ccy : null), wv = b.worst ?? b.rows?.find(r => r.ccy === wc)?.basis;
-    if (lvl !== 'ok' && wc && Number.isFinite(wv)) { if (wc === 'EUR' || wc === 'JPY') shown[wc === 'EUR' ? 0 : shown.length - 1] += ' (sets the colour)'; else shown.push(`${wc} ${wv}bp (sets the colour)`); }
-    add('basis', BASIS_NAME, lvl, `${lvl !== 'ok' ? `${basisSays(b.state)}: ` : ''}${shown.join(', ')}`, b.asOf); }
+    // 2026-12-30: "beyond -30bp: EUR -3bp, JPY -7bp, CHF -37.5bp" read as if all three were beyond it. The one that is comes first, with the line it passed; the others follow
+    const lead = lvl !== 'ok' && wc && Number.isFinite(wv) ? `${wc} ${wv}bp, ${basisSays(b.state)} (sets the colour)` : '', rest = lead ? shown.filter(x => !x.startsWith(wc)) : shown;
+    add('basis', BASIS_NAME, lvl, lead ? [lead, rest.join(', ')].filter(Boolean).join('; ') : `${lvl !== 'ok' ? `${basisSays(b.state)}: ` : ''}${rest.join(', ')}`, b.asOf); }
   if (i.em?.stress) add('em', 'EM carry', i.em.stress.level === 'stress' ? 'stress' : i.em.stress.level === 'watch' ? 'watch' : 'ok', `z ${i.em.stress.z}`);
   if (i.liquidity?.state) add('liquidity', 'Fed liquidity', i.liquidity.state === 'draining' ? 'watch' : 'ok', i.liquidity.items?.[0]?.chg4w != null ? `net ${i.liquidity.items[0].chg4w >= 0 ? '+' : ''}${i.liquidity.items[0].chg4w}bn in 4w` : '', i.liquidity.items?.[0]?.asOf);
   if (i.termPremium?.chg20d != null) add('tp', 'Term premium', i.termPremium.chg20d >= 25 ? 'watch' : 'ok', `${i.termPremium.value}% (${i.termPremium.chg20d >= 0 ? '+' : ''}${i.termPremium.chg20d}bp in 20d)`, i.termPremium.asOf);
