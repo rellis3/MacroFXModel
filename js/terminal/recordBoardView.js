@@ -12,6 +12,8 @@ if (typeof document !== 'undefined' && !globalThis.deskRecordBoard) {
 #overview.ovs-on[data-ovs-sub="desk"] > .sfc[data-surface="panel.ov.records"] { display: contents; }
 #overview.ovs-on[data-ovs-sub="desk"] > .sfc[data-surface="panel.ov.records"] > * { order: 4; }
 #overview.ovs-on[data-ovs-sub="desk"] > .rb-emptybar { display: flex; order: 6; }
+/* on Record the answer comes first: the Overview's own map strip and the data-age line sit at the foot of the page here (order only, nothing is hidden) */
+#overview#overview.ovs-on[data-ovs-sub="desk"] .ovs-herobar, #overview#overview.ovs-on[data-ovs-sub="desk"] .sfc[data-surface="panel.ov.hero"] > *, #overview#overview.ovs-on[data-ovs-sub="desk"] > [data-lv-speeds] { order: 13; }
 #overview.ovs-on[data-ovs-sub="desk"] > .rb-studies { display: block; order: 12; }
 #overview.ovs-on[data-ovs-sub="desk"][data-rb-empty="shut"] .sfc[data-surface="panel.ov.playbooks"], #overview.ovs-on[data-ovs-sub="desk"][data-rb-empty="shut"] .sfc[data-surface="panel.ov.riskwarn"],
 #overview.ovs-on[data-ovs-sub="desk"][data-rb-empty="shut"] .sfc[data-surface="panel.ov.bookintel"], #overview.ovs-on[data-ovs-sub="desk"][data-rb-empty="shut"] .sfc[data-surface="panel.ov.exposure"],
