@@ -5,16 +5,17 @@
 import { fromCore } from './ccyStrengthRead.js';
 import { build, html, CSS } from './fxMorningCore.js';
 import { loadStory, storyInputs } from './storyData.js';
-import { world, whys, worldHtml, whyHtml, CSS as WCSS } from './worldStoryCore.js';
+import { world, whys, worldHtml, CSS as WCSS } from './worldStoryCore.js';
+import { brief, briefHtml, plainWhyHtml, moreHtml, CSS as PCSS } from './todayPlain.js';
 import { biasHtml, CSS as BCSS } from './macroBiasCard.js'; import { CSS as SCSS } from './storyChangeCard.js'; import { positionedHtml, dueHtml, CSS as LCSS } from './morningLetter.js';
 
 if (typeof document !== 'undefined') {
-  if (!document.getElementById('fxm-css')) { const st = document.createElement('style'); st.id = 'fxm-css'; st.textContent = CSS + WCSS + BCSS + SCSS + LCSS; document.head.appendChild(st); }
+  if (!document.getElementById('fxm-css')) { const st = document.createElement('style'); st.id = 'fxm-css'; st.textContent = CSS + WCSS + BCSS + SCSS + LCSS + PCSS; document.head.appendChild(st); }
   const KEEP = 60_000, S = { at: 0, busy: false, view: null, pick: null, raw: null, sheets: {} };
   const on = id => globalThis.deskSurfaceOn?.(id) ?? true;
   const vis = e => !!e && e.offsetParent !== null;
   const j = async u => { const r = await fetch(u, { cache: 'no-store', credentials: 'same-origin' }); return r.ok ? r.json() : null; };
-  const put = (e, t) => { if (e._t === t) return; const op = !!e.querySelector('.mbi-n[open]'); e._t = t; e.innerHTML = t; if (op) e.querySelector('.mbi-n')?.setAttribute('open', ''); };
+  const put = (e, t) => { if (e._t === t) return; const op = [...e.querySelectorAll('details[data-keep][open]')].map(d => d.dataset.keep); e._t = t; e.innerHTML = t; for (const k of op) e.querySelector(`details[data-keep="${k}"]`)?.setAttribute('open', ''); };
   // the desk's bullish / bearish mark on each currency left this block (owner, 2026-12-30, item 4 of the list: the analysts' up and down reads); its score is in Record
   const make = () => { if (S.raw) S.view = build({ ...S.raw, sheets: S.sheets }); };
   const wanted = () => { const v = S.view; if (!v?.ok) return []; const pk = S.pick ? v.all.filter(p => p.base === S.pick || p.quote === S.pick) : []; return [...new Set([...v.pairs, ...v.others, ...pk].map(p => p.name))]; };
@@ -39,7 +40,8 @@ if (typeof document !== 'undefined') {
     const i = storyInputs(); if (!i || !S.raw?.strength) return {};
     try {
       const H = S.raw.strength.horizons ?? {}, wk = Object.fromEntries((H['1W']?.scores ?? []).map(s => [s.ccy, s.score]));
-      return { world: worldHtml(world(i), { at: `read ${new Date(i.readAt).toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' })} London` }), after: positionedHtml(i.cot) + biasHtml(i.bias) + dueHtml(i.cal, i.bias), whys: H.TODAY?.available ? whys(H.TODAY.scores, wk, i) : null, whyHtml };
+      const ws = H.TODAY?.available ? whys(H.TODAY.scores, wk, i) : null; if (ws) for (const x of Object.values(ws)) x.sp = i.live?.markets?.SPX500?.chgPct ?? null;
+      return { world: briefHtml(brief(S.view, i), worldHtml(world(i), { at: `read ${new Date(i.readAt).toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' })} London` })), after: positionedHtml(i.cot) + biasHtml(i.bias) + dueHtml(i.cal, i.bias), whys: ws, whyHtml: plainWhyHtml, moreHtml };
     } catch (e) { console.warn('world story', e); return {}; }
   };
   const TABS = { rates: ['macro', '#macro/policy'], yields: ['macro', '#macro/rates'], news: ['news'], cal: ['cal'], world: ['world'], risk: ['overview', '#overview/risk'] };

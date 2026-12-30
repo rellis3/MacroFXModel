@@ -1501,6 +1501,7 @@ export const DERIVED = {
      "js/terminal/macroFoldLines.js",
      "js/terminal/macroSubtabs.js",
      "js/terminal/paperBoardsView.js",
+     "js/terminal/recordBoardView.js",
      "js/terminal/regimeBoardView.js",
      "js/terminal/terminalTabs.js"
     ],
@@ -1653,6 +1654,7 @@ export const DERIVED = {
      "js/terminal/stripPlace.js",
      "js/terminal/tabGroupsCore.js",
      "js/terminal/terminalTabs.js",
+     "js/terminal/todayPlain.js",
      "js/terminal/worldMonitorCore.js",
      "js/terminal/worldStoryCore.js"
     ],
@@ -3988,6 +3990,7 @@ export const DERIVED = {
      "js/terminal/macroFoldLines.js",
      "js/terminal/macroSubtabs.js",
      "js/terminal/paperBoardsView.js",
+     "js/terminal/recordBoardView.js",
      "js/terminal/regimeBoardView.js",
      "js/terminal/terminalTabs.js"
     ],
@@ -4890,6 +4893,7 @@ export const DERIVED = {
      "js/terminal/macroFoldLines.js",
      "js/terminal/macroSubtabs.js",
      "js/terminal/paperBoardsView.js",
+     "js/terminal/recordBoardView.js",
      "js/terminal/regimeBoardView.js",
      "js/terminal/terminalTabs.js"
     ],
@@ -4939,6 +4943,7 @@ export const DERIVED = {
      "js/terminal/liveLayerView.js",
      "js/terminal/macroSubtabs.js",
      "js/terminal/paperBoardsView.js",
+     "js/terminal/recordBoardView.js",
      "js/terminal/regimeBoardView.js",
      "js/terminal/terminalTabs.js"
     ],
@@ -5197,6 +5202,7 @@ export const DERIVED = {
      "js/terminal/paperBoardsView.js",
      "js/terminal/ratePathsCore.js",
      "js/terminal/ratesRepricedCore.js",
+     "js/terminal/recordBoardView.js",
      "js/terminal/regimeBoardView.js",
      "js/terminal/storyData.js",
      "js/terminal/terminalTabs.js",
@@ -5268,6 +5274,7 @@ export const DERIVED = {
      "js/terminal/macroFoldLines.js",
      "js/terminal/macroSubtabs.js",
      "js/terminal/paperBoardsView.js",
+     "js/terminal/recordBoardView.js",
      "js/terminal/regimeBoardView.js",
      "js/terminal/terminalTabs.js"
     ],

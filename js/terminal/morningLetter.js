@@ -24,7 +24,7 @@ export function positionedHtml(env) {
     p.odd.length ? `${esc(cap(list(p.odd.map(r => `${low(r.name)} is ${r.net >= 0 ? 'the least long' : 'the least short'} it has been in a long while`))))}.` : '', p.big ? `The biggest change in the last report was ${p.big.week.pp > 0 ? 'buying of' : 'selling of'} ${esc(low(p.big.name))}.` : ''].filter(Boolean).join(' ');
   return `<div class="card fxm mlt"><div class="fxm-h"><span class="lbl">Who is positioned where</span><span class="r muted">US regulator's report of ${esc(dm(p.date))}</span></div>
 <p class="mlt-p">${say}</p><div class="mlt-bs">${p.rows.map(bar).join('')}</div>
-<p class="muted fxm-foot">Each mark runs from the most short to the most long of its own three years. A crowd means many people would have to get out the same way if the story turned. It does not say when: on big release days price has drifted against the crowd by only about 6% of a usual day.</p></div>`;
+<details class="tdy-n" data-keep="crowd"><summary>How to read this</summary><p class="muted fxm-foot">Each mark runs from the most short to the most long of its own three years. A crowd means many people would have to get out the same way if the story turned. It does not say when: on big release days price has drifted against the crowd by only about 6% of a usual day.</p></details></div>`;
 }
 /** The big releases of the next days, one row a minute, soonest first. ahead = core macro-bias `ahead`, for what each would turn. */
 export function due(cal, ahead, now, days = 8, max = 7) {
@@ -35,10 +35,10 @@ export function due(cal, ahead, now, days = 8, max = 7) {
 }
 export function dueHtml(cal, env, now = Date.now()) {
   if (!Array.isArray(cal)) return ''; const { rows, more } = due(cal, env?.ok ? env.data?.ahead : null, now);
-  const row = r => { const [g, b] = r.e ? sidesOf(r.e) : [], nm = r.e?.name ?? `${r.ccy} ${r.names[0]}`; return `<div class="stc-r"><div class="stc-w"><b>${esc(nm)}</b><small>${esc(whenOf(r.ms))}${r.sure ? '' : ' (expected date)'}</small></div>${r.e ? `<div><span class="stc-k">${esc(g)}</span>${sideText(r.e.good)}</div><div><span class="stc-k">${esc(b)}</span>${sideText(r.e.bad)}</div>` : '<div class="mlt-w muted">A big release for that currency, but on its own it would not turn any pair\'s lean.</div>'}</div>`; };
+  const row = r => { const [g, b] = r.e ? sidesOf(r.e) : [], nm = r.e?.name ?? `${r.ccy} ${r.names[0]}`; return `<div class="stc-r"><div class="stc-w"><b>${esc(nm)}</b><small>${esc(whenOf(r.ms))}${r.sure ? '' : ' (expected date)'}</small></div>${r.e ? `<div><span class="stc-k">${esc(g)}</span>${sideText(r.e.good)}</div><div><span class="stc-k">${esc(b)}</span>${sideText(r.e.bad)}</div>` : '<div class="mlt-w muted">Would not turn any pair on its own.</div>'}</div>`; };
   return `<div class="card fxm stc"><div class="fxm-h"><span class="lbl">What is due, and what would change the story</span><span class="r muted">next 8 days, London time</span></div>
 ${rows.map(row).join('') || '<p class="muted">No big release is due in the next 8 days.</p>'}${more ? `<p class="muted fxm-foot">And ${more} more after these, on the Calendar.</p>` : ''}
-<p class="muted fxm-foot">The macro lean above, asked again with one fact changed: a clear surprise in that release. It says what the facts would then say, not what the release will be or where price would go.</p></div>`;
+<details class="tdy-n" data-keep="due"><summary>How to read this</summary><p class="muted fxm-foot">The macro lean above, asked again with one fact changed: a clear surprise in that release. It says what the facts would then say, not what the release will be or where price would go.</p></details></div>`;
 }
 export const CSS = `
 .mlt { margin-bottom: 14px; } .fxm + .mlt { margin-top: 14px; } .mlt-p { margin: 10px 0 12px; font-size: 15px; line-height: 1.55; color: var(--tx2); } .mlt-p b { color: var(--tx); } .mlt-w { grid-column: 2 / -1; }

@@ -25,6 +25,10 @@ Only the macro lean backtest (does the lean have value after costs?). Pre-regist
 count (`scripts/macro-lean-backtest/run.py --signals`) hit a 110-second limit. Rerun it in the background with no short limit, then do the full run at below-normal priority.
 Run the bug audit before calling any null.
 
+## First: plain words (owner, 30 Dec, late)
+Today was too wordy. The front of a page now says "the dollar is firm because X and Y", or "no clear reason"; figures, dates and sources open under "The details"
+(`js/terminal/todayPlain.js`). Today is done. Do NOT change another page this way until the owner has seen Today and said it is better; then Pair, then the top of every tab.
+
 ## Next, in this order, by Saturday 2 January
 1. Correct `plans/OWNER_DECISIONS.md`: some live work still says TO BUILD (e.g. the forecast lines, the "what usually happens" box). Check each against the code first.
 2. 31 Dec after 06:50: check the morning run uses the QLIKE lines and the site check stays CLEAN. After 08:00: check the first saved macro bias.

@@ -2,6 +2,7 @@
 // returns the card for Today and the one line for Pair. Nothing is worked out here: the lean, its facts and how much macro has driven the market are the core's.
 // A description the owner weighs, not a signal: no entry, no size, and the word is "leans", never long or short. Tested in macroBiasCard.test.mjs.
 import { esc } from './worldStoryCore.js';
+import { plainLean } from './todayPlain.js';
 
 const cap = s => (s ? s[0].toUpperCase() + s.slice(1) : ''), hm = t => new Date(t).toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' });
 const WORD = { up: '\u25B2 leans up', down: '\u25BC leans down', mixed: 'mixed', none: 'no lean' }, rank = r => (r.lean === 'up' || r.lean === 'down' ? (r.clear ? 0 : 1) : r.lean === 'mixed' ? 2 : 3);
@@ -16,7 +17,7 @@ export function factsOf(r) {
 const chip = r => `<span class="chip ${r.lean === 'up' ? 'up' : r.lean === 'down' ? 'dn' : ''}">${WORD[r.lean]}</span>`;
 export const stampOf = d => (d?.frozenAt ? `set at ${hm(d.frozenAt)} London` : 'working version, set at 08:00 London on weekdays');
 const line = r => `<div class="mbi-r" data-fxm-open="${esc(r.id)}" tabindex="0" title="Open ${esc(r.name)} on the Pair page"><div class="mbi-m"><b>${esc(r.name)}</b>${chip(r)}${r.clear ? '<small>facts agree</small>' : ''}</div>
-<div class="mbi-t">${esc(factsOf(r))}${r.crowd ? ` <b>${esc(r.crowd.text)}</b>` : ''}</div><div class="mbi-d" title="${esc(r.matters.text)}"><b>${esc(r.matters.word)}</b>${r.matters.pct == null ? '' : `<span class="mono"> ${r.matters.pct}%</span>`}${r.matters.stale ? '<small>old reading</small>' : ''}</div></div>`;
+<div class="mbi-t">${esc(plainLean(r) ?? factsOf(r))}${r.crowd ? ` <b>${esc(String(r.crowd.text).split('. ')[0].replace(/\.$/, ''))}.</b>` : ''}</div><div class="mbi-d" title="${esc(r.matters.text)}"><b>${esc(r.matters.word)}</b>${r.matters.pct == null ? '' : `<span class="mono"> ${r.matters.pct}%</span>`}${r.matters.stale ? '<small>old reading</small>' : ''}</div></div>`;
 export function biasHtml(env) {
   const d = env?.data, rows = d?.rows; if (!env?.ok || !rows?.length) return '';
   const s = [...rows].sort((a, b) => rank(a) - rank(b)), yes = s.filter(r => rank(r) < 2), no = s.filter(r => rank(r) >= 2);
@@ -24,8 +25,8 @@ export function biasHtml(env) {
   return `<div class="card fxm mbi"><div class="fxm-h"><span class="lbl">Which way the macro facts lean</span><span class="chip">a guide to weigh, not a signal</span><span class="r muted">${esc(stampOf(d))}</span></div>
 <div class="mbi-r mbi-h"><span>Market</span><span>Why</span><span title="How much of its daily moves over about three months went with yields, the dollar and risk mood">Macro drives it</span></div>
 ${yes.map(line).join('') || '<p class="muted">No market has a lean this morning.</p>'}
-${no.length ? `<details class="mbi-n"><summary>No clear lean: ${esc(no.map(r => `${r.name}${r.lean === 'mixed' ? ' (mixed)' : ''}`).join(', '))}</summary>${no.map(line).join('')}</details>` : ''}${moved}
-<p class="muted fxm-foot">Each kind of fact has one vote: rates over a month, the last data surprise, the mood, and oil or metals. Our past tests found no proven edge in macro facts agreeing, so this says where the facts point, not where price goes.${d.missing?.length ? ` Not loaded: ${esc(d.missing.join(', '))}.` : ''} Its score is kept in Record.</p></div>`;
+${no.length ? `<details class="mbi-n" data-keep="nolean"><summary>No clear lean: ${esc(no.map(r => `${r.name}${r.lean === 'mixed' ? ' (mixed)' : ''}`).join(', '))}</summary>${no.map(line).join('')}</details>` : ''}${moved}
+<details class="tdy-n" data-keep="lean"><summary>The facts and figures behind each lean</summary>${s.map(r => `<p class="fxm-foot"><b>${esc(r.name)}</b> ${esc(factsOf(r))}</p>`).join('')}<p class="muted fxm-foot">Each kind of fact has one vote: rates over a month, the last data surprise, the mood, and oil or metals. Our past tests found no proven edge in macro facts agreeing, so this says where the facts point, not where price goes.${d.missing?.length ? ` Not loaded: ${esc(d.missing.join(', '))}.` : ''} Its score is kept in Record.</p></details></div>`;
 }
 /** The one line on the Pair page, or '' when the market is not on the list. */
 export function biasLine(env, id) {

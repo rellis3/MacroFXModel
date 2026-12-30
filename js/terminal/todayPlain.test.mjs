@@ -1,0 +1,34 @@
+import test from 'node:test'; import assert from 'node:assert/strict';
+import { brief, briefHtml, howItFits, moreHtml, plainLean, plainWhy, plainWhyHtml } from './todayPlain.js';
+const x = o => ({ ccy: 'JPY', move: 'Strong today, flat over the week', dir: 1, facts: [], head: null, text: 'Full text (29 Dec).', fit: '', next: '', ...o });
+test('no fact on the side of the move is said as no clear reason, never filled in', () => {
+  const t = plainWhy(x({ facts: [{ k: 'rates', side: -1, span: 'month' }, { k: 'mood', side: -1 }], head: { title: 'Yen gains on talk', src: 'FXStreet', ms: 0 } }));
+  assert.equal(t, 'The yen is strong today, even though interest rates and the market mood point the other way. The news: “Yen gains on talk”.'); assert.doesNotMatch(plainWhyHtml(x({ head: { title: '<b>x</b>' } })), /<b>x/);
+});
+test('a currency is where it is because of the facts on that side; partly, when another stands against it', () => {
+  const f = [{ k: 'rates', side: 1, span: 'month' }, { k: 'bank', side: 0, prob: 0.84, date: '2027-01-27' }];
+  assert.equal(plainWhy(x({ ccy: 'USD', move: 'Firm today and strong over the week', facts: f })), 'The dollar is firm today because US yields have risen over the past month and markets expect the Fed to raise rates on 27 Jan.');
+  assert.match(plainWhy(x({ ccy: 'USD', facts: [...f, { k: 'data', side: -1 }] })), /partly because/); assert.match(plainWhy(x({ dir: -1, move: 'Weak today, flat over the week', facts: [] })), /no clear reason/);
+  assert.equal(plainWhy(x({ ccy: 'CAD', dir: 0, facts: [{ k: 'oil', side: -1 }] })), 'The Canadian dollar has barely moved, even though oil, which Canada sells, is down today.');
+  assert.match(plainWhy(x({ dir: -1, move: 'Flat today, soft over the week', facts: [{ k: 'data', side: -1 }] })), /The yen is flat today and soft over the week because its last data missed/); assert.match(moreHtml(x({})), /<details.*Full text \(29 Dec\)/);
+});
+test("today's shares explain the yen and the Aussie where they moved the usual way, and the weeks-old mood steps aside", () => {
+  assert.equal(plainWhy(x({ sp: -0.9, facts: [{ k: 'mood', side: -1 }] })), 'The yen is strong today because shares are falling, which usually helps it.');
+  assert.match(plainWhy(x({ ccy: 'AUD', dir: -1, move: 'Weak today, flat over the week', sp: -0.9 })), /because shares are falling, which usually hurts it/); assert.match(plainWhy(x({ sp: -0.2 })), /no clear reason/);
+});
+test('how it fits: together, against, and nothing when nothing clear has moved', () => {
+  const v = (JPY, AUD, USD) => ({ ok: true, ccys: Object.entries({ JPY, AUD, USD }).map(([ccy, score]) => ({ ccy, score })) }), i = (sp, bp, g) => ({ live: { markets: { SPX500: { chgPct: sp }, GOLD: { chgPct: g } } }, rr: { data: { ccys: { USD: { y2: { ageBd: 1, chg: { d20: { bp } } } } } } } });
+  assert.match(howItFits(v(2, -1, 0.8), i(-0.9, 11, -0.4)), /Working together: shares are down, the yen is up.*nervous.*Also together: US yields have risen.*Gold is down/); assert.match(howItFits(v(2, -1, -0.8), i(0.9, 11, 0.4)), /Against each other: shares are up, yet the yen is up too.*yet the dollar is down/);
+  assert.equal(howItFits(v(0.1, 0, 0.1), i(0.1, 1, 0)), '');
+});
+test('a lean says who is favoured, from its votes', () => {
+  assert.equal(plainLean({ id: 'USDJPY', lean: 'up', votes: [{ k: 'rates', side: 1 }, { k: 'mood', side: 1 }] }), 'Interest rates and the market mood favour the dollar.');
+  assert.equal(plainLean({ id: 'AUDUSD', lean: 'up', votes: [{ k: 'metals', side: 1 }, { k: 'rates', side: -1 }] }), 'The copper price favours the Australian dollar, but interest rates favour the dollar.');
+  assert.equal(plainLean({ id: 'GOLD', lean: 'down', votes: [{ k: 'dollar', side: -1 }] }), 'The dollar points down.'); assert.equal(plainLean({ id: 'GOLD', lean: 'none', votes: [] }), 'Nothing points clearly either way.'); assert.equal(plainLean({ id: 'GOLD' }), null);
+});
+test('the top answer: the ends, the clearest pair, the next release; a missing figure leaves its line out', () => {
+  const now = Date.parse('2026-12-30T12:00:00Z'), v = { ok: true, ccys: [{ ccy: 'JPY', score: 2 }, { ccy: 'AUD', score: -1 }], pairs: [{ base: 'AUD', quote: 'JPY', dir: 'lower', usedPct: 137 }] };
+  const b = brief(v, { now, live: { markets: { SPX500: { chgPct: -0.9 }, GOLD: { chgPct: -0.4 } } }, risk: { data: { components: { spxTrend: { ret20Pct: 1.5 } } } }, cal: [{ ms: now + 5 * 864e5, tier: 1, ccy: 'CHF', event: 'CPI m/m' }] });
+  assert.deepEqual(b.map(r => r.k), ['Currencies', 'Markets', 'How it fits', 'Next']); assert.match(b[0].text, /The yen is the strongest currency today and the Australian dollar the weakest\. The clearest pair is AUD\/JPY: lower today, and it has already had/); assert.match(b[1].text, /down 0\.9% today, against a month that has been good/); assert.match(b[3].text, /No big release until Monday 4 Jan/);
+  assert.deepEqual(brief(null, { now }), []); assert.equal(briefHtml([], 'M'), 'M'); assert.doesNotMatch(briefHtml(b), /undefined|NaN|null/);
+});
