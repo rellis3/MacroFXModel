@@ -15,7 +15,9 @@ export function sheetChecks({ sheet = null, run = null, oi = null, live = null, 
   const same = [], bad = { call: [], event: [], option: [], size: [] }, held = { call: 0, event: 0, option: 0, size: 0 };
   for (const [n, s] of Object.entries(sheet?.sheets ?? {})) {
     const L = run?.head?.book?.instruments?.[n]?.levels, m = live?.markets?.[n], book = Object.values(oi?.data?.markets ?? {}).find(x => idOf(x.key) === n);
-    if (s.lines?.ok && L && run.date === s.lines.date) for (const [side, word] of [['up', 'high'], ['down', 'low']]) for (const q of ['p50', 'p75', 'p90']) if (fin(L[side]?.[q]))
+    // OWNER 2026-12-30: the sheet's lines are the QLIKE per-line lines where that board covers the market. The desk run's card still carries the lines it was written with, so
+    // the two are different lines on purpose and are held against each other only when the sheet says its lines ARE the card's (not QLIKE)
+    if (s.lines?.ok && L && run.date === s.lines.date && !/qlike/i.test(`${s.lines.family ?? ''} ${s.lines.source ?? ''}`)) for (const [side, word] of [['up', 'high'], ['down', 'low']]) for (const q of ['p50', 'p75', 'p90']) if (fin(L[side]?.[q]))
       same.push({ key: `ms:${n}:${side}_${q}`, label: `${n} forecast ${word} ${q} on the morning sheet`, pctTol: 0.00002, items: [{ route: SHEET, value: nearestTo(s.rows, L[side][q]) }, { route: '/api/desk-run', value: L[side][q] }] });
     if (book && !book.withheld && book.oiAsOf === s.optionDay) for (const l of levelsOf(book, { now }).filter(x => x.headline)) {
       const mine = (s.src?.options ?? []).find(x => x.kind === l.kind && x.book === l.book);   // the full list carried, not only the levels near enough to draw
