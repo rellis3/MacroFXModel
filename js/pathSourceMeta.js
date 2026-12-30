@@ -43,10 +43,10 @@ export function sourceChoices(inst) {
   return [{ id: 'cme', label: 'CME' }, { id: 'cboe', label: `${cfg.cboe.label} (Cboe)` }, { id: 'combined', label: `CME + ${cfg.cboe.label}` }];
 }
 
-/** "OI as of …" and "greeks as of …" lines for one source (null fields are left out by the page). */
+/** "OI captured …" or "OI as of …" and "greeks as of …" lines for one source (null fields are left out by the page). */
 export function sourceAsOf(src) {
   if (!src) return null;
-  if (src.id === 'cme') return { id: 'cme', label: 'CME', oi: src.captureDate ? `OI as of ${src.captureDate} (nightly CME capture)` : null, greeks: null };
+  if (src.id === 'cme') return { id: 'cme', label: 'CME', oi: src.captureDate ? `OI captured ${src.captureDate} (nightly CME capture: the settlement of the trading day before)` : null, greeks: null };
   const t = Number.isFinite(src.asOfMs) ? new Date(src.asOfMs).toISOString().slice(11, 16) + ' UTC' : null;
   return { id: src.id, label: src.label, oi: src.oiDate ? `OI as of ${src.oiDate} (prior day, OCC)` : null, greeks: t ? `greeks as of ${t} (15-min delayed)` : null };
 }

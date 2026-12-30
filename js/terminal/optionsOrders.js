@@ -53,7 +53,7 @@ export const skipWords = s => { const m = /^(.*?) is ([\d.]+)σ away, beyond rea
 /** The sentence that says which book the plan's walls come from and what the numbers 1 and 2 mean (site review 2026-12-28:
  *  "CALL WALL 1 3599.7" was the ENTRY printed beside the wall's name, and nothing said these are not the main-expiry walls). */
 export const WALLS_NOTE = 'The walls here are the plan\'s own: the strikes with the most call gamma above the price and the most put gamma below it, '
-  + 'in the expiry group named under each market, at the time shown. Wall 1 is the larger, wall 2 the next; the ranking is taken from the price at that time, so a wall the price has crossed since is renumbered on the live chart. '
+  + 'in the expiry group named under each market, at the time shown. Wall 1 is the larger, wall 2 the next; the ranking is taken from the price at that time, so a wall the price has crossed since is renumbered on the live chart, and the flip is the one worked out then: the live chart works it out again at each refresh, without expiries that have finished. '
   + 'They are not the main-expiry walls of the read tiles, which are the nearest large strike each side in one expiry and carry no number.';
 
 /** One pending order as a line. The entry price and the wall it is placed against are two prices, each named
