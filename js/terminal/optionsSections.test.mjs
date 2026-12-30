@@ -10,8 +10,8 @@ test('the tab opens on the read, and the chart is first inside it (owner 2026-12
   assert.equal(SECTIONS[0].key, 'read');
   assert.equal(SECTIONS[0].cards[0], 'panel.opt.gammalive');
   // 2026-12-30 (site map step 7, owner's change 4): this pinned The read as the second card. Zones near price now sits directly under the chart it describes,
-  // then The read, then The day ahead (moved up from Path & time), then the fear gauge (equity indices only).
-  assert.deepEqual(SECTIONS[0].cards, ['panel.opt.gammalive', 'panel.opt.zones', 'panel.opt.read', 'panel.opt.ahead', 'panel.opt.vix']);
+  // then The read with the fear gauge under it (equity indices only), then The day ahead (moved up from Path & time).
+  assert.deepEqual(SECTIONS[0].cards, ['panel.opt.gammalive', 'panel.opt.zones', 'panel.opt.read', 'panel.opt.vix', 'panel.opt.ahead']);
   assert.equal(sectionOfCard('panel.opt.ahead').key, 'read');
   assert.deepEqual(guestsOf('levels'), ['panel.macro.walls']); assert.deepEqual(guestsOf('read'), []); assert.ok(SURFACE_IDS.includes('panel.macro.walls'));
 });

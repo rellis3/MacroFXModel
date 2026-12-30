@@ -35,7 +35,7 @@ export const LS_KEY = 'deskOptSection:v1';
 export const SECTIONS = [
   { key: 'read', label: 'The read', words: ['read', 'brief', 'summary'],
     note: 'The live gamma chart, the six questions in order, and the day ahead.',
-    cards: ['panel.opt.gammalive', 'panel.opt.zones', 'panel.opt.read', 'panel.opt.ahead', 'panel.opt.vix'] },
+    cards: ['panel.opt.gammalive', 'panel.opt.zones', 'panel.opt.read', 'panel.opt.vix', 'panel.opt.ahead'] },
   { key: 'levels', label: 'Levels', words: ['levels', 'walls', 'zones', 'lines'],
     note: 'Where the book sits: the support and resistance zones first, then the option lines behind them. The zones nearest price are under the live chart in The read. Our tests found these lines no better than placebo lines beside them, and the panels say so.',
     cards: ['panel.opt.srzones', 'panel.opt.lines', 'panel.opt.orders'] },
