@@ -15,7 +15,7 @@ test('the fixture is a description-only board with the five tested pairs read', 
 test('Macro table: verdict label first, every pair a row, a reason for the ones without prices', () => {
   const h = stfvTable(D);
   assert.match(h, /DESCRIPTION ONLY · UNDERPOWERED/);
-  assert.match(h, /EURUSD/); assert.match(h, /missing EURJPY prices/);
+  assert.match(h, /EUR\/USD/); assert.match(h, /missing EURJPY prices/);
   assert.equal((h.match(/<tr[ >]/g) ?? []).length, 1 + D.rows.length);   // 2026-12-29: a weak model's row carries a class
   assert.match(stfvTable({ ok: false, error: 'FRED down' }), /FRED down/); assert.equal(stfvTable(null), '');
 });

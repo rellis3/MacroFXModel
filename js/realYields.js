@@ -18,7 +18,7 @@
  * Pure: series in, payload out; `now` is passed. Tested in js/realYields.test.mjs.
  */
 export const RY_EVIDENCE = ['broken-link-resolution', 'which-gold', 'cog-spread-direction', 'yield-ladder-nq'];
-export const RY_NOTE = 'Real yields and breakevens beside the nominal curve, which is unchanged. A description: no daily real-yield or breakeven move has been shown to give direction or a lead (Evidence Book cog-spread-direction, yield-ladder-nq), and when real yields and the dollar or gold disagree history does not say which gives way (broken-link-resolution).';
+export const RY_NOTE = 'Real yields and breakevens beside the nominal curve, which is unchanged. A description: no daily real-yield or breakeven move has been shown to give direction or a lead, and when real yields and the dollar or gold disagree history does not say which gives way.';
 const STALE_DAYS = 5, KEEP = 60;
 
 const fin = v => typeof v === 'number' && Number.isFinite(v);

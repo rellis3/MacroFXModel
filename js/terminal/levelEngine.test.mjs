@@ -243,7 +243,7 @@ test('week ladder: chances are from now, fall with distance on each side, match 
   const a = { ...base, horizon: 'EOW' }, rows = ladderLevels(a), h = ladderHtml(rows, 'EURUSD', 'EOW');
   for (const side of ['up', 'down']) for (let i = 1; i < rows.length; i++) assert.ok(rows[i][side].p < rows[i - 1][side].p, `${side} ${rows[i].k}`);
   for (const r of rows) for (const side of ['up', 'down']) assert.equal(r[side].p, levelCard({ ...a, level: r[side].level }).reach.EOWnow.p);
-  assert.ok(rows.some(r => r.up.touched === 'touched this week' && r.up.p < 0.995), 'the fixture has a level reached earlier this week'); assert.match(h, /touched this week/); assert.match(h, /from now to Friday/);
+  assert.ok(rows.some(r => r.up.touched === 'touched this week' && r.up.p < 0.995), 'the fixture has a level reached earlier this week'); assert.match(h, /touched this week/); assert.match(h, /from now to the week&#39;s last/);
   const c = cardHtml(levelCard({ ...a, level: 1.1012 })); assert.match(c, /already been there this week/); assert.doesNotMatch(c, /le-big">touched</);
 });
 test('rest-of-day ladder: a level inside today\'s range says so instead of n/a, and one past the model\'s reach says that', () => {

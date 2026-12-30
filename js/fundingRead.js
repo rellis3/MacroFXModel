@@ -243,7 +243,9 @@ function plumbingSteps(series, asOf, basis) {
   if (sw || rows.length) {
     const worst = rows.length ? rows.reduce((a, b) => (b.basis < a.basis ? b : a)) : null;
     const state = (sw?.value ?? 0) >= 5 || basis?.state === 'dollar squeeze' ? 'short' : basis?.state === 'dollars dear' ? 'dear' : 'normal';
-    out.offshore = { state, asOf: sw?.date ?? null, text: [sw ? `Fed swap lines ${bnTxt(sw.value)} drawn on ${dm(sw.date)}.` : '',
+    // the words name whose basis it is when only one of the four is past the line (2026-12-30: DEAR stood over EUR -3, GBP +4 and JPY -7 on the Swiss franc's -38 alone)
+    const past = rows.filter(r => r.basis <= -30), only = state === 'dear' && past.length === 1 ? past[0].ccy : null, FULL = { EUR: 'the euro', GBP: 'sterling', JPY: 'the yen', CHF: 'the Swiss franc' };
+    out.offshore = { state, ...(only ? { stateSays: `dear against ${FULL[only] ?? only} only` } : {}), asOf: sw?.date ?? null, text: [sw ? `Fed swap lines ${bnTxt(sw.value)} drawn on ${dm(sw.date)}.` : '',
       rows.length ? `Dollar basis plus the rate moves the market expects${/^\d{4}-/.test(String(basis?.asOf ?? '')) ? ` (pulled ${dm(String(basis.asOf).slice(0, 10))})` : ''}: ${rows.map(r => `${r.ccy} ${sg(r.basis)}`).join(', ')}bp (negative = dollars dearer through the forward, or an expected Fed hike)${basis?.state && basis.state !== 'normal' ? `; the colour comes from the most negative, ${worst.ccy}${worst.ccy === 'CHF' ? ', the one row built on a policy rate standing in for the overnight rate, so read it loosely' : ''}` : ''}.` : ''].filter(Boolean).join(' ') };
   }
   return out;

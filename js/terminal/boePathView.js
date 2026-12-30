@@ -54,7 +54,7 @@ export function ribbonSvg(doc, { idp = 'boe' } = {}) {
   const W = 560, H = 230, L = 44, R = 22, T = 26, B = 38;
   const xs = i => L + (i / rows.length) * (W - L - R);
   const now = [doc.bankRate.pct, ...rows.map(r => r.levelPct)];
-  const spec = [['d1', '1 day ago', 'var(--tx3)', '2 4', 1.2], ['w1', '1 week ago', 'var(--pur2)', '5 4', 1.8], ['m1', '1 month ago', 'var(--tx3)', '1 5', 1.2]];
+  const spec = [['d1', '1 day ago', 'var(--pur2)', '1 4', 1.6], ['w1', '1 week ago', 'var(--pur2)', '6 4', 1.8], ['m1', '1 month ago', 'var(--tx2)', '12 5', 1.5]];
   const ghosts = spec.map(([k, label, color, dash, sw]) => {
     const tk = doc.ticks?.[k]; if (!tk || !fin(tk.bankRate)) return null;
     const lv = rows.map(r => r.ticks?.[k]); if (lv.some(v => !fin(v))) return null;

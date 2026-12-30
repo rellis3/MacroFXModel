@@ -56,9 +56,9 @@ ${(() => { const by = Object.fromEntries(r.rows.map(x => [x.sym, x])), on = CORE
 
 function skewCard(vb) {
   const s = vb.skew; if (!s?.rows?.length) return '';
-  const rows = s.rows.map(r => zBar(r.tenor && r.tenor !== '1m' ? `${r.pair} (${r.tenor === '1w' ? '1 week' : '3 months'})` : r.pair, r.rr, { max: 4, hot: 'up', cool: 'dn', title: r.lean ?? '' }) + (r.lean ? `<div class="muted" style="font-size:11px;margin:-4px 0 6px">${esc(r.lean)}</div>` : '')).join('');
+  const top = Math.max(4, ...s.rows.map(r => Math.abs(+r.rr)).filter(fin)), rows = s.rows.map(r => zBar(r.tenor && r.tenor !== '1m' ? `${r.pair} (${r.tenor === '1w' ? '1 week' : '3 months'})` : r.pair, r.rr, { max: top, hot: 'up', cool: 'dn', title: r.lean ?? '' }) + (r.lean ? `<div class="muted" style="font-size:11px;margin:-4px 0 6px">${esc(r.lean)}</div>` : '')).join('');
   return `<div class="card"><div class="ch"><span class="lbl">Options skew · 25-delta risk reversal, 1 month unless a row names another</span><span class="r muted">${tileChip('options-skew', { ageH: s.ageH, asOf: s.asOf })}</span></div>${rows}
-<p class="muted bv-note">In vol points: call vol minus put vol, as on every panel of the site. Positive = calls on the pair cost more than puts (protection against a rise dearer); negative = puts dearer. From the laptop's IBKR futures-options pull: when the laptop is off this is the last copy, and the age is shown. Skew has not been shown to call the next move (skew-fade is null).</p></div>`;
+<p class="muted bv-note">In vol points: call vol minus put vol, as on every panel of the site. Positive = calls on the pair cost more than puts (protection against a rise dearer); negative = puts dearer. From the laptop's IBKR futures-options pull: when the laptop is off this is the last copy, and the age is shown. The longest bar is ${top.toFixed(1)} points. Share indices nearly always carry dearer puts, so their minus sign alone is not news. Trading against a skew extreme was tested and had no edge.</p></div>`;
 }
 
 /** The whole board. vb = /api/vol-board. */

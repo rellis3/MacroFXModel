@@ -27,7 +27,7 @@ const isUnusual = (z, env) => fin(z) && Math.abs(+z) >= unusualZ(env);
 // why a print is behind, in the publisher's own terms (js/terminal/boeCurveNote.js waitReason): a holiday, a monthly file and a paused one are not the same as a feed that stopped
 const waitOf = (ccy, date, env) => waitReason(ccy, date, Date.parse(`${String(env?.data?.today ?? '').slice(0, 10)}T12:00:00Z`)) ?? { word: 'stale', why: 'more than two business days old' };
 const waitChip = (ccy, date, env) => { const w = waitOf(ccy, date, env); return ` <span class="chip rr-stalechip" title="${esc(w.why)}">${esc(w.word)} · ${esc(dShort(date, yearOf(env)))}</span>`; };
-const zHtml = (z, n, env) => (fin(z) ? `<span class="rr-z${isUnusual(z, env) ? ' rr-zbig' : ''}" title="the change against its own last ${n} changes of this length">z ${sg(z, 2)}</span>` : '');
+const zHtml = (z, n, env) => (fin(z) ? `<span class="rr-z${isUnusual(z, env) ? ' rr-zbig' : ''}" title="the change less the average of its own last ${n} changes of this length, in standard deviations: 0 is an average change, not no change">z ${sg(z, 2)}</span>` : '');
 const dateTag = (iso, env, word = '') => (iso ? `<span class="rr-d">${word ? `${word} ` : ''}${esc(dShort(iso, yearOf(env)))}</span>` : '');
 const cell = (label, html, extra = '') => `<div class="rr-c${extra}" data-l="${esc(label)}">${html}</div>`;
 
@@ -46,7 +46,7 @@ function gapCell(r, env) {
 function chgCell(r, env) {
   const usd = r.ccy === 'USD', c = usd ? r.y2?.chg : r.gap?.chg, d1 = c?.d1, label = usd ? '2y, 1-day change' : 'Gap, 1-day change';
   if (!d1 || !fin(d1.bp)) return cell(label, `<span class="muted">${esc(d1?.why ?? 'no change held')}</span>`);
-  const more = ['d5', 'd20'].filter(k => fin(c?.[k]?.bp)).map(k => `${k === 'd5' ? '5d' : '20d'} <span class="mono">${sg(c[k].bp, 1)} bp</span>${fin(c[k].z) ? ` <span class="rr-z${isUnusual(c[k].z, env) ? ' rr-zbig' : ''}">z ${sg(c[k].z, 1)}</span>` : ''}`).join(' · ');
+  const more = ['d5', 'd20'].filter(k => fin(c?.[k]?.bp)).map(k => `${k === 'd5' ? '5d' : '20d'} <span class="mono">${sg(c[k].bp, 1)} bp</span>${fin(c[k].z) ? ` <span class="rr-z${isUnusual(c[k].z, env) ? ' rr-zbig' : ''}" title="against the average of its own last ${c[k].n} changes of this length: 0 is an average change, not no change">z ${sg(c[k].z, 1)}${c[k].bp * c[k].z < 0 && Math.abs(c[k].z) >= 0.05 ? ' vs its average' : ''}</span>` : ''}`).join(' · ');
   // 2026-12-29: each figure says what it is. The column held the 2y yield's change on the USD row and the GAP's change on the others under one heading, so
   // EUR read +0.5bp here (its gap to USD) beside -0.5bp on World (its own 2y yield).
   const what = usd ? '<span class="rr-sub" title="The US 2-year yield\'s own change: the dollar has no gap to itself.">2y yield</span> ' : `<span class="rr-sub" title="The change in ${esc(r.ccy)}'s 2-year gap to the US 2-year, not in ${esc(r.ccy)}'s own yield (that is on the World tab).">gap</span> `;
@@ -58,10 +58,10 @@ function policyCell(r, env) {
   if (!fin(p.rate)) return cell('Policy rate', '<span class="muted">not held</span>');
   const dec = p.fromDecision ? ' <span class="rr-sub" title="the decision print, until the publisher series catches up">decision print</span>' : '';
   // ONE FORM FOR THE FED RATE (2026-12-29): the site writes it as its target range ("4.00–4.25%", as on the map and the Rates board); the midpoint the gaps
-  // and the priced path are measured from is named beside it. This card printed the bare midpoint "4.125%" 700 px under the map's range.
+  // are measured from is named beside it. This card printed the bare midpoint "4.125%" 700 px under the map's range.
   const range = r.ccy === 'USD' && /target range/i.test(p.source ?? '');
   const rateTxt = range ? `${(+p.rate - 0.125).toFixed(2)}–${(+p.rate + 0.125).toFixed(2)}%` : `${+(+p.rate).toFixed(3)}%`;
-  return cell('Policy rate', `<span class="mono rr-n" title="${esc(p.source ?? '')}">${rateTxt}</span>${range ? ` <span class="rr-sub" title="The Fed sets a target range; one number is needed to measure a priced path against, and that is the midpoint.">target range · midpoint ${+(+p.rate).toFixed(3)}%</span>` : ''} ${dateTag(p.asOf, env)}${dec}${p.warning ? ` <span class="chip gold" title="${esc(p.warning)}">check</span>` : ''}`);
+  return cell('Policy rate', `<span class="mono rr-n" title="${esc(p.source ?? '')}">${rateTxt}</span>${range ? ` <span class="rr-sub" title="The Fed sets a target range; the midpoint is the one number the policy-rate gaps use. The priced path is measured from the effective rate, which is what fed funds futures settle on.">target range · midpoint ${+(+p.rate).toFixed(3)}%</span>` : ''} ${dateTag(p.asOf, env)}${dec}${p.warning ? ` <span class="chip gold" title="${esc(p.warning)}">check</span>` : ''}`);
 }
 function pricedCell(r, env) {
   const p = r.pricing ?? {}, y = yearOf(env);
@@ -93,9 +93,12 @@ function movesHtml(env) {
   const d = env.data ?? {}, moves = d.moves ?? [], un = d.unranked ?? [], any = moves.some(m => m.unusual);
   const li = m => `<li class="${m.unusual ? 'rr-mhot' : 'rr-mord'}">${m.unusual ? '<span class="chip gold">unusual</span> ' : ''}${esc(m.text)}</li>`;
   const lead = !moves.length ? `<p class="rr-quiet">No dated rates move can be ranked yet${d.movesNote ? ` (${esc(d.movesNote)})` : ''}.</p>`
-    : any ? '' : `<p class="rr-quiet"><b>Nothing unusual.</b> No rates move since the previous close is ${unusualZ(env)} or more of its own typical moves; ${moves.length >= 3 ? 'the three largest' : moves.length === 1 ? 'only one row has a fresh enough print to rank' : `only ${moves.length} rows have a fresh enough print to rank`}${un.length ? '. The priced paths below have no typical move to compare with yet, so they are not judged either way' : ''}${moves.length < 3 && d.movesNote ? ` (${esc(d.movesNote)})` : ''}:</p>`;
+    : any ? '' : `<p class="rr-quiet"><b>Nothing unusual in a day.</b> No one-day rates move is ${unusualZ(env)} or more standard deviations from its own average day; ${moves.length >= 3 ? 'the three largest' : moves.length === 1 ? 'only one row has a fresh enough print to rank' : `only ${moves.length} rows have a fresh enough print to rank`}${un.length ? '. The priced paths below have no typical move to compare with yet, so they are not judged either way' : ''}${moves.length < 3 && d.movesNote ? ` (${esc(d.movesNote)})` : ''}:</p>`;
+  // the line is applied to the longer windows too: the pound's gap at z -1.8 over five sessions stood in the dimmest text under "Nothing unusual" (2026-12-30)
+  const far = Object.values(d.ccys ?? {}).flatMap(r => { const c = r.ccy === 'USD' ? r.y2?.chg : r.gap?.chg; return ['d5', 'd20'].filter(k => fin(c?.[k]?.bp) && isUnusual(c[k].z, env)).map(k => ({ r, k, c: c[k] })); });
+  const farHtml = far.length ? `<p class="rr-quiet"><b>Past that line over a longer window:</b> ${far.map(x => `${esc(x.r.ccy)} ${x.r.ccy === 'USD' ? '2-year yield' : '2-year gap to USD'} ${sg(x.c.bp, 1)} bp over ${x.k === 'd5' ? 5 : 20} sessions to ${esc(dShort(x.c.toDate, yearOf(env)))} (z ${sg(x.c.z, 1)})`).join('; ')}.</p>` : '';
   const unHtml = un.length ? `<div class="rr-un"><span class="lbl">Priced paths, not ranked yet</span><ul class="rr-moves">${un.map(m => `<li class="rr-mord">${esc(pathWords(m.text))}</li>`).join('')}</ul></div>` : '';
-  return `<div class="rr-top"><span class="lbl">What moved in rates</span>${lead}${moves.length ? `<ol class="rr-moves">${moves.map(li).join('')}</ol>` : ''}${unHtml}</div>`;
+  return `<div class="rr-top"><span class="lbl">What moved in rates</span>${lead}${moves.length ? `<ol class="rr-moves">${moves.map(li).join('')}</ol>` : ''}${farHtml}${unHtml}</div>`;
 }
 
 /** The panel's inner HTML (a card). env = the /api/core/rates-read answer; null = still loading. */
@@ -112,8 +115,8 @@ export function panelHtml(env, { title = 'Rates overnight' } = {}) {
   const sub = [`as of ${esc(dShort(d.today, null))} ${esc(String(d.today ?? '').slice(0, 4))}`, y2d && y2d < String(d.today ?? '') ? `<span title="Official 2-year yields are published after the close, so the newest on this card is a day or more behind the card's date; each row carries its own date.">newest 2-year print ${esc(dShort(y2d, y))}</span>` : '', px ? `pricing ${esc(dShort(px, y))} ${esc(String(px).slice(11, 16))} UTC` : '', d.snapshots?.previous ? `previous snapshot ${esc(dShort(d.snapshots.previous, y))}` : 'no earlier snapshot stored yet',
     // what the count is of (2026-12-29: "7 stale" here beside "7 to fix · 6 waiting · 3 ended" in the top bar read as the same seven; they are not)
     staleN ? `<span title="Rows on this card whose newest official 2-year print, or the date both legs share, is more than two business days old, by reason. A count of this card's rows, not the Data status count in the top bar.">not today's print: ${esc(waits)}</span>` : ''].filter(Boolean).join(' · ');
-  const hdr = `<div class="rr-row rr-hdr"><div class="rr-c">Currency</div><div class="rr-c">2y yield</div><div class="rr-c">Gap to USD</div><div class="rr-c" title="USD row: the change in the US 2-year yield. Every other row: the change in that currency's 2-year gap to the US, on the dates both printed.">1-day change <span class="rr-sub">USD: its 2y yield · others: the gap</span></div><div class="rr-c">Policy rate</div><div class="rr-c">Priced, next meeting</div></div>`;
-  const foot = ['2y against 2y on a date both legs hold, in basis points; nothing is carried forward, a stale row keeps its own date', `z = the change against its own past changes (n up to ${Math.max(0, ...order.map(c => d.ccys[c].gap?.chg?.d1?.n ?? d.ccys[c].y2?.chg?.d1?.n ?? 0))} days held)`,
+  const hdr = `<div class="rr-row rr-hdr"><div class="rr-c">Currency</div><div class="rr-c">2y yield</div><div class="rr-c">Gap to USD</div><div class="rr-c" title="USD row: the change in the US 2-year yield. Every other row: the change in that currency's 2-year gap to the US, on the dates both printed.">1-day change <span class="rr-sub">USD: its 2y yield · others: the gap</span></div><div class="rr-c">Policy rate</div><div class="rr-c" title="what is priced at the next meeting alone, from the rate the market expects just before it. The meeting board also prints the running total against today's policy rate, which can differ by a basis point.">Priced, next meeting <span class="rr-sub">that meeting alone</span></div></div>`;
+  const foot = ['2y against 2y on a date both legs hold, in basis points; nothing is carried forward, a stale row keeps its own date', `z = the change less the average of its own past changes, in standard deviations, so a small fall reads above zero when the average change was a larger fall (n up to ${Math.max(0, ...order.map(c => d.ccys[c].gap?.chg?.d1?.n ?? d.ccys[c].y2?.chg?.d1?.n ?? 0))} days held)`,
     'priced, not forecast'].join(' · ');
   return `<div class="card rr-card">${head(sub)}${movesHtml(env)}<div class="rr-grid">${hdr}${order.map(c => rowHtml(d.ccys[c], env)).join('')}</div>
 <p class="muted rr-foot">${esc(foot)}. Description only: no figure here says which way a market should go.</p></div>`;
@@ -134,13 +137,20 @@ export function lastPrints(env, a, b) {
   const late = [...L].sort((p, q) => (p[1] < q[1] ? -1 : 1))[0];
   return ` <span class="rr-sub">The gap needs a day both sides published: last print ${L.map(([c, d]) => `${esc(c)} ${esc(dShort(d, y))}`).join(', ')}. ${esc(late[0])}'s publisher has put out nothing newer.</span>`;
 }
+/** Which leg is an estimate, from what: ", EUR estimated from the German 2-year Bund, not yet an official print". */
+export function estLeg(env, g, a, b) {
+  if (!g?.estimated) return '';
+  const hit = [a, b].map(c => [c, env?.data?.ccys?.[c]?.y2?.newest]).find(([, n]) => n?.estimated && n.date === g.date);
+  if (!hit) return ', one leg estimated';
+  return `, ${hit[0]} estimated${/bund/i.test(hit[1].source ?? '') ? ' from the German 2-year Bund' : ''}: the official figure for that day is not out yet`;
+}
 export function pairRowsHtml(env, a, b) {
   const lab = (t, title = '') => `<b title="${esc(title)}">${t}</b>`;
   if (!env) return `${lab('2-year gap')}<span class="muted">loading the rates read…</span>`;
   const g = pairGap(env, a, b), y = yearOf(env), T = 'each leg\'s 2-year government yield on a date both hold (/api/core/rates-read): like for like, base minus quote';
   if (!g?.ok || !fin(g.bp)) return `${lab('2-year gap', T)}<span class="muted">${esc(g?.staleWhy ?? `no 2-year pair held for ${a}/${b}`)}</span>`;
   const c = k => { const x = g.chg?.[k]; return fin(x?.bp) ? `${k.slice(1)}d <span class="mono">${sg(x.bp, 1)}</span>${fin(x.z) ? ` <span class="rr-z${isUnusual(x.z, env) ? ' rr-zbig' : ''}">z ${sg(x.z, 1)}</span>` : ''}` : `${k.slice(1)}d –`; };
-  return `${lab(`2-year gap, as of ${esc(dShort(g.date, y))}`, T)}<span class="${g.stale ? 'rr-stale' : ''}"><span class="mono">${sg(g.bp, 1)} bp</span> <span class="muted">${esc(a)} ${(+g.legs.a.level).toFixed(2)}% ${MINUS} ${esc(b)} ${(+g.legs.b.level).toFixed(2)}%${g.estimated ? ', one leg estimated' : ''}</span>${g.stale ? ` <span class="chip rr-stalechip">stale · ${esc(dShort(g.date, y))}</span>${lastPrints(env, a, b)}` : ''}</span>
+  return `${lab(`2-year gap, as of ${esc(dShort(g.date, y))}`, T)}<span class="${g.stale ? 'rr-stale' : ''}"><span class="mono">${sg(g.bp, 1)} bp</span> <span class="muted">${esc(a)} ${(+g.legs.a.level).toFixed(2)}% ${MINUS} ${esc(b)} ${(+g.legs.b.level).toFixed(2)}%${esc(estLeg(env, g, a, b))}</span>${g.stale ? ` <span class="chip rr-stalechip">stale · ${esc(dShort(g.date, y))}</span>${lastPrints(env, a, b)}` : ''}</span>
 ${lab('Gap change, bp', 'the change of that gap over 1, 5 and 20 observations, with each change\'s z against its own past changes')}<span>${['d1', 'd5', 'd20'].map(c).join(' · ')}</span>`;
 }
 /** The currency modal's line: the 2y print and the like-for-like gap to USD, each with its date. */

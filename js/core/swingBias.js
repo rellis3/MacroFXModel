@@ -117,13 +117,17 @@ export const INPUTS = [
   { key: 'path', layer: 'M', label: 'Priced 12-month path', source: '/api/core/cb-pricing m12', evidence: 'H', weighted: true,
     what: 'Basis points of hikes (+) or cuts (-) the market prices over about 12 months, ranked across the banks. Already in the price: forward carry, not news.',
     read: ({ cbPricing }) => { const b = cbPricing?.data?.banks ?? {}, raw = {}, at = {};
-      for (const c of CCYS) { raw[c] = fin(num(b[c]?.m12?.bp)) ? num(b[c].m12.bp) : null; at[c] = b[c]?.source?.asOf ?? null; }
-      return { raw, z: xsZ(raw), at, unit: 'bp over ~12m' }; } },
+      // the score keeps the figure it has read since its record began (m12.scoredBp, js/core/cbPricing.js); what is shown is the site's figure
+      const scored = {};
+      for (const c of CCYS) { raw[c] = fin(num(b[c]?.m12?.bp)) ? num(b[c].m12.bp) : null; scored[c] = fin(num(b[c]?.m12?.scoredBp)) ? num(b[c].m12.scoredBp) : raw[c]; at[c] = b[c]?.source?.asOf ?? null; }
+      return { raw, z: xsZ(scored), at, unit: 'bp over ~12m' }; } },
   { key: 'policyGap', layer: 'P', label: 'Policy gap (rule vs priced)', source: '/api/taylor-board', evidence: 'N', weighted: true,
     what: 'Taylor-rule rate minus the rate the market prices ~12 months out (pp), ranked across the banks. + = the rule says the market prices too little tightening: room for a hawkish repricing nobody has priced. A crude rule (CPI, unemployment, fixed r*): the gap ranks, its level means little.',
-    read: ({ taylor }) => { const raw = {}, at = {};
-      for (const c of CCYS) { const r = (taylor?.rows ?? []).find(x => x.ccy === c), g = r?.ok ? num(r.rule) - num(r.market) : NaN; raw[c] = fin(g) ? g : null; at[c] = r?.inputs?.market?.asOf ?? taylor?.marketAsOf ?? null; }
-      return { raw, z: xsZ(raw), at, unit: 'pp (rule - priced)' }; } },
+    read: ({ taylor, cbPricing }) => { const raw = {}, scored = {}, at = {};
+      for (const c of CCYS) { const r = (taylor?.rows ?? []).find(x => x.ccy === c), g = r?.ok ? num(r.rule) - num(r.market) : NaN; raw[c] = fin(g) ? g : null;
+        // as for the path input: the score keeps the pricing base its record began on
+        const m = cbPricing?.data?.banks?.[c], shift = fin(num(m?.m12?.scoredBp)) && fin(num(m?.m12?.bp)) ? (num(m.m12.scoredBp) - num(m.m12.bp)) / 100 : 0; scored[c] = fin(g) ? g - shift : null; at[c] = r?.inputs?.market?.asOf ?? taylor?.marketAsOf ?? null; }
+      return { raw, z: xsZ(scored), at, unit: 'pp (rule - priced)' }; } },
   { key: 'surprise', layer: 'N', label: 'Data surprises', source: '/api/core/surprise-z via /api/fx-factors', evidence: 'U', weighted: true,
     what: 'Surprise index (actual vs consensus, 60-day half-life), z across the eight. surprise-size: 0 of 54 cells pass; mainly a reason to re-check layer 3.',
     read: ({ factors }) => ({ raw: factorZ(factors, 'surprise'), z: factorZ(factors, 'surprise'), at: factorAt(factors, 'surprise'), unit: 'z' }) },

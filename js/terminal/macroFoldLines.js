@@ -7,6 +7,7 @@
  *   The lines of the Rates & central banks boards are built in desk-terminal.html (mxFoldPreviews), from the bank rows.
  */
 import { bpWhole } from './bpRound.js';
+import { weakModel } from './fairValueView.js';
 import { describeReleases } from '../releasesBoardCore.js';
 
 const fin = v => v != null && Number.isFinite(+v);
@@ -46,7 +47,7 @@ const LINES = {
   bankcredit: E => { const b = E['bank-credit'], h = b?.headline; return h ? dot(`all cross-border ${sg(h.totalG)}% on the year`, `in dollars ${sg(h.usdG)}% (${h.regime})`, b.latest) : ''; },
   // Markets & FX
   quadrant: E => { const q = E['regime-board']?.quadrant; return q ? dot(q.name, q.why, day(E['regime-board'].asOf)) : ''; },
-  lenses: E => { const f = E['regime-board']?.frames ?? []; return f.length ? dot(...f.slice(0, 5).map(x => `${x.name}: ${x.state}`), day(E['regime-board'].asOf)) : ''; },
+  lenses: E => { const f = E['regime-board']?.frames ?? []; return f.length ? dot(...f.slice(0, 5).filter(x => !(x.conformity?.judged > 0 && x.conformity.met === 0)).map(x => `${x.name}: ${x.state}`), (n => (n ? `${n} textbook name${n > 1 ? 's' : ''} left off: the market is not acting ${n > 1 ? 'them' : 'it'} out` : ''))(f.slice(0, 5).filter(x => x.conformity?.judged > 0 && x.conformity.met === 0).length), day(E['regime-board'].asOf)) : ''; },
   quietactive: E => { const h = E['regime-board']?.hmm; if (!h) return ''; const a = (h.rows ?? []).filter(r => r.regime === 'TREND').map(r => pairName(r.sym)); return dot(`${h.active} active${a.length ? `: ${a.slice(0, 6).join(', ')}` : ''}`, `${h.quiet} quiet`, day(E['regime-board'].asOf)); },
   voltiles: E => { const g = E['vol-board']?.gauges ?? []; return g.length ? dot(...g.slice(0, 5).map(x => `${x.label} ${x.last}${fin(x.pct5y) ? ` (${nth(x.pct5y)})` : ''}`), day(g[0].asOf)) : ''; },
   volrealised: E => { const r = (E['vol-board']?.realised?.rows ?? []).filter(x => fin(x.pct) && !x.stale).sort((a, b) => b.pct - a.pct); return r.length > 3 ? dot(`highest for the year: ${r.slice(0, 3).map(x => `${pairName(x.sym)} ${nth(x.pct)}`).join(', ')}`, `lowest: ${r.slice(-2).reverse().map(x => `${pairName(x.sym)} ${nth(x.pct)}`).join(', ')}`) : ''; },
@@ -55,7 +56,7 @@ const LINES = {
   coupling: E => { const r = (E['markets-extra']?.coupling ?? []).filter(x => x.ok); return r.length ? dot(...r.map(x => `${x.ccy} with ${x.comLabel} ${sg(x.corr, 2)}, usual ${sg(x.median, 2)}`), day(r[0].asOf)) : ''; },
   trendbasket: E => { const t = E['markets-extra']?.trend, c = t?.current ?? []; if (!c.length) return ''; const dn = c.filter(x => x.trend < 0), up = c.filter(x => x.trend > 0); return dot(`against the dollar over a year: ${dn.length ? `${dn.length} of ${c.length} lower (${dn.map(x => x.ccy).join(', ')})` : ''}${dn.length && up.length ? ', ' : ''}${up.length ? `${up.length} higher (${up.map(x => x.ccy).join(', ')})` : ''}`, day(t.asOf)); },
   fairvalue: E => { const r = (E['fair-value']?.rows ?? []).filter(x => fin(x.devPct)).sort((a, b) => b.devPct - a.devPct); return r.length > 1 ? dot(`dearest ${r[0].ccy} ${sg(r[0].devPct, 0)}%`, `cheapest ${r.at(-1).ccy} ${sg(r.at(-1).devPct, 0)}% against the 20-year average`, mon(E['fair-value'].asOf)) : ''; },
-  fxfv: E => { const r = (E['fx-fair-value']?.rows ?? []).filter(x => x.ok && fin(x.gapPct)).sort((a, b) => Math.abs(b.gapPct) - Math.abs(a.gapPct)).slice(0, 2); return r.length ? dot(`price against the rates-and-VIX model: ${r.map(x => `${pairName(x.pair)} ${sg(x.gapPct)}% (${day(x.date)})`).join(', ')}`, 'too few cases to call') : ''; },
+  fxfv: E => { const r = (E['fx-fair-value']?.rows ?? []).filter(x => x.ok && fin(x.gapPct) && !weakModel(x)).sort((a, b) => Math.abs(b.gapPct) - Math.abs(a.gapPct)).slice(0, 2); return r.length ? dot(`price against the rates-and-VIX model: ${r.map(x => `${pairName(x.pair)} ${sg(x.gapPct)}% (${day(x.date)})`).join(', ')}`, 'when tested, such gaps closed no better than chance') : ''; },
   gpr: (E, D) => { const g = D?.gpr; return g?.ok ? dot(`${g.level} (100 = 1985 to 2019 average)`, `${Math.abs(g.z) < 1 ? 'usual' : g.z > 0 ? 'high' : 'low'} for two years`, g.trend, day(g.asOfDate)) : ''; },
   uncertainty: E => { const r = (E['markets-extra']?.uncertainty ?? []).filter(x => x.ok), d = r.find(x => x.freq === 'daily') ?? r[0]; return d ? dot(`US daily index ${Math.round(d.value)}`, fin(d.pct5y) ? `${nth(d.pct5y)} percentile of 5 years` : '', day(d.asOf)) : ''; },
   walls: E => { const r = (E['markets-extra']?.walls ?? []).map(x => ({ x, n: [['call', x.callWallD], ['put', x.putWallD]].filter(w => fin(w[1])).sort((a, b) => Math.abs(a[1]) - Math.abs(b[1]))[0] })).filter(o => o.n).sort((a, b) => Math.abs(a.n[1]) - Math.abs(b.n[1])).slice(0, 3); return r.length ? dot(`nearest: ${r.map(o => `${pairName(o.x.name)} ${o.n[0]} wall ${sg(o.n[1])} daily moves`).join(', ')}`, day(r[0].x.oiAsOf)) : ''; },

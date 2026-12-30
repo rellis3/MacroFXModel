@@ -89,7 +89,9 @@ export function fomcEventTimes(meetings, now, zoned, { past = 4, future = 4 } = 
     return { date: m.date, sep: !!m.sep, statementMs: st, pressMs: pc, statementLondon: lon(st), pressLondon: lon(pc), statementET: '14:00', pressET: '14:30', done: pc + 90 * 60e3 < now, source: 'standard schedule (statement 14:00 ET, press conference 14:30 ET)' };
   }).sort((a, b) => a.statementMs - b.statementMs);
   const i = rows.findIndex(r => !r.done), k = i < 0 ? rows.length : i;
-  return { next: rows[k] ?? null, rows: rows.slice(Math.max(0, k - past), k + future) };
+  // the minutes: three weeks after the meeting, 14:00 New York (the Fed's own standing schedule); named from the day after the meeting until they are out
+  const md = k > 0 ? new Date(Date.parse(`${rows[k - 1].date}T12:00:00Z`) + 21 * 864e5).toISOString().slice(0, 10) : null, mt = md ? zoned(md, 14, 0, 'America/New_York') * 1000 : null;
+  return { minutes: md ? { of: rows[k - 1].date, date: md, ms: mt, london: lon(mt), out: mt < now } : null, next: rows[k] ?? null, rows: rows.slice(Math.max(0, k - past), k + future) };
 }
 const lon = ms => new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(ms));
 
@@ -242,6 +244,9 @@ export function oiWallDistance(data) {
   const out = [];
   for (const [name, e] of Object.entries(data ?? {})) {
     const dm = e?.expectedMove?.daily, ref = e?.spot > 0 ? +e.spot : null, at = v => (fin(v) && +v > 0 ? +v : null);   // a stored 0 means no wall was found
+    // a stored one-day move under 2.5% a year is a bad option quote, not a quiet market (USD/CAD 0.0014 on 2026-12-29, about 1.5% a year against the 4.9% the forecaster holds): no distances are built on it
+    const yr = dm > 0 && ref != null ? (dm / ref) * Math.sqrt(252) * 100 : null;
+    if (yr != null && yr < 2.5) { out.push({ name, why: `the stored option move, about ${yr.toFixed(1)}% a year, is too small to be right` }); continue; }
     if (!(dm > 0) || ref == null) { out.push({ name, why: ref == null ? 'no price stored' : 'no one-day expected move stored' }); continue; }
     const calls = (e.callWalls ?? []).map(w => at(w?.strike ?? w)).filter(fin), puts = (e.putWalls ?? []).map(w => at(w?.strike ?? w)).filter(fin);
     const up = [...calls, ...puts].filter(v => v > ref).sort((a, b) => a - b)[0], dn = [...calls, ...puts].filter(v => v < ref).sort((a, b) => b - a)[0];

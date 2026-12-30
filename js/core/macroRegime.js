@@ -102,9 +102,10 @@ export function ratesPillar(cbPricing, fci, flags) {
   const us = (fci?.regions ?? []).find(r => r.region === 'US'), part = k => (us?.parts ?? []).find(p => p.key === k && p.held);
   const y2 = part('y2'), y10 = part('y10'), move = flags?.move;
   if (!usd?.m12 && !y2) return { score: null, trend: 0, inputs: [], line: 'rates not held', missing: true };
-  const m12 = usd?.m12?.bp, w1 = usd?.m12?.w1Bp;
+  // the score reads the pricing base its record began on (scoredBp); the line prints the site's figure
+  const m12 = usd?.m12?.bp, m12S = usd?.m12?.scoredBp ?? m12, w1 = usd?.m12?.w1Bp;
   let s = 0;
-  if (fin(m12)) s += m12 >= R.hikeBp ? -1 : m12 <= R.cutBp ? 1 : 0;
+  if (fin(m12S)) s += m12S >= R.hikeBp ? -1 : m12S <= R.cutBp ? 1 : 0;
   if (fin(y2?.z)) s += y2.z >= R.yieldZ ? -0.5 : y2.z <= -R.yieldZ ? 0.5 : 0;
   if (fin(move?.pct1y) && move.pct1y >= R.movePct) s -= 0.5;
   const t = fin(w1) ? (w1 >= R.repriceBp ? -1 : w1 <= -R.repriceBp ? 1 : 0) : 0;
@@ -180,7 +181,7 @@ export function transmissionNote({ net, walcl, tga, rrp, res } = {}) {
   const tn = v => `$${(v / 1000).toFixed(2)}tn`;
   const where = `${fin(n4) ? `Net liquidity ${bn(n4)} over 4 weeks` : 'The 4-week change in net liquidity is not held'}; the largest leg is ${driver.prose}, ${driver.moving}, ${bn(driver.contribution)} of it.`;
   const next = absorber === 'reserves'
-    ? `The ON RRP is down to $${buffer}bn, so nothing sits between a Treasury rebuild and bank reserves any more: the next drain lands on reserves${reservesBn == null ? '' : ` (${tn(reservesBn)})`} rather than on the facility.`
+    ? `The ON RRP is down to $${buffer}bn${rrp?.asOf ? ` (${String(rrp.asOf).slice(0, 10)})` : ''}, so nothing sits between a Treasury rebuild and bank reserves any more: the next drain lands on reserves${reservesBn == null ? '' : ` (${tn(reservesBn)})`} rather than on the facility.`
     : absorber === 'rrp'
       ? `The ON RRP still holds $${Math.round(buffer)}bn, which a Treasury rebuild can draw on before the drain reaches bank reserves${reservesBn == null ? '' : ` (${tn(reservesBn)})`}.`
       : 'The RRP balance is not held, so what absorbs the next drain cannot be said.';

@@ -9637,7 +9637,7 @@ async function _taylorBoardBuild() {
   let cbx = null;
   try {
     const core = await _coreCbpStore(), banks = {};
-    for (const [ccy, b] of Object.entries(core?.data?.banks ?? {})) { const r = policy?.[ccy]?.rate; if (Number.isFinite(b?.m12?.bp) && Number.isFinite(r)) banks[ccy] = { source: b.source?.label ?? 'core cb-pricing', m12: { rate: +(r + b.m12.bp / 100).toFixed(3), month: b.m12.date ?? null } }; }
+    for (const [ccy, b] of Object.entries(core?.data?.banks ?? {})) { const r = policy?.[ccy]?.rate; if (Number.isFinite(b?.m12?.bp) && Number.isFinite(r)) banks[ccy] = { source: b.source?.label ?? 'core cb-pricing', m12: { rate: +(r + b.m12.bp / 100).toFixed(3), bp: b.m12.bp, month: b.m12.date ?? null } }; }
     cbx = { asOf: core?.asOf ?? null, banks };
   } catch (e) { console.warn('[taylor-board] core cb-pricing:', e.message); }
   const board = TR.taylorBoard(TR.inputsFromStores({ cpiStore, labourStore, policy, cbx }));
@@ -25949,7 +25949,7 @@ async function computeRiskFlags() {
     move: move ? { ...move, vixRatio: vix ? +(move.level / vix).toFixed(2) : null } : null,
     note: active >= 3 ? `Three or more risk flags active: ${flags.filter(f => f.on).map(f => f.label).join(', ')}. Correlations tend to rise in stress; the lesson's "cut gross exposure" rule is untested here (no Evidence Book entry).`
         : active === 2 ? 'Two risk flags active — risk appetite is fragile, correlations may tighten.'
-        : 'Cross-asset risk backdrop calm — pair-specific drivers dominate.',
+        : 'No cross-asset alarm is on.',
   };
   _RISK_FLAGS_CACHE.data      = data;
   _RISK_FLAGS_CACHE.fetchedAt = Date.now();
@@ -42792,6 +42792,11 @@ async function _pcRun() {
   }
   const cbBanks = Array.isArray(cbp?.data?.banks) ? cbp.data.banks : Object.values(cbp?.data?.banks ?? {});
   for (const b of cbBanks) same.push({ key: `policy:${b.ccy}`, label: `${b.ccy} policy rate`, tol: 0.0011, items: [{ route: '/api/policy-rates', value: prt?.rates?.[b.ccy]?.rate }, { route: '/api/core/cb-pricing', value: b.policy }] });
+  // 2026-12-30: the overnight base under the priced path is measured once (js/policyRates.js), and the Taylor table prints the core's 12-month figure (it read -46 beside -47)
+  const tyl = await soft('taylor-board');
+  for (const b of cbBanks) { const t = (tyl?.rows ?? []).find(r => r.ccy === b.ccy), on = prt?.rates?.[b.ccy]?.overnightSpread;
+    if (Number.isFinite(b.base?.spreadBp) && Number.isFinite(on) && b.base?.measured) same.push({ key: `onbase:${b.ccy}`, label: `${b.ccy} overnight rate less the policy rate`, tol: 0.0006, items: [{ route: '/api/policy-rates', value: on }, { route: '/api/core/cb-pricing', value: b.base.spreadBp / 100 }] });
+    if (Number.isFinite(t?.marketLessPolicyBp) && Number.isFinite(b.m12?.bp) && t.inputs?.market?.asOf && t.inputs.market.asOf === b.source?.asOf) same.push({ key: `taylor12:${b.ccy}`, label: `${b.ccy} move priced over 12 months (bp)`, tol: 0.01, items: [{ route: '/api/taylor-board', value: t.marketLessPolicyBp }, { route: '/api/core/cb-pricing', value: _prRoundBp(b.m12.bp) }] }); }
   // site review 2026-12-29 (currencies and economy): one CPI, growth, unemployment, statement tone and 12-month path per country (js/jarvis/publishedCheck.js currencyGroups)
   const [cCpi, cLab, cGdp, cLev, cSt, cTone, cSc, cPvd] = await Promise.all(['cpi', 'labor-market', 'gdp', 'core/econ-levels', 'state?part=countries', 'cb-board', 'macro-scorecard', 'priced-vs-desk'].map(soft));
   same.push(...PC.currencyGroups({ cpi: cCpi, labour: cLab, gdp: cGdp, levels: cLev, state: cSt, tone: cTone, scorecard: cSc, priced: cPvd, pricing: cbp }));

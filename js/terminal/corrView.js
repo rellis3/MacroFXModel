@@ -109,31 +109,35 @@ export function spark(pts, { w = 110, h = 22, col = 'var(--pur2)' } = {}) {
   const lo = Math.min(0, ...v.map(p => p.v)), hi = Math.max(0, ...v.map(p => p.v)), X = k => (k / (v.length - 1)) * w, Y = y => h - 2 - ((y - lo) / (hi - lo || 1)) * (h - 4);
   return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true"><line x1="0" x2="${w}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--line2)"/><polyline points="${v.map((p, k) => `${X(k).toFixed(1)},${Y(p.v).toFixed(1)}`).join(' ')}" fill="none" stroke="${col}" stroke-width="1.3"/></svg>`;
 }
-export function factorTile(S, row, w, from) {
+export function factorTile(S, row, w, from, others = []) {
   const F = M.factorsOf(S), dom = row.dom ? F.find(f => f.k === row.dom) : null, self = F.find(f => row.f[f.k]?.self);
+  const best = dom && fin(row.f[dom.k]?.r) ? row.f[dom.k].r ** 2 : 0;
   const bar = F.map(f => (row.shares[f.k] ? `<i style="flex:${(row.shares[f.k] * 100).toFixed(1)};background:${FCOL[f.k]}" title="${esc(f.label)} ${Math.round(row.shares[f.k] * 100)}% of the explained variance"></i>` : '')).join('');
-  return `<div class="ct-ftile"><div class="ch" style="margin-bottom:6px"><b class="mono">${name(row.id)}</b><span class="r">${self ? `<span class="chip" style="color:${FCOL[self.k]};border-color:${FCOL[self.k]}66" title="this market is the factor; the bar splits the other factors">is the ${esc(self.k.toLowerCase())} factor</span>` : dom ? `<span class="chip" style="color:${FCOL[dom.k]};border-color:${FCOL[dom.k]}66">${esc(dom.label)}</span>` : '<span class="muted">no data</span>'}</span></div>
-<div class="gauge ct-share">${bar}</div>
+  return `<div class="ct-ftile"><div class="ch" style="margin-bottom:6px"><b class="mono">${name(row.id)}</b><span class="r">${self ? `<span class="chip" style="color:${FCOL[self.k]};border-color:${FCOL[self.k]}66" title="this market is the factor; the bar splits the other factors">is the ${esc(self.k.toLowerCase())} factor${dom ? ` · of the rest, ${esc(dom.label)}` : ''}</span>` : dom ? `<span class="chip" style="color:${FCOL[dom.k]};border-color:${FCOL[dom.k]}66">${esc(dom.label)}</span>` : '<span class="muted">no data</span>'}</span></div>
+<div class="gauge ct-share" title="the filled length is what the strongest factor explains of this market's daily moves (its r squared); the colours split it between the factors"><span style="display:flex;height:100%;width:${Math.max(2, Math.round(best * 100))}%">${bar}</span></div><div class="muted" style="font-size:11px;margin:2px 0 4px">${dom ? `${esc(dom.label)} explains ${Math.round(best * 100)}% of its daily moves${best < 0.15 ? ': little' : ''}` : ''}${others.length ? `<br><span style="color:var(--gold)">changes with the window: ${others.map(o => `${esc(o.label)} at ${esc(o.w)} days`).join(', ')}</span>` : ''}</div>
 ${F.map(f => { const b = row.f[f.k] ?? {}; return `<div class="ct-frow"><span style="color:${FCOL[f.k]}">${esc(f.k)}</span><span class="mono">${b.self ? 'self' : b.beta == null ? sg(null) : `${sg(M.shownBeta(f, b.beta))}<span class="muted" title="% move in this market ${esc(f.per ?? 'per 1% move in the factor')}">%</span>`}</span><span class="mono muted">${b.self ? '' : `r ${sg(b.r)}`}</span>${b.self ? '<span></span>' : spark(M.betaSeries(S, row.id, f, w, { from, step: 5 }), { col: FCOL[f.k] })}</div>`; }).join('')}</div>`;
 }
 
 // ═════════════════════ REGIMES ═════════════════════
+/** The regime labels as a reader says them (the ids stay as stored). */
+export const REG_WORD = { LOW: 'quiet', MID: 'middling', HIGH: 'busy', BULL: 'rising', RANGE: 'no trend', BEAR: 'falling' };
 export function regimeTableHtml(rows, def, counts, { now = null, today = null } = {}) {
   const L = def.labels;
-  return `<div class="scroll ct-scroll"><table class="ct-rt"><thead><tr><th>Pair</th>${L.map(l => `<th class="n"${l === now ? ' style="color:var(--pur2)"' : ''}>${esc(l)}${l === now ? ' · now' : ''}<br><span class="muted" style="font-weight:400">${esc(counts[l] ?? 0)} days</span></th>`).join('')}${today ? '<th class="n">Last 60 days</th>' : ''}<th class="n">Spread</th></tr></thead><tbody>${rows.map(r => `<tr class="ct-click" data-a="${esc(r.a)}" data-b="${esc(r.b)}" tabindex="0"><td class="mono">${name(r.a)} · ${name(r.b)}</td>${L.map(l => { const c = r.c[l]; return `<td class="n" style="background:${corrColor(c.r, 0.45)}" title="${esc(`${c.n} days`)}">${sg(c.r)}</td>`; }).join('')}${today ? `<td class="n">${sg(today(r.a, r.b))}</td>` : ''}<td class="n"><b>${fin(r.spread) ? r.spread.toFixed(2) : '–'}</b></td></tr>`).join('')}</tbody></table></div>`;
+  return `<div class="scroll ct-scroll"><table class="ct-rt"><thead><tr><th>Pair</th>${L.map(l => `<th class="n"${l === now ? ' style="color:var(--pur2)"' : ''}>${esc(REG_WORD[l] ?? l)}${l === now ? ' · now' : ''}<br><span class="muted" style="font-weight:400">${esc(counts[l] ?? 0)} days</span></th>`).join('')}${today ? '<th class="n">Last 60 days</th>' : ''}<th class="n">Spread</th></tr></thead><tbody>${rows.map(r => `<tr class="ct-click" data-a="${esc(r.a)}" data-b="${esc(r.b)}" tabindex="0"><td class="mono">${name(r.a)} · ${name(r.b)}</td>${L.map(l => { const c = r.c[l]; return `<td class="n" style="background:${corrColor(c.r, 0.45)}" title="${esc(`${c.n} days`)}">${sg(c.r)}</td>`; }).join('')}${today ? `<td class="n">${sg(today(r.a, r.b))}</td>` : ''}<td class="n"><b>${fin(r.spread) ? r.spread.toFixed(2) : '–'}</b></td></tr>`).join('')}</tbody></table></div>`;
 }
 
 /**
  * What is different, in one line: how many key-market pairs changed by more than luck, and the market most of them share. all: M.changes over every pair with
  * the noise band; w: the short window. A count and the largest figures, never a reading of why.
  */
-export function leadText(all, w = 60) {
+export function leadText(all, w = 60, { chance = null, at20 = null } = {}) {
   const moved = (all ?? []).filter(c => c.label !== 'steady'); if (!all?.length) return '';
   if (!moved.length) return `<b>Nothing has changed by more than luck:</b> none of the ${all.length} key-market pairs' ${esc(w)}-day correlation stands outside its usual wobble against the 120-day.`;
   const by = {}; for (const c of moved) for (const id of [c.a, c.b]) (by[id] ??= []).push(c);
-  const [hub, hs] = Object.entries(by).sort((x, y) => y[1].length - x[1].length)[0], one = (c, id) => `${name(c.a === id ? c.b : c.a)} (${sg(c.base)} to ${sg(c.now)})`;
-  const top = moved[0], lead = hs.length > 1 ? `${hs.length} of them involve <b>${name(hub)}</b>: ${hs.slice(0, 3).map(c => one(c, hub)).join(', ')}${hs.length > 3 ? ' and more' : ''}` : `the largest is <b>${name(top.a)} with ${name(top.b)}</b> (${sg(top.base)} to ${sg(top.now)})`;
-  return `<b>What has changed:</b> ${moved.length} of ${all.length} key-market pairs by more than luck, ${esc(w)}-day against 120-day; ${lead}.`;
+  const [hub, hs] = Object.entries(by).sort((x, y) => y[1].length - x[1].length)[0], short = c => { const v = w !== 20 && at20 ? at20(c.a, c.b) : null; return Number.isFinite(v) ? `; the last 20 days alone ${sg(v)}` : ''; }, one = (c, id) => `${name(c.a === id ? c.b : c.a)} (${sg(c.base)} to ${sg(c.now)}${short(c)})`;
+  const top = moved[0], lead = hs.length > 1 ? `${hs.length} of them involve <b>${name(hub)}</b>: ${hs.slice(0, 3).map(c => one(c, hub)).join(', ')}${hs.length > 3 ? ' and more' : ''}` : `the largest is <b>${name(top.a)} with ${name(top.b)}</b> (${sg(top.base)} to ${sg(top.now)}${short(top)})`;
+  const luck = Number.isFinite(chance) ? Math.round(chance) : null;
+  return `<b>What has changed:</b> ${moved.length} of ${all.length} key-market pairs stand outside their own usual wobble, ${esc(w)}-day against 120-day${luck != null ? `, where about ${luck} would by luck alone${moved.length <= luck * 1.5 ? ', so the count itself is ordinary' : ''}` : ''}; ${lead}.`;
 }
 
 // ═════════════════════ THE TAB ═════════════════════
@@ -218,7 +222,8 @@ function draw(root, getJson, book) {
     return;
   }
   const v = ST.view, leadEl = root.querySelector('#ct-lead');
-  if (leadEl) { const k = idsFor(S, 'key'); leadEl.innerHTML = leadText(M.changes(S, k, { w: 60, base: 120, top: Infinity, noise: M.changeNoise(S, k, { w: 60, base: 120 }) }), 60); }
+  // the header follows the window pills of the view on screen (it was fixed at 60 days, so it named a link the last 20 days no longer show)
+  if (leadEl) { const k = idsFor(S, 'key'), lw = v === 'hedges' ? ST.hwin : ST.win, w = lw === 120 ? 60 : lw, nz = M.changeNoise(S, k, { w, base: 120 }); leadEl.innerHTML = leadText(M.changes(S, k, { w, base: 120, top: Infinity, noise: nz }), w, { chance: nz.chance?.mean, at20: (a, b) => M.corrAt(S, a, b, 20) }); }
   if (v === 'matrix') {
     const ids = idsFor(S, ST.set), mx = M.matrix(S, ids, ST.win), cw = ST.win === 120 ? 20 : ST.win;
     // the dashed marks compare the shorter window with the 120-day, so the 120-day map itself carries none
@@ -238,16 +243,17 @@ function draw(root, getJson, book) {
     const card = root.querySelector('#ct-body');
     card.innerHTML = `<div class="card"><div class="ct-bar"><label class="ct-sel">A <select id="ct-a">${opts(ST.a)}</select></label><label class="ct-sel">B <select id="ct-b">${opts(ST.b)}</select></label>${pills('range', [[250, '1y'], [S.n, `${Math.round(S.n / 250)}y`]], ST.range === 250 ? 250 : S.n)}${pills('shade', [['vol', 'Vol regime'], ['trend', 'EUR/USD trend'], ['none', 'No shading']], ST.shade)}</div>
 <div class="tt-tiles">${now.map(([w, c]) => `<div class="tt-tile"><div class="lbl" style="color:${RCOL[w]}">${w}-day</div><div class="v mono">${sg(c)}</div></div>`).join('')}<div class="tt-tile"><div class="lbl">60d sign held</div><div class="v mono">${fin(st.share) ? Math.round(st.share * 100) + '%' : '–'}</div><div class="s">of 60-day windows over the last year · p10–p90 ${sg(st.p10)} to ${sg(st.p90)}</div></div></div>
-<div id="ct-rollbox"></div><p class="tt-note">${ST.shade === 'none' ? '' : `Shading: ${esc(M.REGIMES[ST.shade].note)}. ${ST.shade === 'vol' ? 'Red = high-vol third, teal = low-vol third.' : 'Green = BULL, red = BEAR, unshaded = RANGE.'}`} Lines: 20-day (thin), 60-day, 120-day (gold).</p>${chipsFor('rolling')}</div>`;
+<div id="ct-rollbox"></div><p class="tt-note">${ST.shade === 'none' ? '' : `Shading: ${esc(M.REGIMES[ST.shade].note)}. ${ST.shade === 'vol' ? 'Red = high-vol third, teal = low-vol third.' : 'Green = rising, red = falling, unshaded = no trend.'}`} Lines: 20-day (thin), 60-day, 120-day (gold).</p>${chipsFor('rolling')}</div>`;
     const box = card.querySelector('#ct-rollbox');
     box.innerHTML = rollingSvg(S, ST.a, ST.b, { from, width: Math.max(300, Math.min(1300, box.clientWidth || 900)), regimes: regs });
   } else if (v === 'factors') {
     const ids = ST.fset === 'ccy' ? M.SETS.ccy.filter(id => M.has(S, id)) : idsFor(S, ST.fset), rows = M.factorBoard(S, ids, { w: ST.win }), from = Math.max(0, S.n - 250);
+    const alt = M.WINDOWS.filter(w => w !== ST.win).map(w => ({ w, dom: Object.fromEntries(M.factorBoard(S, ids, { w }).map(r => [r.id, r.dom])) }));
     const domCount = {}; for (const r of rows) if (r.dom) domCount[r.dom] = (domCount[r.dom] ?? 0) + 1;
     body.innerHTML = `<div class="ct-bar">${pills('fset', [['key', 'Key markets'], ['ccy', 'Currencies'], ['all', 'All']], ST.fset)}${winPills(ST.win)}</div>
 <div class="card"><div class="ch"><span class="lbl">Factor betas · ${esc(ST.win)}-day</span><span class="r">${M.factorsOf(S).map(f => `<span class="chip" style="color:${FCOL[f.k]};border-color:${FCOL[f.k]}66" title="${esc(f.note)}">${esc(f.label)} ${esc(domCount[f.k] ?? 0)}</span>`).join('')}</span></div>
-<p class="tt-note" style="margin-top:0">Each tile: beta of the market's daily return to each factor (one factor at a time), its correlation, and the beta over the last year (every 5 days). The bar splits the explained variance (r²) between the factors; the chip is the factor that explains most now. Every beta is a % move: for ${M.factorsOf(S).some(f => f.k === 'RATES' && f.unit) ? 'RATES per 10bp rise in the 2-year yield, for the others per 1% move in the factor' : 'a 1% move in the factor'}. Each small line has its own scale; the faint line is zero. These are what moved together, not causes: "RATES +2%" on an equity index says yields and shares rose on the same days in this window, not that a rate rise lifts shares. Gold's dollar beta on Insight &gt; Gold is a different fit (the dollar and the real yield together, over about a year), so the two figures differ. Factors: ${M.factorsOf(S).map(f => `${esc(f.label)} = ${esc(f.note)}`).join('; ')}.</p>
-<div class="ct-ftiles">${rows.map(r => factorTile(S, r, ST.win, from)).join('')}</div>${chipsFor('factors')}</div>`;
+<p class="tt-note" style="margin-top:0">Each tile: beta of the market's daily return to each factor (one factor at a time), its correlation, and the beta over the last year (every 5 days). The bar is as long as the share of the daily moves the strongest factor explains (r²), its colours split that between the factors, and the chip names the strongest. Where another window names a different factor the tile says so: treat that link as unsettled. Every beta is a % move: for ${M.factorsOf(S).some(f => f.k === 'RATES' && f.unit) ? 'RATES per 10bp rise in the 2-year yield, for the others per 1% move in the factor' : 'a 1% move in the factor'}. Each small line has its own scale; the faint line is zero. These are what moved together, not causes: "RATES +2%" on an equity index says yields and shares rose on the same days in this window, not that a rate rise lifts shares. Gold's dollar beta on Insight &gt; Gold is a different fit (the dollar and the real yield together, over about a year), so the two figures differ. Factors: ${M.factorsOf(S).map(f => `${esc(f.label)} = ${esc(f.note)}`).join('; ')}.</p>
+<div class="ct-ftiles">${rows.map(r => factorTile(S, r, ST.win, from, alt.map(a => ({ w: a.w, k: a.dom[r.id] })).filter(a => a.k && r.dom && a.k !== r.dom).map(a => ({ w: a.w, label: M.factorsOf(S).find(f => f.k === a.k)?.label ?? a.k })))).join('')}</div>${chipsFor('factors')}</div>`;
   } else if (v === 'hedges') {
     body.innerHTML = `<div class="ct-hedges">${HV.html(S, { win: ST.hwin, book: book(), getJson, winPills })}</div>`;
     HV.after(body.querySelector('.ct-hedges'), S, { getJson, redraw: () => { if (ST.view === 'hedges') draw(root, getJson, book); } });
@@ -255,9 +261,9 @@ function draw(root, getJson, book) {
     const def = M.REGIMES[ST.reg], regs = M.regimeOf(S, ST.reg), ids = M.SETS.key.filter(id => M.has(S, id));
     const pairs = []; for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) pairs.push([ids[i], ids[j]]);
     const rows = M.regimeTable(S, pairs, regs, def.labels).slice(0, 18), counts = {}; for (const g of regs) if (g) counts[g] = (counts[g] ?? 0) + 1;
-    const now = regs.at(-1) ?? null;
+    const now = regs.at(-1) ?? null, sx = M.retOf(S, 'SPX500'), rv = sx ? M.sdWin(sx, S.n - 1, 20) * Math.sqrt(252) * 100 : null;
     body.innerHTML = `<div class="ct-bar">${pills('reg', [['vol', 'S&P volatility'], ['trend', 'EUR/USD trend']], ST.reg)}</div>
-<div class="card"><div class="ch"><span class="lbl">Correlation by regime · ${esc(def.name)}</span><span class="r muted">key-market pairs whose correlation differs most between regimes · tap a row for its history</span></div>${now ? `<p class="tt-sum">Now: <b>${esc(now)}</b> on ${esc(S.dates.at(-1))}. Read that column against the last 60 days beside it.</p>` : ''}${regimeTableHtml(rows, def, counts, { now, today: (a, b) => M.corrAt(S, a, b, 60) })}
+<div class="card"><div class="ch"><span class="lbl">Correlation by regime · ${esc(def.name)}</span><span class="r muted">key-market pairs whose correlation differs most between regimes · tap a row for its history</span></div>${now ? `<p class="tt-sum">Now: <b>${esc(REG_WORD[now] ?? now)}</b> on ${esc(S.dates.at(-1))}${ST.reg === 'vol' && fin(rv) ? `: the S&amp;P 500 has moved at ${rv.toFixed(1)}% a year over the last 20 days, ${now === 'HIGH' ? 'the top third' : now === 'LOW' ? 'the bottom third' : 'the middle third'} of its own past year. That is what it has done; the VIX is what options charge for the next month and can sit low at the same time` : ST.reg === 'trend' ? ': a reading of its 20- and 50-period averages on four-hour prices, so it can say no trend while the pair is well up or down over fifty days' : ''}. Read that column against the last 60 days beside it.</p>` : ''}${regimeTableHtml(rows, def, counts, { now, today: (a, b) => M.corrAt(S, a, b, 60) })}
 <p class="tt-note">Each cell pools the daily returns of the days in that regime over the panel (${esc(S.dates[0])} to ${esc(S.dates.at(-1))}) and correlates them. Regime: ${esc(def.note)}. Days without a regime (the first year of the vol regime, or a day with no snapshot) are left out.</p>${chipsFor('regimes')}</div>`;
   }
 }

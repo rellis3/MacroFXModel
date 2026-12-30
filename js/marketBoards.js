@@ -188,8 +188,9 @@ export function basisBoard(pull, rates, history = {}) {
   const rows = Object.entries(XCCY).map(([ccy, c]) => {
     const l = pull?.legs?.[ccy], ru = rates?.USD, rf = rates?.[ccy];
     const b = l && [l.F, l.S, l.t, ru, rf].every(Number.isFinite) && l.t >= 10 ? r1(xccyBasis(l.F, l.S, l.t, ru, rf, c.fxBasis)) : null;
-    const h = history[ccy] ?? [];
-    return { ccy, ...c, basis: b, contract: l?.contract ?? null, t: l?.t ?? null, chg5d: b != null && h.length > 5 ? r1(b - h.at(-6).value) : null, spark: [...h.map(p => p.value).slice(-59), ...(b != null ? [b] : [])] };
+    // the pull's own day may already be stored: the history is every OTHER day, so today is drawn once and 'five readings back' never counts today
+    const day = String(pull?.asOf ?? '').slice(0, 10), h = (history[ccy] ?? []).filter(p => !day || p.date !== day), l5 = h.slice(-5).map(p => p.value).filter(Number.isFinite).sort((a, b) => a - b);
+    return { ccy, ...c, basis: b, contract: l?.contract ?? null, t: l?.t ?? null, chg5d: b != null && h.length >= 5 ? r1(b - h.at(-5).value) : null, vsMed5: b != null && l5.length === 5 ? r1(b - l5[2]) : null, spark: [...h.map(p => p.value).slice(-59), ...(b != null ? [b] : [])] };
   });
   const jpy = rows.find(r => r.ccy === 'JPY')?.basis, eur = rows.find(r => r.ccy === 'EUR')?.basis;
   const worst = Math.min(...rows.map(r => r.basis).filter(Number.isFinite));

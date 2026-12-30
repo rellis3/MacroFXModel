@@ -48,6 +48,19 @@ export const BANKS = [
   { ccy: 'AUD', bank: 'RBA', name: 'Reserve Bank of Australia', lagDays: 1, spread: 0 },
   { ccy: 'NZD', bank: 'RBNZ', name: 'Reserve Bank of New Zealand', lagDays: 0, spread: 0 },
 ];
+/** The overnight rate minus the policy rate, for one bank (2026-12-30): measured from the overnight rate the site holds (js/policyRates.js overnightSpread: EFFR, ESTR, the call
+ *  rate, SARON, the interbank cash rate), else the assumed figure in BANKS. The Fed was measured from its range midpoint (4.125) though fed funds futures settle on the
+ *  effective rate (4.14), so its first step and every cumulative figure read 1.5bp high. */
+export const MAX_SPREAD = 0.15;
+export function spreadOf(meta, policy) { const v = num(policy?.overnightSpread); return fin(v) && Math.abs(v) <= MAX_SPREAD ? { spread: v, measured: true } : { spread: meta.spread, measured: false }; }
+const ON_NAME = { USD: 'the effective fed funds rate', EUR: '€STR', GBP: 'SONIA', JPY: 'the overnight call rate', CHF: 'SARON', CAD: 'CORRA', AUD: 'the interbank cash rate' };
+/** Where the first step is measured from, in words: "Measured from the effective fed funds rate, 4.14% (what these futures settle on), 1.5bp above the 4.125% range midpoint." '' for the BoE curve. */
+export function baseText(b) {
+  const o = b?.base; if (!o || !fin(o.overnight)) return '';
+  const g = Math.round(o.spreadBp * 10) / 10, pol = `the ${b.policy}% ${b.ccy === 'USD' ? 'range midpoint' : 'policy rate'}`, at = g ? `${Math.abs(g)}bp ${g > 0 ? 'above' : 'below'} ${pol}` : `level with ${pol}`;
+  return o.measured ? `Measured from ${ON_NAME[b.ccy] ?? 'the overnight rate'}, ${o.overnight.toFixed(3).replace(/0$/, '')}% (what these futures settle on), ${at}.`
+    : `Measured from the policy rate${g ? ` less an assumed ${Math.abs(g)}bp` : ''}: ${ON_NAME[b.ccy] ?? 'the overnight rate'} is not held live here.`;
+}
 /** The laptop feed is pulled once a day at about 06:30 UTC: older than this it has missed a pull (weekends excepted, the chip says the age either way). */
 export const LAPTOP_STALE_H = 50, LAPTOP_OLD_H = 98;
 
@@ -171,11 +184,11 @@ const upcoming = (dates, now, max = MAX_MEETINGS) => { const t0 = iso(Math.floor
 const lastBefore = (dates, now) => { const t0 = iso(Math.floor(now / DAY) * DAY); return datesOf(dates).filter(d => d <= t0).at(-1) ?? null; };
 
 /** The futures path for one bank on one reading of the strip (field 'rate' today, 'rateWeekAgo' a week ago; `at` = the time of the reading). */
-function futuresRows(meta, b, { policy, dates, all, at, field = 'rate', now = at }) {
-  const overnight = policy + meta.spread;
+function futuresRows(meta, b, { policy, dates, all, at, field = 'rate', now = at, spread = meta.spread }) {
+  const overnight = policy + spread;
   const path = b.kind === '1m' ? monthlyPath(b.rungs, dates, { all, overnight, lagDays: meta.lagDays, now: at, field })
-    : quarterlyPath(b.rungs, dates, { overnight, policy, spread: meta.spread, lagDays: meta.lagDays, now: at, field });
-  return tableRows(path, { policy, spread: meta.spread, now });
+    : quarterlyPath(b.rungs, dates, { overnight, policy, spread, lagDays: meta.lagDays, now: at, field });
+  return tableRows(path, { policy, spread, now });
 }
 
 /**
@@ -209,13 +222,13 @@ export function bankPricing(meta, { futures = null, boe = null, boeSince = null,
   if (raw.kind === 'bill') { base.notes.push('no market pricing source: only a bank-bill strip, which carries a credit spread over the policy rate'); return base; }
   if (!fin(pr)) { base.notes.push('no policy rate to anchor the futures'); return base; }
   if (!dates.length) { base.notes.push('no upcoming meetings on the calendar'); return base; }
-  const sane = saneRungs(raw, pr, now), b = sane.bank;
+  const sane = saneRungs(raw, pr, now), b = sane.bank, { spread, measured } = spreadOf(meta, policy);
   for (const d of sane.dropped) base.notes.push(`${d.local} left out (${d.why})`);
   const at = Date.parse(String(futures?.asOf ?? '')) || now;
-  const rows = futuresRows(meta, b, { policy: pr, dates, all: calendar, at: Math.min(at, now), now });
+  const rows = futuresRows(meta, b, { policy: pr, dates, all: calendar, at: Math.min(at, now), now, spread });
   if (!rows.length) { base.notes.push('the futures strip does not reach a meeting'); return base; }
   // a week ago: the same arithmetic on each rung's price a week earlier
-  const weekAgo = b.rungs.some(r => fin(num(r?.rateWeekAgo))) ? futuresRows(meta, b, { policy: pr, dates, all: calendar, at: Math.min(at, now), field: 'rateWeekAgo', now }) : [];
+  const weekAgo = b.rungs.some(r => fin(num(r?.rateWeekAgo))) ? futuresRows(meta, b, { policy: pr, dates, all: calendar, at: Math.min(at, now), field: 'rateWeekAgo', now, spread }) : [];
   if (last && fin(at) && iso(at) < last) base.notes.push(`the futures pull (${iso(at)}) predates the ${meta.bank} meeting of ${last}: this is the pricing from before it`);
   const w1 = diffBy(rows, weekAgo);
   if (last && Math.round((now - isoMs(last)) / DAY) < 7 && weekAgo.length) base.notes.push(`the week's change spans the ${meta.bank} meeting of ${last}`);
@@ -228,12 +241,12 @@ export function bankPricing(meta, { futures = null, boe = null, boeSince = null,
       // the old strip is solved with every meeting that was still ahead of it, the one just held included: without it a quarterly strip has nowhere to put
       // that meeting's move and hands it to the next one (25 Dec 2026: ECB 4 Feb read -32bp since the meeting, -8bp with 17 Dec in)
       const then = datesOf([...datesOf(calendar).filter(d => d > iso(hAt) && d <= iso(now)), ...dates]);
-      since = diffBy(rows, futuresRows(meta, hb, { policy: hPol, dates: then, all: calendar, at: hAt }));
+      since = diffBy(rows, futuresRows(meta, hb, { policy: hPol, dates: then, all: calendar, at: hAt, spread }));
     }
   }
   const out = rows.map(r => ({ ...r, w1Bp: w1[r.date] ?? null, sinceBp: since[r.date] ?? null }));
   if (b.kind === '3m') base.notes.push('quarterly contracts: the move by each quarter-end is firm; how it splits between two meetings in one quarter is a reading');
-  return { ...base, status: 'priced', meetings: out,
+  return { ...base, status: 'priced', meetings: out, base: { overnight: Math.round((pr + spread) * 1e4) / 1e4, spreadBp: Math.round(spread * 1e4) / 100, measured, asOf: measured ? policy.overnightAsOf ?? null : null },
     source: { label: `${raw.source ?? 'short-rate futures'}${futures?.rebuilt ? ' (rebuilt from /api/cb-expectations)' : ''}`, kind: b.kind, asOf: futures?.asOf ?? null, ageH: ageHours(futures?.asOf, now), laptop: true },
     // the day of the week-ago close as the pull recorded it (it takes the first close at least six days back, so not always seven)
     history: { w1: weekAgo.length ? { asOf: raw.rungs.map(r => r?.dateWeekAgo).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(String(d))).sort().at(-1) ?? null } : null, since: Object.keys(since).length ? { asOf: hist.asOf } : null } };
@@ -248,11 +261,16 @@ export function m12Of(bank, now = Date.now()) {
 /** Every bank. inputs: { futures, boe, boeSince, policy: { CCY: { rate, asOf } }, calendars: { CCY: dates }, hist: { CCY: strip }, now }. */
 export function buildPricing({ futures = null, boe = null, boeSince = null, policy = {}, calendars = {}, hist = {}, now = Date.now() } = {}) {
   const banks = BANKS.map(meta => {
-    try { const b = bankPricing(meta, { futures, boe, boeSince, policy: policy?.[meta.ccy] ?? null, calendar: calendars?.[meta.ccy] ?? [], hist: hist?.[meta.ccy] ?? null, now }); return { ...b, m12: m12Of(b, now), headline: headline(b) }; }
+    try {
+      const pol = policy?.[meta.ccy] ?? null, args = { futures, boe, boeSince, calendar: calendars?.[meta.ccy] ?? [], hist: hist?.[meta.ccy] ?? null, now }, b = bankPricing(meta, { ...args, policy: pol });
+      // the 12-month figure on the assumed spread of before 2026-12-30: the only thing the scored records (swing bias, macro regime) keep reading, so their input does not jump mid-record
+      const old = b.base?.measured ? m12Of(bankPricing(meta, { ...args, policy: { ...pol, overnightSpread: null } }), now) : null;
+      return { ...b, m12: m12Of(b, now), ...(old ? { m12ScoredBp: old.bp } : {}), headline: headline(b) };
+    }
     catch (e) { return { ccy: meta.ccy, bank: meta.bank, name: meta.name, status: 'calendar-only', meetings: [], calendar: [], notes: ['the data could not be read'], m12: null, headline: null, source: null, history: {} }; }
   });
   return { ok: true, builtAt: new Date(now).toISOString(), futuresAsOf: futures?.asOf ?? null, banks, stepBp: STEP_BP,
-    method: 'Per meeting: the implied rate after it, the bp priced against today\'s policy rate, and (implied rate after - rate before) / 25bp as the chance of a 25bp move, the rate before chaining from the previous meeting. Monthly futures are day-weighted around a mid-month meeting; quarterly futures are fitted as the smallest set of meeting moves. Priced, not forecast.' };
+    method: 'Per meeting: the implied rate after it, the bp priced against today\'s policy rate, and (implied rate after - rate before) / 25bp as the chance of a 25bp move, the rate before chaining from the previous meeting. The first step starts from the overnight rate the futures settle on (for the Fed the effective rate, not the range midpoint). Monthly futures are day-weighted around a mid-month meeting; quarterly futures are fitted as the smallest set of meeting moves. Priced, not forecast.' };
 }
 
 // ── words ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -320,11 +338,13 @@ export function bankHtml(b, { call = () => null, flag = {}, now = null } = {}) {
   let body;
   if (b.status === 'priced') {
     const hasW1 = b.meetings.some(m => m.w1Bp != null), hasS = b.meetings.some(m => m.sinceBp != null);
-    const rows = b.meetings.map(m => `<tr><td class="mono" style="white-space:nowrap">${esc(dayMonth(m.date, now))}</td><td class="n mono muted">${m.daysAway}d</td><td class="n mono">${fin(m.rate) ? m.rate.toFixed(3) : '–'}</td><td class="n mono ${tone(m.cumBp)}"${exactT(m.cumBp)}>${sgnBp(m.cumBp)}</td><td class="n mono ${tone(fin(m.prob) ? m.prob * 100 : null)}" title="${esc(probWords(m.prob))}">${pct(m.prob)}</td><td class="n mono ${tone(m.stepBp)}"${exactT(m.stepBp)}>${sgnBp(m.stepBp)}</td><td class="n mono ${tone(m.w1Bp)}"${exactT(m.w1Bp)}>${hasW1 ? sgnBp(m.w1Bp) : ''}</td><td class="n mono ${tone(m.sinceBp)}"${exactT(m.sinceBp)}>${hasS ? sgnBp(m.sinceBp) : ''}</td></tr>`).join('');
+    // the last meeting rests on the furthest contract the pull holds, which trades least: a cut at the end of a hiking path is as likely to be its price as a view
+    const last = b.meetings.at(-1), far = b.source?.laptop && b.meetings.length > 3 ? ' <span class="muted" style="font-size:10px" title="this row rests on the furthest contracts in the pull, which trade least: read it lightly">far end</span>' : '';
+    const rows = b.meetings.map(m => `<tr><td class="mono" style="white-space:nowrap">${esc(dayMonth(m.date, now))}${m === last ? far : ''}</td><td class="n mono muted">${m.daysAway}d</td><td class="n mono">${fin(m.rate) ? m.rate.toFixed(3) : '–'}</td><td class="n mono ${tone(m.cumBp)}"${exactT(m.cumBp)}>${sgnBp(m.cumBp)}</td><td class="n mono ${tone(fin(m.prob) ? m.prob * 100 : null)}" title="${esc(probWords(m.prob))}">${pct(m.prob)}</td><td class="n mono ${tone(m.stepBp)}"${exactT(m.stepBp)}>${sgnBp(m.stepBp)}</td><td class="n mono ${tone(m.w1Bp)}"${exactT(m.w1Bp)}>${hasW1 ? sgnBp(m.w1Bp) : ''}</td><td class="n mono ${tone(m.sinceBp)}"${exactT(m.sinceBp)}>${hasS ? sgnBp(m.sinceBp) : ''}</td></tr>`).join('');
     const srcAt = Date.parse(b.source?.asOf), srcAge = !b.source?.laptop && Number.isFinite(srcAt) && fin(b.source?.ageH) ? curveAge(b.source.asOf, srcAt + b.source.ageH * 36e5) : null, oldTo = srcAge?.old ? dayMon(b.source.asOf) : '';
     const lastTxt = b.lastMeeting ? `since the ${esc(dayMonth(b.lastMeeting, now))} meeting` : 'since the last meeting';
     body = `<div class="scroll"><table><thead><tr><th>Meeting</th><th class="n">In</th><th class="n" title="the policy rate the market implies after the meeting">Implied rate</th><th class="n" title="cumulative bp priced against today's policy rate">Priced vs now</th><th class="n" title="(implied rate after - rate before) / 25bp: + a 25bp hike, − a 25bp cut">25bp move</th><th class="n" title="the move priced at this meeting alone">This meeting</th><th class="n" title="change in the implied rate after this meeting over a week${oldTo ? `, the week to ${esc(oldTo)}: this curve has not been published since` : ''}">1w chg${oldTo ? ` to ${esc(oldTo)}` : ''}</th><th class="n" title="change in the implied rate after this meeting since the day before the last meeting">${hasS ? 'Since last mtg' : ''}</th></tr></thead><tbody>${rows}</tbody></table></div>
-<p class="muted" style="font-size:12px;margin:6px 0 0">${esc(b.source?.label ?? '')}${b.source?.asOf ? `, as of ${esc(String(b.source.asOf).slice(0, 16).replace('T', ' '))}` : ''}${b.source?.laptop ? ' (laptop feed: it goes stale when the laptop is off)' : ''}. ${hasW1 ? '' : 'No week-old copy held. '}${hasS ? '' : `Change ${lastTxt}: no copy of the pricing that old is held. `}${b.notes?.length ? esc(b.notes.join('; ')) + '.' : ''}</p>`;
+<p class="muted" style="font-size:12px;margin:6px 0 0">${esc(b.source?.label ?? '')}${b.source?.asOf ? `, as of ${esc(String(b.source.asOf).slice(0, 16).replace('T', ' '))}` : ''}${b.source?.laptop ? ' (laptop feed: it goes stale when the laptop is off)' : ''}. ${baseText(b) ? `${esc(baseText(b))} ` : ''}${hasW1 ? '' : 'No week-old copy held. '}${hasS ? '' : `Change ${lastTxt}: no copy of the pricing that old is held. `}${b.notes?.length ? esc(b.notes.join('; ')) + '.' : ''}</p>`;
   } else {
     const cal = (b.calendar ?? []).map(m => `<span class="chip mono">${esc(dayMonth(m.date, now))}</span>`).join(' ');
     body = `<p style="margin:6px 0"><b>No market pricing source.</b> ${esc((b.notes ?? []).join('; ').replace(/^no market pricing source:\s*/, '').replace(/^./, c => c.toUpperCase()))}.</p><p class="muted" style="font-size:12px;margin:0">Meetings: ${cal || 'none on the calendar'}</p>`;

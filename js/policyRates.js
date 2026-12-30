@@ -53,6 +53,28 @@ export function jpyTarget(bis, call) {
   if (inferred != null) return { date: call.date, value: inferred, how: bis ? `call rate ${call.value} on ${call.date} rounded to the 25bp step (BIS still ${bis.value} at ${bis.date})` : `call rate ${call.value} rounded to the 25bp step (BIS not read)`, inferred: true };
   return null;
 }
+/**
+ * WHERE THE OVERNIGHT RATE TRADES AGAINST THE POLICY RATE (2026-12-30). Short-rate futures settle on the overnight rate itself (the effective fed funds rate, ESTR,
+ * the call rate, SARON, the interbank cash rate), not on the policy rate, so the priced path has to start from it. The Fed was measured from its range midpoint, 4.125,
+ * while the effective rate printed 4.14 every day from 10 December: the 27 January step read 22.5bp (90%) where 4.35 against 4.14 is 21bp (84%).
+ * overnight, policy: [{ date, value }] or Map<date, value>, any order. Each of the last `n` overnight prints is read against the policy rate in force ON ITS OWN DATE
+ * (so a day-old decision leaves no false gap) and the median is the spread: one odd month-end print does not move it. null when nothing can be read, or when the
+ * spread is over MAX_ON_SPREAD (a units or date fault: the caller keeps its assumed spread).
+ */
+export const MAX_ON_SPREAD = 0.15, ON_PRINTS = 5;
+const dated = x => (x instanceof Map ? [...x].map(([date, value]) => ({ date, value })) : [...(x ?? [])]).filter(p => p && Number.isFinite(p.value) && p.date).sort((a, b) => (a.date < b.date ? -1 : 1));
+export function overnightSpread(overnight, policy, n = ON_PRINTS) {
+  const on = dated(overnight), pol = dated(policy), gaps = [];
+  for (const p of on.slice(-n)) { const q = pol.filter(x => x.date <= p.date).at(-1); if (q) gaps.push(p.value - q.value); }
+  if (!gaps.length) return null;
+  const g = gaps.sort((a, b) => a - b), m = g.length % 2 ? g[(g.length - 1) / 2] : (g[g.length / 2 - 1] + g[g.length / 2]) / 2, last = on.at(-1);
+  if (Math.abs(m) > MAX_ON_SPREAD) return null;
+  return { overnight: last.value, overnightAsOf: last.date, overnightSpread: +m.toFixed(4) };
+}
+const ON_SOURCE = { USD: 'effective fed funds rate (New York Fed, FRED EFFR)', EUR: '€STR (ECB, FRED ECBESTRVOLWGTTRMDMNRT)', AUD: 'interbank overnight cash rate (RBA table F1)', CHF: 'SARON (SNB data portal)' };
+const withOn = (c, on, pol) => { const x = overnightSpread(on, pol); return x ? { ...x, overnightSource: ON_SOURCE[c] } : {}; };
+const ON_KEYS = ['overnight', 'overnightAsOf', 'overnightSource', 'overnightSpread'];
+const onOf = cur => Object.fromEntries(ON_KEYS.filter(k => cur?.[k] != null).map(k => [k, cur[k]]));
 export const bojUrl = (now = new Date()) => { const d = new Date(now.getTime() - 40 * 864e5); return OS_URLS.bojFm01('STRDCLUCON', `${d.getUTCFullYear()}${String(d.getUTCMonth() + 1).padStart(2, '0')}`); };   // the address lives in the official-statistics service (core layer 0)
 
 const MON = { Jan: '01', Feb: '02', Mar: '03', Apr: '04', May: '05', Jun: '06', Jul: '07', Aug: '08', Sep: '09', Oct: '10', Nov: '11', Dec: '12' };
@@ -63,6 +85,25 @@ export function parseBoc(json) {
   // Valet lists newest first: take the latest date, whatever the order
   const o = (json?.observations ?? []).filter(x => x?.V39079?.v != null && x.V39079.v !== '').sort((a, b) => String(a.d).localeCompare(String(b.d))).at(-1);
   return o ? { date: o.d, value: parseFloat(o.V39079.v) } : null;
+}
+/** Every dated value of one RBA F1 column, by its title. */
+export function rbaF1Rows(csv, title) {
+  const lines = String(csv ?? '').split(/\r?\n/), col = (lines.find(l => /^Title,/.test(l)) ?? '').split(',').indexOf(title), out = [];
+  if (col < 1) return out;
+  for (const l of lines) { const c = l.split(','), m = /^(\d{2})-([A-Z][a-z]{2})-(\d{4})$/.exec(c[0]); if (!m || !c[col]) continue; const v = parseFloat(c[col]); if (Number.isFinite(v)) out.push({ date: `${m[3]}-${MON[m[2]]}-${m[1]}`, value: v }); }
+  return out;
+}
+/** Every dated value of one SNB cube code. */
+export function snbRows(csv, code) {
+  const out = [];
+  for (const l of String(csv ?? '').split(/\r?\n/)) { const c = l.split(';').map(x => x.replace(/"/g, '')); if (c[1] !== code) continue; const v = parseFloat(c[2]); if (Number.isFinite(v)) out.push({ date: c[0].slice(0, 10), value: v }); }
+  return out;
+}
+/** Every dated value of a BoJ data API answer. */
+export function bojRows(json) {
+  const v = json?.RESULTSET?.[0]?.VALUES, out = [];
+  (v?.SURVEY_DATES ?? []).forEach((x, i) => { const n = v.VALUES[i], d = String(x); if (n != null && n !== '' && Number.isFinite(+n)) out.push({ date: `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6, 8)}`, value: +n }); });
+  return out;
 }
 /** RBA F1 CSV: the "Cash Rate Target" column, last row with a value (dates like 03-Nov-2026). */
 export function parseRbaF1(csv) {
@@ -99,24 +140,35 @@ export async function policyRates({ fred, getText, getJson, rbnz, now = new Date
     // leaves the upper bound as the rate, said in the source, never guessed.
     (async () => {
       try {
-        const [hi, lo] = await Promise.all([fred(SOURCES.USD.fred).then(latest), fred(SOURCES.USD.fredLower).then(latest).catch(() => null)]);
+        const [hiS, loS, effr] = await Promise.all([fred(SOURCES.USD.fred), fred(SOURCES.USD.fredLower).catch(() => null), fred('EFFR').catch(() => null)]), hi = latest(hiS), lo = latest(loS);
         if (!hi || !Number.isFinite(hi.value)) { errors.USD = 'DFEDTARU: no value'; return; }
         if (lo && Number.isFinite(lo.value) && lo.date === hi.date && lo.value < hi.value) {
-          rates.USD = { rate: +((hi.value + lo.value) / 2).toFixed(3), lower: lo.value, upper: hi.value, asOf: hi.date, source: `${SOURCES.USD.label} · DFEDTARL-DFEDTARU` };
+          rates.USD = { rate: +((hi.value + lo.value) / 2).toFixed(3), lower: lo.value, upper: hi.value, asOf: hi.date, source: `${SOURCES.USD.label} · DFEDTARL-DFEDTARU`,
+            ...withOn('USD', effr, dated(hiS).map(p => ({ date: p.date, value: p.value - (hi.value - lo.value) / 2 }))) };
         } else rates.USD = { rate: hi.value, upper: hi.value, asOf: hi.date, source: 'Fed funds target, upper bound (lower bound not read) · DFEDTARU' };
       } catch (e) { errors.USD = `DFEDTARU: ${e.message}`; }
     })(),
-    ...['EUR', 'GBP'].map(c => job(c, async () => latest(await fred(SOURCES[c].fred)), SOURCES[c].fred.replace('BOE_', 'BoE '))),
-    job('CAD', async () => parseBoc(await getJson(SOURCES.CAD.url)), 'Bank of Canada Valet'),
-    job('AUD', async () => parseRbaF1(await getText(SOURCES.AUD.url)), 'RBA table F1'),
-    job('CHF', async () => parseSnb(await getText(SOURCES.CHF.url)), 'SNB data portal'),
+    job('GBP', async () => latest(await fred(SOURCES.GBP.fred)), SOURCES.GBP.fred.replace('BOE_', 'BoE ')),
     (async () => {
-      const [b, call] = await Promise.all([bis().then(x => x.JP ?? null).catch(e => { errors.JPY_BIS = e.message; return null; }), getJson(bojUrl(now)).then(parseBoj).catch(e => { errors.JPY_CALL = e.message; return null; })]);
+      const estr = await fred('ECBESTRVOLWGTTRMDMNRT').catch(() => null); let pol = null;
+      await job('EUR', async () => latest(pol = await fred(SOURCES.EUR.fred)), SOURCES.EUR.fred);
+      if (rates.EUR) Object.assign(rates.EUR, withOn('EUR', estr, pol));
+    })(),
+    job('CAD', async () => parseBoc(await getJson(SOURCES.CAD.url)), 'Bank of Canada Valet'),
+    (async () => { let t = null; await job('AUD', async () => parseRbaF1(t = await getText(SOURCES.AUD.url)), 'RBA table F1');
+      if (rates.AUD) Object.assign(rates.AUD, withOn('AUD', rbaF1Rows(t, 'Interbank Overnight Cash Rate'), rbaF1Rows(t, 'Cash Rate Target'))); })(),
+    (async () => { let t = null; await job('CHF', async () => parseSnb(t = await getText(SOURCES.CHF.url)), 'SNB data portal');
+      if (rates.CHF) Object.assign(rates.CHF, withOn('CHF', snbRows(t, 'SARON'), snbRows(t, 'LZ'))); })(),
+    (async () => {
+      let boj = null;
+      const [b, call] = await Promise.all([bis().then(x => x.JP ?? null).catch(e => { errors.JPY_BIS = e.message; return null; }), getJson(bojUrl(now)).then(j => parseBoj(boj = j)).catch(e => { errors.JPY_CALL = e.message; return null; })]);
+      // the target by date is not held daily: each call rate is read against the 25bp step it sits on, the same reading as jpyTarget
+      const callRows = bojRows(boj), on = overnightSpread(callRows, callRows.map(p => ({ date: p.date, value: Math.round(p.value * 4) / 4 })));
       const tgt = jpyTarget(b, call), why = [errors.JPY_BIS && `BIS: ${errors.JPY_BIS}`, errors.JPY_CALL && `BoJ data API: ${errors.JPY_CALL}`].filter(Boolean).join('; ');
       delete errors.JPY_BIS; delete errors.JPY_CALL;
       if (!tgt) { errors.JPY = why || 'BIS WS_CBPOL / BoJ data API: no value'; return; }
       rates.JPY = { rate: tgt.value, asOf: tgt.date, source: `${SOURCES.JPY.label} · ${tgt.how}`, ...(tgt.inferred ? { inferred: true } : {}),
-        ...(call ? { overnight: call.value, overnightAsOf: call.date, overnightSource: 'BoJ uncollateralised overnight call rate, daily average (FM01 STRDCLUCON)' } : {}) };
+        ...(call ? { overnight: call.value, overnightAsOf: call.date, overnightSource: 'BoJ uncollateralised overnight call rate, daily average (FM01 STRDCLUCON)', ...(on ? { overnightSpread: on.overnightSpread } : {}) } : {}) };
     })(),
     (async () => {
       let why;
@@ -205,9 +257,9 @@ export function overlayDecisions(rates = {}, rows = [], now = Date.now()) {
     const at = new Date(d.ms).toISOString(), src = `decision print ${d.day} (${d.event}${rec.from ? `: ${rec.from}` : ''}; ${lay})`;
     if (c === 'USD') {
       const step = Number.isFinite(cur.upper) && Number.isFinite(cur.lower) ? cur.upper - cur.lower : 0.25;
-      out.USD = { rate: +(d.value - step / 2).toFixed(3), lower: +(d.value - step).toFixed(3), upper: d.value, asOf: d.day, fromDecision: at, seriesRate: cur.rate, seriesAsOf: sDate, source: `Fed funds target range, midpoint · ${src}` };
+      out.USD = { ...onOf(cur), rate: +(d.value - step / 2).toFixed(3), lower: +(d.value - step).toFixed(3), upper: d.value, asOf: d.day, fromDecision: at, seriesRate: cur.rate, seriesAsOf: sDate, source: `Fed funds target range, midpoint · ${src}` };
     } else {
-      out[c] = { ...(cur.overnight != null ? { overnight: cur.overnight, overnightAsOf: cur.overnightAsOf, overnightSource: cur.overnightSource } : {}), rate: d.value, asOf: d.day, fromDecision: at, seriesRate: cur.rate, seriesAsOf: sDate, source: `${SOURCES[c]?.label ?? c} · ${src}` };
+      out[c] = { ...onOf(cur), rate: d.value, asOf: d.day, fromDecision: at, seriesRate: cur.rate, seriesAsOf: sDate, source: `${SOURCES[c]?.label ?? c} · ${src}` };
     }
   }
   return { rates: out, warnings, decisions };

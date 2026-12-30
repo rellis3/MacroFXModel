@@ -134,6 +134,10 @@ export function fciRegion(region, series = {}) {
   const n = all.length, last = all.at(-1), now = indexAt(last);
   const back = k => (n - 1 - k >= 0 ? indexAt(all[n - 1 - k]) : null);
   const w1 = back(5), m1 = back(21);
+  // like for like (2026-12-30): the change over the parts in the index on BOTH days. The UK read -1.77 on the week because two gilt parts and sterling had aged out, not
+  // because conditions eased. chg1w / chg1m keep their old meaning: the macro regime's scored record reads them (js/core/macroRegime.js).
+  const like = then => { const c = now && then ? now.got.map(g => { const o = then.got.find(x => x.p === g.p); return o ? g.z - o.z : null; }).filter(fin) : []; return { v: c.length ? r2(c.reduce((a, b) => a + b, 0) / c.length) : null, n: c.length }; };
+  const lw = like(w1), lm = like(m1);
   const hist = [];
   for (let i = Math.max(0, n - 260); i < n; i += 5) { const x = indexAt(all[i]); if (x) hist.push({ d: all[i], v: r2(x.value) }); }
   if (hist.at(-1)?.d !== last && now) hist.push({ d: last, v: r2(now.value) });
@@ -143,7 +147,7 @@ export function fciRegion(region, series = {}) {
     return { ...clean(p), z: r2(g?.z ?? null), contribution: g ? r2(g.z / now.got.length, 3) : null, asOf: lr?.date ?? null, value: fin(lr?.value) ? r2(lr.value, 3) : null, inIndex: !!g, why: g ? null : 'last print more than a week old: out of today\'s index' };
   });
   return { region, name: def.name, ok: !!now, asOf: last, coverage: r2(coverage, 3), partsInIndex: now?.got.length ?? 0,
-    index: r2(now?.value ?? null), chg1w: now && w1 ? r2(now.value - w1.value) : null, chg1m: now && m1 ? r2(now.value - m1.value) : null,
+    index: r2(now?.value ?? null), chg1w: now && w1 ? r2(now.value - w1.value) : null, chg1m: now && m1 ? r2(now.value - m1.value) : null, chg1wLike: lw.v, chg1wParts: lw.n, chg1mLike: lm.v, chg1mParts: lm.n,
     parts: outParts, history: hist };
 }
 
