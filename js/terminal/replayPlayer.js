@@ -118,7 +118,7 @@ ${(def.picks ?? []).map(k => `<div class="rpv-picks" role="group" aria-label="${
       st = C.initState(frames.length, { i: def.openLast ? frames.length - 1 : 0 });
       const chip = back.querySelector('.rpv-chip'); if (chip) { chip.textContent = r?.staleNote ? `Replaying history, not live · ${r.staleNote}` : 'Replaying history, not live'; if (r?.staleNote) chip.classList?.add?.('dn') };
       scrub.max = String(frames.length - 1); scrub.disabled = false; scrub.removeAttribute?.('disabled');
-      paint(); q('#rpv-play')?.focus?.();
+      paint(); q('#rpv-play')?.focus?.({ preventScroll: true });
     } catch (e) {
       if (!closed && my === loadSeq) { frames = []; stage.innerHTML = `<p class="muted">The replay could not load: ${esc(e?.message ?? 'unknown error')}.</p>`; covEl.textContent = ''; }
     }

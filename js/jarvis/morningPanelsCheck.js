@@ -45,6 +45,21 @@ export function ccyLineChecks({ sz = null, cal = null, rr = null, pr = null } = 
   return { same };
 }
 
+/**
+ * The macro grid (Economy, the currency pop-ups) against the one calendar: the z of each cell's newest print, and the day of its next release. On 2026-12-30 the grid carried its own
+ * z scale and an old list of releases, so one print had two z values and next week's payrolls read "no release in the next 9 days".
+ */
+export function macroGridChecks({ mb = null, cal = null } = {}) {
+  const same = [], rows = cal?.data?.rows ?? [], MB = '/api/macro-engines-board', CAL = '/api/core/event-calendar';
+  for (const [c, fams] of Object.entries(mb?.cells ?? {})) for (const [f, x] of Object.entries(fams ?? {})) {
+    const m = rows.filter(r => r.ccy === c && r.ms === x?.ms && r.actual === x?.actual && fin(r.z));
+    if (m.length === 1 && fin(x?.z)) same.push({ key: `mg:${c}:${f}:z`, label: `${c} ${f}, surprise z of the newest print`, tol: 0.011, items: [{ route: MB, value: x.z }, { route: CAL, value: m[0].z }] });
+    const n = x?.next, k = !fin(n?.ms) ? null : rows.filter(r => r.ccy === c && r.event === n.event && r.status === 'upcoming').sort((a, b) => a.ms - b.ms)[0];
+    if (k) same.push({ key: `mg:${c}:${f}:next`, label: `${c} ${f}, days to the next release`, tol: 0.05, items: [{ route: MB, value: Math.round(n.ms / 864e3) / 100 }, { route: CAL, value: Math.round(k.ms / 864e3) / 100 }] });
+  }
+  return { same };
+}
+
 /** The history line on "Are these calls any good?" against the swing book it is copied from, when both hold the same last closed trade. */
 export function callRecordChecks({ rec = null, book = null } = {}) {
   const h = rec?.history, to = (book?.trades ?? []).filter(t => t.status === 'closed').map(t => t.exitDate).filter(Boolean).sort().at(-1), s = book?.stats?.all;

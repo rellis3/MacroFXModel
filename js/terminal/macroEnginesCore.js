@@ -185,7 +185,8 @@ export function flattenAhead(...lists) {
   for (const l of lists) {
     for (const x of Array.isArray(l) ? l : []) {
       if (Array.isArray(x?.events)) { for (const e of x.events) out.push({ ms: Number(e.ms), ccy: ccyOf(e.country ?? e.ccy), event: e.event ?? e.title }); }
-      else if (x) out.push({ ms: Number(x.ms), ccy: ccyOf(x.country ?? x.ccy), event: x.event ?? x.title });
+      // a date worked out from the release's past dates is marked, so no screen prints it as confirmed (2026-12-30)
+      else if (x) out.push({ ms: Number(x.ms), ccy: ccyOf(x.country ?? x.ccy), event: x.event ?? x.title, ...(x.certainty === 'expected' ? { about: true } : {}) });
     }
   }
   return out.filter(e => Number.isFinite(e.ms) && e.ccy && e.event);
@@ -199,7 +200,9 @@ export function buildMacroBoard({ rows = [], scorecard = null, ahead = [], now =
   const store = (Array.isArray(rows) ? rows : []).filter(r => r && r.ms != null);
   // z for every release that has a consensus and enough history, scored once on the whole store (each series on its own scale)
   const scored = scoreReleases(store, { now }).scored;
-  const zBy = new Map(scored.map(s => [`${s.series}|${s.ms}`, s.z]));
+  // the site's one surprise scale (2026-12-30): the point-in-time z every calendar and the one-line currency panel print. The whole-history z this board showed until then
+  // gave the same EUR confidence print as +3.0 here and +4.0 there.
+  const zBy = new Map(scored.map(s => [`${s.series}|${s.ms}`, s.zPit]));
 
   // series -> printed rows, for the headline families on the eight currencies only
   const bySeries = new Map();
@@ -275,7 +278,7 @@ export function buildMacroBoard({ rows = [], scorecard = null, ahead = [], now =
       }
       // next release in this family on this currency
       const nxt = ahead.filter(e => e.ccy === ccy && e.ms > now).map(e => ({ ...e, fam: familyOf(e.event) })).filter(e => e.fam?.family === f.key).sort((a, b) => a.ms - b.ms || a.fam.rank - b.fam.rank)[0];
-      if (nxt) cell.next = { ms: nxt.ms, event: nxt.event };
+      if (nxt) cell.next = { ms: nxt.ms, event: nxt.event, ...(nxt.about ? { about: true } : {}) };
       cells[ccy][f.key] = cell;
     }
     const mine = Object.values(cells[ccy]);

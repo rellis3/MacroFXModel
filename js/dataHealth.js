@@ -105,7 +105,7 @@ export function classify(s, now = Date.now()) {
   // is discontinued rather than late.
   const state = overdue <= 2 ? 'fresh' : overdue <= 6 ? 'lagging' : overdue <= 30 ? 'stale' : 'dead';
   const unit = cad >= 25 ? 'months' : cad >= 6 ? 'weeks' : 'sessions';
-  const n = cad >= 25 ? (ageDays / 30).toFixed(1) : cad >= 6 ? (ageDays / 5).toFixed(1) : Math.round(ageDays);
+  const n = cad >= 25 ? (ageDays / ((s?.market ?? true) ? 21 : 30)).toFixed(1) : cad >= 6 ? (ageDays / ((s?.market ?? true) ? 5 : 7)).toFixed(1) : Math.round(ageDays);
   const why = state === 'fresh' ? `current — ${n} ${unit} behind on a ${cad}-day cadence`
     : state === 'lagging' ? `${n} ${unit} behind where a ${cad}-day cadence should be. Usually a holiday or a slow publisher.`
     : state === 'stale' ? `${n} ${unit} behind. ${s?.updatedBy ? `Updated by ${s.updatedBy}: it has not pushed since the last good run (plans/LAPTOP_TASKS.md).` : 'Past what a holiday explains — check the job.'}`

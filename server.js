@@ -248,7 +248,7 @@ import { FETCHERS as SNB_FETCHERS } from './js/snbFetch.js';
 import { FISCAL_EVENTS, previousEvent as fiscalPrevious, htmlToText as fiscalHtmlToText, govukAttachment as fiscalAttachment, govukRedBookFromCollection as fiscalRedBookFromCollection,
   obrPageMeta as fiscalObrMeta, obrMainText as fiscalObrText, treasuryRefundingLinks as fiscalTreasuryLinks, treasuryPressText as fiscalTreasuryText, extractNumbers as fiscalNumbers,
   numberRows as fiscalRows, buildFiscalPrompt as fiscalPrompt, readiness as fiscalReadiness, shouldPoll as fiscalShouldPoll } from './js/fiscalEvents.js';
-import { eventDay as _evdBuild, frontEnds as _evdFrontEnds, scheduleFromCalendars as _evdSchedule, FRONT_LEGS as _EVD_LEGS } from './js/eventDayContext.js';
+import { eventDay as _evdBuild, frontEnds as _evdFrontEnds, scheduleFromCalendars as _evdSchedule, frontLegs as _evdLegs, secondQuarterlyRolls as _evdSecondRolls } from './js/eventDayContext.js';
 import { shouldReplaceLatest as cbShouldReplaceLatest, pickLatest as cbPickLatest } from './js/cbLatest.js';
 import { latestAnalysisByMeeting as cbLatestByMeeting } from './js/cbLatestMeeting.js';
 import { cotSourceState as _cotSourceState } from './js/cotSource.js';
@@ -944,7 +944,7 @@ for (const [sig, code] of [['SIGTERM', 143], ['SIGINT', 130]]) {
       console.log(`[service-stats] ${sig} — flushing before exit`);
       const bail = setTimeout(() => process.exit(code), 4_000);
       // also the KV write-time ledger the Data Map reads: with redeploys every few minutes its 30-min timer never fires
-      Promise.allSettled([svcStatsFlush(sig), kv.flushWriteTimes(), _spendFlush(), typeof _egressFlush === 'function' ? _egressFlush() : null, typeof _deskSnapFlush === 'function' ? _deskSnapFlush() : null, typeof _nwFlush === 'function' ? _nwFlush() : null]).finally(() => { clearTimeout(bail); process.exit(code); });
+      Promise.allSettled([svcStatsFlush(sig), kv.flushWriteTimes(), _spendFlush(), typeof _egressFlush === 'function' ? _egressFlush() : null, typeof _deskSnapFlush === 'function' ? _deskSnapFlush() : null, typeof _nwFlush === 'function' ? _nwFlush() : null, typeof _hlLogFlush === 'function' ? _hlLogFlush() : null]).finally(() => { clearTimeout(bail); process.exit(code); });
     };
     // A brief being written by a slow model (minutes, and paid for) must not be thrown away by someone else's push. Wait for it, up to 9 minutes. This only helps
     // if the host leaves the old process alive that long: on Railway that is the deployment draining time (RAILWAY_DEPLOYMENT_DRAINING_SECONDS).
@@ -11164,10 +11164,11 @@ async function _seLeg15(name) {
 // Case 1's legs over time. SR3U6 stops trading on 15 Dec 2026 and IH7 stops being I2! on 14 Dec, so from those days the engine moves to the next 2nd-quarterly
 // contract (SR3H7 = SR32!, IM7 = I2!). Each earlier piece is shifted by the gap between the two contracts on the last 15-min bar both printed before the switch
 // (difference back-adjustment), so a roll cannot draw a spread turn that never happened. Before the first switch the series is the registered SR3U6 / IH7, unchanged.
-const _SE_ROLLS = {
-  usd: [{ from: 0, name: 'SR3U6' }, { from: Date.UTC(2026, 11, 15) / 1000, name: 'SR3H7' }],
-  eur: [{ from: 0, name: 'IH7' }, { from: Date.UTC(2026, 11, 14) / 1000, name: 'IM7' }],
-};
+// The later rolls come from the exchange's last-trading-day rule (js/eventDayContext.js secondQuarterlyRolls, 2026-12-30): the hand list ended in December 2026.
+const _seRolls = () => ({
+  usd: [{ from: 0, name: 'SR3U6' }, ..._evdSecondRolls('sofr', 'SR3', '2026-12-01')],
+  eur: [{ from: 0, name: 'IH7' }, ..._evdSecondRolls('euribor', 'I', '2026-12-01')],
+});
 async function _seRolled(sched) {
   const now = Date.now() / 1000, live = sched.filter(x => x.from <= now);
   const legs = await Promise.all(live.map(x => _seLeg15(x.name)));
@@ -11213,7 +11214,7 @@ async function _seTick(opts = {}) {
   try {
     if (!process.env.OANDA_KEY) throw new Error('OANDA_KEY not set');
     try {
-      const [s, e, nas] = await Promise.all([_seRolled(_SE_ROLLS.usd), _seRolled(_SE_ROLLS.eur), _seNasBars()]);
+      const [s, e, nas] = await Promise.all([_seRolled(_seRolls().usd), _seRolled(_seRolls().eur), _seNasBars()]);
       const F = _seBuild1({ sofr: s.bars, eur: e.bars, nas: nas.map(b => ({ t: b.time, c: b.close })) });
       if (F.n < 3000) throw new Error(`only ${F.n} aligned 15-min bars`);
       _seLast.F.case1 = F; _seLast.A.case1 = { ..._seAnalyse(F), legsAsOf: { [s.names.at(-1)]: s.asOf, [e.names.at(-1)]: e.asOf }, legs: { usd: s.names, eur: e.names }, stale: Date.now() / 1000 - F.T[F.n - 1] > 3 * 3600 };
@@ -11661,8 +11662,9 @@ async function _eventDayRead() {
   let calendar = []; try { calendar = (await _fetchWeekEvents({ finnhubKey: process.env.FINNHUB_KEY })).events ?? []; } catch { /* the hand-kept calendars still cover the banks and fiscal events */ }
   const ahead = [...(live?.ahead ?? []), ..._evdSchedule({ fomc: FOMC_MEETINGS, ecb: ECB_MEETINGS, boe: BOE_MEETINGS, boj: BOJ_MEETINGS, fiscal: FISCAL_EVENTS, calendar })];
   const legs = {}, push = await _ccLivePush();
-  for (const [name] of _EVD_LEGS) {
-    try { const al = _ccAliasOf(name), b = _cogJson(path.join(_CC_DIR, `leg_${al ?? name}.json`)), add = al ? _ccLiveAdd(b, push, al) : push?.legs?.[name]?.m5; legs[name] = { kind: b.kind, m5: add?.t?.length ? _ccMerge(b.m5, add) : b.m5 }; }
+  // the contracts are worked out from the exchange's roll rule for today (frontLegs); a rolling front (ZN1, GBL1 ...) says which contract it is on and from when
+  for (const [name] of _evdLegs()) {
+    try { const b = _cogJson(path.join(_CC_DIR, `leg_${name}.json`)), add = _ccLiveAdd(b, push, name), now = b.segments?.at(-1); legs[name] = { kind: b.kind, contract: b.liveFrom ?? now?.contract ?? null, since: now ? Date.parse(now.start.replace(' ', 'T') + ':00Z') / 1000 : null, m5: add?.t?.length ? _ccMerge(b.m5, add) : b.m5 }; }
     catch { /* leg file absent: that leg is left out of the line */ }
   }
   const v = { rows, ahead, front: _evdFrontEnds(legs) };
@@ -17185,7 +17187,9 @@ app.get('/api/macro-engines-board', async (req, res) => {
         const pts = {}; for (const sp of _MEB_OFFICIAL) { const n = (await _natStats(sp.engine, sp.ccy))?.[sp.factor]; if (n?.obs) pts[sp.key] = [...n.obs].sort((x, y) => (x[0] < y[0] ? -1 : 1)); }
         rows = [...rows0, ..._officialPrintRows(pts, rows0, { now: Date.now() })];
       } catch (e) { console.warn('[macro-engines-board] official prints:', e.message); }
-      const ahead = _macroFlattenAhead(_calFeed?.data?.ahead, _calAhead?.rows);
+      // what comes next is read from the one calendar (core event-calendar, five weeks ahead); the older nine-day lists only when it did not answer (2026-12-30:
+      // the pop-ups said "none" for US jobs, ISM and Swiss CPI while the calendar held all three)
+      const ec = (await _coreEventCalendarStore().catch(() => null))?.data?.rows ?? [], ahead = ec.length ? _macroFlattenAhead(ec.filter(r => r.kind === 'release')) : _macroFlattenAhead(_calFeed?.data?.ahead, _calAhead?.rows);
       _macroBoardCache = { at: Date.now(), data: { ok: true, ..._buildMacroBoard({ rows, scorecard, ahead, now: Date.now() }), generatedAt: new Date().toISOString(), source: 'surprise store (ForexFactory + Nasdaq calendars, FRED vintages) + macro scorecard engines' } };
     }
     res.set('Cache-Control', 'public, max-age=300');
@@ -25502,7 +25506,9 @@ app.get('/api/priced-vs-desk', async (_req, res) => {
       if (!_cbpCache.body || Date.now() - _cbpCache.at > 5 * 60_000) _cbpCache = { at: Date.now(), body: await _cbpBuild() };
       let run = _drLatest; if (!run) { const last = (await _drLoadIndex()).at(-1); if (last) run = await _drLoad(last.date); }
       const prev = run?.date ? await _pvdRunWeekBefore(run.date).catch(() => null) : null;
-      _pvdCache = { at: Date.now(), body: _pvdBuild({ pricing: _cbpCache.body, run, prev, now: Date.now() }) };
+      // the published form of the run (2026-12-30): a reason that failed its figure check was left off the currency's card and printed in full in this panel's fold
+      const pub = run ? await _drPublic(run).catch(() => run) : run;
+      _pvdCache = { at: Date.now(), body: _pvdBuild({ pricing: _cbpCache.body, run: pub, prev, now: Date.now() }) };
     }
     res.json(_pvdCache.body);
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
@@ -40139,6 +40145,8 @@ app.get('/api/core/stock-tape', async (_req, res) => { try { res.set('Cache-Cont
 // moving together told as one story, and an hour later what price did. GET /api/core/live-desk?rev=&date= : the day so far, or only what changed since `rev`.
 // A pass a minute while a page is asking (the last 3 minutes), every other minute when nobody is; stocks every 15 minutes then, in US hours only. No model call.
 const _hlLog = { rec: null, askedAt: 0, n: 0 };
+// what the log took down since its last save (up to 15 minutes) is written on the way out: a restart left a hole in "Everything today" (2026-12-30)
+var _hlLogFlush = () => _hlLog.rec?.save(true);
 async function _hlRec() {
   if (_hlLog.rec) return _hlLog.rec;
   const [{ createRecorder }, LS, OC] = await Promise.all([import('./js/helixLiveRecorder.js'), import('./js/core/liveScan.js'), import('./js/oiConfluence.js')]);
@@ -42582,15 +42590,20 @@ app.get('/api/core/release-mode', async (req, res) => {
     res.json(RM.buildView({ group, book, log: _lsr0.log ?? [], history: e => RH.releaseHistory(store, { country: e.country, event: e.event, n: 8, now }), rx, odds, now }));
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
+// ONE SURPRISE Z on the release rows (the live reader's log and the release-reaction record): zCore = the core's point-in-time z for that print, the one every calendar shows
+async function _withCoreZ(rows) {
+  try {
+    const SZ = await import('./js/core/surpriseZ.js'), by = new Map(); for (const p of (await _coreSzStore())?.data?.releases ?? []) if (Number.isFinite(p.zPit)) by.set(SZ.printKey(p.country, p.event, p.ms), p.zPit);
+    return rows.map(x => { const z = x.surprise && x.surprise.ok !== false && !x.rejected ? SZ.shownZ(by.get(SZ.printKey(x.country, x.event, x.ms)) ?? null, x.surprise.diff, x.event) : null; return Number.isFinite(z) ? { ...x, zCore: z } : x; });
+  } catch { return rows; /* no core: the page shows a dash */ }
+}
 // GET /api/release-surprises?n=30: the last high-impact prints read live, with the surprise and the playbook
 app.get('/api/release-surprises', async (req, res) => {
   try {
     res.set('Cache-Control', 'no-store');
     await _lsrEnsureLog();
     // zCore: the core's one surprise z for each print, so a print older than the calendar's week still shows it (2026-12-29: 9 of 12 rows had a dash)
-    let log = _lsr0.log.slice(0, Math.min(300, parseInt(req.query.n) || 30));
-    try { const SZ = await import('./js/core/surpriseZ.js'), by = new Map(); for (const p of (await _coreSzStore())?.data?.releases ?? []) if (Number.isFinite(p.zPit)) by.set(SZ.printKey(p.country, p.event, p.ms), p.zPit);
-      log = log.map(x => { const z = x.surprise?.ok && !x.rejected ? SZ.shownZ(by.get(SZ.printKey(x.country, x.event, x.ms)) ?? null, x.surprise.diff, x.event) : null; return Number.isFinite(z) ? { ...x, zCore: z } : x; }); } catch { /* no core: the page shows a dash */ }
+    const log = await _withCoreZ(_lsr0.log.slice(0, Math.min(300, parseInt(req.query.n) || 30)));
     res.json({ ok: true, lastRun: _lsr0.lastRun, muted: !tgOn('surpriseReader'), log,
       note: 'surprise = actual - consensus in the release\'s own units; z against that release\'s own past surprises (the surprise store); playbook = the release study\'s history for the family, with its count. Not a forecast.' });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
@@ -42846,8 +42859,8 @@ async function _pcRun() {
   const [mSh, mOl, mRu, mBc, mCl, mVf] = await Promise.all(['core/morning-sheet', 'oi-levels', 'core/range-used', 'core/bias-call', 'core/event-calendar', 'vol-forecast'].map(soft));
   const mCk = (await import('./js/jarvis/morningSheetCheck.js')).sheetChecks({ sheet: mSh, run: recRun, chosen: recLad, standard: mVf, oi: coi, live: mlv, used: mRu, levels: mOl, calendar: mCl, calls: mBc, now }); same.push(...mCk.same);
   // the rate gap chart (2026-12-29): its 2-year and 10-year gaps against the pages that print them (js/jarvis/morningPanelsCheck.js)
-  { const { rateGapChecks, openChecks, ccyLineChecks, callRecordChecks, homeMoveChecks } = await import('./js/jarvis/morningPanelsCheck.js'), P = ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'USDCAD'], got = await Promise.all(P.map(m => soft(`core/rate-gap?market=${m}`)));
-    same.push(...rateGapChecks({ gaps: Object.fromEntries(P.map((m, i) => [m, got[i]])), rr, gy }).same, ...openChecks({ ml: mlv, refs: await soft('core/session-refs') }).same, ...ccyLineChecks({ sz: await soft('core/surprise-z'), cal: await soft('core/event-calendar'), rr, pr: prt }).same, ...homeMoveChecks({ cal: mCl, sheet: mSh }).same, ...callRecordChecks({ rec: await soft('core/bias-call/record'), book: await soft('core/swing-book/book') }).same); }
+  { const { rateGapChecks, openChecks, ccyLineChecks, callRecordChecks, homeMoveChecks, macroGridChecks } = await import('./js/jarvis/morningPanelsCheck.js'), P = ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'USDCAD'], got = await Promise.all(P.map(m => soft(`core/rate-gap?market=${m}`)));
+    same.push(...rateGapChecks({ gaps: Object.fromEntries(P.map((m, i) => [m, got[i]])), rr, gy }).same, ...openChecks({ ml: mlv, refs: await soft('core/session-refs') }).same, ...ccyLineChecks({ sz: await soft('core/surprise-z'), cal: await soft('core/event-calendar'), rr, pr: prt }).same, ...homeMoveChecks({ cal: mCl, sheet: mSh }).same, ...macroGridChecks({ mb: await soft('macro-engines-board'), cal: mCl }).same, ...callRecordChecks({ rec: await soft('core/bias-call/record'), book: await soft('core/swing-book/book') }).same); }
   const wdL = new Date(`${day}T12:00:00Z`).getUTCDay();
   // site review 2026-12-29 (Correlations and Insight): the correlation tab counted the day in progress and read EUR/USD against USD/JPY at -0.62 beside -0.59 on the Cross-asset
   // board. Both on finished days now, held when the two end on the same close; VIX, and the day the ETF and share closes end on.
@@ -43085,7 +43098,7 @@ app.get('/api/release-reactions', async (req, res) => {
         byRegime: summary.filter(r => r.family === 'ALL' && r.regime !== 'all').map(r => ({ regime: r.regime, n: r.n, m30: { expected: r.m30.expected, pricedIn: r.m30.pricedIn } })),
         recent: _rrx0.log.slice(0, 8).map(_rrx.explainNulls).map(slim) });
     }
-    res.json({ ok: true, lastRun: _rrx0.lastRun, muted: !tgOn('surpriseReader'), live: _rrx0.log.slice(0, n).map(x => _rrx.withVix(x, _rrx0.vix.pts)).map(_rrx.explainNulls), studyN: study.recs.length, recent: all.slice(0, n), summary, summaryText: _rrx.summaryText(summary), note: _RRX_NOTE });
+    res.json({ ok: true, lastRun: _rrx0.lastRun, muted: !tgOn('surpriseReader'), live: await _withCoreZ(_rrx0.log.slice(0, n).map(x => _rrx.withVix(x, _rrx0.vix.pts)).map(_rrx.explainNulls)), studyN: study.recs.length, recent: await _withCoreZ(all.slice(0, n)), summary, summaryText: _rrx.summaryText(summary), note: _RRX_NOTE });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 app.post('/api/release-reactions/run', async (_req, res) => { try { res.json(await _rrxTick('manual')); } catch (e) { res.status(500).json({ ok: false, error: e.message }); } });

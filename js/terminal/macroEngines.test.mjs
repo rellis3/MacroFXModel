@@ -135,7 +135,7 @@ test('render: the board has a row per currency and a column per family, the comp
   const scorecard = { ranked: [{ ccy: 'USD', composite: 0.31, factorsScored: 5, factorsTotal: 6, dims: {}, asOf: {}, ageDays: {}, stale: [] }], discontinued: {} };
   const b = { ok: true, ...buildMacroBoard({ rows, scorecard, ahead: [], now: NOW }) };
   const html = boardHtml(b, undefined, { tag: 'VALIDATED', result: 'size widens range' });
-  assert.equal((html.match(/<tr><td class="n"><b>/g) ?? []).length, 8);
+  assert.equal((html.match(/<tr><td class="n me-ccy"/g) ?? []).length, 8);
   for (const f of FAMILIES) assert.ok(html.includes(`>${f.label}</th>`), f.label);
   assert.match(html, /\+0\.31/); assert.match(html, /Coverage:/); assert.match(html, /context, not a signal/);
   assert.match(html, /id="me-drawer"/); assert.match(html, /last 6 prints/);

@@ -35,7 +35,7 @@ export const orderOf = (payload, mode) => { const h = payload?.horizons?.[HEADLI
 
 /** The holiday-week line under the board: the shut markets of the next seven days, from the page's own calendar rows. '' when nothing is shut. */
 export function thinHtml(rows, now = Date.now()) {
-  const h = shutHtml({ holidays: (rows ?? []).filter(r => r.kind === 'holiday').map(r => ({ ms: r.ms, country: r.country })) }, now);
+  const h = shutHtml({ holidays: (rows ?? []).filter(r => r.kind === 'holiday').map(r => ({ ms: r.ms, country: r.country, event: r.event })) }, now);
   return h ? h.replace('</p>', ' With desks away a small move in per cent can still print as a large multiple.</p>') : '';
 }
 /** What else the currency is read against, from prices this page already holds: the level, today's move and the day's range used. Size and level only. */

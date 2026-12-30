@@ -41,14 +41,14 @@ const sgn0 = v => (v < 0 ? '−' : '');
 export function rowParts(ccy, fam, c) {
   const none = { fam, print: '', sub: '', dirWord: 'No read', dirCls: 'flat', arrow: '', basis: '', next: '', ribbon: '' };
   if (!c || c.status === 'none') return { ...none, sub: c?.engine?.discontinued ? `series ended ${c.engine.discontinued.since ?? ''}` : 'no feed for this currency' };
-  const next = c.next ? `${c.next.event} · ${dayFmt(c.next.ms)}` : '';
+  const next = c.next ? `${c.next.event} · ${c.next.about ? 'about ' : ''}${dayFmt(c.next.ms)}` : '';
   if (c.status === 'engine') {
     const s = c.engine?.score;
-    return { ...none, print: `engine ${sg(s)}`, sub: `latest level against its own history${c.engine?.asOf ? ` · ${c.engine.asOf}` : ''}`, dirWord: s > 0.05 ? 'Above its norm' : s < -0.05 ? 'Below its norm' : 'Near its norm', dirCls: s > 0.05 ? 'up' : s < -0.05 ? 'dn' : 'flat', arrow: s > 0.05 ? '▲' : s < -0.05 ? '▼' : '=', next };
+    return { ...none, print: `level ${sg(s)}`, sub: `latest level against its own history${c.engine?.asOf ? ` · ${c.engine.asOf}` : ''}`, dirWord: s > 0.05 ? 'Above its norm' : s < -0.05 ? 'Below its norm' : 'Near its norm', dirCls: s > 0.05 ? 'up' : s < -0.05 ? 'dn' : 'flat', arrow: s > 0.05 ? '▲' : s < -0.05 ? '▼' : '=', next };
   }
   if (isStopped(c)) {
     const when = new Intl.DateTimeFormat('en-GB', { month: 'short', year: 'numeric', timeZone: 'Europe/London' }).format(new Date(c.ms));
-    const eng = c.engine?.score != null ? `engine ${sg(c.engine.score)}${c.engine.asOf ? ` · ${String(c.engine.asOf).slice(0, 10)}` : ''}` : '';
+    const eng = c.engine?.score != null ? `level ${sg(c.engine.score)}${c.engine.asOf ? ` · ${String(c.engine.asOf).slice(0, 10)}` : ''}` : '';
     return { ...none, print: `feed stopped ${when}`, sub: `last print ${c.actual} · no current release in the store${eng ? ` · ${eng}` : ''}`, dirWord: 'No current read', next, stopped: true, event: c.event };
   }
   const st = c.strength, basis = c.basis === 'consensus' ? 'vs expected' : c.basis === 'prior' ? 'vs prior' : 'no comparison';
@@ -71,10 +71,10 @@ export function stripHtml(ccy, board, sc) {
 <div class="cms-fam"><b>${E(f.label)}</b><div class="cms-sub">${E(p.event ?? '')}</div></div>
 <div><div class="cms-print">${E(p.print || '–')}${p.stale ? ' <span class="chip gold" title="older than this release\'s cadence">older</span>' : ''}</div><div class="cms-sub">${E(p.sub)}</div></div>
 <div><span class="cms-dir ${p.dirCls}"><span aria-hidden="true">${p.arrow}</span>${E(p.dirWord)}</span><div class="cms-sub">${E(p.basis)}${fin(p.z) ? ` · z ${sg(p.z, 1)}` : ''}</div></div>
-<div class="cms-sub">${p.next ? E(p.next) : '<span title="no release of this family in the next 9 days">none</span>'}</div>
+<div class="cms-sub">${p.next ? E(p.next) : '<span title="no release of this family on the calendar, which reaches five weeks ahead">none listed</span>'}</div>
 <div>${p.ribbon ? `${p.ribbon}<div class="cms-sub" style="font-size:10.5px">${E(ribbonEnds(cells[f.key]))}</div>` : '<span class="cms-sub">no 12-month history</span>'}</div></div>`;
   }).join('') : '';
-  const grid = rows ? `<div class="cms-grid"><div class="cms-hd">Indicator</div><div class="cms-hd">Last print</div><div class="cms-hd">Against</div><div class="cms-hd">Next, 9 days ahead</div><div class="cms-hd">Last 12 months</div>${rows}</div>` : '<div class="muted" style="font-size:12px">The macro engines board is not loaded yet.</div>';
+  const grid = rows ? `<div class="cms-grid"><div class="cms-hd">Indicator</div><div class="cms-hd">Last print</div><div class="cms-hd">Against</div><div class="cms-hd">Next release</div><div class="cms-hd">Last 12 months</div>${rows}</div>` : '<div class="muted" style="font-size:12px">The macro engines board is not loaded yet.</div>';
   const stack = row ? stackHtml(row, sc) : '';
   return `<div class="sfc" data-surface="panel.ccy.macrostrip"><div class="sec" style="margin-top:14px"><h2>Macro picture</h2><span class="lbl">what printed against what was expected, the next release and the last year · click a row for the read</span></div>${grid}${stack}<p class="muted" style="font-size:11.5px;margin-top:8px">Stronger / weaker is in economic-strength terms (a rise in unemployment reads weaker); a price reading is only higher or lower than expected. It describes the prints; it is not a forecast for the currency.</p></div>`;
 }

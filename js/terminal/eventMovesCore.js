@@ -34,6 +34,7 @@ export const CCY_MARKET = { USD: 'eurusd', EUR: 'eurusd', GBP: 'gbpusd', JPY: 'u
 /** History key -> /api/options-skew row id. */
 export const SKEW_ID = { eurusd: 'EUR', gbpusd: 'GBP', usdjpy: 'JPY', audusd: 'AUD', usdcad: 'CAD', usdchf: 'CHF', nq: 'NQ', es: 'ES', gold: 'GOLD' };
 export const LABEL = { ...MARKET_LABEL, audusd: 'AUD/USD', usdcad: 'USD/CAD', usdchf: 'USD/CHF', nzdusd: 'NZD/USD' };
+const MINUTES = /\bminutes\b|\baccounts\b/i;
 const SPEECH = /speaks|speech|testif|press conference|hearing|remarks/i;
 
 const fin = v => typeof v === 'number' && Number.isFinite(v);
@@ -104,8 +105,9 @@ export function implied(skew, market, ms) {
   const L = ts.find(x => x.days > t.days * 2);
   if (L && k > 1) {
     const kL = weekdaysBetween(pullDay, ymd(L.expiry)), vL = (L.atm / 100) ** 2 * L.days / 365 / kL, ve = V - (k - 1) * vL;
-    if (kL > k && ve > 0) premium = { baseline: L.tenor, baselineAtm: L.atm, eventDayMove: r3(Math.sqrt(ve) * 100), quietDayMove: r3(Math.sqrt(vL) * 100), ratio: r2(Math.sqrt(ve / vL)) };
-    else if (kL > k) premium = { baseline: L.tenor, baselineAtm: L.atm, eventDayMove: null, quietDayMove: r3(Math.sqrt(vL) * 100), ratio: null, note: `the ${t.tenor} vol is not above the ${L.tenor}: no event premium shows` };
+    // the release day is priced above a quiet day, or there is no premium to show (2026-12-30: a holiday week left the event day at a third of a quiet one)
+    if (kL > k && ve > vL) premium = { baseline: L.tenor, baselineAtm: L.atm, eventDayMove: r3(Math.sqrt(ve) * 100), quietDayMove: r3(Math.sqrt(vL) * 100), ratio: r2(Math.sqrt(ve / vL)) };
+    else if (kL > k) premium = { baseline: L.tenor, baselineAtm: L.atm, eventDayMove: null, quietDayMove: r3(Math.sqrt(vL) * 100), ratio: null, note: `the ${t.tenor} vol leaves the release day no larger than a quiet day at the ${L.tenor} vol: no event premium shows, so the day's equal share is printed` };
   }
   const move = premium?.eventDayMove ?? r3(day);
   return { market, id: row.id, pair: row.pair ?? row.label, tenor: t.tenor, expiry: ymd(t.expiry), days: t.days, atm: t.atm, k, share: `1/${k}`, uniformMove: r3(day), move,
@@ -131,7 +133,7 @@ export function buildEventMoves({ events = [], history = [], skew = null, now = 
       const real = fam ? realised(history, fam, market, now) : null, imp = implied(skew, market, e.ms), ratio = ratioOf(imp, real);
       return { market, label: LABEL[market] ?? market, realised: real, implied: imp, ratio, text: marketText({ label: LABEL[market] ?? market, real, imp, ratio }) };
     }).filter(m => m.realised || m.implied);
-    const note = e.speech ? 'a speech: no release history is kept for speeches' : !fam ? 'no release history held (outside the release study\'s families: US, euro-area, UK and Japan releases and decisions, and the UK, Canada, Australia and New Zealand jobs reports)' : null;
+    const note = e.speech ? 'a speech: no release history is kept for speeches' : !fam && e.events.every(x => MINUTES.test(x)) ? 'minutes of a past meeting: this panel holds decision days only, so none is set against them. Where the usual move after minutes has been measured, it is on the release in the calendar below' : !fam ? 'no release history held (outside the release study\'s families: US, euro-area, UK and Japan releases and decisions, and the UK, Canada, Australia and New Zealand jobs reports)' : null;
     const head = markets[0] ?? null;
     return { key: e.key, at: e.at, ms: e.ms, country: e.country, ccy: e.ccy, events: e.events, family: fam, rowKeys: e.rowKeys, note, markets, cell: cellText(head, note) };
   });

@@ -306,7 +306,7 @@ export function mount(root) {
   }
   function logDraw(M) {
     const ev = [...M.touches].reverse().slice(0, 40); $('rp-tn').textContent = M.touches.length ? `${M.touches.length}` : '';
-    $('rp-log').innerHTML = ev.length ? ev.map(e => `<div><span>${R.londonHM(e.t)}</span><span>${esc(e.label)} ${R.fmtPrice(S.inst, e.price)}</span><em>${e.from === 'below' ? '↗ from below' : '↘ from above'} · #${e.n}</em></div>`).join('') : '<p class="rp-none" style="margin:0">No line touched yet. A touch is price coming within 0.02% of a level that was on the chart.</p>';
+    $('rp-log').innerHTML = ev.length ? ev.map(e => `<div><span>${R.londonHM(e.t)}</span><span>${esc(e.label)} ${R.fmtPrice(S.inst, e.price)}</span><em>${M.lines.some(l => l.id === e.id) ? '' : '<span title="This line was on the chart when price reached it. A newer option book has replaced it since, so it is not in the list above">since replaced</span> · '}${e.from === 'below' ? '↗ from below' : '↘ from above'} · #${e.n}</em></div>`).join('') : '<p class="rp-none" style="margin:0">No line touched yet. A touch is price coming within 0.02% of a level that was on the chart.</p>';
   }
   function sideDraw(M) {
     M = M ?? moment();

@@ -30,6 +30,8 @@ const CC = { 'United States': 'US', USD: 'US', US: 'US', 'Euro Zone': 'EU', EUR:
   Canada: 'CA', CAD: 'CA', CA: 'CA', Australia: 'AU', AUD: 'AU', AU: 'AU', 'New Zealand': 'NZ', NZD: 'NZ', NZ: 'NZ' };
 export function familyOf(event, country) {
   const c = CC[country] ?? country;
+  // minutes and accounts are not a decision (2026-12-30: "FOMC Meeting Minutes" was given the decision days' history, about twice the size)
+  if (/\bminutes\b|\baccounts\b/i.test(event ?? '')) return null;
   return FAMILIES.find(([, re, cc]) => re.test(event ?? '') && cc === c)?.[0] ?? null;
 }
 

@@ -77,6 +77,8 @@ export function deskCbViews(run, ccy, { max = 2 } = {}) {
     if (String(text ?? '').trim().length >= CUT_AT && all.length && !/[.!?)"'”’]$/.test(all.at(-1))) all.pop();
     for (const s of all) {
       if (!re.test(s) || !PATH_WORDS.test(s) || !isSubject(s, ccy)) continue;
+      // the run's own line of figures, printed where a reason failed its check, is not a stated view
+      if (/^\S+ policy rate -?\d+(?:\.\d+)?%;/.test(s.trim())) continue;
       const k = s.toLowerCase(); if (seen.has(k)) continue; seen.add(k);
       out.push({ text: s, source });   // the whole sentence: a cut quote can lose the bank's name or turn the claim
     }

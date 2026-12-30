@@ -36,7 +36,7 @@ export function ccyLines({ strength, policy = {}, rr, sz, cot, desk = {} } = {})
       strength: s ? { score: s.score, rank: s.rank } : null,
       policy: policy?.[ccy]?.text ? policy[ccy] : null,
       next: !R ? null : fin(p?.nextBp) ? { bp: p.nextBp, date: p.nextMeeting ?? null, asOf: p.asOf ?? null } : { bp: null, date: p?.nextMeeting ?? null, why: p?.why ?? 'no market pricing held' },
-      gap: ccy === 'USD' ? { usd: true } : !R ? null : g?.ok && fin(g.bp) ? { bp: g.bp, date: g.date, d20: fin(g.chg?.d20?.bp) ? g.chg.d20.bp : null, from: g.chg?.d20?.fromDate ?? null } : { bp: null, why: g?.why ?? g?.staleWhy ?? 'no 2-year yield held' },
+      gap: ccy === 'USD' ? { usd: true } : !R ? null : g?.ok && fin(g.bp) ? { bp: g.bp, date: g.date, d20: fin(g.chg?.d20?.bp) ? g.chg.d20.bp : null, from: g.chg?.d20?.fromDate ?? null, ...(g.estimated ? { est: true } : {}) } : { bp: null, why: g?.why ?? g?.staleWhy ?? 'no 2-year yield held' },
       last: sz ? lastSurprise(sz.data?.releases, ccy) : null,
       cot: fin(c?.pct) ? { pct: c.pct, net: c.net, date: c.reportDate } : null,
       desk: fin(b) ? b : null };

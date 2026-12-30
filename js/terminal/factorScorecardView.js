@@ -10,8 +10,8 @@ const E = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&
 const fin = v => typeof v === 'number' && Number.isFinite(v);
 const sg = v => (!fin(v) ? '–' : Math.abs(v) < 0.05 ? '0.0' : `${v > 0 ? '+' : '−'}${Math.abs(v).toFixed(1)}`);
 /** What each relation says on the pill and in its hover (2026-12-29: "Factors agrees with the book", and "leans with the book" where the desk is neutral and only the factors lean). */
-const REL = { agrees: ['agree', 'The factors point the same way as the desk'], disagrees: ['disagree', 'The factors point the other way to the desk'], 'stands aside': ['factors flat', 'The desk leans; the factors do not'], leans: ['only factors lean', 'The desk is neutral; the factors lean on their own'], 'no read': ['no read', 'Too few factors, or no desk read'] };
-const VERDICT_SHORT = { validated: 'validated', null: 'null', underpowered: 'underpw.', context: 'context' };
+const REL = { agrees: ['agree', 'The factors point the same way as the desk'], disagrees: ['disagree', 'The factors point the other way to the desk'], 'stands aside': ['desk leans, factors do not', 'The desk leans; the factors do not'], leans: ['only factors lean', 'The desk is neutral; the factors lean on their own'], 'no read': ['no read', 'Too few factors, or no desk read'] };
+const VERDICT_SHORT = { validated: 'validated', null: 'no effect', underpowered: 'too few', context: 'context' };
 const usable = p => !!(p && p.ok && Array.isArray(p.rows) && Array.isArray(p.columns));
 
 function evTag(list) {

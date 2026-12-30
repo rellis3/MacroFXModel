@@ -50,6 +50,9 @@ export const FISCAL_EVENTS = [
     quarter: '2026 - 3rd Quarter', docs: [{ kind: 'estimates' }, { kind: 'policy' }] },
   { id: 'us-refunding-2026-11-04', country: 'US', ccy: 'USD', kind: 'refunding', title: 'Quarterly Refunding, Nov 2026', date: '2026-11-04', ms: Date.UTC(2026, 10, 4, 13, 30),
     quarter: '2026 - 4th Quarter', docs: [{ kind: 'estimates' }, { kind: 'policy' }] },
+  // the date is the Treasury's own, from its 4 November 2026 refunding statement (home.treasury.gov sb0678); 8:30 New York
+  { id: 'us-refunding-2027-02-03', country: 'US', ccy: 'USD', kind: 'refunding', title: 'Quarterly Refunding, Feb 2027', date: '2027-02-03', ms: Date.UTC(2027, 1, 3, 13, 30),
+    quarter: '2027 - 1st Quarter', docs: [{ kind: 'estimates' }, { kind: 'policy' }] },
 ];
 
 // The documents the read waits for; anything else is added when it lands.

@@ -11,6 +11,7 @@
  *
  * Pure. Tested in js/eventDayContext.test.mjs.
  */
+import { sessionBefore, targetHolidays, usMarketDays } from './marketCalendars.js';
 const MINUS = '−';
 const UNIT = { sofr: 'bp', eur: 'bp', spr: 'bp', zt: '%', zn: '%', dx: '%', nq: '%', es: '%', eurusd: '%', gbpusd: '%', usdjpy: '%', gold: '%', vix: 'pt', vxn: 'pt', gilt: '%', bund: '%', ftse: '%', dax: '%', nikkei: '%' };
 const LABEL = { sofr: 'SOFR Sep26 leg', eur: 'Euribor Mar27 leg', zt: 'US 2y note future', zn: 'US 10y note future', dx: 'dollar index', nq: 'Nasdaq', es: 'S&P 500',
@@ -135,29 +136,93 @@ export function scheduleFromCalendars({ fomc = [], ecb = [], boe = [], boj = [],
 }
 
 // ── Rate legs: the latest session's move in each country's front end and bond futures ──
-export const FRONT_LEGS = [
-  ['SR3Z6', 'SOFR Dec26', 'US'], ['SR3H7', 'SOFR Mar27', 'US'], ['ZTZ6', 'US 2y note future', 'US'], ['ZNZ6', 'US 10y note future', 'US'],
-  ['ER3Z6', '€STR Dec26', 'euro area'], ['IZ6', 'Euribor Dec26', 'euro area'], ['FGBS2612', 'Schatz (German 2y) future', 'euro area'], ['FGBL2612', 'Bund future', 'euro area'], ['FBTP2612', 'BTP (Italy 10y) future', 'euro area'],
-];
+/**
+ * THE CONTRACTS ROLL BY RULE (2026-12-30). They used to be written here as December 2026 codes: Euribor Dec26 stopped trading on 14 December and went on being
+ * printed as a live leg under the newest leg's time. Now the short-rate legs are worked out from the exchange's own last-trading-day rule, and the bond legs are the
+ * laptop's rolling fronts (scripts/ibkr/continuous.py), whose current contract is named on the row.
+ *   SOFR and €STR 3-month: the last trading day is the business day before the 3rd Wednesday of the month three months AFTER the contract month.
+ *   Euribor 3-month: two TARGET days before the 3rd Wednesday of the contract month itself.
+ */
+const QCODE = { 3: 'H', 6: 'M', 9: 'U', 12: 'Z' }, MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const dayIso = ms => new Date(ms).toISOString().slice(0, 10);
+const thirdWednesday = (y, m) => { const first = new Date(Date.UTC(y, m - 1, 1)).getUTCDay(); return Date.UTC(y, m - 1, 1 + ((3 - first + 7) % 7) + 14); };
+function businessDaysBefore(ms, n, holidays) {
+  let t = ms, left = n;
+  while (left > 0) { t -= 864e5; const wd = new Date(t).getUTCDay(), y = new Date(t).getUTCFullYear(); if (wd % 6 && !holidays(y).some(h => h.date === dayIso(t) && !/early/i.test(h.kind))) left--; }
+  return t;
+}
+/** The last trading day (YYYY-MM-DD) of a quarterly short-rate contract. kind: 'sofr' (SOFR, €STR) or 'euribor'. */
+export function lastTradingDay(kind, y, m, holidays = kind === 'euribor' ? targetHolidays : usMarketDays) {
+  if (kind === 'euribor') return dayIso(businessDaysBefore(thirdWednesday(y, m), 2, holidays));
+  const m2 = m + 3 > 12 ? m - 9 : m + 3, y2 = m + 3 > 12 ? y + 1 : y;
+  return dayIso(businessDaysBefore(thirdWednesday(y2, m2), 1, holidays));
+}
+/** The first `n` quarterly contracts still trading on `day`, nearest first: [{ y, m, code: 'Z6', month: 'Dec26' }]. */
+export function liveQuarterlies(kind, day, n = 1, holidays) {
+  const out = []; let y = +day.slice(0, 4) - 1, m = 9;
+  while (out.length < n) {
+    if (lastTradingDay(kind, y, m, holidays) >= day) out.push({ y, m, code: `${QCODE[m]}${y % 10}`, month: `${MON[m - 1]}${String(y).slice(2)}` });
+    m += 3; if (m > 12) { m = 3; y++; }
+  }
+  return out;
+}
+/**
+ * The SECOND quarterly contract over time (TradingView's SR32! / I2!): [{ from: epoch s, name }] for every roll up to `now`, starting with the contract `first` was
+ * paired against. A contract gives way on the last trading day of the front one, as the episodes engine's hand-written December 2026 rolls did.
+ */
+export function secondQuarterlyRolls(kind, prefix, afterDay, now = Date.now(), holidays) {
+  const out = []; let day = afterDay;
+  for (let k = 0; k < 40; k++) {
+    const front = liveQuarterlies(kind, day, 3, holidays), ltd = lastTradingDay(kind, front[0].y, front[0].m, holidays), from = Date.parse(`${ltd}T00:00:00Z`) / 1000;
+    if (from * 1000 > now) break;
+    out.push({ from, name: `${prefix}${front[2].code}` });
+    day = dayIso(Date.parse(`${ltd}T00:00:00Z`) + 864e5);
+  }
+  return out;
+}
+/** The legs of the line on `now`: [leg file name, label, area, contract month or null (a rolling front names its own)]. */
+export function frontLegs(now = Date.now()) {
+  const day = londonDate(now), us = liveQuarterlies('sofr', day, 2), es = liveQuarterlies('sofr', day, 1, targetHolidays)[0], eu = liveQuarterlies('euribor', day, 1)[0];
+  return [
+    ...us.map(q => [`SR3${q.code}`, `SOFR ${q.month}`, 'US', q.month]), ['ZT1', 'US 2y note future', 'US', null], ['ZN1', 'US 10y note future', 'US', null],
+    [`ER3${es.code}`, `€STR ${es.month}`, 'euro area', es.month], [`I${eu.code}`, `Euribor ${eu.month}`, 'euro area', eu.month],
+    ['GBS1', 'Schatz (German 2y) future', 'euro area', null], ['GBL1', 'Bund future', 'euro area', null], ['BTP1', 'BTP (Italy 10y) future', 'euro area', null],
+  ];
+}
+/** The contract month in a contract's own name: ZNH7 -> Mar27, FGBL2703 -> Mar27 (a one-digit year is read as the year nearest `now`). */
+export function contractMonth(name, now = Date.now()) {
+  const e = /(\d{2})(\d{2})$/.exec(String(name ?? '')); if (e && +e[2] >= 1 && +e[2] <= 12) return `${MON[+e[2] - 1]}${e[1]}`;
+  const c = /([FGHJKMNQUVXZ])(\d)$/.exec(String(name ?? '')); if (!c) return null;
+  const y0 = new Date(now).getUTCFullYear(), y = [y0 - 1, y0, y0 + 1, y0 + 2, y0 + 3].find(v => v % 10 === +c[2]);
+  return y ? `${MON['FGHJKMNQUVXZ'.indexOf(c[1])]}${String(y).slice(2)}` : null;
+}
 const sessionsOf = t => { const out = new Map(); t.forEach((s, i) => { const d = londonDate(s * 1000); out.set(d, i); }); return [...out]; };   // [London date, index of its last bar]
+const longDate = d => `${+d.slice(8, 10)} ${MON[+d.slice(5, 7) - 1]}`;
 
-/** legs: { name: { kind: 'rate'|'price', m5: { t: [epoch s], c: [] } } }. Rate legs are prices too (100 − rate), so a move in bp = −Δprice × 100. */
-export function frontEnds(legs = {}, { now = Date.now(), maxAgeH = 30 } = {}) {
-  const rows = [];
-  for (const [name, label, area] of FRONT_LEGS) {
+/**
+ * legs: { name: { kind: 'rate'|'price', m5: { t: [epoch s], c: [] }, contract?: the contract a rolling front is on now, since?: epoch s of that contract's first bar } }.
+ * Rate legs are prices too (100 − rate), so a move in bp = −Δprice × 100. Every row carries its OWN last bar; a leg whose last session is older than the last
+ * trading day is marked not updated. A change that would reach back across a roll is left out: the step between two contracts is not a market move.
+ */
+export function frontEnds(legs = {}, { now = Date.now() } = {}) {
+  const rows = [], due = sessionBefore(londonDate(now));
+  for (const [name, plain, area, month] of frontLegs(now)) {
     const L = legs[name]; const t = L?.m5?.t, c = L?.m5?.c; if (!t?.length) continue;
     const ok = t.map((_, i) => i).filter(i => c[i] != null); if (ok.length < 2) continue;
     const tt = ok.map(i => t[i]), cc = ok.map(i => c[i]), S = sessionsOf(tt); if (S.length < 2) continue;
-    const last = S.at(-1)[1], base1 = S.at(-2)[1], base5 = S.at(-Math.min(6, S.length))[1];
-    const ch = b => L.kind === 'rate' ? -(cc[last] - cc[b]) * 100 : (cc[last] / cc[b] - 1) * 100;
-    rows.push({ name, label, area, unit: L.kind === 'rate' ? 'bp' : '%', session: S.at(-1)[0], asOf: tt[last] * 1000, d1: ch(base1), d5: S.length >= 6 ? ch(base5) : null });
+    const last = S.at(-1)[1], base1 = S.at(-2)[1], base5 = S.at(-Math.min(6, S.length))[1], since = Number.isFinite(L.since) ? L.since : -Infinity;
+    const ch = b => tt[b] < since ? null : L.kind === 'rate' ? -(cc[last] - cc[b]) * 100 : (cc[last] / cc[b] - 1) * 100;
+    const own = month ?? contractMonth(L.contract, now), session = S.at(-1)[0];
+    rows.push({ name, label: month || !own ? plain : `${plain} ${own}`, area, month: own, unit: L.kind === 'rate' ? 'bp' : '%', session, asOf: tt[last] * 1000, stale: session < due, d1: ch(base1), d5: S.length >= 6 ? ch(base5) : null });
   }
   if (!rows.length) return { rows, line: null, stale: null };
-  const asOf = Math.max(...rows.map(r => r.asOf)), stale = now - asOf > maxAgeH * 3600e3;
-  const one = r => `${r.label} ${fmt(r.d1, r.unit, r.unit === 'bp' ? 1 : 2)}${r.d5 != null ? ` (5 sessions ${fmt(r.d5, r.unit, r.unit === 'bp' ? 1 : 2)})` : ''}`;
-  const usBp = rows.find(r => r.name === 'SR3Z6'), euBp = rows.find(r => r.name === 'IZ6') ?? rows.find(r => r.name === 'ER3Z6');
-  const lead = usBp && euBp ? ` The US front end moved ${size(usBp.d1, 'bp')} against the euro front end's ${size(euBp.d1, 'bp')}, so ${Math.max(Math.abs(usBp.d1), Math.abs(euBp.d1)) < 2 ? 'neither moved much' : Math.abs(usBp.d1) > 1.5 * Math.abs(euBp.d1) ? 'the US side did the moving' : Math.abs(euBp.d1) > 1.5 * Math.abs(usBp.d1) ? 'the euro side did the moving' : 'neither side clearly led'}.` : '';
-  const line = `RATE LEGS, latest session ${rows[0].session} (futures, last bar ${londonClock(asOf)} London${stale ? `; NOT UPDATED for ${Math.round((now - asOf) / 3600e3)} hours, so this is not today` : ''}). Short-rate legs in bp of implied rate; bond futures as PRICE change (price down = yields up): `
+  const asOf = Math.max(...rows.map(r => r.asOf)), session = rows.find(r => r.asOf === asOf).session, stale = rows.every(r => r.stale);
+  const dp = r => r.unit === 'bp' ? 1 : 2;
+  const one = r => `${r.label} ${r.d1 == null ? 'new contract, no change yet' : fmt(r.d1, r.unit, dp(r))}${r.d5 != null ? ` (5 sessions ${fmt(r.d5, r.unit, dp(r))})` : ''}${r.session !== session ? ` [last bar ${longDate(r.session)}${r.stale ? ', NOT UPDATED since' : ''}]` : ''}`;
+  // the two front ends compared over the same contract month, both on the same session
+  const eu = rows.find(r => /^I[HMUZ]/.test(r.name)) ?? rows.find(r => r.name.startsWith('ER3')), us = rows.find(r => r.name.startsWith('SR3') && r.month === eu?.month);
+  const lead = us && eu && us.session === eu.session && us.d1 != null && eu.d1 != null ? ` The US front end (${us.label}) moved ${size(us.d1, 'bp')} against the euro front end's (${eu.label}) ${size(eu.d1, 'bp')}, so ${Math.max(Math.abs(us.d1), Math.abs(eu.d1)) < 2 ? 'neither moved much' : Math.abs(us.d1) > 1.5 * Math.abs(eu.d1) ? 'the US side did the moving' : Math.abs(eu.d1) > 1.5 * Math.abs(us.d1) ? 'the euro side did the moving' : 'neither side clearly led'}.` : '';
+  const line = `RATE LEGS, latest session ${session} (futures, newest bar ${londonClock(asOf)} London${stale ? `; NOT UPDATED for ${Math.round((now - asOf) / 3600e3)} hours, so this is not today` : ''}). Short-rate legs in bp of implied rate; bond futures as PRICE change (price down = yields up): `
     + rows.map(one).join('; ') + `.${lead} Context only: these move with FX and the indices in the same bar, and no lead from them survived testing (stir-wide-scan and spread-episodes-eurusd null; stir-composite-nq null but reopened by a code audit, not settled).`;
   return { rows, line, stale, asOf };
 }

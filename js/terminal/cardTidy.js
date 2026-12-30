@@ -87,12 +87,17 @@ const hoursOld = t => t.replace(/\b(\d+(?:\.\d+)?)\s?h(?:ours)? old\b/g, (m0, n)
 const NAME = /^[a-z][A-Za-z0-9]*(?:[-_/:.][A-Za-z0-9]+)*$/, ODD = /\/|[a-z][A-Z]|[a-z]\d+[a-z]$|^[a-z]+(?:-[a-z0-9]+)*-(?:usd|eur|gbp|jpy|aud|nzd|cad|chf){2}$/;   // the last: an Evidence Book id that ends in a pair ("market-drivers-usdchf")   // an underscore alone is not enough: "(round_big)" is a level kind the list above puts into words
 const dropCites = t => t.replace(/\s*\(([^()]{1,80})\)/g, (m0, inner) => { const ws = inner.trim().split(/[\s,]+/).filter(Boolean); return ws.length && ws.every(w => NAME.test(w)) && ws.some(w => ODD.test(w)) ? '' : m0; });
 const DATE_FMT = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Europe/London' });
+const BANK_NAME = { fomc: 'Fed', ecb: 'ECB', boe: 'BoE', boj: 'BoJ', rba: 'RBA', rbnz: 'RBNZ', boc: 'BoC', snb: 'SNB' };
 /** The data pack's field names and raw timestamps in words. Leaves ordinary prose alone. */
 export function tidyText(s) {   // also on globalThis.deskTidy for the classic scripts (set at the foot of this file)
   let t = hoursOld(dropCites(mixedCites(String(s ?? ''))));
   for (const [re, w] of TERMS) t = t.replace(re, w);
   // "cot_positioning/cot-state says" is now "the positioning analyst's/cot-state says": the feed after the slash reads as its plain name
   t = t.replace(/(analyst's)\/([a-z0-9]+(?:[-/][a-z0-9]+)*)\b/g, (_, a, f) => `${a} ${(FEED_LABEL[f] ?? FEED_LABEL[`${f}/latest`] ?? f.replace(/[-/]+/g, ' ')).replace(/^[A-Z](?=[a-z])/, c => c.toLowerCase())} read`);
+  // the run's own shorthand, once the analysts' names are out of the way (site review 2026-12-30)
+  t = t.replace(/\b(fomc|ecb|boe|boj|rba|rbnz|boc|snb)\/latest is empty\b/gi, (_, b) => `no ${BANK_NAME[b.toLowerCase()]} statement is held`).replace(/\b(fomc|ecb|boe|boj|rba|rbnz|boc|snb)\/latest\b/gi, (_, b) => `the ${BANK_NAME[b.toLowerCase()]} statement`)
+    .replace(/(?<![\w/-])cot-state\b/g, 'the COT report').replace(/(?<![\w/-])speech-drift\b/g, 'speech tone').replace(/(?<![\w/-])econ-(surprise|trend)\b/g, 'economic $1')
+    .replace(/(^|[.;] )([a-z][a-z ]{2,18}) overruled: /g, (_, a, w) => `${a}${a.startsWith(';') ? 'set' : 'Set'} aside (${w}): `).replace(/\bthe the COT report\b/g, 'the COT report');
   t = t.replace(/\b(1[5-9]\d{11})\b/g, (_, ms) => DATE_FMT.format(new Date(Number(ms))))   // epoch ms
     .replace(/\b(1[5-9]\d{8})\b(?!\.\d)/g, (m0, sec) => (/^\d{10}$/.test(sec) ? DATE_FMT.format(new Date(Number(sec) * 1000)) : m0))   // epoch s
     .replace(/\s*\((?:[a-z_]+\/)+[A-Za-z0-9_.-]+\.(?:md|json|mjs|js|py|csv)\)/g, '')   // a repo file cited in brackets, "(forge/HEDGING_PLAN_OI_PREREG.md)": a path is not prose

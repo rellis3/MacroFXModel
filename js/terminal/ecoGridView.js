@@ -27,7 +27,10 @@ export function replayFamily(r) {
 }
 export function rowHtml(r, { drill = false, moves = null } = {}) {
   const fam = globalThis.deskEventReplay ? replayFamily(r) : null, rp = fam ? ` <button type="button" class="btn eco-rp" data-eco-replay="${fam}" title="Replay the last one minute by minute, over the five before it. Size and timing only">▶ replay</button>` : '';
-  const rev = r.revision ? `<span title="the previous print as first reported, and as this release now gives it">${esc(r.revision.was)} → ${esc(r.revision.now)}</span>` : '';
+  // two figures more than twice apart are not one series revised ("-62.2B → -149.5B" for US goods trade, 2026-12-28): said, not printed as a revision
+  const amt = v => { const m = /^([+\-−]?[\d.]+)([MBT])$/.exec(String(v ?? '').replace(/,/g, '')); return m ? Math.abs(parseFloat(m[1].replace('−', '-'))) * { M: 1e6, B: 1e9, T: 1e12 }[m[2]] : null; };
+  const wasA = amt(r.revision?.was), nowA = amt(r.revision?.now), odd = wasA > 0 && nowA > 0 && Math.max(wasA, nowA) > 2 * Math.min(wasA, nowA);
+  const rev = odd ? `<span class="muted" title="${esc(`The store holds ${r.revision.was} for the print before and this release gives ${r.revision.now}. They are more than twice apart, so they are probably not the same series: no revision is claimed`)}">not comparable</span>` : r.revision ? `<span title="the previous print as first reported, and as this release now gives it">${esc(r.revision.was)} → ${esc(r.revision.now)}</span>` : '';
   const sur = r.held ? `<span class="chip" title="${esc(r.heldWhy)}">held back</span>${r.surpriseText ? ` <span class="muted mono">${esc(r.surpriseText)}</span>` : ''}`
     : r.surpriseText && r.actual ? `<b class="mono eco-s">${esc(r.surpriseText)}</b>` : r.noSurprise ? `<span class="muted" title="${esc(r.noSurprise)}">–</span>` : '';
   // one empty mark in the column (2026-12-29: "n/a", "–" and blank stood for the same thing): blank = not out yet, a dash = out and not scored, with the reason on hover
@@ -54,10 +57,13 @@ export function gridHtml(rows, { drill = false, moves = null, now = null, past =
   for (const r of all ?? []) if (!shown.has(r.key)) { const k = dayKey(r.ms); hiddenBy.set(k, [...(hiddenBy.get(k) ?? []), r]); }
   const tierWord = impacts?.size ? [...impacts].join('- or ') + '-impact' : 'matching';
   const hiddenMsg = k => { const h = hiddenBy.get(k) ?? []; return h.length ? `No ${esc(tierWord)} release; ${h.length} lower-tier one${h.length === 1 ? ' is' : 's are'} hidden by the impact filter (${esc(h.slice(0, 3).map(r => `${r.country} ${r.event}`).join(', '))}${h.length > 3 ? ', …' : ''}). <button type="button" class="btn" style="padding:2px 8px" data-eco-showall title="Switch every impact tier on">Show them</button>` : null; };
+  // a day that shows some rows also says what the filter hides on it (2026-12-30: today showed one release and did not mention seven others)
+  const plusMsg = k => { const h = hiddenBy.get(k) ?? []; if (!h.length || !today || k < today) return ''; const next = k === today ? h.filter(r => r.ms >= now) : h, ls = (next.length ? next : h);
+    return `<tr><td colspan="${cols}" class="muted" data-eco-plus>+${h.length} lower-tier ${k === today ? 'today' : 'that day'}, hidden by the impact filter${next.length && next.length < h.length ? `, ${next.length} still to come` : ''}: ${esc(ls.slice(0, 4).map(r => `${new Date(r.ms).toLocaleTimeString('en-GB', { timeZone: LONDON, hour: '2-digit', minute: '2-digit' })} ${r.country} ${r.event}`).join(', '))}${ls.length > 4 ? ', …' : ''}. <button type="button" class="btn" style="padding:2px 8px" data-eco-showall title="Switch every impact tier on">Show them</button></td></tr>`; };
   if (!rows.length) { const n = [...hiddenBy.values()].reduce((s, a) => s + a.length, 0); return n ? `<p class="muted">No ${esc(tierWord)} release in the window; ${n} lower-tier one${n === 1 ? ' is' : 's are'} hidden by the impact filter. <button type="button" class="btn" style="padding:2px 8px" data-eco-showall>Show them</button></p>` : '<p class="muted">No release matches these filters.</p>'; }
   const cols = moves ? 11 : 10, today = now == null ? null : dayKey(now), head = (ms, extra = '') => `<tr class="eco-day${extra ? ' eco-today' : ''}"><th colspan="${cols}" scope="rowgroup">${esc(dayLondon(ms))}${extra}</th></tr>`;
   const old = today ? rows.filter(r => dayKey(r.ms) < today) : [], fold = old.length > 0 && old.length < rows.length;
-  let day = null, seen = !fold; const out = [];
+  let day = null, lastShown = null, seen = !fold; const out = [];
   if (fold) out.push(`<tr class="eco-past"><td colspan="${cols}"><div class="filters"><button type="button" data-eco-past aria-expanded="${past}">${past ? 'Hide' : 'Show'} earlier days (${old.length} since ${esc(dayLondon(old[0].ms))})</button></div></td></tr>`);
   const todayHead = () => { seen = true; out.push(head(now, ' · today')); };
   // a day from today on that holds only filtered-out rows gets its heading and a line saying how many are hidden (placeholders, in time order with the rows)
@@ -71,10 +77,11 @@ export function gridHtml(rows, { drill = false, moves = null, now = null, past =
     if (!later && farKey && k > farKey) continue;
     if (fold && k < today && !past) continue;
     if (!seen && k >= today) { todayHead(); if (k > today) emptyToday(); day = today; }
-    if (k !== day) { day = k; out.push(head(r.ms, k === today ? ' · today' : '')); }
+    if (k !== day) { if (day && lastShown === day) out.push(plusMsg(day)); day = k; out.push(head(r.ms, k === today ? ' · today' : '')); }
     if (r.gap) { out.push(`<tr><td colspan="${cols}" class="muted">${hiddenMsg(k)}</td></tr>`); continue; }
-    out.push(rowHtml(r, { drill, moves }));
+    out.push(rowHtml(r, { drill, moves })); lastShown = k;
   }
+  if (day && lastShown === day) out.push(plusMsg(day));
   if (far.length) { const hi = far.filter(r => r.impact === 'high').length; out.push(`<tr class="eco-past"><td colspan="${cols}"><div class="filters"><button type="button" data-eco-later aria-expanded="${later}">${later ? 'Hide' : 'Show'} the days after ${esc(dayLondon(now + 14 * 864e5))} (${far.length} releases and decisions, ${hi} high impact, to ${esc(dayLondon(far.at(-1).ms))})</button></div></td></tr>`); }
   // every matching row is before today: today still gets its heading and its reason
   if (!seen && today && !fold && rows.every(r => dayKey(r.ms) < today)) { todayHead(); emptyToday(); }
@@ -105,15 +112,20 @@ export function fromCore(env) {
  * closures the site holds (js/marketCalendars.js: the US, UK, German and euro-area days) and the bank holidays the calendar feed itself lists by country.
  * Nothing in the window prints nothing.
  */
+const HOME_TZ = { NZ: 'Pacific/Auckland', AU: 'Australia/Sydney', JP: 'Asia/Tokyo', CN: 'Asia/Shanghai', GB: LONDON, CH: 'Europe/Zurich', EU: 'Europe/Berlin', DE: 'Europe/Berlin', FR: 'Europe/Paris', IT: 'Europe/Rome', ES: 'Europe/Madrid', US: 'America/New_York', CA: 'America/Toronto' };
+/** The day a bank holiday falls on at home. The feed stamps it at that country's morning, so New Zealand's 1 January is 31 December in London (2026-12-30: the line was a day early for NZ and AU). */
+export const holidayDay = h => new Date(h.ms).toLocaleDateString('en-CA', { timeZone: HOME_TZ[h.country] ?? LONDON });
+/** Whose holiday: the feed files one country's day under the whole euro area ("German Bank Holiday"). */
+export const holidayWho = h => (/^EU$/.test(h.country) ? ({ german: 'DE', french: 'FR', italian: 'IT', spanish: 'ES' }[(/^(German|French|Italian|Spanish)\b/i.exec(h.event ?? '')?.[1] ?? '').toLowerCase()] ?? 'EU') : h.country);
 export function shutHtml(data, now) {
   const today = dayKey(now), to = dayKey(now + 7 * 864e5), byDay = new Map(), add = (d, t) => byDay.set(d, [...(byDay.get(d) ?? []), t]);
   for (const c of closuresBetween(today, to)) add(c.date, `${c.market} ${/^early/.test(c.kind) ? c.kind : 'closed'}`);
   const bank = new Map();
-  for (const h of data?.holidays ?? []) { const d = dayKey(h.ms); if (d >= today && d <= to) bank.set(d, [...new Set([...(bank.get(d) ?? []), h.country])]); }
+  for (const h of data?.holidays ?? []) { const d = holidayDay(h); if (d >= today && d <= to) bank.set(d, [...new Set([...(bank.get(d) ?? []), holidayWho(h)])]); }
   for (const [d, cs] of bank) add(d, `bank holiday in ${cs.join(', ')}`);
   if (!byDay.size) return '';
   const lab = d => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
-  return `<p class="muted eco-shut" style="font-size:12px;margin:2px 0 8px"><b>Shut or closing early, today to ${esc(lab(to))}:</b> ${[...byDay.entries()].sort().map(([d, v]) => `<span${d === today ? ' style="color:var(--gold)"' : ''}>${esc(d === today ? 'today' : lab(d))}: ${esc(v.join('; '))}</span>`).join(' · ')}${byDay.has(today) ? '' : ' · nothing shut today'}. <span title="Exchange days are the site's own list (US, UK, German and euro-area markets); bank holidays are the ones the calendar feed lists. A country with no entry may still be shut.">ⓘ</span></p>`;
+  return `<p class="muted eco-shut" style="font-size:12px;margin:2px 0 8px"><b>Shut or closing early, today to ${esc(lab(to))}:</b> ${[...byDay.entries()].sort().map(([d, v]) => `<span${d === today ? ' style="color:var(--gold)"' : ''}>${esc(d === today ? 'today' : lab(d))}: ${esc(v.join('; '))}</span>`).join(' · ')}${byDay.has(today) ? '' : ' · nothing shut today'}. <span title="Exchange days are the site's own list (US, UK, German and euro-area markets); bank holidays are the ones the calendar feed lists, each on that country's own date. A country with no entry may still be shut.">ⓘ</span></p>`;
 }
 
 export function cardHtml(data, f, { drill = false, moves = null, now = null, past = false, later = true } = {}) {

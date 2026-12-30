@@ -158,8 +158,9 @@ export function stripHtml(rows, at, unit = 'typical moves') {
  * "How fresh is each part of this page": one line per speed, so nothing daily looks live. info (from the page, globalThis.deskAsOf):
  * { book: ISO the morning book finished, upd: {london|ny|evening: ISO}, cot: 'YYYY-MM-DD' report date }. liveAt: the last live read.
  */
+const dayOf = iso => { const t = new Date(iso ?? ''); return Number.isFinite(t.getTime()) ? t.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Europe/London' }) : ''; };
 export function speedsHtml(info, liveAt) {
-  const d = iso => { const t = new Date(iso ?? ''); return Number.isFinite(t.getTime()) ? t.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Europe/London' }) : ''; };
+  const d = dayOf;
   const upd = Object.entries(info?.upd ?? {}).filter(([, v]) => v).map(([k, v]) => `${k === 'ny' ? 'New York' : k === 'evening' ? 'evening' : 'London'} update ${hhmm(v)}`);
   const rows = [
     ['LIVE', 'gold', `prices, moves since the open, the day's range, lines hit, currency strength`, liveAt ? `every minute · last ${hhmm(liveAt)}` : 'waiting for the first read'],
